@@ -17,6 +17,7 @@ Define these once in `src/styles/tokens.css` as CSS custom properties. Never wri
 | `--ink-2` | `#2c3f35` | Secondary text |
 | `--ink-3` | `#3e5247` | Labels, column headings |
 | `--ink-inverse` | `#f3f8f4` | Text on dark panels |
+| `--ink-on-accent` | `#ffffff` | Text on primary buttons and the active tool |
 | `--accent` | `#1c6b48` | Primary buttons, active tool, links |
 | `--accent-strong` | `#124a31` | Hover on accent, text on allow pills |
 | `--highlight` | `#f6d66b` | Editable sentence parts, selected item, call to action on dark |
@@ -48,6 +49,7 @@ Rules:
 | Body and tables | Body | 14px, line height 1.45 | 400 |
 | Emphasis, buttons | Body | 13 to 14px | 600 |
 | Small labels, status | Body | 13px | 500 |
+| Pill text | Body | 13px | 600 |
 
 Fonts are self-hosted (the `@fontsource` packages). The site makes no requests to outside hosts.
 
@@ -101,7 +103,7 @@ Build each once in `src/components/` and reuse it.
 
 | Component | Notes |
 |---|---|
-| `Button` | Variants: primary (accent), quiet (ground), highlight (on dark). Pill shape. At least 36px tall, 44px under 700px |
+| `Button` | Variants: primary (accent), quiet (ground), highlight (on dark). Pill shape. At least 36px tall, 44px under 700px. Hover: primary turns `--accent-strong`, quiet turns `--line`, highlight turns `--ink-inverse` |
 | `Pill` | Variants: allow, refuse, edge. Text always present |
 | `Panel` | White, `--radius-panel`. Optional footer |
 | `ToolList` | Left rail. Current tool is accent with white text |
@@ -123,5 +125,5 @@ Build each once in `src/components/` and reuse it.
 ## Accessibility
 
 - Real `button`, `a`, `input` and `label` elements. Nothing clickable is a `div`.
-- Everything works by keyboard, with a visible focus ring (2px `--accent`, 2px offset).
+- Everything works by keyboard, with a visible focus ring (2px, 2px offset). The ring is `--highlight` on dark panels and `--accent` everywhere else. Mark a dark panel with `data-surface="dark"` to get the right ring.
 - Respect `prefers-reduced-motion`. Motion is limited to showing what just changed.

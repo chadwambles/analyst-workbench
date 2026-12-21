@@ -9,6 +9,7 @@ const COLORS = [
   '--ink-2',
   '--ink-3',
   '--ink-inverse',
+  '--ink-on-accent',
   '--accent',
   '--accent-strong',
   '--highlight',
@@ -30,6 +31,7 @@ const TYPE = [
   { role: 'Body and tables', className: styles.body },
   { role: 'Emphasis, buttons', className: styles.emphasis },
   { role: 'Small labels, status', className: styles.small },
+  { role: 'Pill text', className: styles.pillText },
 ];
 
 const RADII = [

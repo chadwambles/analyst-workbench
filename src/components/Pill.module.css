@@ -1,0 +1,24 @@
+.pill {
+  display: inline-block;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.allow {
+  background: var(--allow-bg);
+  color: var(--allow-ink);
+}
+
+.refuse {
+  background: var(--refuse-bg);
+  color: var(--refuse-ink);
+}
+
+.edge {
+  background: var(--edge-bg);
+  color: var(--edge-ink);
+}

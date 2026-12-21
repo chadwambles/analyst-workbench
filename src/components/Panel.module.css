@@ -1,0 +1,22 @@
+/* No overflow: hidden here, because it would cut off focus rings. */
+.panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--panel);
+  border-radius: var(--radius-panel);
+}
+
+.body {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-5);
+}
+
+.footer {
+  padding: var(--space-3) var(--space-5);
+  background: var(--panel-quiet);
+  border-top: 1px solid var(--line);
+  border-radius: 0 0 var(--radius-panel) var(--radius-panel);
+  font-size: 13px;
+}

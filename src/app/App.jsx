@@ -3,26 +3,25 @@ import { Route, Routes } from 'react-router';
 import HomePage from './HomePage.jsx';
 import NotFoundPage from './NotFoundPage.jsx';
 
-// Local development only. The production build leaves this page out.
-const DesignPage = import.meta.env.DEV
+// Set in vite.config.js. The live site's build leaves these pages out.
+const DesignPage = import.meta.env.SHOW_TEST_PAGES
   ? lazy(() => import('./DesignPage.jsx'))
+  : null;
+const ComponentsPage = import.meta.env.SHOW_TEST_PAGES
+  ? lazy(() => import('./ComponentsPage.jsx'))
   : null;
 
 export default function App() {
   return (
-    <Routes>
-      <Route path="/" element={<HomePage />} />
-      {DesignPage && (
-        <Route
-          path="/design"
-          element={
-            <Suspense fallback={null}>
-              <DesignPage />
-            </Suspense>
-          }
-        />
-      )}
-      <Route path="*" element={<NotFoundPage />} />
-    </Routes>
+    <Suspense fallback={null}>
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        {DesignPage && <Route path="/design" element={<DesignPage />} />}
+        {ComponentsPage && (
+          <Route path="/components" element={<ComponentsPage />} />
+        )}
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
+    </Suspense>
   );
 }

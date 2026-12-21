@@ -1,0 +1,43 @@
+.button {
+  min-height: 36px;
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
+  cursor: pointer;
+}
+
+.primary {
+  background: var(--accent);
+  color: var(--ink-on-accent);
+}
+
+.primary:hover {
+  background: var(--accent-strong);
+}
+
+.quiet {
+  background: var(--ground);
+  color: var(--ink);
+}
+
+.quiet:hover {
+  background: var(--line);
+}
+
+.highlight {
+  background: var(--highlight);
+  color: var(--ink);
+}
+
+.highlight:hover {
+  background: var(--ink-inverse);
+}
+
+@media (max-width: 699.98px) {
+  .button {
+    min-height: 44px;
+  }
+}

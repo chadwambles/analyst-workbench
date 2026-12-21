@@ -33,8 +33,8 @@ test.beforeEach(async ({ page }) => {
 
 test('every token matches DESIGN.md and is shown', async ({ page }) => {
   const expected = tokensFromDesignRules();
-  // 19 colors, 2 fonts, 5 radii, 5 spaces
-  expect(Object.keys(expected)).toHaveLength(31);
+  // 20 colors, 2 fonts, 5 radii, 5 spaces
+  expect(Object.keys(expected)).toHaveLength(32);
 
   const actual = await page.evaluate((names) => {
     const root = getComputedStyle(document.documentElement);
