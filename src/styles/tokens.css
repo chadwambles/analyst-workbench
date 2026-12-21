@@ -1,0 +1,41 @@
+/* Copied from DESIGN.md. Change a value there first, then here. */
+:root {
+  /* Color */
+  --ground: #eef5f0;
+  --panel: #ffffff;
+  --panel-quiet: #f6faf7;
+  --ink: #17261f;
+  --ink-2: #2c3f35;
+  --ink-3: #3e5247;
+  --ink-inverse: #f3f8f4;
+  --accent: #1c6b48;
+  --accent-strong: #124a31;
+  --highlight: #f6d66b;
+  --highlight-ink: #4a3b00;
+  --line: #dbe6df;
+  --allow-bg: #d9efe2;
+  --allow-ink: #124a31;
+  --refuse-bg: #fbe0d6;
+  --refuse-ink: #7a2a12;
+  --edge-bg: #e7ebf7;
+  --edge-ink: #2a3a78;
+  --warn-ink: #8a3210;
+
+  /* Type */
+  --font-display: 'Bricolage Grotesque', system-ui, sans-serif;
+  --font-body: Figtree, system-ui, sans-serif;
+
+  /* Shape */
+  --radius-panel: 18px;
+  --radius-item: 12px;
+  --radius-nav: 10px;
+  --radius-chip: 8px;
+  --radius-pill: 999px;
+
+  /* Space */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+}

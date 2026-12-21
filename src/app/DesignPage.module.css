@@ -1,0 +1,86 @@
+.page {
+  display: grid;
+  gap: 12px;
+}
+
+.section {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  background: var(--panel);
+  border-radius: var(--radius-panel);
+}
+
+.grid,
+.stack {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.grid {
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+}
+
+.swatch {
+  height: 56px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-item);
+}
+
+.shape {
+  height: 56px;
+  background: var(--accent);
+}
+
+.bar {
+  height: var(--space-4);
+  background: var(--accent);
+}
+
+.label {
+  display: grid;
+  margin-top: var(--space-1);
+  color: var(--ink-3);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.name {
+  color: var(--ink);
+}
+
+.productName {
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.itemTitle {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.sentence {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 500;
+  line-height: 1.8;
+}
+
+.body {
+  font-size: 14px;
+}
+
+.emphasis {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.small {
+  font-size: 13px;
+  font-weight: 500;
+}
