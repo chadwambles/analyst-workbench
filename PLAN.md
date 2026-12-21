@@ -8,12 +8,12 @@ How to use this with Claude Code: start a session, say "Do step 3 from PLAN.md",
 
 | # | Step | Done when |
 |---|---|---|
-| 0.1 | Create the folder outside OneDrive, run `git init`, add `PRODUCT.md`, `DESIGN.md`, `CLAUDE.md`, `PLAN.md` and `specs/`. First commit | The five documents are in the repo |
-| 0.2 | Scaffold React and Vite in plain JavaScript. Add React Router | `npm run dev` shows a page that says "Analyst Workbench" |
-| 0.3 | Add ESLint, Prettier, Vitest and Playwright. Add the `check` and `e2e` scripts from `CLAUDE.md` | `npm run check` passes. One sample logic test and one sample browser test pass |
-| 0.4 | Create the GitHub repo and push | The repo is on GitHub |
-| 0.5 | Connect the repo to Vercel. Add the fallback so deep links load the app | The site is live on a Vercel address. Opening a deep link directly works. A second branch gets its own preview link |
-| 0.6 | Set plan mode as the default for this project (see the Claude Code permission modes page) | A new session starts in plan mode |
+| 0.1 ✅ | Create the folder outside OneDrive, run `git init`, add `PRODUCT.md`, `DESIGN.md`, `CLAUDE.md`, `PLAN.md` and `specs/`. First commit | The five documents are in the repo |
+| 0.2 ✅ | Scaffold React and Vite in plain JavaScript. Add React Router | `npm run dev` shows a page that says "Analyst Workbench" |
+| 0.3 ✅ | Add ESLint, Prettier, Vitest and Playwright. Add the `check` and `e2e` scripts from `CLAUDE.md` | `npm run check` passes. One sample logic test and one sample browser test pass |
+| 0.4 ✅ | Create the GitHub repo and push | The repo is on GitHub |
+| 0.5 ✅ | Connect the repo to Vercel. Add the fallback so deep links load the app | The site is live on a Vercel address. Opening a deep link directly works. A second branch gets its own preview link |
+| 0.6 ✅ | Set plan mode as the default for this project (see the Claude Code permission modes page) | A new session starts in plan mode |
 
 ## Milestone 1: the shell
 
@@ -54,7 +54,7 @@ Spec: `specs/user-story-writer.md`. Approve the spec and answer its open questio
 | 3.2 | The blank template to download | Opens correctly in Word or Excel |
 | 3.3 | Guides and Templates pages | Each lists what exists so far |
 | 3.4 | Page titles, descriptions and a share image | A link pasted into LinkedIn shows a proper preview |
-| 3.5 | Buy the domain and point it at Vercel | The site loads on the real address over HTTPS |
+| 3.5 ✅ | Buy the domain and point it at Vercel | The site loads on the real address over HTTPS |
 | 3.6 | Full done checklist on the live site | Every box ticked |
 | 3.7 | Write the first project skill, `/add-tool`, from what building this tool involved | Running it on a new tool id creates the right files |
 
@@ -89,6 +89,4 @@ Repeat milestone 2 for each tool, in the order in `PRODUCT.md`. For each one: wr
 
 | Question | Needed by |
 |---|---|
-| Which domain (check `analystworkbench.com`, `.app`, `.tools`) | Step 3.5 |
 | The three open questions in the story writer spec | Step 2.1 |
-| Whether the repo is public from day one | Step 0.4 |
