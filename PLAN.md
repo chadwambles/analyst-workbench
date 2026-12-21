@@ -1,0 +1,94 @@
+# Analyst Workbench: build plan
+
+From an empty folder to the first tool live on its own domain. Each step is small enough to review in one sitting and ends in something that works. Do them in order, one at a time. Tick each off when its "done when" is true.
+
+How to use this with Claude Code: start a session, say "Do step 3 from PLAN.md", read the plan it proposes, approve or correct it, then let it build. Check the result against "done when" before moving on.
+
+## Milestone 0: an empty site, live
+
+| # | Step | Done when |
+|---|---|---|
+| 0.1 | Create the folder outside OneDrive, run `git init`, add `PRODUCT.md`, `DESIGN.md`, `CLAUDE.md`, `PLAN.md` and `specs/`. First commit | The five documents are in the repo |
+| 0.2 | Scaffold React and Vite in plain JavaScript. Add React Router | `npm run dev` shows a page that says "Analyst Workbench" |
+| 0.3 | Add ESLint, Prettier, Vitest and Playwright. Add the `check` and `e2e` scripts from `CLAUDE.md` | `npm run check` passes. One sample logic test and one sample browser test pass |
+| 0.4 | Create the GitHub repo and push | The repo is on GitHub |
+| 0.5 | Connect the repo to Vercel. Add the fallback so deep links load the app | The site is live on a Vercel address. Opening a deep link directly works. A second branch gets its own preview link |
+| 0.6 | Set plan mode as the default for this project (see the Claude Code permission modes page) | A new session starts in plan mode |
+
+## Milestone 1: the shell
+
+| # | Step | Done when |
+|---|---|---|
+| 1.1 | `tokens.css` and `base.css` from `DESIGN.md`. Self-hosted fonts | A test page shows every color, both fonts and every radius. No request leaves the site |
+| 1.2 | Shared components, first batch: `Button`, `Pill`, `Panel` | A components page shows each variant. They match board D |
+| 1.3 | Header and `ToolList`, driven by `tools/registry.js`. Nine entries, eight marked "Coming soon" | The left rail lists nine tools. Only the story writer is a link |
+| 1.4 | Three-column layout with the smaller-screen behavior from `DESIGN.md` | Correct at 1280, 900 and 390px wide. No sideways scroll |
+| 1.5 | `lib/storage.js` with tests: save, load, failure handling, key format | Tests pass, including the "storage blocked" case |
+| 1.6 | `lib/export.js` with tests: Markdown, CSV (commas, quotes, line breaks), file download, clipboard | Tests pass. A CSV with awkward text opens correctly in Excel |
+| 1.7 | Home page: what the site is, the nine tools, the privacy line | A first-time visitor can tell what this is in ten seconds |
+
+## Milestone 2: user story writer
+
+Spec: `specs/user-story-writer.md`. Approve the spec and answer its open questions before step 2.1.
+
+| # | Step | Done when |
+|---|---|---|
+| 2.1 | `logic.js`: status rules R1 and R2, title rule R3, counts R5. Tests first | Every status and count case in the spec has a passing test |
+| 2.2 | `ItemList` and the stories column: new, select, rename | AC-1 passes |
+| 2.3 | `SentenceBuilder` and the story sentence | AC-2, AC-3, AC-5, AC-6 pass |
+| 2.4 | `ChecksTable`: add, edit in place, change kind, delete | AC-7 to AC-10, AC-12, AC-13 pass |
+| 2.5 | `Callout` and `CountBar` | AC-9, AC-11 pass |
+| 2.6 | Saving, refresh, and the failure message | AC-14, AC-15 pass |
+| 2.7 | Delete with Undo, duplicate story | AC-4 passes |
+| 2.8 | Exports: Markdown, CSV, backup and restore | AC-16 to AC-21 pass |
+| 2.9 | Empty state, and the under-700px flow | AC-23 passes. The empty state matches the spec |
+| 2.10 | Keyboard pass and focus rings | AC-22 passes |
+| 2.11 | Browser test file covering every acceptance criterion | `npm run e2e` passes. Each AC number appears in a test name |
+| 2.12 | Screenshot check at 1280 and 390px against board D | Differences are listed and either fixed or accepted |
+
+## Milestone 3: ready for other people
+
+| # | Step | Done when |
+|---|---|---|
+| 3.1 | The story writer's guide: two minutes to read, on why the refusing case matters | Linked from the count bar |
+| 3.2 | The blank template to download | Opens correctly in Word or Excel |
+| 3.3 | Guides and Templates pages | Each lists what exists so far |
+| 3.4 | Page titles, descriptions and a share image | A link pasted into LinkedIn shows a proper preview |
+| 3.5 | Buy the domain and point it at Vercel | The site loads on the real address over HTTPS |
+| 3.6 | Full done checklist on the live site | Every box ticked |
+| 3.7 | Write the first project skill, `/add-tool`, from what building this tool involved | Running it on a new tool id creates the right files |
+
+## After the first tool
+
+Repeat milestone 2 for each tool, in the order in `PRODUCT.md`. For each one: write the spec, approve it, then build. Add the review agent when the second tool starts, since that is when shared components begin to change.
+
+| Order | Tool | Spec |
+|---|---|---|
+| 2 | Test case generator | To write |
+| 3 | Traceability matrix | To write |
+| 4 | Data profile queries | To write |
+| 5 | Prioritization scorer | To write |
+| 6 | Stakeholder map | To write |
+| 7 | Process map | To write |
+| 8 | KPI cards | To write |
+| 9 | Readout builder | To write |
+
+## Decisions already made
+
+| Decision | Choice |
+|---|---|
+| Name | Analyst Workbench |
+| Structure | Flat list of separate tools. No phases, no shared project |
+| Saving | Browser only. No accounts |
+| Stack | React, Vite, plain JavaScript, static on Vercel |
+| Testing | Logic tests, browser tests, screenshot checks |
+| Way of working | Plan first, small commits, a preview link per change |
+| Look | Board D: workbench layout, field guide style |
+
+## Still to decide
+
+| Question | Needed by |
+|---|---|
+| Which domain (check `analystworkbench.com`, `.app`, `.tools`) | Step 3.5 |
+| The three open questions in the story writer spec | Step 2.1 |
+| Whether the repo is public from day one | Step 0.4 |

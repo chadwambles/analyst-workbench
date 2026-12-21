@@ -1,0 +1,85 @@
+# Analyst Workbench
+
+Static website of separate, browser-only tools for business analysts, data analysts and product owners. Read `PRODUCT.md` for what it is and `DESIGN.md` for how it looks before changing anything visible.
+
+## Stack
+
+- React with Vite. Plain JavaScript and JSX. No TypeScript.
+- React Router for pages.
+- Plain CSS with custom properties from `src/styles/tokens.css`, one CSS Module per component.
+- Vitest for logic tests. Playwright for browser tests.
+- ESLint and Prettier.
+- Hosted on Vercel as a static site. No backend, no database, no server code.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Start the local site |
+| `npm run build` | Production build |
+| `npm run test` | Logic tests (Vitest) |
+| `npm run e2e` | Browser tests (Playwright) |
+| `npm run lint` | ESLint and Prettier check |
+| `npm run check` | Lint, logic tests and build together. Run before every commit |
+
+## File layout
+
+```
+src/
+  app/            Shell, routes, header, tool list
+  components/     Shared components (see DESIGN.md)
+  lib/            storage.js, export.js, ids.js
+  styles/         tokens.css, base.css
+  tools/
+    registry.js   The list of tools shown in the left rail
+    <tool-id>/
+      index.jsx       The tool's screen
+      logic.js        Pure functions. No React, no storage
+      logic.test.js   Tests for logic.js
+      guide.md        The short guide
+      template.*      The blank template to download
+e2e/              One Playwright file per tool
+specs/            One spec per tool. The spec is the source of truth
+```
+
+## Adding a tool
+
+1. Read `specs/<tool-id>.md`. If there is no spec, stop and ask for one.
+2. Create `src/tools/<tool-id>/` with the files above.
+3. Put every rule in `logic.js` as a pure function and test it there.
+4. Register the tool in `src/tools/registry.js`.
+5. Add `e2e/<tool-id>.spec.js` covering the spec's acceptance criteria.
+6. Run the done checklist.
+
+## Rules
+
+- **Tools are independent.** A tool never imports from another tool's folder and never reads another tool's saved data. Shared code lives in `components/` or `lib/`.
+- **Nothing leaves the browser.** No fetch to outside hosts, no analytics, no remote fonts, no error reporting service. Fonts come from `@fontsource` packages.
+- **Storage goes through `lib/storage.js`.** Key format `aw:<tool-id>:v1`. Every read and write is wrapped so a failure shows a message and never loses what is on screen.
+- **Colors, fonts, radii and spacing come from tokens.** No raw hex values or pixel radii in components.
+- **Reuse before building.** Check `src/components/` first. A new shared component gets added to `DESIGN.md` in the same change.
+- **Wording.** Sentence case. Buttons say what happens. No em dashes anywhere, including comments and commit messages. Follow the wording section of `DESIGN.md`.
+- **No new dependencies without asking.** Say what it is for and what it costs in size.
+- **Stay inside the step.** Do the step in `PLAN.md` that was asked for. If something else looks wrong, say so and leave it.
+
+## How we work
+
+- Plan first. For each step, propose a short plan and wait for approval before writing code.
+- One step from `PLAN.md` at a time. One commit per working step, with a message that says what changed.
+- When a spec is unclear or seems wrong, ask. Do not guess and do not change the spec.
+- After building anything visible, open it in the browser, look at it at 1280px and 390px wide, and compare it with `DESIGN.md`.
+
+## Done checklist
+
+A change is finished only when all of these are true:
+
+- [ ] `npm run check` passes
+- [ ] The tool's browser tests pass
+- [ ] Every acceptance criterion in the spec is covered by a test
+- [ ] Works at 390px wide with no sideways page scroll
+- [ ] Every control is reachable and usable by keyboard
+- [ ] Refreshing the page keeps the work
+- [ ] Each export opens correctly in the program it is meant for
+- [ ] No requests to outside hosts (check the network tab)
+- [ ] The screen matches `DESIGN.md` at both widths
+- [ ] No em dashes in anything the visitor reads

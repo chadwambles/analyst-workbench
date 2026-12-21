@@ -1,0 +1,127 @@
+# Analyst Workbench: design rules
+
+Source of truth for how every screen looks. Taken from board D on the design canvas. If a screen needs something that is not here, add it here first, then build it.
+
+## Tokens
+
+Define these once in `src/styles/tokens.css` as CSS custom properties. Never write a raw hex value in a component.
+
+### Color
+
+| Token | Value | Use |
+|---|---|---|
+| `--ground` | `#eef5f0` | Page background, quiet buttons |
+| `--panel` | `#ffffff` | Panels and inputs |
+| `--panel-quiet` | `#f6faf7` | Panel footers |
+| `--ink` | `#17261f` | Main text, dark panels |
+| `--ink-2` | `#2c3f35` | Secondary text |
+| `--ink-3` | `#3e5247` | Labels, column headings |
+| `--ink-inverse` | `#f3f8f4` | Text on dark panels |
+| `--accent` | `#1c6b48` | Primary buttons, active tool, links |
+| `--accent-strong` | `#124a31` | Hover on accent, text on allow pills |
+| `--highlight` | `#f6d66b` | Editable sentence parts, selected item, call to action on dark |
+| `--highlight-ink` | `#4a3b00` | Small text on highlight |
+| `--line` | `#dbe6df` | Hairlines and table rules |
+| `--allow-bg` / `--allow-ink` | `#d9efe2` / `#124a31` | "It allows" pill |
+| `--refuse-bg` / `--refuse-ink` | `#fbe0d6` / `#7a2a12` | "It refuses" pill |
+| `--edge-bg` / `--edge-ink` | `#e7ebf7` / `#2a3a78` | "Edge case" pill |
+| `--warn-ink` | `#8a3210` | "Not ready" status text |
+
+Rules:
+
+- Green is for actions and "ready". Yellow is for "you can change this" and "look here". Do not use either for decoration.
+- Text must reach 4.5 to 1 contrast against its background. Never use `--ink-3` on `--ground` below 13px.
+- Status is never shown by color alone. Every status has words.
+
+### Type
+
+| Token | Value |
+|---|---|
+| `--font-display` | `"Bricolage Grotesque", system-ui, sans-serif` |
+| `--font-body` | `Figtree, system-ui, sans-serif` |
+
+| Role | Font | Size | Weight |
+|---|---|---|---|
+| Product name | Display | 21px | 700 |
+| Tool or item title | Display | 26px | 700 |
+| Sentence builder | Display | 19px, line height 1.8 | 500 |
+| Body and tables | Body | 14px, line height 1.45 | 400 |
+| Emphasis, buttons | Body | 13 to 14px | 600 |
+| Small labels, status | Body | 13px | 500 |
+
+Fonts are self-hosted (the `@fontsource` packages). The site makes no requests to outside hosts.
+
+### Shape and space
+
+| Token | Value | Use |
+|---|---|---|
+| `--radius-panel` | 18px | Panels |
+| `--radius-item` | 12px | List items, callouts |
+| `--radius-nav` | 10px | Tool list links |
+| `--radius-chip` | 8px | Highlighted sentence parts |
+| `--radius-pill` | 999px | Buttons, pills, search |
+| `--space-1` to `--space-5` | 4, 8, 12, 16, 20px | All gaps and padding |
+
+Page padding is 14px. Gap between panels is 12px. No shadows. Panels sit on the ground color and that is enough.
+
+## Layout
+
+Three columns on a desktop:
+
+```
++----------------------------------------------------------------+
+| Analyst Workbench   [ Find a tool ]      Guides  Templates  ●  |
++------------+----------------+----------------------------------+
+| Tools      | Your items     | Editor                           |
+| (216px)    | (286px)        | (fills the rest)                 |
+|            |                |                                  |
+| flat list  | list + New     | title + export buttons           |
+|            |                | the work                         |
+| note       |                | counts along the bottom          |
++------------+----------------+----------------------------------+
+```
+
+- The tool list is flat. No groups, no phases, no numbering.
+- A tool that has only one thing to edit (for example the prioritization scorer) drops the middle column.
+- The bottom bar of the editor always shows counts for the current item and one link to the guide.
+
+### Smaller screens
+
+| Width | Behavior |
+|---|---|
+| 1100px and up | Three columns |
+| 700 to 1099px | Tool list collapses to a menu button. Items and editor side by side |
+| Under 700px | One column. Items list first, tap one to open the editor, back button returns |
+
+Tables scroll sideways inside their own box. The page itself never scrolls sideways.
+
+## Components
+
+Build each once in `src/components/` and reuse it.
+
+| Component | Notes |
+|---|---|
+| `Button` | Variants: primary (accent), quiet (ground), highlight (on dark). Pill shape. At least 36px tall, 44px under 700px |
+| `Pill` | Variants: allow, refuse, edge. Text always present |
+| `Panel` | White, `--radius-panel`. Optional footer |
+| `ToolList` | Left rail. Current tool is accent with white text |
+| `ItemList` | Middle column. Each item shows a title and a status line. Selected item is highlight |
+| `SentenceBuilder` | A sentence with editable parts shown on highlight. Click or Tab to a part, type, Enter or blur to save |
+| `ChecksTable` | Columns: Kind, Given, When, Then. Cells edit in place |
+| `Callout` | Dark panel, used for the one thing still missing |
+| `CountBar` | Editor footer with counts and one guide link |
+| `EmptyState` | What this is, one button to start |
+
+## Wording in the interface
+
+- Sentence case everywhere. No all caps.
+- Buttons say what happens: "Copy as Markdown", "Add an edge case". Never "Submit" or "OK".
+- Status lines are plain: "Ready", "Needs an edge case", "Nothing refused yet".
+- No em dashes. Use a period or a comma.
+- The privacy line is always visible in the header: "Your work stays on this device".
+
+## Accessibility
+
+- Real `button`, `a`, `input` and `label` elements. Nothing clickable is a `div`.
+- Everything works by keyboard, with a visible focus ring (2px `--accent`, 2px offset).
+- Respect `prefers-reduced-motion`. Motion is limited to showing what just changed.

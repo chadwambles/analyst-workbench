@@ -1,0 +1,68 @@
+# Analyst Workbench: product brief
+
+Working tools for business analysts, data analysts and product owners.
+
+## What it is
+
+A website of small, separate tools for the documents and checks analysts produce every week: user stories, test cases, traceability, data profiling, prioritization and more. Each tool runs in the browser, saves to the visitor's own device, and exports something they can paste into their real work.
+
+It is not a template pack. Nothing is downloaded and filled in by hand. Each tool does part of the thinking: it asks for the case you forgot, counts what is missing, and formats the result.
+
+## Who it is for
+
+Built first for a working business analyst and product owner who wants to produce a deliverable faster. Written plainly enough that someone in their first year can use it without a course.
+
+| Person | What they come for |
+|---|---|
+| Working BA or PO | A faster way to write stories, criteria and test cases they can defend |
+| Data analyst | Quality checks for a table, written as SQL |
+| New analyst or career changer | Tools that show what good looks like while they work |
+
+## Principles
+
+1. **Every tool stands alone.** No project to set up, no order to follow, no tool that needs another. Open one, use it, export, done.
+2. **Your work stays on your device.** No account. No upload. No analytics on what people type. This is what lets someone use it with real work material.
+3. **Every tool exports.** Copy as Markdown, download as CSV, or save a picture. Output that is stuck on the site is a toy.
+4. **Every tool has a point of view.** The story writer asks what the story should refuse. The test case generator will not call a set complete without a negative and a boundary case. A tool that only formats text has not earned its place.
+5. **Plain words.** Labels say what things do ("It refuses", "Edge case"). No jargon a first-year analyst would have to look up.
+
+## Version one
+
+Nine tools, released one at a time. The site is useful from the first one.
+
+| Order | Tool | What it does |
+|---|---|---|
+| 1 | User story writer | Stories with Given, When, Then checks, and a readiness status |
+| 2 | Test case generator | Turns checks into positive, negative and boundary test cases |
+| 3 | Traceability matrix | A table of requirements, stories and tests that flags gaps |
+| 4 | Data profile queries | List your columns, get quality checks as SQL |
+| 5 | Prioritization scorer | RICE, WSJF or MoSCoW scoring with an ordered list out |
+| 6 | Stakeholder map | Influence and interest grid, with beliefs to test |
+| 7 | Process map | Type the steps and lanes, get a diagram |
+| 8 | KPI cards | Measure, baseline, target, owner, how it is calculated |
+| 9 | Readout builder | The same facts shaped for a sponsor and for a delivery team |
+
+Each tool ships with a short guide and a blank template to download.
+
+## Not in version one
+
+- Accounts, sign-in, or saving to a server
+- Sharing or working together in real time
+- Tools passing work to each other
+- AI features
+- Worked examples from Isla Velaluz or any other case study
+- The existing apps (Facilitator App, Persona Validator, ReviewLens, Chronos, jobfit). They are linked from the site first and merged in later, one at a time
+
+## How we will know it works
+
+- I use at least one tool in my own work each week.
+- A visitor can open a tool and get a usable export in under five minutes without reading the guide.
+- Every tool passes the done checklist in `CLAUDE.md`.
+
+## Look and feel
+
+Workbench layout (tool list, your items, editor) in a soft green, rounded, friendly style. Details in `DESIGN.md`. Reference: board D on the design canvas.
+
+## Build and hosting
+
+React and Vite, plain JavaScript, static site on Vercel, own domain. No backend and no database.
