@@ -46,7 +46,7 @@ Spec: `specs/user-story-writer.md`. Approved, with its open questions answered.
 | 2.11 ✅ | Browser test file covering every acceptance criterion | `npm run e2e` passes. Each AC number appears in a test name |
 | 2.12 ✅ | Screenshot check at 1280 and 390px against board D | Differences are listed and either fixed or accepted |
 | 2.13 ✅ | Import: `lib/import.js` with tests first, then `ImportPanel` with its preview. Both work for any tool and hold nothing about stories. The story columns and text format go in the tool's folder | AC-24 to AC-31 pass. A CSV exported from the tool imports back with nothing lost |
-| 2.14 | Agent instructions and skill: `AgentInstructions` and `lib/zip.js`, both fed by the tool's `SKILL.md`. Both work for any tool and hold nothing about stories | AC-32 to AC-38 pass. The downloaded skill installs in a real agent, and a story it writes imports with no edits |
+| 2.14 ✅ | Agent instructions and skill: `AgentInstructions` and `lib/zip.js`, both fed by the tool's `SKILL.md`. Both work for any tool and hold nothing about stories | AC-32 to AC-38 pass. The downloaded skill installs in a real agent, and a story it writes imports with no edits |
 
 ## Milestone 3: ready for other people
 
