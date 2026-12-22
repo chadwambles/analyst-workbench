@@ -11,6 +11,13 @@ test('every id is unique and safe to use in an address', () => {
   for (const id of ids) expect(id).toMatch(/^[a-z]+(-[a-z]+)*$/);
 });
 
+test('every tool has a name and a one-line description', () => {
+  for (const { name, description } of tools) {
+    expect(name).toBeTruthy();
+    expect(description).toMatch(/^[A-Z][^\n]{20,90}[^.\s]$/);
+  }
+});
+
 test('only the story writer is available', () => {
   const available = tools.filter((tool) => tool.available);
   expect(available.map(toolPath)).toEqual(['/tools/user-story-writer']);
