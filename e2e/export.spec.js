@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 
-// No page uses these functions yet, so the tests load the file directly.
+// These tests load the file directly, to reach what no page can cause.
 const copy = (page, text) =>
   page.evaluate(async (value) => {
     const { copyText } = await import('/src/lib/export.js');
@@ -9,6 +9,12 @@ const copy = (page, text) =>
   }, text);
 
 test.beforeEach(async ({ page }) => {
+  await page.route('**/src/lib/export.js', (route) =>
+    route.fulfill({
+      path: 'src/lib/export.js',
+      contentType: 'text/javascript',
+    }),
+  );
   await page.goto('/');
 });
 

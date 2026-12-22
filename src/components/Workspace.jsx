@@ -31,7 +31,9 @@ export default function Workspace({
       if (getComputedStyle(itemsColumn).display !== 'none') return;
       const active = document.activeElement;
       returnTo.current = itemsColumn.contains(active) ? active : itemsColumn;
-      editorRef.current.focus();
+      // What opened inside, such as the import, can ask for the focus.
+      const column = editorRef.current;
+      (column.querySelector('[data-takes-focus]') ?? column).focus();
     } else if (returnTo.current) {
       const target = returnTo.current;
       returnTo.current = null;

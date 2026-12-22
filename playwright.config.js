@@ -19,7 +19,11 @@ export default defineConfig({
     { name: 'phone', use: { viewport: { width: 390, height: 844 } } },
   ],
   webServer: {
-    command: 'npm run dev -- --port 5199 --strictPort',
+    // The site as it is published, with the test pages. React behaves
+    // differently in development, which can hide a fault.
+    command:
+      'npm run build -- --outDir dist-e2e && npm run preview -- --outDir dist-e2e --port 5199 --strictPort',
+    env: { VERCEL_ENV: 'preview' },
     url,
     reuseExistingServer: false,
   },

@@ -75,6 +75,7 @@ export default function ImportPanel({
       <section
         ref={boxRef}
         tabIndex={-1}
+        data-takes-focus
         className={styles.panel}
         aria-label={`Import ${items}`}
       >

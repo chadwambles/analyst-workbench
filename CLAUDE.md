@@ -18,7 +18,7 @@ Static website of separate, browser-only tools for business analysts, data analy
 | `npm run dev` | Start the local site |
 | `npm run build` | Production build |
 | `npm run test` | Logic tests (Vitest) |
-| `npm run e2e` | Browser tests (Playwright) |
+| `npm run e2e` | Browser tests (Playwright), run on a fresh build of the site as it is published |
 | `npm run lint` | ESLint and Prettier check |
 | `npm run check` | Lint, logic tests and build together. Run before every commit |
 

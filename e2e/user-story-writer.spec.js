@@ -31,6 +31,7 @@ async function newStory(page, title) {
 test.beforeEach(async ({ page }) => {
   await page.goto('/tools/user-story-writer');
   await page.getByRole('button', { name: 'Write your first story' }).click();
+  await expect(titleField(page)).toBeVisible();
 });
 
 test('AC-1: the first story is created, selected and open', async ({
@@ -1619,6 +1620,8 @@ test('stories can be imported on the first screen, by keyboard alone', async ({
   page,
 }) => {
   await press(page, 'Delete story');
+  await expect(undo(page)).toBeVisible();
+  await page.waitForTimeout(200); // Nobody presses the next key sooner.
   await page.getByRole('button', { name: 'Import stories' }).focus();
   await page.keyboard.press('Enter');
   await expect(importPanel(page)).toBeFocused();

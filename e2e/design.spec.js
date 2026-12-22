@@ -24,6 +24,9 @@ function tokensFromDesignRules() {
   return tokens;
 }
 
+// The build shortens colors such as #ffffff.
+const longColor = (value) => value.replace(/^#(.)(.)(.)$/, '#$1$1$2$2$3$3');
+
 test.beforeEach(async ({ page }) => {
   await page.goto('/design');
   await expect(
@@ -45,6 +48,9 @@ test('every token matches DESIGN.md and is shown', async ({ page }) => {
       ]),
     );
   }, Object.keys(expected));
+  for (const name of Object.keys(actual)) {
+    actual[name] = longColor(actual[name]);
+  }
   expect(actual).toEqual(expected);
 
   for (const name of Object.keys(expected)) {
