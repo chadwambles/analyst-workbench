@@ -246,13 +246,22 @@ export const CSV_COLUMNS = [
   'when',
   'then',
   'status',
+  'story number',
 ].map((key) => ({ key, label: key }));
 
-// One row per check. A story without checks gets one row of its own.
+// One row per check. A story without checks gets one row of its own. The
+// number keeps two stories with the same words apart when they come back.
 export function csvRows({ stories }) {
-  return stories.flatMap((story) => {
+  return stories.flatMap((story, index) => {
     const { title, who, what, why, checks } = story;
-    const row = { story: title, who, what, why, status: storyStatus(story) };
+    const row = {
+      story: title,
+      who,
+      what,
+      why,
+      status: storyStatus(story),
+      'story number': index + 1,
+    };
     if (checks.length === 0) return [row];
     return checks.map((check) => ({
       ...row,
@@ -263,6 +272,46 @@ export function csvRows({ stories }) {
       status: isCheckComplete(check) ? row.status : 'incomplete',
     }));
   });
+}
+
+// R9. A story read from a file, before it is added. An imported title does not
+// follow [what], unless there was no title of its own.
+export function importedStory({ title, who, what, why, checks }) {
+  const own = title && title !== UNTITLED;
+  return {
+    title: title || titleFrom(what),
+    renamed: Boolean(own),
+    who,
+    what,
+    why,
+    checks,
+  };
+}
+
+// Imported stories go at the end, and the first one is selected.
+export function addImported(data, imported, makeId, now) {
+  const stories = imported.map((story) => ({
+    ...story,
+    id: makeId(),
+    checks: story.checks.map((check) => ({ ...check, id: makeId() })),
+    updatedAt: now,
+  }));
+  return {
+    stories: [...data.stories, ...stories],
+    selectedId: stories[0].id,
+  };
+}
+
+// Takes an import back out. before and after are the work around the import.
+export function undoImport(data, before, after) {
+  const had = new Set(before.stories.map(({ id }) => id));
+  const added = new Set(
+    after.stories.map(({ id }) => id).filter((id) => !had.has(id)),
+  );
+  const stories = data.stories.filter(({ id }) => !added.has(id));
+  if (!added.has(data.selectedId)) return { ...data, stories };
+  const last = stories.find(({ id }) => id === before.selectedId);
+  return { stories, selectedId: (last ?? stories[0])?.id ?? null };
 }
 
 export function backupName(date) {

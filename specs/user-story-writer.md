@@ -118,8 +118,11 @@ Every change is saved within half a second. If saving fails, the tool says so in
 - Kind accepts "allow", "refuse", "edge", and the labels "It allows", "It refuses", "Edge case", in any letter case. A row with every check column empty is a story with no checks.
 - Pasted text: each heading starts a story. "As a" and "As an" are both accepted. A prompt in brackets, such as "(who is this for?)", counts as empty. Code block marks around the text are ignored.
 - Text over the length limits in "Data" is never cut without saying so. That story is listed as not imported, with the part that is too long.
+- A story with any problem, such as an unknown kind, is left out as a whole, with the reason. The others can still be added.
+- Files saved by Excel are read whether commas, semicolons or tabs separate the columns, and with accents in the older Windows format.
+- An imported title counts as renamed, so it does not follow [what]. "Untitled story" still does.
 - Imported stories get new ids, go to the end of the list in file order, and the first one opens.
-- "Undo" removes the whole import for 8 seconds.
+- "Undo" removes the whole import for 8 seconds, with any edits made to the imported stories. It replaces an earlier delete's Undo.
 - Files over 1 MB are refused.
 - Files are read in the browser and never uploaded.
 
@@ -147,7 +150,7 @@ Every change is saved within half a second. If saving fails, the tool says so in
 | Export | Scope | Format |
 |---|---|---|
 | Copy as Markdown | Open story | Title as a level two heading (`##`), the sentence, then one line per check: "- **It refuses.** Given ..., when ..., then ..." |
-| Download CSV | All stories | One row per check. Columns: story, who, what, why, kind, given, when, then, status |
+| Download CSV | All stories | One row per check. Columns: story, who, what, why, kind, given, when, then, status, story number |
 | Download backup | All stories | The saved JSON, as a file |
 | Restore backup | All stories | Reads a backup file. Asks before replacing existing work |
 

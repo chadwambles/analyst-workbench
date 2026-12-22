@@ -15,7 +15,7 @@ const button = (page, name) => page.getByRole('button', { name });
 test('buttons are tall enough for the screen', async ({ page }) => {
   const minimum = page.viewportSize().width < 700 ? 44 : 36;
   const buttons = await page.getByRole('button').all();
-  expect(buttons).toHaveLength(17);
+  expect(buttons).toHaveLength(18);
   for (const item of buttons) {
     const { height } = await item.boundingBox();
     expect(height).toBeGreaterThanOrEqual(minimum);
@@ -115,4 +115,20 @@ test('components page makes no requests to outside hosts', async ({
   });
   await page.reload({ waitUntil: 'networkidle' });
   expect([...hosts]).toEqual([new URL(baseURL).host]);
+});
+
+test('the import panel works for a tool that is not about stories', async ({
+  page,
+}) => {
+  await page.goto('/components');
+  await page.getByRole('button', { name: 'Import plants' }).click();
+  await page
+    .getByRole('textbox', { name: 'Or paste text' })
+    .fill('plant,pots\nFern,2\n,3\nIvy,1');
+  await page.getByRole('button', { name: 'Preview the text' }).click();
+  const panel = page.getByRole('region', { name: 'Import plants' });
+  await expect(panel).toContainText('2 plants can be added. 1 plant cannot.');
+  await expect(panel).not.toContainText(/stor(y|ies)/i);
+  await page.getByRole('button', { name: 'Add 2 plants' }).click();
+  await expect(page.getByText('Plants: Fern, Ivy')).toBeVisible();
 });

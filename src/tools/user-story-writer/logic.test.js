@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest';
 import sample from './sample.json';
 import {
   addCheck,
+  addImported,
   addStory,
   backupName,
   copyStory,
@@ -13,6 +14,7 @@ import {
   deleteCheck,
   deleteStory,
   EMPTY,
+  importedStory,
   isCheckComplete,
   isSameWork,
   isSavedWork,
@@ -30,6 +32,7 @@ import {
   storyStatus,
   toBackup,
   toMarkdown,
+  undoImport,
   updateCheck,
   updateStory,
 } from './logic.js';
@@ -505,6 +508,58 @@ describe('saved work', () => {
   });
 });
 
+describe('import', () => {
+  const parts = importedStory({
+    title: 'New',
+    who: '',
+    what: '',
+    why: '',
+    checks: [allow],
+  });
+  const before = {
+    stories: [story({ id: 'a' }), story({ id: 'b' })],
+    selectedId: 'b',
+  };
+  let made = 0;
+  const makeId = () => `new${(made += 1)}`;
+  const after = addImported(before, [parts, parts], makeId, 'now');
+
+  test('AC-26: stories go at the end with new ids, the first one selected', () => {
+    expect(after.stories.slice(0, 2)).toEqual(before.stories);
+    expect(after.stories).toHaveLength(4);
+    expect(after.selectedId).toBe(after.stories[2].id);
+    const ids = after.stories
+      .slice(2)
+      .flatMap(({ id, checks }) => [id, ...checks.map((item) => item.id)]);
+    expect(new Set(ids).size).toBe(4);
+    expect(ids).not.toContain(allow.id);
+    const added = { ...after, stories: after.stories.slice(2) };
+    expect(isSavedWork(added)).toBe(true);
+  });
+
+  test('AC-31: undoing keeps everything else, with its later changes', () => {
+    const later = updateStory(
+      addStory(after, story({ id: 'c' })),
+      'a',
+      (item) => ({ ...item, who: 'changed' }),
+      'later',
+    );
+    const undone = undoImport(later, before, after);
+    expect(undone.stories.map(({ id }) => id)).toEqual(['c', 'a', 'b']);
+    expect(undone.stories[1].who).toBe('changed');
+    expect(undoImport(after, before, after)).toEqual(before);
+    expect(
+      undoImport(
+        addImported(EMPTY, [parts], () => 'x', ''),
+        EMPTY,
+        {
+          stories: [{ id: 'x' }],
+        },
+      ),
+    ).toEqual(EMPTY);
+  });
+});
+
 describe('exports', () => {
   const full = story({ title: 'Mine', checks: [allow, refuse, edge] });
 
@@ -543,7 +598,7 @@ describe('exports', () => {
 
   test('AC-18: the CSV has one row per check, in the order of the spec', () => {
     expect(CSV_COLUMNS.map(({ label }) => label).join()).toBe(
-      'story,who,what,why,kind,given,when,then,status',
+      'story,who,what,why,kind,given,when,then,status,story number',
     );
     const rows = csvRows({
       stories: [
@@ -559,6 +614,7 @@ describe('exports', () => {
       ['Half', 'Edge case', 'incomplete'],
       ['None', undefined, 'No checks yet'],
     ]);
+    expect(rows.map((row) => row['story number'])).toEqual([1, 1, 1, 2, 3]);
     expect(rows[0]).toMatchObject({
       who: 'analyst',
       what: 'a clear story',

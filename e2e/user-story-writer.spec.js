@@ -898,9 +898,9 @@ test('a story is deleted and brought back by keyboard', async ({ page }) => {
   await expect(undo(page)).toBeVisible();
   if (isPhone(page)) {
     // Focus went back to where the editor was opened from. After it come one
-    // story and two backup buttons.
+    // story, import and two backup buttons.
     await expect(page.getByRole('button', { name: 'New story' })).toBeFocused();
-    for (let i = 0; i < 3; i += 1) await page.keyboard.press('Tab');
+    for (let i = 0; i < 4; i += 1) await page.keyboard.press('Tab');
   }
   await page.keyboard.press('Tab');
   await expect(undo(page)).toBeFocused();
@@ -945,17 +945,20 @@ async function download(page, name) {
   };
 }
 
-async function restoreFile(page, text) {
+async function chooseFile(page, button, name, content) {
   const [chooser] = await Promise.all([
     page.waitForEvent('filechooser'),
-    press(page, 'Restore backup'),
+    press(page, button),
   ]);
   await chooser.setFiles({
-    name: 'backup.json',
-    mimeType: 'application/json',
-    buffer: Buffer.from(text),
+    name,
+    mimeType: 'application/octet-stream',
+    buffer: Buffer.from(content),
   });
 }
+
+const restoreFile = (page, text) =>
+  chooseFile(page, 'Restore backup', 'backup.json', text);
 
 test('AC-16, AC-17: copying gives the complete checks and says so', async ({
   page,
@@ -1017,11 +1020,11 @@ test('AC-18, AC-19: the CSV has every story and keeps awkward text', async ({
   const sentence = 'analyst,a clear story,it can be tested';
   expect(text).toBe(
     [
-      '\uFEFFstory,who,what,why,kind,given,when,then,status',
-      'Third,,,,Edge case,x,y,z,Finish the sentence',
-      `Awkward,${sentence},It allows,"a, ""b""",two,three,Nothing refused yet`,
-      `Awkward,${sentence},It refuses,four,five,,incomplete`,
-      'No checks,,,,,,,,Finish the sentence',
+      '\uFEFFstory,who,what,why,kind,given,when,then,status,story number',
+      'Third,,,,Edge case,x,y,z,Finish the sentence,1',
+      `Awkward,${sentence},It allows,"a, ""b""",two,three,Nothing refused yet,2`,
+      `Awkward,${sentence},It refuses,four,five,,incomplete,2`,
+      'No checks,,,,,,,,Finish the sentence,3',
       '',
     ].join('\r\n'),
   );
@@ -1239,6 +1242,7 @@ test('AC-22: Tab reaches everything in the editor, in order, with a full ring', 
         page.viewportSize().width < 1100 ? 'Tools' : 'User story writer',
         'New story',
         'MineFinish the sentence',
+        'Import stories',
         'Download backup',
         'Restore backup',
       ];
@@ -1281,6 +1285,7 @@ test('Tab reaches everything on the first screen and in a message', async ({
     'Download the saved file',
     'Start again',
     'Write your first story',
+    'Import stories',
     'Restore backup',
   ]);
   await page.keyboard.press('Tab');
@@ -1421,4 +1426,202 @@ test('the sample page opens full, keeps edits, and leaves your stories alone', a
   await page.reload();
   await expect(titleField(page)).toHaveValue('Changed sample');
   expect(await savedText(page)).toBe(mine);
+});
+
+const importPanel = (page) =>
+  page.getByRole('region', { name: 'Import stories' });
+const canAdd = (page) => page.getByRole('list', { name: 'Can be added' });
+const cannotAdd = (page) => page.getByRole('list', { name: 'Cannot be added' });
+
+async function openImport(page) {
+  if (isPhone(page) && (await editor(page).isVisible())) await showList(page);
+  await press(page, 'Import stories');
+  await expect(importPanel(page)).toBeFocused();
+}
+
+const chooseCsv = (page, content) =>
+  chooseFile(page, 'Choose a CSV file', 'stories.csv', content);
+
+async function pasteStories(page, text) {
+  await page.getByRole('textbox', { name: 'Or paste text' }).fill(text);
+  await press(page, 'Preview the text');
+}
+
+const THREE = 'story,kind,given\nOne,allow,a\nTwo,refuse,b\nThree,edge,c\n';
+
+const savedStories = (page) =>
+  page.evaluate(
+    (key) =>
+      JSON.parse(localStorage.getItem(key)).stories.map((item) => ({
+        ...item,
+        id: 0,
+        updatedAt: 0,
+        renamed: 0,
+        checks: item.checks.map((one) => ({ ...one, id: 0 })),
+      })),
+    KEY,
+  );
+
+test('AC-24: an exported CSV comes back with nothing lost', async ({
+  page,
+}) => {
+  await fillSentence(page);
+  await addCheck(page, 'It allows', ['a, "b"', '=1+1', "'=2"]);
+  await cell(page, 'When', 1).fill('one\ntwo');
+  await addCheck(page, 'It refuses', ['unfinished', '', '']);
+  await titleField(page).fill('Twin');
+  await titleField(page).press('Enter');
+  await press(page, 'Duplicate story');
+  await titleField(page).fill('Twin');
+  await titleField(page).press('Enter');
+  await newStory(page, 'No checks');
+  await expectSaved(page, 'No checks');
+  const before = await savedStories(page);
+  expect(before).toHaveLength(3);
+  const { text } = await download(page, 'Download CSV');
+
+  for (let left = 3; left > 0; left -= 1) {
+    await openSelected(page);
+    await press(page, 'Delete story');
+  }
+  await openImport(page);
+  await chooseCsv(page, text);
+  await press(page, 'Add 3 stories');
+  await expect(titleField(page)).toHaveValue('No checks');
+  await expect.poll(() => savedStories(page)).toEqual(before);
+});
+
+test('AC-25: copied Markdown can be pasted in', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await fillSentence(page);
+  await addCheck(page, 'It allows', ['one', 'two', 'three']);
+  await addCheck(page, 'It refuses', ['four', 'five', 'six']);
+  await press(page, 'Copy as Markdown');
+  await expect(page.getByRole('status')).toContainText('Copied.');
+  const text = await page.evaluate(() => navigator.clipboard.readText());
+  await openImport(page);
+  await pasteStories(page, text);
+  await expect(canAdd(page).getByRole('listitem')).toHaveText([
+    'a clear story2 checks. Needs an edge case',
+  ]);
+  await press(page, 'Add 1 story');
+  await expect(cell(page, 'Then', 2)).toHaveValue('six');
+  await expect(kind(page, 2)).toHaveValue('refuse');
+});
+
+test('AC-26, AC-31: an import adds to the end, and Undo takes it all back', async ({
+  page,
+}) => {
+  await titleField(page).fill('Mine');
+  await newStory(page, 'Mine too');
+  await openImport(page);
+  await chooseCsv(page, THREE);
+  await press(page, 'Add 3 stories');
+  await expect(page.getByRole('status')).toContainText('Added 3 stories.');
+  await expect(titleField(page)).toHaveValue('One');
+  await showList(page);
+  expect(await titles(page)).toEqual([
+    'Mine too',
+    'Mine',
+    'One',
+    'Two',
+    'Three',
+  ]);
+  await undo(page).click();
+  await expect.poll(() => titles(page)).toEqual(['Mine too', 'Mine']);
+  await expectSaved(page, 'Mine too');
+  await page.reload();
+  await showList(page);
+  expect(await titles(page)).toEqual(['Mine too', 'Mine']);
+});
+
+test('AC-27: cancelling adds nothing', async ({ page }) => {
+  await titleField(page).fill('Mine');
+  await openImport(page);
+  await chooseCsv(page, THREE);
+  await expect(canAdd(page).getByRole('listitem')).toHaveCount(3);
+  await press(page, 'Choose something else');
+  await expect(importPanel(page)).toBeFocused();
+  await chooseCsv(page, THREE);
+  await press(page, 'Cancel');
+  await expect(importPanel(page)).toHaveCount(0);
+  await expect(list(page)).toBeVisible();
+  expect(await titles(page)).toEqual(['Mine']);
+});
+
+test('AC-28: a file that cannot be used says why and adds nothing', async ({
+  page,
+}) => {
+  await titleField(page).fill('Mine');
+  await openImport(page);
+  await chooseCsv(page, 'story,given\nOne,a\n');
+  await expect(notice(page)).toHaveText(
+    'The file has no "kind" column. Nothing was added.',
+  );
+  await chooseCsv(page, 'x'.repeat(1024 * 1024 + 1));
+  await expect(notice(page)).toContainText('over 1 MB');
+  await pasteStories(page, 'just some words');
+  await expect(notice(page)).toContainText('No stories were found.');
+  await press(page, 'Cancel');
+  expect(await titles(page)).toEqual(['Mine']);
+});
+
+test('AC-29: a story that is too long is named, and the good one is offered', async ({
+  page,
+}) => {
+  await openImport(page);
+  const long = 'x'.repeat(81);
+  await chooseCsv(page, `story,kind,given\n${long},allow,a\nGood,allow,a\n`);
+  await expect(cannotAdd(page).getByRole('listitem')).toHaveText([
+    `${long}The title is 81 characters. The most is 80.`,
+  ]);
+  await expect(canAdd(page).getByRole('listitem')).toHaveCount(1);
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
+  await press(page, 'Add 1 story');
+  await expect(titleField(page)).toHaveValue('Good');
+});
+
+test('AC-30: a file saved by Excel, in another order, is read correctly', async ({
+  page,
+}) => {
+  await openImport(page);
+  const text = 'Kind;Then;STORY;who\r\nIt refuses;no;Caf\u00e9;Jos\u00e9\r\n';
+  await chooseCsv(page, Buffer.from(text, 'latin1'));
+  await press(page, 'Add 1 story');
+  await expect(titleField(page)).toHaveValue('Caf\u00e9');
+  await expect(who(page)).toHaveValue('Jos\u00e9');
+  await expect(cell(page, 'Then', 1)).toHaveValue('no');
+});
+
+test('stories can be imported on the first screen, by keyboard alone', async ({
+  page,
+}) => {
+  await press(page, 'Delete story');
+  await page.getByRole('button', { name: 'Import stories' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(importPanel(page)).toBeFocused();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await page.keyboard.type('## Typed\nAs a user, I want it, so that it works.');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+  await expect(importPanel(page)).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Add 1 story' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(titleField(page)).toHaveValue('Typed');
+  await undo(page).click();
+  await expect(firstButton(page)).toBeVisible();
+});
+
+test("a phone's back button leaves the import", async ({ page }) => {
+  test.skip(!isPhone(page), 'Wider screens add nothing to go back to');
+  await showList(page);
+  await openImport(page);
+  await page.goBack();
+  await expect(importPanel(page)).toHaveCount(0);
+  await expect(list(page)).toBeVisible();
 });

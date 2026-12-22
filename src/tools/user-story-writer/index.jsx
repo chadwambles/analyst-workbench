@@ -5,6 +5,7 @@ import ChecksTable from '../../components/ChecksTable.jsx';
 import CountBar from '../../components/CountBar.jsx';
 import EmptyState from '../../components/EmptyState.jsx';
 import FileButton from '../../components/FileButton.jsx';
+import ImportPanel from '../../components/ImportPanel.jsx';
 import ItemList from '../../components/ItemList.jsx';
 import Notice from '../../components/Notice.jsx';
 import Panel from '../../components/Panel.jsx';
@@ -15,9 +16,11 @@ import { copyText, downloadFile, toCsv } from '../../lib/export.js';
 import { newId } from '../../lib/ids.js';
 import { useEditorScreen } from '../../lib/useEditorScreen.js';
 import { useSavedWork } from '../../lib/useSavedWork.js';
+import { storiesFromCsv, storiesFromText } from './import.js';
 import styles from './index.module.css';
 import {
   addCheck,
+  addImported,
   addStory,
   backupName,
   CHECK_LIMIT,
@@ -44,6 +47,7 @@ import {
   storyStatus,
   toBackup,
   toMarkdown,
+  undoImport,
   updateCheck,
   updateStory,
 } from './logic.js';
@@ -70,9 +74,11 @@ export default function UserStoryWriter({ saveAs = TOOL_ID, start = EMPTY }) {
   const [newCheckId, setNewCheckId] = useState(null);
   // The copy just made, so its title is ready to change.
   const [copiedId, setCopiedId] = useState(null);
-  // The last delete: { id, undo }, while it can be undone.
-  const [deleted, setDeleted] = useState(null);
-
+  // The last delete or import, while it can be undone:
+  // { id, message, undo, checkId, toList }.
+  const [undoable, setUndoable] = useState(null);
+  // Whether the import panel is where the editor goes.
+  const [importing, setImporting] = useState(false);
   // What an export just did: { id, message }.
   const [done, setDone] = useState(null);
   // An export that failed, or a backup to ask about: { id, message, backup }.
@@ -82,7 +88,7 @@ export default function UserStoryWriter({ saveAs = TOOL_ID, start = EMPTY }) {
   const toastRef = useRef(null);
   const closeToast = useCallback((id) => {
     const keepOthers = (toast) => (toast?.id === id ? null : toast);
-    setDeleted(keepOthers);
+    setUndoable(keepOthers);
     setDone(keepOthers);
   }, []);
 
@@ -93,6 +99,7 @@ export default function UserStoryWriter({ saveAs = TOOL_ID, start = EMPTY }) {
     setCreatedId(null);
     setCopiedId(null);
     setNewCheckId(null);
+    setImporting(false);
   }
 
   // Opens the editor with nothing chosen to type in yet.
@@ -123,8 +130,9 @@ export default function UserStoryWriter({ saveAs = TOOL_ID, start = EMPTY }) {
     work.update((current) => deleteStory(current, id));
     clearFocusTargets();
     closeEditor();
-    setDeleted({
+    setUndoable({
       id: newId(),
+      message: 'Deleted.',
       undo: (current) => restoreStory(current, before, id),
     });
   }
@@ -132,19 +140,49 @@ export default function UserStoryWriter({ saveAs = TOOL_ID, start = EMPTY }) {
   function handleDeleteCheck(checkId) {
     const before = story;
     editStory((item) => deleteCheck(item, checkId));
-    setDeleted({
+    setUndoable({
       id: newId(),
+      message: 'Deleted.',
       checkId,
       undo: (current) => restoreCheck(current, before, checkId),
     });
   }
 
   function handleUndo() {
-    work.update(deleted.undo);
-    showStory();
+    work.update(undoable.undo);
+    if (undoable.toList) {
+      clearFocusTargets();
+      closeEditor();
+    } else showStory();
     // Focus goes to the check that came back.
-    setNewCheckId(deleted.checkId ?? null);
-    setDeleted(null);
+    setNewCheckId(undoable.checkId ?? null);
+    setUndoable(null);
+  }
+
+  function handleImport() {
+    showStory();
+    setImporting(true);
+  }
+
+  function handleCancelImport() {
+    setImporting(false);
+    closeEditor();
+  }
+
+  function handleAddImported(stories) {
+    const before = data;
+    const after = addImported(before, stories, newId, now());
+    work.update(() => after);
+    showStory();
+    setUndoable({
+      id: newId(),
+      message:
+        stories.length === 1
+          ? 'Added 1 story.'
+          : `Added ${stories.length} stories.`,
+      undo: (current) => undoImport(current, before, after),
+      toList: true,
+    });
   }
 
   const sayDone = (message) => setDone({ id: newId(), message });
@@ -167,8 +205,8 @@ export default function UserStoryWriter({ saveAs = TOOL_ID, start = EMPTY }) {
     setAsk(null);
   }
 
-  function handleBackupFile(text) {
-    const backup = text === null ? null : readBackup(text);
+  function handleBackupFile({ status, text }) {
+    const backup = status === 'ok' ? readBackup(text) : null;
     if (!backup) {
       return sayFailed(
         'That file could not be read as a backup. Nothing has changed.',
@@ -184,7 +222,7 @@ export default function UserStoryWriter({ saveAs = TOOL_ID, start = EMPTY }) {
     closeEditor();
     setAsk(null);
     // An older Undo is about work that has been replaced.
-    setDeleted(null);
+    setUndoable(null);
     sayDone('Backup restored.');
   }
 
@@ -214,9 +252,9 @@ export default function UserStoryWriter({ saveAs = TOOL_ID, start = EMPTY }) {
       ref={toastRef}
       toasts={[
         done,
-        deleted && {
-          id: deleted.id,
-          message: 'Deleted.',
+        undoable && {
+          id: undoable.id,
+          message: undoable.message,
           action: 'Undo',
           onAction: handleUndo,
         },
@@ -256,9 +294,28 @@ export default function UserStoryWriter({ saveAs = TOOL_ID, start = EMPTY }) {
   );
 
   const restoreButton = (
-    <FileButton accept=".json,application/json" onText={handleBackupFile}>
+    <FileButton accept=".json,application/json" onRead={handleBackupFile}>
       Restore backup
     </FileButton>
+  );
+
+  const importButton = (
+    <Button variant="quiet" onClick={handleImport}>
+      Import stories
+    </Button>
+  );
+
+  // The back button on a phone closes the editor, and this with it.
+  const importPanel = importing && editorOpen && (
+    <ImportPanel
+      item="story"
+      items="stories"
+      pasteHint='Stories in the "Copy as Markdown" layout. Each one starts with a heading.'
+      readFile={storiesFromCsv}
+      readText={storiesFromText}
+      onAdd={handleAddImported}
+      onCancel={handleCancelImport}
+    />
   );
 
   if (!story) {
@@ -268,13 +325,16 @@ export default function UserStoryWriter({ saveAs = TOOL_ID, start = EMPTY }) {
           title={TOOL_NAME}
           notice={notice}
           editor={
-            <EmptyState
-              heading="Write a user story that can be tested"
-              text="Fill in who, what and why, then add checks for what should be allowed, what should be refused, and where the line sits. The tool shows what is still missing until the story is ready."
-            >
-              <Button onClick={handleNew}>Write your first story</Button>
-              {restoreButton}
-            </EmptyState>
+            importPanel || (
+              <EmptyState
+                heading="Write a user story that can be tested"
+                text="Fill in who, what and why, then add checks for what should be allowed, what should be refused, and where the line sits. The tool shows what is still missing until the story is ready."
+              >
+                <Button onClick={handleNew}>Write your first story</Button>
+                {importButton}
+                {restoreButton}
+              </EmptyState>
+            )
           }
         />
         {toast}
@@ -319,6 +379,7 @@ export default function UserStoryWriter({ saveAs = TOOL_ID, start = EMPTY }) {
             onNew={handleNew}
             footer={
               <div className={styles.actions}>
+                {importButton}
                 <Button
                   variant="quiet"
                   onClick={() =>
@@ -337,83 +398,85 @@ export default function UserStoryWriter({ saveAs = TOOL_ID, start = EMPTY }) {
           />
         }
         editor={
-          <Panel footer={<CountBar counts={countLabels(story)} />}>
-            <div ref={editorRef} className={styles.editor}>
-              <Fragment key={story.id}>
-                <div className={styles.top}>
-                  <div className={styles.title}>
-                    <TitleField
-                      autoFocus={story.id === copiedId}
-                      title={story.title}
-                      renamed={story.renamed}
-                      onRename={(title) =>
-                        editStory((item) => renameStory(item, title))
-                      }
-                    />
+          importPanel || (
+            <Panel footer={<CountBar counts={countLabels(story)} />}>
+              <div ref={editorRef} className={styles.editor}>
+                <Fragment key={story.id}>
+                  <div className={styles.top}>
+                    <div className={styles.title}>
+                      <TitleField
+                        autoFocus={story.id === copiedId}
+                        title={story.title}
+                        renamed={story.renamed}
+                        onRename={(title) =>
+                          editStory((item) => renameStory(item, title))
+                        }
+                      />
+                    </div>
+                    <div className={styles.actions}>
+                      <Button variant="quiet" onClick={handleCopy}>
+                        Copy as Markdown
+                      </Button>
+                      <Button
+                        variant="quiet"
+                        onClick={() =>
+                          handleDownload(
+                            'user-stories.csv',
+                            toCsv(CSV_COLUMNS, csvRows(data)),
+                            'text/csv;charset=utf-8',
+                          )
+                        }
+                      >
+                        Download CSV
+                      </Button>
+                    </div>
                   </div>
-                  <div className={styles.actions}>
-                    <Button variant="quiet" onClick={handleCopy}>
-                      Copy as Markdown
-                    </Button>
-                    <Button
-                      variant="quiet"
-                      onClick={() =>
-                        handleDownload(
-                          'user-stories.csv',
-                          toCsv(CSV_COLUMNS, csvRows(data)),
-                          'text/csv;charset=utf-8',
-                        )
-                      }
-                    >
-                      Download CSV
-                    </Button>
-                  </div>
-                </div>
-                <SentenceBuilder
-                  label="Story sentence"
-                  autoFocus={story.id === createdId}
-                  onChange={(part, text) =>
-                    editStory((item) => setPart(item, part, text))
-                  }
-                  segments={[
-                    'As a ',
-                    sentencePart('who', 'Who is this for?', ','),
-                    ' I want ',
-                    sentencePart('what', 'What do they want?', ','),
-                    ' so that ',
-                    sentencePart('why', 'Why does it matter?', '.'),
-                  ]}
-                />
-                <ChecksTable
-                  checks={story.checks}
-                  limit={CHECK_LIMIT}
-                  newId={newCheckId}
-                  onAdd={() => handleAddCheck()}
-                  onChange={(id, part, value) =>
-                    editStory((item) => updateCheck(item, id, part, value))
-                  }
-                  onDelete={handleDeleteCheck}
-                />
-                {next && (
-                  <Callout
-                    label="What is missing"
-                    kind={next.kind}
-                    message={next.message}
-                    action={next.action}
-                    onAction={() => handleNextStep(next)}
+                  <SentenceBuilder
+                    label="Story sentence"
+                    autoFocus={story.id === createdId}
+                    onChange={(part, text) =>
+                      editStory((item) => setPart(item, part, text))
+                    }
+                    segments={[
+                      'As a ',
+                      sentencePart('who', 'Who is this for?', ','),
+                      ' I want ',
+                      sentencePart('what', 'What do they want?', ','),
+                      ' so that ',
+                      sentencePart('why', 'Why does it matter?', '.'),
+                    ]}
                   />
-                )}
-              </Fragment>
-              <div className={styles.actions}>
-                <Button variant="quiet" onClick={handleDuplicate}>
-                  Duplicate story
-                </Button>
-                <Button variant="quiet" onClick={handleDeleteStory}>
-                  Delete story
-                </Button>
+                  <ChecksTable
+                    checks={story.checks}
+                    limit={CHECK_LIMIT}
+                    newId={newCheckId}
+                    onAdd={() => handleAddCheck()}
+                    onChange={(id, part, value) =>
+                      editStory((item) => updateCheck(item, id, part, value))
+                    }
+                    onDelete={handleDeleteCheck}
+                  />
+                  {next && (
+                    <Callout
+                      label="What is missing"
+                      kind={next.kind}
+                      message={next.message}
+                      action={next.action}
+                      onAction={() => handleNextStep(next)}
+                    />
+                  )}
+                </Fragment>
+                <div className={styles.actions}>
+                  <Button variant="quiet" onClick={handleDuplicate}>
+                    Duplicate story
+                  </Button>
+                  <Button variant="quiet" onClick={handleDeleteStory}>
+                    Delete story
+                  </Button>
+                </div>
               </div>
-            </div>
-          </Panel>
+            </Panel>
+          )
         }
       />
       {toast}

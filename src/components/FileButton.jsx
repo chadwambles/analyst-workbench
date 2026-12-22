@@ -1,23 +1,39 @@
 import { useRef } from 'react';
+import { decodeText } from '../lib/import.js';
 import Button from './Button.jsx';
 
-// A quiet button that asks for a file. onText gets the text in it, or null if
-// the browser could not read it.
-export default function FileButton({ accept, onText, children }) {
+async function readFile(file, limit) {
+  if (file.size > limit) return { status: 'large' };
+  try {
+    return { status: 'ok', text: decodeText(await file.arrayBuffer()) };
+  } catch {
+    return { status: 'failed' };
+  }
+}
+
+// A button that asks for a file. onRead gets { status }: ok (with text),
+// large (over limit, in bytes) or failed.
+export default function FileButton({
+  accept,
+  limit = Infinity,
+  variant = 'quiet',
+  onRead,
+  children,
+}) {
   const inputRef = useRef(null);
 
   async function handleChange(event) {
     const input = event.target;
     const [file] = input.files;
     if (!file) return;
-    const text = await file.text().catch(() => null);
+    const result = await readFile(file, limit);
     input.value = ''; // So the same file can be chosen again.
-    onText(text);
+    onRead(result);
   }
 
   return (
     <>
-      <Button variant="quiet" onClick={() => inputRef.current.click()}>
+      <Button variant={variant} onClick={() => inputRef.current.click()}>
         {children}
       </Button>
       <input

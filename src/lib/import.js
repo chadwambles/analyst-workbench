@@ -1,0 +1,181 @@
+// Reads files and pasted text back into a tool. Nothing here knows about any
+// one tool: each passes in its own columns and words.
+
+export const FILE_LIMIT = 1024 * 1024;
+
+// The text in a file. Some versions of Excel save accents in the older
+// Windows format, and some save UTF-16.
+export function decodeText(buffer) {
+  const bytes = new Uint8Array(buffer);
+  if (bytes[0] === 0xff && bytes[1] === 0xfe) {
+    return new TextDecoder('utf-16le').decode(bytes);
+  }
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  } catch {
+    return new TextDecoder('windows-1252').decode(bytes);
+  }
+}
+
+function splitCsv(text, separator) {
+  const rows = [];
+  let row = [];
+  let cell = '';
+  let quoted = false;
+  const endCell = () => {
+    row.push(cell);
+    cell = '';
+  };
+  const endRow = () => {
+    endCell();
+    rows.push(row);
+    row = [];
+  };
+  for (let i = 0; i < text.length; i += 1) {
+    const char = text[i];
+    if (quoted) {
+      if (char !== '"') cell += char;
+      else if (text[i + 1] === '"') {
+        cell += '"';
+        i += 1;
+      } else quoted = false;
+    } else if (char === '"' && cell === '') quoted = true;
+    else if (char === separator) endCell();
+    else if (char === '\n') endRow();
+    else cell += char;
+  }
+  if (cell !== '' || row.length > 0) endRow();
+  return rows;
+}
+
+const plain = (text) => text.trim().toLowerCase();
+
+// Takes off the apostrophe that toCsv puts in front of a possible formula.
+const withoutGuard = (text) => text.replace(/^'(?='*[=+\-@\t])/, '');
+
+// columns: the names to look for, in any order and letter case.
+// Returns { status: 'ok', rows: [{ number, values }] }, where number is the
+// row as a spreadsheet counts it, or { status: 'missing', missing: [names] }.
+export function readTable(text, { columns, required }) {
+  const lines = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+  const readings = [',', ';', '\t'].map((separator) => {
+    const [header = [], ...rows] = splitCsv(lines, separator);
+    const names = header.map(plain);
+    const places = columns.map((name) => [name, names.indexOf(name)]);
+    return { rows, places: places.filter(([, place]) => place !== -1) };
+  });
+  // The separator that finds the most columns is the one the file uses.
+  const best = readings.reduce((a, b) =>
+    b.places.length > a.places.length ? b : a,
+  );
+  const found = best.places.map(([name]) => name);
+  const missing = required.filter((name) => !found.includes(name));
+  if (missing.length > 0) return { status: 'missing', missing };
+
+  const rows = best.rows
+    .map((cells, index) => ({
+      number: index + 2,
+      values: Object.fromEntries(
+        best.places.map(([name, place]) => [
+          name,
+          withoutGuard(cells[place] ?? ''),
+        ]),
+      ),
+    }))
+    .filter(({ values }) =>
+      Object.values(values).some((value) => value.trim() !== ''),
+    );
+  return { status: 'ok', rows };
+}
+
+// Puts the rows of one item together. Rows with the same number belong
+// together wherever they are. Rows without one join the row before when all
+// the shared columns match.
+export function groupRows(rows, { numberColumn, sharedColumns }) {
+  const groups = [];
+  const byNumber = new Map();
+  let open = null;
+  for (const row of rows) {
+    const number = plain(row.values[numberColumn] ?? '');
+    let group;
+    if (number) {
+      group = byNumber.get(number);
+    } else if (
+      open &&
+      sharedColumns.every((name) => open[0].values[name] === row.values[name])
+    ) {
+      group = open;
+    }
+    if (group) group.push(row);
+    else {
+      group = [row];
+      groups.push(group);
+      if (number) byNumber.set(number, group);
+    }
+    open = number ? null : group;
+  }
+  return groups;
+}
+
+// The first text that is over its limit, in words, or null.
+// parts: [{ name, text, limit }]
+export function lengthProblem(parts) {
+  const long = parts.find(({ text, limit }) => text.length > limit);
+  return long
+    ? `${long.name} is ${long.text.length} characters. The most is ${long.limit}.`
+    : null;
+}
+
+const isHeading = (line) => /^\s{0,3}#{1,6}\s/.test(line);
+const isFence = (line) => /^\s*(```|~~~)/.test(line);
+const isText = (line) => line.trim() !== '';
+
+// AI agents put the work in a code block, with other text around it.
+function insideCodeBlocks(lines) {
+  const inside = [];
+  const outside = [];
+  let open = false;
+  for (const line of lines) {
+    if (isFence(line)) open = !open;
+    else (open ? inside : outside).push(line);
+  }
+  return inside.some(isHeading)
+    ? { lines: inside, leftOut: outside.some(isText) }
+    : { lines: lines.filter((line) => !isFence(line)), leftOut: false };
+}
+
+// Returns { sections: [{ heading, paragraphs, points }], leftOut }. A section
+// starts at each heading. leftOut is true when there was text outside them.
+// The text still has its Markdown marks. toPlainText takes them off.
+export function readMarkdown(text) {
+  const read = insideCodeBlocks(text.replace(/\r\n?/g, '\n').split('\n'));
+  const sections = [];
+  let { leftOut } = read;
+  let blocks = null; // The list that the last line went into.
+  const join = (line) => {
+    blocks[blocks.length - 1] += ` ${line.trim()}`;
+  };
+  for (const line of read.lines) {
+    const section = sections.at(-1);
+    const point = line.match(/^\s*[-*+]\s+(.*)$/);
+    if (isHeading(line)) {
+      const heading = line.replace(/^\s*#+\s+/, '').trim();
+      sections.push({ heading, paragraphs: [], points: [] });
+      blocks = null;
+    } else if (!isText(line)) blocks = null;
+    else if (!section) leftOut = true;
+    else if (point) {
+      blocks = section.points;
+      blocks.push(point[1].trim());
+    } else if (blocks) join(line);
+    else {
+      blocks = section.paragraphs;
+      blocks.push(line.trim());
+    }
+  }
+  return { sections, leftOut };
+}
+
+// Undoes toMarkdownText.
+export const toPlainText = (text) =>
+  text.trim().replace(/\\([!-/:-@[-`{-~])/g, '$1');

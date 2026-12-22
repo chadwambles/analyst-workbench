@@ -5,8 +5,9 @@ const BOM = '\uFEFF'; // Tells Excel the file is UTF-8, so accents survive.
 function csvCell(value) {
   let text = String(value ?? '').replace(/\r\n?/g, '\n');
   // A spreadsheet may run text that starts like this as a formula. Plain
-  // numbers such as -5 are safe.
-  const looksLikeFormula = /^[=+\-@\t]/.test(text);
+  // numbers such as -5 are safe. Text that already has an apostrophe there
+  // gets one more, so import.js can take off the right number.
+  const looksLikeFormula = /^'*[=+\-@\t]/.test(text);
   if (looksLikeFormula && !/^[+-]?\d+(\.\d+)?$/.test(text)) text = `'${text}`;
   return /[",\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
 }

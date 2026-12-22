@@ -6,12 +6,14 @@ import ChecksTable from '../components/ChecksTable.jsx';
 import CountBar from '../components/CountBar.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import FileButton from '../components/FileButton.jsx';
+import ImportPanel from '../components/ImportPanel.jsx';
 import ItemList from '../components/ItemList.jsx';
 import Notice from '../components/Notice.jsx';
 import Panel from '../components/Panel.jsx';
 import Pill from '../components/Pill.jsx';
 import SentenceBuilder from '../components/SentenceBuilder.jsx';
 import Toast from '../components/Toast.jsx';
+import { readTable } from '../lib/import.js';
 import { newId } from '../lib/ids.js';
 import styles from './ComponentsPage.module.css';
 
@@ -98,6 +100,57 @@ function SampleToast() {
   );
 }
 
+// A made-up tool, to show that the panel works for any of them.
+function readPlants(text) {
+  const { rows, missing } = readTable(text, {
+    columns: ['plant', 'pots'],
+    required: ['plant'],
+  });
+  if (missing) return { problem: 'There is no "plant" column.' };
+  return {
+    found: rows.map(({ values: { plant, pots } }) =>
+      plant
+        ? {
+            title: plant,
+            detail: `${pots} pots.`,
+            status: 'Watered',
+            ready: true,
+            value: plant,
+          }
+        : { title: 'No name', problem: 'It needs a name.' },
+    ),
+  };
+}
+
+function PlantImport() {
+  const [open, setOpen] = useState(false);
+  const [plants, setPlants] = useState([]);
+  if (!open) {
+    return (
+      <div>
+        <Button variant="quiet" onClick={() => setOpen(true)}>
+          Import plants
+        </Button>
+        <p>Plants: {plants.join(', ') || 'none'}</p>
+      </div>
+    );
+  }
+  return (
+    <ImportPanel
+      item="plant"
+      items="plants"
+      pasteHint="Two columns: plant, pots."
+      readFile={readPlants}
+      readText={readPlants}
+      onAdd={(added) => {
+        setPlants([...plants, ...added]);
+        setOpen(false);
+      }}
+      onCancel={() => setOpen(false)}
+    />
+  );
+}
+
 export default function ComponentsPage() {
   return (
     <main className={styles.page}>
@@ -153,11 +206,13 @@ export default function ComponentsPage() {
         onSelect={() => {}}
         onNew={() => {}}
         footer={
-          <FileButton accept=".txt" onText={() => {}}>
+          <FileButton accept=".txt" onRead={() => {}}>
             Choose a file
           </FileButton>
         }
       />
+
+      <PlantImport />
 
       <EmptyState
         heading="Empty state"

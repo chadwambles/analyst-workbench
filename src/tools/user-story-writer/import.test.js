@@ -1,0 +1,139 @@
+import { describe, expect, test } from 'vitest';
+import { toCsv } from '../../lib/export.js';
+import { storiesFromCsv, storiesFromText } from './import.js';
+import { CSV_COLUMNS, csvRows, toMarkdown } from './logic.js';
+import sample from './sample.json';
+
+// Everything the visitor wrote, without ids and dates.
+const words = ({ title, who, what, why, checks }) => ({
+  title,
+  who,
+  what,
+  why,
+  checks: checks.map(({ kind, given, when, then }) => ({
+    kind,
+    given,
+    when,
+    then,
+  })),
+});
+const values = ({ found }) => found.map(({ value }) => words(value));
+
+const HEADER = 'story,who,what,why,kind,given,when,then,story number';
+const csv = (...rows) => storiesFromCsv([HEADER, ...rows].join('\n'));
+
+describe('stories from CSV', () => {
+  test('AC-24: every sample story comes back as it was, even twice', () => {
+    const stories = [...sample.stories, ...sample.stories];
+    const result = storiesFromCsv(toCsv(CSV_COLUMNS, csvRows({ stories })));
+    expect(values(result)).toEqual(stories.map(words));
+  });
+
+  test('without story numbers, matching neighbors are one story', () => {
+    const { found } = storiesFromCsv(
+      'story,kind,given\nA,allow,x\nA,EDGE,y\nB,It refuses,z\n',
+    );
+    expect(
+      found.map(({ value }) => value.checks.map(({ kind }) => kind)),
+    ).toEqual([['allow', 'edge'], ['refuse']]);
+  });
+
+  test('a row with empty check columns is a story with no checks', () => {
+    const [{ value, detail, status }] = csv('A,who,what,why,,,,,1').found;
+    expect(value.checks).toEqual([]);
+    expect([detail, status]).toEqual(['0 checks.', 'No checks yet']);
+  });
+
+  test('the preview counts checks that are not finished', () => {
+    expect(csv('A,a,b,c,allow,x,,,1').found[0].detail).toBe(
+      '1 check, 1 not finished.',
+    );
+  });
+
+  test('AC-28: names the missing columns', () => {
+    expect(storiesFromCsv('story,who\nA,b').problem).toContain('no "kind"');
+    expect(storiesFromCsv(`${HEADER}\n`).problem).toContain('no stories');
+  });
+
+  test.each([
+    ['AC-29: a long title', `${'x'.repeat(81)},,,,,,,,1`, 'The title is 81'],
+    ['a long who', `A,${'x'.repeat(121)},,,,,,,1`, '"Who" is 121'],
+    ['a long cell', `A,,,,edge,,,${'x'.repeat(241)},1`, '"Then" in check 1'],
+    ['an unknown kind', 'A,,,,maybe,x,,,1', 'Row 2 has the kind "maybe"'],
+    ['no kind', 'A,,,,,x,,,1', 'Row 2 has no kind'],
+  ])('%s leaves out that story only', (_, row, reason) => {
+    const { found } = csv(row, 'Good,,,,allow,x,,,2');
+    expect(found[0].problem).toContain(reason);
+    expect(found[0].value).toBeUndefined();
+    expect(found[1].value.title).toBe('Good');
+  });
+
+  test('two stories with one number are refused, not mixed', () => {
+    const { found } = csv('A,,,,allow,x,,,1', 'B,,,,allow,x,,,1');
+    expect(found).toHaveLength(1);
+    expect(found[0].problem).toContain('Rows 2 and 3');
+  });
+
+  test('an imported title counts as renamed, except the default', () => {
+    const renamed = csv('Mine,,w,,,,,,1', 'Untitled story,,w,,,,,,2').found.map(
+      ({ value }) => value.renamed,
+    );
+    expect(renamed).toEqual([true, false]);
+  });
+});
+
+describe('stories from text', () => {
+  test('AC-25: a copied story comes back, without unfinished checks', () => {
+    const done = sample.stories.filter(
+      ({ who, what, why }) => who.trim() && what.trim() && why.trim(),
+    );
+    expect(done.length).toBeGreaterThan(5);
+    const wanted = done.map(words).map((story) => ({
+      ...story,
+      checks: story.checks.filter((c) => c.given && c.when && c.then),
+    }));
+    expect(values(storiesFromText(done.map(toMarkdown).join('\n')))).toEqual(
+      wanted,
+    );
+  });
+
+  test('prompts in brackets are gaps, and "As an" is accepted', () => {
+    const { found } = storiesFromText(
+      '# T\nAs an owner, I want (what do they want?), so that \\*it\\* works.',
+    );
+    expect(found[0].value).toMatchObject({
+      who: 'owner',
+      what: '',
+      why: '*it* works',
+    });
+  });
+
+  test('a code block with other text around it', () => {
+    const result = storiesFromText(
+      'Sure:\n```\n## T\nAs a a, I want b, so that c.\n```\nReady',
+    );
+    expect(result.found).toHaveLength(1);
+    expect(result.leftOut).toBe(true);
+  });
+
+  test('says what it could not read', () => {
+    const { found } = storiesFromText(
+      [
+        '## No sentence',
+        '## Bad check',
+        'As a a, I want b, so that c.',
+        '- It works',
+        '## Extra',
+        'As a a, I want b, so that c.',
+        '',
+        'More words',
+      ].join('\n'),
+    );
+    expect(found.map(({ problem }) => problem)).toEqual([
+      expect.stringContaining('It needs a sentence'),
+      expect.stringContaining('"It works"'),
+      expect.stringContaining('"More words"'),
+    ]);
+    expect(storiesFromText('hello').problem).toContain('No stories');
+  });
+});
