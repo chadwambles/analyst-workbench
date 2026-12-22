@@ -25,7 +25,7 @@ How to use this with Claude Code: start a session, say "Do step 3 from PLAN.md",
 | 1.4 ✅ | Three-column layout with the smaller-screen behavior from `DESIGN.md` | Correct at 1280, 900 and 390px wide. No sideways scroll |
 | 1.5 ✅ | `lib/storage.js` with tests: save, load, failure handling, key format | Tests pass, including the "storage blocked" case |
 | 1.6 ✅ | `lib/export.js` with tests: Markdown, CSV (commas, quotes, line breaks), file download, clipboard | Tests pass. A CSV with awkward text opens correctly in Excel |
-| 1.7 | Home page: what the site is, the nine tools, the privacy line | A first-time visitor can tell what this is in ten seconds |
+| 1.7 ✅ | Home page: what the site is, the nine tools, the privacy line | A first-time visitor can tell what this is in ten seconds |
 
 ## Milestone 2: user story writer
 
