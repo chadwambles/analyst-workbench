@@ -40,11 +40,11 @@ Run `node .claude/skills/add-tool/create.js $ARGUMENTS`. It never writes over a 
 
 Text to replace is marked `TO WRITE`. A test fails if any is left when the tool is shown to visitors.
 
-Run `npm run check` and `npm run e2e`. Nothing on the site should have changed. Commit, push the branch, and ask before merging.
+Run `npm run check` and `npm run e2e`. Nothing on the site should have changed. Have the `reviewer` agent read the change, as `CLAUDE.md` says. Then commit, push the branch, and ask before merging.
 
 ## 4. The steps after that
 
-One at a time. Each has its own short plan, approval, branch, commit and preview link.
+One at a time. Each has its own short plan, approval, branch, commit and preview link. Before each commit, the `reviewer` agent reads the change, as `CLAUDE.md` says.
 
 | Step | Done when |
 |---|---|

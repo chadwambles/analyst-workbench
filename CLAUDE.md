@@ -75,6 +75,7 @@ A tool's `SKILL.md` is site content, not a skill for this project, so it stays o
 - One step from `PLAN.md` at a time. One commit per working step, with a message that says what changed.
 - When a spec is unclear or seems wrong, ask. Do not guess and do not change the spec.
 - After building anything visible, open it in the browser, look at it at 1280px and 390px wide, and compare it with `DESIGN.md`.
+- Before committing a step, once the checks pass, have the `reviewer` agent read the change. Save the diff to a file outside the project, with new files included, and give it that path, the step and the spec. Check each finding, fix the real ones, run the checks again after any fix, and tell the product owner what it found and what was left.
 
 ## Done checklist
 
