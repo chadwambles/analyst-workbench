@@ -1331,3 +1331,69 @@ test('a press on a half-hidden Delete still works', async ({ page }) => {
   await page.mouse.click(x + 12, y + height / 2);
   await expect(page.getByRole('table')).toHaveCount(0);
 });
+
+test('AC-19: a line break, a comma and a quote stay in one CSV cell', async ({
+  page,
+}) => {
+  await titleField(page).fill('Mine');
+  await addCheck(page, 'It allows', ['here', 'b', 'c']);
+  await showList(page);
+  // Fields turn line breaks into spaces, so it comes in with a backup.
+  const backup = await download(page, 'Download backup');
+  await restoreFile(page, backup.text.replace('"here"', '"a, \\"b\\"\\nc"'));
+  await press(page, 'Replace my stories');
+  await expect(page.getByRole('status')).toContainText('Backup restored.');
+  await openSelected(page);
+  await expect(cell(page, 'Given', 1)).toHaveValue('a, "b"\nc');
+  const { text } = await download(page, 'Download CSV');
+  expect(text).toContain('\r\nMine,,,,It allows,"a, ""b""\nc",b,c,');
+});
+
+test('AC-23: opening a story from the list never makes the page scroll sideways', async ({
+  page,
+}) => {
+  await titleField(page).fill('Mine');
+  await fillSentence(page);
+  await addCheck(page, 'It allows', ['some words '.repeat(8), 'b', 'c']);
+  await addCheck(page, 'It refuses');
+  await newStory(page, 'Second');
+  await showList(page);
+  await story(page, 'Mine').click();
+  await expect(rows(page)).toHaveCount(2);
+
+  const result = await page.evaluate(() => {
+    const box = document.querySelector('table').parentElement;
+    window.scrollTo(500, 0);
+    box.scrollLeft = 500;
+    return { page: window.scrollX, table: box.scrollLeft };
+  });
+  expect(result.page).toBe(0);
+  if (isPhone(page)) expect(result.table).toBeGreaterThan(0);
+});
+
+test('writing, exporting and restoring sends nothing to outside hosts', async ({
+  page,
+  context,
+  baseURL,
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  const hosts = new Set();
+  context.on('request', (request) => {
+    const { protocol, host } = new URL(request.url());
+    if (protocol.startsWith('http')) hosts.add(host);
+  });
+  await page.reload({ waitUntil: 'networkidle' });
+  await openSelected(page);
+  await fillSentence(page);
+  await addCheck(page, 'It allows');
+  await press(page, 'Copy as Markdown');
+  await expect(page.getByRole('status')).toContainText('Copied.');
+  await download(page, 'Download CSV');
+  await showList(page);
+  const { text } = await download(page, 'Download backup');
+  await restoreFile(page, text);
+  await press(page, 'Replace my stories');
+  await expect(page.getByRole('status')).toContainText('Backup restored.');
+  await page.waitForLoadState('networkidle');
+  expect([...hosts]).toEqual([new URL(baseURL).host]);
+});
