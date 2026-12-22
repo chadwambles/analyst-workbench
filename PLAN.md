@@ -44,7 +44,7 @@ Spec: `specs/user-story-writer.md`. Approved, with its open questions answered.
 | 2.9 ✅ | Empty state, and the under-700px flow | AC-23 passes. The empty state matches the spec |
 | 2.10 ✅ | Keyboard pass and focus rings | AC-22 passes |
 | 2.11 ✅ | Browser test file covering every acceptance criterion | `npm run e2e` passes. Each AC number appears in a test name |
-| 2.12 | Screenshot check at 1280 and 390px against board D | Differences are listed and either fixed or accepted |
+| 2.12 ✅ | Screenshot check at 1280 and 390px against board D | Differences are listed and either fixed or accepted |
 
 ## Milestone 3: ready for other people
 

@@ -107,7 +107,7 @@ Build each once in `src/components/` and reuse it.
 |---|---|
 | `Button` | Variants: primary (accent), quiet (ground, for white panels), white (for the page background), highlight (on dark). Pill shape. At least 36px tall, 44px under 700px. Hover: primary turns `--accent-strong`, quiet and white turn `--line`, highlight turns `--ink-inverse` |
 | `Pill` | Variants: allow, refuse, edge. Text always present |
-| `Panel` | White, `--radius-panel`. Optional footer. `compact` uses 8px padding, for lists |
+| `Panel` | White, `--radius-panel`. Optional footer. `compact` uses 8px padding, for lists, and its footer is white so quiet buttons show |
 | `Header` | Product name (links home), the "Tools" menu button below 1100px, and the privacy line in `--allow-bg` and `--allow-ink`. Lives in `src/app/` |
 | `ToolList` | Left rail. Current tool is accent with white text. Hover is `--ground`. A tool that is not ready is plain text with "Coming soon" under it in `--ink-3`, 13px. Links are at least 36px tall, 44px under 700px |
 | `Workspace` | The items and editor columns, with the back button under 700px. Leave out the items for a tool with one thing to edit |

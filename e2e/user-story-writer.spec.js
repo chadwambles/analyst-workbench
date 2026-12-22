@@ -1397,3 +1397,12 @@ test('writing, exporting and restoring sends nothing to outside hosts', async ({
   await page.waitForLoadState('networkidle');
   expect([...hosts]).toEqual([new URL(baseURL).host]);
 });
+
+test('the kind is level with the first line of its cells', async ({ page }) => {
+  await addCheck(page, 'It allows');
+  const pill = await kind(page, 1).boundingBox();
+  // One line of text, so its middle is the middle of the line.
+  const text = await cell(page, 'Given', 1).boundingBox();
+  const middle = ({ y, height }) => y + height / 2;
+  expect(Math.abs(middle(pill) - middle(text))).toBeLessThanOrEqual(1);
+});

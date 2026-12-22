@@ -20,10 +20,16 @@
   padding: var(--space-2);
 }
 
-.footer {
+.footer,
+.compactFooter {
   padding: var(--space-3) var(--space-5);
   background: var(--panel-quiet);
   border-top: 1px solid var(--line);
   border-radius: 0 0 var(--radius-panel) var(--radius-panel);
   font-size: 13px;
+}
+
+/* Holds buttons, and quiet ones only show on white. */
+.compactFooter {
+  background: var(--panel);
 }

@@ -6,7 +6,11 @@ export default function Panel({ children, footer, compact = false }) {
       <div className={compact ? styles.compactBody : styles.body}>
         {children}
       </div>
-      {footer && <div className={styles.footer}>{footer}</div>}
+      {footer && (
+        <div className={compact ? styles.compactFooter : styles.footer}>
+          {footer}
+        </div>
+      )}
     </div>
   );
 }

@@ -96,4 +96,9 @@
   .select {
     min-height: 36px;
   }
+
+  /* Keeps the words level with the cells, now that the pill is taller. */
+  .table .kind {
+    margin-top: calc(-1 * var(--space-1));
+  }
 }
