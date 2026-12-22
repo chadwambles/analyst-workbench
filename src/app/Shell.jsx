@@ -3,17 +3,24 @@ import { Outlet, useLocation } from 'react-router';
 import ToolList from '../components/ToolList.jsx';
 import { tools } from '../tools/registry.js';
 import Header from './Header.jsx';
+import { findMeta } from './meta.js';
 import { pages } from './pages.js';
 import styles from './Shell.module.css';
 
 const MENU_ID = 'tool-menu';
 
 export default function Shell() {
-  const { key } = useLocation();
+  const { key, pathname } = useLocation();
   // Holds the visit the menu was opened on, so choosing a tool closes it.
   const [openedOn, setOpenedOn] = useState(null);
   const menuOpen = openedOn === key;
   const menuButtonRef = useRef(null);
+
+  // A page that isn't in the list, such as "Page not found", sets its own.
+  useEffect(() => {
+    const page = findMeta(pathname);
+    if (page) document.title = page.title;
+  }, [pathname]);
 
   useEffect(() => {
     if (!menuOpen) return undefined;

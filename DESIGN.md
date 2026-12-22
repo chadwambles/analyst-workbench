@@ -125,6 +125,11 @@ Build each once in `src/components/` and reuse it.
 | `GuidePage` | A tool's guide on one white panel, at most `60ch` wide, 16px text, with a link back to the tool above and below. Shows the tool's `guide.md`: headings, paragraphs, lists, bold and links. Ends with "When you can't use the site" and one "Download a blank template" link, same wording on every tool |
 | `EmptyState` | A white panel with a heading, what the tool does in two sentences (at most `60ch` wide), a primary button to start, and a quiet one to restore a backup |
 
+## Icon and share image
+
+- The icon is a white workbench on an `--accent` square, drawn so its legs and crossbar also read as an "A". It lives in `public/icon.svg`, with PNG copies for browsers and phones that need them.
+- The share image is `public/share.png`, 1200 by 630, one for every page: the icon and name, one line on what the site is, and the library book story with its three checks on a white panel. It uses the site's own fonts and colors.
+
 ## Wording in the interface
 
 - Sentence case everywhere. No all caps.

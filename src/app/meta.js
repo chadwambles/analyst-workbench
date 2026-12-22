@@ -1,0 +1,45 @@
+// The title and description of every public page. The build also writes them
+// into a file for each page, because sites that preview links don't run it.
+
+export const SITE = 'Analyst Workbench';
+export const ADDRESS = 'https://www.analystworkbench.app';
+
+const titled = (name) => `${name} | ${SITE}`;
+
+export const NOT_FOUND_TITLE = titled('Page not found');
+
+export const pageMeta = [
+  {
+    path: '/',
+    title: `${SITE}: tools for analysts and product owners`,
+    description:
+      'Small, separate tools for the documents and checks you produce every week. Free, no account, and your work stays on your device.',
+  },
+  {
+    path: '/tools/user-story-writer',
+    title: titled('User story writer'),
+    description:
+      'Write user stories with Given, When, Then checks, and see what each one is missing. No account, nothing uploaded.',
+  },
+  {
+    path: '/tools/user-story-writer/guide',
+    title: titled('Why every story needs a check that refuses'),
+    description:
+      'A two-minute read on finding the case your user story should turn away, before the demo finds it for you.',
+  },
+  {
+    path: '/guides',
+    title: titled('Guides'),
+    description: 'Short reads on doing analyst work well. Two minutes each.',
+  },
+  {
+    path: '/templates',
+    title: titled('Templates'),
+    description:
+      "Blank templates for analysts and product owners, for when you can't use the site.",
+  },
+];
+
+// Also finds a page when its address ends with a slash.
+export const findMeta = (path) =>
+  pageMeta.find((page) => page.path === (path.replace(/\/+$/, '') || '/'));
