@@ -6,7 +6,14 @@
   font-size: 13px;
   font-weight: 600;
   line-height: 1.45;
+  text-decoration: none;
   cursor: pointer;
+}
+
+/* A link sits in the middle of its own height, as a button does. */
+a.button {
+  display: inline-flex;
+  align-items: center;
 }
 
 .primary {

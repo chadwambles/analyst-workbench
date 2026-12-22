@@ -10,7 +10,7 @@ test('every public page has a title and description of its own', () => {
   const toolPages = tools
     .filter((tool) => tool.available)
     .map(toolPath)
-    .flatMap((path) => [path, `${path}/guide`]);
+    .flatMap((path) => [path, `${path}/guide`, `${path}/sample`]);
   expect(pageMeta.map(({ path }) => path)).toEqual([
     '/',
     ...toolPages,

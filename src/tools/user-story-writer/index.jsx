@@ -10,6 +10,7 @@ import ImportPanel from '../../components/ImportPanel.jsx';
 import ItemList from '../../components/ItemList.jsx';
 import Notice from '../../components/Notice.jsx';
 import Panel from '../../components/Panel.jsx';
+import SampleNote from '../../components/SampleNote.jsx';
 import SentenceBuilder from '../../components/SentenceBuilder.jsx';
 import Toast from '../../components/Toast.jsx';
 import Workspace from '../../components/Workspace.jsx';
@@ -58,13 +59,15 @@ import TitleField from './TitleField.jsx';
 
 const TOOL_ID = 'user-story-writer';
 const TOOL_NAME = 'User story writer';
-const GUIDE = '/tools/user-story-writer/guide';
+const HOME = '/tools/user-story-writer';
+const GUIDE = `${HOME}/guide`;
+const SAMPLE = `${HOME}/sample`;
 const now = () => new Date().toISOString();
 
-// saveAs and start are only for the page with sample stories.
-export default function UserStoryWriter({ saveAs = TOOL_ID, start = EMPTY }) {
+// saveAs and samples are only for the page with sample stories.
+export default function UserStoryWriter({ saveAs = TOOL_ID, samples }) {
   const work = useSavedWork(saveAs, {
-    empty: start,
+    empty: samples ?? EMPTY,
     isValid: isSavedWork,
     isSame: isSameWork,
   });
@@ -266,8 +269,9 @@ export default function UserStoryWriter({ saveAs = TOOL_ID, start = EMPTY }) {
     />
   );
 
-  const notice = (work.problem || ask) && (
+  const notice = (samples || work.problem || ask) && (
     <>
+      {samples && <SampleNote items="stories" own={HOME} />}
       {work.problem && <SaveNotice work={work} />}
       {ask?.backup && (
         <Notice
@@ -345,6 +349,25 @@ export default function UserStoryWriter({ saveAs = TOOL_ID, start = EMPTY }) {
                 text="Fill in who, what and why, then add checks for what should be allowed, what should be refused, and where the line sits. The tool shows what is still missing until the story is ready."
               >
                 <Button onClick={handleNew}>Write your first story</Button>
+                {samples ? (
+                  <Button
+                    variant="quiet"
+                    onClick={() => {
+                      setUndoable(null);
+                      work.update(() => samples);
+                    }}
+                  >
+                    Bring back the sample stories
+                  </Button>
+                ) : (
+                  <Button
+                    variant="quiet"
+                    to={SAMPLE}
+                    onClick={() => window.scrollTo(0, 0)}
+                  >
+                    See it with sample stories
+                  </Button>
+                )}
                 {importButton}
                 {restoreButton}
               </EmptyState>

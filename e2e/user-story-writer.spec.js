@@ -1304,6 +1304,7 @@ test('Tab reaches everything on the first screen and in a message', async ({
     'Download the saved file',
     'Start again',
     'Write your first story',
+    'See it with sample stories',
     'Import stories',
     'Restore backup',
     AGENT_ROW,
@@ -1432,7 +1433,29 @@ test('the kind is level with the first line of its cells', async ({ page }) => {
   expect(Math.abs(middle(pill) - middle(text))).toBeLessThanOrEqual(1);
 });
 
-test('the sample page opens full, keeps edits, and leaves your stories alone', async ({
+const NOTE = 'These are sample stories. Change anything you like.';
+
+test('AC-39: the first screen opens the tool with 12 sample stories', async ({
+  page,
+}) => {
+  await press(page, 'Delete story');
+  await expect(firstButton(page)).toBeVisible();
+  await page.getByRole('link', { name: 'See it with sample stories' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(`${TOOL}/sample`);
+  await expect(page.getByText(NOTE)).toBeInViewport();
+  const stories = list(page).getByRole('button');
+  await expect(stories).toHaveCount(12);
+  const ready = await stories.filter({ hasText: /Ready$/ }).count();
+  expect(ready).toBeGreaterThan(0);
+  expect(ready).toBeLessThan(12);
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
+});
+
+test('AC-40, AC-41: samples keep their edits and leave my own stories alone', async ({
   page,
 }) => {
   await titleField(page).fill('My own');
@@ -1440,12 +1463,37 @@ test('the sample page opens full, keeps edits, and leaves your stories alone', a
   const mine = await savedText(page);
 
   await page.goto(`${TOOL}/sample`);
-  await expect(list(page).getByRole('button')).toHaveCount(12);
   await openSelected(page);
   await titleField(page).fill('Changed sample');
   await page.reload();
   await expect(titleField(page)).toHaveValue('Changed sample');
+  await press(page, 'Delete story');
+  await showList(page);
+  await expect(list(page).getByRole('button')).toHaveCount(11);
   expect(await savedText(page)).toBe(mine);
+
+  await page.getByRole('link', { name: 'Go to your own stories' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(TOOL);
+  await expect(page.getByText(NOTE)).toHaveCount(0);
+  await showList(page);
+  expect(await titles(page)).toEqual(['My own']);
+});
+
+test('deleted samples can be brought back', async ({ page }) => {
+  await page.goto(`${TOOL}/sample`);
+  for (let left = 12; left > 0; left -= 1) {
+    await openSelected(page);
+    await press(page, 'Delete story');
+    if (left > 1) {
+      await showList(page);
+      await expect(list(page).getByRole('button')).toHaveCount(left - 1);
+    }
+  }
+  await press(page, 'Bring back the sample stories');
+  await showList(page);
+  await expect(list(page).getByRole('button')).toHaveCount(12);
+  await expect(undo(page)).toHaveCount(0);
 });
 
 const importPanel = (page) =>

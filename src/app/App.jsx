@@ -13,6 +13,8 @@ const toolPages = {
 };
 
 const StoryGuide = lazy(() => import('../tools/user-story-writer/Guide.jsx'));
+// The story writer, opened with sample stories in it.
+const StorySample = lazy(() => import('../tools/user-story-writer/Sample.jsx'));
 
 const GuidesPage = lazy(() => import('./GuidesPage.jsx'));
 const TemplatesPage = lazy(() => import('./TemplatesPage.jsx'));
@@ -27,11 +29,6 @@ const ComponentsPage = import.meta.env.SHOW_TEST_PAGES
 
 const LayoutPage = import.meta.env.SHOW_TEST_PAGES
   ? lazy(() => import('./LayoutPage.jsx'))
-  : null;
-
-// The story writer, opened with sample stories in it.
-const StorySample = import.meta.env.SHOW_TEST_PAGES
-  ? lazy(() => import('../tools/user-story-writer/Sample.jsx'))
   : null;
 
 function ToolPage({ tool }) {
@@ -60,12 +57,10 @@ export default function App() {
             path="/tools/user-story-writer/guide"
             element={<StoryGuide />}
           />
-          {StorySample && (
-            <Route
-              path="/tools/user-story-writer/sample"
-              element={<StorySample />}
-            />
-          )}
+          <Route
+            path="/tools/user-story-writer/sample"
+            element={<StorySample />}
+          />
           {LayoutPage && <Route path="/layout" element={<LayoutPage />} />}
           <Route path="*" element={<NotFoundPage />} />
         </Route>

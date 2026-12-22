@@ -1,7 +1,7 @@
 # Spec: User story writer
 
 Tool id: `user-story-writer`
-Status: approved 2026-12-21. Import, and agent instructions and skill, added 2026-12-22
+Status: approved 2026-12-21. Import, agent instructions and skill, and sample stories, added 2026-12-22
 
 ## Purpose
 
@@ -104,6 +104,13 @@ Every change is saved within half a second. If saving fails, the tool says so in
 
 "Add a check" under the table adds an empty check at the end. Its kind is the first one the story does not have yet, in the order allow, refuse, edge. Once the story has all three, a new check is allow.
 
+### R11. Sample stories
+
+- A "See it with sample stories" button on the empty state opens `/tools/user-story-writer/sample`: the same tool with 12 invented stories, some ready and some with something missing.
+- A line at the top of that page says "These are sample stories. Change anything you like. Your own stories are kept separately.", with a "Go to your own stories" button.
+- The samples are saved under a key of their own. Nothing done there changes the visitor's stories.
+- Changes to the samples are kept after a refresh. If every sample is deleted, "Bring back the sample stories" puts all 12 back.
+
 ## Import
 
 ### R9. Import
@@ -165,7 +172,7 @@ Incomplete checks are left out of Markdown and marked "incomplete" in the CSV st
 
 Three columns as in `DESIGN.md`: tool list, "Your stories" with a New story button, and the editor.
 
-- **Empty state:** when there are no stories, the middle and right columns are replaced by one panel: what the tool does in two sentences, and a "Write your first story" button.
+- **Empty state:** when there are no stories, the middle and right columns are replaced by one panel: what the tool does in two sentences, a "Write your first story" button, and a "See it with sample stories" button.
 - **Editor:** title, export buttons, the sentence builder, the checks table, the callout, the count bar.
 - **Under 700px:** the stories list is the first screen. Opening a story shows the editor with a back button. The phone's own back button also returns to the list, and going back again leaves the tool. A refresh keeps the story open, and a new visit starts at the list.
 
@@ -230,6 +237,12 @@ Three columns as in `DESIGN.md`: tool list, "Your stories" with a New story butt
 - **AC-37 (refuses)** Given a `SKILL.md` whose name is over 64 characters or not lowercase letters, numbers and hyphens, or whose description is empty or over 200 characters, when the tests run, then they fail.
 - **AC-38 (edge)** Given the copied instructions and the downloaded skill, when I compare them, then the only difference is the settings block.
 
+### Sample stories (step 3.8)
+
+- **AC-39 (allows)** Given no stories, when I choose "See it with sample stories", then the tool opens with 12 sample stories, some "Ready" and some not.
+- **AC-40 (refuses)** Given I have stories of my own, when I change or delete a sample story, then my own stories are unchanged.
+- **AC-41 (allows)** Given the page with samples is open, when I choose "Go to your own stories", then I see my own stories as I left them.
+
 ## Out of scope
 
 - Sending stories to another tool, or importing another tool's files
@@ -247,4 +260,5 @@ Three columns as in `DESIGN.md`: tool list, "Your stories" with a New story butt
 | Is 8 seconds the right length for Undo? | Yes. Adjust it later if it feels short in use |
 | Should "Copy as Markdown" offer a second layout (a table)? | Not yet. One layout, as described under Exports |
 | Can stories be imported? | Yes, from CSV or pasted text. Import adds and never replaces. Decided 2026-12-22 |
+| Can visitors try it with sample stories? | Yes, on a page of its own, so samples never mix with their work. Decided 2026-12-22 |
 | Can people use this with their own agent? | Yes. Instructions to copy, or a skill to download. No AI on the site. Decided 2026-12-22 |

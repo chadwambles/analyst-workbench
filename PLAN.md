@@ -59,6 +59,7 @@ Spec: `specs/user-story-writer.md`. Approved, with its open questions answered.
 | 3.5 ✅ | Buy the domain and point it at Vercel | The site loads on the real address over HTTPS |
 | 3.6 ✅ | Full done checklist on the live site | Every box ticked. Not tested on a Mac: unzipping the skill and opening the template |
 | 3.7 ✅ | Write the first project skill, `/add-tool`, from what building this tool involved | Running it on a new tool id creates the right files, including a starter `SKILL.md` and import settings |
+| 3.8 ✅ | Sample stories on the live site, on a page of their own | AC-39 to AC-41 pass. The page works on the live site |
 
 ## Milestone 4: test case generator
 
@@ -77,7 +78,7 @@ Spec: `specs/test-case-generator.md`. Approved, with its open questions answered
 | 4.9 | Agent instructions and skill | AC-40 to AC-46 pass. Test cases from a real agent import with no edits |
 | 4.10 | Empty state, phone flow, keyboard, and a look at 1280 and 390px | AC-47 and AC-48 pass. The screen matches `DESIGN.md` |
 | 4.11 | The guide and the blank template | The template opens in Excel, and a filled-in copy imports |
-| 4.12 | Show it to visitors | The done checklist passes on the live site |
+| 4.12 | Show it to visitors, with a page of sample test sets | The done checklist passes on the live site |
 
 ## After the first tool
 

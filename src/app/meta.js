@@ -28,6 +28,12 @@ export const pageMeta = [
       'A two-minute read on finding the case your user story should turn away, before the demo finds it for you.',
   },
   {
+    path: '/tools/user-story-writer/sample',
+    title: titled('User story writer with sample stories'),
+    description:
+      'Try the user story writer with 12 sample stories already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
     path: '/guides',
     title: titled('Guides'),
     description: 'Short reads on doing analyst work well. Two minutes each.',

@@ -105,7 +105,7 @@ Build each once in `src/components/` and reuse it.
 
 | Component | Notes |
 |---|---|
-| `Button` | Variants: primary (accent), quiet (ground, for white panels), white (for the page background), highlight (on dark). Pill shape. At least 36px tall, 44px under 700px. Hover: primary turns `--accent-strong`, quiet and white turn `--line`, highlight turns `--ink-inverse` |
+| `Button` | Variants: primary (accent), quiet (ground, for white panels), white (for the page background), highlight (on dark). Pill shape. At least 36px tall, 44px under 700px. Hover: primary turns `--accent-strong`, quiet and white turn `--line`, highlight turns `--ink-inverse`. One that goes to another page is a real link that looks the same |
 | `Pill` | Variants: allow, refuse, edge. Text always present |
 | `Panel` | White, `--radius-panel`. Optional footer. `compact` uses 8px padding, for lists, and its footer is white so quiet buttons show |
 | `Header` | Product name (links home), the "Tools" menu button below 1100px, links to Guides and Templates (from 700px up, the current one on `--panel`), and the privacy line in `--allow-bg` and `--allow-ink`. Lives in `src/app/` |
@@ -118,6 +118,7 @@ Build each once in `src/components/` and reuse it.
 | `FileButton` | A `Button`, quiet unless told otherwise, that asks for a file and hands over the text in it. Can refuse files over a size |
 | `Notice` | Something went wrong, or a question before work is replaced, in plain words, above the items and editor. `--refuse-bg` and `--refuse-ink`, `--radius-item`, with white buttons that say what to do about it. When it answers something the visitor just did, it takes focus and scrolls into view. Under 700px they stack |
 | `Toast` | A small bar at the bottom center of the screen that says what just happened, with one highlight button when there is something to undo. `--ink` and `--ink-inverse`, `--radius-item`. It goes away after 8 seconds, and waits while the pointer or keyboard focus is on it. A short message such as "Copied." stacks above an Undo and never replaces it. Ctrl+Z or Cmd+Z presses the button, except while typing in a field |
+| `SampleNote` | Above a tool filled with samples. Says so, and has a white button to the visitor's own work. `--allow-bg` and `--allow-ink`, `--radius-item`. Under 700px they stack |
 | `Callout` | Dark panel (`--ink`, `--radius-item`), used for the one thing still missing. A `Pill` when it is about a kind of check, one sentence, and a highlight button that starts it. Under 700px they stack |
 | `CountBar` | Editor footer with counts, numbers in weight 600, and one "Read the guide" link. A tool has no link until its guide is written |
 | `ImportPanel` | File picker or paste box, then a preview list and one primary button with the count. What cannot be added is listed first, with the reason. Takes the editor's place while open. The tool gives it the columns, the text format and the words |

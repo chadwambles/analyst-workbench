@@ -64,11 +64,11 @@ One at a time. Each has its own short plan, approval, branch, commit and preview
 
 A tool with one thing to edit leaves out the items column. Use the shared parts in `src/components/` and `src/lib/` before making anything new.
 
-**To show it to visitors**, change all of these together: `available` in `src/tools/registry.js`, `toolPages` and the guide's route in `src/app/App.jsx`, `src/tools/resources.js`, `src/app/meta.js`, and the lines on the home page and in the tests that say which tools are ready. Tests fail if one is forgotten.
+**To show it to visitors**, change all of these together: `available` in `src/tools/registry.js`, `toolPages` and the routes for the guide and the sample page in `src/app/App.jsx`, `src/tools/resources.js`, `src/app/meta.js`, and the lines on the home page and in the tests that say which tools are ready. Tests fail if one is forgotten.
 
 ## What we learned from the first tool
 
-- **Previews open already filled.** Add a sample page with about a dozen invented items, in every status. Give that link, never an empty tool or a file to load. It exists on previews only.
+- **Previews open already filled.** Add a sample page with about a dozen invented items, in every status. Give that link, never an empty tool or a file to load. Once the tool is public, its first screen links to it, and `SampleNote` sits at the top.
 - **Invent the sample data.** Nothing from the user's screenshots or real work goes in the site.
 - **Test the site as it is published.** Development mode hid a focus fault on phones. `npm run e2e` tests a fresh build.
 - **Check the live site after every merge.** Vercel renamed a downloaded file, and nothing showed it earlier. Import templates with `?url&inline`.
