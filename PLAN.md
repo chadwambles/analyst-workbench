@@ -45,22 +45,24 @@ Spec: `specs/user-story-writer.md`. Approved, with its open questions answered.
 | 2.10 ✅ | Keyboard pass and focus rings | AC-22 passes |
 | 2.11 ✅ | Browser test file covering every acceptance criterion | `npm run e2e` passes. Each AC number appears in a test name |
 | 2.12 ✅ | Screenshot check at 1280 and 390px against board D | Differences are listed and either fixed or accepted |
+| 2.13 | Import: `lib/import.js` with tests first, then `ImportPanel` with its preview. Both work for any tool and hold nothing about stories. The story columns and text format go in the tool's folder | AC-24 to AC-31 pass. A CSV exported from the tool imports back with nothing lost |
+| 2.14 | Agent instructions and skill: `AgentInstructions` and `lib/zip.js`, both fed by the tool's `SKILL.md`. Both work for any tool and hold nothing about stories | AC-32 to AC-38 pass. The downloaded skill installs in a real agent, and a story it writes imports with no edits |
 
 ## Milestone 3: ready for other people
 
 | # | Step | Done when |
 |---|---|---|
-| 3.1 | The story writer's guide: two minutes to read, on why the refusing case matters | Linked from the count bar |
+| 3.1 | The story writer's guide: two minutes to read, on why the refusing case matters, with a short section on how to add a skill | Linked from the count bar. "How to add a skill" is linked from the agent instructions |
 | 3.2 | The blank template to download | Opens correctly in Word or Excel |
 | 3.3 | Guides and Templates pages | Each lists what exists so far |
 | 3.4 | Page titles, descriptions and a share image | A link pasted into LinkedIn shows a proper preview |
 | 3.5 ✅ | Buy the domain and point it at Vercel | The site loads on the real address over HTTPS |
 | 3.6 | Full done checklist on the live site | Every box ticked |
-| 3.7 | Write the first project skill, `/add-tool`, from what building this tool involved | Running it on a new tool id creates the right files |
+| 3.7 | Write the first project skill, `/add-tool`, from what building this tool involved | Running it on a new tool id creates the right files, including a starter `SKILL.md` and import settings |
 
 ## After the first tool
 
-Repeat milestone 2 for each tool, in the order in `PRODUCT.md`. For each one: write the spec, approve it, then build. Add the review agent when the second tool starts, since that is when shared components begin to change.
+Repeat milestone 2 for each tool, in the order in `PRODUCT.md`. For each one: write the spec from `specs/_template.md`, approve it, then build. Every tool gets an import step and an agent instructions and skill step, before its final browser tests. Add the review agent when the second tool starts, since that is when shared components begin to change.
 
 | Order | Tool | Spec |
 |---|---|---|
@@ -79,6 +81,8 @@ Repeat milestone 2 for each tool, in the order in `PRODUCT.md`. For each one: wr
 |---|---|
 | Name | Analyst Workbench |
 | Structure | Flat list of separate tools. No phases, no shared project |
+| Import | Every tool imports the CSV and text it exports. Import only ever adds and never replaces |
+| AI agents | Every tool has instructions to copy and a skill to download. No AI on the site |
 | Saving | Browser only. No accounts |
 | One tool open in two tabs | The tab with the older work stops saving and asks which version to keep |
 | Stack | React, Vite, plain JavaScript, static on Vercel |

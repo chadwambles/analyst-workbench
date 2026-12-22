@@ -120,6 +120,8 @@ Build each once in `src/components/` and reuse it.
 | `Toast` | A small bar at the bottom center of the screen that says what just happened, with one highlight button when there is something to undo. `--ink` and `--ink-inverse`, `--radius-item`. It goes away after 8 seconds, and waits while the pointer or keyboard focus is on it. A short message such as "Copied." stacks above an Undo and never replaces it. Ctrl+Z or Cmd+Z presses the button, except while typing in a field |
 | `Callout` | Dark panel (`--ink`, `--radius-item`), used for the one thing still missing. A `Pill` when it is about a kind of check, one sentence, and a highlight button that starts it. Under 700px they stack |
 | `CountBar` | Editor footer with counts, numbers in weight 600, and one guide link. A tool has no link until its guide is written |
+| `ImportPanel` | File picker or paste box, then a preview list and one primary button with the count. The tool gives it the columns, the text format and the words |
+| `AgentInstructions` | Collapsed row that opens to show "Copy instructions" and "Download skill", then the text in a scrolling box. Same wording on every tool, apart from what the tool makes |
 | `EmptyState` | A white panel with a heading, what the tool does in two sentences (at most `60ch` wide), a primary button to start, and a quiet one to restore a backup |
 
 ## Wording in the interface

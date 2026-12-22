@@ -28,7 +28,7 @@ Static website of separate, browser-only tools for business analysts, data analy
 src/
   app/            Shell, routes, header, tool list
   components/     Shared components (see DESIGN.md)
-  lib/            storage.js, export.js, ids.js
+  lib/            storage.js, export.js, import.js, zip.js, ids.js
   styles/         tokens.css, base.css
   tools/
     registry.js   The list of tools shown in the left rail
@@ -38,13 +38,16 @@ src/
       logic.test.js   Tests for logic.js
       guide.md        The short guide
       template.*      The blank template to download
+      SKILL.md        What people copy or download for their own agent
 e2e/              One Playwright file per tool
-specs/            One spec per tool. The spec is the source of truth
+specs/            One spec per tool. The spec is the source of truth. New ones start from _template.md
 ```
+
+A tool's `SKILL.md` is site content, not a skill for this project, so it stays out of `.claude/skills/`.
 
 ## Adding a tool
 
-1. Read `specs/<tool-id>.md`. If there is no spec, stop and ask for one.
+1. Read `specs/<tool-id>.md`. If there is no spec, stop and ask for one. Every spec needs an Import section and an Agent instructions and skill section, each with its own acceptance criteria. If either is missing, stop and ask.
 2. Create `src/tools/<tool-id>/` with the files above.
 3. Put every rule in `logic.js` as a pure function and test it there.
 4. Register the tool in `src/tools/registry.js`.
@@ -54,6 +57,8 @@ specs/            One spec per tool. The spec is the source of truth
 ## Rules
 
 - **Tools are independent.** A tool never imports from another tool's folder and never reads another tool's saved data. Shared code lives in `components/` or `lib/`.
+- **Import and agent instructions are shared.** The parts every tool uses live in `src/lib/` and `src/components/`: `import.js`, `zip.js`, `ImportPanel` and `AgentInstructions`. Only the tool's columns, its text format and its `SKILL.md` live in the tool's folder.
+- **Import only ever adds.** It never changes or replaces work already there. A tool imports only its own format. Import is not a way to pass work between tools.
 - **Nothing leaves the browser.** No fetch to outside hosts, no analytics, no remote fonts, no error reporting service. Fonts come from `@fontsource` packages.
 - **Storage goes through `lib/storage.js`.** Key format `aw:<tool-id>:v1`. Every read and write is wrapped so a failure shows a message and never loses what is on screen.
 - **Colors, fonts, radii and spacing come from tokens.** No raw hex values or pixel radii in components.
@@ -80,6 +85,8 @@ A change is finished only when all of these are true:
 - [ ] Every control is reachable and usable by keyboard
 - [ ] Refreshing the page keeps the work
 - [ ] Each export opens correctly in the program it is meant for
+- [ ] A file exported from the tool imports back with nothing lost
+- [ ] The example in the tool's `SKILL.md` imports with no errors
 - [ ] No requests to outside hosts (check the network tab)
 - [ ] The screen matches `DESIGN.md` at both widths
 - [ ] No em dashes in anything the visitor reads

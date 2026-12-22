@@ -1,7 +1,7 @@
 # Spec: User story writer
 
 Tool id: `user-story-writer`
-Status: approved 2026-12-21
+Status: approved 2026-12-21. Import, and agent instructions and skill, added 2026-12-22
 
 ## Purpose
 
@@ -14,6 +14,8 @@ Help someone write a user story that can be tested. The tool's point of view: a 
 3. Add checks to a story. Each check has a kind and three parts: Given, When, Then.
 4. See at a glance which stories are ready and what each unready one is missing.
 5. Export one story or all of them.
+6. Import stories from a CSV file or pasted text.
+7. Copy instructions, or download a skill, that lets their own AI agent write stories the same way.
 
 ## Data
 
@@ -102,11 +104,49 @@ Every change is saved within half a second. If saving fails, the tool says so in
 
 "Add a check" under the table adds an empty check at the end. Its kind is the first one the story does not have yet, in the order allow, refuse, edge. Once the story has all three, a new check is allow.
 
+## Import
+
+### R9. Import
+
+- An "Import stories" button sits in the stories column and on the empty state.
+- It takes a CSV file with the columns from "Download CSV", or pasted text in the "Copy as Markdown" layout.
+- Import only ever adds. It never changes or replaces a story already there. "Restore backup" stays separate, because it replaces everything.
+- A preview comes first: each story found, its number of checks, its status, and anything that cannot be imported with the reason. Nothing is saved until the visitor presses "Add 3 stories" (the real number).
+- CSV: column names may be in any order and any letter case. "story" and "kind" are required. The status column is ignored, because the tool works it out.
+- "Download CSV" gains a last column, "story number", so two stories with the same words stay apart. Rows with the same story number become one story. The column is optional on import. Without it, neighboring rows with the same story, who, what and why become one story.
+- "Download CSV" puts an apostrophe in front of text a spreadsheet could run as a formula. Import takes that apostrophe off again. Text where the visitor typed the apostrophe gets a second one on export, so theirs is kept.
+- Kind accepts "allow", "refuse", "edge", and the labels "It allows", "It refuses", "Edge case", in any letter case. A row with every check column empty is a story with no checks.
+- Pasted text: each heading starts a story. "As a" and "As an" are both accepted. A prompt in brackets, such as "(who is this for?)", counts as empty. Code block marks around the text are ignored.
+- Text over the length limits in "Data" is never cut without saying so. That story is listed as not imported, with the part that is too long.
+- Imported stories get new ids, go to the end of the list in file order, and the first one opens.
+- "Undo" removes the whole import for 8 seconds.
+- Files over 1 MB are refused.
+- Files are read in the browser and never uploaded.
+
+## Agent instructions and skill
+
+### R10. Agent instructions and skill
+
+- A collapsed row under the checks and callout, and on the empty state, reads: "Like this tool? Here are the agentic instructions."
+- Opening it shows one line, "Teach your own AI agent to write stories the way this tool does.", then two choices and the full text.
+
+| Button | Line under it | What it does |
+|---|---|---|
+| Copy instructions | "Use it once. Paste it into any AI chat." | Copies the text without the settings block at the top of the file |
+| Download skill | "Keep it. Add it to an agent that supports skills, and it is there whenever you ask for a story." | Downloads `write-user-stories.zip` |
+
+- Both come from one file, `src/tools/user-story-writer/SKILL.md`, so they can never disagree. The settings block is the part between the two `---` lines.
+- The zip holds one folder, `write-user-stories/`, with `SKILL.md` inside. The folder name matches `name` in the file. A `SKILL.md` loose at the top of the zip will not install in Claude.
+- The zip is made in the browser by `lib/zip.js`, with no new dependency.
+- A "How to add a skill" link opens a short section in the tool's guide. It is added in step 3.1, when the guide is written. It covers uploading the zip, and unzipping it into an agent's skills folder. It links to each agent's own help page, because the steps change.
+- The text is the same for everyone and never includes the visitor's stories. The site does not call any AI service.
+- The format in `SKILL.md` is the "Copy as Markdown" layout, so what the agent writes can be pasted into Import. If one changes, the other changes with it.
+
 ## Exports
 
 | Export | Scope | Format |
 |---|---|---|
-| Copy as Markdown | Open story | Title as a heading, the sentence, then one line per check: "- **It refuses.** Given ..., when ..., then ..." |
+| Copy as Markdown | Open story | Title as a level two heading (`##`), the sentence, then one line per check: "- **It refuses.** Given ..., when ..., then ..." |
 | Download CSV | All stories | One row per check. Columns: story, who, what, why, kind, given, when, then, status |
 | Download backup | All stories | The saved JSON, as a file |
 | Restore backup | All stories | Reads a backup file. Asks before replacing existing work |
@@ -166,9 +206,31 @@ Three columns as in `DESIGN.md`: tool list, "Your stories" with a New story butt
 - **AC-22 (allows)** Given only a keyboard, when I tab through the editor, then I can reach and edit every sentence part, every check cell and every button.
 - **AC-23 (allows)** Given a screen 390px wide, when I open a story, then the page does not scroll sideways and the checks table scrolls inside its own box.
 
+### Import (step 2.13)
+
+- **AC-24 (allows)** Given a CSV downloaded from this tool, when I import it into an empty tool, then every story and check matches the original, including commas, quotes, line breaks, text that starts with "=", and two stories with the same words.
+- **AC-25 (allows)** Given text made by "Copy as Markdown", when I paste it into Import, then the preview shows that story with its checks.
+- **AC-26 (refuses)** Given I have two stories, when I import three more, then I have five and the first two are unchanged.
+- **AC-27 (refuses)** Given the preview is open, when I cancel, then nothing is added.
+- **AC-28 (refuses)** Given a CSV with no "kind" column, when I choose it, then nothing is added and the message names the missing column.
+- **AC-29 (edge)** Given a file with one good story and one with a title of 81 characters, then the preview offers the good one and says why the other cannot be imported.
+- **AC-30 (edge)** Given a CSV saved by Excel, with columns in a different order, then it imports correctly.
+- **AC-31 (allows)** Given I have just imported three stories, when I choose Undo within 8 seconds, then all three are removed and nothing else changes.
+
+### Agent instructions and skill (step 2.14)
+
+- **AC-32 (allows)** Given the row is closed, when I open it and choose "Copy instructions", then the clipboard holds the text of `SKILL.md` without its settings block, and a confirmation appears.
+- **AC-33 (refuses)** Given I have stories saved, when I copy the instructions or download the skill, then none of my text is in either.
+- **AC-34 (edge)** Given the example story inside `SKILL.md`, when it goes through the import code, then it gives one story with three checks and the status "Ready".
+- **AC-35 (refuses)** Given the clipboard is blocked by the browser, when I choose "Copy instructions", then a message says so and the text is selected for copying by hand.
+- **AC-36 (allows)** Given the row is open, when I choose "Download skill", then I get `write-user-stories.zip`, and unzipping it on Windows and Mac gives `write-user-stories/SKILL.md`.
+- **AC-37 (refuses)** Given a `SKILL.md` whose name is over 64 characters or not lowercase letters, numbers and hyphens, or whose description is empty or over 200 characters, when the tests run, then they fail.
+- **AC-38 (edge)** Given the copied instructions and the downloaded skill, when I compare them, then the only difference is the settings block.
+
 ## Out of scope
 
-- Sending stories to another tool
+- Sending stories to another tool, or importing another tool's files
+- Any AI on the site
 - Linking a story to requirements
 - Story points, priorities or owners
 - More than one set of stories
@@ -181,3 +243,5 @@ Three columns as in `DESIGN.md`: tool list, "Your stories" with a New story butt
 | Should checks be reorderable by dragging? | Not yet. Checks stay in the order they were added |
 | Is 8 seconds the right length for Undo? | Yes. Adjust it later if it feels short in use |
 | Should "Copy as Markdown" offer a second layout (a table)? | Not yet. One layout, as described under Exports |
+| Can stories be imported? | Yes, from CSV or pasted text. Import adds and never replaces. Decided 2026-12-22 |
+| Can people use this with their own agent? | Yes. Instructions to copy, or a skill to download. No AI on the site. Decided 2026-12-22 |

@@ -25,6 +25,7 @@ Built first for a working business analyst and product owner who wants to produc
 3. **Every tool exports.** Copy as Markdown, download as CSV, or save a picture. Output that is stuck on the site is a toy.
 4. **Every tool has a point of view.** The story writer asks what the story should refuse. The test case generator will not call a set complete without a negative and a boundary case. A tool that only formats text has not earned its place.
 5. **Plain words.** Labels say what things do ("It refuses", "Edge case"). No jargon a first-year analyst would have to look up.
+6. **Every tool imports, and every tool can be taught to your agent.** Each tool imports the CSV and text it exports. Import only ever adds and never replaces. Each tool also ships with instructions to copy and a skill to download, so people's own AI agents can do the work the same way.
 
 ## Version one
 
@@ -42,14 +43,14 @@ Nine tools, released one at a time. The site is useful from the first one.
 | 8 | KPI cards | Measure, baseline, target, owner, how it is calculated |
 | 9 | Readout builder | The same facts shaped for a sponsor and for a delivery team |
 
-Each tool ships with a short guide and a blank template to download.
+Each tool ships with a short guide, a blank template to download, and instructions for people's own AI agent, to paste in or download as a skill.
 
 ## Not in version one
 
 - Accounts, sign-in, or saving to a server
 - Sharing or working together in real time
 - Tools passing work to each other
-- AI features
+- AI features that run on the site. Copying instructions or downloading a skill for your own agent is fine, because nothing is sent anywhere
 - Worked examples from Isla Velaluz or any other case study
 - The existing apps (Facilitator App, Persona Validator, ReviewLens, Chronos, jobfit). They are linked from the site first and merged in later, one at a time
 
