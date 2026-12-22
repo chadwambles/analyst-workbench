@@ -1,9 +1,41 @@
+import { useState } from 'react';
 import { Link } from 'react-router';
 import Button from '../components/Button.jsx';
 import ItemList from '../components/ItemList.jsx';
 import Panel from '../components/Panel.jsx';
 import Pill from '../components/Pill.jsx';
+import SentenceBuilder from '../components/SentenceBuilder.jsx';
 import styles from './ComponentsPage.module.css';
+
+function SampleSentence() {
+  const [values, setValues] = useState({ filled: 'a filled part', empty: '' });
+  return (
+    <SentenceBuilder
+      label="Sample sentence"
+      onChange={(id, text) => setValues({ ...values, [id]: text })}
+      segments={[
+        'This has ',
+        {
+          id: 'filled',
+          label: 'Filled part',
+          value: values.filled,
+          prompt: 'type here',
+          limit: 60,
+          after: ',',
+        },
+        ' and this has ',
+        {
+          id: 'empty',
+          label: 'Empty part',
+          value: values.empty,
+          prompt: 'an empty part',
+          limit: 60,
+          after: '.',
+        },
+      ]}
+    />
+  );
+}
 
 export default function ComponentsPage() {
   return (
@@ -60,6 +92,13 @@ export default function ComponentsPage() {
         onSelect={() => {}}
         onNew={() => {}}
       />
+
+      <Panel>
+        <div className={styles.section}>
+          <h2>Sentence builder</h2>
+          <SampleSentence />
+        </div>
+      </Panel>
 
       <Panel>
         <div className={styles.section}>

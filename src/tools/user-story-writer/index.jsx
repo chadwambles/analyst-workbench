@@ -2,6 +2,7 @@ import { useState } from 'react';
 import Button from '../../components/Button.jsx';
 import ItemList from '../../components/ItemList.jsx';
 import Panel from '../../components/Panel.jsx';
+import SentenceBuilder from '../../components/SentenceBuilder.jsx';
 import Workspace from '../../components/Workspace.jsx';
 import { newId } from '../../lib/ids.js';
 import styles from './index.module.css';
@@ -9,8 +10,10 @@ import {
   addStory,
   createStory,
   EMPTY,
+  PARTS,
   renameStory,
   selectStory,
+  setPart,
   STATUS,
   storyStatus,
   updateStory,
@@ -24,7 +27,7 @@ export default function UserStoryWriter() {
   const [data, setData] = useState(EMPTY);
   // Under 700px the editor covers the list, so the screen tracks which shows.
   const [editorOpen, setEditorOpen] = useState(false);
-  // The story just made, so its title is ready to type in.
+  // The story just made, so its sentence is ready to type in.
   const [createdId, setCreatedId] = useState(null);
 
   const story = data.stories.find(({ id }) => id === data.selectedId);
@@ -34,6 +37,10 @@ export default function UserStoryWriter() {
     setData((current) => addStory(current, created));
     setCreatedId(created.id);
     setEditorOpen(true);
+  }
+
+  function editStory(change) {
+    setData((current) => updateStory(current, story.id, change, now()));
   }
 
   function handleSelect(id) {
@@ -57,6 +64,14 @@ export default function UserStoryWriter() {
       />
     );
   }
+
+  const sentencePart = (id, label, after) => ({
+    id,
+    label,
+    after,
+    value: story[id],
+    ...PARTS[id],
+  });
 
   return (
     <Workspace
@@ -85,21 +100,29 @@ export default function UserStoryWriter() {
       }
       editor={
         <Panel>
-          <TitleField
-            key={story.id}
-            title={story.title}
-            autoFocus={story.id === createdId}
-            onRename={(title) =>
-              setData((current) =>
-                updateStory(
-                  current,
-                  story.id,
-                  (item) => renameStory(item, title),
-                  now(),
-                ),
-              )
-            }
-          />
+          <div key={story.id} className={styles.editor}>
+            <TitleField
+              title={story.title}
+              onRename={(title) =>
+                editStory((item) => renameStory(item, title))
+              }
+            />
+            <SentenceBuilder
+              label="Story sentence"
+              autoFocus={story.id === createdId}
+              onChange={(part, text) =>
+                editStory((item) => setPart(item, part, text))
+              }
+              segments={[
+                'As a ',
+                sentencePart('who', 'Who is this for?', ','),
+                ' I want ',
+                sentencePart('what', 'What do they want?', ','),
+                ' so that ',
+                sentencePart('why', 'Why does it matter?', '.'),
+              ]}
+            />
+          </div>
         </Panel>
       }
     />

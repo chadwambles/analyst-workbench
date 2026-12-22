@@ -3,3 +3,8 @@
   justify-items: start;
   gap: var(--space-3);
 }
+
+.editor {
+  display: grid;
+  gap: var(--space-3);
+}

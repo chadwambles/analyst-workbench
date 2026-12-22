@@ -6,7 +6,9 @@ import {
   EMPTY,
   isCheckComplete,
   renameStory,
+  PARTS,
   selectStory,
+  setPart,
   setWhat,
   STATUS,
   storyStatus,
@@ -187,6 +189,31 @@ describe('title', () => {
     expect(cleared).toMatchObject({ title: 'a clear story', renamed: false });
     expect(setWhat(cleared, 'new words').title).toBe('new words');
     expect(renameStory(story({ what: '' }), '').title).toBe('Untitled story');
+  });
+});
+
+describe('the sentence', () => {
+  test('has the prompts from the spec', () => {
+    expect(Object.values(PARTS).map(({ prompt }) => prompt)).toEqual([
+      'who is this for?',
+      'what do they want?',
+      'why does it matter?',
+    ]);
+  });
+
+  test.each([
+    ['who', 120],
+    ['what', 240],
+    ['why', 240],
+  ])('%s changes only its own part and stops at %i', (part, limit) => {
+    const full = 'x'.repeat(limit);
+    const next = setPart(story({ renamed: true }), part, `${full}y`);
+    expect(next).toEqual(story({ renamed: true, [part]: full }));
+  });
+
+  test('AC-2: changing [what] changes the title too', () => {
+    expect(setPart(story(), 'what', 'new words').title).toBe('new words');
+    expect(setPart(story(), 'who', 'someone').title).toBe('Untitled story');
   });
 });
 

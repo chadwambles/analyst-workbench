@@ -113,7 +113,7 @@ Build each once in `src/components/` and reuse it.
 | `Workspace` | The items and editor columns, with the back button under 700px. Leave out the items for a tool with one thing to edit |
 | `ItemList` | Middle column. Heading with a count and a primary button for a new item, which goes on top. Each item shows a title and a status line. Status is `--accent` when ready and `--warn-ink` when not. Selected item is highlight, with its status in `--highlight-ink` |
 | Title field | The tool or item title, edited in place. Looks like a heading, turns `--ground` on hover. Enter or blur saves, Escape undoes |
-| `SentenceBuilder` | A sentence with editable parts shown on highlight. Click or Tab to a part, type, Enter or blur to save |
+| `SentenceBuilder` | A sentence with editable parts shown on highlight. Click or Tab to a part and type. The work updates with every letter. Enter goes to the next part, Escape puts back what was there. An empty part shows its prompt in `--highlight-ink`. A long part becomes a box of its own with the text wrapped inside |
 | `ChecksTable` | Columns: Kind, Given, When, Then. Cells edit in place |
 | `Callout` | Dark panel, used for the one thing still missing |
 | `CountBar` | Editor footer with counts and one guide link |

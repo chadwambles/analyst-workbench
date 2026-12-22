@@ -5,6 +5,13 @@ export const TITLE_LIMIT = 80;
 const TITLE_WORDS = 6;
 const UNTITLED = 'Untitled story';
 
+// R2. The parts of the sentence, with the prompt an empty one shows.
+export const PARTS = {
+  who: { prompt: 'who is this for?', limit: 120 },
+  what: { prompt: 'what do they want?', limit: 240 },
+  why: { prompt: 'why does it matter?', limit: 240 },
+};
+
 export const STATUS = {
   sentence: 'Finish the sentence',
   noChecks: 'No checks yet',
@@ -57,6 +64,12 @@ function titleFrom(what) {
 export function setWhat(story, what) {
   const title = story.renamed ? story.title : titleFrom(what);
   return { ...story, what, title };
+}
+
+// part is who, what or why.
+export function setPart(story, part, text) {
+  const kept = text.slice(0, PARTS[part].limit);
+  return part === 'what' ? setWhat(story, kept) : { ...story, [part]: kept };
 }
 
 // R3. Clearing the title makes it follow [what] again.

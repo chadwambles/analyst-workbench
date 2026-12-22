@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { TITLE_LIMIT } from './logic.js';
 import styles from './TitleField.module.css';
 
-export default function TitleField({ title, onRename, autoFocus }) {
+export default function TitleField({ title, onRename }) {
   // null until the visitor types, so the field keeps following the title.
   const [draft, setDraft] = useState(null);
 
@@ -22,7 +22,6 @@ export default function TitleField({ title, onRename, autoFocus }) {
       className={styles.title}
       aria-label="Story title"
       autoComplete="off"
-      autoFocus={autoFocus}
       maxLength={TITLE_LIMIT}
       value={draft ?? title}
       onChange={(event) => setDraft(event.target.value)}
