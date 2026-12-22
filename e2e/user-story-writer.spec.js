@@ -542,3 +542,221 @@ test('the callout and counts fit the page', async ({ page }) => {
     expect(button.x).toBeGreaterThanOrEqual(message.x + message.width);
   }
 });
+
+const KEY = 'aw:user-story-writer:v1';
+const TOOL = '/tools/user-story-writer';
+const notice = (page) => page.getByRole('alert');
+const press = (page, name) =>
+  page.getByRole('button', { name, exact: true }).click();
+const savedText = (page) =>
+  page.evaluate((key) => localStorage.getItem(key), KEY);
+const expectSaved = (page, text) =>
+  expect.poll(() => savedText(page)).toContain(text);
+
+// After a refresh a phone starts at the list.
+async function openSelected(page) {
+  if (isPhone(page)) {
+    await list(page).locator('[aria-current="true"]').click();
+  }
+}
+
+test('AC-14: a refresh keeps the work and the selected story', async ({
+  page,
+}) => {
+  await fillSentence(page);
+  await addCheck(page, 'It refuses', ['one', 'two', 'three']);
+  await newStory(page, 'Second');
+  await showList(page);
+  await story(page, 'a clear story').click();
+  await page.waitForTimeout(1000);
+  await page.reload();
+  await expect(list(page).getByRole('button')).toHaveCount(2);
+  await expect(story(page, 'a clear story')).toHaveAttribute(
+    'aria-current',
+    'true',
+  );
+  await openSelected(page);
+  await expect(who(page)).toHaveValue('analyst');
+  await expect(kind(page, 1)).toHaveValue('refuse');
+  await expect(cell(page, 'Then', 1)).toHaveValue('three');
+  await expect(notice(page)).toHaveCount(0);
+});
+
+test('leaving the page at once loses nothing, not even a title', async ({
+  page,
+}) => {
+  await titleField(page).fill('Half typed');
+  await page.reload();
+  await expect(story(page, 'Half typed')).toBeVisible();
+});
+
+test('leaving for another page of the site loses nothing', async ({ page }) => {
+  await who(page).fill('someone');
+  await page.getByRole('link', { name: 'Analyst Workbench' }).click();
+  await expect(editor(page)).toHaveCount(0);
+  await page.goBack();
+  await openSelected(page);
+  await expect(who(page)).toHaveValue('someone');
+});
+
+test('Escape brings a title back to following the sentence', async ({
+  page,
+}) => {
+  await titleField(page).fill('Oops');
+  await page.keyboard.press('Escape');
+  await what(page).fill('a clear story');
+  await expect(titleField(page)).toHaveValue('a clear story');
+});
+
+for (const [name, words] of [
+  ['SecurityError', 'blocking storage'],
+  ['QuotaExceededError', 'storage is full'],
+  ['UnknownError', 'could not be saved. Keep this page open.'],
+]) {
+  test(`AC-15: a failed save says so and keeps the work: ${name}`, async ({
+    page,
+  }) => {
+    await page.evaluate((error) => {
+      const { setItem } = Storage.prototype;
+      window.repair = () => {
+        Storage.prototype.setItem = setItem;
+      };
+      Storage.prototype.setItem = () => {
+        throw new DOMException('Refused', error);
+      };
+    }, name);
+    await fillSentence(page);
+    await expect(notice(page)).toContainText('Your work could not be saved.');
+    await expect(notice(page)).toContainText(words);
+    await expect(who(page)).toHaveValue('analyst');
+    await press(page, 'Try again');
+    await expect(notice(page)).toBeVisible();
+    await expect(why(page)).toHaveValue('it can be tested');
+
+    await page.evaluate(() => window.repair());
+    await press(page, 'Try again');
+    await expect(notice(page)).toHaveCount(0);
+    await expect(page.getByRole('main')).toBeFocused();
+    await expectSaved(page, 'it can be tested');
+  });
+}
+
+test('AC-15: the tool works when storage is blocked from the start', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', {
+      get() {
+        throw new DOMException('Blocked', 'SecurityError');
+      },
+    });
+  });
+  await page.reload();
+  await press(page, 'Write your first story');
+  await who(page).fill('analyst');
+  await expect(notice(page)).toContainText('blocking storage');
+  await expect(who(page)).toHaveValue('analyst');
+  await expect(who(page)).toBeFocused();
+});
+
+for (const [name, bad] of [
+  ['broken text', '{"stories":[{"ti'],
+  ['the wrong shape', '{"stories":"none"}'],
+]) {
+  test(`unreadable work is kept until "Start again": ${name}`, async ({
+    page,
+  }) => {
+    await expectSaved(page, 'Untitled story');
+    await page.evaluate(
+      ([key, text]) => localStorage.setItem(key, text),
+      [KEY, bad],
+    );
+    await page.reload();
+    await expect(notice(page)).toContainText('could not be read');
+    await press(page, 'Write your first story');
+    await who(page).fill('someone new');
+    await page.waitForTimeout(600);
+    expect(await savedText(page)).toBe(bad);
+
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      press(page, 'Download the saved file'),
+    ]);
+    const chunks = [];
+    for await (const chunk of await download.createReadStream()) {
+      chunks.push(chunk);
+    }
+    expect(Buffer.concat(chunks).toString()).toBe(bad);
+
+    await press(page, 'Start again');
+    await expect(notice(page)).toHaveCount(0);
+    await expect(who(page)).toHaveValue('someone new');
+    await expectSaved(page, 'someone new');
+  });
+}
+
+async function secondTab(page, person) {
+  await who(page).fill('first tab');
+  await expectSaved(page, 'first tab');
+  const other = await page.context().newPage();
+  await other.goto(TOOL);
+  await openSelected(other);
+  await who(other).fill(person);
+  await expectSaved(other, person);
+  return other;
+}
+
+test('two tabs: the newer stories can be loaded', async ({ page }) => {
+  await secondTab(page, 'second tab');
+  await expect(notice(page)).toContainText('changed in another tab');
+  await who(page).fill('not saved');
+  await page.waitForTimeout(600);
+  expect(await savedText(page)).toContain('second tab');
+  await press(page, 'Load the newer stories');
+  await expect(notice(page)).toHaveCount(0);
+  await expect(who(page)).toHaveValue('second tab');
+  await who(page).fill('saving again');
+  await expectSaved(page, 'saving again');
+});
+
+test('two tabs: what is here can be kept, and the other tab is told', async ({
+  page,
+}) => {
+  const other = await secondTab(page, 'second tab');
+  await expect(notice(page)).toBeVisible();
+  await press(page, 'Keep what is here');
+  await expect(notice(page)).toHaveCount(0);
+  await expectSaved(page, 'first tab');
+  await expect(notice(other)).toContainText('changed in another tab');
+  await expect(who(other)).toHaveValue('second tab');
+});
+
+test('two tabs: only opening another story is not a change', async ({
+  page,
+}) => {
+  await newStory(page, 'Second');
+  await expectSaved(page, 'Second');
+  const other = await page.context().newPage();
+  await other.goto(TOOL);
+  await story(other, 'Untitled story').click();
+  await other.waitForTimeout(600);
+  await expect(notice(page)).toHaveCount(0);
+});
+
+test('the notice fits the page and is used by keyboard', async ({ page }) => {
+  await expectSaved(page, 'Untitled story');
+  await page.evaluate((key) => localStorage.setItem(key, '{'), KEY);
+  await page.reload();
+  await expect(notice(page)).toBeVisible();
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
+  const again = page.getByRole('button', { name: 'Start again' });
+  await page.getByRole('button', { name: 'Download the saved file' }).focus();
+  await page.keyboard.press('Tab');
+  await expect(again).toBeFocused();
+  await expect(again).toHaveCSS('outline-style', 'solid');
+  await page.keyboard.press('Enter');
+  await expect(notice(page)).toHaveCount(0);
+});

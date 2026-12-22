@@ -112,9 +112,10 @@ Build each once in `src/components/` and reuse it.
 | `ToolList` | Left rail. Current tool is accent with white text. Hover is `--ground`. A tool that is not ready is plain text with "Coming soon" under it in `--ink-3`, 13px. Links are at least 36px tall, 44px under 700px |
 | `Workspace` | The items and editor columns, with the back button under 700px. Leave out the items for a tool with one thing to edit |
 | `ItemList` | Middle column. Heading with a count and a primary button for a new item, which goes on top. Each item shows a title and a status line. Status is `--accent` when ready and `--warn-ink` when not. Selected item is highlight, with its status in `--highlight-ink` |
-| Title field | The tool or item title, edited in place. Looks like a heading, turns `--ground` on hover. Enter or blur saves, Escape undoes |
+| Title field | The tool or item title, edited in place. Looks like a heading, turns `--ground` on hover. The title changes as you type. Enter finishes, Escape undoes |
 | `SentenceBuilder` | A sentence with editable parts shown on highlight. Click or Tab to a part and type. The work updates with every letter. Enter goes to the next part, Escape puts back what was there. An empty part shows its prompt in `--highlight-ink`. A long part becomes a box of its own with the text wrapped inside |
 | `ChecksTable` | Columns: Kind, Given, When, Then, and a quiet "Delete" button. Cells edit in place with the same rules as `SentenceBuilder`, turn `--ground` on hover, and show a prompt in `--ink-3` when empty. Kind is a dropdown that looks like a `Pill` with an arrow. "Add a check" sits under the table. The table is at least 640px wide and scrolls inside its own box |
+| `Notice` | Something went wrong, in plain words, above the items and editor. `--refuse-bg` and `--refuse-ink`, `--radius-item`, with white buttons that say what to do about it. Under 700px they stack |
 | `Callout` | Dark panel (`--ink`, `--radius-item`), used for the one thing still missing. A `Pill` when it is about a kind of check, one sentence, and a highlight button that starts it. Under 700px they stack |
 | `CountBar` | Editor footer with counts, numbers in weight 600, and one guide link. A tool has no link until its guide is written |
 | `EmptyState` | What this is, one button to start |

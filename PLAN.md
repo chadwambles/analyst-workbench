@@ -38,7 +38,7 @@ Spec: `specs/user-story-writer.md`. Approved, with its open questions answered.
 | 2.3 ✅ | `SentenceBuilder` and the story sentence | AC-2, AC-3, AC-5, AC-6 pass |
 | 2.4 ✅ | `ChecksTable`: add, edit in place, change kind, delete | AC-7 to AC-10, AC-12, AC-13 pass |
 | 2.5 ✅ | `Callout` and `CountBar` | AC-9, AC-11 pass |
-| 2.6 | Saving, refresh, and the failure message | AC-14, AC-15 pass |
+| 2.6 ✅ | Saving, refresh, and the failure message | AC-14, AC-15 pass |
 | 2.7 | Delete with Undo, duplicate story | AC-4 passes |
 | 2.8 | Exports: Markdown, CSV, backup and restore | AC-16 to AC-21 pass |
 | 2.9 | Empty state, and the under-700px flow | AC-23 passes. The empty state matches the spec |
@@ -80,6 +80,7 @@ Repeat milestone 2 for each tool, in the order in `PRODUCT.md`. For each one: wr
 | Name | Analyst Workbench |
 | Structure | Flat list of separate tools. No phases, no shared project |
 | Saving | Browser only. No accounts |
+| One tool open in two tabs | The tab with the older work stops saving and asks which version to keep |
 | Stack | React, Vite, plain JavaScript, static on Vercel |
 | Testing | Logic tests, browser tests, screenshot checks |
 | Way of working | Plan first, small commits, a preview link per change |
@@ -90,4 +91,3 @@ Repeat milestone 2 for each tool, in the order in `PRODUCT.md`. For each one: wr
 | Question | Needed by |
 |---|---|
 | Whether the header needs "Find a tool". Left out of step 1.3 because all nine tools are visible | Before more tools are added |
-| What happens when one tool is open in two tabs. Today the last save would win | Step 2.6 |

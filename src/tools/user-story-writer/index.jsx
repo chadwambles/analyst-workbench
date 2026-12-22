@@ -8,6 +8,7 @@ import Panel from '../../components/Panel.jsx';
 import SentenceBuilder from '../../components/SentenceBuilder.jsx';
 import Workspace from '../../components/Workspace.jsx';
 import { newId } from '../../lib/ids.js';
+import { useSavedWork } from '../../lib/useSavedWork.js';
 import styles from './index.module.css';
 import {
   addCheck,
@@ -17,6 +18,8 @@ import {
   createStory,
   deleteCheck,
   EMPTY,
+  isSameWork,
+  isSavedWork,
   nextStep,
   PARTS,
   renameStory,
@@ -27,13 +30,17 @@ import {
   updateCheck,
   updateStory,
 } from './logic.js';
+import SaveNotice from './SaveNotice.jsx';
 import TitleField from './TitleField.jsx';
 
+const TOOL_ID = 'user-story-writer';
 const TOOL_NAME = 'User story writer';
+const SAVING = { empty: EMPTY, isValid: isSavedWork, isSame: isSameWork };
 const now = () => new Date().toISOString();
 
 export default function UserStoryWriter() {
-  const [data, setData] = useState(EMPTY);
+  const work = useSavedWork(TOOL_ID, SAVING);
+  const { data } = work;
   // Under 700px the editor covers the list, so the screen tracks which shows.
   const [editorOpen, setEditorOpen] = useState(false);
   // The story just made, so its sentence is ready to type in.
@@ -43,18 +50,20 @@ export default function UserStoryWriter() {
 
   const editorRef = useRef(null);
 
-  const story = data.stories.find(({ id }) => id === data.selectedId);
+  const story =
+    data.stories.find(({ id }) => id === data.selectedId) ?? data.stories[0];
+  const notice = work.problem && <SaveNotice work={work} />;
 
   function handleNew() {
     const created = createStory(newId(), now());
-    setData((current) => addStory(current, created));
+    work.update((current) => addStory(current, created));
     setCreatedId(created.id);
     setNewCheckId(null);
     setEditorOpen(true);
   }
 
   function editStory(change) {
-    setData((current) => updateStory(current, story.id, change, now()));
+    work.update((current) => updateStory(current, story.id, change, now()));
   }
 
   function handleAddCheck(kind) {
@@ -70,7 +79,7 @@ export default function UserStoryWriter() {
   }
 
   function handleSelect(id) {
-    setData((current) => selectStory(current, id));
+    work.update((current) => selectStory(current, id));
     setCreatedId(null);
     setNewCheckId(null);
     setEditorOpen(true);
@@ -80,6 +89,7 @@ export default function UserStoryWriter() {
     return (
       <Workspace
         title={TOOL_NAME}
+        notice={notice}
         editor={
           <Panel>
             <div className={styles.empty}>
@@ -105,6 +115,7 @@ export default function UserStoryWriter() {
   return (
     <Workspace
       title={TOOL_NAME}
+      notice={notice}
       itemsLabel="Your stories"
       backLabel="Back to your stories"
       editorOpen={editorOpen}
@@ -132,6 +143,7 @@ export default function UserStoryWriter() {
           <div key={story.id} ref={editorRef} className={styles.editor}>
             <TitleField
               title={story.title}
+              renamed={story.renamed}
               onRename={(title) =>
                 editStory((item) => renameStory(item, title))
               }

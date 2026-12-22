@@ -5,6 +5,7 @@ import Callout from '../components/Callout.jsx';
 import ChecksTable from '../components/ChecksTable.jsx';
 import CountBar from '../components/CountBar.jsx';
 import ItemList from '../components/ItemList.jsx';
+import Notice from '../components/Notice.jsx';
 import Panel from '../components/Panel.jsx';
 import Pill from '../components/Pill.jsx';
 import SentenceBuilder from '../components/SentenceBuilder.jsx';
@@ -123,6 +124,10 @@ export default function ComponentsPage() {
         onSelect={() => {}}
         onNew={() => {}}
       />
+
+      <Notice message="Something went wrong, in plain words.">
+        <Button variant="white">Do something about it</Button>
+      </Notice>
 
       <Panel>
         <div className={styles.section}>

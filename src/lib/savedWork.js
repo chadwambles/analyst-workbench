@@ -1,0 +1,142 @@
+import { load, onOtherTabSave, save } from './storage.js';
+
+// Well inside the half second the specs ask for.
+export const SAVE_DELAY = 300;
+
+// Holds one tool's work, saves it shortly after each change, and never saves
+// over work it has not seen.
+//
+// empty: the work of a first visit.
+// isValid(data): whether saved work has the shape the tool expects.
+// isSame(a, b): whether two versions hold the same work.
+//
+// The state is { data, problem }. problem is null or { reason, text }:
+// full, blocked, failed: the last save did not work.
+// damaged: the saved work cannot be read. text holds it as it was saved.
+// changed: another tab saved different work.
+// After damaged and changed, nothing is saved until the visitor chooses.
+export function createSavedWork(toolId, { empty, isValid, isSame }) {
+  const listeners = new Set();
+  let timer = null;
+  let unsaved = false;
+
+  function read() {
+    const stored = load(toolId);
+    return stored.status === 'ok' && !isValid(stored.data)
+      ? { status: 'damaged', text: JSON.stringify(stored.data) }
+      : stored;
+  }
+
+  const first = read();
+  // The saved work as this tab last saw it.
+  let seen = first.status === 'ok' ? first.data : empty;
+  let state = {
+    data: seen,
+    problem:
+      first.status === 'damaged'
+        ? { reason: 'damaged', text: first.text }
+        : null,
+  };
+
+  function setState(changes) {
+    state = { ...state, ...changes };
+    listeners.forEach((listener) => listener());
+  }
+
+  const isWaiting = () =>
+    ['damaged', 'changed'].includes(state.problem?.reason);
+
+  function write(options) {
+    clearTimeout(timer);
+    timer = null;
+    const { status } = save(toolId, state.data, options);
+    if (status !== 'ok') return setState({ problem: { reason: status } });
+    seen = state.data;
+    unsaved = false;
+    if (state.problem) setState({ problem: null });
+  }
+
+  function saveNow() {
+    if (isWaiting()) return;
+    const stored = read();
+    if (stored.status === 'damaged') {
+      return setState({ problem: { reason: 'damaged', text: stored.text } });
+    }
+    if (
+      stored.status === 'ok' &&
+      !isSame(stored.data, seen) &&
+      !isSame(stored.data, state.data)
+    ) {
+      return setState({ problem: { reason: 'changed' } });
+    }
+    write();
+  }
+
+  const saveIfNeeded = () => unsaved && saveNow();
+  const saveWhenHidden = () =>
+    document.visibilityState === 'hidden' && saveIfNeeded();
+
+  function handleOtherTab() {
+    const stored = read();
+    if (stored.status !== 'ok') return;
+    if (!isSame(stored.data, state.data)) {
+      return setState({ problem: { reason: 'changed' } });
+    }
+    seen = stored.data;
+    if (isWaiting()) setState({ problem: null });
+  }
+
+  return {
+    getState: () => state,
+
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+
+    // Starts listening to the page. Returns a function that stops, and saves
+    // what is left.
+    start() {
+      const stopListening = onOtherTabSave(toolId, handleOtherTab);
+      window.addEventListener('pagehide', saveIfNeeded);
+      document.addEventListener('visibilitychange', saveWhenHidden);
+      return () => {
+        stopListening();
+        window.removeEventListener('pagehide', saveIfNeeded);
+        document.removeEventListener('visibilitychange', saveWhenHidden);
+        saveIfNeeded();
+        clearTimeout(timer);
+        timer = null;
+      };
+    },
+
+    // change takes the work and returns the edited work.
+    update(change) {
+      const data = change(state.data);
+      if (data === state.data) return;
+      unsaved = true;
+      setState({ data });
+      // An earlier timer keeps its time, so steady typing is saved too.
+      if (!isWaiting()) timer ??= setTimeout(saveNow, SAVE_DELAY);
+    },
+
+    saveNow,
+
+    // Saves what is on screen over damaged work or another tab's work.
+    replaceSaved: () => write({ replaceDamaged: true }),
+
+    // Shows what another tab saved instead of what is on screen.
+    loadSaved() {
+      const stored = read();
+      if (stored.status === 'damaged') {
+        return setState({ problem: { reason: 'damaged', text: stored.text } });
+      }
+      if (stored.status === 'blocked') {
+        return setState({ problem: { reason: 'blocked' } });
+      }
+      seen = stored.status === 'ok' ? stored.data : empty;
+      unsaved = false;
+      setState({ data: seen, problem: null });
+    },
+  };
+}

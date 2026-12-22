@@ -179,6 +179,33 @@ export function renameStory(story, text) {
 // The whole tool's data: { stories, selectedId }.
 export const EMPTY = { stories: [], selectedId: null };
 
+const allText = (item, keys) =>
+  keys.every((key) => typeof item?.[key] === 'string');
+
+const isCheck = (check) =>
+  allText(check, ['id', 'given', 'when', 'then']) &&
+  KIND_ORDER.includes(check.kind);
+
+const isStory = (story) =>
+  allText(story, ['id', 'title', 'who', 'what', 'why', 'updatedAt']) &&
+  typeof story.renamed === 'boolean' &&
+  Array.isArray(story.checks) &&
+  story.checks.every(isCheck);
+
+// Whether saved data has the shape in the spec.
+export function isSavedWork(data) {
+  return (
+    Array.isArray(data?.stories) &&
+    data.stories.every(isStory) &&
+    (data.selectedId === null || typeof data.selectedId === 'string')
+  );
+}
+
+// R7. Opening another story is not a change to the work.
+export function isSameWork(a, b) {
+  return JSON.stringify(a.stories) === JSON.stringify(b.stories);
+}
+
 // now is an ISO date and time.
 export function createStory(id, now) {
   return {

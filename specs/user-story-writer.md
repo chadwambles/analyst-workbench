@@ -91,6 +91,9 @@ Deleting a story or a check takes effect at once and shows "Deleted. Undo" for 8
 
 Every change is saved within half a second. If saving fails, the tool says so in plain words and keeps the work on screen.
 
+- If another tab changes the stories, this tab stops saving and says "Your stories were changed in another tab." The visitor chooses "Load the newer stories" or "Keep what is here", which replaces the other tab's version. Only opening another story does not count as a change.
+- If the saved work cannot be read, nothing is saved over it until the visitor chooses "Start again". The old file can be downloaded first.
+
 ### R8. Adding a check
 
 "Add a check" under the table adds an empty check at the end. Its kind is the first one the story does not have yet, in the order allow, refuse, edge. Once the story has all three, a new check is allow.

@@ -8,6 +8,8 @@ import {
   deleteCheck,
   EMPTY,
   isCheckComplete,
+  isSameWork,
+  isSavedWork,
   nextStep,
   renameStory,
   PARTS,
@@ -347,6 +349,42 @@ describe('editing checks', () => {
   test('deleting removes only that check', () => {
     const before = story({ checks: [allow, refuse, edge] });
     expect(deleteCheck(before, 'refuse').checks).toEqual([allow, edge]);
+  });
+});
+
+describe('saved work', () => {
+  const good = { stories: [story({ updatedAt: 'x', checks: [allow] })] };
+  const data = { ...good, selectedId: 's1' };
+  const withStory = (changes) => ({
+    ...data,
+    stories: [{ ...data.stories[0], ...changes }],
+  });
+
+  test('accepts the shape in the spec', () => {
+    expect(isSavedWork(EMPTY)).toBe(true);
+    expect(isSavedWork(data)).toBe(true);
+  });
+
+  test.each([
+    ['nothing', null],
+    ['a list', []],
+    ['no stories', { selectedId: null }],
+    ['a wrong selection', { ...data, selectedId: 4 }],
+    ['an empty story', { ...data, stories: [null] }],
+    ['a missing part', withStory({ who: undefined })],
+    ['no checks list', withStory({ checks: undefined })],
+    ['an unknown kind', withStory({ checks: [check('maybe')] })],
+    [
+      'a cell that is not text',
+      withStory({ checks: [check('edge', { when: 1 })] }),
+    ],
+  ])('refuses %s', (_, value) => {
+    expect(isSavedWork(value)).toBe(false);
+  });
+
+  test('opening another story is not a change', () => {
+    expect(isSameWork(data, { ...data, selectedId: null })).toBe(true);
+    expect(isSameWork(data, withStory({ who: 'someone' }))).toBe(false);
   });
 });
 

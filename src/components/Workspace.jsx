@@ -4,9 +4,10 @@ import styles from './Workspace.module.css';
 
 // title names the page for screen readers when no heading shows on screen.
 // items and editor are usually Panels. Leave out items for a tool with one
-// thing to edit. editorOpen only matters under 700px, where one column shows.
+// thing to edit. notice goes above both. editorOpen only matters under 700px, where one column shows.
 export default function Workspace({
   title,
+  notice,
   items,
   itemsLabel,
   editor,
@@ -40,8 +41,12 @@ export default function Workspace({
 
   if (!items) {
     return (
-      <main className={styles.workspace}>
+      <main
+        tabIndex={-1}
+        className={`${styles.workspace} ${notice ? styles.withNotice : ''}`}
+      >
         {title && <h1 className={styles.title}>{title}</h1>}
+        {notice && <div className={styles.notice}>{notice}</div>}
         <div className={styles.column}>{editor}</div>
       </main>
     );
@@ -49,11 +54,13 @@ export default function Workspace({
 
   return (
     <main
+      tabIndex={-1}
       className={`${styles.workspace} ${styles.withItems} ${
         editorOpen ? styles.editorOpen : ''
-      }`}
+      } ${notice ? styles.withNotice : ''}`}
     >
       {title && <h1 className={styles.title}>{title}</h1>}
+      {notice && <div className={styles.notice}>{notice}</div>}
       <section
         ref={itemsRef}
         tabIndex={-1}

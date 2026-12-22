@@ -71,3 +71,12 @@ export function save(toolId, data, { replaceDamaged = false } = {}) {
     return { status: reasonFor(error) };
   }
 }
+
+// Calls listener when another tab saves this tool's work. Returns a function
+// that stops listening.
+export function onOtherTabSave(toolId, listener) {
+  const key = keyFor(toolId);
+  const handle = (event) => event.key === key && listener();
+  window.addEventListener('storage', handle);
+  return () => window.removeEventListener('storage', handle);
+}

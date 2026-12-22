@@ -2,18 +2,22 @@ import { useState } from 'react';
 import { TITLE_LIMIT } from './logic.js';
 import styles from './TitleField.module.css';
 
-export default function TitleField({ title, onRename }) {
-  // null until the visitor types, so the field keeps following the title.
+// onRename gets every edit as it is typed. An empty name makes the title
+// follow the sentence again.
+export default function TitleField({ title, renamed, onRename }) {
+  // While typing: the text, and the title and name from before it.
   const [draft, setDraft] = useState(null);
 
-  function save() {
-    if (draft !== null && draft !== title) onRename(draft);
-    setDraft(null);
+  function handleChange(text) {
+    const before = draft?.before ?? { title, name: renamed ? title : '' };
+    setDraft({ text, before });
+    onRename(text === before.title ? before.name : text);
   }
 
   function handleKeyDown(event) {
-    if (event.key === 'Enter') save();
-    if (event.key === 'Escape') setDraft(null);
+    if (event.nativeEvent.isComposing || !draft) return;
+    if (event.key === 'Escape') onRename(draft.before.name);
+    if (event.key === 'Escape' || event.key === 'Enter') setDraft(null);
   }
 
   return (
@@ -23,9 +27,9 @@ export default function TitleField({ title, onRename }) {
       aria-label="Story title"
       autoComplete="off"
       maxLength={TITLE_LIMIT}
-      value={draft ?? title}
-      onChange={(event) => setDraft(event.target.value)}
-      onBlur={save}
+      value={draft?.text ?? title}
+      onChange={(event) => handleChange(event.target.value)}
+      onBlur={() => setDraft(null)}
       onKeyDown={handleKeyDown}
     />
   );
