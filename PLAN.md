@@ -23,7 +23,7 @@ How to use this with Claude Code: start a session, say "Do step 3 from PLAN.md",
 | 1.2 ✅ | Shared components, first batch: `Button`, `Pill`, `Panel` | A components page shows each variant. They match board D |
 | 1.3 ✅ | Header and `ToolList`, driven by `tools/registry.js`. Nine entries, eight marked "Coming soon" | The left rail lists nine tools. Only the story writer is a link |
 | 1.4 ✅ | Three-column layout with the smaller-screen behavior from `DESIGN.md` | Correct at 1280, 900 and 390px wide. No sideways scroll |
-| 1.5 | `lib/storage.js` with tests: save, load, failure handling, key format | Tests pass, including the "storage blocked" case |
+| 1.5 ✅ | `lib/storage.js` with tests: save, load, failure handling, key format | Tests pass, including the "storage blocked" case |
 | 1.6 | `lib/export.js` with tests: Markdown, CSV (commas, quotes, line breaks), file download, clipboard | Tests pass. A CSV with awkward text opens correctly in Excel |
 | 1.7 | Home page: what the site is, the nine tools, the privacy line | A first-time visitor can tell what this is in ten seconds |
 
@@ -91,3 +91,4 @@ Repeat milestone 2 for each tool, in the order in `PRODUCT.md`. For each one: wr
 |---|---|
 | The three open questions in the story writer spec | Step 2.1 |
 | Whether the header needs "Find a tool". Left out of step 1.3 because all nine tools are visible | Before more tools are added |
+| What happens when one tool is open in two tabs. Today the last save would win | Step 2.6 |
