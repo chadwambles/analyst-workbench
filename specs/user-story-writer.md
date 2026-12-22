@@ -1,7 +1,7 @@
 # Spec: User story writer
 
 Tool id: `user-story-writer`
-Status: draft, awaiting approval
+Status: approved 2026-12-21
 
 ## Purpose
 
@@ -151,8 +151,10 @@ Three columns as in `DESIGN.md`: tool list, "Your stories" with a New story butt
 - More than one set of stories
 - Sharing a story by link
 
-## Open questions for the product owner
+## Decisions by the product owner
 
-1. Should checks be reorderable by dragging, or is add order enough for now?
-2. Is 8 seconds the right length for Undo?
-3. Should "Copy as Markdown" offer a second layout (a table) for teams whose tracker prefers it?
+| Question | Decision |
+|---|---|
+| Should checks be reorderable by dragging? | Not yet. Checks stay in the order they were added |
+| Is 8 seconds the right length for Undo? | Yes. Adjust it later if it feels short in use |
+| Should "Copy as Markdown" offer a second layout (a table)? | Not yet. One layout, as described under Exports |

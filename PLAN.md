@@ -29,7 +29,7 @@ How to use this with Claude Code: start a session, say "Do step 3 from PLAN.md",
 
 ## Milestone 2: user story writer
 
-Spec: `specs/user-story-writer.md`. Approve the spec and answer its open questions before step 2.1.
+Spec: `specs/user-story-writer.md`. Approved, with its open questions answered.
 
 | # | Step | Done when |
 |---|---|---|
@@ -89,6 +89,5 @@ Repeat milestone 2 for each tool, in the order in `PRODUCT.md`. For each one: wr
 
 | Question | Needed by |
 |---|---|
-| The three open questions in the story writer spec | Step 2.1 |
 | Whether the header needs "Find a tool". Left out of step 1.3 because all nine tools are visible | Before more tools are added |
 | What happens when one tool is open in two tabs. Today the last save would win | Step 2.6 |
