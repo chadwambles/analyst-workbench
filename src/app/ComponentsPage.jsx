@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
 import { Link } from 'react-router';
+import AgentInstructions from '../components/AgentInstructions.jsx';
 import Button from '../components/Button.jsx';
 import Callout from '../components/Callout.jsx';
 import ChecksTable from '../components/ChecksTable.jsx';
@@ -122,6 +123,9 @@ function readPlants(text) {
   };
 }
 
+const PLANT_SKILL =
+  '---\nname: water-plants\ndescription: Waters plants.\n---\n\n# Plants\n\nWater them.\n';
+
 function PlantImport() {
   const [open, setOpen] = useState(false);
   const [plants, setPlants] = useState([]);
@@ -213,6 +217,15 @@ export default function ComponentsPage() {
       />
 
       <PlantImport />
+
+      <Panel>
+        <AgentInstructions
+          skill={PLANT_SKILL}
+          task="water plants"
+          item="a watering plan"
+          onCopied={() => {}}
+        />
+      </Panel>
 
       <EmptyState
         heading="Empty state"

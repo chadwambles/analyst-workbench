@@ -121,7 +121,7 @@ Build each once in `src/components/` and reuse it.
 | `Callout` | Dark panel (`--ink`, `--radius-item`), used for the one thing still missing. A `Pill` when it is about a kind of check, one sentence, and a highlight button that starts it. Under 700px they stack |
 | `CountBar` | Editor footer with counts, numbers in weight 600, and one guide link. A tool has no link until its guide is written |
 | `ImportPanel` | File picker or paste box, then a preview list and one primary button with the count. What cannot be added is listed first, with the reason. Takes the editor's place while open. The tool gives it the columns, the text format and the words |
-| `AgentInstructions` | Collapsed row that opens to show "Copy instructions" and "Download skill", then the text in a scrolling box. Same wording on every tool, apart from what the tool makes |
+| `AgentInstructions` | Collapsed row that opens to show "Copy instructions" and "Download skill", then the text in a scrolling box. Same wording on every tool, apart from what the tool makes. Sits at the very bottom of the editor and on the first screen, and starts closed |
 | `EmptyState` | A white panel with a heading, what the tool does in two sentences (at most `60ch` wide), a primary button to start, and a quiet one to restore a backup |
 
 ## Wording in the interface

@@ -28,7 +28,7 @@ Static website of separate, browser-only tools for business analysts, data analy
 src/
   app/            Shell, routes, header, tool list
   components/     Shared components (see DESIGN.md)
-  lib/            storage.js, export.js, import.js, zip.js, ids.js
+  lib/            storage.js, export.js, import.js, zip.js, skill.js, ids.js
   styles/         tokens.css, base.css
   tools/
     registry.js   The list of tools shown in the left rail

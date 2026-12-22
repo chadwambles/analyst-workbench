@@ -132,3 +132,18 @@ test('the import panel works for a tool that is not about stories', async ({
   await page.getByRole('button', { name: 'Add 2 plants' }).click();
   await expect(page.getByText('Plants: Fern, Ivy')).toBeVisible();
 });
+
+test('the agent instructions work for a tool that is not about stories', async ({
+  page,
+}) => {
+  await page.getByText('Like this tool?').click();
+  const row = page.locator('details');
+  await expect(row).toContainText('Teach your own AI agent to water plants');
+  await expect(row).toContainText('whenever you ask for a watering plan.');
+  await expect(row).not.toContainText(/stor(y|ies)/i);
+  const [file] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Download skill' }).click(),
+  ]);
+  expect(file.suggestedFilename()).toBe('water-plants.zip');
+});

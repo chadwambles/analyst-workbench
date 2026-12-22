@@ -939,9 +939,11 @@ async function download(page, name) {
     page.waitForEvent('download'),
     press(page, name),
   ]);
+  const bytes = await readFile(await file.path());
   return {
     name: file.suggestedFilename(),
-    text: await readFile(await file.path(), 'utf8'),
+    bytes,
+    text: bytes.toString('utf8'),
   };
 }
 
@@ -1214,8 +1216,14 @@ async function expectTabOrder(page, names, dark = []) {
     await page.keyboard.press('Shift+Tab');
     expect(await readFocus(page)).toEqual(stop);
   }
-  await page.getByRole('button', { name: names.at(-1), exact: true }).focus();
+  await page
+    .locator('button, summary')
+    .filter({ hasText: names.at(-1) })
+    .last()
+    .focus();
 }
+
+const AGENT_ROW = 'Like this tool? Here are the agentic instructions.';
 
 const checkStops = (row) => [
   `Kind, check ${row}`,
@@ -1262,6 +1270,7 @@ test('AC-22: Tab reaches everything in the editor, in order, with a full ring', 
       'Finish the sentence',
       'Duplicate story',
       'Delete story',
+      AGENT_ROW,
       'Undo',
     ],
     ['Finish the sentence', 'Undo'],
@@ -1287,6 +1296,7 @@ test('Tab reaches everything on the first screen and in a message', async ({
     'Write your first story',
     'Import stories',
     'Restore backup',
+    AGENT_ROW,
   ]);
   await page.keyboard.press('Tab');
   expect(await readFocus(page)).toBeNull();
@@ -1624,4 +1634,111 @@ test("a phone's back button leaves the import", async ({ page }) => {
   await page.goBack();
   await expect(importPanel(page)).toHaveCount(0);
   await expect(list(page)).toBeVisible();
+});
+
+const agentText = (page) =>
+  page.getByRole('textbox', { name: 'Agent instructions' });
+
+async function openAgent(page) {
+  await expect(agentText(page)).toHaveCount(0);
+  await page.getByText(AGENT_ROW).click();
+  await expect(agentText(page)).toBeVisible();
+}
+
+const skillFile = async () =>
+  (await readFile('src/tools/user-story-writer/SKILL.md', 'utf8')).replaceAll(
+    '\r\n',
+    '\n',
+  );
+
+async function copyInstructions(page, context) {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await press(page, 'Copy instructions');
+  await expect(page.getByRole('status')).toContainText('Copied.');
+  const text = await page.evaluate(() => navigator.clipboard.readText());
+  return text.replaceAll('\r\n', '\n');
+}
+
+test('AC-32, AC-33, AC-38: the copy and the skill hold the same text, and none of mine', async ({
+  page,
+  context,
+}) => {
+  await titleField(page).fill('My secret story');
+  await titleField(page).press('Enter');
+  await openAgent(page);
+  const copied = await copyInstructions(page, context);
+  const { name, text } = await download(page, 'Download skill');
+  expect(name).toBe('write-user-stories.zip');
+
+  const file = await skillFile();
+  expect(text).toContain(file);
+  const [, settings, rest] = file.match(/^(---\n.*?\n---\n\n)(.*)$/s);
+  expect(settings).toContain('name: write-user-stories');
+  expect(copied).toBe(rest);
+  await expect(agentText(page)).toHaveValue(rest);
+  expect(copied + text).not.toContain('My secret story');
+});
+
+test('AC-34: the instructions pasted into Import give one ready story', async ({
+  page,
+  context,
+}) => {
+  await press(page, 'Delete story');
+  await openAgent(page);
+  const copied = await copyInstructions(page, context);
+  await openImport(page);
+  await pasteStories(page, copied);
+  await expect(canAdd(page).getByRole('listitem')).toHaveText([
+    'Renew a library book online3 checks. Ready',
+  ]);
+  await expect(cannotAdd(page)).toHaveCount(0);
+});
+
+test('AC-35: a blocked copy says so and selects the text', async ({ page }) => {
+  await openAgent(page);
+  await page.evaluate(() => {
+    navigator.clipboard.writeText = () => Promise.reject(new Error('no'));
+  });
+  await press(page, 'Copy instructions');
+  await expect(notice(page)).toContainText('Your browser blocked copying.');
+  await expect(agentText(page)).toBeFocused();
+  const isAllSelected = await agentText(page).evaluate(
+    (box) => box.selectionStart === 0 && box.selectionEnd === box.value.length,
+  );
+  expect(isAllSelected).toBe(true);
+});
+
+test('AC-36, AC-37: the zip holds one folder with a skill agents accept', async ({
+  page,
+}) => {
+  await openAgent(page);
+  const { bytes, text } = await download(page, 'Download skill');
+  // The list of files at the end of the zip.
+  const end = bytes.length - 22;
+  expect(bytes.readUInt32LE(end)).toBe(0x06054b50);
+  expect(bytes.readUInt16LE(end + 10)).toBe(1);
+  const entry = bytes.readUInt32LE(end + 16);
+  expect(bytes.toString('utf8', entry + 46, end)).toBe(
+    'write-user-stories/SKILL.md',
+  );
+  expect(text).toMatch(/\nname: [a-z0-9-]{1,64}\ndescription: .{1,200}\n---/);
+});
+
+test('the agent instructions are used by keyboard and fit the page', async ({
+  page,
+}) => {
+  await page.getByText(AGENT_ROW).focus();
+  await page.keyboard.press('Enter');
+  const stops = ['Copy instructions', 'Download skill', 'Agent instructions'];
+  for (const name of stops) {
+    await page.keyboard.press('Tab');
+    expect(await readFocus(page)).toMatchObject({ name, ring: GREEN });
+  }
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
+  await page.reload();
+  await openSelected(page);
+  await expect(agentText(page)).toHaveCount(0);
 });

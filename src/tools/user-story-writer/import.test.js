@@ -3,6 +3,7 @@ import { toCsv } from '../../lib/export.js';
 import { storiesFromCsv, storiesFromText } from './import.js';
 import { CSV_COLUMNS, csvRows, toMarkdown } from './logic.js';
 import sample from './sample.json';
+import skill from './SKILL.md?raw';
 
 // Everything the visitor wrote, without ids and dates.
 const words = ({ title, who, what, why, checks }) => ({
@@ -114,6 +115,12 @@ describe('stories from text', () => {
     );
     expect(result.found).toHaveLength(1);
     expect(result.leftOut).toBe(true);
+  });
+
+  test('AC-34: the example in SKILL.md is one ready story', () => {
+    expect(storiesFromText(skill).found).toEqual([
+      expect.objectContaining({ detail: '3 checks.', status: 'Ready' }),
+    ]);
   });
 
   test('says what it could not read', () => {

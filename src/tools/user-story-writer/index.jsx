@@ -1,4 +1,5 @@
 import { Fragment, useCallback, useRef, useState } from 'react';
+import AgentInstructions from '../../components/AgentInstructions.jsx';
 import Button from '../../components/Button.jsx';
 import Callout from '../../components/Callout.jsx';
 import ChecksTable from '../../components/ChecksTable.jsx';
@@ -52,6 +53,7 @@ import {
   updateStory,
 } from './logic.js';
 import SaveNotice from './SaveNotice.jsx';
+import skill from './SKILL.md?raw';
 import TitleField from './TitleField.jsx';
 
 const TOOL_ID = 'user-story-writer';
@@ -305,6 +307,15 @@ export default function UserStoryWriter({ saveAs = TOOL_ID, start = EMPTY }) {
     </Button>
   );
 
+  const agentInstructions = (
+    <AgentInstructions
+      skill={skill}
+      task="write stories"
+      item="a story"
+      onCopied={() => sayDone('Copied.')}
+    />
+  );
+
   // The back button on a phone closes the editor, and this with it.
   const importPanel = importing && editorOpen && (
     <ImportPanel
@@ -328,6 +339,7 @@ export default function UserStoryWriter({ saveAs = TOOL_ID, start = EMPTY }) {
             importPanel || (
               <EmptyState
                 heading="Write a user story that can be tested"
+                more={agentInstructions}
                 text="Fill in who, what and why, then add checks for what should be allowed, what should be refused, and where the line sits. The tool shows what is still missing until the story is ready."
               >
                 <Button onClick={handleNew}>Write your first story</Button>
@@ -474,6 +486,7 @@ export default function UserStoryWriter({ saveAs = TOOL_ID, start = EMPTY }) {
                     Delete story
                   </Button>
                 </div>
+                {agentInstructions}
               </div>
             </Panel>
           )
