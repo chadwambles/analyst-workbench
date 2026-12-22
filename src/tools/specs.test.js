@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 
 const root = new URL('../../', import.meta.url);
@@ -45,7 +45,10 @@ test.each(specs)(
       .map(({ number }) => number);
     expect(all.length).toBeGreaterThan(0);
 
-    const named = testNames(read(`e2e/${tool}.spec.js`)).flatMap(numbersIn);
+    // A new spec has no browser tests until /add-tool makes the file.
+    const path = `e2e/${tool}.spec.js`;
+    const code = existsSync(new URL(path, root)) ? read(path) : '';
+    const named = testNames(code).flatMap(numbersIn);
     expect(wanted.filter((number) => !named.includes(number))).toEqual([]);
     // A number that is not in the spec is a typing mistake.
     expect(named.filter((number) => !all.includes(number))).toEqual([]);

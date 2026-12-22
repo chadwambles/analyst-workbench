@@ -1,7 +1,7 @@
 # Spec: Test case generator
 
 Tool id: `test-case-generator`
-Status: draft
+Status: approved 2026-12-22
 
 ## Purpose
 
@@ -293,8 +293,8 @@ Three columns as in `DESIGN.md`: tool list, "Your test sets" with a New test set
 
 | Question | Decision |
 |---|---|
-| Does the tool leave the expected result empty for a refusal, or guess one? | Open. Suggested: leave it empty, because that answer is the visitor's to give |
-| Are "just below" and "just above" boundary cases, or negative ones? | Open. Suggested: boundary, as testers usually call them. The negative case then has to be a different reason to refuse |
-| Can limits be dates? | Open. Suggested: numbers only at first. A date limit can be written by hand |
-| Can someone paste a "Given, when, then" line into the form? | Open. Suggested: not yet, because tools don't pass work to each other in version one |
-| Does an unfinished case hold back "Ready"? | Open. Suggested: yes. In the story writer it doesn't, but here the tool makes the empty ones itself |
+| Does the tool leave the expected result empty for a refusal, or guess one? | It leaves it empty, because that answer is the visitor's to give. Decided 2026-12-22 |
+| Are "just below" and "just above" boundary cases, or negative ones? | Boundary, as testers usually call them. The negative case then has to be a different reason to refuse. Decided 2026-12-22 |
+| Can limits be dates? | Not yet. Numbers only at first. Cases for a date limit can be written by hand. Decided 2026-12-22 |
+| Can someone paste a "Given, when, then" line into the form? | Not yet, because tools don't pass work to each other in version one. Decided 2026-12-22 |
+| Does an unfinished case hold back "Ready"? | Yes. In the story writer it doesn't, but here the tool makes the empty ones itself. Decided 2026-12-22 |

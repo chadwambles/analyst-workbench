@@ -60,13 +60,32 @@ Spec: `specs/user-story-writer.md`. Approved, with its open questions answered.
 | 3.6 ✅ | Full done checklist on the live site | Every box ticked. Not tested on a Mac: unzipping the skill and opening the template |
 | 3.7 ✅ | Write the first project skill, `/add-tool`, from what building this tool involved | Running it on a new tool id creates the right files, including a starter `SKILL.md` and import settings |
 
+## Milestone 4: test case generator
+
+Spec: `specs/test-case-generator.md`. Approved, with its open questions answered.
+
+| # | Step | Done when |
+|---|---|---|
+| 4.1 | Set up: the review agent, then the starter files from `/add-tool test-case-generator` | All checks pass and the tool still says "Coming soon" |
+| 4.2 | `logic.js`: status R1, title R2, drafting R3, limits R4, counts R6. Tests first | Every status, count and limit case in the spec has a passing test |
+| 4.3 | The test sets column and the rule | AC-1 to AC-4 pass |
+| 4.4 | The drafting form, with Undo | AC-5 to AC-14 pass |
+| 4.5 | The cases table, callout and counts. Shared parts made for checks learn to take a tool's own words | AC-15 to AC-21 pass. The story writer's tests still pass |
+| 4.6 | Saving, refresh, delete with Undo, duplicate | AC-22 to AC-24 pass |
+| 4.7 | Exports: Markdown, CSV, backup and restore | AC-25 to AC-30 pass. The CSV opens in Excel |
+| 4.8 | Import | AC-31 to AC-39 pass. A CSV saved by Excel comes back with nothing lost |
+| 4.9 | Agent instructions and skill | AC-40 to AC-46 pass. Test cases from a real agent import with no edits |
+| 4.10 | Empty state, phone flow, keyboard, and a look at 1280 and 390px | AC-47 and AC-48 pass. The screen matches `DESIGN.md` |
+| 4.11 | The guide and the blank template | The template opens in Excel, and a filled-in copy imports |
+| 4.12 | Show it to visitors | The done checklist passes on the live site |
+
 ## After the first tool
 
 Repeat milestone 2 for each tool, in the order in `PRODUCT.md`. For each one: write the spec from `specs/_template.md`, approve it, then build. Every tool gets an import step and an agent instructions and skill step, before its final browser tests. Add the review agent when the second tool starts, since that is when shared components begin to change.
 
 | Order | Tool | Spec |
 |---|---|---|
-| 2 | Test case generator | To write |
+| 2 | Test case generator | Approved. See milestone 4 |
 | 3 | Traceability matrix | To write |
 | 4 | Data profile queries | To write |
 | 5 | Prioritization scorer | To write |
