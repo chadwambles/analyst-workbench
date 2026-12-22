@@ -78,6 +78,15 @@ Every change is saved within half a second. If saving fails, the tool says so in
 
 > Add the tool's own rules here, and number on from R6.
 
+> The next rule is the same on every tool. Number it after the tool's own.
+
+### R[n]. Sample [items]
+
+- A "See it with sample [items]" button on the empty state opens `/tools/[tool-id]/sample`: the same tool with about 12 invented [items], some ready and some with something missing.
+- A line at the top of that page says "These are sample [items]. Change anything you like. Your own [items] are kept separately.", with a "Go to your own [items]" button.
+- The samples are saved under a key of their own. Nothing done there changes the visitor's [items].
+- Changes to the samples are kept after a refresh. If every sample is deleted, "Bring back the sample [items]" puts them all back.
+
 ## Import
 
 > Required. Fill in the columns and the text layout. The rest is the same on every tool, because the parts are shared.
@@ -134,7 +143,7 @@ Three columns as in `DESIGN.md`: tool list, "Your [items]" with a New [item] but
 
 > A tool with one thing to edit leaves out the middle column. Say so here, and say where "Import" and the backup buttons go.
 
-- **Empty state:** what the tool does in two sentences, a button to start, "Import [items]" and "Restore backup".
+- **Empty state:** what the tool does in two sentences, a button to start, "See it with sample [items]", "Import [items]" and "Restore backup".
 - **Editor:** [the parts, in order].
 - **Under 700px:** the list is the first screen. Opening [an item] shows the editor with a back button. The phone's own back button also returns to the list, and going back again leaves the tool. A refresh keeps the [item] open, and a new visit starts at the list.
 
@@ -189,6 +198,12 @@ Three columns as in `DESIGN.md`: tool list, "Your [items]" with a New [item] but
 
 - **AC-[n] (allows)** Given only a keyboard, when I tab through the editor, then I can reach and use every field and every button.
 - **AC-[n] (allows)** Given a screen 390px wide, when I open [an item], then the page does not scroll sideways, and anything wide scrolls inside its own box.
+
+### Sample [items]
+
+- **AC-[n] (allows)** Given no [items], when I choose "See it with sample [items]", then the tool opens with about 12 sample [items], some "Ready" and some not.
+- **AC-[n] (refuses)** Given I have [items] of my own, when I change or delete a sample, then my own [items] are unchanged.
+- **AC-[n] (allows)** Given the page with samples is open, when I choose "Go to your own [items]", then I see my own [items] as I left them.
 
 ## Out of scope
 

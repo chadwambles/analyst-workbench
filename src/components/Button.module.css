@@ -21,8 +21,10 @@ a.button {
   color: var(--ink-on-accent);
 }
 
+/* The text color is repeated on hover, because links change theirs. */
 .primary:hover {
   background: var(--accent-strong);
+  color: var(--ink-on-accent);
 }
 
 .quiet {
@@ -38,6 +40,7 @@ a.button {
 .quiet:hover,
 .white:hover {
   background: var(--line);
+  color: var(--ink);
 }
 
 .highlight {
@@ -47,6 +50,7 @@ a.button {
 
 .highlight:hover {
   background: var(--ink-inverse);
+  color: var(--ink);
 }
 
 @media (max-width: 699.98px) {

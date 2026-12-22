@@ -1455,6 +1455,18 @@ test('AC-39: the first screen opens the tool with 12 sample stories', async ({
   expect(overflow).toBeLessThanOrEqual(0);
 });
 
+test('a link that looks like a button keeps its color under the pointer', async ({
+  page,
+}) => {
+  await press(page, 'Delete story');
+  const link = page.getByRole('link', { name: 'See it with sample stories' });
+  const colorOf = (item) => item.evaluate((el) => getComputedStyle(el).color);
+  const before = await colorOf(link);
+  await link.hover();
+  await expect(link).toHaveCSS('background-color', 'rgb(219, 230, 223)');
+  expect(await colorOf(link)).toBe(before);
+});
+
 test('AC-40, AC-41: samples keep their edits and leave my own stories alone', async ({
   page,
 }) => {
@@ -1468,7 +1480,6 @@ test('AC-40, AC-41: samples keep their edits and leave my own stories alone', as
   await page.reload();
   await expect(titleField(page)).toHaveValue('Changed sample');
   await press(page, 'Delete story');
-  await showList(page);
   await expect(list(page).getByRole('button')).toHaveCount(11);
   expect(await savedText(page)).toBe(mine);
 
@@ -1486,14 +1497,38 @@ test('deleted samples can be brought back', async ({ page }) => {
     await openSelected(page);
     await press(page, 'Delete story');
     if (left > 1) {
-      await showList(page);
       await expect(list(page).getByRole('button')).toHaveCount(left - 1);
     }
   }
+  const back = page.getByRole('button', {
+    name: 'Bring back the sample stories',
+  });
+  await expect(back).toBeVisible();
+  await page.waitForTimeout(1000); // Long enough to be saved.
+  await page.reload();
+  await back.focus();
+  await page.keyboard.press('Enter');
+  await expect(list(page).getByRole('button')).toHaveCount(12);
+  // The pressed button is gone, so the next Tab starts from the page.
+  await expect(page.getByRole('main')).toBeFocused();
+});
+
+test('samples brought back at once leave no old Undo', async ({ page }) => {
+  const file = 'src/tools/user-story-writer/sample.json';
+  const { stories } = JSON.parse(await readFile(file, 'utf8'));
+  const one = { stories: stories.slice(0, 1), selectedId: stories[0].id };
+  await page.evaluate(
+    (text) => localStorage.setItem('aw:user-story-writer-sample:v1', text),
+    JSON.stringify(one),
+  );
+  await page.goto(`${TOOL}/sample`);
+  await openSelected(page);
+  await press(page, 'Delete story');
+  await expect(undo(page)).toBeVisible();
   await press(page, 'Bring back the sample stories');
-  await showList(page);
   await expect(list(page).getByRole('button')).toHaveCount(12);
   await expect(undo(page)).toHaveCount(0);
+  await expect(page.getByRole('main')).toBeFocused();
 });
 
 const importPanel = (page) =>

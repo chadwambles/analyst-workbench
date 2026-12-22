@@ -1,7 +1,7 @@
 # Spec: Test case generator
 
 Tool id: `test-case-generator`
-Status: approved 2026-12-22
+Status: approved 2026-12-22. Sample test sets added the same day
 
 ## Purpose
 
@@ -143,6 +143,13 @@ Every change is saved within half a second. If saving fails, the tool says so in
 - If another tab changes the work, this tab stops saving and says so. The visitor chooses to load the newer work or keep what is here.
 - If the saved work cannot be read, nothing is saved over it until the visitor chooses "Start again". The old file can be downloaded first.
 
+### R12. Sample test sets
+
+- A "See it with sample test sets" button on the empty state opens `/tools/test-case-generator/sample`: the same tool with 12 invented test sets, some ready and some with something missing.
+- A line at the top of that page says "These are sample test sets. Change anything you like. Your own test sets are kept separately.", with a "Go to your own test sets" button.
+- The samples are saved under a key of their own. Nothing done there changes the visitor's test sets.
+- Changes to the samples are kept after a refresh. If every sample is deleted, "Bring back the sample test sets" puts them all back.
+
 ## Import
 
 ### R10. Import
@@ -202,7 +209,7 @@ Every change is saved within half a second. If saving fails, the tool says so in
 
 Three columns as in `DESIGN.md`: tool list, "Your test sets" with a New test set button, and the editor.
 
-- **Empty state:** what the tool does in two sentences, a "Write your first test set" button, "Import test sets" and "Restore backup".
+- **Empty state:** what the tool does in two sentences, a "Write your first test set" button, "See it with sample test sets", "Import test sets" and "Restore backup".
 - **Editor:** title and export buttons, the rule, the drafting form, the cases table, the callout, the agent instructions row, the count bar. Once a set has cases, the drafting form is a closed row that says "Draft more cases".
 - **Kinds:** positive uses the green pill, negative the red one and boundary the blue one. The word is always shown.
 - **Under 700px:** the list is the first screen. Opening a test set shows the editor with a back button. The phone's own back button also returns to the list, and going back again leaves the tool. A refresh keeps the set open, and a new visit starts at the list.
@@ -281,6 +288,12 @@ Three columns as in `DESIGN.md`: tool list, "Your test sets" with a New test set
 - **AC-47 (allows)** Given only a keyboard, when I tab through the editor, then I can reach and use every field and every button.
 - **AC-48 (allows)** Given a screen 390px wide, when I open a test set, then the page does not scroll sideways and the cases table scrolls inside its own box.
 
+### Sample test sets (step 4.12)
+
+- **AC-49 (allows)** Given no test sets, when I choose "See it with sample test sets", then the tool opens with 12 sample test sets, some "Ready" and some not.
+- **AC-50 (refuses)** Given I have test sets of my own, when I change or delete a sample, then my own test sets are unchanged.
+- **AC-51 (allows)** Given the page with samples is open, when I choose "Go to your own test sets", then I see my own test sets as I left them.
+
 ## Out of scope
 
 - Sending test sets to another tool, or importing another tool's files, including the user story writer's
@@ -295,6 +308,7 @@ Three columns as in `DESIGN.md`: tool list, "Your test sets" with a New test set
 |---|---|
 | Does the tool leave the expected result empty for a refusal, or guess one? | It leaves it empty, because that answer is the visitor's to give. Decided 2026-12-22 |
 | Are "just below" and "just above" boundary cases, or negative ones? | Boundary, as testers usually call them. The negative case then has to be a different reason to refuse. Decided 2026-12-22 |
+| Can visitors try it with sample test sets? | Yes, on a page of its own, so samples never mix with their work. Decided 2026-12-22 |
 | Can limits be dates? | Not yet. Numbers only at first. Cases for a date limit can be written by hand. Decided 2026-12-22 |
 | Can someone paste a "Given, when, then" line into the form? | Not yet, because tools don't pass work to each other in version one. Decided 2026-12-22 |
 | Does an unfinished case hold back "Ready"? | Yes. In the story writer it doesn't, but here the tool makes the empty ones itself. Decided 2026-12-22 |

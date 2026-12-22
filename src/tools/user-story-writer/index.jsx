@@ -352,7 +352,11 @@ export default function UserStoryWriter({ saveAs = TOOL_ID, samples }) {
                 {samples ? (
                   <Button
                     variant="quiet"
-                    onClick={() => {
+                    onClick={(event) => {
+                      // The pressed button is about to go.
+                      event.currentTarget
+                        .closest('main')
+                        .focus({ preventScroll: true });
                       setUndoable(null);
                       work.update(() => samples);
                     }}
