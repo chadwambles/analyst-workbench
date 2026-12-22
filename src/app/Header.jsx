@@ -1,6 +1,7 @@
-import { Link } from 'react-router';
+import { Link, NavLink } from 'react-router';
 import Button from '../components/Button.jsx';
 import styles from './Header.module.css';
+import { pages } from './pages.js';
 
 export default function Header({
   menuId,
@@ -24,6 +25,19 @@ export default function Header({
           Tools
         </Button>
       </div>
+      <nav className={styles.pages} aria-label="Guides and templates">
+        {pages.map(({ path, name }) => (
+          <NavLink
+            key={path}
+            to={path}
+            className={({ isActive }) =>
+              isActive ? `${styles.page} ${styles.current}` : styles.page
+            }
+          >
+            {name}
+          </NavLink>
+        ))}
+      </nav>
       <p className={styles.privacy}>Your work stays on this device</p>
     </header>
   );

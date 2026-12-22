@@ -49,6 +49,12 @@
   margin-bottom: var(--space-4);
 }
 
+.pages {
+  display: none;
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--line);
+}
+
 /* Sits at the bottom when the list fills the screen. */
 .note {
   margin-top: auto;
@@ -60,6 +66,10 @@
 }
 
 @media (max-width: 699.98px) {
+  .pages {
+    display: block;
+  }
+
   .link {
     min-height: 44px;
   }

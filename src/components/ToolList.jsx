@@ -3,7 +3,12 @@ import { toolPath } from '../tools/registry.js';
 import Panel from './Panel.jsx';
 import styles from './ToolList.module.css';
 
-export default function ToolList({ tools }) {
+const linkClass = ({ isActive }) =>
+  isActive ? `${styles.link} ${styles.current}` : styles.link;
+
+// pages: [{ path, name }], shown under the tools on a phone, where the header
+// has no room for them.
+export default function ToolList({ tools, pages }) {
   return (
     <Panel compact>
       <nav className={styles.nav} aria-labelledby="tool-list-label">
@@ -14,12 +19,7 @@ export default function ToolList({ tools }) {
           {tools.map((tool) => (
             <li key={tool.id}>
               {tool.available ? (
-                <NavLink
-                  to={toolPath(tool)}
-                  className={({ isActive }) =>
-                    isActive ? `${styles.link} ${styles.current}` : styles.link
-                  }
-                >
+                <NavLink to={toolPath(tool)} className={linkClass}>
                   {tool.name}
                 </NavLink>
               ) : (
@@ -28,6 +28,20 @@ export default function ToolList({ tools }) {
                   <span className={styles.status}>Coming soon</span>
                 </div>
               )}
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <nav
+        className={`${styles.nav} ${styles.pages}`}
+        aria-label="Guides and templates"
+      >
+        <ul className={styles.list}>
+          {pages.map(({ path, name }) => (
+            <li key={path}>
+              <NavLink to={path} className={linkClass}>
+                {name}
+              </NavLink>
             </li>
           ))}
         </ul>

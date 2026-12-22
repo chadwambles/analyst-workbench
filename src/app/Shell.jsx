@@ -3,6 +3,7 @@ import { Outlet, useLocation } from 'react-router';
 import ToolList from '../components/ToolList.jsx';
 import { tools } from '../tools/registry.js';
 import Header from './Header.jsx';
+import { pages } from './pages.js';
 import styles from './Shell.module.css';
 
 const MENU_ID = 'tool-menu';
@@ -38,7 +39,7 @@ export default function Shell() {
           id={MENU_ID}
           className={menuOpen ? styles.tools : `${styles.tools} ${styles.shut}`}
         >
-          <ToolList tools={tools} />
+          <ToolList tools={tools} pages={pages} />
         </div>
         <Outlet />
       </div>

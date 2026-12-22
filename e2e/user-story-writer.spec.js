@@ -1225,6 +1225,14 @@ async function expectTabOrder(page, names, dark = []) {
 
 const AGENT_ROW = 'Like this tool? Here are the agentic instructions.';
 
+// What Tab reaches after the product name and before the page.
+function headerStops(page) {
+  const { width } = page.viewportSize();
+  if (width < 700) return ['Tools'];
+  if (width < 1100) return ['Tools', 'Guides', 'Templates'];
+  return ['Guides', 'Templates', 'User story writer'];
+}
+
 const checkStops = (row) => [
   `Kind, check ${row}`,
   `Given, check ${row}`,
@@ -1245,9 +1253,8 @@ test('AC-22: Tab reaches everything in the editor, in order, with a full ring', 
 
   await page.getByRole('link', { name: 'Analyst Workbench' }).focus();
   const before = isPhone(page)
-    ? ['Tools', 'Back to your stories']
+    ? ['Back to your stories']
     : [
-        page.viewportSize().width < 1100 ? 'Tools' : 'User story writer',
         'New story',
         'MineFinish the sentence',
         'Import stories',
@@ -1257,6 +1264,7 @@ test('AC-22: Tab reaches everything in the editor, in order, with a full ring', 
   await expectTabOrder(
     page,
     [
+      ...headerStops(page),
       ...before,
       'Story title',
       'Copy as Markdown',
@@ -1291,7 +1299,7 @@ test('Tab reaches everything on the first screen and in a message', async ({
   await expect(notice(page)).toBeVisible();
   await page.getByRole('link', { name: 'Analyst Workbench' }).focus();
   await expectTabOrder(page, [
-    page.viewportSize().width < 1100 ? 'Tools' : 'User story writer',
+    ...headerStops(page),
     'Download the saved file',
     'Start again',
     'Write your first story',

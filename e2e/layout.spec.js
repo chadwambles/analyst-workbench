@@ -121,6 +121,11 @@ test('the menu opens, and closes on a second press or Escape', async ({
   await expect(toolList(page)).toBeHidden();
 
   await menuButton(page).click();
+  if (page.viewportSize().width >= 700) {
+    // Guides and Templates come first, in the header.
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Tab');
+  }
   await page.keyboard.press('Tab');
   await expect(toolList(page).getByRole('link')).toBeFocused();
   await page.keyboard.press('Escape');

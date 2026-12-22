@@ -14,6 +14,9 @@ const toolPages = {
 
 const StoryGuide = lazy(() => import('../tools/user-story-writer/Guide.jsx'));
 
+const GuidesPage = lazy(() => import('./GuidesPage.jsx'));
+const TemplatesPage = lazy(() => import('./TemplatesPage.jsx'));
+
 // Set in vite.config.js. The live site's build leaves these pages out.
 const DesignPage = import.meta.env.SHOW_TEST_PAGES
   ? lazy(() => import('./DesignPage.jsx'))
@@ -44,6 +47,8 @@ export default function App() {
       <Routes>
         <Route element={<Shell />}>
           <Route path="/" element={<HomePage />} />
+          <Route path="/guides" element={<GuidesPage />} />
+          <Route path="/templates" element={<TemplatesPage />} />
           {availableTools.map((tool) => (
             <Route
               key={tool.id}

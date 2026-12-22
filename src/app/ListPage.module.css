@@ -1,0 +1,45 @@
+.page {
+  display: grid;
+  gap: var(--space-3);
+  max-width: 60ch;
+  font-size: 16px;
+}
+
+.list {
+  display: grid;
+  gap: var(--space-5);
+  margin: var(--space-3) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.entry {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.name {
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-5);
+}
+
+.more {
+  color: var(--ink-3);
+}
+
+/* Easier to tap. */
+@media (max-width: 699.98px) {
+  .entry a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}

@@ -21,8 +21,35 @@
   display: none;
 }
 
-.privacy {
+.pages {
+  display: flex;
+  gap: var(--space-1);
   margin-left: auto;
+}
+
+.page {
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  color: var(--ink);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.page:hover {
+  background: var(--line);
+  color: var(--ink);
+}
+
+.current,
+.current:hover {
+  background: var(--panel);
+  font-weight: 600;
+}
+
+.privacy {
   padding: var(--space-1) var(--space-3);
   background: var(--allow-bg);
   border-radius: var(--radius-pill);
@@ -42,7 +69,8 @@
     margin-left: auto;
   }
 
-  .privacy {
-    margin-left: 0;
+  /* In the menu instead. */
+  .pages {
+    display: none;
   }
 }

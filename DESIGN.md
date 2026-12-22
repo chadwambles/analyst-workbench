@@ -95,7 +95,7 @@ Three columns on a desktop:
 | 700 to 1099px | Tool list collapses to a menu button. Items and editor side by side |
 | Under 700px | Tool list stays behind the menu button. One column. Items list first, tap one to open the editor. The back button on the page and the phone's own both return to the list |
 
-The menu button says "Tools" and sits in the header. The list opens under the header and pushes the page down. It closes when a tool is chosen, on Escape, or on a second press. Columns fill the height of the screen, and the page scrolls as one.
+The menu button says "Tools" and sits in the header. The list opens under the header and pushes the page down. It closes when a tool is chosen, on Escape, or on a second press. Under 700px it also holds the links to Guides and Templates, because the header has no room for them. Columns fill the height of the screen, and the page scrolls as one.
 
 Tables scroll sideways inside their own box. The page itself never scrolls sideways.
 
@@ -108,8 +108,8 @@ Build each once in `src/components/` and reuse it.
 | `Button` | Variants: primary (accent), quiet (ground, for white panels), white (for the page background), highlight (on dark). Pill shape. At least 36px tall, 44px under 700px. Hover: primary turns `--accent-strong`, quiet and white turn `--line`, highlight turns `--ink-inverse` |
 | `Pill` | Variants: allow, refuse, edge. Text always present |
 | `Panel` | White, `--radius-panel`. Optional footer. `compact` uses 8px padding, for lists, and its footer is white so quiet buttons show |
-| `Header` | Product name (links home), the "Tools" menu button below 1100px, and the privacy line in `--allow-bg` and `--allow-ink`. Lives in `src/app/` |
-| `ToolList` | Left rail. Current tool is accent with white text. Hover is `--ground`. A tool that is not ready is plain text with "Coming soon" under it in `--ink-3`, 13px. Links are at least 36px tall, 44px under 700px |
+| `Header` | Product name (links home), the "Tools" menu button below 1100px, links to Guides and Templates (from 700px up, the current one on `--panel`), and the privacy line in `--allow-bg` and `--allow-ink`. Lives in `src/app/` |
+| `ToolList` | Left rail. Current tool is accent with white text. Hover is `--ground`. A tool that is not ready is plain text with "Coming soon" under it in `--ink-3`, 13px. Links are at least 36px tall, 44px under 700px. On a phone, Guides and Templates sit under the tools |
 | `Workspace` | The items and editor columns, with the back button under 700px. Leave out the items for a tool with one thing to edit |
 | `ItemList` | Middle column. Heading with a count and a primary button for a new item, which goes on top. Each item shows a title and a status line. Status is `--accent` when ready and `--warn-ink` when not. Selected item is highlight, with its status in `--highlight-ink`. The optional footer holds buttons about all the items |
 | Title field | The tool or item title, edited in place. Looks like a heading, turns `--ground` on hover. The title changes as you type. Enter finishes, Escape undoes |
