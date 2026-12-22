@@ -2,10 +2,13 @@ import { describe, expect, test } from 'vitest';
 import {
   addCheck,
   addStory,
+  backupName,
   copyStory,
   countChecks,
   countLabels,
   createStory,
+  CSV_COLUMNS,
+  csvRows,
   deleteCheck,
   deleteStory,
   EMPTY,
@@ -15,13 +18,17 @@ import {
   nextStep,
   renameStory,
   restoreCheck,
+  restoreQuestion,
   restoreStory,
   PARTS,
+  readBackup,
   selectStory,
   setPart,
   setWhat,
   STATUS,
   storyStatus,
+  toBackup,
+  toMarkdown,
   updateCheck,
   updateStory,
 } from './logic.js';
@@ -471,6 +478,11 @@ describe('saved work', () => {
     ['an empty story', { ...data, stories: [null] }],
     ['a missing part', withStory({ who: undefined })],
     ['no checks list', withStory({ checks: undefined })],
+    [
+      'two stories with one id',
+      { ...data, stories: [data.stories[0], data.stories[0]] },
+    ],
+    ['two checks with one id', withStory({ checks: [allow, allow] })],
     ['an unknown kind', withStory({ checks: [check('maybe')] })],
     [
       'a cell that is not text',
@@ -483,6 +495,98 @@ describe('saved work', () => {
   test('opening another story is not a change', () => {
     expect(isSameWork(data, { ...data, selectedId: null })).toBe(true);
     expect(isSameWork(data, withStory({ who: 'someone' }))).toBe(false);
+  });
+});
+
+describe('exports', () => {
+  const full = story({ title: 'Mine', checks: [allow, refuse, edge] });
+
+  test('AC-16: Markdown has the title, the sentence and the checks', () => {
+    expect(toMarkdown(full)).toBe(
+      [
+        '## Mine',
+        '',
+        'As a analyst, I want a clear story, so that it can be tested.',
+        '',
+        '- **It allows.** Given a, when b, then c.',
+        '- **It refuses.** Given a, when b, then c.',
+        '- **Edge case.** Given a, when b, then c.',
+        '',
+      ].join('\n'),
+    );
+  });
+
+  test('AC-17: Markdown leaves out an incomplete check', () => {
+    const checks = [allow, check('edge', { then: ' ' })];
+    expect(toMarkdown(story({ checks }))).not.toContain('Edge case');
+    expect(toMarkdown(story())).not.toContain('- ');
+  });
+
+  test('Markdown shows gaps, keeps symbols and ends with one period', () => {
+    const text = toMarkdown(
+      story({
+        who: ' ',
+        what: '*all*\nof it',
+        checks: [check('allow', { then: 'it works.' })],
+      }),
+    );
+    expect(text).toContain('As a (who is this for?), I want \\*all\\* of it,');
+    expect(text).toMatch(/then it works\.\n$/);
+  });
+
+  test('AC-18: the CSV has one row per check, in the order of the spec', () => {
+    expect(CSV_COLUMNS.map(({ label }) => label).join()).toBe(
+      'story,who,what,why,kind,given,when,then,status',
+    );
+    const rows = csvRows({
+      stories: [
+        full,
+        story({ title: 'Half', checks: [check('edge', { when: '' })] }),
+        story({ title: 'None' }),
+      ],
+    });
+    expect(rows.map((row) => [row.story, row.kind, row.status])).toEqual([
+      ['Mine', 'It allows', 'Ready'],
+      ['Mine', 'It refuses', 'Ready'],
+      ['Mine', 'Edge case', 'Ready'],
+      ['Half', 'Edge case', 'incomplete'],
+      ['None', undefined, 'No checks yet'],
+    ]);
+    expect(rows[0]).toMatchObject({
+      who: 'analyst',
+      what: 'a clear story',
+      why: 'it can be tested',
+      given: 'a',
+      when: 'b',
+      then: 'c',
+    });
+  });
+
+  test('a backup comes back as it was', () => {
+    const data = {
+      stories: [{ ...full, updatedAt: 'now' }],
+      selectedId: 's1',
+    };
+    expect(readBackup(toBackup(data))).toEqual(data);
+    expect(backupName(new Date(2026, 0, 5))).toBe(
+      'user-stories-backup-2026-01-05.json',
+    );
+  });
+
+  test.each(['', 'story,who', '{"stories":[{}]}', 'null'])(
+    'AC-21: %j is not a backup',
+    (text) => {
+      expect(readBackup(text)).toBeNull();
+    },
+  );
+
+  test('the question before a restore says how many', () => {
+    expect(restoreQuestion(3, 5)).toBe(
+      'Replace your 3 stories with the 5 in this backup?',
+    );
+    expect(restoreQuestion(1, 1)).toBe(
+      'Replace your story with the one in this backup?',
+    );
   });
 });
 

@@ -1,6 +1,9 @@
 // The rules from specs/user-story-writer.md. Nothing here changes the story it
 // is given. Functions that edit return a new story.
 
+import { KINDS } from '../../components/kinds.js';
+import { toMarkdownText } from '../../lib/export.js';
+
 export const TITLE_LIMIT = 80;
 const TITLE_WORDS = 6;
 const UNTITLED = 'Untitled story';
@@ -192,11 +195,16 @@ const isStory = (story) =>
   Array.isArray(story.checks) &&
   story.checks.every(isCheck);
 
+const hasOwnIds = (items) =>
+  new Set(items.map(({ id }) => id)).size === items.length;
+
 // Whether saved data has the shape in the spec.
 export function isSavedWork(data) {
   return (
     Array.isArray(data?.stories) &&
     data.stories.every(isStory) &&
+    hasOwnIds(data.stories) &&
+    data.stories.every(({ checks }) => hasOwnIds(checks)) &&
     (data.selectedId === null || typeof data.selectedId === 'string')
   );
 }
@@ -204,6 +212,82 @@ export function isSavedWork(data) {
 // R7. Opening another story is not a change to the work.
 export function isSameWork(a, b) {
   return JSON.stringify(a.stories) === JSON.stringify(b.stories);
+}
+
+const endSentence = (text) => (/[.!?]$/.test(text) ? text : `${text}.`);
+
+// One story, for the clipboard. Incomplete checks are left out, and a gap in
+// the sentence shows its prompt.
+export function toMarkdown(story) {
+  const [who, what, why] = Object.entries(PARTS).map(([part, { prompt }]) =>
+    isFilled(story[part]) ? toMarkdownText(story[part]) : `(${prompt})`,
+  );
+  const lines = story.checks.filter(isCheckComplete).map((check) => {
+    const [given, when, then] = [check.given, check.when, check.then].map(
+      toMarkdownText,
+    );
+    return endSentence(
+      `- **${KINDS[check.kind]}.** Given ${given}, when ${when}, then ${then}`,
+    );
+  });
+  const sentence = endSentence(`As a ${who}, I want ${what}, so that ${why}`);
+  const parts = [`## ${toMarkdownText(story.title)}`, sentence];
+  if (lines.length > 0) parts.push(lines.join('\n'));
+  return `${parts.join('\n\n')}\n`;
+}
+
+export const CSV_COLUMNS = [
+  'story',
+  'who',
+  'what',
+  'why',
+  'kind',
+  'given',
+  'when',
+  'then',
+  'status',
+].map((key) => ({ key, label: key }));
+
+// One row per check. A story without checks gets one row of its own.
+export function csvRows({ stories }) {
+  return stories.flatMap((story) => {
+    const { title, who, what, why, checks } = story;
+    const row = { story: title, who, what, why, status: storyStatus(story) };
+    if (checks.length === 0) return [row];
+    return checks.map((check) => ({
+      ...row,
+      kind: KINDS[check.kind],
+      given: check.given,
+      when: check.when,
+      then: check.then,
+      status: isCheckComplete(check) ? row.status : 'incomplete',
+    }));
+  });
+}
+
+export function backupName(date) {
+  const day = [date.getFullYear(), date.getMonth() + 1, date.getDate()]
+    .map((number) => String(number).padStart(2, '0'))
+    .join('-');
+  return `user-stories-backup-${day}.json`;
+}
+
+export const toBackup = (data) => JSON.stringify(data, null, 2);
+
+// The work in a backup file, or null if it is not one.
+export function readBackup(text) {
+  try {
+    const data = JSON.parse(text);
+    return isSavedWork(data) ? data : null;
+  } catch {
+    return null;
+  }
+}
+
+export function restoreQuestion(here, inBackup) {
+  const mine = here === 1 ? 'your story' : `your ${here} stories`;
+  const theirs = inBackup === 1 ? 'the one' : `the ${inBackup}`;
+  return `Replace ${mine} with ${theirs} in this backup?`;
 }
 
 // now is an ISO date and time.

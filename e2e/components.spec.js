@@ -15,7 +15,7 @@ const button = (page, name) => page.getByRole('button', { name });
 test('buttons are tall enough for the screen', async ({ page }) => {
   const minimum = page.viewportSize().width < 700 ? 44 : 36;
   const buttons = await page.getByRole('button').all();
-  expect(buttons).toHaveLength(15);
+  expect(buttons).toHaveLength(16);
   for (const item of buttons) {
     const { height } = await item.boundingBox();
     expect(height).toBeGreaterThanOrEqual(minimum);

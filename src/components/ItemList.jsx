@@ -2,7 +2,8 @@ import Button from './Button.jsx';
 import styles from './ItemList.module.css';
 import Panel from './Panel.jsx';
 
-// items: [{ id, title, status, ready }]
+// items: [{ id, title, status, ready }]. footer: optional, for buttons that
+// are about all the items.
 export default function ItemList({
   heading,
   items,
@@ -10,9 +11,10 @@ export default function ItemList({
   onSelect,
   newLabel,
   onNew,
+  footer,
 }) {
   return (
-    <Panel compact>
+    <Panel compact footer={footer}>
       <div className={styles.top}>
         <h2 className={styles.heading}>
           {heading} <span className={styles.count}>{items.length}</span>

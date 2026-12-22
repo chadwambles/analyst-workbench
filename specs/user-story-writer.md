@@ -113,6 +113,11 @@ Every change is saved within half a second. If saving fails, the tool says so in
 
 Incomplete checks are left out of Markdown and marked "incomplete" in the CSV status column.
 
+- **Before a restore:** a message in the page asks, for example "Replace your 3 stories with the 5 in this backup?", with "Replace my stories" and "Cancel". With no stories yet, the backup is restored at once.
+- **Stories without checks** get one row in the CSV, with the check columns empty.
+- **CSV wording:** complete checks show their story's status, such as "Ready". The kind uses the words on screen, such as "It refuses".
+- **Gaps in the sentence:** Markdown shows an empty part as its prompt in brackets, such as "As a (who is this for?)".
+
 ## Screens
 
 Three columns as in `DESIGN.md`: tool list, "Your stories" with a New story button, and the editor.

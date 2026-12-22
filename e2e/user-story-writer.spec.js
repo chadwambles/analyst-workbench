@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 
 const isPhone = (page) => page.viewportSize().width < 700;
@@ -134,12 +135,11 @@ test('stories can be made, opened and renamed by keyboard', async ({
   if (isPhone(page)) {
     // Focus lands on the editor, so the phone keyboard does not pop up.
     await expect(editor(page)).toBeFocused();
-    await page.keyboard.press('Tab');
-    await page.keyboard.press('Tab');
-    await page.keyboard.press('Tab');
+    // Back, the title, two export buttons, then the sentence.
+    for (let i = 0; i < 5; i += 1) await page.keyboard.press('Tab');
   }
   await expect(who(page)).toBeFocused();
-  await page.keyboard.press('Shift+Tab');
+  for (let i = 0; i < 3; i += 1) await page.keyboard.press('Shift+Tab');
   await expect(titleField(page)).toBeFocused();
   await expect(titleField(page)).toHaveCSS('outline-style', 'solid');
   await titleField(page).fill('By keyboard');
@@ -892,9 +892,8 @@ test('a story is deleted and brought back by keyboard', async ({ page }) => {
   await page.keyboard.press('Enter');
   await expect(undo(page)).toBeVisible();
   if (isPhone(page)) {
-    // Focus went to the list, which is now the screen.
-    await page.keyboard.press('Tab');
-    await page.keyboard.press('Tab');
+    // Focus went to the list: New story, one story, two backup buttons.
+    for (let i = 0; i < 4; i += 1) await page.keyboard.press('Tab');
   }
   await page.keyboard.press('Tab');
   await expect(undo(page)).toBeFocused();
@@ -926,4 +925,159 @@ test('duplicating copies the story and opens the copy', async ({ page }) => {
   await list(page).getByRole('button').nth(1).click();
   await expect(what(page)).toHaveValue('a clear story');
   await expect(cell(page, 'Then', 1)).toHaveValue('three');
+});
+
+async function download(page, name) {
+  const [file] = await Promise.all([
+    page.waitForEvent('download'),
+    press(page, name),
+  ]);
+  return {
+    name: file.suggestedFilename(),
+    text: await readFile(await file.path(), 'utf8'),
+  };
+}
+
+async function restoreFile(page, text) {
+  const [chooser] = await Promise.all([
+    page.waitForEvent('filechooser'),
+    press(page, 'Restore backup'),
+  ]);
+  await chooser.setFiles({
+    name: 'backup.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(text),
+  });
+}
+
+test('AC-16, AC-17: copying gives the complete checks and says so', async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await fillSentence(page);
+  await addCheck(page, 'It allows', ['one', 'two', 'three']);
+  await addCheck(page, 'It refuses', ['four', 'five', 'six']);
+  await addCheck(page, 'Edge case', ['seven', 'eight', 'nine']);
+  await addCheck(page, 'Edge case', ['unfinished', 'eleven', '']);
+  await press(page, 'Copy as Markdown');
+  await expect(page.getByRole('status')).toContainText('Copied.');
+  const text = await page.evaluate(() => navigator.clipboard.readText());
+  expect(text.replaceAll('\r\n', '\n')).toBe(
+    `## a clear story
+
+As a analyst, I want a clear story, so that it can be tested.
+
+- **It allows.** Given one, when two, then three.
+- **It refuses.** Given four, when five, then six.
+- **Edge case.** Given seven, when eight, then nine.
+`,
+  );
+});
+
+test('a blocked copy says so, and closes', async ({ page }) => {
+  await page.evaluate(() => {
+    navigator.clipboard.writeText = () => Promise.reject(new Error('no'));
+  });
+  await press(page, 'Copy as Markdown');
+  await expect(notice(page)).toContainText('could not be copied');
+  await press(page, 'Close');
+  await expect(notice(page)).toHaveCount(0);
+});
+
+test('copying does not take away an Undo', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await addCheck(page, 'It allows', ['mine', 'b', 'c']);
+  await press(page, 'Delete check 1');
+  await press(page, 'Copy as Markdown');
+  await expect(page.getByRole('status')).toContainText('Copied.');
+  await undo(page).click();
+  await expect(cell(page, 'Given', 1)).toHaveValue('mine');
+});
+
+test('AC-18, AC-19: the CSV has every story and keeps awkward text', async ({
+  page,
+}) => {
+  await titleField(page).fill('No checks');
+  await newStory(page, 'Awkward');
+  await fillSentence(page);
+  await addCheck(page, 'It allows', ['a, "b"', 'two', 'three']);
+  await addCheck(page, 'It refuses', ['four', 'five', '']);
+  await newStory(page, 'Third');
+  await addCheck(page, 'Edge case', ['x', 'y', 'z']);
+  const { name, text } = await download(page, 'Download CSV');
+  expect(name).toBe('user-stories.csv');
+  const sentence = 'analyst,a clear story,it can be tested';
+  expect(text).toBe(
+    [
+      '\uFEFFstory,who,what,why,kind,given,when,then,status',
+      'Third,,,,Edge case,x,y,z,Finish the sentence',
+      `Awkward,${sentence},It allows,"a, ""b""",two,three,Nothing refused yet`,
+      `Awkward,${sentence},It refuses,four,five,,incomplete`,
+      'No checks,,,,,,,,Finish the sentence',
+      '',
+    ].join('\r\n'),
+  );
+});
+
+test('AC-20: a restore asks first, and cancelling changes nothing', async ({
+  page,
+}) => {
+  await titleField(page).fill('In the backup');
+  await addCheck(page, 'It refuses', ['one', 'two', 'three']);
+  await showList(page);
+  const backup = await download(page, 'Download backup');
+  expect(backup.name).toMatch(/^user-stories-backup-\d{4}-\d\d-\d\d\.json$/);
+
+  await story(page, 'In the backup').click();
+  await titleField(page).fill('Changed');
+  await newStory(page, 'Newer');
+  await showList(page);
+  await restoreFile(page, backup.text);
+  await expect(notice(page)).toHaveText(
+    'Replace your 2 stories with the one in this backup?',
+  );
+  await page.keyboard.press('Tab');
+  await expect(
+    page.getByRole('button', { name: 'Replace my stories' }),
+  ).toBeFocused();
+  await press(page, 'Cancel');
+  await expect(notice(page)).toHaveCount(0);
+  expect(await titles(page)).toEqual(['Newer', 'Changed']);
+
+  await restoreFile(page, backup.text);
+  await press(page, 'Replace my stories');
+  await expect(page.getByRole('status')).toContainText('Backup restored.');
+  await expect.poll(() => titles(page)).toEqual(['In the backup']);
+  await page.reload();
+  await openSelected(page);
+  await expect(cell(page, 'Then', 1)).toHaveValue('three');
+});
+
+test('a backup is restored at once when there are no stories', async ({
+  page,
+}) => {
+  await titleField(page).fill('Moved');
+  await showList(page);
+  const { text } = await download(page, 'Download backup');
+  if (isPhone(page)) await story(page, 'Moved').click();
+  await press(page, 'Delete story');
+  await restoreFile(page, text);
+  await expect(story(page, 'Moved')).toBeVisible();
+  await expect(notice(page)).toHaveCount(0);
+  await expect(undo(page)).toHaveCount(0);
+});
+
+test('AC-21: a file that is not a backup changes nothing', async ({ page }) => {
+  await titleField(page).fill('Mine');
+  await showList(page);
+  for (const text of ['not a backup', '{"stories":[{"id":1}]}']) {
+    await restoreFile(page, text);
+    await expect(notice(page)).toHaveText(
+      'That file could not be read as a backup. Nothing has changed.',
+    );
+    expect(await titles(page)).toEqual(['Mine']);
+    await press(page, 'Close');
+    await expect(notice(page)).toHaveCount(0);
+  }
 });

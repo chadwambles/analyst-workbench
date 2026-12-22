@@ -9,6 +9,8 @@
 }
 
 .notice {
+  display: grid;
+  gap: 12px;
   grid-column: 1 / -1;
 }
 

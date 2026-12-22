@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Button from './Button.jsx';
 import styles from './Toast.module.css';
 
-function ToastBox({ message, action, onAction, onClose, duration }) {
+function ToastBox({ id, message, action, onAction, onClose, duration }) {
   const left = useRef(duration);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -12,12 +12,12 @@ function ToastBox({ message, action, onAction, onClose, duration }) {
   useEffect(() => {
     if (paused) return;
     const started = Date.now();
-    const timer = setTimeout(onClose, left.current);
+    const timer = setTimeout(() => onClose(id), left.current);
     return () => {
       clearTimeout(timer);
       left.current -= Date.now() - started;
     };
-  }, [paused, onClose]);
+  }, [paused, onClose, id]);
 
   return (
     <div
@@ -29,41 +29,46 @@ function ToastBox({ message, action, onAction, onClose, duration }) {
       onBlur={() => setFocused(false)}
     >
       <p>{message}</p>
-      <Button variant="highlight" onClick={onAction}>
-        {action}
-      </Button>
+      {action && (
+        <Button variant="highlight" onClick={onAction}>
+          {action}
+        </Button>
+      )}
     </div>
   );
 }
 
-// Says what just happened, with one button, and goes away by itself.
-// toast: null or { id, message, action, onAction }. A new id starts the time
-// again. ref: the area, to focus when the pressed button is about to go away.
-export default function Toast({ ref, toast, onClose, duration = 8000 }) {
-  const wasOpen = useRef(false);
+// Says what just happened, and goes away by itself.
+// toasts: [{ id, message, action, onAction }], the newest last. The button is
+// optional. A new id starts the time again. onClose gets the id. ref: the area, to focus when the pressed button is about to go away.
+export default function Toast({ ref, toasts, onClose, duration = 8000 }) {
+  const lastCount = useRef(0);
+  const count = toasts.length;
 
   // Focus moves to the page when the bar goes away with focus in it.
   useLayoutEffect(() => {
     const active = document.activeElement;
-    const lost = active === document.body || active === ref.current;
-    if (wasOpen.current && !toast && lost) {
+    const lost =
+      active === document.body || (count === 0 && active === ref.current);
+    if (count < lastCount.current && lost) {
       document.querySelector('main')?.focus({ preventScroll: true });
     }
-    wasOpen.current = Boolean(toast);
-  }, [toast, ref]);
+    lastCount.current = count;
+  }, [count, ref]);
 
   return (
     <div ref={ref} role="status" tabIndex={-1} className={styles.area}>
-      {toast && (
+      {toasts.map((toast) => (
         <ToastBox
           key={toast.id}
+          id={toast.id}
           message={toast.message}
           action={toast.action}
           onAction={toast.onAction}
           onClose={onClose}
           duration={duration}
         />
-      )}
+      ))}
     </div>
   );
 }

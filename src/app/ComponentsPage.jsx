@@ -4,6 +4,7 @@ import Button from '../components/Button.jsx';
 import Callout from '../components/Callout.jsx';
 import ChecksTable from '../components/ChecksTable.jsx';
 import CountBar from '../components/CountBar.jsx';
+import FileButton from '../components/FileButton.jsx';
 import ItemList from '../components/ItemList.jsx';
 import Notice from '../components/Notice.jsx';
 import Panel from '../components/Panel.jsx';
@@ -91,7 +92,7 @@ function SampleToast() {
           Show a toast
         </Button>
       </div>
-      <Toast ref={areaRef} toast={toast} onClose={close} />
+      <Toast ref={areaRef} toasts={toast ? [toast] : []} onClose={close} />
     </>
   );
 }
@@ -150,6 +151,11 @@ export default function ComponentsPage() {
         selectedId="a"
         onSelect={() => {}}
         onNew={() => {}}
+        footer={
+          <FileButton accept=".txt" onText={() => {}}>
+            Choose a file
+          </FileButton>
+        }
       />
 
       <Notice message="Something went wrong, in plain words.">

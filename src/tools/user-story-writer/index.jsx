@@ -3,21 +3,27 @@ import Button from '../../components/Button.jsx';
 import Callout from '../../components/Callout.jsx';
 import ChecksTable from '../../components/ChecksTable.jsx';
 import CountBar from '../../components/CountBar.jsx';
+import FileButton from '../../components/FileButton.jsx';
 import ItemList from '../../components/ItemList.jsx';
+import Notice from '../../components/Notice.jsx';
 import Panel from '../../components/Panel.jsx';
 import SentenceBuilder from '../../components/SentenceBuilder.jsx';
 import Toast from '../../components/Toast.jsx';
 import Workspace from '../../components/Workspace.jsx';
+import { copyText, downloadFile, toCsv } from '../../lib/export.js';
 import { newId } from '../../lib/ids.js';
 import { useSavedWork } from '../../lib/useSavedWork.js';
 import styles from './index.module.css';
 import {
   addCheck,
   addStory,
+  backupName,
   CHECK_LIMIT,
   copyStory,
   countLabels,
   createStory,
+  CSV_COLUMNS,
+  csvRows,
   deleteCheck,
   deleteStory,
   EMPTY,
@@ -25,13 +31,17 @@ import {
   isSavedWork,
   nextStep,
   PARTS,
+  readBackup,
   renameStory,
   restoreCheck,
+  restoreQuestion,
   restoreStory,
   selectStory,
   setPart,
   STATUS,
   storyStatus,
+  toBackup,
+  toMarkdown,
   updateCheck,
   updateStory,
 } from './logic.js';
@@ -52,19 +62,26 @@ export default function UserStoryWriter() {
   const [createdId, setCreatedId] = useState(null);
   // The check just added, so its Given cell is ready to type in.
   const [newCheckId, setNewCheckId] = useState(null);
-
   // The copy just made, so its title is ready to change.
   const [copiedId, setCopiedId] = useState(null);
   // The last delete: { id, undo }, while it can be undone.
   const [deleted, setDeleted] = useState(null);
 
+  // What an export just did: { id, message }.
+  const [done, setDone] = useState(null);
+  // An export that failed, or a backup to ask about: { id, message, backup }.
+  const [ask, setAsk] = useState(null);
+
   const editorRef = useRef(null);
   const toastRef = useRef(null);
-  const closeToast = useCallback(() => setDeleted(null), []);
+  const closeToast = useCallback((id) => {
+    const keepOthers = (toast) => (toast?.id === id ? null : toast);
+    setDeleted(keepOthers);
+    setDone(keepOthers);
+  }, []);
 
   const story =
     data.stories.find(({ id }) => id === data.selectedId) ?? data.stories[0];
-  const notice = work.problem && <SaveNotice work={work} />;
 
   // Opens the editor with nothing chosen to type in yet.
   function showStory() {
@@ -120,6 +137,47 @@ export default function UserStoryWriter() {
     setDeleted(null);
   }
 
+  const sayDone = (message) => setDone({ id: newId(), message });
+  const sayFailed = (message) => setAsk({ id: newId(), message });
+
+  async function handleCopy() {
+    const { status } = await copyText(toMarkdown(story));
+    if (status !== 'ok') {
+      return sayFailed(
+        'The story could not be copied. Your browser blocked it.',
+      );
+    }
+    setAsk(null);
+    sayDone('Copied.');
+  }
+
+  function handleDownload(name, content, type) {
+    const { status } = downloadFile(name, content, type);
+    if (status !== 'ok') return sayFailed('The download could not be started.');
+    setAsk(null);
+  }
+
+  function handleBackupFile(text) {
+    const backup = text === null ? null : readBackup(text);
+    if (!backup) {
+      return sayFailed(
+        'That file could not be read as a backup. Nothing has changed.',
+      );
+    }
+    if (data.stories.length === 0) return restore(backup);
+    setAsk({ id: newId(), backup });
+  }
+
+  function restore(backup) {
+    work.update(() => backup);
+    showStory();
+    setEditorOpen(false);
+    setAsk(null);
+    // An older Undo is about work that has been replaced.
+    setDeleted(null);
+    sayDone('Backup restored.');
+  }
+
   function editStory(change) {
     work.update((current) => updateStory(current, story.id, change, now()));
   }
@@ -144,16 +202,53 @@ export default function UserStoryWriter() {
   const toast = (
     <Toast
       ref={toastRef}
-      toast={
+      toasts={[
+        done,
         deleted && {
           id: deleted.id,
           message: 'Deleted.',
           action: 'Undo',
           onAction: handleUndo,
-        }
-      }
+        },
+      ].filter(Boolean)}
       onClose={closeToast}
     />
+  );
+
+  const notice = (work.problem || ask) && (
+    <>
+      {work.problem && <SaveNotice work={work} />}
+      {ask?.backup && (
+        <Notice
+          key={ask.id}
+          takeFocus
+          message={restoreQuestion(
+            data.stories.length,
+            ask.backup.stories.length,
+          )}
+        >
+          <Button variant="white" onClick={() => restore(ask.backup)}>
+            Replace my stories
+          </Button>
+          <Button variant="white" onClick={() => setAsk(null)}>
+            Cancel
+          </Button>
+        </Notice>
+      )}
+      {ask && !ask.backup && (
+        <Notice key={ask.id} takeFocus message={ask.message}>
+          <Button variant="white" onClick={() => setAsk(null)}>
+            Close
+          </Button>
+        </Notice>
+      )}
+    </>
+  );
+
+  const restoreButton = (
+    <FileButton accept=".json,application/json" onText={handleBackupFile}>
+      Restore backup
+    </FileButton>
   );
 
   if (!story) {
@@ -166,7 +261,10 @@ export default function UserStoryWriter() {
             <Panel>
               <div className={styles.empty}>
                 <p>Write a user story that can be tested.</p>
-                <Button onClick={handleNew}>Write your first story</Button>
+                <div className={styles.actions}>
+                  <Button onClick={handleNew}>Write your first story</Button>
+                  {restoreButton}
+                </div>
               </div>
             </Panel>
           }
@@ -211,20 +309,58 @@ export default function UserStoryWriter() {
             selectedId={story.id}
             onSelect={handleSelect}
             onNew={handleNew}
+            footer={
+              <div className={styles.actions}>
+                <Button
+                  variant="quiet"
+                  onClick={() =>
+                    handleDownload(
+                      backupName(new Date()),
+                      toBackup(data),
+                      'application/json',
+                    )
+                  }
+                >
+                  Download backup
+                </Button>
+                {restoreButton}
+              </div>
+            }
           />
         }
         editor={
           <Panel footer={<CountBar counts={countLabels(story)} />}>
             <div ref={editorRef} className={styles.editor}>
               <Fragment key={story.id}>
-                <TitleField
-                  autoFocus={story.id === copiedId}
-                  title={story.title}
-                  renamed={story.renamed}
-                  onRename={(title) =>
-                    editStory((item) => renameStory(item, title))
-                  }
-                />
+                <div className={styles.top}>
+                  <div className={styles.title}>
+                    <TitleField
+                      autoFocus={story.id === copiedId}
+                      title={story.title}
+                      renamed={story.renamed}
+                      onRename={(title) =>
+                        editStory((item) => renameStory(item, title))
+                      }
+                    />
+                  </div>
+                  <div className={styles.actions}>
+                    <Button variant="quiet" onClick={handleCopy}>
+                      Copy as Markdown
+                    </Button>
+                    <Button
+                      variant="quiet"
+                      onClick={() =>
+                        handleDownload(
+                          'user-stories.csv',
+                          toCsv(CSV_COLUMNS, csvRows(data)),
+                          'text/csv;charset=utf-8',
+                        )
+                      }
+                    >
+                      Download CSV
+                    </Button>
+                  </div>
+                </div>
                 <SentenceBuilder
                   label="Story sentence"
                   autoFocus={story.id === createdId}
