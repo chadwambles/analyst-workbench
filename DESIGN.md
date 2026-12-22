@@ -111,7 +111,8 @@ Build each once in `src/components/` and reuse it.
 | `Header` | Product name (links home), the "Tools" menu button below 1100px, and the privacy line in `--allow-bg` and `--allow-ink`. Lives in `src/app/` |
 | `ToolList` | Left rail. Current tool is accent with white text. Hover is `--ground`. A tool that is not ready is plain text with "Coming soon" under it in `--ink-3`, 13px. Links are at least 36px tall, 44px under 700px |
 | `Workspace` | The items and editor columns, with the back button under 700px. Leave out the items for a tool with one thing to edit |
-| `ItemList` | Middle column. Each item shows a title and a status line. Selected item is highlight |
+| `ItemList` | Middle column. Heading with a count and a primary button for a new item, which goes on top. Each item shows a title and a status line. Status is `--accent` when ready and `--warn-ink` when not. Selected item is highlight, with its status in `--highlight-ink` |
+| Title field | The tool or item title, edited in place. Looks like a heading, turns `--ground` on hover. Enter or blur saves, Escape undoes |
 | `SentenceBuilder` | A sentence with editable parts shown on highlight. Click or Tab to a part, type, Enter or blur to save |
 | `ChecksTable` | Columns: Kind, Given, When, Then. Cells edit in place |
 | `Callout` | Dark panel, used for the one thing still missing |

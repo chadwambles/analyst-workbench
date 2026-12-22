@@ -2,9 +2,11 @@ import { useLayoutEffect, useRef } from 'react';
 import Button from './Button.jsx';
 import styles from './Workspace.module.css';
 
+// title names the page for screen readers when no heading shows on screen.
 // items and editor are usually Panels. Leave out items for a tool with one
 // thing to edit. editorOpen only matters under 700px, where one column shows.
 export default function Workspace({
+  title,
   items,
   itemsLabel,
   editor,
@@ -39,6 +41,7 @@ export default function Workspace({
   if (!items) {
     return (
       <main className={styles.workspace}>
+        {title && <h1 className={styles.title}>{title}</h1>}
         <div className={styles.column}>{editor}</div>
       </main>
     );
@@ -50,6 +53,7 @@ export default function Workspace({
         editorOpen ? styles.editorOpen : ''
       }`}
     >
+      {title && <h1 className={styles.title}>{title}</h1>}
       <section
         ref={itemsRef}
         tabIndex={-1}

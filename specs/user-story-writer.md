@@ -69,7 +69,7 @@ Shown as: "As a [who], I want [what], so that [why]." An empty part shows its pr
 
 ### R3. Title
 
-A new story is titled "Untitled story". If the visitor has not renamed it, the title follows the first six words of [what], cut at 80 characters. Clearing the title makes it follow [what] again. It shows "Untitled story" while [what] is empty.
+New stories are added at the top of the list. A new story is titled "Untitled story". If the visitor has not renamed it, the title follows the first six words of [what], cut at 80 characters. Clearing the title makes it follow [what] again. It shows "Untitled story" while [what] is empty.
 
 ### R4. The callout
 

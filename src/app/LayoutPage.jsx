@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router';
 import Button from '../components/Button.jsx';
 import Panel from '../components/Panel.jsx';
 import Workspace from '../components/Workspace.jsx';
@@ -9,10 +10,23 @@ const ITEMS = ['First item', 'Second item', 'Third item'];
 export default function LayoutPage() {
   const [selected, setSelected] = useState(ITEMS[0]);
   const [editorOpen, setEditorOpen] = useState(false);
+  const [params] = useSearchParams();
 
   function open(item) {
     setSelected(item);
     setEditorOpen(true);
+  }
+
+  if (params.has('single')) {
+    return (
+      <Workspace
+        editor={
+          <Panel>
+            <h1>One thing to edit</h1>
+          </Panel>
+        }
+      />
+    );
   }
 
   return (

@@ -1,0 +1,19 @@
+/* Looks like a heading. The negative margin lines the text up with the rest. */
+.title {
+  display: block;
+  width: calc(100% + 2 * var(--space-2));
+  margin: 0 calc(-1 * var(--space-2));
+  padding: var(--space-1) var(--space-2);
+  background: none;
+  border: 0;
+  border-radius: var(--radius-chip);
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+}
+
+.title:hover {
+  background: var(--ground);
+}

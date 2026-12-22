@@ -18,6 +18,18 @@ const LayoutPage = import.meta.env.SHOW_TEST_PAGES
   ? lazy(() => import('./LayoutPage.jsx'))
   : null;
 
+// Shown locally and on previews until it is ready for visitors. The live site
+// shows the placeholder instead.
+const StoryWriter = import.meta.env.SHOW_TEST_PAGES
+  ? lazy(() => import('../tools/user-story-writer/index.jsx'))
+  : null;
+const toolPages = { 'user-story-writer': StoryWriter };
+
+function ToolPage({ tool }) {
+  const Page = toolPages[tool.id];
+  return Page ? <Page /> : <ToolPlaceholderPage name={tool.name} />;
+}
+
 const availableTools = tools.filter((tool) => tool.available);
 
 export default function App() {
@@ -30,7 +42,7 @@ export default function App() {
             <Route
               key={tool.id}
               path={toolPath(tool)}
-              element={<ToolPlaceholderPage name={tool.name} />}
+              element={<ToolPage tool={tool} />}
             />
           ))}
           {LayoutPage && <Route path="/layout" element={<LayoutPage />} />}

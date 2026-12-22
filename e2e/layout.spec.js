@@ -129,7 +129,10 @@ test('the menu opens, and closes on a second press or Escape', async ({
 });
 
 test('a tool without items has no middle column', async ({ page }) => {
-  await page.goto('/tools/user-story-writer');
+  await page.goto('/layout?single');
+  await expect(
+    page.getByRole('heading', { name: 'One thing to edit' }),
+  ).toBeVisible();
   const main = await page.getByRole('main').boundingBox();
   const expectedLeft = page.viewportSize().width >= 1100 ? 14 + 216 + 12 : 14;
   expect(main.x).toBeCloseTo(expectedLeft, 0);

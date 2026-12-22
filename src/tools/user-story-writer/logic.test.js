@@ -1,11 +1,16 @@
 import { describe, expect, test } from 'vitest';
 import {
+  addStory,
   countChecks,
+  createStory,
+  EMPTY,
   isCheckComplete,
   renameStory,
+  selectStory,
   setWhat,
   STATUS,
   storyStatus,
+  updateStory,
 } from './logic.js';
 
 const check = (kind, changes) => ({
@@ -182,5 +187,53 @@ describe('title', () => {
     expect(cleared).toMatchObject({ title: 'a clear story', renamed: false });
     expect(setWhat(cleared, 'new words').title).toBe('new words');
     expect(renameStory(story({ what: '' }), '').title).toBe('Untitled story');
+  });
+});
+
+describe('the list of stories', () => {
+  const NOW = '2026-01-01T10:00:00.000Z';
+  const LATER = '2026-01-01T11:00:00.000Z';
+  const one = addStory(EMPTY, createStory('one', NOW));
+  const two = addStory(one, createStory('two', NOW));
+
+  test('AC-1: a new story is "Untitled story", empty and selected', () => {
+    expect(one).toEqual({
+      stories: [
+        {
+          id: 'one',
+          title: 'Untitled story',
+          renamed: false,
+          who: '',
+          what: '',
+          why: '',
+          checks: [],
+          updatedAt: NOW,
+        },
+      ],
+      selectedId: 'one',
+    });
+    expect(EMPTY).toEqual({ stories: [], selectedId: null });
+  });
+
+  test('new stories go on top', () => {
+    expect(two.stories.map(({ id }) => id)).toEqual(['two', 'one']);
+    expect(two.selectedId).toBe('two');
+  });
+
+  test('selecting changes only the selection', () => {
+    expect(selectStory(two, 'one')).toEqual({ ...two, selectedId: 'one' });
+    expect(selectStory(two, 'missing')).toBe(two);
+  });
+
+  test('updating changes one story and its date', () => {
+    const next = updateStory(
+      two,
+      'one',
+      (item) => renameStory(item, 'Mine'),
+      LATER,
+    );
+    expect(next.stories[0]).toBe(two.stories[0]);
+    expect(next.stories[1]).toMatchObject({ title: 'Mine', updatedAt: LATER });
+    expect(two.stories[1].title).toBe('Untitled story');
   });
 });

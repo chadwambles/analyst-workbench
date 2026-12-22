@@ -1,7 +1,7 @@
 // The rules from specs/user-story-writer.md. Nothing here changes the story it
 // is given. Functions that edit return a new story.
 
-const TITLE_LIMIT = 80;
+export const TITLE_LIMIT = 80;
 const TITLE_WORDS = 6;
 const UNTITLED = 'Untitled story';
 
@@ -65,4 +65,42 @@ export function renameStory(story, text) {
   return title
     ? { ...story, title, renamed: true }
     : { ...story, title: titleFrom(story.what), renamed: false };
+}
+
+// The whole tool's data: { stories, selectedId }.
+export const EMPTY = { stories: [], selectedId: null };
+
+// now is an ISO date and time.
+export function createStory(id, now) {
+  return {
+    id,
+    title: UNTITLED,
+    renamed: false,
+    who: '',
+    what: '',
+    why: '',
+    checks: [],
+    updatedAt: now,
+  };
+}
+
+// New stories go on top and are selected.
+export function addStory(data, story) {
+  return { stories: [story, ...data.stories], selectedId: story.id };
+}
+
+export function selectStory(data, id) {
+  return data.stories.some((story) => story.id === id)
+    ? { ...data, selectedId: id }
+    : data;
+}
+
+// change takes the story and returns the edited one.
+export function updateStory(data, id, change, now) {
+  return {
+    ...data,
+    stories: data.stories.map((story) =>
+      story.id === id ? { ...change(story), updatedAt: now } : story,
+    ),
+  };
 }
