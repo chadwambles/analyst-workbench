@@ -248,3 +248,178 @@ test('long parts show all their text without sideways scroll', async ({
     expect(overflow).toBeLessThanOrEqual(0);
   }
 });
+
+const cell = (page, column, row) =>
+  page.getByRole('textbox', { name: `${column}, check ${row}` });
+const kind = (page, row) =>
+  page.getByRole('combobox', { name: `Kind, check ${row}` });
+const addButton = (page) => page.getByRole('button', { name: 'Add a check' });
+const rows = (page) =>
+  page.getByRole('table', { name: 'Checks' }).locator('tbody tr');
+
+async function fillSentence(page, whyText = 'it can be tested') {
+  await who(page).fill('analyst');
+  await what(page).fill('a clear story');
+  await why(page).fill(whyText);
+}
+
+async function addCheck(page, checkKind, texts = ['a', 'b', 'c']) {
+  await addButton(page).click();
+  const row = await rows(page).count();
+  await kind(page, row).selectOption({ label: checkKind });
+  await cell(page, 'Given', row).fill(texts[0]);
+  await cell(page, 'When', row).fill(texts[1]);
+  await cell(page, 'Then', row).fill(texts[2]);
+}
+
+// Looks in the list, then goes back to the editor on a phone.
+async function expectStatus(page, status) {
+  await showList(page);
+  const open = list(page).locator('[aria-current="true"]');
+  await expect(open).toContainText(status);
+  if (isPhone(page)) await open.click();
+}
+
+test('AC-6: an empty why wins over complete checks', async ({ page }) => {
+  await fillSentence(page, '');
+  await addCheck(page, 'It allows');
+  await addCheck(page, 'It refuses');
+  await addCheck(page, 'Edge case');
+  await expectStatus(page, 'Finish the sentence');
+  await why(page).fill('now it is finished');
+  await expectStatus(page, 'Ready');
+});
+
+test('AC-7, AC-8, AC-9: the status follows the checks', async ({ page }) => {
+  await fillSentence(page);
+  await expectStatus(page, 'No checks yet');
+  await addCheck(page, 'It allows');
+  await expectStatus(page, 'Nothing refused yet');
+  await addCheck(page, 'It refuses');
+  await expectStatus(page, 'Needs an edge case');
+  await addCheck(page, 'Edge case');
+  await expectStatus(page, 'Ready');
+});
+
+test('AC-10: a refuse check with an empty Then does not count', async ({
+  page,
+}) => {
+  await fillSentence(page);
+  await addCheck(page, 'It refuses', ['a', 'b', '']);
+  await expectStatus(page, 'Nothing refused yet');
+  await cell(page, 'Then', 1).fill('c');
+  await expectStatus(page, 'Nothing allowed yet');
+});
+
+test('AC-12: changing the kind updates the status at once', async ({
+  page,
+}) => {
+  await fillSentence(page);
+  await addCheck(page, 'It allows');
+  await expectStatus(page, 'Nothing refused yet');
+  await kind(page, 1).selectOption({ label: 'It refuses' });
+  await expectStatus(page, 'Nothing allowed yet');
+});
+
+test('new checks take the kind that is missing and are ready to type in', async ({
+  page,
+}) => {
+  await expect(page.getByRole('table')).toHaveCount(0);
+  for (const [row, value] of [
+    [1, 'allow'],
+    [2, 'refuse'],
+    [3, 'edge'],
+    [4, 'allow'],
+  ]) {
+    await addButton(page).click();
+    await expect(kind(page, row)).toHaveValue(value);
+    await expect(cell(page, 'Given', row)).toBeFocused();
+  }
+});
+
+test('a check can be written by keyboard alone', async ({ page }) => {
+  await addButton(page).focus();
+  await page.keyboard.press('Enter');
+  for (const text of ['one', 'two', 'three']) {
+    await page.keyboard.type(text);
+    await page.keyboard.press('Enter');
+  }
+  await expect(cell(page, 'Given', 1)).toHaveValue('one');
+  await expect(cell(page, 'When', 1)).toHaveValue('two');
+  await expect(cell(page, 'Then', 1)).toHaveValue('three');
+
+  await cell(page, 'Given', 1).focus();
+  await page.keyboard.press('Shift+Tab');
+  await expect(kind(page, 1)).toBeFocused();
+  await expect(kind(page, 1)).toHaveCSS('outline-style', 'solid');
+  await page.keyboard.press('ArrowDown');
+  await expect(kind(page, 1)).toHaveValue('refuse');
+});
+
+test('Escape undoes a cell, and cells stop at 240 characters', async ({
+  page,
+}) => {
+  await addCheck(page, 'It allows');
+  await cell(page, 'When', 1).focus();
+  await cell(page, 'When', 1).fill('changed');
+  await page.keyboard.press('Escape');
+  await expect(cell(page, 'When', 1)).toHaveValue('b');
+
+  await cell(page, 'When', 1).fill('x'.repeat(240));
+  await cell(page, 'When', 1).press('End');
+  await page.keyboard.type('y');
+  await expect(cell(page, 'When', 1)).toHaveValue('x'.repeat(240));
+});
+
+test('deleting removes the right check and focus stays close', async ({
+  page,
+}) => {
+  await addCheck(page, 'It allows', ['first', 'b', 'c']);
+  await addCheck(page, 'It refuses', ['second', 'b', 'c']);
+  await addCheck(page, 'Edge case', ['third', 'b', 'c']);
+  const remove = (row) =>
+    page.getByRole('button', { name: `Delete check ${row}` });
+
+  await remove(2).click();
+  await expect(rows(page)).toHaveCount(2);
+  await expect(cell(page, 'Given', 1)).toHaveValue('first');
+  await expect(cell(page, 'Given', 2)).toHaveValue('third');
+  await expect(remove(2)).toBeFocused();
+
+  await page.keyboard.press('Enter');
+  await expect(remove(1)).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('table')).toHaveCount(0);
+  await expect(addButton(page)).toBeFocused();
+});
+
+test('each story keeps its own checks', async ({ page }) => {
+  await addCheck(page, 'It allows', ['mine', 'b', 'c']);
+  await newStory(page, 'Second');
+  await expect(page.getByRole('table')).toHaveCount(0);
+  await showList(page);
+  await story(page, 'Untitled story').click();
+  await expect(cell(page, 'Given', 1)).toHaveValue('mine');
+});
+
+test('the table scrolls inside its own box, never the page', async ({
+  page,
+}) => {
+  await addCheck(page, 'It allows', [
+    'x'.repeat(240),
+    'words '.repeat(40),
+    'c',
+  ]);
+  const { pageOverflow, tableOverflow } = await page.evaluate(() => {
+    const box = document.querySelector('table').parentElement;
+    return {
+      pageOverflow: document.documentElement.scrollWidth - window.innerWidth,
+      tableOverflow: box.scrollWidth - box.clientWidth,
+    };
+  });
+  expect(pageOverflow).toBeLessThanOrEqual(0);
+  if (page.viewportSize().width >= 1280) expect(tableOverflow).toBe(0);
+  else expect(tableOverflow).toBeGreaterThan(0);
+  await page.getByRole('button', { name: 'Delete check 1' }).click();
+  await expect(page.getByRole('table')).toHaveCount(0);
+});

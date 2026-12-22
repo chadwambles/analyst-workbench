@@ -114,7 +114,7 @@ Build each once in `src/components/` and reuse it.
 | `ItemList` | Middle column. Heading with a count and a primary button for a new item, which goes on top. Each item shows a title and a status line. Status is `--accent` when ready and `--warn-ink` when not. Selected item is highlight, with its status in `--highlight-ink` |
 | Title field | The tool or item title, edited in place. Looks like a heading, turns `--ground` on hover. Enter or blur saves, Escape undoes |
 | `SentenceBuilder` | A sentence with editable parts shown on highlight. Click or Tab to a part and type. The work updates with every letter. Enter goes to the next part, Escape puts back what was there. An empty part shows its prompt in `--highlight-ink`. A long part becomes a box of its own with the text wrapped inside |
-| `ChecksTable` | Columns: Kind, Given, When, Then. Cells edit in place |
+| `ChecksTable` | Columns: Kind, Given, When, Then, and a quiet "Delete" button. Cells edit in place with the same rules as `SentenceBuilder`, turn `--ground` on hover, and show a prompt in `--ink-3` when empty. Kind is a dropdown that looks like a `Pill` with an arrow. "Add a check" sits under the table. The table is at least 640px wide and scrolls inside its own box |
 | `Callout` | Dark panel, used for the one thing still missing |
 | `CountBar` | Editor footer with counts and one guide link |
 | `EmptyState` | What this is, one button to start |

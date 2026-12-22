@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import Button from '../components/Button.jsx';
+import ChecksTable from '../components/ChecksTable.jsx';
 import ItemList from '../components/ItemList.jsx';
 import Panel from '../components/Panel.jsx';
 import Pill from '../components/Pill.jsx';
 import SentenceBuilder from '../components/SentenceBuilder.jsx';
+import { newId } from '../lib/ids.js';
 import styles from './ComponentsPage.module.css';
 
 function SampleSentence() {
@@ -33,6 +35,33 @@ function SampleSentence() {
           after: '.',
         },
       ]}
+    />
+  );
+}
+
+function SampleChecks() {
+  const [checks, setChecks] = useState([
+    { id: 'a', kind: 'allow', given: 'a filled cell', when: '', then: '' },
+    { id: 'b', kind: 'refuse', given: '', when: '', then: '' },
+  ]);
+  return (
+    <ChecksTable
+      checks={checks}
+      limit={60}
+      onAdd={() =>
+        setChecks([
+          ...checks,
+          { id: newId(), kind: 'edge', given: '', when: '', then: '' },
+        ])
+      }
+      onChange={(id, part, value) =>
+        setChecks(
+          checks.map((check) =>
+            check.id === id ? { ...check, [part]: value } : check,
+          ),
+        )
+      }
+      onDelete={(id) => setChecks(checks.filter((check) => check.id !== id))}
     />
   );
 }
@@ -97,6 +126,13 @@ export default function ComponentsPage() {
         <div className={styles.section}>
           <h2>Sentence builder</h2>
           <SampleSentence />
+        </div>
+      </Panel>
+
+      <Panel>
+        <div className={styles.section}>
+          <h2>Checks table</h2>
+          <SampleChecks />
         </div>
       </Panel>
 

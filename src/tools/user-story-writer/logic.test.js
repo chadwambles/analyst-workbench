@@ -1,8 +1,10 @@
 import { describe, expect, test } from 'vitest';
 import {
+  addCheck,
   addStory,
   countChecks,
   createStory,
+  deleteCheck,
   EMPTY,
   isCheckComplete,
   renameStory,
@@ -12,6 +14,7 @@ import {
   setWhat,
   STATUS,
   storyStatus,
+  updateCheck,
   updateStory,
 } from './logic.js';
 
@@ -214,6 +217,53 @@ describe('the sentence', () => {
   test('AC-2: changing [what] changes the title too', () => {
     expect(setPart(story(), 'what', 'new words').title).toBe('new words');
     expect(setPart(story(), 'who', 'someone').title).toBe('Untitled story');
+  });
+});
+
+describe('editing checks', () => {
+  test('a new check goes at the end, empty', () => {
+    const next = addCheck(story({ checks: [refuse] }), 'new');
+    expect(next.checks).toEqual([
+      refuse,
+      { id: 'new', kind: 'allow', given: '', when: '', then: '' },
+    ]);
+  });
+
+  test.each([
+    [[], 'allow'],
+    [[allow], 'refuse'],
+    [[allow, refuse], 'edge'],
+    [[edge], 'allow'],
+    [[allow, edge], 'refuse'],
+    [[allow, refuse, edge], 'allow'],
+    [[check('allow', { given: '' })], 'refuse'],
+  ])('case %#: a new check is the first kind missing', (checks, kind) => {
+    expect(addCheck(story({ checks }), 'new').checks.at(-1).kind).toBe(kind);
+  });
+
+  test('AC-12: changing the kind changes the status and counts', () => {
+    const before = story({ checks: [allow, refuse, edge] });
+    const after = updateCheck(before, 'edge', 'kind', 'allow');
+    expect(storyStatus(before)).toBe('Ready');
+    expect(storyStatus(after)).toBe('Needs an edge case');
+    expect(countChecks(after)).toEqual({
+      total: 3,
+      refuse: 1,
+      allow: 2,
+      edge: 0,
+    });
+  });
+
+  test('a cell changes alone and stops at 240 characters', () => {
+    const full = 'x'.repeat(240);
+    const before = story({ checks: [allow, refuse] });
+    const { checks } = updateCheck(before, 'refuse', 'then', `${full}y`);
+    expect(checks).toEqual([allow, { ...refuse, then: full }]);
+  });
+
+  test('deleting removes only that check', () => {
+    const before = story({ checks: [allow, refuse, edge] });
+    expect(deleteCheck(before, 'refuse').checks).toEqual([allow, edge]);
   });
 });
 

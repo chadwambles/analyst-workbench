@@ -87,6 +87,10 @@ Deleting a story or a check takes effect at once and shows "Deleted. Undo" for 8
 
 Every change is saved within half a second. If saving fails, the tool says so in plain words and keeps the work on screen.
 
+### R8. Adding a check
+
+"Add a check" under the table adds an empty check at the end. Its kind is the first one the story does not have yet, in the order allow, refuse, edge. Once the story has all three, a new check is allow.
+
 ## Exports
 
 | Export | Scope | Format |

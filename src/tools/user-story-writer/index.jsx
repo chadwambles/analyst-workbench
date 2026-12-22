@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Button from '../../components/Button.jsx';
+import ChecksTable from '../../components/ChecksTable.jsx';
 import ItemList from '../../components/ItemList.jsx';
 import Panel from '../../components/Panel.jsx';
 import SentenceBuilder from '../../components/SentenceBuilder.jsx';
@@ -7,8 +8,11 @@ import Workspace from '../../components/Workspace.jsx';
 import { newId } from '../../lib/ids.js';
 import styles from './index.module.css';
 import {
+  addCheck,
   addStory,
+  CHECK_LIMIT,
   createStory,
+  deleteCheck,
   EMPTY,
   PARTS,
   renameStory,
@@ -16,6 +20,7 @@ import {
   setPart,
   STATUS,
   storyStatus,
+  updateCheck,
   updateStory,
 } from './logic.js';
 import TitleField from './TitleField.jsx';
@@ -29,6 +34,8 @@ export default function UserStoryWriter() {
   const [editorOpen, setEditorOpen] = useState(false);
   // The story just made, so its sentence is ready to type in.
   const [createdId, setCreatedId] = useState(null);
+  // The check just added, so its Given cell is ready to type in.
+  const [newCheckId, setNewCheckId] = useState(null);
 
   const story = data.stories.find(({ id }) => id === data.selectedId);
 
@@ -36,6 +43,7 @@ export default function UserStoryWriter() {
     const created = createStory(newId(), now());
     setData((current) => addStory(current, created));
     setCreatedId(created.id);
+    setNewCheckId(null);
     setEditorOpen(true);
   }
 
@@ -43,9 +51,16 @@ export default function UserStoryWriter() {
     setData((current) => updateStory(current, story.id, change, now()));
   }
 
+  function handleAddCheck() {
+    const id = newId();
+    editStory((item) => addCheck(item, id));
+    setNewCheckId(id);
+  }
+
   function handleSelect(id) {
     setData((current) => selectStory(current, id));
     setCreatedId(null);
+    setNewCheckId(null);
     setEditorOpen(true);
   }
 
@@ -121,6 +136,16 @@ export default function UserStoryWriter() {
                 ' so that ',
                 sentencePart('why', 'Why does it matter?', '.'),
               ]}
+            />
+            <ChecksTable
+              checks={story.checks}
+              limit={CHECK_LIMIT}
+              newId={newCheckId}
+              onAdd={handleAddCheck}
+              onChange={(id, part, value) =>
+                editStory((item) => updateCheck(item, id, part, value))
+              }
+              onDelete={(id) => editStory((item) => deleteCheck(item, id))}
             />
           </div>
         </Panel>

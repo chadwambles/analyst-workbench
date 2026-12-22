@@ -6,5 +6,7 @@
 
 .editor {
   display: grid;
+  /* Lets the table scroll inside the panel instead of stretching it. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
 }

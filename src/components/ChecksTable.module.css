@@ -1,0 +1,97 @@
+.checks {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+/* The table scrolls in here, so the page never does. The padding keeps focus
+   rings from being cut off, and the margin takes it back. */
+.scroll {
+  margin: 0 calc(-1 * var(--space-1));
+  padding: 0 var(--space-1);
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.table th {
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-3);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+}
+
+.table .textColumn {
+  padding-left: var(--space-2);
+}
+
+.kindColumn {
+  width: 124px;
+}
+
+.deleteColumn {
+  width: 84px;
+}
+
+.table td {
+  padding: var(--space-2) var(--space-1) var(--space-2) 0;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.table .deleteCell {
+  padding: var(--space-1) 0;
+  text-align: right;
+}
+
+.cell {
+  display: block;
+}
+
+.cell:hover {
+  background: var(--ground);
+}
+
+/* A real select inside the pill, with an arrow to show it opens. */
+.table .kind {
+  position: relative;
+  padding: 0;
+}
+
+.kind::after {
+  position: absolute;
+  top: calc(50% - 2px);
+  right: var(--space-3);
+  border: 4px solid transparent;
+  border-top-color: currentcolor;
+  content: '';
+  pointer-events: none;
+}
+
+.select {
+  min-height: 28px;
+  padding: 0 28px 0 var(--space-3);
+  appearance: none;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+
+.select option {
+  background: var(--panel);
+  color: var(--ink);
+}
+
+@media (max-width: 699.98px) {
+  .select {
+    min-height: 36px;
+  }
+}

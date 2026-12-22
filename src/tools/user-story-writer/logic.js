@@ -72,6 +72,34 @@ export function setPart(story, part, text) {
   return part === 'what' ? setWhat(story, kept) : { ...story, [part]: kept };
 }
 
+export const CHECK_LIMIT = 240;
+const KIND_ORDER = ['allow', 'refuse', 'edge'];
+
+// R8. A new check gets the first kind the story does not have yet.
+export function addCheck(story, id) {
+  const kind =
+    KIND_ORDER.find((item) => !story.checks.some((c) => c.kind === item)) ??
+    KIND_ORDER[0];
+  const check = { id, kind, given: '', when: '', then: '' };
+  return { ...story, checks: [...story.checks, check] };
+}
+
+// part is kind, given, when or then.
+export function updateCheck(story, id, part, value) {
+  return {
+    ...story,
+    checks: story.checks.map((check) =>
+      check.id === id
+        ? { ...check, [part]: value.slice(0, CHECK_LIMIT) }
+        : check,
+    ),
+  };
+}
+
+export function deleteCheck(story, id) {
+  return { ...story, checks: story.checks.filter((c) => c.id !== id) };
+}
+
 // R3. Clearing the title makes it follow [what] again.
 export function renameStory(story, text) {
   const title = cutTitle(text);
