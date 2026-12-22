@@ -42,6 +42,11 @@
   font-size: 13px;
 }
 
+.link {
+  padding-block: var(--space-2);
+  font-size: 13px;
+}
+
 .text {
   width: 100%;
   padding: var(--space-2) var(--space-3);

@@ -1,4 +1,5 @@
 import { useId, useRef, useState } from 'react';
+import { Link } from 'react-router';
 import { copyText, downloadFile } from '../lib/export.js';
 import { readSkill } from '../lib/skill.js';
 import { toZip } from '../lib/zip.js';
@@ -11,8 +12,15 @@ import Notice from './Notice.jsx';
 // skill: the text of the tool's SKILL.md. Both buttons use it.
 // task: what the tool does, such as "write stories".
 // item: what the agent will be asked for, such as "a story".
+// guide: the address of the tool's guide, which says how to add a skill.
 // onCopied: called when the text is on the clipboard.
-export default function AgentInstructions({ skill, task, item, onCopied }) {
+export default function AgentInstructions({
+  skill,
+  task,
+  item,
+  guide,
+  onCopied,
+}) {
   const [problem, setProblem] = useState(null);
   const textRef = useRef(null);
   const copyId = useId();
@@ -72,6 +80,11 @@ export default function AgentInstructions({ skill, task, item, onCopied }) {
               Keep it. Add it to an agent that supports skills, and it is there
               whenever you ask for {item}.
             </p>
+            {guide && (
+              <Link to={`${guide}#how-to-add-a-skill`} className={styles.link}>
+                How to add a skill
+              </Link>
+            )}
           </div>
         </div>
         {problem && <Notice message={problem} />}

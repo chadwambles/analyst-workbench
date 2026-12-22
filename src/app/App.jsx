@@ -12,6 +12,8 @@ const toolPages = {
   ),
 };
 
+const StoryGuide = lazy(() => import('../tools/user-story-writer/Guide.jsx'));
+
 // Set in vite.config.js. The live site's build leaves these pages out.
 const DesignPage = import.meta.env.SHOW_TEST_PAGES
   ? lazy(() => import('./DesignPage.jsx'))
@@ -49,6 +51,10 @@ export default function App() {
               element={<ToolPage tool={tool} />}
             />
           ))}
+          <Route
+            path="/tools/user-story-writer/guide"
+            element={<StoryGuide />}
+          />
           {StorySample && (
             <Route
               path="/tools/user-story-writer/sample"

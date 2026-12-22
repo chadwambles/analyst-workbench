@@ -119,9 +119,10 @@ Build each once in `src/components/` and reuse it.
 | `Notice` | Something went wrong, or a question before work is replaced, in plain words, above the items and editor. `--refuse-bg` and `--refuse-ink`, `--radius-item`, with white buttons that say what to do about it. When it answers something the visitor just did, it takes focus and scrolls into view. Under 700px they stack |
 | `Toast` | A small bar at the bottom center of the screen that says what just happened, with one highlight button when there is something to undo. `--ink` and `--ink-inverse`, `--radius-item`. It goes away after 8 seconds, and waits while the pointer or keyboard focus is on it. A short message such as "Copied." stacks above an Undo and never replaces it. Ctrl+Z or Cmd+Z presses the button, except while typing in a field |
 | `Callout` | Dark panel (`--ink`, `--radius-item`), used for the one thing still missing. A `Pill` when it is about a kind of check, one sentence, and a highlight button that starts it. Under 700px they stack |
-| `CountBar` | Editor footer with counts, numbers in weight 600, and one guide link. A tool has no link until its guide is written |
+| `CountBar` | Editor footer with counts, numbers in weight 600, and one "Read the guide" link. A tool has no link until its guide is written |
 | `ImportPanel` | File picker or paste box, then a preview list and one primary button with the count. What cannot be added is listed first, with the reason. Takes the editor's place while open. The tool gives it the columns, the text format and the words |
-| `AgentInstructions` | Collapsed row that opens to show "Copy instructions" and "Download skill", then the text in a scrolling box. Same wording on every tool, apart from what the tool makes. Sits at the very bottom of the editor and on the first screen, and starts closed |
+| `AgentInstructions` | Collapsed row that opens to show "Copy instructions" and "Download skill", then the text in a scrolling box. Same wording on every tool, apart from what the tool makes. Links to "How to add a skill" in the tool's guide. Sits at the very bottom of the editor and on the first screen, and starts closed |
+| `GuidePage` | A tool's guide on one white panel, at most `60ch` wide, 16px text, with a link back to the tool above and below. Shows the tool's `guide.md`: headings, paragraphs, lists, bold and links |
 | `EmptyState` | A white panel with a heading, what the tool does in two sentences (at most `60ch` wide), a primary button to start, and a quiet one to restore a backup |
 
 ## Wording in the interface

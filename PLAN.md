@@ -52,7 +52,7 @@ Spec: `specs/user-story-writer.md`. Approved, with its open questions answered.
 
 | # | Step | Done when |
 |---|---|---|
-| 3.1 | The story writer's guide: two minutes to read, on why the refusing case matters, with a short section on how to add a skill | Linked from the count bar. "How to add a skill" is linked from the agent instructions |
+| 3.1 ✅ | The story writer's guide: two minutes to read, on why the refusing case matters, with a short section on how to add a skill | Linked from the count bar. "How to add a skill" is linked from the agent instructions |
 | 3.2 | The blank template to download | Opens correctly in Word or Excel |
 | 3.3 | Guides and Templates pages | Each lists what exists so far |
 | 3.4 | Page titles, descriptions and a share image | A link pasted into LinkedIn shows a proper preview |

@@ -1271,6 +1271,7 @@ test('AC-22: Tab reaches everything in the editor, in order, with a full ring', 
       'Duplicate story',
       'Delete story',
       AGENT_ROW,
+      'Read the guide',
       'Undo',
     ],
     ['Finish the sentence', 'Undo'],
@@ -1729,7 +1730,12 @@ test('the agent instructions are used by keyboard and fit the page', async ({
 }) => {
   await page.getByText(AGENT_ROW).focus();
   await page.keyboard.press('Enter');
-  const stops = ['Copy instructions', 'Download skill', 'Agent instructions'];
+  const stops = [
+    'Copy instructions',
+    'Download skill',
+    'How to add a skill',
+    'Agent instructions',
+  ];
   for (const name of stops) {
     await page.keyboard.press('Tab');
     expect(await readFocus(page)).toMatchObject({ name, ring: GREEN });
@@ -1741,4 +1747,45 @@ test('the agent instructions are used by keyboard and fit the page', async ({
   await page.reload();
   await openSelected(page);
   await expect(agentText(page)).toHaveCount(0);
+});
+
+const heading = (page, name) => page.getByRole('heading', { name });
+const overflowOf = (page) =>
+  page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+
+test('the guide opens from the counts at its top, and the work is kept', async ({
+  page,
+}) => {
+  await titleField(page).fill('Kept');
+  await page.getByRole('link', { name: 'Read the guide' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(`${TOOL}/guide`);
+  const title = heading(page, 'Why every story needs a check that refuses');
+  await expect(title).toBeFocused();
+  await expect(title).toBeInViewport();
+  expect(await overflowOf(page)).toBeLessThanOrEqual(0);
+
+  const back = page.getByRole('link', {
+    name: 'Back to the user story writer',
+  });
+  await expect(back).toHaveCount(2);
+  await back.last().click();
+  await expect(page).toHaveURL(TOOL);
+  await showList(page);
+  expect(await titles(page)).toEqual(['Kept']);
+});
+
+test('"How to add a skill" opens that part of the guide', async ({ page }) => {
+  await openAgent(page);
+  await page.getByRole('link', { name: 'How to add a skill' }).click();
+  const part = heading(page, 'How to add a skill');
+  await expect(part).toBeFocused();
+  await expect(part).toBeInViewport();
+  await page.reload();
+  await expect(part).toBeInViewport();
+  for (const link of await page.locator('article li a').all()) {
+    expect(await link.getAttribute('href')).toMatch(/^https:\/\//);
+  }
+  await page.goBack();
+  await expect(page).toHaveURL(TOOL);
 });

@@ -58,6 +58,7 @@ import TitleField from './TitleField.jsx';
 
 const TOOL_ID = 'user-story-writer';
 const TOOL_NAME = 'User story writer';
+const GUIDE = '/tools/user-story-writer/guide';
 const now = () => new Date().toISOString();
 
 // saveAs and start are only for the page with sample stories.
@@ -312,6 +313,7 @@ export default function UserStoryWriter({ saveAs = TOOL_ID, start = EMPTY }) {
       skill={skill}
       task="write stories"
       item="a story"
+      guide={GUIDE}
       onCopied={() => sayDone('Copied.')}
     />
   );
@@ -411,7 +413,9 @@ export default function UserStoryWriter({ saveAs = TOOL_ID, start = EMPTY }) {
         }
         editor={
           importPanel || (
-            <Panel footer={<CountBar counts={countLabels(story)} />}>
+            <Panel
+              footer={<CountBar counts={countLabels(story)} guide={GUIDE} />}
+            >
               <div ref={editorRef} className={styles.editor}>
                 <Fragment key={story.id}>
                   <div className={styles.top}>
