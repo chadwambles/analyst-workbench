@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest';
+import sample from './sample.json';
 import {
   addCheck,
   addStory,
@@ -490,6 +491,12 @@ describe('saved work', () => {
     ],
   ])('refuses %s', (_, value) => {
     expect(isSavedWork(value)).toBe(false);
+  });
+
+  test('the sample stories are valid and show every status', () => {
+    expect(isSavedWork(sample)).toBe(true);
+    const shown = new Set(sample.stories.map(storyStatus));
+    expect([...shown].sort()).toEqual(Object.values(STATUS).sort());
   });
 
   test('opening another story is not a change', () => {

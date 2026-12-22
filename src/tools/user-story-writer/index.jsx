@@ -52,11 +52,15 @@ import TitleField from './TitleField.jsx';
 
 const TOOL_ID = 'user-story-writer';
 const TOOL_NAME = 'User story writer';
-const SAVING = { empty: EMPTY, isValid: isSavedWork, isSame: isSameWork };
 const now = () => new Date().toISOString();
 
-export default function UserStoryWriter() {
-  const work = useSavedWork(TOOL_ID, SAVING);
+// saveAs and start are only for the page with sample stories.
+export default function UserStoryWriter({ saveAs = TOOL_ID, start = EMPTY }) {
+  const work = useSavedWork(saveAs, {
+    empty: start,
+    isValid: isSavedWork,
+    isSame: isSameWork,
+  });
   const { data } = work;
   // Under 700px the editor covers the list, so the screen tracks which shows.
   const { editorOpen, openEditor, closeEditor } = useEditorScreen();

@@ -23,6 +23,10 @@ const LayoutPage = import.meta.env.SHOW_TEST_PAGES
 const StoryWriter = import.meta.env.SHOW_TEST_PAGES
   ? lazy(() => import('../tools/user-story-writer/index.jsx'))
   : null;
+// The same tool, opened with sample stories in it.
+const StorySample = import.meta.env.SHOW_TEST_PAGES
+  ? lazy(() => import('../tools/user-story-writer/Sample.jsx'))
+  : null;
 const toolPages = { 'user-story-writer': StoryWriter };
 
 function ToolPage({ tool }) {
@@ -45,6 +49,12 @@ export default function App() {
               element={<ToolPage tool={tool} />}
             />
           ))}
+          {StorySample && (
+            <Route
+              path="/tools/user-story-writer/sample"
+              element={<StorySample />}
+            />
+          )}
           {LayoutPage && <Route path="/layout" element={<LayoutPage />} />}
           <Route path="*" element={<NotFoundPage />} />
         </Route>

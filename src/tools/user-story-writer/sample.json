@@ -1,0 +1,324 @@
+{
+  "stories": [
+    {
+      "id": "sample-story-1",
+      "title": "Reset a forgotten password",
+      "renamed": true,
+      "who": "returning customer",
+      "what": "to reset my password from the sign in page",
+      "why": "I can get back in without calling support",
+      "checks": [
+        {
+          "id": "sample-check-1-1",
+          "kind": "allow",
+          "given": "a registered email address",
+          "when": "I ask for a reset link",
+          "then": "a link arrives within two minutes"
+        },
+        {
+          "id": "sample-check-1-2",
+          "kind": "refuse",
+          "given": "an email address with no account",
+          "when": "I ask for a reset link",
+          "then": "no email is sent, and the page does not say whether the account exists"
+        },
+        {
+          "id": "sample-check-1-3",
+          "kind": "refuse",
+          "given": "a link that has already been used",
+          "when": "I open it again",
+          "then": "it is refused and I am offered a new link"
+        },
+        {
+          "id": "sample-check-1-4",
+          "kind": "edge",
+          "given": "a link sent 59 minutes ago",
+          "when": "I open it",
+          "then": "it still works, because links last 60 minutes"
+        }
+      ],
+      "updatedAt": "2026-12-22T09:00:00.000Z"
+    },
+    {
+      "id": "sample-story-2",
+      "title": "Approve an expense claim",
+      "renamed": true,
+      "who": "team manager",
+      "what": "to approve or return expense claims from one list",
+      "why": "my team is paid back in the same month",
+      "checks": [
+        {
+          "id": "sample-check-2-1",
+          "kind": "allow",
+          "given": "a claim under 500 with a receipt",
+          "when": "I approve it",
+          "then": "it goes to payroll with my name and the date"
+        },
+        {
+          "id": "sample-check-2-2",
+          "kind": "refuse",
+          "given": "a claim I made myself",
+          "when": "I try to approve it",
+          "then": "it is refused and goes to my own manager"
+        },
+        {
+          "id": "sample-check-2-3",
+          "kind": "refuse",
+          "given": "a claim without a receipt",
+          "when": "I try to approve it",
+          "then": "it is refused, and the message names the missing receipt"
+        },
+        {
+          "id": "sample-check-2-4",
+          "kind": "edge",
+          "given": "a claim of exactly 500",
+          "when": "I approve it",
+          "then": "it is accepted without a second approval"
+        }
+      ],
+      "updatedAt": "2026-12-22T09:00:00.000Z"
+    },
+    {
+      "id": "sample-story-3",
+      "title": "Book a meeting room",
+      "renamed": true,
+      "who": "office employee",
+      "what": "to book a free room for a set time",
+      "why": "I do not have to walk around looking for one",
+      "checks": [
+        {
+          "id": "sample-check-3-1",
+          "kind": "allow",
+          "given": "a room that is free from 10:00 to 11:00",
+          "when": "I book it for that hour",
+          "then": "the booking shows in the calendar for everyone"
+        },
+        {
+          "id": "sample-check-3-2",
+          "kind": "refuse",
+          "given": "a room already booked from 10:30",
+          "when": "I try to book it from 10:00 to 11:00",
+          "then": "it is refused and the next free time is shown"
+        },
+        {
+          "id": "sample-check-3-3",
+          "kind": "edge",
+          "given": "a booking that ends at 10:00",
+          "when": "I book the same room from 10:00",
+          "then": "it is accepted, because the times only touch"
+        }
+      ],
+      "updatedAt": "2026-12-22T09:00:00.000Z"
+    },
+    {
+      "id": "sample-story-4",
+      "title": "Export the monthly sales report",
+      "renamed": true,
+      "who": "sales analyst",
+      "what": "to download last month's sales as a spreadsheet",
+      "why": "I can build the board summary without retyping numbers",
+      "checks": [
+        {
+          "id": "sample-check-4-1",
+          "kind": "allow",
+          "given": "a closed month with 1,200 sales",
+          "when": "I download the report",
+          "then": "the file has 1,200 rows and the total matches the dashboard"
+        },
+        {
+          "id": "sample-check-4-2",
+          "kind": "refuse",
+          "given": "a month that is still open",
+          "when": "I try to download it",
+          "then": "it is refused until the month is closed"
+        },
+        {
+          "id": "sample-check-4-3",
+          "kind": "refuse",
+          "given": "a colleague without access to sales",
+          "when": "they open the report link",
+          "then": "they are turned away"
+        }
+      ],
+      "updatedAt": "2026-12-22T09:00:00.000Z"
+    },
+    {
+      "id": "sample-story-5",
+      "title": "Warn when stock runs low",
+      "renamed": true,
+      "who": "warehouse planner",
+      "what": "a warning when an item drops below its reorder level",
+      "why": "we order before we run out",
+      "checks": [
+        {
+          "id": "sample-check-5-1",
+          "kind": "allow",
+          "given": "an item with a reorder level of 20",
+          "when": "its stock drops to 19",
+          "then": "a warning appears on my list"
+        },
+        {
+          "id": "sample-check-5-2",
+          "kind": "refuse",
+          "given": "an item marked as discontinued",
+          "when": "its stock drops to 0",
+          "then": "no warning is sent"
+        }
+      ],
+      "updatedAt": "2026-12-22T09:00:00.000Z"
+    },
+    {
+      "id": "sample-story-6",
+      "title": "Import customers from a file",
+      "renamed": true,
+      "who": "CRM administrator",
+      "what": "to load new customers from a CSV file",
+      "why": "nobody has to type them in one by one",
+      "checks": [
+        {
+          "id": "sample-check-6-1",
+          "kind": "allow",
+          "given": "a file with 300 valid rows",
+          "when": "I import it",
+          "then": "300 customers are added"
+        },
+        {
+          "id": "sample-check-6-2",
+          "kind": "allow",
+          "given": "a file with accents such as José and Zoë",
+          "when": "I import it",
+          "then": "the names look the same as in the file"
+        },
+        {
+          "id": "sample-check-6-3",
+          "kind": "edge",
+          "given": "a file with 5,000 rows, the most allowed",
+          "when": "I import it",
+          "then": "every row is added"
+        }
+      ],
+      "updatedAt": "2026-12-22T09:00:00.000Z"
+    },
+    {
+      "id": "sample-story-7",
+      "title": "Change a delivery address",
+      "renamed": true,
+      "who": "online shopper",
+      "what": "to change the address after ordering",
+      "why": "my parcel does not go to my old home",
+      "checks": [
+        {
+          "id": "sample-check-7-1",
+          "kind": "allow",
+          "given": "an order that has not been packed",
+          "when": "I change the address",
+          "then": "the label uses the new one"
+        }
+      ],
+      "updatedAt": "2026-12-22T09:00:00.000Z"
+    },
+    {
+      "id": "sample-story-8",
+      "title": "Block duplicate invoices",
+      "renamed": true,
+      "who": "accounts payable clerk",
+      "what": "the same supplier invoice blocked the second time",
+      "why": "we never pay twice",
+      "checks": [
+        {
+          "id": "sample-check-8-1",
+          "kind": "refuse",
+          "given": "an invoice number already paid to that supplier",
+          "when": "I enter it again",
+          "then": "it is refused, with a link to the first one"
+        },
+        {
+          "id": "sample-check-8-2",
+          "kind": "refuse",
+          "given": "the same number typed with extra spaces",
+          "when": "I enter it",
+          "then": "it is still refused"
+        }
+      ],
+      "updatedAt": "2026-12-22T09:00:00.000Z"
+    },
+    {
+      "id": "sample-story-9",
+      "title": "Remind patients about appointments",
+      "renamed": true,
+      "who": "clinic receptionist",
+      "what": "a text message sent the day before each appointment",
+      "why": "fewer patients miss their visit",
+      "checks": [
+        {
+          "id": "sample-check-9-1",
+          "kind": "allow",
+          "given": "an appointment tomorrow at 09:00",
+          "when": "the reminder runs at noon today",
+          "then": "the patient gets one message"
+        },
+        {
+          "id": "sample-check-9-2",
+          "kind": "refuse",
+          "given": "a patient who asked for no messages",
+          "when": "the reminder runs",
+          "then": "nothing is sent"
+        },
+        {
+          "id": "sample-check-9-3",
+          "kind": "edge",
+          "given": "an appointment booked an hour before the reminder runs",
+          "when": "the reminder runs",
+          "then": ""
+        }
+      ],
+      "updatedAt": "2026-12-22T09:00:00.000Z"
+    },
+    {
+      "id": "sample-story-10",
+      "title": "Search past support tickets",
+      "renamed": true,
+      "who": "support agent",
+      "what": "to search old tickets by any word in them",
+      "why": "I can reuse an answer that worked",
+      "checks": [],
+      "updatedAt": "2026-12-22T09:00:00.000Z"
+    },
+    {
+      "id": "sample-story-11",
+      "title": "Sign documents on a phone",
+      "renamed": true,
+      "who": "field engineer",
+      "what": "to sign the job sheet on my phone",
+      "why": "",
+      "checks": [
+        {
+          "id": "sample-check-11-1",
+          "kind": "allow",
+          "given": "a finished job sheet",
+          "when": "I sign with my finger",
+          "then": "the signed copy goes to the office"
+        },
+        {
+          "id": "sample-check-11-2",
+          "kind": "refuse",
+          "given": "a job sheet with an empty field",
+          "when": "I try to sign it",
+          "then": "it is refused, and the empty field is marked"
+        }
+      ],
+      "updatedAt": "2026-12-22T09:00:00.000Z"
+    },
+    {
+      "id": "sample-story-12",
+      "title": "Untitled story",
+      "renamed": false,
+      "who": "",
+      "what": "",
+      "why": "",
+      "checks": [],
+      "updatedAt": "2026-12-22T09:00:00.000Z"
+    }
+  ],
+  "selectedId": "sample-story-1"
+}

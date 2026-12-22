@@ -1406,3 +1406,19 @@ test('the kind is level with the first line of its cells', async ({ page }) => {
   const middle = ({ y, height }) => y + height / 2;
   expect(Math.abs(middle(pill) - middle(text))).toBeLessThanOrEqual(1);
 });
+
+test('the sample page opens full, keeps edits, and leaves your stories alone', async ({
+  page,
+}) => {
+  await titleField(page).fill('My own');
+  await expectSaved(page, 'My own');
+  const mine = await savedText(page);
+
+  await page.goto(`${TOOL}/sample`);
+  await expect(list(page).getByRole('button')).toHaveCount(12);
+  await openSelected(page);
+  await titleField(page).fill('Changed sample');
+  await page.reload();
+  await expect(titleField(page)).toHaveValue('Changed sample');
+  expect(await savedText(page)).toBe(mine);
+});
