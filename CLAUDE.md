@@ -26,12 +26,13 @@ Static website of separate, browser-only tools for business analysts, data analy
 
 ```
 src/
-  app/            Shell, routes, header, tool list
+  app/            Shell, routes, header, tool list. meta.js holds every page's title and description
   components/     Shared components (see DESIGN.md)
   lib/            storage.js, export.js, import.js, zip.js, skill.js, guide.js, ids.js
   styles/         tokens.css, base.css
   tools/
     registry.js   The list of tools shown in the left rail
+    resources.js  The guides and templates listed on their pages
     <tool-id>/
       index.jsx       The tool's screen
       logic.js        Pure functions. No React, no storage
@@ -39,6 +40,7 @@ src/
       guide.md        The short guide
       template.*      The blank template to download
       SKILL.md        What people copy or download for their own agent
+      resources.js    The tool's guide and template, for the Guides and Templates pages
 e2e/              One Playwright file per tool
 specs/            One spec per tool. The spec is the source of truth. New ones start from _template.md
 ```
@@ -48,9 +50,9 @@ A tool's `SKILL.md` is site content, not a skill for this project, so it stays o
 ## Adding a tool
 
 1. Read `specs/<tool-id>.md`. If there is no spec, stop and ask for one. Every spec needs an Import section and an Agent instructions and skill section, each with its own acceptance criteria. If either is missing, stop and ask.
-2. Create `src/tools/<tool-id>/` with the files above.
+2. Create `src/tools/<tool-id>/` with the files above. The product owner can type `/add-tool <tool-id>`, which checks the spec and makes the starter files.
 3. Put every rule in `logic.js` as a pure function and test it there.
-4. Register the tool in `src/tools/registry.js`.
+4. Leave the tool as "Coming soon" in `src/tools/registry.js` until showing it is approved. Then make it available there, and add its page and guide to `src/app/App.jsx`, its guide and template to `src/tools/resources.js`, and its page titles to `src/app/meta.js`.
 5. Add `e2e/<tool-id>.spec.js` covering the spec's acceptance criteria.
 6. Run the done checklist.
 

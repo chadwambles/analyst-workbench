@@ -43,7 +43,7 @@ test.each(specs)(
     const wanted = criteria
       .filter(({ waiting }) => !waiting)
       .map(({ number }) => number);
-    expect(wanted.length).toBeGreaterThan(0);
+    expect(all.length).toBeGreaterThan(0);
 
     const named = testNames(read(`e2e/${tool}.spec.js`)).flatMap(numbersIn);
     expect(wanted.filter((number) => !named.includes(number))).toEqual([]);

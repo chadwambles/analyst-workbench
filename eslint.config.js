@@ -25,7 +25,7 @@ export default defineConfig([
     languageOptions: { globals: { ...globals.node, ...globals.browser } },
   },
   {
-    files: ['*.config.js'],
+    files: ['*.config.js', '.claude/**/*.js'],
     languageOptions: { globals: globals.node },
   },
   prettier,

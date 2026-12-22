@@ -58,7 +58,7 @@ Spec: `specs/user-story-writer.md`. Approved, with its open questions answered.
 | 3.4 ✅ | Page titles, descriptions and a share image | A link pasted into LinkedIn shows a proper preview |
 | 3.5 ✅ | Buy the domain and point it at Vercel | The site loads on the real address over HTTPS |
 | 3.6 ✅ | Full done checklist on the live site | Every box ticked. Not tested on a Mac: unzipping the skill and opening the template |
-| 3.7 | Write the first project skill, `/add-tool`, from what building this tool involved | Running it on a new tool id creates the right files, including a starter `SKILL.md` and import settings |
+| 3.7 ✅ | Write the first project skill, `/add-tool`, from what building this tool involved | Running it on a new tool id creates the right files, including a starter `SKILL.md` and import settings |
 
 ## After the first tool
 
