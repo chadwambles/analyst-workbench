@@ -23,6 +23,28 @@ const values = ({ found }) => found.map(({ value }) => words(value));
 const HEADER = 'story,who,what,why,kind,given,when,then,story number';
 const csv = (...rows) => storiesFromCsv([HEADER, ...rows].join('\n'));
 
+test('reads the blank template, filled in and saved as CSV by Excel', () => {
+  const { found } = storiesFromCsv(
+    [
+      '\uFEFFstory,who,what,why,kind,given,when,then',
+      'Set a price,shop owner,"to change a price, even ""free""",it stays right,It allows,+3,1/2,=5',
+      'Set a price,shop owner,"to change a price, even ""free""",it stays right,It refuses,007,I save,-1 is refused',
+      'Only an idea,,,,,,,',
+      '',
+    ].join('\r\n'),
+  );
+  expect(
+    found.map(({ title, detail, status }) => [title, detail, status]),
+  ).toEqual([
+    ['Set a price', '2 checks.', 'Needs an edge case'],
+    ['Only an idea', '0 checks.', 'Finish the sentence'],
+  ]);
+  expect(found[0].value.checks).toEqual([
+    { kind: 'allow', given: '+3', when: '1/2', then: '=5' },
+    { kind: 'refuse', given: '007', when: 'I save', then: '-1 is refused' },
+  ]);
+});
+
 describe('stories from CSV', () => {
   test('AC-24: every sample story comes back as it was, even twice', () => {
     const stories = [...sample.stories, ...sample.stories];

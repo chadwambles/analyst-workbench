@@ -1,0 +1,74 @@
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { inflateRawSync } from 'node:zlib';
+import { expect, test } from 'vitest';
+
+const here = new URL('./', import.meta.url);
+const tools = readdirSync(here).filter((name) =>
+  existsSync(new URL(`${name}/index.jsx`, here)),
+);
+
+// The files inside a workbook or document, as { name: text }.
+function unzip(bytes) {
+  const files = {};
+  const end = bytes.lastIndexOf('PK\x05\x06', undefined, 'latin1');
+  let at = bytes.readUInt32LE(end + 16);
+  for (let left = bytes.readUInt16LE(end + 10); left > 0; left -= 1) {
+    const size = bytes.readUInt32LE(at + 20);
+    const nameLength = bytes.readUInt16LE(at + 28);
+    const start = bytes.readUInt32LE(at + 42);
+    const name = bytes.toString('utf8', at + 46, at + 46 + nameLength);
+    const from =
+      start +
+      30 +
+      bytes.readUInt16LE(start + 26) +
+      bytes.readUInt16LE(start + 28);
+    const data = bytes.subarray(from, from + size);
+    const isPacked = bytes.readUInt16LE(at + 10) === 8;
+    files[name] = (isPacked ? inflateRawSync(data) : data).toString('utf8');
+    at +=
+      46 +
+      nameLength +
+      bytes.readUInt16LE(at + 30) +
+      bytes.readUInt16LE(at + 32);
+  }
+  return files;
+}
+
+function readTemplate(tool) {
+  const folder = new URL(`${tool}/`, here);
+  const name = readdirSync(folder).find((file) => file.startsWith('template.'));
+  expect(name, `${tool} has no template`).toBeDefined();
+  return unzip(readFileSync(new URL(name, folder)));
+}
+
+// Office writes the name of whoever saved the file, and their folder.
+test.each(tools)('%s has a template with no personal details', (tool) => {
+  const files = readTemplate(tool);
+  const details = files['docProps/core.xml'];
+  expect(details).not.toMatch(/<dc:creator>[^<]/);
+  expect(details).not.toMatch(/<cp:lastModifiedBy>[^<]/);
+  expect(files['docProps/app.xml']).not.toMatch(/<(Company|Manager)>[^<]/);
+  const names = Object.keys(files).join('\n');
+  expect(names).not.toMatch(/printerSettings|vbaProject|comments|persons/);
+  expect(Object.values(files).join('\n')).not.toMatch(/absPath|[a-z]:\\/i);
+});
+
+test('the story template has the columns and kinds that import reads', () => {
+  const files = readTemplate('user-story-writer');
+  const words = [
+    ...files['xl/sharedStrings.xml'].matchAll(/<si><t[^>]*>([^<]*)<\/t>/g),
+  ].map(([, text]) => text);
+  const sheet = files['xl/worksheets/sheet1.xml'];
+  const cells = [...sheet.matchAll(/<c [^>]*t="s"[^>]*><v>(\d+)<\/v>/g)];
+  expect(cells.map(([, index]) => words[index])).toEqual([
+    'story',
+    'who',
+    'what',
+    'why',
+    'kind',
+    'given',
+    'when',
+    'then',
+  ]);
+  expect(sheet).toContain('"It allows,It refuses,Edge case"');
+});

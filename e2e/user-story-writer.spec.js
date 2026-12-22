@@ -1789,3 +1789,23 @@ test('"How to add a skill" opens that part of the guide', async ({ page }) => {
   await page.goBack();
   await expect(page).toHaveURL(TOOL);
 });
+
+test('the guide ends with a blank template to download by keyboard', async ({
+  page,
+}) => {
+  await page.goto(`${TOOL}/guide`);
+  const link = page.getByRole('link', { name: 'Download a blank template' });
+  await page.getByRole('link', { name: 'GitHub Copilot' }).focus();
+  await page.keyboard.press('Tab');
+  await expect(link).toBeFocused();
+  await expect(link).toBeInViewport();
+  expect(await readFocus(page)).toMatchObject({ ring: GREEN });
+  const downloading = page.waitForEvent('download');
+  await page.keyboard.press('Enter');
+  const file = await downloading;
+  expect(file.suggestedFilename()).toBe('user-story-template.xlsx');
+  const original = 'src/tools/user-story-writer/template.xlsx';
+  expect(await readFile(await file.path())).toEqual(await readFile(original));
+  await expect(page).toHaveURL(`${TOOL}/guide`);
+  expect(await overflowOf(page)).toBeLessThanOrEqual(0);
+});

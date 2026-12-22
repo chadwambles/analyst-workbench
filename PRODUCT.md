@@ -6,7 +6,7 @@ Working tools for business analysts, data analysts and product owners.
 
 A website of small, separate tools for the documents and checks analysts produce every week: user stories, test cases, traceability, data profiling, prioritization and more. Each tool runs in the browser, saves to the visitor's own device, and exports something they can paste into their real work.
 
-It is not a template pack. Nothing is downloaded and filled in by hand. Each tool does part of the thinking: it asks for the case you forgot, counts what is missing, and formats the result.
+It is not a template pack. The tools are the point. The blank templates are there for when you can't use the site. Each tool does part of the thinking: it asks for the case you forgot, counts what is missing, and formats the result.
 
 ## Who it is for
 

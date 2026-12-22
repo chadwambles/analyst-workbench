@@ -47,8 +47,8 @@ function Block({ block: { type, text, items } }) {
 }
 
 // A tool's guide. text: its guide.md. toolName and toolPath: for the links
-// back to the tool.
-export default function GuidePage({ text, toolName, toolPath }) {
+// back to the tool. template: its blank template, as { href, fileName }.
+export default function GuidePage({ text, toolName, toolPath, template }) {
   const pageRef = useRef(null);
   const { hash } = useLocation();
   const cameByLink = useNavigationType() !== 'POP';
@@ -81,6 +81,16 @@ export default function GuidePage({ text, toolName, toolPath }) {
           {readGuide(text).map((block, index) => (
             <Block key={index} block={block} />
           ))}
+          <h2 className={styles.heading}>When you can&apos;t use the site</h2>
+          <p>
+            Fill in the blank template in Excel. Its second sheet shows an
+            example and how to bring your work into the tool.
+          </p>
+          <p>
+            <a href={template.href} download={template.fileName}>
+              Download a blank template
+            </a>
+          </p>
           {back}
         </article>
       </Panel>

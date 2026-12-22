@@ -122,7 +122,7 @@ Build each once in `src/components/` and reuse it.
 | `CountBar` | Editor footer with counts, numbers in weight 600, and one "Read the guide" link. A tool has no link until its guide is written |
 | `ImportPanel` | File picker or paste box, then a preview list and one primary button with the count. What cannot be added is listed first, with the reason. Takes the editor's place while open. The tool gives it the columns, the text format and the words |
 | `AgentInstructions` | Collapsed row that opens to show "Copy instructions" and "Download skill", then the text in a scrolling box. Same wording on every tool, apart from what the tool makes. Links to "How to add a skill" in the tool's guide. Sits at the very bottom of the editor and on the first screen, and starts closed |
-| `GuidePage` | A tool's guide on one white panel, at most `60ch` wide, 16px text, with a link back to the tool above and below. Shows the tool's `guide.md`: headings, paragraphs, lists, bold and links |
+| `GuidePage` | A tool's guide on one white panel, at most `60ch` wide, 16px text, with a link back to the tool above and below. Shows the tool's `guide.md`: headings, paragraphs, lists, bold and links. Ends with "When you can't use the site" and one "Download a blank template" link, same wording on every tool |
 | `EmptyState` | A white panel with a heading, what the tool does in two sentences (at most `60ch` wide), a primary button to start, and a quiet one to restore a backup |
 
 ## Wording in the interface
