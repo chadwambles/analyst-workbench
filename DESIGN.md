@@ -93,7 +93,7 @@ Three columns on a desktop:
 |---|---|
 | 1100px and up | Three columns |
 | 700 to 1099px | Tool list collapses to a menu button. Items and editor side by side |
-| Under 700px | Tool list stays behind the menu button. One column. Items list first, tap one to open the editor, back button returns |
+| Under 700px | Tool list stays behind the menu button. One column. Items list first, tap one to open the editor. The back button on the page and the phone's own both return to the list |
 
 The menu button says "Tools" and sits in the header. The list opens under the header and pushes the page down. It closes when a tool is chosen, on Escape, or on a second press. Columns fill the height of the screen, and the page scrolls as one.
 
@@ -120,7 +120,7 @@ Build each once in `src/components/` and reuse it.
 | `Toast` | A small bar at the bottom center of the screen that says what just happened, with one highlight button when there is something to undo. `--ink` and `--ink-inverse`, `--radius-item`. It goes away after 8 seconds, and waits while the pointer or keyboard focus is on it. A short message such as "Copied." stacks above an Undo and never replaces it |
 | `Callout` | Dark panel (`--ink`, `--radius-item`), used for the one thing still missing. A `Pill` when it is about a kind of check, one sentence, and a highlight button that starts it. Under 700px they stack |
 | `CountBar` | Editor footer with counts, numbers in weight 600, and one guide link. A tool has no link until its guide is written |
-| `EmptyState` | What this is, one button to start |
+| `EmptyState` | A white panel with a heading, what the tool does in two sentences (at most `60ch` wide), a primary button to start, and a quiet one to restore a backup |
 
 ## Wording in the interface
 

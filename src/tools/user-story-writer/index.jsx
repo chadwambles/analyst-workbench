@@ -3,6 +3,7 @@ import Button from '../../components/Button.jsx';
 import Callout from '../../components/Callout.jsx';
 import ChecksTable from '../../components/ChecksTable.jsx';
 import CountBar from '../../components/CountBar.jsx';
+import EmptyState from '../../components/EmptyState.jsx';
 import FileButton from '../../components/FileButton.jsx';
 import ItemList from '../../components/ItemList.jsx';
 import Notice from '../../components/Notice.jsx';
@@ -12,6 +13,7 @@ import Toast from '../../components/Toast.jsx';
 import Workspace from '../../components/Workspace.jsx';
 import { copyText, downloadFile, toCsv } from '../../lib/export.js';
 import { newId } from '../../lib/ids.js';
+import { useEditorScreen } from '../../lib/useEditorScreen.js';
 import { useSavedWork } from '../../lib/useSavedWork.js';
 import styles from './index.module.css';
 import {
@@ -57,7 +59,7 @@ export default function UserStoryWriter() {
   const work = useSavedWork(TOOL_ID, SAVING);
   const { data } = work;
   // Under 700px the editor covers the list, so the screen tracks which shows.
-  const [editorOpen, setEditorOpen] = useState(false);
+  const { editorOpen, openEditor, closeEditor } = useEditorScreen();
   // The story just made, so its sentence is ready to type in.
   const [createdId, setCreatedId] = useState(null);
   // The check just added, so its Given cell is ready to type in.
@@ -83,12 +85,16 @@ export default function UserStoryWriter() {
   const story =
     data.stories.find(({ id }) => id === data.selectedId) ?? data.stories[0];
 
-  // Opens the editor with nothing chosen to type in yet.
-  function showStory() {
+  function clearFocusTargets() {
     setCreatedId(null);
     setCopiedId(null);
     setNewCheckId(null);
-    setEditorOpen(true);
+  }
+
+  // Opens the editor with nothing chosen to type in yet.
+  function showStory() {
+    clearFocusTargets();
+    openEditor();
   }
 
   function handleNew() {
@@ -111,8 +117,8 @@ export default function UserStoryWriter() {
     // The pressed button is about to go. From here, Tab goes to Undo.
     toastRef.current.focus();
     work.update((current) => deleteStory(current, id));
-    showStory();
-    setEditorOpen(false);
+    clearFocusTargets();
+    closeEditor();
     setDeleted({
       id: newId(),
       undo: (current) => restoreStory(current, before, id),
@@ -170,8 +176,8 @@ export default function UserStoryWriter() {
 
   function restore(backup) {
     work.update(() => backup);
-    showStory();
-    setEditorOpen(false);
+    clearFocusTargets();
+    closeEditor();
     setAsk(null);
     // An older Undo is about work that has been replaced.
     setDeleted(null);
@@ -258,15 +264,13 @@ export default function UserStoryWriter() {
           title={TOOL_NAME}
           notice={notice}
           editor={
-            <Panel>
-              <div className={styles.empty}>
-                <p>Write a user story that can be tested.</p>
-                <div className={styles.actions}>
-                  <Button onClick={handleNew}>Write your first story</Button>
-                  {restoreButton}
-                </div>
-              </div>
-            </Panel>
+            <EmptyState
+              heading="Write a user story that can be tested"
+              text="Fill in who, what and why, then add checks for what should be allowed, what should be refused, and where the line sits. The tool shows what is still missing until the story is ready."
+            >
+              <Button onClick={handleNew}>Write your first story</Button>
+              {restoreButton}
+            </EmptyState>
           }
         />
         {toast}
@@ -292,7 +296,7 @@ export default function UserStoryWriter() {
         itemsLabel="Your stories"
         backLabel="Back to your stories"
         editorOpen={editorOpen}
-        onBack={() => setEditorOpen(false)}
+        onBack={closeEditor}
         items={
           <ItemList
             heading="Your stories"

@@ -14,6 +14,7 @@ const editor = (page) => page.getByRole('region', { name: 'Editor' });
 
 // On a phone the editor covers the list.
 async function showList(page) {
+  await expect(page.getByRole('main')).toBeVisible();
   if (isPhone(page) && (await editor(page).isVisible())) {
     await page.getByRole('button', { name: 'Back to your stories' }).click();
   }
@@ -402,7 +403,7 @@ test('each story keeps its own checks', async ({ page }) => {
   await expect(cell(page, 'Given', 1)).toHaveValue('mine');
 });
 
-test('the table scrolls inside its own box, never the page', async ({
+test('AC-23: the table scrolls inside its own box, never the page', async ({
   page,
 }) => {
   await addCheck(page, 'It allows', [
@@ -553,9 +554,10 @@ const savedText = (page) =>
 const expectSaved = (page, text) =>
   expect.poll(() => savedText(page)).toContain(text);
 
-// After a refresh a phone starts at the list.
+// Opens the selected story if a phone is showing the list.
 async function openSelected(page) {
-  if (isPhone(page)) {
+  await expect(page.getByRole('main')).toBeVisible();
+  if (isPhone(page) && !(await editor(page).isVisible())) {
     await list(page).locator('[aria-current="true"]').click();
   }
 }
@@ -570,6 +572,7 @@ test('AC-14: a refresh keeps the work and the selected story', async ({
   await story(page, 'a clear story').click();
   await page.waitForTimeout(1000);
   await page.reload();
+  await showList(page);
   await expect(list(page).getByRole('button')).toHaveCount(2);
   await expect(story(page, 'a clear story')).toHaveAttribute(
     'aria-current',
@@ -587,6 +590,7 @@ test('leaving the page at once loses nothing, not even a title', async ({
 }) => {
   await titleField(page).fill('Half typed');
   await page.reload();
+  await showList(page);
   await expect(story(page, 'Half typed')).toBeVisible();
 });
 
@@ -797,6 +801,7 @@ test('AC-4: a deleted story comes back in its place with its checks', async ({
   await showList(page);
   expect(await titles(page)).toEqual(['Top', 'Middle', 'Bottom']);
   await page.reload();
+  await showList(page);
   await expect.poll(() => titles(page)).toEqual(['Top', 'Middle', 'Bottom']);
 });
 
@@ -892,8 +897,10 @@ test('a story is deleted and brought back by keyboard', async ({ page }) => {
   await page.keyboard.press('Enter');
   await expect(undo(page)).toBeVisible();
   if (isPhone(page)) {
-    // Focus went to the list: New story, one story, two backup buttons.
-    for (let i = 0; i < 4; i += 1) await page.keyboard.press('Tab');
+    // Focus went back to where the editor was opened from. After it come one
+    // story and two backup buttons.
+    await expect(page.getByRole('button', { name: 'New story' })).toBeFocused();
+    for (let i = 0; i < 3; i += 1) await page.keyboard.press('Tab');
   }
   await page.keyboard.press('Tab');
   await expect(undo(page)).toBeFocused();
@@ -1080,4 +1087,74 @@ test('AC-21: a file that is not a backup changes nothing', async ({ page }) => {
     await press(page, 'Close');
     await expect(notice(page)).toHaveCount(0);
   }
+});
+
+const firstButton = (page) =>
+  page.getByRole('button', { name: 'Write your first story' });
+
+test('the first screen says what the tool does and fits the page', async ({
+  page,
+}) => {
+  await press(page, 'Delete story');
+  await expect(
+    page.getByRole('heading', {
+      name: 'Write a user story that can be tested',
+    }),
+  ).toBeVisible();
+  await expect(page.getByText(/^Fill in who, what and why/)).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Restore backup' }),
+  ).toBeVisible();
+  await expect(list(page)).toHaveCount(0);
+  await expect(editor(page)).toHaveCount(0);
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
+  await firstButton(page).focus();
+  await page.keyboard.press('Enter');
+  await expect(titleField(page)).toHaveValue('Untitled story');
+});
+
+test("the browser's back button returns to the list, then leaves", async ({
+  page,
+}) => {
+  await titleField(page).fill('Mine');
+  await expectSaved(page, 'Mine');
+  await page.goto('/');
+  await page.getByRole('main').getByRole('link').first().click();
+  await expect(list(page)).toBeVisible();
+  await story(page, 'Mine').click();
+  await expect(titleField(page)).toBeVisible();
+
+  if (isPhone(page)) {
+    await page.goBack();
+    await expect(list(page)).toBeVisible();
+    await expect(editor(page)).toBeHidden();
+    await expect(story(page, 'Mine')).toBeFocused();
+
+    // The button on the page goes the same way back, so nothing piles up.
+    await story(page, 'Mine').click();
+    await press(page, 'Back to your stories');
+    await expect(list(page)).toBeVisible();
+  }
+  await page.goBack();
+  await expect(page).toHaveURL('/');
+});
+
+test('a refresh keeps the story open, and a new visit starts at the list', async ({
+  page,
+}) => {
+  await titleField(page).fill('Mine');
+  await page.reload();
+  await expect(titleField(page)).toBeVisible();
+  await expect(titleField(page)).toHaveValue('Mine');
+  if (!isPhone(page)) return;
+  await press(page, 'Back to your stories');
+  await expect(list(page)).toBeVisible();
+
+  const visit = await page.context().newPage();
+  await visit.goto(TOOL);
+  await expect(list(visit)).toBeVisible();
+  await expect(editor(visit)).toBeHidden();
 });

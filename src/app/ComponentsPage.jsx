@@ -4,6 +4,7 @@ import Button from '../components/Button.jsx';
 import Callout from '../components/Callout.jsx';
 import ChecksTable from '../components/ChecksTable.jsx';
 import CountBar from '../components/CountBar.jsx';
+import EmptyState from '../components/EmptyState.jsx';
 import FileButton from '../components/FileButton.jsx';
 import ItemList from '../components/ItemList.jsx';
 import Notice from '../components/Notice.jsx';
@@ -157,6 +158,13 @@ export default function ComponentsPage() {
           </FileButton>
         }
       />
+
+      <EmptyState
+        heading="Empty state"
+        text="What the tool does, in two sentences. This is the second one."
+      >
+        <Button>Start the work</Button>
+      </EmptyState>
 
       <Notice message="Something went wrong, in plain words.">
         <Button variant="white">Do something about it</Button>

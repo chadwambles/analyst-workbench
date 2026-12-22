@@ -41,7 +41,7 @@ Spec: `specs/user-story-writer.md`. Approved, with its open questions answered.
 | 2.6 ✅ | Saving, refresh, and the failure message | AC-14, AC-15 pass |
 | 2.7 ✅ | Delete with Undo, duplicate story | AC-4 passes |
 | 2.8 ✅ | Exports: Markdown, CSV, backup and restore | AC-16 to AC-21 pass |
-| 2.9 | Empty state, and the under-700px flow | AC-23 passes. The empty state matches the spec |
+| 2.9 ✅ | Empty state, and the under-700px flow | AC-23 passes. The empty state matches the spec |
 | 2.10 | Keyboard pass and focus rings | AC-22 passes |
 | 2.11 | Browser test file covering every acceptance criterion | `npm run e2e` passes. Each AC number appears in a test name |
 | 2.12 | Screenshot check at 1280 and 390px against board D | Differences are listed and either fixed or accepted |

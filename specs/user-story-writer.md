@@ -124,7 +124,7 @@ Three columns as in `DESIGN.md`: tool list, "Your stories" with a New story butt
 
 - **Empty state:** when there are no stories, the middle and right columns are replaced by one panel: what the tool does in two sentences, and a "Write your first story" button.
 - **Editor:** title, export buttons, the sentence builder, the checks table, the callout, the count bar.
-- **Under 700px:** the stories list is the first screen. Opening a story shows the editor with a back button.
+- **Under 700px:** the stories list is the first screen. Opening a story shows the editor with a back button. The phone's own back button also returns to the list, and going back again leaves the tool. A refresh keeps the story open, and a new visit starts at the list.
 
 ## Acceptance criteria
 
