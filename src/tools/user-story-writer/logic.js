@@ -231,6 +231,61 @@ export function selectStory(data, id) {
     : data;
 }
 
+// R3. makeId gives a new id each time it is called.
+export function copyStory(story, makeId, now) {
+  return {
+    ...story,
+    id: makeId(),
+    title: cutTitle(`Copy of ${story.title}`),
+    renamed: true,
+    checks: story.checks.map((check) => ({ ...check, id: makeId() })),
+    updatedAt: now,
+  };
+}
+
+// The next story down is selected, or the one above if it was the last.
+export function deleteStory(data, id) {
+  const index = data.stories.findIndex((story) => story.id === id);
+  if (index === -1) return data;
+  const stories = data.stories.filter((story) => story.id !== id);
+  const neighbor = stories[Math.min(index, stories.length - 1)];
+  return { stories, selectedId: neighbor?.id ?? null };
+}
+
+const insertAt = (list, index, item) => [
+  ...list.slice(0, index),
+  item,
+  ...list.slice(index),
+];
+
+// R6. before is the work just before the story was deleted. New stories go on
+// top, so the place is counted from the end.
+export function restoreStory(data, before, id) {
+  if (data.stories.some((story) => story.id === id)) return data;
+  const index = before.stories.findIndex((story) => story.id === id);
+  const below = before.stories.length - 1 - index;
+  const place = Math.max(0, data.stories.length - below);
+  return {
+    stories: insertAt(data.stories, place, before.stories[index]),
+    selectedId: id,
+  };
+}
+
+// R6. before is the story just before the check was deleted. New checks go at
+// the end, so the place is counted from the start. Opens the story again.
+export function restoreCheck(data, before, checkId) {
+  const story = data.stories.find(({ id }) => id === before.id);
+  if (!story || story.checks.some(({ id }) => id === checkId)) return data;
+  const index = before.checks.findIndex(({ id }) => id === checkId);
+  const checks = insertAt(story.checks, index, before.checks[index]);
+  return {
+    stories: data.stories.map((item) =>
+      item === story ? { ...story, checks } : item,
+    ),
+    selectedId: story.id,
+  };
+}
+
 // change takes the story and returns the edited one.
 export function updateStory(data, id, change, now) {
   return {

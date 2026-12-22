@@ -71,6 +71,8 @@ Shown as: "As a [who], I want [what], so that [why]." An empty part shows its pr
 
 New stories are added at the top of the list. A new story is titled "Untitled story". If the visitor has not renamed it, the title follows the first six words of [what], cut at 80 characters. Clearing the title makes it follow [what] again. It shows "Untitled story" while [what] is empty.
 
+A duplicate is titled "Copy of [title]", cut at 80 characters, and goes at the top of the list. It counts as renamed, so its title does not follow [what].
+
 ### R4. The callout
 
 The editor shows one dark callout naming the single most important thing missing, using the same order as R1 and R2, with a button that adds it ("Add a refusing case", "Add an edge case"). When the story is Ready the callout is not shown.
@@ -86,6 +88,8 @@ The bottom bar shows, for the open story: total complete checks, how many refuse
 ### R6. Deleting
 
 Deleting a story or a check takes effect at once and shows "Deleted. Undo" for 8 seconds. Undo puts it back in the same position.
+
+Only the last delete can be undone. The 8 seconds wait while the pointer or keyboard focus is on the message.
 
 ### R7. Saving
 

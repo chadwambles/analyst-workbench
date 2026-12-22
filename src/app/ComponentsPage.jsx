@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import Button from '../components/Button.jsx';
 import Callout from '../components/Callout.jsx';
@@ -9,6 +9,7 @@ import Notice from '../components/Notice.jsx';
 import Panel from '../components/Panel.jsx';
 import Pill from '../components/Pill.jsx';
 import SentenceBuilder from '../components/SentenceBuilder.jsx';
+import Toast from '../components/Toast.jsx';
 import { newId } from '../lib/ids.js';
 import styles from './ComponentsPage.module.css';
 
@@ -66,6 +67,32 @@ function SampleChecks() {
       }
       onDelete={(id) => setChecks(checks.filter((check) => check.id !== id))}
     />
+  );
+}
+
+function SampleToast() {
+  const areaRef = useRef(null);
+  const [toast, setToast] = useState(null);
+  const close = useCallback(() => setToast(null), []);
+  return (
+    <>
+      <div>
+        <Button
+          variant="quiet"
+          onClick={() =>
+            setToast({
+              id: newId(),
+              message: 'Something happened.',
+              action: 'Take it back',
+              onAction: close,
+            })
+          }
+        >
+          Show a toast
+        </Button>
+      </div>
+      <Toast ref={areaRef} toast={toast} onClose={close} />
+    </>
   );
 }
 
@@ -168,6 +195,13 @@ export default function ComponentsPage() {
             action="Fill the gap"
             onAction={() => {}}
           />
+        </div>
+      </Panel>
+
+      <Panel>
+        <div className={styles.section}>
+          <h2>Toast</h2>
+          <SampleToast />
         </div>
       </Panel>
 

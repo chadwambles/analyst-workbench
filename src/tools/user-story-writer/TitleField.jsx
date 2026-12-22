@@ -4,7 +4,7 @@ import styles from './TitleField.module.css';
 
 // onRename gets every edit as it is typed. An empty name makes the title
 // follow the sentence again.
-export default function TitleField({ title, renamed, onRename }) {
+export default function TitleField({ title, renamed, autoFocus, onRename }) {
   // While typing: the text, and the title and name from before it.
   const [draft, setDraft] = useState(null);
 
@@ -26,6 +26,7 @@ export default function TitleField({ title, renamed, onRename }) {
       className={styles.title}
       aria-label="Story title"
       autoComplete="off"
+      autoFocus={autoFocus}
       maxLength={TITLE_LIMIT}
       value={draft?.text ?? title}
       onChange={(event) => handleChange(event.target.value)}

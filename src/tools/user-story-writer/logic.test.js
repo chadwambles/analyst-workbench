@@ -2,16 +2,20 @@ import { describe, expect, test } from 'vitest';
 import {
   addCheck,
   addStory,
+  copyStory,
   countChecks,
   countLabels,
   createStory,
   deleteCheck,
+  deleteStory,
   EMPTY,
   isCheckComplete,
   isSameWork,
   isSavedWork,
   nextStep,
   renameStory,
+  restoreCheck,
+  restoreStory,
   PARTS,
   selectStory,
   setPart,
@@ -349,6 +353,100 @@ describe('editing checks', () => {
   test('deleting removes only that check', () => {
     const before = story({ checks: [allow, refuse, edge] });
     expect(deleteCheck(before, 'refuse').checks).toEqual([allow, edge]);
+  });
+});
+
+describe('deleting and undoing', () => {
+  const list = (...ids) => ({
+    stories: ids.map((id) => story({ id, checks: [allow, refuse, edge] })),
+    selectedId: ids[0] ?? null,
+  });
+  const ids = (data) => data.stories.map(({ id }) => id);
+
+  test.each([
+    ['the next one down', 'b', ['a', 'c'], 'c'],
+    ['the one above, after the last', 'c', ['a', 'b'], 'b'],
+  ])('deleting a story selects %s', (_, id, left, selected) => {
+    const after = deleteStory(list('a', 'b', 'c'), id);
+    expect(ids(after)).toEqual(left);
+    expect(after.selectedId).toBe(selected);
+  });
+
+  test('deleting the only story leaves nothing', () => {
+    expect(deleteStory(list('a'), 'a')).toEqual(EMPTY);
+    const data = list('a');
+    expect(deleteStory(data, 'missing')).toBe(data);
+  });
+
+  test.each(['a', 'b', 'c'])(
+    'AC-4: story %s returns to its place with its checks',
+    (id) => {
+      const before = list('a', 'b', 'c');
+      const after = restoreStory(deleteStory(before, id), before, id);
+      expect(after).toEqual({ ...before, selectedId: id });
+    },
+  );
+
+  test('a story keeps its place when others were added on top', () => {
+    const before = list('a', 'b', 'c');
+    const later = addStory(deleteStory(before, 'b'), story({ id: 'new' }));
+    const after = restoreStory(later, before, 'b');
+    expect(ids(after)).toEqual(['new', 'a', 'b', 'c']);
+    expect(restoreStory(after, before, 'b')).toBe(after);
+  });
+
+  test.each(['allow', 'refuse', 'edge'])(
+    'check %s returns to its place, and later edits stay',
+    (id) => {
+      const before = list('a', 'b');
+      const edit = (item) =>
+        setPart(addCheck(deleteCheck(item, id), 'new'), 'who', 'edited');
+      const later = selectStory(updateStory(before, 'a', edit, 'now'), 'b');
+      const after = restoreCheck(later, before.stories[0], id);
+      expect(after.stories[0].checks.map((item) => item.id)).toEqual([
+        'allow',
+        'refuse',
+        'edge',
+        'new',
+      ]);
+      expect(after.stories[0].who).toBe('edited');
+      expect(after.selectedId).toBe('a');
+      expect(restoreCheck(after, before.stories[0], id)).toBe(after);
+    },
+  );
+
+  test('a check whose story is gone stays deleted', () => {
+    const before = list('a', 'b');
+    const later = deleteStory(before, 'a');
+    expect(restoreCheck(later, before.stories[0], 'edge')).toBe(later);
+  });
+});
+
+describe('copyStory', () => {
+  const makeIds = () => {
+    let count = 0;
+    return () => `copy-${(count += 1)}`;
+  };
+
+  test('copies everything under new ids and a new title', () => {
+    const before = story({ title: 'Mine', checks: [allow, edge] });
+    expect(copyStory(before, makeIds(), 'now')).toEqual({
+      ...before,
+      id: 'copy-1',
+      title: 'Copy of Mine',
+      renamed: true,
+      checks: [
+        { ...allow, id: 'copy-2' },
+        { ...edge, id: 'copy-3' },
+      ],
+      updatedAt: 'now',
+    });
+  });
+
+  test('cuts a long title at 80 characters and keeps it', () => {
+    const copy = copyStory(story({ title: 'x'.repeat(80) }), makeIds(), 'now');
+    expect(copy.title).toBe(`Copy of ${'x'.repeat(72)}`);
+    expect(setWhat(copy, 'something else').title).toBe(copy.title);
   });
 });
 

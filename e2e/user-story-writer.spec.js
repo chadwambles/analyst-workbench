@@ -760,3 +760,170 @@ test('the notice fits the page and is used by keyboard', async ({ page }) => {
   await page.keyboard.press('Enter');
   await expect(notice(page)).toHaveCount(0);
 });
+
+const undo = (page) => page.getByRole('button', { name: 'Undo', exact: true });
+const titles = (page) =>
+  list(page)
+    .getByRole('button')
+    .evaluateAll((items) => items.map((item) => item.firstChild.textContent));
+
+async function threeStories(page) {
+  await titleField(page).fill('Bottom');
+  await newStory(page, 'Middle');
+  await fillSentence(page);
+  await addCheck(page, 'It allows', ['one', 'two', 'three']);
+  await addCheck(page, 'It refuses', ['four', 'five', 'six']);
+  await newStory(page, 'Top');
+  await showList(page);
+  await story(page, 'Middle').click();
+}
+
+test('AC-4: a deleted story comes back in its place with its checks', async ({
+  page,
+}) => {
+  await threeStories(page);
+  await press(page, 'Delete story');
+  await expect(page.getByRole('status')).toContainText('Deleted.');
+  await expect(list(page)).toBeVisible();
+  expect(await titles(page)).toEqual(['Top', 'Bottom']);
+  await expect(list(page).locator('[aria-current="true"]')).toContainText(
+    'Bottom',
+  );
+  await undo(page).click();
+  await expect(undo(page)).toHaveCount(0);
+  await expect(titleField(page)).toHaveValue('Middle');
+  await expect(rows(page)).toHaveCount(2);
+  await expect(cell(page, 'Then', 2)).toHaveValue('six');
+  await showList(page);
+  expect(await titles(page)).toEqual(['Top', 'Middle', 'Bottom']);
+  await page.reload();
+  await expect.poll(() => titles(page)).toEqual(['Top', 'Middle', 'Bottom']);
+});
+
+test('deleting the only story shows the first screen, and Undo returns', async ({
+  page,
+}) => {
+  await titleField(page).fill('Only one');
+  await press(page, 'Delete story');
+  await expect(
+    page.getByRole('button', { name: 'Write your first story' }),
+  ).toBeVisible();
+  await undo(page).click();
+  await expect(titleField(page)).toBeVisible();
+  await expect(titleField(page)).toHaveValue('Only one');
+});
+
+test('a deleted check comes back in its place, and later edits stay', async ({
+  page,
+}) => {
+  await addCheck(page, 'It allows', ['first', 'b', 'c']);
+  await addCheck(page, 'It refuses', ['second', 'b', 'c']);
+  await press(page, 'Delete check 1');
+  await who(page).fill('typed later');
+  await undo(page).click();
+  await expect(rows(page)).toHaveCount(2);
+  await expect(cell(page, 'Given', 1)).toHaveValue('first');
+  await expect(cell(page, 'Given', 1)).toBeFocused();
+  await expect(cell(page, 'Given', 2)).toHaveValue('second');
+  await expect(who(page)).toHaveValue('typed later');
+});
+
+test('undoing a check opens its story again', async ({ page }) => {
+  await addCheck(page, 'It allows', ['mine', 'b', 'c']);
+  await press(page, 'Delete check 1');
+  await newStory(page, 'Second');
+  await undo(page).click();
+  await expect(titleField(page)).toHaveValue('Untitled story');
+  await expect(cell(page, 'Given', 1)).toHaveValue('mine');
+});
+
+test('only the last delete can be undone', async ({ page }) => {
+  await addCheck(page, 'It allows', ['first', 'b', 'c']);
+  await addCheck(page, 'It refuses', ['second', 'b', 'c']);
+  await press(page, 'Delete check 1');
+  await press(page, 'Delete check 1');
+  await expect(undo(page)).toHaveCount(1);
+  await undo(page).click();
+  await expect(undo(page)).toHaveCount(0);
+  await expect(rows(page)).toHaveCount(1);
+  await expect(cell(page, 'Given', 1)).toHaveValue('second');
+});
+
+test('Undo stays 8 seconds, and waits while the pointer or focus is on it', async ({
+  page,
+}) => {
+  await page.clock.install();
+  await page.reload();
+  await openSelected(page);
+  const deleteOne = async () => {
+    await addButton(page).click();
+    await press(page, 'Delete check 1');
+    await expect(undo(page)).toBeVisible();
+  };
+
+  await deleteOne();
+  await page.clock.runFor(7500);
+  await expect(undo(page)).toBeVisible();
+  await page.clock.runFor(1000);
+  await expect(undo(page)).toHaveCount(0);
+
+  await deleteOne();
+  await undo(page).hover();
+  await page.clock.runFor(20000);
+  await expect(undo(page)).toBeVisible();
+  await page.mouse.move(0, 0);
+  await page.clock.runFor(8500);
+  await expect(undo(page)).toHaveCount(0);
+
+  await deleteOne();
+  await undo(page).focus();
+  await page.clock.runFor(20000);
+  await expect(undo(page)).toBeVisible();
+  await addButton(page).focus();
+  await page.clock.runFor(8500);
+  await expect(undo(page)).toHaveCount(0);
+});
+
+test('a story is deleted and brought back by keyboard', async ({ page }) => {
+  await titleField(page).fill('By keyboard');
+  await newStory(page, 'Second');
+  const remove = page.getByRole('button', { name: 'Delete story' });
+  await remove.focus();
+  await page.keyboard.press('Enter');
+  await expect(undo(page)).toBeVisible();
+  if (isPhone(page)) {
+    // Focus went to the list, which is now the screen.
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Tab');
+  }
+  await page.keyboard.press('Tab');
+  await expect(undo(page)).toBeFocused();
+  await expect(undo(page)).toHaveCSS('outline-color', 'rgb(246, 214, 107)');
+  await page.keyboard.press('Enter');
+  await expect(titleField(page)).toHaveValue('Second');
+  await expect(
+    isPhone(page) ? editor(page) : page.getByRole('main'),
+  ).toBeFocused();
+});
+
+test('duplicating copies the story and opens the copy', async ({ page }) => {
+  await fillSentence(page);
+  await addCheck(page, 'It refuses', ['one', 'two', 'three']);
+  await press(page, 'Duplicate story');
+  await expect(titleField(page)).toHaveValue('Copy of a clear story');
+  await expect(titleField(page)).toBeFocused();
+  await expect(who(page)).toHaveValue('analyst');
+  await expect(kind(page, 1)).toHaveValue('refuse');
+  await cell(page, 'Then', 1).fill('changed');
+  await what(page).fill('something else');
+  await expect(titleField(page)).toHaveValue('Copy of a clear story');
+
+  await showList(page);
+  expect(await titles(page)).toEqual([
+    'Copy of a clear story',
+    'a clear story',
+  ]);
+  await list(page).getByRole('button').nth(1).click();
+  await expect(what(page)).toHaveValue('a clear story');
+  await expect(cell(page, 'Then', 1)).toHaveValue('three');
+});
