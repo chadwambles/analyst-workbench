@@ -67,7 +67,7 @@ Spec: `specs/test-case-generator.md`. Approved, with its open questions answered
 
 | # | Step | Done when |
 |---|---|---|
-| 4.1 | Set up: the review agent, then the starter files from `/add-tool test-case-generator` | All checks pass and the tool still says "Coming soon" |
+| 4.1 ✅ | Set up: the review agent, then the starter files from `/add-tool test-case-generator` | All checks pass and the tool still says "Coming soon" |
 | 4.2 | `logic.js`: status R1, title R2, drafting R3, limits R4, counts R6. Tests first | Every status, count and limit case in the spec has a passing test |
 | 4.3 | The test sets column and the rule | AC-1 to AC-4 pass |
 | 4.4 | The drafting form, with Undo | AC-5 to AC-14 pass |
