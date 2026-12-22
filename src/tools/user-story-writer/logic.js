@@ -1,0 +1,68 @@
+// The rules from specs/user-story-writer.md. Nothing here changes the story it
+// is given. Functions that edit return a new story.
+
+const TITLE_LIMIT = 80;
+const TITLE_WORDS = 6;
+const UNTITLED = 'Untitled story';
+
+export const STATUS = {
+  sentence: 'Finish the sentence',
+  noChecks: 'No checks yet',
+  noRefuse: 'Nothing refused yet',
+  noAllow: 'Nothing allowed yet',
+  noEdge: 'Needs an edge case',
+  ready: 'Ready',
+};
+
+const isFilled = (text) => text.trim() !== '';
+
+export function isCheckComplete({ given, when, then }) {
+  return [given, when, then].every(isFilled);
+}
+
+// R5. Only complete checks count.
+export function countChecks({ checks }) {
+  const complete = checks.filter(isCheckComplete);
+  const ofKind = (kind) =>
+    complete.filter((check) => check.kind === kind).length;
+  return {
+    total: complete.length,
+    refuse: ofKind('refuse'),
+    allow: ofKind('allow'),
+    edge: ofKind('edge'),
+  };
+}
+
+// R1 and R2. The first thing missing wins.
+export function storyStatus(story) {
+  if (![story.who, story.what, story.why].every(isFilled)) {
+    return STATUS.sentence;
+  }
+  if (story.checks.length === 0) return STATUS.noChecks;
+  const counts = countChecks(story);
+  if (counts.refuse === 0) return STATUS.noRefuse;
+  if (counts.allow === 0) return STATUS.noAllow;
+  if (counts.edge === 0) return STATUS.noEdge;
+  return STATUS.ready;
+}
+
+const cutTitle = (text) => text.trim().slice(0, TITLE_LIMIT).trim();
+
+function titleFrom(what) {
+  const words = what.trim().split(/\s+/).slice(0, TITLE_WORDS);
+  return cutTitle(words.join(' ')) || UNTITLED;
+}
+
+// R3. The title follows [what] until the visitor chooses one.
+export function setWhat(story, what) {
+  const title = story.renamed ? story.title : titleFrom(what);
+  return { ...story, what, title };
+}
+
+// R3. Clearing the title makes it follow [what] again.
+export function renameStory(story, text) {
+  const title = cutTitle(text);
+  return title
+    ? { ...story, title, renamed: true }
+    : { ...story, title: titleFrom(story.what), renamed: false };
+}

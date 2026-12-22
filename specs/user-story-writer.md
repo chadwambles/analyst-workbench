@@ -25,6 +25,7 @@ Saved under the key `aw:user-story-writer:v1`.
     {
       "id": "string, unique",
       "title": "string, up to 80 characters",
+      "renamed": "true or false, true once the visitor has chosen the title",
       "who": "string, up to 120",
       "what": "string, up to 240",
       "why": "string, up to 240",
@@ -58,7 +59,9 @@ Worked out from its checks, in this order. The first rule that matches wins.
 | 4 | No check of kind edge | "Needs an edge case" |
 | 5 | Otherwise | "Ready" |
 
-A check counts only when Given, When and Then are all filled in.
+A check counts only when Given, When and Then are all filled in. Text that is only spaces counts as empty, here and in the sentence.
+
+"No checks yet" means the story has no checks at all. A story whose checks are all incomplete shows "Nothing refused yet".
 
 ### R2. The story sentence
 
@@ -66,7 +69,7 @@ Shown as: "As a [who], I want [what], so that [why]." An empty part shows its pr
 
 ### R3. Title
 
-A new story is titled "Untitled story". If the visitor has not renamed it, the title follows the first six words of [what].
+A new story is titled "Untitled story". If the visitor has not renamed it, the title follows the first six words of [what], cut at 80 characters. Clearing the title makes it follow [what] again. It shows "Untitled story" while [what] is empty.
 
 ### R4. The callout
 

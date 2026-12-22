@@ -33,7 +33,7 @@ Spec: `specs/user-story-writer.md`. Approved, with its open questions answered.
 
 | # | Step | Done when |
 |---|---|---|
-| 2.1 | `logic.js`: status rules R1 and R2, title rule R3, counts R5. Tests first | Every status and count case in the spec has a passing test |
+| 2.1 ✅ | `logic.js`: status rules R1 and R2, title rule R3, counts R5. Tests first | Every status and count case in the spec has a passing test |
 | 2.2 | `ItemList` and the stories column: new, select, rename | AC-1 passes |
 | 2.3 | `SentenceBuilder` and the story sentence | AC-2, AC-3, AC-5, AC-6 pass |
 | 2.4 | `ChecksTable`: add, edit in place, change kind, delete | AC-7 to AC-10, AC-12, AC-13 pass |

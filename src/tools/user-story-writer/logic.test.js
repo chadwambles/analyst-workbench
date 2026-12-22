@@ -1,0 +1,186 @@
+import { describe, expect, test } from 'vitest';
+import {
+  countChecks,
+  isCheckComplete,
+  renameStory,
+  setWhat,
+  STATUS,
+  storyStatus,
+} from './logic.js';
+
+const check = (kind, changes) => ({
+  id: kind,
+  kind,
+  given: 'a',
+  when: 'b',
+  then: 'c',
+  ...changes,
+});
+
+// Frozen, so a function that changes the story it was given fails the test.
+const story = (changes) =>
+  Object.freeze({
+    id: 's1',
+    title: 'Untitled story',
+    renamed: false,
+    who: 'analyst',
+    what: 'a clear story',
+    why: 'it can be tested',
+    checks: [],
+    ...changes,
+  });
+
+const allow = check('allow');
+const refuse = check('refuse');
+const edge = check('edge');
+
+describe('storyStatus', () => {
+  test('uses the words from the spec', () => {
+    expect(Object.values(STATUS)).toEqual([
+      'Finish the sentence',
+      'No checks yet',
+      'Nothing refused yet',
+      'Nothing allowed yet',
+      'Needs an edge case',
+      'Ready',
+    ]);
+  });
+
+  test.each([
+    ['no checks', [], 'No checks yet'],
+    ['AC-7: one allow check', [allow], 'Nothing refused yet'],
+    ['one edge check', [edge], 'Nothing refused yet'],
+    ['allow and edge', [allow, edge], 'Nothing refused yet'],
+    ['one refuse check', [refuse], 'Nothing allowed yet'],
+    ['refuse and edge', [refuse, edge], 'Nothing allowed yet'],
+    ['AC-8: allow and refuse', [allow, refuse], 'Needs an edge case'],
+    ['AC-9: one of each kind', [allow, refuse, edge], 'Ready'],
+    ['one of each in another order', [edge, refuse, allow], 'Ready'],
+  ])('%s', (_, checks, expected) => {
+    expect(storyStatus(story({ checks }))).toBe(expected);
+  });
+
+  test.each(['who', 'what', 'why'])(
+    'AC-6: an empty %s wins over complete checks',
+    (part) => {
+      for (const empty of ['', '   ', '\n']) {
+        const unfinished = story({
+          checks: [allow, refuse, edge],
+          [part]: empty,
+        });
+        expect(storyStatus(unfinished)).toBe('Finish the sentence');
+      }
+    },
+  );
+
+  test('an empty sentence wins over no checks', () => {
+    expect(storyStatus(story({ who: '' }))).toBe('Finish the sentence');
+  });
+
+  test('AC-10: a refuse check with an empty Then does not count', () => {
+    const unfinished = check('refuse', { then: '' });
+    expect(storyStatus(story({ checks: [unfinished] }))).toBe(
+      'Nothing refused yet',
+    );
+    expect(storyStatus(story({ checks: [allow, unfinished, edge] }))).toBe(
+      'Nothing refused yet',
+    );
+  });
+
+  test.each([
+    ['allow', 'Nothing allowed yet'],
+    ['edge', 'Needs an edge case'],
+  ])('an incomplete %s check does not count', (kind, expected) => {
+    const checks = [allow, refuse, edge].map((item) =>
+      item.kind === kind ? { ...item, given: ' ' } : item,
+    );
+    expect(storyStatus(story({ checks }))).toBe(expected);
+  });
+});
+
+describe('isCheckComplete', () => {
+  test('needs Given, When and Then', () => {
+    expect(isCheckComplete(allow)).toBe(true);
+    for (const part of ['given', 'when', 'then']) {
+      expect(isCheckComplete(check('allow', { [part]: '' }))).toBe(false);
+      expect(isCheckComplete(check('allow', { [part]: '  ' }))).toBe(false);
+    }
+  });
+});
+
+describe('countChecks', () => {
+  test('AC-13: a story with no checks counts nothing', () => {
+    expect(countChecks(story())).toEqual({
+      total: 0,
+      refuse: 0,
+      allow: 0,
+      edge: 0,
+    });
+  });
+
+  test('counts complete checks by kind and leaves out incomplete ones', () => {
+    const checks = [
+      refuse,
+      refuse,
+      refuse,
+      allow,
+      allow,
+      edge,
+      check('edge', { when: '' }),
+      check('refuse', { then: ' ' }),
+    ];
+    expect(countChecks(story({ checks }))).toEqual({
+      total: 6,
+      refuse: 3,
+      allow: 2,
+      edge: 1,
+    });
+  });
+});
+
+describe('title', () => {
+  test('AC-2: follows the first six words of [what]', () => {
+    const next = setWhat(story(), 'one two three four five six seven');
+    expect(next.what).toBe('one two three four five six seven');
+    expect(next.title).toBe('one two three four five six');
+  });
+
+  test('ignores extra spaces and line breaks between words', () => {
+    expect(setWhat(story(), '  one \n two  ').title).toBe('one two');
+  });
+
+  test('is "Untitled story" while [what] is empty', () => {
+    expect(setWhat(story(), '').title).toBe('Untitled story');
+    expect(setWhat(story(), '   ').title).toBe('Untitled story');
+  });
+
+  test('AC-3: does not change once the story is renamed', () => {
+    const renamed = renameStory(story(), 'My title');
+    expect(renamed).toMatchObject({ title: 'My title', renamed: true });
+    const next = setWhat(renamed, 'something else entirely');
+    expect(next.title).toBe('My title');
+    expect(next.what).toBe('something else entirely');
+  });
+
+  test('AC-5: stops at exactly 80 characters', () => {
+    const eighty = 'x'.repeat(80);
+    expect(renameStory(story(), eighty).title).toBe(eighty);
+    expect(renameStory(story(), `${eighty}y`).title).toBe(eighty);
+    expect(setWhat(story(), `${eighty}y`).title).toBe(eighty);
+  });
+
+  test('has no spaces around it, even after it is cut', () => {
+    expect(renameStory(story(), '  My title ').title).toBe('My title');
+    expect(renameStory(story(), `${'x'.repeat(79)} yy`).title).toBe(
+      'x'.repeat(79),
+    );
+  });
+
+  test('follows [what] again when it is cleared', () => {
+    const renamed = renameStory(story({ what: 'a clear story' }), 'My title');
+    const cleared = renameStory(renamed, '  ');
+    expect(cleared).toMatchObject({ title: 'a clear story', renamed: false });
+    expect(setWhat(cleared, 'new words').title).toBe('new words');
+    expect(renameStory(story({ what: '' }), '').title).toBe('Untitled story');
+  });
+});
