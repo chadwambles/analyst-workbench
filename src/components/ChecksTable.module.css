@@ -10,6 +10,8 @@
   margin: 0 calc(-1 * var(--space-1));
   padding: 0 var(--space-1);
   overflow-x: auto;
+  /* Leaves room for the focus ring when a cell scrolls into view. */
+  scroll-padding-inline: var(--space-2);
 }
 
 .table {

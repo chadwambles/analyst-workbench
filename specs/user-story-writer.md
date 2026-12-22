@@ -89,7 +89,7 @@ The bottom bar shows, for the open story: total complete checks, how many refuse
 
 Deleting a story or a check takes effect at once and shows "Deleted. Undo" for 8 seconds. Undo puts it back in the same position.
 
-Only the last delete can be undone. The 8 seconds wait while the pointer or keyboard focus is on the message.
+Only the last delete can be undone. The 8 seconds wait while the pointer or keyboard focus is on the message. While it shows, Ctrl+Z (Cmd+Z on a Mac) does the same as Undo, except in a text field, where it undoes typing.
 
 ### R7. Saving
 

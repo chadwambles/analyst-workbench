@@ -25,6 +25,7 @@ export default function ChecksTable({
   const bodyRef = useRef(null);
   const addRef = useRef(null);
   const deletedRow = useRef(null);
+  const pressing = useRef(false);
 
   // The pressed button is gone after a delete, so focus moves to a neighbor.
   useLayoutEffect(() => {
@@ -35,10 +36,32 @@ export default function ChecksTable({
     (next ?? addRef.current).focus();
   }, [checks]);
 
+  // Browsers may leave part of a focused cell out of view. Not during a press,
+  // because moving the table then would make the press miss.
+  function showWholeCell(event) {
+    if (pressing.current) return;
+    event.target
+      .closest('td')
+      .scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+
+  const release = () => {
+    pressing.current = false;
+  };
+
   return (
     <div className={styles.checks}>
       {checks.length > 0 && (
-        <div className={styles.scroll}>
+        <div
+          className={styles.scroll}
+          onFocus={showWholeCell}
+          onPointerDown={() => {
+            pressing.current = true;
+          }}
+          onPointerUp={release}
+          onPointerCancel={release}
+          onPointerLeave={release}
+        >
           <table className={styles.table} aria-label="Checks" data-fields>
             <thead>
               <tr>

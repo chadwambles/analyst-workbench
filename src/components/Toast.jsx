@@ -2,6 +2,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Button from './Button.jsx';
 import styles from './Toast.module.css';
 
+const isTyping = (element) => element.matches('input, textarea');
+
 function ToastBox({ id, message, action, onAction, onClose, duration }) {
   const left = useRef(duration);
   const [hovered, setHovered] = useState(false);
@@ -18,6 +20,20 @@ function ToastBox({ id, message, action, onAction, onClose, duration }) {
       left.current -= Date.now() - started;
     };
   }, [paused, onClose, id]);
+
+  // Ctrl+Z or Cmd+Z presses the button, except where it undoes typing.
+  useEffect(() => {
+    if (!action) return;
+    function handleKeyDown(event) {
+      const { key, ctrlKey, metaKey, shiftKey, altKey, target } = event;
+      if (key.toLowerCase() !== 'z' || !(ctrlKey || metaKey)) return;
+      if (shiftKey || altKey || isTyping(target)) return;
+      event.preventDefault();
+      onAction();
+    }
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [action, onAction]);
 
   return (
     <div

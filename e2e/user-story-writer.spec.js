@@ -1158,3 +1158,176 @@ test('a refresh keeps the story open, and a new visit starts at the list', async
   await expect(list(visit)).toBeVisible();
   await expect(editor(visit)).toBeHidden();
 });
+
+const GREEN = 'rgb(28, 107, 72)';
+const YELLOW = 'rgb(246, 214, 107)';
+
+// The name of the control with focus, its ring, and whether all of it shows.
+const readFocus = (page) =>
+  page.evaluate(() => {
+    const active = document.activeElement;
+    if (active === document.body) return null;
+    // Some fields show the ring on the box around them.
+    const ringed = [active, active.parentElement].find(
+      (element) => getComputedStyle(element).outlineStyle === 'solid',
+    );
+    const name = active.ariaLabel ?? active.textContent;
+    if (!ringed) return { name, ring: 'none' };
+
+    const RING = 4; // 2px wide, 2px away
+    const box = ringed.getBoundingClientRect();
+    const fits = (area) =>
+      box.left - RING >= area.left - 0.5 &&
+      box.right + RING <= area.right + 0.5 &&
+      box.top - RING >= area.top - 0.5 &&
+      box.bottom + RING <= area.bottom + 0.5;
+    const table = active.closest('table')?.parentElement;
+    const screen = {
+      left: 0,
+      top: 0,
+      right: window.innerWidth,
+      bottom: window.innerHeight,
+    };
+    return {
+      name,
+      ring: getComputedStyle(ringed).outlineColor,
+      whole: fits(screen) && (!table || fits(table.getBoundingClientRect())),
+    };
+  });
+
+// Tabs through the names in order and back again. Names in dark have the
+// yellow ring.
+async function expectTabOrder(page, names, dark = []) {
+  const stops = names.map((name) => ({
+    name,
+    ring: dark.includes(name) ? YELLOW : GREEN,
+    whole: true,
+  }));
+  for (const stop of stops) {
+    await page.keyboard.press('Tab');
+    expect(await readFocus(page)).toEqual(stop);
+  }
+  for (const stop of stops.slice(0, -1).reverse()) {
+    await page.keyboard.press('Shift+Tab');
+    expect(await readFocus(page)).toEqual(stop);
+  }
+  await page.getByRole('button', { name: names.at(-1), exact: true }).focus();
+}
+
+const checkStops = (row) => [
+  `Kind, check ${row}`,
+  `Given, check ${row}`,
+  `When, check ${row}`,
+  `Then, check ${row}`,
+  `Delete check ${row}`,
+];
+
+test('AC-22: Tab reaches everything in the editor, in order, with a full ring', async ({
+  page,
+}) => {
+  await titleField(page).fill('Mine');
+  await who(page).fill('analyst');
+  await addCheck(page, 'It allows', ['some longer words in here', 'b', 'c']);
+  await addCheck(page, 'It refuses', ['a', 'some longer words in here', '']);
+  await addCheck(page, 'Edge case');
+  await press(page, 'Delete check 3');
+
+  await page.getByRole('link', { name: 'Analyst Workbench' }).focus();
+  const before = isPhone(page)
+    ? ['Tools', 'Back to your stories']
+    : [
+        page.viewportSize().width < 1100 ? 'Tools' : 'User story writer',
+        'New story',
+        'MineFinish the sentence',
+        'Download backup',
+        'Restore backup',
+      ];
+  await expectTabOrder(
+    page,
+    [
+      ...before,
+      'Story title',
+      'Copy as Markdown',
+      'Download CSV',
+      'Who is this for?',
+      'What do they want?',
+      'Why does it matter?',
+      ...checkStops(1),
+      ...checkStops(2),
+      'Add a check',
+      'Finish the sentence',
+      'Duplicate story',
+      'Delete story',
+      'Undo',
+    ],
+    ['Finish the sentence', 'Undo'],
+  );
+  // Undo is last. The next Tab leaves the page.
+  await page.keyboard.press('Tab');
+  expect(await readFocus(page)).toBeNull();
+});
+
+test('Tab reaches everything on the first screen and in a message', async ({
+  page,
+}) => {
+  await press(page, 'Delete story');
+  await expectSaved(page, '"stories":[]');
+  await page.evaluate((key) => localStorage.setItem(key, '{'), KEY);
+  await page.reload();
+  await expect(notice(page)).toBeVisible();
+  await page.getByRole('link', { name: 'Analyst Workbench' }).focus();
+  await expectTabOrder(page, [
+    page.viewportSize().width < 1100 ? 'Tools' : 'User story writer',
+    'Download the saved file',
+    'Start again',
+    'Write your first story',
+    'Restore backup',
+  ]);
+  await page.keyboard.press('Tab');
+  expect(await readFocus(page)).toBeNull();
+});
+
+test('Ctrl+Z and Cmd+Z undo a delete while the bar shows', async ({ page }) => {
+  for (const keys of ['Control+z', 'Meta+z']) {
+    await addCheck(page, 'It allows', ['mine', 'b', 'c']);
+    await press(page, 'Delete check 1');
+    await expect(addButton(page)).toBeFocused();
+    await page.keyboard.press(keys);
+    await expect(undo(page)).toHaveCount(0);
+    await expect(cell(page, 'Given', 1)).toHaveValue('mine');
+    await expect(cell(page, 'Given', 1)).toBeFocused();
+    await press(page, 'Delete check 1');
+  }
+  await titleField(page).fill('Mine');
+  await press(page, 'Delete story');
+  await expect(firstButton(page)).toBeVisible();
+  await page.keyboard.press('Control+z');
+  await expect(titleField(page)).toHaveValue('Mine');
+});
+
+test('Ctrl+Z in a field undoes typing, not the delete', async ({ page }) => {
+  await addCheck(page, 'It allows', ['mine', 'b', 'c']);
+  await press(page, 'Delete check 1');
+  await who(page).focus();
+  await page.keyboard.type('someone');
+  await page.keyboard.press('Control+z');
+  await expect(who(page)).not.toHaveValue('someone');
+  await expect(undo(page)).toBeVisible();
+  await expect(page.getByRole('table')).toHaveCount(0);
+});
+
+test('a press on a half-hidden Delete still works', async ({ page }) => {
+  await addCheck(page, 'It allows', ['mine', 'b', 'c']);
+  const remove = page.getByRole('button', { name: 'Delete check 1' });
+  await page.evaluate(() => {
+    const box = document.querySelector('table').parentElement;
+    const button = box.querySelector('button');
+    box.scrollLeft = 0;
+    const hidden =
+      button.getBoundingClientRect().right - box.getBoundingClientRect().right;
+    box.scrollLeft = Math.max(0, hidden - 40);
+  });
+  const { x, y, height } = await remove.boundingBox();
+  await page.mouse.click(x + 12, y + height / 2);
+  await expect(page.getByRole('table')).toHaveCount(0);
+});
