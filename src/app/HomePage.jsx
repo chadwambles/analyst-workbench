@@ -21,8 +21,8 @@ export default function HomePage() {
             uploaded.
           </p>
           <p>
-            The first tool, the user story writer, is being built now. The
-            others follow one at a time.
+            The first tool, the user story writer, is ready to use. The others
+            follow one at a time.
           </p>
         </div>
       </Panel>

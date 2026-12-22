@@ -17,6 +17,9 @@ test('home page says what the site is and that work stays private', async ({
   await expect(
     main.getByText('Open one, do the work, and copy or download the result.'),
   ).toBeVisible();
+  await expect(
+    main.getByText('the user story writer, is ready to use.'),
+  ).toBeVisible();
 });
 
 test('home page shows all nine tools, eight coming soon', async ({ page }) => {
