@@ -15,7 +15,7 @@ const button = (page, name) => page.getByRole('button', { name });
 test('buttons are tall enough for the screen', async ({ page }) => {
   const minimum = page.viewportSize().width < 700 ? 44 : 36;
   const buttons = await page.getByRole('button').all();
-  expect(buttons).toHaveLength(3);
+  expect(buttons).toHaveLength(4);
   for (const item of buttons) {
     const { height } = await item.boundingBox();
     expect(height).toBeGreaterThanOrEqual(minimum);
@@ -35,6 +35,12 @@ test('button variants use the right colors, also on hover', async ({
     ],
     ['Highlight button', HIGHLIGHT, 'rgb(23, 38, 31)', 'rgb(243, 248, 244)'],
   ];
+  variants.push([
+    'White button',
+    'rgb(255, 255, 255)',
+    'rgb(23, 38, 31)',
+    'rgb(219, 230, 223)',
+  ]);
   for (const [name, background, text, hover] of variants) {
     const item = button(page, name);
     await expect(item).toHaveCSS('background-color', background);
@@ -76,6 +82,7 @@ test('every button is reachable by keyboard with the right focus ring', async ({
     ['Primary button', ACCENT],
     ['Quiet button', ACCENT],
     ['Highlight button', HIGHLIGHT],
+    ['White button', ACCENT],
   ]) {
     await page.keyboard.press('Tab');
     const item = button(page, name);

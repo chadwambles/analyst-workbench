@@ -14,6 +14,10 @@ const ComponentsPage = import.meta.env.SHOW_TEST_PAGES
   ? lazy(() => import('./ComponentsPage.jsx'))
   : null;
 
+const LayoutPage = import.meta.env.SHOW_TEST_PAGES
+  ? lazy(() => import('./LayoutPage.jsx'))
+  : null;
+
 const availableTools = tools.filter((tool) => tool.available);
 
 export default function App() {
@@ -29,6 +33,7 @@ export default function App() {
               element={<ToolPlaceholderPage name={tool.name} />}
             />
           ))}
+          {LayoutPage && <Route path="/layout" element={<LayoutPage />} />}
           <Route path="*" element={<NotFoundPage />} />
         </Route>
         {DesignPage && <Route path="/design" element={<DesignPage />} />}

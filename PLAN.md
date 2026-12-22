@@ -22,7 +22,7 @@ How to use this with Claude Code: start a session, say "Do step 3 from PLAN.md",
 | 1.1 ✅ | `tokens.css` and `base.css` from `DESIGN.md`. Self-hosted fonts | A test page shows every color, both fonts and every radius. No request leaves the site |
 | 1.2 ✅ | Shared components, first batch: `Button`, `Pill`, `Panel` | A components page shows each variant. They match board D |
 | 1.3 ✅ | Header and `ToolList`, driven by `tools/registry.js`. Nine entries, eight marked "Coming soon" | The left rail lists nine tools. Only the story writer is a link |
-| 1.4 | Three-column layout with the smaller-screen behavior from `DESIGN.md` | Correct at 1280, 900 and 390px wide. No sideways scroll |
+| 1.4 ✅ | Three-column layout with the smaller-screen behavior from `DESIGN.md` | Correct at 1280, 900 and 390px wide. No sideways scroll |
 | 1.5 | `lib/storage.js` with tests: save, load, failure handling, key format | Tests pass, including the "storage blocked" case |
 | 1.6 | `lib/export.js` with tests: Markdown, CSV (commas, quotes, line breaks), file download, clipboard | Tests pass. A CSV with awkward text opens correctly in Excel |
 | 1.7 | Home page: what the site is, the nine tools, the privacy line | A first-time visitor can tell what this is in ten seconds |

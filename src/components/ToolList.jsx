@@ -6,7 +6,7 @@ import styles from './ToolList.module.css';
 export default function ToolList({ tools }) {
   return (
     <Panel compact>
-      <nav aria-labelledby="tool-list-label">
+      <nav className={styles.nav} aria-labelledby="tool-list-label">
         <p id="tool-list-label" className={styles.label}>
           Tools
         </p>

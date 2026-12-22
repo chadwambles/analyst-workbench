@@ -45,8 +45,13 @@
   font-size: 13px;
 }
 
+.nav {
+  margin-bottom: var(--space-4);
+}
+
+/* Sits at the bottom when the list fills the screen. */
 .note {
-  margin-top: var(--space-4);
+  margin-top: auto;
   padding: var(--space-3);
   background: var(--ground);
   border-radius: var(--radius-item);

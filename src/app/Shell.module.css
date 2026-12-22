@@ -1,12 +1,35 @@
-.shell,
-.columns {
-  display: grid;
+.shell {
+  display: flex;
+  flex-direction: column;
   gap: 12px;
+  /* The screen, less the 14px page padding above and below. */
+  min-height: calc(100dvh - 28px);
+}
+
+.columns {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.columns > main {
+  flex: 1;
+}
+
+.tools {
+  display: grid;
+}
+
+@media (max-width: 1099.98px) {
+  .shut {
+    display: none;
+  }
 }
 
 @media (min-width: 1100px) {
   .columns {
+    display: grid;
     grid-template-columns: 216px minmax(0, 1fr);
-    align-items: start;
   }
 }

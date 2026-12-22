@@ -27,6 +27,10 @@ export default function ComponentsPage() {
         </div>
       </Panel>
 
+      <div>
+        <Button variant="white">White button</Button>
+      </div>
+
       <Panel>
         <div className={styles.section}>
           <h2>Pill</h2>

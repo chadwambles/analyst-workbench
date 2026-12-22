@@ -1,0 +1,39 @@
+.workspace {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  border-radius: var(--radius-panel);
+}
+
+/* The panel fills its column. */
+.column > :last-child {
+  flex: 1;
+}
+
+.back {
+  display: none;
+}
+
+@media (min-width: 700px) {
+  .withItems {
+    grid-template-columns: 286px minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 699.98px) {
+  .back {
+    display: block;
+  }
+
+  .withItems:not(.editorOpen) .editor,
+  .editorOpen .items {
+    display: none;
+  }
+}

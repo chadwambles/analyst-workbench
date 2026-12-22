@@ -23,7 +23,13 @@
   color: var(--ink);
 }
 
-.quiet:hover {
+.white {
+  background: var(--panel);
+  color: var(--ink);
+}
+
+.quiet:hover,
+.white:hover {
   background: var(--line);
 }
 

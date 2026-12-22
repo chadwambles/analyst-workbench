@@ -1,0 +1,137 @@
+import { expect, test } from '@playwright/test';
+
+const toolList = (page) => page.getByRole('navigation', { name: 'Tools' });
+const menuButton = (page) => page.getByRole('button', { name: 'Tools' });
+const items = (page) => page.getByRole('region', { name: 'Sample items' });
+const editor = (page) => page.getByRole('region', { name: 'Editor' });
+const back = (page) => page.getByRole('button', { name: 'Back to items' });
+const secondItem = (page) => page.getByRole('button', { name: 'Second item' });
+
+async function expectNoSidewaysScroll(page) {
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
+}
+
+async function expectLayoutFor(page, width) {
+  await expect(items(page)).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  if (width >= 1100) {
+    await expect(toolList(page)).toBeVisible();
+    await expect(menuButton(page)).toBeHidden();
+  } else {
+    await expect(toolList(page)).toBeHidden();
+    await expect(menuButton(page)).toBeVisible();
+  }
+  if (width >= 700) {
+    const left = await items(page).boundingBox();
+    const right = await editor(page).boundingBox();
+    expect(left.width).toBe(286);
+    expect(right.x).toBeCloseTo(left.x + left.width + 12, 0);
+    expect(right.y).toBe(left.y);
+    expect(right.x + right.width).toBeCloseTo(width - 14, 0);
+    await expect(back(page)).toBeHidden();
+  } else {
+    await expect(editor(page)).toBeHidden();
+  }
+}
+
+test('the columns match the width of the screen', async ({ page }) => {
+  await page.goto('/layout');
+  await expectLayoutFor(page, page.viewportSize().width);
+});
+
+test('the layout changes exactly at 1100 and 700px', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'Sets its own widths');
+  await page.goto('/layout');
+  for (const width of [1100, 1099, 700, 699]) {
+    await page.setViewportSize({ width, height: 800 });
+    await expectLayoutFor(page, width);
+  }
+});
+
+test('the columns fill the height of the screen', async ({ page }) => {
+  await page.goto('/layout');
+  const { height } = page.viewportSize();
+  const box = await items(page).boundingBox();
+  expect(box.y + box.height).toBeCloseTo(height - 14, 0);
+  const scrolls = await page.evaluate(
+    () => document.documentElement.scrollHeight > window.innerHeight,
+  );
+  expect(scrolls).toBe(false);
+});
+
+test('choosing an item opens it in the editor', async ({ page }) => {
+  await page.goto('/layout');
+  await secondItem(page).click();
+  await expect(
+    editor(page).getByRole('heading', { name: 'Second item' }),
+  ).toBeVisible();
+  await expectNoSidewaysScroll(page);
+});
+
+test('on a phone the editor replaces the list, and focus follows', async ({
+  page,
+}) => {
+  test.skip(page.viewportSize().width >= 700, 'One column only under 700px');
+  await page.goto('/layout');
+  await secondItem(page).focus();
+  await page.keyboard.press('Enter');
+  await expect(items(page)).toBeHidden();
+  await expect(editor(page)).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(back(page)).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(editor(page)).toBeHidden();
+  await expect(secondItem(page)).toBeFocused();
+});
+
+test('on wider screens choosing an item leaves focus on it', async ({
+  page,
+}) => {
+  test.skip(page.viewportSize().width < 700, 'Side by side from 700px');
+  await page.goto('/layout');
+  await secondItem(page).focus();
+  await page.keyboard.press('Enter');
+  await expect(
+    editor(page).getByRole('heading', { name: 'Second item' }),
+  ).toBeVisible();
+  await expect(secondItem(page)).toBeFocused();
+});
+
+test('the menu opens, and closes on a second press or Escape', async ({
+  page,
+}) => {
+  test.skip(page.viewportSize().width >= 1100, 'The list is always visible');
+  await page.goto('/layout');
+  const before = await items(page).boundingBox();
+  await expect(menuButton(page)).toHaveAttribute('aria-expanded', 'false');
+
+  await menuButton(page).click();
+  await expect(toolList(page)).toBeVisible();
+  await expect(menuButton(page)).toHaveAttribute('aria-expanded', 'true');
+  const after = await items(page).boundingBox();
+  expect(after.y).toBeGreaterThan(before.y);
+  await expectNoSidewaysScroll(page);
+
+  await menuButton(page).click();
+  await expect(toolList(page)).toBeHidden();
+
+  await menuButton(page).click();
+  await page.keyboard.press('Tab');
+  await expect(toolList(page).getByRole('link')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(toolList(page)).toBeHidden();
+  await expect(menuButton(page)).toBeFocused();
+});
+
+test('a tool without items has no middle column', async ({ page }) => {
+  await page.goto('/tools/user-story-writer');
+  const main = await page.getByRole('main').boundingBox();
+  const expectedLeft = page.viewportSize().width >= 1100 ? 14 + 216 + 12 : 14;
+  expect(main.x).toBeCloseTo(expectedLeft, 0);
+  await expect(page.getByRole('main').getByRole('button')).toHaveCount(0);
+});

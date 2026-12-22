@@ -16,10 +16,19 @@ const toolList = (page) => page.getByRole('navigation', { name: 'Tools' });
 const storyLink = (page) =>
   toolList(page).getByRole('link', { name: 'User story writer' });
 
+// Below 1100px the list is behind the menu button.
+async function openToolList(page) {
+  if (page.viewportSize().width < 1100) {
+    await page.getByRole('button', { name: 'Tools' }).click();
+  }
+  await expect(toolList(page)).toBeVisible();
+}
+
 test('the tool list shows nine tools in order, eight coming soon', async ({
   page,
 }) => {
   await page.goto('/');
+  await openToolList(page);
   const items = toolList(page).getByRole('listitem');
   await expect(items).toHaveText(
     NAMES.map((name, i) => (i === 0 ? name : `${name}Coming soon`)),
@@ -28,6 +37,7 @@ test('the tool list shows nine tools in order, eight coming soon', async ({
 
 test('only the story writer is a link', async ({ page }) => {
   await page.goto('/');
+  await openToolList(page);
   await expect(toolList(page).getByRole('link')).toHaveText([NAMES[0]]);
 });
 
@@ -35,12 +45,17 @@ test('the story writer link opens its page and is marked as current', async ({
   page,
 }) => {
   await page.goto('/');
+  await openToolList(page);
   await expect(storyLink(page)).not.toHaveAttribute('aria-current');
   await storyLink(page).click();
   await expect(page).toHaveURL('/tools/user-story-writer');
   await expect(
     page.getByRole('heading', { level: 1, name: 'User story writer' }),
   ).toBeVisible();
+  if (page.viewportSize().width < 1100) {
+    await expect(toolList(page)).toBeHidden();
+  }
+  await openToolList(page);
   await expect(storyLink(page)).toHaveAttribute('aria-current', 'page');
   await expect(storyLink(page)).toHaveCSS(
     'background-color',
@@ -68,9 +83,14 @@ test('the header shows the privacy line and links home', async ({ page }) => {
 
 test('header and tool list work by keyboard', async ({ page }) => {
   await page.goto('/');
-  await expect(storyLink(page)).toBeVisible();
+  await expect(page.getByRole('banner')).toBeVisible();
   await page.keyboard.press('Tab');
   await expect(page.getByRole('banner').getByRole('link')).toBeFocused();
+  if (page.viewportSize().width < 1100) {
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('button', { name: 'Tools' })).toBeFocused();
+    await page.keyboard.press('Enter');
+  }
   await page.keyboard.press('Tab');
   await expect(storyLink(page)).toBeFocused();
   await expect(storyLink(page)).toHaveCSS('outline-style', 'solid');
@@ -82,6 +102,7 @@ test('the story writer link is tall enough for the screen', async ({
   page,
 }) => {
   await page.goto('/');
+  await openToolList(page);
   const { height } = await storyLink(page).boundingBox();
   const minimum = page.viewportSize().width < 700 ? 44 : 36;
   expect(height).toBeGreaterThanOrEqual(minimum);
