@@ -1,0 +1,40 @@
+import { NavLink } from 'react-router';
+import { toolPath } from '../tools/registry.js';
+import Panel from './Panel.jsx';
+import styles from './ToolList.module.css';
+
+export default function ToolList({ tools }) {
+  return (
+    <Panel compact>
+      <nav aria-labelledby="tool-list-label">
+        <p id="tool-list-label" className={styles.label}>
+          Tools
+        </p>
+        <ul className={styles.list}>
+          {tools.map((tool) => (
+            <li key={tool.id}>
+              {tool.available ? (
+                <NavLink
+                  to={toolPath(tool)}
+                  className={({ isActive }) =>
+                    isActive ? `${styles.link} ${styles.current}` : styles.link
+                  }
+                >
+                  {tool.name}
+                </NavLink>
+              ) : (
+                <div className={styles.soon}>
+                  <span>{tool.name}</span>
+                  <span className={styles.status}>Coming soon</span>
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <p className={styles.note}>
+        Every tool works on its own. Open one, use it, export, done.
+      </p>
+    </Panel>
+  );
+}

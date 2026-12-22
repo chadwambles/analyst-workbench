@@ -7,10 +7,15 @@
   border-radius: var(--radius-panel);
 }
 
-.body {
+.body,
+.compactBody {
   flex: 1;
   min-width: 0;
   padding: var(--space-5);
+}
+
+.compactBody {
+  padding: var(--space-2);
 }
 
 .footer {

@@ -1,0 +1,105 @@
+import { expect, test } from '@playwright/test';
+
+const NAMES = [
+  'User story writer',
+  'Test case generator',
+  'Traceability matrix',
+  'Data profile queries',
+  'Prioritization scorer',
+  'Stakeholder map',
+  'Process map',
+  'KPI cards',
+  'Readout builder',
+];
+
+const toolList = (page) => page.getByRole('navigation', { name: 'Tools' });
+const storyLink = (page) =>
+  toolList(page).getByRole('link', { name: 'User story writer' });
+
+test('the tool list shows nine tools in order, eight coming soon', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const items = toolList(page).getByRole('listitem');
+  await expect(items).toHaveText(
+    NAMES.map((name, i) => (i === 0 ? name : `${name}Coming soon`)),
+  );
+});
+
+test('only the story writer is a link', async ({ page }) => {
+  await page.goto('/');
+  await expect(toolList(page).getByRole('link')).toHaveText([NAMES[0]]);
+});
+
+test('the story writer link opens its page and is marked as current', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(storyLink(page)).not.toHaveAttribute('aria-current');
+  await storyLink(page).click();
+  await expect(page).toHaveURL('/tools/user-story-writer');
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'User story writer' }),
+  ).toBeVisible();
+  await expect(storyLink(page)).toHaveAttribute('aria-current', 'page');
+  await expect(storyLink(page)).toHaveCSS(
+    'background-color',
+    'rgb(28, 107, 72)',
+  );
+  await expect(storyLink(page)).toHaveCSS('color', 'rgb(255, 255, 255)');
+});
+
+test('a tool that is not ready has no page yet', async ({ page }) => {
+  await page.goto('/tools/kpi-cards');
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Page not found' }),
+  ).toBeVisible();
+});
+
+test('the header shows the privacy line and links home', async ({ page }) => {
+  await page.goto('/tools/user-story-writer');
+  const header = page.getByRole('banner');
+  await expect(
+    header.getByText('Your work stays on this device'),
+  ).toBeVisible();
+  await header.getByRole('link', { name: 'Analyst Workbench' }).click();
+  await expect(page).toHaveURL('/');
+});
+
+test('header and tool list work by keyboard', async ({ page }) => {
+  await page.goto('/');
+  await expect(storyLink(page)).toBeVisible();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('banner').getByRole('link')).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(storyLink(page)).toBeFocused();
+  await expect(storyLink(page)).toHaveCSS('outline-style', 'solid');
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL('/tools/user-story-writer');
+});
+
+test('the story writer link is tall enough for the screen', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const { height } = await storyLink(page).boundingBox();
+  const minimum = page.viewportSize().width < 700 ? 44 : 36;
+  expect(height).toBeGreaterThanOrEqual(minimum);
+});
+
+test('tool page stays inside the screen and on its own host', async ({
+  page,
+  baseURL,
+}) => {
+  const hosts = new Set();
+  page.on('request', (request) => {
+    const { protocol, host } = new URL(request.url());
+    if (protocol.startsWith('http')) hosts.add(host);
+  });
+  await page.goto('/tools/user-story-writer', { waitUntil: 'networkidle' });
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
+  expect([...hosts]).toEqual([new URL(baseURL).host]);
+});
