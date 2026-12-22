@@ -3,10 +3,12 @@ import {
   addCheck,
   addStory,
   countChecks,
+  countLabels,
   createStory,
   deleteCheck,
   EMPTY,
   isCheckComplete,
+  nextStep,
   renameStory,
   PARTS,
   selectStory,
@@ -148,6 +150,82 @@ describe('countChecks', () => {
   });
 });
 
+describe('countLabels', () => {
+  const words = (checks) =>
+    countLabels(story({ checks })).map((c) => `${c.count} ${c.words}`);
+
+  test('AC-13: a story with no checks reads all zeros', () => {
+    expect(words([])).toEqual([
+      '0 checks',
+      '0 refuse',
+      '0 allow',
+      '0 edge cases',
+    ]);
+  });
+
+  test('one and many read as plain English', () => {
+    expect(words([allow])).toEqual([
+      '1 check',
+      '0 refuse',
+      '1 allows',
+      '0 edge cases',
+    ]);
+    expect(words([refuse, refuse, edge])).toEqual([
+      '3 checks',
+      '2 refuse',
+      '0 allow',
+      '1 edge case',
+    ]);
+  });
+});
+
+describe('nextStep', () => {
+  test('AC-9: a ready story has none', () => {
+    expect(nextStep(story({ checks: [allow, refuse, edge] }))).toBeNull();
+  });
+
+  test.each([
+    ['who', { who: ' ', what: '' }],
+    ['what', { what: '', why: '' }],
+    ['why', { why: '' }],
+  ])('the sentence comes first, at its first gap: %s', (fieldId, changes) => {
+    const step = nextStep(story({ checks: [allow], ...changes }));
+    expect(step).toMatchObject({ action: 'Finish the sentence', fieldId });
+    expect(step.kind).toBeUndefined();
+  });
+
+  test.each([
+    ['allow', 'Add an allowing case', []],
+    ['refuse', 'Add a refusing case', [allow]],
+    ['allow', 'Add an allowing case', [refuse]],
+    ['edge', 'Add an edge case', [allow, refuse]],
+  ])('asks for %s: %s', (kind, action, checks) => {
+    const step = nextStep(story({ checks }));
+    expect(step).toMatchObject({ kind, action });
+    expect(step.fieldId).toBeUndefined();
+  });
+
+  test.each([
+    [
+      'Finish the refusing case',
+      'refuse-then',
+      [allow, check('refuse', { then: ' ' })],
+    ],
+    [
+      'Finish the allowing case',
+      'allow-given',
+      [refuse, check('allow', { given: '', then: '' })],
+    ],
+    [
+      'Finish the edge case',
+      'edge-when',
+      [allow, refuse, check('edge', { when: '' })],
+    ],
+  ])('an unfinished check is finished first: %s', (action, fieldId, checks) => {
+    expect(nextStep(story({ checks }))).toMatchObject({ action, fieldId });
+  });
+});
+
 describe('title', () => {
   test('AC-2: follows the first six words of [what]', () => {
     const next = setWhat(story(), 'one two three four five six seven');
@@ -239,6 +317,11 @@ describe('editing checks', () => {
     [[check('allow', { given: '' })], 'refuse'],
   ])('case %#: a new check is the first kind missing', (checks, kind) => {
     expect(addCheck(story({ checks }), 'new').checks.at(-1).kind).toBe(kind);
+  });
+
+  test('the callout can choose the kind of a new check', () => {
+    const { checks } = addCheck(story(), 'new', 'edge');
+    expect(checks).toMatchObject([{ id: 'new', kind: 'edge', given: '' }]);
   });
 
   test('AC-12: changing the kind changes the status and counts', () => {

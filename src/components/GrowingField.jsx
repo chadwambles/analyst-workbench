@@ -3,7 +3,9 @@ import styles from './GrowingField.module.css';
 
 // A text field that grows to fit its text. Enter goes to the next field inside
 // the nearest element marked data-fields. Escape puts back what was there.
+// fieldId lets a tool find the field to put the cursor in it.
 export default function GrowingField({
+  fieldId,
   label,
   value,
   prompt,
@@ -33,6 +35,7 @@ export default function GrowingField({
       </span>
       <textarea
         className={styles.field}
+        data-field-id={fieldId}
         aria-label={label}
         placeholder={prompt}
         maxLength={limit}

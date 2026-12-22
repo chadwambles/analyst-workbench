@@ -83,6 +83,7 @@ export default function ChecksTable({
                   {COLUMNS.map(({ part, label, prompt }) => (
                     <td key={part}>
                       <GrowingField
+                        fieldId={`${check.id}-${part}`}
                         className={styles.cell}
                         label={`${label}, check ${index + 1}`}
                         value={check[part]}

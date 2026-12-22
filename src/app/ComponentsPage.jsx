@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import Button from '../components/Button.jsx';
+import Callout from '../components/Callout.jsx';
 import ChecksTable from '../components/ChecksTable.jsx';
+import CountBar from '../components/CountBar.jsx';
 import ItemList from '../components/ItemList.jsx';
 import Panel from '../components/Panel.jsx';
 import Pill from '../components/Pill.jsx';
@@ -133,6 +135,34 @@ export default function ComponentsPage() {
         <div className={styles.section}>
           <h2>Checks table</h2>
           <SampleChecks />
+        </div>
+      </Panel>
+
+      <Panel
+        footer={
+          <CountBar
+            counts={[
+              { id: 'a', count: 2, words: 'things' },
+              { id: 'b', count: 1, words: 'other thing' },
+            ]}
+          />
+        }
+      >
+        <div className={styles.section}>
+          <h2>Callout and count bar</h2>
+          <Callout
+            label="Sample callout with a kind"
+            kind="edge"
+            message="The one thing still missing."
+            action="Add the thing"
+            onAction={() => {}}
+          />
+          <Callout
+            label="Sample callout"
+            message="A callout without a kind."
+            action="Fill the gap"
+            onAction={() => {}}
+          />
         </div>
       </Panel>
 

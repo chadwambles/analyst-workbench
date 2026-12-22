@@ -1,6 +1,8 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import Button from '../../components/Button.jsx';
+import Callout from '../../components/Callout.jsx';
 import ChecksTable from '../../components/ChecksTable.jsx';
+import CountBar from '../../components/CountBar.jsx';
 import ItemList from '../../components/ItemList.jsx';
 import Panel from '../../components/Panel.jsx';
 import SentenceBuilder from '../../components/SentenceBuilder.jsx';
@@ -11,9 +13,11 @@ import {
   addCheck,
   addStory,
   CHECK_LIMIT,
+  countLabels,
   createStory,
   deleteCheck,
   EMPTY,
+  nextStep,
   PARTS,
   renameStory,
   selectStory,
@@ -37,6 +41,8 @@ export default function UserStoryWriter() {
   // The check just added, so its Given cell is ready to type in.
   const [newCheckId, setNewCheckId] = useState(null);
 
+  const editorRef = useRef(null);
+
   const story = data.stories.find(({ id }) => id === data.selectedId);
 
   function handleNew() {
@@ -51,10 +57,16 @@ export default function UserStoryWriter() {
     setData((current) => updateStory(current, story.id, change, now()));
   }
 
-  function handleAddCheck() {
+  function handleAddCheck(kind) {
     const id = newId();
-    editStory((item) => addCheck(item, id));
+    editStory((item) => addCheck(item, id, kind));
     setNewCheckId(id);
+  }
+
+  // Goes to the empty field, or adds the check that is missing.
+  function handleNextStep({ kind, fieldId }) {
+    if (!fieldId) return handleAddCheck(kind);
+    editorRef.current.querySelector(`[data-field-id="${fieldId}"]`).focus();
   }
 
   function handleSelect(id) {
@@ -79,6 +91,8 @@ export default function UserStoryWriter() {
       />
     );
   }
+
+  const next = nextStep(story);
 
   const sentencePart = (id, label, after) => ({
     id,
@@ -114,8 +128,8 @@ export default function UserStoryWriter() {
         />
       }
       editor={
-        <Panel>
-          <div key={story.id} className={styles.editor}>
+        <Panel footer={<CountBar counts={countLabels(story)} />}>
+          <div key={story.id} ref={editorRef} className={styles.editor}>
             <TitleField
               title={story.title}
               onRename={(title) =>
@@ -141,12 +155,21 @@ export default function UserStoryWriter() {
               checks={story.checks}
               limit={CHECK_LIMIT}
               newId={newCheckId}
-              onAdd={handleAddCheck}
+              onAdd={() => handleAddCheck()}
               onChange={(id, part, value) =>
                 editStory((item) => updateCheck(item, id, part, value))
               }
               onDelete={(id) => editStory((item) => deleteCheck(item, id))}
             />
+            {next && (
+              <Callout
+                label="What is missing"
+                kind={next.kind}
+                message={next.message}
+                action={next.action}
+                onAction={() => handleNextStep(next)}
+              />
+            )}
           </div>
         </Panel>
       }

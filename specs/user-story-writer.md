@@ -75,6 +75,10 @@ New stories are added at the top of the list. A new story is titled "Untitled st
 
 The editor shows one dark callout naming the single most important thing missing, using the same order as R1 and R2, with a button that adds it ("Add a refusing case", "Add an edge case"). When the story is Ready the callout is not shown.
 
+- For "Finish the sentence", the button puts the cursor in the first empty part.
+- For "No checks yet", the button adds an allowing case, to match R8.
+- If the story already has an unfinished check of the kind that is missing, the button says "Finish the edge case" (or refusing, or allowing) and goes to its first empty cell. It does not add a second one.
+
 ### R5. Counts
 
 The bottom bar shows, for the open story: total complete checks, how many refuse, how many allow, how many are edge cases.

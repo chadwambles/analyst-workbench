@@ -37,7 +37,7 @@ Spec: `specs/user-story-writer.md`. Approved, with its open questions answered.
 | 2.2 ✅ | `ItemList` and the stories column: new, select, rename | AC-1 passes |
 | 2.3 ✅ | `SentenceBuilder` and the story sentence | AC-2, AC-3, AC-5, AC-6 pass |
 | 2.4 ✅ | `ChecksTable`: add, edit in place, change kind, delete | AC-7 to AC-10, AC-12, AC-13 pass |
-| 2.5 | `Callout` and `CountBar` | AC-9, AC-11 pass |
+| 2.5 ✅ | `Callout` and `CountBar` | AC-9, AC-11 pass |
 | 2.6 | Saving, refresh, and the failure message | AC-14, AC-15 pass |
 | 2.7 | Delete with Undo, duplicate story | AC-4 passes |
 | 2.8 | Exports: Markdown, CSV, backup and restore | AC-16 to AC-21 pass |

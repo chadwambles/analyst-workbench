@@ -15,7 +15,7 @@ const button = (page, name) => page.getByRole('button', { name });
 test('buttons are tall enough for the screen', async ({ page }) => {
   const minimum = page.viewportSize().width < 700 ? 44 : 36;
   const buttons = await page.getByRole('button').all();
-  expect(buttons).toHaveLength(11);
+  expect(buttons).toHaveLength(13);
   for (const item of buttons) {
     const { height } = await item.boundingBox();
     expect(height).toBeGreaterThanOrEqual(minimum);
@@ -57,7 +57,10 @@ test('pills always have words, at 13px and weight 600', async ({ page }) => {
     ['Edge case', 'rgb(231, 235, 247)', 'rgb(42, 58, 120)'],
   ];
   for (const [words, background, text] of pills) {
-    const pill = page.locator('span', { hasText: new RegExp(`^${words}$`) });
+    // The first one is in the Pill section. Other samples use pills too.
+    const pill = page
+      .locator('span', { hasText: new RegExp(`^${words}$`) })
+      .first();
     await expect(pill).toBeVisible();
     await expect(pill).toHaveCSS('background-color', background);
     await expect(pill).toHaveCSS('color', text);

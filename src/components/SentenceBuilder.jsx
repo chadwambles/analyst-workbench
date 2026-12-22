@@ -25,6 +25,7 @@ export default function SentenceBuilder({
         ) : (
           <span key={segment.id} className={styles.unit}>
             <GrowingField
+              fieldId={segment.id}
               className={styles.part}
               label={segment.label}
               value={segment.value}

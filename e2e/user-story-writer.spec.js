@@ -423,3 +423,122 @@ test('the table scrolls inside its own box, never the page', async ({
   await page.getByRole('button', { name: 'Delete check 1' }).click();
   await expect(page.getByRole('table')).toHaveCount(0);
 });
+
+const callout = (page) => page.getByRole('region', { name: 'What is missing' });
+const calloutButton = (page, name) =>
+  callout(page).getByRole('button', { name, exact: true });
+const counts = (page) =>
+  page.getByRole('list', { name: 'Counts' }).getByRole('listitem');
+
+test('AC-9: a ready story shows no callout', async ({ page }) => {
+  await fillSentence(page);
+  await addCheck(page, 'It allows');
+  await addCheck(page, 'It refuses');
+  await addCheck(page, 'Edge case', ['a', 'b', '']);
+  await expect(callout(page)).toBeVisible();
+  await cell(page, 'Then', 3).fill('c');
+  await expect(callout(page)).toHaveCount(0);
+});
+
+test('AC-11: "Add an edge case" adds one, ready to type in', async ({
+  page,
+}) => {
+  await fillSentence(page);
+  await addCheck(page, 'It allows');
+  await addCheck(page, 'It refuses');
+  await calloutButton(page, 'Add an edge case').click();
+  await expect(rows(page)).toHaveCount(3);
+  await expect(kind(page, 3)).toHaveValue('edge');
+  await expect(cell(page, 'Given', 3)).toBeFocused();
+});
+
+test('AC-12: changing a kind updates the counts at once', async ({ page }) => {
+  await addCheck(page, 'It allows');
+  await expect(counts(page)).toHaveText([
+    '1 check',
+    '0 refuse',
+    '1 allows',
+    '0 edge cases',
+  ]);
+  await kind(page, 1).selectOption({ label: 'It refuses' });
+  await expect(counts(page)).toHaveText([
+    '1 check',
+    '1 refuses',
+    '0 allow',
+    '0 edge cases',
+  ]);
+});
+
+test('AC-13: a story with no checks counts zero, and so does an unfinished one', async ({
+  page,
+}) => {
+  const zeros = ['0 checks', '0 refuse', '0 allow', '0 edge cases'];
+  await expect(counts(page)).toHaveText(zeros);
+  await addCheck(page, 'It allows', ['a', 'b', '']);
+  await expect(counts(page)).toHaveText(zeros);
+});
+
+test('the callout leads a new story to ready, by keyboard alone', async ({
+  page,
+}) => {
+  const press = async (name) => {
+    // The callout comes right after "Add a check".
+    await addButton(page).focus();
+    await page.keyboard.press('Tab');
+    await expect(calloutButton(page, name)).toBeFocused();
+    await expect(calloutButton(page, name)).toHaveCSS(
+      'outline-color',
+      'rgb(246, 214, 107)',
+    );
+    await page.keyboard.press('Enter');
+  };
+  const type = async (texts) => {
+    for (const text of texts) {
+      await page.keyboard.type(text);
+      await page.keyboard.press('Enter');
+    }
+  };
+
+  await who(page).fill('analyst');
+  await press('Finish the sentence');
+  await expect(what(page)).toBeFocused();
+  await type(['a clear story', 'it can be tested']);
+  for (const [index, name] of [
+    'Add an allowing case',
+    'Add a refusing case',
+    'Add an edge case',
+  ].entries()) {
+    await press(name);
+    await expect(cell(page, 'Given', index + 1)).toBeFocused();
+    await type(['one', 'two', 'three']);
+  }
+  await expect(callout(page)).toHaveCount(0);
+  await expectStatus(page, 'Ready');
+});
+
+test('an unfinished check is finished, not added twice', async ({ page }) => {
+  await fillSentence(page);
+  await addCheck(page, 'It allows');
+  await addCheck(page, 'It refuses', ['a', '', '']);
+  await calloutButton(page, 'Finish the refusing case').click();
+  await expect(cell(page, 'When', 2)).toBeFocused();
+  await expect(rows(page)).toHaveCount(2);
+});
+
+test('the callout and counts fit the page', async ({ page }) => {
+  await fillSentence(page);
+  await addCheck(page, 'It allows');
+  await addCheck(page, 'It refuses');
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
+  const message = await callout(page).getByRole('paragraph').boundingBox();
+  const button = await calloutButton(page, 'Add an edge case').boundingBox();
+  if (isPhone(page)) {
+    expect(button.y).toBeGreaterThanOrEqual(message.y + message.height);
+    expect(button.height).toBeGreaterThanOrEqual(44);
+  } else {
+    expect(button.x).toBeGreaterThanOrEqual(message.x + message.width);
+  }
+});

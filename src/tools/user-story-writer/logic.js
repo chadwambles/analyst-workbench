@@ -53,6 +53,72 @@ export function storyStatus(story) {
   return STATUS.ready;
 }
 
+// R5. The counts with the words that go after them.
+export function countLabels(story) {
+  const { total, refuse, allow, edge } = countChecks(story);
+  const label = (id, count, one, many) => ({
+    id,
+    count,
+    words: count === 1 ? one : many,
+  });
+  return [
+    label('total', total, 'check', 'checks'),
+    label('refuse', refuse, 'refuses', 'refuse'),
+    label('allow', allow, 'allows', 'allow'),
+    label('edge', edge, 'edge case', 'edge cases'),
+  ];
+}
+
+const CASE_NAMES = {
+  allow: 'an allowing case',
+  refuse: 'a refusing case',
+  edge: 'an edge case',
+};
+
+const MISSING = {
+  [STATUS.noChecks]: {
+    kind: 'allow',
+    message: 'No checks yet. What should work when everything is right?',
+  },
+  [STATUS.noRefuse]: {
+    kind: 'refuse',
+    message: 'None yet. What should be turned away?',
+  },
+  [STATUS.noAllow]: {
+    kind: 'allow',
+    message: 'None yet. What should go through?',
+  },
+  [STATUS.noEdge]: {
+    kind: 'edge',
+    message: 'None yet. What is the closest case that should still pass?',
+  },
+};
+
+// R4. What the callout says, or null when the story is ready. fieldId is the
+// empty field to go to. Without one, the button adds a check of that kind.
+export function nextStep(story) {
+  const status = storyStatus(story);
+  if (status === STATUS.ready) return null;
+  if (status === STATUS.sentence) {
+    return {
+      message: 'The sentence has a gap. Fill in who, what and why.',
+      action: 'Finish the sentence',
+      fieldId: Object.keys(PARTS).find((part) => !isFilled(story[part])),
+    };
+  }
+  const { kind, message } = MISSING[status];
+  // No complete check has this kind, so any check that does is unfinished.
+  const started = story.checks.find((check) => check.kind === kind);
+  if (!started) return { kind, message, action: `Add ${CASE_NAMES[kind]}` };
+  const part = ['given', 'when', 'then'].find((id) => !isFilled(started[id]));
+  return {
+    kind,
+    message: 'Started, not finished. It needs Given, When and Then.',
+    action: `Finish ${CASE_NAMES[kind].replace(/^an? /, 'the ')}`,
+    fieldId: `${started.id}-${part}`,
+  };
+}
+
 const cutTitle = (text) => text.trim().slice(0, TITLE_LIMIT).trim();
 
 function titleFrom(what) {
@@ -75,11 +141,13 @@ export function setPart(story, part, text) {
 export const CHECK_LIMIT = 240;
 const KIND_ORDER = ['allow', 'refuse', 'edge'];
 
-// R8. A new check gets the first kind the story does not have yet.
-export function addCheck(story, id) {
-  const kind =
-    KIND_ORDER.find((item) => !story.checks.some((c) => c.kind === item)) ??
-    KIND_ORDER[0];
+const firstMissingKind = ({ checks }) =>
+  KIND_ORDER.find((kind) => !checks.some((c) => c.kind === kind)) ??
+  KIND_ORDER[0];
+
+// R8. A new check gets the first kind the story does not have yet, unless the
+// callout asks for a kind.
+export function addCheck(story, id, kind = firstMissingKind(story)) {
   const check = { id, kind, given: '', when: '', then: '' };
   return { ...story, checks: [...story.checks, check] };
 }
