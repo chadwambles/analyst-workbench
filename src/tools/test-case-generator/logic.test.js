@@ -1,19 +1,378 @@
-import { expect, test } from 'vitest';
-import { CSV_COLUMNS, STATUSES } from './logic.js';
+import { describe, expect, test } from 'vitest';
+import {
+  canDraft,
+  countCases,
+  countLabels,
+  CSV_COLUMNS,
+  DATA_LIMIT,
+  draftCases,
+  draftMessage,
+  EMPTY_CHECK,
+  isCaseComplete,
+  limitProblem,
+  limitValues,
+  renameSet,
+  setRule,
+  setStatus,
+  STATUS,
+  TITLE_LIMIT,
+} from './logic.js';
+
+// Frozen, so a function that changes the work it was given fails the test.
+const freeze = (value) => {
+  Object.values(value).forEach((part) => {
+    if (part && typeof part === 'object') freeze(part);
+  });
+  return Object.freeze(value);
+};
+
+const item = (kind, changes) => ({
+  id: kind,
+  kind,
+  setup: 'a',
+  steps: 'b',
+  data: '',
+  expected: 'c',
+  ...changes,
+});
+const makeSet = (changes) =>
+  freeze({
+    id: 'set',
+    title: 'Untitled test set',
+    renamed: false,
+    rule: 'Members can borrow 1 to 5 books',
+    check: EMPTY_CHECK,
+    cases: [],
+    updatedAt: '',
+    ...changes,
+  });
+const withCases = (...cases) => makeSet({ cases });
 
 test('no status or column is there twice', () => {
   const labels = CSV_COLUMNS.map(({ label }) => label);
   expect(new Set(labels).size).toBe(labels.length);
-  expect(new Set(STATUSES).size).toBe(STATUSES.length);
-  expect(STATUSES.at(-1)).toBe('Ready');
+  const statuses = Object.values(STATUS);
+  expect(new Set(statuses).size).toBe(statuses.length);
+  expect(statuses.at(-1)).toBe('Ready');
+});
+
+describe('R1. Status of a test set', () => {
+  const all = [item('positive'), item('negative'), item('boundary')];
+
+  test.each([
+    ['Say what you are testing', makeSet({ rule: '', cases: all })],
+    ['Say what you are testing', makeSet({ rule: ' \n ' })],
+    ['No cases yet', withCases()],
+    ['No negative case yet', withCases(item('positive'))],
+    ['No negative case yet', withCases(item('boundary'))],
+    ['No positive case yet', withCases(item('negative'))],
+    ['No positive case yet', withCases(item('negative'), item('boundary'))],
+    ['No boundary case yet', withCases(item('positive'), item('negative'))],
+    [
+      'Finish the cases',
+      withCases(...all, item('boundary', { id: 'x', expected: '' })),
+    ],
+    ['Ready', withCases(...all)],
+  ])('%s', (status, set) => {
+    expect(setStatus(set)).toBe(status);
+  });
+
+  test('an unfinished case counts toward its kind', () => {
+    const set = withCases(
+      item('positive'),
+      item('negative', { setup: '', expected: '' }),
+    );
+    expect(setStatus(set)).toBe('No boundary case yet');
+  });
+
+  test.each(['setup', 'steps', 'expected'])('a case needs its %s', (part) => {
+    expect(isCaseComplete(item('positive', { [part]: '  ' }))).toBe(false);
+  });
+
+  test('test data is optional', () => {
+    expect(isCaseComplete(item('positive', { data: '' }))).toBe(true);
+  });
+});
+
+describe('R2. Title', () => {
+  test('follows the first six words of the rule', () => {
+    const set = setRule(makeSet(), ' one two  three four five six seven');
+    expect(set.title).toBe('one two three four five six');
+    expect(setRule(set, 'other').title).toBe('other');
+    expect(setRule(set, ' ').title).toBe('Untitled test set');
+  });
+
+  test('is cut at the limit, and the rule at its own', () => {
+    const set = setRule(makeSet(), 'x'.repeat(300));
+    expect(set.title).toHaveLength(TITLE_LIMIT);
+    expect(set.rule).toHaveLength(240);
+  });
+
+  test('stays once renamed, until it is cleared', () => {
+    const named = renameSet(makeSet(), '  My title ');
+    expect(named).toMatchObject({ title: 'My title', renamed: true });
+    expect(setRule(named, 'other').title).toBe('My title');
+    expect(renameSet(named, ' ')).toMatchObject({
+      title: 'Members can borrow 1 to 5',
+      renamed: false,
+    });
+  });
+});
+
+const CHECK = {
+  ...EMPTY_CHECK,
+  setup: 'a member with no late books',
+  steps: 'they borrow books',
+  expected: 'the loan is recorded',
+};
+const LIMIT = {
+  ...CHECK,
+  limitName: 'number of books',
+  lowest: '1',
+  highest: '5',
+};
+
+// A draft from the check, with ids in order.
+function draft(check, cases = []) {
+  let id = 0;
+  return draftCases(makeSet({ check, cases }), () => `new-${(id += 1)}`);
+}
+const dataOf = ({ set }) =>
+  set.cases.filter(({ kind }) => kind === 'boundary').map(({ data }) => data);
+
+describe('R3. Drafting cases', () => {
+  test('needs set up, steps and expected result', () => {
+    expect(canDraft(CHECK)).toBe(true);
+    for (const part of ['setup', 'steps', 'expected']) {
+      expect(canDraft({ ...CHECK, [part]: ' ' })).toBe(false);
+    }
+  });
+
+  test('without a limit: the check as written, and a refusal to finish', () => {
+    const { set, added, skipped } = draft(CHECK);
+    expect({ added, skipped }).toEqual({ added: 2, skipped: 0 });
+    expect(set.cases).toEqual([
+      {
+        id: 'new-1',
+        kind: 'positive',
+        setup: CHECK.setup,
+        steps: CHECK.steps,
+        data: '',
+        expected: CHECK.expected,
+      },
+      {
+        id: 'new-2',
+        kind: 'negative',
+        setup: '',
+        steps: CHECK.steps,
+        data: '',
+        expected: '',
+      },
+    ]);
+    expect(setStatus(set)).toBe('No boundary case yet');
+  });
+
+  test('with a limit: also the values at it and just outside it', () => {
+    const { set, added } = draft(LIMIT);
+    expect(added).toBe(6);
+    const rows = set.cases.slice(2);
+    expect(rows.map(({ data, expected }) => [data, expected])).toEqual([
+      ['number of books: 1', CHECK.expected],
+      ['number of books: 0', ''],
+      ['number of books: 5', CHECK.expected],
+      ['number of books: 6', ''],
+    ]);
+    for (const { kind, setup, steps } of rows) {
+      expect([kind, setup, steps]).toEqual([
+        'boundary',
+        CHECK.setup,
+        CHECK.steps,
+      ]);
+    }
+    expect(setStatus(set)).toBe('Finish the cases');
+  });
+
+  test('goes after the cases already there, and keeps the check', () => {
+    const mine = item('positive');
+    const { set } = draft(LIMIT, [mine]);
+    expect(set.cases[0]).toEqual(mine);
+    expect(set.cases).toHaveLength(7);
+    expect(set.check).toEqual(LIMIT);
+  });
+
+  test('drafting again adds nothing, even once the cases are finished', () => {
+    const finished = draft(LIMIT).set.cases.map((one) => ({
+      ...one,
+      setup: one.setup || 'a member with a late book',
+      expected: one.expected || 'the loan is refused',
+    }));
+    const { set, added, skipped } = draft(LIMIT, finished);
+    expect({ added, skipped }).toEqual({ added: 0, skipped: 6 });
+    expect(set.cases).toEqual(finished);
+  });
+
+  test('a new limit adds only its own values', () => {
+    const { cases } = draft(LIMIT).set;
+    const { set, added, skipped } = draft({ ...LIMIT, highest: '10' }, cases);
+    expect({ added, skipped }).toEqual({ added: 2, skipped: 4 });
+    expect(set.cases.slice(-2).map(({ data }) => data)).toEqual([
+      'number of books: 10',
+      'number of books: 11',
+    ]);
+  });
+
+  test.each(['', 'abc', '0'])(
+    'without a limit, a step of %j is ignored',
+    (step) => {
+      expect(draft({ ...CHECK, step })).toMatchObject({
+        added: 2,
+        problem: null,
+      });
+    },
+  );
+
+  test('a new set up gets its own cases, but no second refusal', () => {
+    const { cases } = draft(LIMIT).set;
+    const { added, skipped } = draft({ ...LIMIT, setup: 'a guest' }, cases);
+    expect({ added, skipped }).toEqual({ added: 5, skipped: 1 });
+  });
+
+  test.each(['positive', 'boundary'])(
+    'a %s case with the same steps does not stop the refusal',
+    (kind) => {
+      const { set } = draft(CHECK, [item(kind, { steps: CHECK.steps })]);
+      expect(set.cases.map((one) => one.kind)).toEqual([
+        kind,
+        'positive',
+        'negative',
+      ]);
+    },
+  );
+
+  test('the same words under another kind are another case', () => {
+    const { setup, steps } = CHECK;
+    const { added } = draft(CHECK, [item('boundary', { setup, steps })]);
+    expect(added).toBe(2);
+  });
+
+  test('other steps get a refusal of their own', () => {
+    const { cases } = draft(CHECK).set;
+    expect(draft({ ...CHECK, steps: 'they renew' }, cases).added).toBe(2);
+  });
+
+  test.each([
+    [1, 0, 'Added 1 case.'],
+    [6, 0, 'Added 6 cases.'],
+    [4, 2, 'Added 4 cases. 2 were already there.'],
+    [2, 1, 'Added 2 cases. 1 was already there.'],
+    [0, 6, 'Nothing was added. These cases are already there.'],
+  ])('%i added and %i skipped: %s', (added, skipped, message) => {
+    expect(draftMessage({ added, skipped })).toBe(message);
+  });
+});
+
+describe('R4. Limits', () => {
+  test.each([
+    ['1', '5', '1', ['1', '0', '5', '6']],
+    ['3', '3', '1', ['3', '2', '4']],
+    ['5', ' 5.0 ', '1', ['5', '4', '6']],
+    ['', '5', '0.1', ['5', '5.1']],
+    ['5', '', '0.1', ['5', '4.9']],
+    ['0.3', '1.1', '0.1', ['0.3', '0.2', '1.1', '1.2']],
+    ['0', '', '1', ['0', '-1']],
+    ['-10', '-0.5', '0.25', ['-10', '-10.25', '-0.5', '-0.25']],
+    ['', '-1', '1', ['-1', '0']],
+    ['.5', '007', '1', ['0.5', '-0.5', '7', '8']],
+    ['\u22125', '', '1', ['-5', '-6']],
+    [
+      '',
+      '99999999999999999999',
+      '1',
+      ['99999999999999999999', '100000000000000000000'],
+    ],
+  ])('%j to %j in steps of %j', (lowest, highest, step, values) => {
+    const check = { ...LIMIT, lowest, highest, step };
+    expect(limitProblem(check)).toBeNull();
+    expect(limitValues(check).map(({ value }) => value)).toEqual(values);
+  });
+
+  test('a check without a limit has no problem and no values', () => {
+    expect(limitProblem(CHECK)).toBeNull();
+    expect(limitValues(CHECK)).toEqual([]);
+  });
+
+  test.each([
+    ['limitName', { limitName: ' ' }, 'what is limited'],
+    ['lowest', { lowest: '', highest: ' ' }, 'lowest, the highest or both'],
+    ['lowest', { lowest: 'five' }, 'has to be a number'],
+    ['highest', { highest: '1e3' }, 'has to be a number'],
+    ['highest', { highest: '1 000' }, 'has to be a number'],
+    ['highest', { highest: '.' }, 'has to be a number'],
+    ['highest', { highest: '1,000' }, 'without commas, such as 1000'],
+    ['step', { step: '0,1' }, 'without commas'],
+    ['step', { step: '' }, 'has to be a number'],
+    ['step', { step: '0.0' }, 'more than 0'],
+    ['step', { step: '-1' }, 'more than 0'],
+    ['lowest', { lowest: '5', highest: '1' }, 'more than the highest'],
+    ['lowest', { lowest: '-1', highest: '-1.1' }, 'more than the highest'],
+    [
+      'limitName',
+      {
+        limitName: 'x'.repeat(80),
+        highest: '9'.repeat(20),
+        step: `.${'0'.repeat(18)}1`,
+      },
+      'shorter name',
+    ],
+  ])('stops at %s with %j', (field, changes, words) => {
+    const check = { ...LIMIT, ...changes };
+    const problem = limitProblem(check);
+    expect(problem.field).toBe(field);
+    expect(problem.message).toContain(words);
+    const mine = [item('positive')];
+    const result = draft(check, mine);
+    expect(result).toMatchObject({ added: 0, skipped: 0, problem });
+    expect(result.set.cases).toEqual(mine);
+  });
+
+  test('the longest name and plain numbers still fit', () => {
+    const check = { ...LIMIT, limitName: 'x'.repeat(80) };
+    const all = dataOf(draft(check));
+    expect(all).toHaveLength(4);
+    for (const data of all) {
+      expect(data.length).toBeLessThanOrEqual(DATA_LIMIT);
+    }
+  });
+});
+
+test('R6. Counts every case, and those still to finish', () => {
+  const set = withCases(
+    item('positive'),
+    item('negative', { expected: '' }),
+    item('boundary'),
+    item('boundary', { setup: ' ' }),
+  );
+  expect(countCases(set)).toEqual({
+    total: 4,
+    positive: 1,
+    negative: 1,
+    boundary: 2,
+    unfinished: 2,
+  });
+  const wordsOf = (labels) => labels.map(({ count, words }) => [count, words]);
+  expect(wordsOf(countLabels(set))).toEqual([
+    [4, 'cases'],
+    [1, 'positive'],
+    [1, 'negative'],
+    [2, 'boundary'],
+    [2, 'to finish'],
+  ]);
+  expect(countLabels(withCases(item('positive')))[0].words).toBe('case');
 });
 
 // Write each one in its step, before the code.
-test.todo('R1. Status of a test set (step 4.2)');
-test.todo('R2. Title (step 4.2)');
-test.todo('R3. Drafting cases (step 4.2)');
-test.todo('R4. Limits (step 4.2)');
+test.todo('R2. A new set goes to the top of the list (step 4.3)');
 test.todo('R5. The callout (step 4.5)');
-test.todo('R6. Counts (step 4.2)');
 test.todo('R7. Adding a case by hand (step 4.5)');
+test.todo('R2. Duplicate: its title and place in the list (step 4.6)');
 test.todo('R8. Deleting (step 4.6)');

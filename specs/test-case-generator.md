@@ -101,12 +101,13 @@ It adds these cases to the end of the table, in this order:
 - Without a limit, no boundary case is drafted. The status then asks for one.
 - Test data reads "[what is limited]: [value]", such as "number of books: 6".
 - A case is not added when one with the same kind, set up, steps and test data is already in the set. The message says how many were added, such as "Added 4 cases. 2 were already there."
+- The refusal is not drafted again when the set already has a negative case with the same steps. It counts as already there.
 - Drafting never changes or removes a case. "Undo" takes back the whole draft for 8 seconds.
 - The form keeps its text afterward, so the visitor can change the limit and draft again.
 
 ### R4. Limits
 
-- Lowest, highest and smallest step are numbers. A minus sign, a decimal point and spaces around the number are accepted.
+- Lowest, highest and smallest step are numbers. A minus sign, a decimal point and spaces around the number are accepted. A number with commas is refused with "Type the number without commas, such as 1000", because a comma means a decimal in some countries.
 - Smallest step starts as 1. It has to be more than 0.
 - Values keep the decimals they need and nothing more: 0.1 less than 5 is 4.9, not 4.8999999.
 - If what is typed is not a number, or the lowest is more than the highest, nothing is drafted and a message beside the field says why.
