@@ -1800,6 +1800,8 @@ test('the guide ends with a blank template to download by keyboard', async ({
   await expect(link).toBeFocused();
   await expect(link).toBeInViewport();
   expect(await readFocus(page)).toMatchObject({ ring: GREEN });
+  // As a separate file, Vercel would replace its name.
+  expect(await link.getAttribute('href')).toMatch(/^data:/);
   const downloading = page.waitForEvent('download');
   await page.keyboard.press('Enter');
   const file = await downloading;
