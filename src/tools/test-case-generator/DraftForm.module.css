@@ -1,0 +1,92 @@
+.form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+.check {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.limit {
+  display: grid;
+  grid-template-columns: 2fr repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--space-1);
+}
+
+.label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.text {
+  display: block;
+  background: var(--ground);
+}
+
+.input {
+  width: 100%;
+  padding: var(--space-1) var(--space-2);
+  background: var(--ground);
+  border: 0;
+  border-radius: var(--radius-chip);
+}
+
+.tick {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: fit-content;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tick input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.problem {
+  color: var(--warn-ink);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.needs {
+  color: var(--ink-3);
+  font-size: 13px;
+}
+
+@media (max-width: 1099.98px) {
+  .limit {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 699.98px) {
+  .check {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tick {
+    min-height: 44px;
+  }
+}

@@ -2,7 +2,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Button from './Button.jsx';
 import styles from './Toast.module.css';
 
-const isTyping = (element) => element.matches('input, textarea');
+const isTyping = (element) =>
+  element.matches('input:not([type="checkbox"]), textarea');
 
 function ToastBox({ id, message, action, onAction, onClose, duration }) {
   const left = useRef(duration);

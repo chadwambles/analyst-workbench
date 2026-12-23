@@ -105,7 +105,7 @@ Build each once in `src/components/` and reuse it.
 
 | Component | Notes |
 |---|---|
-| `Button` | Variants: primary (accent), quiet (ground, for white panels), white (for the page background), highlight (on dark). Pill shape. At least 36px tall, 44px under 700px. Hover: primary turns `--accent-strong`, quiet and white turn `--line`, highlight turns `--ink-inverse`. One that goes to another page is a real link that looks the same |
+| `Button` | Variants: primary (accent), quiet (ground, for white panels), white (for the page background), highlight (on dark). Pill shape. At least 36px tall, 44px under 700px. Hover: primary turns `--accent-strong`, quiet and white turn `--line`, highlight turns `--ink-inverse`. One that goes to another page is a real link that looks the same. One that is not available yet is `--ink-3` on `--ground`, with a line beside it that says what is missing |
 | `Pill` | Variants: allow, refuse, edge. Text always present |
 | `Panel` | White, `--radius-panel`. Optional footer. `compact` uses 8px padding, for lists, and its footer is white so quiet buttons show |
 | `Header` | Product name (links home), the "Tools" menu button below 1100px, links to Guides and Templates (from 700px up, the current one on `--panel`), and the privacy line in `--allow-bg` and `--allow-ink`. Lives in `src/app/` |
@@ -114,6 +114,7 @@ Build each once in `src/components/` and reuse it.
 | `ItemList` | Middle column. Heading with a count and a primary button for a new item, which goes on top. Each item shows a title and a status line. Status is `--accent` when ready and `--warn-ink` when not. Selected item is highlight, with its status in `--highlight-ink`. The optional footer holds buttons about all the items |
 | `TitleField` | The tool or item title, edited in place. Looks like a heading, turns `--ground` on hover. The title changes as you type. Enter finishes, Escape undoes |
 | `SentenceBuilder` | A sentence with editable parts shown on highlight. Click or Tab to a part and type. The work updates with every letter. Enter goes to the next part, Escape puts back what was there. An empty part shows its prompt in `--highlight-ink`. A long part becomes a box of its own with the text wrapped inside |
+| Form fields | A 13px label in weight 600 above a field on `--ground`, `--radius-chip`. The text grows to fit where it can be long. A problem goes under the field in `--warn-ink`, and the cursor goes to that field |
 | `ChecksTable` | Columns: Kind, Given, When, Then, and a quiet "Delete" button. Cells edit in place with the same rules as `SentenceBuilder`, turn `--ground` on hover, and show a prompt in `--ink-3` when empty. Kind is a dropdown that looks like a `Pill` with an arrow. "Add a check" sits under the table. The table is at least 640px wide and scrolls inside its own box, far enough to show the whole cell that has focus |
 | `FileButton` | A `Button`, quiet unless told otherwise, that asks for a file and hands over the text in it. Can refuse files over a size |
 | `Notice` | Something went wrong, or a question before work is replaced, in plain words, above the items and editor. `--refuse-bg` and `--refuse-ink`, `--radius-item`, with white buttons that say what to do about it. When it answers something the visitor just did, it takes focus and scrolls into view. Under 700px they stack |

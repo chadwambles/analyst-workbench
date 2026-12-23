@@ -53,6 +53,13 @@ a.button {
   color: var(--ink);
 }
 
+/* Beside it, a line says what is missing. */
+.button:disabled {
+  background: var(--ground);
+  color: var(--ink-3);
+  cursor: default;
+}
+
 @media (max-width: 699.98px) {
   .button {
     min-height: 44px;

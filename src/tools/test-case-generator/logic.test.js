@@ -10,16 +10,22 @@ import {
   DATA_LIMIT,
   draftCases,
   draftMessage,
+  draftNeeds,
   EMPTY_CHECK,
   isCaseComplete,
   limitProblem,
   limitValues,
+  outdatedCases,
+  outdatedMessage,
+  removeLimit,
   renameSet,
+  restoreLimit,
   selectSet,
   setRule,
   setStatus,
   STATUS,
   TITLE_LIMIT,
+  undoDraft,
   updateSet,
 } from './logic.js';
 
@@ -47,6 +53,7 @@ const makeSet = (changes) =>
     renamed: false,
     rule: 'Members can borrow 1 to 5 books',
     check: EMPTY_CHECK,
+    drafted: null,
     cases: [],
     updatedAt: '',
     ...changes,
@@ -317,7 +324,111 @@ describe('R3. Drafting cases', () => {
   });
 });
 
+describe('R3. Taking a draft back', () => {
+  test('removes the drafted cases and keeps the others', () => {
+    const mine = item('positive');
+    const { set, ids } = draft(LIMIT, [mine]);
+    const later = item('negative', { id: 'later' });
+    const next = undoDraft({ ...set, cases: [...set.cases, later] }, ids, {
+      drafted: CHECK,
+    });
+    expect(set.drafted).toEqual(LIMIT);
+    expect(next.cases).toEqual([mine, later]);
+    expect(next.drafted).toEqual(CHECK);
+  });
+
+  test('a limit goes away and comes back, and the check stays', () => {
+    const removed = removeLimit(LIMIT);
+    expect(removed).toEqual(CHECK);
+    const edited = { ...removed, steps: 'they renew' };
+    expect(restoreLimit(edited, LIMIT)).toEqual({
+      ...LIMIT,
+      steps: 'they renew',
+    });
+  });
+
+  test.each([
+    [{}, null],
+    [{ expected: ' ' }, 'Fill in the expected result first.'],
+    [
+      { setup: '', steps: '', expected: '' },
+      'Fill in the set up, the steps and the expected result first.',
+    ],
+  ])('says what is missing for %j', (changes, words) => {
+    expect(draftNeeds({ ...CHECK, ...changes })).toBe(words);
+  });
+});
+
+describe('R3. Cases that may not fit a new limit', () => {
+  const finished = draft(LIMIT).set.cases.map((one) => ({
+    ...one,
+    expected: one.expected || 'the loan is refused',
+  }));
+  const namesOf = (check, cases = finished, drafted = LIMIT) =>
+    outdatedCases(makeSet({ check, drafted, cases })).map(({ data }) => data);
+
+  test('none while the limit is the same', () => {
+    expect(namesOf(LIMIT)).toEqual([]);
+    expect(namesOf({ ...LIMIT, highest: ' 5 ' })).toEqual([]);
+    expect(namesOf({ ...LIMIT, expected: 'it is saved' })).toEqual([]);
+  });
+
+  test('none before the first draft', () => {
+    expect(namesOf({ ...LIMIT, highest: '6' }, finished, null)).toEqual([]);
+  });
+
+  test('also when the expected result was reworded', () => {
+    const check = { ...LIMIT, highest: '4', expected: 'it is saved' };
+    expect(namesOf(check)).toEqual(['number of books: 5']);
+  });
+
+  test('a refused value that is now allowed', () => {
+    expect(namesOf({ ...LIMIT, highest: '6' })).toEqual(['number of books: 6']);
+  });
+
+  test('an allowed value that is now refused', () => {
+    const check = { ...LIMIT, lowest: '2', highest: '4' };
+    expect(namesOf(check)).toEqual([
+      'number of books: 1',
+      'number of books: 5',
+    ]);
+  });
+
+  test('leaves alone what is unfinished or about something else', () => {
+    const check = { ...LIMIT, highest: '6' };
+    const change = (changes) =>
+      finished.map((one) =>
+        one.data === 'number of books: 6' ? { ...one, ...changes } : one,
+      );
+    for (const changes of [
+      { expected: ' ' },
+      { kind: 'negative' },
+      { setup: 'a guest' },
+      { steps: 'they renew' },
+      { data: 'number of days: 6' },
+      { data: 'number of books: six' },
+    ]) {
+      expect(namesOf(check, change(changes))).toEqual([]);
+    }
+    expect(namesOf(CHECK)).toEqual([]);
+  });
+
+  test('names one or more', () => {
+    const cases = [{ data: 'books: 6' }, { data: 'books: 7' }];
+    expect(outdatedMessage(cases.slice(0, 1))).toBe(
+      'Check this case. It may not fit the new limit: books: 6.',
+    );
+    expect(outdatedMessage(cases)).toBe(
+      'Check these cases. They may not fit the new limit: books: 6, books: 7.',
+    );
+  });
+});
+
 describe('R4. Limits', () => {
+  test('a ticked limit with nothing in it is asked about', () => {
+    expect(limitProblem(CHECK, true).field).toBe('limitName');
+  });
+
   test.each([
     ['1', '5', '1', ['1', '0', '5', '6']],
     ['3', '3', '1', ['3', '2', '4']],

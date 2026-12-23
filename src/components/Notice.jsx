@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from 'react';
 import styles from './Notice.module.css';
 
-// A problem or question the visitor needs to see. children: white Buttons.
+// A problem or question the visitor needs to see. children: white Buttons, if any.
 // takeFocus: for an answer to something the visitor just did, so it scrolls
 // into view and its buttons are next.
 export default function Notice({ message, takeFocus = false, children }) {
@@ -21,7 +21,7 @@ export default function Notice({ message, takeFocus = false, children }) {
       <p role="alert" className={styles.message}>
         {message}
       </p>
-      <div className={styles.buttons}>{children}</div>
+      {children && <div className={styles.buttons}>{children}</div>}
     </div>
   );
 }

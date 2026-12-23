@@ -44,6 +44,34 @@ export const CSV_COLUMNS = [
   'set number',
 ].map((key) => ({ key, label: key }));
 
+export const KIND_NAMES = {
+  positive: 'Positive',
+  negative: 'Negative',
+  boundary: 'Boundary',
+};
+
+// The most characters each field takes.
+export const LIMITS = {
+  setup: 240,
+  steps: 240,
+  expected: 240,
+  limitName: 80,
+  lowest: 20,
+  highest: 20,
+  step: 20,
+};
+
+// R3. What an empty cell asks. A positive case asks plainly.
+export function casePrompt(kind, part) {
+  if (part === 'setup') {
+    return kind === 'negative' ? 'what should make it fail?' : 'set up?';
+  }
+  if (part === 'steps') return 'steps?';
+  return kind === 'positive'
+    ? 'what should happen?'
+    : 'what should happen instead?';
+}
+
 const isFilled = (text) => text.trim() !== '';
 
 // Test data is optional.
@@ -113,6 +141,7 @@ export function createSet(id, now) {
     renamed: false,
     rule: '',
     check: EMPTY_CHECK,
+    drafted: null, // The check as it was at the last draft.
     cases: [],
     updatedAt: now,
   };
@@ -185,14 +214,15 @@ function writeNumber({ units, places }) {
 }
 
 // The smallest step starts as 1, so it doesn't say that there is a limit.
-const hasLimit = ({ limitName, lowest, highest }) =>
+export const hasLimit = ({ limitName, lowest, highest }) =>
   [limitName, lowest, highest].some(isFilled);
 
 const dataFor = ({ limitName }, value) => `${limitName.trim()}: ${value}`;
 
-// R4. What stops a draft, as { field, message }, or null.
-export function limitProblem(check) {
-  if (!hasLimit(check)) return null;
+// R4. What stops a draft, as { field, message }, or null. ticked: the visitor
+// said there is a limit, even if nothing is filled in yet.
+export function limitProblem(check, ticked = hasLimit(check)) {
+  if (!ticked) return null;
   const { limitName, lowest, highest, step } = check;
   if (!isFilled(limitName)) {
     return {
@@ -283,11 +313,12 @@ const isSameRefusal = (a, b) =>
 
 // R3. Adds the cases that the set's check needs. What should happen when
 // something is refused is left for the visitor to say.
-// Returns { set, added, skipped, problem }. makeId gives a new id each time.
+// Returns { set, added, skipped, problem, ids }, with the ids of the new cases.
+// makeId gives a new id each time.
 export function draftCases(set, makeId) {
   const { check, cases } = set;
   const problem = limitProblem(check);
-  if (problem) return { set, added: 0, skipped: 0, problem };
+  if (problem) return { set, added: 0, skipped: 0, problem, ids: [] };
 
   const { setup, steps, expected } = check;
   const written = { kind: 'positive', setup, steps, data: '', expected };
@@ -309,11 +340,88 @@ export function draftCases(set, makeId) {
     .filter((draft) => !isThere(draft))
     .map((draft) => ({ id: makeId(), ...draft }));
   return {
-    set: { ...set, cases: [...cases, ...fresh] },
+    set: { ...set, cases: [...cases, ...fresh], drafted: check },
     added: fresh.length,
     skipped: drafts.length - fresh.length,
     problem: null,
+    ids: fresh.map(({ id }) => id),
   };
+}
+
+// R3. Takes back a draft and nothing else. before: the set it was made in.
+export const undoDraft = (set, ids, before) => ({
+  ...set,
+  cases: set.cases.filter(({ id }) => !ids.includes(id)),
+  drafted: before.drafted,
+});
+
+const LIMIT_PARTS = ['limitName', 'lowest', 'highest', 'step'];
+export const isLimitPart = (part) => LIMIT_PARTS.includes(part);
+
+// R3. The cases for this check whose expected result may no longer fit,
+// because the limit is not the one that was drafted from last.
+export function outdatedCases({ check, drafted, cases }) {
+  if (!drafted || !hasLimit(check) || limitProblem(check)) return [];
+  if (LIMIT_PARTS.every((part) => check[part].trim() === drafted[part].trim()))
+    return [];
+  const lowest = readNumber(check.lowest);
+  const highest = readNumber(check.highest);
+  const start = dataFor(check, '');
+  // The expected result may have been reworded since the last draft.
+  const allowed = [check, drafted].map(({ expected }) => expected.trim());
+  return cases.filter((item) => {
+    if (item.kind !== 'boundary' || !isFilled(item.expected)) return false;
+    if (item.setup.trim() !== check.setup.trim()) return false;
+    if (item.steps.trim() !== check.steps.trim()) return false;
+    if (!item.data.startsWith(start)) return false;
+    const value = readNumber(item.data.slice(start.length));
+    if (!value) return false;
+    const isInside =
+      !(lowest && isMore(lowest, value)) &&
+      !(highest && isMore(value, highest));
+    return isInside !== allowed.includes(item.expected.trim());
+  });
+}
+
+export function outdatedMessage(cases) {
+  const names = cases.map(({ data }) => data).join(', ');
+  return cases.length === 1
+    ? `Check this case. It may not fit the new limit: ${names}.`
+    : `Check these cases. They may not fit the new limit: ${names}.`;
+}
+
+// Unticking the limit. Returns the check without one.
+export const removeLimit = (check) => ({
+  ...check,
+  limitName: EMPTY_CHECK.limitName,
+  lowest: EMPTY_CHECK.lowest,
+  highest: EMPTY_CHECK.highest,
+  step: EMPTY_CHECK.step,
+});
+
+// What removeLimit took away, put back. The rest of the check stays.
+export const restoreLimit = (check, before) => ({
+  ...check,
+  limitName: before.limitName,
+  lowest: before.lowest,
+  highest: before.highest,
+  step: before.step,
+});
+
+// R3. What the form still needs, in words, or null.
+export function draftNeeds(check) {
+  const missing = [
+    ['setup', 'the set up'],
+    ['steps', 'the steps'],
+    ['expected', 'the expected result'],
+  ]
+    .filter(([part]) => !isFilled(check[part]))
+    .map(([, words]) => words);
+  if (missing.length === 0) return null;
+  const last = missing.pop();
+  return missing.length
+    ? `Fill in ${missing.join(', ')} and ${last} first.`
+    : `Fill in ${last} first.`;
 }
 
 // R3. What a draft says when it is done.

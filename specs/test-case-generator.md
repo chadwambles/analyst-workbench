@@ -104,6 +104,8 @@ It adds these cases to the end of the table, in this order:
 - The refusal is not drafted again when the set already has a negative case with the same steps. It counts as already there.
 - Drafting never changes or removes a case. "Undo" takes back the whole draft for 8 seconds.
 - The form keeps its text afterward, so the visitor can change the limit and draft again.
+- After drafting, the tool names any case for the same check and limit whose filled-in expected result may no longer fit, such as "Check this case. It may not fit the new limit: number of books: 6." A case inside the limit may not fit when its expected result differs from the check's, and a case outside it when the two are the same. The message stays beside the form until the visitor drafts again or changes that case.
+- Unticking "This check has a limit" empties its fields and puts the smallest step back to 1. "Undo" brings them back.
 
 ### R4. Limits
 
@@ -236,6 +238,7 @@ Three columns as in `DESIGN.md`: tool list, "Your test sets" with a New test set
 - **AC-12 (edge)** Given a lowest and a highest of 3, when I draft the cases, then the boundary cases are 3, 2 and 4.
 - **AC-13 (edge)** Given I have already drafted a check, when I draft it again without changes, then nothing is added twice and a message says so.
 - **AC-14 (allows)** Given I have just drafted cases, when I choose Undo within 8 seconds, then all of them are removed and the cases I had before are unchanged.
+- **AC-52 (edge)** Given the case for 6 books says the loan is refused, when I raise the highest from 5 to 6 and draft again, then a message names that case as one that may not fit the new limit, and the case is not changed.
 
 ### Cases and status (step 4.5)
 

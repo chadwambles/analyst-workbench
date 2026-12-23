@@ -14,6 +14,15 @@
         "highest": "4",
         "step": "0.5"
       },
+      "drafted": {
+        "setup": "a room that is free all day",
+        "steps": "someone books the room",
+        "expected": "the booking is confirmed",
+        "limitName": "hours",
+        "lowest": "1",
+        "highest": "4",
+        "step": "0.5"
+      },
       "cases": [
         {
           "id": "sample-1-case-1",
@@ -80,6 +89,15 @@
         "highest": "20",
         "step": "0.1"
       },
+      "drafted": {
+        "setup": "a parcel with a full address",
+        "steps": "the sender chooses standard delivery",
+        "expected": "a label is printed",
+        "limitName": "weight in kg",
+        "lowest": "",
+        "highest": "20",
+        "step": "0.1"
+      },
       "cases": [
         {
           "id": "sample-5-case-1",
@@ -130,6 +148,15 @@
         "highest": "",
         "step": "1"
       },
+      "drafted": {
+        "setup": "a visitor at the ground floor door",
+        "steps": "they hold up their pass for today",
+        "expected": "the door opens",
+        "limitName": "",
+        "lowest": "",
+        "highest": "",
+        "step": "1"
+      },
       "cases": [
         {
           "id": "sample-7-case-1",
@@ -156,6 +183,15 @@
       "renamed": true,
       "rule": "A discount code takes up to 30 percent off an order",
       "check": {
+        "setup": "an order of 80.00 and a code that is still valid",
+        "steps": "the customer applies the code",
+        "expected": "the total goes down by that percentage",
+        "limitName": "percent off",
+        "lowest": "1",
+        "highest": "30",
+        "step": "1"
+      },
+      "drafted": {
         "setup": "an order of 80.00 and a code that is still valid",
         "steps": "the customer applies the code",
         "expected": "the total goes down by that percentage",
@@ -230,6 +266,15 @@
         "highest": "10",
         "step": "1"
       },
+      "drafted": {
+        "setup": "a recipe I wrote",
+        "steps": "I share it by link",
+        "expected": "they can read it but not change it",
+        "limitName": "people",
+        "lowest": "",
+        "highest": "10",
+        "step": "1"
+      },
       "cases": [
         {
           "id": "sample-9-case-1",
@@ -264,6 +309,15 @@
       "renamed": false,
       "rule": "Expense claims over 200 need a manager to approve them",
       "check": {
+        "setup": "an employee with a manager and a receipt",
+        "steps": "they send in a claim",
+        "expected": "the claim is paid without approval",
+        "limitName": "claim amount",
+        "lowest": "",
+        "highest": "200",
+        "step": "0.01"
+      },
+      "drafted": {
         "setup": "an employee with a manager and a receipt",
         "steps": "they send in a claim",
         "expected": "the claim is paid without approval",
@@ -322,6 +376,7 @@
         "highest": "",
         "step": "1"
       },
+      "drafted": null,
       "cases": [],
       "updatedAt": "2026-11-17T09:00:00.000Z"
     },
@@ -331,6 +386,15 @@
       "renamed": true,
       "rule": "A late bus shows its new arrival time",
       "check": {
+        "setup": "a bus running 10 minutes late",
+        "steps": "a passenger opens the stop",
+        "expected": "the new time is shown",
+        "limitName": "",
+        "lowest": "",
+        "highest": "",
+        "step": "1"
+      },
+      "drafted": {
         "setup": "a bus running 10 minutes late",
         "steps": "a passenger opens the stop",
         "expected": "the new time is shown",
@@ -357,6 +421,15 @@
       "renamed": true,
       "rule": "A return is accepted within 30 days",
       "check": {
+        "setup": "an unused item with its receipt",
+        "steps": "the customer brings it back",
+        "expected": "the full price is refunded",
+        "limitName": "days since buying",
+        "lowest": "",
+        "highest": "30",
+        "step": "1"
+      },
+      "drafted": {
         "setup": "an unused item with its receipt",
         "steps": "the customer brings it back",
         "expected": "the full price is refunded",
@@ -415,6 +488,15 @@
         "highest": "",
         "step": "1"
       },
+      "drafted": {
+        "setup": "a player with a signed form",
+        "steps": "they sign up for the league",
+        "expected": "they are placed in a team",
+        "limitName": "age",
+        "lowest": "12",
+        "highest": "",
+        "step": "1"
+      },
       "cases": [
         {
           "id": "sample-4-case-1",
@@ -457,14 +539,15 @@
       "renamed": false,
       "rule": "Volunteers can swap shifts until the day before",
       "check": {
-        "setup": "",
-        "steps": "",
-        "expected": "",
-        "limitName": "",
-        "lowest": "",
+        "setup": "a volunteer with a shift on Saturday",
+        "steps": "they swap it with someone else",
+        "expected": "both shifts change hands",
+        "limitName": "days before the shift",
+        "lowest": "1",
         "highest": "",
         "step": "1"
       },
+      "drafted": null,
       "cases": [],
       "updatedAt": "2026-11-18T09:00:00.000Z"
     },
@@ -474,6 +557,15 @@
       "renamed": false,
       "rule": "A password reset link works once",
       "check": {
+        "setup": "a link that has not been used",
+        "steps": "the person opens the link",
+        "expected": "they can choose a new password",
+        "limitName": "",
+        "lowest": "",
+        "highest": "",
+        "step": "1"
+      },
+      "drafted": {
         "setup": "a link that has not been used",
         "steps": "the person opens the link",
         "expected": "they can choose a new password",

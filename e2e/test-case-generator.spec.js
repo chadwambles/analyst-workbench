@@ -106,35 +106,296 @@ test('the page of samples has 12 sets and no sideways scroll', async ({
   expect(await extra()).toBeLessThanOrEqual(0);
 });
 
-// Given a check with set up, steps and expected result, and no limit, when I choose "Draft the cases", then I get one positive case as written and one negative case with an empty set up and expected result.
-test.fixme('AC-5: to write', async () => {});
+const field = (page, name) => page.getByRole('textbox', { name, exact: true });
+const limitBox = (page) =>
+  page.getByRole('checkbox', { name: 'This check has a limit' });
+const draftButton = (page) =>
+  page.getByRole('button', { name: 'Draft the cases' });
+const draftRow = (page) => page.getByText('Draft more cases', { exact: true });
+const toast = (page) => page.getByRole('status');
+const caseRows = (page) =>
+  page.getByRole('table', { name: 'Test cases' }).locator('tbody tr');
 
-// Given the same check with "number of books" from 1 to 5, when I draft the cases, then I also get boundary cases for 1, 0, 5 and 6, in that order.
-test.fixme('AC-6: to write', async () => {});
+async function fillCheck(page, limit) {
+  await field(page, 'Set up').fill('a member');
+  await field(page, 'Steps').fill('they borrow books');
+  await field(page, 'Expected result').fill('it is recorded');
+  if (limit) await fillLimit(page, { name: 'number of books', ...limit });
+}
 
-// Given those cases, when I look at 0 and 6, then their expected result is empty and asks "what should happen instead?".
-test.fixme('AC-7: to write', async () => {});
+async function fillLimit(page, { name, lowest, highest, step }) {
+  await limitBox(page).check();
+  const texts = {
+    'What is limited': name,
+    'Lowest allowed': lowest,
+    'Highest allowed': highest,
+    'Smallest step': step,
+  };
+  for (const [label, text] of Object.entries(texts)) {
+    if (text !== undefined) await field(page, label).fill(text);
+  }
+}
 
-// Given a check with no expected result, when I look at the form, then "Draft the cases" is not available.
-test.fixme('AC-8: to write', async () => {});
+// The kind, test data and expected result of every case.
+const readCases = (page) =>
+  caseRows(page).evaluateAll((rows) =>
+    rows.map(({ cells }) => [0, 3, 4].map((at) => cells[at].textContent)),
+  );
+const valuesOf = async (page) =>
+  (await readCases(page))
+    .filter(([kind]) => kind === 'Boundary')
+    .map(([, data]) => data.replace('number of books: ', ''));
 
-// Given a lowest of 5 and a highest of 1, when I draft the cases, then nothing is added and a message says the lowest is more than the highest.
-test.fixme('AC-9: to write', async () => {});
+const INSTEAD = 'what should happen instead?';
 
-// Given a limit of "five", when I draft the cases, then nothing is added and a message says it has to be a number.
-test.fixme('AC-10: to write', async () => {});
+test('AC-5: a check without a limit gives a positive and a negative case', async ({
+  page,
+}) => {
+  await fillCheck(page);
+  await draftButton(page).click();
+  await expect(toast(page)).toContainText('Added 2 cases.');
+  await expect(caseRows(page)).toHaveText([
+    'Positivea memberthey borrow booksit is recorded',
+    `Negativewhat should make it fail?they borrow books${INSTEAD}`,
+  ]);
+  // The form is now a closed row, and focus is on it.
+  await expect(draftRow(page)).toBeFocused();
+  await expect(draftButton(page)).toBeHidden();
+});
 
-// Given a highest of 5 and a smallest step of 0.1, and no lowest, when I draft the cases, then the boundary cases are 5 and 5.1 only.
-test.fixme('AC-11: to write', async () => {});
+test('AC-6, AC-7: a limit gives the values at it and just outside it', async ({
+  page,
+}) => {
+  await fillCheck(page, { lowest: '1', highest: '5' });
+  await draftButton(page).click();
+  await expect(caseRows(page)).toHaveCount(6);
+  expect(await readCases(page)).toEqual([
+    ['Positive', '', 'it is recorded'],
+    ['Negative', '', INSTEAD],
+    ['Boundary', 'number of books: 1', 'it is recorded'],
+    ['Boundary', 'number of books: 0', INSTEAD],
+    ['Boundary', 'number of books: 5', 'it is recorded'],
+    ['Boundary', 'number of books: 6', INSTEAD],
+  ]);
+});
 
-// Given a lowest and a highest of 3, when I draft the cases, then the boundary cases are 3, 2 and 4.
-test.fixme('AC-12: to write', async () => {});
+test('AC-8: drafting waits for the expected result', async ({ page }) => {
+  await fillCheck(page);
+  await field(page, 'Expected result').fill(' ');
+  await expect(draftButton(page)).toBeDisabled();
+  await expect(draftButton(page)).toHaveAccessibleDescription(
+    'Fill in the expected result first.',
+  );
+  await field(page, 'Expected result').fill('it is recorded');
+  await expect(draftButton(page)).toBeEnabled();
+});
 
-// Given I have already drafted a check, when I draft it again without changes, then nothing is added twice and a message says so.
-test.fixme('AC-13: to write', async () => {});
+for (const [name, limit, label, words] of [
+  [
+    'AC-9: a lowest above the highest',
+    { lowest: '5', highest: '1' },
+    'Lowest allowed',
+    'The lowest is more than the highest.',
+  ],
+  [
+    'AC-10: a limit in words',
+    { highest: 'five' },
+    'Highest allowed',
+    'This has to be a number, such as 5.',
+  ],
+  [
+    'a number with commas',
+    { highest: '1,000' },
+    'Highest allowed',
+    'Type the number without commas, such as 1000.',
+  ],
+  [
+    'a ticked limit with nothing in it',
+    { name: '' },
+    'What is limited',
+    'Say what is limited, such as number of books.',
+  ],
+]) {
+  test(`${name} drafts nothing and says why`, async ({ page }) => {
+    await fillCheck(page, limit);
+    await draftButton(page).click();
+    const wrong = field(page, label);
+    await expect(wrong).toBeFocused();
+    await expect(wrong).toHaveAccessibleDescription(words);
+    await expect(caseRows(page)).toHaveCount(0);
+    await wrong.fill('1');
+    await expect(page.getByText(words)).toHaveCount(0);
+  });
+}
 
-// Given I have just drafted cases, when I choose Undo within 8 seconds, then all of them are removed and the cases I had before are unchanged.
-test.fixme('AC-14: to write', async () => {});
+test('AC-9, AC-10: Enter in a limit field drafts too, with the same refusals', async ({
+  page,
+}) => {
+  await fillCheck(page, { lowest: '5', highest: '1' });
+  await field(page, 'Lowest allowed').press('Enter');
+  await expect(page.getByRole('alert')).toHaveText(
+    'The lowest is more than the highest.',
+  );
+  await field(page, 'Lowest allowed').fill('five');
+  await field(page, 'Lowest allowed').press('Enter');
+  await expect(page.getByRole('alert')).toHaveText(
+    'This has to be a number, such as 5.',
+  );
+  await expect(caseRows(page)).toHaveCount(0);
+  await field(page, 'Lowest allowed').fill('1');
+  await field(page, 'Lowest allowed').press('Enter');
+  await expect(caseRows(page)).toHaveCount(5);
+});
+
+test('AC-11: only a highest, in small steps', async ({ page }) => {
+  await fillCheck(page, { highest: '5', step: '0.1' });
+  await draftButton(page).click();
+  await expect(caseRows(page)).toHaveCount(4);
+  expect(await valuesOf(page)).toEqual(['5', '5.1']);
+});
+
+test('AC-12: the same lowest and highest', async ({ page }) => {
+  await fillCheck(page, { lowest: '3', highest: '3' });
+  await draftButton(page).click();
+  await expect(caseRows(page)).toHaveCount(5);
+  expect(await valuesOf(page)).toEqual(['3', '2', '4']);
+});
+
+test('AC-13: drafting again adds nothing and says so', async ({ page }) => {
+  await fillCheck(page, { lowest: '1', highest: '5' });
+  await draftButton(page).click();
+  await expect(caseRows(page)).toHaveCount(6);
+  await draftRow(page).press('Enter');
+  await expect(field(page, 'Highest allowed')).toHaveValue('5');
+  await draftButton(page).click();
+  await expect(toast(page)).toContainText(
+    'Nothing was added. These cases are already there.',
+  );
+  await expect(caseRows(page)).toHaveCount(6);
+  await expect(draftButton(page)).toBeFocused();
+});
+
+test('AC-14: Undo takes back the last draft only', async ({ page }) => {
+  await fillCheck(page);
+  await draftButton(page).click();
+  await expect(caseRows(page)).toHaveCount(2);
+  const before = await caseRows(page).allTextContents();
+  await draftRow(page).click();
+  await fillLimit(page, { name: 'number of books', highest: '5' });
+  await draftButton(page).click();
+  await expect(toast(page)).toContainText(
+    'Added 2 cases. 2 were already there.',
+  );
+  await expect(caseRows(page)).toHaveCount(4);
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(caseRows(page)).toHaveText(before);
+});
+
+test('AC-52: names a finished case that may not fit the new limit', async ({
+  page,
+}) => {
+  // This sample refuses 31 percent.
+  await page.goto('/tools/test-case-generator/sample');
+  await list(page).getByRole('button', { name: 'Discount codes' }).click();
+  const before = await caseRows(page).allTextContents();
+  await draftRow(page).click();
+  await field(page, 'Highest allowed').fill('31');
+  await draftButton(page).click();
+  const message = page.getByRole('alert');
+  await expect(message).toHaveText(
+    'Check this case. It may not fit the new limit: percent off: 31.',
+  );
+  await expect(caseRows(page)).toHaveCount(before.length + 1);
+  expect((await caseRows(page).allTextContents()).slice(0, -1)).toEqual(before);
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(message).toHaveCount(0);
+});
+
+test('the message about a new limit stays with its set', async ({ page }) => {
+  await page.goto('/tools/test-case-generator/sample');
+  const open = (name) => list(page).getByRole('button', { name }).click();
+  const message = page.getByRole('alert');
+  // Another expected result is not another limit.
+  await open('Discount codes');
+  await draftRow(page).click();
+  await field(page, 'Expected result').fill('the total drops');
+  await draftButton(page).click();
+  await expect(toast(page)).toContainText('Nothing was added.');
+  await expect(message).toHaveCount(0);
+  await field(page, 'Highest allowed').fill('31');
+  await draftButton(page).click();
+  await expect(message).toContainText('percent off: 31.');
+  // Drafting in another set, and undoing it, leaves the message alone.
+  await showList(page);
+  await open('Volunteers');
+  await draftButton(page).click();
+  await expect(caseRows(page)).toHaveCount(4);
+  await expect(message).toHaveCount(0);
+  await showList(page);
+  await open('Discount codes');
+  await expect(message).toContainText('percent off: 31.');
+  // Undo goes back to the set it is about.
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(titleField(page)).toHaveValue(/^Volunteers/);
+  await expect(caseRows(page)).toHaveCount(0);
+  await showList(page);
+  await open('Discount codes');
+  await expect(message).toContainText('percent off: 31.');
+  await expect(caseRows(page)).toHaveCount(7);
+});
+
+test('Ctrl+Z brings back a limit, until another one is typed', async ({
+  page,
+}) => {
+  await fillCheck(page, { highest: '5' });
+  await limitBox(page).uncheck();
+  await page.keyboard.press('Control+z');
+  await expect(field(page, 'Highest allowed')).toHaveValue('5');
+  await limitBox(page).uncheck();
+  await limitBox(page).check();
+  await expect(page.getByRole('button', { name: 'Undo' })).toBeVisible();
+  await field(page, 'Highest allowed').fill('9');
+  await expect(page.getByRole('button', { name: 'Undo' })).toHaveCount(0);
+  await expect(field(page, 'Highest allowed')).toHaveValue('9');
+});
+
+test('unticking puts the smallest step back to 1', async ({ page }) => {
+  await limitBox(page).check();
+  await field(page, 'Smallest step').fill('0.5');
+  await limitBox(page).uncheck();
+  await limitBox(page).check();
+  await expect(field(page, 'Smallest step')).toHaveValue('1');
+});
+
+test('unticking the limit empties it, and Undo brings it back', async ({
+  page,
+}) => {
+  await fillCheck(page, { lowest: '1', highest: '5', step: '0.5' });
+  await limitBox(page).uncheck();
+  await expect(field(page, 'Highest allowed')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(limitBox(page)).toBeChecked();
+  await expect(field(page, 'What is limited')).toHaveValue('number of books');
+  await expect(field(page, 'Smallest step')).toHaveValue('0.5');
+  // Emptying the fields by hand does not close them.
+  for (const name of ['What is limited', 'Lowest allowed', 'Highest allowed']) {
+    await field(page, name).fill('');
+  }
+  await expect(field(page, 'Highest allowed')).toBeFocused();
+});
+
+test('the form and the cases fit the page', async ({ page }) => {
+  await fillCheck(page, { lowest: '1', highest: '5' });
+  await field(page, 'Set up').fill('word '.repeat(48));
+  const extra = () =>
+    page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    );
+  expect(await extra()).toBeLessThanOrEqual(0);
+  await draftButton(page).click();
+  await expect(caseRows(page)).toHaveCount(6);
+  expect(await extra()).toBeLessThanOrEqual(0);
+});
 
 // Given a rule and one positive case, when I look at the list, then the status is "No negative case yet".
 test.fixme('AC-15: to write', async () => {});
