@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
+import { expectTabOrder, GREEN, headerStops, readFocus } from './keyboard.js';
 
 const isPhone = (page) => page.viewportSize().width < 700;
 const list = (page) => page.getByRole('list', { name: 'Your stories' });
@@ -1166,74 +1167,7 @@ test('a refresh keeps the story open, and a new visit starts at the list', async
   await expect(editor(visit)).toBeHidden();
 });
 
-const GREEN = 'rgb(28, 107, 72)';
-const YELLOW = 'rgb(246, 214, 107)';
-
-// The name of the control with focus, its ring, and whether all of it shows.
-const readFocus = (page) =>
-  page.evaluate(() => {
-    const active = document.activeElement;
-    if (active === document.body) return null;
-    // Some fields show the ring on the box around them.
-    const ringed = [active, active.parentElement].find(
-      (element) => getComputedStyle(element).outlineStyle === 'solid',
-    );
-    const name = active.ariaLabel ?? active.textContent;
-    if (!ringed) return { name, ring: 'none' };
-
-    const RING = 4; // 2px wide, 2px away
-    const box = ringed.getBoundingClientRect();
-    const fits = (area) =>
-      box.left - RING >= area.left - 0.5 &&
-      box.right + RING <= area.right + 0.5 &&
-      box.top - RING >= area.top - 0.5 &&
-      box.bottom + RING <= area.bottom + 0.5;
-    const table = active.closest('table')?.parentElement;
-    const screen = {
-      left: 0,
-      top: 0,
-      right: window.innerWidth,
-      bottom: window.innerHeight,
-    };
-    return {
-      name,
-      ring: getComputedStyle(ringed).outlineColor,
-      whole: fits(screen) && (!table || fits(table.getBoundingClientRect())),
-    };
-  });
-
-// Tabs through the names in order and back again. Names in dark have the
-// yellow ring.
-async function expectTabOrder(page, names, dark = []) {
-  const stops = names.map((name) => ({
-    name,
-    ring: dark.includes(name) ? YELLOW : GREEN,
-    whole: true,
-  }));
-  for (const stop of stops) {
-    await page.keyboard.press('Tab');
-    expect(await readFocus(page)).toEqual(stop);
-  }
-  for (const stop of stops.slice(0, -1).reverse()) {
-    await page.keyboard.press('Shift+Tab');
-    expect(await readFocus(page)).toEqual(stop);
-  }
-  await page
-    .locator('button, summary')
-    .filter({ hasText: names.at(-1) })
-    .last()
-    .focus();
-}
-
 const AGENT_ROW = 'Like this tool? Here are the agentic instructions.';
-
-// What Tab reaches after the product name and before the page.
-function headerStops(page) {
-  const { width } = page.viewportSize();
-  if (width < 700) return ['Tools'];
-  if (width < 1100) return ['Tools', 'Guides', 'Templates'];
-  return ['Guides', 'Templates', 'User story writer'];
-}
 
 const checkStops = (row) => [
   `Kind, check ${row}`,

@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
+import { expectTabOrder, headerStops, readFocus } from './keyboard.js';
 
 // Every criterion in specs/test-case-generator.md. When you write one, change test.fixme to
 // test and put what it checks after the number.
@@ -1499,11 +1500,276 @@ test('AC-44, AC-45: the zip holds one folder with a skill agents accept', async 
   );
 });
 
-// Given only a keyboard, when I tab through the editor, then I can reach and use every field and every button.
-test.fixme('AC-47: to write', async () => {});
+const listStops = (page, title) =>
+  isPhone(page)
+    ? ['Back to your test sets']
+    : [
+        'New test set',
+        title,
+        'Import test sets',
+        'Download backup',
+        'Restore backup',
+      ];
+const titleStops = [
+  'Test set title',
+  'Copy as Markdown',
+  'Download CSV',
+  'What are you testing?',
+];
+const formStops = [
+  'Set up',
+  'Steps',
+  'Expected result',
+  'This check has a limit',
+  'What is limited',
+  'Lowest allowed',
+  'Highest allowed',
+  'Smallest step',
+  'Draft the cases',
+];
+const caseStops = (row) => [
+  `Kind, case ${row}`,
+  `Set up, case ${row}`,
+  `Steps, case ${row}`,
+  `Test data, case ${row}`,
+  `Expected result, case ${row}`,
+  `Delete case ${row}`,
+];
+const endStops = ['Duplicate test set', 'Delete test set', AGENT_ROW];
 
-// Given a screen 390px wide, when I open a test set, then the page does not scroll sideways and the cases table scrolls inside its own box.
-test.fixme('AC-48: to write', async () => {});
+test('AC-47: Tab reaches everything in the editor, in order, with a full ring', async ({
+  page,
+}) => {
+  await rule(page).fill('Mine');
+  await addCase(page, 'Positive', 'some longer words in here');
+  await addCase(page, 'Negative', '');
+  await addCase(page, 'Boundary');
+  await press(page, 'Delete case 3');
+  await page.getByRole('link', { name: 'Analyst Workbench' }).focus();
+  await expectTabOrder(
+    page,
+    [
+      ...headerStops(page),
+      ...listStops(page, 'MineNo boundary case yet'),
+      ...titleStops,
+      'Draft more cases',
+      ...caseStops(1),
+      ...caseStops(2),
+      'Add a case',
+      'Add a boundary case',
+      ...endStops,
+      'Undo',
+    ],
+    ['Add a boundary case', 'Undo'],
+  );
+  // Undo is last. The next Tab leaves the page.
+  await page.keyboard.press('Tab');
+  expect(await readFocus(page)).toBeNull();
+});
+
+test('AC-47: Tab reaches every field of the drafting form', async ({
+  page,
+}) => {
+  await rule(page).fill('Mine');
+  await fillCheck(page, { lowest: '1' });
+  await page.getByRole('link', { name: 'Analyst Workbench' }).focus();
+  await expectTabOrder(
+    page,
+    [
+      ...headerStops(page),
+      ...listStops(page, 'MineNo cases yet'),
+      ...titleStops,
+      ...formStops,
+      'Add a case',
+      'Go to the check',
+      ...endStops,
+    ],
+    ['Go to the check'],
+  );
+});
+
+test('AC-47: Tab goes through the drafting form once it is a row', async ({
+  page,
+}) => {
+  await rule(page).fill('Mine');
+  await addCase(page, 'Positive');
+  await draftRow(page).click();
+  await fillCheck(page, { lowest: '1' });
+  await draftRow(page).focus();
+  await expectTabOrder(page, [...formStops, ...caseStops(1), 'Add a case']);
+});
+
+test('AC-47: a ready set is written, copied and deleted by keyboard alone', async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  const { keyboard } = page;
+  const tab = async (times = 1) => {
+    for (let i = 0; i < times; i += 1) await keyboard.press('Tab');
+  };
+  await rule(page).focus();
+  await keyboard.type('Members can borrow up to 5 books');
+  await tab();
+  await keyboard.type('a member');
+  await tab();
+  await keyboard.type('they borrow books');
+  await tab();
+  await keyboard.type('it is recorded');
+  await tab();
+  await keyboard.press('Space');
+  await tab();
+  await keyboard.type('books');
+  await tab(2);
+  await keyboard.type('5');
+  await keyboard.press('Enter');
+  await expect(caseRows(page)).toHaveCount(4);
+  await expect(draftRow(page)).toBeFocused();
+
+  // The callout leads through what is still empty.
+  const next = page.getByRole('button', { name: 'Finish the next case' });
+  for (const [column, row] of [
+    ['Set up', 2],
+    ['Expected result', 2],
+    ['Expected result', 4],
+  ]) {
+    await next.focus();
+    await keyboard.press('Enter');
+    await expect(cell(page, column, row)).toBeFocused();
+    await keyboard.type('filled in');
+  }
+  await expectStatus(page, 'Ready');
+  await page.getByRole('button', { name: 'Copy as Markdown' }).focus();
+  await keyboard.press('Enter');
+  await expect(toast(page)).toContainText('Copied.');
+  await page.getByRole('button', { name: 'Delete test set' }).focus();
+  await keyboard.press('Enter');
+  await expect(
+    page.getByRole('button', { name: 'Write your first test set' }),
+  ).toBeVisible();
+  await keyboard.press('Control+z');
+  await expect(caseRows(page)).toHaveCount(4);
+});
+
+const firstScreen = [
+  'Write your first test set',
+  'Import test sets',
+  'Restore backup',
+  AGENT_ROW,
+];
+
+test('the first screen says what the tool does, and Tab reaches all of it', async ({
+  page,
+}) => {
+  await press(page, 'Delete test set');
+  await expectSaved(page, '"sets":[]');
+  await page.evaluate((key) => localStorage.setItem(key, '{'), KEY);
+  await page.reload();
+  await expect(notice(page)).toBeVisible();
+  await expect(
+    page.getByRole('heading', {
+      name: 'Write the test cases that prove a rule',
+    }),
+  ).toBeVisible();
+  await expect(page.getByText(/^Turn one rule into the test/)).toBeVisible();
+  const extra = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
+  expect(extra).toBeLessThanOrEqual(0);
+  await expect(list(page)).toHaveCount(0);
+  await page.getByRole('link', { name: 'Analyst Workbench' }).focus();
+  await expectTabOrder(page, [
+    ...headerStops(page),
+    'Download the saved file',
+    'Start again',
+    ...firstScreen,
+  ]);
+  await page.keyboard.press('Tab');
+  expect(await readFocus(page)).toBeNull();
+});
+
+test('AC-48: the page does not scroll sideways, and the table has its own scroll', async ({
+  page,
+}) => {
+  const word = 'x'.repeat(80);
+  await rule(page).fill(word);
+  await fillCheck(page, { lowest: '1', highest: '5' });
+  await addCase(page, 'Positive', word);
+  await cell(page, 'Test data', 1).fill(word);
+  await openAgent(page);
+  const extra = () =>
+    page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    );
+  expect(await extra()).toBeLessThanOrEqual(0);
+  await draftRow(page).click();
+  await expect(field(page, 'Highest allowed')).toBeVisible();
+  expect(await extra()).toBeLessThanOrEqual(0);
+  if (!isPhone(page)) return;
+  const box = page.getByRole('table', { name: 'Test cases' }).locator('..');
+  const sizes = await box.evaluate((element) => {
+    element.scrollLeft = 1000;
+    return {
+      hides: element.scrollWidth > element.clientWidth,
+      scrolled: element.scrollLeft > 0,
+      inside: element.getBoundingClientRect().right <= window.innerWidth,
+    };
+  });
+  expect(sizes).toEqual({ hides: true, scrolled: true, inside: true });
+  expect(await extra()).toBeLessThanOrEqual(0);
+});
+
+test('AC-48: a long limit name wraps in the message about a new limit', async ({
+  page,
+}) => {
+  await fillCheck(page, { name: 'x'.repeat(80), highest: '5' });
+  await draftButton(page).click();
+  await cell(page, 'Expected result', 4).fill('refused');
+  await draftRow(page).click();
+  await field(page, 'Highest allowed').fill('6');
+  await draftButton(page).click();
+  await expect(notice(page)).toContainText('may not fit the new limit');
+  const extra = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
+  expect(extra).toBeLessThanOrEqual(0);
+});
+
+test("the browser's back button returns to the list, then leaves", async ({
+  page,
+}) => {
+  await rule(page).fill('Mine');
+  await expectSaved(page, 'Mine');
+  await page.goto('/');
+  await page.goto(TOOL);
+  const item = list(page).getByRole('button', { name: 'Mine' });
+  await item.click();
+  await expect(rule(page)).toBeVisible();
+  if (isPhone(page)) {
+    await page.goBack();
+    await expect(item).toBeFocused();
+    await expect(rule(page)).toBeHidden();
+    // The button on the page goes the same way back, so nothing piles up.
+    await item.click();
+    await showList(page);
+  }
+  await page.goBack();
+  await expect(page).toHaveURL('/');
+});
+
+test('a refresh keeps the set open, and a new visit starts at the list', async ({
+  page,
+}) => {
+  await rule(page).fill('Mine');
+  await expectSaved(page, 'Mine');
+  await page.reload();
+  await expect(rule(page)).toBeVisible();
+  await expect(rule(page)).toHaveValue('Mine');
+  const visit = await page.context().newPage();
+  await visit.goto(TOOL);
+  await expect(list(visit)).toBeVisible();
+  if (isPhone(page)) await expect(rule(visit)).toBeHidden();
+});
 
 // Given no test sets, when I choose "See it with sample test sets", then the tool opens with 12 sample test sets, some "Ready" and some not.
 test.fixme('AC-49: to write', async () => {});

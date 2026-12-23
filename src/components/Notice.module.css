@@ -9,6 +9,7 @@
 }
 
 .message {
+  overflow-wrap: anywhere;
   flex: 1;
   min-width: 0;
   font-weight: 500;
