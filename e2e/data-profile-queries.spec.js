@@ -285,7 +285,9 @@ test('a full table takes no more columns, and says why', async ({ page }) => {
   await paste(page, Array.from({ length: 200 }, (_, i) => `c${i}`).join('\n'));
   const button = page.getByRole('button', { name: 'Add a column' });
   await expect(button).toBeDisabled();
-  await expect(page.getByText('200 columns at most')).toBeVisible();
+  await expect(
+    page.getByText(/^A table has 200 columns at most/),
+  ).toBeVisible();
   await press(page, 'Delete column 200');
   await expect(button).toBeEnabled();
 });
@@ -1483,26 +1485,90 @@ test("a phone's back button leaves the import", async ({ page }) => {
   await expect(list(page)).toBeVisible();
 });
 
-// Given the row is closed, when I open it and choose "Copy instructions", then the clipboard holds the text of `SKILL.md` without its settings block, and a confirmation appears.
-test.fixme('AC-66: to write', async () => {});
+const AGENT_ROW = 'Like this tool? Here are the agentic instructions.';
+const agentText = (page) =>
+  page.getByRole('textbox', { name: 'Agent instructions' });
 
-// Given I have work saved, when I copy the instructions or download the skill, then none of my text is in either.
-test.fixme('AC-67: to write', async () => {});
+async function openAgent(page) {
+  await expect(agentText(page)).toHaveCount(0);
+  await page.getByText(AGENT_ROW).click();
+  await expect(agentText(page)).toBeVisible();
+}
 
-// Given the example inside `SKILL.md`, when it goes through the import code, then it gives one table with no errors, and its checks are the ones the example names.
-test.fixme('AC-68: to write', async () => {});
+test('AC-66, AC-67, AC-72: the copy and the skill hold the same text, and none of mine', async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await titleField(page).fill('My secret title');
+  await add(page, 'secret_column');
+  await openAgent(page);
+  const words = await copied(page, 'Copy instructions');
+  await expect(status(page)).toContainText('Copied.');
+  const { name, text } = await download(page, 'Download skill');
+  expect(name).toBe('plan-data-checks.zip');
+  const file = (
+    await readFile('src/tools/data-profile-queries/SKILL.md', 'utf8')
+  ).replaceAll('\r\n', '\n');
+  expect(text).toContain(file);
+  const [, settings, rest] = file.match(/^(---\n.*?\n---\n\n)(.*)$/s);
+  expect(settings).toContain('name: plan-data-checks');
+  expect(words).toBe(rest);
+  await expect(agentText(page)).toHaveValue(rest);
+  expect(words + text).not.toContain('secret');
+});
 
-// Given the clipboard is blocked by the browser, when I choose "Copy instructions", then a message says so and the text is selected for copying by hand.
-test.fixme('AC-69: to write', async () => {});
+test('AC-68: the instructions pasted into Import give one table', async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await press(page, 'Delete table');
+  await openAgent(page);
+  const words = await copied(page, 'Copy instructions');
+  await press(page, 'Import tables');
+  await pasteText(page, words);
+  await expect(canAdd(page).getByRole('listitem')).toHaveText([
+    'Library loans6 columns. No limit on a number or date',
+  ]);
+  await expect(cannotAdd(page)).toHaveCount(0);
+});
 
-// Given the row is open, when I choose "Download skill", then I get `plan-data-checks.zip`, and unzipping it on Windows and Mac gives `plan-data-checks/SKILL.md`.
-test.fixme('AC-70: to write', async () => {});
+test('AC-69: a blocked copy says so and selects the text', async ({ page }) => {
+  await openAgent(page);
+  await page.evaluate(() => {
+    navigator.clipboard.writeText = () => Promise.reject(new Error('no'));
+  });
+  await press(page, 'Copy instructions');
+  await expect(alert(page)).toContainText('Your browser blocked copying.');
+  await expect(agentText(page)).toBeFocused();
+  const isAllSelected = await agentText(page).evaluate(
+    (box) => box.selectionStart === 0 && box.selectionEnd === box.value.length,
+  );
+  expect(isAllSelected).toBe(true);
+});
 
-// Given a `SKILL.md` whose name is over 64 characters or not lowercase letters, numbers and hyphens, or whose description is empty or over 200 characters, when the tests run, then they fail.
-test.fixme('AC-71: to write', async () => {});
-
-// Given the copied instructions and the downloaded skill, when I compare them, then the only difference is the settings block.
-test.fixme('AC-72: to write', async () => {});
+test('AC-70, AC-71: the zip holds one folder with a skill agents accept', async ({
+  page,
+}) => {
+  await openAgent(page);
+  const [file] = await Promise.all([
+    page.waitForEvent('download'),
+    press(page, 'Download skill'),
+  ]);
+  const bytes = await readFile(await file.path());
+  // The list of files at the end of the zip.
+  const end = bytes.length - 22;
+  expect(bytes.readUInt32LE(end)).toBe(0x06054b50);
+  expect(bytes.readUInt16LE(end + 10)).toBe(1);
+  const entry = bytes.readUInt32LE(end + 16);
+  expect(bytes.toString('utf8', entry + 46, end)).toBe(
+    'plan-data-checks/SKILL.md',
+  );
+  expect(bytes.toString('utf8')).toMatch(
+    /\nname: [a-z0-9-]{1,64}\r?\ndescription: .{1,200}\r?\n---/,
+  );
+});
 
 // Given only a keyboard, when I tab through the editor, then I can reach and use every field and every button, and scroll both SQL boxes.
 test.fixme('AC-73: to write', async () => {});

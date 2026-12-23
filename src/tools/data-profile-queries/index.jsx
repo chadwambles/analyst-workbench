@@ -1,4 +1,5 @@
 import { Fragment, useCallback, useRef, useState } from 'react';
+import AgentInstructions from '../../components/AgentInstructions.jsx';
 import Button from '../../components/Button.jsx';
 import Callout from '../../components/Callout.jsx';
 import CodeBox from '../../components/CodeBox.jsx';
@@ -31,6 +32,7 @@ import {
 } from './exports.js';
 import { tablesFromCsv, tablesFromText } from './import.js';
 import styles from './index.module.css';
+import skill from './SKILL.md?raw';
 import {
   addColumn,
   addImported,
@@ -397,6 +399,15 @@ export default function DataProfileQueries() {
     </Button>
   );
 
+  const instructions = (
+    <AgentInstructions
+      skill={skill}
+      task="plan data checks"
+      item="data checks"
+      onCopied={() => setDone({ id: newId(), message: 'Copied.' })}
+    />
+  );
+
   // The back button on a phone closes the editor, and this with it.
   const importPanel = importing && editorOpen && (
     <ImportPanel
@@ -420,6 +431,7 @@ export default function DataProfileQueries() {
             importPanel || (
               <EmptyState
                 heading="Find out if your data can be trusted"
+                more={instructions}
                 text="List a table's columns and say what is allowed in each. Get SQL that shows what is in the table and counts what is wrong."
               >
                 <Button onClick={handleNew}>Start your first table</Button>
@@ -614,6 +626,7 @@ export default function DataProfileQueries() {
                     Delete table
                   </Button>
                 </div>
+                {instructions}
               </div>
             </Panel>
           )

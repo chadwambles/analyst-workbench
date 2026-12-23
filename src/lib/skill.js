@@ -24,5 +24,11 @@ export function skillProblem(file) {
   if (description.length > 200) {
     return 'The description is over 200 characters.';
   }
+  // Without quotes, agents read a colon as the start of another setting, and
+  // some signs at the start as something else than text.
+  const isQuoted = /^"[^"\\]*"$/.test(description);
+  if (!isQuoted && /:( |$)| #|^[^\p{L}\p{N}]/u.test(description)) {
+    return 'The description needs quotes around it.';
+  }
   return instructions.trim() ? null : 'There are no instructions.';
 }

@@ -22,6 +22,9 @@ test.each([
   ['', 'ok', 'lowercase'],
   ['fine', '', 'description is empty'],
   ['fine', 'x'.repeat(201), 'over 200'],
+  ['fine', 'Checks a table: what is allowed', 'needs quotes'],
+  ['fine', '"Checks" a table', 'needs quotes'],
+  ['fine', 'Checks a table:', 'needs quotes'],
 ])(
   'AC-37: refuses the name %j with the description %j',
   (name, text, reason) => {
@@ -31,6 +34,7 @@ test.each([
 
 test('the limits themselves are accepted, and a missing block is not', () => {
   expect(skillProblem(skill('x'.repeat(64), 'x'.repeat(200)))).toBeNull();
+  expect(skillProblem(skill('fine', '"Checks a table: all"'))).toBeNull();
   expect(skillProblem('# Do it')).not.toBeNull();
   expect(skillProblem(skill('fine', 'ok', ''))).toContain('no instructions');
 });

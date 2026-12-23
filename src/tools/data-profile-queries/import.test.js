@@ -1,8 +1,15 @@
+import skill from './SKILL.md?raw';
 import { describe, expect, test } from 'vitest';
 import { toCsv } from '../../lib/export.js';
 import { csvRows, toMarkdown } from './exports.js';
 import { REQUIRED, tablesFromCsv, tablesFromText } from './import.js';
-import { createTable, CSV_COLUMNS, listChecks, newColumn } from './logic.js';
+import {
+  createTable,
+  CSV_COLUMNS,
+  LIMITS,
+  listChecks,
+  newColumn,
+} from './logic.js';
 
 const tableOf = (title, columns, parts) => ({
   ...createTable('t', 'now'),
@@ -275,5 +282,53 @@ describe('Pasted text', () => {
 
   test('text without a heading has no tables', () => {
     expect(tablesFromText('hello').problem).toContain('No tables were found.');
+  });
+});
+
+test('AC-68: the example in SKILL.md is one table, with the checks it names', () => {
+  const { found } = tablesFromText(skill);
+  expect(found).toMatchObject([
+    {
+      title: 'Library loans',
+      detail: '6 columns.',
+      status: 'No limit on a number or date',
+    },
+  ]);
+  // It is written the way "Copy as Markdown" writes it, with its checks. Only
+  // the marks before an underscore are left out, as agents do.
+  expect(skill.replaceAll('\r\n', '\n')).toContain(
+    toMarkdown(found[0].value).replaceAll('\\_', '_'),
+  );
+});
+
+test('what SKILL.md says about limits and periods is what import does', () => {
+  for (const [part, limit] of [
+    ['name', 128],
+    ['allowed', 500],
+    ['foundIn', 330],
+    ['notChecked', 240],
+  ]) {
+    expect(LIMITS[part]).toBe(limit);
+    expect(skill).toMatch(new RegExp(`\\b${limit}\\b`));
+  }
+  const { found } = tablesFromText(
+    '## A\n\nTable: sales."order items". Database: MySQL.\n\n- **x.** Text. Allowed: Smith Inc., Jones Ltd\\..',
+  );
+  expect(found[0].value.name).toBe('sales."order items"');
+  expect(found[0].value.columns[0].allowed).toBe('Smith Inc., Jones Ltd.');
+});
+
+test('what SKILL.md says about marks and no name is what import reads', () => {
+  const { found } = tablesFromText(
+    '## A\n\nTable: (no name yet). Database: MySQL.\n\n- **(no name yet).** Text. Optional. Not checked because: See table\\: loans.\n- **"unit price".** Number. Optional. Allowed: from 0.',
+  );
+  expect(found).toHaveLength(1);
+  expect(found[0].value).toMatchObject({
+    name: '',
+    database: 'mysql',
+    columns: [
+      { name: '', notChecked: 'See table: loans' },
+      { name: '"unit price"', allowed: 'from 0' },
+    ],
   });
 });
