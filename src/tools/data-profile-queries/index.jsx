@@ -10,6 +10,7 @@ import ImportPanel from '../../components/ImportPanel.jsx';
 import ItemList from '../../components/ItemList.jsx';
 import Notice from '../../components/Notice.jsx';
 import Panel from '../../components/Panel.jsx';
+import SampleNote from '../../components/SampleNote.jsx';
 import SaveNotice from '../../components/SaveNotice.jsx';
 import TitleField from '../../components/TitleField.jsx';
 import Toast from '../../components/Toast.jsx';
@@ -72,11 +73,13 @@ const TOOL_ID = 'data-profile-queries';
 const TOOL_NAME = 'Data profile queries';
 const HOME = '/tools/data-profile-queries';
 const GUIDE = `${HOME}/guide`;
+const SAMPLE = `${HOME}/sample`;
 const now = () => new Date().toISOString();
 
-export default function DataProfileQueries() {
-  const work = useSavedWork(TOOL_ID, {
-    empty: EMPTY,
+// saveAs and samples are only for the page with sample tables.
+export default function DataProfileQueries({ saveAs = TOOL_ID, samples }) {
+  const work = useSavedWork(saveAs, {
+    empty: samples ?? EMPTY,
     isValid: isSavedWork,
     isSame: isSameWork,
   });
@@ -234,6 +237,13 @@ export default function DataProfileQueries() {
     openEditor();
   }
 
+  function handleBringBack(event) {
+    // The pressed button is about to go.
+    event.currentTarget.closest('main').focus({ preventScroll: true });
+    setUndoable(null);
+    work.update(() => samples);
+  }
+
   function handleImport() {
     clearFocusTargets();
     setImporting(true);
@@ -353,8 +363,9 @@ export default function DataProfileQueries() {
     />
   );
 
-  const notice = (work.problem || ask) && (
+  const notice = (samples || work.problem || ask) && (
     <>
+      {samples && <SampleNote items="tables" own={HOME} />}
       {work.problem && (
         <SaveNotice
           toolId={TOOL_ID}
@@ -438,6 +449,19 @@ export default function DataProfileQueries() {
                 text="List a table's columns and say what is allowed in each. Get SQL that shows what is in the table and counts what is wrong."
               >
                 <Button onClick={handleNew}>Start your first table</Button>
+                {samples ? (
+                  <Button variant="quiet" onClick={handleBringBack}>
+                    Bring back the sample tables
+                  </Button>
+                ) : (
+                  <Button
+                    variant="quiet"
+                    to={SAMPLE}
+                    onClick={() => window.scrollTo(0, 0)}
+                  >
+                    See it with sample tables
+                  </Button>
+                )}
                 {importButton}
                 {restoreButton}
               </EmptyState>

@@ -70,6 +70,24 @@ export const pageMeta = [
       'Try the traceability matrix with 12 sample matrices already in it. Change anything you like. Nothing is uploaded.',
   },
   {
+    path: '/tools/data-profile-queries',
+    title: titled('Data profile queries'),
+    description:
+      "List a table's columns and what is allowed in each, and get SQL that counts what is wrong. No account, nothing uploaded.",
+  },
+  {
+    path: '/tools/data-profile-queries/guide',
+    title: titled('Why every column needs a rule that can fail'),
+    description:
+      'A two-minute read on saying what would be wrong in a table, so that a query can find it before a report does.',
+  },
+  {
+    path: '/tools/data-profile-queries/sample',
+    title: titled('Data profile queries with sample tables'),
+    description:
+      'Try data profile queries with 12 sample tables already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
     path: '/guides',
     title: titled('Guides'),
     description: 'Short reads on doing analyst work well. Two minutes each.',

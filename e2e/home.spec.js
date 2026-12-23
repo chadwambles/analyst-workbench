@@ -19,17 +19,17 @@ test('home page says what the site is and that work stays private', async ({
   ).toBeVisible();
   await expect(
     main.getByText(
-      'Three tools are ready to use: the user story writer, the test case generator and the traceability matrix.',
+      'Four tools are ready to use: the user story writer, the test case generator, the traceability matrix and data profile queries.',
     ),
   ).toBeVisible();
 });
 
-test('home page shows all nine tools, six coming soon', async ({ page }) => {
+test('home page shows all nine tools, five coming soon', async ({ page }) => {
   await page.goto('/');
   await expect(toolGrid(page).getByRole('listitem')).toHaveText(
     tools.map(
       ({ name, description }, i) =>
-        name + description + (i < 3 ? '' : 'Coming soon'),
+        name + description + (i < 4 ? '' : 'Coming soon'),
     ),
   );
 });
@@ -43,13 +43,15 @@ test('the ready tools open from the home page, by keyboard too', async ({
     'User story writer',
     'Test case generator',
     'Traceability matrix',
+    'Data profile queries',
   ]);
   await links.first().focus();
   await page.keyboard.press('Tab');
   await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
   await expect(links.last()).toBeFocused();
   await page.keyboard.press('Enter');
-  await expect(page).toHaveURL('/tools/traceability-matrix');
+  await expect(page).toHaveURL('/tools/data-profile-queries');
 });
 
 test('tapping the story writer description opens it', async ({ page }) => {

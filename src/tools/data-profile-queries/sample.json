@@ -1,0 +1,724 @@
+{
+  "tables": [
+    {
+      "id": "sample-1",
+      "title": "Gym class bookings",
+      "name": "bookings.class_bookings",
+      "database": "postgresql",
+      "columns": [
+        {
+          "id": "sample-1-c1",
+          "name": "booking_id",
+          "type": "number",
+          "needed": "key",
+          "allowed": "",
+          "foundIn": "",
+          "notChecked": ""
+        },
+        {
+          "id": "sample-1-c2",
+          "name": "member_id",
+          "type": "number",
+          "needed": "required",
+          "allowed": "",
+          "foundIn": "bookings.members.id",
+          "notChecked": ""
+        },
+        {
+          "id": "sample-1-c3",
+          "name": "class_id",
+          "type": "number",
+          "needed": "required",
+          "allowed": "",
+          "foundIn": "bookings.classes.id",
+          "notChecked": ""
+        },
+        {
+          "id": "sample-1-c4",
+          "name": "booked_at",
+          "type": "datetime",
+          "needed": "required",
+          "allowed": "2024-01-01 to today",
+          "foundIn": "",
+          "notChecked": ""
+        },
+        {
+          "id": "sample-1-c5",
+          "name": "status",
+          "type": "text",
+          "needed": "required",
+          "allowed": "booked, waiting, attended, missed, canceled",
+          "foundIn": "",
+          "notChecked": ""
+        },
+        {
+          "id": "sample-1-c6",
+          "name": "places",
+          "type": "number",
+          "needed": "required",
+          "allowed": "1 to 4",
+          "foundIn": "",
+          "notChecked": ""
+        },
+        {
+          "id": "sample-1-c7",
+          "name": "canceled_at",
+          "type": "datetime",
+          "needed": "optional",
+          "allowed": "2024-01-01 to today",
+          "foundIn": "",
+          "notChecked": ""
+        },
+        {
+          "id": "sample-1-c8",
+          "name": "is_trial",
+          "type": "yesno",
+          "needed": "required",
+          "allowed": "",
+          "foundIn": "",
+          "notChecked": ""
+        },
+        {
+          "id": "sample-1-c9",
+          "name": "booked_from",
+          "type": "text",
+          "needed": "required",
+          "allowed": "app, website, front desk",
+          "foundIn": "",
+          "notChecked": ""
+        },
+        {
+          "id": "sample-1-c10",
+          "name": "note",
+          "type": "text",
+          "needed": "optional",
+          "allowed": "",
+          "foundIn": "",
+          "notChecked": "Trainers type anything here"
+        }
+      ],
+      "updatedAt": "2026-12-01T09:00:00.000Z"
+    },
+    {
+      "id": "sample-2",
+      "title": "Library loans",
+      "name": "library.loans",
+      "database": "postgresql",
+      "columns": [
+        {
+          "id": "sample-2-c1",
+          "name": "loan_id",
+          "type": "number",
+          "needed": "key",
+          "allowed": "",
+          "foundIn": "",
+          "notChecked": ""
+        },
+        {
+          "id": "sample-2-c2",
+          "name": "member_id",
+          "type": "number",
+          "needed": "required",
+          "allowed": "",
+          "foundIn": "library.members.id",
+          "notChecked": ""
+        },
+        {
+          "id": "sample-2-c3",
+          "name": "loaned_on",
+          "type": "date",
+          "needed": "required",
+          "allowed": "2015-01-01 to today",
+          "foundIn": "",
+          "notChecked": ""
+        },
+        {
+          "id": "sample-2-c4",
+          "name": "returned_on",
+          "type": "date",
+          "needed": "optional",
+          "allowed": "2015-01-01 to today",
+          "foundIn": "",
+          "notChecked": ""
+        },
+        {
+          "id": "sample-2-c5",
+          "name": "status",
+          "type": "text",
+          "needed": "required",
+          "allowed": "open, returned, lost",
+          "foundIn": "",
+          "notChecked": ""
+        },
+        {
+          "id": "sample-2-c6",
+          "name": "late_fee",
+          "type": "number",
+          "needed": "optional",
+          "allowed": "",
+          "foundIn": "",
+          "notChecked": ""
+        },
+        {
+          "id": "sample-2-c7",
+          "name": "desk",
+          "type": "text",
+          "needed": "optional",
+          "allowed": "",
+          "foundIn": "",
+          "notChecked": ""
+        }
+      ],
+      "updatedAt": "2026-11-30T09:00:00.000Z"
+    },
+    {
+      "id": "sample-3",
+      "title": "Bakery order lines",
+      "name": "Shop.OrderLines",
+      "database": "sqlserver",
+      "columns": [
+        {
+          "id": "sample-3-c1",
+          "name": "OrderId",
+          "type": "number",
+          "needed": "key",
+          "allowed": "",
+          "foundIn": "Shop.Orders.Id",
+          "notChecked": ""
+        },
+        {
+          "id": "sample-3-c2",
+          "name": "LineNumber",
+          "type": "number",
+          "needed": "key",
+          "allowed": "1 to 50",
+          "foundIn": "",
+          "notChecked": ""
+        },
+        {
+          "id": "sample-3-c3",
+          "name": "ProductCode",
+          "type": "text",
+          "needed": "required",
+          "allowed": "",
+          "foundIn": "Shop.Products.Code",
+          "notChecked": ""
+        },
+        {
+          "id": "sample-3-c4",
+          "name": "Quantity",
+          "type": "number",
+          "needed": "required",
+          "allowed": "1 to 200",
+          "foundIn": "",
+          "notChecked": ""
+        },
+        {
+          "id": "sample-3-c5",
+          "name": "UnitPrice",
+          "type": "number",
+          "needed": "required",
+          "allowed": "0.10 to 500",
+          "foundIn": "",
+          "notChecked": ""
+        },
+        {
+          "id": "sample-3-c6",
+          "name": "IcingText",
+          "type": "text",
+          "needed": "optional",
+          "allowed": "",
+          "foundIn": "",
+          "notChecked": "Customers choose the words"
+        }
+      ],
+      "updatedAt": "2026-11-29T09:00:00.000Z"
+    },
+    {
+      "id": "sample-4",
+      "title": "Parking permits",
+      "name": "parking.permits",
+      "database": "mysql",
+      "columns": [
+        {
+          "id": "sample-4-c1",
+          "name": "permit_number",
+          "type": "text",
+          "needed": "optional",
+          "allowed": "",
+          "foundIn": "",
+          "notChecked": ""
+        },
+        {
+          "id": "sample-4-c2",
+          "name": "plate",
+          "type": "text",
+          "needed": "required",
+          "allowed": "",
+          "foundIn": "",
+          "notChecked": ""
+        },
+        {
+          "id": "sample-4-c3",
+          "name": "zone",
+          "type": "text",
+          "needed": "required",
+          "allowed": "A, B, C, Visitor",
+          "foundIn": "",
+          "notChecked": ""
+        },
+        {
+          "id": "sample-4-c4",
+          "name": "valid_from",
+          "type": "date",
+          "needed": "required",
+          "allowed": "from 2020-01-01",
+          "foundIn": "",
+          "notChecked": ""
+        },
+        {
+          "id": "sample-4-c5",
+          "name": "valid_to",
+          "type": "date",
+          "needed": "required",
+          "allowed": "from 2020-01-01",
+          "foundIn": "",
+          "notChecked": ""
+        }
+      ],
+      "updatedAt": "2026-11-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-5",
+      "title": "Clinic appointments",
+      "name": "Clinic.Appointments",
+      "database": "sqlserver",
+      "columns": [
+        {
+          "id": "sample-5-c1",
+          "name": "AppointmentId",
+          "type": "number",
+          "needed": "key",
+          "allowed": "",
+          "foundIn": "",
+          "notChecked": ""
+        },
+        {
+          "id": "sample-5-c2",
+          "name": "PatientId",
+          "type": "number",
+          "needed": "required",
+          "allowed": "",
+          "foundIn": "Clinic.Patients.Id",
+          "notChecked": ""
+        },
+        {
+          "id": "sample-5-c3",
+          "name": "StartsAt",
+          "type": "datetime",
+          "needed": "required",
+          "allowed": "from 2022-01-01",
+          "foundIn": "",
+          "notChecked": ""
+        },
+        {
+          "id": "sample-5-c4",
+          "name": "Minutes",
+          "type": "number",
+          "needed": "required",
+          "allowed": "60 to 10",
+          "foundIn": "",
+          "notChecked": ""
+        },
+        {
+          "id": "sample-5-c5",
+          "name": "Outcome",
+          "type": "text",
+          "needed": "optional",
+          "allowed": "seen, no show, moved",
+          "foundIn": "",
+          "notChecked": ""
+        }
+      ],
+      "updatedAt": "2026-11-27T09:00:00.000Z"
+    },
+    {
+      "id": "sample-6",
+      "title": "Employees",
+      "name": "hr.employees",
+      "database": "postgresql",
+      "columns": [
+        {
+          "id": "sample-6-c1",
+          "name": "employee_id",
+          "type": "number",
+          "needed": "key",
+          "allowed": "",
+          "foundIn": "",
+          "notChecked": ""
+        },
+        {
+          "id": "sample-6-c2",
+          "name": "manager_id",
+          "type": "number",
+          "needed": "optional",
+          "allowed": "",
+          "foundIn": "hr.employees.employee_id",
+          "notChecked": ""
+        },
+        {
+          "id": "sample-6-c3",
+          "name": "email",
+          "type": "text",
+          "needed": "required",
+          "allowed": "",
+          "foundIn": "",
+          "notChecked": ""
+        },
+        {
+          "id": "sample-6-c4",
+          "name": "started_on",
+          "type": "date",
+          "needed": "required",
+          "allowed": "1990-01-01 to today",
+          "foundIn": "",
+          "notChecked": ""
+        },
+        {
+          "id": "sample-6-c5",
+          "name": "hours_per_week",
+          "type": "number",
+          "needed": "required",
+          "allowed": "1 to 40",
+          "foundIn": "",
+          "notChecked": ""
+        },
+        {
+          "id": "sample-6-c6",
+          "name": "team",
+          "type": "text",
+          "needed": "required",
+          "allowed": "",
+          "foundIn": "hr.teams.name",
+          "notChecked": ""
+        },
+        {
+          "id": "sample-6-c7",
+          "name": "photo",
+          "type": "other",
+          "needed": "optional",
+          "allowed": "",
+          "foundIn": "",
+          "notChecked": "A picture has no rule to break"
+        }
+      ],
+      "updatedAt": "2026-11-26T09:00:00.000Z"
+    },
+    {
+      "id": "sample-7",
+      "title": "Meter readings",
+      "name": "",
+      "database": "mysql",
+      "columns": [
+        {
+          "id": "sample-7-c1",
+          "name": "meter_id",
+          "type": "number",
+          "needed": "key",
+          "allowed": "",
+          "foundIn": "meters.id",
+          "notChecked": ""
+        },
+        {
+          "id": "sample-7-c2",
+          "name": "read_on",
+          "type": "date",
+          "needed": "key",
+          "allowed": "2018-01-01 to today",
+          "foundIn": "",
+          "notChecked": ""
+        },
+        {
+          "id": "sample-7-c3",
+          "name": "reading",
+          "type": "number",
+          "needed": "required",
+          "allowed": "from 0",
+          "foundIn": "",
+          "notChecked": ""
+        }
+      ],
+      "updatedAt": "2026-11-25T09:00:00.000Z"
+    },
+    {
+      "id": "sample-8",
+      "title": "Course sign-ups",
+      "name": "school.sign_ups",
+      "database": "mysql",
+      "columns": [
+        {
+          "id": "sample-8-c1",
+          "name": "student_id",
+          "type": "number",
+          "needed": "key",
+          "allowed": "",
+          "foundIn": "school.students.id",
+          "notChecked": ""
+        },
+        {
+          "id": "sample-8-c2",
+          "name": "course_code",
+          "type": "text",
+          "needed": "key",
+          "allowed": "",
+          "foundIn": "school.courses.code",
+          "notChecked": ""
+        },
+        {
+          "id": "sample-8-c3",
+          "name": "signed_up_on",
+          "type": "date",
+          "needed": "required",
+          "allowed": "2023-09-01 to today",
+          "foundIn": "",
+          "notChecked": ""
+        },
+        {
+          "id": "sample-8-c4",
+          "name": "grade",
+          "type": "number",
+          "needed": "optional",
+          "allowed": "0 to 100",
+          "foundIn": "",
+          "notChecked": ""
+        },
+        {
+          "id": "sample-8-c5",
+          "name": "paid",
+          "type": "yesno",
+          "needed": "required",
+          "allowed": "",
+          "foundIn": "",
+          "notChecked": ""
+        },
+        {
+          "id": "sample-8-c6",
+          "name": "comment",
+          "type": "text",
+          "needed": "optional",
+          "allowed": "",
+          "foundIn": "",
+          "notChecked": ""
+        }
+      ],
+      "updatedAt": "2026-11-24T09:00:00.000Z"
+    },
+    {
+      "id": "sample-9",
+      "title": "Warehouse stock",
+      "name": "stock.levels",
+      "database": "postgresql",
+      "columns": [
+        {
+          "id": "sample-9-c1",
+          "name": "warehouse",
+          "type": "text",
+          "needed": "key",
+          "allowed": "North, South, \"Port, east side\"",
+          "foundIn": "",
+          "notChecked": ""
+        },
+        {
+          "id": "sample-9-c2",
+          "name": "item_code",
+          "type": "text",
+          "needed": "key",
+          "allowed": "",
+          "foundIn": "stock.items.code",
+          "notChecked": ""
+        },
+        {
+          "id": "sample-9-c3",
+          "name": "amount",
+          "type": "number",
+          "needed": "required",
+          "allowed": "from 0",
+          "foundIn": "",
+          "notChecked": ""
+        },
+        {
+          "id": "sample-9-c4",
+          "name": "",
+          "type": "number",
+          "needed": "optional",
+          "allowed": "",
+          "foundIn": "",
+          "notChecked": ""
+        },
+        {
+          "id": "sample-9-c5",
+          "name": "counted_on",
+          "type": "date",
+          "needed": "required",
+          "allowed": "2025-01-01 to today",
+          "foundIn": "",
+          "notChecked": ""
+        }
+      ],
+      "updatedAt": "2026-11-23T09:00:00.000Z"
+    },
+    {
+      "id": "sample-10",
+      "title": "Museum tickets",
+      "name": "Museum.Tickets",
+      "database": "sqlserver",
+      "columns": [],
+      "updatedAt": "2026-11-22T09:00:00.000Z"
+    },
+    {
+      "id": "sample-11",
+      "title": "Delivery routes",
+      "name": "delivery.routes",
+      "database": "mysql",
+      "columns": [
+        {
+          "id": "sample-11-c1",
+          "name": "route_id",
+          "type": "number",
+          "needed": "key",
+          "allowed": "",
+          "foundIn": "",
+          "notChecked": ""
+        },
+        {
+          "id": "sample-11-c2",
+          "name": "driver_id",
+          "type": "number",
+          "needed": "required",
+          "allowed": "",
+          "foundIn": "delivery.drivers.id",
+          "notChecked": ""
+        },
+        {
+          "id": "sample-11-c3",
+          "name": "drive_date",
+          "type": "date",
+          "needed": "required",
+          "allowed": "2024-01-01 to today",
+          "foundIn": "",
+          "notChecked": ""
+        },
+        {
+          "id": "sample-11-c4",
+          "name": "distance_km",
+          "type": "number",
+          "needed": "required",
+          "allowed": "0 to 900",
+          "foundIn": "",
+          "notChecked": ""
+        },
+        {
+          "id": "sample-11-c5",
+          "name": "stops",
+          "type": "number",
+          "needed": "required",
+          "allowed": "1 to 60",
+          "foundIn": "",
+          "notChecked": ""
+        },
+        {
+          "id": "sample-11-c6",
+          "name": "vehicle",
+          "type": "text",
+          "needed": "required",
+          "allowed": "van, truck, bike",
+          "foundIn": "",
+          "notChecked": ""
+        },
+        {
+          "id": "sample-11-c7",
+          "name": "returned",
+          "type": "yesno",
+          "needed": "required",
+          "allowed": "",
+          "foundIn": "",
+          "notChecked": ""
+        }
+      ],
+      "updatedAt": "2026-11-21T09:00:00.000Z"
+    },
+    {
+      "id": "sample-12",
+      "title": "Customer survey answers",
+      "name": "survey.answers",
+      "database": "postgresql",
+      "columns": [
+        {
+          "id": "sample-12-c1",
+          "name": "answer_id",
+          "type": "number",
+          "needed": "key",
+          "allowed": "",
+          "foundIn": "",
+          "notChecked": ""
+        },
+        {
+          "id": "sample-12-c2",
+          "name": "customer_id",
+          "type": "number",
+          "needed": "optional",
+          "allowed": "",
+          "foundIn": "sales.customers.id",
+          "notChecked": ""
+        },
+        {
+          "id": "sample-12-c3",
+          "name": "score",
+          "type": "number",
+          "needed": "required",
+          "allowed": "0 to 10",
+          "foundIn": "",
+          "notChecked": ""
+        },
+        {
+          "id": "sample-12-c4",
+          "name": "channel",
+          "type": "text",
+          "needed": "required",
+          "allowed": "email, phone, shop",
+          "foundIn": "",
+          "notChecked": ""
+        },
+        {
+          "id": "sample-12-c5",
+          "name": "answered_at",
+          "type": "datetime",
+          "needed": "required",
+          "allowed": "2025-01-01 to today",
+          "foundIn": "",
+          "notChecked": ""
+        },
+        {
+          "id": "sample-12-c6",
+          "name": "wants_reply",
+          "type": "yesno",
+          "needed": "required",
+          "allowed": "",
+          "foundIn": "",
+          "notChecked": ""
+        },
+        {
+          "id": "sample-12-c7",
+          "name": "remark",
+          "type": "text",
+          "needed": "optional",
+          "allowed": "",
+          "foundIn": "",
+          "notChecked": "Customers write what they like"
+        }
+      ],
+      "updatedAt": "2026-11-20T09:00:00.000Z"
+    }
+  ],
+  "selectedId": null
+}

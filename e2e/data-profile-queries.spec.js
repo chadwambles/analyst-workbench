@@ -3,8 +3,7 @@ import { PGlite } from '@electric-sql/pglite';
 import { expect, test } from '@playwright/test';
 import { expectTabOrder, GREEN, headerStops, readFocus } from './keyboard.js';
 
-// Every criterion in specs/data-profile-queries.md. When you write one, change
-// test.fixme to test and put what it checks after the number.
+// Every criterion in specs/data-profile-queries.md has a test here.
 
 const TOOL = '/tools/data-profile-queries';
 const isPhone = (page) => page.viewportSize().width < 700;
@@ -1702,6 +1701,7 @@ test('the first screen says what the tool does, and Tab reaches all of it', asyn
     'Download the saved file',
     'Start again',
     'Start your first table',
+    'See it with sample tables',
     'Import tables',
     'Restore backup',
     AGENT_ROW,
@@ -1836,11 +1836,101 @@ test('the agent instructions are used by keyboard', async ({ page }) => {
   }
 });
 
-// Given no tables, when I choose "See it with sample tables", then the tool opens with 12 sample tables, some "Ready" and some not.
-test.fixme('AC-75: to write', async () => {});
+const NOTE = 'These are sample tables. Change anything you like.';
+const SAMPLE_KEY = 'aw:data-profile-queries-sample:v1';
+const savedSamples = (page) =>
+  page.evaluate((key) => localStorage.getItem(key), SAMPLE_KEY);
 
-// Given I have tables of my own, when I change or delete a sample, then my own tables are unchanged.
-test.fixme('AC-76: to write', async () => {});
+test('AC-75: the first screen opens the tool with 12 sample tables', async ({
+  page,
+}) => {
+  await press(page, 'Delete table');
+  await expect(undo(page)).toBeVisible();
+  await page.waitForTimeout(200); // Nobody presses the next key sooner.
+  await page.getByRole('link', { name: 'See it with sample tables' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(`${TOOL}/sample`);
+  await expect(page.getByText(NOTE)).toBeVisible();
+  await expect(items(page)).toHaveCount(12);
+  const words = await items(page).allTextContents();
+  const ready = words.filter((text) => text.endsWith('Ready')).length;
+  expect(ready).toBeGreaterThan(0);
+  expect(ready).toBeLessThan(12);
+  expect(await extraWidth(page)).toBeLessThanOrEqual(0);
+});
 
-// Given the page with samples is open, when I choose "Go to your own tables", then I see my own tables as I left them.
-test.fixme('AC-77: to write', async () => {});
+test('AC-76, AC-77: samples leave my own tables alone, and I can go back to them', async ({
+  page,
+}) => {
+  await titleField(page).fill('My own');
+  await add(page, 'mine');
+  await expectSaved(page, '"mine"');
+  const mine = await savedText(page);
+  await page.goto(`${TOOL}/sample`);
+  await items(page).first().click();
+  await titleField(page).fill('Changed sample');
+  await expect.poll(() => savedSamples(page)).toContain('Changed sample');
+  await press(page, 'Delete table');
+  await expect(items(page)).toHaveCount(11);
+  expect(await savedText(page)).toBe(mine);
+
+  await page.getByRole('link', { name: 'Go to your own tables' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(TOOL);
+  await expect(page.getByText(NOTE)).toHaveCount(0);
+  await expect(list(page)).toBeVisible();
+  expect(await titles(page)).toEqual(['My own']);
+  await items(page).click();
+  await expect(cell(page, 'Column', 1)).toHaveValue('mine');
+  expect(await savedText(page)).toBe(mine);
+});
+
+test('the samples can all be brought back', async ({ page }) => {
+  const sample = JSON.parse(
+    await readFile('src/tools/data-profile-queries/sample.json', 'utf8'),
+  );
+  const one = { tables: sample.tables.slice(0, 1), selectedId: null };
+  await page.evaluate(
+    ([key, text]) => localStorage.setItem(key, text),
+    [SAMPLE_KEY, JSON.stringify(one)],
+  );
+  await page.goto(`${TOOL}/sample`);
+  await items(page).click();
+  await press(page, 'Delete table');
+  await press(page, 'Bring back the sample tables');
+  await expect(items(page)).toHaveCount(12);
+  await expect(undo(page)).toHaveCount(0);
+  await expect(page.getByRole('main')).toBeFocused();
+});
+
+test('writing, exporting, importing and restoring sends nothing to outside hosts', async ({
+  page,
+  context,
+  baseURL,
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  const hosts = new Set();
+  context.on('request', (request) => {
+    const { protocol, host } = new URL(request.url());
+    if (protocol.startsWith('http')) hosts.add(host);
+  });
+  for (const address of [`${TOOL}/guide`, `${TOOL}/sample`]) {
+    await page.goto(address, { waitUntil: 'networkidle' });
+  }
+  await items(page).first().click();
+  await copied(page, 'Copy as Markdown');
+  await copied(page, 'Copy checks query');
+  await download(page, 'Download SQL');
+  const csv = await download(page, 'Download CSV');
+  await openImport(page);
+  await chooseCsv(page, csv.text);
+  await press(page, 'Add 12 tables');
+  await expect(titleField(page)).toBeVisible();
+  await showList(page);
+  const { text } = await download(page, 'Download backup');
+  await restoreFile(page, text);
+  await press(page, 'Replace my tables');
+  await expect(status(page)).toContainText('Backup restored.');
+  await page.waitForLoadState('networkidle');
+  expect([...hosts]).toEqual([new URL(baseURL).host]);
+});

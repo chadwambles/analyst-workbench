@@ -24,7 +24,7 @@ export const tools = [
     id: 'data-profile-queries',
     name: 'Data profile queries',
     description: 'List your columns and get quality checks written as SQL',
-    available: false,
+    available: true,
   },
   {
     id: 'prioritization-scorer',

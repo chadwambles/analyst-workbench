@@ -32,6 +32,7 @@ import {
   updateColumn,
   updateTable,
 } from './logic.js';
+import sample from './sample.json';
 
 const NOW = '2026-12-22T10:00:00.000Z';
 const column = (name, parts) =>
@@ -427,4 +428,16 @@ describe('R13. Saved work', () => {
     const table = tableOf([KEY], { database: 'oracle' });
     expect(isSavedWork({ ...good, tables: [table] })).toBe(false);
   });
+});
+
+test('AC-75: the samples are saved work, and show every status', () => {
+  expect(isSavedWork(sample)).toBe(true);
+  expect(sample.tables).toHaveLength(12);
+  expect(new Set(sample.tables.map(tableStatus))).toEqual(
+    new Set(Object.values(STATUS)),
+  );
+  // R14. Every database too, and one that is long.
+  expect(new Set(sample.tables.map(({ database }) => database)).size).toBe(3);
+  const sizes = sample.tables.map(({ columns }) => columns.length);
+  expect(Math.max(...sizes)).toBeGreaterThanOrEqual(10);
 });

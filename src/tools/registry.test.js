@@ -18,11 +18,12 @@ test('every tool has a name and a one-line description', () => {
   }
 });
 
-test('the first three tools are available', () => {
+test('the first four tools are available', () => {
   const available = tools.filter((tool) => tool.available);
   expect(available.map(toolPath)).toEqual([
     '/tools/user-story-writer',
     '/tools/test-case-generator',
     '/tools/traceability-matrix',
+    '/tools/data-profile-queries',
   ]);
 });

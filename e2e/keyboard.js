@@ -77,5 +77,6 @@ export function headerStops(page) {
     'User story writer',
     'Test case generator',
     'Traceability matrix',
+    'Data profile queries',
   ];
 }

@@ -16,6 +16,9 @@ const toolPages = {
   'traceability-matrix': lazy(
     () => import('../tools/traceability-matrix/index.jsx'),
   ),
+  'data-profile-queries': lazy(
+    () => import('../tools/data-profile-queries/index.jsx'),
+  ),
 };
 
 const StoryGuide = lazy(() => import('../tools/user-story-writer/Guide.jsx'));
@@ -38,6 +41,14 @@ const MatrixSample = lazy(
   () => import('../tools/traceability-matrix/Sample.jsx'),
 );
 
+const DataProfileGuide = lazy(
+  () => import('../tools/data-profile-queries/Guide.jsx'),
+);
+// Data profile queries, opened with sample tables in it.
+const DataProfileSample = lazy(
+  () => import('../tools/data-profile-queries/Sample.jsx'),
+);
+
 const GuidesPage = lazy(() => import('./GuidesPage.jsx'));
 const TemplatesPage = lazy(() => import('./TemplatesPage.jsx'));
 
@@ -51,14 +62,6 @@ const ComponentsPage = import.meta.env.SHOW_TEST_PAGES
 
 const LayoutPage = import.meta.env.SHOW_TEST_PAGES
   ? lazy(() => import('./LayoutPage.jsx'))
-  : null;
-
-// Until it is shown to visitors, this tool is only in previews.
-const DataProfile = import.meta.env.SHOW_TEST_PAGES
-  ? lazy(() => import('../tools/data-profile-queries/index.jsx'))
-  : null;
-const DataProfileGuide = import.meta.env.SHOW_TEST_PAGES
-  ? lazy(() => import('../tools/data-profile-queries/Guide.jsx'))
   : null;
 
 function ToolPage({ tool }) {
@@ -107,18 +110,14 @@ export default function App() {
             path="/tools/traceability-matrix/sample"
             element={<MatrixSample />}
           />
-          {DataProfile && (
-            <Route
-              path="/tools/data-profile-queries"
-              element={<DataProfile />}
-            />
-          )}
-          {DataProfileGuide && (
-            <Route
-              path="/tools/data-profile-queries/guide"
-              element={<DataProfileGuide />}
-            />
-          )}
+          <Route
+            path="/tools/data-profile-queries/guide"
+            element={<DataProfileGuide />}
+          />
+          <Route
+            path="/tools/data-profile-queries/sample"
+            element={<DataProfileSample />}
+          />
           {LayoutPage && <Route path="/layout" element={<LayoutPage />} />}
           <Route path="*" element={<NotFoundPage />} />
         </Route>
