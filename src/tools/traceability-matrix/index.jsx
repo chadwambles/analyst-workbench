@@ -5,6 +5,7 @@ import CountBar from '../../components/CountBar.jsx';
 import EmptyState from '../../components/EmptyState.jsx';
 import ItemList from '../../components/ItemList.jsx';
 import Panel from '../../components/Panel.jsx';
+import SaveNotice from '../../components/SaveNotice.jsx';
 import TitleField from '../../components/TitleField.jsx';
 import Toast from '../../components/Toast.jsx';
 import Workspace from '../../components/Workspace.jsx';
@@ -17,8 +18,10 @@ import {
   addRow,
   addSeveral,
   changeReference,
+  copyMatrix,
   countLabels,
   createMatrix,
+  deleteMatrix,
   deleteRows,
   EMPTY,
   isSameWork,
@@ -28,6 +31,7 @@ import {
   nextStep,
   pickRows,
   renameMatrix,
+  restoreMatrix,
   restoreRow,
   selectMatrix,
   STATUS,
@@ -54,14 +58,15 @@ export default function TraceabilityMatrix({ saveAs = TOOL_ID, samples }) {
   const { data } = work;
   // Under 700px the editor covers the list, so the screen tracks which shows.
   const { editorOpen, openEditor, closeEditor } = useEditorScreen();
-  // The matrix just made, so its title is ready to change.
+  // The matrix or copy just made, so its title is ready to change.
   const [createdId, setCreatedId] = useState(null);
   // The row just added, so its text is ready to type in.
   const [newRowId, setNewRowId] = useState(null);
 
   // The last delete or paste, while it can be undone:
-  // { id, message, matrixId, held, addedIds }. held is a deleted row, as
-  // { kind, row, index }.
+  // { id, message, matrixId, held, addedIds, before }. held is a deleted row,
+  // as { kind, row, index }. before is the work from before a matrix was
+  // deleted.
   const [undoable, setUndoable] = useState(null);
   const editorRef = useRef(null);
   // What just happened, with nothing to undo: { id, message }.
@@ -78,6 +83,13 @@ export default function TraceabilityMatrix({ saveAs = TOOL_ID, samples }) {
 
   const matrix =
     data.matrices.find(({ id }) => id === data.selectedId) ?? data.matrices[0];
+
+  // Work from another tab may no longer have the matrix of a deleted row, or
+  // may still have a deleted matrix.
+  const canUndo =
+    undoable &&
+    data.matrices.some(({ id }) => id === undoable.matrixId) ===
+      !undoable.before;
 
   // The deleted row of this matrix that can still come back.
   const held =
@@ -174,19 +186,57 @@ export default function TraceabilityMatrix({ saveAs = TOOL_ID, samples }) {
     });
   }
 
+  function handleDeleteMatrix() {
+    const before = data;
+    const { id } = matrix;
+    // The pressed button is about to go. From here, Tab goes to Undo.
+    toastRef.current.focus();
+    work.update((current) => deleteMatrix(current, id));
+    clearFocusTargets();
+    setDone(null);
+    closeEditor();
+    setUndoable({ id: newId(), message: 'Deleted.', matrixId: id, before });
+  }
+
+  function handleDuplicate() {
+    const copy = copyMatrix(matrix, newId, now());
+    work.update((current) => addMatrix(current, copy));
+    clearFocusTargets();
+    setCreatedId(copy.id);
+    openEditor();
+  }
+
+  function handleBringBack(event) {
+    // The pressed button is about to go.
+    event.currentTarget.closest('main').focus({ preventScroll: true });
+    setUndoable(null);
+    work.update(() => samples);
+  }
+
+  // Undo of a paste would now take away what the other tab saved. Undo of a
+  // delete only ever adds, so it can stay.
+  function handleLoadSaved() {
+    work.loadSaved();
+    setUndoable((toast) => (toast?.addedIds ? null : toast));
+  }
+
   function handleUndo() {
-    const { matrixId, held: deleted, addedIds } = undoable;
+    const { matrixId, held: deleted, addedIds, before } = undoable;
     work.update((current) =>
-      selectMatrix(
-        updateMatrix(
-          current,
-          matrixId,
-          (item) =>
-            deleted ? restoreRow(item, deleted) : deleteRows(item, addedIds),
-          now(),
-        ),
-        matrixId,
-      ),
+      before
+        ? restoreMatrix(current, before, matrixId)
+        : selectMatrix(
+            updateMatrix(
+              current,
+              matrixId,
+              (item) =>
+                deleted
+                  ? restoreRow(item, deleted)
+                  : deleteRows(item, addedIds),
+              now(),
+            ),
+            matrixId,
+          ),
     );
     clearFocusTargets();
     // Focus goes to the row that came back.
@@ -200,7 +250,7 @@ export default function TraceabilityMatrix({ saveAs = TOOL_ID, samples }) {
       ref={toastRef}
       toasts={[
         done,
-        undoable && {
+        canUndo && {
           id: undoable.id,
           message: undoable.message,
           action: 'Undo',
@@ -211,19 +261,36 @@ export default function TraceabilityMatrix({ saveAs = TOOL_ID, samples }) {
     />
   );
 
+  const notice = work.problem && (
+    <SaveNotice
+      toolId={TOOL_ID}
+      items="matrices"
+      work={{ ...work, loadSaved: handleLoadSaved }}
+    />
+  );
+
   if (!matrix) {
     return (
-      <Workspace
-        title={TOOL_NAME}
-        editor={
-          <EmptyState
-            heading="Show that everything asked for is built and tested"
-            text="List your requirements, stories and tests, and link them. See what is missing, and what nobody asked for."
-          >
-            <Button onClick={handleNew}>Start your first matrix</Button>
-          </EmptyState>
-        }
-      />
+      <>
+        <Workspace
+          title={TOOL_NAME}
+          notice={notice}
+          editor={
+            <EmptyState
+              heading="Show that everything asked for is built and tested"
+              text="List your requirements, stories and tests, and link them. See what is missing, and what nobody asked for."
+            >
+              <Button onClick={handleNew}>Start your first matrix</Button>
+              {samples && (
+                <Button variant="quiet" onClick={handleBringBack}>
+                  Bring back the sample matrices
+                </Button>
+              )}
+            </EmptyState>
+          }
+        />
+        {toast}
+      </>
     );
   }
 
@@ -234,6 +301,7 @@ export default function TraceabilityMatrix({ saveAs = TOOL_ID, samples }) {
     <>
       <Workspace
         title={TOOL_NAME}
+        notice={notice}
         itemsLabel="Your matrices"
         backLabel="Back to your matrices"
         editorOpen={editorOpen}
@@ -299,6 +367,14 @@ export default function TraceabilityMatrix({ saveAs = TOOL_ID, samples }) {
                   />
                 )}
               </Fragment>
+              <div className={styles.actions}>
+                <Button variant="quiet" onClick={handleDuplicate}>
+                  Duplicate matrix
+                </Button>
+                <Button variant="quiet" onClick={handleDeleteMatrix}>
+                  Delete matrix
+                </Button>
+              </div>
             </div>
           </Panel>
         }

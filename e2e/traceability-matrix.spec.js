@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 
 // Every criterion in specs/traceability-matrix.md. When you write one, change test.fixme to
@@ -473,23 +474,325 @@ test('AC-28: a story with two problems is one gap', async ({ page }) => {
   await expect(counts(page).last()).toHaveText('1 gap');
 });
 
-// Given I have typed in all three lists, when I refresh the page after one second, then all of it is still there and the same matrix is selected.
-test.fixme('AC-29: to write', async () => {});
+const KEY = 'aw:traceability-matrix:v1';
+const SAMPLE_KEY = 'aw:traceability-matrix-sample:v1';
+const savedText = (page, key = KEY) =>
+  page.evaluate((name) => localStorage.getItem(name), key);
+const expectSaved = (page, text, key) =>
+  expect.poll(() => savedText(page, key)).toContain(text);
+const titles = (page) =>
+  list(page)
+    .getByRole('button')
+    .evaluateAll((items) => items.map((item) => item.firstChild.textContent));
 
-// Given saving is blocked by the browser, when I make a change, then a message says the work could not be saved and what is on screen is not lost.
-test.fixme('AC-30: to write', async () => {});
+async function newMatrix(page, title) {
+  await showList(page);
+  await press(page, 'New matrix');
+  await titleField(page).fill(title);
+  await titleField(page).press('Enter');
+}
 
-// Given a matrix, when I delete it and choose Undo within 8 seconds, then it returns in its original position with all its rows.
-test.fixme('AC-31: to write', async () => {});
+async function openMatrix(page, title) {
+  await showList(page);
+  await list(page).getByRole('button', { name: title }).click();
+}
 
-// Given a requirement with a story, when I delete it, then the story's link is named as a gap, and Undo within 8 seconds brings the requirement back and the gap is gone.
-test.fixme('AC-32: to write', async () => {});
+test('AC-29: a refresh keeps all three lists and the open matrix', async ({
+  page,
+}) => {
+  await titleField(page).fill('Mine');
+  await add(page, 'requirement', 'one', 'Later');
+  await add(page, 'story', 'two', 'R1');
+  await add(page, 'test', 'three', 'S1');
+  const before = await rowsOf(page);
+  await newMatrix(page, 'Second');
+  await openMatrix(page, 'Mine');
+  await page.waitForTimeout(1000);
+  await page.reload();
+  await expect(titleField(page)).toHaveValue('Mine');
+  expect(await rowsOf(page)).toEqual(before);
+  await expect(cell(page, 'Left out because, requirement 1')).toHaveValue(
+    'Later',
+  );
+  await expect(cell(page, 'Checks, test 1')).toHaveValue('S1');
+  await showList(page);
+  expect(await titles(page)).toEqual(['Second', 'Mine']);
+  await expect(alert(page)).toHaveCount(0);
+});
 
-// Given I have just deleted R3, when I add a requirement, then it is R4, and Undo still brings R3 back.
-test.fixme('AC-33: to write', async () => {});
+test('leaving the page at once loses nothing', async ({ page }) => {
+  await add(page, 'requirement', 'Half typed');
+  await page.reload();
+  await expect(cell(page, 'Requirement, requirement 1')).toHaveValue(
+    'Half typed',
+  );
+});
 
-// Given S1 links to R1 and I have just deleted S1, when I change R1 to "REQ-014" and choose Undo, then S1 comes back linked to "REQ-014".
-test.fixme('AC-34: to write', async () => {});
+for (const [name, words] of [
+  ['SecurityError', 'blocking storage'],
+  ['QuotaExceededError', 'storage is full'],
+]) {
+  test(`AC-30: a failed save says so and keeps the work: ${name}`, async ({
+    page,
+  }) => {
+    await page.evaluate((error) => {
+      const { setItem } = Storage.prototype;
+      window.repair = () => {
+        Storage.prototype.setItem = setItem;
+      };
+      Storage.prototype.setItem = () => {
+        throw new DOMException('Refused', error);
+      };
+    }, name);
+    await add(page, 'requirement', 'Kept on screen');
+    await expect(alert(page)).toContainText('Your work could not be saved.');
+    await expect(alert(page)).toContainText(words);
+    await expect(cell(page, 'Requirement, requirement 1')).toHaveValue(
+      'Kept on screen',
+    );
+    await page.evaluate(() => window.repair());
+    await press(page, 'Try again');
+    await expect(alert(page)).toHaveCount(0);
+    await expectSaved(page, 'Kept on screen');
+  });
+}
+
+for (const [name, bad] of [
+  ['broken text', '{"matrices":[{"ti'],
+  ['the wrong shape', '{"matrices":[{"id":"a"}],"selectedId":null}'],
+]) {
+  test(`unreadable work is kept until "Start again": ${name}`, async ({
+    page,
+  }) => {
+    await expectSaved(page, 'Untitled matrix');
+    await page.evaluate(
+      ([key, text]) => localStorage.setItem(key, text),
+      [KEY, bad],
+    );
+    await page.reload();
+    await expect(alert(page)).toHaveText(
+      'Your saved matrices could not be read. They have not been changed.',
+    );
+    await press(page, 'Start your first matrix');
+    await titleField(page).fill('someone new');
+    await page.waitForTimeout(600);
+    expect(await savedText(page)).toBe(bad);
+    const [file] = await Promise.all([
+      page.waitForEvent('download'),
+      press(page, 'Download the saved file'),
+    ]);
+    expect(await readFile(await file.path(), 'utf8')).toBe(bad);
+    await press(page, 'Start again');
+    await expectSaved(page, 'someone new');
+  });
+}
+
+test('two tabs: either version can be kept, and a paste is then kept too', async ({
+  page,
+}) => {
+  await titleField(page).fill('first tab');
+  await expectSaved(page, 'first tab');
+  const other = await page.context().newPage();
+  await other.goto(TOOL);
+  if (isPhone(other)) await list(other).getByRole('button').click();
+  await titleField(other).fill('second tab');
+  await expectSaved(other, 'second tab');
+  await expect(alert(page)).toHaveText(
+    'Your matrices were changed in another tab.',
+  );
+  await paste(page, 'requirements', 'not saved');
+  await expect(undo(page)).toBeVisible();
+  await page.waitForTimeout(600);
+  expect(await savedText(page)).toContain('second tab');
+  await press(page, 'Load the newer matrices');
+  await expect(titleField(page)).toHaveValue('second tab');
+  await expect(undo(page)).toHaveCount(0);
+  await titleField(page).fill('third');
+  await expectSaved(page, 'third');
+  await press(other, 'Keep what is here');
+  await expectSaved(other, 'second tab');
+});
+
+test('loading the newer work keeps the Undo of a delete that still fits', async ({
+  page,
+}) => {
+  await titleField(page).fill('First');
+  await add(page, 'requirement', 'one');
+  await expectSaved(page, 'one');
+  const other = await page.context().newPage();
+  const change = async (title) => {
+    await other.goto(TOOL);
+    // A refresh on a phone keeps the matrix open.
+    await expect(
+      list(other).or(titleField(other)).filter({ visible: true }).first(),
+    ).toBeVisible();
+    if (await list(other).isVisible()) {
+      await list(other).getByRole('button').click();
+    }
+    if (title) await titleField(other).fill(title);
+    else await press(other, 'Delete matrix');
+    await expectSaved(other, title ?? '"matrices":[]');
+  };
+  await press(page, 'Delete requirement 1');
+  await expect.poll(() => savedText(page)).not.toContain('one');
+  await change('Newer');
+  await press(page, 'Load the newer matrices');
+  await expect(titleField(page)).toHaveValue('Newer');
+  await undo(page).click();
+  await expect(cell(page, 'Requirement, requirement 1')).toHaveValue('one');
+  await expectSaved(page, 'one');
+
+  await press(page, 'Delete requirement 1');
+  await expect.poll(() => savedText(page)).not.toContain('one');
+  await change();
+  await press(page, 'Load the newer matrices');
+  await expect(
+    page.getByRole('button', { name: 'Start your first matrix' }),
+  ).toBeVisible();
+  await expect(undo(page)).toHaveCount(0);
+});
+
+test('AC-31: a deleted matrix comes back in its place with its rows', async ({
+  page,
+}) => {
+  await titleField(page).fill('Bottom');
+  await newMatrix(page, 'Middle');
+  await add(page, 'requirement', 'one');
+  await add(page, 'story', 'two', 'R1');
+  const before = await rowsOf(page);
+  await newMatrix(page, 'Top');
+  await openMatrix(page, 'Middle');
+  await press(page, 'Delete matrix');
+  await expect(status(page)).toContainText('Deleted.');
+  await expect(list(page)).toBeVisible();
+  expect(await titles(page)).toEqual(['Top', 'Bottom']);
+  await undo(page).click();
+  await expect(titleField(page)).toHaveValue('Middle');
+  expect(await rowsOf(page)).toEqual(before);
+  await showList(page);
+  expect(await titles(page)).toEqual(['Top', 'Middle', 'Bottom']);
+});
+
+test('the only matrix is deleted and brought back by keyboard', async ({
+  page,
+}) => {
+  await titleField(page).fill('Only one');
+  await page.getByRole('button', { name: 'Delete matrix' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(
+    page.getByRole('button', { name: 'Start your first matrix' }),
+  ).toBeVisible();
+  await page.waitForTimeout(200); // Nobody presses the next key sooner.
+  await page.keyboard.press('Tab');
+  await expect(undo(page)).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(titleField(page)).toHaveValue('Only one');
+});
+
+test('an open paste box does not take the focus after a delete', async ({
+  page,
+}) => {
+  await titleField(page).fill('Below');
+  await press(page, 'Add several stories at once');
+  await newMatrix(page, 'Above');
+  await press(page, 'Delete matrix');
+  await expect(status(page)).toContainText('Deleted.');
+  await page.waitForTimeout(200); // Long enough for a box to take it.
+  await expect(page.locator('[data-paste]:focus')).toHaveCount(0);
+  await page.keyboard.press('Control+z');
+  await expect(titleField(page)).toHaveValue('Above');
+});
+
+test('AC-32: a deleted requirement leaves a gap until Undo', async ({
+  page,
+}) => {
+  await add(page, 'requirement', 'one');
+  await add(page, 'story', 'one', 'R1');
+  await add(page, 'test', 'one', 'S1');
+  await press(page, 'Delete requirement 1');
+  await expect(matrixRows(page)).toContainText(
+    'S1 points to R1, which is not in this matrix',
+  );
+  await undo(page).click();
+  expect(await rowsOf(page)).toEqual([['R1 one', 'S1', 'T1', 'None']]);
+  await expect(cell(page, 'Requirement, requirement 1')).toBeFocused();
+});
+
+test('AC-33: a row added after a delete leaves its number free', async ({
+  page,
+}) => {
+  for (const text of ['one', 'two', 'three']) {
+    await add(page, 'requirement', text);
+  }
+  await press(page, 'Delete requirement 3');
+  await add(page, 'requirement', 'four');
+  expect(await references(page, 'Requirements')).toEqual(['R1', 'R2', 'R4']);
+  await undo(page).click();
+  expect(await references(page, 'Requirements')).toEqual([
+    'R1',
+    'R2',
+    'R3',
+    'R4',
+  ]);
+  expect(await values(page, 'Requirements', 'Requirement')).toEqual([
+    'one',
+    'two',
+    'three',
+    'four',
+  ]);
+});
+
+test('AC-34: a deleted story follows a changed reference', async ({ page }) => {
+  await add(page, 'requirement', 'one');
+  await add(page, 'story', 'one', 'R1');
+  await press(page, 'Delete story 1');
+  await changeReference(page, 'requirement 1', 'REQ-014');
+  await undo(page).click();
+  await expect(cell(page, 'For requirement, story 1')).toHaveValue('REQ-014');
+});
+
+test('a copy has the same rows and can be changed on its own', async ({
+  page,
+}) => {
+  await titleField(page).fill('First');
+  await add(page, 'requirement', 'one');
+  await press(page, 'Duplicate matrix');
+  await expect(titleField(page)).toHaveValue('Copy of First');
+  await cell(page, 'Requirement, requirement 1').fill('changed');
+  await showList(page);
+  expect(await titles(page)).toEqual(['Copy of First', 'First']);
+  await list(page).getByRole('button').last().click();
+  await expect(cell(page, 'Requirement, requirement 1')).toHaveValue('one');
+});
+
+test('samples are saved apart, and can all be brought back', async ({
+  page,
+}) => {
+  await titleField(page).fill('My own');
+  await expectSaved(page, 'My own');
+  const mine = await savedText(page);
+  const sample = JSON.parse(
+    await readFile('src/tools/traceability-matrix/sample.json', 'utf8'),
+  );
+  const one = { matrices: sample.matrices.slice(0, 1), selectedId: null };
+  await page.evaluate(
+    ([key, text]) => localStorage.setItem(key, text),
+    [SAMPLE_KEY, JSON.stringify(one)],
+  );
+  await page.goto(`${TOOL}/sample`);
+  await list(page).getByRole('button').click();
+  await press(page, 'Delete matrix');
+  await press(page, 'Bring back the sample matrices');
+  await expect(list(page).getByRole('button')).toHaveCount(12);
+  await expect(undo(page)).toHaveCount(0);
+  await expect(page.getByRole('main')).toBeFocused();
+  await list(page).getByRole('button', { name: 'Library loans' }).click();
+  await titleField(page).fill('Kept after a refresh');
+  await expectSaved(page, 'Kept after a refresh', SAMPLE_KEY);
+  await page.reload();
+  await expect(titleField(page)).toHaveValue('Kept after a refresh');
+  expect(await savedText(page)).toBe(mine);
+});
 
 // Given a matrix, when I choose "Copy as Markdown", then the clipboard holds the title, a line for each row and the matrix table, and a confirmation appears.
 test.fixme('AC-35: to write', async () => {});

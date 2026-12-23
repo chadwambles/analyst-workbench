@@ -546,6 +546,40 @@ export function countLabels(matrix) {
   ];
 }
 
+// R2. makeId gives a new id each time it is called.
+export const copyMatrix = (matrix, makeId, now) => ({
+  ...changeRows(matrix, (row) => ({ ...row, id: makeId() })),
+  id: makeId(),
+  title: cutTitle(`Copy of ${matrix.title}`),
+  updatedAt: now,
+});
+
+// The next matrix down is selected, or the one above if it was the last.
+export function deleteMatrix(data, id) {
+  const index = data.matrices.findIndex((matrix) => matrix.id === id);
+  if (index === -1) return data;
+  const matrices = data.matrices.filter((matrix) => matrix.id !== id);
+  const neighbor = matrices[Math.min(index, matrices.length - 1)];
+  return { matrices, selectedId: neighbor?.id ?? null };
+}
+
+// R9. before is the work just before the matrix was deleted. New matrices go
+// on top, so the place is counted from the end.
+export function restoreMatrix(data, before, id) {
+  if (data.matrices.some((matrix) => matrix.id === id)) return data;
+  const index = before.matrices.findIndex((matrix) => matrix.id === id);
+  const below = before.matrices.length - 1 - index;
+  const place = Math.max(0, data.matrices.length - below);
+  return {
+    matrices: [
+      ...data.matrices.slice(0, place),
+      before.matrices[index],
+      ...data.matrices.slice(place),
+    ],
+    selectedId: id,
+  };
+}
+
 const allText = (item, keys) =>
   keys.every((key) => typeof item?.[key] === 'string');
 

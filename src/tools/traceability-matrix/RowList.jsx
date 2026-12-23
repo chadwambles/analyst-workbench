@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import Button from '../../components/Button.jsx';
 import ChecksTable from '../../components/ChecksTable.jsx';
 import AddSeveral from './AddSeveral.jsx';
@@ -42,13 +42,19 @@ export default function RowList({
 }) {
   const isOpen = pasted !== undefined;
   const listRef = useRef(null);
+  // Whether the box was just opened here. One that is still open from before
+  // must not take the focus.
+  const [opened, setOpened] = useState(false);
   const pasteButton = useRef(null);
   const { heading, label, prompt, extra } = WORDS[kind];
 
   // Pressing it again goes back to the box, so what is in it stays.
   function openPaste() {
     if (isOpen) listRef.current.querySelector('[data-paste]').focus();
-    else onPaste('');
+    else {
+      setOpened(true);
+      onPaste('');
+    }
   }
 
   function closePaste() {
@@ -100,6 +106,7 @@ export default function RowList({
         <AddSeveral
           items={heading.toLowerCase()}
           text={pasted}
+          takeFocus={opened}
           onChange={onPaste}
           columns={`reference, ${kind}, ${extra.label.toLowerCase()}`}
           onAdd={(text) => {

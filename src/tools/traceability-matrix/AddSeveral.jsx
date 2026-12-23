@@ -9,6 +9,7 @@ export default function AddSeveral({
   items,
   columns,
   text,
+  takeFocus,
   onChange,
   onAdd,
   onCancel,
@@ -31,7 +32,7 @@ export default function AddSeveral({
         className={styles.text}
         rows={5}
         data-paste
-        autoFocus
+        autoFocus={takeFocus}
         value={text}
         onChange={(event) => onChange(event.target.value)}
       />

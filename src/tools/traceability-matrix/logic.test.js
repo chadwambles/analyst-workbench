@@ -5,9 +5,11 @@ import {
   addRow,
   addSeveral,
   changeReference,
+  copyMatrix,
   countLabels,
   createMatrix,
   CSV_COLUMNS,
+  deleteMatrix,
   deleteRows,
   EMPTY,
   isSameWork,
@@ -18,6 +20,7 @@ import {
   nextStep,
   readLinks,
   renameMatrix,
+  restoreMatrix,
   restoreRow,
   selectMatrix,
   STATUS,
@@ -543,8 +546,38 @@ describe('R7. The callout', () => {
     expect(nextStep(rest).fieldId).toBe('id-S1-text');
   });
 });
-test.todo('R2. A duplicate is "Copy of" its title');
+test('R2. A duplicate is "Copy of" its title, with ids of its own', () => {
+  let count = 0;
+  const copy = copyMatrix(
+    { ...READY, title: 'x'.repeat(80) },
+    () => `new-${(count += 1)}`,
+    'later',
+  );
+  expect(copy.title).toBe(`Copy of ${'x'.repeat(72)}`);
+  expect(count).toBe(4);
+  expect(matrixStatus(copy)).toBe('Ready');
+  expect(isSavedWork({ matrices: [READY, copy], selectedId: null })).toBe(true);
+});
 describe('R9. Deleting', () => {
+  test('a matrix comes back in its place, also after a new one', () => {
+    const [a, b, c, d] = ['a', 'b', 'c', 'd'].map((id) =>
+      createMatrix(id, 'now'),
+    );
+    const before = { matrices: [a, b, c], selectedId: 'b' };
+    const after = deleteMatrix(before, 'b');
+    expect(after).toEqual({ matrices: [a, c], selectedId: 'c' });
+    expect(restoreMatrix(after, before, 'b')).toEqual(before);
+    expect(restoreMatrix(addMatrix(after, d), before, 'b')).toEqual({
+      matrices: [d, a, b, c],
+      selectedId: 'b',
+    });
+    expect(deleteMatrix(before, 'c').selectedId).toBe('b');
+    expect(deleteMatrix({ matrices: [a], selectedId: 'a' }, 'a')).toEqual(
+      EMPTY,
+    );
+    expect(deleteMatrix(before, 'gone')).toBe(before);
+  });
+
   const held = {
     kind: 'requirement',
     row: make(['R2']).requirements[0],
