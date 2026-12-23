@@ -7,6 +7,7 @@ import EmptyState from '../../components/EmptyState.jsx';
 import ItemList from '../../components/ItemList.jsx';
 import Notice from '../../components/Notice.jsx';
 import Panel from '../../components/Panel.jsx';
+import SaveNotice from '../../components/SaveNotice.jsx';
 import TitleField from '../../components/TitleField.jsx';
 import Toast from '../../components/Toast.jsx';
 import Workspace from '../../components/Workspace.jsx';
@@ -23,9 +24,11 @@ import {
   canWriteSql,
   changeDatabase,
   changeName,
+  copyTable,
   countLabels,
   createTable,
   deleteColumns,
+  deleteTable,
   EMPTY,
   isSameWork,
   isSavedWork,
@@ -34,6 +37,7 @@ import {
   pickColumns,
   renameTable,
   restoreColumn,
+  restoreTable,
   selectTable,
   STATUS,
   tableStatus,
@@ -63,10 +67,13 @@ export default function DataProfileQueries() {
   const [createdId, setCreatedId] = useState(null);
   // The column just added, so its name is ready to type in.
   const [newColumnId, setNewColumnId] = useState(null);
+  // R3. The database used last, for when the last table is deleted.
+  const [lastDatabase, setLastDatabase] = useState(undefined);
 
   // The last delete or paste, while it can be undone:
-  // { id, message, tableId, held, addedIds, before }. held is a deleted column,
-  // as { column, index }. before is the name from before a paste that gave one.
+  // { id, message, tableId, held, addedIds, before, deletedFrom }. held is a
+  // deleted column, as { column, index }. before is the name from before a paste
+  // that gave one. deletedFrom is the work from before a table was deleted.
   const [undoable, setUndoable] = useState(null);
   const toastRef = useRef(null);
   // What just happened, with nothing to undo: { id, message }.
@@ -86,9 +93,12 @@ export default function DataProfileQueries() {
   const table =
     data.tables.find(({ id }) => id === data.selectedId) ?? data.tables[0];
 
-  // Work from another tab may no longer have the table of a deleted column.
+  // Work from another tab may no longer have the table of a deleted column, or
+  // may still have a deleted table.
   const canUndo =
-    undoable && data.tables.some(({ id }) => id === undoable.tableId);
+    undoable &&
+    data.tables.some(({ id }) => id === undoable.tableId) ===
+      !undoable.deletedFrom;
 
   function clearFocusTargets() {
     setCreatedId(null);
@@ -96,7 +106,11 @@ export default function DataProfileQueries() {
   }
 
   function handleNew() {
-    const created = createTable(newId(), now(), table?.database);
+    const created = createTable(
+      newId(),
+      now(),
+      table?.database ?? lastDatabase,
+    );
     work.update((current) => addTable(current, created));
     clearFocusTargets();
     setCreatedId(created.id);
@@ -166,12 +180,46 @@ export default function DataProfileQueries() {
     });
   }
 
+  function handleDeleteTable() {
+    const { id } = table;
+    // The pressed button is about to go. From here, Tab goes to Undo.
+    toastRef.current.focus();
+    work.update((current) => deleteTable(current, id));
+    setLastDatabase(table.database);
+    clearFocusTargets();
+    setDone(null);
+    closeEditor();
+    setUndoable({
+      id: newId(),
+      message: 'Deleted.',
+      tableId: id,
+      deletedFrom: data,
+    });
+  }
+
+  function handleDuplicate() {
+    const copy = copyTable(table, newId, now());
+    work.update((current) => addTable(current, copy));
+    clearFocusTargets();
+    setCreatedId(copy.id);
+    openEditor();
+  }
+
+  // Undo of a paste would now take away what the other tab saved. Undo of a
+  // delete only ever adds, so it can stay.
+  function handleLoadSaved() {
+    work.loadSaved();
+    setUndoable((toast) => (toast?.addedIds ? null : toast));
+  }
+
   function handleUndo() {
-    const { tableId, held, addedIds, before } = undoable;
+    const { tableId, held, addedIds, before, deletedFrom } = undoable;
     const undo = (item) =>
       held ? restoreColumn(item, held) : undoSeveral(item, before, addedIds);
     work.update((current) =>
-      selectTable(updateTable(current, tableId, undo, now()), tableId),
+      deletedFrom
+        ? restoreTable(current, deletedFrom, tableId)
+        : selectTable(updateTable(current, tableId, undo, now()), tableId),
     );
     clearFocusTargets();
     // Focus goes to the column that came back.
@@ -193,28 +241,58 @@ export default function DataProfileQueries() {
     setDone({ id: newId(), message: 'Copied.' });
   }
 
-  const notice = ask && (
-    <Notice key={ask.id} takeFocus message={ask.message}>
-      <Button variant="white" onClick={() => setAsk(null)}>
-        Close
-      </Button>
-    </Notice>
+  const toast = (
+    <Toast
+      ref={toastRef}
+      toasts={[
+        done,
+        canUndo && {
+          id: undoable.id,
+          message: undoable.message,
+          action: 'Undo',
+          onAction: handleUndo,
+        },
+      ].filter(Boolean)}
+      onClose={closeToast}
+    />
+  );
+
+  const notice = (work.problem || ask) && (
+    <>
+      {work.problem && (
+        <SaveNotice
+          toolId={TOOL_ID}
+          items="tables"
+          work={{ ...work, loadSaved: handleLoadSaved }}
+        />
+      )}
+      {ask && (
+        <Notice key={ask.id} takeFocus message={ask.message}>
+          <Button variant="white" onClick={() => setAsk(null)}>
+            Close
+          </Button>
+        </Notice>
+      )}
+    </>
   );
 
   if (!table) {
     return (
-      <Workspace
-        title={TOOL_NAME}
-        notice={notice}
-        editor={
-          <EmptyState
-            heading="Find out if your data can be trusted"
-            text="List a table's columns and say what is allowed in each. Get SQL that shows what is in the table and counts what is wrong."
-          >
-            <Button onClick={handleNew}>Start your first table</Button>
-          </EmptyState>
-        }
-      />
+      <>
+        <Workspace
+          title={TOOL_NAME}
+          notice={notice}
+          editor={
+            <EmptyState
+              heading="Find out if your data can be trusted"
+              text="List a table's columns and say what is allowed in each. Get SQL that shows what is in the table and counts what is wrong."
+            >
+              <Button onClick={handleNew}>Start your first table</Button>
+            </EmptyState>
+          }
+        />
+        {toast}
+      </>
     );
   }
 
@@ -328,23 +406,19 @@ export default function DataProfileQueries() {
                   />
                 </section>
               </Fragment>
+              <div className={styles.actions}>
+                <Button variant="quiet" onClick={handleDuplicate}>
+                  Duplicate table
+                </Button>
+                <Button variant="quiet" onClick={handleDeleteTable}>
+                  Delete table
+                </Button>
+              </div>
             </div>
           </Panel>
         }
       />
-      <Toast
-        ref={toastRef}
-        toasts={[
-          done,
-          canUndo && {
-            id: undoable.id,
-            message: undoable.message,
-            action: 'Undo',
-            onAction: handleUndo,
-          },
-        ].filter(Boolean)}
-        onClose={closeToast}
-      />
+      {toast}
     </>
   );
 }

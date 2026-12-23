@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { PGlite } from '@electric-sql/pglite';
 import { expect, test } from '@playwright/test';
 
@@ -772,14 +773,234 @@ test('a blocked copy says so, and closes', async ({ page }) => {
   await expect(alert(page)).toHaveCount(0);
 });
 
-// Given I have typed columns and rules, when I refresh the page after one second, then all of it is still there and the same table is selected.
-test.fixme('AC-43: to write', async () => {});
+const SAVED = 'aw:data-profile-queries:v1';
+const savedText = (page) =>
+  page.evaluate((key) => localStorage.getItem(key), SAVED);
+const expectSaved = (page, words) =>
+  expect.poll(() => savedText(page)).toContain(words);
+const titles = (page) =>
+  items(page).evaluateAll((all) =>
+    all.map((item) => item.firstElementChild.textContent),
+  );
 
-// Given saving is blocked by the browser, when I make a change, then a message says the work could not be saved and what is on screen is not lost.
-test.fixme('AC-44: to write', async () => {});
+async function newTable(page, title) {
+  await showListOnPhone(page);
+  await press(page, 'New table');
+  await titleField(page).fill(title);
+  await titleField(page).press('Enter');
+}
 
-// Given a table, when I delete it and choose Undo within 8 seconds, then it returns in its original position with everything in it.
-test.fixme('AC-45: to write', async () => {});
+// The list, also when it may already be there.
+async function showListOnPhone(page) {
+  if (isPhone(page) && !(await list(page).isVisible())) await showList(page);
+}
+
+async function openTable(page, title) {
+  await showListOnPhone(page);
+  await items(page).filter({ hasText: title }).first().click();
+  await expect(titleField(page)).toHaveValue(title);
+}
+
+const FULL = {
+  Type: 'Number',
+  Needed: 'Required',
+  'Allowed values': '0 to 9',
+  'Found in': 'a.b',
+  'Not checked because': 'Old',
+};
+
+test('AC-43: a refresh keeps the work and the open table', async ({ page }) => {
+  await titleField(page).fill('Mine');
+  await nameField(page).fill('sales.orders');
+  await choose(page, 'Database', 'SQL Server');
+  await add(page, 'total', FULL);
+  const before = await columns(page);
+  await newTable(page, 'Second');
+  await openTable(page, 'Mine');
+  await page.waitForTimeout(1000);
+  await page.reload();
+  await expect(titleField(page)).toHaveValue('Mine');
+  await expect(nameField(page)).toHaveValue('sales.orders');
+  await expect(page.getByRole('combobox', { name: 'Database' })).toHaveValue(
+    'sqlserver',
+  );
+  expect(await columns(page)).toEqual(before);
+  await showList(page);
+  expect(await titles(page)).toEqual(['Second', 'Mine']);
+  await expect(alert(page)).toHaveCount(0);
+});
+
+test('leaving the page at once loses nothing', async ({ page }) => {
+  await add(page, 'half_typed');
+  await page.reload();
+  await expect(cell(page, 'Column', 1)).toHaveValue('half_typed');
+});
+
+test('AC-44: a failed save says so and keeps the work', async ({ page }) => {
+  await page.evaluate(() => {
+    const { setItem } = Storage.prototype;
+    window.repair = () => {
+      Storage.prototype.setItem = setItem;
+    };
+    Storage.prototype.setItem = () => {
+      throw new DOMException('Refused', 'SecurityError');
+    };
+  });
+  await add(page, 'kept_on_screen');
+  await expect(alert(page)).toContainText('Your work could not be saved.');
+  await expect(cell(page, 'Column', 1)).toHaveValue('kept_on_screen');
+  await page.evaluate(() => window.repair());
+  await press(page, 'Try again');
+  await expect(alert(page)).toHaveCount(0);
+  await expectSaved(page, 'kept_on_screen');
+});
+
+test('unreadable work is kept until "Start again"', async ({ page }) => {
+  await expectSaved(page, 'Untitled table');
+  const bad = '{"tables":[{"id":"a"}],"selectedId":null}';
+  await page.evaluate(
+    ([key, text]) => localStorage.setItem(key, text),
+    [SAVED, bad],
+  );
+  await page.reload();
+  await expect(alert(page)).toHaveText(
+    'Your saved tables could not be read. They have not been changed.',
+  );
+  await press(page, 'Start your first table');
+  await titleField(page).fill('someone new');
+  await page.waitForTimeout(600);
+  expect(await savedText(page)).toBe(bad);
+  const [file] = await Promise.all([
+    page.waitForEvent('download'),
+    press(page, 'Download the saved file'),
+  ]);
+  expect(await readFile(await file.path(), 'utf8')).toBe(bad);
+  await press(page, 'Start again');
+  await expectSaved(page, 'someone new');
+});
+
+test('two tabs: either version can be kept', async ({ page }) => {
+  await titleField(page).fill('first tab');
+  await expectSaved(page, 'first tab');
+  const other = await page.context().newPage();
+  await other.goto(TOOL);
+  if (isPhone(other)) await items(other).click();
+  await titleField(other).fill('second tab');
+  await expectSaved(other, 'second tab');
+  await expect(alert(page)).toHaveText(
+    'Your tables were changed in another tab.',
+  );
+  await paste(page, 'not_saved');
+  await expect(undo(page)).toBeVisible();
+  await page.waitForTimeout(600);
+  expect(await savedText(page)).toContain('second tab');
+  await press(page, 'Load the newer tables');
+  await expect(titleField(page)).toHaveValue('second tab');
+  await expect(undo(page)).toHaveCount(0);
+  await titleField(page).fill('third');
+  await expectSaved(page, 'third');
+  await press(other, 'Keep what is here');
+  await expectSaved(other, 'second tab');
+});
+
+test('AC-45: a deleted table comes back in its place with its columns', async ({
+  page,
+}) => {
+  await titleField(page).fill('Bottom');
+  await newTable(page, 'Middle');
+  await add(page, 'total', FULL);
+  const before = await columns(page);
+  await newTable(page, 'Top');
+  await openTable(page, 'Middle');
+  await press(page, 'Delete table');
+  await expect(status(page)).toContainText('Deleted.');
+  await expect(list(page)).toBeVisible();
+  expect(await titles(page)).toEqual(['Top', 'Bottom']);
+  await undo(page).click();
+  await expect(titleField(page)).toHaveValue('Middle');
+  expect(await columns(page)).toEqual(before);
+  await showList(page);
+  expect(await titles(page)).toEqual(['Top', 'Middle', 'Bottom']);
+});
+
+test('the only table is deleted and brought back by keyboard', async ({
+  page,
+}) => {
+  await titleField(page).fill('Only one');
+  await page.getByRole('button', { name: 'Delete table' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(
+    page.getByRole('button', { name: 'Start your first table' }),
+  ).toBeVisible();
+  await page.waitForTimeout(200); // Nobody presses the next key sooner.
+  await page.keyboard.press('Tab');
+  await expect(undo(page)).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(titleField(page)).toHaveValue('Only one');
+});
+
+test('after the last table is deleted, a new one keeps its database', async ({
+  page,
+}) => {
+  await choose(page, 'Database', 'MySQL');
+  await press(page, 'Delete table');
+  await press(page, 'Start your first table');
+  await expect(page.getByRole('combobox', { name: 'Database' })).toHaveValue(
+    'mysql',
+  );
+});
+
+test('an open paste box does not take the focus after a delete', async ({
+  page,
+}) => {
+  await titleField(page).fill('Below');
+  await press(page, 'Add several at once');
+  await newTable(page, 'Above');
+  await press(page, 'Delete table');
+  await expect(status(page)).toContainText('Deleted.');
+  await page.waitForTimeout(200); // Long enough for a box to take it.
+  await expect(page.locator('[data-paste]:focus')).toHaveCount(0);
+});
+
+test('loading the newer work keeps the Undo of a deleted table', async ({
+  page,
+}) => {
+  await titleField(page).fill('Bottom');
+  await newTable(page, 'Top');
+  await expectSaved(page, 'Top');
+  const other = await page.context().newPage();
+  await other.goto(TOOL);
+  await expect(
+    list(other).or(titleField(other)).filter({ visible: true }).first(),
+  ).toBeVisible();
+  await press(page, 'Delete table');
+  await expect.poll(() => savedText(page)).not.toContain('Top');
+  await press(other, 'Load the newer tables');
+  await openTable(other, 'Bottom');
+  await titleField(other).fill('Newer');
+  await expectSaved(other, 'Newer');
+  await press(page, 'Load the newer tables');
+  await expect(list(page).or(titleField(page)).first()).toBeAttached();
+  await undo(page).click();
+  await expect(titleField(page)).toHaveValue('Top');
+  await showList(page);
+  await expect.poll(() => titles(page)).toEqual(['Top', 'Newer']);
+});
+
+test('a copy has the same columns and can be changed on its own', async ({
+  page,
+}) => {
+  await titleField(page).fill('First');
+  await add(page, 'one');
+  await press(page, 'Duplicate table');
+  await expect(titleField(page)).toHaveValue('Copy of First');
+  await expect(titleField(page)).toBeFocused();
+  await cell(page, 'Column', 1).fill('changed');
+  await showList(page);
+  expect(await titles(page)).toEqual(['Copy of First', 'First']);
+  await items(page).last().click();
+  await expect(cell(page, 'Column', 1)).toHaveValue('one');
+});
 
 // Given a table, when I choose "Copy overview query", "Copy checks query" or "Copy query" beside a check, then the clipboard holds that query and a confirmation appears.
 test.fixme('AC-46: to write', async () => {});
