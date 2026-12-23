@@ -1,16 +1,99 @@
-import { test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
-// Every criterion in specs/data-profile-queries.md. When you write one, change test.fixme to
-// test and put what it checks after the number.
+// Every criterion in specs/data-profile-queries.md. When you write one, change
+// test.fixme to test and put what it checks after the number.
 
-// Given no tables, when I choose "Start your first table", then a new table is created, selected and open in the editor.
-test.fixme('AC-1: to write', async () => {});
+const TOOL = '/tools/data-profile-queries';
+const isPhone = (page) => page.viewportSize().width < 700;
+const list = (page) => page.getByRole('list', { name: 'Your tables' });
+const items = (page) => list(page).getByRole('button');
+const field = (page, name) => page.getByRole('textbox', { name, exact: true });
+const titleField = (page) => field(page, 'Table title');
+const nameField = (page) => field(page, 'Name in the database');
+const press = (page, name) =>
+  page.getByRole('button', { name, exact: true }).click();
+const choose = (page, name, words) =>
+  page.getByRole('combobox', { name, exact: true }).selectOption(words);
 
-// Given an untitled table, when I type "sales.orders" as its name in the database, then the title is "sales.orders" too, and once I type a title of my own, it stays.
-test.fixme('AC-2: to write', async () => {});
+// On a phone the editor covers the list.
+async function showList(page) {
+  if (isPhone(page)) await press(page, 'Back to your tables');
+  await expect(list(page)).toBeVisible();
+}
 
-// Given a title of exactly 80 characters, when I type one more, then the extra character is not accepted.
-test.fixme('AC-3: to write', async () => {});
+test.beforeEach(async ({ page }) => {
+  await page.goto(TOOL);
+  await press(page, 'Start your first table');
+  await expect(titleField(page)).toBeVisible();
+});
+
+test('AC-1: the first table is created, selected and open', async ({
+  page,
+}) => {
+  await expect(titleField(page)).toHaveValue('Untitled table');
+  // On a phone focus lands on the editor, so its keyboard does not pop up.
+  await expect(
+    isPhone(page)
+      ? page.getByRole('region', { name: 'Editor' })
+      : titleField(page),
+  ).toBeFocused();
+  await showList(page);
+  await expect(items(page)).toHaveText(['Untitled tableName the table']);
+  await expect(items(page)).toHaveAttribute('aria-current', 'true');
+});
+
+test('AC-2: the title follows the name until I type my own', async ({
+  page,
+}) => {
+  await page.getByText('Name in the database').click();
+  await expect(nameField(page)).toBeFocused();
+  await nameField(page).pressSequentially('sales.orders');
+  await expect(titleField(page)).toHaveValue('sales.orders');
+  await titleField(page).fill('sales');
+  await nameField(page).fill('');
+  // Halfway, the name is the same as the title.
+  await nameField(page).pressSequentially('sales.lines');
+  await expect(titleField(page)).toHaveValue('sales');
+  await titleField(page).fill('');
+  await titleField(page).press('Enter');
+  await expect(titleField(page)).toHaveValue('sales.lines');
+});
+
+test('AC-3: a title stops at 80 characters', async ({ page }) => {
+  const full = 'x'.repeat(80);
+  await titleField(page).fill(full);
+  await titleField(page).press('End');
+  await titleField(page).pressSequentially('y');
+  await expect(titleField(page)).toHaveValue(full);
+});
+
+test('Escape in the name puts back the name and the title', async ({
+  page,
+}) => {
+  await nameField(page).fill('orders');
+  await nameField(page).blur();
+  await nameField(page).fill('something else');
+  await nameField(page).press('Escape');
+  await expect(nameField(page)).toHaveValue('orders');
+  await expect(titleField(page)).toHaveValue('orders');
+});
+
+test('a new table goes on top, for the database used last', async ({
+  page,
+}) => {
+  const database = page.getByRole('combobox', { name: 'Database' });
+  await expect(database).toHaveValue('postgresql');
+  await nameField(page).fill('first');
+  await choose(page, 'Database', 'MySQL');
+  await showList(page);
+  await press(page, 'New table');
+  await expect(database).toHaveValue('mysql');
+  await nameField(page).fill('second');
+  await showList(page);
+  await expect(items(page)).toHaveText([/^second/, /^first/]);
+  await items(page).last().click();
+  await expect(nameField(page)).toHaveValue('first');
+});
 
 // Given an open table, when I choose "Add a column", then an empty Text and Optional row is added and the cursor is in its name.
 test.fixme('AC-4: to write', async () => {});

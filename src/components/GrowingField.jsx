@@ -5,6 +5,7 @@ import styles from './GrowingField.module.css';
 // the nearest element marked data-fields. Escape puts back what was there.
 // fieldId lets a tool find the field to put the cursor in it.
 // lineBreak: what a pasted line break turns into.
+// exact: for a name from another system. The phone's keyboard leaves it alone.
 // onLeave: for a field that changes only when the visitor leaves it or presses
 // Enter. Use it instead of onChange.
 export default function GrowingField({
@@ -17,6 +18,7 @@ export default function GrowingField({
   onLeave,
   lineBreak = ' ',
   autoFocus,
+  exact,
   className,
 }) {
   const valueOnFocus = useRef(value);
@@ -58,6 +60,9 @@ export default function GrowingField({
         maxLength={limit}
         rows={1}
         autoComplete="off"
+        autoCapitalize={exact ? 'none' : undefined}
+        autoCorrect={exact ? 'off' : undefined}
+        spellCheck={exact ? false : undefined}
         enterKeyHint="next"
         autoFocus={autoFocus}
         value={shown}

@@ -53,6 +53,11 @@ const LayoutPage = import.meta.env.SHOW_TEST_PAGES
   ? lazy(() => import('./LayoutPage.jsx'))
   : null;
 
+// Until it is shown to visitors, this tool is only in previews.
+const DataProfile = import.meta.env.SHOW_TEST_PAGES
+  ? lazy(() => import('../tools/data-profile-queries/index.jsx'))
+  : null;
+
 function ToolPage({ tool }) {
   const Page = toolPages[tool.id];
   return <Page />;
@@ -99,6 +104,12 @@ export default function App() {
             path="/tools/traceability-matrix/sample"
             element={<MatrixSample />}
           />
+          {DataProfile && (
+            <Route
+              path="/tools/data-profile-queries"
+              element={<DataProfile />}
+            />
+          )}
           {LayoutPage && <Route path="/layout" element={<LayoutPage />} />}
           <Route path="*" element={<NotFoundPage />} />
         </Route>
