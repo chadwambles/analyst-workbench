@@ -11,6 +11,7 @@ import {
   trace,
 } from './logic.js';
 import sample from './sample.json';
+import skill from './SKILL.md?raw';
 
 const HEADER = CSV_COLUMNS.map(({ label }) => label).join(',');
 
@@ -300,12 +301,12 @@ Please confirm the links.`);
   test('labels are read in any letter case, and a long list of links fits', () => {
     const links = Array.from({ length: 60 }, (_, index) => `R${index + 10}`);
     const [{ value }] = matricesFromText(
-      `## A\n- **Requirement R1.** Search for: a book. left out Because: Later.\n- **Story S1.** x. FOR: ${links.join(', ')}\n`,
+      `## A\n- **Requirement R1.** Search for: a book. left out Because: Later.\n- **Story S1.** Search for: a book. FOR: ${links.join(', ')}\n`,
     ).found;
     expect(words(value)).toEqual([
       'A',
       ['requirement', 'R1', 'Search for: a book', 'Later'],
-      ['story', 'S1', 'x', links.join(',')],
+      ['story', 'S1', 'Search for: a book', links.join(',')],
     ]);
   });
 
@@ -314,4 +315,36 @@ Please confirm the links.`);
   });
 });
 
-test.todo('the example in SKILL.md names its gaps, with no errors');
+test('AC-55: the example in SKILL.md is one matrix, with the gaps it names', () => {
+  const read = matricesFromText(skill);
+  expect(read.found).toMatchObject([
+    {
+      title: 'Library app, release 1',
+      detail: '4 requirements, 3 stories, 2 tests.',
+      status: 'Requirement not covered',
+    },
+  ]);
+  const matrix = read.found[0].value;
+  expect(trace(matrix).table.map(({ gaps }) => gaps)).toEqual([
+    [],
+    ['S2 has no test'],
+    ['No story or test'],
+    [],
+    ['S3 has no requirement'],
+  ]);
+  // It is written the way "Copy as Markdown" writes it, with its table.
+  expect(skill.replaceAll('\r\n', '\n')).toContain(toMarkdown(matrix));
+});
+
+test('what SKILL.md says about marks and empty text is what import reads', () => {
+  const read = matricesFromText(
+    '## A\n- **Requirement REQ-014.** Search For\\: a book.\n- **Story S1.** (no text yet) For: REQ-014, R9',
+  );
+  expect(wordsOf(read)).toEqual([
+    [
+      'A',
+      ['requirement', 'REQ-014', 'Search For: a book', ''],
+      ['story', 'S1', '', 'REQ-014, R9'],
+    ],
+  ]);
+});

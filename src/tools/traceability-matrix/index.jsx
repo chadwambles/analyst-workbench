@@ -1,4 +1,5 @@
 import { Fragment, useCallback, useRef, useState } from 'react';
+import AgentInstructions from '../../components/AgentInstructions.jsx';
 import Button from '../../components/Button.jsx';
 import Callout from '../../components/Callout.jsx';
 import CountBar from '../../components/CountBar.jsx';
@@ -58,9 +59,12 @@ import {
 } from './logic.js';
 import MatrixTable from './MatrixTable.jsx';
 import RowList from './RowList.jsx';
+import skill from './SKILL.md?raw';
 
 const TOOL_ID = 'traceability-matrix';
 const TOOL_NAME = 'Traceability matrix';
+const HOME = '/tools/traceability-matrix';
+const GUIDE = `${HOME}/guide`;
 const now = () => new Date().toISOString();
 
 // saveAs and samples are only for the page with sample matrices.
@@ -418,6 +422,16 @@ export default function TraceabilityMatrix({ saveAs = TOOL_ID, samples }) {
     </Button>
   );
 
+  const agentInstructions = (
+    <AgentInstructions
+      skill={skill}
+      task="trace requirements"
+      item="a traceability matrix"
+      guide={GUIDE}
+      onCopied={() => setDone({ id: newId(), message: 'Copied.' })}
+    />
+  );
+
   // The back button on a phone closes the editor, and this with it.
   const importPanel = importing && editorOpen && (
     <ImportPanel
@@ -441,6 +455,7 @@ export default function TraceabilityMatrix({ saveAs = TOOL_ID, samples }) {
             importPanel || (
               <EmptyState
                 heading="Show that everything asked for is built and tested"
+                more={agentInstructions}
                 text="List your requirements, stories and tests, and link them. See what is missing, and what nobody asked for."
               >
                 <Button onClick={handleNew}>Start your first matrix</Button>
@@ -599,6 +614,7 @@ export default function TraceabilityMatrix({ saveAs = TOOL_ID, samples }) {
                     Delete matrix
                   </Button>
                 </div>
+                {agentInstructions}
               </div>
             </Panel>
           )

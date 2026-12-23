@@ -207,11 +207,14 @@ function rowFromPoint(point) {
   const kind = kindFrom(kindText);
   const own = LABELS[kind];
   const found = [...rest.matchAll(LABEL_FORM)];
+  // In other letters it only counts at the start of a sentence, because
+  // "search for: a book" is more likely to be text.
   const labels = found.filter(
-    ([, label]) => label.toLowerCase() === own.toLowerCase(),
+    ({ index, 1: label }) =>
+      label === own ||
+      (label.toLowerCase() === own.toLowerCase() &&
+        /(^|[.!?])$/.test(rest.slice(0, index).trim())),
   );
-  // In lower case it is more likely to be part of the text, such as
-  // "Search for: a book".
   const other = found.find(
     ([, label]) => label !== own && Object.values(LABELS).includes(label),
   );
