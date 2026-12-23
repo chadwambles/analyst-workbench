@@ -23,8 +23,8 @@ async function showList(page) {
 async function expectReadyToType(page) {
   if (isPhone(page)) {
     await expect(page.getByRole('region', { name: 'Editor' })).toBeFocused();
-    // Back, the title, then the rule.
-    for (let i = 0; i < 3; i += 1) await page.keyboard.press('Tab');
+    // Back, the title, two export buttons, then the rule.
+    for (let i = 0; i < 5; i += 1) await page.keyboard.press('Tab');
   }
   await expect(rule(page)).toBeFocused();
 }
@@ -787,12 +787,12 @@ test('a set is deleted and brought back by keyboard', async ({ page }) => {
   await page.keyboard.press('Enter');
   await expect(undo(page)).toBeVisible();
   if (isPhone(page)) {
-    // Focus went back to where the editor was opened from. After it comes one
-    // test set.
+    // Focus went back to where the editor was opened from. After it come one
+    // test set and two backup buttons.
     await expect(
       page.getByRole('button', { name: 'New test set' }),
     ).toBeFocused();
-    await page.keyboard.press('Tab');
+    for (let i = 0; i < 3; i += 1) await page.keyboard.press('Tab');
   }
   await page.keyboard.press('Tab');
   await expect(undo(page)).toBeFocused();
@@ -920,23 +920,194 @@ test('samples are saved apart, and can all be brought back', async ({
   expect(await savedText(page)).toBe(mine);
 });
 
-// Given a Ready set, when I choose "Copy as Markdown", then the clipboard holds the title, the rule and one line per case, and a confirmation appears.
-test.fixme('AC-25: to write', async () => {});
+async function download(page, name) {
+  const [file] = await Promise.all([
+    page.waitForEvent('download'),
+    press(page, name),
+  ]);
+  const text = await readFile(await file.path(), 'utf8');
+  return { name: file.suggestedFilename(), text };
+}
 
-// Given a set with one case that is not complete, when I copy as Markdown, then that case is left out.
-test.fixme('AC-26: to write', async () => {});
+async function restoreFile(page, text) {
+  const [chooser] = await Promise.all([
+    page.waitForEvent('filechooser'),
+    press(page, 'Restore backup'),
+  ]);
+  await chooser.setFiles({
+    name: 'backup.json',
+    mimeType: 'application/octet-stream',
+    buffer: Buffer.from(text),
+  });
+}
 
-// Given three sets, when I download CSV, then it has one row per case and opens in Excel with the columns in the listed order.
-test.fixme('AC-27: to write', async () => {});
+async function copied(page) {
+  await press(page, 'Copy as Markdown');
+  await expect(toast(page)).toContainText('Copied.');
+  const text = await page.evaluate(() => navigator.clipboard.readText());
+  return text.replaceAll('\r\n', '\n');
+}
 
-// Given text containing a comma, a double quote and a line break, when I download CSV, then that cell is intact when opened in Excel.
-test.fixme('AC-28: to write', async () => {});
+test('AC-25, AC-26: copying gives the complete cases and says what is left out', async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await rule(page).fill('A rule');
+  await addCase(page, 'Positive', 'it works');
+  await addCase(page, 'Negative', 'it is refused');
+  await addCase(page, 'Boundary', 'it just works');
+  await cell(page, 'Test data', 3).fill('books: 5');
+  await expectStatus(page, 'Ready');
+  const ready = `## A rule
 
-// Given existing sets, when I restore a backup, then I am asked to confirm before anything is replaced, and cancelling changes nothing.
-test.fixme('AC-29: to write', async () => {});
+Rule: A rule
 
-// Given a file that is not a valid backup, when I try to restore it, then nothing changes and a message says the file could not be read.
-test.fixme('AC-30: to write', async () => {});
+- **Positive.** Set up: a. Steps: b. Expected: it works.
+- **Negative.** Set up: a. Steps: b. Expected: it is refused.
+- **Boundary.** Set up: a. Steps: b. Test data: books: 5. Expected: it just works.
+`;
+  expect(await copied(page)).toBe(ready);
+  await expect(toast(page)).not.toContainText('left out');
+  await addCase(page, 'Boundary', '');
+  await page.evaluate(() => navigator.clipboard.writeText(''));
+  expect(await copied(page)).toBe(ready);
+  await expect(toast(page)).toContainText(
+    'Copied. 1 unfinished case was left out.',
+  );
+});
+
+test('a blocked copy says so, and closes', async ({ page }) => {
+  await page.evaluate(() => {
+    navigator.clipboard.writeText = () => Promise.reject(new Error('no'));
+  });
+  await press(page, 'Copy as Markdown');
+  await expect(notice(page)).toContainText('could not be copied');
+  await press(page, 'Close');
+  await expect(notice(page)).toHaveCount(0);
+});
+
+test('AC-27, AC-28: the CSV has every case and keeps awkward text', async ({
+  page,
+}) => {
+  await rule(page).fill('No cases');
+  await newSet(page, 'Awkward');
+  await rule(page).fill('=1+1');
+  await addCase(page, 'Positive', 'a, "b"');
+  await cell(page, 'Test data', 1).fill('+3');
+  await addCase(page, 'Negative', '');
+  await newSet(page, 'Third');
+  await addCase(page, 'Boundary');
+  const { name, text } = await download(page, 'Download CSV');
+  expect(name).toBe('test-cases.csv');
+  expect(text).toBe(
+    [
+      '\uFEFFtest set,rule,kind,set up,steps,test data,expected result,status,set number',
+      'Third,,Boundary,a,b,,c,Say what you are testing,1',
+      `Awkward,'=1+1,Positive,a,b,+3,"a, ""b""",No boundary case yet,2`,
+      "Awkward,'=1+1,Negative,a,b,,,incomplete,2",
+      'No cases,No cases,,,,,,No cases yet,3',
+      '',
+    ].join('\r\n'),
+  );
+});
+
+test('AC-29: a restore asks first, and cancelling changes nothing', async ({
+  page,
+}) => {
+  await rule(page).fill('In the backup');
+  await fillCheck(page, { highest: '5' });
+  await draftButton(page).click();
+  await expect(caseRows(page)).toHaveCount(4);
+  await showList(page);
+  const backup = await download(page, 'Download backup');
+  expect(backup.name).toMatch(/^test-sets-backup-\d{4}-\d\d-\d\d\.json$/);
+
+  await list(page).getByRole('button').click();
+  await titleField(page).fill('Changed');
+  await newSet(page, 'Newer');
+  await showList(page);
+  await restoreFile(page, backup.text);
+  await expect(notice(page)).toHaveText(
+    'Replace your 2 test sets with the one in this backup?',
+  );
+  await page.keyboard.press('Tab');
+  await expect(
+    page.getByRole('button', { name: 'Replace my test sets' }),
+  ).toBeFocused();
+  await press(page, 'Cancel');
+  await expect(notice(page)).toHaveCount(0);
+  expect(await titles(page)).toEqual(['Newer', 'Changed']);
+
+  await restoreFile(page, backup.text);
+  await press(page, 'Replace my test sets');
+  await expect(toast(page)).toContainText('Backup restored.');
+  await expect(undo(page)).toHaveCount(0);
+  await expect.poll(() => titles(page)).toEqual(['In the backup']);
+  await expectSaved(page, 'In the backup');
+  await page.reload();
+  if (isPhone(page)) await list(page).getByRole('button').click();
+  await expect(caseRows(page)).toHaveCount(4);
+  await draftRow(page).click();
+  await expect(field(page, 'Highest allowed')).toHaveValue('5');
+});
+
+test('a backup is restored at once from the first screen', async ({ page }) => {
+  await rule(page).fill('Moved');
+  await showList(page);
+  const { text } = await download(page, 'Download backup');
+  if (isPhone(page)) await list(page).getByRole('button').click();
+  await press(page, 'Delete test set');
+  await restoreFile(page, text);
+  await expect(list(page).getByRole('button')).toContainText('Moved');
+  await expect(page.getByRole('main')).toBeFocused();
+  await expect(notice(page)).toHaveCount(0);
+  await expect(undo(page)).toHaveCount(0);
+});
+
+test('deleting the last test set ends the question about a backup', async ({
+  page,
+}) => {
+  await rule(page).fill('Only one');
+  await showList(page);
+  const { text } = await download(page, 'Download backup');
+  await restoreFile(page, text);
+  await expect(notice(page)).toBeVisible();
+  if (isPhone(page)) await list(page).getByRole('button').click();
+  await press(page, 'Delete test set');
+  await expect(notice(page)).toHaveCount(0);
+});
+
+test('AC-28: a line break stays in its cell', async ({ page }) => {
+  // Fields hold one line, so it comes in with a backup.
+  await rule(page).fill('Two lines');
+  await addCase(page, 'Positive', 'one two');
+  await showList(page);
+  const { text } = await download(page, 'Download backup');
+  await restoreFile(page, text.replace('one two', 'one\\ntwo'));
+  await press(page, 'Replace my test sets');
+  if (isPhone(page)) await list(page).getByRole('button').click();
+  const csv = await download(page, 'Download CSV');
+  expect(csv.text).toContain(',a,b,,"one\ntwo",');
+});
+
+test('AC-30: a file that is not a backup changes nothing', async ({ page }) => {
+  await rule(page).fill('Mine');
+  await showList(page);
+  const stories = await readFile(
+    'src/tools/user-story-writer/sample.json',
+    'utf8',
+  );
+  for (const text of ['not a backup', '{"sets":[{"id":1}]}', stories]) {
+    await restoreFile(page, text);
+    await expect(notice(page)).toHaveText(
+      'That file could not be read as a backup. Nothing has changed.',
+    );
+    expect(await titles(page)).toEqual(['Mine']);
+    await press(page, 'Close');
+    await expect(notice(page)).toHaveCount(0);
+  }
+});
 
 // Given a CSV downloaded from this tool, when I import it into an empty tool, then every set and case matches the original, including commas, quotes, line breaks, text that starts with "=", and two sets with the same words.
 test.fixme('AC-31: to write', async () => {});

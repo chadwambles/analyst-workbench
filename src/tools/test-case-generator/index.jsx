@@ -4,7 +4,9 @@ import Callout from '../../components/Callout.jsx';
 import ChecksTable from '../../components/ChecksTable.jsx';
 import CountBar from '../../components/CountBar.jsx';
 import EmptyState from '../../components/EmptyState.jsx';
+import FileButton from '../../components/FileButton.jsx';
 import ItemList from '../../components/ItemList.jsx';
+import Notice from '../../components/Notice.jsx';
 import Panel from '../../components/Panel.jsx';
 import Pill from '../../components/Pill.jsx';
 import SaveNotice from '../../components/SaveNotice.jsx';
@@ -12,6 +14,7 @@ import SentenceBuilder from '../../components/SentenceBuilder.jsx';
 import TitleField from '../../components/TitleField.jsx';
 import Toast from '../../components/Toast.jsx';
 import Workspace from '../../components/Workspace.jsx';
+import { copyText, downloadFile, toCsv } from '../../lib/export.js';
 import { newId } from '../../lib/ids.js';
 import { useEditorScreen } from '../../lib/useEditorScreen.js';
 import { useSavedWork } from '../../lib/useSavedWork.js';
@@ -20,9 +23,13 @@ import styles from './index.module.css';
 import {
   addCase,
   addSet,
+  backupName,
   casePrompt,
+  copiedMessage,
   copySet,
   countLabels,
+  CSV_COLUMNS,
+  csvRows,
   createSet,
   deleteCase,
   deleteSet,
@@ -37,10 +44,12 @@ import {
   LIMITS,
   nextStep,
   outdatedCases,
+  readBackup,
   removeLimit,
   renameSet,
   restoreCase,
   restoreLimit,
+  restoreQuestion,
   restoreSet,
   RULE_LIMIT,
   selectSet,
@@ -49,6 +58,8 @@ import {
   STATUS,
   stillOutdated,
   TITLE_LIMIT,
+  toBackup,
+  toMarkdown,
   undoDraft,
   updateCase,
   updateSet,
@@ -94,6 +105,8 @@ export default function TestCaseGenerator({ saveAs = TOOL_ID, samples }) {
   const [done, setDone] = useState(null);
   // For each set, the cases that may not fit its new limit, as they were.
   const [outdated, setOutdated] = useState({});
+  // An export that failed, or a backup to ask about: { id, message, backup }.
+  const [ask, setAsk] = useState(null);
   const toastRef = useRef(null);
   const closeToast = useCallback((id) => {
     const keepOthers = (toast) => (toast?.id === id ? null : toast);
@@ -221,6 +234,8 @@ export default function TestCaseGenerator({ saveAs = TOOL_ID, samples }) {
     // The pressed button is about to go. From here, Tab goes to Undo.
     toastRef.current.focus();
     work.update((current) => deleteSet(current, id));
+    // With nothing left to replace, there is nothing to ask.
+    if (data.sets.length === 1) setAsk(null);
     clearFocusTargets();
     closeEditor();
     offerUndo({
@@ -266,6 +281,51 @@ export default function TestCaseGenerator({ saveAs = TOOL_ID, samples }) {
     setOutdated({});
   }
 
+  const sayFailed = (message) => setAsk({ id: newId(), message });
+
+  async function handleCopy() {
+    const { status } = await copyText(toMarkdown(set));
+    if (status !== 'ok') {
+      return sayFailed(
+        'The test set could not be copied. Your browser blocked it.',
+      );
+    }
+    setAsk(null);
+    setDone({ id: newId(), message: copiedMessage(set) });
+  }
+
+  function handleDownload(name, content, type) {
+    const { status } = downloadFile(name, content, type);
+    if (status !== 'ok') return sayFailed('The download could not be started.');
+    setAsk(null);
+  }
+
+  function handleBackupFile({ status, text }) {
+    const backup = status === 'ok' ? readBackup(text) : null;
+    if (!backup) {
+      return sayFailed(
+        'That file could not be read as a backup. Nothing has changed.',
+      );
+    }
+    if (data.sets.length === 0) {
+      // The pressed button is about to go.
+      document.querySelector('main').focus({ preventScroll: true });
+      return restore(backup);
+    }
+    setAsk({ id: newId(), backup });
+  }
+
+  function restore(backup) {
+    work.update(() => backup);
+    clearFocusTargets();
+    closeEditor();
+    setAsk(null);
+    // These are about work that has been replaced.
+    setUndoable(null);
+    setOutdated({});
+    setDone({ id: newId(), message: 'Backup restored.' });
+  }
+
   const toast = (
     <Toast
       ref={toastRef}
@@ -282,12 +342,43 @@ export default function TestCaseGenerator({ saveAs = TOOL_ID, samples }) {
     />
   );
 
-  const notice = work.problem && (
-    <SaveNotice
-      toolId={TOOL_ID}
-      items="test sets"
-      work={{ ...work, loadSaved: handleLoadSaved }}
-    />
+  const notice = (work.problem || ask) && (
+    <>
+      {work.problem && (
+        <SaveNotice
+          toolId={TOOL_ID}
+          items="test sets"
+          work={{ ...work, loadSaved: handleLoadSaved }}
+        />
+      )}
+      {ask?.backup && (
+        <Notice
+          key={ask.id}
+          takeFocus
+          message={restoreQuestion(data.sets.length, ask.backup.sets.length)}
+        >
+          <Button variant="white" onClick={() => restore(ask.backup)}>
+            Replace my test sets
+          </Button>
+          <Button variant="white" onClick={() => setAsk(null)}>
+            Cancel
+          </Button>
+        </Notice>
+      )}
+      {ask && !ask.backup && (
+        <Notice key={ask.id} takeFocus message={ask.message}>
+          <Button variant="white" onClick={() => setAsk(null)}>
+            Close
+          </Button>
+        </Notice>
+      )}
+    </>
+  );
+
+  const restoreButton = (
+    <FileButton accept=".json,application/json" onRead={handleBackupFile}>
+      Restore backup
+    </FileButton>
   );
 
   if (!set) {
@@ -307,6 +398,7 @@ export default function TestCaseGenerator({ saveAs = TOOL_ID, samples }) {
                   Bring back the sample test sets
                 </Button>
               )}
+              {restoreButton}
             </EmptyState>
           }
         />
@@ -341,20 +433,60 @@ export default function TestCaseGenerator({ saveAs = TOOL_ID, samples }) {
           selectedId={set.id}
           onSelect={handleSelect}
           onNew={handleNew}
+          footer={
+            <div className={styles.actions}>
+              <Button
+                variant="quiet"
+                onClick={() =>
+                  handleDownload(
+                    backupName(new Date()),
+                    toBackup(data),
+                    'application/json',
+                  )
+                }
+              >
+                Download backup
+              </Button>
+              {restoreButton}
+            </div>
+          }
         />
       }
       editor={
         <Panel footer={<CountBar counts={countLabels(set)} />}>
           <div ref={editorRef} className={styles.editor}>
             <Fragment key={set.id}>
-              <TitleField
-                label="Test set title"
-                autoFocus={set.id === copiedId}
-                limit={TITLE_LIMIT}
-                title={set.title}
-                renamed={set.renamed}
-                onRename={(title) => editSet((item) => renameSet(item, title))}
-              />
+              <div className={styles.top}>
+                <div className={styles.title}>
+                  <TitleField
+                    label="Test set title"
+                    autoFocus={set.id === copiedId}
+                    limit={TITLE_LIMIT}
+                    title={set.title}
+                    renamed={set.renamed}
+                    onRename={(title) =>
+                      editSet((item) => renameSet(item, title))
+                    }
+                  />
+                </div>
+                <div className={styles.actions}>
+                  <Button variant="quiet" onClick={handleCopy}>
+                    Copy as Markdown
+                  </Button>
+                  <Button
+                    variant="quiet"
+                    onClick={() =>
+                      handleDownload(
+                        'test-cases.csv',
+                        toCsv(CSV_COLUMNS, csvRows(data)),
+                        'text/csv;charset=utf-8',
+                      )
+                    }
+                  >
+                    Download CSV
+                  </Button>
+                </div>
+              </div>
               <SentenceBuilder
                 label="The rule"
                 autoFocus={set.id === createdId}

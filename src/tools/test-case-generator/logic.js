@@ -1,6 +1,8 @@
 // The rules from specs/test-case-generator.md. Nothing here changes the work
 // it is given. Functions that edit return a new copy.
 
+import { toMarkdownText } from '../../lib/export.js';
+
 export const TITLE_LIMIT = 80;
 export const RULE_LIMIT = 240;
 export const DATA_LIMIT = 120;
@@ -326,6 +328,99 @@ export const isSavedWork = (data) =>
 // R9. Opening another set is not a change to the work.
 export const isSameWork = (a, b) =>
   JSON.stringify(a.sets) === JSON.stringify(b.sets);
+
+// A period that a visitor typed at the end gets a mark that Markdown does not
+// show, so import can tell it from the one added here. It may have one already.
+const endSentence = (text) =>
+  /[.!?]$/.test(text)
+    ? text.replace(/(?<!\\)((?:\\\\)*)\.$/, '$1\\.')
+    : `${text}.`;
+
+// The labels of a case in Markdown. One that a visitor typed gets a mark that
+// Markdown does not show, so import can tell it from the real one.
+const LABELS = [
+  ['setup', 'Set up'],
+  ['steps', 'Steps'],
+  ['data', 'Test data'],
+  ['expected', 'Expected'],
+];
+const TYPED_LABEL = new RegExp(
+  `(${LABELS.map(([, label]) => label).join('|')}):`,
+  'gi',
+);
+const caseText = (text) =>
+  endSentence(toMarkdownText(text).replace(TYPED_LABEL, '$1\\:'));
+
+// One set, for the clipboard. Cases that are not complete are left out.
+export function toMarkdown(set) {
+  const lines = set.cases.filter(isCaseComplete).map((item) => {
+    const parts = LABELS.filter(([part]) => isFilled(item[part])).map(
+      ([part, label]) => `${label}: ${caseText(item[part])}`,
+    );
+    return `- **${KINDS[item.kind].words}.** ${parts.join(' ')}`;
+  });
+  const rule = toMarkdownText(set.rule) || '(what are you testing?)';
+  const blocks = [`## ${toMarkdownText(set.title)}`, `Rule: ${rule}`];
+  if (lines.length > 0) blocks.push(lines.join('\n'));
+  return `${blocks.join('\n\n')}\n`;
+}
+
+export function copiedMessage(set) {
+  const { unfinished } = countCases(set);
+  if (unfinished === 0) return 'Copied.';
+  return unfinished === 1
+    ? 'Copied. 1 unfinished case was left out.'
+    : `Copied. ${unfinished} unfinished cases were left out.`;
+}
+
+// One row per case. A set without cases gets one row of its own. The number
+// keeps two sets with the same words apart when they come back.
+export function csvRows({ sets }) {
+  return sets.flatMap((set, index) => {
+    const status = setStatus(set);
+    const row = {
+      'test set': set.title,
+      rule: set.rule,
+      status,
+      'set number': index + 1,
+    };
+    if (set.cases.length === 0) return [row];
+    return set.cases.map((item) => ({
+      ...row,
+      kind: KINDS[item.kind].words,
+      'set up': item.setup,
+      steps: item.steps,
+      'test data': item.data,
+      'expected result': item.expected,
+      status: isCaseComplete(item) ? status : 'incomplete',
+    }));
+  });
+}
+
+export function backupName(date) {
+  const day = [date.getFullYear(), date.getMonth() + 1, date.getDate()]
+    .map((number) => String(number).padStart(2, '0'))
+    .join('-');
+  return `test-sets-backup-${day}.json`;
+}
+
+export const toBackup = (data) => JSON.stringify(data, null, 2);
+
+// The work in a backup file, or null if it is not one.
+export function readBackup(text) {
+  try {
+    const data = JSON.parse(text);
+    return isSavedWork(data) ? data : null;
+  } catch {
+    return null;
+  }
+}
+
+export function restoreQuestion(here, inBackup) {
+  const mine = here === 1 ? 'your test set' : `your ${here} test sets`;
+  const theirs = inBackup === 1 ? 'the one' : `the ${inBackup}`;
+  return `Replace ${mine} with ${theirs} in this backup?`;
+}
 
 // change takes the set and returns the new one.
 export function updateSet(data, id, change, now) {

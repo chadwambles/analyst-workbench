@@ -3,12 +3,15 @@ import sample from './sample.json';
 import {
   addCase,
   addSet,
+  backupName,
   canDraft,
+  copiedMessage,
   countCases,
   copySet,
   countLabels,
   createSet,
   CSV_COLUMNS,
+  csvRows,
   DATA_LIMIT,
   deleteCase,
   deleteSet,
@@ -25,10 +28,12 @@ import {
   nextStep,
   outdatedCases,
   outdatedMessage,
+  readBackup,
   removeLimit,
   renameSet,
   restoreCase,
   restoreLimit,
+  restoreQuestion,
   restoreSet,
   selectSet,
   setRule,
@@ -36,6 +41,8 @@ import {
   STATUS,
   stillOutdated,
   TITLE_LIMIT,
+  toBackup,
+  toMarkdown,
   undoDraft,
   updateCase,
   updateSet,
@@ -749,5 +756,115 @@ describe('R9. Saved work', () => {
   test('opening another set is not a change', () => {
     expect(isSameWork(data, { ...data, selectedId: null })).toBe(true);
     expect(isSameWork(data, withSet({ rule: 'other' }))).toBe(false);
+  });
+});
+
+describe('Exports', () => {
+  const half = item('boundary', { id: 'half', expected: ' ' });
+
+  test('Markdown has the title, the rule and a line per complete case', () => {
+    const set = {
+      ...withCases(
+        item('positive'),
+        half,
+        item('boundary', { data: 'books: 5', expected: 'It works!' }),
+      ),
+      title: 'Loans',
+    };
+    expect(toMarkdown(set)).toBe(
+      `## Loans
+
+Rule: Members can borrow 1 to 5 books
+
+- **Positive.** Set up: a. Steps: b. Expected: c.
+- **Boundary.** Set up: a. Steps: b. Test data: books: 5. Expected: It works!
+`,
+    );
+  });
+
+  test('Markdown without a rule or complete cases', () => {
+    expect(toMarkdown(makeSet({ rule: ' ', cases: [half] }))).toBe(
+      '## Untitled test set\n\nRule: (what are you testing?)\n',
+    );
+  });
+
+  test('Markdown marks typed labels and symbols', () => {
+    const text = toMarkdown(
+      withCases(
+        item('positive', {
+          setup: 'see steps: 1, and Test  data: 2',
+          steps: 'type *this*',
+          expected: 'Expected\\: x',
+        }),
+      ),
+    );
+    expect(text).toContain(
+      'Set up: see steps\\: 1, and Test data\\: 2. Steps: type \\*this\\*. Expected: Expected\\\\: x.',
+    );
+  });
+
+  test.each([
+    ['Press Save', 'Press Save.'],
+    ['Press Save.', 'Press Save\\.'],
+    ['wait...', 'wait..\\.'],
+    ['5.', '5\\.'],
+    ['a\\.', 'a\\\\\\.'],
+    ['Done!', 'Done!'],
+  ])('Markdown marks a typed period at the end: %s', (steps, words) => {
+    expect(toMarkdown(withCases(item('positive', { steps })))).toContain(
+      `Steps: ${words} Expected: c.`,
+    );
+  });
+
+  test('says how many cases the copy leaves out', () => {
+    const say = (...cases) => copiedMessage(withCases(...cases));
+    expect(say(item('positive'))).toBe('Copied.');
+    expect(say(half)).toBe('Copied. 1 unfinished case was left out.');
+    expect(say(half, half)).toBe('Copied. 2 unfinished cases were left out.');
+  });
+
+  test('CSV rows: one per case, and one for a set without cases', () => {
+    const first = withCases(item('positive', { data: '007' }), half);
+    const rows = csvRows({ sets: [first, makeSet({ title: 'Empty' })] });
+    expect(rows).toEqual([
+      {
+        'test set': 'Untitled test set',
+        rule: first.rule,
+        kind: 'Positive',
+        'set up': 'a',
+        steps: 'b',
+        'test data': '007',
+        'expected result': 'c',
+        status: 'No negative case yet',
+        'set number': 1,
+      },
+      expect.objectContaining({ kind: 'Boundary', status: 'incomplete' }),
+      {
+        'test set': 'Empty',
+        rule: first.rule,
+        status: 'No cases yet',
+        'set number': 2,
+      },
+    ]);
+    const keys = CSV_COLUMNS.map(({ key }) => key);
+    expect(Object.keys(rows[0]).sort()).toEqual([...keys].sort());
+  });
+
+  test('a backup comes back as it was, and nothing else does', () => {
+    const data = { sets: [makeSet({ check: LIMIT })], selectedId: 'set' };
+    expect(readBackup(toBackup(data))).toEqual(data);
+    for (const text of ['', 'x', '{}', '{"stories":[],"selectedId":null}']) {
+      expect(readBackup(text)).toBeNull();
+    }
+    expect(backupName(new Date(2026, 0, 5))).toBe(
+      'test-sets-backup-2026-01-05.json',
+    );
+  });
+
+  test.each([
+    [1, 1, 'Replace your test set with the one in this backup?'],
+    [12, 3, 'Replace your 12 test sets with the 3 in this backup?'],
+  ])('asks about %i and %i', (here, inBackup, words) => {
+    expect(restoreQuestion(here, inBackup)).toBe(words);
   });
 });

@@ -205,6 +205,7 @@ Every change is saved within half a second. If saving fails, the tool says so in
 | Restore backup | All test sets | Reads a backup file. Asks before replacing existing work |
 
 - Cases that are not complete are left out of Markdown and marked "incomplete" in the CSV status column. Complete cases show their set's status.
+- When the copy leaves cases out, the confirmation says how many, such as "Copied. 2 unfinished cases were left out."
 - A set without cases gets one row in the CSV, with the case columns empty.
 - An empty rule shows in Markdown as "Rule: (what are you testing?)". Import reads that as empty.
 - "Test data" is left out of a Markdown line when it is empty.
