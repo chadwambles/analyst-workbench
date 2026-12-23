@@ -238,7 +238,7 @@ Every change is saved within half a second. If saving fails, the tool says so in
 - Type accepts the six types and the database types from R9. An empty type is Text, and one the tool does not know is a problem. Needed accepts "key", "required" and "optional", and an empty one is Optional. Database accepts the names in R3, and an empty one is PostgreSQL. All in any letter case.
 - A row with every column empty except the title, the name, the database and the table number is a table with no columns.
 - Allowed values and "Found in" that can't be read are imported as they are and show as gaps.
-- Text a spreadsheet could run as a formula has an apostrophe in front in the CSV. So have titles, names, allowed values and "Found in" that Excel would change, such as a date or a column called mar2. Import takes it off again, and keeps one the visitor typed.
+- Text a spreadsheet could run as a formula has an apostrophe in front in the CSV. So have titles, names, allowed values, "Found in" and "Not checked because" that Excel would change, such as a date, a column called mar2, or the words "true" and "false" on their own. Import takes it off again, and keeps one the visitor typed.
 - Pasted text: each heading starts a table. The line under it names the table and the database, and each line after that is a column. The table of checks is skipped, because the tool works it out. Code block marks around the text are ignored.
 - Text over the length limits in "Data" is never cut without saying so. That table is listed as not imported, with the part that is too long.
 - A table with any problem is left out as a whole, with the reason. Problems are an unknown type, database or "needed", text after the last column, more than 200 columns, and rows with the same table number that differ in title, name or database. The others can still be added.
@@ -397,7 +397,7 @@ Three columns as in `DESIGN.md`: tool list, "Your tables" with a New table butto
 ### Use (step 6.11)
 
 - **AC-73 (allows)** Given only a keyboard, when I tab through the editor, then I can reach and use every field and every button, and scroll both SQL boxes.
-- **AC-74 (allows)** Given a screen 390px wide, when I open a table, then the page does not scroll sideways, and the columns, the checks and the SQL scroll inside their own box.
+- **AC-74 (allows)** Given a screen 390px wide, when I open a table, then the page does not scroll sideways, the columns and the SQL scroll inside their own box, and the checks wrap.
 
 ### Sample tables (step 6.13)
 
