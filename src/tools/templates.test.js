@@ -1,10 +1,14 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { inflateRawSync } from 'node:zlib';
 import { expect, test } from 'vitest';
+import { tools as registry } from './registry.js';
 
 const here = new URL('./', import.meta.url);
-const tools = readdirSync(here).filter((name) =>
-  existsSync(new URL(`${name}/index.jsx`, here)),
+// A tool that is "Coming soon" may not have its template yet.
+const waiting = registry.filter((tool) => !tool.available).map(({ id }) => id);
+const tools = readdirSync(here).filter(
+  (name) =>
+    existsSync(new URL(`${name}/index.jsx`, here)) && !waiting.includes(name),
 );
 
 // The files inside a workbook or document, as { name: text }.

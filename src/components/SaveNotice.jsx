@@ -1,6 +1,6 @@
-import Button from '../../components/Button.jsx';
-import Notice from '../../components/Notice.jsx';
-import { downloadFile } from '../../lib/export.js';
+import Button from './Button.jsx';
+import Notice from './Notice.jsx';
+import { downloadFile } from '../lib/export.js';
 
 const NOT_SAVED = 'Your work could not be saved.';
 const NOT_SAVED_REASONS = {
@@ -8,17 +8,20 @@ const NOT_SAVED_REASONS = {
   full: `${NOT_SAVED} This browser's storage is full. Keep this page open.`,
 };
 
-// work: what useSavedWork returns, with a problem to tell about.
-export default function SaveNotice({ work }) {
+// work: what useSavedWork returns, with a problem to tell about. items: what
+// the tool makes, such as "stories".
+export default function SaveNotice({ toolId, items, work }) {
   const { reason, text } = work.problem;
 
   if (reason === 'damaged') {
     return (
-      <Notice message="Your saved stories could not be read. They have not been changed.">
+      <Notice
+        message={`Your saved ${items} could not be read. They have not been changed.`}
+      >
         <Button
           variant="white"
           onClick={() =>
-            downloadFile('user-story-writer-saved.txt', text, 'text/plain')
+            downloadFile(`${toolId}-saved.txt`, text, 'text/plain')
           }
         >
           Download the saved file
@@ -32,9 +35,9 @@ export default function SaveNotice({ work }) {
 
   if (reason === 'changed') {
     return (
-      <Notice message="Your stories were changed in another tab.">
+      <Notice message={`Your ${items} were changed in another tab.`}>
         <Button variant="white" onClick={work.loadSaved}>
-          Load the newer stories
+          Load the newer {items}
         </Button>
         <Button variant="white" onClick={work.replaceSaved}>
           Keep what is here

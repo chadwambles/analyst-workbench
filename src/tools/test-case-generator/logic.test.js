@@ -1,8 +1,11 @@
 import { describe, expect, test } from 'vitest';
+import sample from './sample.json';
 import {
+  addSet,
   canDraft,
   countCases,
   countLabels,
+  createSet,
   CSV_COLUMNS,
   DATA_LIMIT,
   draftCases,
@@ -12,10 +15,12 @@ import {
   limitProblem,
   limitValues,
   renameSet,
+  selectSet,
   setRule,
   setStatus,
   STATUS,
   TITLE_LIMIT,
+  updateSet,
 } from './logic.js';
 
 // Frozen, so a function that changes the work it was given fails the test.
@@ -117,6 +122,47 @@ describe('R2. Title', () => {
       renamed: false,
     });
   });
+});
+
+describe('The list of sets', () => {
+  const data = freeze({
+    sets: [createSet('a', 'then'), createSet('b', 'then')],
+    selectedId: 'a',
+  });
+  const idsOf = ({ sets }) => sets.map(({ id }) => id);
+
+  test('R2. a new set is untitled, goes on top and is selected', () => {
+    const next = addSet(data, createSet('c', 'now'));
+    expect(idsOf(next)).toEqual(['c', 'a', 'b']);
+    expect(next.selectedId).toBe('c');
+    expect(next.sets[0].title).toBe('Untitled test set');
+    expect(setStatus(next.sets[0])).toBe('Say what you are testing');
+  });
+
+  test('selects a set that is there, and no other', () => {
+    expect(selectSet(data, 'b').selectedId).toBe('b');
+    expect(selectSet(data, 'x')).toBe(data);
+  });
+
+  test('an edit changes one set and says when', () => {
+    const next = updateSet(data, 'b', (set) => setRule(set, 'x'), 'now');
+    expect(next.sets[1]).toMatchObject({ rule: 'x', updatedAt: 'now' });
+    expect(next.sets[0]).toBe(data.sets[0]);
+    expect(idsOf(next)).toEqual(['a', 'b']);
+  });
+});
+
+test('the sample sets show every status', () => {
+  const { sets, selectedId } = sample;
+  expect(sets).toHaveLength(12);
+  expect(new Set(sets.map(setStatus))).toEqual(new Set(Object.values(STATUS)));
+  const ids = sets.flatMap(({ id, cases }) => [id, ...cases.map((c) => c.id)]);
+  expect(new Set(ids).size).toBe(ids.length);
+  expect(ids).toContain(selectedId);
+  // The titles are the ones the tool would give.
+  for (const set of sets) {
+    if (!set.renamed) expect(setRule(set, set.rule).title).toBe(set.title);
+  }
 });
 
 const CHECK = {
@@ -371,7 +417,6 @@ test('R6. Counts every case, and those still to finish', () => {
 });
 
 // Write each one in its step, before the code.
-test.todo('R2. A new set goes to the top of the list (step 4.3)');
 test.todo('R5. The callout (step 4.5)');
 test.todo('R7. Adding a case by hand (step 4.5)');
 test.todo('R2. Duplicate: its title and place in the list (step 4.6)');

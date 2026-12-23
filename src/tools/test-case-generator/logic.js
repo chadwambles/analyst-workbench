@@ -106,6 +106,39 @@ export function renameSet(set, text) {
     : { ...set, title: titleFrom(set.rule), renamed: false };
 }
 
+export function createSet(id, now) {
+  return {
+    id,
+    title: UNTITLED,
+    renamed: false,
+    rule: '',
+    check: EMPTY_CHECK,
+    cases: [],
+    updatedAt: now,
+  };
+}
+
+// R2. New sets go on top and are selected.
+export function addSet(data, set) {
+  return { sets: [set, ...data.sets], selectedId: set.id };
+}
+
+export function selectSet(data, id) {
+  return data.sets.some((set) => set.id === id)
+    ? { ...data, selectedId: id }
+    : data;
+}
+
+// change takes the set and returns the new one.
+export function updateSet(data, id, change, now) {
+  return {
+    ...data,
+    sets: data.sets.map((set) =>
+      set.id === id ? { ...change(set), updatedAt: now } : set,
+    ),
+  };
+}
+
 // R4. Numbers are held as whole units with a count of decimal places, because
 // 1.1 + 0.1 is not 1.2 in a computer's own numbers.
 function readNumber(text) {

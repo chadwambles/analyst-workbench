@@ -1,19 +1,110 @@
-import { test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
 // Every criterion in specs/test-case-generator.md. When you write one, change test.fixme to
 // test and put what it checks after the number.
 
-// Given no test sets, when I choose "Write your first test set", then a set titled "Untitled test set" is created, selected and open in the editor.
-test.fixme('AC-1: to write', async () => {});
+const isPhone = (page) => page.viewportSize().width < 700;
+const list = (page) => page.getByRole('list', { name: 'Your test sets' });
+const titleField = (page) =>
+  page.getByRole('textbox', { name: 'Test set title' });
+const rule = (page) =>
+  page.getByRole('textbox', { name: 'What are you testing?' });
 
-// Given a set I have not renamed, when I change the rule, then the title becomes its first six words.
-test.fixme('AC-2: to write', async () => {});
+// On a phone the editor covers the list.
+async function showList(page) {
+  if (isPhone(page)) {
+    await page.getByRole('button', { name: 'Back to your test sets' }).click();
+  }
+  await expect(list(page)).toBeVisible();
+}
 
-// Given a set I have renamed, when I change the rule, then the title does not change.
-test.fixme('AC-3: to write', async () => {});
+// On a phone focus lands on the editor, so the phone keyboard does not pop up.
+async function expectReadyToType(page) {
+  if (isPhone(page)) {
+    await expect(page.getByRole('region', { name: 'Editor' })).toBeFocused();
+    // Back, the title, then the rule.
+    for (let i = 0; i < 3; i += 1) await page.keyboard.press('Tab');
+  }
+  await expect(rule(page)).toBeFocused();
+}
 
-// Given a title of exactly 80 characters, when I type one more, then the extra character is not accepted.
-test.fixme('AC-4: to write', async () => {});
+test.beforeEach(async ({ page }) => {
+  await page.goto('/tools/test-case-generator');
+  await page.getByRole('button', { name: 'Write your first test set' }).click();
+  await expect(titleField(page)).toBeVisible();
+});
+
+test('AC-1: the first test set is created, selected and open', async ({
+  page,
+}) => {
+  await expect(titleField(page)).toHaveValue('Untitled test set');
+  await expectReadyToType(page);
+  await showList(page);
+  const sets = list(page).getByRole('button');
+  await expect(sets).toHaveCount(1);
+  await expect(sets).toHaveAttribute('aria-current', 'true');
+  await expect(sets).toContainText('Untitled test set');
+  await expect(sets).toContainText('Say what you are testing');
+});
+
+test('AC-2: the title follows the first six words of the rule', async ({
+  page,
+}) => {
+  await rule(page).fill('Members can borrow 1 to 5 books at once');
+  await expect(titleField(page)).toHaveValue('Members can borrow 1 to 5');
+  await showList(page);
+  await expect(list(page).getByRole('button')).toContainText(
+    /^Members can borrow 1 to 5No cases yet$/,
+  );
+});
+
+test('AC-3: a title I chose stays when the rule changes', async ({ page }) => {
+  await titleField(page).fill('Loans');
+  await rule(page).fill('Members can borrow 1 to 5 books');
+  await expect(titleField(page)).toHaveValue('Loans');
+  // Clearing it makes it follow the rule again.
+  await titleField(page).fill('');
+  await titleField(page).press('Enter');
+  await expect(titleField(page)).toHaveValue('Members can borrow 1 to 5');
+});
+
+test('AC-4: a title stops at 80 characters', async ({ page }) => {
+  const full = 'x'.repeat(80);
+  await titleField(page).fill(full);
+  await titleField(page).press('End');
+  await titleField(page).pressSequentially('y');
+  await expect(titleField(page)).toHaveValue(full);
+});
+
+test('new test sets go on top, and choosing one opens it', async ({ page }) => {
+  await rule(page).fill('First');
+  await showList(page);
+  await page.getByRole('button', { name: 'New test set' }).click();
+  await expectReadyToType(page);
+  await rule(page).fill('Second');
+  await showList(page);
+  const sets = list(page).getByRole('button');
+  await expect(sets).toHaveText([/^Second/, /^First/]);
+  await expect(sets.first()).toHaveAttribute('aria-current', 'true');
+  await sets.last().press('Enter');
+  await expect(rule(page)).toHaveValue('First');
+  await expect(titleField(page)).toHaveValue('First');
+});
+
+test('the page of samples has 12 sets and no sideways scroll', async ({
+  page,
+}) => {
+  await page.goto('/tools/test-case-generator/sample');
+  await expect(list(page).getByRole('button')).toHaveCount(12);
+  const extra = () =>
+    page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    );
+  expect(await extra()).toBeLessThanOrEqual(0);
+  await list(page).getByRole('button').nth(1).click();
+  await expect(rule(page)).not.toHaveValue('');
+  expect(await extra()).toBeLessThanOrEqual(0);
+});
 
 // Given a check with set up, steps and expected result, and no limit, when I choose "Draft the cases", then I get one positive case as written and one negative case with an empty set up and expected result.
 test.fixme('AC-5: to write', async () => {});

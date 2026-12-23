@@ -1,0 +1,507 @@
+{
+  "sets": [
+    {
+      "id": "sample-1",
+      "title": "A meeting room can be booked",
+      "renamed": false,
+      "rule": "A meeting room can be booked for 1 to 4 hours",
+      "check": {
+        "setup": "a room that is free all day",
+        "steps": "someone books the room",
+        "expected": "the booking is confirmed",
+        "limitName": "hours",
+        "lowest": "1",
+        "highest": "4",
+        "step": "0.5"
+      },
+      "cases": [
+        {
+          "id": "sample-1-case-1",
+          "kind": "positive",
+          "setup": "a room that is free all day",
+          "steps": "someone books the room",
+          "data": "",
+          "expected": "the booking is confirmed"
+        },
+        {
+          "id": "sample-1-case-2",
+          "kind": "negative",
+          "setup": "a room that is already booked",
+          "steps": "someone books the room",
+          "data": "",
+          "expected": "the booking is refused and other rooms are offered"
+        },
+        {
+          "id": "sample-1-case-3",
+          "kind": "boundary",
+          "setup": "a room that is free all day",
+          "steps": "someone books the room",
+          "data": "hours: 1",
+          "expected": "the booking is confirmed"
+        },
+        {
+          "id": "sample-1-case-4",
+          "kind": "boundary",
+          "setup": "a room that is free all day",
+          "steps": "someone books the room",
+          "data": "hours: 0.5",
+          "expected": "the shortest booking is suggested instead"
+        },
+        {
+          "id": "sample-1-case-5",
+          "kind": "boundary",
+          "setup": "a room that is free all day",
+          "steps": "someone books the room",
+          "data": "hours: 4",
+          "expected": "the booking is confirmed"
+        },
+        {
+          "id": "sample-1-case-6",
+          "kind": "boundary",
+          "setup": "a room that is free all day",
+          "steps": "someone books the room",
+          "data": "hours: 4.5",
+          "expected": "the longest booking is suggested instead"
+        }
+      ],
+      "updatedAt": "2026-11-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-5",
+      "title": "Parcels up to 20 kg can",
+      "renamed": false,
+      "rule": "Parcels up to 20 kg can be sent by standard delivery",
+      "check": {
+        "setup": "a parcel with a full address",
+        "steps": "the sender chooses standard delivery",
+        "expected": "a label is printed",
+        "limitName": "weight in kg",
+        "lowest": "",
+        "highest": "20",
+        "step": "0.1"
+      },
+      "cases": [
+        {
+          "id": "sample-5-case-1",
+          "kind": "positive",
+          "setup": "a parcel with a full address",
+          "steps": "the sender chooses standard delivery",
+          "data": "",
+          "expected": "a label is printed"
+        },
+        {
+          "id": "sample-5-case-2",
+          "kind": "negative",
+          "setup": "",
+          "steps": "the sender chooses standard delivery",
+          "data": "",
+          "expected": ""
+        },
+        {
+          "id": "sample-5-case-3",
+          "kind": "boundary",
+          "setup": "a parcel with a full address",
+          "steps": "the sender chooses standard delivery",
+          "data": "weight in kg: 20",
+          "expected": "a label is printed"
+        },
+        {
+          "id": "sample-5-case-4",
+          "kind": "boundary",
+          "setup": "a parcel with a full address",
+          "steps": "the sender chooses standard delivery",
+          "data": "weight in kg: 20.1",
+          "expected": ""
+        }
+      ],
+      "updatedAt": "2026-11-24T09:00:00.000Z"
+    },
+    {
+      "id": "sample-7",
+      "title": "A visitor pass opens only the",
+      "renamed": false,
+      "rule": "A visitor pass opens only the ground floor",
+      "check": {
+        "setup": "a visitor at the ground floor door",
+        "steps": "they hold up their pass for today",
+        "expected": "the door opens",
+        "limitName": "",
+        "lowest": "",
+        "highest": "",
+        "step": "1"
+      },
+      "cases": [
+        {
+          "id": "sample-7-case-1",
+          "kind": "positive",
+          "setup": "a visitor at the ground floor door",
+          "steps": "they hold up their pass for today",
+          "data": "",
+          "expected": "the door opens"
+        },
+        {
+          "id": "sample-7-case-2",
+          "kind": "negative",
+          "setup": "a visitor at the second floor door",
+          "steps": "they hold up their pass for today",
+          "data": "",
+          "expected": "the door stays shut and reception is told"
+        }
+      ],
+      "updatedAt": "2026-11-22T09:00:00.000Z"
+    },
+    {
+      "id": "sample-2",
+      "title": "Discount codes",
+      "renamed": true,
+      "rule": "A discount code takes up to 30 percent off an order",
+      "check": {
+        "setup": "an order of 80.00 and a code that is still valid",
+        "steps": "the customer applies the code",
+        "expected": "the total goes down by that percentage",
+        "limitName": "percent off",
+        "lowest": "1",
+        "highest": "30",
+        "step": "1"
+      },
+      "cases": [
+        {
+          "id": "sample-2-case-1",
+          "kind": "positive",
+          "setup": "an order of 80.00 and a code that is still valid",
+          "steps": "the customer applies the code",
+          "data": "",
+          "expected": "the total goes down by that percentage"
+        },
+        {
+          "id": "sample-2-case-2",
+          "kind": "negative",
+          "setup": "a code that ran out yesterday",
+          "steps": "the customer applies the code",
+          "data": "",
+          "expected": "the total stays the same and a message says the code has ended"
+        },
+        {
+          "id": "sample-2-case-3",
+          "kind": "boundary",
+          "setup": "an order of 80.00 and a code that is still valid",
+          "steps": "the customer applies the code",
+          "data": "percent off: 1",
+          "expected": "the total goes down by that percentage"
+        },
+        {
+          "id": "sample-2-case-4",
+          "kind": "boundary",
+          "setup": "an order of 80.00 and a code that is still valid",
+          "steps": "the customer applies the code",
+          "data": "percent off: 0",
+          "expected": "the code is refused and the total stays the same"
+        },
+        {
+          "id": "sample-2-case-5",
+          "kind": "boundary",
+          "setup": "an order of 80.00 and a code that is still valid",
+          "steps": "the customer applies the code",
+          "data": "percent off: 30",
+          "expected": "the total goes down by that percentage"
+        },
+        {
+          "id": "sample-2-case-6",
+          "kind": "boundary",
+          "setup": "an order of 80.00 and a code that is still valid",
+          "steps": "the customer applies the code",
+          "data": "percent off: 31",
+          "expected": "the code is refused and the total stays the same"
+        }
+      ],
+      "updatedAt": "2026-11-27T09:00:00.000Z"
+    },
+    {
+      "id": "sample-9",
+      "title": "A recipe can be shared with",
+      "renamed": false,
+      "rule": "A recipe can be shared with up to 10 people",
+      "check": {
+        "setup": "a recipe I wrote",
+        "steps": "I share it by link",
+        "expected": "they can read it but not change it",
+        "limitName": "people",
+        "lowest": "",
+        "highest": "10",
+        "step": "1"
+      },
+      "cases": [
+        {
+          "id": "sample-9-case-1",
+          "kind": "positive",
+          "setup": "a recipe I wrote",
+          "steps": "I share it by link",
+          "data": "",
+          "expected": "they can read it but not change it"
+        },
+        {
+          "id": "sample-9-case-3",
+          "kind": "boundary",
+          "setup": "a recipe I wrote",
+          "steps": "I share it by link",
+          "data": "people: 10",
+          "expected": "they can read it but not change it"
+        },
+        {
+          "id": "sample-9-case-4",
+          "kind": "boundary",
+          "setup": "a recipe I wrote",
+          "steps": "I share it by link",
+          "data": "people: 11",
+          "expected": "a message says the list is full"
+        }
+      ],
+      "updatedAt": "2026-11-20T09:00:00.000Z"
+    },
+    {
+      "id": "sample-3",
+      "title": "Expense claims over 200 need a",
+      "renamed": false,
+      "rule": "Expense claims over 200 need a manager to approve them",
+      "check": {
+        "setup": "an employee with a manager and a receipt",
+        "steps": "they send in a claim",
+        "expected": "the claim is paid without approval",
+        "limitName": "claim amount",
+        "lowest": "",
+        "highest": "200",
+        "step": "0.01"
+      },
+      "cases": [
+        {
+          "id": "sample-3-case-1",
+          "kind": "positive",
+          "setup": "an employee with a manager and a receipt",
+          "steps": "they send in a claim",
+          "data": "",
+          "expected": "the claim is paid without approval"
+        },
+        {
+          "id": "sample-3-case-2",
+          "kind": "negative",
+          "setup": "an employee who has lost the receipt",
+          "steps": "they send in a claim",
+          "data": "",
+          "expected": "the claim is sent back asking for the receipt"
+        },
+        {
+          "id": "sample-3-case-3",
+          "kind": "boundary",
+          "setup": "an employee with a manager and a receipt",
+          "steps": "they send in a claim",
+          "data": "claim amount: 200",
+          "expected": "the claim is paid without approval"
+        },
+        {
+          "id": "sample-3-case-4",
+          "kind": "boundary",
+          "setup": "an employee with a manager and a receipt",
+          "steps": "they send in a claim",
+          "data": "claim amount: 200.01",
+          "expected": "the claim waits for the manager"
+        }
+      ],
+      "updatedAt": "2026-11-26T09:00:00.000Z"
+    },
+    {
+      "id": "sample-12",
+      "title": "Untitled test set",
+      "renamed": false,
+      "rule": "",
+      "check": {
+        "setup": "",
+        "steps": "",
+        "expected": "",
+        "limitName": "",
+        "lowest": "",
+        "highest": "",
+        "step": "1"
+      },
+      "cases": [],
+      "updatedAt": "2026-11-17T09:00:00.000Z"
+    },
+    {
+      "id": "sample-10",
+      "title": "Late buses",
+      "renamed": true,
+      "rule": "A late bus shows its new arrival time",
+      "check": {
+        "setup": "a bus running 10 minutes late",
+        "steps": "a passenger opens the stop",
+        "expected": "the new time is shown",
+        "limitName": "",
+        "lowest": "",
+        "highest": "",
+        "step": "1"
+      },
+      "cases": [
+        {
+          "id": "sample-10-case-2",
+          "kind": "negative",
+          "setup": "a bus that was canceled",
+          "steps": "a passenger opens the stop",
+          "data": "",
+          "expected": "the stop says canceled and shows the next bus"
+        }
+      ],
+      "updatedAt": "2026-11-19T09:00:00.000Z"
+    },
+    {
+      "id": "sample-6",
+      "title": "Returns",
+      "renamed": true,
+      "rule": "A return is accepted within 30 days",
+      "check": {
+        "setup": "an unused item with its receipt",
+        "steps": "the customer brings it back",
+        "expected": "the full price is refunded",
+        "limitName": "days since buying",
+        "lowest": "",
+        "highest": "30",
+        "step": "1"
+      },
+      "cases": [
+        {
+          "id": "sample-6-case-1",
+          "kind": "positive",
+          "setup": "an unused item with its receipt",
+          "steps": "the customer brings it back",
+          "data": "",
+          "expected": "the full price is refunded"
+        },
+        {
+          "id": "sample-6-case-2",
+          "kind": "negative",
+          "setup": "an item that has been used",
+          "steps": "the customer brings it back",
+          "data": "",
+          "expected": ""
+        },
+        {
+          "id": "sample-6-case-3",
+          "kind": "boundary",
+          "setup": "an unused item with its receipt",
+          "steps": "the customer brings it back",
+          "data": "days since buying: 30",
+          "expected": "the full price is refunded"
+        },
+        {
+          "id": "sample-6-case-4",
+          "kind": "boundary",
+          "setup": "an unused item with its receipt",
+          "steps": "the customer brings it back",
+          "data": "days since buying: 31",
+          "expected": "store credit is offered instead"
+        }
+      ],
+      "updatedAt": "2026-11-23T09:00:00.000Z"
+    },
+    {
+      "id": "sample-4",
+      "title": "Players must be at least 12",
+      "renamed": false,
+      "rule": "Players must be at least 12 to join the summer league",
+      "check": {
+        "setup": "a player with a signed form",
+        "steps": "they sign up for the league",
+        "expected": "they are placed in a team",
+        "limitName": "age",
+        "lowest": "12",
+        "highest": "",
+        "step": "1"
+      },
+      "cases": [
+        {
+          "id": "sample-4-case-1",
+          "kind": "positive",
+          "setup": "a player with a signed form",
+          "steps": "they sign up for the league",
+          "data": "",
+          "expected": "they are placed in a team"
+        },
+        {
+          "id": "sample-4-case-2",
+          "kind": "negative",
+          "setup": "a player without a signed form",
+          "steps": "they sign up for the league",
+          "data": "",
+          "expected": "the sign-up is held until the form arrives"
+        },
+        {
+          "id": "sample-4-case-3",
+          "kind": "boundary",
+          "setup": "a player with a signed form",
+          "steps": "they sign up for the league",
+          "data": "age: 12",
+          "expected": "they are placed in a team"
+        },
+        {
+          "id": "sample-4-case-4",
+          "kind": "boundary",
+          "setup": "a player with a signed form",
+          "steps": "they sign up for the league",
+          "data": "age: 11",
+          "expected": "they are pointed to the junior league"
+        }
+      ],
+      "updatedAt": "2026-11-25T09:00:00.000Z"
+    },
+    {
+      "id": "sample-11",
+      "title": "Volunteers can swap shifts until the",
+      "renamed": false,
+      "rule": "Volunteers can swap shifts until the day before",
+      "check": {
+        "setup": "",
+        "steps": "",
+        "expected": "",
+        "limitName": "",
+        "lowest": "",
+        "highest": "",
+        "step": "1"
+      },
+      "cases": [],
+      "updatedAt": "2026-11-18T09:00:00.000Z"
+    },
+    {
+      "id": "sample-8",
+      "title": "A password reset link works once",
+      "renamed": false,
+      "rule": "A password reset link works once",
+      "check": {
+        "setup": "a link that has not been used",
+        "steps": "the person opens the link",
+        "expected": "they can choose a new password",
+        "limitName": "",
+        "lowest": "",
+        "highest": "",
+        "step": "1"
+      },
+      "cases": [
+        {
+          "id": "sample-8-case-1",
+          "kind": "positive",
+          "setup": "a link that has not been used",
+          "steps": "the person opens the link",
+          "data": "",
+          "expected": "they can choose a new password"
+        },
+        {
+          "id": "sample-8-case-2",
+          "kind": "negative",
+          "setup": "a link that was used this morning",
+          "steps": "the person opens the link",
+          "data": "",
+          "expected": "a message offers to send a new link"
+        }
+      ],
+      "updatedAt": "2026-11-21T09:00:00.000Z"
+    }
+  ],
+  "selectedId": "sample-1"
+}

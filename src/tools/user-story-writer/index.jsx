@@ -11,7 +11,9 @@ import ItemList from '../../components/ItemList.jsx';
 import Notice from '../../components/Notice.jsx';
 import Panel from '../../components/Panel.jsx';
 import SampleNote from '../../components/SampleNote.jsx';
+import SaveNotice from '../../components/SaveNotice.jsx';
 import SentenceBuilder from '../../components/SentenceBuilder.jsx';
+import TitleField from '../../components/TitleField.jsx';
 import Toast from '../../components/Toast.jsx';
 import Workspace from '../../components/Workspace.jsx';
 import { copyText, downloadFile, toCsv } from '../../lib/export.js';
@@ -52,10 +54,9 @@ import {
   undoImport,
   updateCheck,
   updateStory,
+  TITLE_LIMIT,
 } from './logic.js';
-import SaveNotice from './SaveNotice.jsx';
 import skill from './SKILL.md?raw';
-import TitleField from './TitleField.jsx';
 
 const TOOL_ID = 'user-story-writer';
 const TOOL_NAME = 'User story writer';
@@ -272,7 +273,9 @@ export default function UserStoryWriter({ saveAs = TOOL_ID, samples }) {
   const notice = (samples || work.problem || ask) && (
     <>
       {samples && <SampleNote items="stories" own={HOME} />}
-      {work.problem && <SaveNotice work={work} />}
+      {work.problem && (
+        <SaveNotice toolId={TOOL_ID} items="stories" work={work} />
+      )}
       {ask?.backup && (
         <Notice
           key={ask.id}
@@ -448,6 +451,8 @@ export default function UserStoryWriter({ saveAs = TOOL_ID, samples }) {
                   <div className={styles.top}>
                     <div className={styles.title}>
                       <TitleField
+                        label="Story title"
+                        limit={TITLE_LIMIT}
                         autoFocus={story.id === copiedId}
                         title={story.title}
                         renamed={story.renamed}
