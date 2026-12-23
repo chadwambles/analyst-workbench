@@ -18,29 +18,33 @@ test('home page says what the site is and that work stays private', async ({
     main.getByText('Open one, do the work, and copy or download the result.'),
   ).toBeVisible();
   await expect(
-    main.getByText('the user story writer, is ready to use.'),
+    main.getByText(
+      'Two tools are ready to use: the user story writer and the test case generator.',
+    ),
   ).toBeVisible();
 });
 
-test('home page shows all nine tools, eight coming soon', async ({ page }) => {
+test('home page shows all nine tools, seven coming soon', async ({ page }) => {
   await page.goto('/');
   await expect(toolGrid(page).getByRole('listitem')).toHaveText(
     tools.map(
       ({ name, description }, i) =>
-        name + description + (i === 0 ? '' : 'Coming soon'),
+        name + description + (i < 2 ? '' : 'Coming soon'),
     ),
   );
 });
 
-test('only the story writer opens from the home page, by keyboard too', async ({
+test('the ready tools open from the home page, by keyboard too', async ({
   page,
 }) => {
   await page.goto('/');
   const links = page.getByRole('main').getByRole('link');
-  await expect(links).toHaveText(['User story writer']);
-  await links.focus();
+  await expect(links).toHaveText(['User story writer', 'Test case generator']);
+  await links.first().focus();
+  await page.keyboard.press('Tab');
+  await expect(links.last()).toBeFocused();
   await page.keyboard.press('Enter');
-  await expect(page).toHaveURL('/tools/user-story-writer');
+  await expect(page).toHaveURL('/tools/test-case-generator');
 });
 
 test('tapping the story writer description opens it', async ({ page }) => {

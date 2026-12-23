@@ -18,7 +18,10 @@ test('every tool has a name and a one-line description', () => {
   }
 });
 
-test('only the story writer is available', () => {
+test('the first two tools are available', () => {
   const available = tools.filter((tool) => tool.available);
-  expect(available.map(toolPath)).toEqual(['/tools/user-story-writer']);
+  expect(available.map(toolPath)).toEqual([
+    '/tools/user-story-writer',
+    '/tools/test-case-generator',
+  ]);
 });

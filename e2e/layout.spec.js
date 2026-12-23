@@ -127,7 +127,7 @@ test('the menu opens, and closes on a second press or Escape', async ({
     await page.keyboard.press('Tab');
   }
   await page.keyboard.press('Tab');
-  await expect(toolList(page).getByRole('link')).toBeFocused();
+  await expect(toolList(page).getByRole('link').first()).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(toolList(page)).toBeHidden();
   await expect(menuButton(page)).toBeFocused();

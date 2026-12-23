@@ -10,11 +10,22 @@ const toolPages = {
   'user-story-writer': lazy(
     () => import('../tools/user-story-writer/index.jsx'),
   ),
+  'test-case-generator': lazy(
+    () => import('../tools/test-case-generator/index.jsx'),
+  ),
 };
 
 const StoryGuide = lazy(() => import('../tools/user-story-writer/Guide.jsx'));
 // The story writer, opened with sample stories in it.
 const StorySample = lazy(() => import('../tools/user-story-writer/Sample.jsx'));
+
+const TestSetsGuide = lazy(
+  () => import('../tools/test-case-generator/Guide.jsx'),
+);
+// The test case generator, opened with sample test sets in it.
+const TestSetsSample = lazy(
+  () => import('../tools/test-case-generator/Sample.jsx'),
+);
 
 const GuidesPage = lazy(() => import('./GuidesPage.jsx'));
 const TemplatesPage = lazy(() => import('./TemplatesPage.jsx'));
@@ -29,17 +40,6 @@ const ComponentsPage = import.meta.env.SHOW_TEST_PAGES
 
 const LayoutPage = import.meta.env.SHOW_TEST_PAGES
   ? lazy(() => import('./LayoutPage.jsx'))
-  : null;
-
-// Until it is shown to visitors, the test case generator is only in previews.
-const TestSets = import.meta.env.SHOW_TEST_PAGES
-  ? lazy(() => import('../tools/test-case-generator/index.jsx'))
-  : null;
-const TestSetsSample = import.meta.env.SHOW_TEST_PAGES
-  ? lazy(() => import('../tools/test-case-generator/Sample.jsx'))
-  : null;
-const TestSetsGuide = import.meta.env.SHOW_TEST_PAGES
-  ? lazy(() => import('../tools/test-case-generator/Guide.jsx'))
   : null;
 
 function ToolPage({ tool }) {
@@ -72,21 +72,14 @@ export default function App() {
             path="/tools/user-story-writer/sample"
             element={<StorySample />}
           />
-          {TestSets && (
-            <Route path="/tools/test-case-generator" element={<TestSets />} />
-          )}
-          {TestSetsSample && (
-            <Route
-              path="/tools/test-case-generator/sample"
-              element={<TestSetsSample />}
-            />
-          )}
-          {TestSetsGuide && (
-            <Route
-              path="/tools/test-case-generator/guide"
-              element={<TestSetsGuide />}
-            />
-          )}
+          <Route
+            path="/tools/test-case-generator/guide"
+            element={<TestSetsGuide />}
+          />
+          <Route
+            path="/tools/test-case-generator/sample"
+            element={<TestSetsSample />}
+          />
           {LayoutPage && <Route path="/layout" element={<LayoutPage />} />}
           <Route path="*" element={<NotFoundPage />} />
         </Route>

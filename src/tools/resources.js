@@ -1,5 +1,6 @@
+import testCases from './test-case-generator/resources.js';
 import storyWriter from './user-story-writer/resources.js';
 
 // The guide and template of every available tool, in the order of the
 // registry. The Guides and Templates pages list what is here.
-export const resources = [storyWriter];
+export const resources = [storyWriter, testCases];

@@ -12,7 +12,7 @@ export const tools = [
     id: 'test-case-generator',
     name: 'Test case generator',
     description: 'Turn checks into positive, negative and boundary test cases',
-    available: false,
+    available: true,
   },
   {
     id: 'traceability-matrix',

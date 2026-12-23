@@ -21,8 +21,8 @@ export default function HomePage() {
             uploaded.
           </p>
           <p>
-            The first tool, the user story writer, is ready to use. The others
-            follow one at a time.
+            Two tools are ready to use: the user story writer and the test case
+            generator. The others follow one at a time.
           </p>
         </div>
       </Panel>

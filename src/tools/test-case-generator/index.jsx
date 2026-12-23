@@ -11,6 +11,7 @@ import ItemList from '../../components/ItemList.jsx';
 import Notice from '../../components/Notice.jsx';
 import Panel from '../../components/Panel.jsx';
 import Pill from '../../components/Pill.jsx';
+import SampleNote from '../../components/SampleNote.jsx';
 import SaveNotice from '../../components/SaveNotice.jsx';
 import SentenceBuilder from '../../components/SentenceBuilder.jsx';
 import TitleField from '../../components/TitleField.jsx';
@@ -75,6 +76,7 @@ const TOOL_ID = 'test-case-generator';
 const TOOL_NAME = 'Test case generator';
 const HOME = '/tools/test-case-generator';
 const GUIDE = `${HOME}/guide`;
+const SAMPLE = `${HOME}/sample`;
 const CASE_COLUMNS = [
   ['setup', 'Set up'],
   ['steps', 'Steps'],
@@ -390,8 +392,9 @@ export default function TestCaseGenerator({ saveAs = TOOL_ID, samples }) {
     />
   );
 
-  const notice = (work.problem || ask) && (
+  const notice = (samples || work.problem || ask) && (
     <>
+      {samples && <SampleNote items="test sets" own={HOME} />}
       {work.problem && (
         <SaveNotice
           toolId={TOOL_ID}
@@ -472,9 +475,17 @@ export default function TestCaseGenerator({ saveAs = TOOL_ID, samples }) {
                 text="Turn one rule into the test cases that prove it. Say what you are testing, and see which cases are still missing."
               >
                 <Button onClick={handleNew}>Write your first test set</Button>
-                {samples && (
+                {samples ? (
                   <Button variant="quiet" onClick={handleBringBack}>
                     Bring back the sample test sets
+                  </Button>
+                ) : (
+                  <Button
+                    variant="quiet"
+                    to={SAMPLE}
+                    onClick={() => window.scrollTo(0, 0)}
+                  >
+                    See it with sample test sets
                   </Button>
                 )}
                 {importButton}

@@ -2,8 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 import { expectTabOrder, GREEN, headerStops, readFocus } from './keyboard.js';
 
-// Every criterion in specs/test-case-generator.md. When you write one, change test.fixme to
-// test and put what it checks after the number.
+// Every criterion in specs/test-case-generator.md.
 
 const isPhone = (page) => page.viewportSize().width < 700;
 const list = (page) => page.getByRole('list', { name: 'Your test sets' });
@@ -1658,6 +1657,7 @@ test('AC-47: a ready set is written, copied and deleted by keyboard alone', asyn
 
 const firstScreen = [
   'Write your first test set',
+  'See it with sample test sets',
   'Import test sets',
   'Restore backup',
   AGENT_ROW,
@@ -1823,6 +1823,7 @@ test('"How to add a skill" opens that part of the guide', async ({ page }) => {
   const part = heading(page, 'How to add a skill');
   await expect(part).toBeFocused();
   await expect(part).toBeInViewport();
+  await expect(page.locator('article li a')).toHaveCount(4);
   for (const link of await page.locator('article li a').all()) {
     expect(await link.getAttribute('href')).toMatch(/^https:\/\//);
   }
@@ -1845,11 +1846,85 @@ test('the guide ends with a blank template to download by keyboard', async ({
   );
 });
 
-// Given no test sets, when I choose "See it with sample test sets", then the tool opens with 12 sample test sets, some "Ready" and some not.
-test.fixme('AC-49: to write', async () => {});
+const NOTE = 'These are sample test sets. Change anything you like.';
 
-// Given I have test sets of my own, when I change or delete a sample, then my own test sets are unchanged.
-test.fixme('AC-50: to write', async () => {});
+test('AC-49: the first screen opens the tool with 12 sample test sets', async ({
+  page,
+}) => {
+  await press(page, 'Delete test set');
+  await expect(undo(page)).toBeVisible();
+  await page.waitForTimeout(200); // Nobody presses the next key sooner.
+  await page
+    .getByRole('link', { name: 'See it with sample test sets' })
+    .focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(`${TOOL}/sample`);
+  await expect(page.getByText(NOTE)).toBeVisible();
+  const items = list(page).getByRole('button');
+  await expect(items).toHaveCount(12);
+  const words = await items.allTextContents();
+  const ready = words.filter((text) => text.endsWith('Ready')).length;
+  expect(ready).toBeGreaterThan(0);
+  expect(ready).toBeLessThan(12);
+  const extra = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
+  expect(extra).toBeLessThanOrEqual(0);
+});
 
-// Given the page with samples is open, when I choose "Go to your own test sets", then I see my own test sets as I left them.
-test.fixme('AC-51: to write', async () => {});
+test('AC-50, AC-51: samples keep their edits and leave my own test sets alone', async ({
+  page,
+}) => {
+  await rule(page).fill('My own');
+  await addCase(page, 'Positive', 'mine');
+  await expectSaved(page, '"mine"');
+  const mine = await savedText(page);
+  await page.goto(`${TOOL}/sample`);
+  await list(page).getByRole('button').first().click();
+  await rule(page).fill('Changed sample');
+  await expectSaved(page, 'Changed sample', 'aw:test-case-generator-sample:v1');
+  await press(page, 'Delete test set');
+  await expect(list(page).getByRole('button')).toHaveCount(11);
+  expect(await savedText(page)).toBe(mine);
+
+  await page.getByRole('link', { name: 'Go to your own test sets' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(TOOL);
+  await expect(page.getByText(NOTE)).toHaveCount(0);
+  await expect(list(page)).toBeVisible();
+  expect(await titles(page)).toEqual(['My own']);
+  await list(page).getByRole('button').click();
+  await expect(cell(page, 'Expected result', 1)).toHaveValue('mine');
+  expect(await savedText(page)).toBe(mine);
+});
+
+test('writing, exporting, importing and restoring sends nothing to outside hosts', async ({
+  page,
+  context,
+  baseURL,
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  const hosts = new Set();
+  context.on('request', (request) => {
+    const { protocol, host } = new URL(request.url());
+    if (protocol.startsWith('http')) hosts.add(host);
+  });
+  for (const address of [`${TOOL}/guide`, `${TOOL}/sample`]) {
+    await page.goto(address, { waitUntil: 'networkidle' });
+  }
+  await list(page).getByRole('button').first().click();
+  await press(page, 'Copy as Markdown');
+  await expect(page.getByRole('status')).toContainText('Copied.');
+  const csv = await download(page, 'Download CSV');
+  await openImport(page);
+  await chooseCsv(page, csv.text);
+  await press(page, 'Add 12 test sets');
+  await expect(titleField(page)).toBeVisible();
+  await showList(page);
+  const { text } = await download(page, 'Download backup');
+  await restoreFile(page, text);
+  await press(page, 'Replace my test sets');
+  await expect(page.getByRole('status')).toContainText('Backup restored.');
+  await page.waitForLoadState('networkidle');
+  expect([...hosts]).toEqual([new URL(baseURL).host]);
+});

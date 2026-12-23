@@ -34,6 +34,24 @@ export const pageMeta = [
       'Try the user story writer with 12 sample stories already in it. Change anything you like. Nothing is uploaded.',
   },
   {
+    path: '/tools/test-case-generator',
+    title: titled('Test case generator'),
+    description:
+      'Turn a rule into positive, negative and boundary test cases, and see which ones are missing. No account, nothing uploaded.',
+  },
+  {
+    path: '/tools/test-case-generator/guide',
+    title: titled('Why every limit needs a test on each side'),
+    description:
+      'A two-minute read on testing the exact point where the answer changes, which is where mistakes hide.',
+  },
+  {
+    path: '/tools/test-case-generator/sample',
+    title: titled('Test case generator with sample test sets'),
+    description:
+      'Try the test case generator with 12 sample test sets already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
     path: '/guides',
     title: titled('Guides'),
     description: 'Short reads on doing analyst work well. Two minutes each.',
