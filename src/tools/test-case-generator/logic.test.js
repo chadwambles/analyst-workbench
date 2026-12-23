@@ -5,15 +5,21 @@ import {
   addSet,
   canDraft,
   countCases,
+  copySet,
   countLabels,
   createSet,
   CSV_COLUMNS,
   DATA_LIMIT,
+  deleteCase,
+  deleteSet,
   draftCases,
   draftMessage,
   draftNeeds,
+  EMPTY,
   EMPTY_CHECK,
   isCaseComplete,
+  isSameWork,
+  isSavedWork,
   limitProblem,
   limitValues,
   nextStep,
@@ -21,7 +27,9 @@ import {
   outdatedMessage,
   removeLimit,
   renameSet,
+  restoreCase,
   restoreLimit,
+  restoreSet,
   selectSet,
   setRule,
   setStatus,
@@ -165,6 +173,7 @@ describe('The list of sets', () => {
 
 test('the sample sets show every status', () => {
   const { sets, selectedId } = sample;
+  expect(isSavedWork(sample)).toBe(true);
   expect(sets).toHaveLength(12);
   expect(new Set(sets.map(setStatus))).toEqual(new Set(Object.values(STATUS)));
   const ids = sets.flatMap(({ id, cases }) => [id, ...cases.map((c) => c.id)]);
@@ -621,6 +630,124 @@ test('R6. Counts every case, and those still to finish', () => {
   expect(countLabels(withCases(item('positive')))[0].words).toBe('case');
 });
 
-// Write each one in its step, before the code.
-test.todo('R2. Duplicate: its title and place in the list (step 4.6)');
-test.todo('R8. Deleting (step 4.6)');
+describe('R2. Duplicate', () => {
+  const set = makeSet({
+    title: 'x'.repeat(80),
+    check: LIMIT,
+    drafted: LIMIT,
+    cases: [item('positive'), item('negative')],
+  });
+  let made = 0;
+  const copy = copySet(set, () => `copy-${(made += 1)}`, 'now');
+
+  test('has its own title and ids, and the same work', () => {
+    expect(copy.title).toBe(`Copy of ${'x'.repeat(72)}`);
+    expect(copy).toMatchObject({ renamed: true, updatedAt: 'now' });
+    expect([copy.id, ...copy.cases.map(({ id }) => id)]).toEqual([
+      'copy-1',
+      'copy-2',
+      'copy-3',
+    ]);
+    expect(copy.check).toEqual(LIMIT);
+    expect(copy.drafted).toEqual(LIMIT);
+    const wordsOf = ({ cases }) => cases.map((one) => ({ ...one, id: '' }));
+    expect(wordsOf(copy)).toEqual(wordsOf(set));
+  });
+
+  test('goes on top', () => {
+    const data = addSet({ sets: [set], selectedId: 'set' }, copy);
+    expect(data.sets.map(({ id }) => id)).toEqual(['copy-1', 'set']);
+    expect(data.selectedId).toBe('copy-1');
+  });
+});
+
+describe('R8. Deleting', () => {
+  const data = freeze({
+    sets: ['a', 'b', 'c'].map((id) => createSet(id, 'then')),
+    selectedId: 'b',
+  });
+  const idsOf = ({ sets }) => sets.map(({ id }) => id);
+
+  test.each([
+    ['a', ['b', 'c'], 'b'],
+    ['b', ['a', 'c'], 'c'],
+    ['c', ['a', 'b'], 'b'],
+    ['x', ['a', 'b', 'c'], 'b'],
+  ])('deleting %s selects a neighbor', (id, left, selected) => {
+    const next = deleteSet(data, id);
+    expect(idsOf(next)).toEqual(left);
+    expect(next.selectedId).toBe(selected);
+  });
+
+  test('a set comes back in its place, also under a new one', () => {
+    const without = deleteSet(data, 'b');
+    expect(idsOf(restoreSet(without, data, 'b'))).toEqual(['a', 'b', 'c']);
+    const later = addSet(without, createSet('new', 'now'));
+    const next = restoreSet(later, data, 'b');
+    expect(idsOf(next)).toEqual(['new', 'a', 'b', 'c']);
+    expect(next.selectedId).toBe('b');
+    expect(restoreSet(next, data, 'b')).toBe(next);
+  });
+
+  test('the last set leaves nothing selected', () => {
+    const one = { sets: [createSet('a', '')], selectedId: 'a' };
+    expect(deleteSet(one, 'a')).toEqual(EMPTY);
+  });
+
+  test('a case comes back in its place, and later edits stay', () => {
+    const set = withCases(item('positive'), item('negative'), item('boundary'));
+    const later = addCase(
+      updateCase(deleteCase(set, 'negative'), 'positive', 'steps', 'new'),
+      'later',
+    );
+    const next = restoreCase(later, set, 'negative');
+    expect(next.cases.map(({ id }) => id)).toEqual([
+      'positive',
+      'negative',
+      'boundary',
+      'later',
+    ]);
+    expect(next.cases[0].steps).toBe('new');
+    expect(restoreCase(next, set, 'negative')).toBe(next);
+  });
+});
+
+describe('R9. Saved work', () => {
+  const set = withCases(item('positive'), item('negative'));
+  const data = { sets: [set], selectedId: 'set' };
+  const withSet = (changes) => ({ ...data, sets: [{ ...set, ...changes }] });
+
+  test('accepts the shape in the spec', () => {
+    expect(isSavedWork(EMPTY)).toBe(true);
+    expect(isSavedWork(data)).toBe(true);
+    expect(isSavedWork(withSet({ drafted: LIMIT }))).toBe(true);
+  });
+
+  test.each([
+    ['nothing', null],
+    ['a list', []],
+    ['no sets', { selectedId: null }],
+    ['a wrong selection', { ...data, selectedId: 4 }],
+    ['an empty set', { ...data, sets: [null] }],
+    ['a missing rule', withSet({ rule: undefined })],
+    ['a missing check', withSet({ check: undefined })],
+    ['half a check', withSet({ check: { ...CHECK, step: undefined } })],
+    ['a wrong last draft', withSet({ drafted: undefined })],
+    ['no cases list', withSet({ cases: undefined })],
+    ['two sets with one id', { ...data, sets: [set, set] }],
+    ['two cases with one id', withSet({ cases: [set.cases[0], set.cases[0]] })],
+    ['an unknown kind', withSet({ cases: [item('maybe')] })],
+    ['a kind every object has', withSet({ cases: [item('toString')] })],
+    [
+      'a cell that is not text',
+      withSet({ cases: [item('positive', { data: 5 })] }),
+    ],
+  ])('refuses %s', (_, value) => {
+    expect(isSavedWork(value)).toBe(false);
+  });
+
+  test('opening another set is not a change', () => {
+    expect(isSameWork(data, { ...data, selectedId: null })).toBe(true);
+    expect(isSameWork(data, withSet({ rule: 'other' }))).toBe(false);
+  });
+});

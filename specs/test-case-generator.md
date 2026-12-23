@@ -103,7 +103,7 @@ It adds these cases to the end of the table, in this order:
 - Test data reads "[what is limited]: [value]", such as "number of books: 6".
 - A case is not added when one with the same kind, set up, steps and test data is already in the set. The message says how many were added, such as "Added 4 cases. 2 were already there."
 - The refusal is not drafted again when the set already has a negative case with the same steps. It counts as already there.
-- Drafting never changes or removes a case. "Undo" takes back the whole draft for 8 seconds.
+- Drafting never changes or removes a case. "Undo" takes back the whole draft for 8 seconds. Undo goes away as soon as one of the drafted cases is changed, so typed work is never lost.
 - The form keeps its text afterward, so the visitor can change the limit and draft again.
 - After drafting, the tool names any case for the same check and limit whose filled-in expected result may no longer fit, such as "Check this case. It may not fit the new limit: number of books: 6." A case inside the limit may not fit when its expected result differs from the check's, and a case outside it when the two are the same. It says so only when the limit is not the one from the last draft. If the expected result was reworded since then, the old wording still counts as the same result. The message stays beside the form until the visitor drafts again, undoes the draft or changes that case.
 - Unticking "This check has a limit" empties its fields and puts the smallest step back to 1. "Undo" brings them back.

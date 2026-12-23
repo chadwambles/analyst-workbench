@@ -142,6 +142,11 @@ export function updateCase(set, id, part, value) {
 }
 
 const CASE_PARTS = ['setup', 'steps', 'data', 'expected'];
+export const deleteCase = (set, id) => ({
+  ...set,
+  cases: set.cases.filter((item) => item.id !== id),
+});
+
 const NEEDED = ['setup', 'steps', 'expected'];
 const firstEmpty = (item) => NEEDED.find((part) => !isFilled(item[part]));
 
@@ -242,6 +247,85 @@ export function selectSet(data, id) {
     ? { ...data, selectedId: id }
     : data;
 }
+
+// R2. makeId gives a new id each time it is called.
+export function copySet(set, makeId, now) {
+  return {
+    ...set,
+    id: makeId(),
+    title: cutTitle(`Copy of ${set.title}`),
+    renamed: true,
+    cases: set.cases.map((item) => ({ ...item, id: makeId() })),
+    updatedAt: now,
+  };
+}
+
+// The next set down is selected, or the one above if it was the last.
+export function deleteSet(data, id) {
+  const index = data.sets.findIndex((set) => set.id === id);
+  if (index === -1) return data;
+  const sets = data.sets.filter((set) => set.id !== id);
+  const neighbor = sets[Math.min(index, sets.length - 1)];
+  return { sets, selectedId: neighbor?.id ?? null };
+}
+
+const insertAt = (list, index, item) => [
+  ...list.slice(0, index),
+  item,
+  ...list.slice(index),
+];
+
+// R8. before is the work just before the set was deleted. New sets go on top,
+// so the place is counted from the end.
+export function restoreSet(data, before, id) {
+  if (data.sets.some((set) => set.id === id)) return data;
+  const index = before.sets.findIndex((set) => set.id === id);
+  const below = before.sets.length - 1 - index;
+  const place = Math.max(0, data.sets.length - below);
+  return {
+    sets: insertAt(data.sets, place, before.sets[index]),
+    selectedId: id,
+  };
+}
+
+// R8. before is the set just before the case was deleted. New cases go at the
+// end, so the place is counted from the start.
+export function restoreCase(set, before, caseId) {
+  if (set.cases.some(({ id }) => id === caseId)) return set;
+  const index = before.cases.findIndex(({ id }) => id === caseId);
+  return { ...set, cases: insertAt(set.cases, index, before.cases[index]) };
+}
+
+const allText = (item, keys) =>
+  keys.every((key) => typeof item?.[key] === 'string');
+
+const isCheck = (check) => allText(check, Object.keys(EMPTY_CHECK));
+
+const isCase = (item) =>
+  allText(item, ['id', ...CASE_PARTS]) && Object.hasOwn(KINDS, item.kind);
+
+const hasOwnIds = (items) =>
+  new Set(items.map(({ id }) => id)).size === items.length;
+
+const isSet = (set) =>
+  allText(set, ['id', 'title', 'rule', 'updatedAt']) &&
+  typeof set.renamed === 'boolean' &&
+  isCheck(set.check) &&
+  (set.drafted === null || isCheck(set.drafted)) &&
+  Array.isArray(set.cases) &&
+  set.cases.every(isCase) &&
+  hasOwnIds(set.cases);
+
+// R9. Whether saved data has the shape in the spec.
+export const isSavedWork = (data) =>
+  Array.isArray(data?.sets) &&
+  data.sets.every(isSet) &&
+  hasOwnIds(data.sets) &&
+  (data.selectedId === null || typeof data.selectedId === 'string');
+
+// R9. Opening another set is not a change to the work.
+export const isSameWork = (a, b) =>
+  JSON.stringify(a.sets) === JSON.stringify(b.sets);
 
 // change takes the set and returns the new one.
 export function updateSet(data, id, change, now) {

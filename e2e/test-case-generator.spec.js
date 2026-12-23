@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 
 // Every criterion in specs/test-case-generator.md. When you write one, change test.fixme to
@@ -594,14 +595,330 @@ test('a case just added does not take the focus when its set opens again', async
   await expect(cell(page, 'Set up', 2)).not.toBeFocused();
 });
 
-// Given I have typed in the rule, the form and a case, when I refresh the page after one second, then all of it is still there and the same set is selected.
-test.fixme('AC-22: to write', async () => {});
+const TOOL = '/tools/test-case-generator';
+const KEY = 'aw:test-case-generator:v1';
+const press = (page, name) =>
+  page.getByRole('button', { name, exact: true }).click();
+const undo = (page) => page.getByRole('button', { name: 'Undo', exact: true });
+const notice = (page) => page.getByRole('alert');
+const savedText = (page, key = KEY) =>
+  page.evaluate((name) => localStorage.getItem(name), key);
+const expectSaved = (page, text, key) =>
+  expect.poll(() => savedText(page, key)).toContain(text);
+const titles = (page) =>
+  list(page)
+    .getByRole('button')
+    .evaluateAll((items) => items.map((item) => item.firstChild.textContent));
 
-// Given saving is blocked by the browser, when I make a change, then a message says the work could not be saved and what is on screen is not lost.
-test.fixme('AC-23: to write', async () => {});
+async function newSet(page, title) {
+  await showList(page);
+  await press(page, 'New test set');
+  await titleField(page).fill(title);
+  await titleField(page).press('Enter');
+}
 
-// Given a test set, when I delete it and choose Undo within 8 seconds, then it returns in its original position with all its cases.
-test.fixme('AC-24: to write', async () => {});
+test('AC-22: a refresh keeps the rule, the form, a case and the open set', async ({
+  page,
+}) => {
+  await rule(page).fill('Members can borrow 1 to 5 books');
+  await fillCheck(page, { highest: '5' });
+  await addCase(page, 'Negative', 'it is refused');
+  const before = await readRows(page);
+  await newSet(page, 'Second');
+  await showList(page);
+  await list(page).getByRole('button', { name: 'Members' }).click();
+  await page.waitForTimeout(1000);
+  await page.reload();
+  await expect(rule(page)).toHaveValue('Members can borrow 1 to 5 books');
+  expect(await readRows(page)).toEqual(before);
+  await draftRow(page).click();
+  await expect(field(page, 'Steps')).toHaveValue('they borrow books');
+  await expect(field(page, 'Highest allowed')).toHaveValue('5');
+  await showList(page);
+  expect(await titles(page)).toEqual(['Second', 'Members can borrow 1 to 5']);
+  await expect(notice(page)).toHaveCount(0);
+});
+
+test('leaving the page at once loses nothing', async ({ page }) => {
+  await rule(page).fill('Half typed');
+  await page.reload();
+  await expect(rule(page)).toHaveValue('Half typed');
+});
+
+for (const [name, words] of [
+  ['SecurityError', 'blocking storage'],
+  ['QuotaExceededError', 'storage is full'],
+]) {
+  test(`AC-23: a failed save says so and keeps the work: ${name}`, async ({
+    page,
+  }) => {
+    await page.evaluate((error) => {
+      const { setItem } = Storage.prototype;
+      window.repair = () => {
+        Storage.prototype.setItem = setItem;
+      };
+      Storage.prototype.setItem = () => {
+        throw new DOMException('Refused', error);
+      };
+    }, name);
+    await rule(page).fill('Kept on screen');
+    await expect(notice(page)).toContainText('Your work could not be saved.');
+    await expect(notice(page)).toContainText(words);
+    await expect(rule(page)).toHaveValue('Kept on screen');
+    await page.evaluate(() => window.repair());
+    await press(page, 'Try again');
+    await expect(notice(page)).toHaveCount(0);
+    await expectSaved(page, 'Kept on screen');
+  });
+}
+
+for (const [name, bad] of [
+  ['broken text', '{"sets":[{"ti'],
+  ['the wrong shape', '{"sets":[{"id":"a"}],"selectedId":null}'],
+]) {
+  test(`unreadable work is kept until "Start again": ${name}`, async ({
+    page,
+  }) => {
+    await expectSaved(page, 'Untitled test set');
+    await page.evaluate(
+      ([key, text]) => localStorage.setItem(key, text),
+      [KEY, bad],
+    );
+    await page.reload();
+    await expect(notice(page)).toHaveText(
+      'Your saved test sets could not be read. They have not been changed.',
+    );
+    await press(page, 'Write your first test set');
+    await rule(page).fill('someone new');
+    await page.waitForTimeout(600);
+    expect(await savedText(page)).toBe(bad);
+    const [file] = await Promise.all([
+      page.waitForEvent('download'),
+      press(page, 'Download the saved file'),
+    ]);
+    expect(file.suggestedFilename()).toBe('test-case-generator-saved.txt');
+    expect(await readFile(await file.path(), 'utf8')).toBe(bad);
+    await press(page, 'Start again');
+    await expectSaved(page, 'someone new');
+  });
+}
+
+test('two tabs: this one stops saving, and either version can be kept', async ({
+  page,
+}) => {
+  await rule(page).fill('first tab');
+  await expectSaved(page, 'first tab');
+  const other = await page.context().newPage();
+  await other.goto(TOOL);
+  if (isPhone(other)) await list(other).getByRole('button').click();
+  await rule(other).fill('second tab');
+  await expectSaved(other, 'second tab');
+  await expect(notice(page)).toHaveText(
+    'Your test sets were changed in another tab.',
+  );
+  await rule(page).fill('not saved');
+  await page.waitForTimeout(600);
+  expect(await savedText(page)).toContain('second tab');
+  await press(page, 'Load the newer test sets');
+  await expect(rule(page)).toHaveValue('second tab');
+  await rule(page).fill('third');
+  await expectSaved(page, 'third');
+  await press(other, 'Keep what is here');
+  await expectSaved(other, 'second tab');
+});
+
+test('AC-24: a deleted set comes back in its place with its cases', async ({
+  page,
+}) => {
+  await titleField(page).fill('Bottom');
+  await newSet(page, 'Middle');
+  await addCase(page, 'Positive');
+  await addCase(page, 'Boundary', 'the last one');
+  const before = await readRows(page);
+  await newSet(page, 'Top');
+  await showList(page);
+  await list(page).getByRole('button', { name: 'Middle' }).click();
+  await press(page, 'Delete test set');
+  await expect(toast(page)).toContainText('Deleted.');
+  await expect(list(page)).toBeVisible();
+  expect(await titles(page)).toEqual(['Top', 'Bottom']);
+  await undo(page).click();
+  await expect(titleField(page)).toHaveValue('Middle');
+  expect(await readRows(page)).toEqual(before);
+  await showList(page);
+  expect(await titles(page)).toEqual(['Top', 'Middle', 'Bottom']);
+});
+
+test('deleting the only set shows the first screen, and Undo returns', async ({
+  page,
+}) => {
+  await titleField(page).fill('Only one');
+  await press(page, 'Delete test set');
+  await expect(
+    page.getByRole('button', { name: 'Write your first test set' }),
+  ).toBeVisible();
+  await undo(page).click();
+  await expect(titleField(page)).toBeVisible();
+  await expect(titleField(page)).toHaveValue('Only one');
+});
+
+test('a deleted case comes back in its place, and later edits stay', async ({
+  page,
+}) => {
+  await addCase(page, 'Positive', 'first');
+  await addCase(page, 'Negative', 'second');
+  await press(page, 'Delete case 1');
+  await expect(caseRows(page)).toHaveCount(1);
+  await expect(
+    page.getByRole('button', { name: 'Delete case 1' }),
+  ).toBeFocused();
+  await rule(page).fill('typed later');
+  await undo(page).click();
+  await expect(caseRows(page)).toHaveCount(2);
+  await expect(cell(page, 'Expected result', 1)).toHaveValue('first');
+  await expect(cell(page, 'Set up', 1)).toBeFocused();
+  await expect(rule(page)).toHaveValue('typed later');
+});
+
+test('a set is deleted and brought back by keyboard', async ({ page }) => {
+  await titleField(page).fill('First');
+  await newSet(page, 'Second');
+  await page.getByRole('button', { name: 'Delete test set' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(undo(page)).toBeVisible();
+  if (isPhone(page)) {
+    // Focus went back to where the editor was opened from. After it comes one
+    // test set.
+    await expect(
+      page.getByRole('button', { name: 'New test set' }),
+    ).toBeFocused();
+    await page.keyboard.press('Tab');
+  }
+  await page.keyboard.press('Tab');
+  await expect(undo(page)).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(titleField(page)).toHaveValue('Second');
+});
+
+test('Undo of a draft goes away once a drafted case is changed', async ({
+  page,
+}) => {
+  await addCase(page, 'Positive', 'mine');
+  await draftRow(page).click();
+  await fillCheck(page);
+  await draftButton(page).click();
+  await expect(caseRows(page)).toHaveCount(3);
+  // Another case, or only looking at a drafted one, changes nothing.
+  await cell(page, 'Expected result', 1).fill('still mine');
+  await cell(page, 'Set up', 3).focus();
+  await page.keyboard.press('Escape');
+  await expect(undo(page)).toBeVisible();
+  await page.keyboard.type('a late book');
+  await expect(undo(page)).toHaveCount(0);
+  await expect(caseRows(page)).toHaveCount(3);
+  await expect(cell(page, 'Set up', 3)).toHaveValue('a late book');
+});
+
+test('Undo of a draft goes away once the kind of a drafted case is changed', async ({
+  page,
+}) => {
+  await fillCheck(page);
+  await draftButton(page).click();
+  await expect(undo(page)).toBeVisible();
+  await kind(page, 2).selectOption({ label: 'Boundary' });
+  await expect(undo(page)).toHaveCount(0);
+  await expect(caseRows(page)).toHaveCount(2);
+});
+
+test('loading the newer work ends the Undo of a draft, not of a delete', async ({
+  page,
+}) => {
+  const change = (text) =>
+    page.evaluate(
+      ([key, words]) => {
+        const data = JSON.parse(localStorage.getItem(key));
+        data.sets[0].cases.at(-1).expected = words;
+        const oldValue = localStorage.getItem(key);
+        const newValue = JSON.stringify(data);
+        localStorage.setItem(key, newValue);
+        // What the browser sends when another tab saves.
+        window.dispatchEvent(
+          new StorageEvent('storage', {
+            key,
+            oldValue,
+            newValue,
+            storageArea: localStorage,
+          }),
+        );
+      },
+      [KEY, text],
+    );
+  await fillCheck(page);
+  await draftButton(page).click();
+  await expectSaved(page, '"negative"');
+  await change('from the other tab');
+  await press(page, 'Load the newer test sets');
+  await expect(cell(page, 'Expected result', 2)).toHaveValue(
+    'from the other tab',
+  );
+  await expect(undo(page)).toHaveCount(0);
+
+  await press(page, 'Delete case 1');
+  await expect.poll(() => savedText(page)).not.toContain('"positive"');
+  await change('once more');
+  await press(page, 'Load the newer test sets');
+  await undo(page).click();
+  await expect(caseRows(page)).toHaveCount(2);
+  await expect(cell(page, 'Expected result', 2)).toHaveValue('once more');
+});
+
+test('duplicating copies the set and opens the copy', async ({ page }) => {
+  await rule(page).fill('Loans');
+  await addCase(page, 'Negative', 'refused');
+  await press(page, 'Duplicate test set');
+  await expect(titleField(page)).toHaveValue('Copy of Loans');
+  await expect(titleField(page)).toBeFocused();
+  await cell(page, 'Expected result', 1).fill('changed');
+  await rule(page).fill('Something else');
+  await expect(titleField(page)).toHaveValue('Copy of Loans');
+  await showList(page);
+  expect(await titles(page)).toEqual(['Copy of Loans', 'Loans']);
+  await list(page).getByRole('button').nth(1).click();
+  await expect(rule(page)).toHaveValue('Loans');
+  await expect(cell(page, 'Expected result', 1)).toHaveValue('refused');
+});
+
+test('samples are saved apart, and can all be brought back', async ({
+  page,
+}) => {
+  await rule(page).fill('My own');
+  await expectSaved(page, 'My own');
+  const mine = await savedText(page);
+  const sampleKey = 'aw:test-case-generator-sample:v1';
+  const sample = JSON.parse(
+    await readFile('src/tools/test-case-generator/sample.json', 'utf8'),
+  );
+  const one = { sets: sample.sets.slice(0, 1), selectedId: null };
+  await page.evaluate(
+    ([key, text]) => localStorage.setItem(key, text),
+    [sampleKey, JSON.stringify(one)],
+  );
+  await page.goto(`${TOOL}/sample`);
+  await list(page).getByRole('button').click();
+  await rule(page).fill('Changed sample');
+  await expectSaved(page, 'Changed sample', sampleKey);
+  await press(page, 'Delete test set');
+  await press(page, 'Bring back the sample test sets');
+  await expect(list(page).getByRole('button')).toHaveCount(12);
+  await expect(undo(page)).toHaveCount(0);
+  await expect(page.getByRole('main')).toBeFocused();
+  await list(page).getByRole('button', { name: 'Late buses' }).click();
+  await rule(page).fill('Kept after a refresh');
+  await expectSaved(page, 'Kept after a refresh', sampleKey);
+  await page.reload();
+  await expect(rule(page)).toHaveValue('Kept after a refresh');
+  expect(await savedText(page)).toBe(mine);
+});
 
 // Given a Ready set, when I choose "Copy as Markdown", then the clipboard holds the title, the rule and one line per case, and a confirmation appears.
 test.fixme('AC-25: to write', async () => {});

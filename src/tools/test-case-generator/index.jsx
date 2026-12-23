@@ -7,32 +7,41 @@ import EmptyState from '../../components/EmptyState.jsx';
 import ItemList from '../../components/ItemList.jsx';
 import Panel from '../../components/Panel.jsx';
 import Pill from '../../components/Pill.jsx';
+import SaveNotice from '../../components/SaveNotice.jsx';
 import SentenceBuilder from '../../components/SentenceBuilder.jsx';
 import TitleField from '../../components/TitleField.jsx';
 import Toast from '../../components/Toast.jsx';
 import Workspace from '../../components/Workspace.jsx';
 import { newId } from '../../lib/ids.js';
 import { useEditorScreen } from '../../lib/useEditorScreen.js';
+import { useSavedWork } from '../../lib/useSavedWork.js';
 import DraftSection from './DraftSection.jsx';
 import styles from './index.module.css';
 import {
   addCase,
   addSet,
   casePrompt,
+  copySet,
   countLabels,
   createSet,
+  deleteCase,
+  deleteSet,
   draftCases,
   draftMessage,
   EMPTY,
   hasLimit,
   isLimitPart,
+  isSameWork,
+  isSavedWork,
   KINDS,
   LIMITS,
   nextStep,
   outdatedCases,
   removeLimit,
   renameSet,
+  restoreCase,
   restoreLimit,
+  restoreSet,
   RULE_LIMIT,
   selectSet,
   setRule,
@@ -45,6 +54,7 @@ import {
   updateSet,
 } from './logic.js';
 
+const TOOL_ID = 'test-case-generator';
 const TOOL_NAME = 'Test case generator';
 const CASE_COLUMNS = [
   ['setup', 'Set up'],
@@ -59,20 +69,26 @@ const CASE_COLUMNS = [
 }));
 const now = () => new Date().toISOString();
 
-// samples is only for the page with sample test sets.
-export default function TestCaseGenerator({ samples }) {
-  // Saving comes in step 4.6. Until then a refresh starts over.
-  const [data, setData] = useState(samples ?? EMPTY);
+// saveAs and samples are only for the page with sample test sets.
+export default function TestCaseGenerator({ saveAs = TOOL_ID, samples }) {
+  const work = useSavedWork(saveAs, {
+    empty: samples ?? EMPTY,
+    isValid: isSavedWork,
+    isSame: isSameWork,
+  });
+  const { data } = work;
   // Under 700px the editor covers the list, so the screen tracks which shows.
   const { editorOpen, openEditor, closeEditor } = useEditorScreen();
   // The set just made, so its rule is ready to type in.
   const [createdId, setCreatedId] = useState(null);
   // The case just added, so its set up is ready to type in.
   const [newCaseId, setNewCaseId] = useState(null);
+  // The copy just made, so its title is ready to change.
+  const [copiedId, setCopiedId] = useState(null);
   const editorRef = useRef(null);
 
-  // The last draft or removed limit, while it can be undone:
-  // { id, setId, message, undo, isDraft, isLimit }.
+  // The last delete, draft or removed limit, while it can be undone:
+  // { id, message, undo, caseId, draftedIn, draftedIds, isLimit }.
   const [undoable, setUndoable] = useState(null);
   // What just happened, with nothing to undo: { id, message }.
   const [done, setDone] = useState(null);
@@ -88,23 +104,34 @@ export default function TestCaseGenerator({ samples }) {
   const set =
     data.sets.find(({ id }) => id === data.selectedId) ?? data.sets[0];
 
+  const offerUndo = (action) => setUndoable({ id: newId(), ...action });
+
+  function clearFocusTargets() {
+    setCreatedId(null);
+    setCopiedId(null);
+    setNewCaseId(null);
+  }
+
   function handleNew() {
     const created = createSet(newId(), now());
-    setData((current) => addSet(current, created));
+    work.update((current) => addSet(current, created));
+    clearFocusTargets();
     setCreatedId(created.id);
-    setNewCaseId(null);
     openEditor();
   }
 
   function handleSelect(id) {
-    setData((current) => selectSet(current, id));
-    setCreatedId(null);
-    setNewCaseId(null);
+    work.update((current) => selectSet(current, id));
+    clearFocusTargets();
     openEditor();
   }
 
   const editSet = (change) =>
-    setData((current) => updateSet(current, set.id, change, now()));
+    work.update((current) => updateSet(current, set.id, change, now()));
+
+  // For Undo: edits the set it is about, and opens it again.
+  const editIn = (current, id, change) =>
+    selectSet(updateSet(current, id, change, now()), id);
 
   const editCheck = (change) =>
     editSet((item) => ({ ...item, check: change(item.check) }));
@@ -143,54 +170,148 @@ export default function TestCaseGenerator({ samples }) {
       return 0;
     }
     setDone(null);
-    setUndoable({
-      id: newId(),
-      setId: set.id,
+    offerUndo({
       message,
-      undo: (item) => undoDraft(item, result.ids, set),
-      isDraft: true,
+      undo: (current) =>
+        editIn(current, set.id, (item) => undoDraft(item, result.ids, set)),
+      draftedIn: set.id,
+      draftedIds: result.ids,
     });
     return result.added;
   }
 
   function handleRemoveLimit() {
-    const before = set.check;
+    const { id, check: before } = set;
     editCheck(removeLimit);
     if (!hasLimit(before)) return;
-    setUndoable({
-      id: newId(),
-      setId: set.id,
+    offerUndo({
       message: 'Limit removed.',
-      undo: (item) => ({ ...item, check: restoreLimit(item.check, before) }),
+      undo: (current) =>
+        editIn(current, id, (item) => ({
+          ...item,
+          check: restoreLimit(item.check, before),
+        })),
       isLimit: true,
     });
   }
 
+  function handleCaseChange(id, part, value) {
+    const item = set.cases.find((one) => one.id === id);
+    editSet((current) => updateCase(current, id, part, value));
+    // Taking the draft back would now lose what was just typed.
+    if (item[part] !== value) {
+      setUndoable((toast) => (toast?.draftedIds?.includes(id) ? null : toast));
+    }
+  }
+
+  function handleDeleteCase(caseId) {
+    const before = set;
+    editSet((item) => deleteCase(item, caseId));
+    offerUndo({
+      message: 'Deleted.',
+      caseId,
+      undo: (current) =>
+        editIn(current, before.id, (item) => restoreCase(item, before, caseId)),
+    });
+  }
+
+  function handleDeleteSet() {
+    const before = data;
+    const { id } = set;
+    // The pressed button is about to go. From here, Tab goes to Undo.
+    toastRef.current.focus();
+    work.update((current) => deleteSet(current, id));
+    clearFocusTargets();
+    closeEditor();
+    offerUndo({
+      message: 'Deleted.',
+      undo: (current) => restoreSet(current, before, id),
+    });
+  }
+
+  function handleDuplicate() {
+    const copy = copySet(set, newId, now());
+    work.update((current) => addSet(current, copy));
+    clearFocusTargets();
+    setCopiedId(copy.id);
+    openEditor();
+  }
+
   function handleUndo() {
-    const { setId, undo, isDraft } = undoable;
-    setData((current) =>
-      selectSet(updateSet(current, setId, undo, now()), setId),
-    );
-    if (isDraft) sayOutdated(setId, []);
-    setCreatedId(null);
-    setNewCaseId(null);
+    const { undo, draftedIn, caseId } = undoable;
+    work.update(undo);
+    if (draftedIn) sayOutdated(draftedIn, []);
+    clearFocusTargets();
+    // Focus goes to the case that came back.
+    setNewCaseId(caseId ?? null);
     setUndoable(null);
     openEditor();
   }
 
+  function handleBringBack(event) {
+    // The pressed button is about to go.
+    event.currentTarget.closest('main').focus({ preventScroll: true });
+    setUndoable(null);
+    setOutdated({});
+    work.update(() => samples);
+  }
+
+  // Undo of a draft or a limit would now take away what the other tab saved.
+  // Undo of a delete only ever adds, so it can stay.
+  function handleLoadSaved() {
+    work.loadSaved();
+    setUndoable((toast) =>
+      toast?.draftedIds || toast?.isLimit ? null : toast,
+    );
+    setOutdated({});
+  }
+
+  const toast = (
+    <Toast
+      ref={toastRef}
+      toasts={[
+        done,
+        undoable && {
+          id: undoable.id,
+          message: undoable.message,
+          action: 'Undo',
+          onAction: handleUndo,
+        },
+      ].filter(Boolean)}
+      onClose={closeToast}
+    />
+  );
+
+  const notice = work.problem && (
+    <SaveNotice
+      toolId={TOOL_ID}
+      items="test sets"
+      work={{ ...work, loadSaved: handleLoadSaved }}
+    />
+  );
+
   if (!set) {
     return (
-      <Workspace
-        title={TOOL_NAME}
-        editor={
-          <EmptyState
-            heading="Write the test cases that prove a rule"
-            text="Turn one rule into the test cases that prove it. Say what you are testing, and see which cases are still missing."
-          >
-            <Button onClick={handleNew}>Write your first test set</Button>
-          </EmptyState>
-        }
-      />
+      <>
+        <Workspace
+          title={TOOL_NAME}
+          notice={notice}
+          editor={
+            <EmptyState
+              heading="Write the test cases that prove a rule"
+              text="Turn one rule into the test cases that prove it. Say what you are testing, and see which cases are still missing."
+            >
+              <Button onClick={handleNew}>Write your first test set</Button>
+              {samples && (
+                <Button variant="quiet" onClick={handleBringBack}>
+                  Bring back the sample test sets
+                </Button>
+              )}
+            </EmptyState>
+          }
+        />
+        {toast}
+      </>
     );
   }
 
@@ -199,6 +320,7 @@ export default function TestCaseGenerator({ samples }) {
   const workspace = (
     <Workspace
       title={TOOL_NAME}
+      notice={notice}
       itemsLabel="Your test sets"
       backLabel="Back to your test sets"
       editorOpen={editorOpen}
@@ -227,6 +349,7 @@ export default function TestCaseGenerator({ samples }) {
             <Fragment key={set.id}>
               <TitleField
                 label="Test set title"
+                autoFocus={set.id === copiedId}
                 limit={TITLE_LIMIT}
                 title={set.title}
                 renamed={set.renamed}
@@ -263,9 +386,8 @@ export default function TestCaseGenerator({ samples }) {
                 columns={CASE_COLUMNS}
                 newId={newCaseId}
                 onAdd={() => handleAddCase()}
-                onChange={(id, part, value) =>
-                  editSet((item) => updateCase(item, id, part, value))
-                }
+                onChange={handleCaseChange}
+                onDelete={handleDeleteCase}
               />
               {next && (
                 <Callout
@@ -283,6 +405,14 @@ export default function TestCaseGenerator({ samples }) {
                 />
               )}
             </Fragment>
+            <div className={styles.actions}>
+              <Button variant="quiet" onClick={handleDuplicate}>
+                Duplicate test set
+              </Button>
+              <Button variant="quiet" onClick={handleDeleteSet}>
+                Delete test set
+              </Button>
+            </div>
           </div>
         </Panel>
       }
@@ -292,19 +422,7 @@ export default function TestCaseGenerator({ samples }) {
   return (
     <>
       {workspace}
-      <Toast
-        ref={toastRef}
-        toasts={[
-          done,
-          undoable && {
-            id: undoable.id,
-            message: undoable.message,
-            action: 'Undo',
-            onAction: handleUndo,
-          },
-        ].filter(Boolean)}
-        onClose={closeToast}
-      />
+      {toast}
     </>
   );
 }
