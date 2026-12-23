@@ -1,8 +1,8 @@
 # Analyst Workbench: build plan
 
-From an empty folder to the first tool live on its own domain. Each step is small enough to review in one sitting and ends in something that works. Do them in order, one at a time. Tick each off when its "done when" is true.
+From an empty folder to the first tool live on its own domain. Each step is small enough to review in one sitting and ends in something that works. Do them in order. Tick each off when its "done when" is true.
 
-How to use this with Claude Code: start a session, say "Do step 3 from PLAN.md", read the plan it proposes, approve or correct it, then let it build. Check the result against "done when" before moving on.
+How to use this with Claude Code: start a session and say "Do milestone 5 from PLAN.md". Read the one plan it proposes for the whole milestone, and approve or correct it. It then builds every step without stopping, and comes back with a preview link, the test results, things to test by hand and the choices it made. Nothing reaches `main` until you say so.
 
 ## Milestone 0: an empty site, live
 
@@ -82,7 +82,7 @@ Spec: `specs/test-case-generator.md`. Approved, with its open questions answered
 
 ## After the first tool
 
-Repeat milestone 2 for each tool, in the order in `PRODUCT.md`. For each one: write the spec from `specs/_template.md`, approve it, then build. Every tool gets an import step and an agent instructions and skill step, before its final browser tests. Add the review agent when the second tool starts, since that is when shared components begin to change.
+Each new tool is its own milestone, in the order in `PRODUCT.md`. Write its spec from `specs/_template.md` and approve it before the milestone starts. Then add the milestone here, with the steps from `/add-tool`. Every tool gets an import step and an agent instructions and skill step, before its final browser tests.
 
 | Order | Tool | Spec |
 |---|---|---|
@@ -107,7 +107,7 @@ Repeat milestone 2 for each tool, in the order in `PRODUCT.md`. For each one: wr
 | One tool open in two tabs | The tab with the older work stops saving and asks which version to keep |
 | Stack | React, Vite, plain JavaScript, static on Vercel |
 | Testing | Logic tests, browser tests, screenshot checks |
-| Way of working | Plan first, small commits, a preview link per change |
+| Way of working | One plan and one approval per milestone, one commit per step, a preview link before merging |
 | Look | Board D: workbench layout, field guide style |
 
 ## Still to decide

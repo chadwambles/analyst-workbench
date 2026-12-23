@@ -67,15 +67,20 @@ A tool's `SKILL.md` is site content, not a skill for this project, so it stays o
 - **Reuse before building.** Check `src/components/` first. A new shared component gets added to `DESIGN.md` in the same change.
 - **Wording.** Sentence case. Buttons say what happens. No em dashes anywhere, including comments and commit messages. Follow the wording section of `DESIGN.md`.
 - **No new dependencies without asking.** Say what it is for and what it costs in size.
-- **Stay inside the step.** Do the step in `PLAN.md` that was asked for. If something else looks wrong, say so and leave it.
+- **Stay inside the milestone.** Do the milestone in `PLAN.md` that was asked for. If something else looks wrong, say so and leave it.
 
 ## How we work
 
-- Plan first. For each step, propose a short plan and wait for approval before writing code.
-- One step from `PLAN.md` at a time. One commit per working step, with a message that says what changed.
-- When a spec is unclear or seems wrong, ask. Do not guess and do not change the spec.
-- After building anything visible, open it in the browser, look at it at 1280px and 390px wide, and compare it with `DESIGN.md`.
-- Before committing a step, once the checks pass, have the `reviewer` agent read the change. Save the diff to a file outside the project, with new files included, and give it that path, the step and the spec. Check each finding, fix the real ones, run the checks again after any fix, and tell the product owner what it found and what was left.
+- Work one milestone from `PLAN.md` at a time. Start with one plan that covers every step in it, including any new dependencies and any questions about the spec. Wait for approval once.
+- After approval, do every step in order without stopping. Use one branch for the milestone and one commit per step, with a message that says what changed.
+- After each step, run `npm run check` and the browser tests that apply, and check it against its "Done when". Fix any failure before the next step. Never skip, weaken or delete a test to get past it. Tick the step off in `PLAN.md`.
+- After building anything visible, look at it at 1280px and 390px wide and compare it with `DESIGN.md`.
+- Before committing a step, once the checks pass, have the `reviewer` agent read the change. Save the diff to a file outside the project, with new files included, and give it that path, the step and the spec. Check each finding, fix the real ones and run the checks again. Keep what it found and what was left for the end.
+- Stop early only if: the spec is wrong or contradicts itself, an unplanned dependency is needed, saved work could be lost or the saved data format has to change, or the same problem is still there after three tries.
+- For smaller questions, choose the simplest option that fits the spec and write it down for the end. Do not change the spec without approval.
+- A step that needs the product owner or the live site stays unticked and goes on the list of things to test by hand.
+- Before stopping at the end of a milestone, run `npm run check` and the full browser test suite for the whole site. Take screenshots at 1280px and 390px and compare them with `DESIGN.md`. Go through the done checklist. Fix anything that fails and run it all again.
+- Then stop and give the product owner: the Vercel preview link, the number of tests passed and failed, any acceptance criterion without a test, a short list of things to test by hand, every choice made, and anything unfinished. Only report a test as passed if it ran in this session. Never merge to `main` until the product owner says so.
 
 ## Done checklist
 

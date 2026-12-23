@@ -21,7 +21,7 @@ If it stops, tell the user what it said in plain words and wait. Don't write aro
 
 ## 2. Propose the plan
 
-Say which files will be made and that the tool stays "Coming soon". Wait for approval. Then make a branch named after the step.
+Say which files will be made and that the tool stays "Coming soon". This is part of the milestone's plan, which is approved once. Use the milestone's branch.
 
 ## 3. Make the files
 
@@ -40,11 +40,11 @@ Run `node .claude/skills/add-tool/create.js $ARGUMENTS`. It never writes over a 
 
 Text to replace is marked `TO WRITE`. A test fails if any is left when the tool is shown to visitors.
 
-Run `npm run check` and `npm run e2e`. Nothing on the site should have changed. Have the `reviewer` agent read the change, as `CLAUDE.md` says. Then commit, push the branch, and ask before merging.
+Run `npm run check` and `npm run e2e`. Nothing on the site should have changed. Have the `reviewer` agent read the change, as `CLAUDE.md` says. Then commit, and go on to the next step.
 
 ## 4. The steps after that
 
-One at a time. Each has its own short plan, approval, branch, commit and preview link. Before each commit, the `reviewer` agent reads the change, as `CLAUDE.md` says.
+In order, without stopping, as "How we work" in `CLAUDE.md` says. One commit per step. Before each commit, the `reviewer` agent reads the change, as `CLAUDE.md` says.
 
 | Step | Done when |
 |---|---|
