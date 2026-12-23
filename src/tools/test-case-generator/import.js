@@ -142,7 +142,7 @@ const LABEL_FORM = new RegExp(
 // "Copy as Markdown" ends each part with a period of its own. A period that
 // was typed has a mark, and "..." is never one of ours.
 const withoutPeriod = (text) =>
-  text.trim().replace(/(?<!\\)((?:\\\\)+)\.$|(?<![\\.])\.$/, '$1');
+  text.trim().replace(/(?<!\\)((?:\\\\)*\\[\\.])\.$|(?<![\\.])\.$/, '$1');
 
 // Test data is optional, so one that was missed must not end up in the steps.
 const MISSED_DATA = /\btest data\**:/i;

@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { toCsv } from '../../lib/export.js';
 import { readRows, REQUIRED, setsFromCsv, setsFromText } from './import.js';
+import skill from './SKILL.md?raw';
 import { CSV_COLUMNS, csvRows, importedSet, toMarkdown } from './logic.js';
 
 const HEADER = CSV_COLUMNS.map(({ label }) => label).join(',');
@@ -51,6 +52,7 @@ describe('CSV', () => {
     const sets = [awkward, awkward, none];
     const read = setsFromCsv(toCsv(CSV_COLUMNS, csvRows({ sets })));
     expect(values(read)).toEqual(sets);
+    expect(read.unused).toEqual([]);
     expect(read.found[0]).toMatchObject({
       detail: '3 cases, 1 not finished.',
       status: 'Finish the cases',
@@ -201,6 +203,19 @@ describe('Pasted text', () => {
     expect(problems(read)[0]).toContain('not a case in the right form');
   });
 
+  test('what SKILL.md says about empty parts and marks is what import reads', () => {
+    const read = setsFromText(
+      '## A\nRule: (what are you testing?)\n- **Negative.** Set up: a. Steps: b. Test data: code: AB1\\.. Expected:\n- **Negative.** Set up: a. Steps: b. Test data: \\\\\\\\server\\\\x. Expected: c.',
+    );
+    expect(values(read)[0]).toMatchObject({
+      rule: '',
+      cases: [
+        one('negative', 'a', 'b', 'code: AB1.', ''),
+        one('negative', 'a', 'b', '\\\\server\\x', 'c'),
+      ],
+    });
+  });
+
   test('text without a heading', () => {
     expect(setsFromText('some words').problem).toContain(
       'No test sets were found.',
@@ -208,4 +223,12 @@ describe('Pasted text', () => {
   });
 });
 
-test.todo('the example in SKILL.md is ready, with no errors');
+test('AC-42: the example in SKILL.md is one ready test set', () => {
+  const read = setsFromText(skill);
+  expect(read.found).toMatchObject([
+    { title: 'Borrowing limit', detail: '6 cases.', status: 'Ready' },
+  ]);
+  expect(problems(read)).toEqual([undefined]);
+  // It is written the way "Copy as Markdown" writes it.
+  expect(skill.replaceAll('\r\n', '\n')).toContain(toMarkdown(values(read)[0]));
+});

@@ -1,4 +1,5 @@
 import { Fragment, useCallback, useRef, useState } from 'react';
+import AgentInstructions from '../../components/AgentInstructions.jsx';
 import Button from '../../components/Button.jsx';
 import Callout from '../../components/Callout.jsx';
 import ChecksTable from '../../components/ChecksTable.jsx';
@@ -68,6 +69,7 @@ import {
   updateCase,
   updateSet,
 } from './logic.js';
+import skill from './SKILL.md?raw';
 
 const TOOL_ID = 'test-case-generator';
 const TOOL_NAME = 'Test case generator';
@@ -431,6 +433,15 @@ export default function TestCaseGenerator({ saveAs = TOOL_ID, samples }) {
     </Button>
   );
 
+  const agentInstructions = (
+    <AgentInstructions
+      skill={skill}
+      task="write test cases"
+      item="test cases"
+      onCopied={() => setDone({ id: newId(), message: 'Copied.' })}
+    />
+  );
+
   // The back button on a phone closes the editor, and this with it.
   const importPanel = importing && editorOpen && (
     <ImportPanel
@@ -454,6 +465,7 @@ export default function TestCaseGenerator({ saveAs = TOOL_ID, samples }) {
             importPanel || (
               <EmptyState
                 heading="Write the test cases that prove a rule"
+                more={agentInstructions}
                 text="Turn one rule into the test cases that prove it. Say what you are testing, and see which cases are still missing."
               >
                 <Button onClick={handleNew}>Write your first test set</Button>
@@ -613,6 +625,7 @@ export default function TestCaseGenerator({ saveAs = TOOL_ID, samples }) {
                   Delete test set
                 </Button>
               </div>
+              {agentInstructions}
             </div>
           </Panel>
         )
