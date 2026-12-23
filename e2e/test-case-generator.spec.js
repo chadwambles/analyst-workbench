@@ -1281,6 +1281,18 @@ test('AC-36: a file that cannot be used says why and adds nothing', async ({
   expect(await titles(page)).toEqual(['Mine']);
 });
 
+test('columns that are not recognized are named', async ({ page }) => {
+  await openImport(page);
+  await chooseCsv(page, 'test set,kind,expected,data\nOne,positive,a,b\n');
+  await expect(importPanel(page)).toContainText(
+    'These columns were not used: expected, data.',
+  );
+  await press(page, 'Choose something else');
+  await chooseCsv(page, THREE);
+  await expect(canAdd(page)).toBeVisible();
+  await expect(importPanel(page)).not.toContainText('not used');
+});
+
 test('AC-37: a set that is too long is named, and the good one is offered', async ({
   page,
 }) => {

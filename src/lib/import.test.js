@@ -16,6 +16,15 @@ const read = (text) => readTable(text, OPTIONS);
 const values = (text) => read(text).rows.map((row) => row.values);
 
 describe('readTable', () => {
+  test('names the columns that were not looked for', () => {
+    expect(read('Plant,Pots, Colour ,,note\na,b,c,d,e\n').unused).toEqual([
+      'Pots',
+      'Colour',
+    ]);
+    expect(read('note;plant\na;b\n').unused).toEqual([]);
+    expect(read('plant,Plant\na,b\n').unused).toEqual(['Plant']);
+  });
+
   test('brings back whatever toCsv wrote', () => {
     const notes = [
       'plain',

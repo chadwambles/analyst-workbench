@@ -65,9 +65,15 @@
 }
 
 .problem {
+  overflow-wrap: anywhere;
   color: var(--warn-ink);
 }
 
 .ready {
   color: var(--accent);
+}
+
+.result {
+  display: grid;
+  gap: var(--space-2);
 }

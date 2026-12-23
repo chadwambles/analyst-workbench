@@ -1077,6 +1077,7 @@ test('a backup is restored at once when there are no stories', async ({
   await press(page, 'Delete story');
   await restoreFile(page, text);
   await expect(story(page, 'Moved')).toBeVisible();
+  await expect(page.getByRole('main')).toBeFocused();
   await expect(notice(page)).toHaveCount(0);
   await expect(undo(page)).toHaveCount(0);
 });
@@ -1667,6 +1668,36 @@ test('AC-28: a file that cannot be used says why and adds nothing', async ({
   await expect(notice(page)).toContainText('No stories were found.');
   await press(page, 'Cancel');
   expect(await titles(page)).toEqual(['Mine']);
+});
+
+test('a column that is not recognized is named', async ({ page }) => {
+  await openImport(page);
+  await chooseCsv(page, 'story,kind,outcome,given\nOne,allow,lost,a\n');
+  await expect(importPanel(page)).toContainText(
+    'This column was not used: outcome.',
+  );
+  await press(page, 'Choose something else');
+  await chooseCsv(page, THREE);
+  await expect(canAdd(page)).toBeVisible();
+  await expect(importPanel(page)).not.toContainText('not used');
+
+  // A long name must not make the page wider.
+  await press(page, 'Choose something else');
+  const long = 'x'.repeat(100);
+  await chooseCsv(page, `story,kind,${long}\nOne,allow,a\n`);
+  await expect(importPanel(page).getByRole('status')).toContainText(long);
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
+  // The tool's own export has nothing to name.
+  await press(page, 'Cancel');
+  if (isPhone(page)) await openSelected(page);
+  const { text } = await download(page, 'Download CSV');
+  await openImport(page);
+  await chooseCsv(page, text);
+  await expect(canAdd(page)).toBeVisible();
+  await expect(importPanel(page)).not.toContainText('not used');
 });
 
 test('AC-29: a story that is too long is named, and the good one is offered', async ({

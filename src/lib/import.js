@@ -54,15 +54,24 @@ const plain = (text) => text.trim().toLowerCase();
 const withoutGuard = (text) => text.replace(/^'(?='*[=+\-@\t])/, '');
 
 // columns: the names to look for, in any order and letter case.
-// Returns { status: 'ok', rows: [{ number, values }] }, where number is the
-// row as a spreadsheet counts it, or { status: 'missing', missing: [names] }.
+// Returns { status: 'ok', rows: [{ number, values }], unused }, where number is
+// the row as a spreadsheet counts it and unused has the names of the columns
+// that were not looked for, or { status: 'missing', missing: [names] }.
 export function readTable(text, { columns, required }) {
   const lines = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
   const readings = [',', ';', '\t'].map((separator) => {
     const [header = [], ...rows] = splitCsv(lines, separator);
     const names = header.map(plain);
     const places = columns.map((name) => [name, names.indexOf(name)]);
-    return { rows, places: places.filter(([, place]) => place !== -1) };
+    const unused = header.filter(
+      (name, index) =>
+        name.trim() !== '' && !places.some(([, place]) => place === index),
+    );
+    return {
+      rows,
+      places: places.filter(([, place]) => place !== -1),
+      unused: unused.map((name) => name.trim()),
+    };
   });
   // The separator that finds the most columns is the one the file uses.
   const best = readings.reduce((a, b) =>
@@ -85,7 +94,7 @@ export function readTable(text, { columns, required }) {
     .filter(({ values }) =>
       Object.values(values).some((value) => value.trim() !== ''),
     );
-  return { status: 'ok', rows };
+  return { status: 'ok', rows, unused: best.unused };
 }
 
 // Puts the rows of one item together. Rows with the same number belong

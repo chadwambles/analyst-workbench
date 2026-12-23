@@ -226,7 +226,11 @@ export default function UserStoryWriter({ saveAs = TOOL_ID, samples }) {
         'That file could not be read as a backup. Nothing has changed.',
       );
     }
-    if (data.stories.length === 0) return restore(backup);
+    if (data.stories.length === 0) {
+      // The pressed button is about to go.
+      document.querySelector('main').focus({ preventScroll: true });
+      return restore(backup);
+    }
     setAsk({ id: newId(), backup });
   }
 

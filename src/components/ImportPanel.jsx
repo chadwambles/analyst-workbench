@@ -12,9 +12,10 @@ const TOO_LARGE = 'That is over 1 MB, which is the most. Nothing was added.';
 //
 // item, items: what the tool holds, such as "story" and "stories".
 // readFile, readText: take the text and return { problem }, or
-// { found, leftOut }. found: [{ title, detail, status, ready, value }] for
+// { found, leftOut, unused }. found: [{ title, detail, status, ready, value }] for
 // what can be added, or [{ title, problem }]. leftOut: true when some pasted
-// text was not part of any item.
+// text was not part of any item. unused: the names of columns in the file
+// that the tool does not have.
 // onAdd gets the values.
 export default function ImportPanel({
   item,
@@ -67,6 +68,7 @@ export default function ImportPanel({
     show(text.length > FILE_LIMIT ? { problem: TOO_LARGE } : readText(text));
   }
 
+  const unused = preview?.unused ?? [];
   const good = preview?.found.filter((found) => !found.problem) ?? [];
   const bad = preview?.found.filter((found) => found.problem) ?? [];
 
@@ -122,13 +124,23 @@ export default function ImportPanel({
 
         {preview && (
           <>
-            <p role="status">
-              {good.length > 0
-                ? `${count(good.length)} can be added.`
-                : 'Nothing here can be added.'}
-              {bad.length > 0 && ` ${count(bad.length)} cannot.`}
-              {preview.leftOut && ` Text outside the ${items} was left out.`}
-            </p>
+            <div role="status" className={styles.result}>
+              <p>
+                {good.length > 0
+                  ? `${count(good.length)} can be added.`
+                  : 'Nothing here can be added.'}
+                {bad.length > 0 && ` ${count(bad.length)} cannot.`}
+                {preview.leftOut && ` Text outside the ${items} was left out.`}
+              </p>
+              {unused.length > 0 && (
+                <p className={styles.problem}>
+                  {unused.length === 1
+                    ? 'This column was not used: '
+                    : 'These columns were not used: '}
+                  {unused.join(', ')}.
+                </p>
+              )}
+            </div>
             <div className={styles.buttons}>
               {good.length > 0 && (
                 <Button onClick={() => onAdd(good.map(({ value }) => value))}>

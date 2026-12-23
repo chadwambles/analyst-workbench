@@ -119,6 +119,7 @@ Every change is saved within half a second. If saving fails, the tool says so in
 - It takes a CSV file with the columns from "Download CSV", or pasted text in the "Copy as Markdown" layout.
 - Import only ever adds. It never changes or replaces a story already there. "Restore backup" stays separate, because it replaces everything.
 - A preview comes first: each story found, its number of checks, its status, and anything that cannot be imported with the reason. Nothing is saved until the visitor presses "Add 3 stories" (the real number).
+- The preview names any column it does not recognize.
 - CSV: column names may be in any order and any letter case. "story" and "kind" are required. The status column is ignored, because the tool works it out.
 - "Download CSV" gains a last column, "story number", so two stories with the same words stay apart. Rows with the same story number become one story. The column is optional on import. Without it, neighboring rows with the same story, who, what and why become one story.
 - "Download CSV" puts an apostrophe in front of text a spreadsheet could run as a formula. Import takes that apostrophe off again. Text where the visitor typed the apostrophe gets a second one on export, so theirs is kept.
