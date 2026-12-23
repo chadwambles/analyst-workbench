@@ -1,3 +1,4 @@
+import { PGlite } from '@electric-sql/pglite';
 import { expect, test } from '@playwright/test';
 
 // Every criterion in specs/data-profile-queries.md. When you write one, change
@@ -45,7 +46,7 @@ test('AC-1: the first table is created, selected and open', async ({
 test('AC-2: the title follows the name until I type my own', async ({
   page,
 }) => {
-  await page.getByText('Name in the database').click();
+  await page.getByText('Name in the database', { exact: true }).click();
   await expect(nameField(page)).toBeFocused();
   await nameField(page).pressSequentially('sales.orders');
   await expect(titleField(page)).toHaveValue('sales.orders');
@@ -289,7 +290,9 @@ test('a full table takes no more columns, and says why', async ({ page }) => {
 });
 
 test('the page never scrolls sideways with columns in it', async ({ page }) => {
-  await paste(page, `${'x'.repeat(128)}\tNumber\nshort`);
+  await nameField(page).fill('orders');
+  await paste(page, `id\tNumber\tKey\n${'x'.repeat(128)}\tNumber\nshort`);
+  await expect(page.getByRole('button', { name: /^Go to xxx/ })).toBeVisible();
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth - window.innerWidth,
@@ -297,95 +300,477 @@ test('the page never scrolls sideways with columns in it', async ({ page }) => {
   ).toBeLessThanOrEqual(0);
 });
 
-// Given a table with columns but no name in the database, then the status is "Name the table" and not "Ready".
-test.fixme('AC-13: to write', async () => {});
+const callout = (page) => page.getByRole('region', { name: 'What is missing' });
+const checks = (page) =>
+  page
+    .getByRole('region', { name: 'Checks' })
+    .getByRole('listitem')
+    .locator('span')
+    .allTextContents();
+const counts = (page) =>
+  page.getByRole('list', { name: 'Counts' }).getByRole('listitem');
+const sql = (page, name) => page.getByRole('region', { name, exact: true });
+const OVERVIEW = 'See what is in the table';
+const COUNTS = 'Count what is wrong';
+const KEY = { Type: 'Number', Needed: 'Key' };
 
-// Given a table with a name and no columns, then the status is "No columns yet".
-test.fixme('AC-14: to write', async () => {});
+async function expectStatus(page, words) {
+  await showList(page);
+  await expect(items(page)).toHaveText([new RegExp(`${words}$`)]);
+}
 
-// Given a column with no name, then the status is "Finish the columns" and the callout says which.
-test.fixme('AC-15: to write', async () => {});
+// Reads the callout, and presses its button.
+async function follow(page, message, action) {
+  await expect(callout(page).getByRole('paragraph')).toHaveText(message);
+  await callout(page)
+    .getByRole('button', { name: action, exact: true })
+    .click();
+}
 
-// Given a number that allows "100 to 0", then the status is "Fix a column" and the callout says the lowest is above the highest.
-test.fixme('AC-16: to write', async () => {});
+test('AC-13: a table without a name in the database is not ready', async ({
+  page,
+}) => {
+  await add(page, 'order_id', KEY);
+  await follow(
+    page,
+    'What is the table called in the database?',
+    'Go to the name',
+  );
+  await expect(nameField(page)).toBeFocused();
+  await nameField(page).fill('"orders');
+  await expect(callout(page)).toContainText('The name has an open quote.');
+  await expectStatus(page, 'Name the table');
+});
 
-// Given a number that allows "1,000", then the callout says to type numbers without commas inside them.
-test.fixme('AC-17: to write', async () => {});
+test.describe('With a name', () => {
+  test.beforeEach(({ page }) => nameField(page).fill('orders'));
 
-// Given a number that allows "1,2,3", then the check says it is one of 3 values.
-test.fixme('AC-18: to write', async () => {});
+  test('AC-14: a table without columns says so', async ({ page }) => {
+    await follow(page, 'Start with the columns you rely on.', 'Add a column');
+    await expect(cell(page, 'Column', 1)).toBeFocused();
+    await press(page, 'Delete column 1');
+    await expectStatus(page, 'No columns yet');
+  });
 
-// Given a Text column that allows "0 to 100", then the status is "Fix a column" and the callout asks whether it is a number or a date.
-test.fixme('AC-19: to write', async () => {});
+  test('AC-15: a column without a name is pointed out', async ({ page }) => {
+    await add(page, 'order_id', KEY);
+    await add(page);
+    await follow(page, 'Column 2 has no name yet.', 'Go to column 2');
+    await expect(cell(page, 'Column', 2)).toBeFocused();
+    await expectStatus(page, 'Finish the columns');
+  });
 
-// Given a date that allows "up to 2026-02-30", then the callout says it is not a date.
-test.fixme('AC-20: to write', async () => {});
+  const isRefused =
+    (parts, message) =>
+    async ({ page }) => {
+      await add(page, 'order_id', KEY);
+      await add(page, 'total', parts);
+      await follow(page, message, 'Go to total');
+      await expect(cell(page, 'Allowed values', 2)).toBeFocused();
+      await expectStatus(page, 'Fix a column');
+    };
 
-// Given columns named "ID" and "id", then the status is "Fix a column".
-test.fixme('AC-21: to write', async () => {});
+  test(
+    'AC-16: a range the wrong way around is refused',
+    isRefused(
+      { Type: 'Number', 'Allowed values': '100 to 0' },
+      'total: the lowest is above the highest.',
+    ),
+  );
 
-// Given no Key, then the status is "Nothing makes a row unique".
-test.fixme('AC-22: to write', async () => {});
+  test(
+    'AC-17: a comma inside a number is refused',
+    isRefused(
+      { Type: 'Number', 'Allowed values': '1,000' },
+      'total: type numbers without commas inside them, such as 1000.',
+    ),
+  );
 
-// Given a table with a name and a Key, and a Required number with nothing in "Allowed values", then the status is "No limit on a number or date" and the button puts the cursor there.
-test.fixme('AC-23: to write', async () => {});
+  test(
+    'AC-20: a date that does not exist is refused',
+    isRefused(
+      { Type: 'Date', 'Allowed values': 'up to 2026-02-30' },
+      'total: 2026-02-30 is not a date. Write it like 2026-01-31.',
+    ),
+  );
 
-// Given a table with a name and a Key, and an Optional text with no rule, then the status is "Column with no rule".
-test.fixme('AC-24: to write', async () => {});
+  test('AC-18: 1,2,3 is a list of three', async ({ page }) => {
+    await add(page, 'line', { Type: 'Number', 'Allowed values': '1,2,3' });
+    expect(await checks(page)).toContain('line is one of 3 values');
+  });
 
-// Given that same column with a reason in "Not checked because", then it is not a gap.
-test.fixme('AC-25: to write', async () => {});
+  test('AC-19: a range on a Text is asked about', async ({ page }) => {
+    await add(page, 'order_id', KEY);
+    await add(page, 'total', { 'Allowed values': '0 to 100' });
+    await follow(
+      page,
+      'Is total a number or a date? Change its type.',
+      'Go to total',
+    );
+    await expect(
+      page.getByRole('combobox', { name: 'Type, column 2' }),
+    ).toBeFocused();
+    await expectStatus(page, 'Fix a column');
+  });
 
-// Given a Key, a Required text, and a number with a limit, then the status is "Ready" and no callout is shown.
-test.fixme('AC-26: to write', async () => {});
+  test('AC-21: "ID" and "id" are the same name', async ({ page }) => {
+    await add(page, 'ID', KEY);
+    await add(page, 'id', { Needed: 'Required' });
+    await expect(callout(page)).toContainText(
+      'id: another column has this name.',
+    );
+    await expectStatus(page, 'Fix a column');
+  });
 
-// Given a column with two problems, then the counts show one gap for it and not two.
-test.fixme('AC-27: to write', async () => {});
+  test('AC-22: a table without a Key is asked for one', async ({ page }) => {
+    await add(page, 'status', { Needed: 'Required' });
+    await follow(
+      page,
+      'Which column, or columns together, is never the same in two rows?',
+      'Go to the columns',
+    );
+    await expect(
+      page.getByRole('combobox', { name: 'Needed, column 1' }),
+    ).toBeFocused();
+    await expectStatus(page, 'Nothing makes a row unique');
+  });
 
-// Given a table with a Key, a Required column, allowed values and a "Found in", then the checks are listed in words, in the order of R7.
-test.fixme('AC-28: to write', async () => {});
+  test('AC-23: a Required number needs a limit', async ({ page }) => {
+    await add(page, 'order_id', KEY);
+    await add(page, 'total', { Type: 'Number', Needed: 'Required' });
+    await follow(page, 'What value of total would be wrong?', 'Go to total');
+    await expect(cell(page, 'Allowed values', 2)).toBeFocused();
+    await expectStatus(page, 'No limit on a number or date');
+  });
 
-// Given two Key columns, then there is one check that they are unique together, and one for each being filled.
-test.fixme('AC-29: to write', async () => {});
+  test('AC-24, AC-25: an Optional text needs a rule, or a reason', async ({
+    page,
+  }) => {
+    await add(page, 'order_id', KEY);
+    await add(page, 'notes');
+    await expect(callout(page)).toContainText(
+      'Nothing checks notes yet. Add a rule, or say why not.',
+    );
+    await expect(counts(page).last()).toHaveText('1 gap');
+    await showList(page);
+    await expect(items(page)).toHaveText([/Column with no rule$/]);
+    await items(page).click();
+    await cell(page, 'Not checked because', 2).fill('Free text');
+    await expect(counts(page)).toHaveText([
+      '2 columns',
+      '3 checks',
+      '1 not checked',
+      '0 gaps',
+    ]);
+    await expectStatus(page, 'Ready');
+  });
 
-// Given a number that allows "0 to 100" and rows with -1, 0, 100, 101 and an empty value, when the checks query runs, then it counts 2 wrong rows.
-test.fixme('AC-30: to write', async () => {});
+  test('AC-26: a table with a rule for everything is Ready', async ({
+    page,
+  }) => {
+    await add(page, 'order_id', KEY);
+    await add(page, 'status', { Needed: 'Required' });
+    await add(page, 'total', { Type: 'Number', 'Allowed values': 'from 0' });
+    await expect(callout(page)).toHaveCount(0);
+    await expectStatus(page, 'Ready');
+  });
 
-// Given a Date and time that allows "up to 2026-01-31", and rows at 23:59 that day and 00:00 the next, when the checks query runs, then it counts 1 wrong row.
-test.fixme('AC-31: to write', async () => {});
+  test('AC-27: a column with two problems is one gap', async ({ page }) => {
+    await add(page, 'order_id', KEY);
+    await add(page, 'total', { 'Allowed values': '"a', 'Found in': 'b' });
+    await expect(counts(page).last()).toHaveText('1 gap');
+  });
 
-// Given a Required text and rows with nothing, an empty text and only spaces, when the checks query runs, then it counts 3 wrong rows.
-test.fixme('AC-32: to write', async () => {});
+  test('AC-28, AC-29: the checks are listed in words, in order', async ({
+    page,
+  }) => {
+    await add(page, 'order_id', { ...KEY, 'Found in': 'orders.id' });
+    await add(page, 'line', KEY);
+    await add(page, 'status', {
+      Needed: 'Required',
+      'Allowed values': 'new, paid',
+    });
+    expect(await checks(page)).toEqual([
+      'The table has rows',
+      'order_id and line are unique together',
+      'order_id is filled',
+      'order_id is in orders.id',
+      'line is filled',
+      'status is filled',
+      'status is one of 2 values',
+    ]);
+  });
+});
 
-// Given three rows with the same Key and two rows with an empty one, when the checks query runs, then "is unique" counts 3 wrong rows.
-test.fixme('AC-33: to write', async () => {});
+test.describe('The SQL on screen, run on a real PostgreSQL', () => {
+  // One after another, so they share one database.
+  test.describe.configure({ mode: 'default' });
+  let db;
+  test.beforeAll(async () => {
+    db = new PGlite();
+    await db.waitReady;
+  });
+  test.afterAll(() => db.close());
 
-// Given a table with no rows, when the checks query runs, then "The table has rows" counts 1 and every other check counts 0.
-test.fixme('AC-34: to write', async () => {});
+  const run = async (page, name) => {
+    const text = await sql(page, name).evaluate((box) => box.textContent);
+    return (await db.query(text)).rows;
+  };
+  // { [check]: wrong rows }
+  const countWrong = async (page) =>
+    Object.fromEntries(
+      (await run(page, COUNTS)).map((row) => [
+        row.check_name,
+        Number(row.wrong_rows),
+      ]),
+    );
 
-// Given customers 1, 2 and an empty one, and orders for customers 1, 9 and an empty one, when the checks query runs, then "customer_id is in customers.id" counts 1 wrong row.
-test.fixme('AC-35: to write', async () => {});
+  // Makes the table data in the database, and gives the one on screen its name.
+  async function start(page, name, columnTypes, values) {
+    await db.exec(`DROP TABLE IF EXISTS ${name}`);
+    await db.exec(`CREATE TABLE ${name} (${columnTypes})`);
+    if (values) await db.exec(`INSERT INTO ${name} VALUES ${values}`);
+    await nameField(page).fill(name);
+  }
 
-// Given employees whose manager has to be in the same table, and one with a manager who is not there, when the checks query runs, then it counts 1 wrong row.
-test.fixme('AC-36: to write', async () => {});
+  test('AC-30: both ends of a range are allowed', async ({ page }) => {
+    await start(page, 'a', 'total numeric', '(-1), (0), (100), (101), (NULL)');
+    await add(page, 'total', { Type: 'Number', 'Allowed values': '0 to 100' });
+    expect(await countWrong(page)).toEqual({
+      'The table has rows': 0,
+      'total is 0 to 100': 2,
+    });
+  });
 
-// Given a check with wrong rows, when I run its own query, then it lists as many rows as the check counts.
-test.fixme('AC-37: to write', async () => {});
+  test('AC-31: the whole last day is allowed', async ({ page }) => {
+    await start(
+      page,
+      'a',
+      'at timestamp',
+      "('2026-01-31 23:59'), ('2026-02-01 00:00')",
+    );
+    await add(page, 'at', {
+      Type: 'Date and time',
+      'Allowed values': 'up to 2026-01-31',
+    });
+    expect(await countWrong(page)).toMatchObject({
+      'at is up to 2026-01-31': 1,
+    });
+  });
 
-// Given a table with rows, when the profile query runs, then each column has one row with its empty rows, different values, lowest and highest.
-test.fixme('AC-38: to write', async () => {});
+  test('AC-32: nothing, an empty text and spaces are empty', async ({
+    page,
+  }) => {
+    await start(page, 'a', 'word text', "(NULL), (''), ('  '), ('x')");
+    await add(page, 'word', { Needed: 'Required' });
+    expect(await countWrong(page)).toMatchObject({ 'word is filled': 3 });
+  });
 
-// Given names and values with quotes, backslashes, `--`, `*/`, a semicolon, an accent and a Japanese letter in them, then the SQL still holds only queries that read, and each value reaches the database exactly as typed.
-test.fixme('AC-39: to write', async () => {});
+  test('AC-33: every row that shares its Key is counted', async ({ page }) => {
+    await start(page, 'a', 'id int', '(7), (7), (7), (8), (NULL), (NULL)');
+    await add(page, 'id', KEY);
+    expect(await countWrong(page)).toEqual({
+      'The table has rows': 0,
+      'id is unique': 3,
+      'id is filled': 2,
+    });
+  });
 
-// Given columns named "order", "unit price" and `[Total]`, when I change the database, then all three get the quotes of that database and nothing I typed changes.
-test.fixme('AC-40: to write', async () => {});
+  test('AC-34: a table without rows fails only the first check', async ({
+    page,
+  }) => {
+    await start(page, 'a', 'id int, day date');
+    await add(page, 'id', KEY);
+    await add(page, 'day', { Type: 'Date', 'Allowed values': 'up to today' });
+    expect(await countWrong(page)).toEqual({
+      'The table has rows': 1,
+      'id is unique': 0,
+      'id is filled': 0,
+      'day is up to today': 0,
+    });
+  });
 
-// Given a Required number that allows "100 to 0", then the check that it is filled is still there, and only the check of its allowed values is left out.
-test.fixme('AC-41: to write', async () => {});
+  test('AC-35: a customer who is not there is counted once', async ({
+    page,
+  }) => {
+    await start(page, 'customers', 'id int', '(1), (2), (NULL)');
+    await start(page, 'orders', 'customer_id int', '(1), (9), (NULL)');
+    await add(page, 'customer_id', {
+      Type: 'Number',
+      'Found in': 'customers.id',
+    });
+    expect(await countWrong(page)).toMatchObject({
+      'customer_id is in customers.id': 1,
+    });
+  });
 
-// Given two Key columns and one of them has a name that can't be used, then the SQL leaves that column out, names it in a comment, and does not check that the other is unique by itself.
-test.fixme('AC-42: to write', async () => {});
+  test('AC-36: a manager has to be in the same table', async ({ page }) => {
+    await start(
+      page,
+      'employees',
+      'id int, manager_id int',
+      '(1, NULL), (2, 1), (3, 77)',
+    );
+    await add(page, 'manager_id', {
+      Type: 'Number',
+      'Found in': 'employees.id',
+    });
+    expect(await countWrong(page)).toMatchObject({
+      'manager_id is in employees.id': 1,
+    });
+  });
+
+  test('AC-38: the overview has a row for each column', async ({ page }) => {
+    await start(page, 'a', 'id int, word text', "(1, 'x'), (5, ''), (5, 'x')");
+    await add(page, 'id', { Type: 'Number' });
+    await add(page, 'word');
+    const shared = { all_rows: 3, lowest: null, highest: null };
+    expect(await run(page, OVERVIEW)).toEqual([
+      {
+        ...shared,
+        column_number: 1,
+        column_name: 'id',
+        empty_rows: 0,
+        different_values: 2,
+        lowest: '1',
+        highest: '5',
+      },
+      {
+        ...shared,
+        column_number: 2,
+        column_name: 'word',
+        empty_rows: 1,
+        different_values: 1,
+      },
+    ]);
+  });
+
+  test('AC-39: odd names and values reach the database as typed', async ({
+    page,
+  }) => {
+    const name = `"it's; -- */"`;
+    const values = [`it's`, 'back\\slash', `'; DROP TABLE a; --`, 'José 日本'];
+    await start(page, name, 'word text', "('other')");
+    for (const value of values) {
+      await db.query(`INSERT INTO ${name} VALUES ($1)`, [value]);
+    }
+    await titleField(page).fill('Title */ ; --');
+    await add(page, 'word', { 'Allowed values': values.join(', ') });
+    expect(await countWrong(page)).toEqual({
+      'The table has rows': 0,
+      'word is one of 4 values': 1,
+    });
+  });
+});
+
+test('the queries show once there is a name and a column', async ({ page }) => {
+  const buttons = ['Copy overview query', 'Copy checks query'].map((name) =>
+    page.getByRole('button', { name }),
+  );
+  await expect(buttons[0]).toBeDisabled();
+  await nameField(page).fill('orders');
+  await expect(buttons[1]).toBeDisabled();
+  await expect(page.getByText('The SQL shows here once')).toBeVisible();
+  await add(page, 'order_id', KEY);
+  for (const button of buttons) await expect(button).toBeEnabled();
+  await expect(page.getByText('never connects')).toBeVisible();
+  await expect(sql(page, OVERVIEW)).toContainText('FROM orders AS checked');
+  await expect(sql(page, COUNTS)).toContainText("'order_id is unique'");
+});
+
+async function copied(page, name) {
+  await page.evaluate(() => navigator.clipboard.writeText(''));
+  await press(page, name);
+  await expect(status(page)).toContainText('Copied.');
+  const text = await page.evaluate(() => navigator.clipboard.readText());
+  return text.replaceAll('\r\n', '\n');
+}
+
+test('AC-37: each check copies a query for its own rows', async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await nameField(page).fill('orders');
+  await add(page, 'order_id', KEY);
+  await add(page, 'total', { Type: 'Number', 'Allowed values': 'from 0' });
+  await expect(page.getByRole('button', { name: /^Copy query/ })).toHaveCount(
+    3,
+  );
+  const text = await copied(page, 'Copy query, total is from 0');
+  expect(text).toContain('SELECT checked.*');
+  expect(text).toContain('checked.total < 0');
+});
+
+test('AC-40: the names get the quotes of the database', async ({ page }) => {
+  await nameField(page).fill('orders');
+  for (const name of ['order', 'unit price', '[Total]']) await add(page, name);
+  for (const [database, [open, close]] of [
+    ['PostgreSQL', '""'],
+    ['SQL Server', '[]'],
+    ['MySQL', '``'],
+  ]) {
+    await choose(page, 'Database', database);
+    for (const name of ['order', 'unit price', 'Total']) {
+      await expect(sql(page, OVERVIEW)).toContainText(
+        `checked.${open}${name}${close}`,
+      );
+    }
+  }
+  expect(await names(page)).toEqual(['order', 'unit price', '[Total]']);
+});
+
+test('AC-41: a limit that cannot be read leaves out only its check', async ({
+  page,
+}) => {
+  await nameField(page).fill('orders');
+  await add(page, 'total', {
+    Type: 'Number',
+    Needed: 'Required',
+    'Allowed values': '100 to 0',
+  });
+  expect(await checks(page)).toEqual(['The table has rows', 'total is filled']);
+  await expect(sql(page, COUNTS)).toContainText('-- Not ready yet.');
+});
+
+test('AC-42: a Key that cannot be used is left out and named', async ({
+  page,
+}) => {
+  await nameField(page).fill('orders');
+  await add(page, 'order_id', KEY);
+  await add(page, '"line', KEY);
+  expect(await checks(page)).toEqual([
+    'The table has rows',
+    'order_id is filled',
+  ]);
+  await expect(sql(page, COUNTS)).toContainText('-- Left out: "line');
+});
+
+test('the SQL scrolls in its own box, also by keyboard', async ({ page }) => {
+  await nameField(page).fill('orders');
+  await add(page, 'x'.repeat(100), KEY);
+  const box = sql(page, COUNTS);
+  await box.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect.poll(() => box.evaluate((one) => one.scrollLeft)).not.toBe(0);
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    ),
+  ).toBeLessThanOrEqual(0);
+});
+
+test('a blocked copy says so, and closes', async ({ page }) => {
+  await nameField(page).fill('orders');
+  await add(page, 'order_id', KEY);
+  await page.evaluate(() => {
+    navigator.clipboard.writeText = () => Promise.reject(new Error('no'));
+  });
+  await press(page, 'Copy checks query');
+  await expect(alert(page)).toContainText('The query could not be copied.');
+  await press(page, 'Close');
+  await expect(alert(page)).toHaveCount(0);
+});
 
 // Given I have typed columns and rules, when I refresh the page after one second, then all of it is still there and the same table is selected.
 test.fixme('AC-43: to write', async () => {});

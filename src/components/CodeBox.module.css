@@ -1,0 +1,42 @@
+.code {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.top button {
+  flex-shrink: 0;
+}
+
+.heading {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.about {
+  color: var(--ink-3);
+  font-size: 13px;
+}
+
+/* Long lines scroll in here, so the page never does. */
+.text {
+  max-height: 320px;
+  margin: 0;
+  padding: var(--space-3);
+  overflow: auto;
+  background: var(--panel-quiet);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-item);
+  font-family: var(--font-code);
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: pre;
+}

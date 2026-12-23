@@ -40,6 +40,7 @@ Rules:
 |---|---|
 | `--font-display` | `"Bricolage Grotesque", system-ui, sans-serif` |
 | `--font-body` | `Figtree, system-ui, sans-serif` |
+| `--font-code` | `ui-monospace, Consolas, Menlo, monospace` |
 
 | Role | Font | Size | Weight |
 |---|---|---|---|
@@ -50,8 +51,9 @@ Rules:
 | Emphasis, buttons | Body | 13 to 14px | 600 |
 | Small labels, status | Body | 13px | 500 |
 | Pill text | Body | 13px | 600 |
+| Code to copy, such as SQL | Code | 13px, line height 1.5 | 400 |
 
-Fonts are self-hosted (the `@fontsource` packages). The site makes no requests to outside hosts.
+Fonts are self-hosted (the `@fontsource` packages), apart from the code font, which is one the visitor's device already has. The site makes no requests to outside hosts.
 
 ### Shape and space
 
@@ -123,6 +125,7 @@ Build each once in `src/components/` and reuse it.
 | `Toast` | A small bar at the bottom center of the screen that says what just happened, with one highlight button when there is something to undo. `--ink` and `--ink-inverse`, `--radius-item`. It goes away after 8 seconds, and waits while the pointer or keyboard focus is on it. A short message such as "Copied." stacks above an Undo and never replaces it. Ctrl+Z or Cmd+Z presses the button, except while typing in a field |
 | `SampleNote` | Above a tool filled with samples. Says so, and has a white button to the visitor's own work. `--allow-bg` and `--allow-ink`, `--radius-item`. Under 700px they stack |
 | `Callout` | Dark panel (`--ink`, `--radius-item`), used for the one thing still missing. A `Pill` when it is about a kind of check, one sentence, and a highlight button that starts it. Under 700px they stack |
+| `CodeBox` | Code to copy, such as SQL. A 13px heading in weight 600, a line that says what it is for, and a quiet button to copy it. The text is in the code font on `--panel-quiet` with a border and `--radius-item`, at most 320px tall. It scrolls inside its own box both ways, also by keyboard. Without anything to copy yet, the box is left out and the button is not available |
 | `CountBar` | Editor footer with counts, numbers in weight 600, and one "Read the guide" link. A tool has no link until its guide is written |
 | `ImportPanel` | File picker or paste box, then a preview list and one primary button with the count. What cannot be added is listed first, with the reason. A column it does not recognize is named. Takes the editor's place while open. The tool gives it the columns, the text format and the words |
 | `AgentInstructions` | Collapsed row that opens to show "Copy instructions" and "Download skill", then the text in a scrolling box. Same wording on every tool, apart from what the tool makes. Links to "How to add a skill" in the tool's guide. Sits at the very bottom of the editor and on the first screen, and starts closed |

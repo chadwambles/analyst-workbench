@@ -257,6 +257,8 @@ export const tableStatus = (table) =>
 
 const upperFirst = (text) => text[0].toUpperCase() + text.slice(1);
 
+const shorten = (name) => (name.length > 40 ? `${name.slice(0, 40)}...` : name);
+
 // R10. What the callout says, or null when the table is ready. fieldId is where
 // to go. Without one, the button adds a column.
 export function nextStep(table) {
@@ -296,7 +298,7 @@ export function nextStep(table) {
       noLimit: `What value of ${label} would be wrong?`,
       noRule: `Nothing checks ${label} yet. Add a rule, or say why not.`,
     }[problem],
-    action: `Go to ${number ? label.toLowerCase() : label}`,
+    action: `Go to ${number ? label.toLowerCase() : shorten(label)}`,
     fieldId: `${column.id}-${gap.part}`,
   };
 }

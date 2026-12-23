@@ -25,6 +25,7 @@
   /* Type */
   --font-display: 'Bricolage Grotesque', system-ui, sans-serif;
   --font-body: Figtree, system-ui, sans-serif;
+  --font-code: ui-monospace, Consolas, Menlo, monospace;
 
   /* Shape */
   --radius-panel: 18px;

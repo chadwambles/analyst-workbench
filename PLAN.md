@@ -113,7 +113,7 @@ Spec: `specs/data-profile-queries.md`. Approved, with its open questions answere
 | 6.3 ✅ | The SQL from R8, with tests that run it on a real PostgreSQL | The queries behind AC-30 to AC-42 give the right counts there |
 | 6.4 ✅ | The tables column | AC-1 to AC-3 pass |
 | 6.5 ✅ | The columns, and adding several at once. The shared table learns a second dropdown | AC-4 to AC-12 pass. The other tools' tests still pass |
-| 6.6 | The callout, the counts, the checks and the two queries on screen | AC-13 to AC-42 pass |
+| 6.6 ✅ | The callout, the counts, the checks and the two queries on screen | AC-13 to AC-42 pass |
 | 6.7 | Saving, refresh, delete with Undo, duplicate | AC-43 to AC-45 pass |
 | 6.8 | Exports: SQL, Markdown, CSV, backup and restore | AC-46 to AC-52 pass. The CSV opens in Excel |
 | 6.9 | Import. Text under a column with no heading is named. The other three tools and their specs get this too | AC-53 to AC-65 pass. A CSV saved by Excel comes back with nothing lost |

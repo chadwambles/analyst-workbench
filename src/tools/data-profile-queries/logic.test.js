@@ -191,6 +191,9 @@ describe('R1 and R10. The status and what the callout says', () => {
     const go = (columns) => nextStep(tableOf(columns)).action;
     expect(go([KEY, column('')])).toBe('Go to column 2');
     expect(go([KEY, column('Notes')])).toBe('Go to Notes');
+    expect(go([KEY, column('x'.repeat(41))])).toBe(
+      `Go to ${'x'.repeat(40)}...`,
+    );
     expect(go([])).toBe('Add a column');
   });
 });

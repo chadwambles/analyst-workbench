@@ -1,26 +1,36 @@
 import { Fragment, useCallback, useRef, useState } from 'react';
 import Button from '../../components/Button.jsx';
+import Callout from '../../components/Callout.jsx';
+import CodeBox from '../../components/CodeBox.jsx';
+import CountBar from '../../components/CountBar.jsx';
 import EmptyState from '../../components/EmptyState.jsx';
 import ItemList from '../../components/ItemList.jsx';
+import Notice from '../../components/Notice.jsx';
 import Panel from '../../components/Panel.jsx';
 import TitleField from '../../components/TitleField.jsx';
 import Toast from '../../components/Toast.jsx';
 import Workspace from '../../components/Workspace.jsx';
+import { copyText } from '../../lib/export.js';
 import { newId } from '../../lib/ids.js';
 import { useEditorScreen } from '../../lib/useEditorScreen.js';
 import { useSavedWork } from '../../lib/useSavedWork.js';
+import CheckList from './CheckList.jsx';
 import ColumnList from './ColumnList.jsx';
 import styles from './index.module.css';
 import {
   addColumn,
   addTable,
+  canWriteSql,
   changeDatabase,
   changeName,
+  countLabels,
   createTable,
   deleteColumns,
   EMPTY,
   isSameWork,
   isSavedWork,
+  listChecks,
+  nextStep,
   pickColumns,
   renameTable,
   restoreColumn,
@@ -34,6 +44,7 @@ import {
 } from './logic.js';
 import NameFields from './NameFields.jsx';
 import { addSeveral, undoSeveral } from './paste.js';
+import { checksQuery, profileQuery, rowsQuery } from './sql.js';
 
 const TOOL_ID = 'data-profile-queries';
 const TOOL_NAME = 'Data profile queries';
@@ -58,9 +69,16 @@ export default function DataProfileQueries() {
   // as { column, index }. before is the name from before a paste that gave one.
   const [undoable, setUndoable] = useState(null);
   const toastRef = useRef(null);
+  // What just happened, with nothing to undo: { id, message }.
+  const [done, setDone] = useState(null);
   const closeToast = useCallback((id) => {
-    setUndoable((toast) => (toast?.id === id ? null : toast));
+    const keepOthers = (toast) => (toast?.id === id ? null : toast);
+    setUndoable(keepOthers);
+    setDone(keepOthers);
   }, []);
+  // An export that failed: { id, message }.
+  const [ask, setAsk] = useState(null);
+  const editorRef = useRef(null);
   // What is in the boxes for adding several columns, by table. A box without
   // text here is closed.
   const [pasted, setPasted] = useState({});
@@ -110,6 +128,12 @@ export default function DataProfileQueries() {
     setNewColumnId(id);
   }
 
+  // Goes to the field, or adds the first column.
+  function handleNextStep({ fieldId }) {
+    if (!fieldId) return handleAddColumn();
+    editorRef.current.querySelector(`[data-field-id="${fieldId}"]`).focus();
+  }
+
   // Returns a problem in words, or null.
   function handleAddSeveral(text) {
     const {
@@ -156,10 +180,32 @@ export default function DataProfileQueries() {
     openEditor();
   }
 
+  const sayFailed = (message) => setAsk({ id: newId(), message });
+
+  async function handleCopy(text, what) {
+    const { status } = await copyText(text);
+    if (status !== 'ok') {
+      return sayFailed(
+        `The ${what} could not be copied. Your browser blocked it.`,
+      );
+    }
+    setAsk(null);
+    setDone({ id: newId(), message: 'Copied.' });
+  }
+
+  const notice = ask && (
+    <Notice key={ask.id} takeFocus message={ask.message}>
+      <Button variant="white" onClick={() => setAsk(null)}>
+        Close
+      </Button>
+    </Notice>
+  );
+
   if (!table) {
     return (
       <Workspace
         title={TOOL_NAME}
+        notice={notice}
         editor={
           <EmptyState
             heading="Find out if your data can be trusted"
@@ -172,10 +218,16 @@ export default function DataProfileQueries() {
     );
   }
 
+  const next = nextStep(table);
+  const isWritable = canWriteSql(table);
+  const profile = profileQuery(table);
+  const checks = checksQuery(table);
+
   return (
     <>
       <Workspace
         title={TOOL_NAME}
+        notice={notice}
         itemsLabel="Your tables"
         backLabel="Back to your tables"
         editorOpen={editorOpen}
@@ -199,8 +251,8 @@ export default function DataProfileQueries() {
           />
         }
         editor={
-          <Panel>
-            <div className={styles.editor}>
+          <Panel footer={<CountBar counts={countLabels(table)} />}>
+            <div ref={editorRef} className={styles.editor}>
               <Fragment key={table.id}>
                 <TitleField
                   label="Table title"
@@ -235,6 +287,46 @@ export default function DataProfileQueries() {
                   }
                   onDelete={handleDeleteColumn}
                 />
+                {next && (
+                  <Callout
+                    label="What is missing"
+                    message={next.message}
+                    action={next.action}
+                    onAction={() => handleNextStep(next)}
+                  />
+                )}
+                {isWritable && (
+                  <CheckList
+                    checks={listChecks(table)}
+                    onCopy={(check) =>
+                      handleCopy(rowsQuery(table, check), 'query')
+                    }
+                  />
+                )}
+                <section className={styles.queries} aria-label="SQL">
+                  <div>
+                    <h2 className={styles.heading}>SQL</h2>
+                    <p className={styles.hint}>
+                      {isWritable
+                        ? 'Copy it and run it yourself. This site never connects to your database.'
+                        : 'The SQL shows here once the table has its name in the database, and a column with a name.'}
+                    </p>
+                  </div>
+                  <CodeBox
+                    heading="See what is in the table"
+                    about="One row for each column."
+                    action="Copy overview query"
+                    text={profile}
+                    onCopy={() => handleCopy(profile, 'query')}
+                  />
+                  <CodeBox
+                    heading="Count what is wrong"
+                    about="One row for each check. A check passes when wrong_rows is 0."
+                    action="Copy checks query"
+                    text={checks}
+                    onCopy={() => handleCopy(checks, 'query')}
+                  />
+                </section>
               </Fragment>
             </div>
           </Panel>
@@ -242,18 +334,15 @@ export default function DataProfileQueries() {
       />
       <Toast
         ref={toastRef}
-        toasts={
-          canUndo
-            ? [
-                {
-                  id: undoable.id,
-                  message: undoable.message,
-                  action: 'Undo',
-                  onAction: handleUndo,
-                },
-              ]
-            : []
-        }
+        toasts={[
+          done,
+          canUndo && {
+            id: undoable.id,
+            message: undoable.message,
+            action: 'Undo',
+            onAction: handleUndo,
+          },
+        ].filter(Boolean)}
         onClose={closeToast}
       />
     </>
