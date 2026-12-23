@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
+import { expectTabOrder, GREEN, headerStops, readFocus } from './keyboard.js';
 
 // Every criterion in specs/prioritization-scorer.md. When you write one, change
 // test.fixme to test and put what it checks after the number.
@@ -1572,11 +1573,240 @@ test('AC-76, AC-77: the zip holds one folder with a skill agents accept', async 
   );
 });
 
-// Given only a keyboard, when I tab through the editor, then I can reach and use every field and every button.
-test.fixme('AC-79: to write', async () => {});
+const extraWidth = (page) =>
+  page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+const listStops = (page, title) =>
+  isPhone(page)
+    ? ['Back to your rankings']
+    : [
+        'New ranking',
+        title,
+        'Import rankings',
+        'Download backup',
+        'Restore backup',
+      ];
 
-// Given a screen 390px wide, when I open a ranking, then the page does not scroll sideways, and the options and the order scroll inside their own box.
-test.fixme('AC-80: to write', async () => {});
+test('AC-79: Tab reaches everything in the editor, in order, with a full ring', async ({
+  page,
+}) => {
+  const words = {
+    RICE: ['Reach', 'Impact', 'Confidence', 'Effort'],
+    WSJF: ['Value', 'Urgency', 'Risk', 'Job size'],
+    MoSCoW: ['Group', 'Effort'],
+  };
+  await rename(page, 'Mine');
+  await paste(page, 'Dark\nSearch');
+  // This also ends the Undo of the paste.
+  await cell(page, 'Option', 1).fill('Dark mode');
+  await press(page, 'Add several at once');
+  for (const [name, parts] of Object.entries(words)) {
+    await method(page).selectOption(name);
+    if (name === 'MoSCoW') {
+      await pick(page, 'Group', 1).selectOption('Must');
+      await pick(page, 'Group', 2).selectOption('Should');
+      await cell(page, 'Effort', 1).fill('9');
+      await cell(page, 'Effort', 2).fill('1');
+    }
+    const next = name === 'MoSCoW' ? 'Go to the reason' : 'Go to Dark mode';
+    const state = name === 'MoSCoW' ? 'Too many Musts' : 'Score every option';
+    await page.getByRole('link', { name: 'Analyst Workbench' }).focus();
+    await expectTabOrder(
+      page,
+      [
+        ...headerStops(page),
+        ...listStops(page, `Mine${state}`),
+        'Ranking title',
+        'Copy as Markdown',
+        'Download CSV',
+        'Method',
+        ...({ RICE: ['Reach counts'], MoSCoW: ['Why more than 60%'] }[name] ??
+          []),
+        ...[1, 2].flatMap((row) => [
+          ...['Option', ...parts, 'Why these scores'].map(
+            (part) => `${part}, option ${row}`,
+          ),
+          `Delete option ${row}`,
+        ]),
+        'Add an option',
+        'Add several at once',
+        'Paste options, one on each line',
+        'Add these options',
+        'Cancel',
+        next,
+        'Copy ranked list',
+        'Options in order',
+        'Duplicate ranking',
+        'Delete ranking',
+        AGENT_ROW,
+        'Read the guide',
+      ],
+      [next],
+    );
+    // The next Tab leaves the page.
+    await page.keyboard.press('Tab');
+    expect(await readFocus(page)).toBeNull();
+  }
+});
+
+test('AC-79: a ready ranking is made, copied and deleted by keyboard alone', async ({
+  page,
+}) => {
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  const { keyboard } = page;
+  const go = async (name) => {
+    await page.getByRole('button', { name, exact: true }).last().focus();
+    await keyboard.press('Enter');
+  };
+  await reachCounts(page).focus();
+  await keyboard.type('visits per month');
+  await go('Add several at once');
+  await keyboard.type('Search\t900\t3\t50%\t4\tAsked for\nDark mode');
+  await keyboard.press('Tab');
+  await keyboard.press('Enter');
+  await cell(page, 'Option', 2).focus();
+  await keyboard.press('Tab');
+  await keyboard.type('1200');
+  await keyboard.press('Tab');
+  await keyboard.type('2 H');
+  await keyboard.press('Tab');
+  await keyboard.type('80');
+  await keyboard.press('Tab');
+  await keyboard.type('3');
+  await keyboard.press('Tab');
+  await keyboard.type('In the survey');
+  await expect
+    .poll(() => order(page))
+    .toEqual([
+      ['1', 'Dark mode', '640.0', '1200 x 2 x 80% / 3'],
+      ['2', 'Search', '337.5', '900 x 3 x 50% / 4'],
+    ]);
+  await expect(callout(page)).toHaveCount(0);
+  await go('Copy ranked list');
+  await expect(status(page)).toContainText('Copied.');
+  await go('Delete ranking');
+  await expect(
+    page.getByRole('button', { name: 'Start your first ranking' }),
+  ).toBeVisible();
+  await page.waitForTimeout(200); // Nobody presses the next key sooner.
+  await keyboard.press('Control+z');
+  await expect(cell(page, 'Option', 2)).toHaveValue('Dark mode');
+});
+
+test('the first screen says what the tool does, and Tab reaches all of it', async ({
+  page,
+}) => {
+  await press(page, 'Delete ranking');
+  await expectSaved(page, '"rankings":[]');
+  await page.evaluate((key) => localStorage.setItem(key, '{'), SAVED);
+  await page.reload();
+  await expect(alert(page)).toBeVisible();
+  await expect(
+    page.getByRole('heading', {
+      name: 'Put your options in order, and show why',
+    }),
+  ).toBeVisible();
+  await expect(
+    page.getByText(/^List what you are choosing between/),
+  ).toBeVisible();
+  expect(await extraWidth(page)).toBeLessThanOrEqual(0);
+  await expect(list(page)).toHaveCount(0);
+  await page.getByRole('link', { name: 'Analyst Workbench' }).focus();
+  await expectTabOrder(page, [
+    ...headerStops(page),
+    'Download the saved file',
+    'Start again',
+    'Start your first ranking',
+    'Import rankings',
+    'Restore backup',
+    AGENT_ROW,
+  ]);
+  await page.keyboard.press('Tab');
+  expect(await readFocus(page)).toBeNull();
+});
+
+test('the agent instructions are used by keyboard', async ({ page }) => {
+  await page.getByText(AGENT_ROW).focus();
+  await page.keyboard.press('Enter');
+  for (const name of [
+    'Copy instructions',
+    'Download skill',
+    'How to add a skill',
+    'Agent instructions',
+  ]) {
+    await page.keyboard.press('Tab');
+    expect(await readFocus(page)).toMatchObject({ name, ring: GREEN });
+  }
+});
+
+test('AC-80: the page does not scroll sideways, and each part has its own scroll', async ({
+  page,
+}) => {
+  const word = 'x'.repeat(120);
+  await rename(page, 'x'.repeat(80));
+  await reachCounts(page).fill('x'.repeat(60));
+  const reach = '1234567890.1234567890';
+  await paste(
+    page,
+    `${word}\t1000000000\t2\t80%\t0.01\t${word}${word}\ny${word.slice(1)}\t${reach.slice(0, 20)}`,
+  );
+  await openAgent(page);
+  expect(await extraWidth(page)).toBeLessThanOrEqual(0);
+  for (const name of ['Options', 'The order']) {
+    const box = page.getByRole('region', { name }).getByRole('table');
+    const sizes = await box.locator('..').evaluate((element) => {
+      element.scrollLeft = 1000;
+      return {
+        hides: element.scrollWidth > element.clientWidth,
+        scrolled: element.scrollLeft > 0,
+        inside: element.getBoundingClientRect().right <= window.innerWidth,
+      };
+    });
+    expect(sizes.inside).toBe(true);
+    // Wider screens have room for all of the order.
+    if (isPhone(page) || name === 'Options') {
+      expect(sizes).toEqual({ hides: true, scrolled: true, inside: true });
+    }
+  }
+  for (const name of ['WSJF', 'MoSCoW']) {
+    await method(page).selectOption(name);
+    expect(await extraWidth(page)).toBeLessThanOrEqual(0);
+  }
+});
+
+test("the browser's back button returns to the list, then leaves", async ({
+  page,
+}) => {
+  await rename(page, 'Mine');
+  await expectSaved(page, 'Mine');
+  await page.goto('/');
+  await page.goto(TOOL);
+  const item = items(page).filter({ hasText: 'Mine' });
+  await item.click();
+  await expect(titleField(page)).toBeVisible();
+  if (isPhone(page)) {
+    await page.goBack();
+    await expect(item).toBeFocused();
+    await expect(titleField(page)).toBeHidden();
+    // The button on the page goes the same way back, so nothing piles up.
+    await item.click();
+    await showList(page);
+  }
+  await page.goBack();
+  await expect(page).toHaveURL('/');
+});
+
+test('a refresh keeps the ranking open, and a new visit starts at the list', async ({
+  page,
+}) => {
+  await rename(page, 'Mine');
+  await expectSaved(page, 'Mine');
+  await page.reload();
+  await expect(titleField(page)).toBeVisible();
+  const visit = await page.context().newPage();
+  await visit.goto(TOOL);
+  await expect(list(visit)).toBeVisible();
+  if (isPhone(page)) await expect(titleField(visit)).toBeHidden();
+});
 
 // Given no rankings, when I choose "See it with sample rankings", then the tool opens with 12 sample rankings, some "Ready" and some not.
 test.fixme('AC-81: to write', async () => {});
