@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { PGlite } from '@electric-sql/pglite';
 import { expect, test } from '@playwright/test';
+import { expectTabOrder, headerStops, readFocus } from './keyboard.js';
 
 // Every criterion in specs/data-profile-queries.md. When you write one, change
 // test.fixme to test and put what it checks after the number.
@@ -1570,11 +1571,205 @@ test('AC-70, AC-71: the zip holds one folder with a skill agents accept', async 
   );
 });
 
-// Given only a keyboard, when I tab through the editor, then I can reach and use every field and every button, and scroll both SQL boxes.
-test.fixme('AC-73: to write', async () => {});
+const extraWidth = (page) =>
+  page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+const listStops = (page, title) =>
+  isPhone(page)
+    ? ['Back to your tables']
+    : [
+        'New table',
+        title,
+        'Import tables',
+        'Download backup',
+        'Restore backup',
+      ];
+const columnStops = (count) =>
+  Array.from({ length: count }, (_, index) => [
+    ...[
+      'Column',
+      'Type',
+      'Needed',
+      'Allowed values',
+      'Found in',
+      'Not checked because',
+    ].map((part) => `${part}, column ${index + 1}`),
+    `Delete column ${index + 1}`,
+  ]).flat();
 
-// Given a screen 390px wide, when I open a table, then the page does not scroll sideways, and the columns, the checks and the SQL scroll inside their own box.
-test.fixme('AC-74: to write', async () => {});
+test('AC-73: Tab reaches everything in the editor, in order, with a full ring', async ({
+  page,
+}) => {
+  await titleField(page).fill('Mine');
+  await nameField(page).fill('orders');
+  await add(page, 'id', KEY);
+  await add(page, 'total', { Type: 'Number' });
+  await press(page, 'Add several at once');
+  await cell(page, 'Column', 2).fill('total');
+  await page.getByRole('link', { name: 'Analyst Workbench' }).focus();
+  await expectTabOrder(
+    page,
+    [
+      ...headerStops(page),
+      ...listStops(page, 'MineNo limit on a number or date'),
+      'Table title',
+      'Copy as Markdown',
+      'Download CSV',
+      'Name in the database',
+      'Database',
+      ...columnStops(2),
+      'Add a column',
+      'Add several at once',
+      'Paste columns, one on each line',
+      'Add these columns',
+      'Cancel',
+      'Go to total',
+      'Copy query, id is unique',
+      'Copy query, id is filled',
+      'Copy overview query',
+      OVERVIEW,
+      'Copy checks query',
+      COUNTS,
+      'Download SQL',
+      'Duplicate table',
+      'Delete table',
+      AGENT_ROW,
+    ],
+    ['Go to total'],
+  );
+  // The next Tab leaves the page.
+  await page.keyboard.press('Tab');
+  expect(await readFocus(page)).toBeNull();
+});
+
+test('AC-73: a ready table is made, copied and deleted by keyboard alone', async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  const { keyboard } = page;
+  const go = async (name) => {
+    await page.getByRole('button', { name, exact: true }).last().focus();
+    await keyboard.press('Enter');
+  };
+  await nameField(page).focus();
+  await keyboard.type('orders');
+  await go('Add several at once');
+  await keyboard.type('id\nstatus');
+  await keyboard.press('Tab');
+  await keyboard.press('Enter');
+  await page.getByRole('combobox', { name: 'Needed, column 1' }).focus();
+  await keyboard.type('Key');
+  await cell(page, 'Allowed values', 2).focus();
+  await keyboard.type('new, paid');
+  await expectStatus(page, 'Ready');
+  if (isPhone(page)) await items(page).press('Enter');
+  for (const name of [OVERVIEW, COUNTS]) {
+    await sql(page, name).focus();
+    await keyboard.press('ArrowDown');
+    await expect
+      .poll(() => sql(page, name).evaluate((box) => box.scrollTop))
+      .toBeGreaterThan(0);
+  }
+  await go('Copy checks query');
+  await expect(status(page)).toContainText('Copied.');
+  await go('Delete table');
+  await expect(
+    page.getByRole('button', { name: 'Start your first table' }),
+  ).toBeVisible();
+  await page.waitForTimeout(200); // Nobody presses the next key sooner.
+  await keyboard.press('Control+z');
+  await expect(nameField(page)).toHaveValue('orders');
+});
+
+test('the first screen says what the tool does, and Tab reaches all of it', async ({
+  page,
+}) => {
+  await press(page, 'Delete table');
+  await expectSaved(page, '"tables":[]');
+  await page.evaluate((key) => localStorage.setItem(key, '{'), SAVED);
+  await page.reload();
+  await expect(alert(page)).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Find out if your data can be trusted' }),
+  ).toBeVisible();
+  await expect(page.getByText(/^List a table's columns/)).toBeVisible();
+  expect(await extraWidth(page)).toBeLessThanOrEqual(0);
+  await expect(list(page)).toHaveCount(0);
+  await page.getByRole('link', { name: 'Analyst Workbench' }).focus();
+  await expectTabOrder(page, [
+    ...headerStops(page),
+    'Download the saved file',
+    'Start again',
+    'Start your first table',
+    'Import tables',
+    'Restore backup',
+    AGENT_ROW,
+  ]);
+  await page.keyboard.press('Tab');
+  expect(await readFocus(page)).toBeNull();
+});
+
+test('AC-74: the page does not scroll sideways, and each part has its own scroll', async ({
+  page,
+}) => {
+  const word = 'x'.repeat(120);
+  await titleField(page).fill('x'.repeat(80));
+  await nameField(page).fill(word);
+  await add(page, word, { ...KEY, 'Allowed values': '1 to 5' });
+  await add(page, `y${word}`, { 'Found in': `${word}.${word}` });
+  await add(page, `z${word}`, { 'Not checked because': word.repeat(2) });
+  await openAgent(page);
+  expect(await extraWidth(page)).toBeLessThanOrEqual(0);
+  const boxes = [sql(page, OVERVIEW), sql(page, COUNTS)];
+  if (isPhone(page)) boxes.push(page.getByRole('table').first().locator('..'));
+  for (const box of boxes) {
+    const sizes = await box.evaluate((element) => {
+      element.scrollLeft = 1000;
+      return {
+        hides: element.scrollWidth > element.clientWidth,
+        scrolled: element.scrollLeft > 0,
+        inside: element.getBoundingClientRect().right <= window.innerWidth,
+      };
+    });
+    expect(sizes).toEqual({ hides: true, scrolled: true, inside: true });
+  }
+  expect(await extraWidth(page)).toBeLessThanOrEqual(0);
+});
+
+test("the browser's back button returns to the list, then leaves", async ({
+  page,
+}) => {
+  await titleField(page).fill('Mine');
+  await expectSaved(page, 'Mine');
+  await page.goto('/');
+  await page.goto(TOOL);
+  const item = items(page).filter({ hasText: 'Mine' });
+  await item.click();
+  await expect(titleField(page)).toBeVisible();
+  if (isPhone(page)) {
+    await page.goBack();
+    await expect(item).toBeFocused();
+    await expect(titleField(page)).toBeHidden();
+    // The button on the page goes the same way back, so nothing piles up.
+    await item.click();
+    await showList(page);
+  }
+  await page.goBack();
+  await expect(page).toHaveURL('/');
+});
+
+test('a refresh keeps the table open, and a new visit starts at the list', async ({
+  page,
+}) => {
+  await titleField(page).fill('Mine');
+  await expectSaved(page, 'Mine');
+  await page.reload();
+  await expect(titleField(page)).toBeVisible();
+  const visit = await page.context().newPage();
+  await visit.goto(TOOL);
+  await expect(list(visit)).toBeVisible();
+  if (isPhone(page)) await expect(titleField(visit)).toBeHidden();
+});
 
 // Given no tables, when I choose "See it with sample tables", then the tool opens with 12 sample tables, some "Ready" and some not.
 test.fixme('AC-75: to write', async () => {});

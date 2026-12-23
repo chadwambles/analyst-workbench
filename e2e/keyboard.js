@@ -15,7 +15,11 @@ export const readFocus = (page) =>
       (element) => getComputedStyle(element).outlineStyle === 'solid',
     );
     const label = active.labels?.[0]?.textContent.trim();
-    const name = active.ariaLabel ?? label ?? active.textContent;
+    const heading = document.getElementById(
+      active.getAttribute('aria-labelledby'),
+    );
+    const name =
+      heading?.textContent ?? active.ariaLabel ?? label ?? active.textContent;
     if (!ringed) return { name, ring: 'none' };
 
     const RING = 4; // 2px wide, 2px away
