@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 
 // Every criterion in specs/prioritization-scorer.md. When you write one, change
@@ -766,26 +767,187 @@ test('AC-43: the counts follow the options', async ({ page }) => {
   await expect(counts(page)).toHaveText(['3 options', '2 scored', '1 gap']);
 });
 
-// Given I have typed options and scores, when I refresh the page after one second, then they are still there and the same ranking is open.
-test.fixme('AC-44: to write', async () => {});
+const SAVED = 'aw:prioritization-scorer:v1';
+const savedText = (page) =>
+  page.evaluate((key) => localStorage.getItem(key), SAVED);
+const expectSaved = (page, text) =>
+  expect.poll(() => savedText(page)).toContain(text);
+const titles = (page) =>
+  items(page).locator('span:first-child').allTextContents();
 
-// Given saving is blocked by the browser, when I make a change, then a message says the work could not be saved and what is on screen is not lost.
-test.fixme('AC-45: to write', async () => {});
+async function openRanking(page, title) {
+  await showList(page);
+  await items(page).filter({ hasText: title }).click();
+  await expect(titleField(page)).toHaveValue(title);
+}
 
-// Given a ranking, when I delete it and choose Undo within 8 seconds, then it returns in its original position with everything in it.
-test.fixme('AC-46: to write', async () => {});
+test('AC-44: a refresh keeps the work and the open ranking', async ({
+  page,
+}) => {
+  await rename(page, 'Mine');
+  await start(page, 'RICE', [['Dark mode', 1200, 2, '80%', 3, WHY]]);
+  const before = await options(page);
+  await newRanking(page);
+  await rename(page, 'Second');
+  await openRanking(page, 'Mine');
+  await page.waitForTimeout(1000);
+  await page.reload();
+  await expect(titleField(page)).toHaveValue('Mine');
+  await expect(reachCounts(page)).toHaveValue('customers per quarter');
+  expect(await options(page)).toEqual(before);
+  await showList(page);
+  expect(await titles(page)).toEqual(['Second', 'Mine']);
+  await expect(alert(page)).toHaveCount(0);
+});
 
-// Given an option between two others, when I delete it and choose Undo, then it returns between them with its scores.
-test.fixme('AC-47: to write', async () => {});
+test('leaving the page at once loses nothing', async ({ page }) => {
+  await paste(page, 'Half typed');
+  await cell(page, 'Reach', 1).fill('12');
+  await page.reload();
+  await expect(cell(page, 'Reach', 1)).toHaveValue('12');
+});
 
-// Given a ranking, when I duplicate it, then "Copy of" it is at the top with the same options, and changing the copy leaves the first as it was.
-test.fixme('AC-48: to write', async () => {});
+test('AC-45: a failed save says so and keeps the work', async ({ page }) => {
+  await page.evaluate(() => {
+    const { setItem } = Storage.prototype;
+    window.repair = () => {
+      Storage.prototype.setItem = setItem;
+    };
+    Storage.prototype.setItem = () => {
+      throw new DOMException('Refused', 'SecurityError');
+    };
+  });
+  await paste(page, 'Kept on screen');
+  await expect(alert(page)).toContainText('Your work could not be saved.');
+  await expect(cell(page, 'Option', 1)).toHaveValue('Kept on screen');
+  await page.evaluate(() => window.repair());
+  await press(page, 'Try again');
+  await expect(alert(page)).toHaveCount(0);
+  await expectSaved(page, 'Kept on screen');
+});
 
-// Given the tool is open in two tabs, when I change something in one, then the other stops saving, says so, and lets me choose which work to keep.
-test.fixme('AC-49: to write', async () => {});
+test('AC-46: a deleted ranking comes back in its place', async ({ page }) => {
+  await rename(page, 'Bottom');
+  await newRanking(page);
+  await rename(page, 'Middle');
+  await paste(page, `${A}\n${B}`);
+  const before = await options(page);
+  await newRanking(page);
+  await rename(page, 'Top');
+  await openRanking(page, 'Middle');
+  await press(page, 'Delete ranking');
+  await expect(status(page)).toContainText('Deleted.');
+  await expect(list(page)).toBeVisible();
+  expect(await titles(page)).toEqual(['Top', 'Bottom']);
+  await undo(page).click();
+  await expect(titleField(page)).toHaveValue('Middle');
+  expect(await options(page)).toEqual(before);
+  await showList(page);
+  expect(await titles(page)).toEqual(['Top', 'Middle', 'Bottom']);
+});
 
-// Given saved work that cannot be read, when I open the tool, then nothing is saved over it until I choose "Start again", and I can download the old file first.
-test.fixme('AC-50: to write', async () => {});
+test('the only ranking is deleted and brought back by keyboard', async ({
+  page,
+}) => {
+  await rename(page, 'Only one');
+  await page.getByRole('button', { name: 'Delete ranking' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(
+    page.getByRole('button', { name: 'Start your first ranking' }),
+  ).toBeVisible();
+  await page.waitForTimeout(200); // Nobody presses the next key sooner.
+  await page.keyboard.press('Tab');
+  await expect(undo(page)).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(titleField(page)).toHaveValue('Only one');
+});
+
+test('after the last ranking is deleted, a new one keeps its method', async ({
+  page,
+}) => {
+  await method(page).selectOption('MoSCoW');
+  await page.reload();
+  await expect(method(page)).toHaveValue('moscow');
+  await press(page, 'Delete ranking');
+  await press(page, 'Start your first ranking');
+  await expect(method(page)).toHaveValue('moscow');
+});
+
+test('AC-47: a deleted option comes back in its place', async ({ page }) => {
+  await paste(page, `First\n${A}\nLast`);
+  const before = await options(page);
+  await press(page, 'Delete option 2');
+  expect(await names(page)).toEqual(['First', 'Last']);
+  await undo(page).click();
+  await expect(cell(page, 'Option', 2)).toBeFocused();
+  expect(await options(page)).toEqual(before);
+});
+
+test('AC-48: a copy is on top, and changes on its own', async ({ page }) => {
+  await rename(page, 'Ideas');
+  await start(page, 'RICE', [['Dark mode', 1200, 2, '80%', 3, WHY]]);
+  const before = await options(page);
+  await press(page, 'Duplicate ranking');
+  await expect(titleField(page)).toHaveValue('Copy of Ideas');
+  expect(await options(page)).toEqual(before);
+  await cell(page, 'Option', 1).fill('Changed');
+  await cell(page, 'Reach', 1).fill('5');
+  await showList(page);
+  expect(await titles(page)).toEqual(['Copy of Ideas', 'Ideas']);
+  await items(page).last().click();
+  await expect(titleField(page)).toHaveValue('Ideas');
+  expect(await options(page)).toEqual(before);
+});
+
+test('AC-49: in two tabs, either version can be kept', async ({ page }) => {
+  await rename(page, 'First tab');
+  await expectSaved(page, 'First tab');
+  const other = await page.context().newPage();
+  await other.goto(TOOL);
+  if (isPhone(other)) await items(other).click();
+  await rename(other, 'Second tab');
+  await expectSaved(other, 'Second tab');
+  await expect(alert(page)).toHaveText(
+    'Your rankings were changed in another tab.',
+  );
+  await paste(page, 'Not saved');
+  await expect(undo(page)).toBeVisible();
+  await page.waitForTimeout(600);
+  expect(await savedText(page)).toContain('Second tab');
+  await press(page, 'Load the newer rankings');
+  await expect(titleField(page)).toHaveValue('Second tab');
+  await expect(undo(page)).toHaveCount(0);
+  await rename(page, 'Third');
+  await expectSaved(page, 'Third');
+  await press(other, 'Keep what is here');
+  await expectSaved(other, 'Second tab');
+});
+
+test('AC-50: work that cannot be read is kept until "Start again"', async ({
+  page,
+}) => {
+  await expectSaved(page, 'Untitled ranking');
+  const bad = '{"rankings":[{"id":"a"}],"selectedId":null}';
+  await page.evaluate(
+    ([key, text]) => localStorage.setItem(key, text),
+    [SAVED, bad],
+  );
+  await page.reload();
+  await expect(alert(page)).toHaveText(
+    'Your saved rankings could not be read. They have not been changed.',
+  );
+  await press(page, 'Start your first ranking');
+  await rename(page, 'Someone new');
+  await page.waitForTimeout(600);
+  expect(await savedText(page)).toBe(bad);
+  const [file] = await Promise.all([
+    page.waitForEvent('download'),
+    press(page, 'Download the saved file'),
+  ]);
+  expect(await readFile(await file.path(), 'utf8')).toBe(bad);
+  await press(page, 'Start again');
+  await expectSaved(page, 'Someone new');
+});
 
 // Given a RICE ranking, when I choose "Copy as Markdown", then the clipboard holds the title, the method, what reach counts, every option and the order, and a confirmation appears.
 test.fixme('AC-51: to write', async () => {});

@@ -5,6 +5,7 @@ import CountBar from '../../components/CountBar.jsx';
 import EmptyState from '../../components/EmptyState.jsx';
 import ItemList from '../../components/ItemList.jsx';
 import Panel from '../../components/Panel.jsx';
+import SaveNotice from '../../components/SaveNotice.jsx';
 import TitleField from '../../components/TitleField.jsx';
 import Toast from '../../components/Toast.jsx';
 import Workspace from '../../components/Workspace.jsx';
@@ -18,16 +19,19 @@ import {
   changeMethod,
   changeMustReason,
   changeReachUnit,
+  copyRanking,
   countLabels,
   createRanking,
   deleteOptions,
+  deleteRanking,
   EMPTY,
+  isFull,
   isSameWork,
   isSavedWork,
   nextStep,
-  OPTION_LIMIT,
   renameRanking,
   restoreOption,
+  restoreRanking,
   selectRanking,
   STATUS,
   pickOptions,
@@ -64,8 +68,9 @@ export default function PrioritizationScorer() {
   const [newOptionId, setNewOptionId] = useState(null);
 
   // The last delete or paste, while it can be undone:
-  // { id, message, rankingId, held, addedIds }. held is a deleted option, as
-  // { option, index }.
+  // { id, message, rankingId, held, addedIds, deletedFrom }. held is a deleted
+  // option, as { option, index }. deletedFrom is the work from before a ranking
+  // was deleted.
   const [undoable, setUndoable] = useState(null);
   const toastRef = useRef(null);
   const editorRef = useRef(null);
@@ -79,9 +84,15 @@ export default function PrioritizationScorer() {
   const ranking =
     data.rankings.find(({ id }) => id === data.selectedId) ?? data.rankings[0];
 
-  // Work from another tab may no longer have the ranking of a deleted option.
+  // Work from another tab may no longer have the ranking of a deleted option, or
+  // may still have a deleted ranking. A full ranking has no room for an option to
+  // come back to.
+  const changed = data.rankings.find(({ id }) => id === undoable?.rankingId);
   const canUndo =
-    undoable && data.rankings.some(({ id }) => id === undoable.rankingId);
+    undoable &&
+    (undoable.deletedFrom
+      ? !changed
+      : changed && !(undoable.held && isFull(changed)));
 
   function clearFocusTargets() {
     setCreatedId(null);
@@ -119,9 +130,6 @@ export default function PrioritizationScorer() {
     const id = newId();
     editRanking((item) => addOption(item, id));
     setNewOptionId(id);
-    // There would be no room left for a deleted option to come back to.
-    const isLast = ranking.options.length + 1 >= OPTION_LIMIT;
-    if (isLast && undoable?.held) setUndoable(null);
   }
 
   // Goes to the field, or adds an option.
@@ -160,12 +168,49 @@ export default function PrioritizationScorer() {
     });
   }
 
+  function handleDeleteRanking() {
+    const { id } = ranking;
+    // The pressed button is about to go. From here, Tab goes to Undo.
+    toastRef.current.focus();
+    work.update((current) => deleteRanking(current, id));
+    // There is no open ranking to take it from now.
+    if (data.rankings.length === 1) setLastMethod(ranking.method);
+    clearFocusTargets();
+    closeEditor();
+    setUndoable({
+      id: newId(),
+      message: 'Deleted.',
+      rankingId: id,
+      deletedFrom: data,
+    });
+  }
+
+  function handleDuplicate() {
+    const copy = copyRanking(ranking, newId, now());
+    work.update((current) => addRanking(current, copy));
+    clearFocusTargets();
+    setCreatedId(copy.id);
+    openEditor();
+  }
+
+  // Undo of a paste would now take away what the other tab saved. Undo of a
+  // delete only ever adds, so it can stay.
+  function handleLoadSaved() {
+    work.loadSaved();
+    setUndoable((toast) => (toast?.addedIds ? null : toast));
+  }
+
   function handleUndo() {
-    const { rankingId, held, addedIds } = undoable;
+    const { rankingId, held, addedIds, deletedFrom } = undoable;
     const undo = (item) =>
       held ? restoreOption(item, held) : deleteOptions(item, addedIds);
     work.update((current) =>
-      selectRanking(updateRanking(current, rankingId, undo, now()), rankingId),
+      deletedFrom
+        ? restoreRanking(current, deletedFrom, rankingId)
+        : selectRanking(
+            updateRanking(current, rankingId, undo, now()),
+            rankingId,
+          ),
     );
     clearFocusTargets();
     // Focus goes to the option that came back.
@@ -174,19 +219,50 @@ export default function PrioritizationScorer() {
     openEditor();
   }
 
+  const toast = (
+    <Toast
+      ref={toastRef}
+      toasts={
+        canUndo
+          ? [
+              {
+                id: undoable.id,
+                message: undoable.message,
+                action: 'Undo',
+                onAction: handleUndo,
+              },
+            ]
+          : []
+      }
+      onClose={closeToast}
+    />
+  );
+
+  const notice = work.problem && (
+    <SaveNotice
+      toolId={TOOL_ID}
+      items="rankings"
+      work={{ ...work, loadSaved: handleLoadSaved }}
+    />
+  );
+
   if (!ranking) {
     return (
-      <Workspace
-        title={TOOL_NAME}
-        editor={
-          <EmptyState
-            heading="Put your options in order, and show why"
-            text="List what you are choosing between and score it with RICE, WSJF or MoSCoW. Get a list in order, with the reason for every score."
-          >
-            <Button onClick={handleNew}>Start your first ranking</Button>
-          </EmptyState>
-        }
-      />
+      <>
+        <Workspace
+          title={TOOL_NAME}
+          notice={notice}
+          editor={
+            <EmptyState
+              heading="Put your options in order, and show why"
+              text="List what you are choosing between and score it with RICE, WSJF or MoSCoW. Get a list in order, with the reason for every score."
+            >
+              <Button onClick={handleNew}>Start your first ranking</Button>
+            </EmptyState>
+          }
+        />
+        {toast}
+      </>
     );
   }
 
@@ -196,6 +272,7 @@ export default function PrioritizationScorer() {
     <>
       <Workspace
         title={TOOL_NAME}
+        notice={notice}
         itemsLabel="Your rankings"
         backLabel="Back to your rankings"
         editorOpen={editorOpen}
@@ -271,26 +348,19 @@ export default function PrioritizationScorer() {
                   <OrderTable ranking={ranking} />
                 )}
               </Fragment>
+              <div className={styles.actions}>
+                <Button variant="quiet" onClick={handleDuplicate}>
+                  Duplicate ranking
+                </Button>
+                <Button variant="quiet" onClick={handleDeleteRanking}>
+                  Delete ranking
+                </Button>
+              </div>
             </div>
           </Panel>
         }
       />
-      <Toast
-        ref={toastRef}
-        toasts={
-          canUndo
-            ? [
-                {
-                  id: undoable.id,
-                  message: undoable.message,
-                  action: 'Undo',
-                  onAction: handleUndo,
-                },
-              ]
-            : []
-        }
-        onClose={closeToast}
-      />
+      {toast}
     </>
   );
 }
