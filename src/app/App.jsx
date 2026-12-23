@@ -38,6 +38,9 @@ const TestSets = import.meta.env.SHOW_TEST_PAGES
 const TestSetsSample = import.meta.env.SHOW_TEST_PAGES
   ? lazy(() => import('../tools/test-case-generator/Sample.jsx'))
   : null;
+const TestSetsGuide = import.meta.env.SHOW_TEST_PAGES
+  ? lazy(() => import('../tools/test-case-generator/Guide.jsx'))
+  : null;
 
 function ToolPage({ tool }) {
   const Page = toolPages[tool.id];
@@ -76,6 +79,12 @@ export default function App() {
             <Route
               path="/tools/test-case-generator/sample"
               element={<TestSetsSample />}
+            />
+          )}
+          {TestSetsGuide && (
+            <Route
+              path="/tools/test-case-generator/guide"
+              element={<TestSetsGuide />}
             />
           )}
           {LayoutPage && <Route path="/layout" element={<LayoutPage />} />}

@@ -56,7 +56,7 @@ export async function expectTabOrder(page, names, dark = []) {
     expect(await readFocus(page)).toEqual(stop);
   }
   await page
-    .locator('button, summary')
+    .locator('a, button, summary')
     .filter({ hasText: names.at(-1) })
     .last()
     .focus();

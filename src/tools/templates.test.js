@@ -57,22 +57,32 @@ test.each(tools)('%s has a template with no personal details', (tool) => {
   expect(Object.values(files).join('\n')).not.toMatch(/absPath|[a-z]:\\/i);
 });
 
-test('the story template has the columns and kinds that import reads', () => {
-  const files = readTemplate('user-story-writer');
+test.each([
+  [
+    'user-story-writer',
+    ['story', 'who', 'what', 'why', 'kind', 'given', 'when', 'then'],
+    'It allows,It refuses,Edge case',
+  ],
+  [
+    'test-case-generator',
+    [
+      'test set',
+      'rule',
+      'kind',
+      'set up',
+      'steps',
+      'test data',
+      'expected result',
+    ],
+    'Positive,Negative,Boundary',
+  ],
+])('%s has a template import can read', (tool, columns, kinds) => {
+  const files = readTemplate(tool);
   const words = [
     ...files['xl/sharedStrings.xml'].matchAll(/<si><t[^>]*>([^<]*)<\/t>/g),
   ].map(([, text]) => text);
   const sheet = files['xl/worksheets/sheet1.xml'];
   const cells = [...sheet.matchAll(/<c [^>]*t="s"[^>]*><v>(\d+)<\/v>/g)];
-  expect(cells.map(([, index]) => words[index])).toEqual([
-    'story',
-    'who',
-    'what',
-    'why',
-    'kind',
-    'given',
-    'when',
-    'then',
-  ]);
-  expect(sheet).toContain('"It allows,It refuses,Edge case"');
+  expect(cells.map(([, index]) => words[index])).toEqual(columns);
+  expect(sheet).toContain(`"${kinds}"`);
 });

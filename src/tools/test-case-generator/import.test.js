@@ -37,6 +37,30 @@ test('says why a file cannot be used', () => {
   );
 });
 
+test('reads the blank template, filled in and saved as CSV by Excel', () => {
+  const read = setsFromCsv(
+    [
+      '\uFEFFtest set,rule,kind,set up,steps,test data,expected result',
+      'Prices,"0.01 to 999, even ""free""",Positive,a shop,I save it,007,it is kept',
+      'Prices,"0.01 to 999, even ""free""",Negative,Jos\u00e9,+3,1/2,=5',
+      'Only an idea,,,,,,',
+      '',
+    ].join('\r\n'),
+  );
+  expect(read.unused).toEqual([]);
+  expect(values(read)).toMatchObject([
+    {
+      title: 'Prices',
+      rule: '0.01 to 999, even "free"',
+      cases: [
+        one('positive', 'a shop', 'I save it', '007', 'it is kept'),
+        one('negative', 'Jos\u00e9', '+3', '1/2', '=5'),
+      ],
+    },
+    { title: 'Only an idea', cases: [] },
+  ]);
+});
+
 describe('CSV', () => {
   test('a CSV from this tool comes back with nothing lost', () => {
     const awkward = importedSet({

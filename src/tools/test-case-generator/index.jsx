@@ -73,6 +73,8 @@ import skill from './SKILL.md?raw';
 
 const TOOL_ID = 'test-case-generator';
 const TOOL_NAME = 'Test case generator';
+const HOME = '/tools/test-case-generator';
+const GUIDE = `${HOME}/guide`;
 const CASE_COLUMNS = [
   ['setup', 'Set up'],
   ['steps', 'Steps'],
@@ -438,6 +440,7 @@ export default function TestCaseGenerator({ saveAs = TOOL_ID, samples }) {
       skill={skill}
       task="write test cases"
       item="test cases"
+      guide={GUIDE}
       onCopied={() => setDone({ id: newId(), message: 'Copied.' })}
     />
   );
@@ -533,7 +536,7 @@ export default function TestCaseGenerator({ saveAs = TOOL_ID, samples }) {
       }
       editor={
         importPanel || (
-          <Panel footer={<CountBar counts={countLabels(set)} />}>
+          <Panel footer={<CountBar counts={countLabels(set)} guide={GUIDE} />}>
             <div ref={editorRef} className={styles.editor}>
               <Fragment key={set.id}>
                 <div className={styles.top}>
