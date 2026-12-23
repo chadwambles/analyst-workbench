@@ -57,6 +57,9 @@ const LayoutPage = import.meta.env.SHOW_TEST_PAGES
 const DataProfile = import.meta.env.SHOW_TEST_PAGES
   ? lazy(() => import('../tools/data-profile-queries/index.jsx'))
   : null;
+const DataProfileGuide = import.meta.env.SHOW_TEST_PAGES
+  ? lazy(() => import('../tools/data-profile-queries/Guide.jsx'))
+  : null;
 
 function ToolPage({ tool }) {
   const Page = toolPages[tool.id];
@@ -108,6 +111,12 @@ export default function App() {
             <Route
               path="/tools/data-profile-queries"
               element={<DataProfile />}
+            />
+          )}
+          {DataProfileGuide && (
+            <Route
+              path="/tools/data-profile-queries/guide"
+              element={<DataProfileGuide />}
             />
           )}
           {LayoutPage && <Route path="/layout" element={<LayoutPage />} />}

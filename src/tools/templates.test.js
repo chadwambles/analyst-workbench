@@ -86,6 +86,21 @@ test.each([
     ['matrix', 'kind', 'reference', 'text', 'links to', 'left out because'],
     'Requirement,Story,Test',
   ],
+  [
+    'data-profile-queries',
+    [
+      'table',
+      'name in the database',
+      'database',
+      'column',
+      'type',
+      'needed',
+      'allowed values',
+      'found in',
+      'not checked because',
+    ],
+    'Text,Number,Date,Date and time,Yes or no,Other',
+  ],
 ])('%s has a template import can read', (tool, columns, kinds) => {
   const files = readTemplate(tool);
   const words = [

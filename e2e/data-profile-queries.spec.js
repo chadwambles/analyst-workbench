@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { PGlite } from '@electric-sql/pglite';
 import { expect, test } from '@playwright/test';
-import { expectTabOrder, headerStops, readFocus } from './keyboard.js';
+import { expectTabOrder, GREEN, headerStops, readFocus } from './keyboard.js';
 
 // Every criterion in specs/data-profile-queries.md. When you write one, change
 // test.fixme to test and put what it checks after the number.
@@ -1633,6 +1633,7 @@ test('AC-73: Tab reaches everything in the editor, in order, with a full ring', 
       'Duplicate table',
       'Delete table',
       AGENT_ROW,
+      'Read the guide',
     ],
     ['Go to total'],
   );
@@ -1769,6 +1770,70 @@ test('a refresh keeps the table open, and a new visit starts at the list', async
   await visit.goto(TOOL);
   await expect(list(visit)).toBeVisible();
   if (isPhone(page)) await expect(titleField(visit)).toBeHidden();
+});
+
+const heading = (page, name) => page.getByRole('heading', { name });
+
+test('the guide opens from the counts at its top, and the work is kept', async ({
+  page,
+}) => {
+  await titleField(page).fill('Kept');
+  await page.getByRole('link', { name: 'Read the guide' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(`${TOOL}/guide`);
+  const title = heading(page, 'Why every column needs a rule that can fail');
+  await expect(title).toBeFocused();
+  await expect(title).toBeInViewport();
+  expect(await extraWidth(page)).toBeLessThanOrEqual(0);
+  const back = page.getByRole('link', {
+    name: 'Back to the data profile queries',
+  });
+  await expect(back).toHaveCount(2);
+  await back.last().click();
+  await expect(page).toHaveURL(TOOL);
+  // The way back is a new visit, so a phone shows the list.
+  await expect(list(page)).toBeVisible();
+  expect(await titles(page)).toEqual(['Kept']);
+});
+
+test('"How to add a skill" opens that part of the guide', async ({ page }) => {
+  await openAgent(page);
+  await page.getByRole('link', { name: 'How to add a skill' }).click();
+  const part = heading(page, 'How to add a skill');
+  await expect(part).toBeFocused();
+  await expect(part).toBeInViewport();
+  await expect(page.locator('article li a')).toHaveCount(4);
+});
+
+test('the guide ends with a blank template to download by keyboard', async ({
+  page,
+}) => {
+  await page.goto(`${TOOL}/guide`);
+  const link = page.getByRole('link', { name: 'Download a blank template' });
+  await link.focus();
+  // As a separate file, Vercel would replace its name.
+  expect(await link.getAttribute('href')).toMatch(/^data:/);
+  const downloading = page.waitForEvent('download');
+  await page.keyboard.press('Enter');
+  const file = await downloading;
+  expect(file.suggestedFilename()).toBe('columns-template.xlsx');
+  expect(await readFile(await file.path())).toEqual(
+    await readFile('src/tools/data-profile-queries/template.xlsx'),
+  );
+});
+
+test('the agent instructions are used by keyboard', async ({ page }) => {
+  await page.getByText(AGENT_ROW).focus();
+  await page.keyboard.press('Enter');
+  for (const name of [
+    'Copy instructions',
+    'Download skill',
+    'How to add a skill',
+    'Agent instructions',
+  ]) {
+    await page.keyboard.press('Tab');
+    expect(await readFocus(page)).toMatchObject({ name, ring: GREEN });
+  }
 });
 
 // Given no tables, when I choose "See it with sample tables", then the tool opens with 12 sample tables, some "Ready" and some not.

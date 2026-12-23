@@ -70,6 +70,8 @@ import { checksQuery, profileQuery, rowsQuery } from './sql.js';
 
 const TOOL_ID = 'data-profile-queries';
 const TOOL_NAME = 'Data profile queries';
+const HOME = '/tools/data-profile-queries';
+const GUIDE = `${HOME}/guide`;
 const now = () => new Date().toISOString();
 
 export default function DataProfileQueries() {
@@ -404,6 +406,7 @@ export default function DataProfileQueries() {
       skill={skill}
       task="plan data checks"
       item="data checks"
+      guide={GUIDE}
       onCopied={() => setDone({ id: newId(), message: 'Copied.' })}
     />
   );
@@ -498,7 +501,9 @@ export default function DataProfileQueries() {
         }
         editor={
           importPanel || (
-            <Panel footer={<CountBar counts={countLabels(table)} />}>
+            <Panel
+              footer={<CountBar counts={countLabels(table)} guide={GUIDE} />}
+            >
               <div ref={editorRef} className={styles.editor}>
                 <Fragment key={table.id}>
                   <div className={styles.top}>
