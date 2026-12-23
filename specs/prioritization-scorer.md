@@ -1,7 +1,7 @@
 # Spec: Prioritization scorer
 
 Tool id: `prioritization-scorer`
-Status: draft
+Status: approved 2026-12-23
 
 ## Purpose
 
@@ -424,13 +424,11 @@ Three columns as in `DESIGN.md`: tool list, "Your rankings" with a New ranking b
 
 ## Decisions by the product owner
 
-Suggested answers. Nothing here is decided until the spec is approved.
-
 | Question | Decision |
 |---|---|
-| One list, or several? | Several, like the other tools. People rank more than one backlog, and trying the same list with other scores needs a copy. `DESIGN.md` now assumes one list, so that line changes. Suggested |
-| Can one ranking use two methods at once? | No. One method at a time, but changing it keeps the scores of the others. Suggested |
-| Does every option need a reason? | Yes. It is the tool's point of view, and it is what people ask about when they see the order. Suggested |
-| Do more than 60% Musts stop a ranking from being Ready? | Yes, until the visitor says why. If nearly everything is a Must, nothing has been given a priority. But some lists really are like that, and nobody should have to give a false score to finish. Suggested |
-| Does WSJF need a 1 in each score? | Yes. Without it the numbers have nothing to be compared with. Suggested |
-| Can options be moved by hand? | No. The order comes from the scores. To change it, change a score and say why. Suggested |
+| One list, or several? | Several, like the other tools. People rank more than one backlog, and trying the same list with other scores needs a copy. `DESIGN.md` now assumes one list, so that line changes. Decided 2026-12-23 |
+| Can one ranking use two methods at once? | No. One method at a time, but changing it keeps the scores of the others. Decided 2026-12-23 |
+| Does every option need a reason? | Yes. It is the tool's point of view, and it is what people ask about when they see the order. Decided 2026-12-23 |
+| Do more than 60% Musts stop a ranking from being Ready? | Yes, until the visitor says why. If nearly everything is a Must, nothing has been given a priority. But some lists really are like that, and nobody should have to give a false score to finish. Decided 2026-12-23 |
+| Does WSJF need a 1 in each score? | Yes. Without it the numbers have nothing to be compared with. Decided 2026-12-23 |
+| Can options be moved by hand? | No. The order comes from the scores. To change it, change a score and say why. Decided 2026-12-23 |

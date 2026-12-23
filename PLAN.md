@@ -124,7 +124,7 @@ Spec: `specs/data-profile-queries.md`. Approved, with its open questions answere
 
 ## Milestone 7: prioritization scorer
 
-Spec: `specs/prioritization-scorer.md`. A draft, waiting for approval.
+Spec: `specs/prioritization-scorer.md`. Approved, with its open questions answered.
 
 | # | Step | Done when |
 |---|---|---|
@@ -150,7 +150,7 @@ Each new tool is its own milestone, in the order in `PRODUCT.md`. Write its spec
 | 2 | Test case generator | Approved. See milestone 4 |
 | 3 | Traceability matrix | Approved. See milestone 5 |
 | 4 | Data profile queries | Approved. See milestone 6 |
-| 5 | Prioritization scorer | Draft. See milestone 7 |
+| 5 | Prioritization scorer | Approved. See milestone 7 |
 | 6 | Stakeholder map | To write |
 | 7 | Process map | To write |
 | 8 | KPI cards | To write |
