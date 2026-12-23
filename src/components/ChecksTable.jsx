@@ -11,8 +11,10 @@ import pillStyles from './Pill.module.css';
 // kinds: { [kind]: { words, color } }, in the order they are offered. Without
 // it there is no Kind column.
 // columns: [{ part, label, prompt, limit, narrow, onLeave, lineBreak, exact }].
-// One with options, as { [value]: words }, is a dropdown. prompt is text, or a function that gets the row and returns it. narrow: for short
-// text. onLeave: true for a cell that changes only when the visitor leaves it.
+// One with options, as { [value]: words }, or as [value, words] in the order to
+// offer them, is a dropdown. An empty value means nothing is chosen yet.
+// prompt is text, or a function that gets the row and returns it. narrow: for
+// short text. onLeave: true for a cell that changes only when the visitor leaves it.
 // lineBreak: what a pasted line break turns into.
 // exact: see GrowingField. wide: for a table with more columns than most.
 // full: why no more rows can be added, or nothing.
@@ -148,19 +150,20 @@ export default function ChecksTable({
                           <td key={part}>
                             <span className={`${styles.kind} ${styles.choice}`}>
                               <select
-                                className={styles.select}
+                                className={`${styles.select} ${check[part] === '' ? styles.empty : ''}`}
                                 data-field-id={`${check.id}-${part}`}
                                 aria-label={`${label}, ${item} ${index + 1}`}
                                 value={check[part]}
                                 onChange={(event) => change(event.target.value)}
                               >
-                                {Object.entries(options).map(
-                                  ([value, words]) => (
-                                    <option key={value} value={value}>
-                                      {words}
-                                    </option>
-                                  ),
-                                )}
+                                {(Array.isArray(options)
+                                  ? options
+                                  : Object.entries(options)
+                                ).map(([value, words]) => (
+                                  <option key={value} value={value}>
+                                    {words}
+                                  </option>
+                                ))}
                               </select>
                             </span>
                           </td>
@@ -216,7 +219,7 @@ export default function ChecksTable({
           disabled={Boolean(full)}
           onClick={onAdd}
         >
-          Add a {item}
+          Add {/^[aeiou]/.test(item) ? 'an' : 'a'} {item}
         </Button>
         {children}
       </div>

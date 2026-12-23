@@ -1,30 +1,39 @@
-import { Fragment, useState } from 'react';
+import { Fragment, useCallback, useRef, useState } from 'react';
 import Button from '../../components/Button.jsx';
 import EmptyState from '../../components/EmptyState.jsx';
 import ItemList from '../../components/ItemList.jsx';
 import Panel from '../../components/Panel.jsx';
 import TitleField from '../../components/TitleField.jsx';
+import Toast from '../../components/Toast.jsx';
 import Workspace from '../../components/Workspace.jsx';
 import { newId } from '../../lib/ids.js';
 import { useEditorScreen } from '../../lib/useEditorScreen.js';
 import { useSavedWork } from '../../lib/useSavedWork.js';
 import styles from './index.module.css';
 import {
+  addOption,
   addRanking,
   changeMethod,
   createRanking,
+  deleteOptions,
   EMPTY,
   isSameWork,
   isSavedWork,
+  OPTION_LIMIT,
   renameRanking,
+  restoreOption,
   selectRanking,
   STATUS,
+  pickOptions,
   rankingStatus,
   TITLE_LIMIT,
   UNTITLED,
+  updateOption,
   updateRanking,
 } from './logic.js';
 import MethodFields from './MethodFields.jsx';
+import OptionList from './OptionList.jsx';
+import { addSeveral } from './paste.js';
 
 const TOOL_ID = 'prioritization-scorer';
 const TOOL_NAME = 'Prioritization scorer';
@@ -43,12 +52,31 @@ export default function PrioritizationScorer() {
   const [createdId, setCreatedId] = useState(null);
   // R3. The method chosen last, for the next new ranking.
   const [lastMethod, setLastMethod] = useState(null);
+  // The option just added, so its name is ready to type in.
+  const [newOptionId, setNewOptionId] = useState(null);
+
+  // The last delete or paste, while it can be undone:
+  // { id, message, rankingId, held, addedIds }. held is a deleted option, as
+  // { option, index }.
+  const [undoable, setUndoable] = useState(null);
+  const toastRef = useRef(null);
+  const closeToast = useCallback((id) => {
+    setUndoable((toast) => (toast?.id === id ? null : toast));
+  }, []);
+  // What is in the boxes for adding several options, by ranking. A box without
+  // text here is closed.
+  const [pasted, setPasted] = useState({});
 
   const ranking =
     data.rankings.find(({ id }) => id === data.selectedId) ?? data.rankings[0];
 
+  // Work from another tab may no longer have the ranking of a deleted option.
+  const canUndo =
+    undoable && data.rankings.some(({ id }) => id === undoable.rankingId);
+
   function clearFocusTargets() {
     setCreatedId(null);
+    setNewOptionId(null);
   }
 
   function handleNew() {
@@ -71,6 +99,64 @@ export default function PrioritizationScorer() {
 
   function editRanking(change) {
     work.update((current) => updateRanking(current, ranking.id, change, now()));
+    // Taking a paste back would now lose what was just typed.
+    const { addedIds } = undoable ?? {};
+    if (!addedIds) return;
+    const typed = (item) => JSON.stringify(pickOptions(item, addedIds));
+    if (typed(change(ranking)) !== typed(ranking)) setUndoable(null);
+  }
+
+  function handleAddOption() {
+    const id = newId();
+    editRanking((item) => addOption(item, id));
+    setNewOptionId(id);
+    // There would be no room left for a deleted option to come back to.
+    const isLast = ranking.options.length + 1 >= OPTION_LIMIT;
+    if (isLast && undoable?.held) setUndoable(null);
+  }
+
+  // Returns a problem in words, or null.
+  function handleAddSeveral(text) {
+    const {
+      problem,
+      ranking: after,
+      ids,
+      message,
+    } = addSeveral(ranking, text, newId);
+    if (problem) return problem;
+    editRanking(() => after);
+    setUndoable({
+      id: newId(),
+      message,
+      rankingId: ranking.id,
+      addedIds: ids,
+    });
+    return null;
+  }
+
+  function handleDeleteOption(id) {
+    const index = ranking.options.findIndex((option) => option.id === id);
+    editRanking((item) => deleteOptions(item, [id]));
+    setUndoable({
+      id: newId(),
+      message: 'Deleted.',
+      rankingId: ranking.id,
+      held: { option: ranking.options[index], index },
+    });
+  }
+
+  function handleUndo() {
+    const { rankingId, held, addedIds } = undoable;
+    const undo = (item) =>
+      held ? restoreOption(item, held) : deleteOptions(item, addedIds);
+    work.update((current) =>
+      selectRanking(updateRanking(current, rankingId, undo, now()), rankingId),
+    );
+    clearFocusTargets();
+    // Focus goes to the option that came back.
+    setNewOptionId(held?.option.id ?? null);
+    setUndoable(null);
+    openEditor();
   }
 
   if (!ranking) {
@@ -90,55 +176,87 @@ export default function PrioritizationScorer() {
   }
 
   return (
-    <Workspace
-      title={TOOL_NAME}
-      itemsLabel="Your rankings"
-      backLabel="Back to your rankings"
-      editorOpen={editorOpen}
-      onBack={closeEditor}
-      items={
-        <ItemList
-          heading="Your rankings"
-          newLabel="New ranking"
-          items={data.rankings.map((item) => {
-            const status = rankingStatus(item);
-            return {
-              id: item.id,
-              title: item.title,
-              status,
-              ready: status === STATUS.ready,
-            };
-          })}
-          selectedId={ranking.id}
-          onSelect={handleSelect}
-          onNew={handleNew}
-        />
-      }
-      editor={
-        <Panel>
-          <div className={styles.editor}>
-            <Fragment key={ranking.id}>
-              <TitleField
-                label="Ranking title"
-                autoFocus={ranking.id === createdId}
-                limit={TITLE_LIMIT}
-                title={ranking.title}
-                renamed={ranking.title !== UNTITLED}
-                onRename={(title) =>
-                  editRanking((item) => renameRanking(item, title))
-                }
-              />
-              <MethodFields
-                ranking={ranking}
-                onMethod={(method) => {
-                  editRanking((item) => changeMethod(item, method));
-                  setLastMethod(method);
-                }}
-              />
-            </Fragment>
-          </div>
-        </Panel>
-      }
-    />
+    <>
+      <Workspace
+        title={TOOL_NAME}
+        itemsLabel="Your rankings"
+        backLabel="Back to your rankings"
+        editorOpen={editorOpen}
+        onBack={closeEditor}
+        items={
+          <ItemList
+            heading="Your rankings"
+            newLabel="New ranking"
+            items={data.rankings.map((item) => {
+              const status = rankingStatus(item);
+              return {
+                id: item.id,
+                title: item.title,
+                status,
+                ready: status === STATUS.ready,
+              };
+            })}
+            selectedId={ranking.id}
+            onSelect={handleSelect}
+            onNew={handleNew}
+          />
+        }
+        editor={
+          <Panel>
+            <div className={styles.editor}>
+              <Fragment key={ranking.id}>
+                <TitleField
+                  label="Ranking title"
+                  autoFocus={ranking.id === createdId}
+                  limit={TITLE_LIMIT}
+                  title={ranking.title}
+                  renamed={ranking.title !== UNTITLED}
+                  onRename={(title) =>
+                    editRanking((item) => renameRanking(item, title))
+                  }
+                />
+                <MethodFields
+                  ranking={ranking}
+                  onMethod={(method) => {
+                    editRanking((item) => changeMethod(item, method));
+                    setLastMethod(method);
+                  }}
+                />
+                <OptionList
+                  ranking={ranking}
+                  newId={newOptionId}
+                  pasted={pasted[ranking.id]}
+                  onPaste={(text) =>
+                    setPasted((all) => ({ ...all, [ranking.id]: text }))
+                  }
+                  onAdd={handleAddOption}
+                  onAddSeveral={handleAddSeveral}
+                  onChange={(id, part, value) =>
+                    editRanking((item) => updateOption(item, id, part, value))
+                  }
+                  onDelete={handleDeleteOption}
+                />
+              </Fragment>
+            </div>
+          </Panel>
+        }
+      />
+      <Toast
+        ref={toastRef}
+        toasts={
+          canUndo
+            ? [
+                {
+                  id: undoable.id,
+                  message: undoable.message,
+                  action: 'Undo',
+                  onAction: handleUndo,
+                },
+              ]
+            : []
+        }
+        onClose={closeToast}
+      />
+    </>
   );
 }

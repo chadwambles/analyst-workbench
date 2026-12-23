@@ -160,3 +160,27 @@ export function choiceList(part) {
   );
   return `It can be ${words.slice(0, -1).join(', ')} or ${words.at(-1)}.`;
 }
+
+const NAMED = {
+  impact: 'an impact',
+  confidence: 'a confidence',
+  value: 'a value',
+  urgency: 'an urgency',
+  risk: 'a risk',
+  size: 'a job size',
+  group: 'a group',
+};
+
+const shorten = (text) => (text.length > 60 ? `${text.slice(0, 60)}...` : text);
+
+// R9 and R15. One score from a paste or a file, as { value }, or { problem } in
+// words. A reach or effort that can't be used stays as it is.
+export function readScore(part, text) {
+  if (!(part in CHOICES)) return { value: text.trim() };
+  const value = readChoice(part, text);
+  return value === null
+    ? {
+        problem: `"${shorten(text.trim())}" is not ${NAMED[part]}. ${choiceList(part)}`,
+      }
+    : { value };
+}

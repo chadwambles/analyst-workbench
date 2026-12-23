@@ -103,35 +103,233 @@ test('AC-5: a new ranking starts with the method used last', async ({
   await expect(items(page)).toHaveCount(3);
 });
 
-// Given options scored with RICE, when I change to WSJF and back, then every RICE score is still there.
-test.fixme('AC-6: to write', async () => {});
+const table = (page) =>
+  page.getByRole('table', { name: 'Options', exact: true });
+const cell = (page, label, row) => field(page, `${label}, option ${row}`);
+const pick = (page, label, row) => choice(page, `${label}, option ${row}`);
+const undo = (page) => page.getByRole('button', { name: 'Undo', exact: true });
+const status = (page) => page.getByRole('status');
+const alert = (page) => page.getByRole('alert');
 
-// Given a RICE effort of 3, when I change to MoSCoW, type an effort of 15 and change back, then the RICE effort is still 3.
-test.fixme('AC-7: to write', async () => {});
+// Every option, as the text of its fields.
+const options = (page) =>
+  table(page)
+    .locator('tbody tr')
+    .evaluateAll((rows) =>
+      rows.map((row) =>
+        [...row.querySelectorAll('textarea, select')].map((one) =>
+          one.tagName === 'SELECT' ? one.selectedOptions[0].text : one.value,
+        ),
+      ),
+    );
+const names = async (page) => (await options(page)).map(([name]) => name);
 
-// Given an open ranking, when I choose "Add an option", then an empty row is added at the end and the cursor is in its name.
-test.fixme('AC-8: to write', async () => {});
+const addButton = (page) =>
+  page
+    .getByRole('region', { name: 'Options' })
+    .getByRole('button', { name: 'Add an option', exact: true });
 
-// Given each of the three methods, when I look at the options, then I see the scores of that method and no others.
-test.fixme('AC-9: to write', async () => {});
+async function paste(page, text) {
+  await press(page, 'Add several at once');
+  const box = field(page, 'Paste options, one on each line');
+  await expect(box).toBeFocused();
+  await box.fill(text);
+  await press(page, 'Add these options');
+  return box;
+}
 
-// Given rows copied from a spreadsheet in the order on screen, when I paste them into "Add several at once", then each option has its scores and its reason.
-test.fixme('AC-10: to write', async () => {});
+const A = 'Dark mode\t1200\t2\t80%\t3\tAsked for in the survey';
+const B = 'Search\t900\t3\t50%\t4\tMost visits start there';
 
-// Given a paste where line 2 has the impact "Huge", when I add it, then nothing is added, the message names line 2, and the paste is still in the box.
-test.fixme('AC-11: to write', async () => {});
+test('AC-6: changing the method and back keeps every score', async ({
+  page,
+}) => {
+  await paste(page, `${A}\n${B}`);
+  const before = await options(page);
+  await method(page).selectOption('WSJF');
+  await pick(page, 'Value', 1).selectOption('8');
+  await method(page).selectOption('RICE');
+  expect(await options(page)).toEqual(before);
+});
 
-// Given a ranking with 200 options, when I paste one more, then it is refused with the reason.
-test.fixme('AC-12: to write', async () => {});
+test('AC-7: the two efforts are kept apart', async ({ page }) => {
+  await paste(page, A);
+  await method(page).selectOption('MoSCoW');
+  await expect(cell(page, 'Effort', 1)).toHaveValue('');
+  await cell(page, 'Effort', 1).fill('15');
+  await method(page).selectOption('RICE');
+  await expect(cell(page, 'Effort', 1)).toHaveValue('3');
+});
 
-// Given a ranking with 200 options, then "Add an option" is not available and a line says why.
-test.fixme('AC-13: to write', async () => {});
+test('AC-8: a new option goes at the end, ready for its name', async ({
+  page,
+}) => {
+  await paste(page, A);
+  await addButton(page).click();
+  await expect(cell(page, 'Option', 2)).toBeFocused();
+  expect(await options(page)).toEqual([
+    [
+      'Dark mode',
+      '1200',
+      '2 High',
+      '80% Medium',
+      '3',
+      'Asked for in the survey',
+    ],
+    ['', '', 'Choose', 'Choose', '', ''],
+  ]);
+});
 
-// Given I have just pasted three options, when I choose Undo, then all three are removed and nothing else changes.
-test.fixme('AC-14: to write', async () => {});
+test('AC-9: each method shows its own scores', async ({ page }) => {
+  await paste(page, A);
+  const headings = () =>
+    table(page).locator('thead th:not([aria-label])').allTextContents();
+  const offered = (label) =>
+    pick(page, label, 1).locator('option').allTextContents();
+  expect(await headings()).toEqual([
+    'Option',
+    'Reach',
+    'Impact',
+    'Confidence',
+    'Effort',
+    'Why these scores',
+  ]);
+  expect(await offered('Impact')).toEqual([
+    'Choose',
+    '3 Massive',
+    '2 High',
+    '1 Medium',
+    '0.5 Low',
+    '0.25 Minimal',
+  ]);
+  expect(await offered('Confidence')).toEqual([
+    'Choose',
+    '100% High',
+    '80% Medium',
+    '50% Low',
+  ]);
+  await method(page).selectOption('WSJF');
+  expect(await headings()).toEqual([
+    'Option',
+    'Value',
+    'Urgency',
+    'Risk',
+    'Job size',
+    'Why these scores',
+  ]);
+  expect(await offered('Job size')).toEqual(
+    ['Choose', 1, 2, 3, 5, 8, 13, 20].map(String),
+  );
+  await method(page).selectOption('MoSCoW');
+  expect(await headings()).toEqual([
+    'Option',
+    'Group',
+    'Effort',
+    'Why these scores',
+  ]);
+  expect(await offered('Group')).toEqual([
+    'Choose',
+    'Must',
+    'Should',
+    'Could',
+    "Won't this time",
+  ]);
+});
 
-// Given I have just pasted three options and changed one, then Undo is no longer offered.
-test.fixme('AC-15: to write', async () => {});
+test('AC-10: rows copied from a spreadsheet keep their scores', async ({
+  page,
+}) => {
+  await paste(page, `${A}\r\n${B}\r\n`);
+  expect(await options(page)).toEqual([
+    [
+      'Dark mode',
+      '1200',
+      '2 High',
+      '80% Medium',
+      '3',
+      'Asked for in the survey',
+    ],
+    ['Search', '900', '3 Massive', '50% Low', '4', 'Most visits start there'],
+  ]);
+  await expect(
+    page.getByRole('button', { name: 'Add several at once' }),
+  ).toBeFocused();
+  await method(page).selectOption('MoSCoW');
+  await paste(page, 'Export\tMust\t5\tIn the contract');
+  expect((await options(page)).at(-1)).toEqual([
+    'Export',
+    'Must',
+    '5',
+    'In the contract',
+  ]);
+});
+
+test('AC-11: one line that cannot be used adds nothing', async ({ page }) => {
+  const text = `${A}\nSearch\t900\tHuge`;
+  const box = await paste(page, text);
+  await expect(alert(page)).toHaveText(
+    'Line 2: "Huge" is not an impact. It can be 3, 2, 1, 0.5 or 0.25. Nothing was added.',
+  );
+  await expect(box).toBeFocused();
+  await expect(box).toHaveValue(text);
+  await expect(table(page)).toHaveCount(0);
+});
+
+test('AC-12: a full ranking refuses a paste, and says why', async ({
+  page,
+}) => {
+  await paste(
+    page,
+    Array.from({ length: 200 }, (_, i) => `Idea ${i}`).join('\n'),
+  );
+  await expect(table(page).locator('tbody tr')).toHaveCount(200);
+  const box = await paste(page, 'One more');
+  await expect(alert(page)).toHaveText(
+    'That would make 201 options. The most is 200. Nothing was added.',
+  );
+  await expect(box).toHaveValue('One more');
+  await expect(table(page).locator('tbody tr')).toHaveCount(200);
+});
+
+test('AC-13: a full ranking takes no new option, and says why', async ({
+  page,
+}) => {
+  await paste(
+    page,
+    Array.from({ length: 200 }, (_, i) => `Idea ${i}`).join('\n'),
+  );
+  await expect(addButton(page)).toBeDisabled();
+  await expect(
+    page.getByText('A ranking has 200 options at most, and this one is full.'),
+  ).toBeVisible();
+  await press(page, 'Delete option 200');
+  await expect(undo(page)).toBeVisible();
+  await addButton(page).click();
+  // The deleted one has no place to come back to.
+  await expect(undo(page)).toHaveCount(0);
+  await expect(addButton(page)).toBeDisabled();
+});
+
+test('AC-14: Undo takes back everything that was pasted', async ({ page }) => {
+  await paste(page, A);
+  const before = await options(page);
+  await paste(page, 'One\nTwo\nThree');
+  await expect(status(page)).toContainText('Added 3 options.');
+  await undo(page).click();
+  expect(await options(page)).toEqual(before);
+});
+
+test('AC-15: Undo of a paste ends when one of its options changes', async ({
+  page,
+}) => {
+  await paste(page, 'Mine');
+  await paste(page, 'One\nTwo\nThree');
+  await cell(page, 'Option', 1).fill('Changed');
+  await expect(undo(page)).toBeVisible();
+  await pick(page, 'Impact', 3).selectOption('2 High');
+  await expect(undo(page)).toHaveCount(0);
+  expect(await names(page)).toHaveLength(4);
+});
 
 // Given reach 1200, impact 2, confidence 80% and effort 3, then the score is 640.0 and How says "1200 x 2 x 80% / 3".
 test.fixme('AC-16: to write', async () => {});
