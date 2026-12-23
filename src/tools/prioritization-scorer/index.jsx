@@ -1,5 +1,7 @@
 import { Fragment, useCallback, useRef, useState } from 'react';
 import Button from '../../components/Button.jsx';
+import Callout from '../../components/Callout.jsx';
+import CountBar from '../../components/CountBar.jsx';
 import EmptyState from '../../components/EmptyState.jsx';
 import ItemList from '../../components/ItemList.jsx';
 import Panel from '../../components/Panel.jsx';
@@ -14,11 +16,15 @@ import {
   addOption,
   addRanking,
   changeMethod,
+  changeMustReason,
+  changeReachUnit,
+  countLabels,
   createRanking,
   deleteOptions,
   EMPTY,
   isSameWork,
   isSavedWork,
+  nextStep,
   OPTION_LIMIT,
   renameRanking,
   restoreOption,
@@ -31,8 +37,10 @@ import {
   updateOption,
   updateRanking,
 } from './logic.js';
+import { isFilled } from './values.js';
 import MethodFields from './MethodFields.jsx';
 import OptionList from './OptionList.jsx';
+import OrderTable from './OrderTable.jsx';
 import { addSeveral } from './paste.js';
 
 const TOOL_ID = 'prioritization-scorer';
@@ -60,6 +68,7 @@ export default function PrioritizationScorer() {
   // { option, index }.
   const [undoable, setUndoable] = useState(null);
   const toastRef = useRef(null);
+  const editorRef = useRef(null);
   const closeToast = useCallback((id) => {
     setUndoable((toast) => (toast?.id === id ? null : toast));
   }, []);
@@ -113,6 +122,12 @@ export default function PrioritizationScorer() {
     // There would be no room left for a deleted option to come back to.
     const isLast = ranking.options.length + 1 >= OPTION_LIMIT;
     if (isLast && undoable?.held) setUndoable(null);
+  }
+
+  // Goes to the field, or adds an option.
+  function handleNextStep({ fieldId }) {
+    if (!fieldId) return handleAddOption();
+    editorRef.current.querySelector(`[data-field-id="${fieldId}"]`).focus();
   }
 
   // Returns a problem in words, or null.
@@ -175,6 +190,8 @@ export default function PrioritizationScorer() {
     );
   }
 
+  const next = nextStep(ranking);
+
   return (
     <>
       <Workspace
@@ -202,8 +219,8 @@ export default function PrioritizationScorer() {
           />
         }
         editor={
-          <Panel>
-            <div className={styles.editor}>
+          <Panel footer={<CountBar counts={countLabels(ranking)} />}>
+            <div ref={editorRef} className={styles.editor}>
               <Fragment key={ranking.id}>
                 <TitleField
                   label="Ranking title"
@@ -221,6 +238,12 @@ export default function PrioritizationScorer() {
                     editRanking((item) => changeMethod(item, method));
                     setLastMethod(method);
                   }}
+                  onReachUnit={(text) =>
+                    editRanking((item) => changeReachUnit(item, text))
+                  }
+                  onMustReason={(text) =>
+                    editRanking((item) => changeMustReason(item, text))
+                  }
                 />
                 <OptionList
                   ranking={ranking}
@@ -236,6 +259,17 @@ export default function PrioritizationScorer() {
                   }
                   onDelete={handleDeleteOption}
                 />
+                {next && (
+                  <Callout
+                    label="What is missing"
+                    message={next.message}
+                    action={next.action}
+                    onAction={() => handleNextStep(next)}
+                  />
+                )}
+                {ranking.options.some(({ name }) => isFilled(name)) && (
+                  <OrderTable ranking={ranking} />
+                )}
               </Fragment>
             </div>
           </Panel>

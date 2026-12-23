@@ -132,7 +132,7 @@ Spec: `specs/prioritization-scorer.md`. Approved, with its open questions answer
 | 7.2 ✅ | `logic.js`: status R1, title R2, the methods R3 to R5 and R7, the order R6, counts R11. Tests first | Every status, score and order in the spec has a passing test |
 | 7.3 ✅ | The rankings column and the choice of method. `DESIGN.md` no longer names this tool as one without a middle column | AC-1 to AC-5 pass |
 | 7.4 ✅ | The options, and adding several at once. The shared table learns a dropdown that can be empty, and `DESIGN.md` says so | AC-6 to AC-15 pass. The other tools' tests still pass |
-| 7.5 | The order, the callout and the counts on screen | AC-16 to AC-43 pass |
+| 7.5 ✅ | The order, the callout and the counts on screen | AC-16 to AC-43 pass |
 | 7.6 | Saving, refresh, delete with Undo, duplicate | AC-44 to AC-50 pass |
 | 7.7 | Exports: Markdown, ranked list, CSV, backup and restore | AC-51 to AC-56 pass. The CSV opens in Excel |
 | 7.8 | Import | AC-57 to AC-71 pass. A CSV saved by Excel comes back with nothing lost |

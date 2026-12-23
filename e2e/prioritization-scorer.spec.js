@@ -331,89 +331,440 @@ test('AC-15: Undo of a paste ends when one of its options changes', async ({
   expect(await names(page)).toHaveLength(4);
 });
 
-// Given reach 1200, impact 2, confidence 80% and effort 3, then the score is 640.0 and How says "1200 x 2 x 80% / 3".
-test.fixme('AC-16: to write', async () => {});
+const reachCounts = (page) => field(page, 'Reach counts');
+const mustReason = (page) => field(page, 'Why more than 60%');
+const callout = (page) => page.getByRole('region', { name: 'What is missing' });
+const theOrder = (page) => page.getByRole('region', { name: 'The order' });
 
-// Given value 8, urgency 5, risk 1 and job size 3, then the score is 4.7 and How says "(8 + 5 + 1) / 3".
-test.fixme('AC-17: to write', async () => {});
+// Every row of the order, as its cells.
+const order = (page) =>
+  page
+    .getByRole('table', { name: 'The order' })
+    .locator('tbody tr')
+    .evaluateAll((rows) =>
+      rows.map((row) => [...row.children].map((one) => one.textContent)),
+    );
+const counts = (page) =>
+  page.getByRole('list', { name: 'Counts' }).getByRole('listitem');
 
-// Given three scored options, when I change a score so that the last one is now the highest, then it has rank 1, and the options above keep the order I typed them in.
-test.fixme('AC-18: to write', async () => {});
+// Starts with these options, in the order on screen.
+async function start(page, words, rows, unit = 'customers per quarter') {
+  await method(page).selectOption(words);
+  if (words === 'RICE' && unit) await reachCounts(page).fill(unit);
+  await paste(page, rows.map((cells) => cells.join('\t')).join('\n'));
+  await expect(table(page).locator('tbody tr')).toHaveCount(rows.length);
+}
 
-// Given four options where the second and third have exactly equal scores, then the ranks are 1, 2, 2 and 4.
-test.fixme('AC-19: to write', async () => {});
+async function expectStatus(page, words) {
+  await showList(page);
+  await expect(items(page)).toHaveText([new RegExp(`${words}$`)]);
+}
 
-// Given two options whose scores look the same when rounded but are not equal, then they have different ranks.
-test.fixme('AC-20: to write', async () => {});
+// Reads the callout, and presses its button.
+async function follow(page, message, action) {
+  await expect(callout(page).getByRole('paragraph')).toHaveText(message);
+  await callout(page)
+    .getByRole('button', { name: action, exact: true })
+    .click();
+}
 
-// Given reach 0.1 x impact 3 for one option and reach 0.3 x impact 1 for another, with everything else the same, then they share a rank.
-test.fixme('AC-21: to write', async () => {});
+const WHY = 'Asked for';
 
-// Given an option with no effort, then it comes last without a rank, and How says "Effort is missing".
-test.fixme('AC-22: to write', async () => {});
+test('AC-16: a RICE score, and how it was worked out', async ({ page }) => {
+  await start(page, 'RICE', [['Dark mode', 1200, 2, '80%', 3, WHY]]);
+  expect(await order(page)).toEqual([
+    ['1', 'Dark mode', '640.0', '1200 x 2 x 80% / 3'],
+  ]);
+});
 
-// Given an effort of 0, then there is no score, the status is "Fix a number", and the callout says the effort has to be more than 0.
-test.fixme('AC-23: to write', async () => {});
+test('AC-17: a WSJF score, and how it was worked out', async ({ page }) => {
+  await start(page, 'WSJF', [['Dark mode', 8, 5, 1, 3, WHY]]);
+  expect(await order(page)).toEqual([
+    ['1', 'Dark mode', '4.7', '(8 + 5 + 1) / 3'],
+  ]);
+});
 
-// Given a reach of "1,000", then the callout says to type numbers without commas, and what I typed stays.
-test.fixme('AC-24: to write', async () => {});
+test('AC-18: the order follows the scores, and my list stays put', async ({
+  page,
+}) => {
+  await start(page, 'RICE', [
+    ['A', 300, 1, '100%', 1, WHY],
+    ['B', 200, 1, '100%', 1, WHY],
+    ['C', 100, 1, '100%', 1, WHY],
+  ]);
+  await cell(page, 'Reach', 3).fill('900');
+  await expect
+    .poll(async () => (await order(page)).map(([rank, name]) => rank + name))
+    .toEqual(['1C', '2A', '3B']);
+  expect(await names(page)).toEqual(['A', 'B', 'C']);
+});
 
-// Given an effort of "lots", "-1", "1.234" or 1000000001, then there is no score and the status is "Fix a number". Given 1000000000 or 1.25, then there is a score.
-test.fixme('AC-25: to write', async () => {});
+test('AC-19: equal scores share a rank, and the next is skipped', async ({
+  page,
+}) => {
+  await start(page, 'WSJF', [
+    ['A', 20, 20, 20, 1, WHY],
+    ['B', 2, 2, 2, 2, WHY],
+    ['C', 3, 3, 3, 3, WHY],
+    ['D', 1, 1, 1, 20, WHY],
+  ]);
+  expect((await order(page)).map(([rank, name]) => rank + name)).toEqual([
+    '1A',
+    '2B',
+    '2C',
+    '4D',
+  ]);
+});
 
-// Given a reach of 0, then it is accepted and the score is 0.
-test.fixme('AC-26: to write', async () => {});
+test('AC-20: scores that only look the same have their own rank', async ({
+  page,
+}) => {
+  await start(page, 'RICE', [
+    ['A', '1000', 1, '100%', 3, WHY],
+    ['B', '1000.01', 1, '100%', 3, WHY],
+  ]);
+  expect(await order(page)).toEqual([
+    ['1', 'B', '333.3', '1000.01 x 1 x 100% / 3'],
+    ['2', 'A', '333.3', '1000 x 1 x 100% / 3'],
+  ]);
+});
 
-// Given a score above 0 that is less than 0.005, then it shows as "under 0.01".
-test.fixme('AC-27: to write', async () => {});
+test('AC-21: small decimals do not break a tie', async ({ page }) => {
+  await start(page, 'RICE', [
+    ['A', '0.1', 3, '100%', 1, WHY],
+    ['B', '0.3', 1, '100%', 1, WHY],
+  ]);
+  expect((await order(page)).map(([rank, name]) => rank + name)).toEqual([
+    '1A',
+    '1B',
+  ]);
+});
 
-// Given no options, then the status is "No options yet". Given one named option, then it is "Add another option".
-test.fixme('AC-28: to write', async () => {});
+test('AC-22: an option without an effort is last, and says so', async ({
+  page,
+}) => {
+  await start(page, 'RICE', [
+    ['A', 9000, 3, '100%', '', WHY],
+    ['B', 1, 1, '50%', 1, WHY],
+  ]);
+  expect((await order(page)).at(-1)).toEqual([
+    '',
+    'A',
+    '',
+    'Effort is missing',
+  ]);
+});
 
-// Given an option without a name, then the status is "Finish the options" and the callout names its number.
-test.fixme('AC-29: to write', async () => {});
+test('AC-23: an effort of 0 gives no score', async ({ page }) => {
+  await start(page, 'RICE', [
+    ['A', 10, 1, '50%', 0, WHY],
+    ['B', 1, 1, '50%', 1, WHY],
+  ]);
+  expect((await order(page)).at(-1)).toEqual([
+    '',
+    'A',
+    '',
+    "Effort can't be used",
+  ]);
+  await follow(page, 'A: effort has to be more than 0.', 'Go to the number');
+  await expect(cell(page, 'Effort', 1)).toBeFocused();
+  await expectStatus(page, 'Fix a number');
+});
 
-// Given two options and one of them misses a score, then the status is "Score every option" and the callout goes to that field.
-test.fixme('AC-30: to write', async () => {});
+test('AC-24: a number with a comma stays, and is pointed out', async ({
+  page,
+}) => {
+  await start(page, 'RICE', [
+    ['A', '1,000', 1, '50%', 1, WHY],
+    ['B', 1, 1, '50%', 1, WHY],
+  ]);
+  await follow(
+    page,
+    'A: type numbers without commas, such as 1000 or 1.5.',
+    'Go to the number',
+  );
+  await expect(cell(page, 'Reach', 1)).toBeFocused();
+  await expect(cell(page, 'Reach', 1)).toHaveValue('1,000');
+});
 
-// Given every RICE score is filled but not what reach counts, then the status is "Say what reach counts".
-test.fixme('AC-31: to write', async () => {});
+test('AC-25: only a number in range gives a score', async ({ page }) => {
+  await start(page, 'RICE', [
+    ['A', 10, 1, '50%', 1, WHY],
+    ['B', 1, 1, '50%', 1, WHY],
+  ]);
+  const effort = cell(page, 'Effort', 1);
+  for (const [text, message] of [
+    ['lots', 'A: "lots" is not a number.'],
+    ['-1', 'A: effort has to be more than 0.'],
+    ['1.234', 'A: use two decimals at most.'],
+    ['1000000001', 'A: numbers can go up to 1000000000.'],
+  ]) {
+    await effort.fill(text);
+    await expect(callout(page).getByRole('paragraph')).toHaveText(message);
+    expect((await order(page)).at(-1)).toEqual([
+      '',
+      'A',
+      '',
+      "Effort can't be used",
+    ]);
+  }
+  for (const [text, score] of [
+    ['1000000000', 'under 0.01'],
+    ['1.25', '4.0'],
+  ]) {
+    await effort.fill(text);
+    await expect(callout(page)).toHaveCount(0);
+    expect((await order(page)).find(([, name]) => name === 'A')[2]).toBe(score);
+  }
+  await effort.fill('lots');
+  await expectStatus(page, 'Fix a number');
+});
 
-// Given WSJF where no option has a 1 for urgency, then the status is "Start each score at 1" and the callout asks about urgency.
-test.fixme('AC-32: to write', async () => {});
+test('AC-26: a reach of 0 is a score of 0', async ({ page }) => {
+  await start(page, 'RICE', [
+    ['A', 0, 1, '50%', 1, WHY],
+    ['B', 1, 1, '50%', 1, WHY],
+  ]);
+  await expect(callout(page)).toHaveCount(0);
+  expect((await order(page)).at(-1)).toEqual([
+    '2',
+    'A',
+    '0',
+    '0 x 1 x 50% / 1',
+  ]);
+});
 
-// Given Must, Should and Could with efforts 6, 2 and 2, then the line says "Must 60%, Should 20%, Could 20%." and the status is not "Too many Musts".
-test.fixme('AC-33: to write', async () => {});
+test('AC-27: a score just above 0 says so', async ({ page }) => {
+  await start(page, 'RICE', [['A', '0.01', '0.25', '50%', 1, WHY]]);
+  expect((await order(page))[0][2]).toBe('under 0.01');
+});
 
-// Given the Musts take 60.1% of the effort, then the status is "Too many Musts" and the callout and the line above the table both say 61%.
-test.fixme('AC-34: to write', async () => {});
+test('AC-28: no options, and only one, are not ready', async ({ page }) => {
+  await follow(page, 'What are you choosing between?', 'Add an option');
+  await expect(cell(page, 'Option', 1)).toBeFocused();
+  await press(page, 'Delete option 1');
+  await expectStatus(page, 'No options yet');
+  await items(page).click();
+  await paste(page, 'A');
+  await follow(
+    page,
+    'One option is not a choice yet. What else could you do?',
+    'Add an option',
+  );
+  await expect(cell(page, 'Option', 2)).toBeFocused();
+  await press(page, 'Delete option 2');
+  await expectStatus(page, 'Add another option');
+});
 
-// Given the Musts take more than 60% and every option has a reason, when I fill in "Why more than 60%", then the status is "Ready".
-test.fixme('AC-35: to write', async () => {});
+test('AC-29: an option without a name is pointed out', async ({ page }) => {
+  await start(page, 'RICE', [
+    ['A', 10, 1, '50%', 1, WHY],
+    ['', 1, 1, '50%', 1, WHY],
+  ]);
+  expect((await order(page)).at(-1)[1]).toBe('Option 2');
+  await follow(page, 'Option 2 has no name yet.', 'Go to option 2');
+  await expect(cell(page, 'Option', 2)).toBeFocused();
+  await expectStatus(page, 'Finish the options');
+});
 
-// Given an option in "Won't this time" with no effort, then no score is missing. Given one with an effort of 5 or "lots", then the shares do not change and no number has to be fixed.
-test.fixme('AC-36: to write', async () => {});
+test('AC-30: an option without a score is pointed out', async ({ page }) => {
+  await start(page, 'RICE', [
+    ['A', 10, 1, '50%', 1, WHY],
+    ['B', 1, 1, '', 1, WHY],
+  ]);
+  await follow(page, 'B has no confidence yet.', 'Go to B');
+  await expect(pick(page, 'Confidence', 2)).toBeFocused();
+  await expectStatus(page, 'Score every option');
+});
 
-// Given every option is in "Won't this time", then the status is "Everything is left out" and no totals are shown.
-test.fixme('AC-37: to write', async () => {});
+test('AC-31: RICE needs to know what reach counts', async ({ page }) => {
+  const rows = [
+    ['A', 10, 1, '50%', 1, WHY],
+    ['B', 1, 1, '50%', 1, WHY],
+  ];
+  await start(page, 'RICE', rows, '');
+  await follow(page, 'Reach counts what, and over how long?', 'Go to reach');
+  await expect(reachCounts(page)).toBeFocused();
+  await expectStatus(page, 'Say what reach counts');
+});
 
-// Given a Must with effort 6 and a Should with none, then the status is "Score every option" and no shares are shown.
-test.fixme('AC-38: to write', async () => {});
+test('AC-32: each WSJF score needs a 1 somewhere', async ({ page }) => {
+  await start(page, 'WSJF', [
+    ['A', 1, 2, 1, 1, WHY],
+    ['B', 2, 3, 2, 2, WHY],
+  ]);
+  await follow(
+    page,
+    'Nothing has a 1 for urgency. Which option can wait longest?',
+    'Go to urgency',
+  );
+  await expect(pick(page, 'Urgency', 1)).toBeFocused();
+  await expectStatus(page, 'Start each score at 1');
+});
 
-// Given MoSCoW, when I look at the order, then the options are by group, Must first, and in the order of the list inside each group.
-test.fixme('AC-39: to write', async () => {});
+test('AC-33: Musts at exactly 60% are allowed', async ({ page }) => {
+  await start(page, 'MoSCoW', [
+    ['A', 'Must', 6, WHY],
+    ['B', 'Should', 2, WHY],
+    ['C', 'Could', 2, WHY],
+  ]);
+  await expect(theOrder(page).getByRole('paragraph')).toHaveText(
+    'Must 60%, Should 20%, Could 20%.',
+  );
+  await expect(mustReason(page)).toHaveCount(0);
+  await expectStatus(page, 'Ready');
+});
 
-// Given a MoSCoW option without a group, then it comes last and says "No group yet".
-test.fixme('AC-40: to write', async () => {});
+test('AC-34: Musts just over 60% never say 60%', async ({ page }) => {
+  await start(page, 'MoSCoW', [
+    ['A', 'Must', '60.1', WHY],
+    ['B', 'Should', '39.9', WHY],
+  ]);
+  await expect(theOrder(page).getByRole('paragraph')).toHaveText(
+    'Must 61%, Should 40%, Could 0%.',
+  );
+  await follow(
+    page,
+    'The Musts take 61% of the effort. If time runs short, which could you do without? If none, say why.',
+    'Go to the reason',
+  );
+  await expect(mustReason(page)).toBeFocused();
+  await expect(mustReason(page)).toHaveAccessibleDescription(
+    "Musts should leave room to give something up. If yours can't, say why.",
+  );
+  await expectStatus(page, 'Too many Musts');
+});
 
-// Given everything is scored but one option has no reason, then the status is "Score with no reason" and the callout names that option.
-test.fixme('AC-41: to write', async () => {});
+test('AC-35: more than 60% is fine with a reason', async ({ page }) => {
+  await start(page, 'MoSCoW', [
+    ['A', 'Must', 9, WHY],
+    ['B', 'Should', 1, WHY],
+  ]);
+  await mustReason(page).fill('The law asks for all of it');
+  await expect(callout(page)).toHaveCount(0);
+  // It is kept while the field is not needed.
+  await cell(page, 'Effort', 1).fill('1');
+  await expect(mustReason(page)).toHaveCount(0);
+  await cell(page, 'Effort', 1).fill('9');
+  await expect(mustReason(page)).toHaveValue('The law asks for all of it');
+  await expectStatus(page, 'Ready');
+});
 
-// Given a ranking with nothing missing, then the status is "Ready" and no callout is shown, for each of the three methods.
-test.fixme('AC-42: to write', async () => {});
+test('AC-36: an effort never counts in "Won\'t this time"', async ({
+  page,
+}) => {
+  await start(page, 'MoSCoW', [
+    ['A', 'Must', 1, WHY],
+    ['B', 'Should', 1, WHY],
+    ['C', "Won't this time", '', WHY],
+  ]);
+  const shares = theOrder(page).getByRole('paragraph');
+  for (const text of ['5', 'lots', '']) {
+    await cell(page, 'Effort', 3).fill(text);
+    await expect(callout(page)).toHaveCount(0);
+    await expect(shares).toHaveText('Must 50%, Should 50%, Could 0%.');
+  }
+});
 
-// Given a ranking with two options, when I add one without scores, then the counts for options and gaps go up by one and the count of scored options stays the same.
-test.fixme('AC-43: to write', async () => {});
+test('AC-37: a ranking with everything left out is not ready', async ({
+  page,
+}) => {
+  await start(page, 'MoSCoW', [
+    ['A', "Won't", '', WHY],
+    ['B', "Won't", '', WHY],
+  ]);
+  await expect(theOrder(page).getByRole('paragraph')).toHaveCount(0);
+  await follow(
+    page,
+    'Every option is left out this time. Which one will you do?',
+    'Go to the first option',
+  );
+  await expect(pick(page, 'Group', 1)).toBeFocused();
+  await expectStatus(page, 'Everything is left out');
+});
+
+test('AC-38: no shares until every effort is there', async ({ page }) => {
+  await start(page, 'MoSCoW', [
+    ['A', 'Must', 6, WHY],
+    ['B', 'Should', '', WHY],
+  ]);
+  expect(await order(page)).toEqual([
+    ['Must', 'A', '6', ''],
+    ['Should', 'B', 'No effort yet', ''],
+  ]);
+  await expect(theOrder(page).getByRole('paragraph')).toHaveCount(0);
+  await expectStatus(page, 'Score every option');
+});
+
+test('AC-39: MoSCoW goes by group, then by my order', async ({ page }) => {
+  await start(page, 'MoSCoW', [
+    ['A', "Won't", '', WHY],
+    ['B', 'Could', 1, WHY],
+    ['C', 'Must', 1, WHY],
+    ['D', 'Should', 2, WHY],
+    ['E', 'Must', 1, WHY],
+  ]);
+  expect(await order(page)).toEqual([
+    ['Must', 'C', '1', '20%'],
+    ['Must', 'E', '1', '20%'],
+    ['Should', 'D', '2', '40%'],
+    ['Could', 'B', '1', '20%'],
+    ["Won't this time", 'A', '', ''],
+  ]);
+});
+
+test('AC-40: an option without a group is last', async ({ page }) => {
+  await start(page, 'MoSCoW', [
+    ['A', '', 1, WHY],
+    ['B', "Won't", '', WHY],
+  ]);
+  expect((await order(page)).at(-1)).toEqual(['No group yet', 'A', '1', '']);
+});
+
+test('AC-41: a score without a reason is pointed out', async ({ page }) => {
+  await start(page, 'RICE', [
+    ['A', 10, 1, '50%', 1, WHY],
+    ['B', 1, 1, '50%', 1, ''],
+  ]);
+  await follow(page, 'Why does B get these scores?', 'Go to B');
+  await expect(cell(page, 'Why these scores', 2)).toBeFocused();
+  await expectStatus(page, 'Score with no reason');
+});
+
+test('AC-42: a ranking with nothing missing is ready', async ({ page }) => {
+  const READY = {
+    RICE: [
+      ['A', 10, 1, '50%', 1, WHY],
+      ['B', 1, 1, '50%', 1, WHY],
+    ],
+    WSJF: [
+      ['A', 1, 1, 1, 1, WHY],
+      ['B', 2, 2, 2, 2, WHY],
+    ],
+    MoSCoW: [
+      ['A', 'Must', 1, WHY],
+      ['B', 'Should', 1, WHY],
+    ],
+  };
+  for (const [index, [words, rows]] of Object.entries(READY).entries()) {
+    if (index > 0) await newRanking(page);
+    await start(page, words, rows);
+    await expect(callout(page)).toHaveCount(0);
+    await showList(page);
+    await expect(items(page).first()).toHaveText(/Ready$/);
+    await items(page).first().click();
+  }
+});
+
+test('AC-43: the counts follow the options', async ({ page }) => {
+  await start(page, 'RICE', [
+    ['A', 10, 1, '50%', 1, WHY],
+    ['B', 1, 1, '50%', 1, WHY],
+  ]);
+  await expect(counts(page)).toHaveText(['2 options', '2 scored', '0 gaps']);
+  await addButton(page).click();
+  await expect(counts(page)).toHaveText(['3 options', '2 scored', '1 gap']);
+});
 
 // Given I have typed options and scores, when I refresh the page after one second, then they are still there and the same ranking is open.
 test.fixme('AC-44: to write', async () => {});

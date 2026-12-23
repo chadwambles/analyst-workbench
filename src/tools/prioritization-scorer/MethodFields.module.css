@@ -11,15 +11,35 @@
   gap: var(--space-1);
 }
 
+/* Next to the method. Its line goes under both. */
+.beside {
+  grid-area: 1 / 2;
+}
+
+.fields > .line {
+  grid-area: 2 / 1 / auto / -1;
+}
+
 .label {
   font-size: 13px;
   font-weight: 600;
 }
 
 .line {
-  grid-column: 1 / -1;
   color: var(--ink-3);
   font-size: 13px;
+}
+
+.text {
+  display: block;
+  padding: var(--space-1) 0;
+  background: var(--ground);
+}
+
+/* Lines the text up with the padding of the box. */
+.text textarea {
+  top: var(--space-1);
+  height: calc(100% - 2 * var(--space-1));
 }
 
 /* A real select, with an arrow to show it opens. */
@@ -58,6 +78,20 @@
 @media (max-width: 699.98px) {
   .fields {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .beside,
+  .fields > .line {
+    grid-area: auto;
+  }
+
+  .text {
+    padding: var(--space-2) 0;
+  }
+
+  .text textarea {
+    top: var(--space-2);
+    height: calc(100% - 2 * var(--space-2));
   }
 
   .select {

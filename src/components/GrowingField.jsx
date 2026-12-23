@@ -6,11 +6,13 @@ import styles from './GrowingField.module.css';
 // fieldId lets a tool find the field to put the cursor in it.
 // lineBreak: what a pasted line break turns into.
 // exact: for a name from another system. The phone's keyboard leaves it alone.
+// describedBy: the id of a hint for the field.
 // onLeave: for a field that changes only when the visitor leaves it or presses
 // Enter. Use it instead of onChange.
 export default function GrowingField({
   fieldId,
   label,
+  describedBy,
   value,
   prompt,
   limit,
@@ -56,6 +58,7 @@ export default function GrowingField({
         className={styles.field}
         data-field-id={fieldId}
         aria-label={label}
+        aria-describedby={describedBy}
         placeholder={prompt}
         maxLength={limit}
         rows={1}
