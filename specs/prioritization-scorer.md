@@ -107,7 +107,7 @@ New rankings are added at the top of the list, titled "Untitled ranking", and ke
 
 - Score = reach x impact x confidence / effort.
 - "Reach counts" is a field above the options, such as "customers per quarter". It is one field for the whole list, because reach can only be compared if every option counts the same thing over the same time.
-- Numbers can have up to two decimals after a period, and go up to 1000000000. Anything else stays as typed, gives no score, and is named: "Type numbers without commas, such as 1000 or 1.5.", "Effort has to be more than 0.", "Reach can't be less than 0." or `"lots" is not a number.`
+- Numbers can have up to two decimals after a period, and go up to 1000000000. Anything else stays as typed, gives no score, and is named: "Type numbers without commas, such as 1000 or 1.5.", "Effort has to be more than 0.", "Reach can't be less than 0.", "Use two decimals at most.", "Numbers can go up to 1000000000." or `"lots" is not a number.`
 
 ### R5. WSJF
 
