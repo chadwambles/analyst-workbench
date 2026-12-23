@@ -4,15 +4,15 @@ A ranked list looks like an answer. Then someone asks why their idea is number s
 
 ## An example
 
-A gym wants to improve its app. "Waiting list for full classes" is first, and the owner's favorite, "Dark mode", is last. The owner asks why.
+A gym wants to improve its app. "Fix the login that times out" is first, and the owner's favorite, "Dark mode", is number eight. The owner asks why.
 
-"Because of the score" starts an argument. "Because 1200 members a quarter find their class full, and two have asked for dark mode" ends one. Or it starts a better one: the owner may know something about those two members that you don't. Either way, you are now talking about facts and not about the list.
+"Because of the score" starts an argument. "Because 4200 members had to log in twice last quarter, and two have asked for dark mode" ends one. Or it starts a better one: the owner may know something about those two members that you don't. Either way, you are now talking about facts and not about the list.
 
 ## Write where the score comes from
 
 "It is important" is not a reason. It says the score again in other words. A reason says where the number comes from:
 
-- **Counted:** "3000 bookings were missed last quarter"
+- **Counted:** "3000 members missed a booking last quarter"
 - **Asked:** "In 40 of 200 survey answers"
 - **Estimated by someone who knows:** "Sam built the last one in six weeks"
 - **Guessed:** "A guess from evening visits". That is fine, as long as you say so. In RICE, lower the confidence too
@@ -45,7 +45,7 @@ To move rankings to another computer, use "Download backup", then "Restore backu
 
 To send rankings to someone who uses the tool, use "Download CSV". It holds all your rankings, with the scores of every method. To send only one, use "Copy as Markdown". They choose "Import rankings", which adds what you sent to what they have.
 
-To show the order in a spreadsheet, use "Copy ranked list" and paste it. The scores are numbers, so you can sort them and add them up.
+To show the order in a spreadsheet, use "Copy ranked list" and paste it. The scores are numbers, so you can sort them.
 
 Excel changes some text when it opens a CSV file, such as "mar2" to a date. The tool protects text like that with an apostrophe in front, and import takes it off again. Leave it there.
 

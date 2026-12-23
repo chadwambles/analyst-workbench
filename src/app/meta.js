@@ -88,6 +88,24 @@ export const pageMeta = [
       'Try data profile queries with 12 sample tables already in it. Change anything you like. Nothing is uploaded.',
   },
   {
+    path: '/tools/prioritization-scorer',
+    title: titled('Prioritization scorer'),
+    description:
+      'Score options with RICE, WSJF or MoSCoW, and get them in order with the reasons. No account, nothing uploaded.',
+  },
+  {
+    path: '/tools/prioritization-scorer/guide',
+    title: titled('Why every score needs a reason'),
+    description:
+      'A two-minute read on scoring options so that the order holds up when someone asks about it.',
+  },
+  {
+    path: '/tools/prioritization-scorer/sample',
+    title: titled('Prioritization scorer with sample rankings'),
+    description:
+      'Try the prioritization scorer with 12 sample rankings already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
     path: '/guides',
     title: titled('Guides'),
     description: 'Short reads on doing analyst work well. Two minutes each.',

@@ -19,6 +19,9 @@ const toolPages = {
   'data-profile-queries': lazy(
     () => import('../tools/data-profile-queries/index.jsx'),
   ),
+  'prioritization-scorer': lazy(
+    () => import('../tools/prioritization-scorer/index.jsx'),
+  ),
 };
 
 const StoryGuide = lazy(() => import('../tools/user-story-writer/Guide.jsx'));
@@ -49,6 +52,14 @@ const DataProfileSample = lazy(
   () => import('../tools/data-profile-queries/Sample.jsx'),
 );
 
+const PrioritizationGuide = lazy(
+  () => import('../tools/prioritization-scorer/Guide.jsx'),
+);
+// The prioritization scorer, opened with sample rankings in it.
+const PrioritizationSample = lazy(
+  () => import('../tools/prioritization-scorer/Sample.jsx'),
+);
+
 const GuidesPage = lazy(() => import('./GuidesPage.jsx'));
 const TemplatesPage = lazy(() => import('./TemplatesPage.jsx'));
 
@@ -62,11 +73,6 @@ const ComponentsPage = import.meta.env.SHOW_TEST_PAGES
 
 const LayoutPage = import.meta.env.SHOW_TEST_PAGES
   ? lazy(() => import('./LayoutPage.jsx'))
-  : null;
-
-// Until it is shown to visitors, this tool is only in previews.
-const Prioritization = import.meta.env.SHOW_TEST_PAGES
-  ? lazy(() => import('../tools/prioritization-scorer/index.jsx'))
   : null;
 
 function ToolPage({ tool }) {
@@ -123,12 +129,14 @@ export default function App() {
             path="/tools/data-profile-queries/sample"
             element={<DataProfileSample />}
           />
-          {Prioritization && (
-            <Route
-              path="/tools/prioritization-scorer"
-              element={<Prioritization />}
-            />
-          )}
+          <Route
+            path="/tools/prioritization-scorer/guide"
+            element={<PrioritizationGuide />}
+          />
+          <Route
+            path="/tools/prioritization-scorer/sample"
+            element={<PrioritizationSample />}
+          />
           {LayoutPage && <Route path="/layout" element={<LayoutPage />} />}
           <Route path="*" element={<NotFoundPage />} />
         </Route>

@@ -9,6 +9,7 @@ import ImportPanel from '../../components/ImportPanel.jsx';
 import ItemList from '../../components/ItemList.jsx';
 import Notice from '../../components/Notice.jsx';
 import Panel from '../../components/Panel.jsx';
+import SampleNote from '../../components/SampleNote.jsx';
 import SaveNotice from '../../components/SaveNotice.jsx';
 import TitleField from '../../components/TitleField.jsx';
 import Toast from '../../components/Toast.jsx';
@@ -68,12 +69,15 @@ import skill from './SKILL.md?raw';
 
 const TOOL_ID = 'prioritization-scorer';
 const TOOL_NAME = 'Prioritization scorer';
-const GUIDE = '/tools/prioritization-scorer/guide';
+const HOME = `/tools/${TOOL_ID}`;
+const GUIDE = `${HOME}/guide`;
+const SAMPLE = `${HOME}/sample`;
 const now = () => new Date().toISOString();
 
-export default function PrioritizationScorer() {
-  const work = useSavedWork(TOOL_ID, {
-    empty: EMPTY,
+// saveAs and samples are only for the page with sample rankings.
+export default function PrioritizationScorer({ saveAs = TOOL_ID, samples }) {
+  const work = useSavedWork(saveAs, {
+    empty: samples ?? EMPTY,
     isValid: isSavedWork,
     isSame: isSameWork,
   });
@@ -228,6 +232,13 @@ export default function PrioritizationScorer() {
     openEditor();
   }
 
+  function handleBringBack(event) {
+    // The pressed button is about to go.
+    event.currentTarget.closest('main').focus({ preventScroll: true });
+    setUndoable(null);
+    work.update(() => samples);
+  }
+
   function handleImport() {
     clearFocusTargets();
     setImporting(true);
@@ -352,11 +363,12 @@ export default function PrioritizationScorer() {
     />
   );
 
-  const notice = (work.problem || ask) && (
+  const notice = (samples || work.problem || ask) && (
     <>
+      {samples && <SampleNote items="rankings" own={HOME} />}
       {work.problem && (
         <SaveNotice
-          toolId={TOOL_ID}
+          toolId={saveAs}
           items="rankings"
           work={{ ...work, loadSaved: handleLoadSaved }}
         />
@@ -437,6 +449,19 @@ export default function PrioritizationScorer() {
                 text="List what you are choosing between and score it with RICE, WSJF or MoSCoW. Get a list in order, with the reason for every score."
               >
                 <Button onClick={handleNew}>Start your first ranking</Button>
+                {samples ? (
+                  <Button variant="quiet" onClick={handleBringBack}>
+                    Bring back the sample rankings
+                  </Button>
+                ) : (
+                  <Button
+                    variant="quiet"
+                    to={SAMPLE}
+                    onClick={() => window.scrollTo(0, 0)}
+                  >
+                    See it with sample rankings
+                  </Button>
+                )}
                 {importButton}
                 {restoreButton}
               </EmptyState>

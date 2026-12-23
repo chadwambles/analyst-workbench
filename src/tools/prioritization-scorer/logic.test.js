@@ -31,6 +31,7 @@ import {
   updateOption,
   updateRanking,
 } from './logic.js';
+import sample from './sample.json';
 
 const NOW = '2026-12-23T10:00:00.000Z';
 const LATER = '2026-12-23T11:00:00.000Z';
@@ -475,4 +476,16 @@ describe('R13. Saved work', () => {
     expect(isSameWork(data, { ...data, selectedId: null })).toBe(true);
     expect(isSameWork(data, EMPTY)).toBe(false);
   });
+});
+
+test('AC-81: the samples are saved work, and show every status', () => {
+  expect(isSavedWork(sample)).toBe(true);
+  expect(sample.rankings).toHaveLength(12);
+  expect(new Set(sample.rankings.map(rankingStatus))).toEqual(
+    new Set(Object.values(STATUS)),
+  );
+  // Every method too, and one that is long.
+  expect(new Set(sample.rankings.map(({ method }) => method)).size).toBe(3);
+  const sizes = sample.rankings.map(({ options }) => options.length);
+  expect(Math.max(...sizes)).toBeGreaterThanOrEqual(10);
 });

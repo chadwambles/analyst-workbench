@@ -78,5 +78,6 @@ export function headerStops(page) {
     'Test case generator',
     'Traceability matrix',
     'Data profile queries',
+    'Prioritization scorer',
   ];
 }

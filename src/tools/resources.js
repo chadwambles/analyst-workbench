@@ -1,8 +1,15 @@
 import dataProfile from './data-profile-queries/resources.js';
+import rankings from './prioritization-scorer/resources.js';
 import testCases from './test-case-generator/resources.js';
 import matrices from './traceability-matrix/resources.js';
 import storyWriter from './user-story-writer/resources.js';
 
 // The guide and template of every available tool, in the order of the
 // registry. The Guides and Templates pages list what is here.
-export const resources = [storyWriter, testCases, matrices, dataProfile];
+export const resources = [
+  storyWriter,
+  testCases,
+  matrices,
+  dataProfile,
+  rankings,
+];

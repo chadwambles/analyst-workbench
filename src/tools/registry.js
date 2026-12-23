@@ -31,7 +31,7 @@ export const tools = [
     name: 'Prioritization scorer',
     description:
       'Score your options with RICE, WSJF or MoSCoW and get a ranked list',
-    available: false,
+    available: true,
   },
   {
     id: 'stakeholder-map',
