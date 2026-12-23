@@ -4,6 +4,7 @@ import {
   lengthProblem,
   readMarkdown,
   readTable,
+  rowProblem,
   toPlainText,
 } from '../../lib/import.js';
 import {
@@ -88,6 +89,7 @@ function storyFromRows(rows) {
     if (other) {
       problem ??= `Rows ${first.number} and ${row.number} have the same story number, but "${other}" is different.`;
     }
+    problem ??= rowProblem(row);
     const cells = Object.fromEntries(
       CELLS.map((name) => [name, get(row, name)]),
     );

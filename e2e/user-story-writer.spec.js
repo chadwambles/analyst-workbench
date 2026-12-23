@@ -1652,6 +1652,22 @@ test('AC-29: a story that is too long is named, and the good one is offered', as
   await expect(titleField(page)).toHaveValue('Good');
 });
 
+test('AC-42: a row with text after its last column is named, and the rest is offered', async ({
+  page,
+}) => {
+  await openImport(page);
+  await chooseCsv(
+    page,
+    'story,kind,then\nOne,allow,no, because\nGood,allow,yes\n',
+  );
+  await expect(cannotAdd(page).getByRole('listitem')).toHaveText([
+    'OneRow 2 has text after its last column. Put quotes around a text with a comma in it.',
+  ]);
+  await expect(canAdd(page).getByRole('listitem')).toHaveCount(1);
+  await press(page, 'Add 1 story');
+  await expect(titleField(page)).toHaveValue('Good');
+});
+
 test('AC-30: a file saved by Excel, in another order, is read correctly', async ({
   page,
 }) => {

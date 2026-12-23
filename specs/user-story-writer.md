@@ -126,7 +126,7 @@ Every change is saved within half a second. If saving fails, the tool says so in
 - Kind accepts "allow", "refuse", "edge", and the labels "It allows", "It refuses", "Edge case", in any letter case. A row with every check column empty is a story with no checks.
 - Pasted text: each heading starts a story. "As a" and "As an" are both accepted. A prompt in brackets, such as "(who is this for?)", counts as empty. Code block marks around the text are ignored.
 - Text over the length limits in "Data" is never cut without saying so. That story is listed as not imported, with the part that is too long.
-- A story with any problem, such as an unknown kind, is left out as a whole, with the reason. The others can still be added.
+- A story with any problem, such as an unknown kind or text after the last column, is left out as a whole, with the reason. The others can still be added.
 - Files saved by Excel are read whether commas, semicolons or tabs separate the columns, and with accents in the older Windows format.
 - An imported title counts as renamed, so it does not follow [what]. "Untitled story" still does.
 - Imported stories get new ids, go to the end of the list in file order, and the first one opens.
@@ -227,6 +227,7 @@ Three columns as in `DESIGN.md`: tool list, "Your stories" with a New story butt
 - **AC-29 (edge)** Given a file with one good story and one with a title of 81 characters, then the preview offers the good one and says why the other cannot be imported.
 - **AC-30 (edge)** Given a CSV saved by Excel, with columns in a different order, then it imports correctly.
 - **AC-31 (allows)** Given I have just imported three stories, when I choose Undo within 8 seconds, then all three are removed and nothing else changes.
+- **AC-42 (refuses)** Given a CSV row with text after its last column, when I import it, then that story is left out, with the row number and the reason, and the others can be added.
 
 ### Agent instructions and skill (step 2.14)
 

@@ -1313,6 +1313,22 @@ test('AC-37: a set that is too long is named, and the good one is offered', asyn
   await expect(titleField(page)).toHaveValue('Good');
 });
 
+test('AC-53: a row with text after its last column is named, and the rest is offered', async ({
+  page,
+}) => {
+  await openImport(page);
+  await chooseCsv(
+    page,
+    'test set,kind,expected result\nOne,positive,no, because\nGood,positive,yes\n',
+  );
+  await expect(cannotAdd(page).getByRole('listitem')).toHaveText([
+    'OneRow 2 has text after its last column. Put quotes around a text with a comma in it.',
+  ]);
+  await expect(canAdd(page).getByRole('listitem')).toHaveCount(1);
+  await press(page, 'Add 1 test set');
+  await expect(titleField(page)).toHaveValue('Good');
+});
+
 test('AC-38: a file saved by Excel, in another order, is read correctly', async ({
   page,
 }) => {

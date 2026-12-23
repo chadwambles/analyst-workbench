@@ -98,11 +98,18 @@ export function readTable(text, { columns, required, references = [] }) {
         ]),
       ),
     }))
-    .filter(({ values }) =>
-      Object.values(values).some((value) => value.trim() !== ''),
+    .filter(
+      ({ isTooLong, values }) =>
+        isTooLong || Object.values(values).some(isText),
     );
   return { status: 'ok', rows, unused: best.unused };
 }
+
+// Why a row from readTable cannot be used, in words, or null.
+export const rowProblem = ({ number, isTooLong }) =>
+  isTooLong
+    ? `Row ${number} has text after its last column. Put quotes around a text with a comma in it.`
+    : null;
 
 // Puts the rows of one item together. Rows with the same number belong
 // together wherever they are. Rows without one join the row before when all

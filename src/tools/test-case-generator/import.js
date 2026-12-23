@@ -3,6 +3,7 @@ import {
   lengthProblem,
   readMarkdown,
   readTable,
+  rowProblem,
   toPlainText,
 } from '../../lib/import.js';
 import {
@@ -100,6 +101,7 @@ function setFromRows(rows) {
     if (other) {
       problem ??= `Rows ${first.number} and ${row.number} have the same set number, but "${other}" is different.`;
     }
+    problem ??= rowProblem(row);
     const cells = Object.fromEntries(
       PARTS.map(({ part, column }) => [part, get(row, column)]),
     );

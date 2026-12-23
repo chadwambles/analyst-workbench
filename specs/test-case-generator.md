@@ -171,7 +171,7 @@ Every change is saved within half a second. If saving fails, the tool says so in
 - Text a spreadsheet could run as a formula has an apostrophe in front in the CSV. Import takes it off again, and keeps one the visitor typed.
 - Pasted text: each heading starts a test set. Code block marks around the text are ignored. A missing "Test data" part is accepted.
 - Text over the length limits in "Data" is never cut without saying so. That test set is listed as not imported, with the part that is too long.
-- A set with any problem, such as an unknown kind, is left out as a whole, with the reason. The others can still be added.
+- A set with any problem, such as an unknown kind or text after the last column, is left out as a whole, with the reason. The others can still be added.
 - An imported title counts as renamed. "Untitled test set" still follows the rule.
 - Imported sets get new ids, go to the end of the list in file order, and the first one opens. Their drafting form is empty.
 - "Undo" removes the whole import for 8 seconds. Undo goes away as soon as one of the imported sets is changed, so typed work is never lost.
@@ -283,6 +283,7 @@ Three columns as in `DESIGN.md`: tool list, "Your test sets" with a New test set
 - **AC-37 (edge)** Given a file with one good set and one with a title of 81 characters, then the preview offers the good one and says why the other cannot be imported.
 - **AC-38 (edge)** Given a CSV saved by Excel, with columns in a different order, then it imports correctly.
 - **AC-39 (allows)** Given I have just imported three sets, when I choose Undo within 8 seconds, then all three are removed and nothing else changes.
+- **AC-53 (refuses)** Given a CSV row with text after its last column, when I import it, then that test set is left out, with the row number and the reason, and the others can be added.
 
 ### Agent instructions and skill (step 4.9)
 

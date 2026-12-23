@@ -37,6 +37,24 @@ test('says why a file cannot be used', () => {
   );
 });
 
+test('AC-53: text after the last column leaves out that test set only', () => {
+  const { found } = setsFromCsv(
+    `test set,kind,expected result\nOne,positive,a\nOne,negative,it is refused, and says why\nTwo,positive,"a, b",,\n,,,lost\n`,
+  );
+  expect(found.map(({ title, problem }) => [title, problem])).toEqual([
+    [
+      'One',
+      'Row 3 has text after its last column. Put quotes around a text with a comma in it.',
+    ],
+    ['Two', undefined],
+    [
+      'Untitled test set',
+      'Row 5 has text after its last column. Put quotes around a text with a comma in it.',
+    ],
+  ]);
+  expect(found[1].value.cases[0].expected).toBe('a, b');
+});
+
 test('reads the blank template, filled in and saved as CSV by Excel', () => {
   const read = setsFromCsv(
     [

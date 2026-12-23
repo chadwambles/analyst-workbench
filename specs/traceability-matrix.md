@@ -183,7 +183,7 @@ Every change is saved within half a second. If saving fails, the tool says so in
 - Text a spreadsheet could run as a formula has an apostrophe in front in the CSV. So has a reference or link that starts with a number, because Excel turns 1.10 into 1.1. Import takes it off again, and keeps one the visitor typed.
 - Pasted text: each heading starts a matrix. Each line starts with its kind and reference, in any order of kinds. The matrix table is skipped, because the tool works it out. A period after the last link is ignored. Code block marks around the text are ignored.
 - Text over the length limits in "Data" is never cut without saying so. That matrix is listed as not imported, with the part that is too long.
-- A matrix with any problem, is left out as a whole, with the reason. Problems are an unknown kind, a reference used twice or with a comma or semicolon in it, links on a requirement, and a reason for leaving out a story or test. The others can still be added.
+- A matrix with any problem is left out as a whole, with the reason. Problems are an unknown kind, text after the last column, a reference used twice or with a comma or semicolon in it, links on a requirement, and a reason for leaving out a story or test. The others can still be added.
 - Imported matrices get new ids, go to the end of the list in file order, and the first one opens.
 - "Undo" removes the whole import for 8 seconds. Undo goes away as soon as one of the imported matrices is changed, so typed work is never lost.
 - Values that Excel changed before saving, such as "007" to 7, come in as Excel saved them.

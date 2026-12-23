@@ -52,6 +52,24 @@ describe('stories from CSV', () => {
     expect(values(result)).toEqual(stories.map(words));
   });
 
+  test('AC-42: text after the last column leaves out that story only', () => {
+    const { found } = storiesFromCsv(
+      `story,kind,then\nOne,allow,a\nOne,refuse,it is refused, and says why\nTwo,allow,"a, b",,\n,,,lost\n`,
+    );
+    expect(found.map(({ title, problem }) => [title, problem])).toEqual([
+      [
+        'One',
+        'Row 3 has text after its last column. Put quotes around a text with a comma in it.',
+      ],
+      ['Two', undefined],
+      [
+        'Untitled story',
+        'Row 5 has text after its last column. Put quotes around a text with a comma in it.',
+      ],
+    ]);
+    expect(found[1].value.checks[0].then).toBe('a, b');
+  });
+
   test('without story numbers, matching neighbors are one story', () => {
     const { found } = storiesFromCsv(
       'story,kind,given\nA,allow,x\nA,EDGE,y\nB,It refuses,z\n',

@@ -3,6 +3,7 @@ import {
   lengthProblem,
   readMarkdown,
   readTable,
+  rowProblem,
   toPlainText,
 } from '../../lib/import.js';
 import {
@@ -122,9 +123,7 @@ function matrixFromRows(group) {
     if (get(row, 'matrix') !== get(first, 'matrix')) {
       problem ??= `Rows ${first.number} and ${row.number} have the same matrix number, but "matrix" is different.`;
     }
-    if (row.isTooLong) {
-      problem ??= `Row ${row.number} has text after its last column. Put quotes around a text with a comma in it.`;
-    }
+    problem ??= rowProblem(row);
     const kindText = get(row, 'kind').trim();
     const [reference, text, links, leftOut] = [
       'reference',
