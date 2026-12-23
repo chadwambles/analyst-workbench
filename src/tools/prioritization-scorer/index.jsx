@@ -4,6 +4,7 @@ import Callout from '../../components/Callout.jsx';
 import CountBar from '../../components/CountBar.jsx';
 import EmptyState from '../../components/EmptyState.jsx';
 import FileButton from '../../components/FileButton.jsx';
+import ImportPanel from '../../components/ImportPanel.jsx';
 import ItemList from '../../components/ItemList.jsx';
 import Notice from '../../components/Notice.jsx';
 import Panel from '../../components/Panel.jsx';
@@ -24,8 +25,10 @@ import {
   toMarkdown,
   toRankedList,
 } from './exports.js';
+import { rankingsFromCsv, rankingsFromText } from './import.js';
 import styles from './index.module.css';
 import {
+  addImported,
   addOption,
   addRanking,
   changeMethod,
@@ -50,6 +53,7 @@ import {
   pickOptions,
   rankingStatus,
   TITLE_LIMIT,
+  undoImport,
   UNTITLED,
   updateOption,
   updateRanking,
@@ -79,11 +83,14 @@ export default function PrioritizationScorer() {
   const [lastMethod, setLastMethod] = useState(null);
   // The option just added, so its name is ready to type in.
   const [newOptionId, setNewOptionId] = useState(null);
+  // Whether the import panel is where the editor goes.
+  const [importing, setImporting] = useState(false);
 
-  // The last delete or paste, while it can be undone:
-  // { id, message, rankingId, held, addedIds, deletedFrom }. held is a deleted
-  // option, as { option, index }. deletedFrom is the work from before a ranking
-  // was deleted.
+  // The last delete, paste or import, while it can be undone:
+  // { id, message, rankingId, held, addedIds, deletedFrom, importedInto,
+  // importedIds }. held is a deleted option, as { option, index }. deletedFrom is
+  // the work from before a ranking was deleted, and importedInto from before an
+  // import.
   const [undoable, setUndoable] = useState(null);
   const toastRef = useRef(null);
   const editorRef = useRef(null);
@@ -109,13 +116,15 @@ export default function PrioritizationScorer() {
   const changed = data.rankings.find(({ id }) => id === undoable?.rankingId);
   const canUndo =
     undoable &&
-    (undoable.deletedFrom
-      ? !changed
-      : changed && !(undoable.held && isFull(changed)));
+    (undoable.importedIds ||
+      (undoable.deletedFrom
+        ? !changed
+        : changed && !(undoable.held && isFull(changed))));
 
   function clearFocusTargets() {
     setCreatedId(null);
     setNewOptionId(null);
+    setImporting(false);
   }
 
   function handleNew() {
@@ -138,10 +147,11 @@ export default function PrioritizationScorer() {
 
   function editRanking(change) {
     work.update((current) => updateRanking(current, ranking.id, change, now()));
-    // Taking a paste back would now lose what was just typed.
-    const { addedIds } = undoable ?? {};
-    if (!addedIds) return;
-    const typed = (item) => JSON.stringify(pickOptions(item, addedIds));
+    // Taking a paste or an import back would now lose what was just typed.
+    const { addedIds, importedIds } = undoable ?? {};
+    if (!addedIds && !importedIds?.includes(ranking.id)) return;
+    const typed = (item) =>
+      JSON.stringify(importedIds ? item : pickOptions(item, addedIds));
     if (typed(change(ranking)) !== typed(ranking)) setUndoable(null);
   }
 
@@ -215,14 +225,52 @@ export default function PrioritizationScorer() {
     openEditor();
   }
 
-  // Undo of a paste would now take away what the other tab saved. Undo of a
-  // delete only ever adds, so it can stay.
+  function handleImport() {
+    clearFocusTargets();
+    setImporting(true);
+    openEditor();
+  }
+
+  function handleCancelImport() {
+    setImporting(false);
+    closeEditor();
+  }
+
+  function handleAddImported(rankings) {
+    const after = addImported(data, rankings, newId, now());
+    work.update(() => after);
+    clearFocusTargets();
+    openEditor();
+    setUndoable({
+      id: newId(),
+      message:
+        rankings.length === 1
+          ? 'Added 1 ranking.'
+          : `Added ${rankings.length} rankings.`,
+      importedInto: data,
+      importedIds: after.rankings
+        .slice(data.rankings.length)
+        .map(({ id }) => id),
+    });
+  }
+
+  // Undo of a paste or an import would now take away what the other tab saved.
+  // Undo of a delete only ever adds, so it can stay.
   function handleLoadSaved() {
     work.loadSaved();
-    setUndoable((toast) => (toast?.addedIds ? null : toast));
+    setUndoable((toast) =>
+      toast?.addedIds || toast?.importedIds ? null : toast,
+    );
   }
 
   function handleUndo() {
+    const { importedInto, importedIds } = undoable;
+    if (importedIds) {
+      work.update((current) => undoImport(current, importedInto, importedIds));
+      clearFocusTargets();
+      setUndoable(null);
+      return closeEditor();
+    }
     const { rankingId, held, addedIds, deletedFrom } = undoable;
     const undo = (item) =>
       held ? restoreOption(item, held) : deleteOptions(item, addedIds);
@@ -343,6 +391,25 @@ export default function PrioritizationScorer() {
     </FileButton>
   );
 
+  const importButton = (
+    <Button variant="quiet" onClick={handleImport}>
+      Import rankings
+    </Button>
+  );
+
+  // The back button on a phone closes the editor, and this with it.
+  const importPanel = importing && editorOpen && (
+    <ImportPanel
+      item="ranking"
+      items="rankings"
+      pasteHint='Rankings in the "Copy as Markdown" layout. Each one starts with a heading, then its method, then a line for each option.'
+      readFile={rankingsFromCsv}
+      readText={rankingsFromText}
+      onAdd={handleAddImported}
+      onCancel={handleCancelImport}
+    />
+  );
+
   if (!ranking) {
     return (
       <>
@@ -350,13 +417,16 @@ export default function PrioritizationScorer() {
           title={TOOL_NAME}
           notice={notice}
           editor={
-            <EmptyState
-              heading="Put your options in order, and show why"
-              text="List what you are choosing between and score it with RICE, WSJF or MoSCoW. Get a list in order, with the reason for every score."
-            >
-              <Button onClick={handleNew}>Start your first ranking</Button>
-              {restoreButton}
-            </EmptyState>
+            importPanel || (
+              <EmptyState
+                heading="Put your options in order, and show why"
+                text="List what you are choosing between and score it with RICE, WSJF or MoSCoW. Get a list in order, with the reason for every score."
+              >
+                <Button onClick={handleNew}>Start your first ranking</Button>
+                {importButton}
+                {restoreButton}
+              </EmptyState>
+            )
           }
         />
         {toast}
@@ -393,6 +463,7 @@ export default function PrioritizationScorer() {
             onNew={handleNew}
             footer={
               <div className={styles.actions}>
+                {importButton}
                 <Button
                   variant="quiet"
                   onClick={() =>
@@ -411,99 +482,108 @@ export default function PrioritizationScorer() {
           />
         }
         editor={
-          <Panel footer={<CountBar counts={countLabels(ranking)} />}>
-            <div ref={editorRef} className={styles.editor}>
-              <Fragment key={ranking.id}>
-                <div className={styles.top}>
-                  <div className={styles.title}>
-                    <TitleField
-                      label="Ranking title"
-                      autoFocus={ranking.id === createdId}
-                      limit={TITLE_LIMIT}
-                      title={ranking.title}
-                      renamed={ranking.title !== UNTITLED}
-                      onRename={(title) =>
-                        editRanking((item) => renameRanking(item, title))
-                      }
-                    />
+          importPanel || (
+            <Panel footer={<CountBar counts={countLabels(ranking)} />}>
+              <div ref={editorRef} className={styles.editor}>
+                <Fragment key={ranking.id}>
+                  <div className={styles.top}>
+                    <div className={styles.title}>
+                      <TitleField
+                        label="Ranking title"
+                        autoFocus={ranking.id === createdId}
+                        limit={TITLE_LIMIT}
+                        title={ranking.title}
+                        renamed={ranking.title !== UNTITLED}
+                        onRename={(title) =>
+                          editRanking((item) => renameRanking(item, title))
+                        }
+                      />
+                    </div>
+                    <div className={styles.actions}>
+                      <Button
+                        variant="quiet"
+                        onClick={() =>
+                          handleCopy(toMarkdown(ranking), 'ranking')
+                        }
+                      >
+                        Copy as Markdown
+                      </Button>
+                      <Button
+                        variant="quiet"
+                        onClick={() =>
+                          handleDownload(
+                            'prioritization-scorer.csv',
+                            toCsv(CSV_COLUMNS, csvRows(data)),
+                            'text/csv;charset=utf-8',
+                          )
+                        }
+                      >
+                        Download CSV
+                      </Button>
+                    </div>
                   </div>
-                  <div className={styles.actions}>
-                    <Button
-                      variant="quiet"
-                      onClick={() => handleCopy(toMarkdown(ranking), 'ranking')}
-                    >
-                      Copy as Markdown
-                    </Button>
-                    <Button
-                      variant="quiet"
-                      onClick={() =>
-                        handleDownload(
-                          'prioritization-scorer.csv',
-                          toCsv(CSV_COLUMNS, csvRows(data)),
-                          'text/csv;charset=utf-8',
-                        )
-                      }
-                    >
-                      Download CSV
-                    </Button>
-                  </div>
-                </div>
-                <MethodFields
-                  ranking={ranking}
-                  onMethod={(method) => {
-                    editRanking((item) => changeMethod(item, method));
-                    setLastMethod(method);
-                  }}
-                  onReachUnit={(text) =>
-                    editRanking((item) => changeReachUnit(item, text))
-                  }
-                  onMustReason={(text) =>
-                    editRanking((item) => changeMustReason(item, text))
-                  }
-                />
-                <OptionList
-                  ranking={ranking}
-                  newId={newOptionId}
-                  pasted={pasted[ranking.id]}
-                  onPaste={(text) =>
-                    setPasted((all) => ({ ...all, [ranking.id]: text }))
-                  }
-                  onAdd={handleAddOption}
-                  onAddSeveral={handleAddSeveral}
-                  onChange={(id, part, value) =>
-                    editRanking((item) => updateOption(item, id, part, value))
-                  }
-                  onDelete={handleDeleteOption}
-                />
-                {next && (
-                  <Callout
-                    label="What is missing"
-                    message={next.message}
-                    action={next.action}
-                    onAction={() => handleNextStep(next)}
+                  <MethodFields
+                    ranking={ranking}
+                    onMethod={(method) => {
+                      editRanking((item) => changeMethod(item, method));
+                      setLastMethod(method);
+                    }}
+                    onReachUnit={(text) =>
+                      editRanking((item) => changeReachUnit(item, text))
+                    }
+                    onMustReason={(text) =>
+                      editRanking((item) => changeMustReason(item, text))
+                    }
                   />
-                )}
-                {ranking.options.some(({ name }) => isFilled(name)) && (
-                  <OrderTable ranking={ranking}>
-                    <Button
-                      variant="quiet"
-                      onClick={() => handleCopy(toRankedList(ranking), 'list')}
-                    >
-                      Copy ranked list
-                    </Button>
-                  </OrderTable>
-                )}
-              </Fragment>
-              <div className={styles.actions}>
-                <Button variant="quiet" onClick={handleDuplicate}>
-                  Duplicate ranking
-                </Button>
-                <Button variant="quiet" onClick={handleDeleteRanking}>
-                  Delete ranking
-                </Button>
+                  <OptionList
+                    ranking={ranking}
+                    newId={newOptionId}
+                    pasted={pasted[ranking.id]}
+                    onPaste={(text) => {
+                      // Undo of an import would take the text with it.
+                      if (undoable?.importedIds?.includes(ranking.id))
+                        setUndoable(null);
+                      setPasted((all) => ({ ...all, [ranking.id]: text }));
+                    }}
+                    onAdd={handleAddOption}
+                    onAddSeveral={handleAddSeveral}
+                    onChange={(id, part, value) =>
+                      editRanking((item) => updateOption(item, id, part, value))
+                    }
+                    onDelete={handleDeleteOption}
+                  />
+                  {next && (
+                    <Callout
+                      label="What is missing"
+                      message={next.message}
+                      action={next.action}
+                      onAction={() => handleNextStep(next)}
+                    />
+                  )}
+                  {ranking.options.some(({ name }) => isFilled(name)) && (
+                    <OrderTable ranking={ranking}>
+                      <Button
+                        variant="quiet"
+                        onClick={() =>
+                          handleCopy(toRankedList(ranking), 'list')
+                        }
+                      >
+                        Copy ranked list
+                      </Button>
+                    </OrderTable>
+                  )}
+                </Fragment>
+                <div className={styles.actions}>
+                  <Button variant="quiet" onClick={handleDuplicate}>
+                    Duplicate ranking
+                  </Button>
+                  <Button variant="quiet" onClick={handleDeleteRanking}>
+                    Delete ranking
+                  </Button>
+                </div>
               </div>
-            </div>
-          </Panel>
+            </Panel>
+          )
         }
       />
       {toast}

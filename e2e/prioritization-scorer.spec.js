@@ -1116,50 +1116,371 @@ test('AC-56: a file that is not a backup changes nothing', async ({ page }) => {
   }
 });
 
-// Given a CSV downloaded from this tool, when I import it into an empty tool, then every ranking matches the original, including the scores of all three methods, commas, quotes, line breaks, text that starts with "=", and two rankings with the same words.
-test.fixme('AC-57: to write', async () => {});
+const importPanel = (page) =>
+  page.getByRole('region', { name: 'Import rankings' });
+const canAdd = (page) => page.getByRole('list', { name: 'Can be added' });
+const cannotAdd = (page) => page.getByRole('list', { name: 'Cannot be added' });
 
-// Given an option called "mar2", a reason "DEC-1", an effort "1/2" and a reach "1,000", when I download CSV, save it in Excel and import it, then they are unchanged and every score is the same.
-test.fixme('AC-58: to write', async () => {});
+async function openImport(page) {
+  if (isPhone(page) && (await titleField(page).isVisible())) {
+    await showList(page);
+  }
+  await press(page, 'Import rankings');
+  await expect(importPanel(page)).toBeFocused();
+}
 
-// Given a ranking with no options, and one with an empty option between two others, when I download CSV and import it, then both come back the same.
-test.fixme('AC-59: to write', async () => {});
+async function chooseCsv(page, content) {
+  const [chooser] = await Promise.all([
+    page.waitForEvent('filechooser'),
+    press(page, 'Choose a CSV file'),
+  ]);
+  await chooser.setFiles({
+    name: 'rankings.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from(content),
+  });
+}
 
-// Given text made by "Copy as Markdown" for each method, when I paste it into Import, then the preview shows that ranking, and adding it gives the same order.
-test.fixme('AC-60: to write', async () => {});
+async function pasteText(page, text) {
+  await field(page, 'Or paste text').fill(text);
+  await press(page, 'Preview the text');
+}
 
-// Given a reason that contains "Effort:" and ends with a period, when I copy it as Markdown and import it, then it comes back unchanged.
-test.fixme('AC-61: to write', async () => {});
+const THREE = 'ranking,method,option\nOne,RICE,a\nTwo,WSJF,b\nThree,MoSCoW,c\n';
 
-// Given I have two rankings, when I import three more, then I have five and the first two are unchanged.
-test.fixme('AC-62: to write', async () => {});
+// The saved work, without what an import makes new.
+const savedRankings = async (page) =>
+  JSON.parse(await savedText(page)).rankings.map((one) => ({
+    ...one,
+    id: 0,
+    updatedAt: 0,
+    options: one.options.map((option) => ({ ...option, id: 0 })),
+  }));
 
-// Given the preview is open, when I cancel, then nothing is added.
-test.fixme('AC-63: to write', async () => {});
+// Replaces everything with a backup of nothing.
+async function empty(page) {
+  await showList(page);
+  await restoreFile(page, '{"rankings":[],"selectedId":null}');
+  await press(page, 'Replace my rankings');
+  await expect(items(page)).toHaveCount(0);
+}
 
-// Given a CSV with no "method" column, when I choose it, then nothing is added and the message names the missing column.
-test.fixme('AC-64: to write', async () => {});
+test('AC-57: an exported CSV comes back with nothing lost', async ({
+  page,
+}) => {
+  await rename(page, 'Twin');
+  await start(page, 'RICE', [
+    ['=1+1, "quoted"', 1200, 2, '80%', 3, 'LINES'],
+    ['B', 5, 1, '50%', 2, WHY],
+  ]);
+  await method(page).selectOption('WSJF');
+  await pick(page, 'Value', 1).selectOption('8');
+  await method(page).selectOption('MoSCoW');
+  await pick(page, 'Group', 1).selectOption('Must');
+  await cell(page, 'Effort', 1).fill('15');
+  await press(page, 'Duplicate ranking');
+  await rename(page, 'Twin');
+  await newRanking(page);
+  await rename(page, 'No options');
+  await showList(page);
+  const backup = await download(page, 'Download backup');
+  // Fields hold one line, so a line break comes in with a backup.
+  await restoreFile(page, backup.text.replaceAll('LINES', 'one\\ntwo'));
+  await press(page, 'Replace my rankings');
+  await expectSaved(page, 'one\\ntwo');
+  const before = await savedRankings(page);
+  expect(before).toHaveLength(3);
+  expect(before[1].options[0]).toMatchObject({
+    effort: '3',
+    value: '8',
+    work: '15',
+  });
+  await items(page).first().click();
+  const { text } = await download(page, 'Download CSV');
+  await empty(page);
+  await openImport(page);
+  await chooseCsv(page, text);
+  await press(page, 'Add 3 rankings');
+  await expect(titleField(page)).toHaveValue('No options');
+  await expect.poll(() => savedRankings(page)).toEqual(before);
+});
 
-// Given a file with one good ranking and one with a title of 81 characters, then the preview offers the good one and says why the other cannot be imported.
-test.fixme('AC-65: to write', async () => {});
+test('AC-58: what Excel would change comes back as typed', async ({ page }) => {
+  await rename(page, 'Dates');
+  await start(page, 'RICE', [['mar2', 5, 1, '50%', 2, 'DEC-1']]);
+  await cell(page, 'Reach', 1).fill('1,000');
+  await cell(page, 'Effort', 1).fill('1/2');
+  const before = await options(page);
+  const { text } = await download(page, 'Download CSV');
+  for (const typed of [",'mar2,", `,"'1,000",`, ",'1/2,", ",'DEC-1,"]) {
+    expect(text).toContain(typed);
+  }
+  await press(page, 'Delete ranking');
+  await openImport(page);
+  await chooseCsv(page, text);
+  await press(page, 'Add 1 ranking');
+  await expect(titleField(page)).toHaveValue('Dates');
+  expect(await options(page)).toEqual(before);
+});
 
-// Given a CSV with a job size of 4, then that ranking is left out, with the row number and the numbers it can be.
-test.fixme('AC-66: to write', async () => {});
+test('AC-59: an empty option and an empty ranking both come back', async ({
+  page,
+}) => {
+  await rename(page, 'Gap');
+  await start(page, 'RICE', [['First', 5, 1, '50%', 2, WHY]]);
+  await addButton(page).click();
+  await addButton(page).click();
+  await cell(page, 'Option', 3).fill('Last');
+  await newRanking(page);
+  await rename(page, 'Nothing yet');
+  await expectSaved(page, 'Nothing yet');
+  const before = await savedRankings(page);
+  const { text } = await download(page, 'Download CSV');
+  await empty(page);
+  await openImport(page);
+  await chooseCsv(page, text);
+  await expect(canAdd(page).getByRole('listitem')).toHaveText([
+    'Nothing yetRICE. 0 options. No options yet',
+    'GapRICE. 3 options. Finish the options',
+  ]);
+  await press(page, 'Add 2 rankings');
+  await expect.poll(() => savedRankings(page)).toEqual(before);
+});
 
-// Given two rows with the same ranking number but another title or method, then that ranking is left out with the reason.
-test.fixme('AC-67: to write', async () => {});
+test('AC-60, AC-61: copied Markdown can be pasted in, for each method', async ({
+  page,
+}) => {
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  const reason = 'Effort: big. Ends here.';
+  for (const [words, ...rows] of [
+    ['RICE', ['A', 5, 1, '50%', 2, reason], ['B', 1200, 2, '80%', 3, WHY]],
+    ['WSJF', ['A', 1, 2, 3, 5, reason], ['B', 13, 1, 1, 1, WHY]],
+    ['MoSCoW', ['A', 'Should', 5, reason], ['B', 'Must', 7.5, WHY]],
+  ]) {
+    await rename(page, words);
+    await start(page, words, rows);
+    if (words === 'RICE') await reachCounts(page).fill('Reach: a day.');
+    const before = [await options(page), await order(page)];
+    const copy = await copied(page, 'Copy as Markdown');
+    await openImport(page);
+    await pasteText(page, copy);
+    await expect(canAdd(page).getByRole('listitem')).toContainText([
+      `${words}${words}. 2 options.`,
+    ]);
+    await press(page, 'Add 1 ranking');
+    await expect(status(page)).toContainText('Added 1 ranking.');
+    await expect(titleField(page)).toHaveValue(words);
+    expect([await options(page), await order(page)]).toEqual(before);
+    if (words === 'RICE') {
+      await expect(reachCounts(page)).toHaveValue('Reach: a day.');
+    }
+    await newRanking(page);
+  }
+});
 
-// Given a CSV saved by Excel, with columns in a different order and the confidence as "80%", then it imports correctly.
-test.fixme('AC-68: to write', async () => {});
+test('AC-62, AC-70: an import adds to the end, and Undo takes it all back', async ({
+  page,
+}) => {
+  await rename(page, 'Mine');
+  await paste(page, A);
+  await newRanking(page);
+  await rename(page, 'Mine too');
+  await expectSaved(page, 'Mine too');
+  const before = await savedRankings(page);
+  await openImport(page);
+  await chooseCsv(page, THREE);
+  await press(page, 'Add 3 rankings');
+  await expect(status(page)).toContainText('Added 3 rankings.');
+  await expect(titleField(page)).toHaveValue('One');
+  await showList(page);
+  expect(await titles(page)).toEqual([
+    'Mine too',
+    'Mine',
+    'One',
+    'Two',
+    'Three',
+  ]);
+  await expectSaved(page, 'Three');
+  expect((await savedRankings(page)).slice(0, 2)).toEqual(before);
+  await undo(page).click();
+  await expect.poll(() => titles(page)).toEqual(['Mine too', 'Mine']);
+  await expect.poll(() => savedRankings(page)).toEqual(before);
+});
 
-// Given a CSV with text under a column with no heading, when I choose it, then the preview says that text will not be imported.
-test.fixme('AC-69: to write', async () => {});
+test('AC-63: cancelling adds nothing', async ({ page }) => {
+  await rename(page, 'Mine');
+  await openImport(page);
+  await chooseCsv(page, THREE);
+  await expect(canAdd(page).getByRole('listitem')).toHaveCount(3);
+  await press(page, 'Cancel');
+  await expect(importPanel(page)).toHaveCount(0);
+  await expect(list(page)).toBeVisible();
+  expect(await titles(page)).toEqual(['Mine']);
+  await expectSaved(page, 'Mine');
+  expect(await savedText(page)).not.toContain('Three');
+});
 
-// Given I have just imported three rankings, when I choose Undo within 8 seconds, then all three are removed and nothing else changes.
-test.fixme('AC-70: to write', async () => {});
+test('AC-64: a file that cannot be used says why and adds nothing', async ({
+  page,
+}) => {
+  await rename(page, 'Mine');
+  await openImport(page);
+  await chooseCsv(page, 'ranking,option\nOne,a\n');
+  await expect(alert(page)).toHaveText(
+    'The file has no "method" column. Nothing was added.',
+  );
+  await chooseCsv(page, 'x'.repeat(1024 * 1024 + 1));
+  await expect(alert(page)).toContainText('over 1 MB');
+  await pasteText(page, 'just some words');
+  await expect(alert(page)).toContainText('No rankings were found.');
+  await press(page, 'Cancel');
+  expect(await titles(page)).toEqual(['Mine']);
+});
 
-// Given I have just imported three rankings and changed one, then Undo is no longer offered.
-test.fixme('AC-71: to write', async () => {});
+test('AC-65, AC-66, AC-67: one with a problem is named, and the good one is offered', async ({
+  page,
+}) => {
+  await openImport(page);
+  const long = 'x'.repeat(81);
+  await chooseCsv(
+    page,
+    [
+      'ranking,method,option,job size,ranking number,owner',
+      'Title,WSJF,a,1,1',
+      'Other,WSJF,b,1,1',
+      'Method,WSJF,a,1,2',
+      'Method,RICE,b,1,2',
+      `${long},RICE,a,,3`,
+      'Size,WSJF,a,4,4',
+      'Good,RICE,a,,5',
+    ].join('\n'),
+  );
+  await expect(cannotAdd(page).getByRole('listitem')).toHaveText([
+    'TitleRows 2 and 3 have the same ranking number, but "ranking" is different.',
+    'MethodRows 4 and 5 have the same ranking number, but "method" is different.',
+    `${long}The title is 81 characters. The most is 80.`,
+    'SizeRow 7: "4" is not a job size. It can be 1, 2, 3, 5, 8, 13 or 20.',
+  ]);
+  await expect(importPanel(page)).toContainText(
+    'This column was not used: owner.',
+  );
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
+  await press(page, 'Add 1 ranking');
+  await expect(titleField(page)).toHaveValue('Good');
+});
+
+test('AC-68: a file saved by Excel, in another order, is read correctly', async ({
+  page,
+}) => {
+  await openImport(page);
+  const text =
+    'Confidence;Impact;OPTION;effort;method;ranking;reach\r\n80%;0,5;Jos\u00e9;1.5;rice;Caf\u00e9;1200\r\n0,5;3;B;2;rice;Caf\u00e9;1\r\n';
+  await chooseCsv(page, Buffer.from(text, 'latin1'));
+  await press(page, 'Add 1 ranking');
+  await expect(titleField(page)).toHaveValue('Caf\u00e9');
+  expect(await options(page)).toEqual([
+    ['Jos\u00e9', '1200', '0.5 Low', '80% Medium', '1.5', ''],
+    ['B', '1', '3 Massive', '50% Low', '2', ''],
+  ]);
+});
+
+test('AC-69: text under a column with no heading is not lost silently', async ({
+  page,
+}) => {
+  await openImport(page);
+  await chooseCsv(page, 'ranking,method,,option\nOne,RICE,lost,a\n');
+  await expect(importPanel(page)).toContainText(
+    'There is text under a column with no heading. It will not be imported.',
+  );
+});
+
+test('AC-71: Undo of an import goes away once an imported ranking is changed', async ({
+  page,
+}) => {
+  await rename(page, 'Mine');
+  const importThree = async () => {
+    await openImport(page);
+    await chooseCsv(page, THREE);
+    await press(page, 'Add 3 rankings');
+    await expect(undo(page)).toBeVisible();
+  };
+  for (const change of [
+    () => titleField(page).fill('typed'),
+    () => reachCounts(page).fill('typed'),
+    () => method(page).selectOption('WSJF'),
+    () => pick(page, 'Impact', 1).selectOption('2 High'),
+    async () => {
+      await press(page, 'Add several at once');
+      await field(page, 'Paste options, one on each line').fill('typed');
+    },
+  ]) {
+    await importThree();
+    await change();
+    await expect(undo(page)).toHaveCount(0);
+  }
+  // Changing a ranking that was there before leaves it.
+  await importThree();
+  await openRanking(page, 'Mine');
+  await reachCounts(page).fill('still here');
+  await undo(page).click();
+  await expect(items(page)).toHaveCount(16);
+  await expectSaved(page, 'still here');
+});
+
+test('rankings can be imported on the first screen, by keyboard alone', async ({
+  page,
+}) => {
+  await press(page, 'Delete ranking');
+  await expect(undo(page)).toBeVisible();
+  await page.waitForTimeout(200); // Nobody presses the next key sooner.
+  await page.getByRole('button', { name: 'Import rankings' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(importPanel(page)).toBeFocused();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await page.keyboard.type('## Typed\nMethod: RICE.\n- **A.** Reach: 5.');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+  await expect(importPanel(page)).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(
+    page.getByRole('button', { name: 'Add 1 ranking' }),
+  ).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(titleField(page)).toHaveValue('Typed');
+  await undo(page).click();
+  await expect(
+    page.getByRole('button', { name: 'Start your first ranking' }),
+  ).toBeVisible();
+});
+
+test('loading the newer work ends the Undo of an import', async ({ page }) => {
+  await openImport(page);
+  await chooseCsv(page, THREE);
+  await press(page, 'Add 3 rankings');
+  await expectSaved(page, 'Three');
+  const other = await page.context().newPage();
+  await other.goto(TOOL);
+  if (isPhone(other)) await items(other).first().click();
+  await titleField(other).fill('Newer');
+  await expectSaved(other, 'Newer');
+  await expect(undo(page)).toBeVisible();
+  await press(page, 'Load the newer rankings');
+  await expect(titleField(page)).toHaveValue('Newer');
+  await expect(undo(page)).toHaveCount(0);
+});
+
+test("a phone's back button leaves the import", async ({ page }) => {
+  test.skip(!isPhone(page), 'Wider screens add nothing to go back to');
+  await showList(page);
+  await openImport(page);
+  await page.goBack();
+  await expect(importPanel(page)).toHaveCount(0);
+  await expect(list(page)).toBeVisible();
+});
 
 // Given the row is closed, when I open it and choose "Copy instructions", then the clipboard holds the text of `SKILL.md` without its settings block, and a confirmation appears.
 test.fixme('AC-72: to write', async () => {});
