@@ -138,7 +138,8 @@ const PART_COLUMNS = Object.keys(PART_WORDS).map((part) => [
 
 function rankingFromRows(group) {
   const get = (row, column) => row.values[column] ?? '';
-  let problem = null;
+  // A comma without quotes moves the cells after it, so this comes first.
+  let problem = group.map(rowProblem).find(Boolean) ?? null;
   // An empty cell means the same as the rows of the ranking that have it.
   const shared = Object.fromEntries(
     SHARED.map((column) => {
@@ -163,7 +164,6 @@ function rankingFromRows(group) {
   }
   const options = [];
   for (const row of group) {
-    problem ??= rowProblem(row);
     const name = get(row, 'option');
     const why = get(row, 'why');
     const texts = Object.fromEntries(
@@ -292,6 +292,11 @@ function optionFromPoint(point, method) {
   return { option: { name, ...scores, why: plainPart(why) } };
 }
 
+const HEAD_START = new RegExp(
+  `^\\**(${Object.values(HEAD_LABELS).join('|')})\\**:`,
+  'i',
+);
+
 function rankingFromSection({ heading, paragraphs, points }) {
   const {
     problem,
@@ -299,13 +304,14 @@ function rankingFromSection({ heading, paragraphs, points }) {
     head,
   } = readLabels(paragraphs.join(' '), HEAD_LABELS);
   const methodText = plainPart(parts.method ?? '');
-  const method = isFilled(methodText) ? readMethod(methodText) : null;
+  const method = readMethod(methodText);
+  // Text after the first line, such as a note under the options, would end up
+  // in the last label.
+  const stray =
+    head || paragraphs.slice(1).find((text) => !HEAD_START.test(text));
   const badHead =
     problem ??
-    (head ? `This is not part of a ranking: ${quote(head)}` : undefined) ??
-    (isFilled(methodText)
-      ? undefined
-      : 'It does not say its method. Put "Method: RICE.", "Method: WSJF." or "Method: MoSCoW." under the heading.') ??
+    (stray ? `This is not part of a ranking: ${quote(stray)}` : undefined) ??
     (method ? undefined : badMethod('It', methodText));
   const found = badHead
     ? []

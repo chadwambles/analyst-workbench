@@ -1,4 +1,5 @@
 import { Fragment, useCallback, useRef, useState } from 'react';
+import AgentInstructions from '../../components/AgentInstructions.jsx';
 import Button from '../../components/Button.jsx';
 import Callout from '../../components/Callout.jsx';
 import CountBar from '../../components/CountBar.jsx';
@@ -63,9 +64,11 @@ import MethodFields from './MethodFields.jsx';
 import OptionList from './OptionList.jsx';
 import OrderTable from './OrderTable.jsx';
 import { addSeveral } from './paste.js';
+import skill from './SKILL.md?raw';
 
 const TOOL_ID = 'prioritization-scorer';
 const TOOL_NAME = 'Prioritization scorer';
+const GUIDE = '/tools/prioritization-scorer/guide';
 const now = () => new Date().toISOString();
 
 export default function PrioritizationScorer() {
@@ -397,6 +400,16 @@ export default function PrioritizationScorer() {
     </Button>
   );
 
+  const instructions = (
+    <AgentInstructions
+      skill={skill}
+      task="rank options"
+      item="a ranking"
+      guide={GUIDE}
+      onCopied={() => setDone({ id: newId(), message: 'Copied.' })}
+    />
+  );
+
   // The back button on a phone closes the editor, and this with it.
   const importPanel = importing && editorOpen && (
     <ImportPanel
@@ -420,6 +433,7 @@ export default function PrioritizationScorer() {
             importPanel || (
               <EmptyState
                 heading="Put your options in order, and show why"
+                more={instructions}
                 text="List what you are choosing between and score it with RICE, WSJF or MoSCoW. Get a list in order, with the reason for every score."
               >
                 <Button onClick={handleNew}>Start your first ranking</Button>
@@ -483,7 +497,9 @@ export default function PrioritizationScorer() {
         }
         editor={
           importPanel || (
-            <Panel footer={<CountBar counts={countLabels(ranking)} />}>
+            <Panel
+              footer={<CountBar counts={countLabels(ranking)} guide={GUIDE} />}
+            >
               <div ref={editorRef} className={styles.editor}>
                 <Fragment key={ranking.id}>
                   <div className={styles.top}>
@@ -581,6 +597,7 @@ export default function PrioritizationScorer() {
                     Delete ranking
                   </Button>
                 </div>
+                {instructions}
               </div>
             </Panel>
           )

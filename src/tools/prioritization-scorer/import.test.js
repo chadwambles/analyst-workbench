@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { toCsv } from '../../lib/export.js';
 import { csvRows, toMarkdown } from './exports.js';
@@ -7,7 +8,22 @@ import {
   readRows,
   REQUIRED,
 } from './import.js';
-import { createRanking, CSV_COLUMNS, newOption } from './logic.js';
+import {
+  createRanking,
+  CSV_COLUMNS,
+  LIMITS,
+  MUST_REASON_LIMIT,
+  newOption,
+  OPTION_LIMIT,
+  REACH_UNIT_LIMIT,
+  STATUS,
+  TITLE_LIMIT,
+} from './logic.js';
+
+const skill = readFileSync(
+  new URL('./SKILL.md', import.meta.url),
+  'utf8',
+).replaceAll('\r\n', '\n');
 
 const HEADER = CSV_COLUMNS.map(({ label }) => label).join(',');
 const rankingOf = (method, options, parts) => ({
@@ -191,6 +207,13 @@ describe('A CSV file', () => {
     expect(row(cells)).toBe(problem);
   });
 
+  test('a comma without quotes is named, wherever it is', () => {
+    const { found } = rankingsFromCsv(
+      'ranking,method,option\nIdeas, spring,RICE,A\n',
+    );
+    expect(found[0].problem).toContain('Row 2 has text after its last column.');
+  });
+
   test('leaves out more than 200 options, and rows that disagree', () => {
     const many = 'Ideas,RICE,A\n'.repeat(201);
     expect(problems(rankingsFromCsv(`ranking,method,option\n${many}`))).toEqual(
@@ -256,10 +279,6 @@ describe('Pasted text', () => {
 
   test.each([
     [
-      lines('', '**A.** Reach: 1.'),
-      'It does not say its method. Put "Method: RICE.", "Method: WSJF." or "Method: MoSCoW." under the heading.',
-    ],
-    [
       lines('Method: ICE.'),
       'It has the method "ICE". It can be RICE, WSJF or MoSCoW.',
     ],
@@ -291,16 +310,100 @@ describe('Pasted text', () => {
     expect(problems(result)).toEqual([problem]);
   });
 
-  test('another table is named, and text without a heading is not read', () => {
-    expect(
-      problems(
-        rankingsFromText('## A\nMethod: RICE.\n\n| Name | Notes |\n|---|---|'),
-      )[0],
-    ).toContain('has the method "RICE. | Name | Notes |');
+  test('without a method it is RICE, as in a CSV file', () => {
+    const { found } = lines('', '**A.** Reach: 1.');
+    expect(found[0].value).toMatchObject({ method: 'rice', reachUnit: '' });
+  });
+
+  test('the first lines can stand apart', () => {
+    const { found } = rankingsFromText(
+      '## A\n\n**Method:** RICE\n\nReach counts: users\n\n- **B.** Reach: 1.',
+    );
+    expect(found[0].value).toMatchObject({
+      method: 'rice',
+      reachUnit: 'users',
+    });
+  });
+
+  test.each([
+    ['These are first guesses.', 'These are first guesses.'],
+    ['1. **B.** Reach: 5.', '1. **B.** Reach: 5.'],
+    ['| Name | Notes |\n|---|---|', '| Name | Notes |'],
+  ])('text after the options is named, not read: %j', (note, words) => {
+    for (const head of [
+      'Method: RICE. Reach counts: users.',
+      'Method: RICE.',
+    ]) {
+      const [problem] = problems(
+        rankingsFromText(`## A\n${head}\n\n- **A.** Reach: 5.\n\n${note}`),
+      );
+      expect(problem).toContain(`This is not part of a ranking: "${words}`);
+    }
+  });
+
+  test('text without a heading is not read', () => {
     expect(rankingsFromText('Dark mode').problem).toContain(
       'No rankings were found.',
     );
   });
 });
 
-test.todo('the example in SKILL.md is ready, with no errors');
+test('the example in SKILL.md is ready, with no errors', () => {
+  const { found } = rankingsFromText(skill);
+  expect(found).toMatchObject([
+    {
+      title: 'Ideas for the library site',
+      detail: 'RICE. 3 options.',
+      status: 'Ready',
+    },
+  ]);
+  // It is written the way "Copy as Markdown" writes it, with its order.
+  expect(skill).toContain(toMarkdown(found[0].value));
+});
+
+test('what SKILL.md says about the other methods is what import reads', () => {
+  const line = (start) => skill.match(new RegExp(`\`(${start}[^\`]*)\``))[1];
+  const [wsjf, moscow] = skill.match(/`- \*\*[^`]*`/g);
+  const read = (head, point) =>
+    rankingsFromText(`## A\n\n${head}\n\n${point.slice(1, -1)}`).found[0].value;
+  const scored = read(line('Method: WSJF'), wsjf);
+  expect(scored).toMatchObject({
+    method: 'wsjf',
+    options: [{ name: 'Dark mode', value: '2', size: '3' }],
+  });
+  expect(toMarkdown(scored)).toContain(`| ${line('\\(2')} |`);
+  const grouped = read(
+    `${line('Method: MoSCoW')} ${line('Why more than 60%')}`,
+    moscow,
+  );
+  expect(grouped).toMatchObject({
+    method: 'moscow',
+    mustReason: 'The law asks for it',
+    options: [{ name: 'Dark mode', group: 'could', work: '5' }],
+  });
+  expect(toMarkdown(grouped)).toContain(line('\\| Group'));
+});
+
+test('what SKILL.md says about marks and limits is what import does', () => {
+  const [label, period] = skill.match(/(?<=`)Why: [^`]*\\[^`]*(?=`)/g);
+  const { found } = rankingsFromText(
+    `## A\nMethod: RICE.\n\n- **(no name yet).** ${label}\n- **B.** ${period}`,
+  );
+  expect(found[0].value.options).toMatchObject([
+    { name: '', why: 'The note says effort: small' },
+    { name: 'B', why: 'Asked for by Smith Inc.' },
+  ]);
+  for (const limit of [
+    TITLE_LIMIT,
+    REACH_UNIT_LIMIT,
+    MUST_REASON_LIMIT,
+    OPTION_LIMIT,
+    LIMITS.name,
+    LIMITS.why,
+  ]) {
+    expect(skill).toMatch(new RegExp(`\\b${limit}\\b`));
+  }
+  for (const status of Object.values(STATUS)) {
+    expect(skill).toMatch(new RegExp(`- ${status}( \\(|\\n)`));
+  }
+});
