@@ -49,6 +49,7 @@ function splitCsv(text, separator) {
 }
 
 const plain = (text) => text.trim().toLowerCase();
+const isText = (text) => text.trim() !== '';
 
 // Takes off the apostrophe that toCsv puts in front of a possible formula, and
 // of a reference that starts with a number.
@@ -58,7 +59,8 @@ const withoutGuard = (text, isReference) =>
 // columns: the names to look for, in any order and letter case.
 // references: the ones that toCsv was given as isReference.
 // Returns { status: 'ok', rows: [{ number, values }], unused }, where number is
-// the row as a spreadsheet counts it and unused has the names of the columns
+// the row as a spreadsheet counts it, with isTooLong if it has text past the
+// last column, such as after a comma without quotes. unused has the names of the columns
 // that were not looked for, or { status: 'missing', missing: [names] }.
 export function readTable(text, { columns, required, references = [] }) {
   const lines = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
@@ -72,6 +74,7 @@ export function readTable(text, { columns, required, references = [] }) {
     );
     return {
       rows,
+      width: header.findLastIndex((name) => name.trim() !== '') + 1,
       places: places.filter(([, place]) => place !== -1),
       unused: unused.map((name) => name.trim()),
     };
@@ -87,6 +90,7 @@ export function readTable(text, { columns, required, references = [] }) {
   const rows = best.rows
     .map((cells, index) => ({
       number: index + 2,
+      ...(cells.slice(best.width).some(isText) && { isTooLong: true }),
       values: Object.fromEntries(
         best.places.map(([name, place]) => [
           name,
@@ -140,7 +144,6 @@ export function lengthProblem(parts) {
 
 const isHeading = (line) => /^\s{0,3}#{1,6}\s/.test(line);
 const isFence = (line) => /^\s*(```|~~~)/.test(line);
-const isText = (line) => line.trim() !== '';
 
 // AI agents put the work in a code block, with other text around it.
 function insideCodeBlocks(lines) {

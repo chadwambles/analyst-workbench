@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import sample from './sample.json';
 import {
+  addImported,
   addMatrix,
   addRow,
   addSeveral,
@@ -32,6 +33,7 @@ import {
   toCopiedTable,
   toMarkdown,
   trace,
+  undoImport,
   updateMatrix,
   updateRow,
 } from './logic.js';
@@ -735,4 +737,24 @@ describe('Exports', () => {
       'Replace your 2 matrices with the one in this backup?',
     );
   });
+});
+
+test('R12. An import goes to the end, and Undo takes only that out', () => {
+  let count = 0;
+  const makeId = () => `new-${(count += 1)}`;
+  const mine = { ...READY, id: 'mine' };
+  const before = { matrices: [mine], selectedId: 'mine' };
+  const after = addImported(before, [READY, make()], makeId, 'now');
+  expect(after.matrices[0]).toBe(mine);
+  expect(isSavedWork(after)).toBe(true);
+  const ids = after.matrices.slice(1).map(({ id }) => id);
+  expect(after.selectedId).toBe(ids[0]);
+  expect(undoImport(after, before, ids)).toEqual(before);
+  const newer = addMatrix(after, createMatrix('newer', 'now'));
+  expect(undoImport(newer, before, ids)).toEqual({
+    matrices: [newer.matrices[0], mine],
+    selectedId: 'newer',
+  });
+  const first = addImported(EMPTY, [READY], makeId, 'now');
+  expect(undoImport(first, EMPTY, [first.selectedId])).toEqual(EMPTY);
 });

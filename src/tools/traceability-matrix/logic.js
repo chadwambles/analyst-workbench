@@ -552,7 +552,8 @@ export function countLabels(matrix) {
   ];
 }
 
-const NO_TEXT = '(no text yet)';
+// What Markdown says for a row without text. Import reads it as empty.
+export const NO_TEXT = '(no text yet)';
 
 // What the last part of each kind of row is called in Markdown.
 export const LABELS = {
@@ -672,13 +673,64 @@ export function restoreQuestion(here, inBackup) {
   return `Replace ${mine} with ${theirs} in this backup?`;
 }
 
-// R2. makeId gives a new id each time it is called.
-export const copyMatrix = (matrix, makeId, now) => ({
+// makeId gives a new id each time it is called.
+const withNewIds = (matrix, makeId, now) => ({
   ...changeRows(matrix, (row) => ({ ...row, id: makeId() })),
   id: makeId(),
-  title: cutTitle(`Copy of ${matrix.title}`),
   updatedAt: now,
 });
+
+// R2.
+export const copyMatrix = (matrix, makeId, now) => ({
+  ...withNewIds(matrix, makeId, now),
+  title: cutTitle(`Copy of ${matrix.title}`),
+});
+
+// R12. rows: [{ kind, reference, text, extra }]. One without a reference gets
+// the first number that no other row has. Links don't count, because in a file
+// without references they can only mean the place in the list. addImported
+// gives everything its real id.
+export function importedMatrix(title, rows) {
+  const used = new Set(rows.map(({ reference }) => plain(reference)));
+  const firstUnused = (letter) => {
+    let number = 1;
+    while (used.has(plain(`${letter}${number}`))) number += 1;
+    used.add(plain(`${letter}${number}`));
+    return `${letter}${number}`;
+  };
+  return rows.reduce(
+    (matrix, { kind, reference, text, extra }, index) =>
+      changeList(matrix, kind, (before) => [
+        ...before,
+        newRow(
+          kind,
+          `row-${index}`,
+          reference || firstUnused(KINDS[kind].letter),
+          text,
+          extra,
+        ),
+      ]),
+    { ...createMatrix('', ''), title: title || UNTITLED },
+  );
+}
+
+// R12. At the end, in the order of the file. The first one opens.
+export function addImported(data, imported, makeId, now) {
+  const matrices = imported.map((matrix) => withNewIds(matrix, makeId, now));
+  return {
+    matrices: [...data.matrices, ...matrices],
+    selectedId: matrices[0].id,
+  };
+}
+
+// Takes an import back out. before is the work from before it, and ids are the
+// matrices it added.
+export function undoImport(data, before, ids) {
+  const matrices = data.matrices.filter(({ id }) => !ids.includes(id));
+  if (!ids.includes(data.selectedId)) return { ...data, matrices };
+  const last = matrices.find(({ id }) => id === before.selectedId);
+  return { matrices, selectedId: (last ?? matrices[0])?.id ?? null };
+}
 
 // The next matrix down is selected, or the one above if it was the last.
 export function deleteMatrix(data, id) {

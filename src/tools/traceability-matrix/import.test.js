@@ -1,24 +1,317 @@
-import { expect, test } from 'vitest';
-import { readRows, REQUIRED } from './import.js';
-import { CSV_COLUMNS } from './logic.js';
+import { describe, expect, test } from 'vitest';
+import { toCsv } from '../../lib/export.js';
+import { matricesFromCsv, matricesFromText, readRows } from './import.js';
+import {
+  allRows,
+  CSV_COLUMNS,
+  csvRows,
+  importedMatrix,
+  readLinks,
+  toMarkdown,
+  trace,
+} from './logic.js';
+import sample from './sample.json';
 
 const HEADER = CSV_COLUMNS.map(({ label }) => label).join(',');
 
-test('reads a file with the columns from "Download CSV"', () => {
-  const { rows } = readRows(`${HEADER}\nsome text\n`);
-  expect(rows).toHaveLength(1);
+// What a matrix says, without its ids.
+const words = (matrix) => [
+  matrix.title,
+  ...allRows(matrix).map(({ kind, row }) => [
+    kind,
+    row.reference,
+    row.text,
+    row.links ?? row.leftOut,
+  ]),
+];
+const wordsOf = ({ found }) =>
+  found.map(({ value, problem }) => problem ?? words(value));
+const row = (kind, reference, text, extra = '') => ({
+  kind,
+  reference,
+  text,
+  extra,
+});
+const ODD = [
+  'a, "b"',
+  '=1+1',
+  "'=1",
+  '+3',
+  '-5',
+  "'quoted",
+  'one\ntwo',
+  'ends with.',
+  'and so on...',
+  'Really?',
+  '*star* _line_ [x] `y` <z> \\ | end\\',
+  'Search for: a class. For: R1 Checks: S1 Left out because: no',
+  'Left out because: this',
+  '(no text yet)',
+  '- dash',
+  '1. one',
+  '# hash',
+  '**Story S9.** text',
+];
+
+describe('A CSV file', () => {
+  test('from this tool comes back with nothing lost', () => {
+    const references = [
+      '1.1',
+      '1.10',
+      "'1.10",
+      '=x',
+      '-1',
+      'REQ 1.',
+      'a*b',
+      '"q',
+      'REQ  1',
+      'REQ 1',
+    ];
+    const odd = importedMatrix('=Odd, "title"', [
+      ...references.map((name) => row('requirement', name, 'x')),
+      ...ODD.map((text) => row('requirement', '', text, text)),
+      ...ODD.map((text) => row('story', '', text, '1.10,\n1.1; =x, REQ  1')),
+      row('test', '', '', '1.10'),
+    ]);
+    const twin = importedMatrix('Same', [row('requirement', 'R1', 'same')]);
+    const empty = importedMatrix('Empty', []);
+    const matrices = [odd, twin, twin, empty, empty, ...sample.matrices];
+    const csv = toCsv(CSV_COLUMNS, csvRows({ matrices }));
+    const read = matricesFromCsv(csv);
+    expect(wordsOf(read)).toEqual(matrices.map(words));
+    expect(read.unused).toEqual([]);
+  });
+
+  test('columns in any order, without references or numbers', () => {
+    const read = matricesFromCsv(
+      'TEXT;Links to;kind;Matrix;owner\nBook;;Requirement;Gym;Ana\nCancel;;REQUIREMENT;Gym;\nClass;R2;story;Gym;\nx;;test;Shop;\n',
+    );
+    expect(wordsOf(read)).toEqual([
+      [
+        'Gym',
+        ['requirement', 'R1', 'Book', ''],
+        ['requirement', 'R2', 'Cancel', ''],
+        ['story', 'S1', 'Class', 'R2'],
+      ],
+      ['Shop', ['test', 'T1', 'x', '']],
+    ]);
+    expect(read.unused).toEqual(['owner']);
+    expect(read.found[0]).toMatchObject({
+      detail: '2 requirements, 1 story, 0 tests.',
+      status: 'Requirement not covered',
+      ready: false,
+    });
+  });
+
+  test('a row without a reference gets the first number not in the file', () => {
+    const read = matricesFromCsv(
+      `matrix,kind,reference,text\nA,requirement,,x\nA,requirement,r1,x\nA,story,R2,x\nA,requirement,,x\n`,
+    );
+    expect(
+      wordsOf(read)[0]
+        .slice(1)
+        .map(([, name]) => name),
+    ).toEqual(['R3', 'r1', 'R4', 'R2']);
+  });
+
+  test.each([
+    [
+      'epic,E1,x,,,',
+      'Row 2 has the kind "epic". It can be "requirement", "story" or "test".',
+    ],
+    [',R1,x,,,', 'Row 2 has no kind.'],
+    [
+      'story,"S1, S2",x,,,',
+      'The reference "S1, S2" has a comma or semicolon in it.',
+    ],
+    [
+      'requirement,R1,x,S1,,',
+      'Row 2 is a requirement with links. Only stories and tests have them.',
+    ],
+    [
+      'test,T1,x,,Later,',
+      'Row 2 is a test with a reason in "left out because". Only requirements have one.',
+    ],
+    [
+      `story,S1,${'x'.repeat(241)},,,`,
+      'The text of S1 is 241 characters. The most is 240.',
+    ],
+    [
+      `story,S1,x,${'R'.repeat(241)},,`,
+      'The list of links of S1 is 241 characters. The most is 240.',
+    ],
+    [
+      `requirement,R1,x,,${'y'.repeat(241)},`,
+      'The "left out because" text of R1 is 241 characters. The most is 240.',
+    ],
+    [
+      `story,${'S'.repeat(21)},x,,,`,
+      `The reference "${'S'.repeat(21)}" is 21 characters. The most is 20.`,
+    ],
+    ['story,S1,x,,,\nBad,test,s1,y,,,', 's1 is used twice.'],
+  ])('leaves out the whole matrix: %s', (line, problem) => {
+    const { found } = matricesFromCsv(
+      `${HEADER.replace(',matrix number', '')}\nBad,${line}\nGood,story,S1,x,,,\n`,
+    );
+    expect(found).toHaveLength(2);
+    expect(found[0]).toEqual({ title: 'Bad', problem });
+    expect(found[1].value).toBeTruthy();
+  });
+
+  test('says where a row without a reference is, and names an empty title', () => {
+    const { found } = matricesFromCsv(
+      `matrix,kind,text\nA,story,x\nA,story,${'x'.repeat(241)}\n,epic,x\n`,
+    );
+    expect(found).toMatchObject([
+      { problem: 'The text in row 3 is 241 characters. The most is 240.' },
+      { title: 'Untitled matrix' },
+    ]);
+  });
+
+  test('text after a comma without quotes is not dropped in silence', () => {
+    const { found } = matricesFromCsv(
+      'matrix,kind,text\nGym,requirement,Book online, then pay\n',
+    );
+    expect(found[0].problem).toBe(
+      'Row 2 has text after its last column. Put quotes around a text with a comma in it.',
+    );
+  });
+
+  test('a title that is too long, or a number used for two titles', () => {
+    const { found } = matricesFromCsv(
+      `matrix,kind,text,matrix number\n${'x'.repeat(81)},story,a,1\nOne,story,a,2\nTwo,story,b,2\n`,
+    );
+    expect(found.map(({ problem }) => problem)).toEqual([
+      'The title is 81 characters. The most is 80.',
+      'Rows 3 and 4 have the same matrix number, but "matrix" is different.',
+    ]);
+  });
+
+  test('says why a file cannot be used', () => {
+    expect(readRows('matrix,text\na,b\n').problem).toBe(
+      'The file has no "kind" column. Nothing was added.',
+    );
+    expect(readRows(HEADER).problem).toContain('no matrices');
+  });
 });
 
-test('says why a file cannot be used', () => {
-  expect(REQUIRED).toContain('matrix');
-  expect(
-    readRows(
-      'kind,reference,text,links to,left out because,gap,matrix number\nx\n',
-    ).problem,
-  ).toContain('"matrix"');
-  expect(readRows(HEADER).problem).toContain('no matrices');
+describe('Pasted text', () => {
+  test('from "Copy as Markdown" comes back', () => {
+    const references = [
+      '1.1',
+      '1.10',
+      'REQ 1.',
+      'a*b',
+      '**',
+      '1.',
+      'A.',
+      '\\',
+      'For:',
+    ];
+    const flat = ODD.map((text) => text.replace('\n', ' '));
+    const odd = importedMatrix('*Odd* title.', [
+      ...references.map((name) => row('requirement', name, 'x')),
+      ...flat.map((text) => row('requirement', '', text, text)),
+      ...flat.map((text) => row('story', '', text, 'a*b, 1., For:')),
+      row('story', '', '', '1.10'),
+      row('test', '', '', ''),
+      row('test', '', 'x', ''),
+    ]);
+    const matrices = [odd, importedMatrix('Empty', []), ...sample.matrices];
+    const text = matrices.map(toMarkdown).join('\n');
+    const read = matricesFromText(text);
+    // Links are written the same way, however they were typed.
+    const tidy = matrices.map((matrix) => ({
+      ...matrix,
+      ...Object.fromEntries(
+        ['stories', 'tests'].map((list) => [
+          list,
+          matrix[list].map((one) => ({
+            ...one,
+            links: readLinks(one.links).join(', '),
+          })),
+        ]),
+      ),
+    }));
+    expect(wordsOf(read)).toEqual(tidy.map(words));
+    const gaps = (matrix) => trace(matrix).table.map((line) => line.gaps);
+    expect(read.found.map(({ value }) => gaps(value))).toEqual(
+      matrices.map(gaps),
+    );
+    expect(read.leftOut).toBe(false);
+  });
+
+  test('the ways an agent may write it', () => {
+    const read = matricesFromText(`Here it is:
+
+\`\`\`markdown
+# Gym
+* **Test T1:** Books once. Checks: S1.
+- **Requirement R1**: Book online
+  from home. **Left out because:** Later.
+- Story S1. Book a class For: R1, R2.
+- **Story.** Cancel
+| Requirement | Stories |
+|---|---|
+| R1 | S1 |
+\`\`\`
+Please confirm the links.`);
+    expect(wordsOf(read)).toEqual([
+      [
+        'Gym',
+        ['requirement', 'R1', 'Book online from home', 'Later'],
+        ['story', 'S1', 'Book a class', 'R1, R2'],
+        ['story', 'S2', 'Cancel', ''],
+        ['test', 'T1', 'Books once', 'S1'],
+      ],
+    ]);
+    expect(read.leftOut).toBe(true);
+  });
+
+  test.each([
+    [
+      '- Just a line',
+      'This is not a requirement, story or test in the right form: "Just a line"',
+    ],
+    ['Some words', 'This is not part of a matrix: "Some words"'],
+    [
+      '- **Requirement R1.** x. For: R2',
+      '"For:" can\'t be used for a requirement: "**Requirement R1.** x. For: R2"',
+    ],
+    [
+      '- **Test T1.** x. For: R2',
+      '"For:" can\'t be used for a test: "**Test T1.** x. For: R2"',
+    ],
+    ['- **Story S1.** x\n- **Test S1.** x', 'S1 is used twice.'],
+    [
+      '- **Story S1.** x. For: R1. For: R2',
+      '"For:" is there more than once. Put a backslash before the colon of one that is part of the text: "**Story S1.** x. For: R1. For: R2"',
+    ],
+    [
+      '- **Story S1: Book** For: R1',
+      'This is not a requirement, story or test in the right form: "**Story S1: Book** For: R1"',
+    ],
+  ])('leaves out the whole matrix: %s', (line, problem) => {
+    expect(matricesFromText(`## Bad\n${line}\n`).found).toEqual([
+      { title: 'Bad', problem },
+    ]);
+  });
+
+  test('labels are read in any letter case, and a long list of links fits', () => {
+    const links = Array.from({ length: 60 }, (_, index) => `R${index + 10}`);
+    const [{ value }] = matricesFromText(
+      `## A\n- **Requirement R1.** Search for: a book. left out Because: Later.\n- **Story S1.** x. FOR: ${links.join(', ')}\n`,
+    ).found;
+    expect(words(value)).toEqual([
+      'A',
+      ['requirement', 'R1', 'Search for: a book', 'Later'],
+      ['story', 'S1', 'x', links.join(',')],
+    ]);
+  });
+
+  test('says when there is nothing in it', () => {
+    expect(matricesFromText('words').problem).toContain('No matrices');
+  });
 });
 
-test.todo('a CSV from this tool comes back with nothing lost');
-test.todo('copied Markdown comes back');
-test.todo('the example in SKILL.md is ready, with no errors');
+test.todo('the example in SKILL.md names its gaps, with no errors');

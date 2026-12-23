@@ -4,6 +4,7 @@ import Callout from '../../components/Callout.jsx';
 import CountBar from '../../components/CountBar.jsx';
 import EmptyState from '../../components/EmptyState.jsx';
 import FileButton from '../../components/FileButton.jsx';
+import ImportPanel from '../../components/ImportPanel.jsx';
 import ItemList from '../../components/ItemList.jsx';
 import Notice from '../../components/Notice.jsx';
 import Panel from '../../components/Panel.jsx';
@@ -15,8 +16,10 @@ import { copyText, downloadFile, toCsv } from '../../lib/export.js';
 import { newId } from '../../lib/ids.js';
 import { useEditorScreen } from '../../lib/useEditorScreen.js';
 import { useSavedWork } from '../../lib/useSavedWork.js';
+import { matricesFromCsv, matricesFromText } from './import.js';
 import styles from './index.module.css';
 import {
+  addImported,
   addMatrix,
   addRow,
   addSeveral,
@@ -48,6 +51,7 @@ import {
   toCopiedTable,
   toMarkdown,
   trace,
+  undoImport,
   UNTITLED,
   updateMatrix,
   updateRow,
@@ -74,10 +78,13 @@ export default function TraceabilityMatrix({ saveAs = TOOL_ID, samples }) {
   // The row just added, so its text is ready to type in.
   const [newRowId, setNewRowId] = useState(null);
 
-  // The last delete or paste, while it can be undone:
-  // { id, message, matrixId, held, addedIds, before }. held is a deleted row,
+  // Whether the import panel is where the editor goes.
+  const [importing, setImporting] = useState(false);
+
+  // The last delete, paste or import, while it can be undone:
+  // { id, message, matrixId, held, addedIds, before, importedIds }. held is a deleted row,
   // as { kind, row, index }. before is the work from before a matrix was
-  // deleted.
+  // deleted, or before an import.
   const [undoable, setUndoable] = useState(null);
   const editorRef = useRef(null);
   // What just happened, with nothing to undo: { id, message }.
@@ -101,8 +108,9 @@ export default function TraceabilityMatrix({ saveAs = TOOL_ID, samples }) {
   // may still have a deleted matrix.
   const canUndo =
     undoable &&
-    data.matrices.some(({ id }) => id === undoable.matrixId) ===
-      !undoable.before;
+    (undoable.importedIds ||
+      data.matrices.some(({ id }) => id === undoable.matrixId) ===
+        !undoable.before);
 
   // The deleted row of this matrix that can still come back.
   const held =
@@ -113,6 +121,7 @@ export default function TraceabilityMatrix({ saveAs = TOOL_ID, samples }) {
   function clearFocusTargets() {
     setCreatedId(null);
     setNewRowId(null);
+    setImporting(false);
   }
 
   function handleNew() {
@@ -131,9 +140,12 @@ export default function TraceabilityMatrix({ saveAs = TOOL_ID, samples }) {
 
   function editMatrix(change) {
     work.update((current) => updateMatrix(current, matrix.id, change, now()));
-    // Taking a paste back would now lose what was just typed.
-    const ids = undoable?.addedIds ?? [];
-    const typed = (item) => JSON.stringify(pickRows(item, ids));
+    // Taking a paste or an import back would now lose what was just typed.
+    const { addedIds = [], importedIds = [] } = undoable ?? {};
+    const typed = (item) =>
+      JSON.stringify(
+        importedIds.includes(matrix.id) ? item : pickRows(item, addedIds),
+      );
     if (typed(change(matrix)) !== typed(matrix)) setUndoable(null);
   }
 
@@ -228,15 +240,53 @@ export default function TraceabilityMatrix({ saveAs = TOOL_ID, samples }) {
     work.update(() => samples);
   }
 
-  // Undo of a paste would now take away what the other tab saved. Undo of a
+  function handleImport() {
+    clearFocusTargets();
+    setImporting(true);
+    openEditor();
+  }
+
+  function handleCancelImport() {
+    setImporting(false);
+    closeEditor();
+  }
+
+  function handleAddImported(matrices) {
+    const before = data;
+    const after = addImported(before, matrices, newId, now());
+    work.update(() => after);
+    clearFocusTargets();
+    openEditor();
+    setUndoable({
+      id: newId(),
+      message:
+        matrices.length === 1
+          ? 'Added 1 matrix.'
+          : `Added ${matrices.length} matrices.`,
+      before,
+      importedIds: after.matrices
+        .slice(before.matrices.length)
+        .map(({ id }) => id),
+    });
+  }
+
+  // Undo of a paste or an import would now take away what the other tab saved. Undo of a
   // delete only ever adds, so it can stay.
   function handleLoadSaved() {
     work.loadSaved();
-    setUndoable((toast) => (toast?.addedIds ? null : toast));
+    setUndoable((toast) =>
+      toast?.addedIds || toast?.importedIds ? null : toast,
+    );
   }
 
   function handleUndo() {
-    const { matrixId, held: deleted, addedIds, before } = undoable;
+    const { matrixId, held: deleted, addedIds, before, importedIds } = undoable;
+    if (importedIds) {
+      work.update((current) => undoImport(current, before, importedIds));
+      clearFocusTargets();
+      setUndoable(null);
+      return closeEditor();
+    }
     work.update((current) =>
       before
         ? restoreMatrix(current, before, matrixId)
@@ -362,6 +412,25 @@ export default function TraceabilityMatrix({ saveAs = TOOL_ID, samples }) {
     </FileButton>
   );
 
+  const importButton = (
+    <Button variant="quiet" onClick={handleImport}>
+      Import matrices
+    </Button>
+  );
+
+  // The back button on a phone closes the editor, and this with it.
+  const importPanel = importing && editorOpen && (
+    <ImportPanel
+      item="matrix"
+      items="matrices"
+      pasteHint='Matrices in the "Copy as Markdown" layout. Each one starts with a heading, then a line for each requirement, story and test.'
+      readFile={matricesFromCsv}
+      readText={matricesFromText}
+      onAdd={handleAddImported}
+      onCancel={handleCancelImport}
+    />
+  );
+
   if (!matrix) {
     return (
       <>
@@ -369,18 +438,21 @@ export default function TraceabilityMatrix({ saveAs = TOOL_ID, samples }) {
           title={TOOL_NAME}
           notice={notice}
           editor={
-            <EmptyState
-              heading="Show that everything asked for is built and tested"
-              text="List your requirements, stories and tests, and link them. See what is missing, and what nobody asked for."
-            >
-              <Button onClick={handleNew}>Start your first matrix</Button>
-              {samples && (
-                <Button variant="quiet" onClick={handleBringBack}>
-                  Bring back the sample matrices
-                </Button>
-              )}
-              {restoreButton}
-            </EmptyState>
+            importPanel || (
+              <EmptyState
+                heading="Show that everything asked for is built and tested"
+                text="List your requirements, stories and tests, and link them. See what is missing, and what nobody asked for."
+              >
+                <Button onClick={handleNew}>Start your first matrix</Button>
+                {samples && (
+                  <Button variant="quiet" onClick={handleBringBack}>
+                    Bring back the sample matrices
+                  </Button>
+                )}
+                {importButton}
+                {restoreButton}
+              </EmptyState>
+            )
           }
         />
         {toast}
@@ -418,6 +490,7 @@ export default function TraceabilityMatrix({ saveAs = TOOL_ID, samples }) {
             onNew={handleNew}
             footer={
               <div className={styles.actions}>
+                {importButton}
                 <Button
                   variant="quiet"
                   onClick={() =>
@@ -436,91 +509,99 @@ export default function TraceabilityMatrix({ saveAs = TOOL_ID, samples }) {
           />
         }
         editor={
-          <Panel footer={<CountBar counts={countLabels(matrix)} />}>
-            <div ref={editorRef} className={styles.editor}>
-              <Fragment key={matrix.id}>
-                <div className={styles.top}>
-                  <div className={styles.title}>
-                    <TitleField
-                      label="Matrix title"
-                      autoFocus={matrix.id === createdId}
-                      limit={TITLE_LIMIT}
-                      title={matrix.title}
-                      renamed={matrix.title !== UNTITLED}
-                      onRename={(title) =>
-                        editMatrix((item) => renameMatrix(item, title))
-                      }
+          importPanel || (
+            <Panel footer={<CountBar counts={countLabels(matrix)} />}>
+              <div ref={editorRef} className={styles.editor}>
+                <Fragment key={matrix.id}>
+                  <div className={styles.top}>
+                    <div className={styles.title}>
+                      <TitleField
+                        label="Matrix title"
+                        autoFocus={matrix.id === createdId}
+                        limit={TITLE_LIMIT}
+                        title={matrix.title}
+                        renamed={matrix.title !== UNTITLED}
+                        onRename={(title) =>
+                          editMatrix((item) => renameMatrix(item, title))
+                        }
+                      />
+                    </div>
+                    <div className={styles.actions}>
+                      <Button
+                        variant="quiet"
+                        onClick={() => handleCopy(toMarkdown(matrix), 'matrix')}
+                      >
+                        Copy as Markdown
+                      </Button>
+                      <Button
+                        variant="quiet"
+                        onClick={() =>
+                          handleDownload(
+                            'traceability-matrix.csv',
+                            toCsv(CSV_COLUMNS, csvRows(data)),
+                            'text/csv;charset=utf-8',
+                          )
+                        }
+                      >
+                        Download CSV
+                      </Button>
+                    </div>
+                  </div>
+                  {Object.entries(KINDS).map(([kind, { list }]) => (
+                    <RowList
+                      key={kind}
+                      kind={kind}
+                      rows={matrix[list]}
+                      newId={newRowId}
+                      pasted={pasted[`${matrix.id} ${kind}`]}
+                      onPaste={(text) => {
+                        // Undo of an import would take the text with it.
+                        if (undoable?.importedIds?.includes(matrix.id)) {
+                          setUndoable(null);
+                        }
+                        setPasted((all) => ({
+                          ...all,
+                          [`${matrix.id} ${kind}`]: text,
+                        }));
+                      }}
+                      onAdd={() => handleAddRow(kind)}
+                      onAddSeveral={(text) => handleAddSeveral(kind, text)}
+                      onChange={handleRowChange}
+                      onDelete={(id) => handleDeleteRow(kind, id)}
                     />
-                  </div>
-                  <div className={styles.actions}>
-                    <Button
-                      variant="quiet"
-                      onClick={() => handleCopy(toMarkdown(matrix), 'matrix')}
-                    >
-                      Copy as Markdown
-                    </Button>
-                    <Button
-                      variant="quiet"
-                      onClick={() =>
-                        handleDownload(
-                          'traceability-matrix.csv',
-                          toCsv(CSV_COLUMNS, csvRows(data)),
-                          'text/csv;charset=utf-8',
-                        )
-                      }
-                    >
-                      Download CSV
-                    </Button>
-                  </div>
+                  ))}
+                  {table.length > 0 && (
+                    <MatrixTable table={table}>
+                      <Button
+                        variant="quiet"
+                        onClick={() =>
+                          handleCopy(toCopiedTable(matrix), 'table')
+                        }
+                      >
+                        Copy table
+                      </Button>
+                    </MatrixTable>
+                  )}
+                  {next && (
+                    <Callout
+                      label="What is missing"
+                      message={next.message}
+                      action={next.action}
+                      onAction={() => handleNextStep(next)}
+                    />
+                  )}
+                </Fragment>
+                <div className={styles.actions}>
+                  <Button variant="quiet" onClick={handleDuplicate}>
+                    Duplicate matrix
+                  </Button>
+                  <Button variant="quiet" onClick={handleDeleteMatrix}>
+                    Delete matrix
+                  </Button>
                 </div>
-                {Object.entries(KINDS).map(([kind, { list }]) => (
-                  <RowList
-                    key={kind}
-                    kind={kind}
-                    rows={matrix[list]}
-                    newId={newRowId}
-                    pasted={pasted[`${matrix.id} ${kind}`]}
-                    onPaste={(text) =>
-                      setPasted((all) => ({
-                        ...all,
-                        [`${matrix.id} ${kind}`]: text,
-                      }))
-                    }
-                    onAdd={() => handleAddRow(kind)}
-                    onAddSeveral={(text) => handleAddSeveral(kind, text)}
-                    onChange={handleRowChange}
-                    onDelete={(id) => handleDeleteRow(kind, id)}
-                  />
-                ))}
-                {table.length > 0 && (
-                  <MatrixTable table={table}>
-                    <Button
-                      variant="quiet"
-                      onClick={() => handleCopy(toCopiedTable(matrix), 'table')}
-                    >
-                      Copy table
-                    </Button>
-                  </MatrixTable>
-                )}
-                {next && (
-                  <Callout
-                    label="What is missing"
-                    message={next.message}
-                    action={next.action}
-                    onAction={() => handleNextStep(next)}
-                  />
-                )}
-              </Fragment>
-              <div className={styles.actions}>
-                <Button variant="quiet" onClick={handleDuplicate}>
-                  Duplicate matrix
-                </Button>
-                <Button variant="quiet" onClick={handleDeleteMatrix}>
-                  Delete matrix
-                </Button>
               </div>
-            </div>
-          </Panel>
+            </Panel>
+          )
         }
       />
       {toast}

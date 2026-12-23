@@ -96,6 +96,18 @@ describe('readTable', () => {
     expect(rows.map(({ number }) => number)).toEqual([2, 5]);
   });
 
+  test('marks a row with text past the last column', () => {
+    const { rows } = readTable('story,given,\na,b\na,b,,\na,b, c\n', {
+      columns: ['story', 'given'],
+      required: [],
+    });
+    expect(rows.map(({ isTooLong }) => isTooLong)).toEqual([
+      undefined,
+      undefined,
+      true,
+    ]);
+  });
+
   test('names the columns that are missing', () => {
     expect(read('pot,note\n1,2')).toEqual({
       status: 'missing',

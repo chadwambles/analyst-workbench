@@ -976,38 +976,301 @@ test('AC-41: a file that is not a backup changes nothing', async ({ page }) => {
   }
 });
 
-// Given a CSV downloaded from this tool, when I import it into an empty tool, then every matrix, row and link matches the original, including commas, quotes, line breaks, text that starts with "=", and two matrices with the same words.
-test.fixme('AC-42: to write', async () => {});
+const importPanel = (page) =>
+  page.getByRole('region', { name: 'Import matrices' });
+const canAdd = (page) => page.getByRole('list', { name: 'Can be added' });
+const cannotAdd = (page) => page.getByRole('list', { name: 'Cannot be added' });
+const startButton = (page) =>
+  page.getByRole('button', { name: 'Start your first matrix' });
 
-// Given text made by "Copy as Markdown", when I paste it into Import, then the preview shows that matrix with its rows, and adding it gives the same gaps.
-test.fixme('AC-43: to write', async () => {});
+async function openImport(page) {
+  if (isPhone(page) && !(await list(page).isVisible())) await showList(page);
+  await press(page, 'Import matrices');
+  await expect(importPanel(page)).toBeFocused();
+}
 
-// Given a matrix with a row with no text, a requirement left out for a reason, and links typed on separate lines, when I copy it as Markdown and import it, then its rows, links and gaps are the same.
-test.fixme('AC-44: to write', async () => {});
+async function chooseCsv(page, content) {
+  const [chooser] = await Promise.all([
+    page.waitForEvent('filechooser'),
+    press(page, 'Choose a CSV file'),
+  ]);
+  await chooser.setFiles({
+    name: 'matrix.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from(content),
+  });
+}
 
-// Given a story whose text contains "For:", when I copy it as Markdown and import it, then the text comes back unchanged.
-test.fixme('AC-45: to write', async () => {});
+async function pasteText(page, text) {
+  await page.getByRole('textbox', { name: 'Or paste text' }).fill(text);
+  await press(page, 'Preview the text');
+}
 
-// Given I have two matrices, when I import three more, then I have five and the first two are unchanged.
-test.fixme('AC-46: to write', async () => {});
+const THREE =
+  'matrix,kind,text\nOne,requirement,a\nTwo,story,b\nThree,test,c\n';
 
-// Given the preview is open, when I cancel, then nothing is added.
-test.fixme('AC-47: to write', async () => {});
+// The saved work, without what an import makes new.
+const savedMatrices = async (page) =>
+  JSON.parse(await savedText(page)).matrices.map((matrix) => {
+    const clean = (rows) => rows.map((row) => ({ ...row, id: 0 }));
+    return {
+      ...matrix,
+      id: 0,
+      updatedAt: 0,
+      requirements: clean(matrix.requirements),
+      stories: clean(matrix.stories),
+      tests: clean(matrix.tests),
+    };
+  });
 
-// Given a CSV with no "kind" column, when I choose it, then nothing is added and the message names the missing column.
-test.fixme('AC-48: to write', async () => {});
+test('AC-39, AC-42: an exported CSV comes back with nothing lost', async ({
+  page,
+}) => {
+  await titleField(page).fill('Twin');
+  await add(page, 'requirement', '=1+1, "quoted"');
+  await add(page, 'requirement', 'LINES', 'Later, "maybe"');
+  await changeReference(page, 'requirement 1', '1.1');
+  await changeReference(page, 'requirement 2', '1.10');
+  await add(page, 'story', 'one', '1.10; 1.1');
+  await press(page, 'Duplicate matrix');
+  await titleField(page).fill('Twin');
+  await titleField(page).press('Enter');
+  await newMatrix(page, 'No rows');
+  await showList(page);
+  const backup = await download(page, 'Download backup');
+  // Fields hold one line, so a line break comes in with a backup.
+  await restoreFile(page, backup.text.replaceAll('LINES', 'one\\ntwo'));
+  await press(page, 'Replace my matrices');
+  await expectSaved(page, 'one\\ntwo');
+  const before = await savedMatrices(page);
+  expect(before).toHaveLength(3);
+  if (isPhone(page)) await list(page).getByRole('button').first().click();
+  const { text } = await download(page, 'Download CSV');
 
-// Given a file with one good matrix and one that uses R1 twice, then the preview offers the good one and says why the other cannot be imported.
-test.fixme('AC-49: to write', async () => {});
+  await showList(page);
+  await restoreFile(page, '{"matrices":[],"selectedId":null}');
+  await press(page, 'Replace my matrices');
+  await press(page, 'Import matrices');
+  await chooseCsv(page, text);
+  await press(page, 'Add 3 matrices');
+  await expect(titleField(page)).toHaveValue('No rows');
+  await expect.poll(() => savedMatrices(page)).toEqual(before);
+});
 
-// Given a file with one good matrix and one with a title of 81 characters, then the preview offers the good one and says why the other cannot be imported.
-test.fixme('AC-50: to write', async () => {});
+test('AC-43, AC-44, AC-45: copied Markdown can be pasted in', async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  const text = 'Search. For: R9 and Checks: S1.';
+  await titleField(page).fill('Release 1');
+  await add(page, 'requirement', 'Book online');
+  await add(page, 'requirement', 'Invite a friend', 'Left out because: later.');
+  await add(page, 'story', text, 'R1');
+  await cell(page, 'For requirement, story 1').fill('R1\nR2');
+  await add(page, 'story', '', 'R1');
+  const before = await rowsOf(page);
+  const copy = await copied(page, 'Copy as Markdown');
+  await press(page, 'Delete matrix');
+  await press(page, 'Import matrices');
+  await pasteText(page, copy);
+  await expect(canAdd(page).getByRole('listitem')).toHaveText([
+    'Release 12 requirements, 2 stories, 0 tests. Finish the rows',
+  ]);
+  await press(page, 'Add 1 matrix');
+  await expect(titleField(page)).toHaveValue('Release 1');
+  expect(await rowsOf(page)).toEqual(before);
+  expect(await values(page, 'Stories', 'Story')).toEqual([text, '']);
+  expect(await values(page, 'Stories', 'For requirement')).toEqual([
+    'R1, R2',
+    'R1',
+  ]);
+  await expect(cell(page, 'Left out because, requirement 2')).toHaveValue(
+    'Left out because: later.',
+  );
+});
 
-// Given a CSV saved by Excel, with columns in a different order and no references, then it imports correctly and every row gets a reference.
-test.fixme('AC-51: to write', async () => {});
+test('AC-46, AC-52: an import adds to the end, and Undo takes it all back', async ({
+  page,
+}) => {
+  await titleField(page).fill('Mine');
+  await newMatrix(page, 'Mine too');
+  await expectSaved(page, 'Mine too');
+  const before = await savedMatrices(page);
+  await openImport(page);
+  await chooseCsv(page, THREE);
+  await press(page, 'Add 3 matrices');
+  await expect(status(page)).toContainText('Added 3 matrices.');
+  await expect(titleField(page)).toHaveValue('One');
+  await showList(page);
+  expect(await titles(page)).toEqual([
+    'Mine too',
+    'Mine',
+    'One',
+    'Two',
+    'Three',
+  ]);
+  await expectSaved(page, 'Three');
+  expect((await savedMatrices(page)).slice(0, 2)).toEqual(before);
+  await undo(page).click();
+  await expect.poll(() => titles(page)).toEqual(['Mine too', 'Mine']);
+  await expect.poll(() => savedMatrices(page)).toEqual(before);
+});
 
-// Given I have just imported three matrices, when I choose Undo within 8 seconds, then all three are removed and nothing else changes.
-test.fixme('AC-52: to write', async () => {});
+test('AC-47: cancelling adds nothing', async ({ page }) => {
+  await titleField(page).fill('Mine');
+  await openImport(page);
+  await chooseCsv(page, THREE);
+  await expect(canAdd(page).getByRole('listitem')).toHaveCount(3);
+  await press(page, 'Cancel');
+  await expect(importPanel(page)).toHaveCount(0);
+  await expect(list(page)).toBeVisible();
+  expect(await titles(page)).toEqual(['Mine']);
+  await expectSaved(page, 'Mine');
+  expect(await savedText(page)).not.toContain('Three');
+});
+
+test('AC-48: a file that cannot be used says why and adds nothing', async ({
+  page,
+}) => {
+  await titleField(page).fill('Mine');
+  await openImport(page);
+  await chooseCsv(page, 'matrix,text\nOne,a\n');
+  await expect(alert(page)).toHaveText(
+    'The file has no "kind" column. Nothing was added.',
+  );
+  await chooseCsv(page, 'story,kind,given\nOne,allow,a\n');
+  await expect(alert(page)).toContainText('no "matrix" or "text" column');
+  await chooseCsv(page, 'x'.repeat(1024 * 1024 + 1));
+  await expect(alert(page)).toContainText('over 1 MB');
+  await pasteText(page, 'just some words');
+  await expect(alert(page)).toContainText('No matrices were found.');
+  await press(page, 'Cancel');
+  expect(await titles(page)).toEqual(['Mine']);
+});
+
+test('AC-49, AC-50: one with a problem is named, and the good one is offered', async ({
+  page,
+}) => {
+  await openImport(page);
+  const long = 'x'.repeat(81);
+  await chooseCsv(
+    page,
+    `matrix,kind,reference,text,owner\nTwice,requirement,R1,a\nTwice,story,r1,b\n${long},test,T1,c\nGood,test,T1,c\n`,
+  );
+  await expect(cannotAdd(page).getByRole('listitem')).toHaveText([
+    'Twicer1 is used twice.',
+    `${long}The title is 81 characters. The most is 80.`,
+  ]);
+  await expect(canAdd(page).getByRole('listitem')).toHaveCount(1);
+  await expect(importPanel(page)).toContainText(
+    'This column was not used: owner.',
+  );
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
+  await press(page, 'Add 1 matrix');
+  await expect(titleField(page)).toHaveValue('Good');
+});
+
+test('AC-51: a file saved by Excel, in another order, is read correctly', async ({
+  page,
+}) => {
+  await openImport(page);
+  const text =
+    'Links to;Kind;TEXT;matrix\r\n;Requirement;Jos\u00e9;Caf\u00e9\r\nR1;Story;Men\u00fc;Caf\u00e9\r\n';
+  await chooseCsv(page, Buffer.from(text, 'latin1'));
+  await press(page, 'Add 1 matrix');
+  await expect(titleField(page)).toHaveValue('Caf\u00e9');
+  expect(await rowsOf(page)).toEqual([
+    ['R1 Jos\u00e9', 'S1', '', 'S1 has no test'],
+  ]);
+  expect(await values(page, 'Stories', 'Story')).toEqual(['Men\u00fc']);
+});
+
+test('matrices can be imported on the first screen, by keyboard alone', async ({
+  page,
+}) => {
+  await press(page, 'Delete matrix');
+  await expect(undo(page)).toBeVisible();
+  await page.waitForTimeout(200); // Nobody presses the next key sooner.
+  await page.getByRole('button', { name: 'Import matrices' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(importPanel(page)).toBeFocused();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await page.keyboard.type('## Typed\n- Requirement R1. It works');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+  await expect(importPanel(page)).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(
+    page.getByRole('button', { name: 'Add 1 matrix' }),
+  ).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(titleField(page)).toHaveValue('Typed');
+  await undo(page).click();
+  await expect(startButton(page)).toBeVisible();
+});
+
+test('Undo of an import goes away once an imported matrix is changed', async ({
+  page,
+}) => {
+  await titleField(page).fill('Mine');
+  const importThree = async () => {
+    await openImport(page);
+    await chooseCsv(page, THREE);
+    await press(page, 'Add 3 matrices');
+    await expect(undo(page)).toBeVisible();
+  };
+  const changes = [
+    () => titleField(page).fill('typed'),
+    () => cell(page, 'Requirement, requirement 1').fill('typed'),
+    () => changeReference(page, 'requirement 1', 'R7'),
+    () => add(page, 'story'),
+    () => press(page, 'Add several tests at once'),
+  ];
+  for (const change of changes) {
+    await importThree();
+    await change();
+    await titleField(page).press('Enter');
+    await expect(undo(page)).toHaveCount(0);
+  }
+  // Changing a matrix that was there before leaves it.
+  await importThree();
+  await openMatrix(page, 'Mine');
+  await add(page, 'requirement', 'still here');
+  await undo(page).click();
+  await expect(list(page).getByRole('button')).toHaveCount(16);
+  await expectSaved(page, 'still here');
+});
+
+test('loading the newer work ends the Undo of an import', async ({ page }) => {
+  await press(page, 'Delete matrix');
+  await press(page, 'Import matrices');
+  await chooseCsv(page, THREE);
+  await press(page, 'Add 3 matrices');
+  await expectSaved(page, 'Three');
+  const other = await page.context().newPage();
+  await other.goto(TOOL);
+  if (isPhone(other)) await list(other).getByRole('button').first().click();
+  await titleField(other).fill('Newer');
+  await expectSaved(other, 'Newer');
+  await expect(undo(page)).toBeVisible();
+  await press(page, 'Load the newer matrices');
+  await expect(titleField(page)).toHaveValue('Newer');
+  await expect(undo(page)).toHaveCount(0);
+});
+
+test("a phone's back button leaves the import", async ({ page }) => {
+  test.skip(!isPhone(page), 'Wider screens add nothing to go back to');
+  await showList(page);
+  await openImport(page);
+  await page.goBack();
+  await expect(importPanel(page)).toHaveCount(0);
+  await expect(list(page)).toBeVisible();
+});
 
 // Given the row is closed, when I open it and choose "Copy instructions", then the clipboard holds the text of `SKILL.md` without its settings block, and a confirmation appears.
 test.fixme('AC-53: to write', async () => {});

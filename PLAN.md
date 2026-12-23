@@ -94,7 +94,7 @@ Spec: `specs/traceability-matrix.md`. Approved, with its open questions answered
 | 5.5 ✅ | The matrix, callout and counts | AC-14 to AC-28 pass |
 | 5.6 ✅ | Saving, refresh, delete with Undo, duplicate | AC-29 to AC-34 pass |
 | 5.7 ✅ | Exports: Markdown, the table, CSV, backup and restore | AC-35 to AC-41 pass. The CSV and the copied table open in Excel |
-| 5.8 | Import | AC-42 to AC-52 pass. A CSV saved by Excel comes back with nothing lost |
+| 5.8 ✅ | Import | AC-42 to AC-52 pass. A CSV saved by Excel comes back with nothing lost |
 | 5.9 | Agent instructions and skill | AC-53 to AC-59 pass. A matrix from a real agent imports with no edits |
 | 5.10 | Empty state, phone flow, keyboard, and a look at 1280 and 390px | AC-60 to AC-61 pass. The screen matches `DESIGN.md` |
 | 5.11 | The guide and the blank template | The template opens in Excel, and a filled-in copy imports |
