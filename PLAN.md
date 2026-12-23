@@ -98,7 +98,7 @@ Spec: `specs/traceability-matrix.md`. Approved, with its open questions answered
 | 5.9 ✅ | Agent instructions and skill | AC-53 to AC-59 pass. A matrix from a real agent imports with no edits |
 | 5.10 ✅ | Empty state, phone flow, keyboard, and a look at 1280 and 390px | AC-60 to AC-61 pass. The screen matches `DESIGN.md` |
 | 5.11 ✅ | The guide and the blank template | The template opens in Excel, and a filled-in copy imports |
-| 5.12 | Show it to visitors, with a page of sample matrices | AC-62 to AC-64 pass. The done checklist passes on the live site |
+| 5.12 ✅ | Show it to visitors, with a page of sample matrices | AC-62 to AC-64 pass. The done checklist passes on the live site |
 
 ## After the first tool
 
