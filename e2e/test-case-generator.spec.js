@@ -1946,3 +1946,14 @@ test('writing, exporting, importing and restoring sends nothing to outside hosts
   await page.waitForLoadState('networkidle');
   expect([...hosts]).toEqual([new URL(baseURL).host]);
 });
+
+test('text under a column with no heading is not lost silently', async ({
+  page,
+}) => {
+  await openImport(page);
+  await chooseCsv(page, 'test set,kind,,test data\nOne,positive,lost,a\n');
+  await expect(canAdd(page).getByRole('listitem')).toHaveCount(1);
+  await expect(importPanel(page)).toContainText(
+    'There is text under a column with no heading. It will not be imported.',
+  );
+});

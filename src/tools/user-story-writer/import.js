@@ -127,7 +127,8 @@ export function storiesFromCsv(text) {
     numberColumn: NUMBER,
     sharedColumns: SHARED,
   });
-  return { found: groups.map(storyFromRows), unused: table.unused };
+  const { unused, unnamed } = table;
+  return { found: groups.map(storyFromRows), unused, unnamed };
 }
 
 const SENTENCE_FORM = /^As an? (.*?), I want (.*?), so that (.*)$/i;

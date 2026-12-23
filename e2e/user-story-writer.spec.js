@@ -1610,6 +1610,12 @@ test('a column that is not recognized is named', async ({ page }) => {
   await expect(importPanel(page)).toContainText(
     'This column was not used: outcome.',
   );
+  await expect(importPanel(page)).not.toContainText('no heading');
+  await press(page, 'Choose something else');
+  await chooseCsv(page, 'story,kind,,given\nOne,allow,lost,a\n');
+  await expect(importPanel(page)).toContainText(
+    'There is text under a column with no heading. It will not be imported.',
+  );
   await press(page, 'Choose something else');
   await chooseCsv(page, THREE);
   await expect(canAdd(page)).toBeVisible();

@@ -1721,3 +1721,14 @@ test('AC-63, AC-64: samples leave my own matrices alone, and I can go back to th
   await expect(cell(page, 'Requirement, requirement 1')).toHaveValue('mine');
   expect(await savedText(page)).toBe(mine);
 });
+
+test('text under a column with no heading is not lost silently', async ({
+  page,
+}) => {
+  await openImport(page);
+  await chooseCsv(page, 'matrix,kind,,text\nOne,story,lost,a\n');
+  await expect(canAdd(page).getByRole('listitem')).toHaveCount(1);
+  await expect(importPanel(page)).toContainText(
+    'There is text under a column with no heading. It will not be imported.',
+  );
+});

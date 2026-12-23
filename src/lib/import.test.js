@@ -25,6 +25,12 @@ describe('readTable', () => {
     expect(read('plant,Plant\na,b\n').unused).toEqual(['Plant']);
   });
 
+  test('says when there is text under a column with no name', () => {
+    expect(read('plant,,pot\na,lost,b\n').unnamed).toBe(true);
+    expect(read('plant,,pot\na, ,b\n').unnamed).toBe(false);
+    expect(read('plant,pot\na,b\n').unnamed).toBe(false);
+  });
+
   test('brings back whatever toCsv wrote', () => {
     const notes = [
       'plain',

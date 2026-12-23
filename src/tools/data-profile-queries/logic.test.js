@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import {
   addColumn,
+  addImported,
   addTable,
   changeDatabase,
   changeName,
@@ -26,6 +27,7 @@ import {
   tableStatus,
   TITLE_LIMIT,
   titleFollows,
+  undoImport,
   UNTITLED,
   updateColumn,
   updateTable,
@@ -373,6 +375,21 @@ describe('The list of tables', () => {
     expect(after).toEqual({ tables: [a, c], selectedId: 'c' });
     expect(restoreTable(after, data, 'b')).toEqual(data);
     expect(deleteTable({ tables: [a], selectedId: 'a' }, 'a')).toEqual(EMPTY);
+  });
+
+  test('R15. an import goes at the end, and can be taken back', () => {
+    let id = 0;
+    const makeId = () => `new${(id += 1)}`;
+    const after = addImported(data, [a, tableOf([KEY])], makeId, 'later');
+    expect(after.tables.slice(0, 3)).toEqual(data.tables);
+    expect(after.tables.slice(3).map((table) => table.id)).toEqual([
+      'new1',
+      'new2',
+    ]);
+    expect(after.selectedId).toBe('new1');
+    expect(undoImport(after, data, ['new1', 'new2'])).toEqual(data);
+    const other = selectTable(after, 'c');
+    expect(undoImport(other, data, ['new1', 'new2']).selectedId).toBe('c');
   });
 
   test('a change has the time it was made', () => {

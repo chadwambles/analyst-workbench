@@ -1179,44 +1179,309 @@ test('AC-52: a file that is not a backup changes nothing', async ({ page }) => {
   }
 });
 
-// Given a CSV downloaded from this tool, when I import it into an empty tool, then every table and column matches the original, including commas, quotes, line breaks, text that starts with "=", and two tables with the same words.
-test.fixme('AC-53: to write', async () => {});
+const importPanel = (page) =>
+  page.getByRole('region', { name: 'Import tables' });
+const canAdd = (page) => page.getByRole('list', { name: 'Can be added' });
+const cannotAdd = (page) => page.getByRole('list', { name: 'Cannot be added' });
 
-// Given a column called "mar2" and allowed values such as "2026-01-31" and "1 to 5", when I download CSV, save it in Excel and import it, then they are unchanged.
-test.fixme('AC-54: to write', async () => {});
+async function openImport(page) {
+  await showListOnPhone(page);
+  await press(page, 'Import tables');
+  await expect(importPanel(page)).toBeFocused();
+}
 
-// Given text made by "Copy as Markdown", when I paste it into Import, then the preview shows that table, and adding it gives the same checks.
-test.fixme('AC-55: to write', async () => {});
+async function chooseCsv(page, content) {
+  const [chooser] = await Promise.all([
+    page.waitForEvent('filechooser'),
+    press(page, 'Choose a CSV file'),
+  ]);
+  await chooser.setFiles({
+    name: 'tables.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from(content),
+  });
+}
 
-// Given a reason that contains "Allowed:" and ends with a period, when I copy it as Markdown and import it, then it comes back unchanged.
-test.fixme('AC-56: to write', async () => {});
+async function pasteText(page, text) {
+  await field(page, 'Or paste text').fill(text);
+  await press(page, 'Preview the text');
+}
 
-// Given I have two tables, when I import three more, then I have five and the first two are unchanged.
-test.fixme('AC-57: to write', async () => {});
+const THREE = 'table,column,type\nOne,a,Text\nTwo,b,Date\nThree,c,Number\n';
 
-// Given the preview is open, when I cancel, then nothing is added.
-test.fixme('AC-58: to write', async () => {});
+// The saved work, without what an import makes new.
+const savedTables = async (page) =>
+  JSON.parse(await savedText(page)).tables.map((one) => ({
+    ...one,
+    id: 0,
+    updatedAt: 0,
+    columns: one.columns.map((column) => ({ ...column, id: 0 })),
+  }));
 
-// Given a CSV with no "type" column, when I choose it, then nothing is added and the message names the missing column.
-test.fixme('AC-59: to write', async () => {});
+test('AC-53: an exported CSV comes back with nothing lost', async ({
+  page,
+}) => {
+  await titleField(page).fill('Twin');
+  await nameField(page).fill('sales."Orders"');
+  await choose(page, 'Database', 'MySQL');
+  await add(page, '=1+1, "quoted"', { 'Not checked because': 'LINES' });
+  await add(page, 'total', FULL);
+  await press(page, 'Duplicate table');
+  await titleField(page).fill('Twin');
+  await newTable(page, 'No columns');
+  await showList(page);
+  const backup = await download(page, 'Download backup');
+  // Fields hold one line, so a line break comes in with a backup.
+  await restoreFile(page, backup.text.replaceAll('LINES', 'one\\ntwo'));
+  await press(page, 'Replace my tables');
+  await expectSaved(page, 'one\\ntwo');
+  const before = await savedTables(page);
+  expect(before).toHaveLength(3);
+  if (isPhone(page)) await items(page).first().click();
+  const { text } = await download(page, 'Download CSV');
 
-// Given a file with one good table and one with a title of 81 characters, then the preview offers the good one and says why the other cannot be imported.
-test.fixme('AC-60: to write', async () => {});
+  await showList(page);
+  await restoreFile(page, '{"tables":[],"selectedId":null}');
+  await press(page, 'Replace my tables');
+  await press(page, 'Import tables');
+  await chooseCsv(page, text);
+  await press(page, 'Add 3 tables');
+  await expect(titleField(page)).toHaveValue('No columns');
+  await expect.poll(() => savedTables(page)).toEqual(before);
+});
 
-// Given a CSV where two rows have the same table number and different databases, then that table is left out, with the row numbers and the reason.
-test.fixme('AC-61: to write', async () => {});
+test('AC-54: what Excel would change comes back as typed', async ({ page }) => {
+  await titleField(page).fill('Dates');
+  await add(page, 'mar2', { Type: 'Date', 'Allowed values': '2026-01-31' });
+  await add(page, 'line', { Type: 'Number', 'Allowed values': '1 to 5' });
+  await add(page, 'flag', { 'Allowed values': 'true' });
+  const before = await columns(page);
+  const { text } = await download(page, 'Download CSV');
+  for (const typed of ['mar2', '2026-01-31', '1 to 5', 'true']) {
+    expect(text).toContain(`,'${typed},`);
+  }
+  await press(page, 'Delete table');
+  await press(page, 'Import tables');
+  await chooseCsv(page, text);
+  await press(page, 'Add 1 table');
+  await expect(titleField(page)).toHaveValue('Dates');
+  expect(await columns(page)).toEqual(before);
+});
 
-// Given a CSV saved by Excel, with columns in a different order, then it imports correctly.
-test.fixme('AC-62: to write', async () => {});
+test('AC-55, AC-56: copied Markdown can be pasted in', async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await titleField(page).fill('Orders');
+  await nameField(page).fill('sales.orders');
+  await choose(page, 'Database', 'SQL Server');
+  await add(page, 'order_id', KEY);
+  await add(page, 'total', {
+    ...FULL,
+    'Not checked because': 'Allowed: anything. Ends here.',
+  });
+  await add(page);
+  const before = [await columns(page), await checks(page)];
+  const copy = await copied(page, 'Copy as Markdown');
+  await press(page, 'Delete table');
+  await press(page, 'Import tables');
+  await pasteText(page, copy);
+  await expect(canAdd(page).getByRole('listitem')).toHaveText([
+    'Orders3 columns. Finish the columns',
+  ]);
+  await press(page, 'Add 1 table');
+  await expect(titleField(page)).toHaveValue('Orders');
+  await expect(nameField(page)).toHaveValue('sales.orders');
+  expect([await columns(page), await checks(page)]).toEqual(before);
+});
 
-// Given a CSV with text under a column with no heading, when I choose it, then the preview says that text will not be imported.
-test.fixme('AC-63: to write', async () => {});
+test('AC-57, AC-64: an import adds to the end, and Undo takes it all back', async ({
+  page,
+}) => {
+  await titleField(page).fill('Mine');
+  await add(page, 'total', FULL);
+  await newTable(page, 'Mine too');
+  await expectSaved(page, 'Mine too');
+  const before = await savedTables(page);
+  await openImport(page);
+  await chooseCsv(page, THREE);
+  await press(page, 'Add 3 tables');
+  await expect(status(page)).toContainText('Added 3 tables.');
+  await expect(titleField(page)).toHaveValue('One');
+  await showList(page);
+  expect(await titles(page)).toEqual([
+    'Mine too',
+    'Mine',
+    'One',
+    'Two',
+    'Three',
+  ]);
+  await expectSaved(page, 'Three');
+  expect((await savedTables(page)).slice(0, 2)).toEqual(before);
+  await undo(page).click();
+  await expect.poll(() => titles(page)).toEqual(['Mine too', 'Mine']);
+  await expect.poll(() => savedTables(page)).toEqual(before);
+});
 
-// Given I have just imported three tables, when I choose Undo within 8 seconds, then all three are removed and nothing else changes.
-test.fixme('AC-64: to write', async () => {});
+test('AC-58: cancelling adds nothing', async ({ page }) => {
+  await titleField(page).fill('Mine');
+  await openImport(page);
+  await chooseCsv(page, THREE);
+  await expect(canAdd(page).getByRole('listitem')).toHaveCount(3);
+  await press(page, 'Cancel');
+  await expect(importPanel(page)).toHaveCount(0);
+  await expect(list(page)).toBeVisible();
+  expect(await titles(page)).toEqual(['Mine']);
+  await expectSaved(page, 'Mine');
+  expect(await savedText(page)).not.toContain('Three');
+});
 
-// Given I have just imported three tables and changed one, then Undo is no longer offered.
-test.fixme('AC-65: to write', async () => {});
+test('AC-59: a file that cannot be used says why and adds nothing', async ({
+  page,
+}) => {
+  await titleField(page).fill('Mine');
+  await openImport(page);
+  await chooseCsv(page, 'table,column\nOne,a\n');
+  await expect(alert(page)).toHaveText(
+    'The file has no "type" column. Nothing was added.',
+  );
+  await chooseCsv(page, 'x'.repeat(1024 * 1024 + 1));
+  await expect(alert(page)).toContainText('over 1 MB');
+  await pasteText(page, 'just some words');
+  await expect(alert(page)).toContainText('No tables were found.');
+  await press(page, 'Cancel');
+  expect(await titles(page)).toEqual(['Mine']);
+});
+
+test('AC-60, AC-61: one with a problem is named, and the good one is offered', async ({
+  page,
+}) => {
+  await openImport(page);
+  const long = 'x'.repeat(81);
+  await chooseCsv(
+    page,
+    `table,column,type,database,table number,owner\nTwo,a,Text,MySQL,1\nTwo,b,Text,PostgreSQL,1\n${long},a,Text,,2\nGood,a,Text,,3\n`,
+  );
+  await expect(cannotAdd(page).getByRole('listitem')).toHaveText([
+    'TwoRows 2 and 3 have the same table number, but "database" is different.',
+    `${long}The title is 81 characters. The most is 80.`,
+  ]);
+  await expect(importPanel(page)).toContainText(
+    'This column was not used: owner.',
+  );
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
+  await press(page, 'Add 1 table');
+  await expect(titleField(page)).toHaveValue('Good');
+});
+
+test('AC-62: a file saved by Excel, in another order, is read correctly', async ({
+  page,
+}) => {
+  await openImport(page);
+  const text =
+    'Needed;Type;COLUMN;table\r\nkey;Number;Jos\u00e9;Caf\u00e9\r\n;varchar(9);note;Caf\u00e9\r\n';
+  await chooseCsv(page, Buffer.from(text, 'latin1'));
+  await press(page, 'Add 1 table');
+  await expect(titleField(page)).toHaveValue('Caf\u00e9');
+  expect(await columns(page)).toEqual([
+    ['Jos\u00e9', 'Number', 'Key', '', '', ''],
+    ['note', 'Text', 'Optional', '', '', ''],
+  ]);
+});
+
+test('AC-63: text under a column with no heading is not lost silently', async ({
+  page,
+}) => {
+  await openImport(page);
+  await chooseCsv(page, 'table,column,,type\nOne,a,lost,Text\n');
+  await expect(importPanel(page)).toContainText(
+    'There is text under a column with no heading. It will not be imported.',
+  );
+});
+
+test('AC-65: Undo of an import goes away once an imported table is changed', async ({
+  page,
+}) => {
+  await titleField(page).fill('Mine');
+  const importThree = async () => {
+    await openImport(page);
+    await chooseCsv(page, THREE);
+    await press(page, 'Add 3 tables');
+    await expect(undo(page)).toBeVisible();
+  };
+  for (const change of [
+    () => titleField(page).fill('typed'),
+    () => nameField(page).fill('typed'),
+    () => choose(page, 'Database', 'MySQL'),
+    () => choose(page, 'Type, column 1', 'Other'),
+    () => press(page, 'Add several at once'),
+  ]) {
+    await importThree();
+    await change();
+    await expect(undo(page)).toHaveCount(0);
+  }
+  // Changing a table that was there before leaves it.
+  await importThree();
+  await openTable(page, 'Mine');
+  await add(page, 'still_here');
+  await undo(page).click();
+  await expect(items(page)).toHaveCount(16);
+  await expectSaved(page, 'still_here');
+});
+
+test('tables can be imported on the first screen, by keyboard alone', async ({
+  page,
+}) => {
+  await press(page, 'Delete table');
+  await expect(undo(page)).toBeVisible();
+  await page.waitForTimeout(200); // Nobody presses the next key sooner.
+  await page.getByRole('button', { name: 'Import tables' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(importPanel(page)).toBeFocused();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await page.keyboard.type('## Typed\n- **id.** Number. Key.');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+  await expect(importPanel(page)).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Add 1 table' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(titleField(page)).toHaveValue('Typed');
+  await undo(page).click();
+  await expect(
+    page.getByRole('button', { name: 'Start your first table' }),
+  ).toBeVisible();
+});
+
+test('loading the newer work ends the Undo of an import', async ({ page }) => {
+  await openImport(page);
+  await chooseCsv(page, THREE);
+  await press(page, 'Add 3 tables');
+  await expectSaved(page, 'Three');
+  const other = await page.context().newPage();
+  await other.goto(TOOL);
+  if (isPhone(other)) await items(other).first().click();
+  await titleField(other).fill('Newer');
+  await expectSaved(other, 'Newer');
+  await expect(undo(page)).toBeVisible();
+  await press(page, 'Load the newer tables');
+  await expect(titleField(page)).toHaveValue('Newer');
+  await expect(undo(page)).toHaveCount(0);
+});
+
+test("a phone's back button leaves the import", async ({ page }) => {
+  test.skip(!isPhone(page), 'Wider screens add nothing to go back to');
+  await showList(page);
+  await openImport(page);
+  await page.goBack();
+  await expect(importPanel(page)).toHaveCount(0);
+  await expect(list(page)).toBeVisible();
+});
 
 // Given the row is closed, when I open it and choose "Copy instructions", then the clipboard holds the text of `SKILL.md` without its settings block, and a confirmation appears.
 test.fixme('AC-66: to write', async () => {});

@@ -70,7 +70,7 @@ function toFound(parts, problem) {
   };
 }
 
-// The rows of a CSV file as { rows, unused }, or { problem } in words.
+// The rows of a CSV file as { rows, unused, unnamed }, or { problem } in words.
 export function readRows(text) {
   const table = readTable(text, {
     columns: CSV_COLUMNS.map(({ label }) => label),
@@ -85,7 +85,8 @@ export function readRows(text) {
       problem: 'There are no test sets in the file. Nothing was added.',
     };
   }
-  return { rows: table.rows, unused: table.unused };
+  const { rows, unused, unnamed } = table;
+  return { rows, unused, unnamed };
 }
 
 const NUMBER = 'set number';
@@ -123,13 +124,13 @@ function setFromRows(rows) {
 }
 
 export function setsFromCsv(text) {
-  const { rows, unused, problem } = readRows(text);
+  const { rows, unused, unnamed, problem } = readRows(text);
   if (problem) return { problem };
   const groups = groupRows(rows, {
     numberColumn: NUMBER,
     sharedColumns: SHARED,
   });
-  return { found: groups.map(setFromRows), unused };
+  return { found: groups.map(setFromRows), unused, unnamed };
 }
 
 const RULE_FORM = /^\**Rule:\**\s*(.*)$/i;

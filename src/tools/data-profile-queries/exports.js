@@ -44,22 +44,28 @@ const TYPED_LABEL = new RegExp(
   'gi',
 );
 
-// Two spaces are part of a name or a value, so they stay two. A line break goes
-// between values, as a comma does.
-const oneLine = (text) =>
+// Two spaces are part of a name or a value, so they stay two.
+const keepSpaces = (text) =>
   text
-    .replace(/"[^"]*"|\s*,?\s*\n\s*/g, (found) =>
-      found.startsWith('"') ? found.replace(/\s*\n\s*/g, ' ') : ', ',
-    )
     .split(/([ \t]{2,})/)
     .map((words, index) => (index % 2 ? words : toMarkdownText(words)))
     .join('');
+
+// A line break goes between values, as a comma does.
+const oneLine = (text) =>
+  keepSpaces(
+    text.replace(/"[^"]*"|\s*,?\s*\n\s*/g, (found) =>
+      found.startsWith('"') ? found.replace(/\s*\n\s*/g, ' ') : ', ',
+    ),
+  );
 
 // Text for one line of Markdown. A label, a period at the end or the words for
 // no name get a mark if a visitor typed them. Markdown does not show the mark,
 // and import can tell them from the real ones.
 const markTyped = (text) => {
   const words = oneLine(text.trim())
+    // After a rule, import takes these for the wrong place to say it.
+    .replace(/\.(?=\s+(key|required|optional)$)/i, '\\.')
     .replace(TYPED_LABEL, '$1\\:')
     .replace(/(?<!\\)((?:\\\\)*)\.$/, '$1\\.');
   return words.toLowerCase() === NO_NAME ? `\\${words}` : words;
@@ -79,7 +85,7 @@ function columnLine(column) {
 // One table, for the clipboard, also when it is not ready.
 export function toMarkdown(table) {
   const blocks = [
-    `## ${toMarkdownText(table.title)}`,
+    `## ${keepSpaces(table.title.trim())}`,
     `Table: ${nameOf(table.name)}. Database: ${DATABASES[table.database].words}.`,
   ];
   if (table.columns.length > 0) {

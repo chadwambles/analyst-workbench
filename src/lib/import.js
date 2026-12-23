@@ -64,7 +64,8 @@ const withoutGuard = (text, isReference) =>
 // Returns { status: 'ok', rows: [{ number, values }], unused }, where number is
 // the row as a spreadsheet counts it, with isTooLong if it has text past the
 // last column, such as after a comma without quotes. unused has the names of the columns
-// that were not looked for, or { status: 'missing', missing: [names] }.
+// that were not looked for. unnamed: whether there is text under a column with
+// no name. Or { status: 'missing', missing: [names] }.
 export function readTable(text, { columns, required, references = [] }) {
   const lines = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
   const readings = [',', ';', '\t'].map((separator) => {
@@ -80,6 +81,7 @@ export function readTable(text, { columns, required, references = [] }) {
       width: header.findLastIndex((name) => name.trim() !== '') + 1,
       places: places.filter(([, place]) => place !== -1),
       unused: unused.map((name) => name.trim()),
+      blanks: header.flatMap((name, place) => (isText(name) ? [] : [place])),
     };
   });
   // The separator that finds the most columns is the one the file uses.
@@ -105,7 +107,10 @@ export function readTable(text, { columns, required, references = [] }) {
       ({ isTooLong, values }) =>
         isTooLong || Object.values(values).some(isText),
     );
-  return { status: 'ok', rows, unused: best.unused };
+  const unnamed = best.rows.some((cells) =>
+    best.blanks.some((place) => isText(cells[place] ?? '')),
+  );
+  return { status: 'ok', rows, unused: best.unused, unnamed };
 }
 
 // Why a row from readTable cannot be used, in words, or null.

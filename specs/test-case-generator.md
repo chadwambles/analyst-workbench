@@ -164,7 +164,7 @@ Every change is saved within half a second. If saving fails, the tool says so in
 - It takes a CSV file with the columns from "Download CSV", or pasted text in the "Copy as Markdown" layout. It does not take another tool's files.
 - Import only ever adds. It never changes or replaces a test set already there. "Restore backup" stays separate, because it replaces everything.
 - A preview comes first: each test set found, its number of cases, its status, and anything that cannot be imported with the reason. Nothing is saved until the visitor presses "Add 3 test sets" (the real number).
-- The preview names any column it does not recognize.
+- The preview names any column it does not recognize. It also says so when there is text under a column with no heading.
 - CSV: column names may be in any order and any letter case. Required columns: test set, kind. Ignored, because the tool works it out: status.
 - Rows with the same set number become one test set. The column is optional on import. Without it, neighboring rows with the same test set and rule become one.
 - Kind accepts "positive", "negative" and "boundary", in any letter case. A row with every case column empty is a set with no cases.

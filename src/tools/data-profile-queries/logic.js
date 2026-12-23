@@ -49,6 +49,7 @@ const AT_RISK = [
   'column',
   'allowed values',
   'found in',
+  'not checked because',
 ];
 export const CSV_COLUMNS = [
   'table',
@@ -403,6 +404,21 @@ export const copyTable = (table, makeId, now) => ({
   ...withNewIds(table, makeId, now),
   title: cutTitle(`Copy of ${table.title}`),
 });
+
+// R15. At the end, in the order of the file. The first one opens.
+export function addImported(data, imported, makeId, now) {
+  const tables = imported.map((table) => withNewIds(table, makeId, now));
+  return { tables: [...data.tables, ...tables], selectedId: tables[0].id };
+}
+
+// Takes an import back out. before is the work from before it, and ids are the
+// tables it added.
+export function undoImport(data, before, ids) {
+  const tables = data.tables.filter(({ id }) => !ids.includes(id));
+  if (!ids.includes(data.selectedId)) return { ...data, tables };
+  const last = tables.find(({ id }) => id === before.selectedId);
+  return { tables, selectedId: (last ?? tables[0])?.id ?? null };
+}
 
 // The next table down is selected, or the one above if it was the last.
 export function deleteTable(data, id) {

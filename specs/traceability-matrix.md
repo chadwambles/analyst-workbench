@@ -174,7 +174,7 @@ Every change is saved within half a second. If saving fails, the tool says so in
 - It takes a CSV file with the columns from "Download CSV", or pasted text in the "Copy as Markdown" layout. It does not take another tool's files.
 - Import only ever adds. It never changes or replaces a matrix already there. "Restore backup" stays separate, because it replaces everything.
 - A preview comes first: each matrix found, its number of requirements, stories and tests, its status, and anything that cannot be imported with the reason. Nothing is saved until the visitor presses "Add 3 matrices" (the real number).
-- The preview names any column it does not recognize.
+- The preview names any column it does not recognize. It also says so when there is text under a column with no heading.
 - CSV: column names may be in any order and any letter case. Required columns: matrix, kind, text. Ignored, because the tool works it out: gap.
 - Rows with the same matrix number become one matrix. The column is optional on import. Without it, neighboring rows with the same matrix title become one.
 - Kind accepts "requirement", "story" and "test", in any letter case. A row with every column empty except the title and the matrix number is a matrix with no rows.
