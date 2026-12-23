@@ -146,6 +146,8 @@ Every change is saved within half a second. If saving fails, the tool says so in
 
 - If another tab changes the work, this tab stops saving and says so. The visitor chooses to load the newer work or keep what is here.
 - If the saved work cannot be read, nothing is saved over it until the visitor chooses "Start again". The old file can be downloaded first.
+- A refresh ends any Undo, and clears the message about cases that may not fit a new limit.
+- Loading the newer work from another tab clears that message too, and ends the Undo of a draft or an unticked limit.
 
 ### R12. Sample test sets
 
