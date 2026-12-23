@@ -210,6 +210,7 @@ Every change is saved within half a second. If saving fails, the tool says so in
 - An empty rule shows in Markdown as "Rule: (what are you testing?)". Import reads that as empty.
 - "Test data" is left out of a Markdown line when it is empty.
 - If a case's own text contains one of the labels, such as "Steps:", Markdown marks it so that import does not take it for the real one.
+- A period typed at the end of a part is marked too, so that import can tell it from the one Markdown adds.
 - The drafting form is in the backup, but not in Markdown or CSV.
 
 ## Screens
