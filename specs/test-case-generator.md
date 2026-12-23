@@ -38,6 +38,7 @@ Saved under the key `aw:test-case-generator:v1`.
         "highest": "string, up to 20",
         "step": "string, up to 20"
       },
+      "drafted": "null, or the check as it was at the last draft",
       "cases": [
         {
           "id": "string, unique",
@@ -55,7 +56,7 @@ Saved under the key `aw:test-case-generator:v1`.
 }
 ```
 
-"check" is what the visitor has typed in the drafting form, so a refresh keeps it.
+"check" is what the visitor has typed in the drafting form, so a refresh keeps it. "drafted" is a copy of it from the last draft, so the tool can tell when the limit has changed.
 
 ## Rules
 
@@ -104,7 +105,7 @@ It adds these cases to the end of the table, in this order:
 - The refusal is not drafted again when the set already has a negative case with the same steps. It counts as already there.
 - Drafting never changes or removes a case. "Undo" takes back the whole draft for 8 seconds.
 - The form keeps its text afterward, so the visitor can change the limit and draft again.
-- After drafting, the tool names any case for the same check and limit whose filled-in expected result may no longer fit, such as "Check this case. It may not fit the new limit: number of books: 6." A case inside the limit may not fit when its expected result differs from the check's, and a case outside it when the two are the same. The message stays beside the form until the visitor drafts again or changes that case.
+- After drafting, the tool names any case for the same check and limit whose filled-in expected result may no longer fit, such as "Check this case. It may not fit the new limit: number of books: 6." A case inside the limit may not fit when its expected result differs from the check's, and a case outside it when the two are the same. It says so only when the limit is not the one from the last draft. If the expected result was reworded since then, the old wording still counts as the same result. The message stays beside the form until the visitor drafts again, undoes the draft or changes that case.
 - Unticking "This check has a limit" empties its fields and puts the smallest step back to 1. "Undo" brings them back.
 
 ### R4. Limits
@@ -137,7 +138,7 @@ The bottom bar shows, for the open set: total cases, how many positive, how many
 
 Deleting a set or a case takes effect at once and shows "Deleted. Undo" for 8 seconds. Undo puts it back in the same position.
 
-Only the last delete or draft can be undone. The 8 seconds wait while the pointer or keyboard focus is on the message. While it shows, Ctrl+Z (Cmd+Z on a Mac) does the same as Undo, except in a text field, where it undoes typing.
+Unticking the limit can be undone too. Only the latest delete, draft or unticked limit can be undone. The 8 seconds wait while the pointer or keyboard focus is on the message. While it shows, Ctrl+Z (Cmd+Z on a Mac) does the same as Undo, except in a text field, where it undoes typing.
 
 ### R9. Saving
 
