@@ -104,7 +104,7 @@ Spec: `specs/traceability-matrix.md`. Approved, with its open questions answered
 
 ## Milestone 6: data profile queries
 
-Spec: `specs/data-profile-queries.md`. A draft, waiting for approval. Nothing here starts before that.
+Spec: `specs/data-profile-queries.md`. Approved, with its open questions answered.
 
 | # | Step | Done when |
 |---|---|---|
@@ -130,7 +130,7 @@ Each new tool is its own milestone, in the order in `PRODUCT.md`. Write its spec
 |---|---|---|
 | 2 | Test case generator | Approved. See milestone 4 |
 | 3 | Traceability matrix | Approved. See milestone 5 |
-| 4 | Data profile queries | Draft, waiting for approval. See milestone 6 |
+| 4 | Data profile queries | Approved. See milestone 6 |
 | 5 | Prioritization scorer | To write |
 | 6 | Stakeholder map | To write |
 | 7 | Process map | To write |

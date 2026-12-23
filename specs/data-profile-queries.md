@@ -1,7 +1,7 @@
 # Spec: Data profile queries
 
 Tool id: `data-profile-queries`
-Status: draft
+Status: approved 2026-12-22
 
 ## Purpose
 
