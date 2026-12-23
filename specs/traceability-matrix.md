@@ -1,7 +1,7 @@
 # Spec: Traceability matrix
 
 Tool id: `traceability-matrix`
-Status: draft
+Status: approved 2026-12-22
 
 ## Purpose
 
@@ -337,15 +337,13 @@ Three columns as in `DESIGN.md`: tool list, "Your matrices" with a New matrix bu
 - More levels, such as business goals above requirements or defects below tests
 - Owners, priorities and dates
 
-## Questions for the product owner
+## Decisions by the product owner
 
-Each has a suggested answer, and the rules above are written as if it is approved.
-
-| Question | Suggested answer |
+| Question | Decision |
 |---|---|
-| How do requirements, stories and tests get in? | Typed one at a time, pasted several at once (straight from a spreadsheet column too), or imported from this tool's own CSV or text. Not from the other tools' files, because tools don't pass work to each other |
-| How are they linked? | By typing references, such as "R1, R2". It is quick, works by keyboard, and is the same in the CSV |
-| Can a test check a requirement directly, with no story? | Yes. Requirements about speed or security often have no story, and would otherwise always show a gap |
-| Can a requirement be left out on purpose? | Yes, with a reason. Otherwise a requirement moved to a later release keeps the matrix from ever being Ready |
-| Do unfinished rows and gaps go in the exports? | Yes. In the other tools unfinished checks are left out of the copy, but here the gaps are what people need to show |
-| Does the matrix need an export of its own? | Yes, "Copy table", to paste into Excel or Google Sheets. The CSV has one row per item so that it can be imported again |
+| How do requirements, stories and tests get in? | Typed one at a time, pasted several at once (straight from a spreadsheet column too), or imported from this tool's own CSV or text. Not from the other tools' files, because tools don't pass work to each other. Decided 2026-12-22 |
+| How are they linked? | By typing references, such as "R1, R2". It is quick, works by keyboard, and is the same in the CSV. Decided 2026-12-22 |
+| Can a test check a requirement directly, with no story? | Yes. Requirements about speed or security often have no story, and would otherwise always show a gap. Decided 2026-12-22 |
+| Can a requirement be left out on purpose? | Yes, with a reason. Otherwise a requirement moved to a later release keeps the matrix from ever being Ready. Decided 2026-12-22 |
+| Do unfinished rows and gaps go in the exports? | Yes. In the other tools unfinished checks are left out of the copy, but here the gaps are what people need to show. Decided 2026-12-22 |
+| Does the matrix need an export of its own? | Yes, "Copy table", to paste into Excel or Google Sheets. The CSV has one row per item so that it can be imported again. Decided 2026-12-22 |

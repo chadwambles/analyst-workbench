@@ -83,7 +83,7 @@ Spec: `specs/test-case-generator.md`. Approved, with its open questions answered
 
 ## Milestone 5: traceability matrix
 
-Spec: `specs/traceability-matrix.md`. Draft. Nothing starts until the product owner approves it.
+Spec: `specs/traceability-matrix.md`. Approved, with its open questions answered.
 
 | # | Step | Done when |
 |---|---|---|
@@ -107,7 +107,7 @@ Each new tool is its own milestone, in the order in `PRODUCT.md`. Write its spec
 | Order | Tool | Spec |
 |---|---|---|
 | 2 | Test case generator | Approved. See milestone 4 |
-| 3 | Traceability matrix | Draft. See milestone 5 |
+| 3 | Traceability matrix | Approved. See milestone 5 |
 | 4 | Data profile queries | To write |
 | 5 | Prioritization scorer | To write |
 | 6 | Stakeholder map | To write |
