@@ -548,6 +548,8 @@ test('the callout leads by keyboard from the rule to a ready set', async ({
   await expect(draftButton(page)).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(caseRows(page)).toHaveCount(4);
+  // The focus moves a moment after the cases appear.
+  await expect(draftRow(page)).toBeFocused();
   for (const text of ['a late book', 'it is refused', 'it is refused']) {
     await go('Finish the next case');
     await page.keyboard.type(text);
