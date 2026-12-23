@@ -1,13 +1,13 @@
 import { useId, useRef, useState } from 'react';
-import Button from '../../components/Button.jsx';
-import Notice from '../../components/Notice.jsx';
 import styles from './AddSeveral.module.css';
+import Button from './Button.jsx';
+import Notice from './Notice.jsx';
 
-// R6. A box to paste a list or a few spreadsheet columns into. onAdd gets the
-// text and returns a problem in words, or null when the rows were added.
+// A box to paste a list or a few spreadsheet columns into. hint: what can go in
+// it. onAdd gets the text and returns a problem in words, or null when the rows were added.
 export default function AddSeveral({
   items,
-  columns,
+  hint,
   text,
   takeFocus,
   onChange,
@@ -33,7 +33,7 @@ export default function AddSeveral({
         Paste {items}, one on each line
       </label>
       <p id={hintId} className={styles.hint}>
-        From a spreadsheet, copy up to three columns in this order: {columns}.
+        {hint}
       </p>
       <textarea
         ref={boxRef}

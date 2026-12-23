@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
+import AddSeveral from '../../components/AddSeveral.jsx';
 import Button from '../../components/Button.jsx';
 import ChecksTable from '../../components/ChecksTable.jsx';
-import AddSeveral from './AddSeveral.jsx';
 import styles from './RowList.module.css';
 import { LIMITS } from './logic.js';
 
@@ -108,7 +108,7 @@ export default function RowList({
           text={pasted}
           takeFocus={opened}
           onChange={onPaste}
-          columns={`reference, ${kind}, ${extra.label.toLowerCase()}`}
+          hint={`From a spreadsheet, copy up to three columns in this order: reference, ${kind}, ${extra.label.toLowerCase()}.`}
           onAdd={(text) => {
             const reason = onAddSeveral(text);
             if (!reason) closePaste();

@@ -95,32 +95,207 @@ test('a new table goes on top, for the database used last', async ({
   await expect(nameField(page)).toHaveValue('first');
 });
 
-// Given an open table, when I choose "Add a column", then an empty Text and Optional row is added and the cursor is in its name.
-test.fixme('AC-4: to write', async () => {});
+const table = (page, name) => page.getByRole('table', { name, exact: true });
+const cell = (page, label, row) => field(page, `${label}, column ${row}`);
+const undo = (page) => page.getByRole('button', { name: 'Undo', exact: true });
+const status = (page) => page.getByRole('status');
+const alert = (page) => page.getByRole('alert');
 
-// Given rows copied from a spreadsheet with all six cells, when I paste them into "Add several at once", then each column has all six.
-test.fixme('AC-5: to write', async () => {});
+// Every column, as the text of its six fields.
+const columns = (page) =>
+  table(page, 'Columns')
+    .locator('tbody tr')
+    .evaluateAll((rows) =>
+      rows.map((row) =>
+        [...row.querySelectorAll('textarea, select')].map((one) =>
+          one.tagName === 'SELECT' ? one.selectedOptions[0].text : one.value,
+        ),
+      ),
+    );
+const names = async (page) => (await columns(page)).map(([name]) => name);
 
-// Given a `CREATE TABLE` statement with a column on each line, when I paste it, then I get each column with its type, `NOT NULL` ones are Required, and the primary key is Key.
-test.fixme('AC-6: to write', async () => {});
+// Adds a column at the end, by the buttons a visitor has. parts are its other
+// fields, in words.
+async function add(page, name, parts = {}) {
+  await page
+    .getByRole('region', { name: 'Columns' })
+    .getByRole('button', { name: 'Add a column', exact: true })
+    .click();
+  const row = await table(page, 'Columns').locator('tbody tr').count();
+  await expect(cell(page, 'Column', row)).toBeFocused();
+  if (name) await cell(page, 'Column', row).fill(name);
+  const { Type, Needed, ...texts } = parts;
+  if (Type) await choose(page, `Type, column ${row}`, Type);
+  if (Needed) await choose(page, `Needed, column ${row}`, Needed);
+  for (const [label, text] of Object.entries(texts)) {
+    await cell(page, label, row).fill(text);
+  }
+}
 
-// Given a statement whose last line is `PRIMARY KEY (order_id, line)`, when I paste it, then both columns are Key and no column is called "PRIMARY".
-test.fixme('AC-7: to write', async () => {});
+async function paste(page, text) {
+  await press(page, 'Add several at once');
+  const box = field(page, 'Paste columns, one on each line');
+  await expect(box).toBeFocused();
+  await box.fill(text);
+  await press(page, 'Add these columns');
+  return box;
+}
 
-// Given a statement with a type the tool does not know, when I paste it, then that column becomes Other and a message names the type.
-test.fixme('AC-8: to write', async () => {});
+test('AC-4: a new column is Text and Optional, ready for its name', async ({
+  page,
+}) => {
+  await add(page, 'order_id');
+  await add(page);
+  expect(await columns(page)).toEqual([
+    ['order_id', 'Text', 'Optional', '', '', ''],
+    ['', 'Text', 'Optional', '', '', ''],
+  ]);
+  await cell(page, 'Column', 2).press('Enter');
+  await expect(cell(page, 'Allowed values', 2)).toBeFocused();
+});
 
-// Given a paste where line 2 has a name that is already there, then nothing is added, the message names line 2, and the text stays in the box.
-test.fixme('AC-9: to write', async () => {});
+test('the prompt for allowed values fits the type', async ({ page }) => {
+  await add(page, 'total', { Type: 'Number' });
+  const allowed = cell(page, 'Allowed values', 1);
+  await expect(allowed).toHaveAttribute('placeholder', 'such as 0 to 100');
+  await allowed.fill('0 to 9');
+  await choose(page, 'Type, column 1', 'Yes or no');
+  // What was typed stays.
+  await expect(allowed).toHaveValue('0 to 9');
+  await allowed.fill('');
+  await expect(allowed).toHaveAttribute('placeholder', 'none for this type');
+});
 
-// Given I have just pasted five columns, when I choose Undo within 8 seconds, then all five are removed.
-test.fixme('AC-10: to write', async () => {});
+test('AC-5: rows copied from a spreadsheet keep all six cells', async ({
+  page,
+}) => {
+  await paste(
+    page,
+    'total\tNumber\tRequired\t0 to 100\torders.total\tNo\r\nstatus\tvarchar(9)\tkey\t"new,\npaid"\r\n',
+  );
+  expect(await columns(page)).toEqual([
+    ['total', 'Number', 'Required', '0 to 100', 'orders.total', 'No'],
+    ['status', 'Text', 'Key', 'new, paid', '', ''],
+  ]);
+  await expect(
+    page.getByRole('button', { name: 'Add several at once' }),
+  ).toBeFocused();
+});
 
-// Given I have just pasted five columns and changed one, then Undo is no longer offered.
-test.fixme('AC-11: to write', async () => {});
+test('AC-6: a CREATE TABLE statement gives its columns and name', async ({
+  page,
+}) => {
+  await paste(
+    page,
+    'CREATE TABLE sales.orders (\n  order_id integer PRIMARY KEY,\n  placed_at timestamp NOT NULL,\n  total decimal(10, 2)\n);',
+  );
+  expect(await columns(page)).toEqual([
+    ['order_id', 'Number', 'Key', '', '', ''],
+    ['placed_at', 'Date and time', 'Required', '', '', ''],
+    ['total', 'Number', 'Optional', '', '', ''],
+  ]);
+  await expect(nameField(page)).toHaveValue('sales.orders');
+  await undo(page).click();
+  await expect(nameField(page)).toHaveValue('');
+  await expect(titleField(page)).toHaveValue('Untitled table');
+});
 
-// Given a column, when I delete it and choose Undo within 8 seconds, then it returns in its original position with everything in it.
-test.fixme('AC-12: to write', async () => {});
+test('AC-7: a PRIMARY KEY line makes both columns Key', async ({ page }) => {
+  await paste(
+    page,
+    'CREATE TABLE lines (\n  order_id integer,\n  line integer,\n  PRIMARY KEY (order_id, line)\n)',
+  );
+  expect((await columns(page)).map((one) => one.slice(0, 3))).toEqual([
+    ['order_id', 'Number', 'Key'],
+    ['line', 'Number', 'Key'],
+  ]);
+});
+
+test('AC-8: a type the tool does not know becomes Other', async ({ page }) => {
+  await paste(page, 'CREATE TABLE a (\n  id int,\n  spot sphere\n)');
+  expect((await columns(page))[1][1]).toBe('Other');
+  await expect(status(page)).toContainText('spot (sphere) became Other.');
+});
+
+test('AC-9: one line that cannot be used adds nothing', async ({ page }) => {
+  await add(page, 'ID');
+  const text = 'new_one\nid';
+  const box = await paste(page, text);
+  await expect(alert(page)).toHaveText(
+    'Line 2: id is already in the list. Nothing was added.',
+  );
+  await expect(box).toBeFocused();
+  await expect(box).toHaveValue(text);
+  expect(await names(page)).toEqual(['ID']);
+  await press(page, 'Cancel');
+  await expect(box).toHaveCount(0);
+});
+
+test('AC-10: Undo takes back everything that was pasted', async ({ page }) => {
+  await add(page, 'mine');
+  await paste(page, 'a\nb\nc\nd\ne');
+  await expect(status(page)).toContainText('Added 5 columns.');
+  await undo(page).click();
+  expect(await names(page)).toEqual(['mine']);
+});
+
+test('AC-11: Undo of a paste ends when one of its columns changes', async ({
+  page,
+}) => {
+  await add(page, 'mine');
+  await paste(page, 'a\nb\nc\nd\ne');
+  await cell(page, 'Column', 1).fill('changed');
+  await expect(undo(page)).toBeVisible();
+  await choose(page, 'Type, column 3', 'Number');
+  await expect(undo(page)).toHaveCount(0);
+  expect(await names(page)).toHaveLength(6);
+});
+
+test('Undo of a paste ends when I change the name it gave', async ({
+  page,
+}) => {
+  await paste(page, 'CREATE TABLE a (id int)');
+  await expect(undo(page)).toBeVisible();
+  await nameField(page).fill('b');
+  await expect(undo(page)).toHaveCount(0);
+});
+
+test('Undo of a paste keeps a name that I gave the table after it', async ({
+  page,
+}) => {
+  await paste(page, 'a\nb');
+  await nameField(page).fill('orders');
+  await undo(page).click();
+  await expect(nameField(page)).toHaveValue('orders');
+  expect(await names(page)).toEqual([]);
+});
+
+test('AC-12: a deleted column comes back in its place', async ({ page }) => {
+  await paste(page, 'a\nb\tNumber\tRequired\t0 to 9\tx.y\tBecause\nc');
+  const before = await columns(page);
+  await press(page, 'Delete column 2');
+  expect(await names(page)).toEqual(['a', 'c']);
+  await undo(page).click();
+  expect(await columns(page)).toEqual(before);
+});
+
+test('a full table takes no more columns, and says why', async ({ page }) => {
+  await paste(page, Array.from({ length: 200 }, (_, i) => `c${i}`).join('\n'));
+  const button = page.getByRole('button', { name: 'Add a column' });
+  await expect(button).toBeDisabled();
+  await expect(page.getByText('200 columns at most')).toBeVisible();
+  await press(page, 'Delete column 200');
+  await expect(button).toBeEnabled();
+});
+
+test('the page never scrolls sideways with columns in it', async ({ page }) => {
+  await paste(page, `${'x'.repeat(128)}\tNumber\nshort`);
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    ),
+  ).toBeLessThanOrEqual(0);
+});
 
 // Given a table with columns but no name in the database, then the status is "Name the table" and not "Ready".
 test.fixme('AC-13: to write', async () => {});

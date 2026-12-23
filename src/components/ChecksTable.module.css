@@ -21,6 +21,10 @@
   table-layout: fixed;
 }
 
+.table.wide {
+  min-width: 960px;
+}
+
 .table th {
   padding: var(--space-2) 0;
   border-bottom: 1px solid var(--line);
@@ -36,6 +40,11 @@
 
 .kindColumn {
   width: 124px;
+}
+
+/* For a dropdown, such as a type. */
+.table .choiceColumn {
+  width: 136px;
 }
 
 /* For short text, such as a reference. */
@@ -70,6 +79,27 @@
 
 .cell:hover {
   background: var(--ground);
+}
+
+.full {
+  color: var(--ink-3);
+  font-size: 13px;
+}
+
+/* A dropdown that is not a kind. */
+.table .choice {
+  display: block;
+  border-radius: var(--radius-chip);
+}
+
+.choice:hover {
+  background: var(--ground);
+}
+
+.choice .select {
+  width: 100%;
+  padding-left: var(--space-2);
+  border-radius: var(--radius-chip);
 }
 
 /* A real select inside the pill, with an arrow to show it opens. */

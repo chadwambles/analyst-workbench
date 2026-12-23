@@ -10,10 +10,12 @@ import pillStyles from './Pill.module.css';
 // checks: [{ id, kind, ...parts }].
 // kinds: { [kind]: { words, color } }, in the order they are offered. Without
 // it there is no Kind column.
-// columns: [{ part, label, prompt, limit, narrow, onLeave, lineBreak }]. prompt
-// is text, or a function that gets the row and returns it. narrow: for short
+// columns: [{ part, label, prompt, limit, narrow, onLeave, lineBreak, exact }].
+// One with options, as { [value]: words }, is a dropdown. prompt is text, or a function that gets the row and returns it. narrow: for short
 // text. onLeave: true for a cell that changes only when the visitor leaves it.
 // lineBreak: what a pasted line break turns into.
+// exact: see GrowingField. wide: for a table with more columns than most.
+// full: why no more rows can be added, or nothing.
 // newId: a row just added, so a cell of it is ready to type in: the first one,
 // or the one for focusPart.
 // onChange gets the row's id, the part that changed and its new value.
@@ -27,6 +29,8 @@ export default function ChecksTable({
   columns,
   newId,
   focusPart = columns[0].part,
+  wide,
+  full,
   children,
   onAdd,
   onChange,
@@ -72,7 +76,11 @@ export default function ChecksTable({
           onPointerCancel={release}
           onPointerLeave={release}
         >
-          <table className={styles.table} aria-label={name} data-fields>
+          <table
+            className={`${styles.table} ${wide ? styles.wide : ''}`}
+            aria-label={name}
+            data-fields
+          >
             <thead>
               <tr>
                 {kinds && (
@@ -80,11 +88,11 @@ export default function ChecksTable({
                     Kind
                   </th>
                 )}
-                {columns.map(({ part, label, narrow }) => (
+                {columns.map(({ part, label, narrow, options }) => (
                   <th
                     key={part}
                     scope="col"
-                    className={`${styles.textColumn} ${narrow ? styles.narrow : ''}`}
+                    className={`${styles.textColumn} ${narrow ? styles.narrow : ''} ${options ? styles.choiceColumn : ''}`}
                   >
                     {label}
                   </th>
@@ -124,8 +132,40 @@ export default function ChecksTable({
                     </td>
                   )}
                   {columns.map(
-                    ({ part, label, prompt, limit, onLeave, lineBreak }) => {
+                    ({
+                      part,
+                      label,
+                      prompt,
+                      limit,
+                      onLeave,
+                      lineBreak,
+                      options,
+                      exact,
+                    }) => {
                       const change = (text) => onChange(check.id, part, text);
+                      if (options) {
+                        return (
+                          <td key={part}>
+                            <span className={`${styles.kind} ${styles.choice}`}>
+                              <select
+                                className={styles.select}
+                                data-field-id={`${check.id}-${part}`}
+                                aria-label={`${label}, ${item} ${index + 1}`}
+                                value={check[part]}
+                                onChange={(event) => change(event.target.value)}
+                              >
+                                {Object.entries(options).map(
+                                  ([value, words]) => (
+                                    <option key={value} value={value}>
+                                      {words}
+                                    </option>
+                                  ),
+                                )}
+                              </select>
+                            </span>
+                          </td>
+                        );
+                      }
                       return (
                         <td key={part}>
                           <GrowingField
@@ -141,6 +181,7 @@ export default function ChecksTable({
                             limit={limit}
                             autoFocus={part === focusPart && check.id === newId}
                             lineBreak={lineBreak}
+                            exact={exact}
                             onChange={change}
                             onLeave={onLeave && change}
                           />
@@ -169,11 +210,17 @@ export default function ChecksTable({
         </div>
       )}
       <div className={styles.buttons}>
-        <Button ref={addRef} variant="quiet" onClick={onAdd}>
+        <Button
+          ref={addRef}
+          variant="quiet"
+          disabled={Boolean(full)}
+          onClick={onAdd}
+        >
           Add a {item}
         </Button>
         {children}
       </div>
+      {full && <p className={styles.full}>{full}</p>}
     </div>
   );
 }

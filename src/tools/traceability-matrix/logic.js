@@ -2,6 +2,7 @@
 // it is given. Functions that edit return a new copy.
 
 import { toCells, toMarkdownText } from '../../lib/export.js';
+import { readCells, withoutMark } from '../../lib/import.js';
 
 export const TITLE_LIMIT = 80;
 export const UNTITLED = 'Untitled matrix';
@@ -271,34 +272,6 @@ export function restoreRow(matrix, { kind, row, index }) {
   ]);
 }
 
-// The rows and cells of a copied table or a plain list, as [{ line, cells }].
-// Excel puts quotes around a cell with a line break in it. Other quotes are
-// text.
-function readCells(text) {
-  const all = text.replace(/\r\n?/g, '\n');
-  const rows = [{ line: 1, cells: [] }];
-  const quoted = /"((?:[^"]|"")*)"(?=[\t\n]|$)/y;
-  const bare = /[^\t\n]*/y;
-  let at = 0;
-  let line = 1;
-  for (;;) {
-    quoted.lastIndex = at;
-    bare.lastIndex = at;
-    const match = all[at] === '"' ? quoted.exec(all) : null;
-    const isCell = match && /[\t\n]|""/.test(match[1]);
-    const raw = isCell ? match[0] : bare.exec(all)[0];
-    rows.at(-1).cells.push(isCell ? match[1].replaceAll('""', '"') : raw);
-    line += raw.split('\n').length - 1;
-    at += raw.length;
-    if (at >= all.length) return rows;
-    if (all[at] === '\n') {
-      line += 1;
-      rows.push({ line, cells: [] });
-    }
-    at += 1;
-  }
-}
-
 const oneLine = (text, lineBreak) =>
   text.trim().replace(/\s*\n\s*/g, lineBreak);
 
@@ -312,11 +285,7 @@ export function addSeveral(matrix, kind, text, makeId, held = []) {
   );
   const added = [];
   for (const { line, cells } of readCells(text)) {
-    // The mark in front of a line in a list. Word puts a tab after it.
-    const isMark =
-      cells.length > 1 && /^\s*[-*\u2022\u2013\u00b7]\s*$/.test(cells[0]);
-    const [first, ...others] = isMark ? cells.slice(1) : cells;
-    const parts = [first.replace(/^\s*[-*\u2022\u2013]\s+/, ''), ...others];
+    const parts = withoutMark(cells);
     if (!parts.some(isFilled)) continue;
     const sayNo = (reason) => ({
       problem: `Line ${line}: ${reason} Nothing was added.`,

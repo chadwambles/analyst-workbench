@@ -152,6 +152,43 @@ export function lengthProblem(parts) {
     : null;
 }
 
+// The rows and cells of a copied table or a plain list, as [{ line, cells }].
+// Excel puts quotes around a cell with a line break in it. Other quotes are
+// text.
+export function readCells(text) {
+  const all = text.replace(/\r\n?/g, '\n');
+  const rows = [{ line: 1, cells: [] }];
+  const quoted = /"((?:[^"]|"")*)"(?=[\t\n]|$)/y;
+  const bare = /[^\t\n]*/y;
+  let at = 0;
+  let line = 1;
+  for (;;) {
+    quoted.lastIndex = at;
+    bare.lastIndex = at;
+    const match = all[at] === '"' ? quoted.exec(all) : null;
+    const isCell = match && /[\t\n]|""/.test(match[1]);
+    const raw = isCell ? match[0] : bare.exec(all)[0];
+    rows.at(-1).cells.push(isCell ? match[1].replaceAll('""', '"') : raw);
+    line += raw.split('\n').length - 1;
+    at += raw.length;
+    if (at >= all.length) return rows;
+    if (all[at] === '\n') {
+      line += 1;
+      rows.push({ line, cells: [] });
+    }
+    at += 1;
+  }
+}
+
+// The cells of a pasted row, without the mark in front of a line in a list. Word
+// puts a tab after it.
+export function withoutMark(cells) {
+  const isMark =
+    cells.length > 1 && /^\s*[-*\u2022\u2013\u00b7]\s*$/.test(cells[0]);
+  const [first, ...others] = isMark ? cells.slice(1) : cells;
+  return [first.replace(/^\s*[-*\u2022\u2013]\s+/, ''), ...others];
+}
+
 const isHeading = (line) => /^\s{0,3}#{1,6}\s/.test(line);
 const isFence = (line) => /^\s*(```|~~~)/.test(line);
 
