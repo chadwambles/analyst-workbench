@@ -3,10 +3,10 @@
 const BOM = '\uFEFF'; // Tells Excel the file is UTF-8, so accents survive.
 
 // The start of a reference that Excel turns into a formula, a number or a date,
-// such as DEC-1. Only for English month names. import.js uses it too.
+// such as DEC-1, or into TRUE. Only for English words. import.js uses it too.
 const MONTH =
   'jan(uary)?|feb(ruary)?|mar(ch)?|apr(il)?|may|june?|july?|aug(ust)?|sept?(ember)?|oct(ober)?|nov(ember)?|dec(ember)?';
-export const RISKY_REFERENCE = `\\s*([=+\\-@\\d($.]|(${MONTH})[\\s/,-]*\\d)`;
+export const RISKY_REFERENCE = `\\s*([=+\\-@\\d($.]|(${MONTH})[\\s/,-]*\\d|(true|false)\\s*$)`;
 const riskyReference = new RegExp(`^'*${RISKY_REFERENCE}`, 'i');
 
 // A spreadsheet may run text that starts like this as a formula. Plain numbers

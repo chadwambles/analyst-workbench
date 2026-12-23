@@ -4,6 +4,7 @@ import Callout from '../../components/Callout.jsx';
 import CodeBox from '../../components/CodeBox.jsx';
 import CountBar from '../../components/CountBar.jsx';
 import EmptyState from '../../components/EmptyState.jsx';
+import FileButton from '../../components/FileButton.jsx';
 import ItemList from '../../components/ItemList.jsx';
 import Notice from '../../components/Notice.jsx';
 import Panel from '../../components/Panel.jsx';
@@ -11,12 +12,22 @@ import SaveNotice from '../../components/SaveNotice.jsx';
 import TitleField from '../../components/TitleField.jsx';
 import Toast from '../../components/Toast.jsx';
 import Workspace from '../../components/Workspace.jsx';
-import { copyText } from '../../lib/export.js';
+import { copyText, downloadFile, toCsv } from '../../lib/export.js';
 import { newId } from '../../lib/ids.js';
 import { useEditorScreen } from '../../lib/useEditorScreen.js';
 import { useSavedWork } from '../../lib/useSavedWork.js';
 import CheckList from './CheckList.jsx';
 import ColumnList from './ColumnList.jsx';
+import {
+  backupName,
+  csvRows,
+  readBackup,
+  restoreQuestion,
+  sqlFileName,
+  toBackup,
+  toMarkdown,
+  toSqlFile,
+} from './exports.js';
 import styles from './index.module.css';
 import {
   addColumn,
@@ -27,6 +38,7 @@ import {
   copyTable,
   countLabels,
   createTable,
+  CSV_COLUMNS,
   deleteColumns,
   deleteTable,
   EMPTY,
@@ -83,7 +95,7 @@ export default function DataProfileQueries() {
     setUndoable(keepOthers);
     setDone(keepOthers);
   }, []);
-  // An export that failed: { id, message }.
+  // An export that failed, or a backup to ask about: { id, message, backup }.
   const [ask, setAsk] = useState(null);
   const editorRef = useRef(null);
   // What is in the boxes for adding several columns, by table. A box without
@@ -185,6 +197,8 @@ export default function DataProfileQueries() {
     // The pressed button is about to go. From here, Tab goes to Undo.
     toastRef.current.focus();
     work.update((current) => deleteTable(current, id));
+    // With nothing left to replace, there is nothing to ask.
+    if (data.tables.length === 1) setAsk(null);
     setLastDatabase(table.database);
     clearFocusTargets();
     setDone(null);
@@ -241,6 +255,37 @@ export default function DataProfileQueries() {
     setDone({ id: newId(), message: 'Copied.' });
   }
 
+  function handleDownload(name, content, type) {
+    const { status } = downloadFile(name, content, type);
+    if (status !== 'ok') return sayFailed('The download could not be started.');
+    setAsk(null);
+  }
+
+  function handleBackupFile({ status, text }) {
+    const backup = status === 'ok' ? readBackup(text) : null;
+    if (!backup) {
+      return sayFailed(
+        'That file could not be read as a backup. Nothing has changed.',
+      );
+    }
+    if (data.tables.length === 0) {
+      // The pressed button is about to go.
+      document.querySelector('main').focus({ preventScroll: true });
+      return restore(backup);
+    }
+    setAsk({ id: newId(), backup });
+  }
+
+  function restore(backup) {
+    work.update(() => backup);
+    clearFocusTargets();
+    closeEditor();
+    setAsk(null);
+    // This is about work that has been replaced.
+    setUndoable(null);
+    setDone({ id: newId(), message: 'Backup restored.' });
+  }
+
   const toast = (
     <Toast
       ref={toastRef}
@@ -266,7 +311,24 @@ export default function DataProfileQueries() {
           work={{ ...work, loadSaved: handleLoadSaved }}
         />
       )}
-      {ask && (
+      {ask?.backup && (
+        <Notice
+          key={ask.id}
+          takeFocus
+          message={restoreQuestion(
+            data.tables.length,
+            ask.backup.tables.length,
+          )}
+        >
+          <Button variant="white" onClick={() => restore(ask.backup)}>
+            Replace my tables
+          </Button>
+          <Button variant="white" onClick={() => setAsk(null)}>
+            Cancel
+          </Button>
+        </Notice>
+      )}
+      {ask && !ask.backup && (
         <Notice key={ask.id} takeFocus message={ask.message}>
           <Button variant="white" onClick={() => setAsk(null)}>
             Close
@@ -274,6 +336,12 @@ export default function DataProfileQueries() {
         </Notice>
       )}
     </>
+  );
+
+  const restoreButton = (
+    <FileButton accept=".json,application/json" onRead={handleBackupFile}>
+      Restore backup
+    </FileButton>
   );
 
   if (!table) {
@@ -288,6 +356,7 @@ export default function DataProfileQueries() {
               text="List a table's columns and say what is allowed in each. Get SQL that shows what is in the table and counts what is wrong."
             >
               <Button onClick={handleNew}>Start your first table</Button>
+              {restoreButton}
             </EmptyState>
           }
         />
@@ -326,22 +395,63 @@ export default function DataProfileQueries() {
             selectedId={table.id}
             onSelect={handleSelect}
             onNew={handleNew}
+            footer={
+              <div className={styles.actions}>
+                <Button
+                  variant="quiet"
+                  onClick={() =>
+                    handleDownload(
+                      backupName(new Date()),
+                      toBackup(data),
+                      'application/json',
+                    )
+                  }
+                >
+                  Download backup
+                </Button>
+                {restoreButton}
+              </div>
+            }
           />
         }
         editor={
           <Panel footer={<CountBar counts={countLabels(table)} />}>
             <div ref={editorRef} className={styles.editor}>
               <Fragment key={table.id}>
-                <TitleField
-                  label="Table title"
-                  autoFocus={table.id === createdId}
-                  limit={TITLE_LIMIT}
-                  title={table.title}
-                  renamed={!titleFollows(table)}
-                  onRename={(title) =>
-                    editTable((item) => renameTable(item, title))
-                  }
-                />
+                <div className={styles.top}>
+                  <div className={styles.title}>
+                    <TitleField
+                      label="Table title"
+                      autoFocus={table.id === createdId}
+                      limit={TITLE_LIMIT}
+                      title={table.title}
+                      renamed={!titleFollows(table)}
+                      onRename={(title) =>
+                        editTable((item) => renameTable(item, title))
+                      }
+                    />
+                  </div>
+                  <div className={styles.actions}>
+                    <Button
+                      variant="quiet"
+                      onClick={() => handleCopy(toMarkdown(table), 'table')}
+                    >
+                      Copy as Markdown
+                    </Button>
+                    <Button
+                      variant="quiet"
+                      onClick={() =>
+                        handleDownload(
+                          'data-profile-queries.csv',
+                          toCsv(CSV_COLUMNS, csvRows(data)),
+                          'text/csv;charset=utf-8',
+                        )
+                      }
+                    >
+                      Download CSV
+                    </Button>
+                  </div>
+                </div>
                 <NameFields
                   table={table}
                   onRename={(name, follows) =>
@@ -404,6 +514,21 @@ export default function DataProfileQueries() {
                     text={checks}
                     onCopy={() => handleCopy(checks, 'query')}
                   />
+                  <div className={styles.actions}>
+                    <Button
+                      variant="quiet"
+                      disabled={!isWritable}
+                      onClick={() =>
+                        handleDownload(
+                          sqlFileName(table.title),
+                          toSqlFile(table),
+                          'application/sql;charset=utf-8',
+                        )
+                      }
+                    >
+                      Download SQL
+                    </Button>
+                  </div>
                 </section>
               </Fragment>
               <div className={styles.actions}>

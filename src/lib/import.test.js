@@ -69,6 +69,8 @@ describe('readTable', () => {
       '(1)',
       '$5',
       '.5',
+      'true',
+      "'True",
     ];
     const csv = toCsv(
       [{ key: 'story', label: 'story', isReference: true }],

@@ -82,6 +82,8 @@ describe('A reference', () => {
     'MAR/2',
     'MAR 2',
     'May 2026',
+    'true',
+    'False',
     '(1)',
     '$5',
     '.5',

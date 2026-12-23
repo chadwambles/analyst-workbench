@@ -1002,26 +1002,182 @@ test('a copy has the same columns and can be changed on its own', async ({
   await expect(cell(page, 'Column', 1)).toHaveValue('one');
 });
 
-// Given a table, when I choose "Copy overview query", "Copy checks query" or "Copy query" beside a check, then the clipboard holds that query and a confirmation appears.
-test.fixme('AC-46: to write', async () => {});
+async function download(page, name) {
+  const [file] = await Promise.all([
+    page.waitForEvent('download'),
+    press(page, name),
+  ]);
+  const text = await readFile(await file.path(), 'utf8');
+  return { name: file.suggestedFilename(), text };
+}
 
-// Given a table, when I choose "Download SQL", then I get one `.sql` file with both queries, and accents in it are intact.
-test.fixme('AC-47: to write', async () => {});
+async function restoreFile(page, text) {
+  const [chooser] = await Promise.all([
+    page.waitForEvent('filechooser'),
+    press(page, 'Restore backup'),
+  ]);
+  await chooser.setFiles({
+    name: 'backup.json',
+    mimeType: 'application/octet-stream',
+    buffer: Buffer.from(text),
+  });
+}
 
-// Given a table, when I choose "Copy as Markdown", then the clipboard holds the title, the name, the database, a line for each column, and the checks as a table.
-test.fixme('AC-48: to write', async () => {});
+test('AC-46: each button copies the query beside it', async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await nameField(page).fill('orders');
+  await add(page, 'order_id', KEY);
+  for (const [button, name] of [
+    ['Copy overview query', OVERVIEW],
+    ['Copy checks query', COUNTS],
+  ]) {
+    const shown = await sql(page, name).evaluate((box) => box.textContent);
+    expect(await copied(page, button)).toBe(shown);
+  }
+  expect(await copied(page, 'Copy query, order_id is unique')).toContain(
+    'HAVING COUNT(*) > 1',
+  );
+});
 
-// Given three tables, when I download CSV, then it has one row per column and opens in Excel with the columns in the listed order.
-test.fixme('AC-49: to write', async () => {});
+test('AC-47: one SQL file holds both queries, with its accents', async ({
+  page,
+}) => {
+  await expect(
+    page.getByRole('button', { name: 'Download SQL' }),
+  ).toBeDisabled();
+  await nameField(page).fill('ventas.año');
+  await add(page, 'José', KEY);
+  const { name, text } = await download(page, 'Download SQL');
+  expect(name).toBe('ventas.año.sql');
+  const shown = [OVERVIEW, COUNTS].map((one) =>
+    sql(page, one).evaluate((box) => box.textContent),
+  );
+  expect(text).toBe(`\uFEFF${(await Promise.all(shown)).join('\n')}`);
+  expect(text).toContain("'José is unique'");
+});
 
-// Given text containing a comma, a double quote and a line break, when I download CSV, then that cell is intact when opened in Excel.
-test.fixme('AC-50: to write', async () => {});
+test('AC-48: the table is copied as Markdown', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await titleField(page).fill('Orders');
+  await nameField(page).fill('sales.orders');
+  await add(page, 'id', KEY);
+  await add(page, 'status', {
+    Needed: 'Required',
+    'Allowed values': 'new, paid',
+  });
+  expect(await copied(page, 'Copy as Markdown')).toBe(`## Orders
 
-// Given existing tables, when I restore a backup, then I am asked to confirm before anything is replaced, and cancelling changes nothing.
-test.fixme('AC-51: to write', async () => {});
+Table: sales.orders. Database: PostgreSQL.
 
-// Given a file that is not a valid backup, when I try to restore it, then nothing changes and a message says the file could not be read.
-test.fixme('AC-52: to write', async () => {});
+- **id.** Number. Key.
+- **status.** Text. Required. Allowed: new, paid.
+
+| Number | Check |
+|---|---|
+| 1 | The table has rows |
+| 2 | id is unique |
+| 3 | id is filled |
+| 4 | status is filled |
+| 5 | status is one of 2 values |
+`);
+});
+
+test('AC-49, AC-50: the CSV has every column and keeps awkward text', async ({
+  page,
+}) => {
+  await titleField(page).fill('No columns');
+  await newTable(page, 'Awkward');
+  await nameField(page).fill('a, "b"');
+  await add(page, 'mar2', { 'Allowed values': '=1+1' });
+  await add(page, 'day', { Type: 'Date', 'Not checked because': 'LINES' });
+  await newTable(page, 'Third');
+  await add(page, 'id', KEY);
+  await showList(page);
+  // Fields hold one line, so a line break comes in with a backup.
+  const backup = await download(page, 'Download backup');
+  await restoreFile(page, backup.text.replace('LINES', 'one\\ntwo'));
+  await press(page, 'Replace my tables');
+  await items(page).filter({ hasText: 'Awkward' }).click();
+  const { name, text } = await download(page, 'Download CSV');
+  expect(name).toBe('data-profile-queries.csv');
+  expect(text).toBe(
+    [
+      '\uFEFFtable,name in the database,database,column,type,needed,allowed values,found in,not checked because,missing,table number',
+      'Third,,PostgreSQL,id,Number,Key,,,,Name the table.,1',
+      `Awkward,"a, ""b""",PostgreSQL,'mar2,Text,Optional,'=1+1,,,Nothing makes a row unique.,2`,
+      `Awkward,"a, ""b""",PostgreSQL,day,Date,Optional,,,"one\ntwo",Nothing makes a row unique.,2`,
+      'No columns,,PostgreSQL,,,,,,,Name the table. No columns yet.,3',
+      '',
+    ].join('\r\n'),
+  );
+});
+
+test('AC-51: a restore asks first, and cancelling changes nothing', async ({
+  page,
+}) => {
+  await titleField(page).fill('In the backup');
+  await add(page, 'total', FULL);
+  const before = await columns(page);
+  await showList(page);
+  const backup = await download(page, 'Download backup');
+  expect(backup.name).toMatch(/^tables-backup-\d{4}-\d\d-\d\d\.json$/);
+  await items(page).click();
+  await titleField(page).fill('Changed');
+  await newTable(page, 'Newer');
+  await showList(page);
+  await restoreFile(page, backup.text);
+  await expect(alert(page)).toHaveText(
+    'Replace your 2 tables with the one in this backup?',
+  );
+  await press(page, 'Cancel');
+  await expect(alert(page)).toHaveCount(0);
+  expect(await titles(page)).toEqual(['Newer', 'Changed']);
+
+  await restoreFile(page, backup.text);
+  await press(page, 'Replace my tables');
+  await expect(status(page)).toContainText('Backup restored.');
+  await expect.poll(() => titles(page)).toEqual(['In the backup']);
+  await expectSaved(page, 'In the backup');
+  await page.reload();
+  if (isPhone(page)) await items(page).click();
+  await expect(cell(page, 'Column', 1)).toBeVisible();
+  expect(await columns(page)).toEqual(before);
+});
+
+test('a backup is restored at once from the first screen', async ({ page }) => {
+  await titleField(page).fill('Moved');
+  await showList(page);
+  const { text } = await download(page, 'Download backup');
+  await showListOnPhone(page);
+  await items(page).click();
+  await press(page, 'Delete table');
+  await restoreFile(page, text);
+  await expect(items(page)).toContainText('Moved');
+  await expect(page.getByRole('main')).toBeFocused();
+  await expect(alert(page)).toHaveCount(0);
+  await expect(undo(page)).toHaveCount(0);
+});
+
+test('AC-52: a file that is not a backup changes nothing', async ({ page }) => {
+  await titleField(page).fill('Mine');
+  await showList(page);
+  const other = await readFile(
+    'src/tools/traceability-matrix/sample.json',
+    'utf8',
+  );
+  for (const text of ['not a backup', '{"tables":[{"id":1}]}', other]) {
+    await restoreFile(page, text);
+    await expect(alert(page)).toHaveText(
+      'That file could not be read as a backup. Nothing has changed.',
+    );
+    expect(await titles(page)).toEqual(['Mine']);
+    await press(page, 'Close');
+    await expect(alert(page)).toHaveCount(0);
+  }
+});
 
 // Given a CSV downloaded from this tool, when I import it into an empty tool, then every table and column matches the original, including commas, quotes, line breaks, text that starts with "=", and two tables with the same words.
 test.fixme('AC-53: to write', async () => {});
