@@ -147,7 +147,7 @@ Every change is saved within half a second. If saving fails, the tool says so in
 - If another tab changes the work, this tab stops saving and says so. The visitor chooses to load the newer work or keep what is here.
 - If the saved work cannot be read, nothing is saved over it until the visitor chooses "Start again". The old file can be downloaded first.
 - A refresh ends any Undo, and clears the message about cases that may not fit a new limit.
-- Loading the newer work from another tab clears that message too, and ends the Undo of a draft or an unticked limit.
+- Loading the newer work from another tab clears that message too, and ends the Undo of a draft, an unticked limit or an import.
 
 ### R12. Sample test sets
 
@@ -173,7 +173,7 @@ Every change is saved within half a second. If saving fails, the tool says so in
 - A set with any problem, such as an unknown kind, is left out as a whole, with the reason. The others can still be added.
 - An imported title counts as renamed. "Untitled test set" still follows the rule.
 - Imported sets get new ids, go to the end of the list in file order, and the first one opens. Their drafting form is empty.
-- "Undo" removes the whole import for 8 seconds.
+- "Undo" removes the whole import for 8 seconds. Undo goes away as soon as one of the imported sets is changed, so typed work is never lost.
 - Values that Excel changed before saving, such as "007" to 7, come in as Excel saved them.
 - Files over 1 MB are refused.
 - Files are read in the browser and never uploaded.

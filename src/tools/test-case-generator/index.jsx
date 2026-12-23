@@ -105,7 +105,8 @@ export default function TestCaseGenerator({ saveAs = TOOL_ID, samples }) {
   const editorRef = useRef(null);
 
   // The last delete, draft, removed limit or import, while it can be undone:
-  // { id, message, undo, caseId, draftedIn, draftedIds, isLimit, toList }.
+  // { id, message, undo, caseId, draftedIn, draftedIds, isLimit,
+  // importedIds }.
   const [undoable, setUndoable] = useState(null);
   // What just happened, with nothing to undo: { id, message }.
   const [done, setDone] = useState(null);
@@ -146,8 +147,15 @@ export default function TestCaseGenerator({ saveAs = TOOL_ID, samples }) {
     openEditor();
   }
 
-  const editSet = (change) =>
+  function editSet(change) {
     work.update((current) => updateSet(current, set.id, change, now()));
+    // Taking the import back would now lose what was just typed.
+    if (JSON.stringify(change(set)) !== JSON.stringify(set)) {
+      setUndoable((toast) =>
+        toast?.importedIds?.includes(set.id) ? null : toast,
+      );
+    }
+  }
 
   // For Undo: edits the set it is about, and opens it again.
   const editIn = (current, id, change) =>
@@ -260,14 +268,14 @@ export default function TestCaseGenerator({ saveAs = TOOL_ID, samples }) {
   }
 
   function handleUndo() {
-    const { undo, draftedIn, caseId, toList } = undoable;
+    const { undo, draftedIn, caseId, importedIds } = undoable;
     work.update(undo);
     if (draftedIn) sayOutdated(draftedIn, []);
     clearFocusTargets();
     // Focus goes to the case that came back.
     setNewCaseId(caseId ?? null);
     setUndoable(null);
-    if (toList) closeEditor();
+    if (importedIds) closeEditor();
     else openEditor();
   }
 
@@ -294,7 +302,7 @@ export default function TestCaseGenerator({ saveAs = TOOL_ID, samples }) {
           ? 'Added 1 test set.'
           : `Added ${sets.length} test sets.`,
       undo: (current) => undoImport(current, before, after),
-      toList: true,
+      importedIds: after.sets.slice(before.sets.length).map(({ id }) => id),
     });
   }
 
@@ -312,7 +320,7 @@ export default function TestCaseGenerator({ saveAs = TOOL_ID, samples }) {
   function handleLoadSaved() {
     work.loadSaved();
     setUndoable((toast) =>
-      toast?.draftedIds || toast?.isLimit || toast?.toList ? null : toast,
+      toast?.draftedIds || toast?.isLimit || toast?.importedIds ? null : toast,
     );
     setOutdated({});
   }

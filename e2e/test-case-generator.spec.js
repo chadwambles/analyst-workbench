@@ -1340,6 +1340,39 @@ test('test sets can be imported on the first screen, by keyboard alone', async (
   ).toBeVisible();
 });
 
+test('Undo of an import goes away once an imported set is changed', async ({
+  page,
+}) => {
+  await rule(page).fill('Mine');
+  const importThree = async () => {
+    await openImport(page);
+    await chooseCsv(page, THREE);
+    await press(page, 'Add 3 test sets');
+    await expect(undo(page)).toBeVisible();
+  };
+  const changes = [
+    () => rule(page).fill('typed'),
+    () => titleField(page).fill('typed'),
+    () => cell(page, 'Steps', 1).fill('typed'),
+    () => kind(page, 1).selectOption({ label: 'Boundary' }),
+    () => press(page, 'Add a case'),
+  ];
+  for (const change of changes) {
+    await importThree();
+    await change();
+    await titleField(page).press('Enter');
+    await expect(undo(page)).toHaveCount(0);
+  }
+  // Changing a set that was there before leaves it.
+  await importThree();
+  await showList(page);
+  await list(page).getByRole('button', { name: 'Mine' }).click();
+  await rule(page).fill('Mine, changed');
+  await undo(page).click();
+  await expect(list(page).getByRole('button')).toHaveCount(16);
+  expect((await titles(page))[0]).toBe('Mine, changed');
+});
+
 test('loading the newer work ends the Undo of an import', async ({ page }) => {
   await press(page, 'Delete test set');
   await press(page, 'Import test sets');
