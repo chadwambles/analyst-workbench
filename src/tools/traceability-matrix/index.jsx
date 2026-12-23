@@ -1,9 +1,10 @@
-import { Fragment, useState } from 'react';
+import { Fragment, useCallback, useRef, useState } from 'react';
 import Button from '../../components/Button.jsx';
 import EmptyState from '../../components/EmptyState.jsx';
 import ItemList from '../../components/ItemList.jsx';
 import Panel from '../../components/Panel.jsx';
 import TitleField from '../../components/TitleField.jsx';
+import Toast from '../../components/Toast.jsx';
 import Workspace from '../../components/Workspace.jsx';
 import { newId } from '../../lib/ids.js';
 import { useEditorScreen } from '../../lib/useEditorScreen.js';
@@ -11,18 +12,27 @@ import { useSavedWork } from '../../lib/useSavedWork.js';
 import styles from './index.module.css';
 import {
   addMatrix,
+  addRow,
+  addSeveral,
+  changeReference,
   createMatrix,
+  deleteRows,
   EMPTY,
   isSameWork,
   isSavedWork,
+  KINDS,
   matrixStatus,
+  pickRows,
   renameMatrix,
+  restoreRow,
   selectMatrix,
   STATUS,
   TITLE_LIMIT,
   UNTITLED,
   updateMatrix,
+  updateRow,
 } from './logic.js';
+import RowList from './RowList.jsx';
 
 const TOOL_ID = 'traceability-matrix';
 const TOOL_NAME = 'Traceability matrix';
@@ -40,26 +50,153 @@ export default function TraceabilityMatrix({ saveAs = TOOL_ID, samples }) {
   const { editorOpen, openEditor, closeEditor } = useEditorScreen();
   // The matrix just made, so its title is ready to change.
   const [createdId, setCreatedId] = useState(null);
+  // The row just added, so its text is ready to type in.
+  const [newRowId, setNewRowId] = useState(null);
+
+  // The last delete or paste, while it can be undone:
+  // { id, message, matrixId, held, addedIds }. held is a deleted row, as
+  // { kind, row, index }.
+  const [undoable, setUndoable] = useState(null);
+  // What just happened, with nothing to undo: { id, message }.
+  const [done, setDone] = useState(null);
+  const toastRef = useRef(null);
+  const closeToast = useCallback((id) => {
+    const keepOthers = (toast) => (toast?.id === id ? null : toast);
+    setUndoable(keepOthers);
+    setDone(keepOthers);
+  }, []);
+  // What is in the boxes for adding several rows, by matrix and list. A box
+  // without text here is closed.
+  const [pasted, setPasted] = useState({});
 
   const matrix =
     data.matrices.find(({ id }) => id === data.selectedId) ?? data.matrices[0];
 
+  // The deleted row of this matrix that can still come back.
+  const held =
+    undoable?.held && undoable.matrixId === matrix?.id
+      ? [undoable.held.row]
+      : [];
+
+  function clearFocusTargets() {
+    setCreatedId(null);
+    setNewRowId(null);
+  }
+
   function handleNew() {
     const created = createMatrix(newId(), now());
     work.update((current) => addMatrix(current, created));
+    clearFocusTargets();
     setCreatedId(created.id);
     openEditor();
   }
 
   function handleSelect(id) {
     work.update((current) => selectMatrix(current, id));
-    setCreatedId(null);
+    clearFocusTargets();
     openEditor();
   }
 
   function editMatrix(change) {
     work.update((current) => updateMatrix(current, matrix.id, change, now()));
+    // Taking a paste back would now lose what was just typed.
+    const ids = undoable?.addedIds ?? [];
+    const typed = (item) => JSON.stringify(pickRows(item, ids));
+    if (typed(change(matrix)) !== typed(matrix)) setUndoable(null);
   }
+
+  function handleAddRow(kind, links) {
+    const id = newId();
+    editMatrix((item) => addRow(item, kind, id, { links, held }));
+    setNewRowId(id);
+  }
+
+  // Returns a problem in words, or null.
+  function handleAddSeveral(kind, text) {
+    const {
+      problem,
+      matrix: after,
+      ids,
+    } = addSeveral(matrix, kind, text, newId, held);
+    if (problem) return problem;
+    editMatrix(() => after);
+    const { one, many } = KINDS[kind];
+    setUndoable({
+      id: newId(),
+      message: `Added ${ids.length} ${ids.length === 1 ? one : many}.`,
+      matrixId: matrix.id,
+      addedIds: ids,
+    });
+    return null;
+  }
+
+  function handleRowChange(id, part, text) {
+    if (part !== 'reference') {
+      return editMatrix((item) => updateRow(item, id, part, text));
+    }
+    const result = changeReference(matrix, id, text, held);
+    if (result.problem) {
+      return setDone({ id: newId(), message: result.problem });
+    }
+    setDone(null);
+    editMatrix((item) => changeReference(item, id, text, held).matrix ?? item);
+    if (held.length > 0) {
+      const [row] = result.held;
+      setUndoable(
+        (toast) => toast && { ...toast, held: { ...toast.held, row } },
+      );
+    }
+  }
+
+  function handleDeleteRow(kind, id) {
+    const rows = matrix[KINDS[kind].list];
+    const index = rows.findIndex((row) => row.id === id);
+    editMatrix((item) => deleteRows(item, [id]));
+    setDone(null);
+    setUndoable({
+      id: newId(),
+      message: 'Deleted.',
+      matrixId: matrix.id,
+      held: { kind, row: rows[index], index },
+    });
+  }
+
+  function handleUndo() {
+    const { matrixId, held: deleted, addedIds } = undoable;
+    work.update((current) =>
+      selectMatrix(
+        updateMatrix(
+          current,
+          matrixId,
+          (item) =>
+            deleted ? restoreRow(item, deleted) : deleteRows(item, addedIds),
+          now(),
+        ),
+        matrixId,
+      ),
+    );
+    clearFocusTargets();
+    // Focus goes to the row that came back.
+    setNewRowId(deleted?.row.id ?? null);
+    setUndoable(null);
+    openEditor();
+  }
+
+  const toast = (
+    <Toast
+      ref={toastRef}
+      toasts={[
+        done,
+        undoable && {
+          id: undoable.id,
+          message: undoable.message,
+          action: 'Undo',
+          onAction: handleUndo,
+        },
+      ].filter(Boolean)}
+      onClose={closeToast}
+    />
+  );
 
   if (!matrix) {
     return (
@@ -78,48 +215,70 @@ export default function TraceabilityMatrix({ saveAs = TOOL_ID, samples }) {
   }
 
   return (
-    <Workspace
-      title={TOOL_NAME}
-      itemsLabel="Your matrices"
-      backLabel="Back to your matrices"
-      editorOpen={editorOpen}
-      onBack={closeEditor}
-      items={
-        <ItemList
-          heading="Your matrices"
-          newLabel="New matrix"
-          items={data.matrices.map((item) => {
-            const status = matrixStatus(item);
-            return {
-              id: item.id,
-              title: item.title,
-              status,
-              ready: status === STATUS.ready,
-            };
-          })}
-          selectedId={matrix.id}
-          onSelect={handleSelect}
-          onNew={handleNew}
-        />
-      }
-      editor={
-        <Panel>
-          <div className={styles.editor}>
-            <Fragment key={matrix.id}>
-              <TitleField
-                label="Matrix title"
-                autoFocus={matrix.id === createdId}
-                limit={TITLE_LIMIT}
-                title={matrix.title}
-                renamed={matrix.title !== UNTITLED}
-                onRename={(title) =>
-                  editMatrix((item) => renameMatrix(item, title))
-                }
-              />
-            </Fragment>
-          </div>
-        </Panel>
-      }
-    />
+    <>
+      <Workspace
+        title={TOOL_NAME}
+        itemsLabel="Your matrices"
+        backLabel="Back to your matrices"
+        editorOpen={editorOpen}
+        onBack={closeEditor}
+        items={
+          <ItemList
+            heading="Your matrices"
+            newLabel="New matrix"
+            items={data.matrices.map((item) => {
+              const status = matrixStatus(item);
+              return {
+                id: item.id,
+                title: item.title,
+                status,
+                ready: status === STATUS.ready,
+              };
+            })}
+            selectedId={matrix.id}
+            onSelect={handleSelect}
+            onNew={handleNew}
+          />
+        }
+        editor={
+          <Panel>
+            <div className={styles.editor}>
+              <Fragment key={matrix.id}>
+                <TitleField
+                  label="Matrix title"
+                  autoFocus={matrix.id === createdId}
+                  limit={TITLE_LIMIT}
+                  title={matrix.title}
+                  renamed={matrix.title !== UNTITLED}
+                  onRename={(title) =>
+                    editMatrix((item) => renameMatrix(item, title))
+                  }
+                />
+                {Object.entries(KINDS).map(([kind, { list }]) => (
+                  <RowList
+                    key={kind}
+                    kind={kind}
+                    rows={matrix[list]}
+                    newId={newRowId}
+                    pasted={pasted[`${matrix.id} ${kind}`]}
+                    onPaste={(text) =>
+                      setPasted((all) => ({
+                        ...all,
+                        [`${matrix.id} ${kind}`]: text,
+                      }))
+                    }
+                    onAdd={() => handleAddRow(kind)}
+                    onAddSeveral={(text) => handleAddSeveral(kind, text)}
+                    onChange={handleRowChange}
+                    onDelete={(id) => handleDeleteRow(kind, id)}
+                  />
+                ))}
+              </Fragment>
+            </div>
+          </Panel>
+        }
+      />
+      {toast}
+    </>
   );
 }

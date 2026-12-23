@@ -2,21 +2,27 @@ import { describe, expect, test } from 'vitest';
 import sample from './sample.json';
 import {
   addMatrix,
+  addRow,
+  addSeveral,
   changeReference,
   countLabels,
   createMatrix,
   CSV_COLUMNS,
+  deleteRows,
   EMPTY,
   isSameWork,
   isSavedWork,
+  KINDS,
   matrixStatus,
   nextReference,
   readLinks,
   renameMatrix,
+  restoreRow,
   selectMatrix,
   STATUS,
   trace,
   updateMatrix,
+  updateRow,
 } from './logic.js';
 
 // A matrix from short lists: 'R1' or ['R1', { leftOut: 'Later' }].
@@ -340,10 +346,153 @@ describe('R8. Counts', () => {
 });
 
 // Written in the steps that build them.
-test.todo('R6. Adding rows');
+describe('R6. Adding rows', () => {
+  const ids = () => {
+    let count = 0;
+    return () => `new-${(count += 1)}`;
+  };
+  const paste = (matrix, kind, text, held) =>
+    addSeveral(matrix, kind, text, ids(), held);
+  const pasted = (matrix, kind, text) => {
+    const { list, extra } = KINDS[kind];
+    return paste(matrix, kind, text).matrix[list].map((row) => [
+      row.reference,
+      row.text,
+      row[extra],
+    ]);
+  };
+
+  test('one at a time, at the end of its list', () => {
+    const after = addRow(READY, 'story', 'new', { links: 'R1' });
+    expect(after.stories[1]).toEqual({
+      id: 'new',
+      reference: 'S2',
+      text: '',
+      links: 'R1',
+    });
+    expect(addRow(READY, 'requirement', 'new').requirements[1]).toEqual({
+      id: 'new',
+      reference: 'R2',
+      text: '',
+      leftOut: '',
+    });
+  });
+
+  test('text is cut at its limit', () => {
+    const { text } = updateRow(READY, 'id-R1', 'text', 'x'.repeat(241))
+      .requirements[0];
+    expect(text).toHaveLength(240);
+  });
+
+  test('a plain list, without its marks and empty lines', () => {
+    const text =
+      '- First\r\n\r\n* Second\n\u2022 Third\n-5 degrees\n"a" and "b"\n"Quoted"\n';
+    expect(pasted(make(['R1']), 'requirement', text)).toEqual([
+      ['R1', 'x', ''],
+      ['R2', 'First', ''],
+      ['R3', 'Second', ''],
+      ['R4', 'Third', ''],
+      ['R5', '-5 degrees', ''],
+      ['R6', '"a" and "b"', ''],
+      ['R7', '"Quoted"', ''],
+    ]);
+  });
+
+  test('a list copied from Word', () => {
+    expect(pasted(make(), 'test', '\u2022\tFirst\n\u2022\tSecond\n')).toEqual([
+      ['T1', 'First', ''],
+      ['T2', 'Second', ''],
+    ]);
+  });
+
+  test('spreadsheet columns, with a line break and quotes in a cell', () => {
+    const text =
+      'REQ-1\tPlain\r\nREQ-2\t"Two\nlines and ""quotes"""\t"Later\non"\r\n';
+    expect(pasted(make(), 'requirement', text)).toEqual([
+      ['REQ-1', 'Plain', ''],
+      ['REQ-2', 'Two lines and "quotes"', 'Later on'],
+    ]);
+    expect(pasted(make(), 'story', 'S7\tText\t"R1\nR2"')).toEqual([
+      ['S7', 'Text', 'R1, R2'],
+    ]);
+  });
+
+  test('rows without a reference are numbered after the ones that have one', () => {
+    expect(pasted(make(), 'story', '\tA\nS4\tB\n\tC\tR1\nD')).toEqual([
+      ['S5', 'A', ''],
+      ['S4', 'B', ''],
+      ['S6', 'C', 'R1'],
+      ['S7', 'D', ''],
+    ]);
+  });
+
+  test('a deleted row that can still come back keeps its number', () => {
+    const held = [{ reference: 'R2' }];
+    const { matrix } = paste(make(['R1']), 'requirement', 'New', held);
+    expect(matrix.requirements[1].reference).toBe('R3');
+  });
+
+  test.each([
+    ['One\nr1\tTwo', 'Line 2: R1 is already used.'],
+    ['A\tOne\n\na\tTwo', 'Line 3: A is already used.'],
+    ['R5\t"a\nb"\nR5\tTwo', 'Line 3: R5 is already used.'],
+    ['R8, R9\tOne', "Line 1: A reference can't have a comma or semicolon."],
+    ['a\tb\tc\td', 'Line 1: There are more than three cells.'],
+    ['x'.repeat(241), 'Line 1: The text is 241 characters. The most is 240.'],
+    [
+      `${'x'.repeat(21)}\tOne`,
+      'Line 1: The reference is 21 characters. The most is 20.',
+    ],
+    [
+      `R8\tOne\t${'x'.repeat(241)}`,
+      'Line 1: The reason is 241 characters. The most is 240.',
+    ],
+  ])('%j adds nothing and says why', (text, problem) => {
+    expect(paste(make(['R1']), 'requirement', text)).toEqual({
+      problem: `${problem} Nothing was added.`,
+    });
+  });
+
+  test('nothing pasted is said too', () => {
+    expect(paste(make(), 'test', ' \n\t\n- ').problem).toBe(
+      'There is nothing to add yet.',
+    );
+  });
+
+  test('thousands of rows are quick', () => {
+    const many = Array.from({ length: 5000 }, (_, i) => `Row ${i}`).join('\n');
+    const { matrix } = paste(READY, 'story', many);
+    const started = performance.now();
+    expect(countLabels(matrix)[1].count).toBe(5001);
+    expect(performance.now() - started).toBeLessThan(1000);
+  });
+});
 test.todo('R7. The callout');
 test.todo('R2. A duplicate is "Copy of" its title');
-test.todo('R9. Deleting');
+describe('R9. Deleting', () => {
+  const held = {
+    kind: 'requirement',
+    row: make(['R2']).requirements[0],
+    index: 1,
+  };
+  const matrix = make(['R1', 'R2', 'R3'], [['S1', to('R2')]]);
+
+  test('a row leaves its links, and Undo makes them work again', () => {
+    const after = deleteRows(matrix, ['id-R2']);
+    expect(after.stories[0].links).toBe('R2');
+    expect(matrixStatus(after)).toBe(STATUS.brokenLink);
+    expect(restoreRow(after, held)).toEqual(matrix);
+    expect(restoreRow(matrix, held)).toBe(matrix);
+  });
+
+  test('a row whose reference is used by now gets the next one', () => {
+    const after = make(['R1', 'r2', 'R3']);
+    after.requirements[1].id = 'other';
+    expect(
+      restoreRow(after, held).requirements.map(({ reference }) => reference),
+    ).toEqual(['R1', 'R4', 'r2', 'R3']);
+  });
+});
 
 describe('R10. Saving', () => {
   const work = (matrix) => ({ matrices: [matrix], selectedId: null });

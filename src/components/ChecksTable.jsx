@@ -8,11 +8,16 @@ import pillStyles from './Pill.module.css';
 //
 // name: what the table is called. item: one row in words, such as "check".
 // checks: [{ id, kind, ...parts }].
-// kinds: { [kind]: { words, color } }, in the order they are offered.
-// columns: [{ part, label, prompt, limit }]. prompt is text, or a function
-// that gets the row and returns it.
-// newId: a row just added, so its first cell is ready to type in.
+// kinds: { [kind]: { words, color } }, in the order they are offered. Without
+// it there is no Kind column.
+// columns: [{ part, label, prompt, limit, narrow, onLeave, lineBreak }]. prompt
+// is text, or a function that gets the row and returns it. narrow: for short
+// text. onLeave: true for a cell that changes only when the visitor leaves it.
+// lineBreak: what a pasted line break turns into.
+// newId: a row just added, so a cell of it is ready to type in: the first one,
+// or the one for focusPart.
 // onChange gets the row's id, the part that changed and its new value.
+// children: more buttons beside the one that adds a row.
 // onDelete is optional. Without it there are no Delete buttons.
 export default function ChecksTable({
   name,
@@ -21,6 +26,8 @@ export default function ChecksTable({
   kinds,
   columns,
   newId,
+  focusPart = columns[0].part,
+  children,
   onAdd,
   onChange,
   onDelete,
@@ -68,11 +75,17 @@ export default function ChecksTable({
           <table className={styles.table} aria-label={name} data-fields>
             <thead>
               <tr>
-                <th scope="col" className={styles.kindColumn}>
-                  Kind
-                </th>
-                {columns.map(({ part, label }) => (
-                  <th key={part} scope="col" className={styles.textColumn}>
+                {kinds && (
+                  <th scope="col" className={styles.kindColumn}>
+                    Kind
+                  </th>
+                )}
+                {columns.map(({ part, label, narrow }) => (
+                  <th
+                    key={part}
+                    scope="col"
+                    className={`${styles.textColumn} ${narrow ? styles.narrow : ''}`}
+                  >
                     {label}
                   </th>
                 ))}
@@ -88,42 +101,53 @@ export default function ChecksTable({
             <tbody ref={bodyRef}>
               {checks.map((check, index) => (
                 <tr key={check.id}>
-                  <td>
-                    <span
-                      className={`${pillStyles.pill} ${pillStyles[kinds[check.kind].color]} ${styles.kind}`}
-                    >
-                      <select
-                        className={styles.select}
-                        aria-label={`Kind, ${item} ${index + 1}`}
-                        value={check.kind}
-                        onChange={(event) =>
-                          onChange(check.id, 'kind', event.target.value)
-                        }
+                  {kinds && (
+                    <td>
+                      <span
+                        className={`${pillStyles.pill} ${pillStyles[kinds[check.kind].color]} ${styles.kind}`}
                       >
-                        {Object.entries(kinds).map(([kind, { words }]) => (
-                          <option key={kind} value={kind}>
-                            {words}
-                          </option>
-                        ))}
-                      </select>
-                    </span>
-                  </td>
-                  {columns.map(({ part, label, prompt, limit }, column) => (
-                    <td key={part}>
-                      <GrowingField
-                        fieldId={`${check.id}-${part}`}
-                        className={styles.cell}
-                        label={`${label}, ${item} ${index + 1}`}
-                        value={check[part]}
-                        prompt={
-                          typeof prompt === 'function' ? prompt(check) : prompt
-                        }
-                        limit={limit}
-                        autoFocus={column === 0 && check.id === newId}
-                        onChange={(text) => onChange(check.id, part, text)}
-                      />
+                        <select
+                          className={styles.select}
+                          aria-label={`Kind, ${item} ${index + 1}`}
+                          value={check.kind}
+                          onChange={(event) =>
+                            onChange(check.id, 'kind', event.target.value)
+                          }
+                        >
+                          {Object.entries(kinds).map(([kind, { words }]) => (
+                            <option key={kind} value={kind}>
+                              {words}
+                            </option>
+                          ))}
+                        </select>
+                      </span>
                     </td>
-                  ))}
+                  )}
+                  {columns.map(
+                    ({ part, label, prompt, limit, onLeave, lineBreak }) => {
+                      const change = (text) => onChange(check.id, part, text);
+                      return (
+                        <td key={part}>
+                          <GrowingField
+                            fieldId={`${check.id}-${part}`}
+                            className={styles.cell}
+                            label={`${label}, ${item} ${index + 1}`}
+                            value={check[part]}
+                            prompt={
+                              typeof prompt === 'function'
+                                ? prompt(check)
+                                : prompt
+                            }
+                            limit={limit}
+                            autoFocus={part === focusPart && check.id === newId}
+                            lineBreak={lineBreak}
+                            onChange={change}
+                            onLeave={onLeave && change}
+                          />
+                        </td>
+                      );
+                    },
+                  )}
                   {onDelete && (
                     <td className={styles.deleteCell}>
                       <Button
@@ -144,10 +168,11 @@ export default function ChecksTable({
           </table>
         </div>
       )}
-      <div>
+      <div className={styles.buttons}>
         <Button ref={addRef} variant="quiet" onClick={onAdd}>
           Add a {item}
         </Button>
+        {children}
       </div>
     </div>
   );

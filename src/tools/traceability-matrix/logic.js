@@ -8,11 +8,30 @@ export const UNTITLED = 'Untitled matrix';
 export const LIMITS = { reference: 20, text: 240, links: 240, leftOut: 240 };
 
 // The three lists, in the order they are shown. list: where the matrix keeps
-// them. letter: what their references start with. extra: their last field.
+// them. letter: what their references start with. extra: their last field. one and many: what
+// they are called.
 export const KINDS = {
-  requirement: { list: 'requirements', letter: 'R', extra: 'leftOut' },
-  story: { list: 'stories', letter: 'S', extra: 'links' },
-  test: { list: 'tests', letter: 'T', extra: 'links' },
+  requirement: {
+    list: 'requirements',
+    letter: 'R',
+    extra: 'leftOut',
+    one: 'requirement',
+    many: 'requirements',
+  },
+  story: {
+    list: 'stories',
+    letter: 'S',
+    extra: 'links',
+    one: 'story',
+    many: 'stories',
+  },
+  test: {
+    list: 'tests',
+    letter: 'T',
+    extra: 'links',
+    one: 'test',
+    many: 'tests',
+  },
 };
 const KIND_NAMES = Object.keys(KINDS);
 
@@ -119,20 +138,33 @@ function firstFree(numbers) {
   return number;
 }
 
-// R3. The next reference for a kind. Numbers in links count too, so a new row
-// never picks up links meant for a deleted one. held: deleted rows that can
-// still be undone.
-export function nextReference(matrix, kind, held = []) {
+// R3. Returns a function that gives the next reference for a kind each time.
+// rows: every row that already has one.
+function referenceMaker(rows, kind) {
   const { letter } = KINDS[kind];
   // JavaScript can't add 1 to a longer number exactly.
   const form = new RegExp(`^${letter}(\\d{1,15})$`, 'i');
-  const numbers = [...allRows(matrix).map(({ row }) => row), ...held]
+  const numbers = rows
     .flatMap(({ reference, links }) => [reference, ...readLinks(links)])
     .map((reference) => Number(reference.match(form)?.[1] ?? 0));
-  const highest = Math.max(0, ...numbers);
-  // The highest number there is has nothing after it.
-  return `${letter}${highest === 10 ** 15 - 1 ? firstFree(numbers) : highest + 1}`;
+  // Not Math.max(...numbers), which fails on a very long list.
+  let highest = numbers.reduce((a, b) => Math.max(a, b), 0);
+  return () => {
+    // The highest number there is has nothing after it.
+    const next = highest === 10 ** 15 - 1 ? firstFree(numbers) : highest + 1;
+    numbers.push(next);
+    highest = Math.max(highest, next);
+    return `${letter}${next}`;
+  };
 }
+
+const rowsOf = (matrix) => allRows(matrix).map(({ row }) => row);
+
+// R3. The next reference for a kind. Numbers in links count too, so a new row
+// never picks up links meant for a deleted one. held: deleted rows that can
+// still be undone.
+export const nextReference = (matrix, kind, held = []) =>
+  referenceMaker([...rowsOf(matrix), ...held], kind)();
 
 const findRow = (matrix, reference) =>
   allRows(matrix).find(({ row }) => plain(row.reference) === plain(reference));
@@ -145,9 +177,7 @@ const swapLink = (text, from, to) =>
 // R3. Gives a row another reference, and changes every link to it.
 // Returns { matrix, held }, or { problem } in words when it can't be used.
 export function changeReference(matrix, id, text, held = []) {
-  const { reference: from } = allRows(matrix)
-    .map(({ row }) => row)
-    .find((row) => row.id === id);
+  const { reference: from } = rowsOf(matrix).find((row) => row.id === id);
   const to = text.trim();
   if (to === from) return { matrix, held };
   if (to === '') {
@@ -173,12 +203,161 @@ export function changeReference(matrix, id, text, held = []) {
   );
   const heldAfter = held.map(follow);
   const isLong = ({ links = '' }) => links.length > LIMITS.links;
-  if ([...allRows(after).map(({ row }) => row), ...heldAfter].some(isLong)) {
+  if ([...rowsOf(after), ...heldAfter].some(isLong)) {
     return {
       problem: `${to} would make a list of links too long, so it is still ${from}.`,
     };
   }
   return { matrix: after, held: heldAfter };
+}
+
+const newRow = (kind, id, reference, text = '', extra = '') => ({
+  id,
+  reference,
+  text,
+  [KINDS[kind].extra]: extra,
+});
+
+const changeList = (matrix, kind, change) => {
+  const { list } = KINDS[kind];
+  return { ...matrix, [list]: change(matrix[list]) };
+};
+
+// R6. An empty row at the end of its list. links: what it is for.
+export const addRow = (matrix, kind, id, { links = '', held } = {}) =>
+  changeList(matrix, kind, (rows) => [
+    ...rows,
+    newRow(kind, id, nextReference(matrix, kind, held), '', links),
+  ]);
+
+// part is text, links or leftOut. A reference has rules of its own.
+export const updateRow = (matrix, id, part, value) =>
+  changeRows(matrix, (row) =>
+    row.id === id ? { ...row, [part]: value.slice(0, LIMITS[part]) } : row,
+  );
+
+// The rows with these ids, to see if they have changed.
+export const pickRows = (matrix, ids) =>
+  rowsOf(matrix).filter(({ id }) => ids.includes(id));
+
+// R9. Links to the row stay as typed.
+export const deleteRows = (matrix, ids) => ({
+  ...matrix,
+  ...Object.fromEntries(
+    KIND_NAMES.map((kind) => {
+      const { list } = KINDS[kind];
+      return [list, matrix[list].filter(({ id }) => !ids.includes(id))];
+    }),
+  ),
+});
+
+// R9. New rows go at the end, so the place is counted from the start. If the
+// reference is used by now, the row gets the next one.
+export function restoreRow(matrix, { kind, row, index }) {
+  if (rowsOf(matrix).some(({ id }) => id === row.id)) return matrix;
+  const reference = findRow(matrix, row.reference)
+    ? nextReference(matrix, kind)
+    : row.reference;
+  return changeList(matrix, kind, (rows) => [
+    ...rows.slice(0, index),
+    { ...row, reference },
+    ...rows.slice(index),
+  ]);
+}
+
+// The rows and cells of a copied table or a plain list, as [{ line, cells }].
+// Excel puts quotes around a cell with a line break in it. Other quotes are
+// text.
+function readCells(text) {
+  const all = text.replace(/\r\n?/g, '\n');
+  const rows = [{ line: 1, cells: [] }];
+  const quoted = /"((?:[^"]|"")*)"(?=[\t\n]|$)/y;
+  const bare = /[^\t\n]*/y;
+  let at = 0;
+  let line = 1;
+  for (;;) {
+    quoted.lastIndex = at;
+    bare.lastIndex = at;
+    const match = all[at] === '"' ? quoted.exec(all) : null;
+    const isCell = match && /[\t\n]|""/.test(match[1]);
+    const raw = isCell ? match[0] : bare.exec(all)[0];
+    rows.at(-1).cells.push(isCell ? match[1].replaceAll('""', '"') : raw);
+    line += raw.split('\n').length - 1;
+    at += raw.length;
+    if (at >= all.length) return rows;
+    if (all[at] === '\n') {
+      line += 1;
+      rows.push({ line, cells: [] });
+    }
+    at += 1;
+  }
+}
+
+const oneLine = (text, lineBreak) =>
+  text.trim().replace(/\s*\n\s*/g, lineBreak);
+
+// R6. Adds the rows in a pasted list or table, all of them or none.
+// Returns { matrix, ids }, or { problem } in words. makeId gives a new id each
+// time.
+export function addSeveral(matrix, kind, text, makeId, held = []) {
+  const { extra } = KINDS[kind];
+  const used = new Map(
+    rowsOf(matrix).map(({ reference }) => [plain(reference), reference]),
+  );
+  const added = [];
+  for (const { line, cells } of readCells(text)) {
+    // The mark in front of a line in a list. Word puts a tab after it.
+    const isMark =
+      cells.length > 1 && /^\s*[-*\u2022\u2013\u00b7]\s*$/.test(cells[0]);
+    const [first, ...others] = isMark ? cells.slice(1) : cells;
+    const parts = [first.replace(/^\s*[-*\u2022\u2013]\s+/, ''), ...others];
+    if (!parts.some(isFilled)) continue;
+    const sayNo = (reason) => ({
+      problem: `Line ${line}: ${reason} Nothing was added.`,
+    });
+    if (parts.slice(3).some(isFilled)) {
+      return sayNo('There are more than three cells.');
+    }
+    const [reference, words, more = ''] =
+      parts.length === 1 ? ['', parts[0]] : parts;
+    const row = newRow(
+      kind,
+      makeId(),
+      oneLine(reference, ' '),
+      oneLine(words, ' '),
+      oneLine(more, extra === 'links' ? ', ' : ' '),
+    );
+    if (/[,;]/.test(row.reference)) {
+      return sayNo("A reference can't have a comma or semicolon.");
+    }
+    for (const [part, name] of [
+      ['reference', 'The reference'],
+      ['text', 'The text'],
+      [extra, extra === 'links' ? 'The list of links' : 'The reason'],
+    ]) {
+      if (row[part].length > LIMITS[part]) {
+        return sayNo(
+          `${name} is ${row[part].length} characters. The most is ${LIMITS[part]}.`,
+        );
+      }
+    }
+    if (row.reference) {
+      const key = plain(row.reference);
+      if (used.has(key)) return sayNo(`${used.get(key)} is already used.`);
+      used.set(key, row.reference);
+    }
+    added.push(row);
+  }
+  if (added.length === 0) return { problem: 'There is nothing to add yet.' };
+  const next = referenceMaker([...rowsOf(matrix), ...held, ...added], kind);
+  const rows = added.map((row) => ({
+    ...row,
+    reference: row.reference || next(),
+  }));
+  return {
+    matrix: changeList(matrix, kind, (before) => [...before, ...rows]),
+    ids: rows.map(({ id }) => id),
+  };
 }
 
 const CAN_LINK_TO = {
@@ -216,8 +395,13 @@ export function trace(matrix) {
     return { kind, row, targets, gaps };
   });
 
+  // For each row, the stories and tests that link to it.
+  const pointing = new Map(rows.map(({ row }) => [row.id, []]));
+  for (const item of rows) {
+    for (const id of item.targets) pointing.get(id).push(item);
+  }
   const linkedTo = (id, kind) =>
-    rows.filter((item) => item.kind === kind && item.targets.includes(id));
+    pointing.get(id).filter((item) => item.kind === kind);
   for (const item of rows) {
     const { kind, row, gaps } = item;
     const add = (problem, message) => gaps.push({ problem, message });
@@ -239,11 +423,13 @@ export function trace(matrix) {
     }
   }
 
+  const place = new Map(rows.map((item, index) => [item, index]));
   const line = (id, requirement, stories, direct) => {
-    const isHere = ({ row, targets }) =>
-      direct.some((test) => test.row.id === row.id) ||
-      stories.some((story) => targets.includes(story.row.id));
-    const tests = rows.filter((item) => item.kind === 'test' && isHere(item));
+    const found = new Set([
+      ...direct,
+      ...stories.flatMap(({ row }) => linkedTo(row.id, 'test')),
+    ]);
+    const tests = [...found].sort((a, b) => place.get(a) - place.get(b));
     const names = (items) => items.map(({ row }) => row.reference);
     const own = requirement ? [requirement] : [];
     return {

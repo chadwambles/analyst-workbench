@@ -38,6 +38,17 @@
   width: 124px;
 }
 
+/* For short text, such as a reference. */
+.table .narrow {
+  width: 112px;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
 .deleteColumn {
   width: 84px;
 }

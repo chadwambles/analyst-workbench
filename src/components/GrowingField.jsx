@@ -1,9 +1,12 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import styles from './GrowingField.module.css';
 
 // A text field that grows to fit its text. Enter goes to the next field inside
 // the nearest element marked data-fields. Escape puts back what was there.
 // fieldId lets a tool find the field to put the cursor in it.
+// lineBreak: what a pasted line break turns into.
+// onLeave: for a field that changes only when the visitor leaves it or presses
+// Enter. Use it instead of onChange.
 export default function GrowingField({
   fieldId,
   label,
@@ -11,19 +14,33 @@ export default function GrowingField({
   prompt,
   limit,
   onChange,
+  onLeave,
+  lineBreak = ' ',
   autoFocus,
   className,
 }) {
   const valueOnFocus = useRef(value);
+  // With onLeave: what has been typed so far, or null.
+  const [draft, setDraft] = useState(null);
+  const shown = draft ?? value;
+  const change = onLeave ? setDraft : onChange;
+
+  function leave() {
+    if (draft === null) return;
+    setDraft(null);
+    if (draft !== value) onLeave(draft);
+  }
 
   function handleKeyDown(event) {
     if (event.nativeEvent.isComposing) return;
-    if (event.key === 'Escape') onChange(valueOnFocus.current);
+    if (event.key === 'Escape') change(valueOnFocus.current);
     if (event.key === 'Enter') {
       event.preventDefault();
       const group = event.target.closest('[data-fields]');
       const fields = [...group.querySelectorAll('textarea')];
-      fields[fields.indexOf(event.target) + 1]?.focus();
+      const next = fields[fields.indexOf(event.target) + 1];
+      if (next) next.focus();
+      else leave();
     }
   }
 
@@ -31,7 +48,7 @@ export default function GrowingField({
     <span className={`${styles.box} ${className}`}>
       {/* Same text behind the field, so the box grows to fit it. */}
       <span className={styles.size} aria-hidden="true">
-        {value || prompt}
+        {shown || prompt}
       </span>
       <textarea
         className={styles.field}
@@ -43,12 +60,13 @@ export default function GrowingField({
         autoComplete="off"
         enterKeyHint="next"
         autoFocus={autoFocus}
-        value={value}
+        value={shown}
         onFocus={() => {
           valueOnFocus.current = value;
         }}
+        onBlur={leave}
         onChange={(event) =>
-          onChange(event.target.value.replace(/\s*[\r\n]+\s*/g, ' '))
+          change(event.target.value.replace(/\s*[\r\n]+\s*/g, lineBreak))
         }
         onKeyDown={handleKeyDown}
       />

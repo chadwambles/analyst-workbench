@@ -90,7 +90,7 @@ Spec: `specs/traceability-matrix.md`. Approved, with its open questions answered
 | 5.1 ✅ | Set up: the starter files from `/add-tool traceability-matrix` | All checks pass and the tool still says "Coming soon" |
 | 5.2 ✅ | `logic.js`: status R1, title R2, references R3, links R4, the matrix R5, counts R8. Tests first | Every status, link, gap and count case in the spec has a passing test |
 | 5.3 ✅ | The matrices column | AC-1 to AC-3 pass |
-| 5.4 | The three lists, links and adding several at once. The shared table learns what the lists need | AC-4 to AC-13 pass. The other tools' tests still pass |
+| 5.4 ✅ | The three lists, links and adding several at once. The shared table learns what the lists need | AC-4 to AC-13 pass. The other tools' tests still pass |
 | 5.5 | The matrix, callout and counts | AC-14 to AC-28 pass |
 | 5.6 | Saving, refresh, delete with Undo, duplicate | AC-29 to AC-34 pass |
 | 5.7 | Exports: Markdown, the table, CSV, backup and restore | AC-35 to AC-41 pass. The CSV and the copied table open in Excel |

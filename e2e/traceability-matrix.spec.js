@@ -71,35 +71,230 @@ test('clearing the title brings "Untitled matrix" back', async ({ page }) => {
   await expect(titleField(page)).toHaveValue('Untitled matrix');
 });
 
-// Given an empty matrix, when I add two requirements, a story and a test, then their references are R1, R2, S1 and T1.
-test.fixme('AC-4: to write', async () => {});
+const table = (page, name) => page.getByRole('table', { name, exact: true });
+const cell = (page, name) => page.getByRole('textbox', { name, exact: true });
+const values = (page, name, column) =>
+  table(page, name)
+    .getByRole('textbox', { name: new RegExp(`^${column},`) })
+    .evaluateAll((fields) => fields.map(({ value }) => value));
+const references = (page, name) => values(page, name, 'Reference');
+const undo = (page) => page.getByRole('button', { name: 'Undo', exact: true });
+const status = (page) => page.getByRole('status');
+const alert = (page) => page.getByRole('alert');
 
-// Given S1 and T1 link to R1, when I change R1 to "REQ-014", then both links say "REQ-014" and still work.
-test.fixme('AC-5: to write', async () => {});
+const EXTRA = {
+  requirement: ['Requirement', 'Left out because', 'Requirements'],
+  story: ['Story', 'For requirement', 'Stories'],
+  test: ['Test', 'Checks', 'Tests'],
+};
 
-// Given R1 and R2, when I change R2 to "r1", then it stays R2 and a message says R1 is already used.
-test.fixme('AC-6: to write', async () => {});
+// Adds a row at the end of its list, by the buttons a visitor has.
+async function add(page, kind, text = '', extra = '') {
+  // The callout may offer the same.
+  await page
+    .getByRole('region', { name: EXTRA[kind][2], exact: true })
+    .getByRole('button', { name: `Add a ${kind}`, exact: true })
+    .click();
+  const [label, extraLabel] = EXTRA[kind];
+  const last = (name) =>
+    page
+      .getByRole('textbox', { name: new RegExp(`^${name}, ${kind} `) })
+      .last();
+  await expect(last(label)).toBeFocused();
+  if (text) await last(label).fill(text);
+  if (extra) await last(extraLabel).fill(extra);
+}
 
-// Given R1, when I empty its reference or type "R1, R2", then it stays R1 and a message says why.
-test.fixme('AC-7: to write', async () => {});
+async function changeReference(page, row, text) {
+  await cell(page, `Reference, ${row}`).fill(text);
+  await cell(page, `Reference, ${row}`).press('Enter');
+}
 
-// Given R3 is the last requirement and S1 links to it, when I delete R3 and add a requirement, then the new one is R4 and S1 does not link to it.
-test.fixme('AC-8: to write', async () => {});
+async function paste(page, items, text) {
+  await press(page, `Add several ${items} at once`);
+  const box = page.getByRole('textbox', {
+    name: `Paste ${items}, one on each line`,
+  });
+  await expect(box).toBeFocused();
+  await box.fill(text);
+  await press(page, `Add these ${items}`);
+  return box;
+}
 
-// Given I paste three lines into "Add several at once" for requirements, when I add them, then I get three requirements in that order with the next references.
-test.fixme('AC-9: to write', async () => {});
+test('AC-4: new rows get R1, R2, S1 and T1', async ({ page }) => {
+  await add(page, 'requirement');
+  await add(page, 'requirement');
+  await add(page, 'story');
+  await add(page, 'test');
+  expect(await references(page, 'Requirements')).toEqual(['R1', 'R2']);
+  expect(await references(page, 'Stories')).toEqual(['S1']);
+  expect(await references(page, 'Tests')).toEqual(['T1']);
+});
 
-// Given rows copied from Excel with a reference, text and links, when I paste them into "Add several at once" for stories, then each story has all three.
-test.fixme('AC-10: to write', async () => {});
+test('AC-5: links follow a changed reference', async ({ page }) => {
+  await add(page, 'requirement', 'one');
+  await add(page, 'story', 'one', 'r1');
+  await add(page, 'test', 'one', 'S1, R1');
+  await cell(page, 'Reference, requirement 1').fill('REQ-014');
+  // Nothing changes until the field is left.
+  expect(await values(page, 'Stories', 'For requirement')).toEqual(['r1']);
+  await cell(page, 'Reference, requirement 1').press('Tab');
+  expect(await values(page, 'Stories', 'For requirement')).toEqual(['REQ-014']);
+  expect(await values(page, 'Tests', 'Checks')).toEqual(['S1, REQ-014']);
+  await showList(page);
+  await expect(list(page).getByRole('button')).toContainText('Ready');
+});
 
-// Given one of the pasted lines has a reference that is already used, when I add them, then nothing is added, the message names that line, and my text is still in the box.
-test.fixme('AC-11: to write', async () => {});
+test('AC-6: a reference that is already used is refused', async ({ page }) => {
+  await add(page, 'requirement');
+  await add(page, 'requirement');
+  await changeReference(page, 'requirement 2', 'r1');
+  expect(await references(page, 'Requirements')).toEqual(['R1', 'R2']);
+  await expect(status(page)).toHaveText(
+    'R1 is already used, so it is still R2.',
+  );
+  await changeReference(page, 'requirement 2', 'R5');
+  await expect(status(page)).toHaveText('');
+});
 
-// Given I have just added several rows, when I choose Undo within 8 seconds, then all of them are removed and the rows I had before are unchanged.
-test.fixme('AC-12: to write', async () => {});
+test('AC-7: an empty reference, or two in one, is refused', async ({
+  page,
+}) => {
+  await add(page, 'requirement');
+  await changeReference(page, 'requirement 1', '');
+  expect(await references(page, 'Requirements')).toEqual(['R1']);
+  await expect(status(page)).toContainText("can't be empty");
+  await changeReference(page, 'requirement 1', 'R1, R2');
+  expect(await references(page, 'Requirements')).toEqual(['R1']);
+  await expect(status(page)).toContainText('comma or semicolon');
+});
 
-// Given I have just added several rows, when I change one of them, then Undo goes away and all the rows stay.
-test.fixme('AC-13: to write', async () => {});
+test('Escape keeps the old reference, and it stops at 20 characters', async ({
+  page,
+}) => {
+  await add(page, 'requirement');
+  const reference = cell(page, 'Reference, requirement 1');
+  await reference.fill('other');
+  await reference.press('Escape');
+  await expect(reference).toHaveValue('R1');
+  await reference.fill('x'.repeat(20));
+  await reference.press('End');
+  await reference.pressSequentially('y');
+  await reference.press('Enter');
+  expect(await references(page, 'Requirements')).toEqual(['x'.repeat(20)]);
+});
+
+test('a refused reference does not make the next press miss', async ({
+  page,
+}) => {
+  await add(page, 'requirement');
+  await cell(page, 'Reference, requirement 1').fill('');
+  await press(page, 'Add a story');
+  await expect(status(page)).toContainText("can't be empty");
+  expect(await references(page, 'Stories')).toEqual(['S1']);
+});
+
+test('AC-8: a new row does not take over the links of a deleted one', async ({
+  page,
+}) => {
+  for (let i = 0; i < 3; i += 1) await add(page, 'requirement', 'one');
+  await add(page, 'story', 'one', 'R3');
+  await press(page, 'Delete requirement 3');
+  await press(page, 'Delete story 1'); // Ends the Undo of the requirement.
+  await undo(page).click();
+  await add(page, 'requirement');
+  expect(await references(page, 'Requirements')).toEqual(['R1', 'R2', 'R4']);
+  expect(await values(page, 'Stories', 'For requirement')).toEqual(['R3']);
+});
+
+test('AC-9: a pasted list becomes requirements in order', async ({ page }) => {
+  await add(page, 'requirement', 'Mine');
+  await paste(page, 'requirements', 'First\n- Second\n\nThird\n');
+  expect(await references(page, 'Requirements')).toEqual([
+    'R1',
+    'R2',
+    'R3',
+    'R4',
+  ]);
+  expect(await values(page, 'Requirements', 'Requirement')).toEqual([
+    'Mine',
+    'First',
+    'Second',
+    'Third',
+  ]);
+  const button = 'Add several requirements at once';
+  await expect(page.getByRole('button', { name: button })).toBeFocused();
+});
+
+test('AC-10: rows copied from Excel keep their reference and links', async ({
+  page,
+}) => {
+  const text = 'US-1\tSign in\tR1\r\nUS-2\t"Sign\nout"\t"R1\nR2"\r\n';
+  await paste(page, 'stories', text);
+  expect(await references(page, 'Stories')).toEqual(['US-1', 'US-2']);
+  expect(await values(page, 'Stories', 'Story')).toEqual([
+    'Sign in',
+    'Sign out',
+  ]);
+  expect(await values(page, 'Stories', 'For requirement')).toEqual([
+    'R1',
+    'R1, R2',
+  ]);
+});
+
+test('AC-11: one line that cannot be used adds nothing', async ({ page }) => {
+  await add(page, 'requirement');
+  const text = 'New one\nR1\tTaken';
+  const box = await paste(page, 'requirements', text);
+  await expect(alert(page)).toHaveText(
+    'Line 2: R1 is already used. Nothing was added.',
+  );
+  await expect(box).toHaveValue(text);
+  expect(await references(page, 'Requirements')).toEqual(['R1']);
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  await expect(box).toHaveCount(0);
+});
+
+test('text to paste stays when I look at another matrix', async ({ page }) => {
+  await press(page, 'Add several stories at once');
+  const box = page.getByRole('textbox', { name: /^Paste stories/ });
+  await box.fill('Not added yet');
+  await press(page, 'Add several stories at once');
+  await expect(box).toBeFocused();
+  await showList(page);
+  await press(page, 'New matrix');
+  await expect(box).toHaveCount(0);
+  await showList(page);
+  await list(page).getByRole('button').last().click();
+  await expect(box).toHaveValue('Not added yet');
+});
+
+test('AC-12: Undo takes back everything that was pasted', async ({ page }) => {
+  await add(page, 'test', 'Mine', 'R1');
+  await paste(page, 'tests', 'One\nTwo\nThree');
+  await expect(page.getByRole('status')).toContainText('Added 3 tests.');
+  await undo(page).click();
+  expect(await values(page, 'Tests', 'Test')).toEqual(['Mine']);
+  expect(await values(page, 'Tests', 'Checks')).toEqual(['R1']);
+});
+
+test('AC-13: Undo of a paste ends when one of its rows changes', async ({
+  page,
+}) => {
+  await add(page, 'requirement', 'Mine');
+  await paste(page, 'requirements', 'One\nTwo');
+  await cell(page, 'Requirement, requirement 1').fill('Changed');
+  await expect(undo(page)).toBeVisible();
+  await cell(page, 'Requirement, requirement 3').fill('Two, and more');
+  await expect(undo(page)).toHaveCount(0);
+  expect(await references(page, 'Requirements')).toHaveLength(3);
+});
+
+test('links pasted on separate lines get commas', async ({ page }) => {
+  await add(page, 'story', 'one');
+  await cell(page, 'For requirement, story 1').fill('R1\nR2');
+  expect(await values(page, 'Stories', 'For requirement')).toEqual(['R1,R2']);
+});
 
 // Given S1 is for R1 and T1 checks S1, when I look at the matrix, then the row for R1 shows S1, T1 and the gap "None".
 test.fixme('AC-14: to write', async () => {});
