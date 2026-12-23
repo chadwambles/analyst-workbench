@@ -487,6 +487,46 @@ export function firstProblem(matrix) {
 export const matrixStatus = (matrix) =>
   STATUS[firstProblem(matrix)?.problem ?? 'ready'];
 
+// R7. What the callout says, or null when the matrix is ready. fieldId is where
+// to go. Without one, the button adds a row of that kind with these links.
+export function nextStep(matrix) {
+  const first = firstProblem(matrix);
+  if (!first) return null;
+  if (first.problem === 'noRequirements') {
+    return {
+      message: 'Start with what was asked for.',
+      action: 'Add a requirement',
+      kind: 'requirement',
+    };
+  }
+  const { row, gaps } = first.item;
+  const { id, reference } = row;
+  const toLink = { action: 'Go to the link', fieldId: `${id}-links` };
+  const gap = gaps.find(({ problem }) => problem === first.problem);
+  return {
+    noText: {
+      message: `${gap.message} yet.`,
+      action: `Go to ${reference}`,
+      fieldId: `${id}-text`,
+    },
+    brokenLink: { message: `${gap.message}.`, ...toLink },
+    notCovered: {
+      message: `Nothing covers ${reference} yet.`,
+      action: `Add a story for ${reference}`,
+      kind: 'story',
+      links: reference,
+    },
+    noRequirement: { message: `${gap.message}. Who asked for it?`, ...toLink },
+    noTest: {
+      message: `${gap.message}.`,
+      action: `Add a test for ${reference}`,
+      kind: 'test',
+      links: reference,
+    },
+    checksNothing: { message: `${gap.message} yet.`, ...toLink },
+  }[first.problem];
+}
+
 // R8. A row with two problems is one gap.
 export function countLabels(matrix) {
   const { requirements, stories, tests } = matrix;

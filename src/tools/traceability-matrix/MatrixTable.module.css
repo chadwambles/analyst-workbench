@@ -1,0 +1,64 @@
+.matrix {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+  padding-top: var(--space-2);
+}
+
+.heading {
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* The table scrolls in here, so the page never does. */
+.scroll {
+  overflow-x: auto;
+  border-radius: var(--radius-chip);
+}
+
+.table {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.table th,
+.table td {
+  padding: var(--space-2);
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+  text-align: left;
+  vertical-align: top;
+}
+
+/* The first cell of a row names it, but reads like the others. */
+.table tbody th {
+  font-weight: 400;
+}
+
+.table thead th {
+  color: var(--ink-3);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.table thead th:nth-child(2),
+.table thead th:nth-child(3) {
+  width: 18%;
+}
+
+.table strong {
+  font-weight: 600;
+}
+
+.missing {
+  color: var(--warn-ink);
+  font-weight: 500;
+}
+
+.none {
+  color: var(--accent);
+  font-weight: 500;
+}

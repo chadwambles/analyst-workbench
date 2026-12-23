@@ -296,50 +296,182 @@ test('links pasted on separate lines get commas', async ({ page }) => {
   expect(await values(page, 'Stories', 'For requirement')).toEqual(['R1,R2']);
 });
 
-// Given S1 is for R1 and T1 checks S1, when I look at the matrix, then the row for R1 shows S1, T1 and the gap "None".
-test.fixme('AC-14: to write', async () => {});
+const matrixRows = (page) => table(page, 'The matrix').locator('tbody tr');
+const rowsOf = (page) =>
+  matrixRows(page).evaluateAll((rows) =>
+    rows.map((row) =>
+      [...row.cells].map((one) => one.innerText.replace(/\s+/g, ' ').trim()),
+    ),
+  );
+const callout = (page) => page.getByRole('region', { name: 'What is missing' });
 
-// Given a requirement with no story and no test, then its gap is "No story or test" and the status is "Requirement not covered".
-test.fixme('AC-15: to write', async () => {});
+async function expectStatus(page, status) {
+  await showList(page);
+  await expect(list(page).getByRole('button')).toHaveText([
+    new RegExp(`${status}$`),
+  ]);
+}
 
-// Given a story with a requirement and no test, then the status is "Story with no test" and not "Ready".
-test.fixme('AC-16: to write', async () => {});
+test('AC-14: a covered and tested requirement has the gap "None"', async ({
+  page,
+}) => {
+  await expect(table(page, 'The matrix')).toHaveCount(0);
+  await add(page, 'requirement', 'Book online');
+  await add(page, 'story', 'Book', 'R1');
+  await add(page, 'test', 'Books once', 'S1');
+  expect(await rowsOf(page)).toEqual([['R1 Book online', 'S1', 'T1', 'None']]);
+});
 
-// Given a story with no requirement, then it has a row of its own after the requirements, and the status is "Story with no requirement".
-test.fixme('AC-17: to write', async () => {});
+test('AC-15: a requirement with nothing for it is a gap', async ({ page }) => {
+  await add(page, 'requirement', 'Book online');
+  expect(await rowsOf(page)).toEqual([
+    ['R1 Book online', '', '', 'No story or test'],
+  ]);
+  await expectStatus(page, 'Requirement not covered');
+});
 
-// Given a test with no link, then it has a row of its own at the end, and the status is "Test that checks nothing".
-test.fixme('AC-18: to write', async () => {});
+test('AC-16: a story without a test is a gap', async ({ page }) => {
+  await add(page, 'requirement', 'one');
+  await add(page, 'story', 'one', 'R1');
+  expect(await rowsOf(page)).toEqual([['R1 one', 'S1', '', 'S1 has no test']]);
+  await expectStatus(page, 'Story with no test');
+});
 
-// Given a story that links to "R9", which is not in the matrix, then the status is "Fix a link" and the gap names S1 and R9.
-test.fixme('AC-19: to write', async () => {});
+test('AC-17: a story nobody asked for has its own row', async ({ page }) => {
+  await add(page, 'requirement', 'one', 'Later');
+  await add(page, 'story', 'one');
+  await add(page, 'test', 'one', 'S1');
+  expect(await rowsOf(page)).toEqual([
+    ['R1 one', '', '', 'Left out: Later'],
+    ['No requirement', 'S1', 'T1', 'S1 has no requirement'],
+  ]);
+  await expectStatus(page, 'Story with no requirement');
+});
 
-// Given S3 links to S1, then the status is "Fix a link" and the gap says S1 is not a requirement.
-test.fixme('AC-20: to write', async () => {});
+test('AC-18: a test that checks nothing comes last', async ({ page }) => {
+  await add(page, 'requirement', 'one');
+  await add(page, 'test', 'one');
+  await add(page, 'test', 'two', 'R1');
+  expect(await rowsOf(page)).toEqual([
+    ['R1 one', '', 'T2', 'None'],
+    ['No requirement', '', 'T1', 'T1 checks nothing'],
+  ]);
+  await expectStatus(page, 'Test that checks nothing');
+});
 
-// Given a story with no text, then the status is "Finish the rows" and the gap names that story.
-test.fixme('AC-21: to write', async () => {});
+test('AC-19: a link to something that is not there is named', async ({
+  page,
+}) => {
+  await add(page, 'requirement', 'one');
+  await add(page, 'story', 'one', 'R9');
+  const gap = 'S1 points to R9, which is not in this matrix';
+  await expect(matrixRows(page).last()).toContainText(gap);
+  await expect(callout(page)).toContainText(`${gap}.`);
+  await callout(page).getByRole('button', { name: 'Go to the link' }).click();
+  await expect(cell(page, 'For requirement, story 1')).toBeFocused();
+  await expectStatus(page, 'Fix a link');
+});
 
-// Given a test that checks a requirement directly, and no story for it, then the requirement has no gap.
-test.fixme('AC-22: to write', async () => {});
+test('AC-20: a link to the wrong kind of row is named', async ({ page }) => {
+  await add(page, 'requirement', 'one');
+  await add(page, 'story', 'one', 'R1');
+  await add(page, 'story', 'two', 'S1');
+  await expect(matrixRows(page).last()).toContainText(
+    'S2 points to S1, which is not a requirement',
+  );
+  await expectStatus(page, 'Fix a link');
+});
 
-// Given a requirement with two stories, and only one of them tested, then the gap names the other story.
-test.fixme('AC-23: to write', async () => {});
+test('AC-21: a row without text is named', async ({ page }) => {
+  await add(page, 'requirement', 'one');
+  await add(page, 'story', '', 'R1');
+  await expect(matrixRows(page).first()).toContainText('S1 has no text');
+  await callout(page).getByRole('button', { name: 'Go to S1' }).click();
+  await expect(cell(page, 'Story, story 1')).toBeFocused();
+  await expectStatus(page, 'Finish the rows');
+});
 
-// Given a requirement with nothing for it and a reason in "Left out because", then it has no gap, the matrix shows the reason, and the counts show one left out.
-test.fixme('AC-24: to write', async () => {});
+test('AC-22: a test alone covers a requirement', async ({ page }) => {
+  await add(page, 'requirement', 'Fast');
+  await add(page, 'test', 'Two seconds', 'R1');
+  expect(await rowsOf(page)).toEqual([['R1 Fast', '', 'T1', 'None']]);
+  await expectStatus(page, 'Ready');
+});
 
-// Given one story for two requirements, typed as "r1; R2 ,R1", then it shows once in the rows for R1 and R2.
-test.fixme('AC-25: to write', async () => {});
+test('AC-23: the gap names the one story that is not tested', async ({
+  page,
+}) => {
+  await add(page, 'requirement', 'one');
+  await add(page, 'story', 'one', 'R1');
+  await add(page, 'story', 'two', 'R1');
+  await add(page, 'test', 'one', 'S1');
+  expect(await rowsOf(page)).toEqual([
+    ['R1 one', 'S1, S2', 'T1', 'S2 has no test'],
+  ]);
+});
 
-// Given every requirement is covered, every story has a requirement and a test, every test checks something and no text is empty, then the status is "Ready" and no callout is shown.
-test.fixme('AC-26: to write', async () => {});
+const counts = (page) =>
+  page.getByRole('list', { name: 'Counts' }).getByRole('listitem');
 
-// Given the callout says nothing covers R4, when I press "Add a story for R4", then a story linked to R4 is added and its text has focus.
-test.fixme('AC-27: to write', async () => {});
+test('AC-24: a requirement left out for a reason is no gap', async ({
+  page,
+}) => {
+  await add(page, 'requirement', 'Invite a friend', 'Moved to release 2');
+  expect(await rowsOf(page)).toEqual([
+    ['R1 Invite a friend', '', '', 'Left out: Moved to release 2'],
+  ]);
+  await expect(counts(page)).toHaveText([
+    '1 requirement',
+    '0 stories',
+    '0 tests',
+    '1 left out',
+    '0 gaps',
+  ]);
+  await expectStatus(page, 'Ready');
+});
 
-// Given a story with no requirement and no test, then the counts show one gap for it and not two.
-test.fixme('AC-28: to write', async () => {});
+test('AC-25: a story for two requirements shows once in each', async ({
+  page,
+}) => {
+  await add(page, 'requirement', 'one');
+  await add(page, 'requirement', 'two');
+  await add(page, 'story', 'one', 'r1; R2 ,R1');
+  expect((await rowsOf(page)).map(([, stories]) => stories)).toEqual([
+    'S1',
+    'S1',
+  ]);
+});
+
+test('AC-26, AC-27: the callout leads by keyboard to a ready matrix', async ({
+  page,
+}) => {
+  const go = async (name) => {
+    await callout(page).getByRole('button', { name, exact: true }).focus();
+    await page.keyboard.press('Enter');
+  };
+  await go('Add a requirement');
+  await expect(cell(page, 'Requirement, requirement 1')).toBeFocused();
+  await page.keyboard.type('Book online');
+  await changeReference(page, 'requirement 1', 'R4');
+  await expect(callout(page)).toContainText('Nothing covers R4 yet.');
+  await go('Add a story for R4');
+  await expect(cell(page, 'Story, story 1')).toBeFocused();
+  await expect(cell(page, 'For requirement, story 1')).toHaveValue('R4');
+  await page.keyboard.type('Book a class');
+  await go('Add a test for S1');
+  await expect(cell(page, 'Test, test 1')).toBeFocused();
+  await page.keyboard.type('Books once');
+  await expect(callout(page)).toHaveCount(0);
+  await expectStatus(page, 'Ready');
+});
+
+test('AC-28: a story with two problems is one gap', async ({ page }) => {
+  await add(page, 'requirement', 'one', 'Later');
+  await add(page, 'story', 'one');
+  await expect(matrixRows(page).last()).toContainText('S1 has no requirement');
+  await expect(matrixRows(page).last()).toContainText('S1 has no test');
+  await expect(counts(page).last()).toHaveText('1 gap');
+});
 
 // Given I have typed in all three lists, when I refresh the page after one second, then all of it is still there and the same matrix is selected.
 test.fixme('AC-29: to write', async () => {});

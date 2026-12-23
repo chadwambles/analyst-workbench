@@ -15,6 +15,7 @@ import {
   KINDS,
   matrixStatus,
   nextReference,
+  nextStep,
   readLinks,
   renameMatrix,
   restoreRow,
@@ -467,7 +468,81 @@ describe('R6. Adding rows', () => {
     expect(performance.now() - started).toBeLessThan(1000);
   });
 });
-test.todo('R7. The callout');
+describe('R7. The callout', () => {
+  const two = make(['R1', 'R2'], ['S1', 'S2'], ['T1']);
+  test.each([
+    [
+      make(),
+      {
+        message: 'Start with what was asked for.',
+        action: 'Add a requirement',
+        kind: 'requirement',
+      },
+    ],
+    [
+      make(['R1'], [['S2', { text: '' }]]),
+      {
+        message: 'S2 has no text yet.',
+        action: 'Go to S2',
+        fieldId: 'id-S2-text',
+      },
+    ],
+    [
+      make(['R1'], [['S3', to('R1, R9')]]),
+      {
+        message: 'S3 points to R9, which is not in this matrix.',
+        action: 'Go to the link',
+        fieldId: 'id-S3-links',
+      },
+    ],
+    [
+      two,
+      {
+        message: 'Nothing covers R1 yet.',
+        action: 'Add a story for R1',
+        kind: 'story',
+        links: 'R1',
+      },
+    ],
+    [
+      make(['R1'], [['S1', to('R1')], 'S4']),
+      {
+        message: 'S4 has no requirement. Who asked for it?',
+        action: 'Go to the link',
+        fieldId: 'id-S4-links',
+      },
+    ],
+    [
+      make(['R1'], [['S2', to('R1')]]),
+      {
+        message: 'S2 has no test.',
+        action: 'Add a test for S2',
+        kind: 'test',
+        links: 'S2',
+      },
+    ],
+    [
+      make(['R1'], [], [['T1', to('R1')], 'T6']),
+      {
+        message: 'T6 checks nothing yet.',
+        action: 'Go to the link',
+        fieldId: 'id-T6-links',
+      },
+    ],
+    [READY, null],
+  ])('%#', (matrix, step) => {
+    expect(nextStep(matrix)).toEqual(step);
+  });
+
+  test('requirements come before stories, and stories before tests', () => {
+    const empty = { text: '' };
+    const all = make([['R1', empty]], [['S1', empty]], [['T1', empty]]);
+    expect(nextStep(all).fieldId).toBe('id-R1-text');
+    expect(nextStep(deleteRows(all, ['id-R1'])).kind).toBe('requirement');
+    const rest = make(['R1'], [['S1', empty]], [['T1', empty]]);
+    expect(nextStep(rest).fieldId).toBe('id-S1-text');
+  });
+});
 test.todo('R2. A duplicate is "Copy of" its title');
 describe('R9. Deleting', () => {
   const held = {

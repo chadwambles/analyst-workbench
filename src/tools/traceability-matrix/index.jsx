@@ -1,5 +1,7 @@
 import { Fragment, useCallback, useRef, useState } from 'react';
 import Button from '../../components/Button.jsx';
+import Callout from '../../components/Callout.jsx';
+import CountBar from '../../components/CountBar.jsx';
 import EmptyState from '../../components/EmptyState.jsx';
 import ItemList from '../../components/ItemList.jsx';
 import Panel from '../../components/Panel.jsx';
@@ -15,6 +17,7 @@ import {
   addRow,
   addSeveral,
   changeReference,
+  countLabels,
   createMatrix,
   deleteRows,
   EMPTY,
@@ -22,16 +25,19 @@ import {
   isSavedWork,
   KINDS,
   matrixStatus,
+  nextStep,
   pickRows,
   renameMatrix,
   restoreRow,
   selectMatrix,
   STATUS,
   TITLE_LIMIT,
+  trace,
   UNTITLED,
   updateMatrix,
   updateRow,
 } from './logic.js';
+import MatrixTable from './MatrixTable.jsx';
 import RowList from './RowList.jsx';
 
 const TOOL_ID = 'traceability-matrix';
@@ -57,6 +63,7 @@ export default function TraceabilityMatrix({ saveAs = TOOL_ID, samples }) {
   // { id, message, matrixId, held, addedIds }. held is a deleted row, as
   // { kind, row, index }.
   const [undoable, setUndoable] = useState(null);
+  const editorRef = useRef(null);
   // What just happened, with nothing to undo: { id, message }.
   const [done, setDone] = useState(null);
   const toastRef = useRef(null);
@@ -109,6 +116,12 @@ export default function TraceabilityMatrix({ saveAs = TOOL_ID, samples }) {
     const id = newId();
     editMatrix((item) => addRow(item, kind, id, { links, held }));
     setNewRowId(id);
+  }
+
+  // Goes to the field, or adds the row that is missing.
+  function handleNextStep({ kind, links, fieldId }) {
+    if (!fieldId) return handleAddRow(kind, links);
+    editorRef.current.querySelector(`[data-field-id="${fieldId}"]`).focus();
   }
 
   // Returns a problem in words, or null.
@@ -214,6 +227,9 @@ export default function TraceabilityMatrix({ saveAs = TOOL_ID, samples }) {
     );
   }
 
+  const next = nextStep(matrix);
+  const { table } = trace(matrix);
+
   return (
     <>
       <Workspace
@@ -241,8 +257,8 @@ export default function TraceabilityMatrix({ saveAs = TOOL_ID, samples }) {
           />
         }
         editor={
-          <Panel>
-            <div className={styles.editor}>
+          <Panel footer={<CountBar counts={countLabels(matrix)} />}>
+            <div ref={editorRef} className={styles.editor}>
               <Fragment key={matrix.id}>
                 <TitleField
                   label="Matrix title"
@@ -273,6 +289,15 @@ export default function TraceabilityMatrix({ saveAs = TOOL_ID, samples }) {
                     onDelete={(id) => handleDeleteRow(kind, id)}
                   />
                 ))}
+                {table.length > 0 && <MatrixTable table={table} />}
+                {next && (
+                  <Callout
+                    label="What is missing"
+                    message={next.message}
+                    action={next.action}
+                    onAction={() => handleNextStep(next)}
+                  />
+                )}
               </Fragment>
             </div>
           </Panel>
