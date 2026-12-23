@@ -67,5 +67,11 @@ export function headerStops(page) {
   const { width } = page.viewportSize();
   if (width < 700) return ['Tools'];
   if (width < 1100) return ['Tools', 'Guides', 'Templates'];
-  return ['Guides', 'Templates', 'User story writer', 'Test case generator'];
+  return [
+    'Guides',
+    'Templates',
+    'User story writer',
+    'Test case generator',
+    'Traceability matrix',
+  ];
 }

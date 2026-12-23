@@ -52,6 +52,24 @@ export const pageMeta = [
       'Try the test case generator with 12 sample test sets already in it. Change anything you like. Nothing is uploaded.',
   },
   {
+    path: '/tools/traceability-matrix',
+    title: titled('Traceability matrix'),
+    description:
+      'Link requirements, stories and tests, and see what is missing and what nobody asked for. No account, nothing uploaded.',
+  },
+  {
+    path: '/tools/traceability-matrix/guide',
+    title: titled('Why every story needs someone who asked for it'),
+    description:
+      'A two-minute read on finding the requirement nobody picked up, and the story nobody asked for.',
+  },
+  {
+    path: '/tools/traceability-matrix/sample',
+    title: titled('Traceability matrix with sample matrices'),
+    description:
+      'Try the traceability matrix with 12 sample matrices already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
     path: '/guides',
     title: titled('Guides'),
     description: 'Short reads on doing analyst work well. Two minutes each.',

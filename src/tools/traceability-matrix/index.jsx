@@ -9,6 +9,7 @@ import ImportPanel from '../../components/ImportPanel.jsx';
 import ItemList from '../../components/ItemList.jsx';
 import Notice from '../../components/Notice.jsx';
 import Panel from '../../components/Panel.jsx';
+import SampleNote from '../../components/SampleNote.jsx';
 import SaveNotice from '../../components/SaveNotice.jsx';
 import TitleField from '../../components/TitleField.jsx';
 import Toast from '../../components/Toast.jsx';
@@ -65,6 +66,7 @@ const TOOL_ID = 'traceability-matrix';
 const TOOL_NAME = 'Traceability matrix';
 const HOME = '/tools/traceability-matrix';
 const GUIDE = `${HOME}/guide`;
+const SAMPLE = `${HOME}/sample`;
 const now = () => new Date().toISOString();
 
 // saveAs and samples are only for the page with sample matrices.
@@ -374,8 +376,9 @@ export default function TraceabilityMatrix({ saveAs = TOOL_ID, samples }) {
     />
   );
 
-  const notice = (work.problem || ask) && (
+  const notice = (samples || work.problem || ask) && (
     <>
+      {samples && <SampleNote items="matrices" own={HOME} />}
       {work.problem && (
         <SaveNotice
           toolId={TOOL_ID}
@@ -459,9 +462,17 @@ export default function TraceabilityMatrix({ saveAs = TOOL_ID, samples }) {
                 text="List your requirements, stories and tests, and link them. See what is missing, and what nobody asked for."
               >
                 <Button onClick={handleNew}>Start your first matrix</Button>
-                {samples && (
+                {samples ? (
                   <Button variant="quiet" onClick={handleBringBack}>
                     Bring back the sample matrices
+                  </Button>
+                ) : (
+                  <Button
+                    variant="quiet"
+                    to={SAMPLE}
+                    onClick={() => window.scrollTo(0, 0)}
+                  >
+                    See it with sample matrices
                   </Button>
                 )}
                 {importButton}

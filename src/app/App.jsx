@@ -13,6 +13,9 @@ const toolPages = {
   'test-case-generator': lazy(
     () => import('../tools/test-case-generator/index.jsx'),
   ),
+  'traceability-matrix': lazy(
+    () => import('../tools/traceability-matrix/index.jsx'),
+  ),
 };
 
 const StoryGuide = lazy(() => import('../tools/user-story-writer/Guide.jsx'));
@@ -25,6 +28,14 @@ const TestSetsGuide = lazy(
 // The test case generator, opened with sample test sets in it.
 const TestSetsSample = lazy(
   () => import('../tools/test-case-generator/Sample.jsx'),
+);
+
+const MatrixGuide = lazy(
+  () => import('../tools/traceability-matrix/Guide.jsx'),
+);
+// The traceability matrix, opened with sample matrices in it.
+const MatrixSample = lazy(
+  () => import('../tools/traceability-matrix/Sample.jsx'),
 );
 
 const GuidesPage = lazy(() => import('./GuidesPage.jsx'));
@@ -40,17 +51,6 @@ const ComponentsPage = import.meta.env.SHOW_TEST_PAGES
 
 const LayoutPage = import.meta.env.SHOW_TEST_PAGES
   ? lazy(() => import('./LayoutPage.jsx'))
-  : null;
-
-// Until it is shown to visitors, the traceability matrix is only in previews.
-const Matrix = import.meta.env.SHOW_TEST_PAGES
-  ? lazy(() => import('../tools/traceability-matrix/index.jsx'))
-  : null;
-const MatrixGuide = import.meta.env.SHOW_TEST_PAGES
-  ? lazy(() => import('../tools/traceability-matrix/Guide.jsx'))
-  : null;
-const MatrixSample = import.meta.env.SHOW_TEST_PAGES
-  ? lazy(() => import('../tools/traceability-matrix/Sample.jsx'))
   : null;
 
 function ToolPage({ tool }) {
@@ -91,21 +91,14 @@ export default function App() {
             path="/tools/test-case-generator/sample"
             element={<TestSetsSample />}
           />
-          {Matrix && (
-            <Route path="/tools/traceability-matrix" element={<Matrix />} />
-          )}
-          {MatrixGuide && (
-            <Route
-              path="/tools/traceability-matrix/guide"
-              element={<MatrixGuide />}
-            />
-          )}
-          {MatrixSample && (
-            <Route
-              path="/tools/traceability-matrix/sample"
-              element={<MatrixSample />}
-            />
-          )}
+          <Route
+            path="/tools/traceability-matrix/guide"
+            element={<MatrixGuide />}
+          />
+          <Route
+            path="/tools/traceability-matrix/sample"
+            element={<MatrixSample />}
+          />
           {LayoutPage && <Route path="/layout" element={<LayoutPage />} />}
           <Route path="*" element={<NotFoundPage />} />
         </Route>

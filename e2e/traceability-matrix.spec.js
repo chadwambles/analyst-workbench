@@ -2,8 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 import { expectTabOrder, GREEN, headerStops, readFocus } from './keyboard.js';
 
-// Every criterion in specs/traceability-matrix.md. When you write one, change test.fixme to
-// test and put what it checks after the number.
+// Every criterion in specs/traceability-matrix.md.
 
 const TOOL = '/tools/traceability-matrix';
 const isPhone = (page) => page.viewportSize().width < 700;
@@ -1481,6 +1480,7 @@ test('the first screen says what the tool does, and Tab reaches all of it', asyn
     'Download the saved file',
     'Start again',
     'Start your first matrix',
+    'See it with sample matrices',
     'Import matrices',
     'Restore backup',
     AGENT_ROW,
@@ -1653,11 +1653,49 @@ test('the agent instructions are used by keyboard', async ({ page }) => {
   }
 });
 
-// Given no matrices, when I choose "See it with sample matrices", then the tool opens with 12 sample matrices, some "Ready" and some not.
-test.fixme('AC-62: to write', async () => {});
+const NOTE = 'These are sample matrices. Change anything you like.';
 
-// Given I have matrices of my own, when I change or delete a sample, then my own matrices are unchanged.
-test.fixme('AC-63: to write', async () => {});
+test('AC-62: the first screen opens the tool with 12 sample matrices', async ({
+  page,
+}) => {
+  await press(page, 'Delete matrix');
+  await expect(undo(page)).toBeVisible();
+  await page.waitForTimeout(200); // Nobody presses the next key sooner.
+  await page.getByRole('link', { name: 'See it with sample matrices' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(`${TOOL}/sample`);
+  await expect(page.getByText(NOTE)).toBeVisible();
+  const items = list(page).getByRole('button');
+  await expect(items).toHaveCount(12);
+  const words = await items.allTextContents();
+  const ready = words.filter((text) => text.endsWith('Ready')).length;
+  expect(ready).toBeGreaterThan(0);
+  expect(ready).toBeLessThan(12);
+  expect(await extraWidth(page)).toBeLessThanOrEqual(0);
+});
 
-// Given the page with samples is open, when I choose "Go to your own matrices", then I see my own matrices as I left them.
-test.fixme('AC-64: to write', async () => {});
+test('AC-63, AC-64: samples leave my own matrices alone, and I can go back to them', async ({
+  page,
+}) => {
+  await titleField(page).fill('My own');
+  await add(page, 'requirement', 'mine');
+  await expectSaved(page, '"mine"');
+  const mine = await savedText(page);
+  await page.goto(`${TOOL}/sample`);
+  await list(page).getByRole('button').first().click();
+  await titleField(page).fill('Changed sample');
+  await expectSaved(page, 'Changed sample', SAMPLE_KEY);
+  await press(page, 'Delete matrix');
+  await expect(list(page).getByRole('button')).toHaveCount(11);
+  expect(await savedText(page)).toBe(mine);
+
+  await page.getByRole('link', { name: 'Go to your own matrices' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(TOOL);
+  await expect(page.getByText(NOTE)).toHaveCount(0);
+  await expect(list(page)).toBeVisible();
+  expect(await titles(page)).toEqual(['My own']);
+  await list(page).getByRole('button').click();
+  await expect(cell(page, 'Requirement, requirement 1')).toHaveValue('mine');
+  expect(await savedText(page)).toBe(mine);
+});

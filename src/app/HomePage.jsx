@@ -21,8 +21,9 @@ export default function HomePage() {
             uploaded.
           </p>
           <p>
-            Two tools are ready to use: the user story writer and the test case
-            generator. The others follow one at a time.
+            Three tools are ready to use: the user story writer, the test case
+            generator and the traceability matrix. The others follow one at a
+            time.
           </p>
         </div>
       </Panel>

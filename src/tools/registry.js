@@ -18,7 +18,7 @@ export const tools = [
     id: 'traceability-matrix',
     name: 'Traceability matrix',
     description: 'Link requirements, stories and tests, and spot the gaps',
-    available: false,
+    available: true,
   },
   {
     id: 'data-profile-queries',

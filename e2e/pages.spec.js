@@ -64,6 +64,7 @@ test('the Guides page lists the guide and opens it by keyboard', async ({
   await expect(entries.getByRole('listitem')).toHaveText([
     `${GUIDE}For the user story writer.`,
     'Why every limit needs a test on each sideFor the test case generator.',
+    'Why every story needs someone who asked for itFor the traceability matrix.',
   ]);
   const link = entries.getByRole('link', { name: GUIDE });
   await link.focus();
@@ -77,14 +78,20 @@ test('the Templates page downloads the template and opens the tool', async ({
 }) => {
   await page.goto('/templates');
   const entries = page.getByRole('list', { name: 'Templates' });
-  await expect(entries.getByRole('listitem')).toHaveCount(2);
+  await expect(entries.getByRole('listitem')).toHaveCount(3);
   await expect(entries).toContainText('Excel file, for the user story writer.');
   await expect(entries).toContainText(
     'Excel file, for the test case generator.',
   );
+  await expect(entries).toContainText(
+    'Excel file, for the traceability matrix.',
+  );
   await expect(
     entries.getByRole('link', { name: 'Download the test case template' }),
   ).toHaveAttribute('download', 'test-case-template.xlsx');
+  await expect(
+    entries.getByRole('link', { name: 'Download the matrix template' }),
+  ).toHaveAttribute('download', 'matrix-template.xlsx');
 
   await entries
     .getByRole('link', { name: 'Download the user story template' })
@@ -113,6 +120,7 @@ test('the links in the phone menu follow the tools by keyboard', async ({
   for (const name of [
     'User story writer',
     'Test case generator',
+    'Traceability matrix',
     'Guides',
     'Templates',
   ]) {
