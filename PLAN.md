@@ -122,6 +122,25 @@ Spec: `specs/data-profile-queries.md`. Approved, with its open questions answere
 | 6.12 ✅ | The guide and the blank template. The queries are tried by hand on SQL Server and MySQL | The counts are right on both, or that database is not offered yet. The template opens in Excel, and a filled-in copy imports |
 | 6.13 ✅ | Show it to visitors, with a page of sample tables | AC-75 to AC-77 pass. The done checklist passes on the live site |
 
+## Milestone 7: prioritization scorer
+
+Spec: `specs/prioritization-scorer.md`. A draft, waiting for approval.
+
+| # | Step | Done when |
+|---|---|---|
+| 7.1 | Set up: the starter files from `/add-tool prioritization-scorer` | All checks pass and the tool still says "Coming soon" |
+| 7.2 | `logic.js`: status R1, title R2, the methods R3 to R5 and R7, the order R6, counts R11. Tests first | Every status, score and order in the spec has a passing test |
+| 7.3 | The rankings column and the choice of method. `DESIGN.md` no longer names this tool as one without a middle column | AC-1 to AC-5 pass |
+| 7.4 | The options, and adding several at once. The shared table learns a dropdown that can be empty, and `DESIGN.md` says so | AC-6 to AC-15 pass. The other tools' tests still pass |
+| 7.5 | The order, the callout and the counts on screen | AC-16 to AC-43 pass |
+| 7.6 | Saving, refresh, delete with Undo, duplicate | AC-44 to AC-50 pass |
+| 7.7 | Exports: Markdown, ranked list, CSV, backup and restore | AC-51 to AC-56 pass. The CSV opens in Excel |
+| 7.8 | Import | AC-57 to AC-71 pass. A CSV saved by Excel comes back with nothing lost |
+| 7.9 | Agent instructions and skill | AC-72 to AC-78 pass. A ranking from a real agent imports with no edits |
+| 7.10 | Empty state, phone flow, keyboard, and a look at 1280 and 390px | AC-79 to AC-80 pass. The screen matches `DESIGN.md` |
+| 7.11 | The guide and the blank template | The template opens in Excel, and a filled-in copy imports |
+| 7.12 | Show it to visitors, with a page of sample rankings | AC-81 to AC-83 pass. The done checklist passes on the live site |
+
 ## After the first tool
 
 Each new tool is its own milestone, in the order in `PRODUCT.md`. Write its spec from `specs/_template.md` and approve it before the milestone starts. Then add the milestone here, with the steps from `/add-tool`. Every tool gets an import step and an agent instructions and skill step, before its final browser tests.
@@ -131,7 +150,7 @@ Each new tool is its own milestone, in the order in `PRODUCT.md`. Write its spec
 | 2 | Test case generator | Approved. See milestone 4 |
 | 3 | Traceability matrix | Approved. See milestone 5 |
 | 4 | Data profile queries | Approved. See milestone 6 |
-| 5 | Prioritization scorer | To write |
+| 5 | Prioritization scorer | Draft. See milestone 7 |
 | 6 | Stakeholder map | To write |
 | 7 | Process map | To write |
 | 8 | KPI cards | To write |
