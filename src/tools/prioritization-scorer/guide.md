@@ -1,6 +1,53 @@
-# TO WRITE: the one idea this tool insists on
+# Why every score needs a reason
 
-TO WRITE: two minutes to read. The problem, an example, and how to do it well.
+A ranked list looks like an answer. Then someone asks why their idea is number six, and the only reply is "it scored 43". Nobody is convinced by 43.
+
+## An example
+
+A gym wants to improve its app. "Waiting list for full classes" is first, and the owner's favorite, "Dark mode", is last. The owner asks why.
+
+"Because of the score" starts an argument. "Because 1200 members a quarter find their class full, and two have asked for dark mode" ends one. Or it starts a better one: the owner may know something about those two members that you don't. Either way, you are now talking about facts and not about the list.
+
+## Write where the score comes from
+
+"It is important" is not a reason. It says the score again in other words. A reason says where the number comes from:
+
+- **Counted:** "3000 bookings were missed last quarter"
+- **Asked:** "In 40 of 200 survey answers"
+- **Estimated by someone who knows:** "Sam built the last one in six weeks"
+- **Guessed:** "A guess from evening visits". That is fine, as long as you say so. In RICE, lower the confidence too
+
+If you can't think of a reason, the score is the thing to find out about.
+
+## Pick the method that fits the question
+
+- **RICE** asks how many people an option reaches, how much it does for each of them, how sure you are, and what it costs. Use it when you can count who is reached.
+- **WSJF** asks what waiting costs, compared with the size of the job. Use it when some things get worse every week. Its numbers only compare your options with each other, so the smallest one in each column gets a 1.
+- **MoSCoW** asks what you can leave out. Use it when the date is fixed. If the Musts take more than 60% of the effort, there is too little left to give up when something takes longer.
+
+You can try another method on the same list. The scores you gave for the first one stay.
+
+## When the order looks wrong
+
+Sometimes you look at the order and think: that can't be right. Don't change a score to fix it. Look for the reason first.
+
+- **A score is wrong.** You find out that the reach was for a year and not for a quarter. Change it, and write down why.
+- **Something is not in the scores.** The law asks for it, or another option has to come first. Say that beside the list. A score can't hold it.
+- **The list is right and you are surprised.** That is what the list is for.
+
+Options with almost the same score are a tie. The gap between 640 and 655 comes from your guesses, so decide by talking about it.
+
+"Ready" means every option has its scores and a reason. It doesn't mean the scores are true.
+
+## Moving your work
+
+To move rankings to another computer, use "Download backup", then "Restore backup" on the other one. It keeps everything exactly as it is, and it replaces the rankings already there.
+
+To send rankings to someone who uses the tool, use "Download CSV". It holds all your rankings, with the scores of every method. To send only one, use "Copy as Markdown". They choose "Import rankings", which adds what you sent to what they have.
+
+To show the order in a spreadsheet, use "Copy ranked list" and paste it. The scores are numbers, so you can sort them and add them up.
+
+Excel changes some text when it opens a CSV file, such as "mar2" to a date. The tool protects text like that with an apostrophe in front, and import takes it off again. Leave it there.
 
 ## How to add a skill
 

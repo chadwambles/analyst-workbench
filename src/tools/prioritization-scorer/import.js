@@ -309,8 +309,10 @@ function rankingFromSection({ heading, paragraphs, points }) {
   // in the last label.
   const stray =
     head || paragraphs.slice(1).find((text) => !HEAD_START.test(text));
+  const isEmpty = paragraphs.length === 0 && points.length === 0;
   const badHead =
     problem ??
+    (isEmpty ? 'There is nothing under this heading.' : undefined) ??
     (stray ? `This is not part of a ranking: ${quote(stray)}` : undefined) ??
     (method ? undefined : badMethod('It', methodText));
   const found = badHead

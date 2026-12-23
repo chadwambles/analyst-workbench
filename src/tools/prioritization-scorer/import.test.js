@@ -315,6 +315,14 @@ describe('Pasted text', () => {
     expect(found[0].value).toMatchObject({ method: 'rice', reachUnit: '' });
   });
 
+  test('a heading with nothing under it is not a ranking', () => {
+    const { found } = rankingsFromText('# My backlog\n\n## A\nMethod: WSJF.');
+    expect(found.map(({ problem, detail }) => problem ?? detail)).toEqual([
+      'There is nothing under this heading.',
+      'WSJF. 0 options.',
+    ]);
+  });
+
   test('the first lines can stand apart', () => {
     const { found } = rankingsFromText(
       '## A\n\n**Method:** RICE\n\nReach counts: users\n\n- **B.** Reach: 1.',

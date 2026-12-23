@@ -101,6 +101,28 @@ test.each([
     ],
     'Text,Number,Date,Date and time,Yes or no,Other',
   ],
+  [
+    'prioritization-scorer',
+    [
+      'ranking',
+      'method',
+      'reach counts',
+      'option',
+      'reach',
+      'impact',
+      'confidence',
+      'effort',
+      'value',
+      'urgency',
+      'risk',
+      'job size',
+      'group',
+      'moscow effort',
+      'why more than 60%',
+      'why',
+    ],
+    'RICE,WSJF,MoSCoW',
+  ],
 ])('%s has a template import can read', (tool, columns, kinds) => {
   const files = readTemplate(tool);
   const words = [
