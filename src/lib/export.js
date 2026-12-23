@@ -23,12 +23,17 @@ function guard(text, isReference) {
 const inQuotes = (text) => `"${text.replaceAll('"', '""')}"`;
 
 function csvCell(value, isReference) {
-  const text = guard(String(value ?? '').replace(/\r\n?/g, '\n'), isReference);
+  const typed = String(value ?? '').replace(/\r\n?/g, '\n');
+  const text = guard(
+    typed,
+    typeof isReference === 'function' ? isReference(typed) : isReference,
+  );
   return /[",\n]/.test(text) ? inQuotes(text) : text;
 }
 
 // columns: [{ key, label, isReference }], in the order they should appear.
-// isReference: keep text that a spreadsheet would change as it is typed.
+// isReference: keep text that a spreadsheet would change as it is typed. true, or
+// a function that gets the text and says so.
 // rows: objects that hold a value for each key.
 export function toCsv(columns, rows) {
   const lines = [
@@ -41,9 +46,11 @@ export function toCsv(columns, rows) {
 }
 
 // rows: lists of cells, to paste into a spreadsheet. Text that it would
-// change stays as it is.
+// change stays as it is. { asIs: text } is a cell for it to read, such as a
+// number.
 export function toCells(rows) {
   const cell = (value) => {
+    if (value.asIs !== undefined) return value.asIs;
     const text = guard(value.trim().replace(/\s+/g, ' '), true);
     // At the start of a cell, a quote would be taken for the edge of it.
     return text.startsWith('"') ? inQuotes(text) : text;

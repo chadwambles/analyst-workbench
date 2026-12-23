@@ -125,6 +125,20 @@ describe('toMarkdownText', () => {
   });
 });
 
+test('toCells leaves a number for the spreadsheet to read', () => {
+  expect(toCells([[{ asIs: '1.10' }, '1.10', { asIs: '' }]])).toBe(
+    "1.10\t'1.10\t",
+  );
+});
+
+test('toCsv can protect some of the text in a column', () => {
+  const isReference = (text) => text.includes('/');
+  const some = [{ key: 'a', label: 'a', isReference }];
+  expect(toCsv(some, [{ a: '1/2' }, { a: '12' }])).toBe(
+    "\uFEFFa\r\n'1/2\r\n12\r\n",
+  );
+});
+
 test('toCells keeps each text in one cell of a spreadsheet', () => {
   expect(
     toCells([

@@ -3,7 +3,14 @@
 // scores, and scores.js works out the order.
 
 import { divideEffort, labelOf, scoreProblems } from './scores.js';
-import { CHOICES, isChoice, isFilled, METHODS, PART_WORDS } from './values.js';
+import {
+  CHOICES,
+  isChoice,
+  isFilled,
+  METHODS,
+  PART_WORDS,
+  readNumber,
+} from './values.js';
 
 export const TITLE_LIMIT = 80;
 export const REACH_UNIT_LIMIT = 60;
@@ -32,6 +39,24 @@ export const STATUS = {
 // The whole tool's data: { rankings, selectedId }.
 export const EMPTY = { rankings: [], selectedId: null };
 
+// What an option with an empty name is called in a file or in Markdown. Import
+// reads it as empty.
+export const NO_NAME = '(no name yet)';
+
+// What Excel would change, such as a name like mar2 or an effort of 1/2. A number
+// that can be used stays a number.
+const isUnusable = (part) => (text) => Boolean(readNumber(part, text)?.problem);
+const AT_RISK = {
+  ranking: true,
+  'reach counts': true,
+  option: (text) => text !== NO_NAME,
+  'why more than 60%': true,
+  why: true,
+  reach: isUnusable('reach'),
+  effort: isUnusable('effort'),
+  'moscow effort': isUnusable('work'),
+};
+
 export const CSV_COLUMNS = [
   'ranking',
   'method',
@@ -53,7 +78,7 @@ export const CSV_COLUMNS = [
   'score',
   'missing',
   'ranking number',
-].map((key) => ({ key, label: key }));
+].map((key) => ({ key, label: key, isReference: AT_RISK[key] }));
 
 // R3. A new ranking uses the same method as the one that is open.
 export const createRanking = (id, now, method = 'rice') => ({

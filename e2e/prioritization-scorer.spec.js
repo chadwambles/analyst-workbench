@@ -949,23 +949,172 @@ test('AC-50: work that cannot be read is kept until "Start again"', async ({
   await expectSaved(page, 'Someone new');
 });
 
-// Given a RICE ranking, when I choose "Copy as Markdown", then the clipboard holds the title, the method, what reach counts, every option and the order, and a confirmation appears.
-test.fixme('AC-51: to write', async () => {});
+async function copied(page, name) {
+  await page.evaluate(() => navigator.clipboard.writeText(''));
+  await press(page, name);
+  await expect(status(page)).toContainText('Copied.');
+  const text = await page.evaluate(() => navigator.clipboard.readText());
+  return text.replaceAll('\r\n', '\n');
+}
 
-// Given a ranking, when I choose "Copy ranked list" and paste into Excel, then every row and column is in its own cell, in the order on screen, and the scores are numbers.
-test.fixme('AC-52: to write', async () => {});
+async function download(page, name) {
+  const [file] = await Promise.all([
+    page.waitForEvent('download'),
+    press(page, name),
+  ]);
+  const text = await readFile(await file.path(), 'utf8');
+  return { name: file.suggestedFilename(), text };
+}
 
-// Given three rankings, one for each method, when I download CSV, then it has one row per option and opens in Excel with the columns in the listed order.
-test.fixme('AC-53: to write', async () => {});
+async function restoreFile(page, text) {
+  const [chooser] = await Promise.all([
+    page.waitForEvent('filechooser'),
+    press(page, 'Restore backup'),
+  ]);
+  await chooser.setFiles({
+    name: 'backup.json',
+    mimeType: 'application/octet-stream',
+    buffer: Buffer.from(text),
+  });
+}
 
-// Given text containing a comma, a double quote and a line break, when I download CSV, then that cell is intact when opened in Excel.
-test.fixme('AC-54: to write', async () => {});
+test('AC-51: a ranking is copied as Markdown', async ({ page }) => {
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await rename(page, 'Ideas');
+  await start(page, 'RICE', [
+    ['Search', 100, 1, '50%', 1, WHY],
+    ['Dark mode', 1200, 2, '80%', 3, 'In the survey'],
+  ]);
+  expect(await copied(page, 'Copy as Markdown')).toBe(`## Ideas
 
-// Given existing rankings, when I restore a backup, then I am asked to confirm before anything is replaced, and cancelling changes nothing.
-test.fixme('AC-55: to write', async () => {});
+Method: RICE. Reach counts: customers per quarter.
 
-// Given a file that is not a valid backup, when I try to restore it, then nothing changes and a message says the file could not be read.
-test.fixme('AC-56: to write', async () => {});
+- **Search.** Reach: 100. Impact: 1. Confidence: 50%. Effort: 1. Why: Asked for.
+- **Dark mode.** Reach: 1200. Impact: 2. Confidence: 80%. Effort: 3. Why: In the survey.
+
+| Rank | Option | Score | How |
+|---|---|---|---|
+| 1 | Dark mode | 640.0 | 1200 x 2 x 80% / 3 |
+| 2 | Search | 50.0 | 100 x 1 x 50% / 1 |
+`);
+});
+
+test('AC-52: the ranked list is copied as cells, with real numbers', async ({
+  page,
+}) => {
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await start(page, 'RICE', [
+    ['Search', 100, 1, '50%', 1, WHY],
+    ['=1+1', 1200, 2, '80%', 3, 'DEC-1'],
+  ]);
+  expect(await copied(page, 'Copy ranked list')).toBe(
+    [
+      'Rank\tOption\tScore\tHow\tWhy',
+      "1\t'=1+1\t640.0\t1200 x 2 x 80% / 3\t'DEC-1",
+      '2\tSearch\t50.0\t100 x 1 x 50% / 1\tAsked for',
+    ].join('\n'),
+  );
+});
+
+test('AC-53: the CSV has a row for each option of every method', async ({
+  page,
+}) => {
+  await start(page, 'RICE', [['A', 1200, 2, '80%', 3, WHY]]);
+  await newRanking(page);
+  await start(page, 'WSJF', [['B', 8, 5, 1, 3, WHY]]);
+  await newRanking(page);
+  await start(page, 'MoSCoW', [['C', 'Must', 5, WHY]]);
+  const { name, text } = await download(page, 'Download CSV');
+  expect(name).toBe('prioritization-scorer.csv');
+  expect(text).toBe(
+    [
+      '\uFEFFranking,method,reach counts,option,reach,impact,confidence,effort,value,urgency,risk,job size,group,moscow effort,why more than 60%,why,rank,score,missing,ranking number',
+      'Untitled ranking,MoSCoW,,C,,,,,,,,,Must,5,,Asked for,,,Add another option. Too many Musts.,1',
+      'Untitled ranking,WSJF,,B,,,,,8,5,1,3,,,,Asked for,1,4.666667,Add another option. Start each score at 1.,2',
+      'Untitled ranking,RICE,customers per quarter,A,1200,2,80%,3,,,,,,,,Asked for,1,640,Add another option.,3',
+      '',
+    ].join('\r\n'),
+  );
+});
+
+test('AC-54: awkward text stays in its own cell of the CSV', async ({
+  page,
+}) => {
+  await start(page, 'RICE', [['a, "b"', 1, 2, '80%', 3, 'LINES']]);
+  await showList(page);
+  // Fields hold one line, so a line break comes in with a backup.
+  const backup = await download(page, 'Download backup');
+  await restoreFile(page, backup.text.replace('LINES', 'one\\ntwo'));
+  await press(page, 'Replace my rankings');
+  await items(page).click();
+  const { text } = await download(page, 'Download CSV');
+  expect(text).toContain(',"a, ""b""",1,2,80%,3,');
+  expect(text).toContain(',"one\ntwo",1,');
+});
+
+test('AC-55: a restore asks first, and cancelling changes nothing', async ({
+  page,
+}) => {
+  await rename(page, 'In the backup');
+  await paste(page, A);
+  const before = await options(page);
+  await showList(page);
+  const backup = await download(page, 'Download backup');
+  expect(backup.name).toMatch(/^rankings-backup-\d{4}-\d\d-\d\d\.json$/);
+  await items(page).click();
+  await rename(page, 'Changed');
+  await newRanking(page);
+  await rename(page, 'Newer');
+  await showList(page);
+  await restoreFile(page, backup.text);
+  await expect(alert(page)).toHaveText(
+    'Replace your 2 rankings with the one in this backup?',
+  );
+  await press(page, 'Cancel');
+  await expect(alert(page)).toHaveCount(0);
+  expect(await titles(page)).toEqual(['Newer', 'Changed']);
+
+  await restoreFile(page, backup.text);
+  await press(page, 'Replace my rankings');
+  await expect(status(page)).toContainText('Backup restored.');
+  await expect.poll(() => titles(page)).toEqual(['In the backup']);
+  await expectSaved(page, 'In the backup');
+  await page.reload();
+  if (isPhone(page)) await items(page).click();
+  await expect(cell(page, 'Option', 1)).toBeVisible();
+  expect(await options(page)).toEqual(before);
+});
+
+test('a backup is restored at once from the first screen', async ({ page }) => {
+  await rename(page, 'Moved');
+  await showList(page);
+  const { text } = await download(page, 'Download backup');
+  await items(page).click();
+  await press(page, 'Delete ranking');
+  await restoreFile(page, text);
+  await expect(items(page)).toContainText('Moved');
+  await expect(page.getByRole('main')).toBeFocused();
+  await expect(alert(page)).toHaveCount(0);
+  await expect(undo(page)).toHaveCount(0);
+});
+
+test('AC-56: a file that is not a backup changes nothing', async ({ page }) => {
+  await rename(page, 'Mine');
+  await showList(page);
+  const other = await readFile(
+    'src/tools/traceability-matrix/sample.json',
+    'utf8',
+  );
+  for (const text of ['not a backup', '{"rankings":[{"id":1}]}', other]) {
+    await restoreFile(page, text);
+    await expect(alert(page)).toHaveText(
+      'That file could not be read as a backup. Nothing has changed.',
+    );
+    expect(await titles(page)).toEqual(['Mine']);
+    await press(page, 'Close');
+    await expect(alert(page)).toHaveCount(0);
+  }
+});
 
 // Given a CSV downloaded from this tool, when I import it into an empty tool, then every ranking matches the original, including the scores of all three methods, commas, quotes, line breaks, text that starts with "=", and two rankings with the same words.
 test.fixme('AC-57: to write', async () => {});
