@@ -319,3 +319,41 @@ export function countLabels(matrix) {
     count('gaps', gaps, 'gap', 'gaps'),
   ];
 }
+
+const allText = (item, keys) =>
+  keys.every((key) => typeof item?.[key] === 'string');
+
+const isUnique = (values) => new Set(values).size === values.length;
+
+const isMatrix = (matrix) => {
+  if (!allText(matrix, ['id', 'title', 'updatedAt'])) return false;
+  const hasRows = KIND_NAMES.every((kind) => {
+    const { list, extra } = KINDS[kind];
+    return (
+      Array.isArray(matrix[list]) &&
+      matrix[list].every(
+        (row) =>
+          allText(row, ['id', 'reference', 'text', extra]) &&
+          isFilled(row.reference) &&
+          !/[,;\r\n]/.test(row.reference),
+      )
+    );
+  });
+  if (!hasRows) return false;
+  const rows = allRows(matrix).map(({ row }) => row);
+  return (
+    isUnique(rows.map(({ id }) => id)) &&
+    isUnique(rows.map(({ reference }) => plain(reference)))
+  );
+};
+
+// R10. Whether saved data has the shape in the spec.
+export const isSavedWork = (data) =>
+  Array.isArray(data?.matrices) &&
+  data.matrices.every(isMatrix) &&
+  isUnique(data.matrices.map(({ id }) => id)) &&
+  (data.selectedId === null || typeof data.selectedId === 'string');
+
+// R10. Opening another matrix is not a change to the work.
+export const isSameWork = (a, b) =>
+  JSON.stringify(a.matrices) === JSON.stringify(b.matrices);

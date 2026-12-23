@@ -1,16 +1,75 @@
-import { test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
 // Every criterion in specs/traceability-matrix.md. When you write one, change test.fixme to
 // test and put what it checks after the number.
 
-// Given no matrices, when I choose "Start your first matrix", then a matrix titled "Untitled matrix" is created, selected and open in the editor.
-test.fixme('AC-1: to write', async () => {});
+const TOOL = '/tools/traceability-matrix';
+const isPhone = (page) => page.viewportSize().width < 700;
+const list = (page) => page.getByRole('list', { name: 'Your matrices' });
+const titleField = (page) =>
+  page.getByRole('textbox', { name: 'Matrix title' });
+const press = (page, name) =>
+  page.getByRole('button', { name, exact: true }).click();
 
-// Given two matrices, when I rename one, then only its title changes, in the list and in the editor.
-test.fixme('AC-2: to write', async () => {});
+// On a phone the editor covers the list.
+async function showList(page) {
+  if (isPhone(page)) await press(page, 'Back to your matrices');
+  await expect(list(page)).toBeVisible();
+}
 
-// Given a title of exactly 80 characters, when I type one more, then the extra character is not accepted.
-test.fixme('AC-3: to write', async () => {});
+test.beforeEach(async ({ page }) => {
+  await page.goto(TOOL);
+  await press(page, 'Start your first matrix');
+  await expect(titleField(page)).toBeVisible();
+});
+
+test('AC-1: the first matrix is created, selected and open', async ({
+  page,
+}) => {
+  await expect(titleField(page)).toHaveValue('Untitled matrix');
+  // On a phone focus lands on the editor, so its keyboard does not pop up.
+  await expect(
+    isPhone(page)
+      ? page.getByRole('region', { name: 'Editor' })
+      : titleField(page),
+  ).toBeFocused();
+  await showList(page);
+  const items = list(page).getByRole('button');
+  await expect(items).toHaveText(['Untitled matrixNo requirements yet']);
+  await expect(items).toHaveAttribute('aria-current', 'true');
+});
+
+test('AC-2: only the title of the open matrix changes', async ({ page }) => {
+  await titleField(page).fill('First');
+  await showList(page);
+  await press(page, 'New matrix');
+  await titleField(page).fill('Second');
+  await titleField(page).fill('Renamed');
+  await showList(page);
+  const items = list(page).getByRole('button');
+  await expect(items).toHaveText([/^Renamed/, /^First/]);
+  await items.last().press('Enter');
+  await expect(titleField(page)).toHaveValue('First');
+  // Also when it is not the one on top.
+  await titleField(page).fill('Changed');
+  await showList(page);
+  await expect(items).toHaveText([/^Renamed/, /^Changed/]);
+});
+
+test('AC-3: a title stops at 80 characters', async ({ page }) => {
+  const full = 'x'.repeat(80);
+  await titleField(page).fill(full);
+  await titleField(page).press('End');
+  await titleField(page).pressSequentially('y');
+  await expect(titleField(page)).toHaveValue(full);
+});
+
+test('clearing the title brings "Untitled matrix" back', async ({ page }) => {
+  await titleField(page).fill('Mine');
+  await titleField(page).fill('');
+  await titleField(page).press('Enter');
+  await expect(titleField(page)).toHaveValue('Untitled matrix');
+});
 
 // Given an empty matrix, when I add two requirements, a story and a test, then their references are R1, R2, S1 and T1.
 test.fixme('AC-4: to write', async () => {});

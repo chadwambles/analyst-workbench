@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest';
+import sample from './sample.json';
 import {
   addMatrix,
   changeReference,
@@ -6,6 +7,8 @@ import {
   createMatrix,
   CSV_COLUMNS,
   EMPTY,
+  isSameWork,
+  isSavedWork,
   matrixStatus,
   nextReference,
   readLinks,
@@ -341,4 +344,43 @@ test.todo('R6. Adding rows');
 test.todo('R7. The callout');
 test.todo('R2. A duplicate is "Copy of" its title');
 test.todo('R9. Deleting');
-test.todo('R10. Saving');
+
+describe('R10. Saving', () => {
+  const work = (matrix) => ({ matrices: [matrix], selectedId: null });
+
+  test('knows its own work', () => {
+    expect(isSavedWork(EMPTY)).toBe(true);
+    expect(isSavedWork(work(READY))).toBe(true);
+    expect(isSavedWork(sample)).toBe(true);
+  });
+
+  test.each([
+    ['nothing', null],
+    ['no list', { selectedId: null }],
+    ['the same matrix twice', { ...EMPTY, matrices: [READY, READY] }],
+    ['no selection', { matrices: [] }],
+    ['a list that is missing', work({ ...READY, tests: undefined })],
+    ['a part that is missing', work(make([['R1', { leftOut: undefined }]]))],
+    ['a reference used twice', work(make(['R1'], ['r1']))],
+    ['an empty reference', work(make([' ']))],
+    ['a reference no link can reach', work(make(['R1, R2']))],
+    ['an id used twice', work(make(['R1', ['R2', { id: 'id-R1' }]]))],
+  ])('refuses %s', (_, data) => {
+    expect(isSavedWork(data)).toBe(false);
+  });
+
+  test('opening another matrix is not a change', () => {
+    const data = work(READY);
+    expect(isSameWork(data, { ...data, selectedId: 'm' })).toBe(true);
+    expect(isSameWork(data, EMPTY)).toBe(false);
+  });
+});
+
+test('R11. The samples show every status, and one of them is long', () => {
+  const statuses = sample.matrices.map(matrixStatus);
+  expect(sample.matrices).toHaveLength(12);
+  expect(new Set(statuses)).toEqual(new Set(Object.values(STATUS)));
+  expect(
+    Math.max(...sample.matrices.map((one) => one.requirements.length)),
+  ).toBeGreaterThanOrEqual(10);
+});

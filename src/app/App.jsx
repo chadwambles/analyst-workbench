@@ -42,6 +42,14 @@ const LayoutPage = import.meta.env.SHOW_TEST_PAGES
   ? lazy(() => import('./LayoutPage.jsx'))
   : null;
 
+// Until it is shown to visitors, the traceability matrix is only in previews.
+const Matrix = import.meta.env.SHOW_TEST_PAGES
+  ? lazy(() => import('../tools/traceability-matrix/index.jsx'))
+  : null;
+const MatrixSample = import.meta.env.SHOW_TEST_PAGES
+  ? lazy(() => import('../tools/traceability-matrix/Sample.jsx'))
+  : null;
+
 function ToolPage({ tool }) {
   const Page = toolPages[tool.id];
   return <Page />;
@@ -80,6 +88,15 @@ export default function App() {
             path="/tools/test-case-generator/sample"
             element={<TestSetsSample />}
           />
+          {Matrix && (
+            <Route path="/tools/traceability-matrix" element={<Matrix />} />
+          )}
+          {MatrixSample && (
+            <Route
+              path="/tools/traceability-matrix/sample"
+              element={<MatrixSample />}
+            />
+          )}
           {LayoutPage && <Route path="/layout" element={<LayoutPage />} />}
           <Route path="*" element={<NotFoundPage />} />
         </Route>

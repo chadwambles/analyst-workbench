@@ -1,0 +1,825 @@
+{
+  "matrices": [
+    {
+      "id": "sample-1",
+      "title": "Gym booking app, release 1",
+      "requirements": [
+        {
+          "id": "sample-1-r1",
+          "reference": "R1",
+          "text": "Members can book a class up to 7 days ahead",
+          "leftOut": ""
+        },
+        {
+          "id": "sample-1-r2",
+          "reference": "R2",
+          "text": "Members can cancel up to 2 hours before a class",
+          "leftOut": ""
+        },
+        {
+          "id": "sample-1-r3",
+          "reference": "R3",
+          "text": "A full class has a waiting list",
+          "leftOut": ""
+        },
+        {
+          "id": "sample-1-r4",
+          "reference": "R4",
+          "text": "Members get a reminder the day before",
+          "leftOut": ""
+        },
+        {
+          "id": "sample-1-r5",
+          "reference": "R5",
+          "text": "Trainers can see who is coming",
+          "leftOut": ""
+        },
+        {
+          "id": "sample-1-r6",
+          "reference": "R6",
+          "text": "Guests can try one class for free",
+          "leftOut": ""
+        },
+        {
+          "id": "sample-1-r7",
+          "reference": "R7",
+          "text": "Members can pay by card in the app",
+          "leftOut": ""
+        },
+        {
+          "id": "sample-1-r8",
+          "reference": "R8",
+          "text": "Pages load in two seconds on a phone",
+          "leftOut": ""
+        },
+        {
+          "id": "sample-1-r9",
+          "reference": "R9",
+          "text": "Members can delete their account",
+          "leftOut": ""
+        },
+        {
+          "id": "sample-1-r10",
+          "reference": "R10",
+          "text": "Members can invite a friend",
+          "leftOut": "Moved to release 2, after the summer"
+        },
+        {
+          "id": "sample-1-r11",
+          "reference": "R11",
+          "text": "Class times show in the member's own time zone",
+          "leftOut": ""
+        }
+      ],
+      "stories": [
+        {
+          "id": "sample-1-s1",
+          "reference": "S1",
+          "text": "Book a class from the timetable",
+          "links": "R1, R11"
+        },
+        {
+          "id": "sample-1-s2",
+          "reference": "S2",
+          "text": "Cancel a booking",
+          "links": "R2"
+        },
+        {
+          "id": "sample-1-s3",
+          "reference": "S3",
+          "text": "Join the waiting list for a full class",
+          "links": "R3"
+        },
+        {
+          "id": "sample-1-s4",
+          "reference": "S4",
+          "text": "Get a reminder the day before a class",
+          "links": "R4"
+        },
+        {
+          "id": "sample-1-s5",
+          "reference": "S5",
+          "text": "See the list of people in my class",
+          "links": "R5"
+        },
+        {
+          "id": "sample-1-s6",
+          "reference": "S6",
+          "text": "Book a free first class as a guest",
+          "links": "R6, R1"
+        },
+        {
+          "id": "sample-1-s7",
+          "reference": "S7",
+          "text": "Pay for a class by card",
+          "links": "R7"
+        },
+        {
+          "id": "sample-1-s8",
+          "reference": "S8",
+          "text": "Delete my account and bookings",
+          "links": "R9"
+        }
+      ],
+      "tests": [
+        {
+          "id": "sample-1-t1",
+          "reference": "T1",
+          "text": "Book a class 7 days ahead, and be refused at 8",
+          "links": "S1"
+        },
+        {
+          "id": "sample-1-t2",
+          "reference": "T2",
+          "text": "See a class in another time zone",
+          "links": "S1"
+        },
+        {
+          "id": "sample-1-t3",
+          "reference": "T3",
+          "text": "Cancel 2 hours before, and be refused at 1 hour 59 minutes",
+          "links": "S2"
+        },
+        {
+          "id": "sample-1-t4",
+          "reference": "T4",
+          "text": "Move up when someone cancels",
+          "links": "S3"
+        },
+        {
+          "id": "sample-1-t5",
+          "reference": "T5",
+          "text": "The reminder arrives once, the day before",
+          "links": "S4"
+        },
+        {
+          "id": "sample-1-t6",
+          "reference": "T6",
+          "text": "A trainer sees only their own classes",
+          "links": "S5"
+        },
+        {
+          "id": "sample-1-t7",
+          "reference": "T7",
+          "text": "A guest is refused a second free class",
+          "links": "S6"
+        },
+        {
+          "id": "sample-1-t8",
+          "reference": "T8",
+          "text": "A declined card keeps the booking unpaid",
+          "links": "S7"
+        },
+        {
+          "id": "sample-1-t9",
+          "reference": "T9",
+          "text": "The timetable opens in two seconds on a slow phone",
+          "links": "R8"
+        },
+        {
+          "id": "sample-1-t10",
+          "reference": "T10",
+          "text": "A deleted account can no longer sign in",
+          "links": "S8"
+        }
+      ],
+      "updatedAt": "2026-12-22T09:00:00.000Z"
+    },
+    {
+      "id": "sample-2",
+      "title": "Library loans",
+      "requirements": [
+        {
+          "id": "sample-2-r1",
+          "reference": "R1",
+          "text": "Members can borrow up to 5 books",
+          "leftOut": ""
+        },
+        {
+          "id": "sample-2-r2",
+          "reference": "R2",
+          "text": "Loans can be renewed twice",
+          "leftOut": ""
+        },
+        {
+          "id": "sample-2-r3",
+          "reference": "R3",
+          "text": "Members with an expired card can't borrow",
+          "leftOut": ""
+        }
+      ],
+      "stories": [
+        {
+          "id": "sample-2-s1",
+          "reference": "S1",
+          "text": "Borrow a book at the desk",
+          "links": "R1, R3"
+        },
+        {
+          "id": "sample-2-s2",
+          "reference": "S2",
+          "text": "Renew a loan online",
+          "links": "R2"
+        }
+      ],
+      "tests": [
+        {
+          "id": "sample-2-t1",
+          "reference": "T1",
+          "text": "The fifth book is accepted and the sixth is refused",
+          "links": "S1"
+        },
+        {
+          "id": "sample-2-t2",
+          "reference": "T2",
+          "text": "A member with an expired card is refused",
+          "links": "S1"
+        }
+      ],
+      "updatedAt": "2026-12-22T09:00:00.000Z"
+    },
+    {
+      "id": "sample-3",
+      "title": "Expense claims",
+      "requirements": [
+        {
+          "id": "sample-3-r1",
+          "reference": "R1",
+          "text": "Claims over 200 need a manager",
+          "leftOut": ""
+        },
+        {
+          "id": "sample-3-r2",
+          "reference": "R2",
+          "text": "Receipts can be added as photos",
+          "leftOut": ""
+        },
+        {
+          "id": "sample-3-r3",
+          "reference": "R3",
+          "text": "Claims are paid within 10 working days",
+          "leftOut": ""
+        },
+        {
+          "id": "sample-3-r4",
+          "reference": "R4",
+          "text": "A claim can be sent back with a question",
+          "leftOut": ""
+        }
+      ],
+      "stories": [
+        {
+          "id": "sample-3-s1",
+          "reference": "S1",
+          "text": "Approve or refuse a claim",
+          "links": "R1"
+        },
+        {
+          "id": "sample-3-s2",
+          "reference": "S2",
+          "text": "Add a photo of a receipt",
+          "links": "R2"
+        },
+        {
+          "id": "sample-3-s3",
+          "reference": "S3",
+          "text": "Send a claim back with a question",
+          "links": "R4"
+        }
+      ],
+      "tests": [
+        {
+          "id": "sample-3-t1",
+          "reference": "T1",
+          "text": "A claim of 200 goes through and 200.01 waits for a manager",
+          "links": "S1"
+        },
+        {
+          "id": "sample-3-t2",
+          "reference": "T2",
+          "text": "A blurred photo can be replaced",
+          "links": "S2"
+        },
+        {
+          "id": "sample-3-t3",
+          "reference": "T3",
+          "text": "The question shows on the claim",
+          "links": "S3"
+        }
+      ],
+      "updatedAt": "2026-12-22T09:00:00.000Z"
+    },
+    {
+      "id": "sample-4",
+      "title": "Shop returns",
+      "requirements": [
+        {
+          "id": "sample-4-r1",
+          "reference": "R1",
+          "text": "Customers can return an item within 30 days",
+          "leftOut": ""
+        },
+        {
+          "id": "sample-4-r2",
+          "reference": "R2",
+          "text": "Refunds go back to the card that was used",
+          "leftOut": ""
+        }
+      ],
+      "stories": [
+        {
+          "id": "sample-4-s1",
+          "reference": "S1",
+          "text": "Start a return from my orders",
+          "links": "R1"
+        },
+        {
+          "id": "sample-4-s2",
+          "reference": "S2",
+          "text": "Get the money back on my card",
+          "links": "R2"
+        },
+        {
+          "id": "sample-4-s3",
+          "reference": "S3",
+          "text": "Print a return label in color",
+          "links": ""
+        }
+      ],
+      "tests": [
+        {
+          "id": "sample-4-t1",
+          "reference": "T1",
+          "text": "A return on day 30 is accepted, and day 31 is refused",
+          "links": "S1"
+        },
+        {
+          "id": "sample-4-t2",
+          "reference": "T2",
+          "text": "A refund to a closed card is held for support",
+          "links": "S2"
+        },
+        {
+          "id": "sample-4-t3",
+          "reference": "T3",
+          "text": "The label prints in black and white too",
+          "links": "S3"
+        }
+      ],
+      "updatedAt": "2026-12-22T09:00:00.000Z"
+    },
+    {
+      "id": "sample-5",
+      "title": "Password rules",
+      "requirements": [
+        {
+          "id": "sample-5-r1",
+          "reference": "R1",
+          "text": "Passwords have 12 to 64 characters",
+          "leftOut": ""
+        },
+        {
+          "id": "sample-5-r2",
+          "reference": "R2",
+          "text": "A reset link works once",
+          "leftOut": ""
+        },
+        {
+          "id": "sample-5-r3",
+          "reference": "R3",
+          "text": "Five wrong tries lock the account for 15 minutes",
+          "leftOut": ""
+        }
+      ],
+      "stories": [
+        {
+          "id": "sample-5-s1",
+          "reference": "S1",
+          "text": "Choose a new password",
+          "links": "R1"
+        },
+        {
+          "id": "sample-5-s2",
+          "reference": "S2",
+          "text": "Reset a forgotten password by email",
+          "links": "R2"
+        },
+        {
+          "id": "sample-5-s3",
+          "reference": "S3",
+          "text": "Unlock after waiting",
+          "links": "R3"
+        }
+      ],
+      "tests": [
+        {
+          "id": "sample-5-t1",
+          "reference": "T1",
+          "text": "12 and 64 characters are accepted, 11 and 65 are refused",
+          "links": "S1"
+        },
+        {
+          "id": "sample-5-t2",
+          "reference": "T2",
+          "text": "A used link is refused",
+          "links": "S2"
+        },
+        {
+          "id": "sample-5-t3",
+          "reference": "T3",
+          "text": "The fifth wrong try locks the account",
+          "links": "S3"
+        },
+        {
+          "id": "sample-5-t4",
+          "reference": "T4",
+          "text": "The account opens again after 15 minutes",
+          "links": "S3"
+        }
+      ],
+      "updatedAt": "2026-12-22T09:00:00.000Z"
+    },
+    {
+      "id": "sample-6",
+      "title": "Clinic appointments",
+      "requirements": [
+        {
+          "id": "sample-6-r1",
+          "reference": "R1",
+          "text": "Patients can book online",
+          "leftOut": ""
+        },
+        {
+          "id": "sample-6-r2",
+          "reference": "R2",
+          "text": "Patients can move an appointment",
+          "leftOut": ""
+        },
+        {
+          "id": "sample-6-r3",
+          "reference": "R3",
+          "text": "The clinic can block out holidays",
+          "leftOut": ""
+        }
+      ],
+      "stories": [
+        {
+          "id": "sample-6-s1",
+          "reference": "S1",
+          "text": "Book an appointment online",
+          "links": "R1"
+        },
+        {
+          "id": "sample-6-s2",
+          "reference": "S2",
+          "text": "Move an appointment",
+          "links": "R2"
+        },
+        {
+          "id": "sample-6-s3",
+          "reference": "S3",
+          "text": "Block out a holiday",
+          "links": "R4"
+        }
+      ],
+      "tests": [
+        {
+          "id": "sample-6-t1",
+          "reference": "T1",
+          "text": "A free time can be booked once",
+          "links": "S1"
+        },
+        {
+          "id": "sample-6-t2",
+          "reference": "T2",
+          "text": "Moving keeps the reason for the visit",
+          "links": "S2"
+        },
+        {
+          "id": "sample-6-t3",
+          "reference": "T3",
+          "text": "A blocked day shows no free times",
+          "links": "S3"
+        }
+      ],
+      "updatedAt": "2026-12-22T09:00:00.000Z"
+    },
+    {
+      "id": "sample-7",
+      "title": "Meeting room screens",
+      "requirements": [
+        {
+          "id": "sample-7-r1",
+          "reference": "R1",
+          "text": "The screen shows who has the room",
+          "leftOut": ""
+        },
+        {
+          "id": "sample-7-r2",
+          "reference": "R2",
+          "text": "Anyone can book a free room for 1 to 4 hours",
+          "leftOut": ""
+        },
+        {
+          "id": "sample-7-r3",
+          "reference": "R3",
+          "text": "A room is freed when nobody shows up",
+          "leftOut": ""
+        }
+      ],
+      "stories": [
+        {
+          "id": "sample-7-s1",
+          "reference": "S1",
+          "text": "See who has the room",
+          "links": "R1"
+        },
+        {
+          "id": "sample-7-s2",
+          "reference": "S2",
+          "text": "Book a free room at the door",
+          "links": "R2"
+        },
+        {
+          "id": "sample-7-s3",
+          "reference": "S3",
+          "text": "Free a room after 10 minutes",
+          "links": "R3"
+        }
+      ],
+      "tests": [
+        {
+          "id": "sample-7-t1",
+          "reference": "T1",
+          "text": "The name changes when the next meeting starts",
+          "links": "S1"
+        },
+        {
+          "id": "sample-7-t2",
+          "reference": "T2",
+          "text": "Half an hour is refused and 1 hour is accepted",
+          "links": "S2"
+        },
+        {
+          "id": "sample-7-t3",
+          "reference": "T3",
+          "text": "The room is freed after 10 minutes, not 9",
+          "links": "S3"
+        },
+        {
+          "id": "sample-7-t4",
+          "reference": "T4",
+          "text": "The screen can be read from three meters",
+          "links": ""
+        }
+      ],
+      "updatedAt": "2026-12-22T09:00:00.000Z"
+    },
+    {
+      "id": "sample-8",
+      "title": "Delivery tracking",
+      "requirements": [
+        {
+          "id": "sample-8-r1",
+          "reference": "R1",
+          "text": "Customers can see where a parcel is",
+          "leftOut": ""
+        },
+        {
+          "id": "sample-8-r2",
+          "reference": "R2",
+          "text": "Customers can choose a safe place",
+          "leftOut": ""
+        },
+        {
+          "id": "sample-8-r3",
+          "reference": "R3",
+          "text": "",
+          "leftOut": ""
+        }
+      ],
+      "stories": [
+        {
+          "id": "sample-8-s1",
+          "reference": "S1",
+          "text": "See my parcel on a map",
+          "links": "R1"
+        },
+        {
+          "id": "sample-8-s2",
+          "reference": "S2",
+          "text": "Choose a safe place",
+          "links": "R2"
+        }
+      ],
+      "tests": [
+        {
+          "id": "sample-8-t1",
+          "reference": "T1",
+          "text": "The map updates within a minute",
+          "links": "S1"
+        },
+        {
+          "id": "sample-8-t2",
+          "reference": "T2",
+          "text": "The driver sees the safe place",
+          "links": "S2"
+        }
+      ],
+      "updatedAt": "2026-12-22T09:00:00.000Z"
+    },
+    {
+      "id": "sample-9",
+      "title": "Ticket sales for the summer fair",
+      "requirements": [],
+      "stories": [
+        {
+          "id": "sample-9-s1",
+          "reference": "S1",
+          "text": "Buy up to 6 tickets at once",
+          "links": ""
+        }
+      ],
+      "tests": [],
+      "updatedAt": "2026-12-22T09:00:00.000Z"
+    },
+    {
+      "id": "sample-10",
+      "title": "School newsletter",
+      "requirements": [
+        {
+          "id": "sample-10-r1",
+          "reference": "R1",
+          "text": "Parents can choose their language",
+          "leftOut": ""
+        },
+        {
+          "id": "sample-10-r2",
+          "reference": "R2",
+          "text": "Parents can stop the newsletter",
+          "leftOut": ""
+        },
+        {
+          "id": "sample-10-r3",
+          "reference": "R3",
+          "text": "Teachers can add photos",
+          "leftOut": "The school wants to check consent first"
+        }
+      ],
+      "stories": [
+        {
+          "id": "sample-10-s1",
+          "reference": "S1",
+          "text": "Choose a language",
+          "links": "R1"
+        },
+        {
+          "id": "sample-10-s2",
+          "reference": "S2",
+          "text": "Stop the newsletter",
+          "links": "R2"
+        }
+      ],
+      "tests": [
+        {
+          "id": "sample-10-t1",
+          "reference": "T1",
+          "text": "The next newsletter is in the chosen language",
+          "links": "S1"
+        },
+        {
+          "id": "sample-10-t2",
+          "reference": "T2",
+          "text": "Nothing is sent after stopping",
+          "links": "S2"
+        }
+      ],
+      "updatedAt": "2026-12-22T09:00:00.000Z"
+    },
+    {
+      "id": "sample-11",
+      "title": "Office move checklist",
+      "requirements": [
+        {
+          "id": "sample-11-r1",
+          "reference": "R1",
+          "text": "Every desk has a number",
+          "leftOut": ""
+        },
+        {
+          "id": "sample-11-r2",
+          "reference": "R2",
+          "text": "Every person knows their new desk",
+          "leftOut": ""
+        },
+        {
+          "id": "sample-11-r3",
+          "reference": "R3",
+          "text": "Phones work on the first morning",
+          "leftOut": ""
+        }
+      ],
+      "stories": [
+        {
+          "id": "sample-11-s1",
+          "reference": "S1",
+          "text": "Print desk numbers",
+          "links": "R1"
+        },
+        {
+          "id": "sample-11-s2",
+          "reference": "S2",
+          "text": "Send each person their desk",
+          "links": "R2"
+        }
+      ],
+      "tests": [
+        {
+          "id": "sample-11-t1",
+          "reference": "T1",
+          "text": "No number is used twice",
+          "links": "S1"
+        },
+        {
+          "id": "sample-11-t2",
+          "reference": "T2",
+          "text": "Everyone on the staff list has a desk",
+          "links": "S2"
+        },
+        {
+          "id": "sample-11-t3",
+          "reference": "T3",
+          "text": "One test call from each floor",
+          "links": "R3"
+        }
+      ],
+      "updatedAt": "2026-12-22T09:00:00.000Z"
+    },
+    {
+      "id": "sample-12",
+      "title": "Monthly sales report",
+      "requirements": [
+        {
+          "id": "sample-12-r1",
+          "reference": "REP-101",
+          "text": "The report is ready on the first working day",
+          "leftOut": ""
+        },
+        {
+          "id": "sample-12-r2",
+          "reference": "REP-102",
+          "text": "Totals match the finance system",
+          "leftOut": ""
+        },
+        {
+          "id": "sample-12-r3",
+          "reference": "REP-103",
+          "text": "Managers see only their own region",
+          "leftOut": ""
+        }
+      ],
+      "stories": [
+        {
+          "id": "sample-12-s1",
+          "reference": "S1",
+          "text": "Get the report by email",
+          "links": "REP-101"
+        },
+        {
+          "id": "sample-12-s2",
+          "reference": "S2",
+          "text": "Compare the totals with finance",
+          "links": "REP-102"
+        },
+        {
+          "id": "sample-12-s3",
+          "reference": "S3",
+          "text": "Limit the report to my region",
+          "links": "REP-103"
+        }
+      ],
+      "tests": [
+        {
+          "id": "sample-12-t1",
+          "reference": "T1",
+          "text": "The report arrives when the first is a Sunday",
+          "links": "S1"
+        },
+        {
+          "id": "sample-12-t2",
+          "reference": "T2",
+          "text": "A one cent difference is flagged",
+          "links": "S2"
+        },
+        {
+          "id": "sample-12-t3",
+          "reference": "T3",
+          "text": "Another region's numbers are refused",
+          "links": "S3"
+        }
+      ],
+      "updatedAt": "2026-12-22T09:00:00.000Z"
+    }
+  ],
+  "selectedId": "sample-1"
+}
