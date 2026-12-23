@@ -62,6 +62,50 @@ describe('toCsv', () => {
   );
 });
 
+// The first list is what Excel changed when I tried it, and the second what it
+// left alone.
+describe('A reference', () => {
+  const reference = (value) => {
+    const column = { key: 'a', label: 'a', isReference: true };
+    return toCsv([column], [{ a: value }]).slice(4, -2);
+  };
+
+  test.each([
+    'DEC-1',
+    'dec-01',
+    'SEPT-1',
+    'MAY-5',
+    'MAR-2024',
+    'JUNE-3',
+    'DECEMBER-1',
+    'MAR2',
+    'MAR/2',
+    'MAR 2',
+    'May 2026',
+    '(1)',
+    '$5',
+    '.5',
+  ])('%j gets an apostrophe', (value) => {
+    expect(reference(value)).toBe(`'${value}`);
+    expect(toCells([[value]])).toBe(`'${value}`);
+    expect(cell(value)).toBe(value);
+  });
+
+  test.each([
+    'R1',
+    'REQ-014',
+    'MARK-1',
+    'DECK-2',
+    'MAR-A',
+    'MAR_2',
+    'JUN',
+    'Mayor 1',
+    'S-MAR-1',
+  ])('%j stays as it is', (value) => {
+    expect(reference(value)).toBe(value);
+  });
+});
+
 describe('toMarkdownText', () => {
   test.each([
     ['plain text, with a comma.', 'plain text, with a comma.'],

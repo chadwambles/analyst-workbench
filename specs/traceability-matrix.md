@@ -180,7 +180,7 @@ Every change is saved within half a second. If saving fails, the tool says so in
 - Kind accepts "requirement", "story" and "test", in any letter case. A row with every column empty except the title and the matrix number is a matrix with no rows.
 - A row without a reference gets the first free number for its kind. The references in the matrix are read first, so none is used twice.
 - A link that does not work is imported as it is and shows as a gap.
-- Text a spreadsheet could run as a formula has an apostrophe in front in the CSV. So has a reference or link that starts with a number, because Excel turns 1.10 into 1.1. Import takes it off again, and keeps one the visitor typed.
+- Text a spreadsheet could run as a formula has an apostrophe in front in the CSV. So has a reference or link that Excel would change. Those start with a number, such as 1.10, with an English month and a number, such as DEC-1, or with "(", "$" or ".". Import takes it off again, and keeps one the visitor typed.
 - Pasted text: each heading starts a matrix. Each line starts with its kind and reference, in any order of kinds. The matrix table is skipped, because the tool works it out. A period after the last link is ignored. Code block marks around the text are ignored.
 - Text over the length limits in "Data" is never cut without saying so. That matrix is listed as not imported, with the part that is too long.
 - A matrix with any problem is left out as a whole, with the reason. Problems are an unknown kind, text after the last column, a reference used twice or with a comma or semicolon in it, links on a requirement, and a reason for leaving out a story or test. The others can still be added.
@@ -222,7 +222,7 @@ Every change is saved within half a second. If saving fails, the tool says so in
 - In Markdown, a test's links follow "Checks:", and a requirement's reason follows "Left out because:". Each is left out when it is empty. A row with no text says "(no text yet)", which import reads as empty.
 - Links are written with a comma and a space between them, however they were typed. The CSV keeps them as typed.
 - If a row's own text contains one of the labels, such as "Checks:", Markdown marks it so that import does not take it for the real one. A period typed at the end of a part is marked too, and so is a | in the table.
-- "Copy table" turns line breaks into spaces, and puts an apostrophe in front of text a spreadsheet could run as a formula and of references that start with a number.
+- "Copy table" turns line breaks into spaces, and puts an apostrophe in front of text a spreadsheet could run as a formula and of references that Excel would change.
 - A matrix without rows gets one row in the CSV, with every column empty except the title and the matrix number.
 
 ## Screens
@@ -290,6 +290,7 @@ Three columns as in `DESIGN.md`: tool list, "Your matrices" with a New matrix bu
 - **AC-37 (allows)** Given three matrices, when I download CSV, then it has one row per requirement, story and test, and opens in Excel with the columns in the listed order.
 - **AC-38 (edge)** Given text containing a comma, a double quote and a line break, when I download CSV, then that cell is intact when opened in Excel.
 - **AC-39 (edge)** Given references 1.1 and 1.10, when I download CSV, save it in Excel and import it, then both references and their links are unchanged.
+- **AC-65 (edge)** Given references DEC-1 and MAR2, when I download CSV, save it in Excel and import it, then both references and their links are unchanged.
 - **AC-40 (refuses)** Given existing matrices, when I restore a backup, then I am asked to confirm before anything is replaced, and cancelling changes nothing.
 - **AC-41 (refuses)** Given a file that is not a valid backup, when I try to restore it, then nothing changes and a message says the file could not be read.
 

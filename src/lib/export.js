@@ -2,13 +2,20 @@
 
 const BOM = '\uFEFF'; // Tells Excel the file is UTF-8, so accents survive.
 
+// The start of a reference that Excel turns into a formula, a number or a date,
+// such as DEC-1. Only for English month names. import.js uses it too.
+const MONTH =
+  'jan(uary)?|feb(ruary)?|mar(ch)?|apr(il)?|may|june?|july?|aug(ust)?|sept?(ember)?|oct(ober)?|nov(ember)?|dec(ember)?';
+export const RISKY_REFERENCE = `\\s*([=+\\-@\\d($.]|(${MONTH})[\\s/,-]*\\d)`;
+const riskyReference = new RegExp(`^'*${RISKY_REFERENCE}`, 'i');
+
 // A spreadsheet may run text that starts like this as a formula. Plain numbers
 // such as -5 are safe. Text that already has an apostrophe there gets one more,
-// so import.js can take off the right number. A reference such as 1.10 gets one
-// too, because Excel turns it into 1.1.
+// so import.js can take off the right number. A reference gets one too when Excel
+// would change it, such as 1.10 to 1.1.
 function guard(text, isReference) {
   const isRisky = isReference
-    ? /^'*\s*[=+\-@\d]/.test(text)
+    ? riskyReference.test(text)
     : /^'*[=+\-@\t]/.test(text) && !/^[+-]?\d+(\.\d+)?$/.test(text);
   return isRisky ? `'${text}` : text;
 }
@@ -21,7 +28,7 @@ function csvCell(value, isReference) {
 }
 
 // columns: [{ key, label, isReference }], in the order they should appear.
-// isReference: keep text that starts with a number as it is typed.
+// isReference: keep text that a spreadsheet would change as it is typed.
 // rows: objects that hold a value for each key.
 export function toCsv(columns, rows) {
   const lines = [
@@ -33,8 +40,8 @@ export function toCsv(columns, rows) {
   return BOM + lines.map((line) => `${line.join(',')}\r\n`).join('');
 }
 
-// rows: lists of cells, to paste into a spreadsheet. Text that starts with a
-// number stays as it is.
+// rows: lists of cells, to paste into a spreadsheet. Text that it would
+// change stays as it is.
 export function toCells(rows) {
   const cell = (value) => {
     const text = guard(value.trim().replace(/\s+/g, ' '), true);

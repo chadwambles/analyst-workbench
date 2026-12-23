@@ -1,6 +1,8 @@
 // Reads files and pasted text back into a tool. Nothing here knows about any
 // one tool: each passes in its own columns and words.
 
+import { RISKY_REFERENCE } from './export.js';
+
 export const FILE_LIMIT = 1024 * 1024;
 
 // The text in a file. Some versions of Excel save accents in the older
@@ -52,9 +54,10 @@ const plain = (text) => text.trim().toLowerCase();
 const isText = (text) => text.trim() !== '';
 
 // Takes off the apostrophe that toCsv puts in front of a possible formula, and
-// of a reference that starts with a number.
+// of a reference that a spreadsheet would change.
+const GUARDED_REFERENCE = new RegExp(`^'(?='*${RISKY_REFERENCE})`, 'i');
 const withoutGuard = (text, isReference) =>
-  text.replace(isReference ? /^'(?='*\s*[=+\-@\d])/ : /^'(?='*[=+\-@\t])/, '');
+  text.replace(isReference ? GUARDED_REFERENCE : /^'(?='*[=+\-@\t])/, '');
 
 // columns: the names to look for, in any order and letter case.
 // references: the ones that toCsv was given as isReference.

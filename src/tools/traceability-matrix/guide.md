@@ -38,7 +38,7 @@ To move matrices to another computer, use "Download backup", then "Restore backu
 
 To send matrices to someone who uses the tool, use "Download CSV". It holds all your matrices. To send only one, use "Copy as Markdown". They choose "Import matrices", which adds what you sent to what they have.
 
-Excel changes some text when it opens a CSV file, such as "007" to 7. The tool protects references like 1.10 with an apostrophe in front, and import takes it off again. Leave it there.
+Excel changes some text when it opens a CSV file, such as "007" to 7. The tool protects references like 1.10 and DEC-1 with an apostrophe in front, and import takes it off again. Leave it there.
 
 ## How to add a skill
 

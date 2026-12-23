@@ -100,7 +100,7 @@ Spec: `specs/traceability-matrix.md`. Approved, with its open questions answered
 | 5.11 ✅ | The guide and the blank template | The template opens in Excel, and a filled-in copy imports |
 | 5.12 ✅ | Show it to visitors, with a page of sample matrices | AC-62 to AC-64 pass. The done checklist passes on the live site |
 | 5.13 ✅ | Fix: the user story writer and the test case generator name a CSV row with text after its last column | AC-42 of the user story writer and AC-53 of the test case generator pass |
-| 5.14 | Fix: references that Excel turns into dates or numbers come back as typed | AC-65 passes, and holds in Excel |
+| 5.14 ✅ | Fix: references that Excel turns into dates or numbers come back as typed | AC-65 passes, and holds in Excel |
 
 ## After the first tool
 

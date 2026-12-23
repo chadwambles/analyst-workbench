@@ -50,7 +50,7 @@ describe('readTable', () => {
     expect(values(csv)).toEqual(rows);
   });
 
-  test('references that start with a number come back as typed', () => {
+  test('references that a spreadsheet would change come back as typed', () => {
     const typed = [
       '1.10',
       "'1.10",
@@ -62,6 +62,13 @@ describe('readTable', () => {
       '1.1, 1.10',
       ' 1.10',
       '\n1.10',
+      'DEC-1',
+      "'DEC-1",
+      'MAR2',
+      'may 5, R1',
+      '(1)',
+      '$5',
+      '.5',
     ];
     const csv = toCsv(
       [{ key: 'story', label: 'story', isReference: true }],

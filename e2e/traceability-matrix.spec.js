@@ -1058,6 +1058,28 @@ test('AC-39, AC-42: an exported CSV comes back with nothing lost', async ({
   await expect.poll(() => savedMatrices(page)).toEqual(before);
 });
 
+test('AC-65: references that Excel takes for dates come back as typed', async ({
+  page,
+}) => {
+  await titleField(page).fill('Dates');
+  await add(page, 'requirement', 'one');
+  await add(page, 'requirement', 'two');
+  await changeReference(page, 'requirement 1', 'DEC-1');
+  await changeReference(page, 'requirement 2', 'MAR2');
+  await add(page, 'story', 'three', 'DEC-1');
+  await add(page, 'story', 'four', 'MAR2');
+  const before = await rowsOf(page);
+  const { text } = await download(page, 'Download CSV');
+  expect(text.match(/'DEC-1/g)).toHaveLength(2);
+  expect(text.match(/'MAR2/g)).toHaveLength(2);
+  await press(page, 'Delete matrix');
+  await press(page, 'Import matrices');
+  await chooseCsv(page, text);
+  await press(page, 'Add 1 matrix');
+  await expect(titleField(page)).toHaveValue('Dates');
+  expect(await rowsOf(page)).toEqual(before);
+});
+
 test('AC-43, AC-44, AC-45: copied Markdown can be pasted in', async ({
   page,
   context,
