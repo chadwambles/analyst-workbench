@@ -95,7 +95,7 @@ export default function RowList({
         <Button
           ref={pasteButton}
           variant="quiet"
-          aria-label={`Add several ${heading.toLowerCase()} at once`}
+          aria-label={`Add several at once, ${heading.toLowerCase()}`}
           aria-expanded={isOpen}
           onClick={openPaste}
         >

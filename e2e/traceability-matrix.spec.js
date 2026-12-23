@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
+import { expectTabOrder, GREEN, headerStops, readFocus } from './keyboard.js';
 
 // Every criterion in specs/traceability-matrix.md. When you write one, change test.fixme to
 // test and put what it checks after the number.
@@ -112,7 +113,7 @@ async function changeReference(page, row, text) {
 }
 
 async function paste(page, items, text) {
-  await press(page, `Add several ${items} at once`);
+  await press(page, `Add several at once, ${items}`);
   const box = page.getByRole('textbox', {
     name: `Paste ${items}, one on each line`,
   });
@@ -223,7 +224,7 @@ test('AC-9: a pasted list becomes requirements in order', async ({ page }) => {
     'Second',
     'Third',
   ]);
-  const button = 'Add several requirements at once';
+  const button = 'Add several at once, requirements';
   await expect(page.getByRole('button', { name: button })).toBeFocused();
 });
 
@@ -250,6 +251,7 @@ test('AC-11: one line that cannot be used adds nothing', async ({ page }) => {
   await expect(alert(page)).toHaveText(
     'Line 2: R1 is already used. Nothing was added.',
   );
+  await expect(page.getByRole('textbox', { name: /^Paste/ })).toBeFocused();
   await expect(box).toHaveValue(text);
   expect(await references(page, 'Requirements')).toEqual(['R1']);
   await page.getByRole('button', { name: 'Cancel' }).click();
@@ -257,10 +259,10 @@ test('AC-11: one line that cannot be used adds nothing', async ({ page }) => {
 });
 
 test('text to paste stays when I look at another matrix', async ({ page }) => {
-  await press(page, 'Add several stories at once');
+  await press(page, 'Add several at once, stories');
   const box = page.getByRole('textbox', { name: /^Paste stories/ });
   await box.fill('Not added yet');
-  await press(page, 'Add several stories at once');
+  await press(page, 'Add several at once, stories');
   await expect(box).toBeFocused();
   await showList(page);
   await press(page, 'New matrix');
@@ -693,7 +695,7 @@ test('an open paste box does not take the focus after a delete', async ({
   page,
 }) => {
   await titleField(page).fill('Below');
-  await press(page, 'Add several stories at once');
+  await press(page, 'Add several at once, stories');
   await newMatrix(page, 'Above');
   await press(page, 'Delete matrix');
   await expect(status(page)).toContainText('Deleted.');
@@ -1229,7 +1231,7 @@ test('Undo of an import goes away once an imported matrix is changed', async ({
     () => cell(page, 'Requirement, requirement 1').fill('typed'),
     () => changeReference(page, 'requirement 1', 'R7'),
     () => add(page, 'story'),
-    () => press(page, 'Add several tests at once'),
+    () => press(page, 'Add several at once, tests'),
   ];
   for (const change of changes) {
     await importThree();
@@ -1356,11 +1358,214 @@ test('AC-57, AC-58: the zip holds one folder with a skill agents accept', async 
   );
 });
 
-// Given only a keyboard, when I tab through the editor, then I can reach and use every field and every button.
-test.fixme('AC-60: to write', async () => {});
+const listStops = (page, title) =>
+  isPhone(page)
+    ? ['Back to your matrices']
+    : [
+        'New matrix',
+        title,
+        'Import matrices',
+        'Download backup',
+        'Restore backup',
+      ];
+const rowStops = (kind, count) => {
+  const [text, extra, items] = EXTRA[kind];
+  const rows = Array.from({ length: count }, (_, index) => [
+    `Reference, ${kind} ${index + 1}`,
+    `${text}, ${kind} ${index + 1}`,
+    `${extra}, ${kind} ${index + 1}`,
+    `Delete ${kind} ${index + 1}`,
+  ]);
+  return [
+    ...rows.flat(),
+    `Add a ${kind}`,
+    `Add several at once, ${items.toLowerCase()}`,
+  ];
+};
+const endStops = ['Duplicate matrix', 'Delete matrix', AGENT_ROW];
 
-// Given a screen 390px wide, when I open a matrix, then the page does not scroll sideways, and each list and the matrix scroll inside their own box.
-test.fixme('AC-61: to write', async () => {});
+test('AC-60: Tab reaches everything in the editor, in order, with a full ring', async ({
+  page,
+}) => {
+  await titleField(page).fill('Mine');
+  await add(page, 'requirement', 'some longer words in here');
+  await add(page, 'requirement');
+  await add(page, 'story', 'one', 'R1');
+  await add(page, 'test', 'one', 'S1');
+  await press(page, 'Add several at once, stories');
+  await cell(page, 'Requirement, requirement 2').fill('two');
+  await page.getByRole('link', { name: 'Analyst Workbench' }).focus();
+  await expectTabOrder(
+    page,
+    [
+      ...headerStops(page),
+      ...listStops(page, 'MineRequirement not covered'),
+      'Matrix title',
+      'Copy as Markdown',
+      'Download CSV',
+      ...rowStops('requirement', 2),
+      ...rowStops('story', 1),
+      'Paste stories, one on each line',
+      'Add these stories',
+      'Cancel',
+      ...rowStops('test', 1),
+      'Copy table',
+      'The matrix',
+      'Add a story for R2',
+      ...endStops,
+    ],
+    ['Add a story for R2'],
+  );
+  // The next Tab leaves the page.
+  await page.keyboard.press('Tab');
+  expect(await readFocus(page)).toBeNull();
+});
+
+test('AC-60: a ready matrix is made, copied and deleted by keyboard alone', async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  const { keyboard } = page;
+  const go = async (name) => {
+    await page.getByRole('button', { name, exact: true }).last().focus();
+    await keyboard.press('Enter');
+  };
+  await go('Add several at once, requirements');
+  await keyboard.type('Book online\nInvite a friend');
+  await keyboard.press('Tab');
+  await keyboard.press('Enter');
+  await expect(cell(page, 'Requirement, requirement 1')).toBeVisible();
+  await cell(page, 'Left out because, requirement 2').focus();
+  await keyboard.type('Later');
+  await go('Add a story for R1');
+  await keyboard.type('Book a class');
+  await go('Add a test for S1');
+  await keyboard.type('Books once');
+  await expectStatus(page, 'Ready');
+  if (isPhone(page)) await list(page).getByRole('button').press('Enter');
+  await go('Copy table');
+  await expect(status(page)).toContainText('Copied.');
+  await go('Delete matrix');
+  await expect(startButton(page)).toBeVisible();
+  await keyboard.press('Control+z');
+  await expect(matrixRows(page)).toHaveCount(2);
+});
+
+test('the first screen says what the tool does, and Tab reaches all of it', async ({
+  page,
+}) => {
+  await press(page, 'Delete matrix');
+  await expectSaved(page, '"matrices":[]');
+  await page.evaluate((key) => localStorage.setItem(key, '{'), KEY);
+  await page.reload();
+  await expect(alert(page)).toBeVisible();
+  await expect(
+    page.getByRole('heading', {
+      name: 'Show that everything asked for is built and tested',
+    }),
+  ).toBeVisible();
+  await expect(
+    page.getByText(/^List your requirements, stories/),
+  ).toBeVisible();
+  expect(await extraWidth(page)).toBeLessThanOrEqual(0);
+  await expect(list(page)).toHaveCount(0);
+  await page.getByRole('link', { name: 'Analyst Workbench' }).focus();
+  await expectTabOrder(page, [
+    ...headerStops(page),
+    'Download the saved file',
+    'Start again',
+    'Start your first matrix',
+    'Import matrices',
+    'Restore backup',
+    AGENT_ROW,
+  ]);
+  await page.keyboard.press('Tab');
+  expect(await readFocus(page)).toBeNull();
+});
+
+const extraWidth = (page) =>
+  page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+
+test('AC-61: the page does not scroll sideways, and each table has its own scroll', async ({
+  page,
+}) => {
+  const word = 'x'.repeat(200);
+  await titleField(page).fill('x'.repeat(80));
+  await add(page, 'requirement', word, word);
+  await changeReference(page, 'requirement 1', 'R'.repeat(20));
+  await add(page, 'story', word, word);
+  await add(page, 'test', word, word);
+  await changeReference(page, 'test 1', 'R'.repeat(20));
+  await paste(page, 'stories', word.repeat(2));
+  await expect(alert(page)).toBeVisible();
+  await openAgent(page);
+  expect(await extraWidth(page)).toBeLessThanOrEqual(0);
+  if (!isPhone(page)) return;
+  for (const name of ['Requirements', 'Stories', 'Tests', 'The matrix']) {
+    const sizes = await table(page, name)
+      .locator('..')
+      .evaluate((element) => {
+        element.scrollLeft = 1000;
+        return {
+          hides: element.scrollWidth > element.clientWidth,
+          scrolled: element.scrollLeft > 0,
+          inside: element.getBoundingClientRect().right <= window.innerWidth,
+        };
+      });
+    expect(sizes, name).toEqual({ hides: true, scrolled: true, inside: true });
+  }
+  expect(await extraWidth(page)).toBeLessThanOrEqual(0);
+});
+
+test("the browser's back button returns to the list, then leaves", async ({
+  page,
+}) => {
+  await titleField(page).fill('Mine');
+  await expectSaved(page, 'Mine');
+  await page.goto('/');
+  await page.goto(TOOL);
+  const item = list(page).getByRole('button', { name: 'Mine' });
+  await item.click();
+  await expect(titleField(page)).toBeVisible();
+  if (isPhone(page)) {
+    await page.goBack();
+    await expect(item).toBeFocused();
+    await expect(titleField(page)).toBeHidden();
+    // The button on the page goes the same way back, so nothing piles up.
+    await item.click();
+    await showList(page);
+  }
+  await page.goBack();
+  await expect(page).toHaveURL('/');
+});
+
+test('a refresh keeps the matrix open, and a new visit starts at the list', async ({
+  page,
+}) => {
+  await titleField(page).fill('Mine');
+  await expectSaved(page, 'Mine');
+  await page.reload();
+  await expect(titleField(page)).toBeVisible();
+  const visit = await page.context().newPage();
+  await visit.goto(TOOL);
+  await expect(list(visit)).toBeVisible();
+  if (isPhone(page)) await expect(titleField(visit)).toBeHidden();
+});
+
+test('the agent instructions are used by keyboard', async ({ page }) => {
+  await page.getByText(AGENT_ROW).focus();
+  await page.keyboard.press('Enter');
+  for (const name of [
+    'Copy instructions',
+    'Download skill',
+    'How to add a skill',
+    'Agent instructions',
+  ]) {
+    await page.keyboard.press('Tab');
+    expect(await readFocus(page)).toMatchObject({ name, ring: GREEN });
+  }
+});
 
 // Given no matrices, when I choose "See it with sample matrices", then the tool opens with 12 sample matrices, some "Ready" and some not.
 test.fixme('AC-62: to write', async () => {});
