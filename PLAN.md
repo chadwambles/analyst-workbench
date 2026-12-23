@@ -109,7 +109,7 @@ Spec: `specs/data-profile-queries.md`. Approved, with its open questions answere
 | # | Step | Done when |
 |---|---|---|
 | 6.1 ✅ | Set up: the starter files from `/add-tool data-profile-queries` | All checks pass and the tool still says "Coming soon" |
-| 6.2 | `logic.js`: status R1, title R2, names R3, types R4, allowed values R5, "Found in" R6, the checks R7, counts R11. Tests first | Every status, value and check in the spec has a passing test |
+| 6.2 ✅ | `logic.js`: status R1, title R2, names R3, types R4, allowed values R5, "Found in" R6, the checks R7, counts R11. Tests first | Every status, value and check in the spec has a passing test |
 | 6.3 | The SQL from R8, with tests that run it on a real PostgreSQL | The queries behind AC-30 to AC-42 give the right counts there |
 | 6.4 | The tables column | AC-1 to AC-3 pass |
 | 6.5 | The columns, and adding several at once. The shared table learns a second dropdown | AC-4 to AC-12 pass. The other tools' tests still pass |
