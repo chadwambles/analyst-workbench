@@ -239,6 +239,42 @@ export function createSet(id, now) {
   };
 }
 
+// R10. A set read from a file, before it is added. An imported title does not
+// follow the rule, unless there was no title of its own.
+export function importedSet({ title, rule, cases }) {
+  const own = title && title !== UNTITLED;
+  return {
+    ...createSet('', ''),
+    title: own ? title : titleFrom(rule),
+    renamed: Boolean(own),
+    rule,
+    cases,
+  };
+}
+
+// Imported sets go at the end, and the first one is selected.
+export function addImported(data, imported, makeId, now) {
+  const sets = imported.map((set) => ({
+    ...set,
+    id: makeId(),
+    cases: set.cases.map((item) => ({ ...item, id: makeId() })),
+    updatedAt: now,
+  }));
+  return { sets: [...data.sets, ...sets], selectedId: sets[0].id };
+}
+
+// Takes an import back out. before and after are the work around the import.
+export function undoImport(data, before, after) {
+  const had = new Set(before.sets.map(({ id }) => id));
+  const added = new Set(
+    after.sets.map(({ id }) => id).filter((id) => !had.has(id)),
+  );
+  const sets = data.sets.filter(({ id }) => !added.has(id));
+  if (!added.has(data.selectedId)) return { ...data, sets };
+  const last = sets.find(({ id }) => id === before.selectedId);
+  return { sets, selectedId: (last ?? sets[0])?.id ?? null };
+}
+
 // R2. New sets go on top and are selected.
 export function addSet(data, set) {
   return { sets: [set, ...data.sets], selectedId: set.id };

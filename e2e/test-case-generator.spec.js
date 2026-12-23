@@ -788,11 +788,11 @@ test('a set is deleted and brought back by keyboard', async ({ page }) => {
   await expect(undo(page)).toBeVisible();
   if (isPhone(page)) {
     // Focus went back to where the editor was opened from. After it come one
-    // test set and two backup buttons.
+    // test set, import and two backup buttons.
     await expect(
       page.getByRole('button', { name: 'New test set' }),
     ).toBeFocused();
-    for (let i = 0; i < 3; i += 1) await page.keyboard.press('Tab');
+    for (let i = 0; i < 4; i += 1) await page.keyboard.press('Tab');
   }
   await page.keyboard.press('Tab');
   await expect(undo(page)).toBeFocused();
@@ -830,33 +830,35 @@ test('Undo of a draft goes away once the kind of a drafted case is changed', asy
   await expect(caseRows(page)).toHaveCount(2);
 });
 
+// Another tab changes the last case of the first test set.
+const changeElsewhere = (page, text) =>
+  page.evaluate(
+    ([key, words]) => {
+      const data = JSON.parse(localStorage.getItem(key));
+      data.sets[0].cases.at(-1).expected = words;
+      const oldValue = localStorage.getItem(key);
+      const newValue = JSON.stringify(data);
+      localStorage.setItem(key, newValue);
+      // What the browser sends when another tab saves.
+      window.dispatchEvent(
+        new StorageEvent('storage', {
+          key,
+          oldValue,
+          newValue,
+          storageArea: localStorage,
+        }),
+      );
+    },
+    [KEY, text],
+  );
+
 test('loading the newer work ends the Undo of a draft, not of a delete', async ({
   page,
 }) => {
-  const change = (text) =>
-    page.evaluate(
-      ([key, words]) => {
-        const data = JSON.parse(localStorage.getItem(key));
-        data.sets[0].cases.at(-1).expected = words;
-        const oldValue = localStorage.getItem(key);
-        const newValue = JSON.stringify(data);
-        localStorage.setItem(key, newValue);
-        // What the browser sends when another tab saves.
-        window.dispatchEvent(
-          new StorageEvent('storage', {
-            key,
-            oldValue,
-            newValue,
-            storageArea: localStorage,
-          }),
-        );
-      },
-      [KEY, text],
-    );
   await fillCheck(page);
   await draftButton(page).click();
   await expectSaved(page, '"negative"');
-  await change('from the other tab');
+  await changeElsewhere(page, 'from the other tab');
   await press(page, 'Load the newer test sets');
   await expect(cell(page, 'Expected result', 2)).toHaveValue(
     'from the other tab',
@@ -865,7 +867,7 @@ test('loading the newer work ends the Undo of a draft, not of a delete', async (
 
   await press(page, 'Delete case 1');
   await expect.poll(() => savedText(page)).not.toContain('"positive"');
-  await change('once more');
+  await changeElsewhere(page, 'once more');
   await press(page, 'Load the newer test sets');
   await undo(page).click();
   await expect(caseRows(page)).toHaveCount(2);
@@ -1109,32 +1111,258 @@ test('AC-30: a file that is not a backup changes nothing', async ({ page }) => {
   }
 });
 
-// Given a CSV downloaded from this tool, when I import it into an empty tool, then every set and case matches the original, including commas, quotes, line breaks, text that starts with "=", and two sets with the same words.
-test.fixme('AC-31: to write', async () => {});
+const importPanel = (page) =>
+  page.getByRole('region', { name: 'Import test sets' });
+const canAdd = (page) => page.getByRole('list', { name: 'Can be added' });
+const cannotAdd = (page) => page.getByRole('list', { name: 'Cannot be added' });
 
-// Given text made by "Copy as Markdown", when I paste it into Import, then the preview shows that set with its cases.
-test.fixme('AC-32: to write', async () => {});
+async function openImport(page) {
+  if (isPhone(page) && !(await list(page).isVisible())) await showList(page);
+  await press(page, 'Import test sets');
+  await expect(importPanel(page)).toBeFocused();
+}
 
-// Given a case whose steps contain "Expected:", when I copy it as Markdown and import it, then the steps come back unchanged.
-test.fixme('AC-33: to write', async () => {});
+async function chooseCsv(page, content) {
+  const [chooser] = await Promise.all([
+    page.waitForEvent('filechooser'),
+    press(page, 'Choose a CSV file'),
+  ]);
+  await chooser.setFiles({
+    name: 'cases.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from(content),
+  });
+}
 
-// Given I have two sets, when I import three more, then I have five and the first two are unchanged.
-test.fixme('AC-34: to write', async () => {});
+async function pasteSets(page, text) {
+  await page.getByRole('textbox', { name: 'Or paste text' }).fill(text);
+  await press(page, 'Preview the text');
+}
 
-// Given the preview is open, when I cancel, then nothing is added.
-test.fixme('AC-35: to write', async () => {});
+const THREE =
+  'test set,kind,set up\nOne,positive,a\nTwo,negative,b\nThree,boundary,c\n';
 
-// Given a CSV with no "kind" column, when I choose it, then nothing is added and the message names the missing column.
-test.fixme('AC-36: to write', async () => {});
+// The saved work, without what an import makes new.
+const savedSets = async (page) =>
+  JSON.parse(await savedText(page)).sets.map((item) => ({
+    ...item,
+    id: 0,
+    updatedAt: 0,
+    renamed: 0,
+    cases: item.cases.map((one) => ({ ...one, id: 0 })),
+  }));
 
-// Given a file with one good set and one with a title of 81 characters, then the preview offers the good one and says why the other cannot be imported.
-test.fixme('AC-37: to write', async () => {});
+test('AC-31: an exported CSV comes back with nothing lost', async ({
+  page,
+}) => {
+  await rule(page).fill('=1+1, "quoted"');
+  await addCase(page, 'Positive', 'a, "b"');
+  await cell(page, 'Test data', 1).fill('=2');
+  await addCase(page, 'Negative', '');
+  await cell(page, 'Steps', 2).fill('LINES');
+  await titleField(page).fill('Twin');
+  await titleField(page).press('Enter');
+  await press(page, 'Duplicate test set');
+  await titleField(page).fill('Twin');
+  await titleField(page).press('Enter');
+  await newSet(page, 'No cases');
+  await showList(page);
+  const backup = await download(page, 'Download backup');
+  // Fields hold one line, so a line break comes in with a backup.
+  await restoreFile(page, backup.text.replaceAll('LINES', 'one\\ntwo'));
+  await press(page, 'Replace my test sets');
+  await expectSaved(page, 'one\\ntwo');
+  const before = await savedSets(page);
+  expect(before).toHaveLength(3);
+  if (isPhone(page)) await list(page).getByRole('button').first().click();
+  const { text } = await download(page, 'Download CSV');
 
-// Given a CSV saved by Excel, with columns in a different order, then it imports correctly.
-test.fixme('AC-38: to write', async () => {});
+  for (let left = 3; left > 0; left -= 1) {
+    if (isPhone(page) && left < 3) {
+      await list(page).getByRole('button').first().click();
+    }
+    await press(page, 'Delete test set');
+    // On a phone the editor is still closing.
+    await expect(list(page).getByRole('button')).toHaveCount(left - 1);
+    await expect(
+      page.getByRole('button', { name: 'Import test sets' }),
+    ).toBeVisible();
+  }
+  await press(page, 'Import test sets');
+  await chooseCsv(page, text);
+  await press(page, 'Add 3 test sets');
+  await expect(titleField(page)).toHaveValue('No cases');
+  await expect.poll(() => savedSets(page)).toEqual(before);
+});
 
-// Given I have just imported three sets, when I choose Undo within 8 seconds, then all three are removed and nothing else changes.
-test.fixme('AC-39: to write', async () => {});
+test('AC-32, AC-33: copied Markdown can be pasted in', async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  const steps = 'Check "Expected:" shows. Steps: 2.';
+  await rule(page).fill('A rule.');
+  await addCase(page, 'Positive', 'it works.');
+  await cell(page, 'Steps', 1).fill(steps);
+  await addCase(page, 'Boundary', 'refused');
+  await cell(page, 'Test data', 2).fill('books: 5');
+  const text = await copied(page);
+  await openImport(page);
+  await pasteSets(page, text);
+  await expect(canAdd(page).getByRole('listitem')).toHaveText([
+    'A rule.2 cases. No negative case yet',
+  ]);
+  await press(page, 'Add 1 test set');
+  await expect(rule(page)).toHaveValue('A rule.');
+  await expect(cell(page, 'Steps', 1)).toHaveValue(steps);
+  await expect(cell(page, 'Expected result', 1)).toHaveValue('it works.');
+  await expect(cell(page, 'Test data', 2)).toHaveValue('books: 5');
+  await expect(kind(page, 2)).toHaveValue('boundary');
+});
+
+test('AC-34, AC-39: an import adds to the end, and Undo takes it all back', async ({
+  page,
+}) => {
+  await rule(page).fill('Mine');
+  await newSet(page, 'Mine too');
+  await expectSaved(page, 'Mine too');
+  const before = await savedSets(page);
+  await openImport(page);
+  await chooseCsv(page, THREE);
+  await press(page, 'Add 3 test sets');
+  await expect(toast(page)).toContainText('Added 3 test sets.');
+  await expect(titleField(page)).toHaveValue('One');
+  await showList(page);
+  expect(await titles(page)).toEqual([
+    'Mine too',
+    'Mine',
+    'One',
+    'Two',
+    'Three',
+  ]);
+  await expectSaved(page, 'Three');
+  expect((await savedSets(page)).slice(0, 2)).toEqual(before);
+  await undo(page).click();
+  await expect.poll(() => titles(page)).toEqual(['Mine too', 'Mine']);
+  await expect.poll(() => savedSets(page)).toEqual(before);
+});
+
+test('AC-35: cancelling adds nothing', async ({ page }) => {
+  await rule(page).fill('Mine');
+  await openImport(page);
+  await chooseCsv(page, THREE);
+  await expect(canAdd(page).getByRole('listitem')).toHaveCount(3);
+  await press(page, 'Choose something else');
+  await expect(importPanel(page)).toBeFocused();
+  await chooseCsv(page, THREE);
+  await press(page, 'Cancel');
+  await expect(importPanel(page)).toHaveCount(0);
+  await expect(list(page)).toBeVisible();
+  expect(await titles(page)).toEqual(['Mine']);
+  expect(await savedText(page)).not.toContain('Three');
+});
+
+test('AC-36: a file that cannot be used says why and adds nothing', async ({
+  page,
+}) => {
+  await rule(page).fill('Mine');
+  await openImport(page);
+  await chooseCsv(page, 'test set,set up\nOne,a\n');
+  await expect(notice(page)).toHaveText(
+    'The file has no "kind" column. Nothing was added.',
+  );
+  await chooseCsv(page, 'story,kind,given\nOne,allow,a\n');
+  await expect(notice(page)).toContainText('no "test set" column');
+  await chooseCsv(page, 'x'.repeat(1024 * 1024 + 1));
+  await expect(notice(page)).toContainText('over 1 MB');
+  await pasteSets(page, 'just some words');
+  await expect(notice(page)).toContainText('No test sets were found.');
+  await press(page, 'Cancel');
+  expect(await titles(page)).toEqual(['Mine']);
+});
+
+test('AC-37: a set that is too long is named, and the good one is offered', async ({
+  page,
+}) => {
+  await openImport(page);
+  const long = 'x'.repeat(81);
+  await chooseCsv(page, `test set,kind\n${long},positive\nGood,positive\n`);
+  await expect(cannotAdd(page).getByRole('listitem')).toHaveText([
+    `${long}The title is 81 characters. The most is 80.`,
+  ]);
+  await expect(canAdd(page).getByRole('listitem')).toHaveCount(1);
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
+  await press(page, 'Add 1 test set');
+  await expect(titleField(page)).toHaveValue('Good');
+});
+
+test('AC-38: a file saved by Excel, in another order, is read correctly', async ({
+  page,
+}) => {
+  await openImport(page);
+  const text =
+    'Kind;Expected result;TEST SET;rule\r\nNegative;no;Caf\u00e9;Jos\u00e9\r\n';
+  await chooseCsv(page, Buffer.from(text, 'latin1'));
+  await press(page, 'Add 1 test set');
+  await expect(titleField(page)).toHaveValue('Caf\u00e9');
+  await expect(rule(page)).toHaveValue('Jos\u00e9');
+  await expect(cell(page, 'Expected result', 1)).toHaveValue('no');
+  await expect(kind(page, 1)).toHaveValue('negative');
+});
+
+test('test sets can be imported on the first screen, by keyboard alone', async ({
+  page,
+}) => {
+  await press(page, 'Delete test set');
+  await expect(undo(page)).toBeVisible();
+  await page.waitForTimeout(200); // Nobody presses the next key sooner.
+  await page.getByRole('button', { name: 'Import test sets' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(importPanel(page)).toBeFocused();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await page.keyboard.type('## Typed\nRule: It works');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+  await expect(importPanel(page)).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(
+    page.getByRole('button', { name: 'Add 1 test set' }),
+  ).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(titleField(page)).toHaveValue('Typed');
+  await undo(page).click();
+  await expect(
+    page.getByRole('button', { name: 'Write your first test set' }),
+  ).toBeVisible();
+});
+
+test('loading the newer work ends the Undo of an import', async ({ page }) => {
+  await press(page, 'Delete test set');
+  await press(page, 'Import test sets');
+  await chooseCsv(page, THREE);
+  await press(page, 'Add 3 test sets');
+  await expectSaved(page, 'Three');
+  await expect(undo(page)).toBeVisible();
+  await changeElsewhere(page, 'from the other tab');
+  await press(page, 'Load the newer test sets');
+  await expect(undo(page)).toHaveCount(0);
+  await expect(cell(page, 'Expected result', 1)).toHaveValue(
+    'from the other tab',
+  );
+});
+
+test("a phone's back button leaves the import", async ({ page }) => {
+  test.skip(!isPhone(page), 'Wider screens add nothing to go back to');
+  await showList(page);
+  await openImport(page);
+  await page.goBack();
+  await expect(importPanel(page)).toHaveCount(0);
+  await expect(list(page)).toBeVisible();
+});
 
 // Given the row is closed, when I open it and choose "Copy instructions", then the clipboard holds the text of `SKILL.md` without its settings block, and a confirmation appears.
 test.fixme('AC-40: to write', async () => {});

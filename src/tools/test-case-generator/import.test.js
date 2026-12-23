@@ -1,8 +1,21 @@
-import { expect, test } from 'vitest';
-import { readRows, REQUIRED } from './import.js';
-import { CSV_COLUMNS } from './logic.js';
+import { describe, expect, test } from 'vitest';
+import { toCsv } from '../../lib/export.js';
+import { readRows, REQUIRED, setsFromCsv, setsFromText } from './import.js';
+import { CSV_COLUMNS, csvRows, importedSet, toMarkdown } from './logic.js';
 
 const HEADER = CSV_COLUMNS.map(({ label }) => label).join(',');
+
+const RULE = 'Rule: A rule';
+const CASE = '- **Positive.** Set up: a. Steps: b. Expected: c.';
+const one = (kind, setup, steps, data, expected) => ({
+  kind,
+  setup,
+  steps,
+  data,
+  expected,
+});
+const values = ({ found }) => found.map(({ value }) => value);
+const problems = ({ found }) => found.map(({ problem }) => problem);
 
 test('reads a file with the columns from "Download CSV"', () => {
   const { rows } = readRows(`${HEADER}\nsome text\n`);
@@ -17,8 +30,182 @@ test('says why a file cannot be used', () => {
     ).problem,
   ).toContain('"test set"');
   expect(readRows(HEADER).problem).toContain('no test sets');
+  // What the user story writer exports.
+  expect(setsFromCsv('story,who,kind,given\nA,b,allow,c\n').problem).toBe(
+    'The file has no "test set" column. Nothing was added.',
+  );
 });
 
-test.todo('a CSV from this tool comes back with nothing lost');
-test.todo('copied Markdown comes back');
+describe('CSV', () => {
+  test('a CSV from this tool comes back with nothing lost', () => {
+    const awkward = importedSet({
+      title: 'Twin, "one"',
+      rule: '=SUM(A1)\nsecond line',
+      cases: [
+        one('positive', 'a, "b"', '=1+1', '007', "'quoted"),
+        one('negative', "'=2", 'one\ntwo', '+3', ' José 東京 '),
+        one('boundary', '', 'unfinished', '', '@home'),
+      ],
+    });
+    const none = importedSet({ title: 'No cases', rule: '', cases: [] });
+    const sets = [awkward, awkward, none];
+    const read = setsFromCsv(toCsv(CSV_COLUMNS, csvRows({ sets })));
+    expect(values(read)).toEqual(sets);
+    expect(read.found[0]).toMatchObject({
+      detail: '3 cases, 1 not finished.',
+      status: 'Finish the cases',
+      ready: false,
+    });
+  });
+
+  test('without set numbers, neighbors with the same words are one set', () => {
+    const read = setsFromCsv(
+      'KIND,Test Set,rule\nPOSITIVE,A,r\n negative ,A,r\nboundary,A,other\npositive,A,r\n',
+    );
+    expect(values(read).map(({ cases }) => cases.length)).toEqual([2, 1, 1]);
+    expect(values(read)[0].cases[1].kind).toBe('negative');
+  });
+
+  test.each([
+    [
+      'A,r,maybe,x,1',
+      'Row 2 has the kind "maybe". It can be "positive", "negative" or "boundary".',
+    ],
+    ['A,r,,x,1', 'Row 2 has no kind.'],
+    [
+      'A,r,toString,x,1',
+      'Row 2 has the kind "toString". It can be "positive", "negative" or "boundary".',
+    ],
+    [
+      'A,r,positive,x,1\nA,s,positive,x,1',
+      'Rows 2 and 3 have the same set number, but "rule" is different.',
+    ],
+    [
+      'A,r,positive,x,1\nB,r,positive,x,1',
+      'Rows 2 and 3 have the same set number, but "test set" is different.',
+    ],
+    [
+      `${'x'.repeat(81)},r,positive,x,1`,
+      'The title is 81 characters. The most is 80.',
+    ],
+    [
+      `A,${'x'.repeat(241)},positive,x,1`,
+      'The rule is 241 characters. The most is 240.',
+    ],
+    [
+      `A,r,positive,x,1\nA,r,positive,${'x'.repeat(121)},1`,
+      'The test data in case 2 is 121 characters. The most is 120.',
+    ],
+  ])('leaves out a set with a problem: %.30s', (rows, words) => {
+    const read = setsFromCsv(
+      `test set,rule,kind,test data,set number\n${rows}\nGood,r,positive,x,9\n`,
+    );
+    expect(problems(read)).toEqual([words, undefined]);
+  });
+
+  test('a title of its own stays, and "Untitled test set" follows the rule', () => {
+    const read = setsFromCsv(
+      'test set,rule,kind\nUntitled test set,The rule,\nMine,The rule,\n',
+    );
+    expect(values(read)).toMatchObject([
+      { title: 'The rule', renamed: false },
+      { title: 'Mine', renamed: true },
+    ]);
+  });
+});
+
+describe('Pasted text', () => {
+  test('copied Markdown comes back', () => {
+    const texts = [
+      ['a member', 'Check "Expected:" shows.', 'books: 5', 'it works!'],
+      ['see Set up: 1, steps: 2', 'wait...', 'Test data: x', 'Really?'],
+      ['a\\.', '5.', '1. one', '*bold* [x] <b> \\'],
+      ['# Expected\\: x', '- Rule: y', '.', 'e.g. this, etc.'],
+      ['+3', '=1+1', '', '**Positive.** Set up: a.'],
+      ['cd ..\\', 'a.\\.', 'the latest data: 5, Test data:6', 'b\\\\'],
+    ];
+    const sets = [
+      importedSet({
+        title: '# 1. *Loans*',
+        rule: 'Rule: 1 to 5.',
+        cases: texts.map((parts) => one('boundary', ...parts)),
+      }),
+      importedSet({ title: 'Empty', rule: '', cases: [] }),
+    ];
+    const read = setsFromText(sets.map(toMarkdown).join('\n'));
+    expect(problems(read)).toEqual([undefined, undefined]);
+    expect(values(read)).toEqual(sets);
+  });
+
+  test('text from an agent, with a code block and other words around it', () => {
+    const read = setsFromText(
+      'Here you go:\n```markdown\n## Loans\n**Rule:** A rule\n* **negative**: **Set up:** a\n  Steps: b... Expected: c\n```\nEnjoy!',
+    );
+    expect(read.leftOut).toBe(true);
+    expect(values(read)).toMatchObject([
+      {
+        title: 'Loans',
+        rule: 'A rule',
+        cases: [one('negative', 'a', 'b...', '', 'c')],
+      },
+    ]);
+  });
+
+  test.each([
+    [CASE, 'It needs a line like "Rule: Members can borrow 1 to 5 books".'],
+    [
+      'As a user, I want it, so that it works.',
+      'It needs a line like "Rule: Members can borrow 1 to 5 books".',
+    ],
+    [`${RULE}\n\nMore words`, 'This is not part of a test set: "More words"'],
+    [
+      `${RULE}\n- Maybe. Set up: a.`,
+      'This is not a case in the right form: "Maybe. Set up: a."',
+    ],
+    [
+      `${RULE}\n- Positive. Set up: a. Expected: c.`,
+      'This is not a case in the right form: "Positive. Set up: a. Expected: c."',
+    ],
+    [
+      `${RULE}\n- Positive. Steps: b. Set up: a. Expected: c.`,
+      expect.stringContaining('not a case'),
+    ],
+    [
+      `${RULE}\n- Positive. Set up: a. Steps: b. Steps: b. Expected: c.`,
+      expect.stringContaining('not a case'),
+    ],
+    [
+      `${RULE}\n- Positive. Oh. Set up: a. Steps: b. Expected: c.`,
+      expect.stringContaining('not a case'),
+    ],
+  ])('says what is wrong: %s', (body, words) => {
+    const read = setsFromText(`## Bad\n${body}\n\n## Good\n${RULE}\n${CASE}\n`);
+    expect(problems(read)).toEqual([words, undefined]);
+  });
+
+  test.each([
+    'Set up: a. Steps: b. Test data:5. Expected: c.',
+    '**Set up**: a. **Steps**: b. **Test data**: 5. **Expected**: c.',
+    'Set up: a. Steps: b. Test data: 5. Expected: c.',
+  ])('reads labels in other styles: %s', (words) => {
+    const read = setsFromText(`## A\n${RULE}\n- Positive. ${words}`);
+    expect(values(read)[0].cases).toEqual([
+      one('positive', 'a', 'b', '5', 'c'),
+    ]);
+  });
+
+  test('test data that cannot be told apart is not put in the steps', () => {
+    const read = setsFromText(
+      `## A\n${RULE}\n- Positive. Set up: a. Steps: b (test data: 5). Expected: c.`,
+    );
+    expect(problems(read)[0]).toContain('not a case in the right form');
+  });
+
+  test('text without a heading', () => {
+    expect(setsFromText('some words').problem).toContain(
+      'No test sets were found.',
+    );
+  });
+});
+
 test.todo('the example in SKILL.md is ready, with no errors');

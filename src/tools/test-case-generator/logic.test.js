@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest';
 import sample from './sample.json';
 import {
   addCase,
+  addImported,
   addSet,
   backupName,
   canDraft,
@@ -44,6 +45,7 @@ import {
   toBackup,
   toMarkdown,
   undoDraft,
+  undoImport,
   updateCase,
   updateSet,
 } from './logic.js';
@@ -756,6 +758,39 @@ describe('R9. Saved work', () => {
   test('opening another set is not a change', () => {
     expect(isSameWork(data, { ...data, selectedId: null })).toBe(true);
     expect(isSameWork(data, withSet({ rule: 'other' }))).toBe(false);
+  });
+});
+
+describe('R10. Import', () => {
+  const ids = () => {
+    let next = 0;
+    return () => `new-${(next += 1)}`;
+  };
+  const before = freeze({
+    sets: [makeSet({ id: 'one' }), makeSet({ id: 'two' })],
+    selectedId: 'two',
+  });
+  const after = freeze(
+    addImported(before, [withCases(item('positive')), makeSet()], ids(), 'now'),
+  );
+
+  test('sets go to the end with new ids, and the first one opens', () => {
+    expect(after.sets.slice(0, 2)).toEqual(before.sets);
+    expect(after.sets.slice(2).map(({ id }) => id)).toEqual(['new-1', 'new-3']);
+    expect(after.sets[2].cases[0].id).toBe('new-2');
+    expect(after.selectedId).toBe('new-1');
+    expect(isSavedWork(after)).toBe(true);
+  });
+
+  test('Undo removes the import and nothing else', () => {
+    expect(undoImport(after, before, after)).toEqual(before);
+    const extra = addSet(after, makeSet({ id: 'later' }));
+    expect(undoImport(extra, before, after)).toEqual({
+      sets: [makeSet({ id: 'later' }), ...before.sets],
+      selectedId: 'later',
+    });
+    const none = { sets: [], selectedId: null };
+    expect(undoImport(after, none, after)).toEqual(none);
   });
 });
 

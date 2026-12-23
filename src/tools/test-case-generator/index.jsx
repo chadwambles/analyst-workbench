@@ -5,6 +5,7 @@ import ChecksTable from '../../components/ChecksTable.jsx';
 import CountBar from '../../components/CountBar.jsx';
 import EmptyState from '../../components/EmptyState.jsx';
 import FileButton from '../../components/FileButton.jsx';
+import ImportPanel from '../../components/ImportPanel.jsx';
 import ItemList from '../../components/ItemList.jsx';
 import Notice from '../../components/Notice.jsx';
 import Panel from '../../components/Panel.jsx';
@@ -19,9 +20,11 @@ import { newId } from '../../lib/ids.js';
 import { useEditorScreen } from '../../lib/useEditorScreen.js';
 import { useSavedWork } from '../../lib/useSavedWork.js';
 import DraftSection from './DraftSection.jsx';
+import { setsFromCsv, setsFromText } from './import.js';
 import styles from './index.module.css';
 import {
   addCase,
+  addImported,
   addSet,
   backupName,
   casePrompt,
@@ -61,6 +64,7 @@ import {
   toBackup,
   toMarkdown,
   undoDraft,
+  undoImport,
   updateCase,
   updateSet,
 } from './logic.js';
@@ -96,10 +100,12 @@ export default function TestCaseGenerator({ saveAs = TOOL_ID, samples }) {
   const [newCaseId, setNewCaseId] = useState(null);
   // The copy just made, so its title is ready to change.
   const [copiedId, setCopiedId] = useState(null);
+  // Whether the import panel is where the editor goes.
+  const [importing, setImporting] = useState(false);
   const editorRef = useRef(null);
 
-  // The last delete, draft or removed limit, while it can be undone:
-  // { id, message, undo, caseId, draftedIn, draftedIds, isLimit }.
+  // The last delete, draft, removed limit or import, while it can be undone:
+  // { id, message, undo, caseId, draftedIn, draftedIds, isLimit, toList }.
   const [undoable, setUndoable] = useState(null);
   // What just happened, with nothing to undo: { id, message }.
   const [done, setDone] = useState(null);
@@ -123,6 +129,7 @@ export default function TestCaseGenerator({ saveAs = TOOL_ID, samples }) {
     setCreatedId(null);
     setCopiedId(null);
     setNewCaseId(null);
+    setImporting(false);
   }
 
   function handleNew() {
@@ -253,14 +260,42 @@ export default function TestCaseGenerator({ saveAs = TOOL_ID, samples }) {
   }
 
   function handleUndo() {
-    const { undo, draftedIn, caseId } = undoable;
+    const { undo, draftedIn, caseId, toList } = undoable;
     work.update(undo);
     if (draftedIn) sayOutdated(draftedIn, []);
     clearFocusTargets();
     // Focus goes to the case that came back.
     setNewCaseId(caseId ?? null);
     setUndoable(null);
+    if (toList) closeEditor();
+    else openEditor();
+  }
+
+  function handleImport() {
+    clearFocusTargets();
+    setImporting(true);
     openEditor();
+  }
+
+  function handleCancelImport() {
+    setImporting(false);
+    closeEditor();
+  }
+
+  function handleAddImported(sets) {
+    const before = data;
+    const after = addImported(before, sets, newId, now());
+    work.update(() => after);
+    clearFocusTargets();
+    openEditor();
+    offerUndo({
+      message:
+        sets.length === 1
+          ? 'Added 1 test set.'
+          : `Added ${sets.length} test sets.`,
+      undo: (current) => undoImport(current, before, after),
+      toList: true,
+    });
   }
 
   function handleBringBack(event) {
@@ -271,12 +306,13 @@ export default function TestCaseGenerator({ saveAs = TOOL_ID, samples }) {
     work.update(() => samples);
   }
 
-  // Undo of a draft or a limit would now take away what the other tab saved.
+  // Undo of a draft, a limit or an import would now take away what the other
+  // tab saved.
   // Undo of a delete only ever adds, so it can stay.
   function handleLoadSaved() {
     work.loadSaved();
     setUndoable((toast) =>
-      toast?.draftedIds || toast?.isLimit ? null : toast,
+      toast?.draftedIds || toast?.isLimit || toast?.toList ? null : toast,
     );
     setOutdated({});
   }
@@ -381,6 +417,25 @@ export default function TestCaseGenerator({ saveAs = TOOL_ID, samples }) {
     </FileButton>
   );
 
+  const importButton = (
+    <Button variant="quiet" onClick={handleImport}>
+      Import test sets
+    </Button>
+  );
+
+  // The back button on a phone closes the editor, and this with it.
+  const importPanel = importing && editorOpen && (
+    <ImportPanel
+      item="test set"
+      items="test sets"
+      pasteHint='Test sets in the "Copy as Markdown" layout. Each one starts with a heading, then a line with the rule.'
+      readFile={setsFromCsv}
+      readText={setsFromText}
+      onAdd={handleAddImported}
+      onCancel={handleCancelImport}
+    />
+  );
+
   if (!set) {
     return (
       <>
@@ -388,18 +443,21 @@ export default function TestCaseGenerator({ saveAs = TOOL_ID, samples }) {
           title={TOOL_NAME}
           notice={notice}
           editor={
-            <EmptyState
-              heading="Write the test cases that prove a rule"
-              text="Turn one rule into the test cases that prove it. Say what you are testing, and see which cases are still missing."
-            >
-              <Button onClick={handleNew}>Write your first test set</Button>
-              {samples && (
-                <Button variant="quiet" onClick={handleBringBack}>
-                  Bring back the sample test sets
-                </Button>
-              )}
-              {restoreButton}
-            </EmptyState>
+            importPanel || (
+              <EmptyState
+                heading="Write the test cases that prove a rule"
+                text="Turn one rule into the test cases that prove it. Say what you are testing, and see which cases are still missing."
+              >
+                <Button onClick={handleNew}>Write your first test set</Button>
+                {samples && (
+                  <Button variant="quiet" onClick={handleBringBack}>
+                    Bring back the sample test sets
+                  </Button>
+                )}
+                {importButton}
+                {restoreButton}
+              </EmptyState>
+            )
           }
         />
         {toast}
@@ -435,6 +493,7 @@ export default function TestCaseGenerator({ saveAs = TOOL_ID, samples }) {
           onNew={handleNew}
           footer={
             <div className={styles.actions}>
+              {importButton}
               <Button
                 variant="quiet"
                 onClick={() =>
@@ -453,100 +512,102 @@ export default function TestCaseGenerator({ saveAs = TOOL_ID, samples }) {
         />
       }
       editor={
-        <Panel footer={<CountBar counts={countLabels(set)} />}>
-          <div ref={editorRef} className={styles.editor}>
-            <Fragment key={set.id}>
-              <div className={styles.top}>
-                <div className={styles.title}>
-                  <TitleField
-                    label="Test set title"
-                    autoFocus={set.id === copiedId}
-                    limit={TITLE_LIMIT}
-                    title={set.title}
-                    renamed={set.renamed}
-                    onRename={(title) =>
-                      editSet((item) => renameSet(item, title))
-                    }
-                  />
+        importPanel || (
+          <Panel footer={<CountBar counts={countLabels(set)} />}>
+            <div ref={editorRef} className={styles.editor}>
+              <Fragment key={set.id}>
+                <div className={styles.top}>
+                  <div className={styles.title}>
+                    <TitleField
+                      label="Test set title"
+                      autoFocus={set.id === copiedId}
+                      limit={TITLE_LIMIT}
+                      title={set.title}
+                      renamed={set.renamed}
+                      onRename={(title) =>
+                        editSet((item) => renameSet(item, title))
+                      }
+                    />
+                  </div>
+                  <div className={styles.actions}>
+                    <Button variant="quiet" onClick={handleCopy}>
+                      Copy as Markdown
+                    </Button>
+                    <Button
+                      variant="quiet"
+                      onClick={() =>
+                        handleDownload(
+                          'test-cases.csv',
+                          toCsv(CSV_COLUMNS, csvRows(data)),
+                          'text/csv;charset=utf-8',
+                        )
+                      }
+                    >
+                      Download CSV
+                    </Button>
+                  </div>
                 </div>
-                <div className={styles.actions}>
-                  <Button variant="quiet" onClick={handleCopy}>
-                    Copy as Markdown
-                  </Button>
-                  <Button
-                    variant="quiet"
-                    onClick={() =>
-                      handleDownload(
-                        'test-cases.csv',
-                        toCsv(CSV_COLUMNS, csvRows(data)),
-                        'text/csv;charset=utf-8',
+                <SentenceBuilder
+                  label="The rule"
+                  autoFocus={set.id === createdId}
+                  onChange={(_, text) => editSet((item) => setRule(item, text))}
+                  segments={[
+                    'Rule: ',
+                    {
+                      id: 'rule',
+                      label: 'What are you testing?',
+                      prompt: 'what are you testing?',
+                      limit: RULE_LIMIT,
+                      value: set.rule,
+                    },
+                  ]}
+                />
+                <DraftSection
+                  check={set.check}
+                  hasCases={set.cases.length > 0}
+                  outdated={stillOutdated(outdated[set.id] ?? [], set)}
+                  onChange={handleCheckChange}
+                  onRemoveLimit={handleRemoveLimit}
+                  onDraft={handleDraft}
+                />
+                <ChecksTable
+                  name="Test cases"
+                  item="case"
+                  checks={set.cases}
+                  kinds={KINDS}
+                  columns={CASE_COLUMNS}
+                  newId={newCaseId}
+                  onAdd={() => handleAddCase()}
+                  onChange={handleCaseChange}
+                  onDelete={handleDeleteCase}
+                />
+                {next && (
+                  <Callout
+                    label="What is missing"
+                    pill={
+                      next.kind && (
+                        <Pill color={KINDS[next.kind].color}>
+                          {KINDS[next.kind].words}
+                        </Pill>
                       )
                     }
-                  >
-                    Download CSV
-                  </Button>
-                </div>
+                    message={next.message}
+                    action={next.action}
+                    onAction={() => handleNextStep(next)}
+                  />
+                )}
+              </Fragment>
+              <div className={styles.actions}>
+                <Button variant="quiet" onClick={handleDuplicate}>
+                  Duplicate test set
+                </Button>
+                <Button variant="quiet" onClick={handleDeleteSet}>
+                  Delete test set
+                </Button>
               </div>
-              <SentenceBuilder
-                label="The rule"
-                autoFocus={set.id === createdId}
-                onChange={(_, text) => editSet((item) => setRule(item, text))}
-                segments={[
-                  'Rule: ',
-                  {
-                    id: 'rule',
-                    label: 'What are you testing?',
-                    prompt: 'what are you testing?',
-                    limit: RULE_LIMIT,
-                    value: set.rule,
-                  },
-                ]}
-              />
-              <DraftSection
-                check={set.check}
-                hasCases={set.cases.length > 0}
-                outdated={stillOutdated(outdated[set.id] ?? [], set)}
-                onChange={handleCheckChange}
-                onRemoveLimit={handleRemoveLimit}
-                onDraft={handleDraft}
-              />
-              <ChecksTable
-                name="Test cases"
-                item="case"
-                checks={set.cases}
-                kinds={KINDS}
-                columns={CASE_COLUMNS}
-                newId={newCaseId}
-                onAdd={() => handleAddCase()}
-                onChange={handleCaseChange}
-                onDelete={handleDeleteCase}
-              />
-              {next && (
-                <Callout
-                  label="What is missing"
-                  pill={
-                    next.kind && (
-                      <Pill color={KINDS[next.kind].color}>
-                        {KINDS[next.kind].words}
-                      </Pill>
-                    )
-                  }
-                  message={next.message}
-                  action={next.action}
-                  onAction={() => handleNextStep(next)}
-                />
-              )}
-            </Fragment>
-            <div className={styles.actions}>
-              <Button variant="quiet" onClick={handleDuplicate}>
-                Duplicate test set
-              </Button>
-              <Button variant="quiet" onClick={handleDeleteSet}>
-                Delete test set
-              </Button>
             </div>
-          </div>
-        </Panel>
+          </Panel>
+        )
       }
     />
   );

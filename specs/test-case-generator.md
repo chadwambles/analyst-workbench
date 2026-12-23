@@ -174,6 +174,7 @@ Every change is saved within half a second. If saving fails, the tool says so in
 - An imported title counts as renamed. "Untitled test set" still follows the rule.
 - Imported sets get new ids, go to the end of the list in file order, and the first one opens. Their drafting form is empty.
 - "Undo" removes the whole import for 8 seconds.
+- Values that Excel changed before saving, such as "007" to 7, come in as Excel saved them.
 - Files over 1 MB are refused.
 - Files are read in the browser and never uploaded.
 
