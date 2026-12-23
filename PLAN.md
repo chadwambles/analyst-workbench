@@ -76,7 +76,7 @@ Spec: `specs/test-case-generator.md`. Approved, with its open questions answered
 | 4.7 ✅ | Exports: Markdown, CSV, backup and restore | AC-25 to AC-30 pass. The CSV opens in Excel |
 | 4.8 ✅ | Import | AC-31 to AC-39 pass. A CSV saved by Excel comes back with nothing lost |
 | 4.8a ✅ | The import preview names a column it does not recognize, in both tools. Restoring from the story writer's first screen keeps the keyboard's place | Tests cover both, in each tool |
-| 4.9 | Agent instructions and skill | AC-40 to AC-46 pass. Test cases from a real agent import with no edits |
+| 4.9 ✅ | Agent instructions and skill | AC-40 to AC-46 pass. Test cases from a real agent import with no edits |
 | 4.10 ✅ | Empty state, phone flow, keyboard, and a look at 1280 and 390px | AC-47 and AC-48 pass. The screen matches `DESIGN.md` |
 | 4.11 ✅ | The guide and the blank template | The template opens in Excel, and a filled-in copy imports |
 | 4.12 ✅ | Show it to visitors, with a page of sample test sets | AC-49 to AC-51 pass. The done checklist passes on the live site |
