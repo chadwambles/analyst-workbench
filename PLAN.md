@@ -102,6 +102,26 @@ Spec: `specs/traceability-matrix.md`. Approved, with its open questions answered
 | 5.13 ✅ | Fix: the user story writer and the test case generator name a CSV row with text after its last column | AC-42 of the user story writer and AC-53 of the test case generator pass |
 | 5.14 ✅ | Fix: references that Excel turns into dates or numbers come back as typed | AC-65 passes, and holds in Excel |
 
+## Milestone 6: data profile queries
+
+Spec: `specs/data-profile-queries.md`. A draft, waiting for approval. Nothing here starts before that.
+
+| # | Step | Done when |
+|---|---|---|
+| 6.1 | Set up: the starter files from `/add-tool data-profile-queries` | All checks pass and the tool still says "Coming soon" |
+| 6.2 | `logic.js`: status R1, title R2, names R3, types R4, allowed values R5, "Found in" R6, the checks R7, counts R11. Tests first | Every status, value and check in the spec has a passing test |
+| 6.3 | The SQL from R8, with tests that run it on a real PostgreSQL | The queries behind AC-30 to AC-42 give the right counts there |
+| 6.4 | The tables column | AC-1 to AC-3 pass |
+| 6.5 | The columns, and adding several at once. The shared table learns a second dropdown | AC-4 to AC-12 pass. The other tools' tests still pass |
+| 6.6 | The callout, the counts, the checks and the two queries on screen | AC-13 to AC-42 pass |
+| 6.7 | Saving, refresh, delete with Undo, duplicate | AC-43 to AC-45 pass |
+| 6.8 | Exports: SQL, Markdown, CSV, backup and restore | AC-46 to AC-52 pass. The CSV opens in Excel |
+| 6.9 | Import. Text under a column with no heading is named. The other three tools and their specs get this too | AC-53 to AC-65 pass. A CSV saved by Excel comes back with nothing lost |
+| 6.10 | Agent instructions and skill | AC-66 to AC-72 pass. A table from a real agent imports with no edits |
+| 6.11 | Empty state, phone flow, keyboard, and a look at 1280 and 390px | AC-73 to AC-74 pass. The screen matches `DESIGN.md` |
+| 6.12 | The guide and the blank template. The queries are tried by hand on SQL Server and MySQL | The counts are right on both, or that database is not offered yet. The template opens in Excel, and a filled-in copy imports |
+| 6.13 | Show it to visitors, with a page of sample tables | AC-75 to AC-77 pass. The done checklist passes on the live site |
+
 ## After the first tool
 
 Each new tool is its own milestone, in the order in `PRODUCT.md`. Write its spec from `specs/_template.md` and approve it before the milestone starts. Then add the milestone here, with the steps from `/add-tool`. Every tool gets an import step and an agent instructions and skill step, before its final browser tests.
@@ -110,7 +130,7 @@ Each new tool is its own milestone, in the order in `PRODUCT.md`. Write its spec
 |---|---|---|
 | 2 | Test case generator | Approved. See milestone 4 |
 | 3 | Traceability matrix | Approved. See milestone 5 |
-| 4 | Data profile queries | To write |
+| 4 | Data profile queries | Draft, waiting for approval. See milestone 6 |
 | 5 | Prioritization scorer | To write |
 | 6 | Stakeholder map | To write |
 | 7 | Process map | To write |
