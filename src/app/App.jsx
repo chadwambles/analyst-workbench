@@ -46,6 +46,9 @@ const LayoutPage = import.meta.env.SHOW_TEST_PAGES
 const Matrix = import.meta.env.SHOW_TEST_PAGES
   ? lazy(() => import('../tools/traceability-matrix/index.jsx'))
   : null;
+const MatrixGuide = import.meta.env.SHOW_TEST_PAGES
+  ? lazy(() => import('../tools/traceability-matrix/Guide.jsx'))
+  : null;
 const MatrixSample = import.meta.env.SHOW_TEST_PAGES
   ? lazy(() => import('../tools/traceability-matrix/Sample.jsx'))
   : null;
@@ -90,6 +93,12 @@ export default function App() {
           />
           {Matrix && (
             <Route path="/tools/traceability-matrix" element={<Matrix />} />
+          )}
+          {MatrixGuide && (
+            <Route
+              path="/tools/traceability-matrix/guide"
+              element={<MatrixGuide />}
+            />
           )}
           {MatrixSample && (
             <Route

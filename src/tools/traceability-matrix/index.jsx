@@ -525,7 +525,9 @@ export default function TraceabilityMatrix({ saveAs = TOOL_ID, samples }) {
         }
         editor={
           importPanel || (
-            <Panel footer={<CountBar counts={countLabels(matrix)} />}>
+            <Panel
+              footer={<CountBar counts={countLabels(matrix)} guide={GUIDE} />}
+            >
               <div ref={editorRef} className={styles.editor}>
                 <Fragment key={matrix.id}>
                   <div className={styles.top}>

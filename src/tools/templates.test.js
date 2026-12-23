@@ -6,9 +6,14 @@ import { tools as registry } from './registry.js';
 const here = new URL('./', import.meta.url);
 // A tool that is "Coming soon" may not have its template yet.
 const waiting = registry.filter((tool) => !tool.available).map(({ id }) => id);
+const hasTemplate = (name) =>
+  readdirSync(new URL(`${name}/`, here)).some((file) =>
+    file.startsWith('template.'),
+  );
 const tools = readdirSync(here).filter(
   (name) =>
-    existsSync(new URL(`${name}/index.jsx`, here)) && !waiting.includes(name),
+    existsSync(new URL(`${name}/index.jsx`, here)) &&
+    (!waiting.includes(name) || hasTemplate(name)),
 );
 
 // The files inside a workbook or document, as { name: text }.
@@ -75,6 +80,11 @@ test.each([
       'expected result',
     ],
     'Positive,Negative,Boundary',
+  ],
+  [
+    'traceability-matrix',
+    ['matrix', 'kind', 'reference', 'text', 'links to', 'left out because'],
+    'Requirement,Story,Test',
   ],
 ])('%s has a template import can read', (tool, columns, kinds) => {
   const files = readTemplate(tool);

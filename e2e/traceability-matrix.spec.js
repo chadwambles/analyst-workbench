@@ -1382,7 +1382,12 @@ const rowStops = (kind, count) => {
     `Add several at once, ${items.toLowerCase()}`,
   ];
 };
-const endStops = ['Duplicate matrix', 'Delete matrix', AGENT_ROW];
+const endStops = [
+  'Duplicate matrix',
+  'Delete matrix',
+  AGENT_ROW,
+  'Read the guide',
+];
 
 test('AC-60: Tab reaches everything in the editor, in order, with a full ring', async ({
   page,
@@ -1551,6 +1556,87 @@ test('a refresh keeps the matrix open, and a new visit starts at the list', asyn
   await visit.goto(TOOL);
   await expect(list(visit)).toBeVisible();
   if (isPhone(page)) await expect(titleField(visit)).toBeHidden();
+});
+
+const heading = (page, name) => page.getByRole('heading', { name });
+
+test('the guide opens from the counts at its top, and the work is kept', async ({
+  page,
+}) => {
+  await titleField(page).fill('Kept');
+  await page.getByRole('link', { name: 'Read the guide' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(`${TOOL}/guide`);
+  const title = heading(page, 'Why every story needs someone who asked for it');
+  await expect(title).toBeFocused();
+  await expect(title).toBeInViewport();
+  expect(await extraWidth(page)).toBeLessThanOrEqual(0);
+  const back = page.getByRole('link', {
+    name: 'Back to the traceability matrix',
+  });
+  await expect(back).toHaveCount(2);
+  await back.last().click();
+  await expect(page).toHaveURL(TOOL);
+  // The way back is a new visit, so a phone shows the list.
+  await expect(list(page)).toBeVisible();
+  expect(await titles(page)).toEqual(['Kept']);
+});
+
+test('"How to add a skill" opens that part of the guide', async ({ page }) => {
+  await openAgent(page);
+  await page.getByRole('link', { name: 'How to add a skill' }).click();
+  const part = heading(page, 'How to add a skill');
+  await expect(part).toBeFocused();
+  await expect(part).toBeInViewport();
+  await expect(page.locator('article li a')).toHaveCount(4);
+});
+
+test('the guide ends with a blank template to download by keyboard', async ({
+  page,
+}) => {
+  await page.goto(`${TOOL}/guide`);
+  const link = page.getByRole('link', { name: 'Download a blank template' });
+  await link.focus();
+  // As a separate file, Vercel would replace its name.
+  expect(await link.getAttribute('href')).toMatch(/^data:/);
+  const downloading = page.waitForEvent('download');
+  await page.keyboard.press('Enter');
+  const file = await downloading;
+  expect(file.suggestedFilename()).toBe('matrix-template.xlsx');
+  expect(await readFile(await file.path())).toEqual(
+    await readFile('src/tools/traceability-matrix/template.xlsx'),
+  );
+});
+
+test('writing, exporting, importing and restoring sends nothing to outside hosts', async ({
+  page,
+  context,
+  baseURL,
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  const hosts = new Set();
+  context.on('request', (request) => {
+    const { protocol, host } = new URL(request.url());
+    if (protocol.startsWith('http')) hosts.add(host);
+  });
+  for (const address of [`${TOOL}/guide`, `${TOOL}/sample`]) {
+    await page.goto(address, { waitUntil: 'networkidle' });
+  }
+  await list(page).getByRole('button').first().click();
+  await copied(page, 'Copy as Markdown');
+  await copied(page, 'Copy table');
+  const csv = await download(page, 'Download CSV');
+  await openImport(page);
+  await chooseCsv(page, csv.text);
+  await press(page, 'Add 12 matrices');
+  await expect(titleField(page)).toBeVisible();
+  await showList(page);
+  const { text } = await download(page, 'Download backup');
+  await restoreFile(page, text);
+  await press(page, 'Replace my matrices');
+  await expect(status(page)).toContainText('Backup restored.');
+  await page.waitForLoadState('networkidle');
+  expect([...hosts]).toEqual([new URL(baseURL).host]);
 });
 
 test('the agent instructions are used by keyboard', async ({ page }) => {

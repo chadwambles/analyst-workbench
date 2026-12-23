@@ -10,6 +10,10 @@
   justify-self: start;
 }
 
+.guide h1 {
+  text-wrap: balance;
+}
+
 .heading {
   margin-top: var(--space-3);
 }
