@@ -1,25 +1,34 @@
 import { Fragment, useCallback, useRef, useState } from 'react';
 import Button from '../../components/Button.jsx';
+import Callout from '../../components/Callout.jsx';
+import ChecksTable from '../../components/ChecksTable.jsx';
+import CountBar from '../../components/CountBar.jsx';
 import EmptyState from '../../components/EmptyState.jsx';
 import ItemList from '../../components/ItemList.jsx';
 import Panel from '../../components/Panel.jsx';
+import Pill from '../../components/Pill.jsx';
 import SentenceBuilder from '../../components/SentenceBuilder.jsx';
 import TitleField from '../../components/TitleField.jsx';
 import Toast from '../../components/Toast.jsx';
 import Workspace from '../../components/Workspace.jsx';
 import { newId } from '../../lib/ids.js';
 import { useEditorScreen } from '../../lib/useEditorScreen.js';
-import CaseList from './CaseList.jsx';
 import DraftSection from './DraftSection.jsx';
 import styles from './index.module.css';
 import {
+  addCase,
   addSet,
+  casePrompt,
+  countLabels,
   createSet,
   draftCases,
   draftMessage,
   EMPTY,
   hasLimit,
   isLimitPart,
+  KINDS,
+  LIMITS,
+  nextStep,
   outdatedCases,
   removeLimit,
   renameSet,
@@ -29,12 +38,25 @@ import {
   setRule,
   setStatus,
   STATUS,
+  stillOutdated,
   TITLE_LIMIT,
   undoDraft,
+  updateCase,
   updateSet,
 } from './logic.js';
 
 const TOOL_NAME = 'Test case generator';
+const CASE_COLUMNS = [
+  ['setup', 'Set up'],
+  ['steps', 'Steps'],
+  ['data', 'Test data'],
+  ['expected', 'Expected result'],
+].map(([part, label]) => ({
+  part,
+  label,
+  prompt: ({ kind }) => casePrompt(kind, part),
+  limit: LIMITS[part],
+}));
 const now = () => new Date().toISOString();
 
 // samples is only for the page with sample test sets.
@@ -45,6 +67,9 @@ export default function TestCaseGenerator({ samples }) {
   const { editorOpen, openEditor, closeEditor } = useEditorScreen();
   // The set just made, so its rule is ready to type in.
   const [createdId, setCreatedId] = useState(null);
+  // The case just added, so its set up is ready to type in.
+  const [newCaseId, setNewCaseId] = useState(null);
+  const editorRef = useRef(null);
 
   // The last draft or removed limit, while it can be undone:
   // { id, setId, message, undo, isDraft, isLimit }.
@@ -52,7 +77,6 @@ export default function TestCaseGenerator({ samples }) {
   // What just happened, with nothing to undo: { id, message }.
   const [done, setDone] = useState(null);
   // For each set, the cases that may not fit its new limit, as they were.
-  // An edited case is a new object, so it is no longer one of these.
   const [outdated, setOutdated] = useState({});
   const toastRef = useRef(null);
   const closeToast = useCallback((id) => {
@@ -68,12 +92,14 @@ export default function TestCaseGenerator({ samples }) {
     const created = createSet(newId(), now());
     setData((current) => addSet(current, created));
     setCreatedId(created.id);
+    setNewCaseId(null);
     openEditor();
   }
 
   function handleSelect(id) {
     setData((current) => selectSet(current, id));
     setCreatedId(null);
+    setNewCaseId(null);
     openEditor();
   }
 
@@ -92,6 +118,18 @@ export default function TestCaseGenerator({ samples }) {
     if (isLimitPart(part)) {
       setUndoable((toast) => (toast?.isLimit ? null : toast));
     }
+  }
+
+  function handleAddCase(kind) {
+    const id = newId();
+    editSet((item) => addCase(item, id, kind));
+    setNewCaseId(id);
+  }
+
+  // Goes to the empty field, or adds the case that is missing.
+  function handleNextStep({ kind, fieldId }) {
+    if (!fieldId) return handleAddCase(kind);
+    editorRef.current.querySelector(`[data-field-id="${fieldId}"]`).focus();
   }
 
   // Returns how many cases were added.
@@ -135,6 +173,7 @@ export default function TestCaseGenerator({ samples }) {
     );
     if (isDraft) sayOutdated(setId, []);
     setCreatedId(null);
+    setNewCaseId(null);
     setUndoable(null);
     openEditor();
   }
@@ -154,6 +193,8 @@ export default function TestCaseGenerator({ samples }) {
       />
     );
   }
+
+  const next = nextStep(set);
 
   const workspace = (
     <Workspace
@@ -181,8 +222,8 @@ export default function TestCaseGenerator({ samples }) {
         />
       }
       editor={
-        <Panel>
-          <div className={styles.editor}>
+        <Panel footer={<CountBar counts={countLabels(set)} />}>
+          <div ref={editorRef} className={styles.editor}>
             <Fragment key={set.id}>
               <TitleField
                 label="Test set title"
@@ -209,14 +250,38 @@ export default function TestCaseGenerator({ samples }) {
               <DraftSection
                 check={set.check}
                 hasCases={set.cases.length > 0}
-                outdated={(outdated[set.id] ?? []).filter((item) =>
-                  set.cases.includes(item),
-                )}
+                outdated={stillOutdated(outdated[set.id] ?? [], set)}
                 onChange={handleCheckChange}
                 onRemoveLimit={handleRemoveLimit}
                 onDraft={handleDraft}
               />
-              {set.cases.length > 0 && <CaseList cases={set.cases} />}
+              <ChecksTable
+                name="Test cases"
+                item="case"
+                checks={set.cases}
+                kinds={KINDS}
+                columns={CASE_COLUMNS}
+                newId={newCaseId}
+                onAdd={() => handleAddCase()}
+                onChange={(id, part, value) =>
+                  editSet((item) => updateCase(item, id, part, value))
+                }
+              />
+              {next && (
+                <Callout
+                  label="What is missing"
+                  pill={
+                    next.kind && (
+                      <Pill color={KINDS[next.kind].color}>
+                        {KINDS[next.kind].words}
+                      </Pill>
+                    )
+                  }
+                  message={next.message}
+                  action={next.action}
+                  onAction={() => handleNextStep(next)}
+                />
+              )}
             </Fragment>
           </div>
         </Panel>

@@ -2,21 +2,24 @@ import { useLayoutEffect, useRef } from 'react';
 import Button from './Button.jsx';
 import styles from './ChecksTable.module.css';
 import GrowingField from './GrowingField.jsx';
-import { KINDS } from './kinds.js';
 import pillStyles from './Pill.module.css';
 
-const COLUMNS = [
-  { part: 'given', label: 'Given', prompt: 'the starting point' },
-  { part: 'when', label: 'When', prompt: 'what happens' },
-  { part: 'then', label: 'Then', prompt: 'what should follow' },
-];
-
-// checks: [{ id, kind, given, when, then }]. onChange gets the check's id, the
-// part that changed and its new value. newId is a check just added, so its
-// Given cell is ready to type in.
+// A table of checks or cases, in the tool's own words.
+//
+// name: what the table is called. item: one row in words, such as "check".
+// checks: [{ id, kind, ...parts }].
+// kinds: { [kind]: { words, color } }, in the order they are offered.
+// columns: [{ part, label, prompt, limit }]. prompt is text, or a function
+// that gets the row and returns it.
+// newId: a row just added, so its first cell is ready to type in.
+// onChange gets the row's id, the part that changed and its new value.
+// onDelete is optional. Without it there are no Delete buttons.
 export default function ChecksTable({
+  name,
+  item,
   checks,
-  limit,
+  kinds,
+  columns,
   newId,
   onAdd,
   onChange,
@@ -62,22 +65,24 @@ export default function ChecksTable({
           onPointerCancel={release}
           onPointerLeave={release}
         >
-          <table className={styles.table} aria-label="Checks" data-fields>
+          <table className={styles.table} aria-label={name} data-fields>
             <thead>
               <tr>
                 <th scope="col" className={styles.kindColumn}>
                   Kind
                 </th>
-                {COLUMNS.map(({ part, label }) => (
+                {columns.map(({ part, label }) => (
                   <th key={part} scope="col" className={styles.textColumn}>
                     {label}
                   </th>
                 ))}
-                <th
-                  scope="col"
-                  className={styles.deleteColumn}
-                  aria-label="Delete"
-                />
+                {onDelete && (
+                  <th
+                    scope="col"
+                    className={styles.deleteColumn}
+                    aria-label="Delete"
+                  />
+                )}
               </tr>
             </thead>
             <tbody ref={bodyRef}>
@@ -85,17 +90,17 @@ export default function ChecksTable({
                 <tr key={check.id}>
                   <td>
                     <span
-                      className={`${pillStyles.pill} ${pillStyles[check.kind]} ${styles.kind}`}
+                      className={`${pillStyles.pill} ${pillStyles[kinds[check.kind].color]} ${styles.kind}`}
                     >
                       <select
                         className={styles.select}
-                        aria-label={`Kind, check ${index + 1}`}
+                        aria-label={`Kind, ${item} ${index + 1}`}
                         value={check.kind}
                         onChange={(event) =>
                           onChange(check.id, 'kind', event.target.value)
                         }
                       >
-                        {Object.entries(KINDS).map(([kind, words]) => (
+                        {Object.entries(kinds).map(([kind, { words }]) => (
                           <option key={kind} value={kind}>
                             {words}
                           </option>
@@ -103,32 +108,36 @@ export default function ChecksTable({
                       </select>
                     </span>
                   </td>
-                  {COLUMNS.map(({ part, label, prompt }) => (
+                  {columns.map(({ part, label, prompt, limit }, column) => (
                     <td key={part}>
                       <GrowingField
                         fieldId={`${check.id}-${part}`}
                         className={styles.cell}
-                        label={`${label}, check ${index + 1}`}
+                        label={`${label}, ${item} ${index + 1}`}
                         value={check[part]}
-                        prompt={prompt}
+                        prompt={
+                          typeof prompt === 'function' ? prompt(check) : prompt
+                        }
                         limit={limit}
-                        autoFocus={part === 'given' && check.id === newId}
+                        autoFocus={column === 0 && check.id === newId}
                         onChange={(text) => onChange(check.id, part, text)}
                       />
                     </td>
                   ))}
-                  <td className={styles.deleteCell}>
-                    <Button
-                      variant="quiet"
-                      aria-label={`Delete check ${index + 1}`}
-                      onClick={() => {
-                        deletedRow.current = index;
-                        onDelete(check.id);
-                      }}
-                    >
-                      Delete
-                    </Button>
-                  </td>
+                  {onDelete && (
+                    <td className={styles.deleteCell}>
+                      <Button
+                        variant="quiet"
+                        aria-label={`Delete ${item} ${index + 1}`}
+                        onClick={() => {
+                          deletedRow.current = index;
+                          onDelete(check.id);
+                        }}
+                      >
+                        Delete
+                      </Button>
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>
@@ -137,7 +146,7 @@ export default function ChecksTable({
       )}
       <div>
         <Button ref={addRef} variant="quiet" onClick={onAdd}>
-          Add a check
+          Add a {item}
         </Button>
       </div>
     </div>

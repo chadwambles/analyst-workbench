@@ -44,16 +44,18 @@ export const CSV_COLUMNS = [
   'set number',
 ].map((key) => ({ key, label: key }));
 
-export const KIND_NAMES = {
-  positive: 'Positive',
-  negative: 'Negative',
-  boundary: 'Boundary',
+// In the order they are offered. color: which Pill it looks like.
+export const KINDS = {
+  positive: { words: 'Positive', color: 'allow' },
+  negative: { words: 'Negative', color: 'refuse' },
+  boundary: { words: 'Boundary', color: 'edge' },
 };
 
 // The most characters each field takes.
 export const LIMITS = {
   setup: 240,
   steps: 240,
+  data: DATA_LIMIT,
   expected: 240,
   limitName: 80,
   lowest: 20,
@@ -67,6 +69,7 @@ export function casePrompt(kind, part) {
     return kind === 'negative' ? 'what should make it fail?' : 'set up?';
   }
   if (part === 'steps') return 'steps?';
+  if (part === 'data') return 'optional';
   return kind === 'positive'
     ? 'what should happen?'
     : 'what should happen instead?';
@@ -111,6 +114,88 @@ export function countLabels(set) {
     { id: 'boundary', count: boundary, words: 'boundary' },
     { id: 'unfinished', count: unfinished, words: 'to finish' },
   ];
+}
+
+// R7. A new case gets the first kind the set does not have yet, unless the
+// callout asks for a kind.
+const firstMissingKind = ({ cases }) => {
+  const kinds = Object.keys(KINDS);
+  return (
+    kinds.find((kind) => !cases.some((item) => item.kind === kind)) ?? kinds[0]
+  );
+};
+
+export function addCase(set, id, kind = firstMissingKind(set)) {
+  const item = { id, kind, setup: '', steps: '', data: '', expected: '' };
+  return { ...set, cases: [...set.cases, item] };
+}
+
+// part is kind, setup, steps, data or expected.
+export function updateCase(set, id, part, value) {
+  const kept = value.slice(0, LIMITS[part]);
+  return {
+    ...set,
+    cases: set.cases.map((item) =>
+      item.id === id ? { ...item, [part]: kept } : item,
+    ),
+  };
+}
+
+const CASE_PARTS = ['setup', 'steps', 'data', 'expected'];
+const NEEDED = ['setup', 'steps', 'expected'];
+const firstEmpty = (item) => NEEDED.find((part) => !isFilled(item[part]));
+
+const MISSING_KIND = {
+  [STATUS.noNegative]: {
+    kind: 'negative',
+    message: 'No case shows what should be refused.',
+    action: 'Add a negative case',
+  },
+  [STATUS.noPositive]: {
+    kind: 'positive',
+    message: 'No case shows the rule working.',
+    action: 'Add a positive case',
+  },
+  [STATUS.noBoundary]: {
+    kind: 'boundary',
+    message: 'No case tests where the line sits.',
+    action: 'Add a boundary case',
+  },
+};
+
+// R5. What the callout says, or null when the set is ready. fieldId is where
+// to go. Without one, the button adds a case of that kind.
+export function nextStep(set) {
+  const status = setStatus(set);
+  if (status === STATUS.ready) return null;
+  if (status === STATUS.rule) {
+    return {
+      message:
+        'Say what you are testing, so it is clear what these cases prove.',
+      action: 'Write the rule',
+      fieldId: 'rule',
+    };
+  }
+  if (status === STATUS.noCases) {
+    const part = firstEmpty(set.check);
+    return {
+      message:
+        'There are no cases yet. Write one check, then draft cases from it.',
+      action: 'Go to the check',
+      fieldId: part ? `check-${part}` : 'check-draft',
+    };
+  }
+  if (status !== STATUS.unfinished) return MISSING_KIND[status];
+  const { unfinished } = countCases(set);
+  const item = set.cases.find((one) => !isCaseComplete(one));
+  return {
+    message:
+      unfinished === 1
+        ? '1 case still needs finishing.'
+        : `${unfinished} cases still need finishing.`,
+    action: 'Finish the next case',
+    fieldId: `${item.id}-${firstEmpty(item)}`,
+  };
 }
 
 const cutTitle = (text) => text.trim().slice(0, TITLE_LIMIT).trim();
@@ -382,6 +467,16 @@ export function outdatedCases({ check, drafted, cases }) {
     return isInside !== allowed.includes(item.expected.trim());
   });
 }
+
+// R3. The message stays until a case it names says something else.
+export const stillOutdated = (named, { cases }) =>
+  named.filter((before) => {
+    const item = cases.find(({ id }) => id === before.id);
+    return (
+      item &&
+      ['kind', ...CASE_PARTS].every((part) => item[part] === before[part])
+    );
+  });
 
 export function outdatedMessage(cases) {
   const names = cases.map(({ data }) => data).join(', ');

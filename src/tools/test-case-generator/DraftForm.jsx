@@ -69,6 +69,7 @@ export default function DraftForm({ check, onChange, onRemoveLimit, onDraft }) {
           <label key={part} className={styles.item}>
             <span className={styles.label}>{label}</span>
             <GrowingField
+              fieldId={`check-${part}`}
               className={styles.text}
               label={label}
               prompt={prompt}
@@ -120,6 +121,7 @@ export default function DraftForm({ check, onChange, onRemoveLimit, onDraft }) {
       <div className={styles.end}>
         <Button
           type="submit"
+          data-field-id="check-draft"
           disabled={Boolean(needs)}
           aria-describedby={needs ? needsId : undefined}
         >

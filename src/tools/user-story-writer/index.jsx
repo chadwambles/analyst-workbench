@@ -10,6 +10,7 @@ import ImportPanel from '../../components/ImportPanel.jsx';
 import ItemList from '../../components/ItemList.jsx';
 import Notice from '../../components/Notice.jsx';
 import Panel from '../../components/Panel.jsx';
+import Pill from '../../components/Pill.jsx';
 import SampleNote from '../../components/SampleNote.jsx';
 import SaveNotice from '../../components/SaveNotice.jsx';
 import SentenceBuilder from '../../components/SentenceBuilder.jsx';
@@ -22,6 +23,7 @@ import { useEditorScreen } from '../../lib/useEditorScreen.js';
 import { useSavedWork } from '../../lib/useSavedWork.js';
 import { storiesFromCsv, storiesFromText } from './import.js';
 import styles from './index.module.css';
+import { KIND_PILLS } from './kinds.js';
 import {
   addCheck,
   addImported,
@@ -63,6 +65,11 @@ const TOOL_NAME = 'User story writer';
 const HOME = '/tools/user-story-writer';
 const GUIDE = `${HOME}/guide`;
 const SAMPLE = `${HOME}/sample`;
+const CHECK_COLUMNS = [
+  { part: 'given', label: 'Given', prompt: 'the starting point' },
+  { part: 'when', label: 'When', prompt: 'what happens' },
+  { part: 'then', label: 'Then', prompt: 'what should follow' },
+].map((column) => ({ ...column, limit: CHECK_LIMIT }));
 const now = () => new Date().toISOString();
 
 // saveAs and samples are only for the page with sample stories.
@@ -496,7 +503,10 @@ export default function UserStoryWriter({ saveAs = TOOL_ID, samples }) {
                   />
                   <ChecksTable
                     checks={story.checks}
-                    limit={CHECK_LIMIT}
+                    name="Checks"
+                    item="check"
+                    kinds={KIND_PILLS}
+                    columns={CHECK_COLUMNS}
                     newId={newCheckId}
                     onAdd={() => handleAddCheck()}
                     onChange={(id, part, value) =>
@@ -507,7 +517,13 @@ export default function UserStoryWriter({ saveAs = TOOL_ID, samples }) {
                   {next && (
                     <Callout
                       label="What is missing"
-                      kind={next.kind}
+                      pill={
+                        next.kind && (
+                          <Pill color={KIND_PILLS[next.kind].color}>
+                            {KIND_PILLS[next.kind].words}
+                          </Pill>
+                        )
+                      }
                       message={next.message}
                       action={next.action}
                       onAction={() => handleNextStep(next)}

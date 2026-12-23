@@ -1,4 +1,4 @@
-import { KINDS } from '../../components/kinds.js';
+import { KINDS } from './kinds.js';
 import {
   groupRows,
   lengthProblem,

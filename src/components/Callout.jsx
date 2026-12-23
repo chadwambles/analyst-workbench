@@ -1,13 +1,12 @@
 import Button from './Button.jsx';
 import styles from './Callout.module.css';
-import Pill from './Pill.jsx';
 
 // The one thing still missing, with a button that starts it.
-// kind is optional: allow, refuse or edge.
-export default function Callout({ label, kind, message, action, onAction }) {
+// pill is optional: a Pill with the kind it is about.
+export default function Callout({ label, pill, message, action, onAction }) {
   return (
     <section className={styles.callout} aria-label={label} data-surface="dark">
-      {kind && <Pill kind={kind} />}
+      {pill}
       <p className={styles.message}>{message}</p>
       <Button variant="highlight" onClick={onAction}>
         {action}

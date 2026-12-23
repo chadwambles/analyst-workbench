@@ -55,8 +55,19 @@ function SampleChecks() {
   ]);
   return (
     <ChecksTable
+      name="Checks"
+      item="check"
       checks={checks}
-      limit={60}
+      kinds={{
+        allow: { words: 'It allows', color: 'allow' },
+        refuse: { words: 'It refuses', color: 'refuse' },
+        edge: { words: 'Edge case', color: 'edge' },
+      }}
+      columns={[
+        { part: 'given', label: 'Given', prompt: 'the starting point' },
+        { part: 'when', label: 'When', prompt: 'what happens' },
+        { part: 'then', label: 'Then', prompt: 'what should follow' },
+      ].map((column) => ({ ...column, limit: 60 }))}
       onAdd={() =>
         setChecks([
           ...checks,
@@ -186,9 +197,9 @@ export default function ComponentsPage() {
         <div className={styles.section}>
           <h2>Pill</h2>
           <div className={styles.row}>
-            <Pill kind="allow" />
-            <Pill kind="refuse" />
-            <Pill kind="edge" />
+            <Pill color="allow">It allows</Pill>
+            <Pill color="refuse">It refuses</Pill>
+            <Pill color="edge">Edge case</Pill>
           </div>
         </div>
       </Panel>
@@ -266,7 +277,7 @@ export default function ComponentsPage() {
           <h2>Callout and count bar</h2>
           <Callout
             label="Sample callout with a kind"
-            kind="edge"
+            pill={<Pill color="edge">Edge case</Pill>}
             message="The one thing still missing."
             action="Add the thing"
             onAction={() => {}}

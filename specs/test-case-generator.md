@@ -122,7 +122,7 @@ It adds these cases to the end of the table, in this order:
 The editor shows one dark callout naming the single most important thing missing, in the order of R1. When the set is Ready the callout is not shown.
 
 - "Say what you are testing" puts the cursor in the rule.
-- "No cases yet" puts the cursor in the first empty field of the drafting form.
+- "No cases yet" puts the cursor in the first empty field of the drafting form. If none is empty, it goes to "Draft the cases".
 - A missing kind: the button adds an empty case of that kind and goes to its set up.
 - "Finish the cases" goes to the first empty cell that is needed.
 

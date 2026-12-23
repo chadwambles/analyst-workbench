@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import sample from './sample.json';
 import {
+  addCase,
   addSet,
   canDraft,
   countCases,
@@ -15,6 +16,7 @@ import {
   isCaseComplete,
   limitProblem,
   limitValues,
+  nextStep,
   outdatedCases,
   outdatedMessage,
   removeLimit,
@@ -24,8 +26,10 @@ import {
   setRule,
   setStatus,
   STATUS,
+  stillOutdated,
   TITLE_LIMIT,
   undoDraft,
+  updateCase,
   updateSet,
 } from './logic.js';
 
@@ -413,6 +417,18 @@ describe('R3. Cases that may not fit a new limit', () => {
     expect(namesOf(CHECK)).toEqual([]);
   });
 
+  test('is named until it says something else or goes away', () => {
+    const set = withCases(item('boundary'), item('positive'));
+    const named = [set.cases[0]];
+    const change = (part, value) => updateCase(set, 'boundary', part, value);
+    expect(stillOutdated(named, change('expected', 'c'))).toEqual(named);
+    for (const part of ['setup', 'steps', 'data', 'expected']) {
+      expect(stillOutdated(named, change(part, 'new'))).toEqual([]);
+    }
+    expect(stillOutdated(named, change('kind', 'negative'))).toEqual([]);
+    expect(stillOutdated(named, withCases(item('positive')))).toEqual([]);
+  });
+
   test('names one or more', () => {
     const cases = [{ data: 'books: 6' }, { data: 'books: 7' }];
     expect(outdatedMessage(cases.slice(0, 1))).toBe(
@@ -502,6 +518,84 @@ describe('R4. Limits', () => {
   });
 });
 
+describe('R5. The callout', () => {
+  const [good, bad, edge] = ['positive', 'negative', 'boundary'].map((kind) =>
+    item(kind),
+  );
+  const half = item('boundary', { id: 'half', steps: ' ', expected: '' });
+
+  test.each([
+    ['Write the rule', makeSet({ rule: ' ' }), 'rule'],
+    ['Go to the check', withCases(), 'check-setup'],
+    [
+      'Go to the check',
+      makeSet({ check: { ...CHECK, steps: '' } }),
+      'check-steps',
+    ],
+    ['Go to the check', makeSet({ check: CHECK }), 'check-draft'],
+    ['Finish the next case', withCases(good, bad, half), 'half-steps'],
+  ])('%s', (action, set, fieldId) => {
+    expect(nextStep(set)).toMatchObject({ action, fieldId });
+    expect(nextStep(set).kind).toBeUndefined();
+  });
+
+  test.each([
+    ['negative', withCases(good, edge)],
+    ['positive', withCases(bad, edge)],
+    ['boundary', withCases(good, bad)],
+  ])('adds the %s case that is missing', (kind, set) => {
+    const { fieldId, ...step } = nextStep(set);
+    expect(fieldId).toBeUndefined();
+    expect(step).toMatchObject({ kind, action: `Add a ${kind} case` });
+  });
+
+  test('counts what is unfinished, and is gone once ready', () => {
+    expect(nextStep(withCases(good, bad, half)).message).toBe(
+      '1 case still needs finishing.',
+    );
+    const two = withCases({ ...good, setup: '' }, bad, half);
+    expect(nextStep(two).message).toBe('2 cases still need finishing.');
+    expect(nextStep(withCases(good, bad, edge))).toBeNull();
+  });
+});
+
+describe('R7. Adding and changing a case by hand', () => {
+  test('takes the first kind that is missing, then positive', () => {
+    let set = withCases(item('negative'));
+    for (const id of ['a', 'b', 'c']) set = freeze(addCase(set, id));
+    expect(set.cases.map(({ kind }) => kind)).toEqual([
+      'negative',
+      'positive',
+      'boundary',
+      'positive',
+    ]);
+    expect(addCase(set, 'd', 'boundary').cases.at(-1)).toEqual({
+      id: 'd',
+      kind: 'boundary',
+      setup: '',
+      steps: '',
+      data: '',
+      expected: '',
+    });
+  });
+
+  test('changes one part of one case, up to its limit', () => {
+    const set = withCases(item('positive'), item('negative'));
+    const next = updateCase(set, 'negative', 'kind', 'boundary');
+    expect(next.cases[1]).toEqual({ ...set.cases[1], kind: 'boundary' });
+    expect(next.cases[0]).toBe(set.cases[0]);
+    for (const [part, limit] of [
+      ['setup', 240],
+      ['steps', 240],
+      ['data', 120],
+      ['expected', 240],
+    ]) {
+      const long = updateCase(set, 'positive', part, 'x'.repeat(300));
+      expect(long.cases[0][part]).toHaveLength(limit);
+    }
+  });
+});
+
 test('R6. Counts every case, and those still to finish', () => {
   const set = withCases(
     item('positive'),
@@ -528,7 +622,5 @@ test('R6. Counts every case, and those still to finish', () => {
 });
 
 // Write each one in its step, before the code.
-test.todo('R5. The callout (step 4.5)');
-test.todo('R7. Adding a case by hand (step 4.5)');
 test.todo('R2. Duplicate: its title and place in the list (step 4.6)');
 test.todo('R8. Deleting (step 4.6)');

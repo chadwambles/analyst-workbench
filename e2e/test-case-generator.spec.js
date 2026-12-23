@@ -136,17 +136,30 @@ async function fillLimit(page, { name, lowest, highest, step }) {
   }
 }
 
-// The kind, test data and expected result of every case.
-const readCases = (page) =>
+// The words in every cell. An empty one gives what it asks, in brackets.
+const readRows = (page) =>
   caseRows(page).evaluateAll((rows) =>
-    rows.map(({ cells }) => [0, 3, 4].map((at) => cells[at].textContent)),
+    rows.map((row) => [
+      row.querySelector('select').selectedOptions[0].text,
+      ...[...row.querySelectorAll('textarea')].map(
+        ({ value, placeholder }) => value || `(${placeholder})`,
+      ),
+    ]),
   );
+// The kind, test data and expected result of every case.
+const readCases = async (page) =>
+  (await readRows(page)).map(([kind, , , data, expected]) => [
+    kind,
+    data,
+    expected,
+  ]);
 const valuesOf = async (page) =>
   (await readCases(page))
     .filter(([kind]) => kind === 'Boundary')
     .map(([, data]) => data.replace('number of books: ', ''));
 
-const INSTEAD = 'what should happen instead?';
+const INSTEAD = '(what should happen instead?)';
+const NONE = '(optional)';
 
 test('AC-5: a check without a limit gives a positive and a negative case', async ({
   page,
@@ -154,9 +167,15 @@ test('AC-5: a check without a limit gives a positive and a negative case', async
   await fillCheck(page);
   await draftButton(page).click();
   await expect(toast(page)).toContainText('Added 2 cases.');
-  await expect(caseRows(page)).toHaveText([
-    'Positivea memberthey borrow booksit is recorded',
-    `Negativewhat should make it fail?they borrow books${INSTEAD}`,
+  expect(await readRows(page)).toEqual([
+    ['Positive', 'a member', 'they borrow books', NONE, 'it is recorded'],
+    [
+      'Negative',
+      '(what should make it fail?)',
+      'they borrow books',
+      NONE,
+      INSTEAD,
+    ],
   ]);
   // The form is now a closed row, and focus is on it.
   await expect(draftRow(page)).toBeFocused();
@@ -170,8 +189,8 @@ test('AC-6, AC-7: a limit gives the values at it and just outside it', async ({
   await draftButton(page).click();
   await expect(caseRows(page)).toHaveCount(6);
   expect(await readCases(page)).toEqual([
-    ['Positive', '', 'it is recorded'],
-    ['Negative', '', INSTEAD],
+    ['Positive', NONE, 'it is recorded'],
+    ['Negative', NONE, INSTEAD],
     ['Boundary', 'number of books: 1', 'it is recorded'],
     ['Boundary', 'number of books: 0', INSTEAD],
     ['Boundary', 'number of books: 5', 'it is recorded'],
@@ -279,7 +298,7 @@ test('AC-14: Undo takes back the last draft only', async ({ page }) => {
   await fillCheck(page);
   await draftButton(page).click();
   await expect(caseRows(page)).toHaveCount(2);
-  const before = await caseRows(page).allTextContents();
+  const before = await readRows(page);
   await draftRow(page).click();
   await fillLimit(page, { name: 'number of books', highest: '5' });
   await draftButton(page).click();
@@ -288,7 +307,8 @@ test('AC-14: Undo takes back the last draft only', async ({ page }) => {
   );
   await expect(caseRows(page)).toHaveCount(4);
   await page.getByRole('button', { name: 'Undo' }).click();
-  await expect(caseRows(page)).toHaveText(before);
+  await expect(caseRows(page)).toHaveCount(2);
+  expect(await readRows(page)).toEqual(before);
 });
 
 test('AC-52: names a finished case that may not fit the new limit', async ({
@@ -297,7 +317,7 @@ test('AC-52: names a finished case that may not fit the new limit', async ({
   // This sample refuses 31 percent.
   await page.goto('/tools/test-case-generator/sample');
   await list(page).getByRole('button', { name: 'Discount codes' }).click();
-  const before = await caseRows(page).allTextContents();
+  const before = await readRows(page);
   await draftRow(page).click();
   await field(page, 'Highest allowed').fill('31');
   await draftButton(page).click();
@@ -306,7 +326,7 @@ test('AC-52: names a finished case that may not fit the new limit', async ({
     'Check this case. It may not fit the new limit: percent off: 31.',
   );
   await expect(caseRows(page)).toHaveCount(before.length + 1);
-  expect((await caseRows(page).allTextContents()).slice(0, -1)).toEqual(before);
+  expect((await readRows(page)).slice(0, -1)).toEqual(before);
   await page.getByRole('button', { name: 'Undo' }).click();
   await expect(message).toHaveCount(0);
 });
@@ -397,26 +417,182 @@ test('the form and the cases fit the page', async ({ page }) => {
   expect(await extra()).toBeLessThanOrEqual(0);
 });
 
-// Given a rule and one positive case, when I look at the list, then the status is "No negative case yet".
-test.fixme('AC-15: to write', async () => {});
+const cell = (page, column, row) =>
+  page.getByRole('textbox', { name: `${column}, case ${row}`, exact: true });
+const kind = (page, row) =>
+  page.getByRole('combobox', { name: `Kind, case ${row}`, exact: true });
+const callout = (page) => page.getByRole('region', { name: 'What is missing' });
+const counts = (page) =>
+  page.getByRole('list', { name: 'Counts' }).getByRole('listitem');
 
-// Given a rule, a positive and a negative case, then the status is "No boundary case yet".
-test.fixme('AC-16: to write', async () => {});
+async function addCase(page, words, expected = 'c') {
+  await page.getByRole('button', { name: 'Add a case' }).click();
+  const row = await caseRows(page).count();
+  await kind(page, row).selectOption({ label: words });
+  await cell(page, 'Set up', row).fill('a');
+  await cell(page, 'Steps', row).fill('b');
+  await cell(page, 'Expected result', row).fill(expected);
+}
 
-// Given one case of each kind, and one with no expected result, then the status is "Finish the cases" and not "Ready".
-test.fixme('AC-17: to write', async () => {});
+// The status is in the list, which the editor covers on a phone.
+async function expectStatus(page, words) {
+  const item = page.locator('[aria-current="true"]', { hasText: words });
+  await expect(item).toHaveCount(1);
+}
 
-// Given a rule and one complete case of each kind, then the status is "Ready" and no callout is shown.
-test.fixme('AC-18: to write', async () => {});
+test('AC-15, AC-16, AC-18, AC-19: the status follows the cases', async ({
+  page,
+}) => {
+  await rule(page).fill('A rule');
+  await expectStatus(page, 'No cases yet');
+  await addCase(page, 'Positive');
+  await expectStatus(page, 'No negative case yet');
+  await addCase(page, 'Negative');
+  await expectStatus(page, 'No boundary case yet');
+  await expect(callout(page)).toContainText(
+    'No case tests where the line sits.',
+  );
+  await addCase(page, 'Boundary');
+  // None of them has test data.
+  await expectStatus(page, 'Ready');
+  await expect(callout(page)).toHaveCount(0);
+  await expect(counts(page)).toHaveText([
+    '3 cases',
+    '1 positive',
+    '1 negative',
+    '1 boundary',
+    '0 to finish',
+  ]);
+});
 
-// Given a complete case with no test data, then it counts as complete.
-test.fixme('AC-19: to write', async () => {});
+test('AC-17: a case with no expected result holds back Ready', async ({
+  page,
+}) => {
+  await rule(page).fill('A rule');
+  await addCase(page, 'Positive');
+  await addCase(page, 'Negative');
+  await addCase(page, 'Boundary');
+  await addCase(page, 'Boundary', '');
+  await expectStatus(page, 'Finish the cases');
+  await expect(callout(page)).toContainText('1 case still needs finishing.');
+  await expect(counts(page).last()).toHaveText('1 to finish');
+  await callout(page).getByRole('button').click();
+  await expect(cell(page, 'Expected result', 4)).toBeFocused();
+  await page.keyboard.type('done');
+  await expectStatus(page, 'Ready');
+});
 
-// Given the callout says a boundary case is missing, when I press its button, then an empty boundary case is added and its set up has focus.
-test.fixme('AC-20: to write', async () => {});
+test('AC-20: the callout adds the boundary case that is missing', async ({
+  page,
+}) => {
+  await rule(page).fill('A rule');
+  await addCase(page, 'Positive');
+  await addCase(page, 'Negative');
+  await page.getByRole('button', { name: 'Add a boundary case' }).click();
+  await expect(caseRows(page)).toHaveCount(3);
+  await expect(cell(page, 'Set up', 3)).toBeFocused();
+  expect((await readRows(page))[2]).toEqual([
+    'Boundary',
+    '(set up?)',
+    '(steps?)',
+    NONE,
+    INSTEAD,
+  ]);
+});
 
-// Given a case, when I change its kind, then the status and counts update at once.
-test.fixme('AC-21: to write', async () => {});
+test('the callout adds the kind it asks for, not the first one missing', async ({
+  page,
+}) => {
+  await rule(page).fill('A rule');
+  await addCase(page, 'Boundary');
+  await page.getByRole('button', { name: 'Add a negative case' }).click();
+  await expect(kind(page, 2)).toHaveValue('negative');
+});
+
+test('AC-21: changing the kind updates the status and counts at once', async ({
+  page,
+}) => {
+  await rule(page).fill('A rule');
+  await addCase(page, 'Positive');
+  await expectStatus(page, 'No negative case yet');
+  await kind(page, 1).selectOption({ label: 'Negative' });
+  await expectStatus(page, 'No positive case yet');
+  await expect(counts(page)).toHaveText([
+    '1 case',
+    '0 positive',
+    '1 negative',
+    '0 boundary',
+    '0 to finish',
+  ]);
+});
+
+test('the callout leads by keyboard from the rule to a ready set', async ({
+  page,
+}) => {
+  const go = async (name) => {
+    await callout(page).getByRole('button', { name }).focus();
+    await page.keyboard.press('Enter');
+  };
+  await go('Write the rule');
+  await expect(rule(page)).toBeFocused();
+  await page.keyboard.type('Members can borrow up to 5 books');
+  await go('Go to the check');
+  await expect(field(page, 'Set up')).toBeFocused();
+  for (const text of ['a member', 'they borrow books', 'it is recorded']) {
+    await page.keyboard.type(text);
+    await page.keyboard.press('Enter');
+  }
+  await fillLimit(page, { name: 'books', highest: '5' });
+  await go('Go to the check');
+  await expect(draftButton(page)).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(caseRows(page)).toHaveCount(4);
+  for (const text of ['a late book', 'it is refused', 'it is refused']) {
+    await go('Finish the next case');
+    await page.keyboard.type(text);
+  }
+  await expect(callout(page)).toHaveCount(0);
+  await expectStatus(page, 'Ready');
+});
+
+test('the message about a new limit goes once its case is changed', async ({
+  page,
+}) => {
+  await page.goto('/tools/test-case-generator/sample');
+  await list(page).getByRole('button', { name: 'Discount codes' }).click();
+  await draftRow(page).click();
+  await field(page, 'Highest allowed').fill('31');
+  await draftButton(page).click();
+  await expect(page.getByRole('alert')).toContainText('percent off: 31.');
+  await cell(page, 'Expected result', 2).fill('something else');
+  await expect(page.getByRole('alert')).toBeVisible();
+  // Looking at the case, or changing it back, is not a change.
+  await cell(page, 'Expected result', 6).focus();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('alert')).toBeVisible();
+  await page.keyboard.type('x');
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('alert')).toBeVisible();
+  await cell(page, 'Expected result', 6).fill('the total goes down');
+  await expect(page.getByRole('alert')).toHaveCount(0);
+});
+
+test('a case just added does not take the focus when its set opens again', async ({
+  page,
+}) => {
+  await page.goto('/tools/test-case-generator/sample');
+  const open = (name) => list(page).getByRole('button', { name }).click();
+  await open('Late buses');
+  await page.getByRole('button', { name: 'Add a case' }).click();
+  await expect(cell(page, 'Set up', 2)).toBeFocused();
+  await showList(page);
+  await open('Returns');
+  await showList(page);
+  await open('Late buses');
+  await expect(cell(page, 'Set up', 2)).toBeVisible();
+  await expect(cell(page, 'Set up', 2)).not.toBeFocused();
+});
 
 // Given I have typed in the rule, the form and a case, when I refresh the page after one second, then all of it is still there and the same set is selected.
 test.fixme('AC-22: to write', async () => {});

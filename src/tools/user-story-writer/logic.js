@@ -1,7 +1,7 @@
 // The rules from specs/user-story-writer.md. Nothing here changes the story it
 // is given. Functions that edit return a new story.
 
-import { KINDS } from '../../components/kinds.js';
+import { KINDS } from './kinds.js';
 import { toMarkdownText } from '../../lib/export.js';
 
 export const TITLE_LIMIT = 80;
