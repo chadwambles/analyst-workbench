@@ -4,11 +4,13 @@ import {
   addMatrix,
   addRow,
   addSeveral,
+  backupName,
   changeReference,
   copyMatrix,
   countLabels,
   createMatrix,
   CSV_COLUMNS,
+  csvRows,
   deleteMatrix,
   deleteRows,
   EMPTY,
@@ -18,12 +20,17 @@ import {
   matrixStatus,
   nextReference,
   nextStep,
+  readBackup,
   readLinks,
   renameMatrix,
   restoreMatrix,
+  restoreQuestion,
   restoreRow,
   selectMatrix,
   STATUS,
+  toBackup,
+  toCopiedTable,
+  toMarkdown,
   trace,
   updateMatrix,
   updateRow,
@@ -640,4 +647,92 @@ test('R11. The samples show every status, and one of them is long', () => {
   expect(
     Math.max(...sample.matrices.map((one) => one.requirements.length)),
   ).toBeGreaterThanOrEqual(10);
+});
+
+describe('Exports', () => {
+  const all = {
+    ...make(
+      [
+        ['R1', { text: 'Reset | by email' }],
+        ['1.10', { text: 'Dark mode.', leftOut: 'Moved to release 2.' }],
+      ],
+      [
+        ['S1', { text: 'Ask for: a link', links: 'r1\n1.10,,R1' }],
+        ['S2', { text: ' ', links: 'R9' }],
+      ],
+      [['T1', { text: '(No text yet)', links: 'S1' }], 'T2'],
+    ),
+    title: 'Release *1*',
+  };
+
+  test('Markdown has a line for each row, then the matrix', () => {
+    expect(toMarkdown(all)).toBe(`## Release \\*1\\*
+
+- **Requirement R1.** Reset | by email.
+- **Requirement 1.10.** Dark mode\\. Left out because: Moved to release 2\\.
+- **Story S1.** Ask for\\: a link. For: r1, 1.10
+- **Story S2.** (no text yet) For: R9
+- **Test T1.** \\(No text yet). Checks: S1
+- **Test T2.** x.
+
+| Requirement | Stories | Tests | Gap |
+|---|---|---|---|
+| R1 Reset \\| by email | S1 | T1 | None |
+| 1.10 Dark mode. | S1 | T1 | Left out: Moved to release 2. |
+| No requirement | S2 |  | S2 has no text. S2 points to R9, which is not in this matrix. S2 has no test |
+| No requirement |  | T2 | T2 checks nothing |
+`);
+    expect(toMarkdown(make())).toBe('## Untitled matrix\n');
+    const untested = make([['R1', { leftOut: 'Later.' }]], [['S1', to('R1')]]);
+    expect(toMarkdown(untested)).toContain(
+      '| Left out: Later. S1 has no test |',
+    );
+  });
+
+  test('the copied table has a cell for each column', () => {
+    const rows = toCopiedTable(all).split('\n');
+    expect(rows).toHaveLength(5);
+    expect(rows[1].split('\t')).toEqual([
+      'R1 Reset | by email',
+      'S1',
+      'T1',
+      'None',
+    ]);
+    expect(rows[2]).toMatch(/^'1\.10 Dark mode\.\t/);
+  });
+
+  test('the CSV has a row for each item, and one for an empty matrix', () => {
+    const rows = csvRows({ matrices: [all, make()] });
+    expect(rows).toHaveLength(7);
+    expect(rows[1]).toEqual({
+      matrix: 'Release *1*',
+      kind: 'requirement',
+      reference: '1.10',
+      text: 'Dark mode.',
+      'links to': undefined,
+      'left out because': 'Moved to release 2.',
+      gap: 'None',
+      'matrix number': 1,
+    });
+    expect(rows[3].gap).toBe(
+      'S2 has no text. S2 points to R9, which is not in this matrix. S2 has no test',
+    );
+    expect(rows[6]).toEqual({ matrix: 'Untitled matrix', 'matrix number': 2 });
+  });
+
+  test('a backup comes back, and nothing else does', () => {
+    const data = { matrices: [all], selectedId: null };
+    expect(readBackup(toBackup(data))).toEqual(data);
+    expect(readBackup('no')).toBeNull();
+    expect(readBackup('{"sets":[]}')).toBeNull();
+    expect(backupName(new Date(2026, 0, 5))).toBe(
+      'matrices-backup-2026-01-05.json',
+    );
+    expect(restoreQuestion(1, 3)).toBe(
+      'Replace your matrix with the 3 in this backup?',
+    );
+    expect(restoreQuestion(2, 1)).toBe(
+      'Replace your 2 matrices with the one in this backup?',
+    );
+  });
 });

@@ -1,6 +1,8 @@
 // The rules from specs/traceability-matrix.md. Nothing here changes the work
 // it is given. Functions that edit return a new copy.
 
+import { toCells, toMarkdownText } from '../../lib/export.js';
+
 export const TITLE_LIMIT = 80;
 export const UNTITLED = 'Untitled matrix';
 
@@ -60,7 +62,11 @@ export const CSV_COLUMNS = [
   'left out because',
   'gap',
   'matrix number',
-].map((key) => ({ key, label: key }));
+].map((key) => ({
+  key,
+  label: key,
+  isReference: key === 'reference' || key === 'links to',
+}));
 
 const isFilled = (text) => text.trim() !== '';
 const plain = (text) => text.trim().toLowerCase();
@@ -544,6 +550,126 @@ export function countLabels(matrix) {
     count('leftOut', leftOut, 'left out', 'left out'),
     count('gaps', gaps, 'gap', 'gaps'),
   ];
+}
+
+const NO_TEXT = '(no text yet)';
+
+// What the last part of each kind of row is called in Markdown.
+export const LABELS = {
+  requirement: 'Left out because',
+  story: 'For',
+  test: 'Checks',
+};
+const TYPED_LABEL = new RegExp(`(${Object.values(LABELS).join('|')}):`, 'gi');
+
+// Text for one line of Markdown. A label, a period at the end or the words for
+// no text get a mark if a visitor typed them. Markdown does not show the mark,
+// and import can tell them from the real ones.
+const markTyped = (text) => {
+  const words = toMarkdownText(text)
+    .replace(TYPED_LABEL, '$1\\:')
+    .replace(/(?<!\\)((?:\\\\)*)\.$/, '$1\\.');
+  return words.toLowerCase() === NO_TEXT ? `\\${words}` : words;
+};
+const endSentence = (text) => (/[.!?]$/.test(text) ? text : `${text}.`);
+
+function rowLine(kind, row) {
+  const text = isFilled(row.text) ? endSentence(markTyped(row.text)) : NO_TEXT;
+  const links = readLinks(row.links).map(markTyped).join(', ');
+  const last =
+    kind === 'requirement'
+      ? isFilled(row.leftOut) && endSentence(markTyped(row.leftOut))
+      : links;
+  const name = kind[0].toUpperCase() + kind.slice(1);
+  const start = `- **${name} ${toMarkdownText(row.reference)}.** ${text}`;
+  return last ? `${start} ${LABELS[kind]}: ${last}` : start;
+}
+
+const gapWords = (gaps, leftOut) => {
+  const all = leftOut ? [`Left out: ${leftOut}`, ...gaps] : gaps;
+  // The reason may end with a period of its own.
+  return all.length > 0
+    ? [...all.slice(0, -1).map(endSentence), all.at(-1)].join(' ')
+    : 'None';
+};
+
+// The matrix as rows of text, with the names of the columns first.
+export const matrixCells = (matrix) => [
+  ['Requirement', 'Stories', 'Tests', 'Gap'],
+  ...trace(matrix).table.map(
+    ({ requirement, stories, tests, leftOut, gaps }) => [
+      requirement
+        ? `${requirement.reference} ${requirement.text}`.trim()
+        : 'No requirement',
+      stories.join(', '),
+      tests.join(', '),
+      gapWords(gaps, leftOut),
+    ],
+  ),
+];
+
+// One matrix, for the clipboard. Rows with gaps are in it too.
+export function toMarkdown(matrix) {
+  const blocks = [`## ${toMarkdownText(matrix.title)}`];
+  const items = allRows(matrix);
+  if (items.length > 0) {
+    const [head, ...rows] = matrixCells(matrix).map(
+      (cells) =>
+        `| ${cells.map((text) => toMarkdownText(text).replaceAll('|', '\\|')).join(' | ')} |`,
+    );
+    blocks.push(
+      items.map(({ kind, row }) => rowLine(kind, row)).join('\n'),
+      [head, '|---|---|---|---|', ...rows].join('\n'),
+    );
+  }
+  return `${blocks.join('\n\n')}\n`;
+}
+
+// The matrix, to paste into a spreadsheet.
+export const toCopiedTable = (matrix) => toCells(matrixCells(matrix));
+
+// One row for each requirement, story and test. A matrix without any gets a row
+// of its own. The number keeps two with the same title apart when they come
+// back.
+export const csvRows = ({ matrices }) =>
+  matrices.flatMap((matrix, index) => {
+    const shared = { matrix: matrix.title, 'matrix number': index + 1 };
+    const { rows } = trace(matrix);
+    if (rows.length === 0) return [shared];
+    return rows.map(({ kind, row, gaps }) => ({
+      ...shared,
+      kind,
+      reference: row.reference,
+      text: row.text,
+      'links to': row.links,
+      'left out because': row.leftOut,
+      gap: gapWords(gaps.map(({ message }) => message)),
+    }));
+  });
+
+export function backupName(date) {
+  const day = [date.getFullYear(), date.getMonth() + 1, date.getDate()]
+    .map((number) => String(number).padStart(2, '0'))
+    .join('-');
+  return `matrices-backup-${day}.json`;
+}
+
+export const toBackup = (data) => JSON.stringify(data, null, 2);
+
+// The work in a backup file, or null if it is not one.
+export function readBackup(text) {
+  try {
+    const data = JSON.parse(text);
+    return isSavedWork(data) ? data : null;
+  } catch {
+    return null;
+  }
+}
+
+export function restoreQuestion(here, inBackup) {
+  const mine = here === 1 ? 'your matrix' : `your ${here} matrices`;
+  const theirs = inBackup === 1 ? 'the one' : `the ${inBackup}`;
+  return `Replace ${mine} with ${theirs} in this backup?`;
 }
 
 // R2. makeId gives a new id each time it is called.

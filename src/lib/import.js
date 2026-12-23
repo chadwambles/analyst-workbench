@@ -50,14 +50,17 @@ function splitCsv(text, separator) {
 
 const plain = (text) => text.trim().toLowerCase();
 
-// Takes off the apostrophe that toCsv puts in front of a possible formula.
-const withoutGuard = (text) => text.replace(/^'(?='*[=+\-@\t])/, '');
+// Takes off the apostrophe that toCsv puts in front of a possible formula, and
+// of a reference that starts with a number.
+const withoutGuard = (text, isReference) =>
+  text.replace(isReference ? /^'(?='*\s*[=+\-@\d])/ : /^'(?='*[=+\-@\t])/, '');
 
 // columns: the names to look for, in any order and letter case.
+// references: the ones that toCsv was given as isReference.
 // Returns { status: 'ok', rows: [{ number, values }], unused }, where number is
 // the row as a spreadsheet counts it and unused has the names of the columns
 // that were not looked for, or { status: 'missing', missing: [names] }.
-export function readTable(text, { columns, required }) {
+export function readTable(text, { columns, required, references = [] }) {
   const lines = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
   const readings = [',', ';', '\t'].map((separator) => {
     const [header = [], ...rows] = splitCsv(lines, separator);
@@ -87,7 +90,7 @@ export function readTable(text, { columns, required }) {
       values: Object.fromEntries(
         best.places.map(([name, place]) => [
           name,
-          withoutGuard(cells[place] ?? ''),
+          withoutGuard(cells[place] ?? '', references.includes(name)),
         ]),
       ),
     }))

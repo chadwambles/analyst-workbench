@@ -1,10 +1,13 @@
 import styles from './MatrixTable.module.css';
 
-// R5. What the links make. table comes from trace(). children: buttons for it.
+// R5. What the links make. table comes from trace(). children: a button for it.
 export default function MatrixTable({ table, children }) {
   return (
     <div className={styles.matrix}>
-      <h2 className={styles.heading}>The matrix</h2>
+      <div className={styles.top}>
+        <h2 className={styles.heading}>The matrix</h2>
+        {children}
+      </div>
       {/* Nothing in here takes focus, so the box does, to scroll by keyboard. */}
       <div
         className={styles.scroll}
@@ -53,7 +56,6 @@ export default function MatrixTable({ table, children }) {
           </tbody>
         </table>
       </div>
-      {children}
     </div>
   );
 }

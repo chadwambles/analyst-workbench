@@ -50,6 +50,34 @@ describe('readTable', () => {
     expect(values(csv)).toEqual(rows);
   });
 
+  test('references that start with a number come back as typed', () => {
+    const typed = [
+      '1.10',
+      "'1.10",
+      '-1.10',
+      '+2',
+      '007',
+      'R1',
+      "'R1",
+      '1.1, 1.10',
+      ' 1.10',
+      '\n1.10',
+    ];
+    const csv = toCsv(
+      [{ key: 'story', label: 'story', isReference: true }],
+      typed.map((story) => ({ story })),
+    );
+    expect(csv).toContain("'1.10\r\n");
+    expect(csv).toContain("''1.10\r\n");
+    expect(csv).toContain("'-1.10\r\n");
+    const { rows } = readTable(csv, {
+      columns: ['story'],
+      required: [],
+      references: ['story'],
+    });
+    expect(rows.map(({ values }) => values.story)).toEqual(typed);
+  });
+
   test('columns can be in any order and letter case, with others between', () => {
     expect(values('Note,extra, PLANT \nn,x,fern')).toEqual([
       { plant: 'fern', note: 'n' },

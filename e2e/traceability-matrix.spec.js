@@ -794,26 +794,187 @@ test('samples are saved apart, and can all be brought back', async ({
   expect(await savedText(page)).toBe(mine);
 });
 
-// Given a matrix, when I choose "Copy as Markdown", then the clipboard holds the title, a line for each row and the matrix table, and a confirmation appears.
-test.fixme('AC-35: to write', async () => {});
+async function download(page, name) {
+  const [file] = await Promise.all([
+    page.waitForEvent('download'),
+    press(page, name),
+  ]);
+  const text = await readFile(await file.path(), 'utf8');
+  return { name: file.suggestedFilename(), text };
+}
 
-// Given a matrix with a gap, when I choose "Copy table" and paste into Excel, then every row and column of the matrix is in its own cell, with the gap in words.
-test.fixme('AC-36: to write', async () => {});
+async function restoreFile(page, text) {
+  const [chooser] = await Promise.all([
+    page.waitForEvent('filechooser'),
+    press(page, 'Restore backup'),
+  ]);
+  await chooser.setFiles({
+    name: 'backup.json',
+    mimeType: 'application/octet-stream',
+    buffer: Buffer.from(text),
+  });
+}
 
-// Given three matrices, when I download CSV, then it has one row per requirement, story and test, and opens in Excel with the columns in the listed order.
-test.fixme('AC-37: to write', async () => {});
+async function copied(page, name) {
+  await page.evaluate(() => navigator.clipboard.writeText(''));
+  await press(page, name);
+  await expect(status(page)).toContainText('Copied.');
+  const text = await page.evaluate(() => navigator.clipboard.readText());
+  return text.replaceAll('\r\n', '\n');
+}
 
-// Given text containing a comma, a double quote and a line break, when I download CSV, then that cell is intact when opened in Excel.
-test.fixme('AC-38: to write', async () => {});
+test('AC-35, AC-36: the matrix is copied as Markdown, and as a table', async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await titleField(page).fill('Release 1');
+  await add(page, 'requirement', 'Book online');
+  await add(page, 'requirement', 'Invite a friend');
+  await add(page, 'story', 'Book a class', 'R1');
+  await add(page, 'test', 'Books once', 'S1');
+  expect(await copied(page, 'Copy as Markdown')).toBe(`## Release 1
 
-// Given references 1.1 and 1.10, when I download CSV, save it in Excel and import it, then both references and their links are unchanged.
-test.fixme('AC-39: to write', async () => {});
+- **Requirement R1.** Book online.
+- **Requirement R2.** Invite a friend.
+- **Story S1.** Book a class. For: R1
+- **Test T1.** Books once. Checks: S1
 
-// Given existing matrices, when I restore a backup, then I am asked to confirm before anything is replaced, and cancelling changes nothing.
-test.fixme('AC-40: to write', async () => {});
+| Requirement | Stories | Tests | Gap |
+|---|---|---|---|
+| R1 Book online | S1 | T1 | None |
+| R2 Invite a friend |  |  | No story or test |
+`);
+  expect(await copied(page, 'Copy table')).toBe(
+    [
+      'Requirement\tStories\tTests\tGap',
+      'R1 Book online\tS1\tT1\tNone',
+      'R2 Invite a friend\t\t\tNo story or test',
+    ].join('\n'),
+  );
+});
 
-// Given a file that is not a valid backup, when I try to restore it, then nothing changes and a message says the file could not be read.
-test.fixme('AC-41: to write', async () => {});
+test('a blocked copy says so, and closes', async ({ page }) => {
+  await add(page, 'requirement', 'one');
+  await page.evaluate(() => {
+    navigator.clipboard.writeText = () => Promise.reject(new Error('no'));
+  });
+  for (const [name, what] of [
+    ['Copy as Markdown', 'matrix'],
+    ['Copy table', 'table'],
+  ]) {
+    await press(page, name);
+    await expect(alert(page)).toContainText(
+      `The ${what} could not be copied. Your browser blocked it.`,
+    );
+    await press(page, 'Close');
+    await expect(alert(page)).toHaveCount(0);
+  }
+});
+
+test('AC-37, AC-38, AC-39: the CSV has every row and keeps awkward text', async ({
+  page,
+}) => {
+  await titleField(page).fill('No rows');
+  await newMatrix(page, 'Awkward');
+  await add(page, 'requirement', 'a, "b"');
+  await add(page, 'requirement', '=1+1', 'Later');
+  await changeReference(page, 'requirement 1', '1.1');
+  await changeReference(page, 'requirement 2', '1.10');
+  await add(page, 'story', 'LINES', '1.10, 1.1');
+  await newMatrix(page, 'Third');
+  await add(page, 'test', 'one');
+  await showList(page);
+  // Fields hold one line, so a line break comes in with a backup.
+  const backup = await download(page, 'Download backup');
+  await restoreFile(page, backup.text.replace('LINES', 'one\\ntwo'));
+  await press(page, 'Replace my matrices');
+  await list(page).getByRole('button', { name: 'Awkward' }).click();
+  const { name, text } = await download(page, 'Download CSV');
+  expect(name).toBe('traceability-matrix.csv');
+  expect(text).toBe(
+    [
+      '\uFEFFmatrix,kind,reference,text,links to,left out because,gap,matrix number',
+      'Third,test,T1,one,,,T1 checks nothing,1',
+      `Awkward,requirement,'1.1,"a, ""b""",,,None,2`,
+      "Awkward,requirement,'1.10,'=1+1,,Later,None,2",
+      `Awkward,story,S1,"one\ntwo","'1.10, 1.1",,S1 has no test,2`,
+      'No rows,,,,,,,3',
+      '',
+    ].join('\r\n'),
+  );
+});
+
+test('AC-40: a restore asks first, and cancelling changes nothing', async ({
+  page,
+}) => {
+  await titleField(page).fill('In the backup');
+  await add(page, 'requirement', 'one', 'Later');
+  await showList(page);
+  const backup = await download(page, 'Download backup');
+  expect(backup.name).toMatch(/^matrices-backup-\d{4}-\d\d-\d\d\.json$/);
+  await list(page).getByRole('button').click();
+  await titleField(page).fill('Changed');
+  await newMatrix(page, 'Newer');
+  await showList(page);
+  await restoreFile(page, backup.text);
+  await expect(alert(page)).toHaveText(
+    'Replace your 2 matrices with the one in this backup?',
+  );
+  await page.keyboard.press('Tab');
+  await expect(
+    page.getByRole('button', { name: 'Replace my matrices' }),
+  ).toBeFocused();
+  await press(page, 'Cancel');
+  await expect(alert(page)).toHaveCount(0);
+  expect(await titles(page)).toEqual(['Newer', 'Changed']);
+
+  await restoreFile(page, backup.text);
+  await press(page, 'Replace my matrices');
+  await expect(status(page)).toContainText('Backup restored.');
+  await expect.poll(() => titles(page)).toEqual(['In the backup']);
+  await expectSaved(page, 'In the backup');
+  await page.reload();
+  if (isPhone(page)) await list(page).getByRole('button').click();
+  await expect(cell(page, 'Left out because, requirement 1')).toHaveValue(
+    'Later',
+  );
+});
+
+test('a backup is restored at once from the first screen', async ({ page }) => {
+  await titleField(page).fill('Moved');
+  await showList(page);
+  const { text } = await download(page, 'Download backup');
+  // Deleting the last matrix also ends a question about a backup.
+  await restoreFile(page, text);
+  await expect(alert(page)).toBeVisible();
+  if (isPhone(page)) await list(page).getByRole('button').click();
+  await press(page, 'Delete matrix');
+  await expect(alert(page)).toHaveCount(0);
+  await restoreFile(page, text);
+  await expect(list(page).getByRole('button')).toContainText('Moved');
+  await expect(page.getByRole('main')).toBeFocused();
+  await expect(alert(page)).toHaveCount(0);
+  await expect(undo(page)).toHaveCount(0);
+});
+
+test('AC-41: a file that is not a backup changes nothing', async ({ page }) => {
+  await titleField(page).fill('Mine');
+  await showList(page);
+  const sets = await readFile(
+    'src/tools/test-case-generator/sample.json',
+    'utf8',
+  );
+  for (const text of ['not a backup', '{"matrices":[{"id":1}]}', sets]) {
+    await restoreFile(page, text);
+    await expect(alert(page)).toHaveText(
+      'That file could not be read as a backup. Nothing has changed.',
+    );
+    expect(await titles(page)).toEqual(['Mine']);
+    await press(page, 'Close');
+    await expect(alert(page)).toHaveCount(0);
+  }
+});
 
 // Given a CSV downloaded from this tool, when I import it into an empty tool, then every matrix, row and link matches the original, including commas, quotes, line breaks, text that starts with "=", and two matrices with the same words.
 test.fixme('AC-42: to write', async () => {});

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { toCsv, toMarkdownText } from './export.js';
+import { toCells, toCsv, toMarkdownText } from './export.js';
 
 const columns = [
   { key: 'story', label: 'story' },
@@ -77,4 +77,14 @@ describe('toMarkdownText', () => {
   ])('%j becomes %j', (text, expected) => {
     expect(toMarkdownText(text)).toBe(expected);
   });
+});
+
+test('toCells keeps each text in one cell of a spreadsheet', () => {
+  expect(
+    toCells([
+      ['R1 one\n two\tthree', 'S1, S2'],
+      ['1.10', '=1+1'],
+      ['"a" b', ''],
+    ]),
+  ).toBe(`R1 one two three\tS1, S2\n'1.10\t'=1+1\n"""a"" b"\t`);
 });
