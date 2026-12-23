@@ -86,7 +86,7 @@ Three columns on a desktop:
 ```
 
 - The tool list is flat. No groups, no phases, no numbering.
-- A tool that has only one thing to edit (for example the prioritization scorer) drops the middle column.
+- A tool that has only one thing to edit drops the middle column.
 - The bottom bar of the editor always shows counts for the current item and one link to the guide.
 
 ### Smaller screens

@@ -1,22 +1,107 @@
-import { test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
-// Every criterion in specs/prioritization-scorer.md. When you write one, change test.fixme to
-// test and put what it checks after the number.
+// Every criterion in specs/prioritization-scorer.md. When you write one, change
+// test.fixme to test and put what it checks after the number.
 
-// Given no rankings, when I choose "Start your first ranking", then a ranking titled "Untitled ranking" is created with the method RICE, selected and open in the editor.
-test.fixme('AC-1: to write', async () => {});
+const TOOL = '/tools/prioritization-scorer';
+const isPhone = (page) => page.viewportSize().width < 700;
+const list = (page) => page.getByRole('list', { name: 'Your rankings' });
+const items = (page) => list(page).getByRole('button');
+const field = (page, name) => page.getByRole('textbox', { name, exact: true });
+const titleField = (page) => field(page, 'Ranking title');
+const choice = (page, name) =>
+  page.getByRole('combobox', { name, exact: true });
+const method = (page) => choice(page, 'Method');
+const press = (page, name) =>
+  page.getByRole('button', { name, exact: true }).click();
 
-// Given two rankings, when I rename one, then only its title changes, in the list and in the editor.
-test.fixme('AC-2: to write', async () => {});
+// On a phone the editor covers the list.
+async function showList(page) {
+  if (isPhone(page)) await press(page, 'Back to your rankings');
+  await expect(list(page)).toBeVisible();
+}
 
-// Given a title of exactly 80 characters, when I type one more, then the extra character is not accepted.
-test.fixme('AC-3: to write', async () => {});
+async function newRanking(page) {
+  await showList(page);
+  await press(page, 'New ranking');
+  await expect(titleField(page)).toHaveValue('Untitled ranking');
+}
 
-// Given a renamed ranking, when I clear its title, then it is "Untitled ranking" again.
-test.fixme('AC-4: to write', async () => {});
+async function rename(page, title) {
+  await titleField(page).fill(title);
+  await titleField(page).press('Enter');
+}
 
-// Given I last chose WSJF, when I choose "New ranking", then it starts with WSJF.
-test.fixme('AC-5: to write', async () => {});
+test.beforeEach(async ({ page }) => {
+  await page.goto(TOOL);
+  await press(page, 'Start your first ranking');
+  await expect(titleField(page)).toBeVisible();
+});
+
+test('AC-1: the first ranking is created, selected and open', async ({
+  page,
+}) => {
+  await expect(titleField(page)).toHaveValue('Untitled ranking');
+  await expect(method(page)).toHaveValue('rice');
+  // On a phone focus lands on the editor, so its keyboard does not pop up.
+  await expect(
+    isPhone(page)
+      ? page.getByRole('region', { name: 'Editor' })
+      : titleField(page),
+  ).toBeFocused();
+  await showList(page);
+  await expect(items(page)).toHaveText(['Untitled rankingNo options yet']);
+  await expect(items(page)).toHaveAttribute('aria-current', 'true');
+});
+
+test('AC-2: renaming changes only that ranking', async ({ page }) => {
+  await newRanking(page);
+  await rename(page, 'Ideas for spring');
+  await expect(titleField(page)).toHaveValue('Ideas for spring');
+  await showList(page);
+  await expect(items(page)).toHaveText([
+    'Ideas for springNo options yet',
+    'Untitled rankingNo options yet',
+  ]);
+});
+
+test('AC-3: a title stops at 80 characters', async ({ page }) => {
+  await titleField(page).fill('x'.repeat(80));
+  await titleField(page).press('End');
+  await titleField(page).pressSequentially('y');
+  await expect(titleField(page)).toHaveValue('x'.repeat(80));
+});
+
+test('AC-4: clearing the title brings the first one back', async ({ page }) => {
+  await rename(page, 'Ideas');
+  await expect(titleField(page)).toHaveValue('Ideas');
+  await rename(page, '');
+  await expect(titleField(page)).toHaveValue('Untitled ranking');
+});
+
+test('AC-5: a new ranking starts with the method used last', async ({
+  page,
+}) => {
+  await expect(
+    page.getByText('Best when you can count who each option reaches.'),
+  ).toBeVisible();
+  await method(page).selectOption('WSJF');
+  await expect(
+    page.getByText('Best when waiting costs you something'),
+  ).toBeVisible();
+  await newRanking(page);
+  await expect(method(page)).toHaveValue('wsjf');
+  await method(page).selectOption('MoSCoW');
+  // Also when another one is open.
+  await showList(page);
+  await expect(items(page)).toHaveCount(2);
+  await items(page).last().click();
+  await expect(method(page)).toHaveValue('wsjf');
+  await newRanking(page);
+  await expect(method(page)).toHaveValue('moscow');
+  await showList(page);
+  await expect(items(page)).toHaveCount(3);
+});
 
 // Given options scored with RICE, when I change to WSJF and back, then every RICE score is still there.
 test.fixme('AC-6: to write', async () => {});

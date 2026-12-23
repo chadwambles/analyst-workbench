@@ -64,6 +64,11 @@ const LayoutPage = import.meta.env.SHOW_TEST_PAGES
   ? lazy(() => import('./LayoutPage.jsx'))
   : null;
 
+// Until it is shown to visitors, this tool is only in previews.
+const Prioritization = import.meta.env.SHOW_TEST_PAGES
+  ? lazy(() => import('../tools/prioritization-scorer/index.jsx'))
+  : null;
+
 function ToolPage({ tool }) {
   const Page = toolPages[tool.id];
   return <Page />;
@@ -118,6 +123,12 @@ export default function App() {
             path="/tools/data-profile-queries/sample"
             element={<DataProfileSample />}
           />
+          {Prioritization && (
+            <Route
+              path="/tools/prioritization-scorer"
+              element={<Prioritization />}
+            />
+          )}
           {LayoutPage && <Route path="/layout" element={<LayoutPage />} />}
           <Route path="*" element={<NotFoundPage />} />
         </Route>
