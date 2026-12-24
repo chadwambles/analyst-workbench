@@ -1,4 +1,5 @@
 import { Fragment, useCallback, useRef, useState } from 'react';
+import AgentInstructions from '../../components/AgentInstructions.jsx';
 import Button from '../../components/Button.jsx';
 import Callout from '../../components/Callout.jsx';
 import CountBar from '../../components/CountBar.jsx';
@@ -64,10 +65,12 @@ import {
 } from './logic.js';
 import { addSeveral } from './paste.js';
 import ReasonField from './ReasonField.jsx';
+import skill from './SKILL.md?raw';
 import StepList from './StepList.jsx';
 
 const TOOL_ID = 'process-map';
 const TOOL_NAME = 'Process map';
+const GUIDE = '/tools/process-map/guide';
 const now = () => new Date().toISOString();
 
 export default function ProcessMap() {
@@ -427,6 +430,16 @@ export default function ProcessMap() {
     </Button>
   );
 
+  const instructions = (
+    <AgentInstructions
+      skill={skill}
+      task="map a process"
+      item="a process map"
+      guide={GUIDE}
+      onCopied={() => setDone({ id: newId(), message: 'Copied.' })}
+    />
+  );
+
   // The back button on a phone closes the editor, and this with it.
   const importPanel = importing && editorOpen && (
     <ImportPanel
@@ -449,6 +462,7 @@ export default function ProcessMap() {
           editor={
             importPanel || (
               <EmptyState
+                more={instructions}
                 heading="Show how the work really gets done"
                 text="List the steps and who does them, and the diagram draws itself. The tool asks what happens when the answer is no."
               >
@@ -516,7 +530,9 @@ export default function ProcessMap() {
         }
         editor={
           importPanel || (
-            <Panel footer={<CountBar counts={countLabels(map)} />}>
+            <Panel
+              footer={<CountBar counts={countLabels(map)} guide={GUIDE} />}
+            >
               <div ref={editorRef} className={styles.editor}>
                 <Fragment key={map.id}>
                   <div className={styles.top}>
@@ -602,6 +618,7 @@ export default function ProcessMap() {
                     Delete map
                   </Button>
                 </div>
+                {instructions}
               </div>
             </Panel>
           )

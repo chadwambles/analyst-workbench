@@ -1,9 +1,24 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { toCsv } from '../../lib/export.js';
 import { csvRows, toMarkdown } from './exports.js';
 import { END, NEXT } from './flow.js';
 import { mapsFromCsv, mapsFromText, readRows, REQUIRED } from './import.js';
-import { createMap, CSV_COLUMNS, newStep } from './logic.js';
+import {
+  createMap,
+  CSV_COLUMNS,
+  LIMITS,
+  newStep,
+  REASON_LIMIT,
+  STATUS,
+  STEP_LIMIT,
+  TITLE_LIMIT,
+} from './logic.js';
+
+const skill = readFileSync(
+  new URL('./SKILL.md', import.meta.url),
+  'utf8',
+).replaceAll('\r\n', '\n');
 
 const HEADER = CSV_COLUMNS.map(({ label }) => label).join(',');
 const mapOf = (steps, parts) => ({
@@ -268,4 +283,43 @@ describe('Pasted text', () => {
   });
 });
 
-test.todo('the example in SKILL.md is ready, with no errors');
+test('the example in SKILL.md is ready, with no errors', () => {
+  const { found } = mapsFromText(skill);
+  expect(found).toMatchObject([
+    { title: 'Repairing a bike', detail: '7 steps.', status: 'Ready' },
+  ]);
+  // It is written the way "Copy as Markdown" writes it.
+  expect(skill).toContain(toMarkdown(found[0].value));
+});
+
+test('what SKILL.md says about marks, limits and words is what import does', () => {
+  const pick = (start) =>
+    skill.match(new RegExp(`(?<=\`)${start}[^\`]*(?=\`)`))[0];
+  const { found } = mapsFromText(
+    `## A
+${pick('Why nothing')}
+
+1. ${pick('\\*\\*Fill')} ${pick('Who:')} ${pick('Next:')}
+2. **Paid?** ${pick('If yes:')}
+3. ${pick('\\*\\*\\(no')} Who: Sales.`,
+  );
+  expect(found[0].value).toMatchObject({
+    noQuestionReason: 'A machine does every step, and stops by itself',
+    steps: [
+      { name: 'Fill in the field Next: of kin', who: 'Smith Inc.', next: '' },
+      { name: 'Paid?', next: '', ifNo: '' },
+      { name: '', who: 'Sales' },
+    ],
+  });
+  for (const limit of [
+    TITLE_LIMIT,
+    REASON_LIMIT,
+    STEP_LIMIT,
+    ...Object.values(LIMITS),
+  ]) {
+    expect(skill).toMatch(new RegExp(`\\b${limit}\\b`));
+  }
+  for (const status of Object.values(STATUS)) {
+    expect(skill).toMatch(new RegExp(`- ${status}( \\(|\\n)`));
+  }
+});
