@@ -11,7 +11,8 @@ import Workspace from '../../components/Workspace.jsx';
 import { newId } from '../../lib/ids.js';
 import { useEditorScreen } from '../../lib/useEditorScreen.js';
 import { useSavedWork } from '../../lib/useSavedWork.js';
-import { NEXT } from './flow.js';
+import Diagram from './Diagram.jsx';
+import { isFilled, NEXT } from './flow.js';
 import styles from './index.module.css';
 import {
   addMap,
@@ -59,6 +60,10 @@ export default function ProcessMap() {
   const [createdId, setCreatedId] = useState(null);
   // The step just added, so its name is ready to type in.
   const [newStepId, setNewStepId] = useState(null);
+
+  // R5. Who did the step before the visitor started typing in it: { id, who }. The
+  // lanes would jump with every letter.
+  const [typingWho, setTypingWho] = useState(null);
 
   // The last delete or paste, while it can be undone: { id, message, mapId, held,
   // addedIds }. held is a deleted step, as { step, index, arrows }.
@@ -222,6 +227,9 @@ export default function ProcessMap() {
   }
 
   const next = nextStep(map);
+  const drawnSteps = map.steps.map((step) =>
+    step.id === typingWho?.id ? { ...step, who: typingWho.who } : step,
+  );
 
   return (
     <>
@@ -282,6 +290,7 @@ export default function ProcessMap() {
                   onAddSeveral={handleAddSeveral}
                   onChange={handleChangeStep}
                   onMove={handleMoveStep}
+                  onTypeWho={setTypingWho}
                   onDelete={handleDeleteStep}
                 />
                 {next && (
@@ -291,6 +300,9 @@ export default function ProcessMap() {
                     action={next.action}
                     onAction={() => handleNextStep(next)}
                   />
+                )}
+                {map.steps.some(({ name }) => isFilled(name)) && (
+                  <Diagram title={map.title} steps={drawnSteps} />
                 )}
               </Fragment>
             </div>

@@ -193,13 +193,6 @@ test('AC-9: an arrow stays with its step when that step moves', async ({
   await expect(chosen).toHaveText('2. Pack the order');
 });
 
-test('AC-10: "The next step" follows the list', async ({ page }) => {
-  await start(page, ['A'], ['B'], ['C']);
-  await pick(page, 'Place', 3).selectOption('2');
-  await expect(pick(page, YES, 1).locator('option:checked')).toHaveText(NEXT);
-  expect(await names(page)).toEqual(['A', 'C', 'B']);
-});
-
 test('AC-11: a step is not offered to itself', async ({ page }) => {
   await start(page, ['A'], ['B?'], ['(no name yet)']);
   const offered = (label) =>
@@ -548,41 +541,268 @@ test('AC-40, AC-41: gaps go down one at a time', async ({ page }) => {
   await expect(counts(page).nth(3)).toHaveText('1 gap');
 });
 
-// Given three steps by two teams, then the diagram has two lanes in the order they first appear, each step is in its own lane, and each one is lower than the one before.
-test.fixme('AC-42: to write', async () => {});
+const diagram = (page) => page.getByRole('region', { name: 'Diagram' });
 
-// Given a question, then it has two arrows that say "Yes" and "No", each to the step I chose, and its shape is not that of a step.
-test.fixme('AC-43: to write', async () => {});
+// The diagram as it is drawn: { lanes, boxes, arrows }. An arrow is in words, such
+// as "1. Paid? > End, No", from the boxes that its two ends touch.
+const drawn = (page) =>
+  diagram(page)
+    .getByRole('img')
+    .evaluate((svg) => {
+      const areaOf = (element) => {
+        const { x, y, width, height } = element.getBBox();
+        return { x, y, right: x + width, bottom: y + height };
+      };
+      const texts = [...svg.querySelectorAll('text')].map((element) => {
+        const { x, y, right, bottom } = areaOf(element);
+        return { text: element.textContent, x, y, right, bottom };
+      });
+      const isIn = (one, area) =>
+        one.x >= area.x &&
+        one.right <= area.right &&
+        one.y >= area.y &&
+        one.bottom <= area.bottom;
+      const areas = [...svg.querySelectorAll('rect, polygon')].map(
+        (element) => ({
+          ...areaOf(element),
+          fill: element.getAttribute('fill'),
+          shape: `${element.tagName}${element.points?.numberOfItems ?? ''}`,
+        }),
+      );
+      const boxes = areas
+        .filter(({ fill }) => fill === 'var(--panel)')
+        .map((area) => ({
+          ...area,
+          text: texts
+            .filter((one) => isIn(one, area))
+            .map(({ text }) => text)
+            .join(' '),
+        }));
+      const top = Math.min(...boxes.map(({ y }) => y));
+      const lanes = areas
+        .filter(
+          ({ shape, fill }) => shape === 'rect' && !fill.includes('panel)'),
+        )
+        .map((area) => ({
+          name: texts
+            .filter((one) => isIn(one, area) && one.bottom < top)
+            .map(({ text }) => text)
+            .join(' '),
+          boxes: boxes.filter((box) => isIn(box, area)).map(({ text }) => text),
+        }));
+      const touches = ([x, y]) =>
+        boxes.find(
+          (box) =>
+            x >= box.x - 1 &&
+            x <= box.right + 1 &&
+            y >= box.y - 1 &&
+            y <= box.bottom + 1,
+        )?.text;
+      const arrows = [...svg.querySelectorAll('polyline')].map((line) => {
+        const [from] = line.points;
+        const [tip] = line.nextElementSibling.points;
+        const answer = texts.find(
+          ({ text, x, right, y, bottom }) =>
+            (text === 'Yes' || text === 'No') &&
+            Math.max(x - from.x, from.x - right) < 10 &&
+            Math.max(y - from.y, from.y - bottom) < 10,
+        );
+        return `${touches([from.x, from.y])} > ${touches([tip.x, tip.y])}${answer ? `, ${answer.text}` : ''}`;
+      });
+      return {
+        lanes,
+        arrows,
+        boxes: boxes.map(({ text, shape }) => [text, shape]),
+        heights: boxes.map(({ y }) => y),
+      };
+    });
+const arrows = async (page) => (await drawn(page)).arrows;
 
-// Given a step that goes to "The end" and one that goes back to step 1, then the arrows go to "End" and to step 1.
-test.fixme('AC-44: to write', async () => {});
+test('AC-42: steps are in their lanes, one under the other', async ({
+  page,
+}) => {
+  await start(page, ORDER, PACK, ['Send it', 'Sales']);
+  const { lanes, heights } = await drawn(page);
+  expect(lanes).toEqual([
+    {
+      name: 'Sales',
+      boxes: ['Start', '1. Take the order', '3. Send it', 'End'],
+    },
+    { name: 'Warehouse', boxes: ['2. Pack it'] },
+  ]);
+  // Start, the steps and the end, from the top.
+  expect(heights).toEqual([...heights].sort((a, b) => a - b));
+  expect(new Set(heights).size).toBe(5);
+});
 
-// Given two steps that go to "The end", then there is one "End", in the lane of the later one. Given no step leads to the end, then there is no "End".
-test.fixme('AC-45: to write', async () => {});
+test('AC-10, AC-43, AC-44, AC-51: arrows go where I chose, and follow', async ({
+  page,
+}) => {
+  await start(
+    page,
+    ORDER,
+    ['Paid?', 'Sales', NEXT, '4'],
+    [...PACK, 'The end'],
+    ['Ask', 'Sales', '1'],
+  );
+  expect(await arrows(page)).toEqual([
+    'Start > 1. Take the order',
+    '1. Take the order > 2. Paid?',
+    '2. Paid? > 3. Pack it, Yes',
+    '2. Paid? > 4. Ask, No',
+    '3. Pack it > End',
+    '4. Ask > 1. Take the order',
+  ]);
+  const { boxes } = await drawn(page);
+  const shapes = Object.fromEntries(boxes);
+  expect(shapes['2. Paid?']).not.toBe(shapes['3. Pack it']);
+  await pick(page, 'If no', 2).selectOption('The end');
+  await expect.poll(() => arrows(page)).toContain('2. Paid? > End, No');
+  // "The next step" is now another one.
+  await pick(page, 'Place', 4).selectOption('3');
+  await expect.poll(() => arrows(page)).toContain('2. Paid? > 3. Ask, Yes');
+});
 
-// Given an "If no" on a step that is not a question, then it has no arrow.
-test.fixme('AC-46: to write', async () => {});
+test('AC-45, AC-46: one end, and no arrow for an answer to nothing', async ({
+  page,
+}) => {
+  await start(
+    page,
+    [...ORDER, 'The end', '2'],
+    [...PACK, 'The end'],
+    ['Call', 'Office', '1'],
+  );
+  const first = await drawn(page);
+  expect(first.arrows).toEqual([
+    'Start > 1. Take the order',
+    '1. Take the order > End',
+    '2. Pack it > End',
+    '3. Call > 1. Take the order',
+  ]);
+  expect(first.lanes[1]).toEqual({
+    name: 'Warehouse',
+    boxes: ['2. Pack it', 'End'],
+  });
+  await pick(page, YES, 1).selectOption(NEXT);
+  await pick(page, YES, 2).selectOption(NEXT);
+  await expect
+    .poll(async () => (await drawn(page)).boxes.map(([text]) => text))
+    .not.toContain('End');
+});
 
-// Given no step has a name, then there is no diagram. When I name one, then it appears.
-test.fixme('AC-47: to write', async () => {});
+test('AC-47: the diagram appears with the first name', async ({ page }) => {
+  await addButton(page).click();
+  await cell(page, 'Who does it', 1).fill('Sales');
+  await expect(diagram(page)).toHaveCount(0);
+  await cell(page, 'Step', 1).fill('T');
+  await expect(diagram(page)).toBeVisible();
+  expect(await arrows(page)).toEqual(['Start > 1. T', '1. T > End']);
+});
 
-// Given maps of 2 to 60 steps with arrows forward and back, when each is drawn, then no arrow runs behind a box, no boxes overlap, and arrows share a line only when they go to the same place.
-test.fixme('AC-48: to write', async () => {});
+// Many more maps are tried in diagram.test.js. This one is measured in the font of
+// the site.
+test('AC-48: a full map is drawn without an arrow behind a box', async ({
+  page,
+}) => {
+  const rows = Array.from({ length: 60 }, (_, i) => {
+    const asks = i % 3 === 1;
+    const place = (move) => `${((i + move) % 60) + 1}`;
+    return [
+      `Step in the middle of a long process ${i}${asks ? '?' : ''}`,
+      `Team ${(i * 7) % 6}`,
+      i % 5 === 0 ? place(11) : NEXT,
+      asks ? place(47) : '',
+    ];
+  });
+  await start(page, ...rows);
+  expect(await arrows(page)).toHaveLength(81);
+  const behind = await diagram(page)
+    .getByRole('img')
+    .evaluate((svg) => {
+      const boxes = [...svg.querySelectorAll('[fill="var(--panel)"]')].map(
+        (box) => box.getBBox(),
+      );
+      const isInside = (point) =>
+        boxes.some(
+          (box) =>
+            point.x > box.x &&
+            point.x < box.x + box.width &&
+            point.y > box.y &&
+            point.y < box.y + box.height,
+        );
+      let count = 0;
+      for (const line of svg.querySelectorAll('polyline')) {
+        const length = line.getTotalLength();
+        for (let at = 1; at < length; at += 5) {
+          if (isInside(line.getPointAtLength(at))) count += 1;
+        }
+      }
+      return count;
+    });
+  expect(behind).toBe(0);
+});
 
-// Given a name of 120 characters without a space, then all of it is inside its box.
-test.fixme('AC-49: to write', async () => {});
+test('AC-49: a long word is all inside its box', async ({ page }) => {
+  const word = 'W'.repeat(120);
+  await start(page, [word, 'Sales'], [`${word.slice(1)}?`, 'Sales']);
+  const { boxes } = await drawn(page);
+  const inside = boxes.map(([text]) => text.replaceAll(' ', ''));
+  expect(inside).toEqual(['Start', `1.${word}`, `2.${word.slice(1)}?`, 'End']);
+});
 
-// Given a step without a name, one without anyone who does it, and one with nothing chosen for what comes next, then the diagram shows "Step" with its number, a lane "Nobody yet", and no arrow.
-test.fixme('AC-50: to write', async () => {});
+test('AC-50: what is missing is named, and has no arrow', async ({ page }) => {
+  await start(
+    page,
+    ORDER,
+    ['(no name yet)', 'Sales'],
+    ['Call', '', '(not chosen yet)'],
+  );
+  const { lanes, arrows: all } = await drawn(page);
+  expect(lanes).toEqual([
+    { name: 'Sales', boxes: ['Start', '1. Take the order', 'Step 2'] },
+    { name: 'Nobody yet', boxes: ['3. Call'] },
+  ]);
+  expect(all).toEqual([
+    'Start > 1. Take the order',
+    '1. Take the order > Step 2',
+    'Step 2 > 3. Call',
+  ]);
+});
 
-// Given a diagram, when I change what comes next, then the diagram follows without another click.
-test.fixme('AC-51: to write', async () => {});
+test('AC-52: the lanes wait until I leave the field', async ({ page }) => {
+  await start(page, ORDER, PACK);
+  const laneNames = async () =>
+    (await drawn(page)).lanes.map(({ name }) => name);
+  await cell(page, 'Who does it', 2).fill('Off');
+  await expect(counts(page).nth(1)).toHaveText('2 lanes');
+  await cell(page, 'Who does it', 2).fill('Sales');
+  // The counts follow each letter.
+  await expect(counts(page).nth(1)).toHaveText('1 lane');
+  expect(await laneNames()).toEqual(['Sales', 'Warehouse']);
+  await cell(page, 'Step', 1).click();
+  await expect.poll(laneNames).toEqual(['Sales']);
+});
 
-// Given I am typing in "Who does it", then the lanes stay as they are until I leave the field.
-test.fixme('AC-52: to write', async () => {});
+test('AC-52: the lanes wait when a button leads back to the field', async ({
+  page,
+}) => {
+  await start(page, ORDER, ['Pack it', '']);
+  await cell(page, 'Who does it', 2).focus();
+  await callout(page).getByRole('button').click();
+  await expect(cell(page, 'Who does it', 2)).toBeFocused();
+  await page.waitForTimeout(50); // For what a press leaves to do.
+  await page.keyboard.type('Sales');
+  await expect(counts(page).nth(1)).toHaveText('1 lane');
+  expect((await drawn(page)).lanes).toHaveLength(2);
+});
 
-// Given a diagram with a screen reader, then it has a name with the title of the map and says that the table has the same in words.
-test.fixme('AC-53: to write', async () => {});
+test('AC-53: a screen reader hears what the diagram is', async ({ page }) => {
+  await rename(page, 'New order');
+  await start(page, ORDER, PACK);
+  await expect(diagram(page).getByRole('img')).toHaveAccessibleName(
+    'Diagram of New order. The table of steps above says the same in words.',
+  );
+});
 
 // Given I have typed steps, when I refresh the page after one second, then they are still there and the same map is open.
 test.fixme('AC-54: to write', async () => {});

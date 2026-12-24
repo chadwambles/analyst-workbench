@@ -171,7 +171,7 @@ Spec: `specs/process-map.md`. Approved, with its open questions answered.
 | 9.3 ✅ | The maps column | AC-1 to AC-4 pass |
 | 9.4 ✅ | The steps, moving them, and adding several at once. `DESIGN.md` learns that the shared table's choices can differ by row | AC-5 to AC-19 pass, and the other tools' tests still pass |
 | 9.5 ✅ | The callout, the reason field and the counts on screen | AC-20 to AC-41 pass |
-| 9.6 | The diagram, tried on test maps of up to 60 steps. `DESIGN.md` learns how it looks | AC-42 to AC-53 pass |
+| 9.6 ✅ | The diagram, tried on test maps of up to 60 steps. `DESIGN.md` learns how it looks | AC-42 to AC-53 pass |
 | 9.7 | Saving, refresh, delete with Undo, duplicate | AC-54 to AC-66 pass |
 | 9.8 | Exports: the picture, Markdown, CSV, backup and restore | AC-67 to AC-75 pass. The CSV opens in Excel, and the picture in Word |
 | 9.9 | Import | AC-76 to AC-97 pass. A CSV saved by Excel comes back with nothing lost |

@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import AddSeveral from '../../components/AddSeveral.jsx';
 import Button from '../../components/Button.jsx';
 import ChecksTable from '../../components/ChecksTable.jsx';
+import { useAfterPress } from '../../lib/useAfterPress.js';
 import { END, isFilled, isQuestion, NEXT } from './flow.js';
 import { isFull, LIMITS, STEP_LIMIT } from './logic.js';
 import { END_WORDS, NEXT_WORDS } from './places.js';
@@ -63,6 +64,8 @@ function columnsFor(steps) {
 // The steps of a map. pasted: the text in the box for adding several, or
 // undefined while it is closed. onPaste gets each change to it.
 // onMove gets the id of a step and the number it should have.
+// onTypeWho sets { id, who } when the visitor starts typing who does a step, and
+// takes it away when they have left the field.
 // onAddSeveral gets the pasted text, and returns a problem in words or null.
 export default function StepList({
   map,
@@ -73,11 +76,13 @@ export default function StepList({
   onAddSeveral,
   onChange,
   onMove,
+  onTypeWho,
   onDelete,
 }) {
   const { steps } = map;
   const isOpen = pasted !== undefined;
   const listRef = useRef(null);
+  const afterPress = useAfterPress(listRef);
   // Whether the box was just opened here. One that is still open from before
   // must not take the focus.
   const [opened, setOpened] = useState(false);
@@ -150,7 +155,19 @@ export default function StepList({
       onPointerDown={() => {
         isTyping.current = false;
       }}
-      onBlur={() => {
+      onFocus={({ target }) => {
+        const id = target.dataset.fieldId?.match(/^(.*)-who$/)?.[1];
+        if (id) onTypeWho({ id, who: target.value });
+      }}
+      onBlur={({ target }) => {
+        if (target.dataset.fieldId?.endsWith('-who')) {
+          const id = target.dataset.fieldId.slice(0, -'-who'.length);
+          afterPress(() => {
+            // The press may have been on a button that leads back here.
+            if (document.activeElement === target) return;
+            onTypeWho((now) => (now?.id === id ? null : now));
+          });
+        }
         if (!typed) return;
         setTyped(null);
         move(typed.id, typed.place, false);
