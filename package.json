@@ -23,14 +23,18 @@
     "react-router": "^8.5.5"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@electric-sql/pglite": "0.6.3",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.66.1",
+    "@stryker-mutator/core": "10.2.0",
+    "@stryker-mutator/vitest-runner": "10.2.0",
     "@vitejs/plugin-react": "^6.3.1",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.8",
+    "fast-check": "5.0.1",
     "globals": "^17.15.1",
     "prettier": "^3.10.3",
     "vite": "^8.4.5",

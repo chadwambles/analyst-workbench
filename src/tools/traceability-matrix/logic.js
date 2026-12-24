@@ -532,11 +532,18 @@ export const LABELS = {
 };
 const TYPED_LABEL = new RegExp(`(${Object.values(LABELS).join('|')}):`, 'gi');
 
+// Two spaces are part of a name or a text, so they stay two.
+const keepSpaces = (text) =>
+  text
+    .split(/([ \t]{2,})/)
+    .map((words, index) => (index % 2 ? words : toMarkdownText(words)))
+    .join('');
+
 // Text for one line of Markdown. A label, a period at the end or the words for
 // no text get a mark if a visitor typed them. Markdown does not show the mark,
 // and import can tell them from the real ones.
 const markTyped = (text) => {
-  const words = toMarkdownText(text)
+  const words = keepSpaces(text.trim())
     .replace(TYPED_LABEL, '$1\\:')
     .replace(/(?<!\\)((?:\\\\)*)\.$/, '$1\\.');
   return words.toLowerCase() === NO_TEXT ? `\\${words}` : words;
@@ -551,7 +558,7 @@ function rowLine(kind, row) {
       ? isFilled(row.leftOut) && endSentence(markTyped(row.leftOut))
       : links;
   const name = kind[0].toUpperCase() + kind.slice(1);
-  const start = `- **${name} ${toMarkdownText(row.reference)}.** ${text}`;
+  const start = `- **${name} ${keepSpaces(row.reference)}.** ${text}`;
   return last ? `${start} ${LABELS[kind]}: ${last}` : start;
 }
 
@@ -580,7 +587,7 @@ export const matrixCells = (matrix) => [
 
 // One matrix, for the clipboard. Rows with gaps are in it too.
 export function toMarkdown(matrix) {
-  const blocks = [`## ${toMarkdownText(matrix.title)}`];
+  const blocks = [`## ${keepSpaces(matrix.title)}`];
   const items = allRows(matrix);
   if (items.length > 0) {
     const [head, ...rows] = matrixCells(matrix).map(

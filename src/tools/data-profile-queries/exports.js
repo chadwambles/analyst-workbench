@@ -3,6 +3,8 @@
 
 import { toMarkdownText } from '../../lib/export.js';
 import {
+  LIMITS,
+  NAME_LIMIT,
   canWriteSql,
   isSavedWork,
   listChecks,
@@ -51,42 +53,46 @@ const keepSpaces = (text) =>
     .map((words, index) => (index % 2 ? words : toMarkdownText(words)))
     .join('');
 
-// A line break goes between values, as a comma does.
-const oneLine = (text) =>
-  keepSpaces(
-    text.replace(/"[^"]*"|\s*,?\s*\n\s*/g, (found) =>
-      found.startsWith('"') ? found.replace(/\s*\n\s*/g, ' ') : ', ',
-    ),
+// A line break goes between values, as a comma does. Without the space after it
+// when that would make the text too long to import.
+const joinLines = (text, between) =>
+  text.replace(/"[^"]*"|\s*,?\s*\n\s*/g, (found) =>
+    found.startsWith('"') ? found.replace(/\s*\n\s*/g, ' ') : between,
   );
+const oneLine = (text, limit) => {
+  const joined = joinLines(text, ', ');
+  return keepSpaces(joined.length > limit ? joinLines(text, ',') : joined);
+};
 
 // Text for one line of Markdown. A label, a period at the end or the words for
 // no name get a mark if a visitor typed them. Markdown does not show the mark,
 // and import can tell them from the real ones.
-const markTyped = (text) => {
-  const words = oneLine(text.trim())
+const markTyped = (text, limit) => {
+  const words = oneLine(text.trim(), limit)
     // After a rule, import takes these for the wrong place to say it.
-    .replace(/\.(?=\s+(key|required|optional)$)/i, '\\.')
+    .replace(/(?<!\\)((?:\\\\)*)\.(?=\s+(key|required|optional)$)/i, '$1\\.')
     .replace(TYPED_LABEL, '$1\\:')
     .replace(/(?<!\\)((?:\\\\)*)\.$/, '$1\\.');
   return words.toLowerCase() === NO_NAME ? `\\${words}` : words;
 };
-const nameOf = (text) => (isFilled(text) ? markTyped(text) : NO_NAME);
+const nameOf = (text, limit) =>
+  isFilled(text) ? markTyped(text, limit) : NO_NAME;
 
 function columnLine(column) {
   const parts = [`${TYPES[column.type]}.`, `${NEEDED[column.needed]}.`];
   for (const [part, label] of Object.entries(LABELS)) {
     if (!isFilled(column[part])) continue;
-    const words = markTyped(column[part]);
+    const words = markTyped(column[part], LIMITS[part]);
     parts.push(`${label}: ${/[.!?]$/.test(words) ? words : `${words}.`}`);
   }
-  return `- **${nameOf(column.name)}.** ${parts.join(' ')}`;
+  return `- **${nameOf(column.name, LIMITS.name)}.** ${parts.join(' ')}`;
 }
 
 // One table, for the clipboard, also when it is not ready.
 export function toMarkdown(table) {
   const blocks = [
     `## ${keepSpaces(table.title.trim())}`,
-    `Table: ${nameOf(table.name)}. Database: ${DATABASES[table.database].words}.`,
+    `Table: ${nameOf(table.name, NAME_LIMIT)}. Database: ${DATABASES[table.database].words}.`,
   ];
   if (table.columns.length > 0) {
     blocks.push(table.columns.map(columnLine).join('\n'));

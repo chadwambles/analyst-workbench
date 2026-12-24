@@ -131,12 +131,27 @@ export function storiesFromCsv(text) {
   return { found: groups.map(storyFromRows), unused, unnamed };
 }
 
-const SENTENCE_FORM = /^As an? (.*?), I want (.*?), so that (.*)$/i;
+// The parts of a sentence, or null. A typed ", then" has a mark in front, so a
+// comma with a mark is not the end of a part. Text from somewhere else can have a
+// backslash there without meaning that, so the second form takes any comma.
+const splitBy = (start, middle, end) => {
+  const forms = [String.raw`(.*?(?<!\\)(?:\\\\)*)`, '(.*?)'].map(
+    (part) =>
+      new RegExp(`^${start} ${part}, ${middle} ${part}, ${end} (.*)$`, 'i'),
+  );
+  return (text) => {
+    const [, ...parts] = text.match(forms[0]) ?? text.match(forms[1]) ?? [];
+    return parts.length > 0 ? parts : null;
+  };
+};
+const sentenceParts = splitBy('As an?', 'I want', 'so that');
+const checkParts = splitBy('Given', 'when', 'then');
 const CHECK_FORM = /^\**(It allows|It refuses|Edge case)[.:]?\**[.:]?\s+(.*)$/i;
-const CELLS_FORM = /^Given (.*?), when (.*?), then (.*)$/i;
 
-// "Copy as Markdown" ends each line with a period of its own.
-const withoutPeriod = (text) => text.replace(/([^.])\.$/, '$1');
+// "Copy as Markdown" ends each line with a period of its own. The one after a
+// number, such as "1\.", has a mark, which goes with it.
+const withoutPeriod = (text) =>
+  text.replace(/(?<!\\)((?:\\\\)*)\\\.$|(?<=[^.])\.$/, '$1');
 
 function partFrom(text, part) {
   const isPrompt = text.toLowerCase() === `(${PARTS[part].prompt})`;
@@ -147,7 +162,7 @@ function storyFromSection({ heading, paragraphs, points }) {
   const parts = { title: toPlainText(heading), checks: [] };
   for (const part of SENTENCE) parts[part] = '';
 
-  const sentence = withoutPeriod(paragraphs[0] ?? '').match(SENTENCE_FORM);
+  const sentence = sentenceParts(withoutPeriod(paragraphs[0] ?? ''));
   if (!sentence) {
     return toFound(
       parts,
@@ -155,7 +170,7 @@ function storyFromSection({ heading, paragraphs, points }) {
     );
   }
   SENTENCE.forEach((part, index) => {
-    parts[part] = partFrom(sentence[index + 1], part);
+    parts[part] = partFrom(sentence[index], part);
   });
 
   let problem = null;
@@ -164,12 +179,12 @@ function storyFromSection({ heading, paragraphs, points }) {
   }
   for (const point of points) {
     const [, label = '', rest = ''] = point.match(CHECK_FORM) ?? [];
-    const cells = withoutPeriod(rest).match(CELLS_FORM);
+    const cells = checkParts(withoutPeriod(rest));
     if (!cells) {
       problem ??= `This is not a check in the right form: ${quote(point)}`;
       continue;
     }
-    const [given, when, then] = cells.slice(1).map(toPlainText);
+    const [given, when, then] = cells.map(toPlainText);
     parts.checks.push({ kind: kindFrom(label), given, when, then });
   }
   return toFound(parts, problem);

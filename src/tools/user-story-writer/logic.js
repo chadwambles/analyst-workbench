@@ -216,15 +216,20 @@ export function isSameWork(a, b) {
 
 const endSentence = (text) => (/[.!?]$/.test(text) ? text : `${text}.`);
 
+// A comma that would look like the start of the next part, such as ", then",
+// gets a mark that Markdown does not show, so import splits in the right place.
+const partText = (text) =>
+  toMarkdownText(text).replace(/,(?= (I want|so that|when|then) )/gi, '\\,');
+
 // One story, for the clipboard. Incomplete checks are left out, and a gap in
 // the sentence shows its prompt.
 export function toMarkdown(story) {
   const [who, what, why] = Object.entries(PARTS).map(([part, { prompt }]) =>
-    isFilled(story[part]) ? toMarkdownText(story[part]) : `(${prompt})`,
+    isFilled(story[part]) ? partText(story[part]) : `(${prompt})`,
   );
   const lines = story.checks.filter(isCheckComplete).map((check) => {
     const [given, when, then] = [check.given, check.when, check.then].map(
-      toMarkdownText,
+      partText,
     );
     return endSentence(
       `- **${KINDS[check.kind]}.** Given ${given}, when ${when}, then ${then}`,

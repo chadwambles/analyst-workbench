@@ -34,8 +34,6 @@ const kindFrom = (text) => {
 const quote = (text) =>
   `"${text.length > 60 ? `${text.slice(0, 60)}...` : text}"`;
 
-const oneLine = (text) => text.trim().replace(/\s+/g, ' ');
-
 const findTooLong = (title, rows) =>
   lengthProblem([
     { name: 'The title', text: title, limit: TITLE_LIMIT },
@@ -75,7 +73,7 @@ function findBadReference(rows) {
 // extra, place }]. extra is its links or the reason it is left out. place says
 // where a row without a reference is.
 function toFound(heading, rows, problem) {
-  const title = oneLine(heading) || UNTITLED;
+  const title = heading.trim().replace(/\s*\n\s*/g, ' ') || UNTITLED;
   const firstProblem =
     problem ?? findBadReference(rows) ?? findTooLong(title, rows);
   if (firstProblem) return { title, problem: firstProblem };
@@ -237,7 +235,7 @@ function rowFromPoint(point) {
   return {
     row: {
       kind,
-      reference: oneLine(toPlainText(reference)),
+      reference: toPlainText(reference),
       text: isNoText ? '' : partFrom(text),
       extra:
         kind === 'requirement' ? partFrom(extra) : shorten(partFrom(extra)),

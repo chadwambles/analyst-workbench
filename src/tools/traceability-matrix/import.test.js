@@ -68,7 +68,7 @@ describe('A CSV file', () => {
       'REQ  1',
       'REQ 1',
     ];
-    const odd = importedMatrix('=Odd, "title"', [
+    const odd = importedMatrix('=Odd,  "title"', [
       ...references.map((name) => row('requirement', name, 'x')),
       ...ODD.map((text) => row('requirement', '', text, text)),
       ...ODD.map((text) => row('story', '', text, '1.10,\n1.1; =x, REQ  1')),

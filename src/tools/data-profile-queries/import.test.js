@@ -244,11 +244,19 @@ describe('Pasted text', () => {
     expect(found[0].problem).toBeUndefined();
   });
 
+  test('a long list with a line break after each value comes back', () => {
+    const codes = Array.from({ length: 83 }, (_, index) => `A${1000 + index}`);
+    const table = tableOf('Codes', [{ name: 'x', allowed: codes.join('\n') }]);
+    const [read] = values(tablesFromText(toMarkdown(table)));
+    expect(read.columns[0].allowed).toBe(codes.join(','));
+  });
+
   test('two spaces in a title, a name and a value come back', () => {
     const table = tableOf('Orders  2025', [
       { name: '"unit  price"', allowed: '"A  1", B' },
       { name: 'b', notChecked: 'It is. Required' },
       { name: 'c', notChecked: 'Key' },
+      { name: '1. Key' },
     ]);
     expect(values(tablesFromCsv(csvOf([table])))).toEqual([plain(table)]);
     expect(values(tablesFromText(toMarkdown(table)))).toEqual([plain(table)]);

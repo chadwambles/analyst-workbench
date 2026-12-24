@@ -138,6 +138,39 @@ describe('stories from text', () => {
     );
   });
 
+  test('words like ", then" inside a part stay in that part', () => {
+    const story = {
+      title: 'Save',
+      who: 'clerk, I want it all',
+      what: 'to save, so that it stays\\',
+      why: '1.',
+      checks: [
+        {
+          kind: 'allow',
+          given: 'a form, When open',
+          when: 'I save, then close',
+          then: 'it is kept, then shown',
+        },
+      ],
+    };
+    expect(values(storiesFromText(toMarkdown(story)))).toEqual([
+      { ...story, why: '1' },
+    ]);
+  });
+
+  test('a backslash before a comma, as in a path, is only text', () => {
+    const { found } = storiesFromText(
+      '## T\nAs a clerk, I want C:\\in\\, so that x.\n- **It allows.** Given a file in C:\\temp\\, when I open it, then it opens.',
+    );
+    expect(found[0].problem).toBeUndefined();
+    expect(found[0].value.what).toBe('C:\\in\\');
+    expect(found[0].value.checks[0]).toMatchObject({
+      given: 'a file in C:\\temp\\',
+      when: 'I open it',
+      then: 'it opens',
+    });
+  });
+
   test('prompts in brackets are gaps, and "As an" is accepted', () => {
     const { found } = storiesFromText(
       '# T\nAs an owner, I want (what do they want?), so that \\*it\\* works.',

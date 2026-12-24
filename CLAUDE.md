@@ -45,6 +45,7 @@ src/
     registry.js   The list of tools shown in the left rail
     resources.js  The guides and templates listed on their pages
     *.test.js     Checks that hold for every tool, such as its spec, skill and template
+    random/       Random work for every tool, sent out and read back in. One <tool-id>.work.js each
     <tool-id>/
       index.jsx       The tool's screen
       logic.js        Pure functions. No React, no storage
@@ -75,7 +76,7 @@ A tool's `SKILL.md` is site content, not a skill for this project, so it stays o
 2. Create `src/tools/<tool-id>/` with the files above. The product owner can type `/add-tool <tool-id>`, which checks the spec and makes the starter files.
 3. Put every rule in `logic.js` as a pure function and test it there.
 4. Leave the tool as "Coming soon" in `src/tools/registry.js` until showing it is approved. Then make it available there, and add its page and guide to `src/app/App.jsx`, its guide and template to `src/tools/resources.js`, and its page titles to `src/app/meta.js`.
-5. Add `e2e/<tool-id>.spec.js` covering the spec's acceptance criteria.
+5. Add `e2e/<tool-id>.spec.js` covering the spec's acceptance criteria, and `src/tools/random/<tool-id>.work.js`.
 6. Run the done checklist.
 
 ## Rules
