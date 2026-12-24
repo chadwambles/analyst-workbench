@@ -155,10 +155,10 @@ Spec: `specs/stakeholder-map.md`. Approved, with its open questions answered.
 | 8.6 ✅ | Saving, refresh, delete with Undo, duplicate | AC-38 to AC-44 pass |
 | 8.7 ✅ | Exports: Markdown, the map to share, CSV, backup and restore | AC-45 to AC-52 pass. The CSV opens in Excel |
 | 8.8 ✅ | Import | AC-53 to AC-69 pass. A CSV saved by Excel comes back with nothing lost |
-| 8.9 | Agent instructions and skill | AC-70 to AC-77 pass. A map from a real agent imports with no edits |
+| 8.9 ✅ | Agent instructions and skill | AC-70 to AC-77 pass. A map from a real agent imports with no edits |
 | 8.10 ✅ | Empty state, phone flow, keyboard, and a look at 1280 and 390px | AC-78 to AC-79 pass. The screen matches `DESIGN.md` |
 | 8.11 ✅ | The guide and the blank template | The template opens in Excel, and a filled-in copy imports |
-| 8.12 | Show it to visitors, with a page of sample maps | AC-80 to AC-82 pass. The done checklist passes on the live site |
+| 8.12 ✅ | Show it to visitors, with a page of sample maps | AC-80 to AC-82 pass. The done checklist passes on the live site |
 
 ## After the first tool
 
