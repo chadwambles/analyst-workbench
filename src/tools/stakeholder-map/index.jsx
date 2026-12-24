@@ -1,17 +1,29 @@
-import { Fragment, useCallback, useRef, useState } from 'react';
+import { Fragment, useCallback, useId, useRef, useState } from 'react';
 import Button from '../../components/Button.jsx';
 import Callout from '../../components/Callout.jsx';
 import CountBar from '../../components/CountBar.jsx';
 import EmptyState from '../../components/EmptyState.jsx';
+import FileButton from '../../components/FileButton.jsx';
 import ItemList from '../../components/ItemList.jsx';
+import Notice from '../../components/Notice.jsx';
 import Panel from '../../components/Panel.jsx';
 import SaveNotice from '../../components/SaveNotice.jsx';
 import TitleField from '../../components/TitleField.jsx';
 import Toast from '../../components/Toast.jsx';
 import Workspace from '../../components/Workspace.jsx';
+import { copyText, downloadFile, toCsv } from '../../lib/export.js';
 import { newId } from '../../lib/ids.js';
 import { useEditorScreen } from '../../lib/useEditorScreen.js';
 import { useSavedWork } from '../../lib/useSavedWork.js';
+import {
+  backupName,
+  csvRows,
+  readBackup,
+  restoreQuestion,
+  toBackup,
+  toMarkdown,
+  toSharedMap,
+} from './exports.js';
 import styles from './index.module.css';
 import {
   addPerson,
@@ -23,6 +35,7 @@ import {
   addMap,
   copyMap,
   createMap,
+  CSV_COLUMNS,
   deleteMap,
   deletePeople,
   EMPTY,
@@ -77,9 +90,16 @@ export default function StakeholderMap() {
   const [undoable, setUndoable] = useState(null);
   const toastRef = useRef(null);
   const editorRef = useRef(null);
+  const shareId = useId();
+  // What just happened, with nothing to undo: { id, message }.
+  const [done, setDone] = useState(null);
   const closeToast = useCallback((id) => {
-    setUndoable((toast) => (toast?.id === id ? null : toast));
+    const keepOthers = (toast) => (toast?.id === id ? null : toast);
+    setUndoable(keepOthers);
+    setDone(keepOthers);
   }, []);
+  // An export that failed, or a backup to ask about: { id, message, backup }.
+  const [ask, setAsk] = useState(null);
   // What is in the boxes for adding several people, by map. A box without
   // text here is closed.
   const [pasted, setPasted] = useState({});
@@ -219,6 +239,9 @@ export default function StakeholderMap() {
     // The pressed button is about to go. From here, Tab goes to Undo.
     toastRef.current.focus();
     work.update((current) => deleteMap(current, id));
+    // With nothing left to replace, there is nothing to ask.
+    if (data.maps.length === 1) setAsk(null);
+    setDone(null);
     clearFocusTargets();
     closeEditor();
     setUndoable({
@@ -263,31 +286,104 @@ export default function StakeholderMap() {
     openEditor();
   }
 
+  const sayFailed = (message) => setAsk({ id: newId(), message });
+
+  async function handleCopy(text, what) {
+    const { status } = await copyText(text);
+    if (status !== 'ok') {
+      return sayFailed(
+        `The ${what} could not be copied. Your browser blocked it.`,
+      );
+    }
+    setAsk(null);
+    setDone({ id: newId(), message: 'Copied.' });
+  }
+
+  function handleDownload(name, content, type) {
+    const { status } = downloadFile(name, content, type);
+    if (status !== 'ok') return sayFailed('The download could not be started.');
+    setAsk(null);
+  }
+
+  function handleBackupFile({ status, text }) {
+    const backup = status === 'ok' ? readBackup(text) : null;
+    if (!backup) {
+      return sayFailed(
+        'That file could not be read as a backup. Nothing has changed.',
+      );
+    }
+    if (data.maps.length === 0) {
+      // The pressed button is about to go.
+      document.querySelector('main').focus({ preventScroll: true });
+      return restore(backup);
+    }
+    setAsk({ id: newId(), backup });
+  }
+
+  function restore(backup) {
+    work.update(() => backup);
+    setOldBeliefs({});
+    clearFocusTargets();
+    closeEditor();
+    setAsk(null);
+    // This is about work that has been replaced.
+    setUndoable(null);
+    setDone({ id: newId(), message: 'Backup restored.' });
+  }
+
   const toast = (
     <Toast
       ref={toastRef}
-      toasts={
-        canUndo
-          ? [
-              {
-                id: undoable.id,
-                message: undoable.message,
-                action: 'Undo',
-                onAction: handleUndo,
-              },
-            ]
-          : []
-      }
+      toasts={[
+        done,
+        canUndo && {
+          id: undoable.id,
+          message: undoable.message,
+          action: 'Undo',
+          onAction: handleUndo,
+        },
+      ].filter(Boolean)}
       onClose={closeToast}
     />
   );
 
-  const notice = work.problem && (
-    <SaveNotice
-      toolId={TOOL_ID}
-      items="maps"
-      work={{ ...work, loadSaved: handleLoadSaved }}
-    />
+  const notice = (work.problem || ask) && (
+    <>
+      {work.problem && (
+        <SaveNotice
+          toolId={TOOL_ID}
+          items="maps"
+          work={{ ...work, loadSaved: handleLoadSaved }}
+        />
+      )}
+      {ask?.backup && (
+        <Notice
+          key={ask.id}
+          takeFocus
+          message={restoreQuestion(data.maps.length, ask.backup.maps.length)}
+        >
+          <Button variant="white" onClick={() => restore(ask.backup)}>
+            Replace my maps
+          </Button>
+          <Button variant="white" onClick={() => setAsk(null)}>
+            Cancel
+          </Button>
+        </Notice>
+      )}
+      {ask && !ask.backup && (
+        <Notice key={ask.id} takeFocus message={ask.message}>
+          <Button variant="white" onClick={() => setAsk(null)}>
+            Close
+          </Button>
+        </Notice>
+      )}
+    </>
+  );
+
+  const restoreButton = (
+    <FileButton accept=".json,application/json" onRead={handleBackupFile}>
+      Restore backup
+    </FileButton>
   );
 
   if (!map) {
@@ -302,6 +398,7 @@ export default function StakeholderMap() {
               text="Stakeholders are the people your work touches. Place them by influence and interest, and write down what you believe about them and how to check it."
             >
               <Button onClick={handleNew}>Start your first map</Button>
+              {restoreButton}
             </EmptyState>
           }
         />
@@ -343,22 +440,63 @@ export default function StakeholderMap() {
             selectedId={map.id}
             onSelect={handleSelect}
             onNew={handleNew}
+            footer={
+              <div className={styles.actions}>
+                <Button
+                  variant="quiet"
+                  onClick={() =>
+                    handleDownload(
+                      backupName(new Date()),
+                      toBackup(data),
+                      'application/json',
+                    )
+                  }
+                >
+                  Download backup
+                </Button>
+                {restoreButton}
+              </div>
+            }
           />
         }
         editor={
           <Panel footer={<CountBar counts={countLabels(map)} />}>
             <div ref={editorRef} className={styles.editor}>
               <Fragment key={map.id}>
-                <TitleField
-                  label="Map title"
-                  autoFocus={map.id === createdId}
-                  limit={TITLE_LIMIT}
-                  title={map.title}
-                  renamed={map.title !== UNTITLED}
-                  onRename={(title) =>
-                    editMap((item) => renameMap(item, title))
-                  }
-                />
+                <div className={styles.top}>
+                  <div className={styles.title}>
+                    <TitleField
+                      label="Map title"
+                      autoFocus={map.id === createdId}
+                      limit={TITLE_LIMIT}
+                      title={map.title}
+                      renamed={map.title !== UNTITLED}
+                      onRename={(title) =>
+                        editMap((item) => renameMap(item, title))
+                      }
+                    />
+                  </div>
+                  <div className={styles.actions}>
+                    <Button
+                      variant="quiet"
+                      onClick={() => handleCopy(toMarkdown(map), 'map')}
+                    >
+                      Copy as Markdown
+                    </Button>
+                    <Button
+                      variant="quiet"
+                      onClick={() =>
+                        handleDownload(
+                          'stakeholder-map.csv',
+                          toCsv(CSV_COLUMNS, csvRows(data)),
+                          'text/csv;charset=utf-8',
+                        )
+                      }
+                    >
+                      Download CSV
+                    </Button>
+                  </div>
+                </div>
                 {asksForReason(map) && (
                   <ReasonField
                     map={map}
@@ -394,7 +532,19 @@ export default function StakeholderMap() {
                   />
                 )}
                 {map.people.some(({ name }) => isFilled(name)) && (
-                  <PeopleGrid map={map} />
+                  <PeopleGrid map={map}>
+                    <Button
+                      variant="quiet"
+                      aria-describedby={shareId}
+                      onClick={() => handleCopy(toSharedMap(map), 'map')}
+                    >
+                      Copy the map
+                    </Button>
+                    <p id={shareId} className={styles.hint}>
+                      For your team. Leaves out what you believe about people.
+                      The other exports include it.
+                    </p>
+                  </PeopleGrid>
                 )}
               </Fragment>
               <div className={styles.actions}>

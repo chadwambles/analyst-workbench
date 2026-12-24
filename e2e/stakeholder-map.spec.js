@@ -806,29 +806,181 @@ test('AC-44: work that cannot be read is kept until "Start again"', async ({
   await expectSaved(page, 'Someone new');
 });
 
-// Given a map, when I choose "Copy as Markdown", then the clipboard holds the title, every person with everything about them, and the groups, and a confirmation appears.
-test.fixme('AC-45: to write', async () => {});
+async function copied(page, name) {
+  await page.evaluate(() => navigator.clipboard.writeText(''));
+  await press(page, name);
+  await expect(status(page)).toContainText('Copied.');
+  const text = await page.evaluate(() => navigator.clipboard.readText());
+  return text.replaceAll('\r\n', '\n');
+}
 
-// Given people with beliefs, tests, results and findings, when I choose "Copy the map", then the clipboard holds the groups, the people and what to do, and none of those.
-test.fixme('AC-46: to write', async () => {});
+async function download(page, name) {
+  const [file] = await Promise.all([
+    page.waitForEvent('download'),
+    press(page, name),
+  ]);
+  const text = await readFile(await file.path(), 'utf8');
+  return { name: file.suggestedFilename(), text };
+}
 
-// Given people who are not placed or have no name, and an empty group, when I choose "Copy the map", then those people are in it, last or by their place in the list, and the empty group is not.
-test.fixme('AC-47: to write', async () => {});
+async function restoreFile(page, text) {
+  const [chooser] = await Promise.all([
+    page.waitForEvent('filechooser'),
+    press(page, 'Restore backup'),
+  ]);
+  await chooser.setFiles({
+    name: 'backup.json',
+    mimeType: 'application/octet-stream',
+    buffer: Buffer.from(text),
+  });
+}
 
-// Given a map, when I choose "Copy the map" and paste into Excel, then every row and column is in its own cell.
-test.fixme('AC-48: to write', async () => {});
+test('AC-45: a map is copied as Markdown', async ({ page }) => {
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await rename(page, 'New rota');
+  await start(page, PATIENTS, FINANCE, LEAD);
+  expect(await copied(page, 'Copy as Markdown')).toBe(`## New rota
 
-// Given three maps, when I download CSV, then it has one row per person and opens in Excel with the columns in the listed order.
-test.fixme('AC-49: to write', async () => {});
+- **Patients.** Influence: Low. Interest: High.
+- **Head of finance.** Influence: High. Interest: Low. Belief: They only care about the cost. Test: Ask what would make them say no.
+- **Head of reception.** Influence: High. Interest: High. Belief: Check-in will slow down. Test: Watch two morning shifts. Result: Held up. Found: It took four minutes longer.
 
-// Given text containing a comma, a double quote and a line break, when I download CSV, then that cell is intact when opened in Excel.
-test.fixme('AC-50: to write', async () => {});
+| Group | Person |
+|---|---|
+| Manage closely | Head of reception |
+| Keep satisfied | Head of finance |
+| Keep informed | Patients |
+`);
+});
 
-// Given existing maps, when I restore a backup, then I am asked to confirm before anything is replaced, and cancelling changes nothing.
-test.fixme('AC-51: to write', async () => {});
+test('AC-46: the map to share has nothing that I believe', async ({ page }) => {
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await start(page, FINANCE, LEAD);
+  await expect(
+    page.getByText('Leaves out what you believe about people.'),
+  ).toBeVisible();
+  const text = await copied(page, 'Copy the map');
+  for (const typed of [...LEAD.slice(3), ...FINANCE.slice(3)].filter(Boolean)) {
+    expect(text).not.toContain(typed);
+  }
+  expect(text).toContain('Head of finance');
+});
 
-// Given a file that is not a valid backup, when I try to restore it, then nothing changes and a message says the file could not be read.
-test.fixme('AC-52: to write', async () => {});
+test('AC-47, AC-48: the map to share is cells, with everyone in it', async ({
+  page,
+}) => {
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await start(page, ['=1+1', 'High'], ['', 'Low', 'Low'], LEAD);
+  expect(await copied(page, 'Copy the map')).toBe(
+    [
+      'Group\tPerson\tWhat to do',
+      'Manage closely\tHead of reception\tDecide with them, and talk often.',
+      'Monitor\tPerson 2\tCheck now and then if anything has changed.',
+      "Not placed yet\t'=1+1\t",
+    ].join('\n'),
+  );
+});
+
+test('AC-49: the CSV has a row for each person of every map', async ({
+  page,
+}) => {
+  await start(page, LEAD);
+  await newMap(page);
+  await rename(page, 'Second');
+  await start(page, FINANCE, PRESS);
+  await reason(page).fill('Only two teams');
+  await newMap(page);
+  const { name, text } = await download(page, 'Download CSV');
+  expect(name).toBe('stakeholder-map.csv');
+  expect(text).toBe(
+    [
+      '\uFEFFmap,person,influence,interest,belief,test,result,found,why nobody to keep informed,group,missing,map number',
+      'Untitled map,,,,,,,,,,No people yet.,1',
+      'Second,Head of finance,High,Low,They only care about the cost,Ask what would make them say no,Not tested yet,,Only two teams,Keep satisfied,None,2',
+      'Second,Local press,Low,Low,,,Not tested yet,,Only two teams,Monitor,None,2',
+      'Untitled map,Head of reception,High,High,Check-in will slow down,Watch two morning shifts,Held up,It took four minutes longer,,Manage closely,Add another person.,3',
+      '',
+    ].join('\r\n'),
+  );
+});
+
+test('AC-50: awkward text stays in its own cell of the CSV', async ({
+  page,
+}) => {
+  await start(page, ['a, "b"', 'High', 'Low', 'LINES']);
+  await showList(page);
+  // Fields hold one line, so a line break comes in with a backup.
+  const backup = await download(page, 'Download backup');
+  await restoreFile(page, backup.text.replace('LINES', 'one\\ntwo'));
+  await press(page, 'Replace my maps');
+  await items(page).click();
+  const { text } = await download(page, 'Download CSV');
+  expect(text).toContain(',"a, ""b""",High,Low,"one\ntwo",');
+});
+
+test('AC-51: a restore asks first, and cancelling changes nothing', async ({
+  page,
+}) => {
+  await rename(page, 'In the backup');
+  await paste(page, lines(LEAD));
+  const before = await people(page);
+  await showList(page);
+  const backup = await download(page, 'Download backup');
+  expect(backup.name).toMatch(/^maps-backup-\d{4}-\d\d-\d\d\.json$/);
+  await items(page).click();
+  await rename(page, 'Changed');
+  await newMap(page);
+  await rename(page, 'Newer');
+  await showList(page);
+  await restoreFile(page, backup.text);
+  await expect(alert(page)).toHaveText(
+    'Replace your 2 maps with the one in this backup?',
+  );
+  await press(page, 'Cancel');
+  await expect(alert(page)).toHaveCount(0);
+  expect(await titles(page)).toEqual(['Newer', 'Changed']);
+
+  await restoreFile(page, backup.text);
+  await press(page, 'Replace my maps');
+  await expect(status(page)).toContainText('Backup restored.');
+  await expect.poll(() => titles(page)).toEqual(['In the backup']);
+  await expectSaved(page, 'In the backup');
+  await page.reload();
+  if (isPhone(page)) await items(page).click();
+  await expect(cell(page, 'Person', 1)).toBeVisible();
+  expect(await people(page)).toEqual(before);
+});
+
+test('a backup is restored at once from the first screen', async ({ page }) => {
+  await rename(page, 'Moved');
+  await showList(page);
+  const { text } = await download(page, 'Download backup');
+  await items(page).click();
+  await press(page, 'Delete map');
+  await restoreFile(page, text);
+  await expect(items(page)).toContainText('Moved');
+  await expect(page.getByRole('main')).toBeFocused();
+  await expect(alert(page)).toHaveCount(0);
+  await expect(undo(page)).toHaveCount(0);
+});
+
+test('AC-52: a file that is not a backup changes nothing', async ({ page }) => {
+  await rename(page, 'Mine');
+  await showList(page);
+  const other = await readFile(
+    'src/tools/traceability-matrix/sample.json',
+    'utf8',
+  );
+  for (const text of ['not a backup', '{"maps":[{"id":1}]}', other]) {
+    await restoreFile(page, text);
+    await expect(alert(page)).toHaveText(
+      'That file could not be read as a backup. Nothing has changed.',
+    );
+    expect(await titles(page)).toEqual(['Mine']);
+    await press(page, 'Close');
+    await expect(alert(page)).toHaveCount(0);
+  }
+});
 
 // Given a CSV downloaded from this tool, when I import it into an empty tool, then every map matches the original, including commas, quotes, line breaks, text that starts with "=", and two maps with the same words.
 test.fixme('AC-53: to write', async () => {});

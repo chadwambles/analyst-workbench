@@ -7,14 +7,14 @@ const levelsOf = ({ influence, interest }) =>
 
 // R4. The four groups, worked out from influence and interest. In the page they
 // are in the order of the spec, and the styles put them in their place.
-// children: a button for it.
+// children: a button for it, and a line about the button.
 export default function PeopleGrid({ map, children }) {
   const { groups, notPlaced } = placePeople(map);
   return (
     <section className={styles.map} aria-label="The map">
       <div className={styles.top}>
         <h2 className={styles.heading}>The map</h2>
-        {children}
+        <div className={styles.share}>{children}</div>
       </div>
       <div className={styles.grid}>
         {/* Each group says the same in words of its own. */}
