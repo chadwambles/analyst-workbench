@@ -186,7 +186,7 @@ Spec: `specs/kpi-cards.md`. Approved, with its open questions answered.
 
 | # | Step | Done when |
 |---|---|---|
-| 10.1 | Set up: the starter files from `/add-tool kpi-cards` | All checks pass and the tool still says "Coming soon" |
+| 10.1 ✅ | Set up: the starter files from `/add-tool kpi-cards` | All checks pass and the tool still says "Coming soon" |
 | 10.2 | `logic.js`: status R1, title R2, the numbers R4, the change R5, counts R7. Tests first | Every status, number, change and count in the spec has a passing test |
 | 10.3 | The cards column | AC-1 to AC-4 pass |
 | 10.4 | The fields and the messages under them | AC-5 to AC-16 pass |
