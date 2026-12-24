@@ -1130,23 +1130,164 @@ test('AC-67: work that cannot be read is kept until "Start again"', async ({
   await expectSaved(page, 'Something new');
 });
 
-// Given a Ready readout, when I choose "Copy as Markdown", then the clipboard holds the title, every part and every fact with both meanings, and a confirmation appears.
-test.fixme('AC-68: to write', async () => {});
+async function download(page, name) {
+  const [file] = await Promise.all([
+    page.waitForEvent('download'),
+    press(page, name),
+  ]);
+  const text = await readFile(await file.path(), 'utf8');
+  return { name: file.suggestedFilename(), text };
+}
 
-// Given an unfinished readout with hidden parts, when I copy it as Markdown, then the empty parts are left out and the hidden ones are there.
-test.fixme('AC-69: to write', async () => {});
+async function restoreFile(page, text) {
+  const [chooser] = await Promise.all([
+    page.waitForEvent('filechooser'),
+    press(page, 'Restore backup'),
+  ]);
+  await chooser.setFiles({
+    name: 'backup.json',
+    mimeType: 'application/octet-stream',
+    buffer: Buffer.from(text),
+  });
+}
 
-// Given three readouts, one of them without facts, when I download CSV, then it has one row per fact and one for the readout without facts, and opens in Excel with the columns in the listed order.
-test.fixme('AC-70: to write', async () => {});
+test('AC-68: a ready readout is copied as Markdown with both meanings', async ({
+  page,
+}) => {
+  await allowCopy(page);
+  await around(page);
+  await start(page, PROBLEM, GOOD);
+  await expect(
+    page.getByText('For your own notes. Holds both versions and your reasons.'),
+  ).toBeVisible();
+  expect(await copied(page, 'Copy as Markdown')).toBe(`## Returns pilot
 
-// Given text containing a comma and a double quote, when I download CSV, then that cell is intact when opened in Excel.
-test.fixme('AC-71: to write', async () => {});
+- **As of:** 14 May 2027
+- **Bottom line:** Returns work in three stores
+- **Needed from the sponsor:** A decision
+- **What exactly:** Choose three or five stores
+- **By when:** 20 May
 
-// Given existing readouts, when I restore a backup, then I am asked to confirm before anything is replaced, and cancelling changes nothing.
-test.fixme('AC-72: to write', async () => {});
+1. **Labels fail.** Kind: Problem. Who gets it: Both. For the sponsor: Refunds are late. For the team: Test the update.
+2. **Refunds are fast.** Kind: Going well. Who gets it: Both. For the sponsor: Fewer calls. For the team: Keep the steps.
+`);
+});
 
-// Given a file that is not a valid backup, when I try to restore it, then nothing changes and a message says the file could not be read.
-test.fixme('AC-73: to write', async () => {});
+test('AC-69: an unfinished copy has the hidden parts, and no empty ones', async ({
+  page,
+}) => {
+  await allowCopy(page);
+  await start(page, ['A', 'Going well', 'Both', 'hidden one', 'seen']);
+  await need(page).selectOption('A decision');
+  await field(page, WHAT).fill('hidden two');
+  await noProblem(page).fill('hidden three');
+  await need(page).selectOption('Nothing right now');
+  await pick(page, WHO, 1).selectOption('Team only');
+  await pick(page, KIND, 1).selectOption('Problem');
+  await expect(noProblem(page)).toHaveCount(0);
+  expect(await copied(page, 'Copy as Markdown')).toBe(`## Untitled readout
+
+- **Needed from the sponsor:** Nothing right now
+- **What exactly:** hidden two
+- **Why there is no problem:** hidden three
+
+1. **A.** Kind: Problem. Who gets it: Team only. For the sponsor: hidden one. For the team: seen.
+`);
+});
+
+test('AC-70: the CSV has a row for each fact of every readout', async ({
+  page,
+}) => {
+  await start(page, PROBLEM);
+  await newReadout(page);
+  await around(page);
+  await start(page, PROBLEM, GOOD);
+  await newReadout(page);
+  const { name, text } = await download(page, 'Download CSV');
+  expect(name).toBe('readouts.csv');
+  const [heads, ...all] = text.split('\r\n');
+  expect(heads).toBe(
+    '\uFEFFreadout,fact,kind,who gets it,for the sponsor,for the team,as of,bottom line,needed from the sponsor,what exactly,by when,why there is no problem,why only one hears about a problem,missing,readout number',
+  );
+  const rest =
+    "'14 May 2027,Returns work in three stores,A decision,Choose three or five stores,'20 May,,,,2";
+  expect(all).toEqual([
+    'Untitled readout,,,,,,,,,,,,,Name the readout,1',
+    `Returns pilot,Labels fail,Problem,Both,Refunds are late,Test the update,${rest}`,
+    `Returns pilot,Refunds are fast,Going well,Both,Fewer calls,Keep the steps,${rest}`,
+    'Untitled readout,Labels fail,Problem,Both,Refunds are late,Test the update,,,,,,,,Name the readout,3',
+    '',
+  ]);
+});
+
+test('AC-71: awkward text stays in its own cell of the CSV', async ({
+  page,
+}) => {
+  await start(page, ['a, "b"', '', '', '=1+1']);
+  const { text } = await download(page, 'Download CSV');
+  expect(text).toContain(`,"a, ""b""",,Both,'=1+1,`);
+});
+
+test('AC-72: a restore asks first, and cancelling changes nothing', async ({
+  page,
+}) => {
+  await rename(page, 'In the backup');
+  await start(page, PROBLEM);
+  const before = await facts(page);
+  await showList(page);
+  const backup = await download(page, 'Download backup');
+  expect(backup.name).toMatch(/^readouts-backup-\d{4}-\d\d-\d\d\.json$/);
+  await items(page).click();
+  await rename(page, 'Changed');
+  await newReadout(page);
+  await rename(page, 'Newer');
+  await showList(page);
+  await restoreFile(page, backup.text);
+  await expect(alert(page)).toHaveText(
+    'Replace your 2 readouts with the one in this backup?',
+  );
+  await press(page, 'Cancel');
+  await expect(alert(page)).toHaveCount(0);
+  expect(await titles(page)).toEqual(['Newer', 'Changed']);
+
+  await restoreFile(page, backup.text);
+  await press(page, 'Replace my readouts');
+  await expect(status(page)).toContainText('Backup restored.');
+  await expect.poll(() => titles(page)).toEqual(['In the backup']);
+  await expectSaved(page, 'In the backup');
+  await page.reload();
+  if (isPhone(page)) await items(page).click();
+  await expect(cell(page, FACT, 1)).toBeVisible();
+  expect(await facts(page)).toEqual(before);
+});
+
+test('a backup is restored at once from the first screen', async ({ page }) => {
+  await rename(page, 'Moved');
+  await showList(page);
+  const { text } = await download(page, 'Download backup');
+  await items(page).click();
+  await press(page, 'Delete readout');
+  await restoreFile(page, text);
+  await expect(items(page)).toContainText('Moved');
+  await expect(page.getByRole('main')).toBeFocused();
+  await expect(alert(page)).toHaveCount(0);
+  await expect(undo(page)).toHaveCount(0);
+});
+
+test('AC-73: a file that is not a backup changes nothing', async ({ page }) => {
+  await rename(page, 'Mine');
+  await showList(page);
+  const other = await readFile('src/tools/stakeholder-map/sample.json', 'utf8');
+  for (const text of ['not a backup', '{"readouts":[{"id":1}]}', other]) {
+    await restoreFile(page, text);
+    await expect(alert(page)).toHaveText(
+      'That file could not be read as a backup. Nothing has changed.',
+    );
+    expect(await titles(page)).toEqual(['Mine']);
+    await press(page, 'Close');
+    await expect(alert(page)).toHaveCount(0);
+  }
+});
 
 // Given a CSV downloaded from this tool, when I import it into an empty tool, then every readout matches the original, including hidden parts, both reasons, commas, quotes, text that starts with "=", and two facts with the same words.
 test.fixme('AC-74: to write', async () => {});

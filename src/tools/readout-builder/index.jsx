@@ -3,6 +3,7 @@ import Button from '../../components/Button.jsx';
 import Callout from '../../components/Callout.jsx';
 import CountBar from '../../components/CountBar.jsx';
 import EmptyState from '../../components/EmptyState.jsx';
+import FileButton from '../../components/FileButton.jsx';
 import ItemList from '../../components/ItemList.jsx';
 import Notice from '../../components/Notice.jsx';
 import Panel from '../../components/Panel.jsx';
@@ -10,10 +11,18 @@ import SaveNotice from '../../components/SaveNotice.jsx';
 import TitleField from '../../components/TitleField.jsx';
 import Toast from '../../components/Toast.jsx';
 import Workspace from '../../components/Workspace.jsx';
-import { copyText } from '../../lib/export.js';
+import { copyText, downloadFile, toCsv } from '../../lib/export.js';
 import { newId } from '../../lib/ids.js';
 import { useEditorScreen } from '../../lib/useEditorScreen.js';
 import { useSavedWork } from '../../lib/useSavedWork.js';
+import {
+  backupName,
+  csvRows,
+  readBackup,
+  restoreQuestion,
+  toBackup,
+  toMarkdown,
+} from './exports.js';
 import FactList from './FactList.jsx';
 import styles from './index.module.css';
 import {
@@ -23,6 +32,7 @@ import {
   copyReadout,
   countLabels,
   createReadout,
+  CSV_COLUMNS,
   deleteFacts,
   deleteReadout,
   EMPTY,
@@ -78,7 +88,7 @@ export default function ReadoutBuilder() {
     setUndoable(keepOthers);
     setDone(keepOthers);
   }, []);
-  // A copy that failed: { id, message }.
+  // An export that failed, or a backup to ask about: { id, message, backup }.
   const [ask, setAsk] = useState(null);
   // What is in the boxes for adding several facts, by readout. A box without text
   // here is closed.
@@ -245,6 +255,37 @@ export default function ReadoutBuilder() {
     setDone({ id: newId(), message });
   }
 
+  function handleDownload(name, content, type) {
+    const { status } = downloadFile(name, content, type);
+    if (status !== 'ok') return sayFailed('The download could not be started.');
+    setAsk(null);
+  }
+
+  function handleBackupFile({ status, text }) {
+    const backup = status === 'ok' ? readBackup(text) : null;
+    if (!backup) {
+      return sayFailed(
+        'That file could not be read as a backup. Nothing has changed.',
+      );
+    }
+    if (data.readouts.length === 0) {
+      // The pressed button is about to go.
+      document.querySelector('main').focus({ preventScroll: true });
+      return restore(backup);
+    }
+    setAsk({ id: newId(), backup });
+  }
+
+  function restore(backup) {
+    work.update(() => backup);
+    clearFocusTargets();
+    closeEditor();
+    setAsk(null);
+    // This is about work that has been replaced.
+    setUndoable(null);
+    setDone({ id: newId(), message: 'Backup restored.' });
+  }
+
   const toast = (
     <Toast
       ref={toastRef}
@@ -270,7 +311,24 @@ export default function ReadoutBuilder() {
           work={{ ...work, loadSaved: handleLoadSaved }}
         />
       )}
-      {ask && (
+      {ask?.backup && (
+        <Notice
+          key={ask.id}
+          takeFocus
+          message={restoreQuestion(
+            data.readouts.length,
+            ask.backup.readouts.length,
+          )}
+        >
+          <Button variant="white" onClick={() => restore(ask.backup)}>
+            Replace my readouts
+          </Button>
+          <Button variant="white" onClick={() => setAsk(null)}>
+            Cancel
+          </Button>
+        </Notice>
+      )}
+      {ask && !ask.backup && (
         <Notice key={ask.id} takeFocus message={ask.message}>
           <Button variant="white" onClick={() => setAsk(null)}>
             Close
@@ -278,6 +336,12 @@ export default function ReadoutBuilder() {
         </Notice>
       )}
     </>
+  );
+
+  const restoreButton = (
+    <FileButton accept=".json,application/json" onRead={handleBackupFile}>
+      Restore backup
+    </FileButton>
   );
 
   if (!readout) {
@@ -292,6 +356,7 @@ export default function ReadoutBuilder() {
               text="A readout is a short update on your work. List the facts once, and get one version for your sponsor, who pays for the work or can stop it, and one for the team that does it."
             >
               <Button onClick={handleNew}>Start your first readout</Button>
+              {restoreButton}
             </EmptyState>
           }
         />
@@ -327,6 +392,23 @@ export default function ReadoutBuilder() {
             selectedId={readout.id}
             onSelect={handleSelect}
             onNew={handleNew}
+            footer={
+              <div className={styles.actions}>
+                <Button
+                  variant="quiet"
+                  onClick={() =>
+                    handleDownload(
+                      backupName(new Date()),
+                      toBackup(data),
+                      'application/json',
+                    )
+                  }
+                >
+                  Download backup
+                </Button>
+                {restoreButton}
+              </div>
+            }
           />
         }
         editor={
@@ -345,6 +427,33 @@ export default function ReadoutBuilder() {
                         editReadout((item) => renameReadout(item, title))
                       }
                     />
+                  </div>
+                  <div className={styles.exports}>
+                    <div className={styles.actions}>
+                      <Button
+                        variant="quiet"
+                        onClick={() =>
+                          handleCopy(toMarkdown(readout), 'readout')
+                        }
+                      >
+                        Copy as Markdown
+                      </Button>
+                      <Button
+                        variant="quiet"
+                        onClick={() =>
+                          handleDownload(
+                            'readouts.csv',
+                            toCsv(CSV_COLUMNS, csvRows(data)),
+                            'text/csv;charset=utf-8',
+                          )
+                        }
+                      >
+                        Download CSV
+                      </Button>
+                    </div>
+                    <p className={styles.hint}>
+                      For your own notes. Holds both versions and your reasons.
+                    </p>
                   </div>
                 </div>
                 {next && (

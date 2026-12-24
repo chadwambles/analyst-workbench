@@ -441,6 +441,17 @@ export const isSameWork = (a, b) =>
 export const NO_WORDS = '(no words yet)';
 export const isNoWords = (text) => text.trim().toLowerCase() === NO_WORDS;
 
+// Excel could change anything that is typed, such as a date. These columns hold
+// the tool's own words.
+const IS_TYPED = {
+  fact: (text) => text !== NO_WORDS,
+  kind: false,
+  'who gets it': false,
+  'needed from the sponsor': false,
+  missing: false,
+  'readout number': false,
+};
+
 export const CSV_COLUMNS = [
   'readout',
   'fact',
@@ -457,4 +468,4 @@ export const CSV_COLUMNS = [
   'why only one hears about a problem',
   'missing',
   'readout number',
-].map((key) => ({ key, label: key }));
+].map((key) => ({ key, label: key, isReference: IS_TYPED[key] ?? true }));
