@@ -604,68 +604,306 @@ test('AC-38, AC-39: the counts, and one gap for each fact', async ({
   await expect(counts(page).last()).toHaveText('4 gaps');
 });
 
-// Given a version, when I copy it and count the words, then the number is the one in the bottom bar.
-test.fixme('AC-40: to write', async () => {});
+const version = (page, reader) =>
+  page.getByRole('region', { name: `For the ${reader}`, exact: true });
+// The points of a version, under their headings, as [heading, ...points].
+const points = (page, reader) =>
+  version(page, reader).evaluate((box) =>
+    [...box.querySelectorAll('h4')].map((heading) => [
+      heading.textContent,
+      ...[...heading.parentElement.querySelectorAll('li')].map(
+        (point) => point.textContent,
+      ),
+    ]),
+  );
 
-// Given a Ready readout, then both versions show the same title, date and bottom line.
-test.fixme('AC-41: to write', async () => {});
+async function copied(page, name, message = 'Copied.') {
+  await page.evaluate(() => navigator.clipboard.writeText(''));
+  await press(page, name);
+  await expect(status(page)).toContainText(message);
+  const text = await page.evaluate(() => navigator.clipboard.readText());
+  return text.replaceAll('\r\n', '\n');
+}
+const copyFor = (page, reader) =>
+  copied(page, `Copy for the ${reader}`, `Copied for the ${reader}.`);
+const allowCopy = (page) =>
+  page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
 
-// Given a fact for both, then the sponsor's version says what it means first and then the fact, and the team's version says the fact first and then what it means for them.
-test.fixme('AC-42: to write', async () => {});
+test('AC-40, AC-55: both versions are copied as plain text, and counted', async ({
+  page,
+}) => {
+  await allowCopy(page);
+  await around(page);
+  await start(page, PROBLEM, GOOD);
+  const forSponsor = await copyFor(page, 'sponsor');
+  const forTeam = await copyFor(page, 'team');
+  expect(forSponsor).toBe(`Returns pilot
+As of 14 May 2027
 
-// Given a fact for the team only, then the sponsor's version has neither the fact nor its meanings. Given one for the sponsor only, then the same goes for the team's version.
-test.fixme('AC-43: to write', async () => {});
+Bottom line: Returns work in three stores.
 
-// Given both reasons are filled in, then neither version shows them.
-test.fixme('AC-44: to write', async () => {});
+Decision needed by 20 May: Choose three or five stores.
 
-// Given facts of all three kinds, with a problem last in the table, then both versions start with "Problems", then "Going well", then "Worth knowing".
-test.fixme('AC-45: to write', async () => {});
+Problems
+- Refunds are late. Labels fail.
 
-// Given no fact that is going well, then that heading is left out.
-test.fixme('AC-46: to write', async () => {});
+Going well
+- Fewer calls. Refunds are fast.`);
+  expect(forTeam).toBe(`Returns pilot
+As of 14 May 2027
 
-// Given a decision with a date, then the sponsor's version asks for it above the facts, and the team's version says under the facts that it was asked for.
-test.fixme('AC-47: to write', async () => {});
+Bottom line: Returns work in three stores.
 
-// Given "Nothing right now", then the sponsor's version says so and the team's version says nothing about it, also when a decision was typed before.
-test.fixme('AC-48: to write', async () => {});
+Problems
+- Labels fail. Test the update.
 
-// Given help with a date, then the sponsor's version says "Help needed by" and the team's says that help was asked for.
-test.fixme('AC-49: to write', async () => {});
+Going well
+- Refunds are fast. Keep the steps.
 
-// Given a decision without a date, then neither version says "by". Given one without its words, then the copied texts have no line for it.
-test.fixme('AC-50: to write', async () => {});
+We asked the sponsor for a decision by 20 May: Choose three or five stores.`);
+  const words = (text) =>
+    text.split(/\s+/).filter((word) => word !== '-').length;
+  await expect(counts(page).nth(2)).toHaveText(
+    `${words(forSponsor)} words for the sponsor`,
+  );
+  await expect(counts(page).nth(3)).toHaveText(
+    `${words(forTeam)} words for the team`,
+  );
+});
 
-// Given "By 20 May." as the date, then both versions say "by 20 May:".
-test.fixme('AC-51: to write', async () => {});
+test('AC-41, AC-42, AC-54: both versions tell the same, each in its own order', async ({
+  page,
+}) => {
+  await around(page);
+  await start(page, PROBLEM);
+  for (const reader of ['sponsor', 'team']) {
+    for (const words of [
+      'Returns pilot',
+      'As of 14 May 2027',
+      'Bottom line: Returns work in three stores.',
+    ]) {
+      await expect(version(page, reader)).toContainText(words);
+    }
+  }
+  expect(await points(page, 'sponsor')).toEqual([
+    ['Problems', 'Refunds are late. Labels fail.'],
+  ]);
+  expect(await points(page, 'team')).toEqual([
+    ['Problems', 'Labels fail. Test the update.'],
+  ]);
+  await cell(page, FACT, 1).fill('No label works');
+  await expect(version(page, 'sponsor')).toContainText('No label works.');
+  await expect(version(page, 'team')).toContainText('No label works.');
+});
 
-// Given a fact that ends with a period, one that ends with a question mark and one without either, then each ends with one mark.
-test.fixme('AC-52: to write', async () => {});
+test('AC-43, AC-44, AC-56: nobody sees or copies what is only for the other', async ({
+  page,
+}) => {
+  await allowCopy(page);
+  await around(page);
+  await start(
+    page,
+    ['S fact', 'Problem', 'Sponsor', 'S meaning', 'hidden from S'],
+    ['T fact', 'Problem', 'Team', 'hidden from T', 'T meaning'],
+    ['Shared', 'Going well', 'Both', 'for S', 'for T'],
+  );
+  await oneSided(page).fill('Secret one');
+  // Then another reason is asked for, and the first stays saved.
+  await pick(page, KIND, 1).selectOption('Going well');
+  await pick(page, KIND, 2).selectOption('Going well');
+  await noProblem(page).fill('Secret two');
+  await pick(page, KIND, 1).selectOption('Problem');
+  await expect(oneSided(page)).toHaveValue('Secret one');
+  const seen = {
+    sponsor: /T fact|T meaning|for T|hidden|Secret/,
+    team: /S fact|S meaning|for S|hidden|Secret/,
+  };
+  for (const [reader, others] of Object.entries(seen)) {
+    await expect(version(page, reader)).toContainText('Shared');
+    await expect(version(page, reader)).not.toContainText(others);
+    const text = await copyFor(page, reader);
+    expect(text).toContain('Shared');
+    expect(text).not.toMatch(others);
+  }
+});
 
-// Given a fact without a kind or a meaning, then it is under "No kind yet", and what is missing says "Not given yet".
-test.fixme('AC-53: to write', async () => {});
+test('AC-45, AC-46, AC-53: problems first, no empty heading, and what is missing says so', async ({
+  page,
+}) => {
+  await start(
+    page,
+    ['K', 'Worth knowing', 'Both', 's', 't'],
+    ['No kind'],
+    ['P', 'Problem', 'Both', 's', 't'],
+  );
+  for (const [reader, order] of [
+    ['sponsor', ['s. P.', 's. K.']],
+    ['team', ['P. t.', 'K. t.']],
+  ]) {
+    const all = await points(page, reader);
+    expect(all.slice(0, 2)).toEqual([
+      ['Problems', order[0]],
+      ['Worth knowing', order[1]],
+    ]);
+    expect(all[2][0]).toBe('No kind yet');
+    expect(all[2][1]).toContain('What it means for you: Not given yet');
+    await expect(version(page, reader)).toContainText('As of: Not given yet');
+    await expect(version(page, reader)).toContainText(
+      'Bottom line: Not given yet',
+    );
+  }
+  await cell(page, FACT, 1).fill('');
+  await expect(version(page, 'team')).toContainText('Fact: Not given yet');
+  await expect(version(page, 'sponsor')).toContainText(
+    'What is needed from you: Not given yet',
+  );
+  await expect(version(page, 'team')).not.toContainText('needed');
+  await pick(page, KIND, 2).selectOption('Going well');
+  await expect
+    .poll(async () => (await points(page, 'team')).map(([words]) => words))
+    .toEqual(['Problems', 'Going well', 'Worth knowing']);
+});
 
-// Given both versions, when I change a fact, then both follow without another click.
-test.fixme('AC-54: to write', async () => {});
+// The words of a version, and how far down two of them are.
+const isAbove = async (page, reader, first, second) => {
+  const text = await version(page, reader).innerText();
+  expect(text).toContain(first);
+  expect(text).toContain(second);
+  return text.indexOf(first) < text.indexOf(second);
+};
 
-// Given a readout, when I choose "Copy for the sponsor", then the clipboard holds the sponsor's version as plain text without Markdown marks, and a confirmation appears. The same goes for the team.
-test.fixme('AC-55: to write', async () => {});
+test('AC-47, AC-48, AC-49, AC-51: what is needed is on top for the sponsor and last for the team', async ({
+  page,
+}) => {
+  await around(page);
+  await start(page, PROBLEM);
+  const decision = 'Decision needed by 20 May: Choose three or five stores.';
+  const asked =
+    'We asked the sponsor for a decision by 20 May: Choose three or five stores.';
+  expect(await isAbove(page, 'sponsor', decision, 'Problems')).toBe(true);
+  expect(await isAbove(page, 'team', 'Problems', asked)).toBe(true);
+  await field(page, BY).fill('By 20 May.');
+  await expect(version(page, 'sponsor')).toContainText(decision);
+  await expect(version(page, 'team')).toContainText(asked);
+  await need(page).selectOption('Help with something');
+  await expect(version(page, 'sponsor')).toContainText(
+    'Help needed by 20 May: Choose three or five stores.',
+  );
+  await expect(version(page, 'team')).toContainText(
+    'We asked the sponsor for help by 20 May: Choose three or five stores.',
+  );
+  await need(page).selectOption('Nothing right now');
+  await expect(version(page, 'sponsor')).toContainText(
+    'Nothing needed from you right now.',
+  );
+  await expect(version(page, 'team')).not.toContainText('asked');
+  await expect(version(page, 'sponsor')).not.toContainText('Choose three');
+});
 
-// Given a readout with team-only facts, meanings for the team and both reasons, when I copy for the sponsor, then none of them is in the text. The same goes the other way around.
-test.fixme('AC-56: to write', async () => {});
+test('AC-50: a decision without a date, and one without words', async ({
+  page,
+}) => {
+  await allowCopy(page);
+  await around(page);
+  await start(page, PROBLEM);
+  await field(page, BY).fill('');
+  expect(await copyFor(page, 'sponsor')).toContain(
+    'Decision needed: Choose three or five stores.',
+  );
+  expect(await copyFor(page, 'team')).toContain(
+    'We asked the sponsor for a decision: Choose three or five stores.',
+  );
+  await field(page, WHAT).fill('');
+  await expect(version(page, 'sponsor')).toContainText(
+    'Decision needed: Not given yet',
+  );
+  expect(await copyFor(page, 'sponsor')).not.toContain('needed');
+  expect(await copyFor(page, 'team')).not.toContain('asked');
+});
 
-// Given an unfinished readout, when I copy a version, then what is missing is left out with its label, and "Not given yet" and "No kind yet" are nowhere in the text.
-test.fixme('AC-57: to write', async () => {});
+test('AC-52: every sentence ends with one mark', async ({ page }) => {
+  await start(
+    page,
+    ['It works.', 'Problem', 'Both', 'Really?', 'Go on'],
+    ['No end', 'Problem', 'Both', 'Wait!', 'Stop.'],
+  );
+  expect(await points(page, 'sponsor')).toEqual([
+    ['Problems', 'Really? It works.', 'Wait! No end.'],
+  ]);
+  expect(await points(page, 'team')).toEqual([
+    ['Problems', 'It works. Go on.', 'No end. Stop.'],
+  ]);
+});
 
-// Given an untitled readout with one good fact without a kind and one meaning without a fact, when I copy a version, then it has no title and not that meaning, and the good fact is under "Other facts".
-test.fixme('AC-58: to write', async () => {});
+test("AC-57, AC-58: an unfinished copy has none of the tool's own words", async ({
+  page,
+}) => {
+  await allowCopy(page);
+  await start(
+    page,
+    ['Good fact'],
+    ['(no words yet)', 'Problem', 'Both', 'Meaning alone'],
+  );
+  await expect(version(page, 'sponsor')).toContainText('Untitled readout');
+  expect(await copyFor(page, 'sponsor')).toBe('Other facts\n- Good fact.');
+  expect(await copyFor(page, 'team')).toBe('Other facts\n- Good fact.');
+});
 
-// Given a version without a fact that has words, then its copy button is not available and a line says why.
-test.fixme('AC-59: to write', async () => {});
+test('AC-59: a version without a fact with words cannot be copied', async ({
+  page,
+}) => {
+  const copyButton = (reader) =>
+    page.getByRole('button', { name: `Copy for the ${reader}` });
+  const why = (reader) =>
+    page.getByText(`Add a fact that the ${reader} gets first.`);
+  await expect(copyButton('sponsor')).toBeDisabled();
+  await expect(copyButton('team')).toBeDisabled();
+  await expect(why('sponsor')).toBeVisible();
+  await expect(why('team')).toBeVisible();
+  await start(page, ['A', 'Problem', 'Team']);
+  await expect(copyButton('team')).toBeEnabled();
+  await expect(why('team')).toHaveCount(0);
+  await expect(copyButton('sponsor')).toBeDisabled();
+  await cell(page, FACT, 1).fill(' ');
+  await expect(copyButton('team')).toBeDisabled();
+});
 
-// Given a fact of 240 characters without a space, then all of it is inside both versions.
-test.fixme('AC-60: to write', async () => {});
+test('AC-60: a long word stays inside both versions', async ({ page }) => {
+  await start(page, ['x'.repeat(240), 'Problem', 'Both', 's', 't']);
+  for (const reader of ['sponsor', 'team']) {
+    const sizes = await version(page, reader).evaluate((box) => [
+      box.scrollWidth,
+      box.clientWidth,
+      document.documentElement.scrollWidth,
+      window.innerWidth,
+    ]);
+    expect(sizes[0]).toBeLessThanOrEqual(sizes[1]);
+    expect(sizes[2]).toBeLessThanOrEqual(sizes[3]);
+    await expect(version(page, reader)).toContainText('x'.repeat(240));
+  }
+});
+
+test('a blocked copy says so, and what is on screen stays', async ({
+  page,
+}) => {
+  await start(page, PROBLEM);
+  await page.evaluate(() => {
+    navigator.clipboard.writeText = () => Promise.resolve();
+  });
+  await press(page, 'Copy for the team');
+  await expect(status(page)).toContainText('Copied for the team.');
+  await page.evaluate(() => {
+    navigator.clipboard.writeText = () => Promise.reject(new Error('no'));
+  });
+  await press(page, 'Copy for the team');
+  await expect(alert(page)).toHaveText(
+    'The version for the team could not be copied. Your browser blocked it.',
+  );
+  await expect(status(page)).not.toContainText('Copied');
+  await press(page, 'Close');
+  await expect(alert(page)).toHaveCount(0);
+  expect(await facts(page)).toEqual([PROBLEM]);
+});
 
 // Given I have filled in a readout, when I refresh the page after one second, then everything is still there and the same readout is open.
 test.fixme('AC-61: to write', async () => {});

@@ -28,7 +28,7 @@ const OTHER = 'Other facts';
 // "by 20 May", from "20 May", "By 20 May" or "20 May.".
 function deadline(text) {
   const words = oneLine(text)
-    .replace(/^by\s+/i, '')
+    .replace(/^by(\s+|$)/i, '')
     .replace(/\s*\.$/, '');
   return words ? ` by ${words}` : '';
 }

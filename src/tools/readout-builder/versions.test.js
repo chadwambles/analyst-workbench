@@ -55,6 +55,11 @@ describe('what is needed', () => {
       'We asked the sponsor for a decision: Choose.',
     ],
     [
+      { needWhat: 'Choose', needBy: 'By ' },
+      'Decision needed: Choose.',
+      'We asked the sponsor for a decision: Choose.',
+    ],
+    [
       { needWhat: 'Choose', needBy: 'By 20 May.' },
       'Decision needed by 20 May: Choose.',
       'We asked the sponsor for a decision by 20 May: Choose.',

@@ -4,10 +4,12 @@ import Callout from '../../components/Callout.jsx';
 import CountBar from '../../components/CountBar.jsx';
 import EmptyState from '../../components/EmptyState.jsx';
 import ItemList from '../../components/ItemList.jsx';
+import Notice from '../../components/Notice.jsx';
 import Panel from '../../components/Panel.jsx';
 import TitleField from '../../components/TitleField.jsx';
 import Toast from '../../components/Toast.jsx';
 import Workspace from '../../components/Workspace.jsx';
+import { copyText } from '../../lib/export.js';
 import { newId } from '../../lib/ids.js';
 import { useEditorScreen } from '../../lib/useEditorScreen.js';
 import { useSavedWork } from '../../lib/useSavedWork.js';
@@ -37,6 +39,7 @@ import {
 import NeedFields from './NeedFields.jsx';
 import { addSeveral } from './paste.js';
 import ReasonFields from './ReasonFields.jsx';
+import Versions from './Versions.jsx';
 
 const TOOL_ID = 'readout-builder';
 const TOOL_NAME = 'Readout builder';
@@ -60,10 +63,15 @@ export default function ReadoutBuilder() {
   const [undoable, setUndoable] = useState(null);
   const toastRef = useRef(null);
   const editorRef = useRef(null);
+  // What just happened, with nothing to undo: { id, message }.
+  const [done, setDone] = useState(null);
   const closeToast = useCallback((id) => {
     const keepOthers = (toast) => (toast?.id === id ? null : toast);
     setUndoable(keepOthers);
+    setDone(keepOthers);
   }, []);
+  // A copy that failed: { id, message }.
+  const [ask, setAsk] = useState(null);
   // What is in the boxes for adding several facts, by readout. A box without text
   // here is closed.
   const [pasted, setPasted] = useState({});
@@ -158,10 +166,27 @@ export default function ReadoutBuilder() {
     openEditor();
   }
 
+  const sayFailed = (message) => setAsk({ id: newId(), message });
+
+  // what: in a sentence, such as "readout". message: what to say when it worked.
+  async function handleCopy(text, what, message = 'Copied.') {
+    const { status } = await copyText(text);
+    if (status !== 'ok') {
+      // The last copy is not the one that was asked for now.
+      setDone(null);
+      return sayFailed(
+        `The ${what} could not be copied. Your browser blocked it.`,
+      );
+    }
+    setAsk(null);
+    setDone({ id: newId(), message });
+  }
+
   const toast = (
     <Toast
       ref={toastRef}
       toasts={[
+        done,
         canUndo && {
           id: undoable.id,
           message: undoable.message,
@@ -173,11 +198,24 @@ export default function ReadoutBuilder() {
     />
   );
 
+  const notice = ask && (
+    <>
+      {ask && (
+        <Notice key={ask.id} takeFocus message={ask.message}>
+          <Button variant="white" onClick={() => setAsk(null)}>
+            Close
+          </Button>
+        </Notice>
+      )}
+    </>
+  );
+
   if (!readout) {
     return (
       <>
         <Workspace
           title={TOOL_NAME}
+          notice={notice}
           editor={
             <EmptyState
               heading="Tell both the same story"
@@ -198,6 +236,7 @@ export default function ReadoutBuilder() {
     <>
       <Workspace
         title={TOOL_NAME}
+        notice={notice}
         itemsLabel="Your readouts"
         backLabel="Back to your readouts"
         editorOpen={editorOpen}
@@ -270,6 +309,16 @@ export default function ReadoutBuilder() {
                   readout={readout}
                   onChange={(part, value) =>
                     editReadout((item) => changePart(item, part, value))
+                  }
+                />
+                <Versions
+                  readout={readout}
+                  onCopy={(reader, text) =>
+                    handleCopy(
+                      text,
+                      `version for the ${reader}`,
+                      `Copied for the ${reader}.`,
+                    )
                   }
                 />
               </Fragment>

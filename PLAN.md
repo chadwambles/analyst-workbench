@@ -211,7 +211,7 @@ Spec: `specs/readout-builder.md`. Approved, with its open questions answered.
 | 11.3 ✅ | The readouts column and the facts | AC-1 to AC-15 pass |
 | 11.4 ✅ | What you need, the bottom line, the date and the reasons | AC-16 to AC-24 pass |
 | 11.5 ✅ | The callout and the counts on screen | AC-25 to AC-39 pass |
-| 11.6 | The two versions and their copy buttons. `DESIGN.md` learns how they look | AC-40 to AC-60 pass |
+| 11.6 ✅ | The two versions and their copy buttons. `DESIGN.md` learns how they look | AC-40 to AC-60 pass |
 | 11.7 | Saving, refresh, delete with Undo, duplicate | AC-61 to AC-67 pass |
 | 11.8 | Exports: Markdown, CSV, backup and restore | AC-68 to AC-73 pass. The CSV opens in Excel |
 | 11.9 | Import | AC-74 to AC-96 pass. A CSV saved by Excel comes back with nothing lost |
