@@ -122,6 +122,7 @@ export const updateFact = (readout, id, part, value) => ({
 // R3. place: the number the fact gets, counted from 1.
 export function moveFact(readout, id, place) {
   const fact = readout.facts.find((one) => one.id === id);
+  if (!fact) return readout;
   const others = readout.facts.filter((one) => one !== fact);
   return {
     ...readout,

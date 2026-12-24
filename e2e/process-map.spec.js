@@ -184,6 +184,20 @@ test('a typed place of two digits is one number', async ({ page }) => {
   expect((await names(page))[2]).toBe('Do 4');
 });
 
+test('Undo right after typing a place does no harm', async ({ page }) => {
+  await paste(page, 'Mine\nMine too');
+  await paste(page, 'One\nTwo');
+  await pick(page, 'Place', 4).focus();
+  await page.keyboard.press('1');
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect(table(page).locator('tbody tr')).toHaveCount(2);
+  await page.waitForTimeout(1500); // For the typed place to finish.
+  expect(await names(page)).toEqual(['Mine', 'Mine too']);
+  await page.reload();
+  await expect(table(page).locator('tbody tr')).toHaveCount(2);
+  expect(await names(page)).toEqual(['Mine', 'Mine too']);
+});
+
 test('AC-9: an arrow stays with its step when that step moves', async ({
   page,
 }) => {

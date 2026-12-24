@@ -1,16 +1,13 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import AddSeveral from '../../components/AddSeveral.jsx';
 import Button from '../../components/Button.jsx';
 import ChecksTable from '../../components/ChecksTable.jsx';
 import { useAfterPress } from '../../lib/useAfterPress.js';
+import { PLACE, useRowPlaces } from '../../lib/useRowPlaces.js';
 import { END, isFilled, isQuestion, NEXT } from './flow.js';
 import { isFull, LIMITS, STEP_LIMIT } from './logic.js';
 import { END_WORDS, NEXT_WORDS } from './places.js';
 import styles from './StepList.module.css';
-
-const PLACE = 'place';
-// After this long without another digit, a typed place is finished.
-const TYPING_PAUSE = 900;
 
 const shorten = (text) => (text.length > 60 ? `${text.slice(0, 60)}...` : text);
 const listed = ({ name }, index) =>
@@ -89,49 +86,7 @@ export default function StepList({
   const [opened, setOpened] = useState(false);
   const pasteButton = useRef(null);
 
-  // Moving a row can take the focus out of it.
-  const movedId = useRef(null);
-  useLayoutEffect(() => {
-    if (!movedId.current) return;
-    listRef.current
-      .querySelector(`[data-field-id="${movedId.current}-${PLACE}"]`)
-      ?.focus();
-    movedId.current = null;
-  }, [steps]);
-
-  // Moving a row makes the browser forget the digits typed so far, and 12 would
-  // become 1. So a typed place waits: { id, place }.
-  const [typed, setTyped] = useState(null);
-  const isTyping = useRef(false);
-
-  function finishTyping() {
-    isTyping.current = false;
-    if (!typed) return;
-    setTyped(null);
-    move(typed.id, typed.place);
-  }
-
-  // Without a new timer for every other change.
-  const finish = useRef(finishTyping);
-  useEffect(() => {
-    finish.current = finishTyping;
-  });
-  useEffect(() => {
-    if (!typed) return undefined;
-    const timer = setTimeout(() => finish.current(), TYPING_PAUSE);
-    return () => clearTimeout(timer);
-  }, [typed]);
-
-  function move(id, place, keepFocus = true) {
-    if (keepFocus) movedId.current = id;
-    onMove(id, Number(place));
-  }
-
-  function handleKeyDown({ target, key }) {
-    if (!target.dataset.fieldId?.endsWith(`-${PLACE}`)) return;
-    isTyping.current = /^\d$/.test(key);
-    if (key === 'Enter') finishTyping();
-  }
+  const places = useRowPlaces(steps, listRef, onMove);
 
   // Pressing it again goes back to the box, so what is in it stays.
   function openPaste() {
@@ -152,10 +107,8 @@ export default function StepList({
       ref={listRef}
       className={styles.list}
       aria-label="Steps"
-      onKeyDown={handleKeyDown}
-      onPointerDown={() => {
-        isTyping.current = false;
-      }}
+      onKeyDown={places.onKeyDown}
+      onPointerDown={places.onPointerDown}
       onFocus={({ target }) => {
         const id = target.dataset.fieldId?.match(/^(.*)-who$/)?.[1];
         if (id) onTypeWho({ id, who: target.value });
@@ -169,9 +122,7 @@ export default function StepList({
             onTypeWho((now) => (now?.id === id ? null : now));
           });
         }
-        if (!typed) return;
-        setTyped(null);
-        move(typed.id, typed.place, false);
+        places.onBlur();
       }}
     >
       <h2 className={styles.heading}>Steps</h2>
@@ -184,10 +135,7 @@ export default function StepList({
         wide="less"
         name="Steps"
         item="step"
-        checks={steps.map((step, index) => ({
-          ...step,
-          [PLACE]: typed?.id === step.id ? typed.place : `${index + 1}`,
-        }))}
+        checks={places.placed}
         columns={columnsFor(steps)}
         focusPart="name"
         newId={newId}
@@ -198,11 +146,7 @@ export default function StepList({
         onAdd={onAdd}
         onChange={(id, part, value) => {
           if (part !== PLACE) return onChange(id, part, value);
-          if (isTyping.current) setTyped({ id, place: value });
-          else {
-            setTyped(null);
-            move(id, value);
-          }
+          places.choose(id, value);
         }}
         onDelete={onDelete}
       >

@@ -1,52 +1,306 @@
-import { test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
 // Every criterion in specs/readout-builder.md. When you write one, change test.fixme to
 // test and put what it checks after the number.
 
-// Given no readouts, when I choose "Start your first readout", then a readout titled "Untitled readout" is created, selected and open in the editor.
-test.fixme('AC-1: to write', async () => {});
+const TOOL = '/tools/readout-builder';
+const isPhone = (page) => page.viewportSize().width < 700;
+const list = (page) => page.getByRole('list', { name: 'Your readouts' });
+const items = (page) => list(page).getByRole('button');
+const field = (page, name) => page.getByRole('textbox', { name, exact: true });
+const titleField = (page) => field(page, 'Readout title');
+const press = (page, name) =>
+  page.getByRole('button', { name, exact: true }).click();
 
-// Given two readouts, when I rename one, then only its title changes, in the list and in the editor.
-test.fixme('AC-2: to write', async () => {});
+// On a phone the editor covers the list.
+async function showList(page) {
+  if (isPhone(page)) await press(page, 'Back to your readouts');
+  await expect(list(page)).toBeVisible();
+}
 
-// Given a title of exactly 80 characters, when I type one more, then the extra character is not accepted.
-test.fixme('AC-3: to write', async () => {});
+async function newReadout(page) {
+  await showList(page);
+  await press(page, 'New readout');
+  await expect(titleField(page)).toHaveValue('Untitled readout');
+}
 
-// Given a renamed readout, when I clear its title, then it is "Untitled readout" again.
-test.fixme('AC-4: to write', async () => {});
+async function rename(page, title) {
+  await titleField(page).fill(title);
+  await titleField(page).press('Enter');
+}
 
-// Given a readout, when I choose "Add a fact", then an empty row is at the end, the cursor is in its text, its kind says "Choose" and it goes to both.
-test.fixme('AC-5: to write', async () => {});
+test.beforeEach(async ({ page }) => {
+  await page.goto(TOOL);
+  await press(page, 'Start your first readout');
+  await expect(titleField(page)).toBeVisible();
+});
 
-// Given three facts, when I give the third Place 1, then it is the first, and the cursor stays in its Place.
-test.fixme('AC-6: to write', async () => {});
+test('AC-1: the first readout is created, selected and open', async ({
+  page,
+}) => {
+  await expect(titleField(page)).toHaveValue('Untitled readout');
+  // On a phone focus lands on the editor, so its keyboard does not pop up.
+  await expect(
+    isPhone(page)
+      ? page.getByRole('region', { name: 'Editor' })
+      : titleField(page),
+  ).toBeFocused();
+  await showList(page);
+  await expect(items(page)).toHaveText(['Untitled readoutName the readout']);
+  await expect(items(page)).toHaveAttribute('aria-current', 'true');
+});
 
-// Given a fact with both meanings, when I change it to "Team only" and back to "Both", then both meanings are still there.
-test.fixme('AC-7: to write', async () => {});
+test('AC-2: renaming changes only that readout', async ({ page }) => {
+  await newReadout(page);
+  await rename(page, 'April status');
+  await expect(titleField(page)).toHaveValue('April status');
+  await showList(page);
+  await expect(items(page)).toHaveText([
+    'April statusNo facts yet',
+    'Untitled readoutName the readout',
+  ]);
+});
 
-// Given a fact that is "Team only" without a meaning for the sponsor, then that cell says "Not in this version".
-test.fixme('AC-8: to write', async () => {});
+test('AC-3: a title stops at 80 characters', async ({ page }) => {
+  await titleField(page).fill('x'.repeat(80));
+  await titleField(page).press('End');
+  await titleField(page).pressSequentially('y');
+  await expect(titleField(page)).toHaveValue('x'.repeat(80));
+});
 
-// Given rows copied from a spreadsheet with all five cells, when I paste them into "Add several at once", then each fact has all five.
-test.fixme('AC-9: to write', async () => {});
+test('AC-4: clearing the title brings the first one back', async ({ page }) => {
+  await rename(page, 'April');
+  await expect(titleField(page)).toHaveValue('April');
+  await rename(page, '');
+  await expect(titleField(page)).toHaveValue('Untitled readout');
+});
 
-// Given a line with three cells, when I paste it, then its two meanings are empty. Given a line with six, then nothing is added and the message says why.
-test.fixme('AC-10: to write', async () => {});
+const table = (page) => page.getByRole('table', { name: 'The facts' });
+const rows = (page) => table(page).locator('tbody tr');
+const cell = (page, label, row) => field(page, `${label}, fact ${row}`);
+const pick = (page, label, row) =>
+  page.getByRole('combobox', { name: `${label}, fact ${row}`, exact: true });
+const undo = (page) => page.getByRole('button', { name: 'Undo', exact: true });
+const status = (page) => page.getByRole('status');
+const alert = (page) => page.getByRole('alert');
+const FACT = 'Fact';
+const KIND = 'Kind';
+const WHO = 'Who gets it';
+const SPONSOR = 'What it means for the sponsor';
+const TEAM = 'What it means for the team';
 
-// Given three lines with only words, when I paste them, then there are three facts without a kind that go to both.
-test.fixme('AC-11: to write', async () => {});
+// Every fact, as the text of its fields without the place.
+const facts = (page) =>
+  rows(page).evaluateAll((all) =>
+    all.map((row) =>
+      [...row.querySelectorAll('textarea, select')]
+        .map((one) =>
+          one.tagName === 'SELECT' ? one.selectedOptions[0].text : one.value,
+        )
+        .slice(1),
+    ),
+  );
+const texts = async (page) => (await facts(page)).map(([text]) => text);
 
-// Given a paste where line 2 has the kind "Risk", when I add it, then nothing is added, the message names line 2 and the words it can be, and the paste is still in the box.
-test.fixme('AC-12: to write', async () => {});
+const addButton = (page) =>
+  page
+    .getByRole('region', { name: 'The facts' })
+    .getByRole('button', { name: 'Add a fact', exact: true });
 
-// Given a readout with 30 facts, then "Add a fact" is not available and a line says why. When I paste one more, then it is refused with the reason.
-test.fixme('AC-13: to write', async () => {});
+async function paste(page, text) {
+  await press(page, 'Add several at once');
+  const box = field(page, 'Paste facts, one on each line');
+  await expect(box).toBeFocused();
+  await box.fill(text);
+  await press(page, 'Add these facts');
+  return box;
+}
 
-// Given I have just pasted three facts, when I choose Undo, then all three are removed and nothing else changes.
-test.fixme('AC-14: to write', async () => {});
+const lines = (...all) => all.map((cells) => cells.join('\t')).join('\n');
 
-// Given I have just pasted three facts, when I change or move one, then Undo is no longer offered.
-test.fixme('AC-15: to write', async () => {});
+async function start(page, ...all) {
+  await paste(page, lines(...all));
+  await expect(rows(page)).toHaveCount(all.length);
+}
+
+const crowd = (count) =>
+  Array.from({ length: count }, (_, i) => `Fact ${i}`).join('\n');
+
+const PROBLEM = [
+  'Labels fail',
+  'Problem',
+  'Both',
+  'Refunds are late',
+  'Test the update',
+];
+const GOOD = [
+  'Refunds are fast',
+  'Going well',
+  'Both',
+  'Fewer calls',
+  'Keep the steps',
+];
+
+test('AC-5: a new fact is at the end, ready to type in, and goes to both', async ({
+  page,
+}) => {
+  await paste(page, 'First');
+  await addButton(page).click();
+  await expect(cell(page, FACT, 2)).toBeFocused();
+  expect(await facts(page)).toEqual([
+    ['First', 'Choose', 'Both', '', ''],
+    ['', 'Choose', 'Both', '', ''],
+  ]);
+  await expect(
+    page.getByText(
+      'Write what you can show, with a number if you have one. Put the most important fact first.',
+    ),
+  ).toBeVisible();
+  await expect(
+    page.getByText('Write a role, not a name. People forward readouts.'),
+  ).toBeVisible();
+  // A kind can be changed, and not emptied.
+  await pick(page, KIND, 2).selectOption('Problem');
+  await expect(pick(page, KIND, 2).locator('option')).toHaveText([
+    'Problem',
+    'Going well',
+    'Worth knowing',
+  ]);
+});
+
+test('AC-6: a fact moves to its new place, and keeps the focus', async ({
+  page,
+}) => {
+  await paste(page, 'A\nB\nC');
+  await pick(page, 'Place', 3).focus();
+  await pick(page, 'Place', 3).selectOption('1');
+  await expect(pick(page, 'Place', 1)).toBeFocused();
+  expect(await texts(page)).toEqual(['C', 'A', 'B']);
+  await expect(pick(page, 'Place', 1)).toHaveValue('1');
+});
+
+test('AC-7, AC-8: who gets a fact changes what is asked, and nothing typed is lost', async ({
+  page,
+}) => {
+  await start(page, PROBLEM, ['B']);
+  const prompt = 'Not in this version';
+  await pick(page, WHO, 1).selectOption('Team only');
+  await expect(cell(page, SPONSOR, 1)).toHaveValue('Refunds are late');
+  await pick(page, WHO, 1).selectOption('Both');
+  expect((await facts(page))[0]).toEqual(PROBLEM);
+  await expect(cell(page, SPONSOR, 2)).not.toHaveAttribute(
+    'placeholder',
+    prompt,
+  );
+  await pick(page, WHO, 2).selectOption('Team only');
+  await expect(cell(page, SPONSOR, 2)).toHaveAttribute('placeholder', prompt);
+  await expect(cell(page, TEAM, 2)).not.toHaveAttribute('placeholder', prompt);
+  await pick(page, WHO, 2).selectOption('Sponsor only');
+  await expect(cell(page, TEAM, 2)).toHaveAttribute('placeholder', prompt);
+});
+
+test('AC-9, AC-10, AC-11: pasted lines keep their cells, and a plain list works', async ({
+  page,
+}) => {
+  await paste(
+    page,
+    `${PROBLEM.join('\t')}\r\nB\tworth knowing\tteam\r\nJust words\r\n`,
+  );
+  expect(await facts(page)).toEqual([
+    PROBLEM,
+    ['B', 'Worth knowing', 'Team only', '', ''],
+    ['Just words', 'Choose', 'Both', '', ''],
+  ]);
+  await expect(
+    page.getByRole('button', { name: 'Add several at once' }),
+  ).toBeFocused();
+  await paste(page, 'One\nTwo\nThree');
+  expect((await facts(page)).slice(3)).toEqual(
+    ['One', 'Two', 'Three'].map((text) => [text, 'Choose', 'Both', '', '']),
+  );
+});
+
+test('AC-10, AC-12: one line that cannot be used adds nothing', async ({
+  page,
+}) => {
+  const text = 'A\nB\tRisk';
+  const box = await paste(page, text);
+  await expect(alert(page)).toHaveText(
+    'Line 2: "Risk" is not a kind. It can be "Problem", "Going well" or "Worth knowing". Nothing was added.',
+  );
+  await expect(box).toBeFocused();
+  await expect(box).toHaveValue(text);
+  await box.fill('A\t\t\t\t\tsix');
+  await press(page, 'Add these facts');
+  await expect(alert(page)).toHaveText(
+    'Line 1: There are more than 5 cells. Nothing was added.',
+  );
+  await expect(table(page)).toHaveCount(0);
+});
+
+test('AC-13: 30 facts are the most', async ({ page }) => {
+  await paste(page, crowd(30));
+  await expect(rows(page)).toHaveCount(30);
+  await expect(addButton(page)).toBeDisabled();
+  await expect(
+    page.getByText(
+      'A readout holds 30 facts at most. Split it into two readouts.',
+    ),
+  ).toBeVisible();
+  // So that the message with Undo is not over the box.
+  await cell(page, FACT, 1).fill('Fact zero');
+  const box = await paste(page, 'One more');
+  await expect(alert(page)).toHaveText(
+    'That would make 31 facts. The most is 30. Nothing was added.',
+  );
+  await expect(box).toHaveValue('One more');
+  await expect(rows(page)).toHaveCount(30);
+});
+
+test('AC-14: Undo takes back every fact that was pasted', async ({ page }) => {
+  await start(page, PROBLEM, GOOD);
+  const before = await facts(page);
+  await paste(page, 'One\nTwo\nThree');
+  await expect(status(page)).toContainText('Added 3 facts.');
+  await undo(page).click();
+  await expect(rows(page)).toHaveCount(2);
+  expect(await facts(page)).toEqual(before);
+});
+
+test('AC-15: Undo of a paste ends when one of its facts is used', async ({
+  page,
+}) => {
+  await paste(page, 'Mine\nMine too');
+  let count = 2;
+  for (const change of [
+    () => cell(page, TEAM, count).fill('Test it'),
+    () => pick(page, KIND, count).selectOption('Problem'),
+    () => pick(page, 'Place', count).selectOption('1'),
+  ]) {
+    await paste(page, 'One\nTwo\nThree');
+    count += 3;
+    await expect(rows(page)).toHaveCount(count);
+    // Changing one of the others leaves it.
+    await cell(page, FACT, 2).fill(`Changed ${count}`);
+    await expect(undo(page)).toBeVisible();
+    await change();
+    await expect(undo(page)).toHaveCount(0);
+  }
+});
+
+test('Undo right after typing a place does no harm', async ({ page }) => {
+  await paste(page, 'Mine\nMine too');
+  await paste(page, 'One\nTwo');
+  await pick(page, 'Place', 4).focus();
+  await page.keyboard.press('1');
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect(rows(page)).toHaveCount(2);
+  await page.waitForTimeout(1500); // For the typed place to finish.
+  expect(await texts(page)).toEqual(['Mine', 'Mine too']);
+  await page.reload();
+  await expect(rows(page)).toHaveCount(2);
+  expect(await texts(page)).toEqual(['Mine', 'Mine too']);
+});
 
 // Given a new readout, then what I need from the sponsor says "Choose", and I am not asked what exactly or by when.
 test.fixme('AC-16: to write', async () => {});

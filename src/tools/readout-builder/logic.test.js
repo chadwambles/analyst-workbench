@@ -258,6 +258,7 @@ describe('R3 and R8. The facts', () => {
     const readout = readoutOf({ facts: factsOf('A', 'B', 'C') });
     expect(texts(moveFact(readout, 'f3', 1))).toEqual(['C', 'A', 'B']);
     expect(texts(moveFact(readout, 'f1', 3))).toEqual(['B', 'C', 'A']);
+    expect(moveFact(readout, 'gone', 1)).toBe(readout);
   });
 
   test('a deleted one comes back in its place, once', () => {

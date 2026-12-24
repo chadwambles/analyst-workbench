@@ -65,7 +65,7 @@ test('the title changes from page to page and back', async ({ page }) => {
   await page.goBack();
   await expect(page).toHaveTitle(guide.title);
 
-  await page.goto('/tools/readout-builder');
+  await page.goto('/tools/no-such-tool');
   await expect(page).toHaveTitle(NOT_FOUND_TITLE);
   await page.getByRole('link', { name: 'Go to the home page' }).click();
   await expect(page).toHaveTitle(home.title);

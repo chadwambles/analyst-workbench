@@ -208,7 +208,7 @@ Spec: `specs/readout-builder.md`. Approved, with its open questions answered.
 |---|---|---|
 | 11.1 ✅ | Set up: the starter files from `/add-tool readout-builder` | All checks pass and the tool still says "Coming soon" |
 | 11.2 ✅ | `logic.js`: status R1, title R2, the reasons R4, the two versions R6, counts R10. Tests first | Every status, version and count in the spec has a passing test |
-| 11.3 | The readouts column and the facts | AC-1 to AC-15 pass |
+| 11.3 ✅ | The readouts column and the facts | AC-1 to AC-15 pass |
 | 11.4 | What you need, the bottom line, the date and the reasons | AC-16 to AC-24 pass |
 | 11.5 | The callout and the counts on screen | AC-25 to AC-39 pass |
 | 11.6 | The two versions and their copy buttons. `DESIGN.md` learns how they look | AC-40 to AC-60 pass |

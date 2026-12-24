@@ -65,7 +65,7 @@ test('the story writer link opens its page and is marked as current', async ({
 });
 
 test('a tool that is not ready has no page yet', async ({ page }) => {
-  await page.goto('/tools/readout-builder');
+  await page.goto('/tools/no-such-tool');
   await expect(
     page.getByRole('heading', { level: 1, name: 'Page not found' }),
   ).toBeVisible();

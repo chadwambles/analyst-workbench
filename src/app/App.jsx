@@ -90,6 +90,11 @@ const LayoutPage = import.meta.env.SHOW_TEST_PAGES
   ? lazy(() => import('./LayoutPage.jsx'))
   : null;
 
+// Until it is shown to visitors, this tool is only in previews.
+const ReadoutBuilder = import.meta.env.SHOW_TEST_PAGES
+  ? lazy(() => import('../tools/readout-builder/index.jsx'))
+  : null;
+
 function ToolPage({ tool }) {
   const Page = toolPages[tool.id];
   return <Page />;
@@ -158,6 +163,9 @@ export default function App() {
           <Route path="/tools/process-map/sample" element={<ProcessSample />} />
           <Route path="/tools/kpi-cards/guide" element={<KpiGuide />} />
           <Route path="/tools/kpi-cards/sample" element={<KpiSample />} />
+          {ReadoutBuilder && (
+            <Route path="/tools/readout-builder" element={<ReadoutBuilder />} />
+          )}
           {LayoutPage && <Route path="/layout" element={<LayoutPage />} />}
           <Route path="*" element={<NotFoundPage />} />
         </Route>
