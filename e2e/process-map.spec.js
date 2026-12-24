@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 
 // Every criterion in specs/process-map.md. When you write one, change test.fixme to
@@ -804,41 +805,272 @@ test('AC-53: a screen reader hears what the diagram is', async ({ page }) => {
   );
 });
 
-// Given I have typed steps, when I refresh the page after one second, then they are still there and the same map is open.
-test.fixme('AC-54: to write', async () => {});
+const SAVED = 'aw:process-map:v1';
+const savedText = (page) =>
+  page.evaluate((key) => localStorage.getItem(key), SAVED);
+const expectSaved = (page, text) =>
+  expect.poll(() => savedText(page)).toContain(text);
+const titles = (page) =>
+  items(page).locator('span:first-child').allTextContents();
 
-// Given I am still typing in "Who does it", when I refresh the page after one second, then what I typed is still there.
-test.fixme('AC-55: to write', async () => {});
+async function openMap(page, title) {
+  await showList(page);
+  await items(page).filter({ hasText: title }).click();
+  await expect(titleField(page)).toHaveValue(title);
+}
 
-// Given saving is blocked by the browser, when I make a change, then a message says the work could not be saved and what is on screen is not lost.
-test.fixme('AC-56: to write', async () => {});
+test('AC-54: a refresh keeps the work and the open map', async ({ page }) => {
+  await rename(page, 'Mine');
+  await start(page, ORDER, PACK);
+  await reason(page).fill('A machine does it');
+  const before = await steps(page);
+  await newMap(page);
+  await rename(page, 'Second');
+  await openMap(page, 'Mine');
+  await page.waitForTimeout(1000);
+  await page.reload();
+  await expect(titleField(page)).toHaveValue('Mine');
+  await expect(reason(page)).toHaveValue('A machine does it');
+  expect(await steps(page)).toEqual(before);
+  await showList(page);
+  expect(await titles(page)).toEqual(['Second', 'Mine']);
+  await expect(alert(page)).toHaveCount(0);
+});
 
-// Given a map, when I delete it and choose Undo within 8 seconds, then it returns in its original position with everything in it.
-test.fixme('AC-57: to write', async () => {});
+test('AC-55: leaving the page while typing loses nothing', async ({ page }) => {
+  await paste(page, 'Half typed');
+  await cell(page, 'Who does it', 1).fill('Sal');
+  await page.reload();
+  await expect(cell(page, 'Who does it', 1)).toHaveValue('Sal');
+});
 
-// Given a map with four steps and nothing missing, where a step goes to another by name, when I delete that other step, then what comes after the first is empty and the status is "Say what comes next".
-test.fixme('AC-58: to write', async () => {});
+test('AC-56: a failed save says so and keeps the work', async ({ page }) => {
+  await page.evaluate(() => {
+    const { setItem } = Storage.prototype;
+    window.repair = () => {
+      Storage.prototype.setItem = setItem;
+    };
+    Storage.prototype.setItem = () => {
+      throw new DOMException('Refused', 'SecurityError');
+    };
+  });
+  await paste(page, 'Kept on screen');
+  await expect(alert(page)).toContainText('Your work could not be saved.');
+  await expect(cell(page, 'Step', 1)).toHaveValue('Kept on screen');
+  await page.evaluate(() => window.repair());
+  await press(page, 'Try again');
+  await expect(alert(page)).toHaveCount(0);
+  await expectSaved(page, 'Kept on screen');
+});
 
-// Given a question whose "If no" goes to a step by name, when I delete that step, then the "If no" is empty and the status is "Finish the questions". When I choose Undo, then it goes there again.
-test.fixme('AC-59: to write', async () => {});
+test('AC-57: a deleted map comes back in its place', async ({ page }) => {
+  await rename(page, 'Bottom');
+  await newMap(page);
+  await rename(page, 'Middle');
+  await paste(page, lines(ORDER, ASK, PACK));
+  const before = await steps(page);
+  await newMap(page);
+  await rename(page, 'Top');
+  await openMap(page, 'Middle');
+  await press(page, 'Delete map');
+  await expect(status(page)).toContainText('Deleted.');
+  await expect(list(page)).toBeVisible();
+  expect(await titles(page)).toEqual(['Top', 'Bottom']);
+  await undo(page).click();
+  await expect(titleField(page)).toHaveValue('Middle');
+  expect(await steps(page)).toEqual(before);
+  await showList(page);
+  expect(await titles(page)).toEqual(['Top', 'Middle', 'Bottom']);
+});
 
-// Given a step that goes to "The next step", when I delete the step below it, then it goes to the one after that.
-test.fixme('AC-60: to write', async () => {});
+test('the only map is deleted and brought back by keyboard', async ({
+  page,
+}) => {
+  await rename(page, 'Only one');
+  await page.getByRole('button', { name: 'Delete map' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(
+    page.getByRole('button', { name: 'Start your first map' }),
+  ).toBeVisible();
+  await page.waitForTimeout(200); // Nobody presses the next key sooner.
+  await page.keyboard.press('Tab');
+  await expect(undo(page)).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(titleField(page)).toHaveValue('Only one');
+});
 
-// Given a step that another step goes to by name is deleted, when I choose Undo, then it is back in its place and the arrow goes to it again.
-test.fixme('AC-61: to write', async () => {});
+test('a deleted step comes back in its place', async ({ page }) => {
+  await paste(page, `First\n${lines(ORDER)}\nLast`);
+  const before = await steps(page);
+  await press(page, 'Delete step 2');
+  expect(await names(page)).toEqual(['First', 'Last']);
+  await undo(page).click();
+  await expect(cell(page, 'Step', 2)).toBeFocused();
+  expect(await steps(page)).toEqual(before);
+});
 
-// Given that step is deleted and I have chosen another next step, when I choose Undo, then the step is back and my new choice is unchanged.
-test.fixme('AC-62: to write', async () => {});
+const chosenFor = (page, label, row) =>
+  pick(page, label, row).locator('option:checked');
 
-// Given a map, when I duplicate it, then "Copy of" it is at the top with the same steps and arrows, and changing the copy leaves the first as it was.
-test.fixme('AC-64: to write', async () => {});
+test('AC-58, AC-61: an arrow to a deleted step is emptied, and comes back with it', async ({
+  page,
+}) => {
+  await start(
+    page,
+    [...ORDER, '3'],
+    ['Call', 'Sales', '4'],
+    ['Paid?', 'Sales', '2', '4'],
+    PACK,
+  );
+  await expect(callout(page)).toHaveCount(0);
+  const before = await steps(page);
+  await press(page, 'Delete step 3');
+  await expect(chosenFor(page, YES, 1)).toHaveText('Choose');
+  await expectStatus(page, 'Say what comes next');
+  await undo(page).click();
+  await expect(table(page).locator('tbody tr')).toHaveCount(4);
+  expect(await steps(page)).toEqual(before);
+});
 
-// Given the tool is open in two tabs, when I change something in one, then the other stops saving, says so, and lets me choose which work to keep.
-test.fixme('AC-65: to write', async () => {});
+test('AC-59: an answer to a deleted step is emptied too', async ({ page }) => {
+  await start(
+    page,
+    ORDER,
+    ['Paid?', 'Sales', '4', '3'],
+    ['Ask', 'Sales', '2'],
+    PACK,
+  );
+  await expect(callout(page)).toHaveCount(0);
+  await press(page, 'Delete step 3');
+  await expect(chosenFor(page, 'If no', 2)).toHaveText('Choose');
+  await expectStatus(page, 'Finish the questions');
+  await undo(page).click();
+  await expect(chosenFor(page, 'If no', 2)).toHaveText('3. Ask');
+});
 
-// Given saved work that cannot be read, when I open the tool, then nothing is saved over it until I choose "Start again", and I can download the old file first.
-test.fixme('AC-66: to write', async () => {});
+test('AC-60: "The next step" goes on to the one after a deleted step', async ({
+  page,
+}) => {
+  await start(page, ORDER, PACK, ['Send it', 'Sales']);
+  await press(page, 'Delete step 2');
+  await expect(chosenFor(page, YES, 1)).toHaveText(NEXT);
+  await expect
+    .poll(() => arrows(page))
+    .toContain('1. Take the order > 2. Send it');
+});
+
+test('AC-62: Undo of a delete keeps what I chose since', async ({ page }) => {
+  await start(page, [...ORDER, '3'], [...PACK, '3'], ['Send it', 'Sales']);
+  await press(page, 'Delete step 3');
+  await pick(page, YES, 1).selectOption('The end');
+  await undo(page).click();
+  await expect(chosenFor(page, YES, 2)).toHaveText('3. Send it');
+  await expect(chosenFor(page, YES, 1)).toHaveText('The end');
+});
+
+test('AC-62: an arrow that I chose and emptied stays empty', async ({
+  page,
+}) => {
+  await start(page, ORDER, ['Paid?', 'Sales', NEXT, '3'], PACK);
+  await press(page, 'Delete step 3');
+  await pick(page, 'If no', 2).selectOption('1. Take the order');
+  await pick(page, 'If no', 2).selectOption('Choose');
+  await undo(page).click();
+  await expect(table(page).locator('tbody tr')).toHaveCount(3);
+  await expect(chosenFor(page, 'If no', 2)).toHaveText('Choose');
+});
+
+test('AC-64: a copy is on top, and changes on its own', async ({ page }) => {
+  await rename(page, 'New order');
+  await start(page, ORDER);
+  const before = await steps(page);
+  await press(page, 'Duplicate map');
+  await expect(titleField(page)).toHaveValue('Copy of New order');
+  expect(await steps(page)).toEqual(before);
+  await cell(page, 'Step', 1).fill('Changed');
+  await pick(page, YES, 1).selectOption('The end');
+  await showList(page);
+  expect(await titles(page)).toEqual(['Copy of New order', 'New order']);
+  await items(page).last().click();
+  await expect(titleField(page)).toHaveValue('New order');
+  expect(await steps(page)).toEqual(before);
+});
+
+test('AC-65: in two tabs, either version can be kept', async ({ page }) => {
+  await rename(page, 'First tab');
+  await expectSaved(page, 'First tab');
+  const other = await page.context().newPage();
+  await other.goto(TOOL);
+  if (isPhone(other)) await items(other).click();
+  await rename(other, 'Second tab');
+  await expectSaved(other, 'Second tab');
+  await expect(alert(page)).toHaveText(
+    'Your maps were changed in another tab.',
+  );
+  await paste(page, 'Not saved');
+  await expect(undo(page)).toBeVisible();
+  await page.waitForTimeout(600);
+  expect(await savedText(page)).toContain('Second tab');
+  await press(page, 'Load the newer maps');
+  await expect(titleField(page)).toHaveValue('Second tab');
+  await expect(undo(page)).toHaveCount(0);
+  await rename(page, 'Third');
+  await expectSaved(page, 'Third');
+  await press(other, 'Keep what is here');
+  await expectSaved(other, 'Second tab');
+});
+
+test('a deleted step can come back into newer work, unless it is there', async ({
+  page,
+}) => {
+  await start(page, ORDER, PACK);
+  await expectSaved(page, 'Pack it');
+  const other = await page.context().newPage();
+  await other.goto(TOOL);
+  if (isPhone(other)) await items(other).click();
+  await press(page, 'Delete step 2');
+  await expect(alert(other)).toBeVisible();
+  await press(other, 'Keep what is here');
+  await press(page, 'Load the newer maps');
+  expect(await names(page)).toEqual(['Take the order', 'Pack it']);
+  await expect(undo(page)).toHaveCount(0);
+
+  await press(page, 'Delete step 2');
+  await expect(alert(other)).toBeVisible();
+  await press(other, 'Load the newer maps');
+  await rename(other, 'Newer');
+  await expect(alert(page)).toBeVisible();
+  await press(page, 'Load the newer maps');
+  await undo(page).click();
+  await expect(titleField(page)).toHaveValue('Newer');
+  expect(await names(page)).toEqual(['Take the order', 'Pack it']);
+});
+
+test('AC-66: work that cannot be read is kept until "Start again"', async ({
+  page,
+}) => {
+  await expectSaved(page, 'Untitled map');
+  const bad = '{"maps":[{"id":"a"}],"selectedId":null}';
+  await page.evaluate(
+    ([key, text]) => localStorage.setItem(key, text),
+    [SAVED, bad],
+  );
+  await page.reload();
+  await expect(alert(page)).toHaveText(
+    'Your saved maps could not be read. They have not been changed.',
+  );
+  await press(page, 'Start your first map');
+  await rename(page, 'Something new');
+  await page.waitForTimeout(600);
+  expect(await savedText(page)).toBe(bad);
+  const [file] = await Promise.all([
+    page.waitForEvent('download'),
+    press(page, 'Download the saved file'),
+  ]);
+  expect(await readFile(await file.path(), 'utf8')).toBe(bad);
+  await press(page, 'Start again');
+  await expectSaved(page, 'Something new');
+});
 
 // Given a map, when I choose "Download picture", then I get a PNG file named after the map that shows the title and the whole diagram, also the part that was out of view.
 test.fixme('AC-67: to write', async () => {});

@@ -5,6 +5,7 @@ import CountBar from '../../components/CountBar.jsx';
 import EmptyState from '../../components/EmptyState.jsx';
 import ItemList from '../../components/ItemList.jsx';
 import Panel from '../../components/Panel.jsx';
+import SaveNotice from '../../components/SaveNotice.jsx';
 import TitleField from '../../components/TitleField.jsx';
 import Toast from '../../components/Toast.jsx';
 import Workspace from '../../components/Workspace.jsx';
@@ -20,8 +21,10 @@ import {
   arrowsTo,
   asksForReason,
   changeReason,
+  copyMap,
   countLabels,
   createMap,
+  deleteMap,
   deleteSteps,
   EMPTY,
   isFull,
@@ -33,6 +36,7 @@ import {
   mapStatus,
   moveStep,
   nextStep,
+  restoreMap,
   restoreStep,
   TITLE_LIMIT,
   UNTITLED,
@@ -66,7 +70,8 @@ export default function ProcessMap() {
   const [typingWho, setTypingWho] = useState(null);
 
   // The last delete or paste, while it can be undone: { id, message, mapId, held,
-  // addedIds }. held is a deleted step, as { step, index, arrows }.
+  // addedIds, deletedFrom }. held is a deleted step, as { step, index, arrows }.
+  // deletedFrom is the work from before a map was deleted.
   const [undoable, setUndoable] = useState(null);
   const toastRef = useRef(null);
   const editorRef = useRef(null);
@@ -81,9 +86,17 @@ export default function ProcessMap() {
   const map =
     data.maps.find(({ id }) => id === data.selectedId) ?? data.maps[0];
 
-  // A full map has no room for a step to come back to.
+  // Work from another tab may no longer have the map of a deleted step, or may
+  // still have what was deleted. A full map has no room for a step to come back to.
   const changed = data.maps.find(({ id }) => id === undoable?.mapId);
-  const canUndo = changed && !(undoable.held && isFull(changed));
+  function canStillUndo({ held, deletedFrom }) {
+    if (deletedFrom) return !changed;
+    if (!changed || !held) return changed;
+    return (
+      !isFull(changed) && !changed.steps.some(({ id }) => id === held.step.id)
+    );
+  }
+  const canUndo = undoable && canStillUndo(undoable);
 
   function clearFocusTargets() {
     setCreatedId(null);
@@ -177,12 +190,44 @@ export default function ProcessMap() {
     });
   }
 
+  function handleDeleteMap() {
+    const { id } = map;
+    // The pressed button is about to go. From here, Tab goes to Undo.
+    toastRef.current.focus();
+    work.update((current) => deleteMap(current, id));
+    clearFocusTargets();
+    closeEditor();
+    setUndoable({
+      id: newId(),
+      message: 'Deleted.',
+      mapId: id,
+      deletedFrom: data,
+    });
+  }
+
+  function handleDuplicate() {
+    const copy = copyMap(map, newId, now());
+    work.update((current) => addMap(current, copy));
+    clearFocusTargets();
+    setCreatedId(copy.id);
+    openEditor();
+  }
+
+  // Undo of a paste would now take away what the other tab saved. Undo of a delete
+  // only ever adds, so it can stay.
+  function handleLoadSaved() {
+    work.loadSaved();
+    setUndoable((toast) => (toast?.addedIds ? null : toast));
+  }
+
   function handleUndo() {
-    const { mapId, held, addedIds } = undoable;
+    const { mapId, held, addedIds, deletedFrom } = undoable;
     const undo = (item) =>
       held ? restoreStep(item, held) : deleteSteps(item, addedIds);
     work.update((current) =>
-      selectMap(updateMap(current, mapId, undo, now()), mapId),
+      deletedFrom
+        ? restoreMap(current, deletedFrom, mapId)
+        : selectMap(updateMap(current, mapId, undo, now()), mapId),
     );
     clearFocusTargets();
     // Focus goes to the step that came back.
@@ -210,19 +255,31 @@ export default function ProcessMap() {
     />
   );
 
+  const notice = work.problem && (
+    <SaveNotice
+      toolId={TOOL_ID}
+      items="maps"
+      work={{ ...work, loadSaved: handleLoadSaved }}
+    />
+  );
+
   if (!map) {
     return (
-      <Workspace
-        title={TOOL_NAME}
-        editor={
-          <EmptyState
-            heading="Show how the work really gets done"
-            text="List the steps and who does them, and the diagram draws itself. The tool asks what happens when the answer is no."
-          >
-            <Button onClick={handleNew}>Start your first map</Button>
-          </EmptyState>
-        }
-      />
+      <>
+        <Workspace
+          title={TOOL_NAME}
+          notice={notice}
+          editor={
+            <EmptyState
+              heading="Show how the work really gets done"
+              text="List the steps and who does them, and the diagram draws itself. The tool asks what happens when the answer is no."
+            >
+              <Button onClick={handleNew}>Start your first map</Button>
+            </EmptyState>
+          }
+        />
+        {toast}
+      </>
     );
   }
 
@@ -235,6 +292,7 @@ export default function ProcessMap() {
     <>
       <Workspace
         title={TOOL_NAME}
+        notice={notice}
         itemsLabel="Your maps"
         backLabel="Back to your maps"
         editorOpen={editorOpen}
@@ -305,6 +363,14 @@ export default function ProcessMap() {
                   <Diagram title={map.title} steps={drawnSteps} />
                 )}
               </Fragment>
+              <div className={styles.actions}>
+                <Button variant="quiet" onClick={handleDuplicate}>
+                  Duplicate map
+                </Button>
+                <Button variant="quiet" onClick={handleDeleteMap}>
+                  Delete map
+                </Button>
+              </div>
             </div>
           </Panel>
         }
