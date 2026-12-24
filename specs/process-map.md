@@ -86,7 +86,8 @@ New maps are added at the top of the list, titled "Untitled map", and keep that 
 - The first step is where the process starts.
 - A new step goes to "The next step", so a plain list is a diagram without choosing anything. For the last step, "The next step" is the end.
 - The two answers of a question go to the same place if they lead to the same step or both lead to the end, however they were chosen.
-- "If no" says "Choose" when empty on a question, and "Not a question" when empty on any other step. It is never filled in or emptied for the visitor.
+- "If no" says "Choose" when empty on a question, and "Not a question" when empty on any other step. The visitor can choose that again to empty it. The tool never fills it in, and empties it only when the step it goes to is deleted.
+- "Next, or if yes" says "Choose" when empty. The visitor can change it but not empty it. It is empty only after a delete (R9) or an import.
 - The other steps are offered with their number and name, such as "4. Pack the order". A step is never offered to itself.
 - An arrow to a chosen step stays with that step when it is moved. "The next step" follows the list, so it can lead somewhere else after a move.
 - After a move, the cursor stays in the Place of the step that moved.
@@ -102,15 +103,15 @@ Nearly every process has a point where it can go another way. Once rows 1 to 8 o
 
 Drawn under the steps, from the list alone.
 
-- Each person or team in "Who does it" has a lane, side by side, in the order in which they first appear. Names that differ only in letter case or spaces are one lane, written the way it was first. Steps without anyone share a last lane, "Nobody yet".
+- Each person or team in "Who does it" has a lane, side by side, in the order in which they first appear. Names that differ only in letter case, in spaces before or after, or in the number of spaces between words are one lane, written the way it was first. "Ware house" and "Warehouse" are two. Steps without anyone share a last lane, "Nobody yet".
 - The process runs down the page. Each step has a row of its own, in the order of the list, inside its lane, and shows its number.
 - A step is a box. A question is a box with pointed ends, so it differs in shape and not only in words. "Start" and "End" are round-ended.
-- "Start" leads to the first step. There is one "End", at the bottom, in the lane of the last step in the list that leads to it. It is left out while no step leads there.
+- "Start" is above the first step, in its lane, and leads to it. There is one "End", at the bottom, in the lane of the last step in the list that leads to it. It is left out while no step leads there.
 - Each step has an arrow to what comes next. A question has two, and each one says "Yes" or "No" beside the question.
 - Arrows never run behind a box. Two arrows share a line only when they go to the same place. They can cross.
 - Text wraps inside its box and is never cut. A box grows to fit it.
 - An answer or a next step that is not chosen has no arrow. A step without a name says "Step 3". "If no" on a step that is not a question is not drawn.
-- The diagram is shown once at least one step has a name. It changes with every letter, apart from the lanes, which change when the visitor leaves "Who does it".
+- The diagram is shown once at least one step has a name. It changes with every letter, apart from its lanes, which change when the visitor leaves "Who does it". What is typed there is saved, and the status and counts follow it, with every letter.
 - It scrolls inside its own box, also by keyboard. A screen reader hears its title and that the table above says the same in words.
 
 ### R6. Adding steps
@@ -118,14 +119,14 @@ Drawn under the steps, from the list alone.
 - "Add a step" adds an empty row to the end of the list and puts the cursor in its name. "Place" then moves it.
 - "Add several at once" opens a box to paste into, one step on each line. They go to the end of the list.
 - A line copied from a spreadsheet can have four cells: Step, Who does it, Next, If no. A line with one cell is only a name.
-- The cells accept what Import accepts (R12). A number means a line in what is pasted, so 2 is the second line. A line in the box says so.
+- The cells accept what Import accepts (R12). A number means a line in what is pasted, so 2 is the second line. Blank lines are skipped and don't count. A line in the box says so.
 - A map holds 60 steps at most. A paste that would make more is refused, and at 60 "Add a step" is not available, with a line that says why and to split the process into two maps.
 - If any line can't be used, nothing is added and a message names the line and the reason. What was pasted stays in the box.
 - "Undo" removes all the added steps for 8 seconds. Undo goes away as soon as one of them is changed or moved, or another step is sent to one of them, so typed work is never lost.
 
 ### R7. The callout
 
-The editor shows one dark callout naming the single most important thing missing, in the order of R1, for the first step that has it. When the map is Ready the callout is not shown.
+The editor shows one dark callout naming the single most important thing missing, in the order of R1, for the first step that has it. Only "Give every path an end" picks its step another way, described below. When the map is Ready the callout is not shown.
 
 | Status | Example | Button |
 |---|---|---|
@@ -135,25 +136,25 @@ The editor shows one dark callout naming the single most important thing missing
 | Say who does it | "Who does step 2, Pack the order?" | "Go to step 2" |
 | Say what comes next | "What comes after step 2, Pack the order?" or, for a question, "What happens after step 3, Is it in stock?, if the answer is yes?" | "Go to step 2" |
 | Finish the questions | "What happens after step 3, Is it in stock?, if the answer is no?", "Both answers to step 3, Is it in stock?, go to the same place. What is different if the answer is no?" or "Step 2, Pack the order, has an 'If no' but is not a question. End it with a question mark, or empty its 'If no'." | "Go to step 3" |
-| Connect every step | "Nothing leads to step 5, Cancel the order. Which step goes there?" | "Go to step 4" |
+| Connect every step | "Nothing leads to step 5, Cancel the order. Which step goes there? It can also be the 'If no' of a question further up." | "Go to step 4" |
 | Give every path an end | "After step 3, Check the payment, the work goes around and never ends. Where does it stop?" | "Go to step 3" |
 | Ask what can go wrong | "Where can this go another way? Add a question, such as 'Is the order complete?'. If nothing can go wrong, say why." | "Go to the reason" |
 
-Each button puts the cursor in the field to change. For "Finish the questions" that is "If no". For "Connect every step" it is "Next, or if yes" of the step above, which is connected and goes somewhere else. For "Give every path an end" it is "Next, or if yes" of the step named.
+Each button puts the cursor in the field to change. For "Finish the questions" that is "If no". For "Connect every step" it is "Next, or if yes" of the step above, which is connected and goes somewhere else. "Give every path an end" names the step that the arrows from the first step reach last, of those that never get to the end, because ending there cuts nothing off. It goes to "If no" of a question, and to "Next, or if yes" of any other step.
 
 ### R8. Counts
 
 The bottom bar shows, for the open map: steps, lanes, handoffs, and gaps.
 
 - "Nobody yet" is not counted as a lane.
-- A handoff is an arrow from a step in one lane to a step in another. Work tends to wait or go wrong there, and the guide says to look at those first. Arrows from "Start", to "End", and to or from "Nobody yet" are not handoffs.
+- A handoff is an arrow from a step in one lane to a step in another. Work tends to wait or go wrong there, and the guide says to look at those first. Arrows from "Start", to "End", and to or from "Nobody yet" are not handoffs, and neither is one that is not drawn. Two answers that go to the same step are one handoff.
 - A gap is a step with at least one of the problems in rows 2, 4, 5 and 6 of R1, plus one if there is only one step, one if row 7 matches, one if row 8 matches, and one if the "Why nothing can go wrong" field is shown and empty. Rows 7 and 8 are looked at only when rows 1 to 6 are clear.
 
 ### R9. Deleting
 
 Deleting a step or a map takes effect at once and shows "Deleted. Undo" for 8 seconds. Undo puts it back in the same position.
 
-- When a step is deleted, the arrows that were chosen to go to it are emptied. The tool asks where they go now and never guesses. Undo brings those arrows back too, except one that the visitor has chosen again since.
+- When a step is deleted, the arrows that were chosen to go to it are emptied. The tool asks where they go now. "The next step" is not emptied: it leads to whatever is below it now. Undo brings those arrows back too, except one that the visitor has chosen again since.
 - Only the latest delete, paste or import can be undone. The 8 seconds wait while the pointer or keyboard focus is on the message. While it shows, Ctrl+Z (Cmd+Z on a Mac) does the same as Undo, except in a text field, where it undoes typing. Undo of a deleted step goes away if the map has filled up to 60 steps.
 
 ### R10. Saving
@@ -229,7 +230,7 @@ Every change is saved within half a second. If saving fails, the tool says so in
 - The picture is the whole diagram, not only the part in view. It is twice the size on screen so it stays sharp in a document. A very large one is made smaller, to at most 16 million pixels, because some browsers can't make more.
 - The picture is drawn in the browser. It holds the title, the lanes, the steps and the arrows, and nothing about the visitor. The file is named after the map.
 - "Download picture" is not available until a step has a name. If the browser can't make the picture, a message says so.
-- In Markdown, a step that is not a question says "Next:", and a question says "If yes:" and "If no:". "The next step" is left out after "Next:" and written after "If yes:" and "If no:". A next step that is not chosen says "(not chosen yet)". Anything else that is empty is left out. Import reads "Next:" and "If yes:" as the same.
+- In Markdown, a step that is not a question says "Next:", and a question says "If yes:" and "If no:". "The next step" is left out after "Next:" and written after "If yes:" and "If no:". A next step that is not chosen says "(not chosen yet)". "If no:" is written whenever it is filled in, also for a step that is not a question. Anything else that is empty is left out. Import reads "Next:" and "If yes:" as the same.
 - In the CSV, "next" and "if no" say "The next step", "The end" or a step number such as "4". A next step that is not chosen says "(not chosen yet)".
 - In Markdown and the CSV, a step without a name says "(no name yet)", which import reads as empty.
 - If the visitor's own text contains one of the labels, such as "Who:", or ends with a period, Markdown marks it so that import reads it back as typed.
@@ -264,118 +265,131 @@ Three columns as in `DESIGN.md`: tool list, "Your maps" with a New map button, a
 - **AC-7 (edge)** Given a question with an "If no", when I take its question mark away, then what I chose for "If no" is still there.
 - **AC-8 (allows)** Given four steps, when I set the place of the fourth to 2, then it is second, the others keep their order, and the cursor is still in its place.
 - **AC-9 (edge)** Given a step that goes to "4. Pack the order", when I move that step to place 2, then the arrow still goes to it, now as "2. Pack the order".
-- **AC-10 (refuses)** Given a step, when I open its "Next, or if yes", then the step itself is not offered.
-- **AC-11 (allows)** Given rows copied from a spreadsheet with Step, Who does it, Next and If no, when I paste them into "Add several at once", then each step has all four.
-- **AC-12 (edge)** Given a map with three steps, when I paste two lines and the first one goes to 2, then it goes to the fifth step of the map.
-- **AC-13 (refuses)** Given a paste where line 2 goes to a line that is not there, when I add it, then nothing is added, the message names line 2, and the paste is still in the box.
-- **AC-14 (edge)** Given a map with 60 steps, when I paste one more, then it is refused with the reason.
-- **AC-15 (refuses)** Given a map with 60 steps, then "Add a step" is not available and a line says why.
-- **AC-16 (allows)** Given I have just pasted three steps, when I choose Undo, then all three are removed and nothing else changes.
-- **AC-17 (refuses)** Given I have just pasted three steps, when I change one, move one, or send another step to one, then Undo is no longer offered.
+- **AC-10 (edge)** Given a step that goes to "The next step", when I move another step to the place below it, then it goes to that one.
+- **AC-11 (refuses)** Given a step, when I open its "Next, or if yes", then the step itself is not offered.
+- **AC-12 (allows)** Given rows copied from a spreadsheet with Step, Who does it, Next and If no, when I paste them into "Add several at once", then each step has all four.
+- **AC-13 (edge)** Given a map with three steps, when I paste two lines and the first one goes to 2, then it goes to the fifth step of the map.
+- **AC-14 (edge)** Given a paste with a blank line between two steps, when the first goes to 2, then it goes to the second step pasted.
+- **AC-15 (refuses)** Given a paste where line 2 goes to a line that is not there, when I add it, then nothing is added, the message names line 2, and the paste is still in the box.
+- **AC-16 (edge)** Given a map with 60 steps, when I paste one more, then it is refused with the reason.
+- **AC-17 (refuses)** Given a map with 60 steps, then "Add a step" is not available and a line says why.
+- **AC-18 (allows)** Given I have just pasted three steps, when I choose Undo, then all three are removed and nothing else changes.
+- **AC-19 (refuses)** Given I have just pasted three steps, when I change one, move one, or send another step to one, then Undo is no longer offered.
 
 ### Status and counts (step 9.5)
 
-- **AC-18 (refuses)** Given no steps, then the status is "No steps yet". Given one named step, then it is "Add another step".
-- **AC-19 (refuses)** Given a step without a name, then the status is "Finish the steps" and the callout names its number.
-- **AC-20 (refuses)** Given a step without anyone who does it, then the status is "Say who does it" and the callout goes to that field.
-- **AC-21 (refuses)** Given a question without an "If no", then the status is "Finish the questions" and the callout goes to that field.
-- **AC-22 (refuses)** Given a question whose answers both go to the same step, one as "The next step" and one by its name, then the status is "Finish the questions".
-- **AC-23 (edge)** Given a question as the last step, with "The next step" for yes and "The end" for no, then the status is "Finish the questions".
-- **AC-24 (refuses)** Given a step that is not a question and has an "If no", then the status is "Finish the questions".
-- **AC-25 (refuses)** Given a step that goes to "The end" and nothing that goes to the step below it, then the status is "Connect every step", and the callout names the step below and goes to what comes after the one above.
-- **AC-26 (refuses)** Given two steps that only go to each other, then the status is "Give every path an end".
-- **AC-27 (allows)** Given a question whose no goes back to an earlier step and whose yes gets to the end, then going back is not a gap.
-- **AC-28 (refuses)** Given nothing else is missing and no step is a question, then the status is "Ask what can go wrong" and the field for the reason is shown.
-- **AC-29 (allows)** Given that field, when I fill in why, then the status is "Ready".
-- **AC-30 (edge)** Given a reason why nothing can go wrong, when I add a question and take it out again, then the reason is still there.
-- **AC-31 (allows)** Given a map with nothing missing, then the status is "Ready" and no callout is shown.
-- **AC-32 (edge)** Given a name that is only spaces, then it counts as empty. Given a question mark with a space after it, then the step is still a question.
-- **AC-33 (allows)** Given three steps by Sales, Warehouse and Sales, one after the other, then there are two lanes and two handoffs.
-- **AC-34 (edge)** Given "Sales" and "sales " as who does two steps, then there is one lane and no handoff between them.
-- **AC-35 (allows)** Given a map with two steps that have gaps, when I complete one of them, then the count of gaps goes down by one.
-- **AC-36 (edge)** Given several steps that nothing leads to, then they are one gap together.
+- **AC-20 (refuses)** Given no steps, then the status is "No steps yet". Given one named step, then it is "Add another step".
+- **AC-21 (refuses)** Given a step without a name, then the status is "Finish the steps" and the callout names its number.
+- **AC-22 (refuses)** Given a step without anyone who does it, then the status is "Say who does it" and the callout goes to that field.
+- **AC-23 (refuses)** Given a question without an "If no", then the status is "Finish the questions" and the callout goes to that field.
+- **AC-24 (refuses)** Given a question whose answers both go to the same step, one as "The next step" and one by its name, then the status is "Finish the questions".
+- **AC-25 (edge)** Given a question as the last step, with "The next step" for yes and "The end" for no, then the status is "Finish the questions".
+- **AC-26 (refuses)** Given a step that is not a question and has an "If no", then the status is "Finish the questions".
+- **AC-27 (refuses)** Given a step that goes to "The end" and nothing that goes to the step below it, then the status is "Connect every step", and the callout names the step below, says that it can also be an "If no" further up, and goes to what comes after the one above.
+- **AC-28 (refuses)** Given two steps that only go to each other, then the status is "Give every path an end".
+- **AC-29 (edge)** Given step 1 goes to 2, 2 to 3, and 3 back to 2, then the callout names step 3, and when I choose "The end" there, nothing else is cut off and the status moves on.
+- **AC-30 (edge)** Given work that never ends and the step named is a question, then the callout goes to its "If no".
+- **AC-31 (allows)** Given a question whose no goes back to an earlier step and whose yes gets to the end, then going back is not a gap.
+- **AC-32 (refuses)** Given nothing else is missing and no step is a question, then the status is "Ask what can go wrong" and the field for the reason is shown.
+- **AC-33 (allows)** Given that field, when I fill in why, then the status is "Ready".
+- **AC-34 (edge)** Given a reason why nothing can go wrong, when I add a question and take it out again, then the reason is still there.
+- **AC-35 (allows)** Given a map with nothing missing, then the status is "Ready" and no callout is shown.
+- **AC-36 (edge)** Given a name that is only spaces, then it counts as empty. Given a question mark with a space after it, then the step is still a question.
+- **AC-37 (allows)** Given three steps by Sales, Warehouse and Sales, one after the other, then there are two lanes and two handoffs.
+- **AC-38 (edge)** Given "Sales" and "sales " as who does two steps, then there is one lane and no handoff between them. Given "Ware house" and "Warehouse", then there are two lanes.
+- **AC-39 (edge)** Given a question whose answers both go to the same step in another lane, then that is one handoff. Given an "If no" on a step that is not a question, then it is none.
+- **AC-40 (allows)** Given a map with two steps that have gaps, when I complete one of them, then the count of gaps goes down by one.
+- **AC-41 (edge)** Given several steps that nothing leads to, then they are one gap together.
 
 ### Diagram (step 9.6)
 
-- **AC-37 (allows)** Given three steps by two teams, then the diagram has two lanes in the order they first appear, each step is in its own lane, and each one is lower than the one before.
-- **AC-38 (allows)** Given a question, then it has two arrows that say "Yes" and "No", each to the step I chose, and its shape is not that of a step.
-- **AC-39 (allows)** Given a step that goes to "The end" and one that goes back to step 1, then the arrows go to "End" and to step 1.
-- **AC-40 (refuses)** Given each of the sample maps, and a map of 60 steps with arrows forward and back, when it is drawn, then no arrow runs behind a box, no boxes overlap, and arrows share a line only when they go to the same place.
-- **AC-41 (edge)** Given a name of 120 characters without a space, then all of it is inside its box.
-- **AC-42 (edge)** Given a step without a name, one without anyone who does it, and one with nothing chosen for what comes next, then the diagram shows "Step" with its number, a lane "Nobody yet", and no arrow.
-- **AC-43 (allows)** Given a diagram, when I change what comes next, then the diagram follows without another click.
-- **AC-44 (edge)** Given I am typing in "Who does it", then the lanes stay as they are until I leave the field.
-- **AC-45 (edge)** Given a diagram with a screen reader, then it has a name with the title of the map and says that the table has the same in words.
+- **AC-42 (allows)** Given three steps by two teams, then the diagram has two lanes in the order they first appear, each step is in its own lane, and each one is lower than the one before.
+- **AC-43 (allows)** Given a question, then it has two arrows that say "Yes" and "No", each to the step I chose, and its shape is not that of a step.
+- **AC-44 (allows)** Given a step that goes to "The end" and one that goes back to step 1, then the arrows go to "End" and to step 1.
+- **AC-45 (edge)** Given two steps that go to "The end", then there is one "End", in the lane of the later one. Given no step leads to the end, then there is no "End".
+- **AC-46 (edge)** Given an "If no" on a step that is not a question, then it has no arrow.
+- **AC-47 (edge)** Given no step has a name, then there is no diagram. When I name one, then it appears.
+- **AC-48 (refuses)** Given maps of 2 to 60 steps with arrows forward and back, when each is drawn, then no arrow runs behind a box, no boxes overlap, and arrows share a line only when they go to the same place.
+- **AC-49 (edge)** Given a name of 120 characters without a space, then all of it is inside its box.
+- **AC-50 (edge)** Given a step without a name, one without anyone who does it, and one with nothing chosen for what comes next, then the diagram shows "Step" with its number, a lane "Nobody yet", and no arrow.
+- **AC-51 (allows)** Given a diagram, when I change what comes next, then the diagram follows without another click.
+- **AC-52 (edge)** Given I am typing in "Who does it", then the lanes stay as they are until I leave the field.
+- **AC-53 (edge)** Given a diagram with a screen reader, then it has a name with the title of the map and says that the table has the same in words.
 
 ### Saving and deleting (step 9.7)
 
-- **AC-46 (allows)** Given I have typed steps, when I refresh the page after one second, then they are still there and the same map is open.
-- **AC-47 (refuses)** Given saving is blocked by the browser, when I make a change, then a message says the work could not be saved and what is on screen is not lost.
-- **AC-48 (allows)** Given a map, when I delete it and choose Undo within 8 seconds, then it returns in its original position with everything in it.
-- **AC-49 (refuses)** Given a step that another step goes to by name, when I delete it, then what comes after the other step is empty and the status is "Say what comes next".
-- **AC-50 (allows)** Given that step is deleted, when I choose Undo, then it is back in its place and the arrow goes to it again.
-- **AC-51 (edge)** Given that step is deleted and I have chosen another next step, when I choose Undo, then the step is back and my new choice is unchanged.
-- **AC-52 (allows)** Given a map, when I duplicate it, then "Copy of" it is at the top with the same steps and arrows, and changing the copy leaves the first as it was.
-- **AC-53 (refuses)** Given the tool is open in two tabs, when I change something in one, then the other stops saving, says so, and lets me choose which work to keep.
-- **AC-54 (refuses)** Given saved work that cannot be read, when I open the tool, then nothing is saved over it until I choose "Start again", and I can download the old file first.
+- **AC-54 (allows)** Given I have typed steps, when I refresh the page after one second, then they are still there and the same map is open.
+- **AC-55 (edge)** Given I am still typing in "Who does it", when I refresh the page after one second, then what I typed is still there.
+- **AC-56 (refuses)** Given saving is blocked by the browser, when I make a change, then a message says the work could not be saved and what is on screen is not lost.
+- **AC-57 (allows)** Given a map, when I delete it and choose Undo within 8 seconds, then it returns in its original position with everything in it.
+- **AC-58 (refuses)** Given a map with four steps and nothing missing, where a step goes to another by name, when I delete that other step, then what comes after the first is empty and the status is "Say what comes next".
+- **AC-59 (refuses)** Given a question whose "If no" goes to a step by name, when I delete that step, then the "If no" is empty and the status is "Finish the questions". When I choose Undo, then it goes there again.
+- **AC-60 (edge)** Given a step that goes to "The next step", when I delete the step below it, then it goes to the one after that.
+- **AC-61 (allows)** Given a step that another step goes to by name is deleted, when I choose Undo, then it is back in its place and the arrow goes to it again.
+- **AC-62 (edge)** Given that step is deleted and I have chosen another next step, when I choose Undo, then the step is back and my new choice is unchanged.
+- **AC-63 (edge)** Given I have just deleted a step from a map of 60, when I add another, then Undo is no longer offered.
+- **AC-64 (allows)** Given a map, when I duplicate it, then "Copy of" it is at the top with the same steps and arrows, and changing the copy leaves the first as it was.
+- **AC-65 (refuses)** Given the tool is open in two tabs, when I change something in one, then the other stops saving, says so, and lets me choose which work to keep.
+- **AC-66 (refuses)** Given saved work that cannot be read, when I open the tool, then nothing is saved over it until I choose "Start again", and I can download the old file first.
 
 ### Exports (step 9.8)
 
-- **AC-55 (allows)** Given a map, when I choose "Download picture", then I get a PNG file named after the map that shows the title and the whole diagram, also the part that was out of view.
-- **AC-56 (edge)** Given a map of 60 steps with 10 lanes, when I choose "Download picture", then the picture is whole and at most 16 million pixels.
-- **AC-57 (refuses)** Given no step has a name, then "Download picture" is not available. Given the browser can't make the picture, then a message says so and nothing is lost.
-- **AC-58 (refuses)** Given a downloaded picture, then the file holds no text beside the image, such as an author or a program.
-- **AC-59 (allows)** Given a map, when I choose "Copy as Markdown", then the clipboard holds the title and every step with who does it and where it goes, and a confirmation appears.
-- **AC-60 (allows)** Given three maps, when I download CSV, then it has one row per step and opens in Excel with the columns in the listed order.
-- **AC-61 (edge)** Given text containing a comma, a double quote and a line break, when I download CSV, then that cell is intact when opened in Excel.
-- **AC-62 (refuses)** Given existing maps, when I restore a backup, then I am asked to confirm before anything is replaced, and cancelling changes nothing.
-- **AC-63 (refuses)** Given a file that is not a valid backup, when I try to restore it, then nothing changes and a message says the file could not be read.
+- **AC-67 (allows)** Given a map, when I choose "Download picture", then I get a PNG file named after the map that shows the title and the whole diagram, also the part that was out of view.
+- **AC-68 (edge)** Given a map of 60 steps with 10 lanes, when I choose "Download picture", then the picture is whole and at most 16 million pixels.
+- **AC-69 (refuses)** Given no step has a name, then "Download picture" is not available. Given the browser can't make the picture, then a message says so and nothing is lost.
+- **AC-70 (refuses)** Given a downloaded picture, then the file holds no text beside the image, such as an author or a program.
+- **AC-71 (allows)** Given a map, when I choose "Copy as Markdown", then the clipboard holds the title and every step with who does it and where it goes, and a confirmation appears.
+- **AC-72 (allows)** Given three maps, when I download CSV, then it has one row per step and opens in Excel with the columns in the listed order.
+- **AC-73 (edge)** Given text containing a comma, a double quote and a line break, when I download CSV, then that cell is intact when opened in Excel.
+- **AC-74 (refuses)** Given existing maps, when I restore a backup, then I am asked to confirm before anything is replaced, and cancelling changes nothing.
+- **AC-75 (refuses)** Given a file that is not a valid backup, when I try to restore it, then nothing changes and a message says the file could not be read.
 
 ### Import (step 9.9)
 
-- **AC-64 (allows)** Given a CSV downloaded from this tool, when I import it into an empty tool, then every map matches the original, including its arrows, commas, quotes, line breaks, text that starts with "=", and two steps with the same words.
-- **AC-65 (edge)** Given a step called "mar2" and a team called "DEC-1", when I download CSV, save it in Excel and import it, then they are unchanged.
-- **AC-66 (edge)** Given a map with no steps, and one with an empty step between two others and one with nothing chosen for what comes next, when I download CSV and import it, then all come back the same.
-- **AC-67 (allows)** Given text made by "Copy as Markdown", when I paste it into Import, then the preview shows that map, and adding it gives the same steps and arrows, and the reason why nothing can go wrong, also when that field was hidden.
-- **AC-68 (edge)** Given a step that contains "Who:" and ends with a period, when I copy it as Markdown and import it, then it comes back unchanged.
-- **AC-69 (allows)** Given a CSV with only the columns map and step, when I import it, then each step goes to the next one.
-- **AC-70 (edge)** Given a CSV with step numbers 10, 20 and 30 and a step that goes to 30, when I import it, then it goes to the third step.
-- **AC-71 (refuses)** Given a step that goes to a number no step has, to a number two steps have, or to itself, then that map is left out, with the row number and the reason.
-- **AC-72 (refuses)** Given a CSV with the next step "Later", then that map is left out, with the row number and the words it can be.
-- **AC-73 (refuses)** Given pasted steps numbered 1, 2 and 4, then that map is left out with the reason.
-- **AC-74 (refuses)** Given I have two maps, when I import three more, then I have five and the first two are unchanged.
-- **AC-75 (refuses)** Given the preview is open, when I cancel, then nothing is added.
-- **AC-76 (refuses)** Given a CSV with no "step" column, when I choose it, then nothing is added and the message names the missing column.
-- **AC-77 (edge)** Given a file with one good map and one with a title of 81 characters, then the preview offers the good one and says why the other cannot be imported.
-- **AC-78 (refuses)** Given two rows with the same map number but another title, or another reason why nothing can go wrong, then that map is left out with the reason.
-- **AC-79 (refuses)** Given a CSV with a map of 61 steps, or with text after the last column, then that map is left out with the reason.
-- **AC-80 (edge)** Given a CSV saved by Excel, with columns in a different order, then it imports correctly.
-- **AC-81 (refuses)** Given a CSV with text under a column with no heading, when I choose it, then the preview says that text will not be imported.
-- **AC-82 (refuses)** Given pasted text with a note after the steps, when I preview it, then the note is named and is not in any field.
-- **AC-83 (allows)** Given I have just imported three maps, when I choose Undo within 8 seconds, then all three are removed and nothing else changes.
-- **AC-84 (refuses)** Given I have just imported three maps and changed one, then Undo is no longer offered.
+- **AC-76 (allows)** Given a CSV downloaded from this tool, when I import it into an empty tool, then every map matches the original, including its arrows, commas, quotes, line breaks, text that starts with "=", and two steps with the same words.
+- **AC-77 (edge)** Given a step called "mar2" and a team called "DEC-1", when I download CSV, save it in Excel and import it, then they are unchanged.
+- **AC-78 (edge)** Given a map with no steps, and one with an empty step between two others and one with nothing chosen for what comes next, when I download CSV and import it, then all come back the same.
+- **AC-79 (allows)** Given text made by "Copy as Markdown", when I paste it into Import, then the preview shows that map, and adding it gives the same steps and arrows, and the reason why nothing can go wrong, also when that field was hidden.
+- **AC-80 (edge)** Given a step that contains "Who:" and ends with a period, when I copy it as Markdown and import it, then it comes back unchanged.
+- **AC-81 (edge)** Given a step that is not a question and still has an "If no", when I export it as CSV or Markdown and import it, then its "If no" comes back.
+- **AC-82 (allows)** Given a CSV with only the columns map and step, when I import it, then each step goes to the next one.
+- **AC-83 (edge)** Given a CSV with step numbers 10, 20 and 30 and a step that goes to 30, when I import it, then it goes to the third step.
+- **AC-84 (refuses)** Given a step that goes to a number no step has, to a number two steps have, or to itself, then that map is left out, with the row number and the reason.
+- **AC-85 (refuses)** Given a CSV with the next step "Later", then that map is left out, with the row number and the words it can be.
+- **AC-86 (refuses)** Given pasted steps numbered 1, 2 and 4, then that map is left out with the reason.
+- **AC-87 (refuses)** Given I have two maps, when I import three more, then I have five and the first two are unchanged.
+- **AC-88 (refuses)** Given the preview is open, when I cancel, then nothing is added.
+- **AC-89 (refuses)** Given a CSV with no "step" column, when I choose it, then nothing is added and the message names the missing column.
+- **AC-90 (edge)** Given a file with one good map and one with a title of 81 characters, then the preview offers the good one and says why the other cannot be imported.
+- **AC-91 (refuses)** Given two rows with the same map number but another title, or another reason why nothing can go wrong, then that map is left out with the reason.
+- **AC-92 (refuses)** Given a CSV with a map of 61 steps, or with text after the last column, then that map is left out with the reason.
+- **AC-93 (edge)** Given a CSV saved by Excel, with columns in a different order, then it imports correctly.
+- **AC-94 (refuses)** Given a CSV with text under a column with no heading, when I choose it, then the preview says that text will not be imported.
+- **AC-95 (refuses)** Given pasted text with a note after the steps, when I preview it, then the note is named and is not in any field.
+- **AC-96 (allows)** Given I have just imported three maps, when I choose Undo within 8 seconds, then all three are removed and nothing else changes.
+- **AC-97 (refuses)** Given I have just imported three maps and changed one, then Undo is no longer offered.
 
 ### Agent instructions and skill (step 9.10)
 
-- **AC-85 (allows)** Given the row is closed, when I open it and choose "Copy instructions", then the clipboard holds the text of `SKILL.md` without its settings block, and a confirmation appears.
-- **AC-86 (refuses)** Given I have work saved, when I copy the instructions or download the skill, then none of my text is in either.
-- **AC-87 (edge)** Given the example inside `SKILL.md`, when it goes through the import code, then it gives one map with no errors and at least one question.
-- **AC-88 (refuses)** Given `SKILL.md`, then it says to use roles, never to invent a step, who does it or what happens after a no, to map what happens now, and to ask for notes without names.
-- **AC-89 (refuses)** Given the clipboard is blocked by the browser, when I choose "Copy instructions", then a message says so and the text is selected for copying by hand.
-- **AC-90 (allows)** Given the row is open, when I choose "Download skill", then I get `map-processes.zip`, and unzipping it on Windows and Mac gives `map-processes/SKILL.md`.
-- **AC-91 (refuses)** Given a `SKILL.md` whose name is over 64 characters or not lowercase letters, numbers and hyphens, or whose description is empty or over 200 characters, when the tests run, then they fail.
-- **AC-92 (edge)** Given the copied instructions and the downloaded skill, when I compare them, then the only difference is the settings block.
+- **AC-98 (allows)** Given the row is closed, when I open it and choose "Copy instructions", then the clipboard holds the text of `SKILL.md` without its settings block, and a confirmation appears.
+- **AC-99 (refuses)** Given I have work saved, when I copy the instructions or download the skill, then none of my text is in either.
+- **AC-100 (edge)** Given the example inside `SKILL.md`, when it goes through the import code, then it gives one map with no errors and at least one question.
+- **AC-101 (refuses)** Given `SKILL.md`, then it says to use roles, never to invent a step, who does it or what happens after a no, to map what happens now, to ask where the process can go another way, and to ask for notes without names.
+- **AC-102 (refuses)** Given the clipboard is blocked by the browser, when I choose "Copy instructions", then a message says so and the text is selected for copying by hand.
+- **AC-103 (allows)** Given the row is open, when I choose "Download skill", then I get `map-processes.zip`, and unzipping it on Windows and Mac gives `map-processes/SKILL.md`.
+- **AC-104 (refuses)** Given a `SKILL.md` whose name is over 64 characters or not lowercase letters, numbers and hyphens, or whose description is empty or over 200 characters, when the tests run, then they fail.
+- **AC-105 (edge)** Given the copied instructions and the downloaded skill, when I compare them, then the only difference is the settings block.
 
 ### Use (step 9.11)
 
-- **AC-93 (allows)** Given only a keyboard, when I tab through the editor, then I can reach and use every field and every button, move a step, and scroll the diagram.
-- **AC-94 (allows)** Given a screen 390px wide, when I open a map, then the page does not scroll sideways, and the steps and the diagram scroll inside their own boxes.
+- **AC-106 (allows)** Given only a keyboard, when I tab through the editor, then I can reach and use every field and every button, move a step, and scroll the diagram.
+- **AC-107 (allows)** Given a screen 390px wide, when I open a map, then the page does not scroll sideways, and the steps and the diagram scroll inside their own boxes.
 
 ### Sample maps (step 9.13)
 
-- **AC-95 (allows)** Given no maps, when I choose "See it with sample maps", then the tool opens with 12 sample maps, some "Ready" and some not. Every status is there, and everyone who does a step is a role or a team.
-- **AC-96 (refuses)** Given I have maps of my own, when I change or delete a sample, then my own maps are unchanged.
-- **AC-97 (allows)** Given the page with samples is open, when I choose "Go to your own maps", then I see my own maps as I left them.
+- **AC-108 (allows)** Given no maps, when I choose "See it with sample maps", then the tool opens with 12 sample maps, some "Ready" and some not. Every status is there, everyone who does a step is a role or a team, and each diagram is drawn without an arrow behind a box.
+- **AC-109 (refuses)** Given I have maps of my own, when I change or delete a sample, then my own maps are unchanged.
+- **AC-110 (allows)** Given the page with samples is open, when I choose "Go to your own maps", then I see my own maps as I left them.
 
 ## Out of scope
 
@@ -407,6 +421,6 @@ Three columns as in `DESIGN.md`: tool list, "Your maps" with a New map button, a
 | Does the diagram run down the page or across? | Down. It fits a document page and a phone, and a long process gets longer instead of wider. Many people are used to lanes that run across, so this one is a matter of taste. Decided 2026-12-23 |
 | Is a question a diamond? | No, a box with pointed ends. A diamond has little room for words, so it gets very large or the text very small. Decided 2026-12-23 |
 | Does a map without any question stop short of Ready? | Yes, until the visitor says why nothing can go wrong. It is the same idea as "Ask who has no say" in the stakeholder map. Decided 2026-12-23 |
-| What happens to arrows that go to a deleted step? | They are emptied, and the tool asks where they go now. Joining them up by itself would be a guess that nobody sees. Decided 2026-12-23 |
+| What happens to arrows that go to a deleted step? | Arrows that were set to go to that step are emptied, and the tool asks where they go now. Joining those up by itself would be a guess that nobody sees. "The next step" goes on to whatever is below it now, because that is what it says. Decided 2026-12-23 |
 | Which picture format? | PNG only. It opens everywhere and looks the same everywhere. SVG stays sharp at any size, but would show other fonts on devices without this site's fonts. Decided 2026-12-23 |
 | How many steps at most? | 60. A longer process is easier to read as two maps. Decided 2026-12-23 |
