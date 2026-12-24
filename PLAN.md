@@ -178,7 +178,7 @@ Spec: `specs/process-map.md`. Approved, with its open questions answered.
 | 9.10 ✅ | Agent instructions and skill | AC-98 to AC-105 pass. A map from a real agent imports with no edits |
 | 9.11 ✅ | Empty state, phone flow, keyboard, and a look at 1280 and 390px | AC-106 to AC-107 pass. The screen matches `DESIGN.md` |
 | 9.12 ✅ | The guide and the blank template | The template opens in Excel, and a filled-in copy imports |
-| 9.13 | Show it to visitors, with a page of sample maps | AC-108 to AC-110 pass. The done checklist passes on the live site |
+| 9.13 ✅ | Show it to visitors, with a page of sample maps | AC-108 to AC-110 pass. The done checklist passes on the live site |
 
 ## After the first tool
 
