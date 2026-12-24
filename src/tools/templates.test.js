@@ -151,6 +151,27 @@ test.each([
     ],
     'The next step,The end',
   ],
+  [
+    'kpi-cards',
+    [
+      'measure',
+      'kind',
+      'what is measured',
+      'out of',
+      'unit',
+      'left out',
+      'source',
+      'one number for each',
+      'better',
+      'baseline',
+      'baseline from',
+      'target',
+      'reach it by',
+      'owner',
+      'what could get worse',
+    ],
+    'Number,Share,Average,Other',
+  ],
 ])('%s has a template import can read', (tool, columns, kinds) => {
   const files = readTemplate(tool);
   const words = [
