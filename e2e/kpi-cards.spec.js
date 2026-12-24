@@ -802,26 +802,167 @@ test('a message about a number never moves the button being pressed', async ({
     .toContain('"lots" is not a number.');
 });
 
-// Given a Ready card, when I choose "Copy as Markdown", then the clipboard holds the title, every part and the change, and a confirmation appears.
-test.fixme('AC-55: to write', async () => {});
+async function copied(page, name) {
+  await page.evaluate(() => navigator.clipboard.writeText(''));
+  await press(page, name);
+  await expect(status(page)).toContainText('Copied.');
+  const text = await page.evaluate(() => navigator.clipboard.readText());
+  return text.replaceAll('\r\n', '\n');
+}
 
-// Given an unfinished card, when I copy it as Markdown, then the empty and hidden parts are left out and nothing else is. Given an average, then its second part is called "Divided by".
-test.fixme('AC-56: to write', async () => {});
+async function download(page, name) {
+  const [file] = await Promise.all([
+    page.waitForEvent('download'),
+    press(page, name),
+  ]);
+  const text = await readFile(await file.path(), 'utf8');
+  return { name: file.suggestedFilename(), text };
+}
 
-// Given three cards, when I download CSV, then it has one row per card and opens in Excel with the columns in the listed order.
-test.fixme('AC-57: to write', async () => {});
+async function restoreFile(page, text) {
+  const [chooser] = await Promise.all([
+    page.waitForEvent('filechooser'),
+    press(page, 'Restore backup'),
+  ]);
+  await chooser.setFiles({
+    name: 'backup.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(text),
+  });
+}
 
-// Given baselines of 82, 0.25 and -250.5, when I open the CSV in Excel, then they are numbers.
-test.fixme('AC-58: to write', async () => {});
+test('AC-55: a ready card is copied as Markdown', async ({ page }) => {
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await start(page, SHARE);
+  expect(await copied(page, 'Copy as Markdown')).toBe(`## On-time delivery
 
-// Given text containing a comma and a double quote, when I download CSV, then that cell is intact when opened in Excel.
-test.fixme('AC-59: to write', async () => {});
+- **Kind:** A share, in %
+- **What is measured:** Orders delivered on the promised day
+- **Out of:** all orders delivered
+- **Left out:** Canceled orders
+- **Source:** Delivery system
+- **One number for each:** Month
+- **Better:** Higher
+- **Baseline:** 82%
+- **Baseline from:** March 2027
+- **Target:** 95%
+- **Reach it by:** December 2027
+- **Owner:** Delivery manager
+- **What could get worse:** Drivers may rush. Watch damaged parcels
+- **Change:** Up 13 percentage points
+`);
+});
 
-// Given existing cards, when I restore a backup, then I am asked to confirm before anything is replaced, and cancelling changes nothing.
-test.fixme('AC-60: to write', async () => {});
+test('AC-56: Markdown leaves out only what is empty or hidden', async ({
+  page,
+}) => {
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await rename(page, 'Call length');
+  expect(await copied(page, 'Copy as Markdown')).toBe('## Call length\n');
+  await fillIn(page, {
+    ...same(AVERAGE, [BETTER]),
+    Baseline: 'lots',
+    Owner: '',
+  });
+  const text = await copied(page, 'Copy as Markdown');
+  expect(text).toContain('- **Divided by:** calls answered\n');
+  expect(text).toContain('- **Baseline:** lots\n');
+  for (const label of ['Owner', 'Better', 'Change', 'Out of'])
+    expect(text).not.toContain(`**${label}:**`);
+  await choice(page, KIND).selectOption('A share, in %');
+  expect(await copied(page, 'Copy as Markdown')).not.toContain('**Unit:**');
+});
 
-// Given a file that is not a valid backup, when I try to restore it, then nothing changes and a message says the file could not be read.
-test.fixme('AC-61: to write', async () => {});
+test('AC-57, AC-58, AC-59: the CSV has a row for each card, with real numbers', async ({
+  page,
+}) => {
+  await start(page, SHARE, 'One');
+  await newCard(page);
+  await start(
+    page,
+    {
+      ...NUMBER,
+      [BETTER]: 'Higher',
+      Baseline: '-250.5',
+      Target: '0.25',
+      Owner: 'Sales, "north"',
+    },
+    '=1+1',
+  );
+  await newCard(page);
+  const { name, text } = await download(page, 'Download CSV');
+  expect(name).toBe('kpi-cards.csv');
+  expect(text).toBe(
+    [
+      '\uFEFFmeasure,kind,what is measured,out of,unit,left out,source,one number for each,better,baseline,baseline from,target,reach it by,owner,what could get worse,change,missing',
+      'Untitled measure,,,,,,,,,,,,,,,,Name the measure',
+      '\'=1+1,A number,Orders sent back,,orders,Canceled orders,Delivery system,Month,Higher,-250.5,\'March 2027,0.25,December 2027,"Sales, ""north""",Drivers may rush. Watch damaged parcels,Up 250.75 orders,',
+      'One,"A share, in %",Orders delivered on the promised day,all orders delivered,,Canceled orders,Delivery system,Month,Higher,82,\'March 2027,95,\'December 2027,Delivery manager,Drivers may rush. Watch damaged parcels,Up 13 percentage points,',
+      '',
+    ]
+      .join('\r\n')
+      .replace('0.25,December', "0.25,'December"),
+  );
+});
+
+test('AC-60: a restore asks first, and cancelling changes nothing', async ({
+  page,
+}) => {
+  await start(page, NUMBER, 'In the backup');
+  await showList(page);
+  const backup = await download(page, 'Download backup');
+  expect(backup.name).toMatch(/^cards-backup-\d{4}-\d\d-\d\d\.json$/);
+  await items(page).click();
+  await rename(page, 'Changed');
+  await newCard(page);
+  await rename(page, 'Newer');
+  await showList(page);
+  await restoreFile(page, backup.text);
+  await expect(alert(page)).toHaveText(
+    'Replace your 2 cards with the one in this backup?',
+  );
+  await press(page, 'Cancel');
+  await expect(alert(page)).toHaveCount(0);
+  expect(await titles(page)).toEqual(['Newer', 'Changed']);
+
+  await restoreFile(page, backup.text);
+  await press(page, 'Replace my cards');
+  await expect(status(page)).toContainText('Backup restored.');
+  await expect.poll(() => titles(page)).toEqual(['In the backup']);
+  await expectSaved(page, 'In the backup');
+  await page.reload();
+  if (isPhone(page)) await items(page).click();
+  await expect(titleField(page)).toBeVisible();
+  expect(await readFields(page, NUMBER)).toEqual(NUMBER);
+});
+
+test('a backup is restored at once from the first screen', async ({ page }) => {
+  await rename(page, 'Moved');
+  await showList(page);
+  const { text } = await download(page, 'Download backup');
+  await items(page).click();
+  await press(page, 'Delete card');
+  await restoreFile(page, text);
+  await expect(items(page)).toContainText('Moved');
+  await expect(page.getByRole('main')).toBeFocused();
+  await expect(alert(page)).toHaveCount(0);
+  await expect(undo(page)).toHaveCount(0);
+});
+
+test('AC-61: a file that is not a backup changes nothing', async ({ page }) => {
+  await rename(page, 'Mine');
+  await showList(page);
+  const other = await readFile('src/tools/process-map/sample.json', 'utf8');
+  for (const text of ['not a backup', '{"cards":[{"id":1}]}', other]) {
+    await restoreFile(page, text);
+    await expect(alert(page)).toHaveText(
+      'That file could not be read as a backup. Nothing has changed.',
+    );
+    expect(await titles(page)).toEqual(['Mine']);
+    await press(page, 'Close');
+    await expect(alert(page)).toHaveCount(0);
+  }
+});
 
 // Given a CSV downloaded from this tool, when I import it into an empty tool, then every card matches the original, including hidden parts, commas, quotes, text that starts with "=", numbers that can't be used, and two cards with the same words.
 test.fixme('AC-62: to write', async () => {});

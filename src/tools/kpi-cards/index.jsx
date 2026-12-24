@@ -3,15 +3,26 @@ import Button from '../../components/Button.jsx';
 import Callout from '../../components/Callout.jsx';
 import CountBar from '../../components/CountBar.jsx';
 import EmptyState from '../../components/EmptyState.jsx';
+import FileButton from '../../components/FileButton.jsx';
 import ItemList from '../../components/ItemList.jsx';
+import Notice from '../../components/Notice.jsx';
 import Panel from '../../components/Panel.jsx';
 import SaveNotice from '../../components/SaveNotice.jsx';
 import TitleField from '../../components/TitleField.jsx';
 import Toast from '../../components/Toast.jsx';
 import Workspace from '../../components/Workspace.jsx';
+import { copyText, downloadFile, toCsv } from '../../lib/export.js';
 import { newId } from '../../lib/ids.js';
 import { useEditorScreen } from '../../lib/useEditorScreen.js';
 import { useSavedWork } from '../../lib/useSavedWork.js';
+import {
+  backupName,
+  csvRows,
+  readBackup,
+  restoreQuestion,
+  toBackup,
+  toMarkdown,
+} from './exports.js';
 import styles from './index.module.css';
 import CardFields from './CardFields.jsx';
 import FinishedCard from './FinishedCard.jsx';
@@ -22,6 +33,7 @@ import {
   copyCard,
   countLabels,
   createCard,
+  CSV_COLUMNS,
   deleteCard,
   EMPTY,
   isSameWork,
@@ -57,10 +69,15 @@ export default function KpiCards() {
   const [undoable, setUndoable] = useState(null);
   const toastRef = useRef(null);
   const editorRef = useRef(null);
+  // What just happened, with nothing to undo: { id, message }.
+  const [done, setDone] = useState(null);
   const closeToast = useCallback((id) => {
     const keepOthers = (toast) => (toast?.id === id ? null : toast);
     setUndoable(keepOthers);
+    setDone(keepOthers);
   }, []);
+  // An export that failed, or a backup to ask about: { id, message, backup }.
+  const [ask, setAsk] = useState(null);
   const card =
     data.cards.find(({ id }) => id === data.selectedId) ?? data.cards[0];
 
@@ -104,7 +121,10 @@ export default function KpiCards() {
     // The pressed button is about to go. From here, Tab goes to Undo.
     toastRef.current.focus();
     work.update((current) => deleteCard(current, id));
+    // With nothing left to replace, there is nothing to ask.
+    if (data.cards.length === 1) setAsk(null);
     clearFocusTargets();
+    setDone(null);
     closeEditor();
     setUndoable({
       id: newId(),
@@ -130,10 +150,55 @@ export default function KpiCards() {
     openEditor();
   }
 
+  const sayFailed = (message) => setAsk({ id: newId(), message });
+
+  async function handleCopy(text, what) {
+    const { status } = await copyText(text);
+    if (status !== 'ok') {
+      return sayFailed(
+        `The ${what} could not be copied. Your browser blocked it.`,
+      );
+    }
+    setAsk(null);
+    setDone({ id: newId(), message: 'Copied.' });
+  }
+
+  function handleDownload(name, content, type) {
+    const { status } = downloadFile(name, content, type);
+    if (status !== 'ok') return sayFailed('The download could not be started.');
+    setAsk(null);
+  }
+
+  function handleBackupFile({ status, text }) {
+    const backup = status === 'ok' ? readBackup(text) : null;
+    if (!backup) {
+      return sayFailed(
+        'That file could not be read as a backup. Nothing has changed.',
+      );
+    }
+    if (data.cards.length === 0) {
+      // The pressed button is about to go.
+      document.querySelector('main').focus({ preventScroll: true });
+      return restore(backup);
+    }
+    setAsk({ id: newId(), backup });
+  }
+
+  function restore(backup) {
+    work.update(() => backup);
+    clearFocusTargets();
+    closeEditor();
+    setAsk(null);
+    // This is about work that has been replaced.
+    setUndoable(null);
+    setDone({ id: newId(), message: 'Backup restored.' });
+  }
+
   const toast = (
     <Toast
       ref={toastRef}
       toasts={[
+        done,
         canUndo && {
           id: undoable.id,
           message: undoable.message,
@@ -145,8 +210,39 @@ export default function KpiCards() {
     />
   );
 
-  const notice = work.problem && (
-    <SaveNotice toolId={TOOL_ID} items="cards" work={work} />
+  const notice = (work.problem || ask) && (
+    <>
+      {work.problem && (
+        <SaveNotice toolId={TOOL_ID} items="cards" work={work} />
+      )}
+      {ask?.backup && (
+        <Notice
+          key={ask.id}
+          takeFocus
+          message={restoreQuestion(data.cards.length, ask.backup.cards.length)}
+        >
+          <Button variant="white" onClick={() => restore(ask.backup)}>
+            Replace my cards
+          </Button>
+          <Button variant="white" onClick={() => setAsk(null)}>
+            Cancel
+          </Button>
+        </Notice>
+      )}
+      {ask && !ask.backup && (
+        <Notice key={ask.id} takeFocus message={ask.message}>
+          <Button variant="white" onClick={() => setAsk(null)}>
+            Close
+          </Button>
+        </Notice>
+      )}
+    </>
+  );
+
+  const restoreButton = (
+    <FileButton accept=".json,application/json" onRead={handleBackupFile}>
+      Restore backup
+    </FileButton>
   );
 
   if (!card) {
@@ -161,6 +257,7 @@ export default function KpiCards() {
               text="Say how it is worked out, where it stands and where it should go. The tool asks what is left out and what could get worse."
             >
               <Button onClick={handleNew}>Start your first card</Button>
+              {restoreButton}
             </EmptyState>
           }
         />
@@ -196,6 +293,23 @@ export default function KpiCards() {
             selectedId={card.id}
             onSelect={handleSelect}
             onNew={handleNew}
+            footer={
+              <div className={styles.actions}>
+                <Button
+                  variant="quiet"
+                  onClick={() =>
+                    handleDownload(
+                      backupName(new Date()),
+                      toBackup(data),
+                      'application/json',
+                    )
+                  }
+                >
+                  Download backup
+                </Button>
+                {restoreButton}
+              </div>
+            }
           />
         }
         editor={
@@ -214,6 +328,26 @@ export default function KpiCards() {
                         editCard((item) => renameCard(item, title))
                       }
                     />
+                  </div>
+                  <div className={styles.actions}>
+                    <Button
+                      variant="quiet"
+                      onClick={() => handleCopy(toMarkdown(card), 'card')}
+                    >
+                      Copy as Markdown
+                    </Button>
+                    <Button
+                      variant="quiet"
+                      onClick={() =>
+                        handleDownload(
+                          'kpi-cards.csv',
+                          toCsv(CSV_COLUMNS, csvRows(data)),
+                          'text/csv;charset=utf-8',
+                        )
+                      }
+                    >
+                      Download CSV
+                    </Button>
                   </div>
                 </div>
                 {next && (
