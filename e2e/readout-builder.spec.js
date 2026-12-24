@@ -1702,29 +1702,104 @@ test("a phone's back button leaves the import", async ({ page }) => {
   await expect(list(page)).toBeVisible();
 });
 
-// Given the row is closed, when I open it and choose "Copy instructions", then the clipboard holds the text of `SKILL.md` without its settings block, and a confirmation appears.
-test.fixme('AC-97: to write', async () => {});
+const AGENT_ROW = 'Like this tool? Here are the agentic instructions.';
+const agentText = (page) =>
+  page.getByRole('textbox', { name: 'Agent instructions' });
 
-// Given I have work saved, when I copy the instructions or download the skill, then none of my text is in either.
-test.fixme('AC-98: to write', async () => {});
+async function openAgent(page) {
+  await expect(agentText(page)).toHaveCount(0);
+  await page.getByText(AGENT_ROW).click();
+  await expect(agentText(page)).toBeVisible();
+}
 
-// Given the example inside `SKILL.md`, when it goes through the import code, then it gives one Ready readout with no errors and at least one problem.
-test.fixme('AC-99: to write', async () => {});
+test('AC-97, AC-98, AC-104: the copy and the skill hold the same text, and none of mine', async ({
+  page,
+}) => {
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await rename(page, 'My secret title');
+  await field(page, LINE).fill('secret line');
+  await paste(page, 'secret step');
+  await openAgent(page);
+  const words = await copied(page, 'Copy instructions');
+  const { name, text } = await download(page, 'Download skill');
+  expect(name).toBe('shape-readouts.zip');
+  const file = (
+    await readFile('src/tools/readout-builder/SKILL.md', 'utf8')
+  ).replaceAll('\r\n', '\n');
+  expect(text).toContain(file);
+  const [, settings, rest] = file.match(/^(---\n.*?\n---\n\n)(.*)$/s);
+  expect(settings).toContain('name: shape-readouts');
+  expect(words).toBe(rest);
+  await expect(agentText(page)).toHaveValue(rest);
+  expect(words + text).not.toContain('secret');
+});
 
-// Given `SKILL.md`, then it says to use roles, never to invent a fact, a number, a date, a need or a reason, never to make a problem sound smaller for one of the two, to ask what is going wrong if there is no problem, to leave a suggested meaning out of the readout and put it under "Please confirm", and to ask for notes without names.
-test.fixme('AC-100: to write', async () => {});
+test('AC-99, AC-100: the instructions pasted into Import give one ready readout, and hold its rules', async ({
+  page,
+}) => {
+  await allowCopy(page);
+  await press(page, 'Delete readout');
+  await openAgent(page);
+  const words = await copied(page, 'Copy instructions');
+  for (const rule of [
+    'Never invent a fact, a number, a date, a need or a reason.',
+    'Use roles or teams instead of names',
+    'Never make a problem sound smaller for one of the two.',
+    'If my notes have no problem, ask what is going wrong.',
+    'leave it out of the readout. Put your suggestion under "Please confirm"',
+    'Ask me to take out names and private details first',
+  ]) {
+    expect(words).toContain(rule);
+  }
+  expect(words).not.toMatch(/best guess/i);
+  await press(page, 'Import readouts');
+  await pasteText(page, words);
+  await expect(canAdd(page).getByRole('listitem')).toHaveText([
+    'Longer opening hours at the library3 facts. Ready',
+  ]);
+  await expect(cannotAdd(page)).toHaveCount(0);
+  await press(page, 'Add 1 readout');
+  await expect(counts(page).nth(1)).toHaveText('1 problem');
+  await expect(callout(page)).toHaveCount(0);
+});
 
-// Given the clipboard is blocked by the browser, when I choose "Copy instructions", then a message says so and the text is selected for copying by hand.
-test.fixme('AC-101: to write', async () => {});
+test('AC-101: a blocked copy says so and selects the text', async ({
+  page,
+}) => {
+  await openAgent(page);
+  await page.evaluate(() => {
+    navigator.clipboard.writeText = () => Promise.reject(new Error('no'));
+  });
+  await press(page, 'Copy instructions');
+  await expect(alert(page)).toContainText('Your browser blocked copying.');
+  await expect(agentText(page)).toBeFocused();
+  const isAllSelected = await agentText(page).evaluate(
+    (box) => box.selectionStart === 0 && box.selectionEnd === box.value.length,
+  );
+  expect(isAllSelected).toBe(true);
+});
 
-// Given the row is open, when I choose "Download skill", then I get `shape-readouts.zip`, and unzipping it on Windows and Mac gives `shape-readouts/SKILL.md`.
-test.fixme('AC-102: to write', async () => {});
-
-// Given a `SKILL.md` whose name is over 64 characters or not lowercase letters, numbers and hyphens, or whose description is empty or over 200 characters, when the tests run, then they fail.
-test.fixme('AC-103: to write', async () => {});
-
-// Given the copied instructions and the downloaded skill, when I compare them, then the only difference is the settings block.
-test.fixme('AC-104: to write', async () => {});
+test('AC-102, AC-103: the zip holds one folder with a skill agents accept', async ({
+  page,
+}) => {
+  await openAgent(page);
+  const [file] = await Promise.all([
+    page.waitForEvent('download'),
+    press(page, 'Download skill'),
+  ]);
+  const bytes = await readFile(await file.path());
+  // The list of files at the end of the zip.
+  const end = bytes.length - 22;
+  expect(bytes.readUInt32LE(end)).toBe(0x06054b50);
+  expect(bytes.readUInt16LE(end + 10)).toBe(1);
+  const entry = bytes.readUInt32LE(end + 16);
+  expect(bytes.toString('utf8', entry + 46, end)).toBe(
+    'shape-readouts/SKILL.md',
+  );
+  expect(bytes.toString('utf8')).toMatch(
+    /\nname: [a-z0-9-]{1,64}\r?\ndescription: .{1,200}\r?\n---/,
+  );
+});
 
 // Given only a keyboard, when I tab through the editor, then I can reach and use every field and every button, and move a fact.
 test.fixme('AC-105: to write', async () => {});

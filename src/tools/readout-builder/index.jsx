@@ -1,4 +1,5 @@
 import { Fragment, useCallback, useRef, useState } from 'react';
+import AgentInstructions from '../../components/AgentInstructions.jsx';
 import Button from '../../components/Button.jsx';
 import Callout from '../../components/Callout.jsx';
 import CountBar from '../../components/CountBar.jsx';
@@ -59,6 +60,7 @@ import {
 import NeedFields from './NeedFields.jsx';
 import { addSeveral } from './paste.js';
 import ReasonFields from './ReasonFields.jsx';
+import skill from './SKILL.md?raw';
 import Versions from './Versions.jsx';
 
 const TOOL_ID = 'readout-builder';
@@ -400,6 +402,15 @@ export default function ReadoutBuilder() {
     </Button>
   );
 
+  const instructions = (
+    <AgentInstructions
+      skill={skill}
+      task="shape a readout"
+      item="a readout"
+      onCopied={() => setDone({ id: newId(), message: 'Copied.' })}
+    />
+  );
+
   // The back button on a phone closes the editor, and this with it.
   const importPanel = importing && editorOpen && (
     <ImportPanel
@@ -423,6 +434,7 @@ export default function ReadoutBuilder() {
             importPanel || (
               <EmptyState
                 heading="Tell both the same story"
+                more={instructions}
                 text="A readout is a short update on your work. List the facts once, and get one version for your sponsor, who pays for the work or can stop it, and one for the team that does it."
               >
                 <Button onClick={handleNew}>Start your first readout</Button>
@@ -588,6 +600,7 @@ export default function ReadoutBuilder() {
                     Delete readout
                   </Button>
                 </div>
+                {instructions}
               </div>
             </Panel>
           )
