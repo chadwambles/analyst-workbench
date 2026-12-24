@@ -4,6 +4,7 @@ import Callout from '../../components/Callout.jsx';
 import CountBar from '../../components/CountBar.jsx';
 import EmptyState from '../../components/EmptyState.jsx';
 import FileButton from '../../components/FileButton.jsx';
+import ImportPanel from '../../components/ImportPanel.jsx';
 import ItemList from '../../components/ItemList.jsx';
 import Notice from '../../components/Notice.jsx';
 import Panel from '../../components/Panel.jsx';
@@ -23,11 +24,13 @@ import {
   toBackup,
   toMarkdown,
 } from './exports.js';
+import { cardsFromCsv, cardsFromText } from './import.js';
 import styles from './index.module.css';
 import CardFields from './CardFields.jsx';
 import FinishedCard from './FinishedCard.jsx';
 import {
   addCard,
+  addImported,
   cardStatus,
   changePart,
   copyCard,
@@ -45,6 +48,7 @@ import {
   settleNumber,
   STATUS,
   TITLE_LIMIT,
+  undoImport,
   UNTITLED,
   updateCard,
 } from './logic.js';
@@ -64,8 +68,12 @@ export default function KpiCards() {
   const { editorOpen, openEditor, closeEditor } = useEditorScreen();
   // The card just made, so its title is ready to change.
   const [createdId, setCreatedId] = useState(null);
-  // The last delete, while it can be undone: { id, message, cardId, deletedFrom }.
-  // deletedFrom is the work from before the card was deleted.
+  // Whether the import panel is where the editor goes.
+  const [importing, setImporting] = useState(false);
+
+  // The last delete or import, while it can be undone: { id, message, cardId,
+  // deletedFrom, importedInto, importedIds }. deletedFrom is the work from before
+  // a card was deleted, and importedInto from before an import.
   const [undoable, setUndoable] = useState(null);
   const toastRef = useRef(null);
   const editorRef = useRef(null);
@@ -83,10 +91,13 @@ export default function KpiCards() {
 
   // Work from another tab may still have a deleted card.
   const canUndo =
-    undoable && !data.cards.some(({ id }) => id === undoable.cardId);
+    undoable &&
+    (undoable.importedIds ||
+      !data.cards.some(({ id }) => id === undoable.cardId));
 
   function clearFocusTargets() {
     setCreatedId(null);
+    setImporting(false);
   }
 
   function handleNew() {
@@ -105,6 +116,13 @@ export default function KpiCards() {
 
   function editCard(change) {
     work.update((current) => updateCard(current, card.id, change, now()));
+    // Taking an import back would now lose what was just typed.
+    if (
+      undoable?.importedIds?.includes(card.id) &&
+      JSON.stringify(change(card)) !== JSON.stringify(card)
+    ) {
+      setUndoable(null);
+    }
   }
 
   function handleNextStep({ part }) {
@@ -142,7 +160,46 @@ export default function KpiCards() {
     openEditor();
   }
 
+  function handleImport() {
+    clearFocusTargets();
+    setImporting(true);
+    openEditor();
+  }
+
+  function handleCancelImport() {
+    setImporting(false);
+    closeEditor();
+  }
+
+  function handleAddImported(cards) {
+    const after = addImported(data, cards, newId, now());
+    work.update(() => after);
+    clearFocusTargets();
+    openEditor();
+    setUndoable({
+      id: newId(),
+      message:
+        cards.length === 1 ? 'Added 1 card.' : `Added ${cards.length} cards.`,
+      importedInto: data,
+      importedIds: after.cards.slice(data.cards.length).map(({ id }) => id),
+    });
+  }
+
+  // Undo of an import would now take away what the other tab saved. Undo of a
+  // delete only ever adds, so it can stay.
+  function handleLoadSaved() {
+    work.loadSaved();
+    setUndoable((toast) => (toast?.importedIds ? null : toast));
+  }
+
   function handleUndo() {
+    const { importedInto, importedIds } = undoable;
+    if (importedIds) {
+      work.update((current) => undoImport(current, importedInto, importedIds));
+      clearFocusTargets();
+      setUndoable(null);
+      return closeEditor();
+    }
     const { cardId, deletedFrom } = undoable;
     work.update((current) => restoreCard(current, deletedFrom, cardId));
     clearFocusTargets();
@@ -213,7 +270,11 @@ export default function KpiCards() {
   const notice = (work.problem || ask) && (
     <>
       {work.problem && (
-        <SaveNotice toolId={TOOL_ID} items="cards" work={work} />
+        <SaveNotice
+          toolId={TOOL_ID}
+          items="cards"
+          work={{ ...work, loadSaved: handleLoadSaved }}
+        />
       )}
       {ask?.backup && (
         <Notice
@@ -245,6 +306,25 @@ export default function KpiCards() {
     </FileButton>
   );
 
+  const importButton = (
+    <Button variant="quiet" onClick={handleImport}>
+      Import cards
+    </Button>
+  );
+
+  // The back button on a phone closes the editor, and this with it.
+  const importPanel = importing && editorOpen && (
+    <ImportPanel
+      item="card"
+      items="cards"
+      pasteHint='Cards in the "Copy as Markdown" layout. Each one starts with a heading, then a line for each part, such as Owner.'
+      readFile={cardsFromCsv}
+      readText={cardsFromText}
+      onAdd={handleAddImported}
+      onCancel={handleCancelImport}
+    />
+  );
+
   if (!card) {
     return (
       <>
@@ -252,13 +332,16 @@ export default function KpiCards() {
           title={TOOL_NAME}
           notice={notice}
           editor={
-            <EmptyState
-              heading="Define a number everyone can trust"
-              text="Say how it is worked out, where it stands and where it should go. The tool asks what is left out and what could get worse."
-            >
-              <Button onClick={handleNew}>Start your first card</Button>
-              {restoreButton}
-            </EmptyState>
+            importPanel || (
+              <EmptyState
+                heading="Define a number everyone can trust"
+                text="Say how it is worked out, where it stands and where it should go. The tool asks what is left out and what could get worse."
+              >
+                <Button onClick={handleNew}>Start your first card</Button>
+                {importButton}
+                {restoreButton}
+              </EmptyState>
+            )
           }
         />
         {toast}
@@ -295,6 +378,7 @@ export default function KpiCards() {
             onNew={handleNew}
             footer={
               <div className={styles.actions}>
+                {importButton}
                 <Button
                   variant="quiet"
                   onClick={() =>
@@ -313,73 +397,75 @@ export default function KpiCards() {
           />
         }
         editor={
-          <Panel footer={<CountBar counts={countLabels(card)} />}>
-            <div ref={editorRef} className={styles.editor}>
-              <Fragment key={card.id}>
-                <div className={styles.top}>
-                  <div className={styles.title}>
-                    <TitleField
-                      label="Name of the measure"
-                      autoFocus={card.id === createdId}
-                      limit={TITLE_LIMIT}
-                      title={card.title}
-                      renamed={card.title !== UNTITLED}
-                      onRename={(title) =>
-                        editCard((item) => renameCard(item, title))
-                      }
+          importPanel || (
+            <Panel footer={<CountBar counts={countLabels(card)} />}>
+              <div ref={editorRef} className={styles.editor}>
+                <Fragment key={card.id}>
+                  <div className={styles.top}>
+                    <div className={styles.title}>
+                      <TitleField
+                        label="Name of the measure"
+                        autoFocus={card.id === createdId}
+                        limit={TITLE_LIMIT}
+                        title={card.title}
+                        renamed={card.title !== UNTITLED}
+                        onRename={(title) =>
+                          editCard((item) => renameCard(item, title))
+                        }
+                      />
+                    </div>
+                    <div className={styles.actions}>
+                      <Button
+                        variant="quiet"
+                        onClick={() => handleCopy(toMarkdown(card), 'card')}
+                      >
+                        Copy as Markdown
+                      </Button>
+                      <Button
+                        variant="quiet"
+                        onClick={() =>
+                          handleDownload(
+                            'kpi-cards.csv',
+                            toCsv(CSV_COLUMNS, csvRows(data)),
+                            'text/csv;charset=utf-8',
+                          )
+                        }
+                      >
+                        Download CSV
+                      </Button>
+                    </div>
+                  </div>
+                  {next && (
+                    <Callout
+                      label="What is missing"
+                      message={next.message}
+                      action={next.action}
+                      onAction={() => handleNextStep(next)}
                     />
-                  </div>
-                  <div className={styles.actions}>
-                    <Button
-                      variant="quiet"
-                      onClick={() => handleCopy(toMarkdown(card), 'card')}
-                    >
-                      Copy as Markdown
-                    </Button>
-                    <Button
-                      variant="quiet"
-                      onClick={() =>
-                        handleDownload(
-                          'kpi-cards.csv',
-                          toCsv(CSV_COLUMNS, csvRows(data)),
-                          'text/csv;charset=utf-8',
-                        )
-                      }
-                    >
-                      Download CSV
-                    </Button>
-                  </div>
-                </div>
-                {next && (
-                  <Callout
-                    label="What is missing"
-                    message={next.message}
-                    action={next.action}
-                    onAction={() => handleNextStep(next)}
+                  )}
+                  <CardFields
+                    card={card}
+                    onChange={(part, value) =>
+                      editCard((item) => changePart(item, part, value))
+                    }
+                    onSettle={(part) => {
+                      if (settleNumber(card, part)[part] !== card[part])
+                        editCard((item) => settleNumber(item, part));
+                    }}
                   />
-                )}
-                <CardFields
-                  card={card}
-                  onChange={(part, value) =>
-                    editCard((item) => changePart(item, part, value))
-                  }
-                  onSettle={(part) => {
-                    if (settleNumber(card, part)[part] !== card[part])
-                      editCard((item) => settleNumber(item, part));
-                  }}
-                />
-                <FinishedCard card={card} />
-              </Fragment>
-              <div className={styles.actions}>
-                <Button variant="quiet" onClick={handleDuplicate}>
-                  Duplicate card
-                </Button>
-                <Button variant="quiet" onClick={handleDeleteCard}>
-                  Delete card
-                </Button>
+                  <FinishedCard card={card} />
+                </Fragment>
+                <div className={styles.actions}>
+                  <Button variant="quiet" onClick={handleDuplicate}>
+                    Duplicate card
+                  </Button>
+                  <Button variant="quiet" onClick={handleDeleteCard}>
+                    Delete card
+                  </Button>
+                </div>
               </div>
-            </div>
-          </Panel>
+            </Panel>
+          )
         }
       />
       {toast}

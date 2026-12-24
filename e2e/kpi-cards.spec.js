@@ -964,56 +964,399 @@ test('AC-61: a file that is not a backup changes nothing', async ({ page }) => {
   }
 });
 
-// Given a CSV downloaded from this tool, when I import it into an empty tool, then every card matches the original, including hidden parts, commas, quotes, text that starts with "=", numbers that can't be used, and two cards with the same words.
-test.fixme('AC-62: to write', async () => {});
+const importPanel = (page) =>
+  page.getByRole('region', { name: 'Import cards' });
+const canAdd = (page) => page.getByRole('list', { name: 'Can be added' });
+const cannotAdd = (page) => page.getByRole('list', { name: 'Cannot be added' });
 
-// Given a baseline from "Mar 2027", a source called "007", a baseline of -250.5 and a target of 123456789.25, when I download CSV, save it in Excel and import it, then they are unchanged.
-test.fixme('AC-63: to write', async () => {});
+async function openImport(page) {
+  if (isPhone(page) && (await titleField(page).isVisible())) {
+    await showList(page);
+  }
+  await press(page, 'Import cards');
+  await expect(importPanel(page)).toBeFocused();
+}
 
-// Given text made by "Copy as Markdown", when I paste it into Import, then the preview shows that card, and adding it gives the same parts.
-test.fixme('AC-64: to write', async () => {});
+async function chooseCsv(page, content) {
+  const [chooser] = await Promise.all([
+    page.waitForEvent('filechooser'),
+    press(page, 'Choose a CSV file'),
+  ]);
+  await chooser.setFiles({
+    name: 'cards.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from(content),
+  });
+}
 
-// Given an owner called "Source: the web team", when I copy the card as Markdown and import it, then it comes back unchanged.
-test.fixme('AC-65: to write', async () => {});
+async function pasteText(page, text) {
+  await field(page, 'Or paste text').fill(text);
+  await press(page, 'Preview the text');
+}
 
-// Given a CSV with only the column measure, when I import it, then each row is a card that says "Say how it is worked out".
-test.fixme('AC-66: to write', async () => {});
+const THREE = 'measure\nOne\nTwo\nThree\n';
 
-// Given a CSV with the kind "percentage", a baseline of "82%", "monthly" and "up", when I import it, then the card is a share from 82, with one number for each month, and higher is better.
-test.fixme('AC-67: to write', async () => {});
+// The saved work, without what an import makes new.
+async function savedCards(page) {
+  // Every change is saved within half a second.
+  await page.waitForTimeout(700);
+  return JSON.parse(await savedText(page)).cards.map((one) => ({
+    ...one,
+    id: 0,
+    updatedAt: 0,
+  }));
+}
 
-// Given a CSV with the kind "ratio", then that card is left out, with the row number and the words it can be.
-test.fixme('AC-68: to write', async () => {});
+// Replaces everything with a backup of nothing.
+async function empty(page) {
+  await showList(page);
+  await restoreFile(page, '{"cards":[],"selectedId":null}');
+  await press(page, 'Replace my cards');
+  await expect(items(page)).toHaveCount(0);
+}
 
-// Given I have two cards, when I import three more, then I have five and the first two are unchanged.
-test.fixme('AC-69: to write', async () => {});
+test('AC-62: an exported CSV comes back with nothing lost', async ({
+  page,
+}) => {
+  await start(page, AVERAGE, 'Same words');
+  // A hidden unit, and numbers that can't be used.
+  await choice(page, KIND).selectOption('A share, in %');
+  await fillIn(page, { Baseline: 'lots', Target: '1,000' });
+  await press(page, 'Duplicate card');
+  await rename(page, 'Same words');
+  await newCard(page);
+  await start(
+    page,
+    {
+      ...NUMBER,
+      'What is counted or added up?': '=SUM(A1), "all"; of\tthem',
+      Source: "'quoted",
+      Owner: '+1 team',
+      Baseline: '-5',
+      Target: '1/2',
+    },
+    '=1+1',
+  );
+  await expectSaved(page, '+1 team');
+  await expect.poll(() => savedText(page)).toContain('1/2');
+  const before = await savedCards(page);
+  const { text } = await download(page, 'Download CSV');
+  await empty(page);
+  await press(page, 'Import cards');
+  await chooseCsv(page, text);
+  await press(page, 'Add 3 cards');
+  await expectSaved(page, '+1 team');
+  expect(await savedCards(page)).toEqual(before);
+});
 
-// Given the preview is open, when I cancel, then nothing is added.
-test.fixme('AC-70: to write', async () => {});
+test('AC-63: what Excel would change comes back as typed', async ({ page }) => {
+  await start(page, {
+    ...NUMBER,
+    [BETTER]: 'Higher',
+    'Baseline from': 'Mar 2027',
+    Source: '007',
+    Baseline: '-250.5',
+    Target: '123456789.25',
+  });
+  await expectSaved(page, '123456789.25');
+  const before = await savedCards(page);
+  const { text } = await download(page, 'Download CSV');
+  // An apostrophe keeps Excel from reading it as a date or rounding it.
+  for (const cell of [",'Mar 2027,", ",'007,", ',-250.5,', ",'123456789.25,"])
+    expect(text).toContain(cell);
+  await empty(page);
+  await press(page, 'Import cards');
+  await chooseCsv(page, text);
+  await press(page, 'Add 1 card');
+  await expectSaved(page, '123456789.25');
+  expect(await savedCards(page)).toEqual(before);
+});
 
-// Given a CSV with no "measure" column, when I choose it, then nothing is added and the message names the missing column.
-test.fixme('AC-71: to write', async () => {});
+test('AC-64, AC-65: copied Markdown can be pasted in, for each kind', async ({
+  page,
+}) => {
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  const awkward = {
+    Owner: 'Source: the web team',
+    Source: '- **Bold:** #1 `code`',
+  };
+  const all = [
+    { ...SHARE, ...awkward },
+    { ...NUMBER, Baseline: '-5', [BETTER]: 'Higher' },
+    AVERAGE,
+  ];
+  let text = '';
+  for (const [index, parts] of all.entries()) {
+    if (index > 0) await newCard(page);
+    await start(page, parts, `Card ${index}`);
+    text += `${await copied(page, 'Copy as Markdown')}\n`;
+  }
+  await expectSaved(page, 'calls answered');
+  const before = await savedCards(page);
+  await empty(page);
+  await press(page, 'Import cards');
+  await pasteText(page, `Here you go:\n\n\`\`\`\n${text}\`\`\`\n`);
+  await expect(canAdd(page).getByRole('listitem')).toHaveText([
+    'Card 0A share, in %. Ready',
+    'Card 1A number. Ready',
+    'Card 2An average. Ready',
+  ]);
+  await press(page, 'Add 3 cards');
+  await expectSaved(page, 'calls answered');
+  expect(await savedCards(page)).toEqual(before.reverse());
+});
 
-// Given a file with one good card and one with a title of 81 characters, then the preview offers the good one and says why the other cannot be imported.
-test.fixme('AC-72: to write', async () => {});
+test('AC-66: a CSV with only names gives cards to work out', async ({
+  page,
+}) => {
+  await openImport(page);
+  await chooseCsv(page, THREE);
+  await expect(canAdd(page).getByRole('listitem')).toHaveText(
+    ['One', 'Two', 'Three'].map(
+      (name) => `${name}No kind yet. Say how it is worked out`,
+    ),
+  );
+});
 
-// Given a CSV saved by Excel, with columns in a different order and a line break in a cell, then it imports correctly and the line break is a space.
-test.fixme('AC-73: to write', async () => {});
+test('AC-67: other words for the choices are understood', async ({ page }) => {
+  await openImport(page);
+  await chooseCsv(
+    page,
+    'measure,kind,baseline,one number for each,better\nOn time,percentage,82%,monthly,up\n',
+  );
+  await press(page, 'Add 1 card');
+  const parts = {
+    [KIND]: 'A share, in %',
+    Baseline: '82',
+    [EVERY]: 'Month',
+    [BETTER]: 'Higher',
+  };
+  await expect(titleField(page)).toHaveValue('On time');
+  expect(await readFields(page, parts)).toEqual(parts);
+});
 
-// Given a CSV with text after the last column, then that card is left out with the reason. Given text under a column with no heading, then the preview says that text will not be imported.
-test.fixme('AC-74: to write', async () => {});
+test('AC-68, AC-72: one with a problem is named, and the good one is offered', async ({
+  page,
+}) => {
+  await openImport(page);
+  await chooseCsv(
+    page,
+    `measure,kind\nGood,count\nBad,ratio\n${'x'.repeat(81)},count\n`,
+  );
+  await expect(canAdd(page).getByRole('listitem')).toHaveText([
+    'GoodA number. Say how it is worked out',
+  ]);
+  await expect(cannotAdd(page).getByRole('listitem')).toHaveText([
+    'BadRow 3: "ratio" is not a kind of measure. It can be "A number", "A share, in %", "An average" or "Another way".',
+    `${'x'.repeat(81)}The title is 81 characters. The most is 80.`,
+  ]);
+  await expect(
+    page.getByRole('button', { name: 'Add 1 card', exact: true }),
+  ).toBeVisible();
+});
 
-// Given pasted text with a note after the parts, when I preview it, then the note is named and is not in any field.
-test.fixme('AC-75: to write', async () => {});
+test('AC-69, AC-77: an import adds to the end, and Undo takes it all back', async ({
+  page,
+}) => {
+  await rename(page, 'Mine');
+  await newCard(page);
+  await start(page, SHARE, 'Mine too');
+  await expectSaved(page, 'Drivers may rush');
+  const before = await savedCards(page);
+  await openImport(page);
+  await chooseCsv(page, THREE);
+  await press(page, 'Add 3 cards');
+  await expect(status(page)).toContainText('Added 3 cards.');
+  await expect(titleField(page)).toHaveValue('One');
+  await expectSaved(page, 'Three');
+  expect((await savedCards(page)).slice(0, 2)).toEqual(before);
+  await showList(page);
+  expect(await titles(page)).toEqual([
+    'Mine too',
+    'Mine',
+    'One',
+    'Two',
+    'Three',
+  ]);
+  await undo(page).click();
+  await expect.poll(() => titles(page)).toEqual(['Mine too', 'Mine']);
+  await expect.poll(() => savedCards(page)).toEqual(before);
+});
 
-// Given a pasted card with two lines for "Owner", then it is left out with the reason.
-test.fixme('AC-76: to write', async () => {});
+test('AC-70: cancelling adds nothing', async ({ page }) => {
+  await rename(page, 'Mine');
+  await openImport(page);
+  await chooseCsv(page, THREE);
+  await expect(canAdd(page).getByRole('listitem')).toHaveCount(3);
+  await press(page, 'Cancel');
+  await expect(importPanel(page)).toHaveCount(0);
+  await expect(list(page)).toBeVisible();
+  expect(await titles(page)).toEqual(['Mine']);
+  await expectSaved(page, 'Mine');
+  expect(await savedText(page)).not.toContain('Three');
+});
 
-// Given I have just imported three cards, when I choose Undo within 8 seconds, then all three are removed and nothing else changes.
-test.fixme('AC-77: to write', async () => {});
+test('AC-71: a file that cannot be used says why and adds nothing', async ({
+  page,
+}) => {
+  await rename(page, 'Mine');
+  await openImport(page);
+  await chooseCsv(page, 'name,kind\nOne,count\n');
+  await expect(alert(page)).toHaveText(
+    'The file has no "measure" column. Nothing was added.',
+  );
+  await chooseCsv(page, 'measure\n');
+  await expect(alert(page)).toHaveText(
+    'There are no cards in the file. Nothing was added.',
+  );
+  await chooseCsv(page, 'x'.repeat(1024 * 1024 + 1));
+  await expect(alert(page)).toContainText('over 1 MB');
+  await pasteText(page, 'just a note');
+  await expect(alert(page)).toContainText('No cards were found.');
+  expect(await savedText(page)).not.toContain('One');
+});
 
-// Given I have just imported three cards and changed one, then Undo is no longer offered.
-test.fixme('AC-78: to write', async () => {});
+test('AC-73: a file saved by Excel, in another order, is read correctly', async ({
+  page,
+}) => {
+  await openImport(page);
+  // Windows accents, semicolons, and a line break inside a cell.
+  const text =
+    'Owner;MEASURE;Left out;Target;Kind\r\nCafé team;Sales;"Two\nlines";0.5;A number\r\n';
+  await chooseCsv(page, Buffer.from(text, 'latin1'));
+  await press(page, 'Add 1 card');
+  const parts = {
+    [KIND]: 'A number',
+    'What is left out': 'Two lines',
+    Target: '0.5',
+    Owner: 'Café team',
+  };
+  await expect(titleField(page)).toHaveValue('Sales');
+  expect(await readFields(page, parts)).toEqual(parts);
+});
+
+test('AC-74: text with no column of its own is not lost silently', async ({
+  page,
+}) => {
+  await openImport(page);
+  await chooseCsv(page, 'measure,owner\nOne,Sales, north\nTwo,Shop\n');
+  await expect(cannotAdd(page).getByRole('listitem')).toHaveText([
+    'OneRow 2 has text after its last column. Put quotes around a text with a comma in it.',
+  ]);
+  await press(page, 'Choose something else');
+  await chooseCsv(page, 'measure,,owner,color\nOne,lost,Shop,red\n');
+  await expect(importPanel(page)).toContainText(
+    'There is text under a column with no heading. It will not be imported.',
+  );
+  await expect(importPanel(page)).toContainText(
+    'This column was not used: color.',
+  );
+});
+
+test('AC-75, AC-76: a note or a label that is there twice is named', async ({
+  page,
+}) => {
+  await openImport(page);
+  await pasteText(
+    page,
+    [
+      '## With a note',
+      '- **Owner:** Shop manager',
+      'Ask them on Monday.',
+      '## Twice',
+      '- **Owner:** Shop manager',
+      '- **Owner:** Baker',
+      '## Both',
+      '- **Out of:** calls',
+      '- **Divided by:** calls',
+      '## Good',
+      'owner: Baker',
+    ].join('\n'),
+  );
+  await expect(cannotAdd(page).getByRole('listitem')).toHaveText([
+    'With a noteThis is not part of a card: "Ask them on Monday."',
+    'Twice"Owner" is there more than once.',
+    'Both"Out of" and "Divided by" are the same part, and it is there more than once.',
+  ]);
+  await expect(canAdd(page).getByRole('listitem')).toHaveCount(1);
+});
+
+test('AC-78: Undo of an import goes away once an imported card is changed', async ({
+  page,
+}) => {
+  await rename(page, 'Mine');
+  const importThree = async () => {
+    await openImport(page);
+    await chooseCsv(page, THREE);
+    await press(page, 'Add 3 cards');
+    await expect(undo(page)).toBeVisible();
+  };
+  for (const change of [
+    () => titleField(page).fill('typed'),
+    () => field(page, 'Owner').fill('typed'),
+    () => choice(page, KIND).selectOption('A number'),
+  ]) {
+    await importThree();
+    await change();
+    await expect(undo(page)).toHaveCount(0);
+  }
+  // Changing a card that was there before leaves it.
+  await importThree();
+  await openCard(page, 'Mine');
+  await field(page, 'Owner').fill('still here');
+  await undo(page).click();
+  await expect(items(page)).toHaveCount(10);
+  await expectSaved(page, 'still here');
+});
+
+test('cards can be imported on the first screen, by keyboard alone', async ({
+  page,
+}) => {
+  await press(page, 'Delete card');
+  await expect(undo(page)).toBeVisible();
+  await page.waitForTimeout(200); // Nobody presses the next key sooner.
+  await page.getByRole('button', { name: 'Import cards' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(importPanel(page)).toBeFocused();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await page.keyboard.type('## Typed\n- Owner: Baker');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+  await expect(importPanel(page)).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Add 1 card' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(titleField(page)).toHaveValue('Typed');
+  await undo(page).click();
+  await expect(
+    page.getByRole('button', { name: 'Start your first card' }),
+  ).toBeVisible();
+});
+
+test('loading the newer work ends the Undo of an import', async ({ page }) => {
+  await openImport(page);
+  await chooseCsv(page, THREE);
+  await press(page, 'Add 3 cards');
+  await expectSaved(page, 'Three');
+  const other = await page.context().newPage();
+  await other.goto(TOOL);
+  if (isPhone(other)) await items(other).first().click();
+  await titleField(other).fill('Newer');
+  await expectSaved(other, 'Newer');
+  await expect(undo(page)).toBeVisible();
+  await press(page, 'Load the newer cards');
+  await expect(undo(page)).toHaveCount(0);
+});
+
+test("a phone's back button leaves the import", async ({ page }) => {
+  test.skip(!isPhone(page), 'Wider screens add nothing to go back to');
+  await showList(page);
+  await openImport(page);
+  await page.goBack();
+  await expect(importPanel(page)).toHaveCount(0);
+  await expect(list(page)).toBeVisible();
+});
 
 // Given the row is closed, when I open it and choose "Copy instructions", then the clipboard holds the text of `SKILL.md` without its settings block, and a confirmation appears.
 test.fixme('AC-79: to write', async () => {});
