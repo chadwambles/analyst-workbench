@@ -1373,7 +1373,8 @@ test('AC-75: what Excel would change comes back as typed', async ({ page }) => {
   await field(page, DATE).fill('14 May');
   await field(page, BY).fill('5/20');
   await start(page, ['007', '', '', 'true', '+3']);
-  await expectSaved(page, '007');
+  // With its quotes, because a random id can have 007 in it too.
+  await expectSaved(page, '"007"');
   const before = await savedReadouts(page);
   const { text } = await download(page, 'Download CSV');
   for (const typed of ["'14 May", "'5/20", "'007", "'true", "'+3"]) {

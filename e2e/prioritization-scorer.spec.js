@@ -1762,9 +1762,11 @@ test('AC-80: the page does not scroll sideways, and each part has its own scroll
       };
     });
     expect(sizes.inside).toBe(true);
-    // Wider screens have room for all of the order.
+    // Wider screens have room for all of the order. From 1280px up, all of the
+    // options are in view too.
     if (isPhone(page) || name === 'Options') {
-      expect(sizes).toEqual({ hides: true, scrolled: true, inside: true });
+      const scrolls = page.viewportSize().width < 1280;
+      expect(sizes).toMatchObject({ hides: scrolls, scrolled: scrolls });
     }
   }
   for (const name of ['WSJF', 'MoSCoW']) {

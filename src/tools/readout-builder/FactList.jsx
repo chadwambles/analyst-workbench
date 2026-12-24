@@ -34,6 +34,7 @@ const columnsFor = (count) => [
   {
     part: 'sponsor',
     label: 'What it means for the sponsor',
+    below: true,
     prompt: (fact) =>
       gets(fact, 'sponsor')
         ? 'money, dates, customers or risk?'
@@ -43,6 +44,7 @@ const columnsFor = (count) => [
   {
     part: 'team',
     label: 'What it means for the team',
+    below: true,
     prompt: (fact) =>
       gets(fact, 'team') ? 'what do they do with it?' : NOT_IN_VERSION,
     limit: FACT_LIMITS.team,

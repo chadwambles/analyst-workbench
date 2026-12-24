@@ -6,8 +6,9 @@ import { isFull, LIMITS, PEOPLE_LIMIT } from './logic.js';
 import styles from './PersonList.module.css';
 import { CHOICES } from './values.js';
 
-const typed = (part, label, prompt) => ({
+const typed = (part, label, prompt, below) => ({
   part,
+  below,
   label,
   prompt,
   limit: LIMITS[part],
@@ -23,10 +24,10 @@ const COLUMNS = [
   typed('name', 'Person', 'who does this touch?'),
   level('influence', 'Influence'),
   level('interest', 'Interest'),
-  typed('belief', 'What you believe', 'what do you think is true?'),
-  typed('test', 'How to test it', 'what would show you are wrong?'),
-  { part: 'result', label: 'Result', options: CHOICES.result },
-  typed('found', 'What you found', 'what showed it?'),
+  typed('belief', 'What you believe', 'what do you think is true?', true),
+  typed('test', 'How to test it', 'what would show you are wrong?', true),
+  { part: 'result', label: 'Result', options: CHOICES.result, below: true },
+  typed('found', 'What you found', 'what showed it?', true),
 ];
 
 // On a phone the click comes this long after the touch at most.

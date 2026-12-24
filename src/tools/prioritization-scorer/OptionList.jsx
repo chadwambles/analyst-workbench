@@ -18,6 +18,7 @@ const WHY = {
   prompt: 'such as 40 of 200 answers asked for it',
   limit: LIMITS.why,
 };
+const WHY_BELOW = { ...WHY, below: true };
 const typed = (part, label, prompt) => ({
   part,
   label,
@@ -39,7 +40,7 @@ const COLUMNS = {
     choice('impact', 'Impact'),
     choice('confidence', 'Confidence'),
     typed('effort', 'Effort', 'such as 1.5'),
-    WHY,
+    WHY_BELOW,
   ],
   wsjf: [
     NAME,
@@ -47,7 +48,7 @@ const COLUMNS = {
     choice('urgency', 'Urgency', true),
     choice('risk', 'Risk', true),
     choice('size', 'Job size', true),
-    WHY,
+    WHY_BELOW,
   ],
   moscow: [
     NAME,

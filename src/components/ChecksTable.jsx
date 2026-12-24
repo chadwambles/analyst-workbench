@@ -10,10 +10,12 @@ import pillStyles from './Pill.module.css';
 // checks: [{ id, kind, ...parts }].
 // kinds: { [kind]: { words, color } }, in the order they are offered. Without
 // it there is no Kind column.
-// columns: [{ part, label, prompt, limit, narrow, size, onLeave, lineBreak, exact }].
+// columns: [{ part, label, prompt, limit, narrow, size, below, onLeave, lineBreak, exact }].
 // One with options, as { [value]: words }, or as [value, words] in the order to
 // offer them, is a dropdown. options can also be a function that gets the row, for
 // choices that differ from row to row. An empty value means nothing is chosen yet.
+// below: true for a column that moves to a second line of the row when a wide
+// screen has no room for all of them. The last ones, so that the order stays.
 // size: of a dropdown, 'number' for a short one or 'long' for whole sentences.
 // prompt is text, or a function that gets the row and returns it. narrow: for
 // short text. onLeave: true for a cell that changes only when the visitor leaves it.
@@ -27,6 +29,9 @@ import pillStyles from './Pill.module.css';
 // onChange gets the row's id, the part that changed and its new value.
 // children: more buttons beside the one that adds a row.
 // onDelete is optional. Without it there are no Delete buttons.
+//
+// The roles are written out because a browser no longer sees a table in rows
+// that have two lines.
 export default function ChecksTable({
   name,
   item,
@@ -42,6 +47,7 @@ export default function ChecksTable({
   onChange,
   onDelete,
 }) {
+  const hasBelow = columns.some(({ below }) => below);
   const bodyRef = useRef(null);
   const addRef = useRef(null);
   const deletedRow = useRef(null);
@@ -83,40 +89,49 @@ export default function ChecksTable({
           onPointerLeave={release}
         >
           <table
-            className={`${styles.table} ${wide === true || wide === 'more' ? styles.wide : ''} ${wide === 'more' ? styles.wider : ''} ${wide === 'less' ? styles.snug : ''}`}
+            className={`${styles.table} ${wide === true || wide === 'more' ? styles.wide : ''} ${wide === 'more' ? styles.wider : ''} ${wide === 'less' ? styles.snug : ''} ${hasBelow ? styles.twoLines : ''}`}
+            role="table"
             aria-label={name}
             data-fields
           >
-            <thead>
-              <tr>
+            <thead role="rowgroup">
+              <tr role="row">
                 {kinds && (
-                  <th scope="col" className={styles.kindColumn}>
+                  <th
+                    scope="col"
+                    role="columnheader"
+                    className={styles.kindColumn}
+                  >
                     Kind
                   </th>
                 )}
-                {columns.map(({ part, label, narrow, size, options }) => (
-                  <th
-                    key={part}
-                    scope="col"
-                    className={`${styles.textColumn} ${narrow ? styles.narrow : ''} ${options ? styles.choiceColumn : ''} ${size ? styles[size] : ''}`}
-                  >
-                    {label}
-                  </th>
-                ))}
+                {columns.map(
+                  ({ part, label, narrow, size, options, below }) => (
+                    <th
+                      key={part}
+                      scope="col"
+                      role="columnheader"
+                      className={`${styles.textColumn} ${narrow ? styles.narrow : ''} ${options ? styles.choiceColumn : ''} ${size ? styles[size] : ''} ${below ? styles.below : ''}`}
+                    >
+                      {label}
+                    </th>
+                  ),
+                )}
                 {onDelete && (
                   <th
                     scope="col"
+                    role="columnheader"
                     className={styles.deleteColumn}
                     aria-label="Delete"
                   />
                 )}
               </tr>
             </thead>
-            <tbody ref={bodyRef}>
+            <tbody ref={bodyRef} role="rowgroup">
               {checks.map((check, index) => (
-                <tr key={check.id}>
+                <tr key={check.id} role="row">
                   {kinds && (
-                    <td>
+                    <td role="cell" className={styles.kindColumn}>
                       <span
                         className={`${pillStyles.pill} ${pillStyles[kinds[check.kind].color]} ${styles.kind}`}
                       >
@@ -147,7 +162,15 @@ export default function ChecksTable({
                       lineBreak,
                       options,
                       exact,
+                      narrow,
+                      size,
+                      below,
                     }) => {
+                      const cell = {
+                        role: 'cell',
+                        className: `${narrow ? styles.narrow : ''} ${options ? styles.choiceColumn : ''} ${size ? styles[size] : ''} ${below ? styles.below : ''}`,
+                        'data-label': below ? label : undefined,
+                      };
                       const change = (text) => onChange(check.id, part, text);
                       if (options) {
                         const choices =
@@ -155,7 +178,7 @@ export default function ChecksTable({
                             ? options(check)
                             : options;
                         return (
-                          <td key={part}>
+                          <td key={part} {...cell}>
                             <span className={`${styles.kind} ${styles.choice}`}>
                               <select
                                 className={`${styles.select} ${check[part] === '' ? styles.empty : ''}`}
@@ -178,7 +201,7 @@ export default function ChecksTable({
                         );
                       }
                       return (
-                        <td key={part}>
+                        <td key={part} {...cell}>
                           <GrowingField
                             fieldId={`${check.id}-${part}`}
                             className={styles.cell}
@@ -201,7 +224,7 @@ export default function ChecksTable({
                     },
                   )}
                   {onDelete && (
-                    <td className={styles.deleteCell}>
+                    <td role="cell" className={styles.deleteCell}>
                       <Button
                         variant="quiet"
                         aria-label={`Delete ${item} ${index + 1}`}

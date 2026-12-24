@@ -12,6 +12,8 @@
   overflow-x: auto;
   /* Leaves room for the focus ring when a cell scrolls into view. */
   scroll-padding-inline: var(--space-2);
+  /* The table looks at the room in here, not at the whole screen. */
+  container-type: inline-size;
 }
 
 .table {
@@ -163,5 +165,107 @@
   /* Keeps the words level with the cells, now that the pill is taller. */
   .table .kind {
     margin-top: calc(-1 * var(--space-1));
+  }
+}
+
+@media (min-width: 1280px) {
+  /* Everything is in view here, so the short columns give up some room. */
+  @container (max-width: 769.98px) {
+    .table.snug {
+      min-width: 0;
+    }
+
+    .snug .number {
+      width: 60px;
+    }
+
+    .snug .narrow {
+      width: 108px;
+    }
+
+    .snug .long {
+      width: 134px;
+    }
+
+    .snug .deleteColumn {
+      width: 78px;
+    }
+  }
+
+  /* Two lines for each row, until there is room for all of it on one. What
+     goes below comes last in the row, so Tab still goes from left to right. */
+  @container (max-width: 1159.98px) {
+    .table.twoLines {
+      display: block;
+      min-width: 0;
+    }
+
+    .twoLines thead,
+    .twoLines tbody {
+      display: block;
+    }
+
+    .twoLines tr {
+      display: flex;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .twoLines th,
+    .twoLines td {
+      flex: 1 1 0;
+      min-width: 0;
+      border-bottom: 0;
+    }
+
+    .twoLines .kindColumn,
+    .twoLines .choiceColumn,
+    .twoLines .narrow,
+    .twoLines .number,
+    .twoLines .long {
+      flex: 0 0 auto;
+    }
+
+    .twoLines .narrow {
+      width: 100px;
+    }
+
+    .twoLines .deleteColumn,
+    .twoLines .deleteCell {
+      flex: 0 0 78px;
+      order: 1;
+    }
+
+    /* Starts the second line. */
+    .twoLines tbody tr::after {
+      flex: 0 0 100%;
+      order: 2;
+      content: '';
+    }
+
+    .twoLines td.below {
+      order: 3;
+      padding-top: 0;
+    }
+
+    .twoLines td.below::before {
+      display: block;
+      padding-left: var(--space-2);
+      color: var(--ink-3);
+      font-size: 13px;
+      content: attr(data-label);
+      /* Not read out: the heading and the field already say it. */
+      content: attr(data-label) / '';
+    }
+
+    /* The words are in each row now. Still read out as a heading. */
+    .twoLines th.below {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
   }
 }

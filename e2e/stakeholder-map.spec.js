@@ -1112,6 +1112,10 @@ test('AC-56, AC-57: copied Markdown brings back everything', async ({
   await expect(reason(page)).toHaveCount(0);
   const before = [await people(page), await inGroups(page)];
   await expectSaved(page, 'nobody else');
+  // The person added last is saved a moment later than the reason.
+  await expect
+    .poll(async () => (await savedMaps(page))[0].people.length)
+    .toBe(3);
   const [saved] = await savedMaps(page);
   const copy = await copied(page, 'Copy as Markdown');
   // So that it can't be taken for the one that comes in.
@@ -1626,7 +1630,9 @@ test('AC-79: the page does not scroll sideways, and the people have their own sc
         inside: element.getBoundingClientRect().right <= window.innerWidth,
       };
     });
-  expect(sizes).toEqual({ hides: true, scrolled: true, inside: true });
+  // From 1280px up, all of the table is in view.
+  const scrolls = page.viewportSize().width < 1280;
+  expect(sizes).toEqual({ hides: scrolls, scrolled: scrolls, inside: true });
   const names = [
     'Manage closely',
     'Keep satisfied',

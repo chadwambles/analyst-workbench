@@ -27,6 +27,7 @@ const COLUMNS = [
   {
     part: 'allowed',
     label: 'Allowed values',
+    below: true,
     prompt: ({ type }) => ALLOWED_PROMPTS[type],
     limit: LIMITS.allowed,
     // As long as what it replaces, so nothing is cut off at the limit.
@@ -36,6 +37,7 @@ const COLUMNS = [
   {
     part: 'foundIn',
     label: 'Found in',
+    below: true,
     prompt: 'such as customers.id',
     limit: LIMITS.foundIn,
     exact: true,
@@ -43,6 +45,7 @@ const COLUMNS = [
   {
     part: 'notChecked',
     label: 'Not checked because',
+    below: true,
     prompt: 'optional',
     limit: LIMITS.notChecked,
   },
