@@ -1,24 +1,306 @@
-import { expect, test } from 'vitest';
-import { readRows, REQUIRED } from './import.js';
-import { CSV_COLUMNS } from './logic.js';
+import { describe, expect, test } from 'vitest';
+import { toCsv } from '../../lib/export.js';
+import { csvRows, toMarkdown } from './exports.js';
+import { mapsFromCsv, mapsFromText, readRows, REQUIRED } from './import.js';
+import { createMap, CSV_COLUMNS, newPerson } from './logic.js';
 
 const HEADER = CSV_COLUMNS.map(({ label }) => label).join(',');
+const mapOf = (people, parts) => ({
+  ...createMap('', ''),
+  title: 'New rota',
+  people: people.map((person, index) => newPerson(`person-${index}`, person)),
+  ...parts,
+});
+const values = ({ found }) => found.map(({ value }) => value);
+const problems = ({ found }) => found.map(({ problem }) => problem);
 
-test('reads a file with the columns from "Download CSV"', () => {
-  const { rows } = readRows(`${HEADER}\nsome text\n`);
-  expect(rows).toHaveLength(1);
+// Text that has gone wrong in a CSV or in Markdown before.
+const AWKWARD = [
+  'a, "b"',
+  '=1+1',
+  "'quoted",
+  "''=2",
+  'mar2',
+  'DEC-1',
+  '1.10',
+  'true',
+  '2026-01-31',
+  'a | b',
+  '**bold** _x_ `code` <b>',
+  'back\\slash\\',
+  'Test: big. Found: so',
+  'test: big',
+  'Belief: they. Result: Held up.',
+  'Why nobody to keep informed: x',
+  'ends with a period.',
+  'three dots...',
+  'a question?',
+  'two  spaces',
+  '- a dash',
+  '1. one',
+  '# hash',
+  'It\\.',
+  '(no name yet) almost',
+  'influence\\: x',
+  'No people yet.',
+  '100%',
+];
+
+const FULL = [
+  mapOf(
+    AWKWARD.map((text) => ({
+      name: text,
+      influence: 'high',
+      interest: 'low',
+      belief: text,
+      test: text,
+      result: 'unclear',
+      found: text,
+    })),
+  ),
+  mapOf(
+    [
+      { name: 'A', influence: 'low', interest: 'high' },
+      { name: '' },
+      { name: 'B', result: 'held' },
+      { name: 'C', interest: 'low', found: 'x', result: 'wrong' },
+    ],
+    { nobodyReason: 'The team: only them. Really.' },
+  ),
+  mapOf([], { nobodyReason: 'Test: x' }),
+  mapOf([]),
+];
+
+describe('A CSV file', () => {
+  const roundTrip = (maps) =>
+    mapsFromCsv(toCsv(CSV_COLUMNS, csvRows({ maps })));
+
+  test('from this tool comes back with nothing lost', () => {
+    expect(values(roundTrip(FULL))).toEqual(FULL);
+  });
+
+  test('keeps line breaks, and two maps with the same words', () => {
+    const map = mapOf([{ name: 'one\ntwo', belief: 'x\ny' }]);
+    expect(values(roundTrip([map, map]))).toEqual([map, map]);
+  });
+
+  test('keeps an empty person, and a map with none', () => {
+    const some = [
+      mapOf([{ name: 'A' }, {}, { name: 'B' }]),
+      mapOf([]),
+      mapOf([{}]),
+    ];
+    expect(values(roundTrip(some))).toEqual(some);
+  });
+
+  test('can have its columns in any order, from Excel', () => {
+    const { found, unused } = mapsFromCsv(
+      'Result;Interest;PERSON;Map;Owner;Influence;Found\nheld up;LOW;A;Rota;Me;high;x\n;;B;Rota;;;\n',
+    );
+    expect(unused).toEqual(['Owner']);
+    expect(found).toHaveLength(1);
+    expect(found[0]).toMatchObject({
+      title: 'Rota',
+      detail: '2 people.',
+      status: 'Place every person',
+      ready: false,
+    });
+    expect(found[0].value.people).toMatchObject([
+      {
+        name: 'A',
+        influence: 'high',
+        interest: 'low',
+        result: 'held',
+        found: 'x',
+      },
+      { name: 'B', influence: '', interest: '', result: '' },
+    ]);
+  });
+
+  test('says why it cannot be used', () => {
+    expect(REQUIRED).toEqual(['map', 'person']);
+    expect(readRows('map,influence\nx,High\n').problem).toBe(
+      'The file has no "person" column. Nothing was added.',
+    );
+    expect(readRows(HEADER).problem).toContain('no maps');
+  });
+
+  const row = (cells) => {
+    const names = Object.keys(cells).join(',');
+    return problems(
+      mapsFromCsv(`${names}\n${Object.values(cells).join(',')}\n`),
+    )[0];
+  };
+  const good = { map: 'Rota', person: 'A' };
+
+  test.each([
+    [
+      { ...good, interest: 'Medium' },
+      'Row 2: "Medium" is not an interest. It can be High or Low.',
+    ],
+    [
+      { ...good, result: 'Yes' },
+      'Row 2: "Yes" is not a result. It can be Not tested yet, Held up, Was wrong or Can\'t tell yet.',
+    ],
+    [
+      { ...good, map: 'x'.repeat(81) },
+      'The title is 81 characters. The most is 80.',
+    ],
+    [
+      { ...good, person: 'x'.repeat(121) },
+      `The name of "${'x'.repeat(60)}..." is 121 characters. The most is 120.`,
+    ],
+    [
+      { ...good, person: '', belief: 'x'.repeat(241) },
+      'The belief of row 2 is 241 characters. The most is 240.',
+    ],
+    [
+      { ...good, found: 'x'.repeat(241) },
+      'What was found of "A" is 241 characters. The most is 240.',
+    ],
+    [
+      { ...good, 'why nobody to keep informed': 'x'.repeat(241) },
+      '"Why nobody to keep informed" is 241 characters. The most is 240.',
+    ],
+    [
+      { ...good, belief: 'a,b' },
+      'Row 2 has text after its last column. Put quotes around a text with a comma in it.',
+    ],
+  ])('leaves out %j', (cells, problem) => {
+    expect(row(cells)).toBe(problem);
+  });
+
+  test('leaves out more than 200 people, and rows that disagree', () => {
+    expect(
+      problems(mapsFromCsv(`map,person\n${'Rota,A\n'.repeat(201)}`)),
+    ).toEqual(['It has 201 people. The most is 200.']);
+    expect(
+      problems(
+        mapsFromCsv(
+          'map number,map,person,why nobody to keep informed\n1,A,x,\n1,B,y,\n2,C,x,a\n2,,y,b\n3,D,x,a\n3,,y,\n',
+        ),
+      ),
+    ).toEqual([
+      'Rows 2 and 3 have the same map number, but "map" is different.',
+      'Rows 4 and 5 have the same map number, but "why nobody to keep informed" is different.',
+      undefined,
+    ]);
+  });
 });
 
-test('says why a file cannot be used', () => {
-  expect(REQUIRED).toContain('map');
-  expect(
-    readRows(
-      'person,influence,interest,belief,test,result,found,why nobody to keep informed,group,missing,map number\nx\n',
-    ).problem,
-  ).toContain('"map"');
-  expect(readRows(HEADER).problem).toContain('no maps');
+describe('Pasted text', () => {
+  test('from "Copy as Markdown" comes back', () => {
+    expect(values(mapsFromText(FULL.map(toMarkdown).join('\n')))).toEqual(FULL);
+  });
+
+  test.each(AWKWARD)('a title such as %s comes back', (title) => {
+    const map = mapOf([], { title });
+    expect(values(mapsFromText(toMarkdown(map)))).toEqual([map]);
+  });
+
+  test.each(AWKWARD)('a reason such as %s comes back', (nobodyReason) => {
+    const map = mapOf([{ name: 'A' }], { nobodyReason });
+    expect(values(mapsFromText(toMarkdown(map)))).toEqual([map]);
+  });
+
+  const lines = (...points) =>
+    mapsFromText(
+      `## Rota\n\n${points.map((point) => `- ${point}`).join('\n')}`,
+    );
+
+  test('can be written the ways an agent does', () => {
+    const { found } = mapsFromText(
+      'Here you go:\n```\n## Rota\n**Why nobody to keep informed:** Only the team\n\n* **Night shift**: **Influence:** high. **Interest:** Low. **Belief:** They said: often. Really. **Test:** Ask.\n\n| **Group** | **Person** |\n|---|---|\n| Monitor | Night shift |\n```\nAnything else?',
+    );
+    expect(found[0].value).toMatchObject({
+      nobodyReason: 'Only the team',
+      people: [
+        {
+          name: 'Night shift',
+          influence: 'high',
+          interest: 'low',
+          belief: 'They said: often. Really',
+          test: 'Ask',
+          result: '',
+        },
+      ],
+    });
+  });
+
+  test.each([
+    ['Night shift', 'This is not a person in the right form: "Night shift"'],
+    [
+      '**A.** Influence: Medium.',
+      '"A": "Medium" is not an influence. It can be High or Low.',
+    ],
+    [
+      '**A.** Test: x. Test: y.',
+      '"Test:" is there more than once. Put a backslash before the colon of one that is part of the text: "Test: x. Test: y."',
+    ],
+    [
+      '**A.** They worry. Influence: Low.',
+      '"A" has text before "Influence:" or another label: "They worry. Influence: Low."',
+    ],
+  ])('says why %j is left out', (point, problem) => {
+    expect(problems(lines(point))).toEqual([problem]);
+  });
+
+  test('a heading with nothing under it is not a map', () => {
+    const { found } = mapsFromText('# My work\n\n## Rota\n- **A.**');
+    expect(found.map(({ problem, detail }) => problem ?? detail)).toEqual([
+      'There is nothing to import under this heading.',
+      '1 person.',
+    ]);
+  });
+
+  test.each([
+    ['These are first guesses.', 'These are first guesses.'],
+    ['1. **B.** Influence: Low.', '1. **B.** Influence: Low.'],
+    ['| Name | Notes |\n|---|---|', '| Name | Notes |'],
+  ])('text that is not a person is named, not read: %j', (note, words) => {
+    for (const reason of ['', 'Why nobody to keep informed: x.\n\n']) {
+      const [problem] = problems(
+        mapsFromText(`## A\n${reason}- **A.** Influence: Low.\n\n${note}`),
+      );
+      expect(problem).toContain(`This is not part of a map: "${words}`);
+    }
+  });
+
+  test.each([
+    '1. **Head of reception.** Influence: High. Interest: High.',
+    '**Head of reception.**',
+    'Head of reception. Influence: High.',
+  ])(
+    'a person right after the reason is not read as the reason: %s',
+    (line) => {
+      const [problem] = problems(
+        mapsFromText(`## A\nWhy nobody to keep informed: Only us.\n${line}`),
+      );
+      expect(problem).toContain('Put an empty line after the reason');
+    },
+  );
+
+  test('only the table of the groups is skipped', () => {
+    const table = (heads) =>
+      mapsFromText(
+        `## A\n- **B.** Influence: Low.\n\n${heads}\n|---|---|\n| x | B |`,
+      );
+    for (const heads of [
+      '| Group | Person |',
+      '| **Group** | **Person** | **What to do** |',
+    ]) {
+      expect(table(heads).found[0].problem).toBeUndefined();
+    }
+    expect(problems(table('| Group | Person | Notes |'))[0]).toContain(
+      'This is not part of a map: "| Group | Person | Notes |',
+    );
+  });
+
+  test('text without a heading is not read', () => {
+    expect(mapsFromText('Night shift').problem).toContain(
+      'No maps were found.',
+    );
+  });
 });
 
-test.todo('a CSV from this tool comes back with nothing lost');
-test.todo('copied Markdown comes back');
 test.todo('the example in SKILL.md is ready, with no errors');

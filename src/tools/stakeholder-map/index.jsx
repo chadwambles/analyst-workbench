@@ -4,6 +4,7 @@ import Callout from '../../components/Callout.jsx';
 import CountBar from '../../components/CountBar.jsx';
 import EmptyState from '../../components/EmptyState.jsx';
 import FileButton from '../../components/FileButton.jsx';
+import ImportPanel from '../../components/ImportPanel.jsx';
 import ItemList from '../../components/ItemList.jsx';
 import Notice from '../../components/Notice.jsx';
 import Panel from '../../components/Panel.jsx';
@@ -24,6 +25,7 @@ import {
   toMarkdown,
   toSharedMap,
 } from './exports.js';
+import { mapsFromCsv, mapsFromText } from './import.js';
 import styles from './index.module.css';
 import {
   addPerson,
@@ -32,6 +34,7 @@ import {
   changeReason,
   clearResult,
   countLabels,
+  addImported,
   addMap,
   copyMap,
   createMap,
@@ -53,6 +56,7 @@ import {
   pickPeople,
   mapStatus,
   TITLE_LIMIT,
+  undoImport,
   UNTITLED,
   updatePerson,
   updateMap,
@@ -83,10 +87,14 @@ export default function StakeholderMap() {
   // The person just added, so its name is ready to type in.
   const [newPersonId, setNewPersonId] = useState(null);
 
-  // The last delete, paste or cleared result, while it can be undone:
-  // { id, message, mapId, held, addedIds, cleared, deletedFrom }. held is a deleted
-  // person, as { person, index }. cleared is { id, result, found }. deletedFrom is
-  // the work from before a map was deleted.
+  // Whether the import panel is where the editor goes.
+  const [importing, setImporting] = useState(false);
+
+  // The last delete, paste, import or cleared result, while it can be undone:
+  // { id, message, mapId, held, addedIds, cleared, deletedFrom, importedInto,
+  // importedIds }. held is a deleted person, as { person, index }. cleared is
+  // { id, result, found }. deletedFrom is the work from before a map was deleted,
+  // and importedInto from before an import.
   const [undoable, setUndoable] = useState(null);
   const toastRef = useRef(null);
   const editorRef = useRef(null);
@@ -114,7 +122,8 @@ export default function StakeholderMap() {
   // Work from another tab may no longer have the map of a deleted person, or may
   // still have a deleted map. A full map has no room for a person to come back to.
   const changed = data.maps.find(({ id }) => id === undoable?.mapId);
-  function canStillUndo({ held, cleared, deletedFrom }) {
+  function canStillUndo({ held, cleared, deletedFrom, importedIds }) {
+    if (importedIds) return true;
     if (deletedFrom) return !changed;
     if (!changed || (held && isFull(changed))) return false;
     return !cleared || canRestoreResult(changed, cleared);
@@ -124,6 +133,7 @@ export default function StakeholderMap() {
   function clearFocusTargets() {
     setCreatedId(null);
     setNewPersonId(null);
+    setImporting(false);
   }
 
   function handleNew() {
@@ -142,10 +152,11 @@ export default function StakeholderMap() {
 
   function editMap(change) {
     work.update((current) => updateMap(current, map.id, change, now()));
-    // Taking a paste back would now lose what was just typed.
-    const { addedIds } = undoable ?? {};
-    if (!addedIds) return;
-    const typed = (item) => JSON.stringify(pickPeople(item, addedIds));
+    // Taking a paste or an import back would now lose what was just typed.
+    const { addedIds, importedIds } = undoable ?? {};
+    if (!addedIds && !importedIds?.includes(map.id)) return;
+    const typed = (item) =>
+      JSON.stringify(importedIds ? item : pickPeople(item, addedIds));
     if (typed(change(map)) !== typed(map)) setUndoable(null);
   }
 
@@ -260,15 +271,49 @@ export default function StakeholderMap() {
     openEditor();
   }
 
-  // Undo of a paste would now take away what the other tab saved. Undo of a
-  // delete only ever adds, so it can stay. The results may be new ones.
+  function handleImport() {
+    clearFocusTargets();
+    setImporting(true);
+    openEditor();
+  }
+
+  function handleCancelImport() {
+    setImporting(false);
+    closeEditor();
+  }
+
+  function handleAddImported(maps) {
+    const after = addImported(data, maps, newId, now());
+    work.update(() => after);
+    clearFocusTargets();
+    openEditor();
+    setUndoable({
+      id: newId(),
+      message:
+        maps.length === 1 ? 'Added 1 map.' : `Added ${maps.length} maps.`,
+      importedInto: data,
+      importedIds: after.maps.slice(data.maps.length).map(({ id }) => id),
+    });
+  }
+
+  // Undo of a paste or an import would now take away what the other tab saved.
+  // Undo of a delete only ever adds, so it can stay. The results may be new ones.
   function handleLoadSaved() {
     work.loadSaved();
     setOldBeliefs({});
-    setUndoable((toast) => (toast?.addedIds || toast?.cleared ? null : toast));
+    setUndoable((toast) =>
+      toast?.addedIds || toast?.importedIds || toast?.cleared ? null : toast,
+    );
   }
 
   function handleUndo() {
+    const { importedInto, importedIds } = undoable;
+    if (importedIds) {
+      work.update((current) => undoImport(current, importedInto, importedIds));
+      clearFocusTargets();
+      setUndoable(null);
+      return closeEditor();
+    }
     const { mapId, held, addedIds, cleared, deletedFrom } = undoable;
     const undo = (item) => {
       if (cleared) return restoreResult(item, cleared);
@@ -386,6 +431,25 @@ export default function StakeholderMap() {
     </FileButton>
   );
 
+  const importButton = (
+    <Button variant="quiet" onClick={handleImport}>
+      Import maps
+    </Button>
+  );
+
+  // The back button on a phone closes the editor, and this with it.
+  const importPanel = importing && editorOpen && (
+    <ImportPanel
+      item="map"
+      items="maps"
+      pasteHint='Maps in the "Copy as Markdown" layout. Each one starts with a heading, then a line for each person.'
+      readFile={mapsFromCsv}
+      readText={mapsFromText}
+      onAdd={handleAddImported}
+      onCancel={handleCancelImport}
+    />
+  );
+
   if (!map) {
     return (
       <>
@@ -393,13 +457,16 @@ export default function StakeholderMap() {
           title={TOOL_NAME}
           notice={notice}
           editor={
-            <EmptyState
-              heading="Find out what people really think"
-              text="Stakeholders are the people your work touches. Place them by influence and interest, and write down what you believe about them and how to check it."
-            >
-              <Button onClick={handleNew}>Start your first map</Button>
-              {restoreButton}
-            </EmptyState>
+            importPanel || (
+              <EmptyState
+                heading="Find out what people really think"
+                text="Stakeholders are the people your work touches. Place them by influence and interest, and write down what you believe about them and how to check it."
+              >
+                <Button onClick={handleNew}>Start your first map</Button>
+                {importButton}
+                {restoreButton}
+              </EmptyState>
+            )
           }
         />
         {toast}
@@ -442,6 +509,7 @@ export default function StakeholderMap() {
             onNew={handleNew}
             footer={
               <div className={styles.actions}>
+                {importButton}
                 <Button
                   variant="quiet"
                   onClick={() =>
@@ -460,103 +528,108 @@ export default function StakeholderMap() {
           />
         }
         editor={
-          <Panel footer={<CountBar counts={countLabels(map)} />}>
-            <div ref={editorRef} className={styles.editor}>
-              <Fragment key={map.id}>
-                <div className={styles.top}>
-                  <div className={styles.title}>
-                    <TitleField
-                      label="Map title"
-                      autoFocus={map.id === createdId}
-                      limit={TITLE_LIMIT}
-                      title={map.title}
-                      renamed={map.title !== UNTITLED}
-                      onRename={(title) =>
-                        editMap((item) => renameMap(item, title))
+          importPanel || (
+            <Panel footer={<CountBar counts={countLabels(map)} />}>
+              <div ref={editorRef} className={styles.editor}>
+                <Fragment key={map.id}>
+                  <div className={styles.top}>
+                    <div className={styles.title}>
+                      <TitleField
+                        label="Map title"
+                        autoFocus={map.id === createdId}
+                        limit={TITLE_LIMIT}
+                        title={map.title}
+                        renamed={map.title !== UNTITLED}
+                        onRename={(title) =>
+                          editMap((item) => renameMap(item, title))
+                        }
+                      />
+                    </div>
+                    <div className={styles.actions}>
+                      <Button
+                        variant="quiet"
+                        onClick={() => handleCopy(toMarkdown(map), 'map')}
+                      >
+                        Copy as Markdown
+                      </Button>
+                      <Button
+                        variant="quiet"
+                        onClick={() =>
+                          handleDownload(
+                            'stakeholder-map.csv',
+                            toCsv(CSV_COLUMNS, csvRows(data)),
+                            'text/csv;charset=utf-8',
+                          )
+                        }
+                      >
+                        Download CSV
+                      </Button>
+                    </div>
+                  </div>
+                  {asksForReason(map) && (
+                    <ReasonField
+                      map={map}
+                      onChange={(text) =>
+                        editMap((item) => changeReason(item, text))
                       }
                     />
-                  </div>
-                  <div className={styles.actions}>
-                    <Button
-                      variant="quiet"
-                      onClick={() => handleCopy(toMarkdown(map), 'map')}
-                    >
-                      Copy as Markdown
-                    </Button>
-                    <Button
-                      variant="quiet"
-                      onClick={() =>
-                        handleDownload(
-                          'stakeholder-map.csv',
-                          toCsv(CSV_COLUMNS, csvRows(data)),
-                          'text/csv;charset=utf-8',
-                        )
-                      }
-                    >
-                      Download CSV
-                    </Button>
-                  </div>
-                </div>
-                {asksForReason(map) && (
-                  <ReasonField
+                  )}
+                  <PersonList
                     map={map}
-                    onChange={(text) =>
-                      editMap((item) => changeReason(item, text))
-                    }
+                    newId={newPersonId}
+                    pasted={pasted[map.id]}
+                    onPaste={(text) => {
+                      // Undo of an import would take the text with it.
+                      if (undoable?.importedIds?.includes(map.id))
+                        setUndoable(null);
+                      setPasted((all) => ({ ...all, [map.id]: text }));
+                    }}
+                    onAdd={handleAddPerson}
+                    onAddSeveral={handleAddSeveral}
+                    onChange={handleChangePerson}
+                    onLeaveBelief={handleLeaveBelief}
+                    onDelete={handleDeletePerson}
                   />
-                )}
-                <PersonList
-                  map={map}
-                  newId={newPersonId}
-                  pasted={pasted[map.id]}
-                  onPaste={(text) =>
-                    setPasted((all) => ({ ...all, [map.id]: text }))
-                  }
-                  onAdd={handleAddPerson}
-                  onAddSeveral={handleAddSeveral}
-                  onChange={handleChangePerson}
-                  onLeaveBelief={handleLeaveBelief}
-                  onDelete={handleDeletePerson}
-                />
-                <OldResults
-                  people={withOldResult}
-                  onClear={handleClearResult}
-                  onKeep={handleKeepResult}
-                />
-                {next && (
-                  <Callout
-                    label="What is missing"
-                    message={next.message}
-                    action={next.action}
-                    onAction={() => handleNextStep(next)}
+                  <OldResults
+                    people={withOldResult}
+                    onClear={handleClearResult}
+                    onKeep={handleKeepResult}
                   />
-                )}
-                {map.people.some(({ name }) => isFilled(name)) && (
-                  <PeopleGrid map={map}>
-                    <Button
-                      variant="quiet"
-                      aria-describedby={shareId}
-                      onClick={() => handleCopy(toSharedMap(map), 'map')}
-                    >
-                      Copy the map
-                    </Button>
-                    <p id={shareId} className={styles.hint}>
-                      For your team. Leaves out what you believe about people.
-                      The other exports include it.
-                    </p>
-                  </PeopleGrid>
-                )}
-              </Fragment>
-              <div className={styles.actions}>
-                <Button variant="quiet" onClick={handleDuplicate}>
-                  Duplicate map
-                </Button>
-                <Button variant="quiet" onClick={handleDeleteMap}>
-                  Delete map
-                </Button>
+                  {next && (
+                    <Callout
+                      label="What is missing"
+                      message={next.message}
+                      action={next.action}
+                      onAction={() => handleNextStep(next)}
+                    />
+                  )}
+                  {map.people.some(({ name }) => isFilled(name)) && (
+                    <PeopleGrid map={map}>
+                      <Button
+                        variant="quiet"
+                        aria-describedby={shareId}
+                        onClick={() => handleCopy(toSharedMap(map), 'map')}
+                      >
+                        Copy the map
+                      </Button>
+                      <p id={shareId} className={styles.hint}>
+                        For your team. Leaves out what you believe about people.
+                        The other exports include it.
+                      </p>
+                    </PeopleGrid>
+                  )}
+                </Fragment>
+                <div className={styles.actions}>
+                  <Button variant="quiet" onClick={handleDuplicate}>
+                    Duplicate map
+                  </Button>
+                  <Button variant="quiet" onClick={handleDeleteMap}>
+                    Delete map
+                  </Button>
+                </div>
               </div>
-            </div>
-          </Panel>
+            </Panel>
+          )
         }
       />
       {toast}
