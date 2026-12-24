@@ -1,19 +1,77 @@
-import { test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
 // Every criterion in specs/stakeholder-map.md. When you write one, change test.fixme to
 // test and put what it checks after the number.
 
-// Given no maps, when I choose "Start your first map", then a map titled "Untitled map" is created, selected and open in the editor.
-test.fixme('AC-1: to write', async () => {});
+const TOOL = '/tools/stakeholder-map';
+const isPhone = (page) => page.viewportSize().width < 700;
+const list = (page) => page.getByRole('list', { name: 'Your maps' });
+const items = (page) => list(page).getByRole('button');
+const field = (page, name) => page.getByRole('textbox', { name, exact: true });
+const titleField = (page) => field(page, 'Map title');
+const press = (page, name) =>
+  page.getByRole('button', { name, exact: true }).click();
 
-// Given two maps, when I rename one, then only its title changes, in the list and in the editor.
-test.fixme('AC-2: to write', async () => {});
+// On a phone the editor covers the list.
+async function showList(page) {
+  if (isPhone(page)) await press(page, 'Back to your maps');
+  await expect(list(page)).toBeVisible();
+}
 
-// Given a title of exactly 80 characters, when I type one more, then the extra character is not accepted.
-test.fixme('AC-3: to write', async () => {});
+async function newMap(page) {
+  await showList(page);
+  await press(page, 'New map');
+  await expect(titleField(page)).toHaveValue('Untitled map');
+}
 
-// Given a renamed map, when I clear its title, then it is "Untitled map" again.
-test.fixme('AC-4: to write', async () => {});
+async function rename(page, title) {
+  await titleField(page).fill(title);
+  await titleField(page).press('Enter');
+}
+
+test.beforeEach(async ({ page }) => {
+  await page.goto(TOOL);
+  await press(page, 'Start your first map');
+  await expect(titleField(page)).toBeVisible();
+});
+
+test('AC-1: the first map is created, selected and open', async ({ page }) => {
+  await expect(titleField(page)).toHaveValue('Untitled map');
+  // On a phone focus lands on the editor, so its keyboard does not pop up.
+  await expect(
+    isPhone(page)
+      ? page.getByRole('region', { name: 'Editor' })
+      : titleField(page),
+  ).toBeFocused();
+  await showList(page);
+  await expect(items(page)).toHaveText(['Untitled mapNo people yet']);
+  await expect(items(page)).toHaveAttribute('aria-current', 'true');
+});
+
+test('AC-2: renaming changes only that map', async ({ page }) => {
+  await newMap(page);
+  await rename(page, 'Ideas for spring');
+  await expect(titleField(page)).toHaveValue('Ideas for spring');
+  await showList(page);
+  await expect(items(page)).toHaveText([
+    'Ideas for springNo people yet',
+    'Untitled mapNo people yet',
+  ]);
+});
+
+test('AC-3: a title stops at 80 characters', async ({ page }) => {
+  await titleField(page).fill('x'.repeat(80));
+  await titleField(page).press('End');
+  await titleField(page).pressSequentially('y');
+  await expect(titleField(page)).toHaveValue('x'.repeat(80));
+});
+
+test('AC-4: clearing the title brings the first one back', async ({ page }) => {
+  await rename(page, 'Ideas');
+  await expect(titleField(page)).toHaveValue('Ideas');
+  await rename(page, '');
+  await expect(titleField(page)).toHaveValue('Untitled map');
+});
 
 // Given an open map, when I choose "Add a person", then an empty row is added at the end, the cursor is in its name, and influence and interest say "Choose".
 test.fixme('AC-5: to write', async () => {});
