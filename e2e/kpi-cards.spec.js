@@ -492,41 +492,132 @@ test('AC-35, AC-36: the counts follow what is filled in', async ({ page }) => {
   await expect(counts(page)).toHaveText(['14 of 15 parts filled in', '1 gap']);
 });
 
-// Given a complete card, then the finished card shows the title, both numbers with their dates, the calculation in one sentence, what is left out, the source, the owner and what could get worse.
-test.fixme('AC-37: to write', async () => {});
+const NUMBER = {
+  [KIND]: 'A number',
+  Unit: 'orders',
+  'What is counted or added up?': 'Orders sent back',
+  ...same(SHARE, [KIND, 'Which part?', 'Out of what?']),
+  [BETTER]: 'Lower',
+  Baseline: '1200',
+  Target: '900',
+};
 
-// Given an average whose parts both end with a period, then the sentence says "divided by" between them and has no double period.
-test.fixme('AC-38: to write', async () => {});
+const finished = (page) => page.getByRole('region', { name: 'Finished card' });
 
-// Given a finished card, when I change a field, then the card follows without another click.
-test.fixme('AC-39: to write', async () => {});
+// The finished card, as the words under each label.
+const cardWords = (page) =>
+  finished(page).evaluate((card) =>
+    Object.fromEntries(
+      [...card.querySelectorAll('dt')].map((label) => [
+        label.textContent,
+        label.nextElementSibling.innerText.replace(/\s+/g, ' ').trim(),
+      ]),
+    ),
+  );
+const change = (page) => finished(page).getByText(/^(Up|Down|Stay at) /);
 
-// Given a share from 82 to 95, then the change says "Up 13 percentage points" and not a percent. Given 82 to 83, then it says "Up 1 percentage point".
-test.fixme('AC-40: to write', async () => {});
+test('AC-37, AC-39: the finished card shows every part, and follows it', async ({
+  page,
+}) => {
+  await start(page, SHARE);
+  await expect(
+    finished(page).getByRole('heading', { name: 'On-time delivery' }),
+  ).toBeVisible();
+  expect(await cardWords(page)).toEqual({
+    Baseline: '82% From: March 2027',
+    Target: '95% By: December 2027',
+    'How it is worked out':
+      'Orders delivered on the promised day, out of all orders delivered. One number for each month.',
+    'Left out': 'Canceled orders',
+    Source: 'Delivery system',
+    Owner: 'Delivery manager',
+    'What could get worse': 'Drivers may rush. Watch damaged parcels',
+  });
+  await field(page, 'Owner').press('End');
+  await field(page, 'Owner').pressSequentially(' x');
+  await expect(finished(page)).toContainText('Delivery manager x');
+});
 
-// Given 1200 orders to 900 orders with lower as better, then the change says "Down 300 orders (25%)".
-test.fixme('AC-41: to write', async () => {});
+test('AC-38: periods at the end of a part do not pile up', async ({ page }) => {
+  await start(page, {
+    ...AVERAGE,
+    'What is added up?': 'Minutes on the phone.',
+    'Divided by what?': 'calls answered.',
+  });
+  expect((await cardWords(page))['How it is worked out']).toBe(
+    'Minutes on the phone, divided by calls answered. One number for each month.',
+  );
+});
 
-// Given a baseline of 0 or -50, then the change has no percent.
-test.fixme('AC-42: to write', async () => {});
+test('AC-40: the change of a share is in percentage points', async ({
+  page,
+}) => {
+  await start(page, SHARE);
+  await expect(change(page)).toHaveText('Up 13 percentage points');
+  await field(page, 'Target').fill('83');
+  await expect(change(page)).toHaveText('Up 1 percentage point');
+});
 
-// Given 0.1 to 0.3, then the change says 0.2 and not a longer number.
-test.fixme('AC-43: to write', async () => {});
+test('AC-41, AC-42, AC-43, AC-44, AC-45: the change of a number', async ({
+  page,
+}) => {
+  await start(page, NUMBER);
+  await expect(change(page)).toHaveText('Down 300 orders (25%)');
+  await choice(page, BETTER).selectOption('Higher');
+  for (const [baseline, target, words] of [
+    ['0', '5', 'Up 5 orders'],
+    ['-50', '5', 'Up 55 orders'],
+    ['0.1', '0.3', 'Up 0.2 orders (200%)'],
+    ['1000000', '1000001', 'Up 1 orders (less than 0.1%)'],
+    ['900', '900', 'Stay at 900 orders'],
+  ]) {
+    await fillIn(page, { Baseline: baseline, Target: target });
+    await expect(change(page)).toHaveText(words);
+  }
+});
 
-// Given a change from 1000000 to 1000001, then the percent is "less than 0.1%" and not 0%.
-test.fixme('AC-44: to write', async () => {});
+test('AC-46: no change is shown until it can be said', async ({ page }) => {
+  await rename(page, 'Waiting time');
+  await fillIn(page, { Baseline: '82', Target: '95' });
+  await expect(change(page)).toHaveCount(0);
+  await choice(page, KIND).selectOption('A share, in %');
+  await expect(change(page)).toHaveCount(0);
+  await choice(page, BETTER).selectOption('Higher');
+  await expect(change(page)).toHaveCount(1);
+  for (const target of ['75', 'lots', '']) {
+    await field(page, 'Target').fill(target);
+    await expect(change(page)).toHaveCount(0);
+  }
+});
 
-// Given a target equal to the baseline, then the change says "Stay at" with the number.
-test.fixme('AC-45: to write', async () => {});
+test('AC-47: what is empty or cannot be used is not given yet', async ({
+  page,
+}) => {
+  await start(page, { ...SHARE, Owner: '', Target: 'lots' });
+  const words = await cardWords(page);
+  expect(words.Owner).toBe('Not given yet');
+  expect(words.Target).toBe('Not given yet By: December 2027');
+  expect(words.Baseline).toBe('82% From: March 2027');
+});
 
-// Given a target that is worse than the baseline or can't be used, or a card without a kind or without which way is better, then there is no line for the change.
-test.fixme('AC-46: to write', async () => {});
-
-// Given a card with an empty owner and a target of "lots", then the finished card says "Not given yet" in both places.
-test.fixme('AC-47: to write', async () => {});
-
-// Given a source of 160 characters without a space, then all of it is inside the finished card.
-test.fixme('AC-48: to write', async () => {});
+test('AC-48: a long word stays inside the finished card', async ({ page }) => {
+  await start(page, {
+    ...NUMBER,
+    Source: 'x'.repeat(160),
+    Unit: 'y'.repeat(40),
+    Baseline: '1000000000',
+  });
+  await rename(page, 'z'.repeat(80));
+  const spills = await finished(page).evaluate((card) => {
+    const box = card.getBoundingClientRect();
+    return [...card.querySelectorAll('*')].filter((part) =>
+      part.scrollWidth > part.clientWidth + 1 && part.clientWidth > 0
+        ? true
+        : part.getBoundingClientRect().right > box.right + 1,
+    ).length;
+  });
+  expect(spills).toBe(0);
+});
 
 // Given I have filled in fields, when I refresh the page after one second, then they are still there and the same card is open.
 test.fixme('AC-49: to write', async () => {});

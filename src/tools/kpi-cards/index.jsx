@@ -12,6 +12,7 @@ import { useEditorScreen } from '../../lib/useEditorScreen.js';
 import { useSavedWork } from '../../lib/useSavedWork.js';
 import styles from './index.module.css';
 import CardFields from './CardFields.jsx';
+import FinishedCard from './FinishedCard.jsx';
 import {
   addCard,
   cardStatus,
@@ -163,6 +164,7 @@ export default function KpiCards() {
                       editCard((item) => settleNumber(item, part));
                   }}
                 />
+                <FinishedCard card={card} />
               </Fragment>
             </div>
           </Panel>

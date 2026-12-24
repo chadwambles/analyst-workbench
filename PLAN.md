@@ -191,7 +191,7 @@ Spec: `specs/kpi-cards.md`. Approved, with its open questions answered.
 | 10.3 ✅ | The cards column | AC-1 to AC-4 pass |
 | 10.4 ✅ | The fields and the messages under them | AC-5 to AC-16 pass |
 | 10.5 ✅ | The callout and the counts on screen | AC-17 to AC-36 pass |
-| 10.6 | The finished card. `DESIGN.md` learns how it looks | AC-37 to AC-48 pass |
+| 10.6 ✅ | The finished card. `DESIGN.md` learns how it looks | AC-37 to AC-48 pass |
 | 10.7 | Saving, refresh, delete with Undo, duplicate | AC-49 to AC-54 pass |
 | 10.8 | Exports: Markdown, CSV, backup and restore | AC-55 to AC-61 pass. The CSV opens in Excel |
 | 10.9 | Import | AC-62 to AC-78 pass. A CSV saved by Excel comes back with nothing lost |
