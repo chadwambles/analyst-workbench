@@ -1,8 +1,24 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { toCsv } from '../../lib/export.js';
 import { csvRows, toMarkdown } from './exports.js';
 import { mapsFromCsv, mapsFromText, readRows, REQUIRED } from './import.js';
-import { createMap, CSV_COLUMNS, newPerson } from './logic.js';
+import {
+  createMap,
+  CSV_COLUMNS,
+  LIMITS,
+  newPerson,
+  PEOPLE_LIMIT,
+  REASON_LIMIT,
+  STATUS,
+  TITLE_LIMIT,
+} from './logic.js';
+import { GROUPS } from './values.js';
+
+const skill = readFileSync(
+  new URL('./SKILL.md', import.meta.url),
+  'utf8',
+).replaceAll('\r\n', '\n');
 
 const HEADER = CSV_COLUMNS.map(({ label }) => label).join(',');
 const mapOf = (people, parts) => ({
@@ -303,4 +319,47 @@ describe('Pasted text', () => {
   });
 });
 
-test.todo('the example in SKILL.md is ready, with no errors');
+test('the example in SKILL.md is ready, with no errors', () => {
+  const { found } = mapsFromText(skill);
+  expect(found).toMatchObject([
+    {
+      title: 'Self-service desks at the library',
+      detail: '4 people.',
+      status: 'Ready',
+    },
+  ]);
+  // It is written the way "Copy as Markdown" writes it, with its groups.
+  expect(skill).toContain(toMarkdown(found[0].value));
+});
+
+test('what SKILL.md says about marks, limits and words is what import does', () => {
+  const [belief] = skill.match(/(?<=`)Belief: [^`]*(?=`)/);
+  const [finding] = skill.match(/(?<=`)Found: [^`]*(?=`)/);
+  const [reason] = skill.match(/(?<=`)Why nobody [^`]*(?=`)/);
+  const { found } = mapsFromText(
+    `## A\n${reason}\n\n- **(no name yet).** ${belief}\n- **B.** ${finding}`,
+  );
+  expect(found[0].value).toMatchObject({
+    nobodyReason: 'Only the team that asked for it will notice',
+    people: [
+      { name: '', belief: 'They will say test: later' },
+      { name: 'B', found: 'The contract is with Smith Inc.' },
+    ],
+  });
+  for (const limit of [
+    TITLE_LIMIT,
+    REASON_LIMIT,
+    PEOPLE_LIMIT,
+    ...Object.values(LIMITS),
+  ]) {
+    expect(skill).toMatch(new RegExp(`\\b${limit}\\b`));
+  }
+  for (const status of Object.values(STATUS)) {
+    expect(skill).toMatch(new RegExp(`- ${status}( \\(|\\n)`));
+  }
+  for (const { words, influence, interest } of GROUPS) {
+    expect(skill.toLowerCase()).toContain(
+      `| ${words.toLowerCase()} | ${influence} | ${interest} |`,
+    );
+  }
+});

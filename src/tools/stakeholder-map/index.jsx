@@ -1,4 +1,5 @@
 import { Fragment, useCallback, useId, useRef, useState } from 'react';
+import AgentInstructions from '../../components/AgentInstructions.jsx';
 import Button from '../../components/Button.jsx';
 import Callout from '../../components/Callout.jsx';
 import CountBar from '../../components/CountBar.jsx';
@@ -67,9 +68,11 @@ import PersonList from './PersonList.jsx';
 import ReasonField from './ReasonField.jsx';
 import { isFilled } from './values.js';
 import { addSeveral } from './paste.js';
+import skill from './SKILL.md?raw';
 
 const TOOL_ID = 'stakeholder-map';
 const TOOL_NAME = 'Stakeholder map';
+const GUIDE = '/tools/stakeholder-map/guide';
 const isSameText = (a, b) => a.trim() === b.trim();
 const now = () => new Date().toISOString();
 
@@ -437,6 +440,16 @@ export default function StakeholderMap() {
     </Button>
   );
 
+  const instructions = (
+    <AgentInstructions
+      skill={skill}
+      task="map stakeholders"
+      item="a stakeholder map"
+      guide={GUIDE}
+      onCopied={() => setDone({ id: newId(), message: 'Copied.' })}
+    />
+  );
+
   // The back button on a phone closes the editor, and this with it.
   const importPanel = importing && editorOpen && (
     <ImportPanel
@@ -460,6 +473,7 @@ export default function StakeholderMap() {
             importPanel || (
               <EmptyState
                 heading="Find out what people really think"
+                more={instructions}
                 text="Stakeholders are the people your work touches. Place them by influence and interest, and write down what you believe about them and how to check it."
               >
                 <Button onClick={handleNew}>Start your first map</Button>
@@ -529,7 +543,9 @@ export default function StakeholderMap() {
         }
         editor={
           importPanel || (
-            <Panel footer={<CountBar counts={countLabels(map)} />}>
+            <Panel
+              footer={<CountBar counts={countLabels(map)} guide={GUIDE} />}
+            >
               <div ref={editorRef} className={styles.editor}>
                 <Fragment key={map.id}>
                   <div className={styles.top}>
@@ -627,6 +643,7 @@ export default function StakeholderMap() {
                     Delete map
                   </Button>
                 </div>
+                {instructions}
               </div>
             </Panel>
           )
