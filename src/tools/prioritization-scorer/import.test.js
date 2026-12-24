@@ -415,3 +415,211 @@ test('what SKILL.md says about marks and limits is what import does', () => {
     expect(skill).toMatch(new RegExp(`- ${status}( \\(|\\n)`));
   }
 });
+
+describe('The rows of a CSV file', () => {
+  const read = (...lines) => rankingsFromCsv(lines.join('\n'));
+
+  test('a missing column is named, and nothing else is given', () => {
+    expect(read('ranking', 'x')).toEqual({
+      problem:
+        'The file has no "method" or "option" column. Nothing was added.',
+    });
+  });
+
+  test('without a number, neighbors with the same title are one', () => {
+    const result = read(
+      'ranking,method,option',
+      'A,RICE,x',
+      'A,RICE,y',
+      'B,RICE,x',
+      'A,RICE,z',
+    );
+    expect(result.found.map(({ title, detail }) => [title, detail])).toEqual([
+      ['A', 'RICE. 2 options.'],
+      ['B', 'RICE. 1 option.'],
+      ['A', 'RICE. 1 option.'],
+    ]);
+  });
+
+  test.each([
+    ['A,RICE,x', 'A,WSJF,y', 'title, but "method"'],
+    ['A,RICE,x,1', 'A,WSJF,y,1', 'ranking number, but "method"'],
+    ['Rice,RICE,x,1', 'RICE,RICE,y,1', 'ranking number, but "ranking"'],
+  ])('%s and %s do not fit together', (first, second, words) => {
+    const result = read('ranking,method,option,ranking number', first, second);
+    expect(problems(result)).toEqual([
+      `Rows 2 and 3 have the same ${words} is different.`,
+    ]);
+  });
+
+  test('letter case and spaces do not make them different', () => {
+    const result = read(
+      'ranking,method,option,ranking number',
+      'A,RICE,x,1',
+      ' A , rice ,y,1',
+    );
+    expect(problems(result)).toEqual([undefined]);
+    expect(result.found[0].detail).toBe('RICE. 2 options.');
+  });
+
+  test('a title is one line, and "(no name yet)" is no name', () => {
+    const result = read(
+      'ranking,method,option,why',
+      '" Ideas  \n  for spring ",RICE, (No name yet) ,x',
+      '"Ideas\nfor fall",RICE,A,x',
+    );
+    expect(result.found.map(({ title }) => title)).toEqual([
+      'Ideas for spring',
+      'Ideas for fall',
+    ]);
+    expect(result.found[0].value.options).toMatchObject([
+      { name: '', why: 'x' },
+    ]);
+  });
+
+  test('200 options can be used', () => {
+    const { found } = read(
+      'ranking,method,option',
+      ...Array(200).fill('A,RICE,x'),
+    );
+    expect(found[0].detail).toBe('RICE. 200 options.');
+  });
+
+  test('says when one is ready', () => {
+    const one = 'A,MoSCoW,x,must,1,The law';
+    const two = 'A,MoSCoW,y,should,1,Asked for';
+    const names = 'ranking,method,option,group,moscow effort,why';
+    expect(read(names, one, two).found[0]).toMatchObject({
+      status: 'Ready',
+      ready: true,
+    });
+    expect(read(names, one).found[0]).toMatchObject({
+      status: 'Add another option',
+      ready: false,
+    });
+  });
+
+  const short = 'x'.repeat(60);
+  test.each([
+    [`A,RICE,${short},${'y'.repeat(241)},`, `The reason of "${short}" is 241`],
+    [`A,RICE,x,,${'y'.repeat(241)}`, '"Why more than 60%" is 241'],
+  ])('%#. says which text is too long', (line, words) => {
+    const result = read('ranking,method,option,why,why more than 60%', line);
+    expect(problems(result)).toEqual([`${words} characters. The most is 240.`]);
+  });
+
+  test('a method that is not one is shown without its spaces', () => {
+    expect(problems(read('ranking,method,option', 'A, ICE ,x'))).toEqual([
+      'Row 2 has the method "ICE". It can be RICE, WSJF or MoSCoW.',
+    ]);
+  });
+});
+
+describe('Lines of pasted text', () => {
+  const read = (points, head = 'Method: RICE.') =>
+    rankingsFromText(`## Ideas\n${head}\n\n${points}`);
+  const first = (points) => read(points).found[0].value.options[0];
+
+  // Read inside the test, so that each one is about the reading itself.
+  test.each([
+    ['Dark mode', 'This is not an option in the right form: "Dark mode"'],
+    [
+      '**A.** Impact: Huge.',
+      'The option "A": "Huge" is not an impact. It can be 3, 2, 1, 0.5 or 0.25.',
+    ],
+    [
+      '**(no name yet).** Impact: Huge.',
+      'An option without a name: "Huge" is not an impact. It can be 3, 2, 1, 0.5 or 0.25.',
+    ],
+    [
+      '**A.** Effort: 3. Risk: 2.',
+      'The option "A" has "Risk:", which is not a score of RICE: "Effort: 3. Risk: 2."',
+    ],
+    [
+      '**A.** Effort: 3. big risk: 2.',
+      'The option "A" has "risk:", which is not a score of RICE: "Effort: 3. big risk: 2."',
+    ],
+    [
+      '**A.** Reach: 5. Effort:Risk: 2.',
+      'The option "A" has "Risk:", which is not a score of RICE: "Reach: 5. Effort:Risk: 2."',
+    ],
+    [
+      '**A.** Reach: 3. Reach: 2.',
+      '"Reach:" is there more than once. Put a backslash before the colon of one that is part of the text: "Reach: 3. Reach: 2."',
+    ],
+    [
+      '**A.** A good idea. Reach: 3.',
+      'The option "A" has text before its scores: "A good idea. Reach: 3."',
+    ],
+    [
+      `**(no name yet).** Why: ${'x'.repeat(241)}.`,
+      'The reason of an option without a name is 241 characters. The most is 240.',
+    ],
+  ])('%s is left out with the reason', (point, problem) => {
+    expect(problems(read(`- ${point}`))).toEqual([problem]);
+  });
+
+  test.each([
+    [
+      'Method: RICE. Method: WSJF.',
+      '"Method:" is there more than once. Put a backslash before the colon of one that is part of the text: "Method: RICE. Method: WSJF."',
+    ],
+    ['My notes.  Method: RICE.', 'This is not part of a ranking: "My notes."'],
+  ])('the first line %s is left out', (head, problem) => {
+    expect(problems(read('- **A.** Reach: 1.', head))).toEqual([problem]);
+  });
+
+  test('labels can be in small letters at the start of a sentence', () => {
+    expect(first('- **A.** reach: 5.  effort: 2')).toMatchObject({
+      reach: '5',
+      effort: '2',
+    });
+    expect(first('- **A.** Reach: 5. Why: The effort: small.')).toMatchObject({
+      effort: '',
+      why: 'The effort: small',
+    });
+  });
+
+  test.each(['back\\. More', 'a.. b', '(no name yet)', 'Why? Yes'])(
+    'the reason and name "%s" come back',
+    (text) => {
+      const ranking = rankingOf('rice', [{ name: text, why: text }]);
+      expect(values(rankingsFromText(toMarkdown(ranking)))).toEqual([ranking]);
+    },
+  );
+
+  test('nothing is said to be left out when all of it was read', () => {
+    expect(read('- **A.** Reach: 1.').leftOut).toBe(false);
+  });
+
+  test.each([
+    '|Rank|Option|Score|How|',
+    '  |  **Rank**  |  **Option**  |  Score  |',
+    '| group | option | Effort | Share |',
+  ])('the order %s is skipped', (heading) => {
+    const result = read(`- **A.** Reach: 1.\n${heading}\n|---|---|\n| 1 | A |`);
+    expect(problems(result)).toEqual([undefined]);
+    expect(result.found[0].value.options).toMatchObject([{ reach: '1' }]);
+  });
+
+  test('a table that only has the same words in it is not', () => {
+    const [problem] = problems(
+      read('- **A.** Reach: 1.\n\n| Notes | Rank | Option |\n|---|---|---|'),
+    );
+    expect(problem).toContain('"| Notes | Rank | Option |');
+  });
+
+  test('a line that goes on can have a | in it', () => {
+    expect(first('- **A.** Why: one\ntwo | three').why).toBe('one two | three');
+    expect(first('- **A.** Why: one\ntwo|three').why).toBe('one two|three');
+  });
+
+  test('every kind of line ending can be read', () => {
+    const text = toMarkdown(FULL[1]);
+    for (const ending of ['\r', '\r\n']) {
+      expect(values(rankingsFromText(text.replaceAll('\n', ending)))).toEqual([
+        FULL[1],
+      ]);
+    }
+  });
+});

@@ -639,7 +639,7 @@ export default function ProcessMap({ saveAs = TOOL_ID, samples }) {
                   <Button variant="quiet" onClick={handleDuplicate}>
                     Duplicate map
                   </Button>
-                  <Button variant="quiet" onClick={handleDeleteMap}>
+                  <Button variant="quiet" once onClick={handleDeleteMap}>
                     Delete map
                   </Button>
                 </div>

@@ -1,1 +1,11 @@
-{}
+{
+  "data-profile-queries": 97,
+  "kpi-cards": 99,
+  "prioritization-scorer": 98,
+  "process-map": 98,
+  "readout-builder": 98,
+  "stakeholder-map": 99,
+  "test-case-generator": 98,
+  "traceability-matrix": 98,
+  "user-story-writer": 98
+}

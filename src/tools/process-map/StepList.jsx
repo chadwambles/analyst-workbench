@@ -1,3 +1,4 @@
+import { cutText } from '../../lib/cutText.js';
 import { useRef, useState } from 'react';
 import AddSeveral from '../../components/AddSeveral.jsx';
 import Button from '../../components/Button.jsx';
@@ -9,7 +10,7 @@ import { isFull, LIMITS, STEP_LIMIT } from './logic.js';
 import { END_WORDS, NEXT_WORDS } from './places.js';
 import styles from './StepList.module.css';
 
-const shorten = (text) => (text.length > 60 ? `${text.slice(0, 60)}...` : text);
+const shorten = (text) => (text.length > 60 ? `${cutText(text, 60)}...` : text);
 const listed = ({ name }, index) =>
   `${index + 1}.${isFilled(name) ? ` ${shorten(name.trim())}` : ''}`;
 
@@ -42,10 +43,7 @@ function columnsFor(steps) {
       label: 'Next, or if yes',
       size: 'long',
       // It can be changed, and not emptied.
-      options: (step) => [
-        ...(step.next ? [] : [['', 'Choose']]),
-        ...others(step),
-      ],
+      options: (step) => [['', 'Choose', Boolean(step.next)], ...others(step)],
     },
     {
       part: 'ifNo',

@@ -5,6 +5,7 @@ import {
   expectTabOrder,
   GREEN,
   headerStops,
+  typeChoice,
   readFocus,
 } from './keyboard.js';
 
@@ -216,8 +217,9 @@ test('AC-9: an arrow stays with its step when that step moves', async ({
 
 test('AC-11: a step is not offered to itself', async ({ page }) => {
   await start(page, ['A'], ['B?'], ['(no name yet)']);
+  // Only what can be chosen. "Choose" stays, out of sight. See ChoiceField.
   const offered = (label) =>
-    pick(page, label, 2).locator('option').allTextContents();
+    pick(page, label, 2).locator('option:enabled').allTextContents();
   const places = [NEXT, 'The end', '1. A', '3.'];
   expect(await offered(YES)).toEqual(places);
   expect(await offered('If no')).toEqual(['Choose', ...places]);
@@ -1957,7 +1959,6 @@ test('AC-106: Tab reaches everything in the editor, in order, with a full ring',
 
 test('AC-106: a ready map is made, moved, scrolled and copied by keyboard alone', async ({
   page,
-  browserName,
 }) => {
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
   const { keyboard } = page;
@@ -1972,18 +1973,9 @@ test('AC-106: a ready map is made, moved, scrolled and copied by keyboard alone'
   await cell(page, 'Step', 2).focus();
   await keyboard.press('Tab');
   await keyboard.type('Sales');
-  for (const [text, downs] of [
-    ['The n', 0],
-    ['The e', 2],
-  ]) {
+  for (const text of ['The n', 'The e']) {
     await keyboard.press('Tab');
-    // WebKit on Linux takes each letter as a new search, so it gets arrow keys.
-    if (browserName === 'webkit') {
-      await keyboard.press('Home');
-      for (let i = 0; i < downs; i += 1) await keyboard.press('ArrowDown');
-    } else {
-      await keyboard.type(text);
-    }
+    await typeChoice(page, text);
   }
   await pick(page, 'Place', 2).focus();
   await keyboard.type('1');

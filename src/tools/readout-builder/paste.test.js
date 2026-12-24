@@ -56,3 +56,19 @@ test('no more than 30 facts', () => {
     'That would make 31 facts. The most is 30. Nothing was added.',
   );
 });
+
+test('a line break in a cell is a space, and spaces around it go', () => {
+  const [fact] = add('" One  \n  two "\tGoing well\t\t"a\nb"').readout.facts;
+  expect(fact).toMatchObject({ text: 'One two', sponsor: 'a b' });
+});
+
+test('words for nothing are read as nothing', () => {
+  const { readout, message } = add(' (No words yet) \tproblem');
+  expect(readout.facts).toEqual([newFact('n1', { kind: 'problem' })]);
+  expect(message).toBe('Added 1 fact.');
+});
+
+test('a fact can be as long as its limit', () => {
+  const text = 'x'.repeat(240);
+  expect(add(text).readout.facts[0].text).toBe(text);
+});

@@ -2,6 +2,7 @@
 // it is given. Functions that edit return a new copy. values.js reads the
 // scores, and scores.js works out the order.
 
+import { cutText } from '../../lib/cutText.js';
 import { divideEffort, labelOf, scoreProblems } from './scores.js';
 import {
   CHOICES,
@@ -91,7 +92,7 @@ export const createRanking = (id, now, method = 'rice') => ({
   updatedAt: now,
 });
 
-const cutTitle = (text) => text.trim().slice(0, TITLE_LIMIT).trim();
+const cutTitle = (text) => cutText(text.trim(), TITLE_LIMIT).trim();
 
 // R2.
 export const renameRanking = (ranking, text) => ({
@@ -279,7 +280,7 @@ const SMALLEST = {
 };
 
 const lowerFirst = (text) => text[0].toLowerCase() + text.slice(1);
-const shorten = (name) => (name.length > 40 ? `${name.slice(0, 40)}...` : name);
+const shorten = (name) => (name.length > 40 ? `${cutText(name, 40)}...` : name);
 
 // R10. What the callout says, or null when the ranking is ready. fieldId is
 // where to go. Without one, the button adds an option.

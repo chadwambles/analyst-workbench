@@ -1,3 +1,4 @@
+import { cutText } from '../../lib/cutText.js';
 import {
   groupRows,
   lengthProblem,
@@ -28,7 +29,7 @@ import { DATABASES, isFilled, NEEDED, TYPES } from './values.js';
 export const REQUIRED = ['table', 'column', 'type'];
 
 const quote = (text) =>
-  `"${text.length > 60 ? `${text.slice(0, 60)}...` : text}"`;
+  `"${text.length > 60 ? `${cutText(text, 60)}...` : text}"`;
 const oneLine = (text) => text.trim().replace(/\s*[\r\n]\s*/g, ' ');
 
 const choices = (words) => {
@@ -341,12 +342,16 @@ function tableFromSection({ heading, paragraphs, points }) {
   });
 }
 
-// An agent may add SQL in a code block of its own, after the one with tables.
+// An agent may add SQL in a code block of its own, after the one with tables. SQL
+// can have a "#" at the start of a line too, so what the block is called counts.
 function withoutSql(text) {
-  const isSql = (block) => !/^\s*#/m.test(block.replace(/^.*\n/, ''));
+  const isNamedSql = (block) => /^\s*```.*sql/i.test(block);
+  const isSql = (block) =>
+    isNamedSql(block) || !/^\s*#+\s/m.test(block.replace(/^.*\n/, ''));
   const blocks = text.match(CODE_BLOCK) ?? [];
-  if (blocks.every(isSql)) return text;
-  return text.replace(CODE_BLOCK, (block) => (isSql(block) ? '' : block));
+  // With the tables outside a block, one without a name can still be part of them.
+  const isLeftOut = blocks.every(isSql) ? isNamedSql : isSql;
+  return text.replace(CODE_BLOCK, (block) => (isLeftOut(block) ? '' : block));
 }
 const CODE_BLOCK = /^[ \t]*```[^\n]*\n[^]*?^[ \t]*```[ \t]*$/gm;
 

@@ -538,7 +538,7 @@ export default function UserStoryWriter({ saveAs = TOOL_ID, samples }) {
                   <Button variant="quiet" onClick={handleDuplicate}>
                     Duplicate story
                   </Button>
-                  <Button variant="quiet" onClick={handleDeleteStory}>
+                  <Button variant="quiet" once onClick={handleDeleteStory}>
                     Delete story
                   </Button>
                 </div>

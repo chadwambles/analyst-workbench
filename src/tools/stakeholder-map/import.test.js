@@ -363,3 +363,138 @@ test('what SKILL.md says about marks, limits and words is what import does', () 
     );
   }
 });
+
+describe('The rows of a CSV file', () => {
+  const read = (...rows) => mapsFromCsv(rows.join('\n'));
+
+  test('a file without either column names both', () => {
+    expect(read('influence', 'High')).toEqual({
+      problem: 'The file has no "map" or "person" column. Nothing was added.',
+    });
+  });
+
+  test('without a number, neighbors with the same title are one map', () => {
+    const { found } = read('map,person', 'A,x', 'A,y', 'B,x', 'A,z');
+    expect(found.map(({ title, detail }) => [title, detail])).toEqual([
+      ['A', '2 people.'],
+      ['B', '1 person.'],
+      ['A', '1 person.'],
+    ]);
+  });
+
+  test('two reasons in one map are a problem, also without a number', () => {
+    const names = 'map,person,why nobody to keep informed';
+    expect(problems(read(names, 'A,x,one', 'A,y,two'))).toEqual([
+      'Rows 2 and 3 have the same title, but "why nobody to keep informed" is different.',
+    ]);
+    expect(problems(read(names, 'A,x, one', 'A,y,one '))).toEqual([undefined]);
+  });
+
+  test('a title is one line, and "(no name yet)" is no name', () => {
+    const { found } = read(
+      'map,person,belief',
+      '" New  \n  rota ", (No name yet) ,x',
+      '"Old\nrota",A,x',
+    );
+    expect(found.map(({ title }) => title)).toEqual(['New rota', 'Old rota']);
+    expect(found[0].value.people).toMatchObject([{ name: '', belief: 'x' }]);
+  });
+
+  test('200 people can be used', () => {
+    const { found } = read('map,person', ...Array(200).fill('A,x'));
+    expect(found[0].detail).toBe('200 people.');
+  });
+
+  test('says when one is ready', () => {
+    const names = 'map,person,influence,interest';
+    const { found } = read(names, 'A,x,low,high', 'A,y,low,low');
+    expect(found[0]).toMatchObject({ status: 'Ready', ready: true });
+  });
+
+  test('a name of 60 characters is not cut in a message', () => {
+    const name = 'x'.repeat(60);
+    const line = `A,${name},${'y'.repeat(241)}`;
+    expect(problems(read('map,person,belief', line))).toEqual([
+      `The belief of "${name}" is 241 characters. The most is 240.`,
+    ]);
+  });
+});
+
+describe('Lines of pasted text', () => {
+  const read = (...rows) => mapsFromText(['## A', ...rows].join('\n'));
+  const first = (line) => read(line).found[0].value.people[0];
+
+  // Read inside the test, so that each one is about the reading itself.
+  test.each([
+    [
+      '- **(no name yet).** Influence: Medium.',
+      'A person without a name: "Medium" is not an influence. It can be High or Low.',
+    ],
+    [
+      `- **(no name yet).** Belief: ${'x'.repeat(241)}.`,
+      'The belief of a person without a name is 241 characters. The most is 240.',
+    ],
+    [
+      '- **A.** Test: x. Test: y.',
+      '"Test:" is there more than once. Put a backslash before the colon of one that is part of the text: "Test: x. Test: y."',
+    ],
+    [
+      '- **A.** They worry. Influence: Low.',
+      '"A" has text before "Influence:" or another label: "They worry. Influence: Low."',
+    ],
+    [
+      'Why nobody to keep informed: Only us.\nTest: x. Test: y.',
+      'Put an empty line after the reason, and a dash before each person: "Only us. Test: x. Test: y."',
+    ],
+  ])('%s is left out with the reason', (line, problem) => {
+    expect(problems(read(line))).toEqual([problem]);
+  });
+
+  test('labels can be in small letters at the start of a sentence', () => {
+    expect(first('- **A.** influence: low.  interest: high')).toMatchObject({
+      influence: 'low',
+      interest: 'high',
+    });
+    expect(first('- **A.** Belief: The big test: later.')).toMatchObject({
+      belief: 'The big test: later',
+      test: '',
+    });
+  });
+
+  test.each(['back\\. More', 'a.. b', '(no name yet)'])(
+    'the name and belief "%s" come back',
+    (text) => {
+      const map = mapOf([{ name: text, belief: text }]);
+      expect(values(mapsFromText(toMarkdown(map)))).toEqual([map]);
+    },
+  );
+
+  test('nothing is said to be left out when all of it was read', () => {
+    expect(read('- **A.**').leftOut).toBe(false);
+  });
+
+  test('the table of the groups can be written close together, or apart', () => {
+    for (const heads of ['|Group|Person|', '  |  **Group**  |  Person  |']) {
+      const result = read('- **A.** Influence: Low.', heads, '|---|---|');
+      expect(problems(result)).toEqual([undefined]);
+      expect(result.found[0].value.people).toMatchObject([
+        { name: 'A', influence: 'low' },
+      ]);
+    }
+  });
+
+  test('a line that goes on can have a | in it', () => {
+    const line = '- **A.** Belief: one';
+    expect(first(`${line}\ntwo | three`).belief).toBe('one two | three');
+    expect(first(`${line}\ntwo|three`).belief).toBe('one two|three');
+  });
+
+  test('every kind of line ending can be read', () => {
+    const text = toMarkdown(FULL[1]);
+    for (const ending of ['\r', '\r\n']) {
+      expect(values(mapsFromText(text.replaceAll('\n', ending)))).toEqual([
+        FULL[1],
+      ]);
+    }
+  });
+});

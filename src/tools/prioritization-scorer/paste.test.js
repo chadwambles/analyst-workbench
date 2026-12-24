@@ -97,3 +97,20 @@ describe('R9. Adding several at once', () => {
     );
   });
 });
+
+describe('R9. At the limits of a paste', () => {
+  test('a name and a reason can be as long as their limits', () => {
+    const name = 'x'.repeat(120);
+    const why = 'y'.repeat(240);
+    expect(read('moscow', ` ${name} \tmust\t1\t ${why} `)).toEqual([
+      [name, 'must', '1', why],
+    ]);
+    expect(add('moscow', `One\tmust\t1\t${why}y`).problem).toBe(
+      'Line 1: The reason is 241 characters. The most is 240. Nothing was added.',
+    );
+  });
+
+  test('says how many were added', () => {
+    expect(add('rice', 'One\nTwo').message).toBe('Added 2 options.');
+  });
+});

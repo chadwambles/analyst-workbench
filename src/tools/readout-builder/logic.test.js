@@ -24,10 +24,13 @@ import {
   renameReadout,
   restoreFact,
   restoreReadout,
+  saysTheSame,
+  selectReadout,
   STATUS,
   undoImport,
   UNTITLED,
   updateFact,
+  updateReadout,
 } from './logic.js';
 import sample from './sample.json';
 import { factsOf, readoutOf } from './testReadouts.js';
@@ -431,4 +434,116 @@ test('AC-107: the samples are saved work, and show everything', () => {
   const ready = readouts.filter((one) => readoutStatus(one) === STATUS.ready);
   expect(ready.some((one) => asksWhyNoProblem(one))).toBe(true);
   expect(ready.some((one) => asksWhyOneSided(one))).toBe(true);
+});
+
+describe('The list of readouts', () => {
+  const data = {
+    readouts: ['a', 'b', 'c'].map((id) => createReadout(id, 'then')),
+    selectedId: 'a',
+  };
+  const [a, b, c] = data.readouts;
+
+  test('another one can be opened, if it is there', () => {
+    expect(selectReadout(data, 'b')).toEqual({ ...data, selectedId: 'b' });
+    expect(selectReadout(data, 'x')).toBe(data);
+  });
+
+  test('a change is made to one, with the time', () => {
+    const change = (readout) => renameReadout(readout, 'New name');
+    expect(updateReadout(data, 'b', change, 'now')).toEqual({
+      readouts: [a, { ...b, title: 'New name', updatedAt: 'now' }, c],
+      selectedId: 'a',
+    });
+  });
+
+  test('after the last one is deleted, the one above is open', () => {
+    expect(deleteReadout(data, 'c')).toEqual({
+      readouts: [a, b],
+      selectedId: 'b',
+    });
+    expect(deleteReadout(data, 'x')).toBe(data);
+    expect(deleteReadout({ readouts: [a], selectedId: 'a' }, 'a')).toEqual(
+      EMPTY,
+    );
+  });
+
+  test('one that is there does not come back twice', () => {
+    expect(restoreReadout(data, data, 'b')).toBe(data);
+  });
+
+  test('undoing an import opens what was open before', () => {
+    // Another one was opened after the import.
+    const open = { ...data, selectedId: 'b' };
+    expect(undoImport(open, data, ['c'])).toEqual({
+      readouts: [a, b],
+      selectedId: 'b',
+    });
+    const after = { ...data, selectedId: 'c' };
+    const opens = (selectedId) =>
+      undoImport(after, { ...data, selectedId }, ['c']).selectedId;
+    expect(opens('b')).toBe('b');
+    expect(opens('gone')).toBe('a');
+    expect(undoImport(after, EMPTY, ['a', 'b', 'c'])).toEqual(EMPTY);
+  });
+});
+
+test('R2. Spaces around a title do not count', () => {
+  const title = (text) => renameReadout(readoutOf(), text).title;
+  expect(title(` ${'x'.repeat(80)}`)).toBe('x'.repeat(80));
+  expect(title(`${'x'.repeat(79)} y`)).toBe('x'.repeat(79));
+});
+
+test('R3. A new fact is empty, and a change leaves the other facts', () => {
+  expect(newFact('n')).toEqual({
+    id: 'n',
+    text: '',
+    kind: '',
+    goesTo: 'both',
+    sponsor: '',
+    team: '',
+  });
+  const readout = readoutOf();
+  const { facts } = updateFact(readout, 'f2', 'text', 'New');
+  expect(facts[0]).toBe(readout.facts[0]);
+  expect(facts[1].text).toBe('New');
+});
+
+test('R3. Meanings differ only if their words do', () => {
+  const same = (sponsor, team) =>
+    saysTheSame({ goesTo: 'both', sponsor, team });
+  expect(same(' Pay  back ', 'pay back')).toBe(true);
+  expect(same('It may be', 'It maybe')).toBe(false);
+  expect(same(' ', ' ')).toBe(false);
+});
+
+test('R10. Every fact with something missing is a gap', () => {
+  const labels = (...lines) =>
+    countLabels(readoutOf({ facts: factsOf(...lines) })).map(
+      ({ count, words }) => `${count} ${words}`,
+    );
+  // One has no kind, one has no meaning, and one has everything.
+  const some = labels('A | | both | x | y', 'B | good', PROBLEM);
+  expect(some[0]).toBe('3 facts');
+  expect(some[1]).toBe('1 problem');
+  expect(some.at(-1)).toBe('2 gaps');
+  expect(labels(GOOD).at(-1)).toBe('1 gap');
+  expect(labels(GOOD)[1]).toBe('0 problems');
+});
+
+test('R12. Damaged work is not opened', () => {
+  const saved = (readouts, selectedId = null) =>
+    isSavedWork({ readouts, selectedId });
+  expect(saved([readoutOf()])).toBe(true);
+  expect(saved([null])).toBe(false);
+  expect(saved([readoutOf({ facts: [null] })])).toBe(false);
+  expect(saved([readoutOf()], 5)).toBe(false);
+  expect(isSavedWork({ readouts: [readoutOf()] })).toBe(false);
+});
+
+test('a choice that is not one is shown as typed, and cut when long', () => {
+  const start = (text) => readChoice('kind', text).problem.split(' is not')[0];
+  expect(start(' Risk ')).toBe('"Risk"');
+  expect(start('Goingwell')).toBe('"Goingwell"');
+  expect(start('x'.repeat(60))).toBe(`"${'x'.repeat(60)}"`);
+  expect(start('x'.repeat(61))).toBe(`"${'x'.repeat(60)}..."`);
 });

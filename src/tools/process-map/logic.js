@@ -1,6 +1,7 @@
 // The rules from specs/process-map.md. Nothing here changes the work it is given.
 // Functions that edit return a new copy. flow.js works out where the work goes.
 
+import { cutText } from '../../lib/cutText.js';
 import {
   countHandoffs,
   END,
@@ -73,7 +74,7 @@ export const createMap = (id, now) => ({
   updatedAt: now,
 });
 
-const cutTitle = (text) => text.trim().slice(0, TITLE_LIMIT).trim();
+const cutTitle = (text) => cutText(text.trim(), TITLE_LIMIT).trim();
 
 // R2.
 export const renameMap = (map, text) => ({

@@ -121,8 +121,10 @@ export const rowProblem = ({ number, isTooLong }) =>
 
 // Puts the rows of one item together. Rows with the same number belong
 // together wherever they are. Rows without one join the row before when all
-// the shared columns match.
+// the shared columns match. Spaces around a text make no difference, so
+// a row then gets the text of the first one.
 export function groupRows(rows, { numberColumn, sharedColumns }) {
+  const isSame = (a, b) => a?.trim() === b?.trim();
   const groups = [];
   const byNumber = new Map();
   let open = null;
@@ -133,12 +135,20 @@ export function groupRows(rows, { numberColumn, sharedColumns }) {
       group = byNumber.get(number);
     } else if (
       open &&
-      sharedColumns.every((name) => open[0].values[name] === row.values[name])
+      sharedColumns.every((name) =>
+        isSame(open[0].values[name], row.values[name]),
+      )
     ) {
       group = open;
     }
-    if (group) group.push(row);
-    else {
+    if (group) {
+      const [{ values: first }] = group;
+      const values = { ...row.values };
+      for (const name of sharedColumns) {
+        if (isSame(first[name], values[name])) values[name] = first[name];
+      }
+      group.push({ ...row, values });
+    } else {
       group = [row];
       groups.push(group);
       if (number) byNumber.set(number, group);

@@ -144,3 +144,17 @@ describe('Backup', () => {
     );
   });
 });
+
+test.each([
+  [{ name: 'A' }, '- **A.**'],
+  [{ name: '  A  ' }, '- **A.**'],
+  [{ name: 'one  \n  two' }, '- **one two.**'],
+  [{ name: 'one\ntwo' }, '- **one two.**'],
+  [{ name: 'a # b - c' }, '- **a # b - c.**'],
+  [{ name: 'a  *b*' }, '- **a  \\*b\\*.**'],
+  [{ name: '(No name yet)' }, '- **\\(No name yet).**'],
+  [{ name: 'A', belief: 'Why? No' }, '- **A.** Belief: Why? No.'],
+  [{ name: 'A', belief: 'Why?' }, '- **A.** Belief: Why?'],
+])('%#. %j is written as one line of Markdown', (person, line) => {
+  expect(toMarkdown(mapOf([person])).split('\n')[2]).toBe(line);
+});

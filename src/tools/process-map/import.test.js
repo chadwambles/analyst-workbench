@@ -125,6 +125,71 @@ describe('A CSV file', () => {
     ]);
   });
 
+  test('spaces and line breaks around a title and a number do not count', () => {
+    const [{ title, value }] = mapsFromCsv(
+      'map,step number,step,next\n"  A  \n  b ", 1 , (No name yet) ,2\n"  A  \n  b ",2 ,B,\n',
+    ).found;
+    expect(title).toBe('A b');
+    expect(value.steps).toMatchObject([
+      { name: '', next: 'step-1' },
+      { name: 'B' },
+    ]);
+  });
+
+  test.each([
+    ['A', ' A '],
+    [' A ', 'A'],
+    ['A', ''],
+    ['', 'A'],
+  ])('rows of one map can say %j and %j', (one, two) => {
+    const { found } = mapsFromCsv(
+      `map number,map,step\n1,${one},x\n1,${two},y\n`,
+    );
+    expect(found).toMatchObject([{ title: 'A', detail: '2 steps.' }]);
+  });
+
+  test.each([
+    ['who does it', 'Sales', { who: 'Sales' }],
+    ['next', 'The end', { next: END }],
+    ['if no', 'The end', { ifNo: END }],
+  ])('a row with only %j is a step without a name', (column, text, parts) => {
+    const [{ value }] = mapsFromCsv(`map,step,${column}\nx,,${text}\n`).found;
+    expect(value.steps).toEqual([newStep('step-0', parts)]);
+  });
+
+  test('a row with only a title is a map without steps', () => {
+    expect(mapsFromCsv('map,step\nx,\n').found).toMatchObject([
+      { detail: '0 steps.', status: 'No steps yet', ready: false },
+    ]);
+  });
+
+  test('says whether a map is ready', () => {
+    const { found } = mapsFromCsv(
+      'map,step,who does it,if no\nx,A?,Sales,The end\nx,B,Sales,\ny,A,Sales,\n',
+    );
+    expect(found).toMatchObject([
+      { status: 'Ready', ready: true },
+      { status: 'Add another step', ready: false },
+    ]);
+  });
+
+  test('60 steps are fine', () => {
+    const { found } = mapsFromCsv(`map,step\n${'x,A\n'.repeat(60)}`);
+    expect(found[0]).toMatchObject({ detail: '60 steps.' });
+  });
+
+  test('without any column it needs, it names them all', () => {
+    expect(mapsFromCsv('who,next\nx,The end\n')).toEqual({
+      problem: 'The file has no "map" or "step" column. Nothing was added.',
+    });
+  });
+
+  test.each(['x1', '1x', '1.5', '-1'])('%s is not a step number', (text) => {
+    expect(
+      problems(mapsFromCsv(`map,step number,step\nx,${text},A\n`)),
+    ).toEqual([`Row 2: "${text}" is not a step number, such as 4.`]);
+  });
+
   test('says why it cannot be used', () => {
     expect(REQUIRED).toEqual(['map', 'step']);
     expect(readRows('map,next\nx,The end\n').problem).toBe(
@@ -213,6 +278,32 @@ describe('Pasted text', () => {
         { name: 'Send it', next: NEXT },
       ],
     });
+  });
+
+  test('a backslash before a period in the middle comes back', () => {
+    const name = 'Open C:\\.git first';
+    const map = mapOf([{ name, who: name }]);
+    expect(values(mapsFromText(toMarkdown(map)))).toEqual([map]);
+  });
+
+  test.each([
+    ['who: Sales.', { who: 'Sales' }],
+    ['Who: Sales.  next: the end.', { who: 'Sales', next: END }],
+    ['Who: Sales,  Next: The end', { who: 'Sales', next: END }],
+    ['Who: Sales, North; Next: The end', { who: 'Sales, North', next: END }],
+    ['Who: Sales, North. Next: The end', { who: 'Sales, North', next: END }],
+  ])('reads the labels in %j', (rest, parts) => {
+    const [{ value }] = mapsFromText(`## Orders\n1. **A.** ${rest}`).found;
+    expect(value.steps).toEqual([newStep('step-0', { name: 'A', ...parts })]);
+  });
+
+  test.each([
+    ['x'.repeat(60), 'x'.repeat(60)],
+    ['x'.repeat(61), `${'x'.repeat(60)}...`],
+  ])('names the first 60 characters of a long text: %s', (note, named) => {
+    expect(problems(mapsFromText(`## Orders\n${note}`))).toEqual([
+      `This is not part of a map: "${named}"`,
+    ]);
   });
 
   const lines = (...all) => mapsFromText(`## Orders\n\n${all.join('\n')}`);

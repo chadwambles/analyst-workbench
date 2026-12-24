@@ -32,6 +32,32 @@ test('a share has a % in Markdown, but not one that cannot be used', () => {
   expect(text).toContain('- **Target:** 101\n');
 });
 
+test('the words for a choice and for the second part of a share', () => {
+  const text = toMarkdown(readyCard({ source: '7' }));
+  expect(text).toContain('- **Kind:** A share, in %\n');
+  expect(text).toContain('- **Out of:** all orders delivered\n');
+  // Only the baseline and the target of a share have a %.
+  expect(text).toContain('- **Source:** 7\n');
+});
+
+test.each([
+  ['  Baker  ', 'Baker'],
+  ['one  \n  two', 'one two'],
+  ['one\ntwo', 'one two'],
+  ['two  *stars*', 'two  \\*stars\\*'],
+])('Markdown has %j on one line', (owner, words) => {
+  expect(toMarkdown(orders({ owner }))).toContain(`- **Owner:** ${words}\n`);
+});
+
+test('spaces around a number are left out', () => {
+  const card = orders({ baseline: ' 1200 ', target: ' .5 ' });
+  expect(toMarkdown(card)).toContain('- **Baseline:** 1200\n');
+  expect(csvRows(data(card))[0]).toMatchObject({
+    baseline: '1200',
+    target: '0.5',
+  });
+});
+
 test('marks in typed text are kept as text', () => {
   const text = toMarkdown(orders({ title: '# *A*', owner: '- `x`' }));
   expect(text).toContain('## \\# \\*A\\*\n');
@@ -53,6 +79,27 @@ test('the CSV has numbers that a spreadsheet can use', () => {
   expect(cells('123456789.25', '1/2')).toContain(",'123456789.25,,'1/2,");
   // Excel leaves these alone.
   expect(cells('lots', '12345678.25')).toContain(',lots,,12345678.25,');
+});
+
+test('a % that is not on a share stays in the CSV as it was typed', () => {
+  expect(csvLine(orders({ baseline: '9%' }))).toContain(",'9%,");
+  expect(csvRows(data(orders({ target: '.5%' })))[0].target).toBe('.5%');
+});
+
+test('the CSV has the words for the choices, and the change', () => {
+  expect(csvRows(data(readyCard()))[0]).toMatchObject({
+    kind: 'A share, in %',
+    every: 'Month',
+    better: 'Higher',
+    change: 'Up 13 percentage points',
+  });
+  expect(csvRows(data(readyCard({ target: '' })))[0].change).toBe('');
+});
+
+test('a backup of one card, over more than one', () => {
+  expect(restoreQuestion(2, 1)).toBe(
+    'Replace your 2 cards with the one in this backup?',
+  );
 });
 
 test('the CSV keeps hidden parts, and the status when it is not ready', () => {

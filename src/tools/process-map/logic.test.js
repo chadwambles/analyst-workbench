@@ -233,6 +233,11 @@ describe('R2. The title', () => {
     );
   });
 
+  test('spaces around it do not count, also where it is cut', () => {
+    expect(renameMap(first, ` ${'x'.repeat(80)}`).title).toBe('x'.repeat(80));
+    expect(renameMap(first, `${'x'.repeat(79)} y`).title).toBe('x'.repeat(79));
+  });
+
   test('a copy has its own ids, and its arrows go to its own steps', () => {
     let id = 0;
     const makeId = () => `new-${(id += 1)}`;
@@ -252,6 +257,12 @@ describe('R2. The title', () => {
       updatedAt: LATER,
     });
   });
+});
+
+test('R7. spaces around a name are not in the callout', () => {
+  expect(nextStep(mapOf('A|x', '  Pack it ')).message).toBe(
+    'Who does step 2, Pack it?',
+  );
 });
 
 test('R4. asks why nothing can go wrong once nothing else is missing', () => {
@@ -312,6 +323,17 @@ describe('R8. Counts', () => {
       'handoff',
       'gap',
     ]);
+  });
+
+  test.each([
+    [0, ['A?|x|next|end', 'B|x']],
+    [2, ['A', 'B']],
+  ])('%i is "gaps"', (gaps, lines) => {
+    expect(countLabels(mapOf(...lines)).at(-1)).toEqual({
+      id: 'gaps',
+      count: gaps,
+      words: 'gaps',
+    });
   });
 
   test('everything missing can be listed in words', () => {
@@ -399,6 +421,27 @@ describe('Steps', () => {
     expect(restoreStep(chosen, held).steps[1].ifNo).toBe('s3');
   });
 
+  test('R9. one comes back with its own arrow to a step that is there', () => {
+    const held = { step: map.steps[0], index: 0, arrows: [] };
+    expect(restoreStep(deleteSteps(map, ['s1']), held)).toEqual(map);
+  });
+
+  test('R9. a newer choice stays, also when another step has none', () => {
+    const before = mapOf('A|x|3', 'B|x|-', 'C|x|end');
+    const held = {
+      step: before.steps[2],
+      index: 2,
+      arrows: arrowsTo(before, ['s3']),
+    };
+    const chosen = updateStep(deleteSteps(before, ['s3']), 's1', 'next', 'end');
+    const { steps } = restoreStep(chosen, held);
+    expect(steps.map(({ next }) => next)).toEqual(['end', '', 'end']);
+  });
+
+  test('R9. arrows between steps that go together are not listed', () => {
+    expect(arrowsTo(map, ['s1', 's3'])).toEqual([{ id: 's2', part: 'ifNo' }]);
+  });
+
   test('R9. one comes back without an arrow to a step that is gone', () => {
     const held = { step: map.steps[0], index: 0, arrows: [] };
     const without = deleteSteps(map, ['s1', 's3']);
@@ -418,6 +461,24 @@ describe('The list of maps', () => {
     const after = addMap(data, make('new'));
     expect(ids(after)).toEqual(['new', 'a', 'b', 'c']);
     expect(after.selectedId).toBe('new');
+  });
+
+  test('a new one has no steps', () => {
+    expect(createMap('new', NOW)).toEqual({
+      id: 'new',
+      title: 'Untitled map',
+      noQuestionReason: '',
+      steps: [],
+      updatedAt: NOW,
+    });
+  });
+
+  test.each([
+    ['a', 'b'],
+    ['b', 'c'],
+    ['c', 'b'],
+  ])('after deleting %s, %s is open', (id, next) => {
+    expect(deleteMap(data, id).selectedId).toBe(next);
   });
 
   test('selecting one that is gone changes nothing', () => {
@@ -446,6 +507,21 @@ describe('The list of maps', () => {
     // The arrows go to the new steps.
     expect(after.maps[3].steps[1].next).toBe('new-2');
     expect(undoImport(after, data, ['new-1', 'new-4'])).toEqual(data);
+  });
+
+  test('R12. taking an import back keeps the map that is open', () => {
+    const makeId = () => 'new';
+    const after = addImported(data, [createMap('', '')], makeId, LATER);
+    expect(undoImport(selectMap(after, 'c'), data, ['new'])).toEqual({
+      ...data,
+      selectedId: 'c',
+    });
+    // The one that was open before the import is gone.
+    expect(undoImport(deleteMap(after, 'b'), data, ['new']).selectedId).toBe(
+      'c',
+    );
+    const first = addImported(EMPTY, [createMap('', '')], makeId, LATER);
+    expect(undoImport(first, EMPTY, ['new'])).toEqual(EMPTY);
   });
 
   test('a change has the time it was made', () => {
@@ -481,6 +557,16 @@ describe('R10. Saved work', () => {
     ]) {
       expect(saved({ steps })).toBe(false);
     }
+  });
+
+  test.each([
+    ['a map that is empty', { maps: [null], selectedId: null }],
+    ['no steps', { maps: [{ ...map, steps: undefined }], selectedId: null }],
+    ['an empty step', { maps: [{ ...map, steps: [null] }], selectedId: null }],
+    ['a number as the open map', { maps: [map], selectedId: 3 }],
+    ['nothing about the open map', { maps: [map] }],
+  ])('damaged work is refused: %s', (_, data) => {
+    expect(isSavedWork(data)).toBe(false);
   });
 
   test('opening another map is not a change', () => {

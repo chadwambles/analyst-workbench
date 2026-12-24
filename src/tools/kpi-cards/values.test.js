@@ -45,6 +45,28 @@ test('R4: numbers that cannot be used, and why', () => {
     expect(problem('number', text), text).toBe(`"${text}" is not a number.`);
 });
 
+test.each([
+  ['about 1,200', '"about 1,200" is not a number.'],
+  [',', '"," is not a number.'],
+  [' lots ', '"lots" is not a number.'],
+  ['about 12 orders', '"about 12 orders" is not a number.'],
+  ['about $12', '"about $12" is not a number.'],
+  ['-1,200', 'Type numbers without commas, such as 1000 or 1.5.'],
+  ['12,500.75', 'Type numbers without commas, such as 1000 or 1.5.'],
+  ['1,200€', 'Type the number only. The unit has a field of its own.'],
+  ['$1,200', 'Type the number only. The unit has a field of its own.'],
+  ['-12 orders', 'Type the number only. The unit has a field of its own.'],
+  ['$ 12', 'Type the number only. The unit has a field of its own.'],
+  ['$-12', 'Type the number only. The unit has a field of its own.'],
+])('R4: what is wrong with %j', (text, words) => {
+  expect(problem('number', text)).toBe(words);
+});
+
+test('R4: a % counts only at the end, also with spaces after it', () => {
+  expect(value('share', ' 82% ')).toBe(8200);
+  expect(problem('share', '8%2')).toBe('"8%2" is not a number.');
+});
+
 test('R4: a share goes from 0 to 100, and one % is fine', () => {
   expect(value('share', '0')).toBe(0);
   expect(value('share', '100')).toBe(10000);

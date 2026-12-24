@@ -1,0 +1,110 @@
+# Mutation tests: what is left, and why
+
+`npm run mutation` changes the code in small ways, such as "more than" into "or equal", and checks that a logic test notices. The score is the share that was noticed. The floor for each tool is in `mutation-floors.json`, and never under 80.
+
+Below is what no test notices, by tool, and why that is right. It names functions and not lines, because lines move. When a run lists something new, add a test for it, or a line here if a visitor could never see it.
+
+## User story writer
+
+- import.js 143 (splitBy), 181 (storyFromSection, 3 changes): the fallback for text that does not match. Any other fallback does not match either, so the same problem is shown.
+- import.js 165 (storyFromSection): the fallback for a story with no sentence. Any text that is not a sentence gives the same problem.
+- logic.js 120 (nextStep): /^an? / without ^. The three case names all start with "a" or "an", so the first match is the same one.
+
+## Test case generator
+
+- Import, kindFrom (import.js): no trim. Both places that call it give it text without spaces around it.
+- Import, partsFrom (import.js): set up, steps and expected start with other text. All three are always filled in after that, or the case is refused.
+- Import, setFromSection (import.js): what is used when a line does not match. The first item is skipped, and any text that is not a case is refused in the same words.
+- Import, setFromSection (import.js): a case in a set without a rule line. That set is refused, and only its title and the reason are shown.
+- Import, setFromSection (import.js): no trim of the rule. The line and the spaces after "Rule:" are already trimmed.
+- Import, importedSet (logic.js): the id and time of a set before it is added. addImported gives it real ones.
+- Drafting, isSameRefusal and draftCases (logic.js): two checks for the same thing. Without one, the other still lets only the refusal through.
+- Limits, readNumber (logic.js): a long minus sign anywhere. With one in the middle it is not a number either way.
+- Limits, writeNumber (logic.js): zeros in front. The number is already written without them, so there is never one to take off.
+
+## Traceability matrix
+
+- logic.js, trace, the starting list of what points to a row: the change is to a list that the filter by kind leaves out again.
+- logic.js, nextStep, taking the first gap of the row: gaps are found in the order of the statuses, so the first gap is always the one the status is about.
+- logic.js, changeReference, the early return for the same reference: without it, the reference is replaced by itself, with the same result.
+- logic.js, newRow, the values for parts that are not given (2 changes): every caller gives them.
+- logic.js, changeReference, the links of a row without any (1): only checked for being too long, and neither value is.
+- logic.js, importedMatrix, the empty id and time (2 changes): addImported replaces both.
+- logic.js, plain, and import.js, findBadReference, capitals instead of small letters: both sides are compared in the same way.
+- import.js, kindFrom, trim: the kind is already trimmed by both callers.
+- import.js, withoutPeriod, trim: the line and its text are already trimmed, and toPlainText trims again.
+- import.js, rowFromPoint, a period anywhere in "(no text yet)": there is no other period in those words.
+- import.js, matrixFromSection, the list for a line that is not a row: such a line always has a problem, so the whole matrix is refused first.
+
+## Data profile queries
+
+- Status, checks: logic (plain) and paste (nameKey), upper for lowercase: same but for rare letters such as ß. logic (nextStep): a column with no name always has the label "Column N". logic (listChecks): items of "rows" has no labels to show, and any kind that is not a known one is written as "found".
+- Import, ids: import (toFound), (tableFromSection): addImported replaces every id and date.
+- Import, fallbacks: import (readChoices), (withoutSql), (withoutChecks), types (readType), values (isDate): the first value is never used, or is replaced before use.
+- Import, cleaned again later: import (columnFromPoint, tableFromSection): later steps trim, drop empty parts, or show the problem first. import (plainName): only compared with "(no name yet)". import (withoutSql): the first line starts with ```, never with #.
+- Import (readRows): could only take an apostrophe off a type, "needed", database or number, which stay unknown or group the same.
+- Types (readType): only for a type no database has, such as "int unsigned x".
+- Limits: values (readName, readRange, readTexts): trimmed before, or an open quote is a problem either way. values: a day that is too high always changes the month too. values (plainNumber): only gets text that is already a number. values (isAboveDate): "today" as the highest sorts after every date. values: this message is never shown.
+- Paste (addSeveral): an empty name is skipped again later. exports (joinLines): a match that starts with a quote also ends with one.
+- Statement, reading: (tokenize, readColumn, readStatement): unused first values, or the same refusal by a later check. (readColumn): differs only for a type followed by "set" without "character", which no database has.
+- Statement, keys: (readKey), (bareName), (readLaterKeys): differ only if an option after the key has the name of a column, or a key stands in a later statement that is not ALTER.
+
+## Prioritization scorer
+
+- import.js, readRows, every column read as one that Excel could change: the other columns hold the tool's own words, and the CSV never puts an apostrophe there. Only a hand-made file with '2 as an impact would be read instead of refused.
+- import.js, rankingFromSection, the empty values used when the first line has a problem (4 changes), and the list of options when it has one (1): the ranking is refused with that problem, and its parts are not used.
+- import.js, rankingFromSection, also checking the first paragraph for a label: text in front of its first label is already named, with the same words.
+- import.js, rankingFromSection, leaving out lines that are not an option: such a line always has a problem, so the whole ranking is refused first.
+- import.js, optionFromPoint, the period after "(no name yet)" (2 changes): the pattern for an option has already taken that period off.
+- import.js, withoutOrder, the two starting values (2 changes): both are set again at the first table line, and a table before any heading is not read either way.
+- logic.js, nextStep, the label when the problem is about no option (1), and isOption, the id of the example option (1): neither value is used.
+- paste.js, addSeveral, whether a cell is the name or the reason (6 changes): readScore gives back text that is not a choice as it is, so both ways end the same.
+- values.js, readConfidence, the start of the percent pattern: it always begins at the first character anyway.
+- exports.js, csvRows, no order for MoSCoW (2 changes): MoSCoW has no scores, so its rank and score are empty either way.
+
+## Stakeholder map
+
+- import.js, readRows, every column read as one that Excel could change: the other columns hold only the tool's own words, which never start with a number, a sign or a month, so there is no apostrophe to take off.
+- import.js, readLabels, trim of the text before the first label: that text never starts with a space, and is only used when it holds words.
+- import.js, personFromPoint, the period after "(no name yet)" (2 changes): the pattern for a person has already taken that period off.
+- import.js, mapFromSection, leaving out lines that are not a person: such a line always has a problem, so the whole map is refused before its people are used.
+- import.js, withoutGroups, the two starting values (2 changes): both are set again at the first table line, and a table before any heading is not read either way.
+- logic.js, isPerson, the id of the example person: only the names of its parts are used.
+- values.js, plain, capitals instead of small letters: both sides are compared in the same way.
+
+## Process map
+
+- Import, toFound (import.js) and addSeveral (paste.js): 'ifNo' as empty text. readPlace only asks whether the part is "next", so the result is the same.
+- Import, readRows (import.js): all columns as text that Excel changes. It would only also take an apostrophe off a step number, "next" or "if no". The tool never writes one there.
+- Import, readLabels (import.js): no trim of the text before the first label. The text starts with a letter or is empty, and only empty or not is looked at, or a message that shows the whole line.
+- Import, stepFromPoint (import.js): the period after "(no name yet)". The form of a step has already taken it off. It only differs for a name typed with odd extra periods, such as "(no name yet)..".
+- Paste, withoutNumbers (paste.js): one space or more after a number, and a line with only a number. The name is trimmed later, and no cells is read as empty cells.
+- Status, firstProblem (logic.js): "noEnd" always true. It adds index -1 to a problem of the whole map. Nothing reads the index there.
+- restoreStep and hasSteps (logic.js): '' as other text. An empty arrow is emptied again, and only the names of the parts are used.
+- Lanes, laneKey (flow.js): capitals instead of small letters for comparing. Only a few letters differ, such as the German sharp s. The spec does not say.
+- Diagram, numberTracks (diagram.js): two lines that end at exactly the same height. It needs two heights to be equal, and the layout keeps them apart.
+- Diagram, layOut (diagram.js): lists that start with something in them. Every place is filled before it is read.
+- Diagram, layOut (diagram.js): "or equal". A step never goes to itself, and the same lane is handled before.
+
+## KPI cards
+
+- Import, oneLine (import.js): one line break instead of one or more. The spaces around it in the same pattern include the other line breaks.
+- Import, readRows (import.js): all columns as text that Excel changes. The two that are added, change and missing, are never read.
+- Import, readRows (import.js): ' or ' between missing columns. Only one column is required, so there is never a second name.
+- CSV, isUnsafeNumber (logic.js): only differs for a number of 12 characters or more without one, so one with zeros in front, such as 000000001200. Excel drops the zeros and the value is the same.
+- CSV, isUnsafeNumber (logic.js): a number that can be used is trimmed before it gets here.
+- The change, changeWords (logic.js): "or equal". Two equal numbers have already said "Stay at".
+
+## Readout builder
+
+- import.js, readRows, every column read as one that Excel could change: the other columns hold only the tool's own words, so there is no apostrophe to take off.
+- import.js, readoutsFromCsv, what to use without a title column: a file without that column is refused before this.
+- import.js, toFound, the id of a fact, and the empty id and time of a readout (3 changes): addImported replaces all of them.
+- import.js, readLabels, trim of the text before the first label: that text never starts with a space, and is only used when it holds words.
+- import.js, factFromPoint, the period after "(no words yet)" (2 changes): the pattern for a fact has already taken that period off.
+- import.js, readoutFromSection, leaving out lines that are not a fact: such a line always has a problem, so the whole readout is refused first.
+- import.js and versions.js, oneLine, one line break instead of several (2 changes): the spaces around it are taken with it, and a line break counts as one.
+- logic.js, plain, capitals instead of small letters: both meanings are compared in the same way.
+- logic.js, countLabels, the ids of the counts (4 changes): never shown. They only tell the counts apart on screen.
+- logic.js, countLabels, "word for the sponsor": can't happen. A copied version has a heading and a fact, so it has two words or more.
+- logic.js, isFact, the id of the example fact: only the names of its parts are used.

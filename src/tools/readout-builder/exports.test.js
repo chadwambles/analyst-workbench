@@ -101,3 +101,32 @@ test('a backup is read back, and nothing else is', () => {
     'Replace your 3 readouts with the one in this backup?',
   );
 });
+
+test.each([
+  ['one  \n  two', 'one two.'],
+  ['one\ntwo', 'one two.'],
+  ['  A  ', 'A.'],
+  ['a # b - c', 'a # b - c.'],
+  ['a  *b*', 'a  \\*b\\*.'],
+  ['Really? Yes', 'Really? Yes.'],
+  ['Really?', 'Really?'],
+  ['(No words yet)', '\\(No words yet).'],
+])('%j is written in Markdown as %j', (text, words) => {
+  const facts = [{ ...factsOf('')[0], text }];
+  expect(toMarkdown(readoutOf({ facts }))).toContain(`\n1. **${words}** Who`);
+});
+
+test('a fact that Excel would change is protected in the CSV', () => {
+  const readout = {
+    ...createReadout('a', 'now'),
+    facts: factsOf('14 May', 'true', 'Plain', ''),
+  };
+  const lines = toCsv(CSV_COLUMNS, csvRows({ readouts: [readout] }));
+  const cells = lines.split('\r\n').map((line) => line.split(',')[1]);
+  expect(cells.slice(1, 5)).toEqual([
+    "'14 May",
+    "'true",
+    'Plain',
+    '(no words yet)',
+  ]);
+});

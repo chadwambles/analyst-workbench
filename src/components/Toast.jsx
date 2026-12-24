@@ -47,7 +47,7 @@ function ToastBox({ id, message, action, onAction, onClose, duration }) {
     >
       <p>{message}</p>
       {action && (
-        <Button variant="highlight" onClick={onAction}>
+        <Button variant="highlight" once onClick={onAction}>
           {action}
         </Button>
       )}

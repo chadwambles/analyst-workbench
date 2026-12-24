@@ -245,3 +245,36 @@ describe('Backup', () => {
     );
   });
 });
+
+describe('Text that is hard to write as Markdown', () => {
+  const line = (parts) => toMarkdown(rankingOf('rice', [parts])).split('\n')[4];
+
+  test.each([
+    [{ name: 'A' }, '- **A.**'],
+    [{ name: '  A  ' }, '- **A.**'],
+    [{ name: 'one  \n  two' }, '- **one two.**'],
+    [{ name: 'one\ntwo' }, '- **one two.**'],
+    [{ name: 'a # b - c' }, '- **a # b - c.**'],
+    [{ name: 'a  *b*' }, '- **a  \\*b\\*.**'],
+    [{ name: '(no name yet)' }, '- **\\(no name yet).**'],
+    [{ name: '(No name yet)' }, '- **\\(No name yet).**'],
+    [{ name: 'A', why: 'Why? Asked for' }, '- **A.** Why: Why? Asked for.'],
+    [{ name: 'A', why: 'Now!' }, '- **A.** Why: Now!'],
+  ])('%#. %j', (parts, words) => {
+    expect(line(parts)).toBe(words);
+  });
+});
+
+test('a name that Excel would change is protected in the CSV', () => {
+  const names = ['mar2', 'true', 'Dark mode', ''].map((name) => ({ name }));
+  const lines = toCsv(
+    CSV_COLUMNS,
+    csvRows({ rankings: [rankingOf('rice', names)] }),
+  ).split('\r\n');
+  expect(lines.slice(1, 5).map((text) => text.split(',')[3])).toEqual([
+    "'mar2",
+    "'true",
+    'Dark mode',
+    '(no name yet)',
+  ]);
+});

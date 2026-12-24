@@ -18,9 +18,11 @@ import {
   isSameWork,
   isSavedWork,
   KINDS,
+  matrixCells,
   matrixStatus,
   nextReference,
   nextStep,
+  pickRows,
   readBackup,
   readLinks,
   renameMatrix,
@@ -757,4 +759,161 @@ test('R12. An import goes to the end, and Undo takes only that out', () => {
   });
   const first = addImported(EMPTY, [READY], makeId, 'now');
   expect(undoImport(first, EMPTY, [first.selectedId])).toEqual(EMPTY);
+});
+
+describe('One row and not the others', () => {
+  const matrix = make(['R1', 'R2'], [['S1', to('R1, R2')]]);
+
+  test('a new reference or text reaches only its own row', () => {
+    const { matrix: after } = changeReference(matrix, 'id-R2', 'R7');
+    expect(after.requirements.map((row) => row.reference)).toEqual([
+      'R1',
+      'R7',
+    ]);
+    expect(after.stories[0].links).toBe('R1, R7');
+    const { requirements } = updateRow(matrix, 'id-R2', 'text', 'New');
+    expect(requirements.map(({ text }) => text)).toEqual(['x', 'New']);
+  });
+
+  test('the same reference again changes nothing', () => {
+    const held = [{ reference: 'S9', links: 'R1' }];
+    expect(changeReference(matrix, 'id-R1', ' R1 ', held)).toEqual({
+      matrix,
+      held,
+    });
+    expect(changeReference(matrix, 'id-R1', 'R9').held).toEqual([]);
+  });
+
+  test('rows are found by their ids', () => {
+    expect(pickRows(matrix, ['id-S1', 'id-R2'])).toEqual([
+      matrix.requirements[1],
+      matrix.stories[0],
+    ]);
+  });
+});
+
+describe('At the limits of a paste', () => {
+  const paste = (kind, text, matrix = make()) => {
+    let count = 0;
+    return addSeveral(matrix, kind, text, () => `new-${(count += 1)}`);
+  };
+
+  test('each part can be as long as its limit', () => {
+    const parts = ['S'.repeat(20), 'x'.repeat(240), 'R'.repeat(240)];
+    const { matrix, ids } = paste('story', parts.join('\t'));
+    expect(matrix.stories).toEqual([
+      { id: 'new-1', reference: parts[0], text: parts[1], links: parts[2] },
+    ]);
+    expect(ids).toEqual(['new-1']);
+    expect(paste('story', `S1\tx\t${'R'.repeat(241)}`).problem).toBe(
+      'Line 1: The list of links is 241 characters. The most is 240. Nothing was added.',
+    );
+  });
+
+  test('spaces and line breaks in a cell', () => {
+    const { matrix } = paste('test', '"REQ\n7"\t  Two words  \t R1 ');
+    expect(matrix.tests).toMatchObject([
+      { reference: 'REQ 7', text: 'Two words', links: 'R1' },
+    ]);
+  });
+
+  test('after the highest number there is, each gets a free one', () => {
+    const highest = make([`R${'9'.repeat(15)}`, 'R2']);
+    const { matrix } = paste('requirement', 'One\nTwo', highest);
+    expect(
+      matrix.requirements.slice(2).map(({ reference }) => reference),
+    ).toEqual(['R1', 'R3']);
+  });
+});
+
+test('R2. Spaces at the place where a title is cut are left out', () => {
+  const { title } = renameMatrix(READY, `${'x'.repeat(79)} y`);
+  expect(title).toBe('x'.repeat(79));
+});
+
+test('R5. Tests are in the order of their list, however they are linked', () => {
+  const matrix = make(
+    ['R1'],
+    [['S1', to('R1')]],
+    [
+      ['T1', to('S1')],
+      ['T2', to('R1')],
+      ['T3', to('S1')],
+    ],
+  );
+  expect(trace(matrix).table[0].tests).toEqual(['T1', 'T2', 'T3']);
+});
+
+test('R8. The words fit one gap, and what is left out', () => {
+  const words = (matrix) =>
+    countLabels(matrix).map((one) => `${one.count} ${one.words}`);
+  expect(words(make(['R1', ['R2', { leftOut: 'Later' }]]))).toEqual([
+    '2 requirements',
+    '0 stories',
+    '0 tests',
+    '1 left out',
+    '1 gap',
+  ]);
+  expect(words(make())[3]).toBe('0 left out');
+});
+
+describe('What is open after an undo', () => {
+  const [a, b, c] = ['a', 'b', 'c'].map((id) => createMatrix(id, 'now'));
+  const data = { matrices: [a, b, c], selectedId: 'c' };
+
+  test('a matrix that is there does not come back twice', () => {
+    expect(restoreMatrix(data, data, 'b')).toBe(data);
+  });
+
+  test('what was open before the import, or else the first', () => {
+    const opens = (selectedId) =>
+      undoImport(data, { ...data, selectedId }, ['c']).selectedId;
+    expect(opens('b')).toBe('b');
+    expect(opens('gone')).toBe('a');
+  });
+});
+
+test('R10. Damaged work is not opened', () => {
+  const saved = (matrix) =>
+    isSavedWork({ matrices: [matrix], selectedId: null });
+  expect(saved(READY)).toBe(true);
+  expect(saved(null)).toBe(false);
+  expect(saved({ ...READY, title: undefined })).toBe(false);
+  expect(saved({ ...READY, updatedAt: 5 })).toBe(false);
+  expect(saved({ ...READY, stories: [null] })).toBe(false);
+  expect(isSavedWork({ matrices: [READY], selectedId: 5 })).toBe(false);
+});
+
+describe('Text that is hard to write as Markdown', () => {
+  const first = (text) => toMarkdown(make([['R1', { text }]])).split('\n')[2];
+
+  test.each([
+    ['  Book  ', 'Book.'],
+    ['a # b - c', 'a # b - c.'],
+    ['a  *b*', 'a  \\*b\\*.'],
+    ['Why? To book', 'Why? To book.'],
+    ['Why?', 'Why?'],
+  ])('%j is written as %j', (text, words) => {
+    expect(first(text)).toBe(`- **Requirement R1.** ${words}`);
+  });
+
+  test('the table has a comma between references, and no space for no text', () => {
+    const matrix = make(
+      [['R1', { text: '' }]],
+      [
+        ['S1', to('R1')],
+        ['S2', to('R1')],
+      ],
+      [
+        ['T1', to('S1')],
+        ['T2', to('S2')],
+      ],
+    );
+    expect(matrixCells(matrix)[1]).toEqual([
+      'R1',
+      'S1, S2',
+      'T1, T2',
+      'R1 has no text',
+    ]);
+  });
 });

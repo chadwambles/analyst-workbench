@@ -142,6 +142,11 @@ describe('groupRows', () => {
       { numberColumn: 'number', sharedColumns: ['plant'] },
     ).map((rowsOfOne) => rowsOfOne.map((row) => row.number));
 
+  test('spaces around a name do not make another one', () => {
+    const rows = [['fern'], ['fern '], [' fern'], ['f ern']];
+    expect(group(rows)).toEqual([[2, 3, 4], [5]]);
+  });
+
   test('the same number belongs together, wherever the rows are', () => {
     const rows = [
       ['fern', '1'],

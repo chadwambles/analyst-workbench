@@ -160,3 +160,34 @@ test('a version needs a fact with words before it can be copied', () => {
   expect(can('A | | team')).toEqual([false, true]);
   expect(can('A')).toEqual([true, true]);
 });
+
+test('a line break is a space, and only the end of a text ends it', () => {
+  const text = copy({
+    asOf: '14 May \n\n 2027',
+    bottomLine: 'Version 2.0\nworks',
+    facts: factsOf('Is it? Yes | good | both | Saves 1.5 days'),
+  });
+  expect(text).toContain('As of 14 May 2027\n');
+  expect(text).toContain('Bottom line: Version 2.0 works.\n');
+  expect(text).toContain('- Saves 1.5 days. Is it? Yes.');
+});
+
+test.each([
+  ['By   20 May', '20 May'],
+  ['20 May .', '20 May'],
+  ['Friday, by noon', 'Friday, by noon'],
+  ['approx. 20 May', 'approx. 20 May'],
+  ['bylaw day', 'bylaw day'],
+])('the date "%s" is said as "by %s"', (needBy, words) => {
+  expect(copy({ needBy })).toContain(`\nDecision needed by ${words}: Choose`);
+});
+
+test('on screen, each part of a fact has a name, also when it is empty', () => {
+  const parts = { facts: factsOf('A | good | both') };
+  const read = (reader) =>
+    versionOf(readoutOf(parts), reader).groups[0].points[0].parts;
+  const fact = { name: 'Fact', words: 'A.' };
+  const meaning = { name: 'What it means for you', words: '' };
+  expect(read('sponsor')).toEqual([meaning, fact]);
+  expect(read('team')).toEqual([fact, meaning]);
+});

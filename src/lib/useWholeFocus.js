@@ -9,8 +9,15 @@ export function useWholeFocus() {
       isTab = event.key === 'Tab';
     };
     const show = ({ target }) => {
-      if (isTab) target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      if (!isTab) return;
       isTab = false;
+      const scroll = () => {
+        if (target !== document.activeElement) return;
+        target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      };
+      scroll();
+      // Safari scrolls to the cursor in a field a moment later.
+      requestAnimationFrame(scroll);
     };
     document.addEventListener('keydown', notePress, true);
     document.addEventListener('pointerdown', notePress, true);

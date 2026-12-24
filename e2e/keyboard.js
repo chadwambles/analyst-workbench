@@ -58,6 +58,26 @@ export async function pressTab(page, key = 'Tab') {
   if (await page.evaluate(isScrollBox)) await page.keyboard.press(key);
 }
 
+// Types in the dropdown that has focus, to choose what starts with the text.
+// WebKit on Linux takes each letter as a new search, so it gets arrow keys.
+export async function typeChoice(page, text) {
+  const { keyboard } = page;
+  if (page.context().browser().browserType().name() !== 'webkit') {
+    return keyboard.type(text);
+  }
+  const place = await page.evaluate((start) => {
+    const { options } = document.activeElement;
+    const lower = (words) => words.toLowerCase();
+    const open = [...options].filter(({ disabled }) => !disabled);
+    return open.findIndex(({ text: words }) =>
+      lower(words).startsWith(lower(start)),
+    );
+  }, text);
+  expect(place).toBeGreaterThan(-1);
+  await keyboard.press('Home');
+  for (let i = 0; i < place; i += 1) await keyboard.press('ArrowDown');
+}
+
 // Tabs through the names in order and back again. Names in dark have the
 // yellow ring.
 export async function expectTabOrder(page, names, dark = []) {
@@ -68,11 +88,11 @@ export async function expectTabOrder(page, names, dark = []) {
   }));
   for (const stop of stops) {
     await pressTab(page);
-    expect(await readFocus(page)).toEqual(stop);
+    await expect.poll(() => readFocus(page)).toEqual(stop);
   }
   for (const stop of stops.slice(0, -1).reverse()) {
     await pressTab(page, 'Shift+Tab');
-    expect(await readFocus(page)).toEqual(stop);
+    await expect.poll(() => readFocus(page)).toEqual(stop);
   }
   await page
     .locator('a, button, summary')

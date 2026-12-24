@@ -1,3 +1,4 @@
+import { cutText } from '../../lib/cutText.js';
 import {
   groupRows,
   lengthProblem,
@@ -35,7 +36,7 @@ import {
 export const REQUIRED = ['ranking', 'method', 'option'];
 
 const quote = (text) =>
-  `"${text.length > 60 ? `${text.slice(0, 60)}...` : text}"`;
+  `"${text.length > 60 ? `${cutText(text, 60)}...` : text}"`;
 const oneLine = (text) => text.trim().replace(/\s*[\r\n]\s*/g, ' ');
 const isNoName = (text) => text.trim().toLowerCase() === NO_NAME;
 

@@ -1,3 +1,4 @@
+import { cutText } from '../../lib/cutText.js';
 import {
   groupRows,
   lengthProblem,
@@ -37,7 +38,7 @@ const kindFrom = (text) => {
 };
 
 const quote = (text) =>
-  `"${text.length > 60 ? `${text.slice(0, 60)}...` : text}"`;
+  `"${text.length > 60 ? `${cutText(text, 60)}...` : text}"`;
 
 const findTooLong = ({ title, rule, cases }) =>
   lengthProblem([

@@ -500,7 +500,7 @@ export default function KpiCards({ saveAs = TOOL_ID, samples }) {
                   <Button variant="quiet" onClick={handleDuplicate}>
                     Duplicate card
                   </Button>
-                  <Button variant="quiet" onClick={handleDeleteCard}>
+                  <Button variant="quiet" once onClick={handleDeleteCard}>
                     Delete card
                   </Button>
                 </div>

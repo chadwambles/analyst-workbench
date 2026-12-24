@@ -1,3 +1,4 @@
+import { cutText } from '../../lib/cutText.js';
 import {
   groupRows,
   lengthProblem,
@@ -30,7 +31,7 @@ import { linkSteps, readPlace } from './places.js';
 export const REQUIRED = ['map', 'step'];
 
 const quote = (text) =>
-  `"${text.length > 60 ? `${text.slice(0, 60)}...` : text}"`;
+  `"${text.length > 60 ? `${cutText(text, 60)}...` : text}"`;
 const oneLine = (text) => text.trim().replace(/\s*[\r\n]\s*/g, ' ');
 
 const findTooLong = ({ title, noQuestionReason, steps }) =>

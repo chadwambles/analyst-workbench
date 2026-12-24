@@ -1,3 +1,4 @@
+import { cutText } from '../../lib/cutText.js';
 import {
   lengthProblem,
   readMarkdown,
@@ -25,7 +26,7 @@ import { CHOICES, choiceWords, readChoice, withoutPercent } from './values.js';
 export const REQUIRED = ['measure'];
 
 const quote = (text) =>
-  `"${text.length > 60 ? `${text.slice(0, 60)}...` : text}"`;
+  `"${text.length > 60 ? `${cutText(text, 60)}...` : text}"`;
 const oneLine = (text) => text.trim().replace(/\s*[\r\n]+\s*/g, ' ');
 
 const NAMED = {

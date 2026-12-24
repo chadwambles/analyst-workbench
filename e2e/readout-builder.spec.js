@@ -166,9 +166,9 @@ test('AC-5: a new fact is at the end, ready to type in, and goes to both', async
   await expect(
     page.getByText('Write a role, not a name. People forward readouts.'),
   ).toBeVisible();
-  // A kind can be changed, and not emptied.
+  // A kind can be changed, and not emptied. "Choose" stays, out of sight.
   await pick(page, KIND, 2).selectOption('Problem');
-  await expect(pick(page, KIND, 2).locator('option')).toHaveText([
+  await expect(pick(page, KIND, 2).locator('option:enabled')).toHaveText([
     'Problem',
     'Going well',
     'Worth knowing',

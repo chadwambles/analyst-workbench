@@ -635,7 +635,7 @@ export default function TestCaseGenerator({ saveAs = TOOL_ID, samples }) {
                 <Button variant="quiet" onClick={handleDuplicate}>
                   Duplicate test set
                 </Button>
-                <Button variant="quiet" onClick={handleDeleteSet}>
+                <Button variant="quiet" once onClick={handleDeleteSet}>
                   Delete test set
                 </Button>
               </div>

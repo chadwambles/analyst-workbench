@@ -2,6 +2,7 @@
 // given. Functions that edit return a new copy. values.js has the choices and
 // the four groups.
 
+import { cutText } from '../../lib/cutText.js';
 import { CHOICES, groupOf, GROUPS, isChoice, isFilled } from './values.js';
 
 export const TITLE_LIMIT = 80;
@@ -73,7 +74,7 @@ export const createMap = (id, now) => ({
   updatedAt: now,
 });
 
-const cutTitle = (text) => text.trim().slice(0, TITLE_LIMIT).trim();
+const cutTitle = (text) => cutText(text.trim(), TITLE_LIMIT).trim();
 
 // R2.
 export const renameMap = (map, text) => ({
@@ -269,7 +270,7 @@ export function listProblems(map) {
 }
 
 export const shorten = (name) =>
-  name.length > 40 ? `${name.slice(0, 40)}...` : name;
+  name.length > 40 ? `${cutText(name, 40)}...` : name;
 
 // R6. What the callout asks about a person, by the part that is missing.
 const QUESTIONS = {

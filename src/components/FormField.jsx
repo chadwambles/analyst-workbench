@@ -57,7 +57,9 @@ export function TextField({ label, hint, problem, onSettle, ...field }) {
 }
 
 // A label above a dropdown. choices: { [value]: words }. It says "Choose" until
-// something is chosen, and can't be emptied again.
+// something is chosen, and can't be emptied again. That line stays, out of sight.
+// Safari goes by the place of an option, so if the others moved up, it would take
+// the next choice for the last one and not tell the page.
 export function ChoiceField({ label, choices, value, fieldId, onChange }) {
   const id = useId();
   return (
@@ -73,7 +75,9 @@ export function ChoiceField({ label, choices, value, fieldId, onChange }) {
           value={value}
           onChange={(event) => onChange(event.target.value)}
         >
-          {!value && <option value="">Choose</option>}
+          <option value="" disabled={Boolean(value)} hidden={Boolean(value)}>
+            Choose
+          </option>
           {Object.entries(choices).map(([choice, words]) => (
             <option key={choice} value={choice}>
               {words}

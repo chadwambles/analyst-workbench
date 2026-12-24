@@ -441,3 +441,129 @@ test('AC-75: the samples are saved work, and show every status', () => {
   const sizes = sample.tables.map(({ columns }) => columns.length);
   expect(Math.max(...sizes)).toBeGreaterThanOrEqual(10);
 });
+
+describe('The status and the callout, at their edges', () => {
+  test('a name that can not be read is a column to fix', () => {
+    const table = tableOf([KEY, column('"line', { needed: 'required' })]);
+    expect(tableStatus(table)).toBe(STATUS.broken);
+    expect(nextStep(table)).toMatchObject({
+      message: '"line: the name has an open quote.',
+      fieldId: 'c-"line-name',
+    });
+  });
+
+  test('the button says where it goes', () => {
+    const go = (columns, parts) => nextStep(tableOf(columns, parts)).action;
+    const fine = column('a', { needed: 'required' });
+    expect(go([KEY], { name: '' })).toBe('Go to the name');
+    expect(go([fine])).toBe('Go to the columns');
+    expect(go([KEY, column('  ')])).toBe('Go to column 2');
+    expect(go([KEY, column('Column A')])).toBe('Go to Column A');
+    expect(go([KEY, column('x'.repeat(40))])).toBe(`Go to ${'x'.repeat(40)}`);
+  });
+
+  test('R11. each count has its own words, for one and for more', () => {
+    const labels = (columns) =>
+      countLabels(tableOf(columns)).map(
+        ({ count, words: w }) => `${count} ${w}`,
+      );
+    expect(labels([column('a', { notChecked: 'x' })])).toEqual([
+      '1 column',
+      '1 check',
+      '1 not checked',
+      '1 gap',
+    ]);
+    expect(labels([KEY, column('a'), column('b')])).toEqual([
+      '3 columns',
+      '3 checks',
+      '0 not checked',
+      '2 gaps',
+    ]);
+  });
+});
+
+test('R7. a Key of the type Other takes the unique check with it', () => {
+  const doc = column('doc', { type: 'other', needed: 'key' });
+  expect(words(tableOf([KEY, doc]))).toEqual([
+    'The table has rows',
+    'order_id is filled',
+    'doc is filled',
+  ]);
+});
+
+test('every check of a table can be told apart', () => {
+  const all = { needed: 'key', allowed: 'x', foundIn: 'a.b' };
+  const checks = listChecks(tableOf([column('a', all), column('b', all)]));
+  expect(checks).toHaveLength(8);
+  expect(new Set(checks.map(({ id }) => id)).size).toBe(8);
+  expect(checks.every(({ id }) => id)).toBe(true);
+});
+
+describe('R2. A title or name at its limit', () => {
+  const blank = createTable('t1', NOW);
+
+  test('a new table is empty', () => {
+    expect(createTable('t1', NOW)).toEqual({
+      id: 't1',
+      title: UNTITLED,
+      name: '',
+      database: 'postgresql',
+      columns: [],
+      updatedAt: NOW,
+    });
+  });
+
+  test.each([
+    [`  ${'x'.repeat(80)}`, 'x'.repeat(80)],
+    [`${'x'.repeat(79)} yy`, 'x'.repeat(79)],
+  ])('%j becomes a title without spaces around it', (text, title) => {
+    expect(renameTable(blank, text).title).toBe(title);
+  });
+
+  test('a name stops at 200 characters', () => {
+    expect(changeName(blank, 'x'.repeat(200)).name).toHaveLength(200);
+    expect(changeName(blank, 'x'.repeat(201)).name).toHaveLength(200);
+  });
+});
+
+describe('Changes that touch only what they have to', () => {
+  const [a, b, c] = ['a', 'b', 'c'].map((id) => createTable(id, NOW));
+  const data = { tables: [a, b, c], selectedId: 'b' };
+
+  test('one column changes, and the others stay', () => {
+    const table = tableOf([column('a'), column('b')]);
+    const after = updateColumn(table, 'c-b', 'allowed', 'x');
+    expect(after.columns).toEqual([column('a'), column('b', { allowed: 'x' })]);
+    expect(pickColumns(after, ['c-b'])).toEqual([after.columns[1]]);
+  });
+
+  test('deleting the last table opens the one above', () => {
+    expect(deleteTable(data, 'c')).toEqual({ tables: [a, b], selectedId: 'b' });
+    expect(deleteTable(data, 'z')).toBe(data);
+  });
+
+  test('a table that is still there is not put back twice', () => {
+    expect(restoreTable(data, data, 'b')).toBe(data);
+  });
+
+  test('taking back an import into an empty tool leaves it empty', () => {
+    const after = addImported(EMPTY, [a], () => 'new', NOW);
+    expect(undoImport(after, EMPTY, ['new'])).toEqual(EMPTY);
+  });
+});
+
+test.each([
+  ['an empty place for a table', { tables: [null], selectedId: null }],
+  ...['title', 'name', 'updatedAt'].map((part) => [
+    `a table without ${part}`,
+    { tables: [tableOf([KEY], { [part]: undefined })], selectedId: null },
+  ]),
+  ['a wrong selection', { tables: [tableOf([KEY])], selectedId: 4 }],
+])('R13. %s is not saved work', (_, data) => {
+  expect(isSavedWork(data)).toBe(false);
+});
+
+test('R3. a column called "Column 2" is not the same as one without a name', () => {
+  const named = column('Column 2', { needed: 'required' });
+  expect(counts(tableOf([KEY, column(''), named])).gaps).toBe(1);
+});

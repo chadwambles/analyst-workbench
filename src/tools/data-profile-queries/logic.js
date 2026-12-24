@@ -2,6 +2,7 @@
 // it is given. Functions that edit return a new copy. values.js reads what is
 // typed in a field, paste.js reads pasted columns, and sql.js writes the SQL.
 
+import { cutText } from '../../lib/cutText.js';
 import {
   DATABASES,
   isFilled,
@@ -75,7 +76,7 @@ export const createTable = (id, now, database = 'postgresql') => ({
   updatedAt: now,
 });
 
-const cutTitle = (text) => text.trim().slice(0, TITLE_LIMIT).trim();
+const cutTitle = (text) => cutText(text.trim(), TITLE_LIMIT).trim();
 const titleFrom = (name) => cutTitle(name) || UNTITLED;
 
 // R2. Clearing the title brings the name back.
@@ -258,7 +259,7 @@ export const tableStatus = (table) =>
 
 const upperFirst = (text) => text[0].toUpperCase() + text.slice(1);
 
-const shorten = (name) => (name.length > 40 ? `${name.slice(0, 40)}...` : name);
+const shorten = (name) => (name.length > 40 ? `${cutText(name, 40)}...` : name);
 
 // R10. What the callout says, or null when the table is ready. fieldId is where
 // to go. Without one, the button adds a column.

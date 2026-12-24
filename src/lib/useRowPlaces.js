@@ -74,7 +74,10 @@ export function useRowPlaces(rows, listRef, onMove) {
     onBlur() {
       if (!typed) return;
       setTyped(null);
-      move(typed.id, typed.place, false);
+      // Once the focus has arrived. Firefox and Safari lose it when the row it
+      // is going to moves on the way.
+      const { id, place } = typed;
+      setTimeout(() => move(id, place, false));
     },
   };
 }

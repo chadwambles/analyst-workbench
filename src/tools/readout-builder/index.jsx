@@ -625,7 +625,7 @@ export default function ReadoutBuilder({ saveAs = TOOL_ID, samples }) {
                   <Button variant="quiet" onClick={handleDuplicate}>
                     Duplicate readout
                   </Button>
-                  <Button variant="quiet" onClick={handleDeleteReadout}>
+                  <Button variant="quiet" once onClick={handleDeleteReadout}>
                     Delete readout
                   </Button>
                 </div>

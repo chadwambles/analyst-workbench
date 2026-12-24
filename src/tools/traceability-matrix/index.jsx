@@ -623,7 +623,7 @@ export default function TraceabilityMatrix({ saveAs = TOOL_ID, samples }) {
                   <Button variant="quiet" onClick={handleDuplicate}>
                     Duplicate matrix
                   </Button>
-                  <Button variant="quiet" onClick={handleDeleteMatrix}>
+                  <Button variant="quiet" once onClick={handleDeleteMatrix}>
                     Delete matrix
                   </Button>
                 </div>

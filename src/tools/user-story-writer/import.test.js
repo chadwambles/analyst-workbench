@@ -217,3 +217,82 @@ describe('stories from text', () => {
     expect(storiesFromText('hello').problem).toContain('No stories');
   });
 });
+
+describe('what the preview says, exactly', () => {
+  test('a story is ready only when nothing is missing', () => {
+    const rows = ['allow', 'refuse', 'edge'].map(
+      (kind) => `A,a,b,c,${kind},x,y,z,1`,
+    );
+    const { found } = csv(...rows, 'B,a,b,c,allow,x,y,z,2');
+    expect(found.map(({ status, ready }) => [status, ready])).toEqual([
+      ['Ready', true],
+      ['Nothing refused yet', false],
+    ]);
+  });
+
+  test('both missing columns are named', () => {
+    expect(storiesFromCsv('who,what\na,b').problem).toBe(
+      'The file has no "story" or "kind" column. Nothing was added.',
+    );
+  });
+
+  test.each([
+    ['maybe', '"maybe"'],
+    ['  maybe  ', '"maybe"'],
+    ['.allow', '".allow"'],
+    ['x'.repeat(60), `"${'x'.repeat(60)}"`],
+    ['x'.repeat(61), `"${'x'.repeat(60)}..."`],
+  ])('the kind %j is not known', (kind, quoted) => {
+    expect(csv(`A,,,,${kind},x,,,1`).found[0].problem).toBe(
+      `Row 2 has the kind ${quoted}. It can be "allow", "refuse" or "edge".`,
+    );
+  });
+
+  test('a kind of only spaces is no kind', () => {
+    expect(csv('A,,,,  ,x,,,1').found[0].problem).toBe('Row 2 has no kind.');
+  });
+});
+
+test('spaces around a title or a kind, and a mark after a kind, do not matter', () => {
+  const { found } = csv('  A  ,,,, It allows. ,x,,,1', 'B,,,,edge:,x,,,2');
+  expect(found.map(({ title }) => title)).toEqual(['A', 'B']);
+  expect(found.map(({ value }) => value.checks[0].kind)).toEqual([
+    'allow',
+    'edge',
+  ]);
+});
+
+test('a row with only spaces under the checks is a story with no checks', () => {
+  expect(csv('A,a,b,c, , , , ,1').found[0].value.checks).toEqual([]);
+});
+
+test.each([
+  ['Mr. Smith', 'Mr. Smith', 'it works', 'it works'],
+  ['1\\. clerk', '1. clerk', 'it works', 'it works'],
+  ['clerk', 'clerk', 'it is in C:\\\\\\', 'it is in C:\\'],
+])(
+  'only the last period of a sentence is taken off: %j',
+  (who, readWho, why, readWhy) => {
+    const { found } = storiesFromText(
+      `## T\nAs a ${who}, I want x, so that ${why}.`,
+    );
+    expect(found[0].value).toMatchObject({ who: readWho, why: readWhy });
+  },
+);
+
+test('a heading with no title and no sentence is an untitled story', () => {
+  expect(storiesFromText('## \nhello').found).toEqual([
+    {
+      title: 'Untitled story',
+      problem: 'It needs a sentence like "As a ..., I want ..., so that ..."',
+    },
+  ]);
+});
+
+test('rows with a space after the title are one item', () => {
+  const { found } = storiesFromCsv(
+    'story,who,what,why,kind,given,when,then\nA,b,c,d,Allow,e,f,g\nA ,b , c,d,Refuse,e,f,g',
+  );
+  expect(found).toHaveLength(1);
+  expect(found[0].problem).toBeUndefined();
+});

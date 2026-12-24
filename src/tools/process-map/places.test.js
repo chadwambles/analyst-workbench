@@ -24,6 +24,18 @@ test('R12. says which words it can be', () => {
   }
 });
 
+test.each([
+  ['x'.repeat(60), 'x'.repeat(60)],
+  ['x'.repeat(61), `${'x'.repeat(60)}...`],
+])(
+  'R12. a long text is named by its first 60 characters: %s',
+  (text, named) => {
+    expect(readPlace('next', text).problem).toContain(
+      `"${named}" is not somewhere to go.`,
+    );
+  },
+);
+
 test('what is written is read back', () => {
   const steps = [
     newStep('a', { ifNo: 'c' }),

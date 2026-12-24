@@ -651,7 +651,7 @@ export default function DataProfileQueries({ saveAs = TOOL_ID, samples }) {
                   <Button variant="quiet" onClick={handleDuplicate}>
                     Duplicate table
                   </Button>
-                  <Button variant="quiet" onClick={handleDeleteTable}>
+                  <Button variant="quiet" once onClick={handleDeleteTable}>
                     Delete table
                   </Button>
                 </div>

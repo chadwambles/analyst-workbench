@@ -56,6 +56,18 @@ describe('Copy as Markdown', () => {
     expect(toMarkdown(mapOf([]))).toBe('## New order\n\nNo steps yet.\n');
   });
 
+  test.each([
+    ['one  \n  two', 'one two.'],
+    ['  Pack it  ', 'Pack it.'],
+    ['one\ntwo', 'one two.'],
+    ['two  *stars*', 'two  \\*stars\\*.'],
+    ['cut - then 3) glue', 'cut - then 3) glue.'],
+    ['Paid? Then send it', 'Paid? Then send it.'],
+    ['Stop! Then wait', 'Stop! Then wait.'],
+  ])('writes %j on one line', (name, words) => {
+    expect(toMarkdown(mapOf([name]))).toBe(`## New order\n\n1. **${words}**\n`);
+  });
+
   test('marks what a visitor typed that looks like the layout', () => {
     const text = toMarkdown(
       mapOf(['Ask who: this.|(no name yet)', '3. *b*|x']),
@@ -84,6 +96,18 @@ describe('Download CSV', () => {
     });
     expect(first.missing).toContain('No name.');
     expect(second.missing).not.toContain('No name.');
+  });
+
+  test('names everything that is missing from a step', () => {
+    expect(csvRows({ maps: [mapOf(['', 'B|x'])] })[0].missing).toBe(
+      'No name. Nobody does it.',
+    );
+  });
+
+  test('a name Excel would change is protected, and "(no name yet)" is not', () => {
+    const rows = csvRows({ maps: [mapOf(['mar2|x', '|x'])] }).map(row);
+    expect(rows[0]).toContain(",'mar2,x,");
+    expect(rows[1]).toContain(',(no name yet),x,');
   });
 
   test('a map without steps has a row of its own', () => {

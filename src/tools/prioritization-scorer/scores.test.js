@@ -244,3 +244,42 @@ describe('R7. MoSCoW', () => {
     expect(must.share).toBe('61%');
   });
 });
+
+describe('Spaces, and who is left out', () => {
+  test('spaces around a name or a number are not shown', () => {
+    const spaced = { ...rice(' A ', ' 5 ', '1', '100', ' 2 '), work: ' 3 ' };
+    expect(rankOptions({ method: 'rice', options: [spaced] })).toMatchObject([
+      { label: 'A', how: '5 x 1 x 100% / 2' },
+    ]);
+    expect(
+      groupOptions({ options: [{ ...spaced, group: 'must' }] }),
+    ).toMatchObject([{ label: 'A', effort: '3', share: '100%' }]);
+    const [unnamed] = rankOptions({
+      method: 'rice',
+      options: [rice(' ', '5', '1', '100', '1')],
+    });
+    expect(unnamed.label).toBe('Option 1');
+  });
+
+  test('"Won\'t this time" leaves nothing out of RICE', () => {
+    const option = { ...rice('A', '5', '1', '100', ''), group: 'wont' };
+    expect(only('rice', option)).toEqual([null, 'Effort is missing']);
+  });
+
+  test('a number that is wrong is named, without what is missing', () => {
+    expect(only('rice', rice('A', '5', '1', '100', '0'))[1]).toBe(
+      "Effort can't be used",
+    );
+    expect(only('rice', rice('A', 'x', '1', '100', '0'))[1]).toBe(
+      "Reach and effort can't be used",
+    );
+  });
+
+  test('only the Musts are rounded up', () => {
+    const divided = divideEffort([
+      moscow('A', 'must', '39.9'),
+      moscow('B', 'should', '60.1'),
+    ]);
+    expect(sharesLine(divided)).toBe('Must 40%, Should 60%, Could 0%.');
+  });
+});

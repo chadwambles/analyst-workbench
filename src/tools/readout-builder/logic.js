@@ -2,6 +2,7 @@
 // given. Functions that edit return a new copy. versions.js writes the two
 // versions.
 
+import { cutText } from '../../lib/cutText.js';
 import { GOES_TO, KINDS, NEEDS } from './choices.js';
 import { countWords, gets, isFilled, READERS } from './versions.js';
 
@@ -58,7 +59,7 @@ export const createReadout = (id, now) => ({
   updatedAt: now,
 });
 
-const cutTitle = (text) => text.trim().slice(0, TITLE_LIMIT).trim();
+const cutTitle = (text) => cutText(text.trim(), TITLE_LIMIT).trim();
 
 // R2.
 export const renameReadout = (readout, text) => ({

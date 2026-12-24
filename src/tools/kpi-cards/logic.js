@@ -1,6 +1,7 @@
 // The rules from specs/kpi-cards.md. Nothing here changes the work it is given.
 // Functions that edit return a new copy.
 
+import { cutText } from '../../lib/cutText.js';
 import {
   CHOICES,
   isChoice,
@@ -94,7 +95,7 @@ export const createCard = (id, now) => ({
   updatedAt: now,
 });
 
-const cutTitle = (text) => text.trim().slice(0, TITLE_LIMIT).trim();
+const cutTitle = (text) => cutText(text.trim(), TITLE_LIMIT).trim();
 
 // R2.
 export const renameCard = (card, text) => ({

@@ -1,6 +1,8 @@
 // The methods, their scores, and how each score is read. Rules R3 to R5 and R7
 // in specs/prioritization-scorer.md.
 
+import { cutText } from '../../lib/cutText.js';
+
 export const isFilled = (text) => text.trim() !== '';
 
 // R3. In the order they are offered.
@@ -171,7 +173,7 @@ const NAMED = {
   group: 'a group',
 };
 
-const shorten = (text) => (text.length > 60 ? `${text.slice(0, 60)}...` : text);
+const shorten = (text) => (text.length > 60 ? `${cutText(text, 60)}...` : text);
 
 // R9 and R15. One score from a paste or a file, as { value }, or { problem } in
 // words. A reach or effort that can't be used stays as it is.

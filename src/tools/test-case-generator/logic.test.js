@@ -48,6 +48,7 @@ import {
   undoImport,
   updateCase,
   updateSet,
+  casePrompt,
 } from './logic.js';
 
 // Frozen, so a function that changes the work it was given fails the test.
@@ -141,6 +142,12 @@ describe('R2. Title', () => {
     expect(set.rule).toHaveLength(240);
   });
 
+  test('has no spaces around it, also where it is cut', () => {
+    const titleOf = (text) => renameSet(makeSet(), text).title;
+    expect(titleOf(` ${'x'.repeat(80)}`)).toBe('x'.repeat(80));
+    expect(titleOf(`${'x'.repeat(79)} y`)).toBe('x'.repeat(79));
+  });
+
   test('stays once renamed, until it is cleared', () => {
     const named = renameSet(makeSet(), '  My title ');
     expect(named).toMatchObject({ title: 'My title', renamed: true });
@@ -165,6 +172,21 @@ describe('The list of sets', () => {
     expect(next.selectedId).toBe('c');
     expect(next.sets[0].title).toBe('Untitled test set');
     expect(setStatus(next.sets[0])).toBe('Say what you are testing');
+  });
+
+  test('R2. a new set has no cases, and its title follows the rule', () => {
+    const set = createSet('c', 'now');
+    expect(set).toEqual({
+      id: 'c',
+      title: 'Untitled test set',
+      renamed: false,
+      rule: '',
+      check: EMPTY_CHECK,
+      drafted: null,
+      cases: [],
+      updatedAt: 'now',
+    });
+    expect(setRule(set, 'Late fees').title).toBe('Late fees');
   });
 
   test('selects a set that is there, and no other', () => {
@@ -214,6 +236,21 @@ function draft(check, cases = []) {
 }
 const dataOf = ({ set }) =>
   set.cases.filter(({ kind }) => kind === 'boundary').map(({ data }) => data);
+
+test.each([
+  ['positive', 'setup', 'set up?'],
+  ['negative', 'setup', 'what should make it fail?'],
+  ['boundary', 'setup', 'set up?'],
+  ['positive', 'steps', 'steps?'],
+  ['negative', 'steps', 'steps?'],
+  ['positive', 'data', 'optional'],
+  ['boundary', 'data', 'optional'],
+  ['positive', 'expected', 'what should happen?'],
+  ['negative', 'expected', 'what should happen instead?'],
+  ['boundary', 'expected', 'what should happen instead?'],
+])('R3. an empty cell of a %s case, %s, asks %j', (kind, part, words) => {
+  expect(casePrompt(kind, part)).toBe(words);
+});
 
 describe('R3. Drafting cases', () => {
   test('needs set up, steps and expected result', () => {
@@ -284,6 +321,32 @@ describe('R3. Drafting cases', () => {
     const { set, added, skipped } = draft(LIMIT, finished);
     expect({ added, skipped }).toEqual({ added: 0, skipped: 6 });
     expect(set.cases).toEqual(finished);
+  });
+
+  test('spaces around the words do not make another case', () => {
+    const pad = (one) =>
+      Object.fromEntries(
+        Object.entries(one).map(([key, text]) => [
+          key,
+          ['id', 'kind'].includes(key) ? text : `  ${text} `,
+        ]),
+      );
+    const { cases } = draft(LIMIT).set;
+    const none = { added: 0, skipped: 6 };
+    expect(draft(LIMIT, cases.map(pad))).toMatchObject(none);
+    expect(draft(pad(LIMIT), cases)).toMatchObject(none);
+    // The refusal, with its set up filled in.
+    const mine = item('negative', { steps: ` ${CHECK.steps} ` });
+    expect(draft(CHECK, [mine])).toMatchObject({ added: 1, skipped: 1 });
+    const spaced = { ...CHECK, steps: ` ${CHECK.steps} ` };
+    const other = item('negative', { steps: CHECK.steps });
+    expect(draft(spaced, [other])).toMatchObject({ added: 1, skipped: 1 });
+  });
+
+  test('spaces around the name of the limit are not in the test data', () => {
+    expect(dataOf(draft({ ...LIMIT, limitName: ' books ' }))[0]).toBe(
+      'books: 1',
+    );
   });
 
   test('a new limit adds only its own values', () => {
@@ -395,6 +458,48 @@ describe('R3. Cases that may not fit a new limit', () => {
     expect(namesOf({ ...LIMIT, expected: 'it is saved' })).toEqual([]);
   });
 
+  test('none while the limit is the same, whatever the cases say', () => {
+    const changed = finished.map((one) => ({ ...one, expected: 'it depends' }));
+    expect(namesOf({ ...LIMIT, highest: '6' }, changed)).not.toEqual([]);
+    const spaced = { ...LIMIT, lowest: ' 1 ', highest: ' 5 ' };
+    for (const [check, drafted] of [
+      [LIMIT, LIMIT],
+      [spaced, LIMIT],
+      [LIMIT, spaced],
+    ]) {
+      expect(namesOf(check, changed, drafted)).toEqual([]);
+    }
+  });
+
+  test('spaces around the words make no difference', () => {
+    const pad = (one, ...parts) => ({
+      ...one,
+      ...Object.fromEntries(parts.map((part) => [part, ` ${one[part]} `])),
+    });
+    const spaced = finished.map((one) =>
+      pad(one, 'setup', 'steps', 'expected'),
+    );
+    const words = ['setup', 'steps', 'expected'];
+    for (const [highest, name] of [
+      ['4', 'number of books: 5'],
+      ['6', 'number of books: 6'],
+    ]) {
+      const check = { ...LIMIT, highest };
+      expect(namesOf(check, spaced)).toEqual([name]);
+      expect(
+        namesOf(pad(check, ...words), finished, pad(LIMIT, ...words)),
+      ).toEqual([name]);
+    }
+  });
+
+  test('a limit with a longer name is another one', () => {
+    const other = finished.map((one) => ({
+      ...one,
+      data: one.data.replace('books', 'people'),
+    }));
+    expect(namesOf({ ...LIMIT, highest: '6' }, other)).toEqual([]);
+  });
+
   test('none before the first draft', () => {
     expect(namesOf({ ...LIMIT, highest: '6' }, finished, null)).toEqual([]);
   });
@@ -447,6 +552,15 @@ describe('R3. Cases that may not fit a new limit', () => {
     expect(stillOutdated(named, withCases(item('positive')))).toEqual([]);
   });
 
+  test('the message is about the case it names, not the first one', () => {
+    const set = withCases(item('positive'), item('boundary'));
+    const named = [set.cases[1]];
+    expect(stillOutdated(named, set)).toEqual(named);
+    expect(
+      stillOutdated(named, updateCase(set, 'positive', 'steps', 'new')),
+    ).toEqual(named);
+  });
+
   test('names one or more', () => {
     const cases = [{ data: 'books: 6' }, { data: 'books: 7' }];
     expect(outdatedMessage(cases.slice(0, 1))).toBe(
@@ -473,6 +587,7 @@ describe('R4. Limits', () => {
     ['0', '', '1', ['0', '-1']],
     ['-10', '-0.5', '0.25', ['-10', '-10.25', '-0.5', '-0.25']],
     ['', '-1', '1', ['-1', '0']],
+    ['5.00', '10.500', '1', ['5', '4', '10.5', '11.5']],
     ['.5', '007', '1', ['0.5', '-0.5', '7', '8']],
     ['\u22125', '', '1', ['-5', '-6']],
     [
@@ -526,6 +641,21 @@ describe('R4. Limits', () => {
     expect(result.set.cases).toEqual(mine);
   });
 
+  test('a draft that is stopped has no new cases to take back', () => {
+    expect(draft({ ...LIMIT, lowest: 'five' }).ids).toEqual([]);
+  });
+
+  test('test data of 120 characters fits', () => {
+    const check = {
+      ...LIMIT,
+      limitName: 'x'.repeat(80),
+      highest: '9'.repeat(20),
+      step: `.${'0'.repeat(16)}1`,
+    };
+    expect(limitProblem(check)).toBeNull();
+    expect(dataOf(draft(check)).at(-1)).toHaveLength(120);
+  });
+
   test('the longest name and plain numbers still fit', () => {
     const check = { ...LIMIT, limitName: 'x'.repeat(80) };
     const all = dataOf(draft(check));
@@ -555,6 +685,22 @@ describe('R5. The callout', () => {
   ])('%s', (action, set, fieldId) => {
     expect(nextStep(set)).toMatchObject({ action, fieldId });
     expect(nextStep(set).kind).toBeUndefined();
+  });
+
+  test.each([
+    [
+      makeSet({ rule: '' }),
+      'Say what you are testing, so it is clear what these cases prove.',
+    ],
+    [
+      withCases(),
+      'There are no cases yet. Write one check, then draft cases from it.',
+    ],
+    [withCases(good, edge), 'No case shows what should be refused.'],
+    [withCases(bad, edge), 'No case shows the rule working.'],
+    [withCases(good, bad), 'No case tests where the line sits.'],
+  ])('case %#: %s', (set, message) => {
+    expect(nextStep(set).message).toBe(message);
   });
 
   test.each([
@@ -628,6 +774,13 @@ test('R6. Counts every case, and those still to finish', () => {
     boundary: 2,
     unfinished: 2,
   });
+  expect(countLabels(set).map(({ id }) => id)).toEqual([
+    'total',
+    'positive',
+    'negative',
+    'boundary',
+    'unfinished',
+  ]);
   const wordsOf = (labels) => labels.map(({ count, words }) => [count, words]);
   expect(wordsOf(countLabels(set))).toEqual([
     [4, 'cases'],
@@ -703,6 +856,14 @@ describe('R8. Deleting', () => {
     expect(deleteSet(one, 'a')).toEqual(EMPTY);
   });
 
+  test('a deleted case is gone, and the others stay', () => {
+    const set = withCases(item('positive'), item('negative'), item('boundary'));
+    expect(deleteCase(set, 'negative').cases).toEqual([
+      set.cases[0],
+      set.cases[2],
+    ]);
+  });
+
   test('a case comes back in its place, and later edits stay', () => {
     const set = withCases(item('positive'), item('negative'), item('boundary'));
     const later = addCase(
@@ -742,6 +903,7 @@ describe('R9. Saved work', () => {
     ['a missing check', withSet({ check: undefined })],
     ['half a check', withSet({ check: { ...CHECK, step: undefined } })],
     ['a wrong last draft', withSet({ drafted: undefined })],
+    ['words for whether it was renamed', withSet({ renamed: 'yes' })],
     ['no cases list', withSet({ cases: undefined })],
     ['two sets with one id', { ...data, sets: [set, set] }],
     ['two cases with one id', withSet({ cases: [set.cases[0], set.cases[0]] })],
@@ -844,6 +1006,7 @@ Rule: Members can borrow 1 to 5 books
     ['wait...', 'wait..\\.'],
     ['5.', '5\\.'],
     ['a\\.', 'a\\\\\\.'],
+    ['Done! Then wait', 'Done! Then wait.'],
     ['Done!', 'Done!'],
   ])('Markdown marks a typed period at the end: %s', (steps, words) => {
     expect(toMarkdown(withCases(item('positive', { steps })))).toContain(

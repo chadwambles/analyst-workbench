@@ -48,6 +48,20 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+test('a save by another tab while this one opens is noticed', () => {
+  saved.set(KEY, JSON.stringify(items('a')));
+  work = createSavedWork('sample-tool', {
+    empty: EMPTY,
+    isValid: (data) => Array.isArray(data?.items),
+    isSame: (a, b) => JSON.stringify(a.items) === JSON.stringify(b.items),
+  });
+  otherTabSaves(items('a', 'b'));
+  expect(reason()).toBeUndefined();
+  stop = work.start();
+  expect(reason()).toBe('changed');
+  expect(work.getState().data).toEqual(items('a'));
+});
+
 describe('saving', () => {
   test('a first visit starts empty and saves nothing by itself', () => {
     open();

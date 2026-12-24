@@ -700,3 +700,89 @@ describe('the list of stories', () => {
     expect(two.stories[1].title).toBe('Untitled story');
   });
 });
+
+test('the callout says what is missing', () => {
+  const message = (changes) => nextStep(story(changes)).message;
+  expect(message({ who: '' })).toBe(
+    'The sentence has a gap. Fill in who, what and why.',
+  );
+  expect(message({ checks: [check('allow', { then: '' })] })).toBe(
+    'None yet. What should be turned away?',
+  );
+  expect(message({ checks: [allow, check('refuse', { then: '' })] })).toBe(
+    'Started, not finished. It needs Given, When and Then.',
+  );
+});
+
+test('each count has its own id', () => {
+  expect(countLabels(story()).map(({ id }) => id)).toEqual([
+    'total',
+    'refuse',
+    'allow',
+    'edge',
+  ]);
+});
+
+test('spaces in front do not use up the words or characters of a title', () => {
+  const six = 'one two three four five six';
+  expect(setWhat(story(), `  ${six} seven`).title).toBe(six);
+  const eighty = 'x'.repeat(80);
+  expect(renameStory(story(), `  ${eighty}`).title).toBe(eighty);
+});
+
+test('saved work without a true or false for "renamed" is refused', () => {
+  const saved = (renamed) => ({
+    stories: [story({ updatedAt: 'x', renamed })],
+    selectedId: null,
+  });
+  expect(isSavedWork(saved(true))).toBe(true);
+  expect(isSavedWork(saved(undefined))).toBe(false);
+  expect(isSavedWork(saved('yes'))).toBe(false);
+});
+
+test('Markdown for a story with no checks ends after the sentence', () => {
+  expect(toMarkdown(story({ title: 'Mine' }))).toBe(
+    '## Mine\n\nAs a analyst, I want a clear story, so that it can be tested.\n',
+  );
+});
+
+describe('undo touches only what it has to', () => {
+  const before = {
+    stories: ['a', 'b', 'c'].map((id) => story({ id, checks: [allow, edge] })),
+    selectedId: 'a',
+  };
+
+  test('a deleted check goes back into its own story', () => {
+    const later = updateStory(
+      before,
+      'b',
+      (item) => deleteCheck(item, 'edge'),
+      'now',
+    );
+    const after = restoreCheck(later, before.stories[1], 'edge');
+    expect(after.stories[0]).toBe(before.stories[0]);
+    expect(after.stories[1].checks).toEqual([allow, edge]);
+    expect(after.stories[2]).toBe(before.stories[2]);
+    expect(after.selectedId).toBe('b');
+  });
+
+  test('AC-26, AC-31: imported checks stay whole, and an open story stays open', () => {
+    let made = 0;
+    const makeId = () => `new${(made += 1)}`;
+    const parts = importedStory({ ...story(), title: 'New', checks: [allow] });
+    const after = addImported(before, [parts], makeId, 'now');
+    expect(after.stories.slice(0, 3)).toEqual(before.stories);
+    expect(after.stories[3]).toMatchObject({
+      id: 'new1',
+      title: 'New',
+      checks: [{ ...allow, id: 'new2' }],
+    });
+    const undone = undoImport(selectStory(after, 'c'), before, after);
+    expect(undone).toEqual({ ...before, selectedId: 'c' });
+  });
+});
+
+test('one refusing check reads "1 refuses"', () => {
+  const [, one] = countLabels(story({ checks: [refuse] }));
+  expect([one.count, one.words]).toEqual([1, 'refuses']);
+});

@@ -1,6 +1,8 @@
 // The choices about a person, and how each one is read. Rules R3, R4 and R11 in
 // specs/stakeholder-map.md.
 
+import { cutText } from '../../lib/cutText.js';
+
 export const isFilled = (text) => text.trim() !== '';
 
 const LEVELS = [
@@ -70,7 +72,7 @@ export const groupOf = (person) =>
 
 const plain = (text) =>
   text.trim().toLowerCase().replace(/\s+/g, ' ').replaceAll('\u2019', "'");
-const shorten = (text) => (text.length > 60 ? `${text.slice(0, 60)}...` : text);
+const shorten = (text) => (text.length > 60 ? `${cutText(text, 60)}...` : text);
 
 const NAMED = {
   influence: 'an influence',

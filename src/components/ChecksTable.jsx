@@ -14,6 +14,8 @@ import pillStyles from './Pill.module.css';
 // One with options, as { [value]: words }, or as [value, words] in the order to
 // offer them, is a dropdown. options can also be a function that gets the row, for
 // choices that differ from row to row. An empty value means nothing is chosen yet.
+// [value, words, true] is out of sight. Use it for "Choose" once there is a choice,
+// because Safari misses a choice when the others move up. See ChoiceField.
 // below: true for a column that moves to a second line of the row when a wide
 // screen has no room for all of them. The last ones, so that the order stays.
 // size: of a dropdown, 'number' for a short one or 'long' for whole sentences.
@@ -191,8 +193,13 @@ export default function ChecksTable({
                                 {(Array.isArray(choices)
                                   ? choices
                                   : Object.entries(choices)
-                                ).map(([value, words]) => (
-                                  <option key={value} value={value}>
+                                ).map(([value, words, isGone = false]) => (
+                                  <option
+                                    key={value}
+                                    value={value}
+                                    disabled={isGone}
+                                    hidden={isGone}
+                                  >
                                     {words}
                                   </option>
                                 ))}
@@ -228,6 +235,7 @@ export default function ChecksTable({
                     <td role="cell" className={styles.deleteCell}>
                       <Button
                         variant="quiet"
+                        once
                         aria-label={`Delete ${item} ${index + 1}`}
                         onClick={() => {
                           deletedRow.current = index;

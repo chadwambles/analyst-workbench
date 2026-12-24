@@ -157,3 +157,55 @@ test('a backup comes back as it was, and nothing else is one', () => {
     'Replace your 3 tables with the one in this backup?',
   );
 });
+
+test('the CSV says what has no limit and what has no rule', () => {
+  const [, total, notes] = csvRows({
+    tables: [
+      tableOf([KEY, { name: 'total', type: 'number' }, { name: 'notes' }]),
+    ],
+  });
+  expect(total.missing).toBe('total has no limit.');
+  expect(notes.missing).toBe('notes has no rule.');
+});
+
+test('a file name has no dashes or periods around it', () => {
+  expect(sqlFileName('...my--orders...')).toBe('my--orders.sql');
+});
+
+describe('Copy as Markdown, in detail', () => {
+  const line = (column) =>
+    toMarkdown(tableOf([column]))
+      .split('\n')
+      .find((one) => one.startsWith('- '));
+
+  test('spaces around a title, a name and a rule are left out', () => {
+    expect(toMarkdown(tableOf([], { title: '  A  ', name: '  b  ' }))).toBe(
+      '## A\n\nTable: b. Database: PostgreSQL.\n',
+    );
+    expect(line({ name: '  a  ', allowed: '  x  ' })).toBe(
+      '- **a.** Text. Optional. Allowed: x.',
+    );
+  });
+
+  test.each([
+    ['Row #1 - old', 'Row #1 - old.'],
+    ['a  *b*  c', 'a  \\*b\\*  c.'],
+    ['It is.  Key', 'It is\\.  Key.'],
+    ['It is. Required by law', 'It is. Required by law.'],
+  ])('the reason %j is written as %j', (notChecked, text) => {
+    expect(line({ name: 'a', notChecked })).toBe(
+      `- **a.** Text. Optional. Not checked because: ${text}`,
+    );
+  });
+
+  test('a line break inside quotes is one space', () => {
+    expect(line({ name: 'a', allowed: '"x  \n  y"' })).toContain('"x y".');
+  });
+
+  test('a list that just fits keeps the space after each comma', () => {
+    // 498 characters, and 500 with a comma and a space for the line break.
+    const allowed = `${'x'.repeat(249)}\n${'y'.repeat(249)}`;
+    expect(line({ name: 'a', allowed })).toContain('x, y');
+    expect(line({ name: 'a', allowed: `${allowed}y` })).toContain('x,y');
+  });
+});

@@ -5,6 +5,7 @@ import {
   expectTabOrder,
   GREEN,
   headerStops,
+  typeChoice,
   readFocus,
 } from './keyboard.js';
 
@@ -1511,6 +1512,16 @@ test('AC-87: Tab reaches everything in the editor, in order, with a full ring', 
   }
 });
 
+// Safari goes by the place of a choice, so nothing may move up after the first one.
+test('a first choice can be changed for the one after it', async ({ page }) => {
+  await choice(page, KIND).focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(field(page, 'What is counted or added up?')).toBeVisible();
+  await page.keyboard.press('ArrowDown');
+  await expect(field(page, 'Which part?')).toBeVisible();
+  expect(await chosen(page, KIND)).toBe(SHARE[KIND]);
+});
+
 test('AC-87: a ready card is made, copied and deleted by keyboard alone', async ({
   page,
 }) => {
@@ -1526,7 +1537,8 @@ test('AC-87: a ready card is made, copied and deleted by keyboard alone', async 
   await choice(page, KIND).focus();
   for (const [name, text] of Object.entries(SHARE)) {
     // Letters choose from a list, as they type in a field.
-    await keyboard.type(text);
+    if (CHOICES.includes(name)) await typeChoice(page, text);
+    else await keyboard.type(text);
     if (!CHOICES.includes(name))
       await expect(field(page, name)).toHaveValue(text);
     else expect(await chosen(page, name)).toBe(text);

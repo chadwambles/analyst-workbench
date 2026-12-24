@@ -1,6 +1,7 @@
 // The rules from specs/test-case-generator.md. Nothing here changes the work
 // it is given. Functions that edit return a new copy.
 
+import { cutText } from '../../lib/cutText.js';
 import { toMarkdownText } from '../../lib/export.js';
 
 export const TITLE_LIMIT = 80;
@@ -205,7 +206,7 @@ export function nextStep(set) {
   };
 }
 
-const cutTitle = (text) => text.trim().slice(0, TITLE_LIMIT).trim();
+const cutTitle = (text) => cutText(text.trim(), TITLE_LIMIT).trim();
 
 function titleFrom(rule) {
   const words = rule.trim().split(/\s+/).slice(0, TITLE_WORDS);

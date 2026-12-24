@@ -340,3 +340,237 @@ test('what SKILL.md says about marks and no name is what import reads', () => {
     ],
   });
 });
+
+describe('What the preview of a CSV says, exactly', () => {
+  const HEAD = 'table,name in the database,database,column,type,needed';
+  const read = (...rows) => tablesFromCsv([HEAD, ...rows].join('\n')).found;
+
+  test('a table is ready only when nothing is missing', () => {
+    const found = read('A,a,,id,Number,Key', 'B,b,,id,Number,');
+    expect(found.map(({ status, ready }) => [status, ready])).toEqual([
+      ['Ready', true],
+      ['Nothing makes a row unique', false],
+    ]);
+  });
+
+  test('two missing columns are both named', () => {
+    expect(tablesFromCsv('table,x\na,b').problem).toBe(
+      'The file has no "column" or "type" column. Nothing was added.',
+    );
+  });
+
+  test('a title with a line break or spaces around it is one line', () => {
+    const [{ title }] = read('"  ab  \n  cd  ",a,,x,Text,');
+    expect(title).toBe('ab cd');
+    expect(read('"ab\ncd",a,,x,Text,')[0].title).toBe('ab cd');
+  });
+
+  test('rows can write the same name and database in two ways', () => {
+    const [table, ...others] = read(
+      'A,s.a,MySQL,x,Text,',
+      'A, s.a ,mysql,y,Text,',
+    );
+    expect(others).toEqual([]);
+    expect(table.problem).toBeUndefined();
+    expect(table.value).toMatchObject({ name: 's.a', database: 'mysql' });
+  });
+
+  test('without a table number, another title is another table', () => {
+    expect(
+      read('A,,,x,Text,', 'B,,,y,Text,').map(({ title }) => title),
+    ).toEqual(['A', 'B']);
+  });
+
+  test.each([
+    'varchar( 20 )',
+    'decimal( 10 , 2 )',
+    'decimal(10,12)',
+    'numeric(10, -2)',
+    'nvarchar(MAX)',
+  ])('the size in %s is not more than a type', (type) => {
+    expect(read(`A,a,,x,"${type}",`)[0].problem).toBeUndefined();
+  });
+
+  test.each([
+    [' shape ', '', 'Row 2 has the type "shape".'],
+    ['Text', ' maybe ', 'Row 2 has "maybe" for "needed".'],
+    [' int (key) ', '', 'Row 2 has more than a type: "int (key)".'],
+    ['x'.repeat(60), '', `Row 2 has the type "${'x'.repeat(60)}".`],
+    ['x'.repeat(61), '', `Row 2 has the type "${'x'.repeat(60)}...".`],
+  ])('the type %j and needed %j', (type, needed, problem) => {
+    expect(read(`A,a,,x,${type},${needed}`)[0].problem).toContain(problem);
+  });
+
+  test('a database is named without the spaces around it', () => {
+    expect(read('A,a, Oracle ,x,Text,')[0].problem).toContain(
+      'Row 2 has the database "Oracle".',
+    );
+  });
+
+  test('a table can have 200 columns and a name of 200 characters', () => {
+    const rows = Array.from({ length: 200 }, (_, i) => `A,,,c${i},Text,`);
+    expect(read(...rows)[0].detail).toBe('200 columns.');
+    const name = 'x'.repeat(200);
+    expect(read(`A,${name},,x,Text,`)[0].value.name).toBe(name);
+    expect(read(`A,${name}x,,x,Text,`)[0].problem).toBe(
+      'The name in the database is 201 characters. The most is 200.',
+    );
+  });
+
+  test.each([
+    ['allowed values', 'The list of allowed values', 500],
+    ['found in', 'The "found in"', 330],
+    ['not checked because', 'The reason', 240],
+  ])('text that is too long for "%s" names its row', (part, words, limit) => {
+    const problem = (length) =>
+      only(`table,column,type,${part}\nA,,Text,${'x'.repeat(length)}\n`)
+        .problem;
+    expect(problem(limit)).toBeUndefined();
+    expect(problem(limit + 1)).toBe(
+      `${words} of row 2 is ${limit + 1} characters. The most is ${limit}.`,
+    );
+  });
+});
+
+describe('Pasted text, in detail', () => {
+  const read = (text) => tablesFromText(`## A\n\n${text}`).found[0];
+  const first = (line) => read(line).value.columns[0];
+
+  test('a name and a database can be left out, and so can a type', () => {
+    expect(read('- **x**').value).toMatchObject({
+      name: '',
+      database: 'postgresql',
+      columns: [{ name: 'x', type: 'text', needed: 'optional' }],
+    });
+    expect(read('Table: a.\n\n- **x.** Text.').value).toMatchObject({
+      name: 'a',
+      database: 'postgresql',
+    });
+  });
+
+  test('a comma and more spaces before the database are not in the name', () => {
+    const { value } = read('Table: a,   Database: MySQL.');
+    expect(value).toMatchObject({ name: 'a', database: 'mysql' });
+  });
+
+  test.each([
+    ['**x** integer, Key.', { type: 'number', needed: 'key' }],
+    ['**x** integer,required', { type: 'number', needed: 'required' }],
+    ['**x** integer,  optional', { type: 'number', needed: 'optional' }],
+    ['**x** allowed: a, b', { type: 'text', allowed: 'a, b' }],
+    [
+      '**x.** Text.  allowed: a.  Found in: b.c.',
+      {
+        allowed: 'a',
+        foundIn: 'b.c',
+      },
+    ],
+    [
+      '**x.** Text. Not checked because: see allowed: old',
+      {
+        allowed: '',
+        notChecked: 'see allowed: old',
+      },
+    ],
+    ['**(no name yet) ** Text.', { name: '' }],
+  ])('%s', (line, parts) => {
+    expect(first(`- ${line}`)).toMatchObject(parts);
+  });
+
+  test('a backslash and a period inside a value come back', () => {
+    const table = tableOf('A', [{ name: 'x', allowed: 'a\\. b' }]);
+    expect(values(tablesFromText(toMarkdown(table)))).toEqual([plain(table)]);
+  });
+
+  test.each([
+    [
+      '- **(no name yet).** Shape.',
+      'A column without a name has the type "Shape".',
+    ],
+    [
+      '- **x.** Text, required by law.',
+      'The column "x" has the type "Text, required by law".',
+    ],
+    [
+      `- **(no name yet).** Text. Not checked because: ${'x'.repeat(241)}.`,
+      'The reason of a column without a name is 241 characters.',
+    ],
+  ])('%s is left out, with the reason', (line, problem) => {
+    expect(read(line).problem).toContain(problem);
+  });
+
+  const TABLE = '## A\n\nTable: a. Database: MySQL.\n\n- **a|b.** Text. Key.';
+
+  test.each([
+    ['a comment for MySQL', 'sql', '# rows\nSELECT 1'],
+    ['a comment under another name', 'MySQL', '# rows\nSELECT 1'],
+    ['a table for now', 'sql', 'SELECT 1 FROM\n  #orders'],
+    ['a table for now, in a block without a name', '', 'SELECT 1\n  #orders'],
+  ])('SQL with a line that starts with #: %s', (_, name, sql) => {
+    const { found } = tablesFromText(
+      `\`\`\`\n${TABLE}\n\`\`\`\n\n\`\`\`${name}\n${sql}\n\`\`\``,
+    );
+    expect(found).toEqual(tablesFromText(TABLE).found);
+  });
+
+  test.each(['SELECT 1', '# rows\nSELECT 1'])(
+    'SQL in a block, with the tables outside one: %s',
+    (sql) => {
+      const { found } = tablesFromText(`${TABLE}\n\n\`\`\`sql\n${sql}\n\`\`\``);
+      expect(found).toEqual(tablesFromText(TABLE).found);
+    },
+  );
+
+  test('SQL next to the tables is left out, also when it has a # in it', () => {
+    const { found, leftOut } = tablesFromText(
+      `\`\`\`\n${TABLE}\n\`\`\`\n\n\`\`\`sql\nSELECT 1 FROM #orders\n\`\`\``,
+    );
+    expect(found).toHaveLength(1);
+    expect(found[0].problem).toBeUndefined();
+    expect(found[0].value.columns).toHaveLength(1);
+    expect(leftOut).toBe(false);
+  });
+
+  test('tables in a code block can have spaces in front', () => {
+    const text = `\`\`\`\n${TABLE.replace(/^(?=.)/gm, '  ')}\n\`\`\``;
+    const { found } = tablesFromText(`${text}\n\n\`\`\`sql\nSELECT 1\n\`\`\``);
+    expect(found[0].value.columns).toHaveLength(1);
+  });
+
+  const rows = '\n|---|---|\n| 1 | The table has rows |';
+  test.each([
+    ['as the tool writes it', '| Number | Check |'],
+    ['without spaces', '|Number|Check|'],
+    ['with more spaces', '|  Number  |  Check  |  '],
+    ['in bold', '| # | **Checks** |'],
+    ['without the last line', '| Number | Check'],
+    ['with a space in front', '  | Number | Check |'],
+  ])('the table of checks is skipped, %s', (_, head) => {
+    // Also right under the last column, and before the first heading.
+    for (const gap of ['\n', '\n\n']) {
+      const { found } = tablesFromText(`${TABLE}${gap}${head}${rows}`);
+      expect(found[0].problem).toBeUndefined();
+      expect(found[0].value.columns).toMatchObject([{ name: 'a|b' }]);
+    }
+    const above = tablesFromText(`${head}${rows}\n\n${TABLE}`);
+    expect(above.found[0].problem).toBeUndefined();
+    expect(above.leftOut).toBe(false);
+  });
+
+  test('line ends of an old Mac are read too', () => {
+    const text = `${TABLE}\n\n| Number | Check |${rows}`;
+    const { found } = tablesFromText(text.replaceAll('\n', '\r'));
+    expect(found[0].problem).toBeUndefined();
+    expect(found[0].value.columns).toHaveLength(1);
+  });
+
+  test.each([
+    '| Number | Check | Result |',
+    '| Table | Number | Check |',
+    '| Number | Checked by |',
+  ])('another table is named, and not skipped: %s', (head) => {
+    expect(
+      tablesFromText(`${TABLE}\n\n${head}${rows}`).found[0].problem,
+    ).toContain(`This is not part of a table: "${head}`);
+  });
+});

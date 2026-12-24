@@ -618,7 +618,7 @@ export default function PrioritizationScorer({ saveAs = TOOL_ID, samples }) {
                   <Button variant="quiet" onClick={handleDuplicate}>
                     Duplicate ranking
                   </Button>
-                  <Button variant="quiet" onClick={handleDeleteRanking}>
+                  <Button variant="quiet" once onClick={handleDeleteRanking}>
                     Delete ranking
                   </Button>
                 </div>

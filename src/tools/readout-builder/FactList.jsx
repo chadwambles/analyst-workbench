@@ -28,7 +28,10 @@ const columnsFor = (count) => [
     part: 'kind',
     label: 'Kind',
     // It can be changed, and not emptied.
-    options: ({ kind }) => (kind ? KINDS : { '': 'Choose', ...KINDS }),
+    options: ({ kind }) => [
+      ['', 'Choose', Boolean(kind)],
+      ...Object.entries(KINDS),
+    ],
   },
   { part: 'goesTo', label: 'Who gets it', options: GOES_TO },
   {

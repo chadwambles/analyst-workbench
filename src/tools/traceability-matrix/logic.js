@@ -1,6 +1,7 @@
 // The rules from specs/traceability-matrix.md. Nothing here changes the work
 // it is given. Functions that edit return a new copy.
 
+import { cutText } from '../../lib/cutText.js';
 import { toCells, toMarkdownText } from '../../lib/export.js';
 import { readCells, withoutMark } from '../../lib/import.js';
 
@@ -83,7 +84,7 @@ export function createMatrix(id, now) {
   };
 }
 
-const cutTitle = (text) => text.trim().slice(0, TITLE_LIMIT).trim();
+const cutTitle = (text) => cutText(text.trim(), TITLE_LIMIT).trim();
 
 // R2. Clearing the title brings the first one back.
 export const renameMatrix = (matrix, text) => ({

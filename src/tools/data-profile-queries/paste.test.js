@@ -277,3 +277,158 @@ ALTER TABLE ONLY public.orders
     );
   });
 });
+
+describe('Types, at their edges', () => {
+  test.each([
+    ['integer ARRAY', 'other'],
+    ['int[3]', 'other'],
+    ['int[3] ', 'other'],
+    ['varchar(1)', 'text'],
+    ['tinyint( 1 )', 'yesno'],
+    ['bit(10)', 'other'],
+    ['timestamp(6)with time zone', 'datetime'],
+    ['int(11) unsigned zerofill', 'number'],
+  ])('%s is %s', (text, type) => {
+    expect(readType(text, 'postgresql')).toBe(type);
+  });
+});
+
+describe('Pasted cells, at their edges', () => {
+  test('a line break is a space in a name and a reason, and a comma in a list', () => {
+    const { table } = add(
+      '"unit  \n  price"\t"date\nand time"\t\t" new\npaid "\t\t"It\nis"',
+    );
+    expect(table.columns[0]).toMatchObject({
+      name: 'unit price',
+      type: 'datetime',
+      allowed: 'new, paid',
+      notChecked: 'It is',
+    });
+  });
+
+  test.each([
+    ['name', 'The name', 128, ''],
+    ['allowed', 'The list of allowed values', 500, 'a\t\t\t'],
+    ['foundIn', 'The "Found in"', 330, 'a\t\t\t\t'],
+    ['notChecked', 'The reason', 240, 'a\t\t\t\t\t'],
+  ])('%s takes its limit and not one more', (part, words, limit, start) => {
+    const full = 'x'.repeat(limit);
+    expect(add(`${start}${full}`).table.columns[0][part]).toBe(full);
+    expect(add(`${start}${full}x`).problem).toBe(
+      `Line 1: ${words} is ${limit + 1} characters. The most is ${limit}. Nothing was added.`,
+    );
+  });
+
+  test('a name that can not be used is still only there once', () => {
+    const { table } = add('a.b');
+    const named = {
+      ...table,
+      columns: [{ ...table.columns[0], name: ' a.b ' }],
+    };
+    expect(add('A.B', named).problem).toBe(
+      'Line 1: A.B is already in the list. Nothing was added.',
+    );
+  });
+});
+
+describe('What a statement says it did', () => {
+  test.each([
+    ['a (id int)', 'Added 1 column.'],
+    ['a (id int);', 'Added 1 column.'],
+    ['a (id int NULL)', 'Added 1 column.'],
+    ['a (id int NOT NULL PRIMARY KEY)', 'Added 1 column.'],
+    ...[
+      'a (id int) ENGINE=InnoDB',
+      'a (id int UNIQUE)',
+      'a (id int, UNIQUE (id))',
+      'a (id int, KEY by_id USING BTREE (id))',
+      'a (id int, KEY k2 (id2))',
+      'a (id int, PERIOD FOR SYSTEM_TIME (id, id))',
+    ].map((text) => [
+      text,
+      'Added 1 column. Other parts, such as defaults and indexes, were skipped.',
+    ]),
+    ['a (tags int[3])', 'Added 1 column. tags (int[3]) became Other.'],
+    ['a (kind [dbo].[Flag])', 'Added 1 column. kind (Flag) became Other.'],
+    [
+      'a (id int, period, b xml, c json)',
+      'Added 4 columns. period (no type), b (xml) and c (json) became Other.',
+    ],
+  ])('CREATE TABLE %s', (text, message) => {
+    expect(add(`CREATE TABLE ${text}`).message).toBe(message);
+  });
+
+  test('the name of the table can have 200 characters', () => {
+    const paste = (length) =>
+      add(`CREATE TABLE ${'x'.repeat(length)} (id int)`);
+    expect(paste(200).table.name).toHaveLength(200);
+    expect(paste(201)).toEqual({
+      problem:
+        'The name of the table is 201 characters. The most is 200. Nothing was added.',
+    });
+  });
+});
+
+describe('Columns of a statement, at their edges', () => {
+  const read = (body, database = 'postgresql') =>
+    short(`CREATE TABLE a (${body})`, { ...blank, database });
+
+  test.each([
+    ['a national character varying(20)', ['a text optional']],
+    ['a national character', ['a text optional']],
+    ['a pg_catalog.int4', ['a number optional']],
+    ['a [dbo].[int]', ['a number optional']],
+    ['a int REFERENCES b NOT DEFERRABLE', ['a number optional']],
+    ["key varchar CHECK (key <> '')", ['key text optional']],
+    ["a text DEFAULT E'it\\'s, b' NOT NULL", ['a text required']],
+    // Only the column in the PRIMARY KEY line is one.
+    [
+      'id int, no int, PRIMARY KEY ("ID")',
+      ['id number key', 'no number optional'],
+    ],
+    ['id int, PRIMARY KEY', ['id number optional']],
+    ['[2024] int, b int', ['[2024] number optional', 'b number optional']],
+  ])('%s', (body, expected) => {
+    expect(read(body)).toEqual(expected);
+  });
+
+  test('a backslash before a quote is part of the text on MySQL', () => {
+    expect(read("a int COMMENT 'it\\'s, x' NOT NULL, b int", 'mysql')).toEqual([
+      'a number required',
+      'b number optional',
+    ]);
+  });
+
+  test('a key after the statement, also with IF EXISTS and other changes', () => {
+    const text = `CREATE TABLE s.a (id int, no int);
+ALTER TABLE s.a ADD COLUMN x int;
+ALTER TABLE IF EXISTS ONLY s.a ADD PRIMARY KEY (id);`;
+    expect(short(text)).toEqual(['id number key', 'no number optional']);
+  });
+
+  test('a problem names the line of the paste, also with text above', () => {
+    expect(add('-- x\n\nCREATE TABLE a (\n id int,\n = 4)').problem).toBe(
+      "Line 5 can't be read as a column. Nothing was added.",
+    );
+  });
+
+  test.each(['', ' a', ' (id int)', ' = (id int)', ' a.= (id int)'])(
+    '"CREATE TABLE%s" has no name or no list',
+    (rest) => {
+      expect(add(`CREATE TABLE${rest}`).problem).toBe(
+        'The statement has no list of columns. Nothing was added.',
+      );
+    },
+  );
+});
+
+test('a table called 2024, and a type with a word of SQL inside brackets', () => {
+  const { table, message } = add('CREATE TABLE dbo.[2024] (a grid(on, 4))');
+  expect(table.name).toBe('dbo.[2024]');
+  expect(message).toBe('Added 1 column. a (grid(on,4)) became Other.');
+});
+
+test('a type or a statement that stops early', () => {
+  expect(short('CREATE TABLE a (id int NOT)')).toEqual(['id number optional']);
+  expect(readType('integer[] not null', 'postgresql')).toBeNull();
+});

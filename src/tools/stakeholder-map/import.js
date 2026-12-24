@@ -1,3 +1,4 @@
+import { cutText } from '../../lib/cutText.js';
 import {
   groupRows,
   lengthProblem,
@@ -29,7 +30,7 @@ import { CHOICES, isFilled, readChoice } from './values.js';
 export const REQUIRED = ['map', 'person'];
 
 const quote = (text) =>
-  `"${text.length > 60 ? `${text.slice(0, 60)}...` : text}"`;
+  `"${text.length > 60 ? `${cutText(text, 60)}...` : text}"`;
 const oneLine = (text) => text.trim().replace(/\s*[\r\n]\s*/g, ' ');
 
 const findTooLong = ({ title, nobodyReason, people }) =>

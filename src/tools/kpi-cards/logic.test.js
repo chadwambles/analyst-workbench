@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import {
+  amountWords,
   addCard,
   addImported,
   calculationWords,
@@ -149,6 +150,23 @@ test('R4: leaving the field only takes a % off a share that can be used', () => 
   expect(settled(orders({ target: '9%' }))).toBe('9%');
 });
 
+test('R4: without a kind, a % stays', () => {
+  const card = readyCard({ kind: '', target: '82%' });
+  expect(settleNumber(card, 'target').target).toBe('82%');
+});
+
+test.each([
+  ['82%', { baseline: '82%' }],
+  ['1200 orders', { kind: 'number', baseline: '1200', unit: ' orders ' }],
+  ['1200', { kind: 'number', baseline: '1200' }],
+  // The unit is hidden until there is a kind.
+  ['12.5', { kind: '', baseline: '12.50', unit: 'x' }],
+  [null, { baseline: '' }],
+  [null, { baseline: 'lots' }],
+])('R5: a number on the card says %j', (words, parts) => {
+  expect(amountWords(readyCard(parts), 'baseline')).toBe(words);
+});
+
 test('R5: the change of a share is in percentage points', () => {
   expect(changeWords(readyCard())).toBe('Up 13 percentage points');
   expect(changeWords(readyCard({ target: '83' }))).toBe(
@@ -193,11 +211,22 @@ test('R5: the calculation in one sentence', () => {
   );
 });
 
+test('R5: only a period at the end of a part is left out', () => {
+  const words = (what) =>
+    calculationWords(readyCard({ kind: 'number', what, every: 'day' }));
+  const rest = 'One number for each day.';
+  expect(words('Boxes of 1.5 kg.')).toBe(`Boxes of 1.5 kg. ${rest}`);
+  expect(words('Late? Then count it')).toBe(`Late? Then count it. ${rest}`);
+});
+
 test('R5: the calculation says which part is not given yet', () => {
   const words = (parts) => calculationWords(readyCard(parts));
   const rest = ' One number for each month.';
   expect(words({ outOf: '' })).toBe(
     `Orders delivered on the promised day, out of (not given yet).${rest}`,
+  );
+  expect(words({ what: '' })).toBe(
+    `(not given yet), out of all orders delivered.${rest}`,
   );
   expect(words({ kind: '' })).toBe(`Not given yet.${rest}`);
   expect(words({ what: '', outOf: ' ' })).toBe(`Not given yet.${rest}`);
@@ -227,6 +256,55 @@ test('R6: the callout asks for the first thing missing', () => {
   expect(nextStep(orders({ target: '1300' })).message).toBe(
     'Lower is better, but the target of 1300 orders is above the baseline of 1200 orders. Which one is wrong?',
   );
+});
+
+test.each([
+  [{ title: UNTITLED }, 'What do you want to measure?', 'Name it'],
+  [{ kind: '' }, 'What kind of measure is it?', 'Go to the calculation'],
+  [
+    { kind: 'number', what: '' },
+    'What is counted or added up?',
+    'Go to the calculation',
+  ],
+  [
+    { outOf: '' },
+    'Out of what? A share needs the whole it is part of.',
+    'Go to the calculation',
+  ],
+  [{ kind: 'other' }, 'What unit is it in?', 'Go to the calculation'],
+  [
+    { leftOut: '' },
+    "What doesn't count? Two people who leave out different things get different numbers.",
+    'Go to what is left out',
+  ],
+  [
+    { source: '' },
+    'Which system or report holds these numbers?',
+    'Go to the source',
+  ],
+  [
+    { every: '' },
+    'Is there one number for each day, week or month?',
+    'Go to the source',
+  ],
+  [{ target: 'lots' }, 'Target: "lots" is not a number.', 'Go to the number'],
+  [
+    { baseline: '' },
+    'Where does it stand today? Without that, nobody can tell if the target is hard or easy.',
+    'Go to the baseline',
+  ],
+  [{ baselineFrom: '' }, 'When is the baseline from?', 'Go to the baseline'],
+  [{ better: '' }, 'Is higher or lower better?', 'Go to the target'],
+  [{ target: '' }, 'Which number do you want to reach?', 'Go to the target'],
+  [{ targetBy: '' }, 'By when?', 'Go to the target'],
+  [{ owner: '' }, 'Which role answers for this number?', 'Go to the owner'],
+  [
+    { watch: '' },
+    'If people only chase this number, what could get worse? Say how you would notice.',
+    'Go to what could get worse',
+  ],
+])('R6: %j asks in the words of the spec', (parts, message, action) => {
+  expect(nextStep(readyCard(parts))).toMatchObject({ message, action });
 });
 
 test('R6: every status but Ready has a message, a button and a field', () => {
@@ -271,6 +349,25 @@ test('R7: counts', () => {
   expect(counts(readyCard({ what: '', outOf: '' }))).toEqual(['12 of 14', 2]);
 });
 
+test('R7: the words fit the number', () => {
+  const gaps = (parts) => countLabels(readyCard(parts))[1];
+  expect(countLabels(readyCard())).toEqual([
+    { id: 'parts', count: '14 of 14', words: 'parts filled in' },
+    { id: 'gaps', count: 0, words: 'gaps' },
+  ]);
+  expect(gaps({ owner: '' })).toMatchObject({ count: 1, words: 'gap' });
+  expect(gaps({ owner: '', watch: '' })).toMatchObject({
+    count: 2,
+    words: 'gaps',
+  });
+});
+
+test('R2: spaces around a title do not count, also where it is cut', () => {
+  const titleOf = (text) => renameCard(fresh(), text).title;
+  expect(titleOf(` ${'x'.repeat(80)}`)).toBe('x'.repeat(80));
+  expect(titleOf(`${'x'.repeat(79)} y`)).toBe('x'.repeat(79));
+});
+
 test('R2: titles', () => {
   expect(renameCard(readyCard(), ' ').title).toBe(UNTITLED);
   const copy = copyCard(readyCard({ title: 'x'.repeat(80) }), 'copy', 'later');
@@ -293,6 +390,18 @@ test('new cards go on top, and only the open one changes', () => {
   const after = updateCard(three, 'b', change, 'later');
   expect(after.cards.map(({ title }) => title)).toEqual(['a', 'z', 'c']);
   expect(after.cards[1].updatedAt).toBe('later');
+});
+
+test('another card can be opened', () => {
+  expect(selectCard(three, 'c')).toEqual({ ...three, selectedId: 'c' });
+});
+
+test('R8: after a delete, the next card is open, or the one above', () => {
+  expect(deleteCard(three, 'a').selectedId).toBe('b');
+  expect(deleteCard(three, 'c').selectedId).toBe('b');
+  expect(deleteCard(three, 'gone')).toBe(three);
+  // One that is there is not put back twice.
+  expect(restoreCard(three, three, 'b')).toBe(three);
 });
 
 test('R8: a deleted card comes back in its place', () => {
@@ -319,12 +428,25 @@ test('R11: an import goes to the end, and comes out again', () => {
   expect(undoImport(after, three, ['n1', 'n2'])).toEqual(three);
 });
 
+test('R11: taking an import back keeps the card that is open', () => {
+  const after = addImported(three, [fresh()], () => 'n', 'x');
+  expect(undoImport(selectCard(after, 'c'), three, ['n'])).toEqual({
+    ...three,
+    selectedId: 'c',
+  });
+  // The one that was open before the import is gone.
+  expect(undoImport(deleteCard(after, 'b'), three, ['n']).selectedId).toBe('c');
+  const first = addImported(EMPTY, [fresh()], () => 'n', 'x');
+  expect(undoImport(first, EMPTY, ['n'])).toEqual(EMPTY);
+});
+
 test('R9: saved work has to have the right shape', () => {
   expect(isSavedWork(EMPTY)).toBe(true);
   expect(isSavedWork(three)).toBe(true);
   for (const bad of [
     null,
     { cards: 'x', selectedId: null },
+    { cards: [null], selectedId: null },
     { cards: [readyCard({ kind: 'ratio' })], selectedId: null },
     { cards: [readyCard({ owner: 5 })], selectedId: null },
     { cards: [readyCard(), readyCard()], selectedId: null },

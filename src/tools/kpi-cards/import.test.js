@@ -105,6 +105,57 @@ test('says why a file cannot be used', () => {
   expect(cardsFromText('hello').problem).toContain('No cards were found');
 });
 
+test('says which row and which words, for a choice that is not one', () => {
+  const problems = (text) => cardsFromCsv(text).found.map((f) => f.problem);
+  expect(problems('measure,kind\nA,Share\nB,ratio\n')).toEqual([
+    undefined,
+    'Row 3: "ratio" is not a kind of measure. It can be "A number", "A share, in %", "An average" or "Another way".',
+  ]);
+  expect(problems(`measure,better\nA,${'x'.repeat(60)}\n`)[0]).toContain(
+    `Row 2: "${'x'.repeat(60)}" is not`,
+  );
+  expect(problems(`measure,better\nA,${'x'.repeat(61)}\n`)[0]).toContain(
+    `Row 2: "${'x'.repeat(60)}..." is not`,
+  );
+  expect(problems(`measure\n${'x'.repeat(81)}\n`)).toEqual([
+    'The title is 81 characters. The most is 80.',
+  ]);
+});
+
+test('a file without a name for each measure is refused', () => {
+  expect(cardsFromCsv('kind,owner\nShare,Baker\n')).toEqual({
+    problem: 'The file has no "measure" column. Nothing was added.',
+  });
+});
+
+test('"Out of" and "Divided by" are the same part', () => {
+  const read = cardsFromText('## A\n- Out of: calls\n- Divided by: days');
+  expect(read.found[0].problem).toBe(
+    '"Out of" and "Divided by" are the same part, and it is there more than once.',
+  );
+});
+
+test('a line break in a cell becomes a space', () => {
+  const { found } = cardsFromCsv(
+    'measure,owner,source\n"  Late  \n\n orders ","Shop\nmanager","  Till "\n',
+  );
+  expect(found[0].value).toMatchObject({
+    title: 'Late orders',
+    owner: 'Shop manager',
+    source: 'Till',
+  });
+});
+
+test('says the kind, and whether a card is ready', () => {
+  const cards = [readyCard(), orders({ owner: '' }), createCard('', '')];
+  const { found } = cardsFromCsv(toCsv(CSV_COLUMNS, csvRows({ cards })));
+  expect(found).toMatchObject([
+    { detail: 'A share, in %.', status: 'Ready', ready: true },
+    { detail: 'A number.', status: 'Say who owns it', ready: false },
+    { detail: 'No kind yet.', ready: false },
+  ]);
+});
+
 test('a row without a name is a card without a name', () => {
   const read = cardsFromCsv('measure,owner\n,Baker\n,\n');
   expect(read.found).toHaveLength(1);

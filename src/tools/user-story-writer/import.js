@@ -1,3 +1,4 @@
+import { cutText } from '../../lib/cutText.js';
 import { KINDS } from './kinds.js';
 import {
   groupRows,
@@ -32,7 +33,7 @@ const kindFrom = (text) => {
 };
 
 const quote = (text) =>
-  `"${text.length > 60 ? `${text.slice(0, 60)}...` : text}"`;
+  `"${text.length > 60 ? `${cutText(text, 60)}...` : text}"`;
 
 const capital = (text) => text[0].toUpperCase() + text.slice(1);
 

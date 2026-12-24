@@ -39,6 +39,29 @@ test('R6. the numbers of a numbered list are not part of the steps', () => {
   expect(added('1.5 hours of baking')[0].name).toBe('1.5 hours of baking');
 });
 
+test('R6. only the numbers of a whole list go', () => {
+  const names = (text) =>
+    add(text)
+      .map.steps.slice(1)
+      .map(({ name }) => name);
+  const numbers = Array.from({ length: 11 }, (_, index) => index + 1);
+  expect(names(numbers.map((n) => `  ${n})  Do it`).join('\n'))).toEqual(
+    numbers.map(() => 'Do it'),
+  );
+  for (const lines of [
+    ['1. One', 'Two'],
+    ['Floor 1. Clean', 'Floor 2. Clean'],
+    ['A1. Clean', 'A2. Clean'],
+  ]) {
+    expect(names(lines.join('\n'))).toEqual(lines);
+  }
+});
+
+test('R6. text at its limit is added', () => {
+  const [name, who] = ['x'.repeat(120), 'y'.repeat(60)];
+  expect(add(`${name}\t${who}`).map.steps[1]).toMatchObject({ name, who });
+});
+
 test('R6. cells go in the order on screen, and a number is a line', () => {
   const text =
     'Paid?\tSales\tstep 2\tThe end\n\n"Pack\nit"\tStock\t(not chosen yet)\t1\n(No name yet)\t\tThe next step';

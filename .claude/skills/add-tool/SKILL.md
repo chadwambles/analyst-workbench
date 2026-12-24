@@ -46,9 +46,18 @@ Run `npm run check` and `npm run e2e`. Nothing on the site should have changed. 
 
 In order, without stopping, as "How we work" in `CLAUDE.md` says. One commit per step. Before each commit, the `reviewer` agent reads the change, as `CLAUDE.md` says.
 
+Three agents help. Each starts fresh, and gets the spec and the step:
+
+| Agent | When | Give it |
+|---|---|---|
+| `spec-tester` | Before the code of a step. First for the rules, then for the screen | The spec, and the names of the functions with what each takes and gives back. Run its tests and see them fail before writing the code. Its list of criteria that can be read two ways goes to the product owner |
+| `reviewer` | Before each commit, and once more at the end | A file with the diff |
+| `breaker` | Once, after the last build step | The address of a running build, and a folder for its scripts. Each fault it confirms becomes a failing test, and then gets fixed |
+
 | Step | Done when |
 |---|---|
-| `logic.js`, tests first | Every status and count case in the spec has a passing test |
+| Tests from the spec, by `spec-tester` | Every rule has a failing test |
+| `logic.js` | Every status and count case in the spec has a passing test |
 | The items column: new, select, rename | Its criteria pass |
 | The main work in the editor | Its criteria pass |
 | Callout and counts | Its criteria pass |
@@ -59,7 +68,10 @@ In order, without stopping, as "How we work" in `CLAUDE.md` says. One commit per
 | Agent instructions and skill | The example in `SKILL.md` imports with no errors, and the user has tried the skill in a real agent |
 | Empty state, phone flow and keyboard | Works at 390px and by keyboard alone |
 | Browser tests for every criterion | No `test.fixme` is left |
+| Random work in `src/tools/random/<tool-id>.work.js` | 200 random cases go out and come back the same, for each check |
+| Mutation tests, with `npm run mutation -- <tool-id>` | At least 80 percent, and what is left is explained |
 | Guide and blank template | The template opens in Excel, and a filled-in copy saved as CSV imports |
+| `breaker`, then `reviewer`, on the whole milestone | What they confirm has a test and is fixed |
 | Show it to visitors | The done checklist in `CLAUDE.md` passes on the live site |
 
 A tool with one thing to edit leaves out the items column. Use the shared parts in `src/components/` and `src/lib/` before making anything new.

@@ -251,3 +251,108 @@ test('what SKILL.md says about marks, limits and words is what import does', () 
     expect(skill).toMatch(new RegExp(`- ${status}( \\(|\\n)`));
   }
 });
+
+describe('what the preview says', () => {
+  const read = (...lines) => readoutsFromCsv(lines.join('\n'));
+
+  test('a file without either column names both', () => {
+    expect(read('kind', 'x')).toEqual({
+      problem: 'The file has no "readout" or "fact" column. Nothing was added.',
+    });
+  });
+
+  test('how many facts there are, and whether it is ready', () => {
+    const [ready] = readoutsFromText(toMarkdown(readoutOf())).found;
+    expect(ready).toMatchObject({ status: 'Ready', ready: true });
+    const { found } = read('readout,fact', 'One,A', 'Two,A', 'Two,B');
+    expect(found.map(({ detail }) => detail)).toEqual(['1 fact.', '2 facts.']);
+    expect(found[0]).toMatchObject({
+      status: 'Finish the facts',
+      ready: false,
+    });
+  });
+
+  test('30 facts can be read', () => {
+    const [{ detail }] = read('readout,fact', ...Array(30).fill('One,A')).found;
+    expect(detail).toBe('30 facts.');
+  });
+
+  const long = 'x'.repeat(241);
+  test.each([
+    [`${'x'.repeat(81)},A,,,`, 'The title is 81 characters. The most is 80.'],
+    [`One,A,${long},,`, '"Bottom line" is 241 characters. The most is 240.'],
+    [
+      `One,A,,${'x'.repeat(61)},`,
+      '"By when" is 61 characters. The most is 60.',
+    ],
+    [
+      `One,A,,,${long}`,
+      'Row 2: "What it means for the team" is 241 characters. The most is 240.',
+    ],
+  ])('%#. which text is too long', (line, problem) => {
+    const names = 'readout,fact,bottom line,by when,for the team';
+    expect(problems(read(names, line))).toEqual([problem]);
+  });
+
+  test('text it cannot use is cut after 60 characters', () => {
+    const say = (words) => problems(readoutsFromText(`## A\n${words}`))[0];
+    const start = 'This is not part of a readout: ';
+    expect(say('x'.repeat(60))).toBe(`${start}"${'x'.repeat(60)}"`);
+    expect(say('x'.repeat(61))).toBe(`${start}"${'x'.repeat(60)}..."`);
+  });
+});
+
+describe('small differences in pasted text', () => {
+  const fact = (line) => {
+    const { found } = readoutsFromText(`## A\n1. **B.** ${line}`);
+    return found[0].problem ?? found[0].value.facts[0];
+  };
+
+  test('spaces and commas between the parts', () => {
+    expect(fact('Kind: Problem.  who gets it: team.')).toMatchObject({
+      kind: 'problem',
+      goesTo: 'team',
+    });
+    expect(fact('Kind: Problem ,  Who gets it: Team')).toMatchObject({
+      kind: 'problem',
+      goesTo: 'team',
+    });
+    expect(fact('For the sponsor: a, b; c, For the team: d, e')).toMatchObject({
+      sponsor: 'a, b; c',
+      team: 'd, e',
+    });
+  });
+
+  test('a period of its own inside a text stays', () => {
+    const typed = readoutOf({ facts: factsOf('back\\. More | good') });
+    expect(values(readoutsFromText(toMarkdown(typed)))).toEqual([plain(typed)]);
+  });
+
+  test('lines below each other without marks are lines of their own', () => {
+    const { found } = readoutsFromText(
+      '## A\nAs of: today\nBottom line: It works\n1. **B.**\nBy when: Friday',
+    );
+    expect(found[0].value).toMatchObject({
+      asOf: 'today',
+      bottomLine: 'It works',
+      needBy: 'Friday',
+      facts: [{ text: 'B' }],
+    });
+  });
+
+  test('a need that is not one is shown as it is', () => {
+    const { found } = readoutsFromText(
+      '## A\nNeeded from the sponsor: e.g. money.',
+    );
+    expect(found[0].problem).toContain(
+      '"Needed from the sponsor": "e.g. money" is not what you need.',
+    );
+  });
+});
+
+test('words for nothing are read as nothing, with spaces around them too', () => {
+  const [readout] = values(
+    readoutsFromCsv('readout,fact\nA, (No words yet) \n'),
+  );
+  expect(readout.facts.map(({ text }) => text)).toEqual(['']);
+});

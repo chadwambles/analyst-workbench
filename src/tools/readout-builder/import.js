@@ -1,3 +1,4 @@
+import { cutText } from '../../lib/cutText.js';
 import {
   groupRows,
   lengthProblem,
@@ -30,7 +31,7 @@ import { isFilled } from './versions.js';
 export const REQUIRED = ['readout', 'fact'];
 
 const quote = (text) =>
-  `"${text.length > 60 ? `${text.slice(0, 60)}...` : text}"`;
+  `"${text.length > 60 ? `${cutText(text, 60)}...` : text}"`;
 const oneLine = (text) => text.trim().replace(/\s*[\r\n]+\s*/g, ' ');
 const mapValues = (object, change) =>
   Object.fromEntries(

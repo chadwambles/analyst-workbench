@@ -53,3 +53,11 @@ test('every choice is read back from its own words', () => {
     expect(isChoice(part, 'medium')).toBe(false);
   }
 });
+
+test('R11. What is not a choice is shown as typed, and cut when long', () => {
+  const start = (text) =>
+    readChoice('result', text).problem.split(' is not')[0];
+  expect(start('Heldup')).toBe('"Heldup"');
+  expect(start('x'.repeat(60))).toBe(`"${'x'.repeat(60)}"`);
+  expect(start('x'.repeat(61))).toBe(`"${'x'.repeat(60)}..."`);
+});

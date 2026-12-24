@@ -348,3 +348,131 @@ test('what SKILL.md says about marks and empty text is what import reads', () =>
     ],
   ]);
 });
+
+describe('Small differences in a CSV file', () => {
+  const read = (...lines) => matricesFromCsv(lines.join('\n'));
+  const NAMES = 'matrix,kind,reference,text,links to,left out because';
+
+  test('a file without two of the columns names both', () => {
+    expect(read('matrix', 'x')).toEqual({
+      problem: 'The file has no "kind" or "text" column. Nothing was added.',
+    });
+  });
+
+  test('spaces and line breaks around a title, a kind and a reference', () => {
+    const result = read(
+      NAMES,
+      '" Gym  \n  app ", Story ," REQ  \n  1 ",x,,',
+      '"Gym\napp",story,"REQ\n1",x,,',
+    );
+    const story = ['story', 'REQ 1', 'x', ''];
+    expect(wordsOf(result)).toEqual([
+      ['Gym app', story],
+      ['Gym app', story],
+    ]);
+  });
+
+  test('a cell with only spaces is an empty one', () => {
+    expect(wordsOf(read(NAMES, 'A, , , , , '))).toEqual([['A']]);
+    expect(
+      wordsOf(read(NAMES, 'A,requirement,R1,x, ,', 'A,story,S1,x,R1, ')),
+    ).toEqual([
+      ['A', ['requirement', 'R1', 'x', ''], ['story', 'S1', 'x', 'R1']],
+    ]);
+    expect(wordsOf(read(NAMES, 'A, ,R1,x,,'))).toEqual(['Row 2 has no kind.']);
+  });
+
+  test("an apostrophe that was typed stays, where Excel doesn't need one", () => {
+    const matrix = importedMatrix("'true", [
+      row('requirement', "'R1", "'mar2", "'2026"),
+    ]);
+    const csv = toCsv(CSV_COLUMNS, csvRows({ matrices: [matrix] }));
+    expect(wordsOf(matricesFromCsv(csv))).toEqual([words(matrix)]);
+  });
+
+  test('says when one is ready', () => {
+    const { found } = read(NAMES, 'A,requirement,R1,x,,Later');
+    expect(found[0]).toMatchObject({ status: 'Ready', ready: true });
+  });
+
+  test('a long kind is cut in the message after 60 characters', () => {
+    const say = (kind) => wordsOf(read(NAMES, `A,${kind},R1,x,,`))[0];
+    const start = 'Row 2 has the kind';
+    expect(say('x'.repeat(60))).toContain(`${start} "${'x'.repeat(60)}". It`);
+    expect(say('x'.repeat(61))).toContain(
+      `${start} "${'x'.repeat(60)}...". It`,
+    );
+  });
+});
+
+describe('Small differences in pasted text', () => {
+  const read = (...lines) => matricesFromText(['## A', ...lines].join('\n'));
+  const first = (line) => wordsOf(read(line))[0][1] ?? wordsOf(read(line))[0];
+
+  test.each([
+    ['- Story S1.', ['story', 'S1', '', '']],
+    ['- **Story S1.** For: R1', ['story', 'S1', '', 'R1']],
+    ['- **Story S1.** for: R1', ['story', 'S1', '', 'R1']],
+    ['- **Story S1.** Book.  for: R1', ['story', 'S1', 'Book', 'R1']],
+    [
+      '- **Story S1.** Open. checks: the book. For: R1',
+      ['story', 'S1', 'Open. checks: the book', 'R1'],
+    ],
+    ['- **Story S1.** (no text yet)  For: R1', ['story', 'S1', '', 'R1']],
+    ['- **Story S1.** (No text yet). For: R1', ['story', 'S1', '', 'R1']],
+    ['- **Story A. B.** Book.', ['story', 'A. B', 'Book', '']],
+    ['- **Story S1.** back\\\\. More.', ['story', 'S1', 'back\\. More', '']],
+  ])('%s', (line, expected) => {
+    expect(first(line)).toEqual(expected);
+  });
+
+  test('a list of links of exactly 240 characters stays as it is', () => {
+    const many = Array.from({ length: 47 }, (_, index) => `R${index + 10}`);
+    const links = [...many, 'R1000'].join(', ');
+    expect(links).toHaveLength(240);
+    expect(first(`- **Story S1.** x. For: ${links}`)[3]).toBe(links);
+  });
+
+  test.each([
+    [
+      `- **Story.** ${'x'.repeat(241)}`,
+      'The text of a story without a reference is 241 characters. The most is 240.',
+    ],
+    [
+      `- **Requirement R1.** x. Left out because: ${'no, '.repeat(61)}no`,
+      'The "left out because" text of R1 is 246 characters. The most is 240.',
+    ],
+  ])('%#. text that is too long is not made shorter', (line, problem) => {
+    expect(wordsOf(read(line))).toEqual([problem]);
+  });
+
+  test('a line that goes on can have a | in it, and a table is skipped', () => {
+    const result = read(
+      '- **Story S1.** Pay by',
+      'cash|card today',
+      '  | Requirement | Stories |',
+      '  |---|---|',
+    );
+    expect(wordsOf(result)).toEqual([
+      ['A', ['story', 'S1', 'Pay by cash|card today', '']],
+    ]);
+  });
+
+  test('every kind of line ending can be read', () => {
+    const [matrix] = sample.matrices;
+    const text = toMarkdown(matrix);
+    const expected = wordsOf(matricesFromText(text));
+    for (const ending of ['\r', '\r\n']) {
+      const other = text.replaceAll('\n', ending);
+      expect(wordsOf(matricesFromText(other))).toEqual(expected);
+    }
+  });
+});
+
+test('rows with a space after the title are one item', () => {
+  const { found } = matricesFromCsv(
+    'matrix,kind,reference,text\nA,Requirement,R1,b\nA ,Story,S1,c',
+  );
+  expect(found).toHaveLength(1);
+  expect(found[0].problem).toBeUndefined();
+});

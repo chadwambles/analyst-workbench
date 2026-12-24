@@ -213,6 +213,256 @@ test('AC-49: a long word stays inside its box', () => {
   }
 });
 
+test('AC-49: a lane name in bold wraps, and is above "Start"', () => {
+  // Bold letters are wider.
+  const wide = (text, isBold) => text.length * (isBold ? 10 : 7);
+  const drawing = layOut(
+    stepsOf(`A|${'team '.repeat(8)}`, 'B|Stock', `C?${'x'.repeat(60)}?|Stock`),
+    wide,
+  );
+  const [long, short] = drawing.lanes;
+  expect(long.lines.length).toBeGreaterThan(short.lines.length);
+  for (const line of long.lines) {
+    expect(wide(line, true)).toBeLessThanOrEqual(192);
+  }
+  const heads = toShapes(drawing).filter(({ text }) =>
+    long.lines.includes(text),
+  );
+  for (const { y } of heads) {
+    expect(y).toBeGreaterThan(14);
+    expect(y).toBeLessThan(drawing.boxes[0].y - 5);
+  }
+  // The text of a question stays out of its pointed ends.
+  for (const line of drawing.boxes[3].lines) {
+    expect(wide(line)).toBeLessThanOrEqual(192 - 24 - 32);
+  }
+});
+
+describe('What is drawn', () => {
+  const look = () => {
+    const drawing = draw(
+      'Take the order|Sales',
+      `${'Is it in stock '.repeat(4)}?|Stock|next|1`,
+      'Send it|Van|end',
+    );
+    const shapes = toShapes(drawing);
+    const texts = shapes.filter(({ type }) => type === 'text');
+    return { ...drawing, shapes, texts };
+  };
+
+  test('lanes are side by side, in turn in two colors', () => {
+    const { width, height, lanes, boxes, shapes, texts } = look();
+    const drawn = shapes.filter(({ fill }) => /ground|quiet/.test(fill));
+    expect(drawn.map(({ fill }) => fill)).toEqual([
+      'ground',
+      'panel-quiet',
+      'ground',
+    ]);
+    let left = 0;
+    for (const [index, lane] of drawn.entries()) {
+      expect(lane).toMatchObject({ type: 'box', x: left, y: 0, height });
+      left += lane.width;
+      expect(lanes[index].isNobody).toBe(false);
+      expect(texts).toContainEqual({
+        type: 'text',
+        text: ['Sales', 'Stock', 'Van'][index],
+        x: boxes[index + 1].x + 96,
+        y: 26,
+        isBold: true,
+        align: 'middle',
+      });
+    }
+    expect(left).toBe(width);
+  });
+
+  test('only the lane without anyone is "Nobody yet"', () => {
+    const flags = (...lines) => draw(...lines).lanes.map((one) => one.isNobody);
+    expect(flags('A', 'B|x', 'C|y')).toEqual([false, false, true]);
+  });
+
+  test('text is in the middle of its box', () => {
+    const { boxes, texts } = look();
+    expect(boxes.map(({ lines }) => lines[0])).toEqual([
+      'Start',
+      '1. Take the order',
+      expect.stringContaining('2. Is it'),
+      '3. Send it',
+      'End',
+    ]);
+    expect(boxes[2].lines.length).toBeGreaterThan(2);
+    for (const box of boxes) {
+      const ys = box.lines.map((text) => {
+        const found = texts.find(
+          (one) =>
+            one.text === text && one.y > box.y && one.y < box.y + box.height,
+        );
+        expect(found).toMatchObject({
+          x: box.x + box.width / 2,
+          align: 'middle',
+          isBold: ['start', 'end'].includes(box.kind),
+        });
+        return found.y;
+      });
+      // A line is 14 above where it stands and 5 below.
+      const [above, below] = [
+        ys[0] - 14 - box.y,
+        box.y + box.height - ys.at(-1) - 5,
+      ];
+      expect(above).toBeCloseTo(below);
+      expect(above).toBeGreaterThan(0);
+      ys.slice(1).forEach((y, index) => expect(y - ys[index]).toBe(19));
+    }
+  });
+
+  test('"Start" and "End" are round, a step is not, and a question is pointed', () => {
+    const { boxes, shapes } = look();
+    const drawn = shapes.filter(({ fill }) => fill === 'panel');
+    expect(drawn.every(({ line }) => line === 'line')).toBe(true);
+    expect(drawn.map(({ radius }) => radius)).toEqual([
+      15,
+      8,
+      undefined,
+      8,
+      15,
+    ]);
+    expect(boxes.map((box) => box.width)).toEqual([72, 192, 192, 192, 72]);
+    const { x, y, height: tall } = boxes[2];
+    const [middle, right, bottom] = [y + tall / 2, x + 192, y + tall];
+    expect(drawn[2].points).toEqual([
+      [x, middle],
+      [x + 16, y],
+      [right - 16, y],
+      [right, middle],
+      [right - 16, bottom],
+      [x + 16, bottom],
+    ]);
+  });
+
+  test('an arrow has its head on the box it goes to', () => {
+    const { arrows, shapes } = look();
+    const lines = shapes.filter(({ type }) => type === 'line');
+    const heads = shapes.filter(({ fill }) => fill === 'ink');
+    expect(lines).toHaveLength(arrows.length);
+    expect(heads).toHaveLength(arrows.length);
+    arrows.forEach(({ points }, index) => {
+      const [x, y] = points.at(-1);
+      const { type, points: corners } = heads[index];
+      expect(type).toBe('shape');
+      const [tip, left, right] = corners;
+      expect(tip).toEqual([x, y]);
+      expect(left[0]).toBeLessThan(x);
+      expect(right[0] - x).toBeCloseTo(x - left[0]);
+      // Not as wide as the space between two lines.
+      expect(right[0] - left[0]).toBeLessThan(12);
+      expect(right[1]).toBe(left[1]);
+      // The line stops inside the head, so its end does not stick out.
+      const end = lines[index].points.at(-1);
+      expect(lines[index].points.slice(0, -1)).toEqual(points.slice(0, -1));
+      expect(end[0]).toBe(x);
+      expect(end[1]).toBeLessThan(y);
+      expect(end[1]).toBeGreaterThan(left[1]);
+    });
+  });
+
+  test('only a question has answers, in bold', () => {
+    const { arrows, texts } = look();
+    const words = arrows.map(({ label }) => (label ? label.text : ''));
+    expect(words).toEqual(['', '', 'Yes', 'No', '']);
+    const drawn = texts.filter(({ text }) => ['Yes', 'No'].includes(text));
+    expect(drawn).toMatchObject([
+      { text: 'Yes', isBold: true, align: 'start' },
+      { text: 'No', isBold: true, align: 'end' },
+    ]);
+    expect(texts.every(({ text }) => text)).toBe(true);
+  });
+});
+
+describe('Which way an arrow goes', () => {
+  // "start": to the right of the question. "end": to the left.
+  test.each([
+    ['a lane to the right', 'start', ['A|x', 'B?|y|next|4', 'C|y', 'D|z']],
+    ['a lane to the left', 'end', ['A|x', 'B?|y|next|4', 'C|y', 'D|x']],
+    [
+      'further down its own lane',
+      'start',
+      ['A|x', 'B?|y|next|4', 'C|x', 'D|y'],
+    ],
+    ['back up its own lane', 'end', ['A|y', 'B?|y|next|1', 'C|z']],
+    ['back up to the right', 'start', ['A|y', 'B|z', 'C?|y|next|2', 'D|y']],
+    ['"End" to the right', 'start', ['A?|x|next|end', 'B|y']],
+    ['"End" to the left', 'end', ['A|x', 'B?|y|next|end', 'C|x']],
+    ['"End" in its own lane', 'start', ['A|x', 'B?|y|next|end', 'C|y']],
+  ])('to %s: %s', (_, align, lines) => {
+    const { arrows } = draw(...lines);
+    const { label, points } = arrows.find(({ answer }) => answer === 'No');
+    expect(label).toMatchObject({ text: 'No', align });
+    expect(points[1][0] > points[0][0]).toBe(align === 'start');
+  });
+});
+
+describe('No more space than the lines need', () => {
+  const gaps = ({ boxes }) =>
+    boxes
+      .slice(1)
+      .map(({ y }, index) => y - boxes[index].y - boxes[index].height);
+  const lineOf = ({ arrows }, from, to) =>
+    arrows
+      .find((arrow) => arrow.from === from && arrow.to === to)
+      .points.at(-3)[0];
+
+  test('between two steps', () => {
+    // An arrow that turns needs a line of its own under the step it leaves.
+    expect(gaps(draw('A|x', 'B?|x|next|1', 'C|x'))).toEqual([44, 44, 44, 44]);
+    expect(gaps(draw('A|x', 'B|x|4', 'C|x', 'D|x'))).toEqual([
+      44, 44, 56, 44, 44,
+    ]);
+  });
+
+  test('under the last one', () => {
+    const under = (...lines) => {
+      const { height, boxes } = draw(...lines);
+      return height - boxes.at(-1).y - boxes.at(-1).height;
+    };
+    expect(under('A|x', 'B|x')).toBe(16);
+    expect(under('A|x', 'B|x|1', 'C|x|-')).toBe(16);
+    expect(under('A|x', 'B|x|1')).toBe(40);
+  });
+
+  test.each([
+    [328, 'a plain list', ['A|x', 'B|x']],
+    [328, 'a loop', ['A|x', 'B?|x|next|1', 'C|x']],
+    [
+      328,
+      'a short loop above a long one',
+      ['A|x', 'B?|x|next|1', 'C|x', 'D|x', 'E?|x|next|3', 'F|x'],
+    ],
+    [
+      328,
+      'a long loop above a short one',
+      ['A|x', 'B|x', 'C?|x|next|1', 'D|x', 'E?|x|next|4', 'F|x'],
+    ],
+    [340, 'a loop in a loop', ['A|x', 'B|x', 'C?|x|1|2']],
+    [588, 'two lanes', ['A|x', 'B|y']],
+  ])('%i wide: %s', (width, _, lines) => {
+    expect(draw(...lines).width).toBe(width);
+  });
+
+  test('two arrows to the same place share a line', () => {
+    const drawing = draw('A|x', 'B?|x|next|1', 'C|x|1');
+    expect(lineOf(drawing, 1, 0)).toBe(lineOf(drawing, 2, 0));
+    expect(drawing.width).toBe(328);
+  });
+
+  test('the shorter of two lines is the one next to the steps', () => {
+    const back = draw('A|x', 'B|x', 'C?|x|1|2');
+    expect(lineOf(back, 2, 1)).toBeGreaterThan(lineOf(back, 2, 0));
+    const ahead = draw('A?|x|4|3', 'B|x', 'C|x', 'D|x');
+    expect(lineOf(ahead, 0, 2)).toBeLessThan(lineOf(ahead, 0, 3));
+    const first = draw('A?|x|3|4', 'B|x', 'C|x', 'D|x');
+    expect(lineOf(first, 0, 2)).toBeLessThan(lineOf(first, 0, 3));
+  });
+});
+
 // The same maps each time.
 function makeRandom(seed) {
   let state = seed;

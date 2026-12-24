@@ -1,6 +1,7 @@
 // The words for where a step goes, and how they are read. Rules R3, R6 and R12 in
 // specs/process-map.md.
 
+import { cutText } from '../../lib/cutText.js';
 import { END, NEXT, placeOf } from './flow.js';
 
 export const NEXT_WORDS = 'The next step';
@@ -8,7 +9,7 @@ export const END_WORDS = 'The end';
 export const NOT_CHOSEN = '(not chosen yet)';
 
 const plain = (text) => text.trim().toLowerCase().replace(/\s+/g, ' ');
-const shorten = (text) => (text.length > 60 ? `${text.slice(0, 60)}...` : text);
+const shorten = (text) => (text.length > 60 ? `${cutText(text, 60)}...` : text);
 
 // Where a step goes, in words for a file: a step by its number. Empty when
 // nothing is chosen. before: what goes in front of a number.

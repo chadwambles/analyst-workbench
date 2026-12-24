@@ -470,3 +470,80 @@ test('AC-80: the samples are saved work, and show everything', () => {
   const sizes = sample.maps.map(({ people }) => people.length);
   expect(Math.max(...sizes)).toBeGreaterThanOrEqual(10);
 });
+
+describe('What is easy to get wrong', () => {
+  test('spaces around a title or a name do not count', () => {
+    const title = (text) => renameMap(createMap('m1', NOW), text).title;
+    expect(title(` ${'x'.repeat(80)}`)).toBe('x'.repeat(80));
+    expect(title(`${'x'.repeat(79)} y`)).toBe('x'.repeat(79));
+    const { notPlaced } = placePeople(mapOf([person('  Lead  ')]));
+    expect(notPlaced[0].label).toBe('Lead');
+  });
+
+  test('a new map and a new person are empty', () => {
+    expect(createMap('m1', NOW)).toEqual({
+      id: 'm1',
+      title: 'Untitled map',
+      nobodyReason: '',
+      people: [],
+      updatedAt: NOW,
+    });
+    const { id, ...parts } = newPerson('new');
+    expect(id).toBe('new');
+    expect(new Set(Object.values(parts))).toEqual(new Set(['']));
+  });
+
+  test('a name of exactly 40 characters is not cut in the button', () => {
+    const name = 'x'.repeat(40);
+    const step = nextStep(mapOf([team, person(name, 'high', 'high')]));
+    expect(step.action).toBe(`Go to ${name}`);
+  });
+
+  test('a missing influence is listed, next to a missing interest', () => {
+    expect(listProblems(mapOf([team, person('A')])).people).toEqual([
+      [],
+      ['No influence', 'No interest'],
+    ]);
+  });
+
+  test('one tested belief has its own words', () => {
+    const map = mapOf([team, { ...lead, result: 'held', found: 'x' }]);
+    const words = countLabels(map).map((one) => `${one.count} ${one.words}`);
+    expect(words).toEqual(['2 people', '1 belief', '1 tested', '0 gaps']);
+  });
+
+  test('R3. a cleared result does not replace a newer one', () => {
+    const newer = mapOf([{ ...lead, result: 'held' }]);
+    const cleared = { id: lead.id, result: 'wrong', found: 'They said no' };
+    expect(canRestoreResult(newer, cleared)).toBe(false);
+    expect(restoreResult(newer, cleared)).toBe(newer);
+  });
+});
+
+describe('What is open after a delete or an undo', () => {
+  const [a, b, c] = ['a', 'b', 'c'].map((id) => createMap(id, NOW));
+  const data = { maps: [a, b, c], selectedId: 'c' };
+
+  test('the one above, when the last one is deleted', () => {
+    expect(deleteMap(data, 'c')).toEqual({ maps: [a, b], selectedId: 'b' });
+  });
+
+  test('undoing an import opens what was open before, or else the first', () => {
+    const undo = (selectedId, ids) =>
+      undoImport(data, { ...data, selectedId }, ids);
+    // Another map was opened after the import.
+    expect(undo('a', ['b'])).toEqual({ maps: [a, c], selectedId: 'c' });
+    expect(undo('b', ['c']).selectedId).toBe('b');
+    expect(undo('gone', ['c']).selectedId).toBe('a');
+    expect(undo(null, ['a', 'b', 'c'])).toEqual(EMPTY);
+  });
+});
+
+test('R9. damaged work is not opened', () => {
+  const saved = (maps, selectedId = null) => isSavedWork({ maps, selectedId });
+  expect(saved([mapOf([lead])])).toBe(true);
+  expect(saved([null])).toBe(false);
+  expect(saved([mapOf([null])])).toBe(false);
+  expect(saved([mapOf([lead])], 5)).toBe(false);
+  expect(isSavedWork({ maps: [mapOf([lead])] })).toBe(false);
+});

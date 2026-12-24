@@ -1,6 +1,7 @@
 // The rules from specs/user-story-writer.md. Nothing here changes the story it
 // is given. Functions that edit return a new story.
 
+import { cutText } from '../../lib/cutText.js';
 import { KINDS } from './kinds.js';
 import { toMarkdownText } from '../../lib/export.js';
 
@@ -122,7 +123,7 @@ export function nextStep(story) {
   };
 }
 
-const cutTitle = (text) => text.trim().slice(0, TITLE_LIMIT).trim();
+const cutTitle = (text) => cutText(text.trim(), TITLE_LIMIT).trim();
 
 function titleFrom(what) {
   const words = what.trim().split(/\s+/).slice(0, TITLE_WORDS);

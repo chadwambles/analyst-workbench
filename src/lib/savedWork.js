@@ -98,6 +98,8 @@ export function createSavedWork(toolId, { empty, isValid, isSame }) {
     // what is left.
     start() {
       const stopListening = onOtherTabSave(toolId, handleOtherTab);
+      // Another tab may have saved between the first look and now.
+      handleOtherTab();
       window.addEventListener('pagehide', saveIfNeeded);
       document.addEventListener('visibilitychange', saveWhenHidden);
       return () => {

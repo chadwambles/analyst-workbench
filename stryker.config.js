@@ -21,6 +21,8 @@ export default {
   jsonReporter: {
     fileName: `reports/mutation/${tool === '*' ? 'all' : tool}.json`,
   },
+  // Browser tests may be writing in these.
+  ignorePatterns: ['test-results', 'playwright-report', 'dist*', 'reports'],
   tempDirName: '.stryker-tmp',
   thresholds: { high: 90, low: 80, break: null },
 };

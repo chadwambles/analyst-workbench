@@ -489,3 +489,103 @@ test('AC-81: the samples are saved work, and show every status', () => {
   const sizes = sample.rankings.map(({ options }) => options.length);
   expect(Math.max(...sizes)).toBeGreaterThanOrEqual(10);
 });
+
+describe('What is easy to get wrong', () => {
+  const A = option('A', RICE);
+  const B = option('B', RICE);
+
+  test('groups count only for MoSCoW', () => {
+    const must = { ...RICE, group: 'must', work: '1' };
+    const out = { ...RICE, group: 'wont' };
+    for (const parts of [must, out]) {
+      const ranking = rankingOf('rice', [
+        option('A', parts),
+        option('B', parts),
+      ]);
+      expect(rankingStatus(ranking)).toBe('Ready');
+      expect(counts(ranking)).toEqual({ options: 2, scored: 2, gaps: 0 });
+    }
+    const empty = rankingOf('rice', [option('A', { group: 'wont' }), B]);
+    expect(rankingStatus(empty)).toBe('Score every option');
+  });
+
+  test('the words fit any other number', () => {
+    const words = (ranking) => countLabels(ranking).map((one) => one.words);
+    expect(words(rankingOf('rice', []))).toEqual(['options', 'scored', 'gaps']);
+    expect(words(rankingOf('rice', [A, B], { reachUnit: '' }))).toEqual([
+      'options',
+      'scored',
+      'gap',
+    ]);
+  });
+
+  test('a name of exactly 40 characters is not cut in the button', () => {
+    const name = 'x'.repeat(40);
+    const step = nextStep(rankingOf('rice', [A, option(name, { why: '' })]));
+    expect(step.action).toBe(`Go to ${name}`);
+  });
+
+  test('spaces around a title do not count', () => {
+    const title = (text) => renameRanking(createRanking('r1', NOW), text).title;
+    expect(title(` ${'x'.repeat(80)}`)).toBe('x'.repeat(80));
+    expect(title(`${'x'.repeat(79)} y`)).toBe('x'.repeat(79));
+  });
+
+  test('a new ranking is RICE and empty, and so is a new option', () => {
+    expect(createRanking('r1', NOW)).toEqual({
+      id: 'r1',
+      title: 'Untitled ranking',
+      method: 'rice',
+      reachUnit: '',
+      mustReason: '',
+      options: [],
+      updatedAt: NOW,
+    });
+    const { id, ...parts } = newOption('new');
+    expect(id).toBe('new');
+    expect(new Set(Object.values(parts))).toEqual(new Set(['']));
+  });
+
+  test('a change to one option leaves the others', () => {
+    const ranking = rankingOf('rice', [A, B]);
+    const after = updateOption(ranking, 'o-B', 'reach', '7');
+    expect(after.options).toEqual([A, { ...B, reach: '7' }]);
+  });
+});
+
+describe('What is open after a delete or an undo', () => {
+  const make = (id) => createRanking(id, NOW);
+  const data = { rankings: ['a', 'b', 'c'].map(make), selectedId: 'a' };
+
+  test('the one above, when the last one is deleted', () => {
+    expect(deleteRanking(data, 'c').selectedId).toBe('b');
+    expect(deleteRanking(data, 'x')).toBe(data);
+  });
+
+  test('a ranking that is there does not come back twice', () => {
+    expect(restoreRanking(data, data, 'b')).toBe(data);
+  });
+
+  test('undoing an import leaves another ranking open', () => {
+    const other = { ...data, selectedId: 'c' };
+    expect(undoImport(data, other, ['b'])).toEqual({
+      rankings: [data.rankings[0], data.rankings[2]],
+      selectedId: 'a',
+    });
+    // The one that was open before is gone, or there was none.
+    const before = { ...data, selectedId: 'x' };
+    expect(undoImport(data, before, ['a']).selectedId).toBe('b');
+    expect(undoImport(data, EMPTY, ['a', 'b', 'c'])).toEqual(EMPTY);
+  });
+});
+
+test('R13. damaged work is not opened', () => {
+  const ranking = rankingOf('rice', [option('A', RICE)]);
+  const saved = (rankings, selectedId = null) =>
+    isSavedWork({ rankings, selectedId });
+  expect(saved([ranking])).toBe(true);
+  expect(saved([null])).toBe(false);
+  expect(saved([{ ...ranking, options: [null] }])).toBe(false);
+  expect(saved([ranking], 5)).toBe(false);
+  expect(isSavedWork({ rankings: [ranking] })).toBe(false);
+});

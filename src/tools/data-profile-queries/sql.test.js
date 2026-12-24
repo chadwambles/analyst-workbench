@@ -378,3 +378,131 @@ test('SQL Server and MySQL get text in their own form', () => {
   expect(sql('sqlserver', '"a\\\nb"')).toContain("(N'a\\' + N'\nb')");
   expect(sql('mysql', "it's \\ x")).toContain("('it''s \\\\ x')");
 });
+
+describe('What each database gets, and PostgreSQL can not show', () => {
+  const profile = (database, type) =>
+    profileQuery(tableOf('a', [column('b', type)], database));
+  const checks = (database, type, parts) =>
+    checksQuery(tableOf('a', [column('b', type, parts)], database));
+
+  test('SQL Server compares numbers stored as codes in full', () => {
+    const text = 'CONVERT(nvarchar(max), checked.b, 126)';
+    const exact = `CASE WHEN ${text} LIKE '%.%e[+-]0[01]_' THEN FORMAT(TRY_CAST(TRY_CAST(${text} AS float) AS decimal(38, 6)), '0.######', 'en-US') ELSE ${text} END`;
+    expect(checks('sqlserver', 'text', { allowed: '7' })).toContain(
+      `${exact} NOT IN (N'7')`,
+    );
+    expect(checks('sqlserver', 'text', { foundIn: 'c.d' })).toContain(
+      `= ${exact} COLLATE DATABASE_DEFAULT)`,
+    );
+  });
+
+  test('MySQL keeps the rules for letters, except between two columns', () => {
+    expect(checks('mysql', 'text', { allowed: 'x' })).toContain(
+      "CONCAT(checked.b) NOT IN ('x')",
+    );
+    const found = checks('mysql', 'text', { foundIn: 'c.d' });
+    expect(found).toContain('CAST(other.d AS char) = CAST(checked.b AS char)');
+    expect(found).toContain("TRIM(CAST(checked.b AS char)) <> ''");
+  });
+
+  test.each([
+    ['sqlserver', 'number', "FORMAT(MIN(checked.b), 'G', 'en-US') AS lowest"],
+    [
+      'sqlserver',
+      'date',
+      'CONVERT(nvarchar(max), MIN(checked.b), 121) AS lowest',
+    ],
+    ['mysql', 'number', 'CAST(MIN(checked.b) AS char) AS lowest'],
+    ['mysql', 'date', 'CAST(MIN(checked.b) AS char) AS lowest'],
+    ['postgresql', 'date', 'CAST(MIN(checked.b) AS text) AS lowest'],
+  ])('on %s, the lowest %s is written as text', (database, type, sql) => {
+    expect(profile(database, type)).toContain(sql);
+  });
+
+  test.each([
+    ['postgresql', 'CURRENT_DATE'],
+    ['sqlserver', 'CAST(GETDATE() AS date)'],
+    ['mysql', 'CURRENT_DATE'],
+  ])('"today" on %s is its own', (database, today) => {
+    expect(checks(database, 'date', { allowed: 'up to today' })).toContain(
+      `CAST(checked.b AS date) > ${today}`,
+    );
+  });
+
+  test('a list of numbers has no quotes, and one limit stands alone', () => {
+    const wrong = (allowed) =>
+      checks('sqlserver', 'number', { allowed }).split('AND ').at(-1);
+    expect(wrong('0, 100')).toMatch(/^checked\.b NOT IN \(0, 100\)\n/);
+    expect(wrong('from 0')).toMatch(/^checked\.b < 0\n/);
+    expect(wrong('up to 9')).toMatch(/^checked\.b > 9\n/);
+    expect(wrong('0 to 9')).toMatch(/^\(checked\.b < 0 OR checked\.b > 9\)\n/);
+  });
+
+  test('SQL Server gets a quote in a value twice', () => {
+    expect(checks('sqlserver', 'text', { allowed: "it's" })).toContain(
+      "(N'it''s')",
+    );
+  });
+
+  test.each([
+    ['postgresql', 'ORDER', '"order"'],
+    ['postgresql', '"ORDER"', '"ORDER"'],
+    ['postgresql', 'Unit Price', '"Unit Price"'],
+    ['mysql', 'ORDER', '`ORDER`'],
+    ['sqlserver', 'ORDER', '[ORDER]'],
+  ])('R3. on %s, %s is written as %s', (database, name, written) => {
+    const sql = profileQuery(tableOf('a', [column(name, 'number')], database));
+    expect(sql).toContain(`MIN(checked.${written})`);
+  });
+});
+
+describe('R8. The lines above a query', () => {
+  const key = column('id', 'number', { needed: 'key' });
+  const comments = (sql) =>
+    sql.split('\n').filter((line) => line.startsWith('--'));
+
+  test('a table that is Ready has three, and nothing is missing', () => {
+    const table = {
+      ...tableOf('orders', [key], 'mysql'),
+      title: '  My \n\n orders  ',
+    };
+    const start = ['-- My orders', '-- For MySQL. It only reads.'];
+    expect(comments(profileQuery(table))).toEqual([
+      ...start,
+      '-- What is in the table. One row for each column.',
+    ]);
+    expect(comments(checksQuery(table))).toEqual([
+      ...start,
+      '-- What is wrong. One row for each check. A check passes when wrong_rows is 0.',
+    ]);
+    const [, unique] = listChecks(table);
+    expect(comments(rowsQuery(table, unique))).toEqual([
+      ...start,
+      '-- The rows that break this check: id is unique',
+    ]);
+  });
+
+  test('a column that can not be used is left out of what is in the table', async () => {
+    const table = tableOf('keys', [key, column('', 'text')]);
+    const sql = profileQuery(table);
+    expect(await run(sql)).toHaveLength(1);
+    expect(comments(sql).slice(3)).toEqual([
+      '-- Not ready yet. Column 2 has no name yet.',
+      '-- Left out: Column 2',
+    ]);
+  });
+});
+
+test('R8. column_name is empty for the first check, and names every Key column', async () => {
+  const table = tableOf(
+    'keys',
+    ['id', 'line'].map((name) => column(name, 'number', { needed: 'key' })),
+  );
+  const rows = await run(checksQuery(table));
+  expect(rows.map((row) => row.column_name)).toEqual([
+    '',
+    'id, line',
+    'id',
+    'line',
+  ]);
+});

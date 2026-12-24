@@ -1,5 +1,11 @@
 import { describe, expect, test } from 'vitest';
-import { choiceList, readChoice, readMethod, readNumber } from './values.js';
+import {
+  choiceList,
+  readChoice,
+  readMethod,
+  readNumber,
+  readScore,
+} from './values.js';
 
 describe('R4. Numbers that are typed', () => {
   test.each([
@@ -105,5 +111,46 @@ describe('R15. Scores from their words', () => {
     expect(choiceList('group')).toBe(
       "It can be Must, Should, Could or Won't this time.",
     );
+  });
+});
+
+describe('Close to what can be read', () => {
+  const COMMAS = 'Type numbers without commas, such as 1000 or 1.5.';
+  test.each([
+    ['100,000', COMMAS],
+    ['1.000,5', COMMAS],
+    ['1 000,5', COMMAS],
+    ['1,000 000', COMMAS],
+    [',5', COMMAS],
+    ['-1,5', COMMAS],
+    ['+1,5', COMMAS],
+    [',', '"," is not a number.'],
+    ['about 1,000', '"about 1,000" is not a number.'],
+    ['x1,000', '"x1,000" is not a number.'],
+    ['1,000 people', '"1,000 people" is not a number.'],
+    ['1,000x', '"1,000x" is not a number.'],
+  ])('reach %s says what is wrong', (text, problem) => {
+    expect(readNumber('reach', text)).toEqual({ problem });
+  });
+
+  test.each([
+    ['impact', '2   High', '2'],
+    ['impact', '.25', '0.25'],
+    ['impact', ',25', '0.25'],
+    ['impact', '2x', null],
+    ['impact', 'x2', null],
+    ['impact', '+2', null],
+    ['impact', '2e0', null],
+    ['confidence', '80  %', '80'],
+  ])('%s "%s" is %s', (part, text, value) => {
+    expect(readChoice(part, text)).toBe(value);
+  });
+
+  test('a long text is cut in the message, and spaces are left out', () => {
+    const start = (text) => readScore('impact', text).problem.split(' is ')[0];
+    expect(start(' Huge ')).toBe('"Huge"');
+    expect(start('x'.repeat(60))).toBe(`"${'x'.repeat(60)}"`);
+    expect(start('x'.repeat(61))).toBe(`"${'x'.repeat(60)}..."`);
+    expect(readScore('reach', ' 5 ')).toEqual({ value: '5' });
   });
 });

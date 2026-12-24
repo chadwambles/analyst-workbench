@@ -147,6 +147,41 @@ describe('CSV', () => {
     expect(problems(read)).toEqual([words, undefined]);
   });
 
+  test('spaces around a title and a kind do not count', () => {
+    const read = setsFromCsv(
+      'test set,kind,set up\n Mine , positive ,a\nTwo, maybe ,a\nThree,  ,a\nFour,  ,  \n',
+    );
+    expect(read.found).toMatchObject([
+      { title: 'Mine', detail: '1 case, 1 not finished.' },
+      {
+        problem:
+          'Row 3 has the kind "maybe". It can be "positive", "negative" or "boundary".',
+      },
+      { problem: 'Row 4 has no kind.' },
+      { title: 'Four', detail: '0 cases.' },
+    ]);
+  });
+
+  test('says whether a set is ready', () => {
+    const rows = ['positive', 'negative', 'boundary'].map(
+      (kind) => `A,r,${kind},a,b,c\n`,
+    );
+    const { found } = setsFromCsv(
+      `test set,rule,kind,set up,steps,expected result\n${rows.join('')}B,r,positive,a,b,c\n`,
+    );
+    expect(found).toMatchObject([
+      { detail: '3 cases.', status: 'Ready', ready: true },
+      { detail: '1 case.', status: 'No negative case yet', ready: false },
+    ]);
+  });
+
+  test('without any column it needs, it names them all', () => {
+    expect(setsFromCsv('rule,steps\nr,b\n')).toEqual({
+      problem:
+        'The file has no "test set" or "kind" column. Nothing was added.',
+    });
+  });
+
   test('a title of its own stays, and "Untitled test set" follows the rule', () => {
     const read = setsFromCsv(
       'test set,rule,kind\nUntitled test set,The rule,\nMine,The rule,\n',
@@ -238,6 +273,46 @@ describe('Pasted text', () => {
     ]);
   });
 
+  test.each([
+    ['x'.repeat(60), 'x'.repeat(60)],
+    ['x'.repeat(61), `${'x'.repeat(60)}...`],
+  ])('names the first 60 characters of a long text: %s', (words, named) => {
+    expect(problems(setsFromText(`## A\n${RULE}\n- ${words}`))).toEqual([
+      `This is not a case in the right form: "${named}"`,
+    ]);
+  });
+
+  test('a label after the last part is not left out without saying so', () => {
+    const read = setsFromText(
+      `## A\n${RULE}\n- Positive. Set up: a. Steps: b. Expected: c. Steps: d.`,
+    );
+    expect(problems(read)[0]).toContain('not a case in the right form');
+  });
+
+  test('a backslash before a period, and two spaces between parts', () => {
+    const path = 'Open C:\\.git first';
+    const set = importedSet({
+      title: 'A',
+      rule: 'A rule',
+      cases: [one('positive', path, path, path, path)],
+    });
+    expect(values(setsFromText(toMarkdown(set)))).toEqual([set]);
+    const read = setsFromText(
+      `## A\n${RULE}\n- Positive. Set up: a.  Steps: b.  Expected: c.`,
+    );
+    expect(values(read)[0].cases).toEqual([one('positive', 'a', 'b', '', 'c')]);
+  });
+
+  test('a set without a title or a rule is called what the tool calls it', () => {
+    expect(setsFromText('## Untitled test set').found).toEqual([
+      {
+        title: 'Untitled test set',
+        problem:
+          'It needs a line like "Rule: Members can borrow 1 to 5 books".',
+      },
+    ]);
+  });
+
   test('test data that cannot be told apart is not put in the steps', () => {
     const read = setsFromText(
       `## A\n${RULE}\n- Positive. Set up: a. Steps: b (test data: 5). Expected: c.`,
@@ -273,4 +348,12 @@ test('AC-42: the example in SKILL.md is one ready test set', () => {
   expect(problems(read)).toEqual([undefined]);
   // It is written the way "Copy as Markdown" writes it.
   expect(skill.replaceAll('\r\n', '\n')).toContain(toMarkdown(values(read)[0]));
+});
+
+test('rows with a space after the title are one item', () => {
+  const { found } = setsFromCsv(
+    'test set,rule,kind,test case,steps\nA,r,Positive,b,c\nA ,r ,Negative,d,e',
+  );
+  expect(found).toHaveLength(1);
+  expect(found[0].problem).toBeUndefined();
 });

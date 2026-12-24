@@ -193,3 +193,49 @@ describe('R6. "Found in"', () => {
     expect(found('a.id', 'mysql', 'other').problem).toContain('type Other');
   });
 });
+
+test('R3. spaces after a quote do not matter', () => {
+  expect(readName('"a"  . "b"  ', 2).parts).toEqual([
+    { name: 'a', quoted: true },
+    { name: 'b', quoted: true },
+  ]);
+});
+
+describe('R5. Limits, at their edges', () => {
+  test.each([
+    [
+      'date',
+      '2026-01-31 to 2026-01-31',
+      { low: '2026-01-31', high: '2026-01-31' },
+    ],
+    [
+      'date',
+      '2020-01-01 to 2026-01-01',
+      { low: '2020-01-01', high: '2026-01-01' },
+    ],
+    ['date', 'today to 2020-01-01', { low: 'today', high: '2020-01-01' }],
+    ['date', 'today to today', { low: 'today', high: 'today' }],
+    ['number', '  from 1.500  ', { low: '1.5' }],
+    ['number', '1.050 to 100.10', { low: '1.05', high: '100.1' }],
+    ['text', '0 to many', { values: ['0 to many'] }],
+  ])('for a %s, %j is read', (type, text, expected) => {
+    expect(allow(type, text)).toEqual(expected);
+  });
+});
+
+test('R5. numbers and lists typed in other ways are read the same', () => {
+  expect(allow('number', '0075, 7')).toEqual({ values: ['75', '7'] });
+  expect(allow('text', 'new , paid ')).toEqual({ values: ['new', 'paid'] });
+  expect(allow('number', '1,000 to 5000').problem).toBe(
+    'type numbers without commas inside them, such as 1000.',
+  );
+});
+
+test.each(['2026-13-01', '2026-00-10', '2026-01-32', '2026-01-00'])(
+  'R5. %s is not in the calendar',
+  (day) => {
+    expect(allow('date', `from ${day}`).problem).toBe(
+      `${day} is not a date. Write it like 2026-01-31.`,
+    );
+  },
+);

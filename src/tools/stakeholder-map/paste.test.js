@@ -69,3 +69,16 @@ test('R5. there are 200 people at most', () => {
     'That would make 201 people. The most is 200. Nothing was added.',
   );
 });
+
+test('R5. each text can be as long as its limit', () => {
+  const name = 'x'.repeat(120);
+  const belief = 'y'.repeat(240);
+  expect(add(`${name}\t\t\t${belief}`).map.people[1]).toEqual(
+    newPerson('new-1', { name, belief }),
+  );
+});
+
+test('R5. the words for no name mean that only in a name', () => {
+  const [, person] = add(' (No name yet) \t\t\t(no name yet)').map.people;
+  expect(person).toMatchObject({ name: '', belief: '(no name yet)' });
+});

@@ -8,6 +8,9 @@ import styles from './FindTool.module.css';
 // over the page, and go away when the visitor goes elsewhere.
 export default function FindTool({ tools, floating = false }) {
   const [typed, setTyped] = useState('');
+  // The line that is read out is there only while the search is in use, and
+  // before there is anything to say.
+  const [isUsed, setIsUsed] = useState(false);
   const boxRef = useRef(null);
   const fieldRef = useRef(null);
   const navigate = useNavigate();
@@ -53,6 +56,10 @@ export default function FindTool({ tools, floating = false }) {
       ref={boxRef}
       className={floating ? `${styles.find} ${styles.floating}` : styles.find}
       onKeyDown={pressKey}
+      onFocus={() => setIsUsed(true)}
+      onBlur={({ currentTarget, relatedTarget }) =>
+        setIsUsed(currentTarget.contains(relatedTarget))
+      }
     >
       <form onSubmit={openFirst}>
         <input
@@ -89,15 +96,17 @@ export default function FindTool({ tools, floating = false }) {
             ))}
           </ul>
         )}
-        <p
-          role="status"
-          className={matches.length > 0 ? styles.unseen : styles.none}
-        >
-          {isOpen &&
-            (matches.length > 0
-              ? found
-              : 'No tool matches. Try another word, such as story.')}
-        </p>
+        {(isUsed || isOpen) && (
+          <p
+            role="status"
+            className={matches.length > 0 ? styles.unseen : styles.none}
+          >
+            {isOpen &&
+              (matches.length > 0
+                ? found
+                : 'No tool matches. Try another word, such as story.')}
+          </p>
+        )}
       </div>
     </search>
   );

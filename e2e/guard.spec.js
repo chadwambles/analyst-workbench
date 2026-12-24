@@ -99,6 +99,41 @@ for (const { id, name } of tools.filter(({ available }) => available)) {
   });
 }
 
+for (const { id, name } of tools.filter(({ available }) => available)) {
+  test(`${name}: a double click deletes one thing, and Undo brings it back`, async ({
+    page,
+  }) => {
+    await page.goto(`/tools/${id}/sample`);
+    // On a phone the list is out of sight while the editor shows.
+    const items = page
+      .getByRole('main')
+      .getByRole('list', { includeHidden: true })
+      .first();
+    const all = items.getByRole('button', { includeHidden: true });
+    await expect(all.first()).toBeVisible();
+    const before = await all.allTextContents();
+    await all.nth(1).click();
+    const editor = page.getByRole('region', { name: 'Editor' });
+    await editor
+      .getByRole('button', { name: /^Delete [a-z ]+$/ })
+      .last()
+      .dblclick();
+    await expect(all).toHaveCount(before.length - 1);
+    await page.getByRole('button', { name: 'Undo', exact: true }).click();
+    await expect(all).toHaveText(before);
+
+    // The same for a row, where the next one moves up. Not every tool has rows.
+    const rows = editor.getByRole('button', { name: /^Delete .+ 1$/ });
+    if ((await rows.count()) === 0) return;
+    const others = editor.getByRole('button', { name: /^Delete .+ \d+$/ });
+    const count = await others.count();
+    await rows.first().dblclick();
+    await expect(others).toHaveCount(count - 1);
+    await page.getByRole('button', { name: 'Undo', exact: true }).click();
+    await expect(others).toHaveCount(count);
+  });
+}
+
 test('the guard notices a page and a table that are too wide', async ({
   page,
 }) => {
