@@ -1,0 +1,68 @@
+# Analyst Workbench
+
+[![Checks](https://github.com/chadwambles/analyst-workbench/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/chadwambles/analyst-workbench/actions/workflows/checks.yml)
+
+Nine free tools for business analysts, data analysts and product owners, at **[www.analystworkbench.app](https://www.analystworkbench.app)**.
+
+Each tool does one job, such as writing a user story or mapping stakeholders. It points out what is missing, and gives you something to paste into your real work. There is no account, and your work stays on your device.
+
+![The stakeholder map with sample data: a list of maps, and a table of people with their influence, their interest and what you believe about them](docs/screenshot.png)
+
+## The nine tools
+
+Each link opens the tool with sample data in it.
+
+| Tool | What it does |
+|---|---|
+| [User story writer](https://www.analystworkbench.app/tools/user-story-writer/sample) | Stories with Given, When, Then checks. Asks what the story should refuse |
+| [Test case generator](https://www.analystworkbench.app/tools/test-case-generator/sample) | Turns checks into positive, negative and boundary test cases |
+| [Traceability matrix](https://www.analystworkbench.app/tools/traceability-matrix/sample) | Links requirements, stories and tests, and spots the gaps |
+| [Data profile queries](https://www.analystworkbench.app/tools/data-profile-queries/sample) | Turns a list of columns into quality checks written as SQL |
+| [Prioritization scorer](https://www.analystworkbench.app/tools/prioritization-scorer/sample) | Scores options with RICE, WSJF or MoSCoW, and puts them in order |
+| [Stakeholder map](https://www.analystworkbench.app/tools/stakeholder-map/sample) | A grid of influence and interest, with beliefs to test |
+| [Process map](https://www.analystworkbench.app/tools/process-map/sample) | Turns steps and who does them into a diagram |
+| [KPI cards](https://www.analystworkbench.app/tools/kpi-cards/sample) | One card for each measure: baseline, target, owner and how it is worked out |
+| [Readout builder](https://www.analystworkbench.app/tools/readout-builder/sample) | Shapes the same facts for a sponsor and for a delivery team |
+
+Every tool also has a short guide, a blank Excel template, import and export, and a skill to download for your own AI agent.
+
+## How it was built
+
+I'm Chad Wambles, and I was the product owner. The code was written with [Claude Code](https://claude.com/claude-code), one approved plan at a time.
+
+1. **A spec for each tool.** The nine specs in [`specs/`](specs) hold the rules, the wording and 714 acceptance criteria. Each criterion says whether it allows something, refuses something or covers an edge case. I approved each spec before its tool was built. Parts that came later, such as import, were added to the spec too.
+2. **A plan with a "Done when" for each step.** See [`PLAN.md`](PLAN.md).
+3. **Tests for the criteria.** The rules are plain functions with logic tests. Browser tests use the site the way a visitor does, at three screen widths, and are named after the criteria they cover.
+4. **A second look.** From the second tool on, a separate review agent read the changes to each tool before they were saved. There is also a done checklist, in [`CLAUDE.md`](CLAUDE.md).
+
+The last full run before this page was written, on 24 December 2026:
+
+| Tests | Passed | Failed | Skipped |
+|---|---|---|---|
+| Logic tests | 1,597 | 0 | 0 |
+| Browser tests | 2,667 | 0 | 81 |
+
+A test is skipped at a screen width it is not meant for. The whole suite runs again on every push. The badge at the top shows how the last run on `main` went.
+
+### Your work stays on this device
+
+The site has no server code, no database and no analytics. Work is saved in the browser. A Content-Security-Policy header in [`vercel.json`](vercel.json) makes the browser refuse scripts, images, requests and forms that go to another site, and [a test](e2e/privacy.spec.js) checks that it does.
+
+## Run it yourself
+
+You need [Node.js](https://nodejs.org) 22.22 or newer.
+
+```
+npm install
+npm run dev
+```
+
+Then open the address it shows.
+
+| Command | What it does |
+|---|---|
+| `npm run check` | Code style, logic tests and a build |
+| `npx playwright install chromium` | Gets the browser for the browser tests. Needed once |
+| `npm run e2e` | The browser tests |
+
+It is built with React and Vite, in plain JavaScript and CSS. [`DESIGN.md`](DESIGN.md) describes how it looks, and [`PRODUCT.md`](PRODUCT.md) what it is for.
