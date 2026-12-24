@@ -46,9 +46,9 @@ export default function ToolList({ tools, pages }) {
           ))}
         </ul>
       </nav>
-      <p className={styles.note}>
+      <aside className={styles.note} aria-label="How the tools work">
         Every tool works on its own. Open one, use it, export, done.
-      </p>
+      </aside>
     </Panel>
   );
 }

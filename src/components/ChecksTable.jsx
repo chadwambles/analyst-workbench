@@ -122,8 +122,9 @@ export default function ChecksTable({
                     scope="col"
                     role="columnheader"
                     className={styles.deleteColumn}
-                    aria-label="Delete"
-                  />
+                  >
+                    <span className={styles.unseen}>Delete</span>
+                  </th>
                 )}
               </tr>
             </thead>

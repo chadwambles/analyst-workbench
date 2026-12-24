@@ -190,7 +190,7 @@ test('AC-8: a new option goes at the end, ready for its name', async ({
 test('AC-9: each method shows its own scores', async ({ page }) => {
   await paste(page, A);
   const headings = () =>
-    table(page).locator('thead th:not([aria-label])').allTextContents();
+    table(page).locator('thead th:not(:last-child)').allTextContents();
   const offered = (label) =>
     pick(page, label, 1).locator('option').allTextContents();
   expect(await headings()).toEqual([
