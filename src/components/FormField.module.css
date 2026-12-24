@@ -1,0 +1,86 @@
+.field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--space-1);
+}
+
+.label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.hint {
+  color: var(--ink-3);
+  font-size: 13px;
+}
+
+.problem {
+  color: var(--warn-ink);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.text {
+  display: block;
+  padding: var(--space-1) 0;
+  background: var(--ground);
+}
+
+/* Lines the text up with the padding of the box. */
+.text textarea {
+  top: var(--space-1);
+  height: calc(100% - 2 * var(--space-1));
+}
+
+/* A real select, with an arrow to show it opens. */
+.choice {
+  position: relative;
+  background: var(--ground);
+  border-radius: var(--radius-chip);
+}
+
+.choice::after {
+  position: absolute;
+  top: calc(50% - 2px);
+  right: var(--space-3);
+  border: 4px solid transparent;
+  border-top-color: currentcolor;
+  content: '';
+  pointer-events: none;
+}
+
+.select {
+  width: 100%;
+  min-height: 36px;
+  padding: 0 28px 0 var(--space-2);
+  appearance: none;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-chip);
+  cursor: pointer;
+}
+
+.empty {
+  color: var(--ink-3);
+}
+
+.select option {
+  background: var(--panel);
+  color: var(--ink);
+}
+
+@media (max-width: 699.98px) {
+  .text {
+    padding: var(--space-2) 0;
+  }
+
+  .text textarea {
+    top: var(--space-2);
+    height: calc(100% - 2 * var(--space-2));
+  }
+
+  .select {
+    min-height: 44px;
+  }
+}

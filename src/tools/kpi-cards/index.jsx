@@ -9,15 +9,18 @@ import { newId } from '../../lib/ids.js';
 import { useEditorScreen } from '../../lib/useEditorScreen.js';
 import { useSavedWork } from '../../lib/useSavedWork.js';
 import styles from './index.module.css';
+import CardFields from './CardFields.jsx';
 import {
   addCard,
   cardStatus,
+  changePart,
   createCard,
   EMPTY,
   isSameWork,
   isSavedWork,
   renameCard,
   selectCard,
+  settleNumber,
   STATUS,
   TITLE_LIMIT,
   UNTITLED,
@@ -126,6 +129,16 @@ export default function KpiCards() {
                     />
                   </div>
                 </div>
+                <CardFields
+                  card={card}
+                  onChange={(part, value) =>
+                    editCard((item) => changePart(item, part, value))
+                  }
+                  onSettle={(part) => {
+                    if (settleNumber(card, part)[part] !== card[part])
+                      editCard((item) => settleNumber(item, part));
+                  }}
+                />
               </Fragment>
             </div>
           </Panel>

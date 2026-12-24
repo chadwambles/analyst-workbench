@@ -73,41 +73,167 @@ test('AC-4: clearing the title brings the first one back', async ({ page }) => {
   await expect(titleField(page)).toHaveValue('Untitled measure');
 });
 
-// Given a new card, then no choice is made for me: the kind, how often and which way is better all say "Choose".
-test.fixme('AC-5: to write', async () => {});
+const choice = (page, name) =>
+  page.getByRole('combobox', { name, exact: true });
+const chosen = (page, name) =>
+  choice(page, name).evaluate((select) => select.selectedOptions[0].text);
 
-// Given the kind "A share, in %", then I am asked which part and out of what, and not for a unit.
-test.fixme('AC-6: to write', async () => {});
+const KIND = 'Kind of measure';
+const EVERY = 'One number for each';
+const BETTER = 'Which way is better';
+const CHOICES = [KIND, EVERY, BETTER];
 
-// Given the kind "An average", then I am asked what is added up, what it is divided by, and the unit.
-test.fixme('AC-7: to write', async () => {});
+// A card with nothing missing, as what goes in each field.
+const SHARE = {
+  [KIND]: 'A share, in %',
+  'Which part?': 'Orders delivered on the promised day',
+  'Out of what?': 'all orders delivered',
+  'What is left out': 'Canceled orders',
+  Source: 'Delivery system',
+  [EVERY]: 'Month',
+  [BETTER]: 'Higher',
+  Baseline: '82',
+  'Baseline from': 'March 2027',
+  Target: '95',
+  'Reach it by': 'December 2027',
+  Owner: 'Delivery manager',
+  'What could get worse': 'Drivers may rush. Watch damaged parcels',
+};
 
-// Given the kind "A number" or "Another way", then I am asked for one part and the unit.
-test.fixme('AC-8: to write', async () => {});
+async function fillIn(page, parts) {
+  for (const [name, value] of Object.entries(parts)) {
+    if (CHOICES.includes(name)) {
+      await choice(page, name).selectOption(value);
+    } else await field(page, name).fill(value);
+  }
+}
 
-// Given a share with both parts typed, when I change the kind to "A number" and back, then both parts are still there.
-test.fixme('AC-9: to write', async () => {});
+// What the page has under a field: a problem, a hint, or both.
+async function linesUnder(page, name) {
+  const ids = await field(page, name).getAttribute('aria-describedby');
+  if (!ids) return [];
+  return Promise.all(
+    ids.split(' ').map((id) => page.locator(`[id="${id}"]`).textContent()),
+  );
+}
 
-// Given "One number for each" is month, then a line under the baseline and one under the target says that it is the number for one month.
-test.fixme('AC-10: to write', async () => {});
+test('AC-5: nothing is chosen for me', async ({ page }) => {
+  for (const name of CHOICES) expect(await chosen(page, name)).toBe('Choose');
+  // Once chosen, it can be changed but not emptied.
+  await choice(page, KIND).selectOption('A number');
+  await expect(choice(page, KIND).getByRole('option')).toHaveText([
+    'A number',
+    'A share, in %',
+    'An average',
+    'Another way',
+  ]);
+});
 
-// Given text with a line break, when I paste it into a field, then the line break is a space.
-test.fixme('AC-11: to write', async () => {});
+const ASKED = [
+  'Unit',
+  'What is counted or added up?',
+  'Which part?',
+  'Out of what?',
+  'What is added up?',
+  'Divided by what?',
+  'How is it worked out?',
+];
+async function expectAsked(page, names) {
+  for (const name of ASKED)
+    await expect(field(page, name), name).toHaveCount(
+      names.includes(name) ? 1 : 0,
+    );
+}
 
-// Given a source of exactly 160 characters, when I type one more, then the extra character is not accepted.
-test.fixme('AC-12: to write', async () => {});
+test('AC-6, AC-7, AC-8: each kind asks for its own parts', async ({ page }) => {
+  await expectAsked(page, []);
+  await choice(page, KIND).selectOption('A share, in %');
+  await expectAsked(page, ['Which part?', 'Out of what?']);
+  await choice(page, KIND).selectOption('An average');
+  await expectAsked(page, ['What is added up?', 'Divided by what?', 'Unit']);
+  await choice(page, KIND).selectOption('A number');
+  await expectAsked(page, ['What is counted or added up?', 'Unit']);
+  await choice(page, KIND).selectOption('Another way');
+  await expectAsked(page, ['How is it worked out?', 'Unit']);
+});
 
-// Given a baseline of "1,200", "1.234", "lots", "12 orders", 1000000001 or -1000000001, when I leave the field, then what I typed stays and a message under it says what is wrong.
-test.fixme('AC-13: to write', async () => {});
+test('AC-9: changing the kind and back keeps both parts', async ({ page }) => {
+  await fillIn(page, SHARE);
+  await choice(page, KIND).selectOption('A number');
+  await expect(field(page, 'Out of what?')).toHaveCount(0);
+  await choice(page, KIND).selectOption('A share, in %');
+  await expect(field(page, 'Which part?')).toHaveValue(SHARE['Which part?']);
+  await expect(field(page, 'Out of what?')).toHaveValue(SHARE['Out of what?']);
+});
 
-// Given a share, when I type 101 or -1 and leave the field, then a message says that a share goes from 0 to 100.
-test.fixme('AC-14: to write', async () => {});
+test('AC-10: a line says what the two numbers are for', async ({ page }) => {
+  expect(await linesUnder(page, 'Baseline')).toEqual([]);
+  await choice(page, EVERY).selectOption('Month');
+  for (const name of ['Baseline', 'Target'])
+    expect(await linesUnder(page, name)).toEqual(['The number for one month']);
+  await choice(page, EVERY).selectOption('Year');
+  expect(await linesUnder(page, 'Target')).toEqual(['The number for one year']);
+});
 
-// Given a share, when I type "82%" and leave the field, then it is 82 and no message is shown.
-test.fixme('AC-15: to write', async () => {});
+test('AC-11: a pasted line break becomes a space', async ({ page }) => {
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.evaluate(() => navigator.clipboard.writeText('Two\nlines'));
+  await field(page, 'What is left out').focus();
+  await page.keyboard.press('Control+v');
+  await expect(field(page, 'What is left out')).toHaveValue('Two lines');
+});
 
-// Given a baseline of 0, -250.5, .5, 1000000000 or -1000000000 on a card that is not a share, then no message is shown.
-test.fixme('AC-16: to write', async () => {});
+test('AC-12: a source stops at 160 characters', async ({ page }) => {
+  await field(page, 'Source').fill('x'.repeat(160));
+  await field(page, 'Source').press('End');
+  await field(page, 'Source').pressSequentially('y');
+  await expect(field(page, 'Source')).toHaveValue('x'.repeat(160));
+});
+
+async function expectNumber(page, text, problem) {
+  await field(page, 'Baseline').fill(text);
+  // Nothing is said while the visitor is still typing.
+  expect(await linesUnder(page, 'Baseline')).toEqual([]);
+  await field(page, 'Baseline from').focus();
+  await expect
+    .poll(() => linesUnder(page, 'Baseline'), text)
+    .toEqual(problem ? [problem] : []);
+}
+
+test('AC-13: a number that cannot be used stays, and says why', async ({
+  page,
+}) => {
+  await choice(page, KIND).selectOption('A number');
+  const LARGER = 'Try a larger unit, such as million dollars.';
+  for (const [text, problem] of [
+    ['1,200', 'Type numbers without commas, such as 1000 or 1.5.'],
+    ['1.234', 'Use two decimals at most.'],
+    ['lots', '"lots" is not a number.'],
+    ['12 orders', 'Type the number only. The unit has a field of its own.'],
+    ['1000000001', `Numbers can go up to 1000000000. ${LARGER}`],
+    ['-1000000001', `Numbers can go down to -1000000000. ${LARGER}`],
+  ]) {
+    await expectNumber(page, text, problem);
+    await expect(field(page, 'Baseline')).toHaveValue(text);
+  }
+});
+
+test('AC-14, AC-15: a share goes from 0 to 100, and one % is taken off', async ({
+  page,
+}) => {
+  await choice(page, KIND).selectOption('A share, in %');
+  await expectNumber(page, '101', 'A share goes from 0 to 100.');
+  await expectNumber(page, '-1', 'A share goes from 0 to 100.');
+  await expectNumber(page, '100');
+  await expectNumber(page, '82%');
+  await expect(field(page, 'Baseline')).toHaveValue('82');
+});
+
+test('AC-16: 0, a loss, and the largest numbers are fine', async ({ page }) => {
+  await choice(page, KIND).selectOption('A number');
+  for (const text of ['0', '-250.5', '.5', '1000000000', '-1000000000'])
+    await expectNumber(page, text);
+});
 
 // Given a new card, then the status is "Name the measure" and the callout goes to the title.
 test.fixme('AC-17: to write', async () => {});
