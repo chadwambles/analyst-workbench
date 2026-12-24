@@ -5,7 +5,9 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   test: {
     environment: 'node',
-    include: [`src/tools/${process.env.TOOL ?? '*'}/*.test.js`],
-    exclude: ['src/tools/random/**'],
+    include: [
+      `${process.env.FOLDER ?? `src/tools/${process.env.TOOL ?? '*'}`}/*.test.js`,
+    ],
+    exclude: ['src/tools/random/**', 'src/lib/sheet/random.test.js'],
   },
 });

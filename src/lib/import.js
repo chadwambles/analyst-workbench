@@ -204,11 +204,11 @@ export function withoutMark(cells) {
   return [first.replace(/^\s*[-*\u2022\u2013]\s+/, ''), ...others];
 }
 
-const isHeading = (line) => /^\s{0,3}#{1,6}\s/.test(line);
+export const isHeading = (line) => /^\s{0,3}#{1,6}\s/.test(line);
 const isFence = (line) => /^\s*(```|~~~)/.test(line);
 
 // AI agents put the work in a code block, with other text around it.
-function insideCodeBlocks(lines) {
+export function insideCodeBlocks(lines) {
   const inside = [];
   const outside = [];
   let open = false;

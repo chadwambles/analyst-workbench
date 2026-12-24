@@ -292,6 +292,22 @@ One tool per milestone. Same parts as the first nine: samples, guide, template, 
 | 23 | `business-case` | Business case | Put a low, likely and high number on costs and benefits, and see when it pays back | Every number needs a source. Shows which single guess changes the answer most, and always compares with doing nothing |
 | 24 | `interview-planner` | Interview planner | Turn what you need to learn into questions for a stakeholder | Flags leading questions, two questions in one, and "would you use it". Every question must link to something you need to learn |
 
+### Steps of each tool
+
+Milestones 14 to 24 are built the same way, while the product owner is away. Their specs are drafts until the product owner approves them.
+
+| Step | Done when |
+|---|---|
+| N.1 The spec, with "Decisions to confirm" | It has an Import and an Agent instructions section, each with criteria |
+| N.2 The tests, written from the spec before the code | They fail because there is no code |
+| N.3 The tool, with its guide, template, skill and samples | Every criterion passes at 1280, 900 and 390px |
+| N.4 `breaker`, then `reviewer` | What they found is fixed, or written down |
+| N.5 `npm run milestone` | It passes. The report is in `AWAY-REPORT.md` |
+
+| Milestone | N.1 | N.2 | N.3 | N.4 | N.5 |
+|---|---|---|---|---|---|
+| 14, with `src/lib/sheet` and `SheetTool`, which every tool after it uses | ✅ | ✅ | | | |
+
 ### Notes for the specs
 
 - `status-map` reuses the diagram code from the process map. Move what both need into `src/lib/`, and keep the tools apart.

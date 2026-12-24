@@ -1,0 +1,946 @@
+import { readFile } from 'node:fs/promises';
+import { isSavedWork, newRow, createItem } from '../src/lib/sheet/work.js';
+import {
+  expectPageEnd,
+  expectTabOrder,
+  GREEN,
+  headerStops,
+  readFocus,
+} from './keyboard.js';
+import { expect } from './test.js';
+
+// What every tool with fields and tables does the same way. Each tool's own file
+// names these checks with the numbers of its spec.
+//
+// sheet: the tool's, from its logic.js. t: {
+//   id, titleLabel, status: of an empty item, statuses: all of them
+//   table: the name of the table to try things in. label: of its first column
+//   heading: of that table
+//   other: { part, value, label }: another column of it, and a value for it
+//   good: { title, text }: a Ready item as Markdown, as the spec writes it
+//   csv: { name, header, item, lines }: an item, and its lines in the file
+//   skill: its name. mustSay: [text]. example: { title, detail }
+//   stops: the names that Tab reaches in the item of good, between "Download CSV"
+//     and "Duplicate". dark: those with the yellow ring
+//   heading, text: of the first screen. samples: how many
+//   csvName
+// }
+
+export const isPhone = (page) => page.viewportSize().width < 700;
+export const press = (page, name) =>
+  page.getByRole('button', { name, exact: true }).click();
+export const field = (page, name) =>
+  page.getByRole('textbox', { name, exact: true });
+export const choice = (page, name) =>
+  page.getByRole('combobox', { name, exact: true });
+export const alert = (page) => page.getByRole('alert');
+export const status = (page) =>
+  page.getByRole('status').filter({ hasNotText: 'can be added.' });
+export const undo = (page) =>
+  page.getByRole('button', { name: 'Undo', exact: true });
+export const callout = (page) =>
+  page.getByRole('region', { name: 'What is missing' });
+const importPanel = (page, items) =>
+  page.getByRole('region', { name: `Import ${items}` });
+export const canAdd = (page) =>
+  page.getByRole('list', { name: 'Can be added' }).getByRole('listitem');
+export const cannotAdd = (page) =>
+  page.getByRole('list', { name: 'Cannot be added' }).getByRole('listitem');
+export const extraWidth = (page) =>
+  page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+const AGENT_ROW = 'Like this tool? Here are the agentic instructions.';
+const agentText = (page) =>
+  page.getByRole('textbox', { name: 'Agent instructions' });
+
+export async function copied(page, name) {
+  await page.evaluate(() => navigator.clipboard.writeText(''));
+  await press(page, name);
+  await expect(status(page)).toContainText('Copied.');
+  const text = await page.evaluate(() => navigator.clipboard.readText());
+  return text.replaceAll('\r\n', '\n');
+}
+
+export async function download(page, name) {
+  const [file] = await Promise.all([
+    page.waitForEvent('download'),
+    press(page, name),
+  ]);
+  const text = await readFile(await file.path(), 'utf8');
+  return { name: file.suggestedFilename(), text, path: await file.path() };
+}
+
+async function giveFile(page, button, name, mimeType, content) {
+  const [chooser] = await Promise.all([
+    page.waitForEvent('filechooser'),
+    press(page, button),
+  ]);
+  await chooser.setFiles({ name, mimeType, buffer: Buffer.from(content) });
+}
+export const chooseCsv = (page, content) =>
+  giveFile(page, 'Choose a CSV file', 'some.csv', 'text/csv', content);
+export async function pasteText(page, text) {
+  await field(page, 'Or paste text').fill(text);
+  await press(page, 'Preview the text');
+}
+
+export function toolFor(sheet, t) {
+  const { key, item, items, untitled, column } = sheet;
+  const { row, rows, limit, parts } = {
+    ...sheet.tables[t.table],
+    row: sheet.tables[t.table].item,
+    rows: sheet.tables[t.table].items,
+  };
+  const [first] = Object.keys(parts);
+  const path = `/tools/${t.id}`;
+  const saved = `aw:${t.id}:v1`;
+  const Start = `Start your first ${item}`;
+  const Import = `Import ${items}`;
+  const several =
+    Object.keys(sheet.tables).length > 1
+      ? `Add several ${rows} at once`
+      : 'Add several at once';
+
+  const list = (page) => page.getByRole('list', { name: `Your ${items}` });
+  const entries = (page) => list(page).getByRole('button');
+  const titles = (page) =>
+    entries(page).locator('span:first-child').allTextContents();
+  const title = (page) => field(page, t.titleLabel);
+  const cell = (page, number, label = t.label) =>
+    field(page, `${label}, ${row} ${number}`);
+  const addRow = (page) =>
+    page
+      .getByRole('button', {
+        name: `Add ${/^[aeiou]/.test(row) ? 'an' : 'a'} ${row}`,
+        exact: true,
+      })
+      // The callout can have one too, above it.
+      .last();
+  const deleteRow = (page, number) => press(page, `Delete ${row} ${number}`);
+  const savedText = (page) =>
+    page.evaluate((name) => localStorage.getItem(name) ?? '', saved);
+  const expectSaved = (page, text) =>
+    expect.poll(() => savedText(page)).toContain(text);
+
+  // The saved work, without what an import makes new.
+  async function savedWork(page) {
+    await page.waitForTimeout(700); // Every change is saved in half a second.
+    const all = JSON.parse(await savedText(page))[key];
+    return all.map((one) => {
+      const names = new Map();
+      for (const table of Object.keys(sheet.tables)) {
+        one[table].forEach(({ id }, index) =>
+          names.set(id, `${table} ${index + 1}`),
+        );
+      }
+      return JSON.parse(
+        JSON.stringify({ ...one, id: '', updatedAt: '' }),
+        (_, value) => names.get(value) ?? value,
+      );
+    });
+  }
+
+  async function showList(page) {
+    if (isPhone(page) && (await title(page).isVisible())) {
+      await press(page, `Back to your ${items}`);
+    }
+    await expect(list(page)).toBeVisible();
+  }
+  async function open(page, name) {
+    await showList(page);
+    await entries(page).filter({ hasText: name }).first().click();
+    await expect(title(page)).toHaveValue(name);
+  }
+  async function rename(page, name) {
+    await title(page).fill(name);
+    await title(page).press('Enter');
+  }
+
+  // Items with these rows: [{ title, rows: [text or parts], ...fields }].
+  const make = (all) =>
+    all.map(({ title: name, rows: own = [], ...rest }, index) => ({
+      ...createItem(sheet, `i${index}`, '2027-05-20T09:00:00.000Z'),
+      title: name,
+      [t.table]: own.map((one, at) =>
+        newRow(
+          sheet,
+          t.table,
+          `i${index}-${at}`,
+          typeof one === 'string' ? { [first]: one } : one,
+        ),
+      ),
+      ...rest,
+    }));
+  // Opens the tool with this work saved, at the first item.
+  async function start(page, all) {
+    const data = { [key]: make(all), selectedId: null };
+    expect(isSavedWork(sheet, data)).toBe(true);
+    await page.goto(path);
+    await page.evaluate(
+      ([name, text]) => localStorage.setItem(name, text),
+      [saved, JSON.stringify(data)],
+    );
+    await page.reload();
+    if (all.length > 0) await open(page, all[0].title);
+  }
+
+  async function openImport(page) {
+    if ((await entries(page).count()) > 0 || (await title(page).isVisible())) {
+      await showList(page);
+    }
+    await press(page, Import);
+    await expect(importPanel(page, items)).toBeFocused();
+  }
+  // An empty tool with the good item in it, pasted.
+  async function startGood(page) {
+    await page.goto(path);
+    await openImport(page);
+    await pasteText(page, t.good.text);
+    await expect(canAdd(page)).toContainText([sheet.ready]);
+    await press(page, `Add 1 ${item}`);
+    await expect(title(page)).toHaveValue(t.good.title);
+  }
+  // Replaces everything with a backup of nothing.
+  async function empty(page) {
+    await showList(page);
+    await restore(page, JSON.stringify({ [key]: [], selectedId: null }));
+    await press(page, `Replace my ${items}`);
+    await expect(entries(page)).toHaveCount(0);
+  }
+  const restore = (page, text) =>
+    giveFile(page, 'Restore backup', 'b.json', 'application/json', text);
+  async function openAgent(page) {
+    await page.getByText(AGENT_ROW).click();
+    await expect(agentText(page)).toBeVisible();
+  }
+  const skillFile = async () =>
+    (await readFile(`src/tools/${t.id}/SKILL.md`, 'utf8')).replaceAll(
+      '\r\n',
+      '\n',
+    );
+  const THREE = `${column}\nOne\nTwo\nThree\n`;
+  const ABC = ['One', 'Two', 'Three'];
+
+  const check = {
+    async first(page) {
+      await page.goto(path);
+      await expect(
+        page.getByRole('heading', { name: t.heading }),
+      ).toBeVisible();
+      await expect(page.getByText(t.text)).toBeVisible();
+      expect(await extraWidth(page)).toBeLessThanOrEqual(0);
+      await page.getByRole('link', { name: 'Analyst Workbench' }).focus();
+      await expectTabOrder(page, [
+        ...headerStops(page),
+        Start,
+        `See it with sample ${items}`,
+        Import,
+        'Restore backup',
+        AGENT_ROW,
+      ]);
+      await expectPageEnd(page);
+      await press(page, Start);
+      await expect(title(page)).toHaveValue(untitled);
+      // On a phone focus lands on the editor, so its keyboard does not pop up.
+      await expect(
+        isPhone(page)
+          ? page.getByRole('region', { name: 'Editor' })
+          : title(page),
+      ).toBeFocused();
+      await expect(callout(page)).toBeVisible();
+      await showList(page);
+      await expect(entries(page)).toHaveText([`${untitled}${t.status}`]);
+      await expect(entries(page)).toHaveAttribute('aria-current', 'true');
+    },
+
+    async newOnTop(page) {
+      await start(page, [{ title: 'Mine' }]);
+      await showList(page);
+      await press(page, `New ${item}`);
+      await expect(title(page)).toHaveValue(untitled);
+      await showList(page);
+      expect(await titles(page)).toEqual([untitled, 'Mine']);
+    },
+
+    async deleteItem(page) {
+      const all = ['Top', 'Middle', 'Bottom'].map((name) => ({
+        title: name,
+        rows: [`${name} one`, `${name} two`],
+      }));
+      await start(page, all);
+      await open(page, 'Middle');
+      await rename(page, 'Changed');
+      const before = await savedWork(page);
+      await press(page, `Delete ${item}`);
+      await expect(status(page)).toContainText('Deleted.');
+      await expect(list(page)).toBeVisible();
+      expect(await titles(page)).toEqual(['Top', 'Bottom']);
+      await undo(page).click();
+      await expect(title(page)).toHaveValue('Changed');
+      await showList(page);
+      expect(await titles(page)).toEqual(['Top', 'Changed', 'Bottom']);
+      expect(await savedWork(page)).toEqual(before);
+    },
+
+    async duplicate(page) {
+      await startGood(page);
+      const [before] = await savedWork(page);
+      await press(page, `Duplicate ${item}`);
+      await expect(title(page)).toHaveValue(`Copy of ${t.good.title}`);
+      await expect.poll(async () => (await savedWork(page)).length).toBe(2);
+      const [copy, own] = await savedWork(page);
+      expect(own).toEqual(before);
+      expect(copy).toEqual({ ...before, title: `Copy of ${before.title}` });
+      await cell(page, 1).fill('Changed');
+      await cell(page, 1).press('Tab');
+      await expectSaved(page, 'Changed');
+      expect((await savedWork(page))[1]).toEqual(before);
+    },
+
+    async title(page) {
+      await start(page, [{ title: 'Mine' }]);
+      await title(page).fill('x'.repeat(80));
+      await title(page).press('End');
+      await title(page).pressSequentially('y');
+      await expect(title(page)).toHaveValue('x'.repeat(80));
+      await rename(page, '   ');
+      await expect(title(page)).toHaveValue(untitled);
+    },
+
+    async addRow(page) {
+      await start(page, [{ title: 'Mine', rows: ['One'] }]);
+      await addRow(page).click();
+      await expect(cell(page, 2)).toBeFocused();
+      await page.keyboard.type('Two');
+      await page.keyboard.press('Tab');
+      await expectSaved(page, 'Two');
+      const [{ [t.table]: own }] = await savedWork(page);
+      expect(own.map((one) => one[first])).toEqual(['One', 'Two']);
+    },
+
+    async deleteRow(page) {
+      const other = { [t.other.part]: t.other.value };
+      await start(page, [
+        { title: 'Mine', rows: ['One', { [first]: 'Two', ...other }, 'Three'] },
+      ]);
+      await rename(page, 'Same');
+      const before = await savedWork(page);
+      await deleteRow(page, 2);
+      await expect(cell(page, 2)).toHaveValue('Three');
+      await expect(cell(page, 3)).toHaveCount(0);
+      await undo(page).click();
+      await expect(cell(page, 2)).toHaveValue('Two');
+      await expect(cell(page, 2)).toBeFocused();
+      expect(await savedWork(page)).toEqual(before);
+    },
+
+    async addSeveral(page) {
+      await start(page, [{ title: 'Mine', rows: ['One'] }]);
+      const names = Object.values(parts).length;
+      const cells = (text) => [text, ...Array(names - 1).fill('')].join('\t');
+      await press(page, several);
+      await page
+        .locator('[data-paste]')
+        .fill(`${cells('Two')}\n${cells('Three')}\n`);
+      await press(page, `Add these ${rows}`);
+      await expect(status(page)).toContainText(`Added 2 ${rows}.`);
+      await expect(cell(page, 2)).toHaveValue('Two');
+      await expect(cell(page, 3)).toHaveValue('Three');
+      await undo(page).click();
+      await expect(cell(page, 2)).toHaveCount(0);
+      await expect(cell(page, 1)).toHaveValue('One');
+    },
+
+    async badSeveral(page) {
+      await start(page, [{ title: 'Mine' }]);
+      await press(page, several);
+      const long = 'x'.repeat(parts[first].limit + 1);
+      const box = page.locator('[data-paste]');
+      await box.fill(`Good\n${long}`);
+      await press(page, `Add these ${rows}`);
+      await expect(alert(page)).toContainText('Line 2: ');
+      await expect(alert(page)).toContainText('Nothing was added.');
+      await expect(cell(page, 1)).toHaveCount(0);
+      await expect(box).toHaveValue(`Good\n${long}`);
+      await press(page, 'Cancel');
+      await expect(box).toHaveCount(0);
+    },
+
+    async full(page) {
+      const many = Array.from({ length: limit }, (_, i) => `Row ${i + 1}`);
+      await start(page, [{ title: 'Mine', rows: many }]);
+      const words = page.getByText(
+        `This is full: ${limit} ${rows} is the most.`,
+      );
+      await expect(words).toBeVisible();
+      await expect(addRow(page)).toBeDisabled();
+      await deleteRow(page, 1);
+      await expect(addRow(page)).toBeEnabled();
+      await expect(words).toHaveCount(0);
+    },
+
+    async refresh(page) {
+      await start(page, [
+        { title: 'First' },
+        { title: 'Second', rows: ['One'] },
+      ]);
+      await open(page, 'Second');
+      await cell(page, 1).fill('Changed');
+      await cell(page, 1).press('Tab');
+      await page.waitForTimeout(1000);
+      await page.reload();
+      await expect(title(page)).toHaveValue('Second');
+      await expect(cell(page, 1)).toHaveValue('Changed');
+      await expect(alert(page)).toHaveCount(0);
+    },
+
+    async failedSave(page) {
+      await start(page, [{ title: 'Mine' }]);
+      await page.evaluate(() => {
+        const { setItem } = Storage.prototype;
+        window.repair = () => {
+          Storage.prototype.setItem = setItem;
+        };
+        Storage.prototype.setItem = () => {
+          throw new DOMException('Refused', 'SecurityError');
+        };
+      });
+      await rename(page, 'Kept on screen');
+      await expect(alert(page)).toContainText('Your work could not be saved.');
+      await expect(title(page)).toHaveValue('Kept on screen');
+      // In one go, because the tool also tries again by itself.
+      await page
+        .getByRole('button', { name: 'Try again', exact: true })
+        .evaluate((button) => {
+          window.repair();
+          button.click();
+        });
+      await expect(alert(page)).toHaveCount(0);
+      await expectSaved(page, 'Kept on screen');
+    },
+
+    async twoTabs(page) {
+      await start(page, [{ title: 'Mine' }]);
+      const other = await page.context().newPage();
+      await other.goto(path);
+      if (isPhone(other)) await entries(other).click();
+      await rename(other, 'Second tab');
+      await expectSaved(other, 'Second tab');
+      await expect(alert(page)).toHaveText(
+        `Your ${items} were changed in another tab.`,
+      );
+      await rename(page, 'Not saved');
+      await page.waitForTimeout(600);
+      expect(await savedText(page)).toContain('Second tab');
+      await press(page, `Load the newer ${items}`);
+      await expect(title(page)).toHaveValue('Second tab');
+      await rename(page, 'Third');
+      await expectSaved(page, 'Third');
+      await press(other, 'Keep what is here');
+      await expectSaved(other, 'Second tab');
+    },
+
+    async damaged(page) {
+      const bad = `{"${key}":[{"id":"a"}],"selectedId":null}`;
+      await page.goto(path);
+      await page.evaluate(
+        ([name, text]) => localStorage.setItem(name, text),
+        [saved, bad],
+      );
+      await page.reload();
+      await expect(alert(page)).toHaveText(
+        `Your saved ${items} could not be read. They have not been changed.`,
+      );
+      await press(page, Start);
+      await rename(page, 'Someone new');
+      await page.waitForTimeout(600);
+      expect(await savedText(page)).toBe(bad);
+      expect((await download(page, 'Download the saved file')).text).toBe(bad);
+      await press(page, 'Start again');
+      await expectSaved(page, 'Someone new');
+    },
+
+    async markdown(page) {
+      await page
+        .context()
+        .grantPermissions(['clipboard-read', 'clipboard-write']);
+      await startGood(page);
+      expect(await copied(page, 'Copy as Markdown')).toBe(t.good.text);
+      await expect(callout(page)).toHaveCount(0);
+    },
+
+    async csv(page) {
+      await start(page, [{ title: 'Nothing in it' }, ...t.csv.items]);
+      const { name, text } = await download(page, 'Download CSV');
+      expect(name).toBe(t.csv.name);
+      expect(text.split('\r\n')).toEqual([
+        `\uFEFF${t.csv.header}`,
+        ...t.csv.lines,
+        '',
+      ]);
+    },
+
+    async csvCell(page) {
+      await start(page, [{ title: 'Mine', rows: ['=1+1, "all"'] }]);
+      const { text } = await download(page, 'Download CSV');
+      expect(text).toContain(`"'=1+1, ""all"""`);
+    },
+
+    async restore(page) {
+      await startGood(page);
+      const before = await savedWork(page);
+      await showList(page);
+      const backup = await download(page, 'Download backup');
+      expect(backup.name).toMatch(
+        new RegExp(
+          `^${items.replaceAll(' ', '-')}-backup-\\d{4}-\\d\\d-\\d\\d\\.json$`,
+        ),
+      );
+      await open(page, t.good.title);
+      await rename(page, 'Changed');
+      await showList(page);
+      await press(page, `New ${item}`);
+      await rename(page, 'Newer');
+      await showList(page);
+      await restore(page, backup.text);
+      await expect(alert(page)).toHaveText(
+        `Replace your 2 ${items} with the one in this backup?`,
+      );
+      await press(page, 'Cancel');
+      await expect(alert(page)).toHaveCount(0);
+      expect(await titles(page)).toEqual(['Newer', 'Changed']);
+      await restore(page, backup.text);
+      await press(page, `Replace my ${items}`);
+      await expect(status(page)).toContainText('Backup restored.');
+      await expect.poll(() => titles(page)).toEqual([t.good.title]);
+      expect(await savedWork(page)).toEqual(before);
+    },
+
+    async badBackup(page) {
+      await start(page, [{ title: 'Mine' }]);
+      await showList(page);
+      const other = await readFile('src/tools/process-map/sample.json', 'utf8');
+      for (const text of ['no backup', `{"${key}":[{"id":1}]}`, other]) {
+        await restore(page, text);
+        await expect(alert(page)).toHaveText(
+          'That file could not be read as a backup. Nothing has changed.',
+        );
+        expect(await titles(page)).toEqual(['Mine']);
+        await press(page, 'Close');
+        await expect(alert(page)).toHaveCount(0);
+      }
+    },
+
+    async csvBack(page) {
+      await startGood(page);
+      await press(page, `Duplicate ${item}`);
+      await rename(page, t.good.title);
+      await cell(page, 1).fill('=SUM(A1), "all"; of them');
+      await cell(page, 1).press('Tab');
+      const before = await savedWork(page);
+      const { text } = await download(page, 'Download CSV');
+      await empty(page);
+      await openImport(page);
+      await chooseCsv(page, text);
+      await press(page, `Add 2 ${items}`);
+      await expectSaved(page, 'SUM(A1)');
+      expect(await savedWork(page)).toEqual(before);
+    },
+
+    async markdownBack(page) {
+      await page
+        .context()
+        .grantPermissions(['clipboard-read', 'clipboard-write']);
+      await startGood(page);
+      await cell(page, 1).fill('- **Bold:** #1 `code` | x');
+      await cell(page, 1).press('Tab');
+      const before = await savedWork(page);
+      const text = await copied(page, 'Copy as Markdown');
+      await empty(page);
+      await openImport(page);
+      await pasteText(page, `Here you go:\n\n\`\`\`\n${text}\`\`\`\n`);
+      await expect(canAdd(page)).toHaveCount(1);
+      await press(page, `Add 1 ${item}`);
+      await expectSaved(page, 'Bold');
+      expect(await savedWork(page)).toEqual(before);
+    },
+
+    async importAdds(page) {
+      await start(page, [
+        { title: 'Mine', rows: ['One'] },
+        { title: 'Mine too', rows: ['Two'] },
+      ]);
+      await rename(page, 'Changed');
+      const before = await savedWork(page);
+      await openImport(page);
+      await chooseCsv(page, THREE);
+      await expect(canAdd(page)).toHaveCount(3);
+      await press(page, `Add 3 ${items}`);
+      await expect(status(page)).toContainText(`Added 3 ${items}.`);
+      await expect(title(page)).toHaveValue('One');
+      await expectSaved(page, 'Three');
+      expect((await savedWork(page)).slice(0, 2)).toEqual(before);
+      await showList(page);
+      expect(await titles(page)).toEqual(['Changed', 'Mine too', ...ABC]);
+      await undo(page).click();
+      await expect.poll(() => titles(page)).toEqual(['Changed', 'Mine too']);
+      expect(await savedWork(page)).toEqual(before);
+    },
+
+    async cancelImport(page) {
+      await start(page, [{ title: 'Mine' }]);
+      await openImport(page);
+      await chooseCsv(page, THREE);
+      await expect(canAdd(page)).toHaveCount(3);
+      await press(page, 'Cancel');
+      await expect(importPanel(page, items)).toHaveCount(0);
+      await expect(list(page)).toBeVisible();
+      expect(await titles(page)).toEqual(['Mine']);
+      expect(await savedText(page)).not.toContain('Three');
+    },
+
+    async wrongFile(page) {
+      await start(page, [{ title: 'Mine' }]);
+      await openImport(page);
+      await chooseCsv(page, 'thing,kind\nOne,count\n');
+      await expect(alert(page)).toHaveText(
+        `The file has no "${column}" column. Nothing was added.`,
+      );
+      await chooseCsv(page, `${column}\n`);
+      await expect(alert(page)).toHaveText(
+        `There are no ${items} in the file. Nothing was added.`,
+      );
+      await chooseCsv(page, 'x'.repeat(1024 * 1024 + 1));
+      await expect(alert(page)).toContainText('over 1 MB');
+      await pasteText(page, 'just a note');
+      await expect(alert(page)).toContainText(`No ${items} were found.`);
+      expect(await savedText(page)).not.toContain('One');
+    },
+
+    async oneBad(page) {
+      await page.goto(path);
+      await openImport(page);
+      const long = 'x'.repeat(81);
+      await chooseCsv(page, `${column}\nGood\n${long}\n`);
+      await expect(canAdd(page)).toHaveText([/^Good/]);
+      await expect(cannotAdd(page)).toHaveText([
+        `${long}The title is 81 characters. The most is 80.`,
+      ]);
+      await expect(
+        page.getByRole('button', { name: `Add 1 ${item}`, exact: true }),
+      ).toBeVisible();
+    },
+
+    async excelFile(page) {
+      await page.goto(path);
+      await openImport(page);
+      const text = `${parts[first].name};${column.toUpperCase()}\r\n"Café\ntwo";Sales\r\n`;
+      await chooseCsv(page, Buffer.from(text, 'latin1'));
+      await press(page, `Add 1 ${item}`);
+      await expect(title(page)).toHaveValue('Sales');
+      await expect(cell(page, 1)).toHaveValue('Café two');
+    },
+
+    async strayText(page) {
+      await page.goto(path);
+      await openImport(page);
+      const { name } = parts[first];
+      await chooseCsv(page, `${column},${name}\nOne,a, b\nTwo,c\n`);
+      await expect(cannotAdd(page)).toHaveText([
+        'OneRow 2 has text after its last column. Put quotes around a text with a comma in it.',
+      ]);
+      await press(page, 'Choose something else');
+      await chooseCsv(page, `${column},,${name},color\nOne,lost,a,red\n`);
+      const panel = importPanel(page, items);
+      await expect(panel).toContainText(
+        'There is text under a column with no heading. It will not be imported.',
+      );
+      await expect(panel).toContainText('This column was not used: color.');
+    },
+
+    async strayNote(page) {
+      await page.goto(path);
+      await openImport(page);
+      await pasteText(page, `${t.good.text}\nAsk them on Monday.\n`);
+      await expect(cannotAdd(page)).toHaveText([
+        `${t.good.title}This is not part of a ${item}: "Ask them on Monday."`,
+      ]);
+      await expect(canAdd(page)).toHaveCount(0);
+    },
+
+    async undoGone(page) {
+      await start(page, [{ title: 'Mine' }]);
+      const importThree = async () => {
+        await openImport(page);
+        await chooseCsv(page, THREE);
+        await press(page, `Add 3 ${items}`);
+        await expect(undo(page)).toBeVisible();
+      };
+      for (const change of [
+        () => title(page).fill('typed'),
+        () => addRow(page).click(),
+      ]) {
+        await importThree();
+        await change();
+        await expect(undo(page)).toHaveCount(0);
+      }
+      // Changing one that was there before leaves it.
+      await importThree();
+      await open(page, 'Mine');
+      await rename(page, 'Still here');
+      await undo(page).click();
+      await expect(entries(page)).toHaveCount(7);
+      await expectSaved(page, 'Still here');
+    },
+
+    async copySkill(page) {
+      await page
+        .context()
+        .grantPermissions(['clipboard-read', 'clipboard-write']);
+      await page.goto(path);
+      await openAgent(page);
+      const words = await copied(page, 'Copy instructions');
+      const { name, text } = await download(page, 'Download skill');
+      expect(name).toBe(`${t.skill}.zip`);
+      const file = await skillFile();
+      expect(text).toContain(file);
+      const [, settings, rest] = file.match(/^(---\n.*?\n---\n\n)(.*)$/s);
+      expect(settings).toContain(`name: ${t.skill}`);
+      expect(words).toBe(rest);
+      await expect(agentText(page)).toHaveValue(rest);
+    },
+
+    async noWorkInSkill(page) {
+      await page
+        .context()
+        .grantPermissions(['clipboard-read', 'clipboard-write']);
+      await start(page, [{ title: 'My secret', rows: ['secret words'] }]);
+      await openAgent(page);
+      const words = await copied(page, 'Copy instructions');
+      const { text } = await download(page, 'Download skill');
+      expect(words.length).toBeGreaterThan(500);
+      expect(words + text).not.toContain('secret');
+    },
+
+    async skillExample(page) {
+      await page.goto(path);
+      await openAgent(page);
+      const words = await agentText(page).inputValue();
+      await press(page, Import);
+      await pasteText(page, words);
+      await expect(canAdd(page)).toHaveText([
+        `${t.example.title}${t.example.detail} ${sheet.ready}`,
+      ]);
+      await expect(cannotAdd(page)).toHaveCount(0);
+      await press(page, `Add 1 ${item}`);
+      await expect(title(page)).toHaveValue(t.example.title);
+      await expect(callout(page)).toHaveCount(0);
+    },
+
+    async skillRules(page) {
+      await page.goto(path);
+      await openAgent(page);
+      const words = await agentText(page).inputValue();
+      const all = [
+        ...t.mustSay,
+        'Ask me to take out names and private details first',
+      ];
+      for (const rule of all) expect(words).toContain(rule);
+    },
+
+    async blockedCopy(page) {
+      await page.goto(path);
+      await openAgent(page);
+      await page.evaluate(() => {
+        navigator.clipboard.writeText = () => Promise.reject(new Error('no'));
+      });
+      await press(page, 'Copy instructions');
+      await expect(alert(page)).toContainText('Your browser blocked copying.');
+      await expect(agentText(page)).toBeFocused();
+      const isAllSelected = await agentText(page).evaluate(
+        (box) =>
+          box.selectionStart === 0 && box.selectionEnd === box.value.length,
+      );
+      expect(isAllSelected).toBe(true);
+    },
+
+    async zip(page) {
+      await page.goto(path);
+      await openAgent(page);
+      const bytes = await readFile(
+        (await download(page, 'Download skill')).path,
+      );
+      // The list of files at the end of the zip.
+      const end = bytes.length - 22;
+      expect(bytes.readUInt32LE(end)).toBe(0x06054b50);
+      expect(bytes.readUInt16LE(end + 10)).toBe(1);
+      const entry = bytes.readUInt32LE(end + 16);
+      expect(bytes.toString('utf8', entry + 46, end)).toBe(
+        `${t.skill}/SKILL.md`,
+      );
+      expect(bytes.toString('utf8')).toMatch(
+        /\nname: [a-z0-9-]{1,64}\r?\ndescription: .{1,200}\r?\n---/,
+      );
+    },
+
+    async tabOrder(page) {
+      await startGood(page);
+      // On a new visit, nothing covers the page.
+      await page.waitForTimeout(700);
+      await page.reload();
+      await expect(title(page)).toBeVisible();
+      await page.getByRole('link', { name: 'Analyst Workbench' }).focus();
+      await expectTabOrder(
+        page,
+        [
+          ...headerStops(page),
+          ...(isPhone(page)
+            ? [`Back to your ${items}`]
+            : [
+                `New ${item}`,
+                `${t.good.title}${sheet.ready}`,
+                Import,
+                'Download backup',
+                'Restore backup',
+              ]),
+          t.titleLabel,
+          'Copy as Markdown',
+          'Download CSV',
+          ...t.stops,
+          `Duplicate ${item}`,
+          `Delete ${item}`,
+          AGENT_ROW,
+          'Read the guide',
+        ],
+        t.dark,
+      );
+      await expectPageEnd(page);
+      await page.getByText(AGENT_ROW).focus();
+      await page.keyboard.press('Enter');
+      for (const name of [
+        'Copy instructions',
+        'Download skill',
+        'How to add a skill',
+        'Agent instructions',
+      ]) {
+        await page.keyboard.press('Tab');
+        expect(await readFocus(page)).toMatchObject({ name, ring: GREEN });
+      }
+    },
+
+    async keyboard(page) {
+      await page
+        .context()
+        .grantPermissions(['clipboard-read', 'clipboard-write']);
+      const { keyboard } = page;
+      await page.goto(path);
+      const go = async (name) => {
+        await page.getByRole('button', { name, exact: true }).focus();
+        await keyboard.press('Enter');
+      };
+      await go(Start);
+      await title(page).focus();
+      await keyboard.press('ControlOrMeta+a');
+      await keyboard.type('Typed');
+      await addRow(page).focus();
+      await keyboard.press('Enter');
+      await expect(cell(page, 1)).toBeFocused();
+      await keyboard.type('First');
+      await keyboard.press('Tab');
+      await go('Copy as Markdown');
+      await expect(status(page)).toContainText('Copied.');
+      await go(`Delete ${row} 1`);
+      await expect(cell(page, 1)).toHaveCount(0);
+      await page.waitForTimeout(200); // Nobody presses the next key sooner.
+      await keyboard.press('ControlOrMeta+z');
+      await expect(cell(page, 1)).toHaveValue('First');
+      await go(`Delete ${item}`);
+      await expect(page.getByRole('button', { name: Start })).toBeVisible();
+      await page.waitForTimeout(200);
+      await keyboard.press('Tab');
+      await expect(undo(page)).toBeFocused();
+      await keyboard.press('Enter');
+      await expect(title(page)).toHaveValue('Typed');
+      await expect(cell(page, 1)).toHaveValue('First');
+    },
+
+    async narrow(page) {
+      const longest = (shapes) =>
+        Object.fromEntries(
+          Object.entries(shapes)
+            .filter(([, shape]) => shape.limit)
+            .map(([part, shape]) => [part, 'x'.repeat(shape.limit)]),
+        );
+      const all = Object.entries(sheet.tables).map(([name, table]) => [
+        name,
+        [0, 1].map((at) =>
+          newRow(sheet, name, `${name}${at}`, longest(table.parts)),
+        ),
+      ]);
+      await start(page, [
+        {
+          title: 'x'.repeat(80),
+          ...longest(sheet.fields),
+          ...Object.fromEntries(all),
+        },
+      ]);
+      await expect(cell(page, 1)).toBeVisible();
+      expect(await extraWidth(page)).toBeLessThanOrEqual(0);
+      await showList(page);
+      expect(await extraWidth(page)).toBeLessThanOrEqual(0);
+    },
+
+    async samples(page) {
+      await page.goto(path);
+      await page
+        .getByRole('link', { name: `See it with sample ${items}` })
+        .click();
+      await expect(page).toHaveURL(`${path}/sample`);
+      await expect(
+        page.getByText(`These are sample ${items}. Change anything you like.`),
+      ).toBeVisible();
+      await expect(entries(page)).toHaveCount(t.samples);
+      const words = await entries(page)
+        .locator('span:last-child')
+        .allTextContents();
+      expect([...new Set(words)].sort()).toEqual([...t.statuses].sort());
+      expect(await extraWidth(page)).toBeLessThanOrEqual(0);
+    },
+
+    async ownApart(page) {
+      await start(page, [{ title: 'My own', rows: ['mine'] }]);
+      await expectSaved(page, '"selectedId":"i0"');
+      const mine = await savedText(page);
+      await page.goto(`${path}/sample`);
+      await entries(page).first().click();
+      await rename(page, 'Changed sample');
+      await press(page, `Delete ${item}`);
+      await expect(entries(page)).toHaveCount(t.samples - 1);
+      expect(await savedText(page)).toBe(mine);
+      await page.getByRole('link', { name: `Go to your own ${items}` }).click();
+      await expect(page).toHaveURL(path);
+      await expect.poll(() => titles(page)).toEqual(['My own']);
+      expect(await savedText(page)).toBe(mine);
+    },
+  };
+
+  return {
+    check,
+    path,
+    list,
+    entries,
+    titles,
+    title,
+    cell,
+    addRow,
+    savedText,
+    savedWork,
+    expectSaved,
+    showList,
+    open,
+    rename,
+    start,
+    startGood,
+    openImport,
+    empty,
+  };
+}

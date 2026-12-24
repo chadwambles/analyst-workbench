@@ -1,0 +1,41 @@
+/* Columns, not grids. Safari takes three times as long for each grid inside a
+   grid. */
+.section,
+.box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.heading {
+  font-size: 16px;
+}
+
+.box {
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--panel-quiet);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-item);
+  overflow-wrap: anywhere;
+}
+
+.note {
+  color: var(--ink-3);
+  font-size: 13px;
+}

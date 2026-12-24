@@ -14,10 +14,17 @@ const LOWEST = 80;
 const readJson = (path) =>
   existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : null;
 
-export const toolIds = () =>
-  readdirSync('src/tools', { withFileTypes: true })
+// What the newer tools share, tried as if it were one more tool.
+const SHARED = 'sheet';
+const folderOf = (tool) =>
+  tool === SHARED ? 'src/lib/sheet' : `src/tools/${tool}`;
+
+export const toolIds = () => [
+  ...readdirSync('src/tools', { withFileTypes: true })
     .filter((entry) => entry.isDirectory() && entry.name !== 'random')
-    .map(({ name }) => name);
+    .map(({ name }) => name),
+  SHARED,
+];
 
 const filesIn = (folder) =>
   readdirSync(folder)
@@ -28,8 +35,10 @@ const filesIn = (folder) =>
 function fingerprint(tool) {
   const hash = createHash('sha256');
   for (const path of [
-    ...filesIn(`src/tools/${tool}`),
+    ...filesIn(folderOf(tool)),
     ...filesIn('src/lib'),
+    // A tool that doesn't use it is tried again too. That is only slower.
+    ...(tool === SHARED ? [] : filesIn(folderOf(SHARED))),
     'stryker.config.js',
     'scripts/mutation.js',
     'vitest.mutation.config.js',
@@ -86,7 +95,10 @@ export function measure(tool) {
   const { status, stdout, stderr } = spawnSync(
     process.execPath,
     ['node_modules/@stryker-mutator/core/bin/stryker.js', 'run'],
-    { env: { ...process.env, TOOL: tool }, encoding: 'utf8' },
+    {
+      env: { ...process.env, TOOL: tool, FOLDER: folderOf(tool) },
+      encoding: 'utf8',
+    },
   );
   if (status !== 0) {
     throw new Error(

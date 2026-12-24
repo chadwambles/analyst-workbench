@@ -1,0 +1,305 @@
+// What a tool holds, for tools whose items have fields and tables. A tool
+// describes its own in one object, and gets everything that is the same for all
+// of them: this file, out.js for exports and in.js for import.
+//
+// sheet: {
+//   key, item, items: such as 'lists', 'list', 'lists'
+//   untitled: the title of a new one
+//   column: the name of the title in the CSV
+//   fields: { [part]: shape }, the parts there is one of
+//   tables: { [name]: { item, items, limit, parts: { [part]: shape } } }
+//   status(item): in words. ready: the words for nothing missing
+// }
+// shape: one of
+//   { name, limit }           text on one line. isNumber: Excel may see a number
+//   { name, choices, start }  one of { [value]: words }. start: the first value,
+//                             or nothing chosen yet. also: { [words]: value }
+//   { name, rowOf }           a row of another table of the item, by its id
+// name: the column in the CSV, and the label in Markdown.
+//
+// Nothing here changes the work it is given. Functions that edit return a copy.
+
+import { cutText } from '../cutText.js';
+
+export const TITLE_LIMIT = 80;
+
+export const isFilled = (text) => text.trim() !== '';
+export const isSameText = (a, b) => plain(a) === plain(b);
+const plain = (text) => text.trim().toLowerCase().replace(/\s+/g, ' ');
+
+export const emptyOf = (sheet) => ({ [sheet.key]: [], selectedId: null });
+
+const entries = (object = {}) => Object.entries(object);
+const startOf = ({ start = '' }) => start;
+const cutTitle = (text) => cutText(text.trim(), TITLE_LIMIT).trim();
+// A part with choices or a row is never cut.
+const fit = ({ limit }, value) =>
+  limit === undefined ? value : value.slice(0, limit);
+
+const startParts = (shapes) =>
+  Object.fromEntries(
+    entries(shapes).map(([part, shape]) => [part, startOf(shape)]),
+  );
+
+export const createItem = (sheet, id, now) => ({
+  id,
+  title: sheet.untitled,
+  ...startParts(sheet.fields),
+  ...Object.fromEntries(Object.keys(sheet.tables).map((name) => [name, []])),
+  updatedAt: now,
+});
+
+export const newRow = (sheet, table, id, parts = {}) => ({
+  id,
+  ...startParts(sheet.tables[table].parts),
+  ...parts,
+});
+
+// The title.
+export const renameItem = (sheet, item, text) => ({
+  ...item,
+  title: cutTitle(text) || sheet.untitled,
+});
+
+export const changeField = (sheet, item, part, value) => ({
+  ...item,
+  [part]: fit(sheet.fields[part], value),
+});
+
+export const isFull = (sheet, item, table) =>
+  item[table].length >= sheet.tables[table].limit;
+
+// Rows go to the end.
+export const addRows = (item, table, rows) => ({
+  ...item,
+  [table]: [...item[table], ...rows],
+});
+
+export const changeRow = (sheet, item, table, id, part, value) => ({
+  ...item,
+  [table]: item[table].map((row) =>
+    row.id === id
+      ? { ...row, [part]: fit(sheet.tables[table].parts[part], value) }
+      : row,
+  ),
+});
+
+// place: the number the row gets, counted from 1.
+export function moveRow(item, table, id, place) {
+  const row = item[table].find((one) => one.id === id);
+  if (!row) return item;
+  const others = item[table].filter((one) => one !== row);
+  return {
+    ...item,
+    [table]: [...others.slice(0, place - 1), row, ...others.slice(place - 1)],
+  };
+}
+
+// Every part that holds a row of the given table: [{ name, part }].
+const partsWithRowOf = (sheet, table) =>
+  entries(sheet.tables).flatMap(([name, { parts }]) =>
+    entries(parts)
+      .filter(([, { rowOf }]) => rowOf === table)
+      .map(([part]) => ({ name, part })),
+  );
+
+// Rows that pointed to a deleted one point to nothing.
+export function deleteRows(sheet, item, table, ids) {
+  const next = {
+    ...item,
+    [table]: item[table].filter(({ id }) => !ids.includes(id)),
+  };
+  for (const { name, part } of partsWithRowOf(sheet, table)) {
+    next[name] = next[name].map((row) =>
+      ids.includes(row[part]) ? { ...row, [part]: '' } : row,
+    );
+  }
+  return next;
+}
+
+// What restoreRow needs to put a row back: the row, its place, and the rows that
+// point to it.
+export const holdRow = (sheet, item, table, id) => {
+  const index = item[table].findIndex((row) => row.id === id);
+  return {
+    table,
+    index,
+    row: item[table][index],
+    pointers: partsWithRowOf(sheet, table).flatMap(({ name, part }) =>
+      item[name]
+        .filter((row) => row[part] === id)
+        .map((row) => ({ name, part, id: row.id })),
+    ),
+  };
+};
+
+export const canRestoreRow = (sheet, item, { table, row }) =>
+  !isFull(sheet, item, table) && !item[table].some(({ id }) => id === row.id);
+
+export function restoreRow(sheet, item, held) {
+  if (!canRestoreRow(sheet, item, held)) return item;
+  const { table, index, row, pointers } = held;
+  const next = {
+    ...item,
+    [table]: [...item[table].slice(0, index), row, ...item[table].slice(index)],
+  };
+  // One that has been changed since stays as it is.
+  for (const { name, part, id } of pointers) {
+    next[name] = next[name].map((one) =>
+      one.id === id && one[part] === '' ? { ...one, [part]: row.id } : one,
+    );
+  }
+  return next;
+}
+
+// New items go on top and are selected.
+export const addItem = (sheet, data, item) => ({
+  [sheet.key]: [item, ...data[sheet.key]],
+  selectedId: item.id,
+});
+
+export const selectItem = (sheet, data, id) =>
+  data[sheet.key].some((item) => item.id === id)
+    ? { ...data, selectedId: id }
+    : data;
+
+// change takes the item and returns the new one.
+export function updateItem(sheet, data, id, change, now) {
+  const item = data[sheet.key].find((one) => one.id === id);
+  const next = item && change(item);
+  if (next === item) return data;
+  return {
+    ...data,
+    [sheet.key]: data[sheet.key].map((one) =>
+      one === item ? { ...next, updatedAt: now } : one,
+    ),
+  };
+}
+
+// makeId gives a new id each time. Rows that point to another keep doing so.
+function withNewIds(sheet, item, makeId, now) {
+  const ids = new Map(
+    Object.keys(sheet.tables).flatMap((name) =>
+      item[name].map(({ id }) => [id, makeId()]),
+    ),
+  );
+  const renew = ({ parts }, row) => ({
+    ...row,
+    id: ids.get(row.id),
+    ...Object.fromEntries(
+      entries(parts)
+        .filter(([, { rowOf }]) => rowOf)
+        .map(([part]) => [part, ids.get(row[part]) ?? '']),
+    ),
+  });
+  return {
+    ...item,
+    id: makeId(),
+    ...Object.fromEntries(
+      entries(sheet.tables).map(([name, table]) => [
+        name,
+        item[name].map((row) => renew(table, row)),
+      ]),
+    ),
+    updatedAt: now,
+  };
+}
+
+export const copyItem = (sheet, item, makeId, now) => ({
+  ...withNewIds(sheet, item, makeId, now),
+  title: cutTitle(`Copy of ${item.title}`),
+});
+
+// The next one down is selected, or the one above if it was the last.
+export function deleteItem(sheet, data, id) {
+  const all = data[sheet.key];
+  const index = all.findIndex((item) => item.id === id);
+  if (index === -1) return data;
+  const left = all.filter((item) => item.id !== id);
+  const neighbor = left[Math.min(index, left.length - 1)];
+  return { [sheet.key]: left, selectedId: neighbor?.id ?? null };
+}
+
+// before is the work just before it was deleted. New ones go on top, so the
+// place is counted from the end.
+export function restoreItem(sheet, data, before, id) {
+  const all = data[sheet.key];
+  if (all.some((item) => item.id === id)) return data;
+  const old = before[sheet.key];
+  const index = old.findIndex((item) => item.id === id);
+  const below = old.length - 1 - index;
+  const place = Math.max(0, all.length - below);
+  return {
+    [sheet.key]: [...all.slice(0, place), old[index], ...all.slice(place)],
+    selectedId: id,
+  };
+}
+
+// At the end, in the order of the file. The first one opens.
+export function addImported(sheet, data, imported, makeId, now) {
+  const added = imported.map((item) => withNewIds(sheet, item, makeId, now));
+  return {
+    [sheet.key]: [...data[sheet.key], ...added],
+    selectedId: added[0].id,
+  };
+}
+
+// Takes an import back out. before is the work from before it, and ids are the
+// items it added.
+export function undoImport(sheet, data, before, ids) {
+  const left = data[sheet.key].filter(({ id }) => !ids.includes(id));
+  if (!ids.includes(data.selectedId)) return { ...data, [sheet.key]: left };
+  const last = left.find(({ id }) => id === before.selectedId);
+  return { [sheet.key]: left, selectedId: (last ?? left[0])?.id ?? null };
+}
+
+const isText = (value) => typeof value === 'string';
+const isObject = (value) =>
+  value !== null && typeof value === 'object' && !Array.isArray(value);
+const areDifferent = (ids) => new Set(ids).size === ids.length;
+
+// Whether every part has a value it can have. rowsOf: { [table]: [id] }.
+const hasParts = (shapes, holder, rowsOf) =>
+  entries(shapes).every(([part, { choices, start = '', rowOf }]) => {
+    const value = holder[part];
+    if (!isText(value)) return false;
+    if (choices) return value === start || Object.hasOwn(choices, value);
+    return !rowOf || value === '' || rowsOf[rowOf].includes(value);
+  });
+
+function isSavedItem(sheet, item) {
+  if (!isObject(item)) return false;
+  const { id, title, updatedAt } = item;
+  if (![id, title, updatedAt].every(isText) || !isFilled(title)) return false;
+  const names = Object.keys(sheet.tables);
+  const hasRows = names.every(
+    (name) =>
+      Array.isArray(item[name]) &&
+      item[name].every((row) => isObject(row) && isText(row.id)),
+  );
+  if (!hasRows) return false;
+  const rowsOf = Object.fromEntries(
+    names.map((name) => [name, item[name].map((row) => row.id)]),
+  );
+  return (
+    areDifferent(names.flatMap((name) => rowsOf[name])) &&
+    hasParts(sheet.fields, item, rowsOf) &&
+    names.every((name) =>
+      item[name].every((row) =>
+        hasParts(sheet.tables[name].parts, row, rowsOf),
+      ),
+    )
+  );
+}
+
+// Whether data has the shape that the tool saves.
+export const isSavedWork = (sheet, data) =>
+  isObject(data) &&
+  Array.isArray(data[sheet.key]) &&
+  data[sheet.key].every((item) => isSavedItem(sheet, item)) &&
+  areDifferent(data[sheet.key].map(({ id }) => id)) &&
+  (data.selectedId === null || isText(data.selectedId));
+
+// Which one is open makes no difference.
+export const isSameWork = (sheet, a, b) =>
+  JSON.stringify(a[sheet.key]) === JSON.stringify(b[sheet.key]);

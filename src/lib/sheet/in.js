@@ -1,0 +1,516 @@
+// Reads work back into a tool with fields and tables: a CSV, copied Markdown, a
+// backup, and rows to add to a table. See work.js for what a sheet is, and out.js
+// for the formats. Nothing is added here. An item with any problem is left out
+// as a whole.
+import {
+  groupRows,
+  insideCodeBlocks,
+  isHeading,
+  lengthProblem,
+  readCells,
+  readTable,
+  rowProblem,
+  toPlainText,
+  withoutMark,
+} from '../import.js';
+import {
+  csvColumns,
+  noRows,
+  numberName,
+  ROW,
+  toLabel,
+  workedFields,
+  workedRows,
+} from './out.js';
+import {
+  addRows,
+  createItem,
+  isFilled,
+  isSameText,
+  isSavedWork,
+  newRow,
+  TITLE_LIMIT,
+} from './work.js';
+
+const quote = (text) =>
+  `"${text.length > 60 ? `${text.slice(0, 60)}...` : text}"`;
+const oneLine = (text) => text.trim().replace(/\s*[\r\n]+\s*/g, ' ');
+const lower = (text) => text.trim().toLowerCase();
+const listWords = (words) => {
+  const quoted = words.map((one) => `"${one}"`);
+  return quoted.length > 1
+    ? `${quoted.slice(0, -1).join(', ')} or ${quoted.at(-1)}`
+    : quoted[0];
+};
+const tablesOf = (sheet) => Object.entries(sheet.tables);
+const count = ({ item, items }, number) =>
+  `${number} ${number === 1 ? item : items}`;
+
+// The value of a typed choice, as { value } or { problem }.
+function readChoice({ name, choices, start = '', also = {} }, text) {
+  if (!isFilled(text)) return { value: start };
+  const [value] =
+    Object.entries(choices).find(
+      ([key, words]) => isSameText(words, text) || lower(text) === lower(key),
+    ) ?? [];
+  const other = Object.keys(also).find((words) => isSameText(words, text));
+  if (value ?? other) return { value: value ?? also[other] };
+  return {
+    problem: `${quote(text.trim())} is not known for "${toLabel(name)}". It can be ${listWords(Object.values(choices))}.`,
+  };
+}
+
+// The row that "2. Approved", "2" or "Approved" means. Rows may have been
+// sorted since, so a name that fits only one row counts for more than a number.
+function readRow({ tables }, { rowOf }, text, rows) {
+  if (!isFilled(text)) return { value: '' };
+  const { item, items, parts } = tables[rowOf];
+  const [part] = Object.keys(parts);
+  const isNamed = (name) => rows.filter((row) => isSameText(row[part], name));
+  const [, number, dot, name = ''] =
+    text.trim().match(/^(\d+)(?:(\.)(?:\s+(.*))?)?$/) ?? [];
+  const byNumber = rows[Number(number) - 1];
+  // Exactly as the tool writes it, so that comes before a row with this name.
+  if (byNumber && dot && isSameText(byNumber[part], name)) {
+    return { value: byNumber.id };
+  }
+  const whole = isNamed(text);
+  if (whole.length === 1) return { value: whole[0].id };
+  if (byNumber && !name) return { value: byNumber.id };
+  const byName = name ? isNamed(name) : [];
+  if (byName.length === 1) return { value: byName[0].id };
+  return {
+    problem:
+      whole.length > 1
+        ? `${quote(text.trim())} is the name of more than one ${item}. Use its number.`
+        : `${quote(text.trim())} is not one of the ${items}.`,
+  };
+}
+
+// texts: { [part]: text }. Returns { parts } with choices as values, or { problem }.
+// Parts that hold a row are read later, when all rows are there.
+function readParts(shapes, texts) {
+  const parts = {};
+  for (const [part, shape] of Object.entries(shapes)) {
+    const text = oneLine(texts[part] ?? '');
+    const problem = lengthProblem([
+      {
+        name: `"${toLabel(shape.name)}"`,
+        text,
+        limit: shape.limit ?? Infinity,
+      },
+    ]);
+    if (problem) return { problem };
+    if (!shape.choices) parts[part] = text;
+    else {
+      const read = readChoice(shape, text);
+      if (read.problem) return read;
+      parts[part] = read.value;
+    }
+  }
+  return { parts };
+}
+
+// Puts the ids of rows where their names were typed. Returns { rows } or { problem }.
+function linkRows(sheet, table, rows, rowsOf, where) {
+  const links = Object.entries(sheet.tables[table].parts).filter(
+    ([, { rowOf }]) => rowOf,
+  );
+  const linked = [];
+  for (const [index, row] of rows.entries()) {
+    const next = { ...row };
+    for (const [part, shape] of links) {
+      const read = readRow(sheet, shape, row[part], rowsOf[shape.rowOf]);
+      if (read.problem) return { problem: `${where(index)}${read.problem}` };
+      next[part] = read.value;
+    }
+    linked.push(next);
+  }
+  return { rows: linked };
+}
+
+const tooMany = (sheet, table, number) => {
+  const { limit, items } = sheet.tables[table];
+  return number > limit
+    ? `There are ${number} ${items}. The most is ${limit}.`
+    : null;
+};
+
+// title and texts of the fields, and rows: { [table]: [{ texts, where }] }, where
+// where is where it was in the file, in words. Returns what ImportPanel shows.
+function toFound(sheet, { title: typed, fields, rows, problem }) {
+  const title = oneLine(typed) || sheet.untitled;
+  const sayNo = (reason) => ({ title, problem: reason });
+  if (problem) return sayNo(problem);
+  const long = lengthProblem([
+    { name: 'The title', text: title, limit: TITLE_LIMIT },
+  ]);
+  if (long) return sayNo(long);
+  const own = readParts(sheet.fields, fields);
+  if (own.problem) return sayNo(own.problem);
+
+  // addImported gives it its real ids.
+  let item = { ...createItem(sheet, '', ''), title, ...own.parts };
+  for (const [table] of tablesOf(sheet)) {
+    const given = rows[table] ?? [];
+    const many = tooMany(sheet, table, given.length);
+    if (many) return sayNo(many);
+    const read = given.map(({ texts, where }) => {
+      const { parts, problem: wrong } = readParts(
+        sheet.tables[table].parts,
+        texts,
+      );
+      return { parts, problem: wrong && `${where}${wrong}` };
+    });
+    const bad = read.find((one) => one.problem);
+    if (bad) return sayNo(bad.problem);
+    item = addRows(
+      item,
+      table,
+      read.map(({ parts }, index) =>
+        newRow(sheet, table, `${table}-${index + 1}`, parts),
+      ),
+    );
+  }
+  for (const [table] of tablesOf(sheet)) {
+    const linked = linkRows(
+      sheet,
+      table,
+      item[table],
+      item,
+      (index) => rows[table][index].where,
+    );
+    if (linked.problem) return sayNo(linked.problem);
+    item = { ...item, [table]: linked.rows };
+  }
+  const status = sheet.status(item);
+  const words = tablesOf(sheet).map(([table, names]) =>
+    count(names, item[table].length),
+  );
+  return {
+    title,
+    detail: `${words.join(', ')}.`,
+    status,
+    ready: status === sheet.ready,
+    value: item,
+  };
+}
+
+// Which table a row of the CSV belongs to: { table }, { problem }, or {} for an
+// item without rows.
+function tableOfRow(sheet, values) {
+  const said = lower(values[ROW] ?? '').replace(/\s*\d*$/, '');
+  const all = tablesOf(sheet);
+  const byName = all.find(([, { item }]) => item === said);
+  if (byName) return { table: byName[0] };
+  const filled = all.flatMap(([, { parts }]) =>
+    Object.values(parts)
+      .map(({ name }) => name)
+      .filter((name) => isFilled(values[name] ?? '')),
+  );
+  if (said) {
+    return {
+      problem: `${quote(values[ROW])} is not known for "${toLabel(ROW)}". It can be ${listWords(all.map(([, { item }]) => `${item} 1`))}.`,
+    };
+  }
+  if (all.length === 1) {
+    return isFilled(values[ROW] ?? '') || filled.length > 0
+      ? { table: all[0][0] }
+      : {};
+  }
+  if (filled.length === 0) return {};
+  const fits = all.filter(([, { parts }]) =>
+    filled.every((name) =>
+      Object.values(parts).some((shape) => shape.name === name),
+    ),
+  );
+  return fits.length === 1
+    ? { table: fits[0][0] }
+    : {
+        problem: `Say in "${toLabel(ROW)}" what it is, such as "${all[0][1].item} 1".`,
+      };
+}
+
+function itemFromRows(sheet, group) {
+  const [first] = group;
+  const read = (shapes, values) =>
+    Object.fromEntries(
+      Object.entries(shapes).map(([part, { name }]) => [
+        part,
+        values[name] ?? '',
+      ]),
+    );
+  const rows = {};
+  let problem = null;
+  for (const row of group) {
+    const where = `Row ${row.number}: `;
+    const own = tableOfRow(sheet, row.values);
+    problem ??= rowProblem(row) ?? (own.problem && `${where}${own.problem}`);
+    if (!own.table) continue;
+    rows[own.table] ??= [];
+    rows[own.table].push({
+      where,
+      texts: read(sheet.tables[own.table].parts, row.values),
+    });
+  }
+  return toFound(sheet, {
+    title: first.values[sheet.column] ?? '',
+    fields: read(sheet.fields, first.values),
+    rows,
+    problem,
+  });
+}
+
+export function fromCsv(sheet, text) {
+  const columns = csvColumns(sheet);
+  const required = [sheet.column];
+  const table = readTable(text, {
+    columns: columns.map(({ label }) => label),
+    required,
+    references: columns
+      .filter(({ isReference }) => isReference)
+      .map(({ label }) => label),
+  });
+  if (table.status === 'missing') {
+    return {
+      problem: `The file has no "${table.missing[0]}" column. Nothing was added.`,
+    };
+  }
+  if (table.rows.length === 0) {
+    return {
+      problem: `There are no ${sheet.items} in the file. Nothing was added.`,
+    };
+  }
+  const groups = groupRows(table.rows, {
+    numberColumn: numberName(sheet),
+    sharedColumns: [
+      sheet.column,
+      ...Object.values(sheet.fields).map(({ name }) => name),
+    ],
+  });
+  return {
+    found: groups.map((group) => itemFromRows(sheet, group)),
+    unused: table.unused,
+    unnamed: table.unnamed,
+  };
+}
+
+// The cells of a line of a Markdown table. "\|" is text.
+function cellsOf(line) {
+  const cells = [''];
+  const inside = line
+    .trim()
+    .replace(/^\|/, '')
+    .replace(/((?:^|[^\\])(?:\\\\)*)\|$/, '$1');
+  for (const [part] of inside.matchAll(/\\.|\||[^\\|]+|\\$/g)) {
+    if (part === '|') cells.push('');
+    else cells[cells.length - 1] += part;
+  }
+  return cells.map((cell) => toPlainText(cell));
+}
+
+const isTableLine = (line) => /^\s*\|/.test(line);
+const isRule = (line) => /^\s*\|?(\s*:?-+:?\s*\|)+\s*(:?-+:?)?\s*$/.test(line);
+const escapeForRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+// The headings of a table: { table, places: [part or null] } or { problem }.
+function readHeader(sheet, cells, underHeading) {
+  const fits = tablesOf(sheet)
+    .filter(([table]) => !underHeading || table === underHeading)
+    .map(([table, { parts }]) => {
+      const worked = workedRows(sheet, table).map(([name]) => name);
+      const places = cells.map((cell) => {
+        const part = Object.keys(parts).find((one) =>
+          isSameText(parts[one].name, cell),
+        );
+        if (part) return part;
+        return worked.some((name) => isSameText(name, cell)) ? null : undefined;
+      });
+      return { table, places };
+    });
+  const known = ({ places }) => places.filter((part) => part !== undefined);
+  const best = fits.reduce((a, b) =>
+    known(b).length > known(a).length ? b : a,
+  );
+  const strange = best.places.indexOf(undefined);
+  if (strange !== -1) {
+    return {
+      problem: `${quote(cells[strange])} is not a column of the ${sheet.tables[best.table].items}.`,
+    };
+  }
+  const parts = best.places.filter(Boolean);
+  return new Set(parts).size < parts.length
+    ? { problem: 'A column is there more than once.' }
+    : best;
+}
+
+// lines: what is under one heading of an item.
+function itemFromLines(sheet, heading, lines) {
+  const names = [
+    ...Object.entries(sheet.fields).map(([part, { name }]) => [name, part]),
+    ...workedFields(sheet).map(([name]) => [name, null]),
+  ];
+  const partOf = new Map(names.map(([name, part]) => [lower(name), part]));
+  // "- **Owner:** Shop", also with the colon outside, or without the marks.
+  const field =
+    names.length > 0 &&
+    new RegExp(
+      `^\\s*(?:[-*+]\\s+)?\\*{0,2}(${names.map(([name]) => escapeForRegex(name)).join('|')})\\*{0,2}:\\*{0,2}(?:\\s+(.*))?$`,
+      'i',
+    );
+  const fields = {};
+  const rows = {};
+  let problem = null;
+  let header = null; // Of the table that the last line was in.
+  let underHeading = null;
+  let isPart = false;
+  for (const line of lines) {
+    if (isHeading(line)) {
+      underHeading = tableNamed(sheet, line);
+      header = null;
+      isPart = true;
+    } else if (isTableLine(line)) {
+      isPart = true;
+      const cells = cellsOf(line);
+      if (!header) {
+        header = readHeader(sheet, cells, underHeading);
+        problem ??= header.problem ?? null;
+        header.isNew = true;
+      } else if (header.isNew && isRule(line)) header.isNew = false;
+      else if (!header.problem) {
+        header.isNew = false;
+        const { table, places } = header;
+        rows[table] ??= [];
+        const where = `${toLabel(sheet.tables[table].item)} ${rows[table].length + 1}: `;
+        if (cells.slice(places.length).some(isFilled)) {
+          problem ??= `${where}It has more cells than the table has columns.`;
+        }
+        rows[table].push({
+          where,
+          texts: Object.fromEntries(
+            places
+              .map((part, index) => [part, cells[index] ?? ''])
+              .filter(([part]) => part),
+          ),
+        });
+      }
+    } else if (isFilled(line)) {
+      header = null;
+      const match = field && line.match(field);
+      if (match) {
+        isPart = true;
+        const part = partOf.get(lower(match[1]));
+        if (part && part in fields) {
+          problem ??= `"${toLabel(sheet.fields[part].name)}" is there more than once.`;
+        }
+        if (part) fields[part] = toPlainText(match[2] ?? '');
+      } else if (isSameText(line, noRows(sheet))) isPart = true;
+      else
+        problem ??= `This is not part of a ${sheet.item}: ${quote(line.trim())}`;
+    } else header = null;
+  }
+  // Any other heading, with text under it or not.
+  if (!isPart) return null;
+  return toFound(sheet, {
+    title: toPlainText(heading),
+    fields,
+    rows,
+    problem,
+  });
+}
+
+// A heading of the third level or lower can name a table.
+function tableNamed(sheet, line) {
+  if (!/^\s*#{3,}\s/.test(line)) return null;
+  const words = toPlainText(line.replace(/^\s*#+\s+/, ''));
+  return (
+    tablesOf(sheet).find(([, { items }]) => isSameText(items, words))?.[0] ??
+    null
+  );
+}
+
+export function fromText(sheet, text) {
+  const read = insideCodeBlocks(text.replace(/\r\n?/g, '\n').split('\n'));
+  const sections = [];
+  let { leftOut } = read;
+  for (const line of read.lines) {
+    if (isHeading(line) && !(sections.length > 0 && tableNamed(sheet, line))) {
+      sections.push({ heading: line.replace(/^\s*#+\s+/, ''), lines: [] });
+    } else if (sections.length > 0) sections.at(-1).lines.push(line);
+    else if (isFilled(line)) leftOut = true;
+  }
+  const found = sections.map(({ heading, lines }) =>
+    itemFromLines(sheet, heading, lines),
+  );
+  if (!found.some(Boolean)) {
+    return {
+      problem: `No ${sheet.items} were found. Each one starts with a heading, such as "## ${sheet.example}". Nothing was added.`,
+    };
+  }
+  return {
+    found: found.filter(Boolean),
+    leftOut: leftOut || found.includes(null),
+  };
+}
+
+// "Add several at once". Adds the pasted rows, all of them or none. Returns
+// { item, ids, message }, or { problem } in words. makeId gives a new id each time.
+export function addSeveral(sheet, item, table, text, makeId) {
+  const names = sheet.tables[table];
+  const parts = Object.keys(names.parts);
+  const added = [];
+  const lines = [];
+  const no = (line, problem) => ({
+    problem: `Line ${line}: ${problem} Nothing was added.`,
+  });
+  for (const { line, cells: typed } of readCells(text)) {
+    const cells = withoutMark(typed);
+    if (!cells.some(isFilled)) continue;
+    if (cells.slice(parts.length).some(isFilled)) {
+      return no(
+        line,
+        parts.length === 1
+          ? 'There is more than one cell.'
+          : `There are more than ${parts.length} cells.`,
+      );
+    }
+    const read = readParts(
+      names.parts,
+      Object.fromEntries(parts.map((part, index) => [part, cells[index]])),
+    );
+    if (read.problem) return no(line, read.problem);
+    added.push(newRow(sheet, table, makeId(), read.parts));
+    lines.push(line);
+  }
+  if (added.length === 0) return { problem: 'There is nothing to add yet.' };
+  const total = item[table].length + added.length;
+  if (total > names.limit) {
+    return {
+      problem: `That would make ${total} ${names.items}. The most is ${names.limit}. Nothing was added.`,
+    };
+  }
+  const linked = linkRows(
+    sheet,
+    table,
+    added,
+    addRows(item, table, added),
+    (index) => `Line ${lines[index]}: `,
+  );
+  if (linked.problem)
+    return { problem: `${linked.problem} Nothing was added.` };
+  return {
+    item: addRows(item, table, linked.rows),
+    ids: added.map(({ id }) => id),
+    message: `Added ${count(names, added.length)}.`,
+  };
+}
+
+// The work in a backup file, or null if it is not one.
+export function readBackup(sheet, text) {
+  try {
+    const data = JSON.parse(text);
+    return isSavedWork(sheet, data) ? data : null;
+  } catch {
+    return null;
+  }
+}

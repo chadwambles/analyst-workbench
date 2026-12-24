@@ -1,0 +1,180 @@
+// The files and text that leave a tool with fields and tables. See work.js for
+// what a sheet is. A sheet can add to it, for what the tool works out itself:
+//
+// worked: {
+//   fields: { [name]: (item) => text }           in the CSV and in Markdown
+//   rows: { [table]: { [name]: (item, row) => text } }
+// }
+// Import knows these names and skips them.
+import { toMarkdownText } from '../export.js';
+import { isFilled } from './work.js';
+
+export const ROW = 'row';
+export const MISSING = 'missing';
+export const numberName = ({ item }) => `${item} number`;
+export const toLabel = (name) => name[0].toUpperCase() + name.slice(1);
+export const noRows = (sheet) =>
+  `No ${Object.values(sheet.tables)[0].items} yet.`;
+
+const tables = (sheet) => Object.entries(sheet.tables);
+export const workedFields = ({ worked }) =>
+  Object.entries(worked?.fields ?? {});
+export const workedRows = ({ worked }, table) =>
+  Object.entries(worked?.rows?.[table] ?? {});
+
+// A row of another table in words, such as "2. Approved". The name is in its first
+// part. Import goes by both.
+function rowWords(sheet, item, table, id) {
+  const index = item[table].findIndex((row) => row.id === id);
+  if (index === -1) return '';
+  const [part] = Object.keys(sheet.tables[table].parts);
+  return `${index + 1}. ${item[table][index][part].trim()}`.trim();
+}
+
+// What a part says to people.
+export function wordsOf(sheet, item, { choices, rowOf }, value) {
+  if (rowOf) return rowWords(sheet, item, rowOf, value);
+  return choices ? (choices[value] ?? '') : value;
+}
+
+// A number that Excel leaves as it is.
+const isPlainNumber = (text) =>
+  /^(0|-?[1-9]\d{0,8}|-?0(?=\.))(\.\d?[1-9])?$/.test(text);
+
+// { key, label, isReference } for toCsv. A name that two tables share is one column.
+export function csvColumns(sheet) {
+  const shapes = [
+    { name: sheet.column },
+    ...Object.values(sheet.fields),
+    { name: ROW, isOurs: true },
+    ...tables(sheet).flatMap(([, { parts }]) => Object.values(parts)),
+  ];
+  const worked = [
+    ...workedFields(sheet),
+    ...tables(sheet).flatMap(([table]) => workedRows(sheet, table)),
+  ].map(([name]) => name);
+  const columns = new Map();
+  for (const { name, isNumber, isOurs } of shapes) {
+    const old = columns.get(name);
+    columns.set(name, {
+      key: name,
+      label: name,
+      isReference:
+        !isOurs &&
+        (isNumber && old?.isReference !== true
+          ? (text) => !isPlainNumber(text)
+          : true),
+    });
+  }
+  for (const name of [...worked, MISSING, numberName(sheet)]) {
+    columns.set(name, { key: name, label: name });
+  }
+  return [...columns.values()];
+}
+
+const named = (sheet, item, shapes, holder) =>
+  Object.entries(shapes).map(([part, shape]) => [
+    shape.name,
+    wordsOf(sheet, item, shape, holder[part]),
+  ]);
+
+// One row for each row of each table. An item without any gets a row of its own.
+// The number keeps two with the same title apart when they come back.
+export const csvRows = (sheet, data) =>
+  data[sheet.key].flatMap((item, index) => {
+    const status = sheet.status(item);
+    const shared = {
+      [sheet.column]: item.title,
+      ...Object.fromEntries(named(sheet, item, sheet.fields, item)),
+      ...Object.fromEntries(
+        workedFields(sheet).map(([name, work]) => [name, work(item)]),
+      ),
+      [MISSING]: status === sheet.ready ? '' : status,
+      [numberName(sheet)]: index + 1,
+    };
+    const rows = tables(sheet).flatMap(([table, { item: one, parts }]) =>
+      item[table].map((row, place) => ({
+        ...shared,
+        [ROW]: tables(sheet).length > 1 ? `${one} ${place + 1}` : place + 1,
+        ...Object.fromEntries(named(sheet, item, parts, row)),
+        ...Object.fromEntries(
+          workedRows(sheet, table).map(([name, work]) => [
+            name,
+            work(item, row),
+          ]),
+        ),
+      })),
+    );
+    return rows.length > 0 ? rows : [shared];
+  });
+
+// Two spaces that were typed stay two, and one that keeps words together stays
+// that kind. A "|" would end the cell of a table.
+export const keepSpaces = (text) =>
+  text
+    .trim()
+    .replace(/\s*\n\s*/g, ' ')
+    .split(/(\s{2,}|[^\S ])/)
+    .map((words, index) => (index % 2 ? words : toMarkdownText(words)))
+    .join('')
+    .replaceAll('|', '\\|');
+
+const tableLine = (cells) => `| ${cells.join(' | ')} |`;
+
+function tableText(sheet, item, table) {
+  const { items, parts } = sheet.tables[table];
+  const worked = workedRows(sheet, table);
+  const names = [
+    ...Object.values(parts).map(({ name }) => name),
+    ...worked.map(([name]) => name),
+  ];
+  const lines = [
+    tableLine(names.map(toLabel)),
+    tableLine(names.map(() => '---')),
+    ...item[table].map((row) =>
+      tableLine(
+        [
+          ...named(sheet, item, parts, row).map(([, words]) => words),
+          ...worked.map(([, work]) => work(item, row)),
+        ].map(keepSpaces),
+      ),
+    ),
+  ].join('\n');
+  return tables(sheet).length > 1 ? `### ${toLabel(items)}\n\n${lines}` : lines;
+}
+
+// One item, for the clipboard, also when it is not ready.
+export function toMarkdown(sheet, item) {
+  const fields = [
+    ...named(sheet, item, sheet.fields, item),
+    ...workedFields(sheet).map(([name, work]) => [name, work(item)]),
+  ]
+    .filter(([, words]) => isFilled(words))
+    .map(([name, words]) => `- **${toLabel(name)}:** ${keepSpaces(words)}`);
+  const filled = Object.keys(sheet.tables).filter(
+    (table) => item[table].length > 0,
+  );
+  const blocks = [
+    `## ${keepSpaces(item.title)}`,
+    fields.join('\n'),
+    ...filled.map((table) => tableText(sheet, item, table)),
+    // A title alone could be any heading, so import would leave it out.
+    fields.length === 0 && filled.length === 0 && noRows(sheet),
+  ];
+  return `${blocks.filter(Boolean).join('\n\n')}\n`;
+}
+
+export function backupName(sheet, date) {
+  const day = [date.getFullYear(), date.getMonth() + 1, date.getDate()]
+    .map((number) => String(number).padStart(2, '0'))
+    .join('-');
+  return `${sheet.items.replaceAll(' ', '-')}-backup-${day}.json`;
+}
+
+export const toBackup = (data) => JSON.stringify(data, null, 2);
+
+export function restoreQuestion({ item, items }, here, inBackup) {
+  const mine = here === 1 ? `your ${item}` : `your ${here} ${items}`;
+  const theirs = inBackup === 1 ? 'the one' : `the ${inBackup}`;
+  return `Replace ${mine} with ${theirs} in this backup?`;
+}

@@ -1,0 +1,629 @@
+import { Fragment, useCallback, useRef, useState } from 'react';
+import { copyText, downloadFile, toCsv } from '../lib/export.js';
+import { newId } from '../lib/ids.js';
+import { addSeveral, fromCsv, fromText, readBackup } from '../lib/sheet/in.js';
+import {
+  backupName,
+  csvColumns,
+  csvRows,
+  restoreQuestion,
+  toBackup,
+  toMarkdown,
+} from '../lib/sheet/out.js';
+import * as sheets from '../lib/sheet/work.js';
+import { useEditorScreen } from '../lib/useEditorScreen.js';
+import { useSavedWork } from '../lib/useSavedWork.js';
+import AgentInstructions from './AgentInstructions.jsx';
+import Button from './Button.jsx';
+import Callout from './Callout.jsx';
+import CountBar from './CountBar.jsx';
+import EmptyState from './EmptyState.jsx';
+import FileButton from './FileButton.jsx';
+import ImportPanel from './ImportPanel.jsx';
+import ItemList from './ItemList.jsx';
+import Notice from './Notice.jsx';
+import Panel from './Panel.jsx';
+import SampleNote from './SampleNote.jsx';
+import SaveNotice from './SaveNotice.jsx';
+import SheetFields from './SheetFields.jsx';
+import SheetTable from './SheetTable.jsx';
+import styles from './SheetTool.module.css';
+import TitleField from './TitleField.jsx';
+import Toast from './Toast.jsx';
+import Workspace from './Workspace.jsx';
+
+const now = () => new Date().toISOString();
+const countWords = ({ item, items }, number) =>
+  `${number} ${number === 1 ? item : items}`;
+
+// The whole screen of a tool whose items have fields and tables. sheet: what it
+// holds, see lib/sheet/work.js. saveAs and samples are only for the page with
+// samples. view: how it looks and what it says.
+//
+// {
+//   name, titleLabel, csvName, pasteHint
+//   empty: { heading, text }
+//   skill: { text, task, item }, see AgentInstructions
+//   nextStep(item): { message, action, goTo } or null. goTo is 'title', the name
+//     of a table to add a row to, { part } for a field, or { row, part }
+//   counts(item): [{ id, count, words }]
+//   parts: { [part]: ... }, see SheetFields
+//   layout: what the editor shows, in order. Each is { rows, heading, hint } for
+//     fields, { table, ... } for a table, see SheetTable, or { Show } for a part
+//     of the tool's own. It gets item, change(change), copy(text, what) and
+//     download(name, content, type).
+// }
+export default function SheetTool({
+  toolId,
+  sheet,
+  view,
+  saveAs = toolId,
+  samples,
+}) {
+  const home = `/tools/${toolId}`;
+  const guide = `${home}/guide`;
+  const { key, item: one, items: many } = sheet;
+  const work = useSavedWork(saveAs, {
+    empty: samples ?? sheets.emptyOf(sheet),
+    isValid: (saved) => sheets.isSavedWork(sheet, saved),
+    isSame: (a, b) => sheets.isSameWork(sheet, a, b),
+  });
+  const { data } = work;
+  const all = data[key];
+  // Under 700px the editor covers the list, so the screen tracks which shows.
+  const { editorOpen, openEditor, closeEditor } = useEditorScreen();
+  // The item just made, so its title is ready to change.
+  const [createdId, setCreatedId] = useState(null);
+  // The row just added, so its words are ready to type in.
+  const [newRowId, setNewRowId] = useState(null);
+  const [importing, setImporting] = useState(false);
+
+  // The last delete, paste or import, while it can be undone: { id, message,
+  // itemId, held, table, addedIds, deletedFrom, importedInto, importedIds }. held
+  // is a deleted row, see holdRow. deletedFrom is the work from before an item was
+  // deleted, and importedInto from before an import.
+  const [undoable, setUndoable] = useState(null);
+  const toastRef = useRef(null);
+  const editorRef = useRef(null);
+  // What just happened, with nothing to undo: { id, message }.
+  const [done, setDone] = useState(null);
+  const closeToast = useCallback((id) => {
+    const keepOthers = (toast) => (toast?.id === id ? null : toast);
+    setUndoable(keepOthers);
+    setDone(keepOthers);
+  }, []);
+  // An export that failed, or a backup to ask about: { id, message, backup }.
+  const [ask, setAsk] = useState(null);
+  // What is in the boxes for adding several rows, by item and table. A box
+  // without text here is closed.
+  const [pasted, setPasted] = useState({});
+
+  const item = all.find(({ id }) => id === data.selectedId) ?? all[0];
+
+  // Work from another tab may no longer have the item of a deleted row, or may
+  // still have what was deleted. A full table has no room for a row to come back
+  // to.
+  const changed = all.find(({ id }) => id === undoable?.itemId);
+  function canStillUndo({ held, deletedFrom, importedIds }) {
+    if (importedIds) return true;
+    if (deletedFrom) return !changed;
+    return changed && (!held || sheets.canRestoreRow(sheet, changed, held));
+  }
+  const canUndo = undoable && canStillUndo(undoable);
+
+  function clearFocusTargets() {
+    setCreatedId(null);
+    setNewRowId(null);
+    setImporting(false);
+  }
+
+  function open(created) {
+    work.update((current) => sheets.addItem(sheet, current, created));
+    clearFocusTargets();
+    setCreatedId(created.id);
+    openEditor();
+  }
+
+  function handleSelect(id) {
+    work.update((current) => sheets.selectItem(sheet, current, id));
+    clearFocusTargets();
+    openEditor();
+  }
+
+  function edit(change) {
+    work.update((current) =>
+      sheets.updateItem(sheet, current, item.id, change, now()),
+    );
+    // Taking a paste or an import back would now lose what was just typed or chosen.
+    const { table, addedIds, importedIds } = undoable ?? {};
+    if (!addedIds && !importedIds?.includes(item.id)) return;
+    const chosen = (own) =>
+      JSON.stringify(
+        importedIds
+          ? own
+          : own[table].filter(({ id }) => addedIds.includes(id)),
+      );
+    if (chosen(change(item)) !== chosen(item)) setUndoable(null);
+  }
+
+  const changeField = (part, value) =>
+    edit((own) => sheets.changeField(sheet, own, part, value));
+
+  function handleAddRow(table) {
+    const row = sheets.newRow(sheet, table, newId());
+    edit((own) => sheets.addRows(own, table, [row]));
+    setNewRowId(row.id);
+  }
+
+  // Goes to the field, or adds a row.
+  function handleNextStep({ goTo }) {
+    if (goTo === 'title') {
+      const title = editorRef.current.querySelector('input');
+      title.focus();
+      // The first title is there to be typed over.
+      return title.select();
+    }
+    if (typeof goTo === 'string') return handleAddRow(goTo);
+    const { row = item.id, part } = goTo;
+    editorRef.current.querySelector(`[data-field-id="${row}-${part}"]`).focus();
+  }
+
+  function handleMoveRow(table, id, place) {
+    edit((own) => sheets.moveRow(own, table, id, place));
+    if (undoable?.addedIds?.includes(id)) setUndoable(null);
+  }
+
+  // Returns a problem in words, or null.
+  function handleAddSeveral(table, text) {
+    const result = addSeveral(sheet, item, table, text, newId);
+    if (result.problem) return result.problem;
+    edit(() => result.item);
+    setUndoable({
+      id: newId(),
+      message: result.message,
+      itemId: item.id,
+      table,
+      addedIds: result.ids,
+    });
+    return null;
+  }
+
+  function handleDeleteRow(table, id) {
+    const held = sheets.holdRow(sheet, item, table, id);
+    edit((own) => sheets.deleteRows(sheet, own, table, [id]));
+    setUndoable({ id: newId(), message: 'Deleted.', itemId: item.id, held });
+  }
+
+  function handleDelete() {
+    const { id } = item;
+    // The pressed button is about to go. From here, Tab goes to Undo.
+    toastRef.current.focus();
+    work.update((current) => sheets.deleteItem(sheet, current, id));
+    // With nothing left to replace, there is nothing to ask.
+    if (all.length === 1) setAsk(null);
+    setDone(null);
+    clearFocusTargets();
+    closeEditor();
+    setUndoable({
+      id: newId(),
+      message: 'Deleted.',
+      itemId: id,
+      deletedFrom: data,
+    });
+  }
+
+  function handleBringBack(event) {
+    // The pressed button is about to go.
+    event.currentTarget.closest('main').focus({ preventScroll: true });
+    setUndoable(null);
+    work.update(() => samples);
+  }
+
+  function handleImport() {
+    clearFocusTargets();
+    setImporting(true);
+    openEditor();
+  }
+
+  function handleCancelImport() {
+    setImporting(false);
+    closeEditor();
+  }
+
+  function handleAddImported(imported) {
+    const after = sheets.addImported(sheet, data, imported, newId, now());
+    work.update(() => after);
+    clearFocusTargets();
+    openEditor();
+    setUndoable({
+      id: newId(),
+      message: `Added ${countWords(sheet, imported.length)}.`,
+      importedInto: data,
+      importedIds: after[key].slice(all.length).map(({ id }) => id),
+    });
+  }
+
+  // Undo of a paste or an import would now take away what the other tab saved.
+  // Undo of a delete only ever adds, so it can stay.
+  function handleLoadSaved() {
+    work.loadSaved();
+    setUndoable((toast) =>
+      toast?.addedIds || toast?.importedIds ? null : toast,
+    );
+  }
+
+  function handleUndo() {
+    const { importedInto, importedIds } = undoable;
+    if (importedIds) {
+      work.update((current) =>
+        sheets.undoImport(sheet, current, importedInto, importedIds),
+      );
+      clearFocusTargets();
+      setUndoable(null);
+      return closeEditor();
+    }
+    const { itemId, held, table, addedIds, deletedFrom } = undoable;
+    const undo = (own) =>
+      held
+        ? sheets.restoreRow(sheet, own, held)
+        : sheets.deleteRows(sheet, own, table, addedIds);
+    work.update((current) =>
+      deletedFrom
+        ? sheets.restoreItem(sheet, current, deletedFrom, itemId)
+        : sheets.selectItem(
+            sheet,
+            sheets.updateItem(sheet, current, itemId, undo, now()),
+            itemId,
+          ),
+    );
+    clearFocusTargets();
+    // Focus goes to the row that came back.
+    setNewRowId(held?.row.id ?? null);
+    setUndoable(null);
+    openEditor();
+  }
+
+  const sayFailed = (message) => setAsk({ id: newId(), message });
+
+  // what: in a sentence, such as "list".
+  async function handleCopy(text, what = one) {
+    const { status } = await copyText(text);
+    if (status !== 'ok') {
+      // The last copy is not the one that was asked for now.
+      setDone(null);
+      return sayFailed(
+        `The ${what} could not be copied. Your browser blocked it.`,
+      );
+    }
+    setAsk(null);
+    setDone({ id: newId(), message: 'Copied.' });
+  }
+
+  function handleDownload(name, content, type) {
+    const { status } = downloadFile(name, content, type);
+    if (status !== 'ok') return sayFailed('The download could not be started.');
+    setAsk(null);
+  }
+
+  function handleBackupFile({ status, text }) {
+    const backup = status === 'ok' ? readBackup(sheet, text) : null;
+    if (!backup) {
+      return sayFailed(
+        'That file could not be read as a backup. Nothing has changed.',
+      );
+    }
+    if (all.length === 0) {
+      // The pressed button is about to go.
+      document.querySelector('main').focus({ preventScroll: true });
+      return restore(backup);
+    }
+    setAsk({ id: newId(), backup });
+  }
+
+  function restore(backup) {
+    work.update(() => backup);
+    clearFocusTargets();
+    closeEditor();
+    setAsk(null);
+    // This is about work that has been replaced.
+    setUndoable(null);
+    setDone({ id: newId(), message: 'Backup restored.' });
+  }
+
+  const toast = (
+    <Toast
+      ref={toastRef}
+      toasts={[
+        done,
+        canUndo && {
+          id: undoable.id,
+          message: undoable.message,
+          action: 'Undo',
+          onAction: handleUndo,
+        },
+      ].filter(Boolean)}
+      onClose={closeToast}
+    />
+  );
+
+  const notice = (samples || work.problem || ask) && (
+    <>
+      {samples && <SampleNote items={many} own={home} />}
+      {work.problem && (
+        <SaveNotice
+          toolId={saveAs}
+          items={many}
+          work={{ ...work, loadSaved: handleLoadSaved }}
+        />
+      )}
+      {ask?.backup && (
+        <Notice
+          key={ask.id}
+          takeFocus
+          message={restoreQuestion(sheet, all.length, ask.backup[key].length)}
+        >
+          <Button variant="white" onClick={() => restore(ask.backup)}>
+            Replace my {many}
+          </Button>
+          <Button variant="white" onClick={() => setAsk(null)}>
+            Cancel
+          </Button>
+        </Notice>
+      )}
+      {ask && !ask.backup && (
+        <Notice key={ask.id} takeFocus message={ask.message}>
+          <Button variant="white" onClick={() => setAsk(null)}>
+            Close
+          </Button>
+        </Notice>
+      )}
+    </>
+  );
+
+  const newItem = () => open(sheets.createItem(sheet, newId(), now()));
+
+  const restoreButton = (
+    <FileButton accept=".json,application/json" onRead={handleBackupFile}>
+      Restore backup
+    </FileButton>
+  );
+
+  const importButton = (
+    <Button variant="quiet" onClick={handleImport}>
+      Import {many}
+    </Button>
+  );
+
+  const instructions = (
+    <AgentInstructions
+      skill={view.skill.text}
+      task={view.skill.task}
+      item={view.skill.item}
+      guide={guide}
+      onCopied={() => setDone({ id: newId(), message: 'Copied.' })}
+    />
+  );
+
+  // The back button on a phone closes the editor, and this with it.
+  const importPanel = importing && editorOpen && (
+    <ImportPanel
+      item={one}
+      items={many}
+      pasteHint={view.pasteHint}
+      readFile={(text) => fromCsv(sheet, text)}
+      readText={(text) => fromText(sheet, text)}
+      onAdd={handleAddImported}
+      onCancel={handleCancelImport}
+    />
+  );
+
+  if (!item) {
+    return (
+      <>
+        <Workspace
+          title={view.name}
+          notice={notice}
+          editor={
+            importPanel || (
+              <EmptyState
+                heading={view.empty.heading}
+                more={instructions}
+                text={view.empty.text}
+              >
+                <Button onClick={newItem}>Start your first {one}</Button>
+                {samples ? (
+                  <Button variant="quiet" onClick={handleBringBack}>
+                    Bring back the sample {many}
+                  </Button>
+                ) : (
+                  <Button
+                    variant="quiet"
+                    to={`${home}/sample`}
+                    onClick={() => window.scrollTo(0, 0)}
+                  >
+                    See it with sample {many}
+                  </Button>
+                )}
+                {importButton}
+                {restoreButton}
+              </EmptyState>
+            )
+          }
+        />
+        {toast}
+      </>
+    );
+  }
+
+  const next = view.nextStep(item);
+
+  function showPart(part, index) {
+    const { rows, table, Show } = part;
+    if (rows) {
+      return (
+        <SheetFields
+          key={part.heading}
+          sheet={sheet}
+          item={item}
+          view={part}
+          parts={view.parts}
+          onChange={changeField}
+        />
+      );
+    }
+    if (Show) {
+      return (
+        <Show
+          key={index}
+          item={item}
+          change={edit}
+          copy={handleCopy}
+          download={handleDownload}
+        />
+      );
+    }
+    const box = `${item.id}-${table}`;
+    return (
+      <SheetTable
+        key={table}
+        sheet={sheet}
+        item={item}
+        table={table}
+        view={part}
+        newId={newRowId}
+        pasted={pasted[box]}
+        onPaste={(text) => {
+          // Undo of an import would take the text with it.
+          if (undoable?.importedIds?.includes(item.id)) setUndoable(null);
+          setPasted((boxes) => ({ ...boxes, [box]: text }));
+        }}
+        onAdd={() => handleAddRow(table)}
+        onAddSeveral={(text) => handleAddSeveral(table, text)}
+        onChange={(id, name, value) =>
+          edit((own) => sheets.changeRow(sheet, own, table, id, name, value))
+        }
+        onMove={(id, place) => handleMoveRow(table, id, place)}
+        onDelete={(id) => handleDeleteRow(table, id)}
+      />
+    );
+  }
+
+  return (
+    <>
+      <Workspace
+        title={view.name}
+        notice={notice}
+        itemsLabel={`Your ${many}`}
+        backLabel={`Back to your ${many}`}
+        editorOpen={editorOpen}
+        onBack={closeEditor}
+        items={
+          <ItemList
+            heading={`Your ${many}`}
+            newLabel={`New ${one}`}
+            items={all.map((own) => {
+              const status = sheet.status(own);
+              return {
+                id: own.id,
+                title: own.title,
+                status,
+                ready: status === sheet.ready,
+              };
+            })}
+            selectedId={item.id}
+            onSelect={handleSelect}
+            onNew={newItem}
+            footer={
+              <div className={styles.actions}>
+                {importButton}
+                <Button
+                  variant="quiet"
+                  onClick={() =>
+                    handleDownload(
+                      backupName(sheet, new Date()),
+                      toBackup(data),
+                      'application/json',
+                    )
+                  }
+                >
+                  Download backup
+                </Button>
+                {restoreButton}
+              </div>
+            }
+          />
+        }
+        editor={
+          importPanel || (
+            <Panel
+              footer={<CountBar counts={view.counts(item)} guide={guide} />}
+            >
+              <div ref={editorRef} className={styles.editor}>
+                <Fragment key={item.id}>
+                  <div className={styles.top}>
+                    <div className={styles.title}>
+                      <TitleField
+                        label={view.titleLabel}
+                        autoFocus={item.id === createdId}
+                        limit={sheets.TITLE_LIMIT}
+                        title={item.title}
+                        renamed={item.title !== sheet.untitled}
+                        onRename={(title) =>
+                          edit((own) => sheets.renameItem(sheet, own, title))
+                        }
+                      />
+                    </div>
+                    <div className={styles.actions}>
+                      <Button
+                        variant="quiet"
+                        onClick={() => handleCopy(toMarkdown(sheet, item))}
+                      >
+                        Copy as Markdown
+                      </Button>
+                      <Button
+                        variant="quiet"
+                        onClick={() =>
+                          handleDownload(
+                            view.csvName,
+                            toCsv(csvColumns(sheet), csvRows(sheet, data)),
+                            'text/csv;charset=utf-8',
+                          )
+                        }
+                      >
+                        Download CSV
+                      </Button>
+                    </div>
+                  </div>
+                  {next && (
+                    <Callout
+                      label="What is missing"
+                      message={next.message}
+                      action={next.action}
+                      onAction={() => handleNextStep(next)}
+                    />
+                  )}
+                  {view.layout.map(showPart)}
+                </Fragment>
+                <div className={styles.actions}>
+                  <Button
+                    variant="quiet"
+                    onClick={() =>
+                      open(sheets.copyItem(sheet, item, newId, now()))
+                    }
+                  >
+                    Duplicate {one}
+                  </Button>
+                  <Button variant="quiet" once onClick={handleDelete}>
+                    Delete {one}
+                  </Button>
+                </div>
+                {instructions}
+              </div>
+            </Panel>
+          )
+        }
+      />
+      {toast}
+    </>
+  );
+}

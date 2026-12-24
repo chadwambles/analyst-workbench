@@ -1,6 +1,7 @@
 // Mutation tests: breaks a tool's rules in small ways, and checks that a logic
 // test notices. scripts/mutation.js runs it for each tool.
 const tool = process.env.TOOL ?? '*';
+const folder = process.env.FOLDER ?? `src/tools/${tool}`;
 
 export default {
   testRunner: 'vitest',
@@ -8,11 +9,13 @@ export default {
   vitest: { configFile: 'vitest.mutation.config.js' },
   // Every rule of a tool is in a .js file. Its screen is in .jsx.
   mutate: [
-    `src/tools/${tool}/*.js`,
+    `${folder}/*.js`,
     '!src/tools/random/**',
-    '!src/tools/*/*.test.js',
-    '!src/tools/*/test*.js',
+    '!src/**/*.test.js',
+    '!src/**/test*.js',
     '!src/tools/*/resources.js',
+    // Only tests use it.
+    '!src/lib/sheet/random.js',
   ],
   coverageAnalysis: 'perTest',
   ignoreStatic: true,
