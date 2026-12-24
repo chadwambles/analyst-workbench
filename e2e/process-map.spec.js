@@ -1125,7 +1125,9 @@ async function readPicture(page, bytes, parts = []) {
   for (let at = 8; at < bytes.length; at += 12 + bytes.readUInt32BE(at)) {
     chunks.push(bytes.toString('latin1', at + 4, at + 8));
   }
-  const ink = await page.evaluate(
+  // In a page of its own, because the site's own pages refuse images from data.
+  const blank = await page.context().newPage();
+  const ink = await blank.evaluate(
     async ([base64, areas]) => {
       const image = new Image();
       image.src = `data:image/png;base64,${base64}`;
@@ -1151,6 +1153,7 @@ async function readPicture(page, bytes, parts = []) {
     },
     [bytes.toString('base64'), parts],
   );
+  await blank.close();
   return {
     chunks: [...new Set(chunks)],
     width: bytes.readUInt32BE(16),
