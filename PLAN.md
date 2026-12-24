@@ -143,7 +143,7 @@ Spec: `specs/prioritization-scorer.md`. Approved, with its open questions answer
 
 ## Milestone 8: stakeholder map
 
-Spec: `specs/stakeholder-map.md`. Draft, waiting for approval.
+Spec: `specs/stakeholder-map.md`. Approved, with its open questions answered.
 
 | # | Step | Done when |
 |---|---|---|
@@ -170,7 +170,7 @@ Each new tool is its own milestone, in the order in `PRODUCT.md`. Write its spec
 | 3 | Traceability matrix | Approved. See milestone 5 |
 | 4 | Data profile queries | Approved. See milestone 6 |
 | 5 | Prioritization scorer | Approved. See milestone 7 |
-| 6 | Stakeholder map | Draft. See milestone 8 |
+| 6 | Stakeholder map | Approved. See milestone 8 |
 | 7 | Process map | To write |
 | 8 | KPI cards | To write |
 | 9 | Readout builder | To write |

@@ -1,7 +1,7 @@
 # Spec: Stakeholder map
 
 Tool id: `stakeholder-map`
-Status: draft
+Status: approved 2026-12-23
 
 ## Purpose
 
@@ -370,17 +370,17 @@ Three columns as in `DESIGN.md`: tool list, "Your maps" with a New map button, a
 | Influence and interest, and the four groups | Usually credited to Aubrey Mendelow, and often called the power and interest grid. Described by the [Open University](https://www.open.edu/openlearn/digital-computing/successful-it-systems/content-section-4.4) and on [Wikipedia](https://en.wikipedia.org/wiki/Stakeholder_analysis). The original paper was not read while writing this |
 | Beliefs and tests | This tool's own point of view. No source for it was found |
 
-## Open questions
+## Decisions by the product owner
 
-| Question | Suggested answer |
+| Question | Decision |
 |---|---|
-| High and Low, or a scale such as 1 to 5? | High and Low. The four groups need no more than that. Someone in the middle is High if you would regret leaving them out |
-| One belief about each person, or several? | One: the one that would hurt most if it were wrong. It keeps this to one table and makes the visitor choose |
-| Who needs a belief before a map is Ready? | Everyone with high influence. For the others it is welcome, not needed. That includes "Keep informed", where the tool makes sure they are on the map at all |
-| Does an empty "Keep informed" stop a map from being Ready? | Yes, until the visitor says why. The people who can't stop a change are the ones most often forgotten |
-| What if a test settles nothing? | A fourth result, "Can't tell yet". Without it, people would have to claim an answer they don't have |
-| What happens to a result when the belief is changed? | It stays, and a message offers to clear it. Clearing it without asking could lose work, and saying nothing would leave a result on a belief that was never tested |
-| Does interest mean caring about the work, or being affected by it? | Either one. A sponsor who follows every step and a team whose day changes both need to hear from you |
-| Does a map need test results to be Ready? | No. Ready means you know what to find out. The counts show how much is tested |
-| Should there be a picture of the map to download? | Not yet. "Copy the map" gives a table. The process map is next and can't do without pictures, so build it there and then add it here |
-| Should the tool stop people from typing names? | No. It can't tell a name from a role. It asks for roles above the people, warns beside the exports that they include beliefs, and the agent asks for notes without names |
+| High and Low, or a scale such as 1 to 5? | High and Low. The four groups need no more than that. Someone in the middle is High if you would regret leaving them out. Decided 2026-12-23 |
+| One belief about each person, or several? | One: the one that would hurt most if it were wrong. It keeps this to one table and makes the visitor choose. Decided 2026-12-23 |
+| Who needs a belief before a map is Ready? | Everyone with high influence. For the others it is welcome, not needed. That includes "Keep informed", where the tool makes sure they are on the map at all. Decided 2026-12-23 |
+| Does an empty "Keep informed" stop a map from being Ready? | Yes, until the visitor says why. The people who can't stop a change are the ones most often forgotten. Decided 2026-12-23 |
+| What if a test settles nothing? | A fourth result, "Can't tell yet". Without it, people would have to claim an answer they don't have. Decided 2026-12-23 |
+| What happens to a result when the belief is changed? | It stays, and a message offers to clear it. Clearing it without asking could lose work, and saying nothing would leave a result on a belief that was never tested. Decided 2026-12-23 |
+| Does interest mean caring about the work, or being affected by it? | Either one. A sponsor who follows every step and a team whose day changes both need to hear from you. Decided 2026-12-23 |
+| Does a map need test results to be Ready? | No. Ready means you know what to find out. The counts show how much is tested. Decided 2026-12-23 |
+| Should there be a picture of the map to download? | Not yet. "Copy the map" gives a table. The process map is next and can't do without pictures, so build it there and then add it here. Decided 2026-12-23 |
+| Should the tool stop people from typing names? | No. It can't tell a name from a role. It asks for roles above the people, warns beside the exports that they include beliefs, and the agent asks for notes without names. Decided 2026-12-23 |
