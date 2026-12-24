@@ -12,6 +12,13 @@ export const UNTITLED = 'Untitled map';
 // The most characters each field that is typed in takes.
 export const LIMITS = { name: 120, belief: 240, test: 240, found: 240 };
 
+export const PART_NAMES = {
+  name: 'The name',
+  belief: 'The belief',
+  test: 'The test',
+  found: 'What was found',
+};
+
 // R1. In order. The first one that fits wins.
 export const STATUS = {
   noPeople: 'No people yet',
@@ -31,6 +38,7 @@ export const EMPTY = { maps: [], selectedId: null };
 // What a person with an empty name is called in a file or in Markdown. Import
 // reads it as empty.
 export const NO_NAME = '(no name yet)';
+export const isNoName = (text) => text.trim().toLowerCase() === NO_NAME;
 
 // The columns with text that Excel could change, such as a name like mar2.
 const TYPED = {

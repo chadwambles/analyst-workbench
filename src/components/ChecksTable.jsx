@@ -16,7 +16,8 @@ import pillStyles from './Pill.module.css';
 // prompt is text, or a function that gets the row and returns it. narrow: for
 // short text. onLeave: true for a cell that changes only when the visitor leaves it.
 // lineBreak: what a pasted line break turns into.
-// exact: see GrowingField. wide: for a table with more columns than most.
+// exact: see GrowingField. wide: for a table with more columns than most, or
+// 'more' for one with four or more of text beside its dropdowns.
 // full: why no more rows can be added, or nothing.
 // newId: a row just added, so a cell of it is ready to type in: the first one,
 // or the one for focusPart.
@@ -79,7 +80,7 @@ export default function ChecksTable({
           onPointerLeave={release}
         >
           <table
-            className={`${styles.table} ${wide ? styles.wide : ''}`}
+            className={`${styles.table} ${wide ? styles.wide : ''} ${wide === 'more' ? styles.wider : ''}`}
             aria-label={name}
             data-fields
           >

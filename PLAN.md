@@ -150,7 +150,7 @@ Spec: `specs/stakeholder-map.md`. Approved, with its open questions answered.
 | 8.1 ✅ | Set up: the starter files from `/add-tool stakeholder-map` | All checks pass and the tool still says "Coming soon" |
 | 8.2 ✅ | `logic.js`: status R1, title R2, the groups R4, counts R7. Tests first | Every status, group and count in the spec has a passing test |
 | 8.3 ✅ | The maps column | AC-1 to AC-4 pass |
-| 8.4 | The people, and adding several at once | AC-5 to AC-11 pass |
+| 8.4 ✅ | The people, and adding several at once | AC-5 to AC-11 pass |
 | 8.5 | The map, the callout and the counts on screen. `DESIGN.md` learns the grid of four groups | AC-12 to AC-37 pass |
 | 8.6 | Saving, refresh, delete with Undo, duplicate | AC-38 to AC-44 pass |
 | 8.7 | Exports: Markdown, the map to share, CSV, backup and restore | AC-45 to AC-52 pass. The CSV opens in Excel |

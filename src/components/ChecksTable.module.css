@@ -25,6 +25,10 @@
   min-width: 960px;
 }
 
+.table.wider {
+  min-width: 1160px;
+}
+
 .table th {
   padding: var(--space-2) 0;
   border-bottom: 1px solid var(--line);

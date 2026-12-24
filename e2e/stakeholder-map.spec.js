@@ -73,26 +73,158 @@ test('AC-4: clearing the title brings the first one back', async ({ page }) => {
   await expect(titleField(page)).toHaveValue('Untitled map');
 });
 
-// Given an open map, when I choose "Add a person", then an empty row is added at the end, the cursor is in its name, and influence and interest say "Choose".
-test.fixme('AC-5: to write', async () => {});
+const table = (page) => page.getByRole('table', { name: 'People' });
+const cell = (page, label, row) => field(page, `${label}, person ${row}`);
+const pick = (page, label, row) =>
+  page.getByRole('combobox', { name: `${label}, person ${row}`, exact: true });
+const undo = (page) => page.getByRole('button', { name: 'Undo', exact: true });
+const status = (page) => page.getByRole('status');
+const alert = (page) => page.getByRole('alert');
 
-// Given rows copied from a spreadsheet in the order on screen, when I paste them into "Add several at once", then each person has their influence, interest, belief, test, result and what was found.
-test.fixme('AC-6: to write', async () => {});
+// Every person, as the text of their fields.
+const people = (page) =>
+  table(page)
+    .locator('tbody tr')
+    .evaluateAll((rows) =>
+      rows.map((row) =>
+        [...row.querySelectorAll('textarea, select')].map((one) =>
+          one.tagName === 'SELECT' ? one.selectedOptions[0].text : one.value,
+        ),
+      ),
+    );
+const names = async (page) => (await people(page)).map(([name]) => name);
 
-// Given a paste where line 2 has the influence "Medium", when I add it, then nothing is added, the message names line 2, and the paste is still in the box.
-test.fixme('AC-7: to write', async () => {});
+const addButton = (page) =>
+  page
+    .getByRole('region', { name: 'People' })
+    .getByRole('button', { name: 'Add a person', exact: true });
 
-// Given a map with 200 people, when I paste one more, then it is refused with the reason.
-test.fixme('AC-8: to write', async () => {});
+async function paste(page, text) {
+  await press(page, 'Add several at once');
+  const box = field(page, 'Paste people, one on each line');
+  await expect(box).toBeFocused();
+  await box.fill(text);
+  await press(page, 'Add these people');
+  return box;
+}
 
-// Given a map with 200 people, then "Add a person" is not available and a line says why.
-test.fixme('AC-9: to write', async () => {});
+const LEAD = [
+  'Head of reception',
+  'High',
+  'High',
+  'Check-in will slow down',
+  'Watch two morning shifts',
+  'Held up',
+  'It took four minutes longer',
+];
+const FINANCE = [
+  'Head of finance',
+  'High',
+  'Low',
+  'They only care about the cost',
+  'Ask what would make them say no',
+  'Not tested yet',
+  '',
+];
+const lines = (...rows) => rows.map((cells) => cells.join('\t')).join('\n');
+const crowd = (count) =>
+  Array.from({ length: count }, (_, i) => `Group ${i}`).join('\n');
 
-// Given I have just pasted three people, when I choose Undo, then all three are removed and nothing else changes.
-test.fixme('AC-10: to write', async () => {});
+test('AC-5: a new person goes at the end, ready for their name', async ({
+  page,
+}) => {
+  await paste(page, lines(LEAD));
+  await addButton(page).click();
+  await expect(cell(page, 'Person', 2)).toBeFocused();
+  expect(await people(page)).toEqual([
+    LEAD,
+    ['', 'Choose', 'Choose', '', '', 'Not tested yet', ''],
+  ]);
+  const offered = (label) =>
+    pick(page, label, 2).locator('option').allTextContents();
+  expect(await offered('Influence')).toEqual(['Choose', 'High', 'Low']);
+  expect(await offered('Interest')).toEqual(['Choose', 'High', 'Low']);
+  expect(await offered('Result')).toEqual([
+    'Not tested yet',
+    'Held up',
+    'Was wrong',
+    "Can't tell yet",
+  ]);
+  await expect(
+    page.getByText('Write a role, not a name, and nothing you would not say'),
+  ).toBeVisible();
+});
 
-// Given I have just pasted three people and changed one, then Undo is no longer offered.
-test.fixme('AC-11: to write', async () => {});
+test('AC-6: rows copied from a spreadsheet keep everything', async ({
+  page,
+}) => {
+  await paste(page, `${lines(LEAD, FINANCE)}\r\nPatients\r\n`);
+  expect(await people(page)).toEqual([
+    LEAD,
+    FINANCE,
+    ['Patients', 'Choose', 'Choose', '', '', 'Not tested yet', ''],
+  ]);
+  await expect(
+    page.getByRole('button', { name: 'Add several at once' }),
+  ).toBeFocused();
+});
+
+test('AC-7: one line that cannot be used adds nothing', async ({ page }) => {
+  const text = `${lines(LEAD)}\nPatients\tMedium`;
+  const box = await paste(page, text);
+  await expect(alert(page)).toHaveText(
+    'Line 2: "Medium" is not an influence. It can be High or Low. Nothing was added.',
+  );
+  await expect(box).toBeFocused();
+  await expect(box).toHaveValue(text);
+  await expect(table(page)).toHaveCount(0);
+});
+
+test('AC-8: a full map refuses a paste, and says why', async ({ page }) => {
+  await paste(page, crowd(200));
+  await expect(table(page).locator('tbody tr')).toHaveCount(200);
+  const box = await paste(page, 'One more');
+  await expect(alert(page)).toHaveText(
+    'That would make 201 people. The most is 200. Nothing was added.',
+  );
+  await expect(box).toHaveValue('One more');
+  await expect(table(page).locator('tbody tr')).toHaveCount(200);
+});
+
+test('AC-9: a full map takes no new person, and says why', async ({ page }) => {
+  await paste(page, crowd(200));
+  await expect(addButton(page)).toBeDisabled();
+  await expect(
+    page.getByText('A map has 200 people at most, and this one is full.'),
+  ).toBeVisible();
+  await press(page, 'Delete person 200');
+  await expect(undo(page)).toBeVisible();
+  await addButton(page).click();
+  // The deleted one has no place to come back to.
+  await expect(undo(page)).toHaveCount(0);
+  await expect(addButton(page)).toBeDisabled();
+});
+
+test('AC-10: Undo takes back everyone who was pasted', async ({ page }) => {
+  await paste(page, lines(LEAD));
+  const before = await people(page);
+  await paste(page, 'One\nTwo\nThree');
+  await expect(status(page)).toContainText('Added 3 people.');
+  await undo(page).click();
+  expect(await people(page)).toEqual(before);
+});
+
+test('AC-11: Undo of a paste ends when one of its people changes', async ({
+  page,
+}) => {
+  await paste(page, 'Mine');
+  await paste(page, 'One\nTwo\nThree');
+  await cell(page, 'Person', 1).fill('Changed');
+  await expect(undo(page)).toBeVisible();
+  await pick(page, 'Influence', 3).selectOption('High');
+  await expect(undo(page)).toHaveCount(0);
+  expect(await names(page)).toEqual(['Changed', 'One', 'Two', 'Three']);
+});
 
 // Given four people with each combination of influence and interest, then each one is in the group of R4.
 test.fixme('AC-12: to write', async () => {});
