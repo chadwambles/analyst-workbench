@@ -218,7 +218,7 @@ Spec: `specs/readout-builder.md`. Approved, with its open questions answered.
 | 11.10 | Agent instructions and skill | AC-97 to AC-104 pass. A readout from a real agent imports with no edits |
 | 11.11 ✅ | Empty state, phone flow, keyboard, and a look at 1280 and 390px | AC-105 to AC-106 pass. The screen matches `DESIGN.md` |
 | 11.12 ✅ | The guide and the blank template | The template opens in Excel, and a filled-in copy imports |
-| 11.13 | Show it to visitors, with a page of sample readouts. The site no longer says a tool is still to come | AC-107 to AC-111 pass. The done checklist passes on the live site |
+| 11.13 ✅ | Show it to visitors, with a page of sample readouts. The site no longer says a tool is still to come | AC-107 to AC-111 pass. The done checklist passes on the live site |
 
 ## After the first tool
 
