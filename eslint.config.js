@@ -6,7 +6,14 @@ import { defineConfig, globalIgnores } from 'eslint/config';
 import globals from 'globals';
 
 export default defineConfig([
-  globalIgnores(['dist', 'dist-e2e', 'test-results', 'playwright-report']),
+  globalIgnores([
+    'dist',
+    'dist-e2e',
+    'test-results',
+    'playwright-report',
+    'reports',
+    '.stryker-tmp',
+  ]),
   {
     files: ['**/*.{js,jsx}'],
     extends: [js.configs.recommended],
@@ -25,7 +32,7 @@ export default defineConfig([
     languageOptions: { globals: { ...globals.node, ...globals.browser } },
   },
   {
-    files: ['*.config.js', '.claude/**/*.js'],
+    files: ['*.config.js', '.claude/**/*.js', 'scripts/**/*.js'],
     languageOptions: { globals: globals.node },
   },
   prettier,

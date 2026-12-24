@@ -19,9 +19,14 @@ const projects = ['chromium', 'firefox', 'webkit'].flatMap((browserName) =>
 
 export default defineConfig({
   testDir: 'e2e',
+  // These have a file of their own, playwright.pictures.config.js.
+  testIgnore: 'pictures/**',
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
-  reporter: 'list',
+  // The milestone report reads the second one, from GitHub.
+  reporter: process.env.CI
+    ? [['list'], ['json', { outputFile: 'reports/results.json' }]]
+    : 'list',
   use: {
     baseURL: url,
     trace: 'retain-on-failure',
