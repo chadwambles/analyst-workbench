@@ -232,7 +232,7 @@ Not a tool, so it has no spec. What each step has to do is in this table.
 | 12.4 ✅ | An About page and a small footer link to it | The page names Chad Wambles and links to chadtheanalyst.com, the GitHub repo and the chosen apps. The footer is on every page and works at 390px and by keyboard |
 | 12.5 ✅ | A GitHub Actions workflow for `npm run check` and `npm run e2e` | It runs on every push, and both pass on GitHub. A failing test turns the run red |
 | 12.6 ✅ | `README.md`, with a screenshot and the badge | It says what the site is, lists the nine tools, and says how it was built and how to run it. Its test counts come from the last full run of this milestone |
-| 12.7 | Check it on the live site | The status codes, the header, `robots.txt` and the sitemap are right there, and the README's links and badge work for someone who is not signed in |
+| 12.7 ✅ | Check it on the live site | The status codes, the header, `robots.txt` and the sitemap are right there, and the README's links and badge work for someone who is not signed in |
 
 ## After the first tool
 
