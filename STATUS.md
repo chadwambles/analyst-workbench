@@ -12,20 +12,24 @@ User story writer, test case generator, traceability matrix, data profile querie
 
 ## Current milestone
 
-None in progress. Milestone 12, "Ready to show", is finished and live.
+The product owner is away, and milestones 13 to 24 are being built in order, each on its own branch from the one before. Nothing goes to `main`. The rules for this run and what each milestone gave are in `AWAY-REPORT.md`.
+
+- Milestone 13, stronger testing: finished on branch `milestone-13`, except for the blocker below. Waiting for the product owner to approve and merge.
 
 ## Next
 
-1. Milestone 13: stronger testing. Needs a plan and approval.
-2. Milestones 14 to 24: eleven more tools, starting with the requirement checker. Each needs an approved spec first.
+Milestone 14, the requirement checker, on branch `milestone-14`.
+
+## Blockers
+
+- Steps 13.1 and 13.2, the two hooks: Claude Code's safety check refused the command that writes them, because hooks change how Claude Code itself is watched. Nothing was written, and it was not tried another way. The product owner has to be there to allow it. No other milestone depends on it: `npm run milestone` runs the same checks.
 
 ## Open decisions
 
-- Four new packages for testing (milestone 13)
-- How the CSV inspector fits the rules on import and saving (its spec)
+- Everything under "Decisions to confirm" and "Reference pictures waiting for approval" in `AWAY-REPORT.md`
 - A license for the public repo
 - When Facilitator App, Persona Validator, ReviewLens and Chronos join the site
 
 ## Not checked by hand yet
 
-A real phone, Firefox, Safari, a screen reader, and unzipping a skill on Windows and Mac.
+A real phone, real Safari, a screen reader, and unzipping a skill on Windows and Mac.

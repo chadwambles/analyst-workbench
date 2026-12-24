@@ -505,6 +505,7 @@ describe('Pasted text, in detail', () => {
     ['a comment for MySQL', 'sql', '# rows\nSELECT 1'],
     ['a comment under another name', 'MySQL', '# rows\nSELECT 1'],
     ['a table for now', 'sql', 'SELECT 1 FROM\n  #orders'],
+    ['a comment after it, in a block without a name', '', 'SELECT 1 # rows'],
     ['a table for now, in a block without a name', '', 'SELECT 1\n  #orders'],
   ])('SQL with a line that starts with #: %s', (_, name, sql) => {
     const { found } = tablesFromText(

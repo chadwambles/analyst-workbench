@@ -16,7 +16,7 @@ They replace the rules in `CLAUDE.md` about waiting for the product owner, for t
 
 ## Milestone 13: stronger testing
 
-Branch `milestone-13`. In progress.
+Branch `milestone-13`. Finished, except for the two hooks under "Unfinished".
 
 Preview: https://analyst-workbench-git-milestone-13-chadwambles.vercel.app (sign in to Vercel first)
 
@@ -47,12 +47,12 @@ In every browser:
 | User story writer | 92.5 | 98.9 |
 | Test case generator | 90.1 | 98.1 |
 | Traceability matrix | 90.9 | 98.6 |
-| Data profile queries | 88.0 | 97.5 |
+| Data profile queries | 88.0 | 97.4 |
 | Prioritization scorer | 89.6 | 98.4 |
 | Stakeholder map | 91.8 | 99.0 |
 | Process map | 85.0 | 98.9 |
 | KPI cards | 86.4 | 99.3 |
-| Readout builder | 89.0 | 98.3 |
+| Readout builder | 89.0 | 98.2 |
 
 What is left, and why, is in `docs/mutation-tests.md`.
 
@@ -89,4 +89,6 @@ What is left, and why, is in `docs/mutation-tests.md`.
 
 ## Reference pictures waiting for approval
 
-None yet.
+They are in `e2e/pictures/`, taken at GitHub on Linux. From now on, a change in how a page looks fails the picture tests until somebody approves a new picture.
+
+- Milestone 13: 36 pictures. For each of the nine tools, the sample page and the first screen, at 1280px and 390px. I looked at them on sheets: nothing cut off or overlapping.

@@ -13,7 +13,12 @@ const TYPING_PAUSE = 900;
 export function useRowPlaces(rows, listRef, onMove) {
   // Moving a row can take the focus out of it.
   const movedId = useRef(null);
+  // What had it before a row moved that the visitor has already left.
+  const elsewhere = useRef(null);
   useLayoutEffect(() => {
+    if (elsewhere.current !== document.activeElement)
+      elsewhere.current?.focus();
+    elsewhere.current = null;
     if (!movedId.current) return;
     listRef.current
       .querySelector(`[data-field-id="${movedId.current}-${PLACE}"]`)
@@ -48,6 +53,7 @@ export function useRowPlaces(rows, listRef, onMove) {
     // Undo can take a row away while its typed place still waits.
     if (!rows.some((row) => row.id === id)) return;
     if (keepFocus) movedId.current = id;
+    else elsewhere.current = document.activeElement;
     onMove(id, Number(place));
   }
 
@@ -74,8 +80,7 @@ export function useRowPlaces(rows, listRef, onMove) {
     onBlur() {
       if (!typed) return;
       setTyped(null);
-      // Once the focus has arrived. Firefox and Safari lose it when the row it
-      // is going to moves on the way.
+      // Once the focus has arrived, or Firefox and Safari lose it on the way.
       const { id, place } = typed;
       setTimeout(() => move(id, place, false));
     },

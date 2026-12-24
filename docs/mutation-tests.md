@@ -45,6 +45,7 @@ Below is what no test notices, by tool, and why that is right. It names function
 - Import (readRows): could only take an apostrophe off a type, "needed", database or number, which stay unknown or group the same.
 - Types (readType): only for a type no database has, such as "int unsigned x".
 - Limits: values (readName, readRange, readTexts): trimmed before, or an open quote is a problem either way. values: a day that is too high always changes the month too. values (plainNumber): only gets text that is already a number. values (isAboveDate): "today" as the highest sorts after every date. values: this message is never shown.
+- Import (withoutSql): how the marks at the start of a code block are read. It differs only for a line such as `x# y`, which no database or agent writes.
 - Paste (addSeveral): an empty name is skipped again later. exports (joinLines): a match that starts with a quote also ends with one.
 - Statement, reading: (tokenize, readColumn, readStatement): unused first values, or the same refusal by a later check. (readColumn): differs only for a type followed by "set" without "character", which no database has.
 - Statement, keys: (readKey), (bareName), (readLaterKeys): differ only if an option after the key has the name of a column, or a key stands in a later statement that is not ALTER.
