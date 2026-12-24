@@ -141,6 +141,25 @@ Spec: `specs/prioritization-scorer.md`. Approved, with its open questions answer
 | 7.11 ✅ | The guide and the blank template | The template opens in Excel, and a filled-in copy imports |
 | 7.12 ✅ | Show it to visitors, with a page of sample rankings | AC-81 to AC-83 pass. The done checklist passes on the live site |
 
+## Milestone 8: stakeholder map
+
+Spec: `specs/stakeholder-map.md`. Draft, waiting for approval.
+
+| # | Step | Done when |
+|---|---|---|
+| 8.1 | Set up: the starter files from `/add-tool stakeholder-map` | All checks pass and the tool still says "Coming soon" |
+| 8.2 | `logic.js`: status R1, title R2, the groups R4, counts R7. Tests first | Every status, group and count in the spec has a passing test |
+| 8.3 | The maps column | AC-1 to AC-4 pass |
+| 8.4 | The people, and adding several at once | AC-5 to AC-11 pass |
+| 8.5 | The map, the callout and the counts on screen. `DESIGN.md` learns the grid of four groups | AC-12 to AC-36 pass |
+| 8.6 | Saving, refresh, delete with Undo, duplicate | AC-37 to AC-43 pass |
+| 8.7 | Exports: Markdown, the map to share, CSV, backup and restore | AC-44 to AC-51 pass. The CSV opens in Excel |
+| 8.8 | Import | AC-52 to AC-68 pass. A CSV saved by Excel comes back with nothing lost |
+| 8.9 | Agent instructions and skill | AC-69 to AC-76 pass. A map from a real agent imports with no edits |
+| 8.10 | Empty state, phone flow, keyboard, and a look at 1280 and 390px | AC-77 to AC-78 pass. The screen matches `DESIGN.md` |
+| 8.11 | The guide and the blank template | The template opens in Excel, and a filled-in copy imports |
+| 8.12 | Show it to visitors, with a page of sample maps | AC-79 to AC-81 pass. The done checklist passes on the live site |
+
 ## After the first tool
 
 Each new tool is its own milestone, in the order in `PRODUCT.md`. Write its spec from `specs/_template.md` and approve it before the milestone starts. Then add the milestone here, with the steps from `/add-tool`. Every tool gets an import step and an agent instructions and skill step, before its final browser tests.
@@ -151,7 +170,7 @@ Each new tool is its own milestone, in the order in `PRODUCT.md`. Write its spec
 | 3 | Traceability matrix | Approved. See milestone 5 |
 | 4 | Data profile queries | Approved. See milestone 6 |
 | 5 | Prioritization scorer | Approved. See milestone 7 |
-| 6 | Stakeholder map | To write |
+| 6 | Stakeholder map | Draft. See milestone 8 |
 | 7 | Process map | To write |
 | 8 | KPI cards | To write |
 | 9 | Readout builder | To write |
