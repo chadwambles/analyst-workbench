@@ -25,6 +25,7 @@ Static website of separate, browser-only tools for business analysts, data analy
 ## File layout
 
 ```
+STATUS.md         Where the project stands, in under 40 lines
 src/
   main.jsx        Starts the site
   app/            Shell, header, routes and the pages that belong to no tool
@@ -94,13 +95,18 @@ A tool's `SKILL.md` is site content, not a skill for this project, so it stays o
 
 - Work one milestone from `PLAN.md` at a time. Start with one plan that covers every step in it, including any new dependencies and any questions about the spec. Wait for approval once.
 - After approval, do every step in order without stopping. Use one branch for the milestone and one commit per step, with a message that says what changed.
-- After each step, run `npm run check` and the browser tests that apply, and check it against its "Done when". Fix any failure before the next step. Never skip, weaken or delete a test to get past it. Tick the step off in `PLAN.md`.
+- After each step, run `npm run check` and the browser tests that apply, and check it against its "Done when". Fix any failure before the next step. Never skip, weaken or delete a test to get past it. A failing test means the code is wrong until shown otherwise. Changing what a test expects needs a reason in the final report. Do not use a tool that repairs failing tests by itself. Tick the step off in `PLAN.md`.
 - After building anything visible, look at it at 1280px and 390px wide and compare it with `DESIGN.md`.
 - Before committing a step, once the checks pass, have the `reviewer` agent read the change. Save the diff to a file outside the project, with new files included, and give it that path, the step and the spec. Check each finding, fix the real ones and run the checks again. Keep what it found and what was left for the end.
 - Stop early only if: the spec is wrong or contradicts itself, an unplanned dependency is needed, saved work could be lost or the saved data format has to change, or the same problem is still there after three tries.
 - For smaller questions, choose the simplest option that fits the spec and write it down for the end. Do not change the spec without approval.
 - A step that needs the product owner or the live site stays unticked and goes on the list of things to test by hand.
 - Before stopping at the end of a milestone, run `npm run check` and the full browser test suite for the whole site. Take screenshots at 1280px and 390px and compare them with `DESIGN.md`. Go through the done checklist. Fix anything that fails and run it all again.
+- From milestone 14 on, once milestone 13 has made these:
+  - For a new tool, `spec-tester` writes the tests first. Watch them fail, then write the code.
+  - After the last build step of a milestone, run `breaker`, then `reviewer`, each with a fresh context. `reviewer` still reads every step too.
+  - Run quick checks after each step, and the full run at the end. A milestone is finished when `npm run milestone` passes in this session. Paste its report in the final message.
+- Update `STATUS.md` in the last commit of every milestone. Keep it under 40 lines.
 - Then stop and give the product owner: the Vercel preview link, the number of tests passed and failed, any acceptance criterion without a test, a short list of things to test by hand, every choice made, and anything unfinished. Only report a test as passed if it ran in this session. Never merge to `main` until the product owner says so.
 
 ## Done checklist

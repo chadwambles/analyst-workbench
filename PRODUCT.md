@@ -45,14 +45,32 @@ Nine tools, released one at a time. The site is useful from the first one.
 
 Each tool ships with a short guide, a blank template to download, and instructions for people's own AI agent, to paste in or download as a skill.
 
-## Not in version one
+## Version two
+
+Eleven more tools, one at a time, with the same parts as the first nine. `PLAN.md` has their order and what each one insists on.
+
+| Order | Tool | What it does |
+|---|---|---|
+| 10 | Requirement checker | Paste requirements and see which ones nobody could test, with the words that cause it |
+| 11 | Decision table | List the conditions and outcomes of a business rule, and get every combination |
+| 12 | Status map | List the statuses a thing can have and the moves allowed between them, and get a diagram |
+| 13 | Access matrix | Set who can see, create, change, approve and delete each thing |
+| 14 | Release forecaster | Type what the team finished each week and how much is left, and get a range of dates |
+| 15 | Story splitter | Take a story that is too big and cut it by path, rule, data, role or step |
+| 16 | CSV inspector | Open a CSV and see blanks, duplicates, mixed types, odd dates and outliers for each column |
+| 17 | Field mapping | Map old fields to new ones for a migration or an interface |
+| 18 | Experiment planner | Work out how many people and how many days a test needs before it starts |
+| 19 | Business case | Put a low, likely and high number on costs and benefits, and see when it pays back |
+| 20 | Interview planner | Turn what you need to learn into questions for a stakeholder |
+
+## Not in version one or two
 
 - Accounts, sign-in, or saving to a server
 - Sharing or working together in real time
 - Tools passing work to each other
 - AI features that run on the site. Copying instructions or downloading a skill for your own agent is fine, because nothing is sent anywhere
 - Worked examples from Isla Velaluz or any other case study
-- The existing apps (Facilitator App, Persona Validator, ReviewLens, Chronos, jobfit). They are linked from the site first and merged in later, one at a time
+- The existing apps. The About page links to JobFit and Isla Velaluz. Facilitator App, Persona Validator, ReviewLens and Chronos may join later, one at a time
 
 ## How we will know it works
 

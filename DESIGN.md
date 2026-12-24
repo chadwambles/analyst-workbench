@@ -86,6 +86,7 @@ Three columns on a desktop:
 ```
 
 - The tool list is flat. No groups, no phases, no numbering.
+- With more than nine tools the list stays flat. All 20 names can be reached on a 768px tall screen and on a phone, by keyboard too. The header gets "Find a tool". Both come in step 13.12, and how they look is added here first.
 - A tool that has only one thing to edit drops the middle column.
 - The bottom bar of the editor always shows counts for the current item and one link to the guide.
 

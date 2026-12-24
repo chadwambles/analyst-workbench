@@ -249,6 +249,66 @@ Each new tool is its own milestone, in the order in `PRODUCT.md`. Write its spec
 | 8 | KPI cards | Approved. See milestone 10 |
 | 9 | Readout builder | Approved. See milestone 11 |
 
+## Milestone 13: Stronger testing
+
+Not a tool, so it has no spec. Visitors see only step 13.12, and any fix the new tests lead to. New packages are for development only: `fast-check`, `@axe-core/playwright`, `@stryker-mutator/core` and `@stryker-mutator/vitest-runner`. Check each one works with the versions of Vitest and Playwright already here before adding it. They are approved with this milestone's plan, not by this list.
+
+| # | Step | Done when |
+|---|---|---|
+| 13.1 | Stop hook. Claude Code cannot end a turn while `npm run check` fails. Written in Node so it works on Windows. It runs only when files under `src/`, `e2e/`, `scripts/` or a config file changed since the last pass, and it cannot loop forever: after three tries it gives way and says what still fails | A test broken on purpose sends Claude back to work. A turn with no code change ends at once |
+| 13.2 | Edit hook. ESLint and Prettier run on each file right after it is edited | A file saved with a lint error is reported in the same turn |
+| 13.3 | Random input tests with `fast-check`, for all nine tools | For each tool, any work the tool can hold survives export and import, by CSV and by text. Any status can be worked out without an error. At least 200 random cases each. A failure prints the seed that repeats it |
+| 13.4 | Accessibility scan with axe on every page, at phone and desktop width, with the import panel open, with a message showing, and on an empty tool | No violations. Any accepted exception has a written reason |
+| 13.5 | Picture tests. Every tool's sample page and empty state at 1280 and 390px, compared with approved pictures. Run them in one place only (GitHub Actions on Linux), because fonts draw differently on Windows | Moving a button by 10px fails the test. New pictures are never approved without the product owner |
+| 13.6 | Every browser test runs in Chromium, Firefox and WebKit, at the three widths used today: desktop, tablet and phone | All pass, or the difference is fixed. Nothing is skipped to get there |
+| 13.7 | Layout guard. At 1280px and up, no table is wider than its box. At 390px, no page scrolls sideways. No request goes to another site on any page. Extends `e2e/tables.spec.js` and `e2e/privacy.spec.js` from milestone 12 | One test covers every page in the registry, so a new tool is covered without new code |
+| 13.8 | Mutation testing with Stryker on each tool's logic, import and export files. It breaks the code in small ways and checks that a test notices | Each tool has a recorded score. Every surviving change in a status rule, a score or an import is covered or explained. Then set the floor at 80 percent, or at the current score if that is higher |
+| 13.9 | Two new agents beside `reviewer`, described below. `/add-tool` learns when to use them | Each finds a problem planted in a copy of an existing tool |
+| 13.10 | GitHub Actions runs check, all browsers, axe and picture tests on every push. The check, and the browser tests in Chromium, are there since step 12.5. Mutation testing runs when a milestone branch is ready | A red run is visible on the branch |
+| 13.11 | `npm run milestone`: runs everything above and writes one short report | The report lists passed, failed, skipped, criteria without a test, axe results, picture differences, mutation score and run time |
+| 13.12 | "Find a tool" in the header, and a tool list that works with 20 entries. The list stays flat | All 20 names can be reached on a 768px tall screen and on a phone, by keyboard too |
+
+### The two new agents
+
+**spec-tester.** Works from the spec only and may not open the tool's source. Before a tool's logic is written, it writes the tests for every acceptance criterion and adds cases the spec leaves out: empty, one, the exact limit, one past the limit, very long text, accents, emoji, pasted line breaks. It lists any criterion that could be read two ways, for the product owner.
+
+**breaker.** Uses the running site in a real browser as an impatient visitor. It does not read the tests first. It tries quick double clicks, Back and Forward, refresh in the middle of typing, two tabs, full storage, blocked storage, a 5,000 row import, a wrong file, a file from another tool, 200 percent zoom, and keyboard only. Every bug it confirms becomes a failing test before it is fixed.
+
+## Milestones 14 to 24: Eleven more tools
+
+One tool per milestone. Same parts as the first nine: samples, guide, template, import, export, agent instructions and skill. Write each spec from `specs/_template.md` and get it approved before its milestone starts. Then its steps get their own section here.
+
+| Milestone | Tool id | Name | What it does | What it insists on |
+|---|---|---|---|---|
+| 14 | `requirement-checker` | Requirement checker | Paste requirements and see which ones nobody could test, with the words that cause it | Vague words, two needs in one sentence, no actor, and no number where one is needed are each named. It never rewrites for you |
+| 15 | `decision-table` | Decision table | List the conditions and outcomes of a business rule, and get every combination | Not ready while a combination has no outcome, or two rows disagree |
+| 16 | `status-map` | Status map | List the statuses a thing can have and the moves allowed between them, and get a diagram | Finds dead ends, statuses nothing leads to, and moves with no one allowed to make them. Lists the moves that must be refused |
+| 17 | `access-matrix` | Access matrix | Set who can see, create, change, approve and delete each thing | Flags a role that can approve its own work, an action nobody can do, and a delete with no reason |
+| 18 | `release-forecaster` | Release forecaster | Type what the team finished each week and how much is left, and get a range of dates | Never gives one date. Shows the 50 and 85 percent dates, and says when there is too little history |
+| 19 | `story-splitter` | Story splitter | Take a story that is too big and cut it by path, rule, data, role or step | A slice that gives nobody anything on its own, such as "build the database", is not accepted as a story |
+| 20 | `csv-inspector` | CSV inspector | Open a CSV and see blanks, duplicates, mixed types, odd dates and outliers for each column | Names what to ask the owner of the data. The file never leaves the browser |
+| 21 | `field-mapping` | Field mapping | Map old fields to new ones for a migration or an interface | Flags required fields with no source, text that will be cut, codes with no match, and old fields nobody decided on |
+| 22 | `experiment-planner` | Experiment planner | Work out how many people and how many days a test needs before it starts | Asks for the smallest change worth acting on, and what you will do for each result. Says so when the test would never finish |
+| 23 | `business-case` | Business case | Put a low, likely and high number on costs and benefits, and see when it pays back | Every number needs a source. Shows which single guess changes the answer most, and always compares with doing nothing |
+| 24 | `interview-planner` | Interview planner | Turn what you need to learn into questions for a stakeholder | Flags leading questions, two questions in one, and "would you use it". Every question must link to something you need to learn |
+
+### Notes for the specs
+
+- `status-map` reuses the diagram code from the process map. Move what both need into `src/lib/`, and keep the tools apart.
+- `release-forecaster` draws random weeks from the history. Use a fixed seed in tests, and show how many runs it did.
+- `experiment-planner` needs its sample sizes checked against published values, with the source named in the spec.
+- `requirement-checker` works from a written word list and rules. It is not AI, and the page says so.
+- `csv-inspector` needs a limit for file size and rows that still feels quick on an ordinary laptop. Work in small batches so the page never freezes. It does not save the file's rows, only the findings. It opens any CSV, while the rules say that a tool imports only its own format and that a refresh keeps the work. Its spec has to settle both.
+- `field-mapping` and `csv-inspector` must not become a second data profile tool. That one writes SQL for a table in a database.
+
+### When the tenth tool goes live
+
+In milestone 14, the site stops saying "nine". Work the number out from the registry on the home page, the About page and in the page descriptions. Change `README.md` too, and the tests that expect nine. The share picture gives no number, so it stays.
+
+### Waiting list
+
+Decision record, data dictionary, root cause tree, go or no-go checklist, chart chooser.
+
 ## Decisions already made
 
 | Decision | Choice |
@@ -260,12 +320,15 @@ Each new tool is its own milestone, in the order in `PRODUCT.md`. Write its spec
 | Saving | Browser only. No accounts |
 | One tool open in two tabs | The tab with the older work stops saving and asks which version to keep |
 | Stack | React, Vite, plain JavaScript, static on Vercel |
-| Testing | Logic tests, browser tests, screenshot checks |
-| Way of working | One plan and one approval per milestone, one commit per step, a preview link before merging |
+| Testing | Logic tests, browser tests, screenshot checks. Milestone 13 adds random input, accessibility, picture and mutation tests, and three browsers |
+| Way of working | One plan and one approval per milestone, one commit per step, a preview link before merging. `STATUS.md` is updated in the last commit of a milestone |
 | Look | Board D: workbench layout, field guide style |
+| "Find a tool" in the header | Yes, before the tenth tool. See step 13.12 |
 
 ## Still to decide
 
 | Question | Needed by |
 |---|---|
-| Whether the header needs "Find a tool". Left out of step 1.3 because all nine tools are visible | Before more tools are added |
+| How the CSV inspector fits the rules on import and saving | Its spec, before milestone 20 |
+| A license for the public repo. Without one, people can read the code but have no stated right to reuse it | No date |
+| When Facilitator App, Persona Validator, ReviewLens and Chronos join the site | No date |
