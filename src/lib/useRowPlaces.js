@@ -16,9 +16,15 @@ export function useRowPlaces(rows, listRef, onMove) {
   // What had it before a row moved that the visitor has already left.
   const elsewhere = useRef(null);
   useLayoutEffect(() => {
-    if (elsewhere.current !== document.activeElement)
-      elsewhere.current?.focus();
+    const left = elsewhere.current;
     elsewhere.current = null;
+    if (left?.isConnected) {
+      if (left !== document.activeElement) left.focus();
+      // Safari can let go of it once more when it draws the row again.
+      requestAnimationFrame(() => {
+        if (document.activeElement === document.body) left.focus();
+      });
+    }
     if (!movedId.current) return;
     listRef.current
       .querySelector(`[data-field-id="${movedId.current}-${PLACE}"]`)
@@ -49,11 +55,12 @@ export function useRowPlaces(rows, listRef, onMove) {
     return () => clearTimeout(timer);
   }, [typed]);
 
-  function move(id, place, keepFocus = true) {
+  // goesTo: what the visitor went to, when that is no longer this row's place.
+  function move(id, place, goesTo = null) {
     // Undo can take a row away while its typed place still waits.
     if (!rows.some((row) => row.id === id)) return;
-    if (keepFocus) movedId.current = id;
-    else elsewhere.current = document.activeElement;
+    if (goesTo) elsewhere.current = goesTo;
+    else movedId.current = id;
     onMove(id, Number(place));
   }
 
@@ -77,12 +84,19 @@ export function useRowPlaces(rows, listRef, onMove) {
     onPointerDown() {
       isTyping.current = false;
     },
-    onBlur() {
+    onBlur({ relatedTarget }) {
       if (!typed) return;
       setTyped(null);
       // Once the focus has arrived, or Firefox and Safari lose it on the way.
       const { id, place } = typed;
-      setTimeout(() => move(id, place, false));
+      setTimeout(() => {
+        const { activeElement, body } = document;
+        move(
+          id,
+          place,
+          activeElement === body ? (relatedTarget ?? body) : activeElement,
+        );
+      });
     },
   };
 }

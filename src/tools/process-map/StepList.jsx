@@ -111,16 +111,16 @@ export default function StepList({
         const id = target.dataset.fieldId?.match(/^(.*)-who$/)?.[1];
         if (id) onTypeWho({ id, who: target.value });
       }}
-      onBlur={({ target }) => {
-        if (target.dataset.fieldId?.endsWith('-who')) {
-          const id = target.dataset.fieldId.slice(0, -'-who'.length);
+      onBlur={(event) => {
+        if (event.target.dataset.fieldId?.endsWith('-who')) {
+          const id = event.target.dataset.fieldId.slice(0, -'-who'.length);
           afterPress(() => {
             // The press may have been on a button that leads back here.
-            if (document.activeElement === target) return;
+            if (document.activeElement === event.target) return;
             onTypeWho((now) => (now?.id === id ? null : now));
           });
         }
-        places.onBlur();
+        places.onBlur(event);
       }}
     >
       <h2 className={styles.heading}>Steps</h2>
