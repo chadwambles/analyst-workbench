@@ -333,3 +333,12 @@ test('R9: saved work has to have the right shape', () => {
   expect(isSameWork(three, { ...three, selectedId: 'a' })).toBe(true);
   expect(isSameWork(three, deleteCard(three, 'a'))).toBe(false);
 });
+
+test('a copy made before the visitor leaves a number has no % either', () => {
+  const copy = copyCard(
+    readyCard({ baseline: '82%', target: '95 %' }),
+    'b',
+    '',
+  );
+  expect(copy).toMatchObject({ baseline: '82', target: '95' });
+});

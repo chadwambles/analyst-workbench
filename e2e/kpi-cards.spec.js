@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 
 // Every criterion in specs/kpi-cards.md. When you write one, change test.fixme to
@@ -619,23 +620,187 @@ test('AC-48: a long word stays inside the finished card', async ({ page }) => {
   expect(spills).toBe(0);
 });
 
-// Given I have filled in fields, when I refresh the page after one second, then they are still there and the same card is open.
-test.fixme('AC-49: to write', async () => {});
+const undo = (page) => page.getByRole('button', { name: 'Undo', exact: true });
+const status = (page) => page.getByRole('status');
+const alert = (page) => page.getByRole('alert');
 
-// Given saving is blocked by the browser, when I make a change, then a message says the work could not be saved and what is on screen is not lost.
-test.fixme('AC-50: to write', async () => {});
+const SAVED = 'aw:kpi-cards:v1';
+const savedText = (page) =>
+  page.evaluate((key) => localStorage.getItem(key), SAVED);
+const expectSaved = (page, text) =>
+  expect.poll(() => savedText(page)).toContain(text);
+const titles = (page) =>
+  items(page).locator('span:first-child').allTextContents();
 
-// Given a card, when I delete it and choose Undo within 8 seconds, then it returns in its original position with everything in it.
-test.fixme('AC-51: to write', async () => {});
+// What is in the fields, to see if it all comes back.
+async function readFields(page, parts) {
+  const read = {};
+  for (const name of Object.keys(parts))
+    read[name] = CHOICES.includes(name)
+      ? await chosen(page, name)
+      : await field(page, name).inputValue();
+  return read;
+}
 
-// Given a card, when I duplicate it, then "Copy of" it is at the top with the same fields, and changing the copy leaves the first as it was.
-test.fixme('AC-52: to write', async () => {});
+async function openCard(page, title) {
+  await showList(page);
+  await items(page).filter({ hasText: title }).click();
+  await expect(titleField(page)).toHaveValue(title);
+}
 
-// Given the tool is open in two tabs, when I change something in one, then the other stops saving, says so, and lets me choose which work to keep.
-test.fixme('AC-53: to write', async () => {});
+test('AC-49: a refresh keeps the work and the open card', async ({ page }) => {
+  await start(page, SHARE, 'Mine');
+  await newCard(page);
+  await rename(page, 'Second');
+  await openCard(page, 'Mine');
+  await page.waitForTimeout(1000);
+  await page.reload();
+  await expect(titleField(page)).toHaveValue('Mine');
+  expect(await readFields(page, SHARE)).toEqual(SHARE);
+  await showList(page);
+  expect(await titles(page)).toEqual(['Second', 'Mine']);
+  await expect(alert(page)).toHaveCount(0);
+});
 
-// Given saved work that cannot be read, when I open the tool, then nothing is saved over it until I choose "Start again", and I can download the old file first.
-test.fixme('AC-54: to write', async () => {});
+test('leaving the page at once loses nothing', async ({ page }) => {
+  await field(page, 'Source').fill('Half typed');
+  await page.reload();
+  await expect(field(page, 'Source')).toHaveValue('Half typed');
+});
+
+test('AC-50: a failed save says so and keeps the work', async ({ page }) => {
+  await page.evaluate(() => {
+    const { setItem } = Storage.prototype;
+    window.repair = () => {
+      Storage.prototype.setItem = setItem;
+    };
+    Storage.prototype.setItem = () => {
+      throw new DOMException('Refused', 'SecurityError');
+    };
+  });
+  await field(page, 'Source').fill('Kept on screen');
+  await expect(alert(page)).toContainText('Your work could not be saved.');
+  await expect(field(page, 'Source')).toHaveValue('Kept on screen');
+  await page.evaluate(() => window.repair());
+  await press(page, 'Try again');
+  await expect(alert(page)).toHaveCount(0);
+  await expectSaved(page, 'Kept on screen');
+});
+
+test('AC-51: a deleted card comes back in its place', async ({ page }) => {
+  await rename(page, 'Bottom');
+  await newCard(page);
+  await start(page, NUMBER, 'Middle');
+  await newCard(page);
+  await rename(page, 'Top');
+  await openCard(page, 'Middle');
+  await press(page, 'Delete card');
+  await expect(status(page)).toContainText('Deleted.');
+  await expect(list(page)).toBeVisible();
+  expect(await titles(page)).toEqual(['Top', 'Bottom']);
+  await undo(page).click();
+  await expect(titleField(page)).toHaveValue('Middle');
+  expect(await readFields(page, NUMBER)).toEqual(NUMBER);
+  await showList(page);
+  expect(await titles(page)).toEqual(['Top', 'Middle', 'Bottom']);
+});
+
+test('the only card is deleted and brought back by keyboard', async ({
+  page,
+}) => {
+  await rename(page, 'Only one');
+  await page.getByRole('button', { name: 'Delete card' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(
+    page.getByRole('button', { name: 'Start your first card' }),
+  ).toBeVisible();
+  await page.waitForTimeout(200); // Nobody presses the next key sooner.
+  await page.keyboard.press('Tab');
+  await expect(undo(page)).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(titleField(page)).toHaveValue('Only one');
+});
+
+test('AC-52: a copy is on top, and changes on its own', async ({ page }) => {
+  await start(page, SHARE, 'Mine');
+  await press(page, 'Duplicate card');
+  await expect(titleField(page)).toHaveValue('Copy of Mine');
+  expect(await readFields(page, SHARE)).toEqual(SHARE);
+  await field(page, 'Owner').fill('Changed');
+  await choice(page, EVERY).selectOption('Day');
+  await showList(page);
+  expect(await titles(page)).toEqual(['Copy of Mine', 'Mine']);
+  await items(page).last().click();
+  await expect(titleField(page)).toHaveValue('Mine');
+  expect(await readFields(page, SHARE)).toEqual(SHARE);
+});
+
+test('AC-53: in two tabs, either version can be kept', async ({ page }) => {
+  await rename(page, 'First tab');
+  await expectSaved(page, 'First tab');
+  const other = await page.context().newPage();
+  await other.goto(TOOL);
+  if (isPhone(other)) await items(other).click();
+  await rename(other, 'Second tab');
+  await expectSaved(other, 'Second tab');
+  await expect(alert(page)).toHaveText(
+    'Your cards were changed in another tab.',
+  );
+  await field(page, 'Source').fill('Not saved');
+  await page.waitForTimeout(600);
+  expect(await savedText(page)).toContain('Second tab');
+  await press(page, 'Load the newer cards');
+  await expect(titleField(page)).toHaveValue('Second tab');
+  await rename(page, 'Third');
+  await expectSaved(page, 'Third');
+  await press(other, 'Keep what is here');
+  await expectSaved(other, 'Second tab');
+});
+
+test('AC-54: work that cannot be read is kept until "Start again"', async ({
+  page,
+}) => {
+  await expectSaved(page, 'Untitled measure');
+  const bad = '{"cards":[{"id":"a"}],"selectedId":null}';
+  await page.evaluate(
+    ([key, text]) => localStorage.setItem(key, text),
+    [SAVED, bad],
+  );
+  await page.reload();
+  await expect(alert(page)).toHaveText(
+    'Your saved cards could not be read. They have not been changed.',
+  );
+  await press(page, 'Start your first card');
+  await rename(page, 'Someone new');
+  await page.waitForTimeout(600);
+  expect(await savedText(page)).toBe(bad);
+  const [file] = await Promise.all([
+    page.waitForEvent('download'),
+    press(page, 'Download the saved file'),
+  ]);
+  expect(await readFile(await file.path(), 'utf8')).toBe(bad);
+  await press(page, 'Start again');
+  await expectSaved(page, 'Someone new');
+});
+
+test('a message about a number never moves the button being pressed', async ({
+  page,
+}) => {
+  await start(page, SHARE, 'Mine');
+  await field(page, 'Target').fill('lots');
+  const button = page.getByRole('button', { name: 'Duplicate card' });
+  await button.scrollIntoViewIfNeeded();
+  const box = await button.boundingBox();
+  // The top edge, where a small move is enough to miss it.
+  await page.mouse.move(box.x + box.width / 2, box.y + 3);
+  await page.mouse.down();
+  await page.waitForTimeout(150);
+  await page.mouse.up();
+  await expect(titleField(page)).toHaveValue('Copy of Mine');
+  await expect
+    .poll(() => linesUnder(page, 'Target'))
+    .toContain('"lots" is not a number.');
+});
 
 // Given a Ready card, when I choose "Copy as Markdown", then the clipboard holds the title, every part and the change, and a confirmation appears.
 test.fixme('AC-55: to write', async () => {});

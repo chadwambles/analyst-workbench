@@ -360,7 +360,7 @@ export function updateCard(data, id, change, now) {
 
 // R2.
 export const copyCard = (card, id, now) => ({
-  ...card,
+  ...settleNumber(settleNumber(card, 'baseline'), 'target'),
   id,
   title: cutTitle(`Copy of ${card.title}`),
   updatedAt: now,

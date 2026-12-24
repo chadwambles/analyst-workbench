@@ -1,11 +1,13 @@
-import { Fragment, useRef, useState } from 'react';
+import { Fragment, useCallback, useRef, useState } from 'react';
 import Button from '../../components/Button.jsx';
 import Callout from '../../components/Callout.jsx';
 import CountBar from '../../components/CountBar.jsx';
 import EmptyState from '../../components/EmptyState.jsx';
 import ItemList from '../../components/ItemList.jsx';
 import Panel from '../../components/Panel.jsx';
+import SaveNotice from '../../components/SaveNotice.jsx';
 import TitleField from '../../components/TitleField.jsx';
+import Toast from '../../components/Toast.jsx';
 import Workspace from '../../components/Workspace.jsx';
 import { newId } from '../../lib/ids.js';
 import { useEditorScreen } from '../../lib/useEditorScreen.js';
@@ -17,13 +19,16 @@ import {
   addCard,
   cardStatus,
   changePart,
+  copyCard,
   countLabels,
   createCard,
+  deleteCard,
   EMPTY,
   isSameWork,
   isSavedWork,
   nextStep,
   renameCard,
+  restoreCard,
   selectCard,
   settleNumber,
   STATUS,
@@ -47,9 +52,21 @@ export default function KpiCards() {
   const { editorOpen, openEditor, closeEditor } = useEditorScreen();
   // The card just made, so its title is ready to change.
   const [createdId, setCreatedId] = useState(null);
+  // The last delete, while it can be undone: { id, message, cardId, deletedFrom }.
+  // deletedFrom is the work from before the card was deleted.
+  const [undoable, setUndoable] = useState(null);
+  const toastRef = useRef(null);
   const editorRef = useRef(null);
+  const closeToast = useCallback((id) => {
+    const keepOthers = (toast) => (toast?.id === id ? null : toast);
+    setUndoable(keepOthers);
+  }, []);
   const card =
     data.cards.find(({ id }) => id === data.selectedId) ?? data.cards[0];
+
+  // Work from another tab may still have a deleted card.
+  const canUndo =
+    undoable && !data.cards.some(({ id }) => id === undoable.cardId);
 
   function clearFocusTargets() {
     setCreatedId(null);
@@ -82,11 +99,62 @@ export default function KpiCards() {
     if (part === 'title') field.select();
   }
 
+  function handleDeleteCard() {
+    const { id } = card;
+    // The pressed button is about to go. From here, Tab goes to Undo.
+    toastRef.current.focus();
+    work.update((current) => deleteCard(current, id));
+    clearFocusTargets();
+    closeEditor();
+    setUndoable({
+      id: newId(),
+      message: 'Deleted.',
+      cardId: id,
+      deletedFrom: data,
+    });
+  }
+
+  function handleDuplicate() {
+    const copy = copyCard(card, newId(), now());
+    work.update((current) => addCard(current, copy));
+    clearFocusTargets();
+    setCreatedId(copy.id);
+    openEditor();
+  }
+
+  function handleUndo() {
+    const { cardId, deletedFrom } = undoable;
+    work.update((current) => restoreCard(current, deletedFrom, cardId));
+    clearFocusTargets();
+    setUndoable(null);
+    openEditor();
+  }
+
+  const toast = (
+    <Toast
+      ref={toastRef}
+      toasts={[
+        canUndo && {
+          id: undoable.id,
+          message: undoable.message,
+          action: 'Undo',
+          onAction: handleUndo,
+        },
+      ].filter(Boolean)}
+      onClose={closeToast}
+    />
+  );
+
+  const notice = work.problem && (
+    <SaveNotice toolId={TOOL_ID} items="cards" work={work} />
+  );
+
   if (!card) {
     return (
       <>
         <Workspace
           title={TOOL_NAME}
+          notice={notice}
           editor={
             <EmptyState
               heading="Define a number everyone can trust"
@@ -96,6 +164,7 @@ export default function KpiCards() {
             </EmptyState>
           }
         />
+        {toast}
       </>
     );
   }
@@ -106,6 +175,7 @@ export default function KpiCards() {
     <>
       <Workspace
         title={TOOL_NAME}
+        notice={notice}
         itemsLabel="Your cards"
         backLabel="Back to your cards"
         editorOpen={editorOpen}
@@ -166,10 +236,19 @@ export default function KpiCards() {
                 />
                 <FinishedCard card={card} />
               </Fragment>
+              <div className={styles.actions}>
+                <Button variant="quiet" onClick={handleDuplicate}>
+                  Duplicate card
+                </Button>
+                <Button variant="quiet" onClick={handleDeleteCard}>
+                  Delete card
+                </Button>
+              </div>
             </div>
           </Panel>
         }
       />
+      {toast}
     </>
   );
 }
