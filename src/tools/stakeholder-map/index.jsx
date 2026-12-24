@@ -1,5 +1,7 @@
 import { Fragment, useCallback, useRef, useState } from 'react';
 import Button from '../../components/Button.jsx';
+import Callout from '../../components/Callout.jsx';
+import CountBar from '../../components/CountBar.jsx';
 import EmptyState from '../../components/EmptyState.jsx';
 import ItemList from '../../components/ItemList.jsx';
 import Panel from '../../components/Panel.jsx';
@@ -12,15 +14,23 @@ import { useSavedWork } from '../../lib/useSavedWork.js';
 import styles from './index.module.css';
 import {
   addPerson,
+  asksForReason,
+  canRestoreResult,
+  changeReason,
+  clearResult,
+  countLabels,
   addMap,
   createMap,
   deletePeople,
   EMPTY,
   isSameWork,
   isSavedWork,
+  labelOf,
   isFull,
+  nextStep,
   renameMap,
   restorePerson,
+  restoreResult,
   selectMap,
   STATUS,
   pickPeople,
@@ -30,11 +40,16 @@ import {
   updatePerson,
   updateMap,
 } from './logic.js';
+import OldResults from './OldResults.jsx';
+import PeopleGrid from './PeopleGrid.jsx';
 import PersonList from './PersonList.jsx';
+import ReasonField from './ReasonField.jsx';
+import { isFilled } from './values.js';
 import { addSeveral } from './paste.js';
 
 const TOOL_ID = 'stakeholder-map';
 const TOOL_NAME = 'Stakeholder map';
+const isSameText = (a, b) => a.trim() === b.trim();
 const now = () => new Date().toISOString();
 
 export default function StakeholderMap() {
@@ -51,17 +66,22 @@ export default function StakeholderMap() {
   // The person just added, so its name is ready to type in.
   const [newPersonId, setNewPersonId] = useState(null);
 
-  // The last delete or paste, while it can be undone:
-  // { id, message, mapId, held, addedIds }. held is a deleted person, as
-  // { person, index }.
+  // The last delete, paste or cleared result, while it can be undone:
+  // { id, message, mapId, held, addedIds, cleared }. held is a deleted person, as
+  // { person, index }. cleared is { id, result, found }.
   const [undoable, setUndoable] = useState(null);
   const toastRef = useRef(null);
+  const editorRef = useRef(null);
   const closeToast = useCallback((id) => {
     setUndoable((toast) => (toast?.id === id ? null : toast));
   }, []);
   // What is in the boxes for adding several people, by map. A box without
   // text here is closed.
   const [pasted, setPasted] = useState({});
+  // R3. Beliefs that changed after they had a result, by person:
+  // { before, hasLeft }. before is the belief that the result is about, and
+  // hasLeft is whether the visitor has left the field since.
+  const [oldBeliefs, setOldBeliefs] = useState({});
 
   const map =
     data.maps.find(({ id }) => id === data.selectedId) ?? data.maps[0];
@@ -69,7 +89,10 @@ export default function StakeholderMap() {
   // Work from another tab may no longer have the map of a deleted person. A full
   // map has no room for a person to come back to.
   const changed = data.maps.find(({ id }) => id === undoable?.mapId);
-  const canUndo = changed && !(undoable.held && isFull(changed));
+  const canUndo =
+    changed &&
+    !(undoable.held && isFull(changed)) &&
+    !(undoable.cleared && !canRestoreResult(changed, undoable.cleared));
 
   function clearFocusTargets() {
     setCreatedId(null);
@@ -99,10 +122,64 @@ export default function StakeholderMap() {
     if (typed(change(map)) !== typed(map)) setUndoable(null);
   }
 
+  const focusField = (fieldId) =>
+    editorRef.current.querySelector(`[data-field-id="${fieldId}"]`).focus();
+
   function handleAddPerson() {
     const id = newId();
     editMap((item) => addPerson(item, id));
     setNewPersonId(id);
+  }
+
+  // Goes to the field, or adds a person.
+  function handleNextStep({ fieldId }) {
+    if (!fieldId) return handleAddPerson();
+    focusField(fieldId);
+  }
+
+  function handleChangePerson(id, part, value) {
+    const person = map.people.find((one) => one.id === id);
+    const { belief, result } = person;
+    if (part === 'belief' && result && isFilled(belief)) {
+      setOldBeliefs((all) => {
+        const before = all[id]?.before ?? belief;
+        // While the question shows, it stays. Otherwise it waits until the
+        // visitor leaves the field.
+        const isShown = all[id]?.hasLeft && !isSameText(belief, before);
+        return { ...all, [id]: { before, hasLeft: isShown } };
+      });
+    }
+    if (part === 'result') forgetOldBelief(id);
+    // A cleared result can't come back over a newer one.
+    const isNewer = part === 'result' || part === 'found';
+    if (isNewer && undoable?.cleared?.id === id) setUndoable(null);
+    editMap((item) => updatePerson(item, id, part, value));
+  }
+
+  const handleLeaveBelief = (id) =>
+    setOldBeliefs((all) =>
+      all[id] ? { ...all, [id]: { ...all[id], hasLeft: true } } : all,
+    );
+
+  const forgetOldBelief = (id) =>
+    setOldBeliefs((all) => ({ ...all, [id]: undefined }));
+
+  // The pressed button is about to go, so focus moves to the result.
+  function handleKeepResult(id) {
+    focusField(`${id}-result`);
+    forgetOldBelief(id);
+  }
+
+  function handleClearResult(id) {
+    const { result, found } = map.people.find((one) => one.id === id);
+    focusField(`${id}-result`);
+    editMap((item) => clearResult(item, id));
+    setUndoable({
+      id: newId(),
+      message: 'Cleared.',
+      mapId: map.id,
+      cleared: { id, result, found },
+    });
   }
 
   // Returns a problem in words, or null.
@@ -131,9 +208,11 @@ export default function StakeholderMap() {
   }
 
   function handleUndo() {
-    const { mapId, held, addedIds } = undoable;
-    const undo = (item) =>
-      held ? restorePerson(item, held) : deletePeople(item, addedIds);
+    const { mapId, held, addedIds, cleared } = undoable;
+    const undo = (item) => {
+      if (cleared) return restoreResult(item, cleared);
+      return held ? restorePerson(item, held) : deletePeople(item, addedIds);
+    };
     work.update((current) =>
       selectMap(updateMap(current, mapId, undo, now()), mapId),
     );
@@ -159,6 +238,14 @@ export default function StakeholderMap() {
       />
     );
   }
+
+  const next = nextStep(map);
+  const withOldResult = map.people
+    .map((person, index) => ({ ...person, label: labelOf(person, index) }))
+    .filter(({ id, result, belief }) => {
+      const { before, hasLeft } = oldBeliefs[id] ?? {};
+      return hasLeft && result && !isSameText(belief, before);
+    });
 
   return (
     <>
@@ -187,8 +274,8 @@ export default function StakeholderMap() {
           />
         }
         editor={
-          <Panel>
-            <div className={styles.editor}>
+          <Panel footer={<CountBar counts={countLabels(map)} />}>
+            <div ref={editorRef} className={styles.editor}>
               <Fragment key={map.id}>
                 <TitleField
                   label="Map title"
@@ -200,6 +287,14 @@ export default function StakeholderMap() {
                     editMap((item) => renameMap(item, title))
                   }
                 />
+                {asksForReason(map) && (
+                  <ReasonField
+                    map={map}
+                    onChange={(text) =>
+                      editMap((item) => changeReason(item, text))
+                    }
+                  />
+                )}
                 <PersonList
                   map={map}
                   newId={newPersonId}
@@ -209,11 +304,26 @@ export default function StakeholderMap() {
                   }
                   onAdd={handleAddPerson}
                   onAddSeveral={handleAddSeveral}
-                  onChange={(id, part, value) =>
-                    editMap((item) => updatePerson(item, id, part, value))
-                  }
+                  onChange={handleChangePerson}
+                  onLeaveBelief={handleLeaveBelief}
                   onDelete={handleDeletePerson}
                 />
+                <OldResults
+                  people={withOldResult}
+                  onClear={handleClearResult}
+                  onKeep={handleKeepResult}
+                />
+                {next && (
+                  <Callout
+                    label="What is missing"
+                    message={next.message}
+                    action={next.action}
+                    onAction={() => handleNextStep(next)}
+                  />
+                )}
+                {map.people.some(({ name }) => isFilled(name)) && (
+                  <PeopleGrid map={map} />
+                )}
               </Fragment>
             </div>
           </Panel>

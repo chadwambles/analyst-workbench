@@ -226,83 +226,394 @@ test('AC-11: Undo of a paste ends when one of its people changes', async ({
   expect(await names(page)).toEqual(['Changed', 'One', 'Two', 'Three']);
 });
 
-// Given four people with each combination of influence and interest, then each one is in the group of R4.
-test.fixme('AC-12: to write', async () => {});
+const callout = (page) => page.getByRole('region', { name: 'What is missing' });
+const theMap = (page) =>
+  page.getByRole('region', { name: 'The map', exact: true });
+const group = (page, name) =>
+  theMap(page).getByRole('region', { name, exact: true });
+const reason = (page) => field(page, 'Why nobody to keep informed');
+const counts = (page) =>
+  page.getByRole('list', { name: 'Counts' }).getByRole('listitem');
+const oldResult = (page, name) =>
+  page.getByRole('group', { name: `The result for ${name}` });
 
-// Given a person in "Monitor", when I change their influence to High, then they are in "Keep satisfied", and the order of the list is the same.
-test.fixme('AC-13: to write', async () => {});
+const PATIENTS = ['Patients', 'Low', 'High', '', '', 'Not tested yet', ''];
+const PRESS = ['Local press', 'Low', 'Low', '', '', 'Not tested yet', ''];
 
-// Given a person with an influence but no interest, then they are under the grid after "Not placed yet:", and in none of the groups.
-test.fixme('AC-14: to write', async () => {});
+// The people in each group, as the text of each one.
+const inGroups = async (page) => {
+  const found = {};
+  for (const name of [
+    'Manage closely',
+    'Keep satisfied',
+    'Keep informed',
+    'Monitor',
+  ]) {
+    found[name] = await group(page, name).getByRole('listitem').allInnerTexts();
+  }
+  return found;
+};
 
-// Given a person with a belief, when I set the result to "Was wrong", then the grid says so under their name.
-test.fixme('AC-15: to write', async () => {});
+async function start(page, ...rows) {
+  await paste(page, lines(...rows));
+  await expect(table(page).locator('tbody tr')).toHaveCount(rows.length);
+}
 
-// Given a group without people, then it says "Nobody".
-test.fixme('AC-16: to write', async () => {});
+async function expectStatus(page, words) {
+  await showList(page);
+  await expect(items(page)).toHaveText([new RegExp(`${words}$`)]);
+}
 
-// Given no people, then the status is "No people yet". Given one named person, then it is "Add another person".
-test.fixme('AC-17: to write', async () => {});
+// Reads the callout, and presses its button.
+async function follow(page, message, action) {
+  await expect(callout(page).getByRole('paragraph')).toHaveText(message);
+  await callout(page)
+    .getByRole('button', { name: action, exact: true })
+    .click();
+}
 
-// Given a person without a name, then the status is "Finish the people" and the callout names their place in the list.
-test.fixme('AC-18: to write', async () => {});
+test('AC-12, AC-16: everyone is in their group, and an empty one says "Nobody"', async ({
+  page,
+}) => {
+  await start(page, PRESS, PATIENTS, FINANCE);
+  await expect(group(page, 'Manage closely')).toContainText('Nobody');
+  await expect(group(page, 'Manage closely')).toContainText(
+    'Decide with them, and talk often.',
+  );
+  await paste(page, lines(LEAD));
+  expect(await inGroups(page)).toEqual({
+    'Manage closely': ['Head of reception\nHeld up'],
+    'Keep satisfied': ['Head of finance\nNot tested yet'],
+    'Keep informed': ['Patients'],
+    Monitor: ['Local press'],
+  });
+  await expect(theMap(page)).not.toContainText('Nobody');
+  // High influence is on top, and high interest is on the right.
+  test.skip(isPhone(page), 'On a phone they are under each other');
+  const place = async (name) => await group(page, name).boundingBox();
+  const [closely, satisfied, informed, monitor] = await Promise.all(
+    ['Manage closely', 'Keep satisfied', 'Keep informed', 'Monitor'].map(place),
+  );
+  expect(satisfied.y).toBe(closely.y);
+  expect(monitor.y).toBe(informed.y);
+  expect(informed.y).toBeGreaterThan(closely.y);
+  expect(informed.x).toBe(closely.x);
+  expect(monitor.x).toBe(satisfied.x);
+  expect(closely.x).toBeGreaterThan(satisfied.x);
+});
 
-// Given a person without an interest, then the status is "Place every person" and the callout goes to that field.
-test.fixme('AC-19: to write', async () => {});
+test('AC-13: changing the influence moves someone, and the list stays put', async ({
+  page,
+}) => {
+  await start(page, PRESS, PATIENTS);
+  await pick(page, 'Influence', 1).selectOption('High');
+  await expect(group(page, 'Keep satisfied')).toContainText('Local press');
+  await expect(group(page, 'Monitor')).toContainText('Nobody');
+  expect(await names(page)).toEqual(['Local press', 'Patients']);
+});
 
-// Given everyone is placed and nobody is in "Keep informed", then the status is "Ask who has no say" and the field for the reason is shown.
-test.fixme('AC-20: to write', async () => {});
+test('AC-14: someone without an interest is not placed yet', async ({
+  page,
+}) => {
+  await start(page, PATIENTS, ['Night shift', 'High'], ['', 'Low']);
+  await expect(
+    theMap(page).getByText('Not placed yet: Night shift, Person 3'),
+  ).toBeVisible();
+  expect(Object.values(await inGroups(page)).flat()).toEqual(['Patients']);
+});
 
-// Given nobody is in "Keep informed" and nothing else is missing, when I fill in why, then the status is "Ready".
-test.fixme('AC-21: to write', async () => {});
+test('AC-15: the grid shows how a belief turned out', async ({ page }) => {
+  await start(page, FINANCE, PATIENTS);
+  await pick(page, 'Result', 1).selectOption('Was wrong');
+  await expect(group(page, 'Keep satisfied')).toContainText('Was wrong');
+  await pick(page, 'Result', 1).selectOption("Can't tell yet");
+  await expect(group(page, 'Keep satisfied')).toContainText("Can't tell yet");
+});
 
-// Given a reason for nobody to keep informed, when I add someone to that group and take them out again, then the reason is still there.
-test.fixme('AC-22: to write', async () => {});
+test('AC-17: no people, and only one, are not ready', async ({ page }) => {
+  await follow(
+    page,
+    'Who can stop this, and who has to live with it?',
+    'Add a person',
+  );
+  await expect(cell(page, 'Person', 1)).toBeFocused();
+  await expect(theMap(page)).toHaveCount(0);
+  await cell(page, 'Person', 1).fill('Patients');
+  await follow(
+    page,
+    'One person is not a map yet. Who else does this touch?',
+    'Add a person',
+  );
+  await expect(cell(page, 'Person', 2)).toBeFocused();
+  await press(page, 'Delete person 2');
+  await expectStatus(page, 'Add another person');
+  await items(page).click();
+  await press(page, 'Delete person 1');
+  await expectStatus(page, 'No people yet');
+});
 
-// Given a person with high influence and no belief, then the status is "Say what you believe", for "Manage closely" and for "Keep satisfied".
-test.fixme('AC-23: to write', async () => {});
+test('AC-18: a person without a name is pointed out', async ({ page }) => {
+  await start(page, LEAD, PATIENTS, ['', 'Low', 'Low']);
+  await expect(group(page, 'Monitor')).toContainText('Person 3');
+  await follow(page, 'Person 3 has no name yet.', 'Go to person 3');
+  await expect(cell(page, 'Person', 3)).toBeFocused();
+  await expectStatus(page, 'Finish the people');
+});
 
-// Given a person with low influence and no belief, test, result or finding, then nothing is missing for them.
-test.fixme('AC-24: to write', async () => {});
+test('AC-19, AC-34: influence is asked about first, then interest', async ({
+  page,
+}) => {
+  await start(page, LEAD, ['Patients']);
+  await follow(
+    page,
+    'Can Patients stop this, or make it happen?',
+    'Go to Patients',
+  );
+  await expect(pick(page, 'Influence', 2)).toBeFocused();
+  await pick(page, 'Influence', 2).selectOption('Low');
+  await follow(
+    page,
+    'How much does Patients care, or how much does it change for them?',
+    'Go to Patients',
+  );
+  await expect(pick(page, 'Interest', 2)).toBeFocused();
+  await expectStatus(page, 'Place every person');
+});
 
-// Given a person with low influence who has a test but no belief, then the status is "Say what you believe".
-test.fixme('AC-25: to write', async () => {});
+test('AC-20: nobody to keep informed is a question', async ({ page }) => {
+  await start(page, LEAD, PRESS);
+  await expect(reason(page)).toBeVisible();
+  await follow(
+    page,
+    "Who has to live with this, but can't stop it? Add them. If there is nobody, say why.",
+    'Go to the reason',
+  );
+  await expect(reason(page)).toBeFocused();
+  await expectStatus(page, 'Ask who has no say');
+});
 
-// Given a belief without a test, also for a person with low influence, then the status is "Say how to test it".
-test.fixme('AC-26: to write', async () => {});
+test('AC-21, AC-22: a reason answers it, and is kept while it is hidden', async ({
+  page,
+}) => {
+  await start(page, LEAD, PRESS);
+  await reason(page).fill('Only reception uses it');
+  await expect(callout(page)).toHaveCount(0);
+  await pick(page, 'Interest', 2).selectOption('High');
+  await expect(group(page, 'Keep informed')).toContainText('Local press');
+  await expect(reason(page)).toHaveCount(0);
+  await pick(page, 'Interest', 2).selectOption('Low');
+  await expect(reason(page)).toHaveValue('Only reception uses it');
+  await expectStatus(page, 'Ready');
+});
 
-// Given a result without what was found, or the other way around, for each of the three results, then the status is "Finish the results" and the callout goes to the empty one.
-test.fixme('AC-27: to write', async () => {});
+test('AC-23: high influence needs a belief, whatever the interest', async ({
+  page,
+}) => {
+  await start(page, PATIENTS, ['Head of finance', 'High', 'High']);
+  for (const interest of ['High', 'Low']) {
+    await pick(page, 'Interest', 2).selectOption(interest);
+    await follow(
+      page,
+      'What do you believe about Head of finance?',
+      'Go to Head of finance',
+    );
+    await expect(cell(page, 'What you believe', 2)).toBeFocused();
+  }
+  await expectStatus(page, 'Say what you believe');
+});
 
-// Given a map with nothing missing and nothing tested, then the status is "Ready" and no callout is shown.
-test.fixme('AC-28: to write', async () => {});
+test('AC-24, AC-28: low influence needs no belief, and nothing has to be tested', async ({
+  page,
+}) => {
+  await start(page, FINANCE, PATIENTS, PRESS);
+  await expect(callout(page)).toHaveCount(0);
+  await expect(counts(page)).toHaveText([
+    '3 people',
+    '1 belief',
+    '0 tested',
+    '0 gaps',
+  ]);
+  await expectStatus(page, 'Ready');
+});
 
-// Given a belief that is only spaces, then it counts as empty.
-test.fixme('AC-29: to write', async () => {});
+test('AC-25: a test needs a belief, also with low influence', async ({
+  page,
+}) => {
+  await start(page, FINANCE, PATIENTS);
+  await cell(page, 'How to test it', 2).fill('Ask ten of them');
+  await follow(page, 'What do you believe about Patients?', 'Go to Patients');
+  await expect(cell(page, 'What you believe', 2)).toBeFocused();
+  await expectStatus(page, 'Say what you believe');
+});
 
-// Given a map with two beliefs, when I give one a result, then the count of tested beliefs goes up by one and the count of beliefs stays the same.
-test.fixme('AC-30: to write', async () => {});
+test('AC-26: a belief needs a test, also with low influence', async ({
+  page,
+}) => {
+  await start(page, FINANCE, PATIENTS);
+  await cell(page, 'What you believe', 2).fill('They will keep calling');
+  await follow(
+    page,
+    'What would show that you are wrong about Patients?',
+    'Go to Patients',
+  );
+  await expect(cell(page, 'How to test it', 2)).toBeFocused();
+  await expectStatus(page, 'Say how to test it');
+});
 
-// Given a belief with the result "Can't tell yet" and what was found, then nothing is missing for that person, and it does not count as tested.
-test.fixme('AC-31: to write', async () => {});
+test('AC-27: a result and what was found go together', async ({ page }) => {
+  await start(page, FINANCE, PATIENTS);
+  for (const result of ['Held up', 'Was wrong', "Can't tell yet"]) {
+    await pick(page, 'Result', 1).selectOption(result);
+    await follow(
+      page,
+      'What showed you the result for Head of finance?',
+      'Go to Head of finance',
+    );
+    await expect(cell(page, 'What you found', 1)).toBeFocused();
+  }
+  await cell(page, 'What you found', 1).fill('They asked about training');
+  await expect(callout(page)).toHaveCount(0);
+  await pick(page, 'Result', 1).selectOption('Not tested yet');
+  await follow(
+    page,
+    'Did your belief about Head of finance hold up?',
+    'Go to Head of finance',
+  );
+  await expect(pick(page, 'Result', 1)).toBeFocused();
+  await expectStatus(page, 'Finish the results');
+});
 
-// Given a map with two people who have gaps, when I complete one of them, then the count of gaps goes down by one.
-test.fixme('AC-32: to write', async () => {});
+test('AC-29: a belief of only spaces is empty', async ({ page }) => {
+  await start(page, FINANCE, PATIENTS);
+  await cell(page, 'What you believe', 1).fill('   ');
+  await expect(callout(page).getByRole('paragraph')).toHaveText(
+    'What do you believe about Head of finance?',
+  );
+});
 
-// Given two people who are not placed, then there are two gaps, and the question about who has no say is not one of them.
-test.fixme('AC-33: to write', async () => {});
+test("AC-30, AC-31: a result counts as tested, unless I can't tell yet", async ({
+  page,
+}) => {
+  await start(page, LEAD, FINANCE, PATIENTS);
+  const shown = (tested, gaps) => [
+    '3 people',
+    '2 beliefs',
+    `${tested} tested`,
+    gaps,
+  ];
+  await expect(counts(page)).toHaveText(shown(1, '0 gaps'));
+  await cell(page, 'What you found', 2).fill('They asked about training');
+  await pick(page, 'Result', 2).selectOption('Was wrong');
+  await expect(counts(page)).toHaveText(shown(2, '0 gaps'));
+  await pick(page, 'Result', 2).selectOption("Can't tell yet");
+  await expect(counts(page)).toHaveText(shown(1, '0 gaps'));
+  await expect(callout(page)).toHaveCount(0);
+});
 
-// Given a person without an influence and an interest, then the callout asks about influence first.
-test.fixme('AC-34: to write', async () => {});
+test('AC-32: completing a person takes one gap away', async ({ page }) => {
+  await start(page, ['Sponsor', 'High', 'High'], ['', 'Low', 'High']);
+  await expect(counts(page).last()).toHaveText('2 gaps');
+  await cell(page, 'Person', 2).fill('Patients');
+  await expect(counts(page).last()).toHaveText('1 gap');
+});
 
-// Given a belief with a result, when I change the belief, then the result is still there and a message offers to clear it.
-test.fixme('AC-35: to write', async () => {});
+test('AC-33: two people who are not placed are two gaps', async ({ page }) => {
+  await start(page, ['Sponsor'], ['Patients']);
+  await expect(counts(page).last()).toHaveText('2 gaps');
+  await expect(reason(page)).toHaveCount(0);
+});
 
-// Given that message, when I choose "Clear the result" and then Undo, then the result and what was found are back.
-test.fixme('AC-36: to write', async () => {});
+test('AC-35: changing a tested belief keeps the result, and asks', async ({
+  page,
+}) => {
+  await start(page, LEAD, PATIENTS);
+  const belief = cell(page, 'What you believe', 1);
+  const message = oldResult(page, 'Head of reception');
+  await belief.fill('Check-in will be faster');
+  await expect(belief).toBeFocused();
+  await expect(message).toHaveCount(0);
+  await cell(page, 'How to test it', 1).focus();
+  await expect(message).toContainText(
+    'The result for Head of reception is about what you believed before.',
+  );
+  await expect(pick(page, 'Result', 1)).toHaveValue('held');
+  // The old belief makes the question go away, and so does another result.
+  await belief.fill(LEAD[3]);
+  await expect(message).toHaveCount(0);
+  await belief.fill('Check-in will be faster');
+  await expect(message).toHaveCount(0);
+  await cell(page, 'How to test it', 1).focus();
+  await expect(message).toBeVisible();
+  await pick(page, 'Result', 1).selectOption('Was wrong');
+  await expect(message).toHaveCount(0);
+});
 
-// Given that message, when I choose "Keep the result", then the message is gone, and the result and what was found are unchanged.
-test.fixme('AC-37: to write', async () => {});
+test('a first belief is not taken for a changed one', async ({ page }) => {
+  await start(page, [...LEAD.slice(0, 3), '', ...LEAD.slice(4)], PATIENTS);
+  await cell(page, 'What you believe', 1).fill('Check-in will be faster');
+  await cell(page, 'How to test it', 1).focus();
+  await expect(callout(page)).toHaveCount(0);
+  await expect(oldResult(page, 'Head of reception')).toHaveCount(0);
+});
+
+for (const hasTouch of [false, true]) {
+  test.describe(hasTouch ? 'by touch' : 'by mouse', () => {
+    test.use({ hasTouch });
+
+    test('a press that leaves a changed belief does not miss its button', async ({
+      page,
+    }) => {
+      await start(page, LEAD, ['Patients', 'Low']);
+      await cell(page, 'What you believe', 1).fill('Check-in will be faster');
+      const button = callout(page).getByRole('button');
+      await (hasTouch ? button.tap() : button.click());
+      await expect(pick(page, 'Interest', 2)).toBeFocused();
+      await expect(oldResult(page, 'Head of reception')).toBeVisible();
+    });
+  });
+}
+
+test('AC-36: a cleared result comes back with Undo', async ({ page }) => {
+  await start(page, LEAD, PATIENTS);
+  await cell(page, 'What you believe', 1).fill('Check-in will be faster');
+  await cell(page, 'How to test it', 1).focus();
+  await press(page, 'Clear the result');
+  await expect(pick(page, 'Result', 1)).toBeFocused();
+  const after = [...LEAD];
+  after[3] = 'Check-in will be faster';
+  expect((await people(page))[0]).toEqual([
+    ...after.slice(0, 5),
+    'Not tested yet',
+    '',
+  ]);
+  await expect(status(page)).toContainText('Cleared.');
+  await undo(page).click();
+  expect((await people(page))[0]).toEqual(after);
+});
+
+test('Undo of a cleared result ends when there is a new one', async ({
+  page,
+}) => {
+  await start(page, LEAD, PATIENTS);
+  await cell(page, 'What you believe', 1).fill('Check-in will be faster');
+  await cell(page, 'How to test it', 1).focus();
+  await press(page, 'Clear the result');
+  await cell(page, 'What you found', 1).fill('N');
+  await expect(undo(page)).toHaveCount(0);
+  await cell(page, 'What you found', 1).fill('');
+  await expect(callout(page)).toHaveCount(0);
+  await expect(undo(page)).toHaveCount(0);
+});
+
+test('AC-37: a result can be kept after a typing mistake', async ({ page }) => {
+  await start(page, LEAD, PATIENTS);
+  await cell(page, 'What you believe', 1).fill('Check-in will slow down a bit');
+  await cell(page, 'How to test it', 1).focus();
+  await press(page, 'Keep the result');
+  await expect(oldResult(page, 'Head of reception')).toHaveCount(0);
+  await expect(pick(page, 'Result', 1)).toBeFocused();
+  expect((await people(page))[0].slice(5)).toEqual(LEAD.slice(5));
+});
 
 // Given I have typed people and beliefs, when I refresh the page after one second, then they are still there and the same map is open.
 test.fixme('AC-38: to write', async () => {});

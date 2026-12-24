@@ -1,0 +1,38 @@
+.field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-1);
+}
+
+.label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.hint {
+  color: var(--ink-3);
+  font-size: 13px;
+}
+
+.text {
+  display: block;
+  padding: var(--space-1) 0;
+  background: var(--ground);
+}
+
+/* Lines the text up with the padding of the box. */
+.text textarea {
+  top: var(--space-1);
+  height: calc(100% - 2 * var(--space-1));
+}
+
+@media (max-width: 699.98px) {
+  .text {
+    padding: var(--space-2) 0;
+  }
+
+  .text textarea {
+    top: var(--space-2);
+    height: calc(100% - 2 * var(--space-2));
+  }
+}

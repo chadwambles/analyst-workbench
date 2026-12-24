@@ -1,0 +1,144 @@
+.map {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+  padding-top: var(--space-2);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.heading {
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* High influence on top, high interest on the right. */
+.grid {
+  display: grid;
+  grid-template-areas:
+    '. left right'
+    'upper satisfied closely'
+    'lower monitor informed';
+  grid-template-columns: 72px minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-2);
+}
+
+.edge {
+  color: var(--ink-3);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.left {
+  grid-area: left;
+}
+
+.right {
+  grid-area: right;
+}
+
+.upper {
+  grid-area: upper;
+  padding-top: var(--space-3);
+}
+
+.lower {
+  grid-area: lower;
+  padding-top: var(--space-3);
+}
+
+.closely {
+  grid-area: closely;
+}
+
+.satisfied {
+  grid-area: satisfied;
+}
+
+.informed {
+  grid-area: informed;
+}
+
+.monitor {
+  grid-area: monitor;
+}
+
+.group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  background: var(--ground);
+  border-radius: var(--radius-item);
+}
+
+/* The edges show this, so here it is only for screen readers. */
+.levels {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.line,
+.levels,
+.result,
+.nobody {
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.people {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-1) 0 0;
+  list-style: none;
+}
+
+.name,
+.result {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.name {
+  font-weight: 600;
+}
+
+.nobody {
+  padding-top: var(--space-1);
+}
+
+.notPlaced {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 699.98px) {
+  .grid {
+    display: grid;
+    grid-template-areas: 'closely' 'satisfied' 'informed' 'monitor';
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .edge {
+    display: none;
+  }
+
+  .levels {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+    white-space: normal;
+  }
+}

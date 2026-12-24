@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import AddSeveral from '../../components/AddSeveral.jsx';
 import Button from '../../components/Button.jsx';
 import ChecksTable from '../../components/ChecksTable.jsx';
@@ -29,8 +29,48 @@ const COLUMNS = [
   typed('found', 'What you found', 'what showed it?'),
 ];
 
+// On a phone the click comes this long after the touch at most.
+const TOUCH_DELAY = 300;
+
+// Calls back once a press outside the list is over. What the callback shows can
+// move the page below the list, and a press would then miss its button.
+function useAfterPress(listRef) {
+  const isPressed = useRef(false);
+  const waiting = useRef([]);
+  useEffect(() => {
+    const start = ({ target }) => {
+      if (!listRef.current?.contains(target)) isPressed.current = true;
+    };
+    const end = ({ pointerType }) =>
+      setTimeout(
+        () => {
+          isPressed.current = false;
+          waiting.current.splice(0).forEach((call) => call());
+        },
+        pointerType === 'touch' ? TOUCH_DELAY : 0,
+      );
+    const events = [
+      ['pointerdown', start],
+      ['pointerup', end],
+      ['pointercancel', end],
+    ];
+    events.forEach(([name, handle]) =>
+      document.addEventListener(name, handle, true),
+    );
+    return () =>
+      events.forEach(([name, handle]) =>
+        document.removeEventListener(name, handle, true),
+      );
+  }, [listRef]);
+  return (call) => {
+    if (isPressed.current) waiting.current.push(call);
+    else call();
+  };
+}
+
 // The people on a map. pasted: the text in the box for adding several, or
 // undefined while it is closed. onPaste gets each change to it.
+// onLeaveBelief gets the id of a person when the visitor leaves their belief.
 // onAddSeveral gets the pasted text, and returns a problem in words or null.
 export default function PersonList({
   map,
@@ -40,10 +80,12 @@ export default function PersonList({
   onAdd,
   onAddSeveral,
   onChange,
+  onLeaveBelief,
   onDelete,
 }) {
   const isOpen = pasted !== undefined;
   const listRef = useRef(null);
+  const afterPress = useAfterPress(listRef);
   // Whether the box was just opened here. One that is still open from before
   // must not take the focus.
   const [opened, setOpened] = useState(false);
@@ -63,8 +105,18 @@ export default function PersonList({
     pasteButton.current.focus();
   }
 
+  function handleBlur({ target }) {
+    const id = target.dataset.fieldId?.match(/^(.*)-belief$/)?.[1];
+    if (id) afterPress(() => onLeaveBelief(id));
+  }
+
   return (
-    <section ref={listRef} className={styles.list} aria-label="People">
+    <section
+      ref={listRef}
+      className={styles.list}
+      aria-label="People"
+      onBlur={handleBlur}
+    >
       <h2 className={styles.heading}>People</h2>
       <p className={styles.hint}>
         Influence: can they stop this, or make it happen? Interest: how much do
