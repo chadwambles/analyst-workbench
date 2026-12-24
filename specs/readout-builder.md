@@ -81,7 +81,7 @@ Text that is only spaces counts as empty. Ready means that the readout is comple
 
 ### R2. Title
 
-The title is the first line of both versions. New readouts are added at the top of the list, titled "Untitled readout", and keep that title until the visitor changes it. Clearing the title brings it back. A duplicate is titled "Copy of [title]", cut at 80 characters, and goes at the top of the list.
+The title is the first line of both versions. New readouts are added at the top of the list, titled "Untitled readout", and keep that title until the visitor changes it. Clearing the title brings it back. A duplicate is titled "Copy of [title]", cut at 80 characters, and goes at the top of the list. It has everything except the two reasons (R4), so that the tool asks again.
 
 ### R3. The facts
 
@@ -412,7 +412,7 @@ In these criteria, everything earlier in R1 is in order, unless the criterion sa
 - **AC-62 (refuses)** Given saving is blocked by the browser, when I make a change, then a message says the work could not be saved and what is on screen is not lost.
 - **AC-63 (allows)** Given a readout, when I delete it and choose Undo within 8 seconds, then it returns in its original position with everything in it. The same goes for a fact.
 - **AC-64 (edge)** Given I have deleted a fact from a readout of 30, when I add another one, then Undo is no longer offered.
-- **AC-65 (allows)** Given a readout, when I duplicate it, then "Copy of" it is at the top with the same facts, and changing the copy leaves the first as it was.
+- **AC-65 (allows)** Given a readout, when I duplicate it, then "Copy of" it is at the top with everything except the two reasons, and changing the copy leaves the first as it was.
 - **AC-66 (refuses)** Given the tool is open in two tabs, when I change something in one, then the other stops saving, says so, and lets me choose which work to keep.
 - **AC-67 (refuses)** Given saved work that cannot be read, when I open the tool, then nothing is saved over it until I choose "Start again", and I can download the old file first.
 
@@ -508,3 +508,4 @@ In these criteria, everything earlier in R1 is in order, unless the criterion sa
 | Is there a limit on how long the sponsor's version is? | No. The bottom bar counts the words of both, and the guide says to look again if the sponsor's is the longer one. A limit would push people to drop a problem. Decided 2026-12-24 |
 | Only a sponsor and a team, or groups you name yourself? | Only these two in the first version. More groups would need a wider table and a longer check for each fact. Decided 2026-12-24 |
 | Can a version be downloaded as a slide or a picture? | Not in the first version. Text can be pasted into a slide. Decided 2026-12-24 |
+| Does a duplicate keep the two private reasons? | No. A copy of last month's status should ask about this month's problems. Decided 2026-12-24 |
