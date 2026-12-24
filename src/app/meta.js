@@ -1,6 +1,8 @@
 // The title and description of every public page. The build also writes them
 // into a file for each page, because sites that preview links don't run it.
 
+import { tools } from '../tools/registry.js';
+
 export const SITE = 'Analyst Workbench';
 export const ADDRESS = 'https://www.analystworkbench.app';
 
@@ -178,6 +180,24 @@ export const pageMeta = [
       'Try the readout builder with 14 sample readouts already in it. Change anything you like. Nothing is uploaded.',
   },
   {
+    path: '/tools/requirement-checker',
+    title: titled('Requirement checker'),
+    description:
+      'Paste your requirements and find the ones nobody can test: vague words, missing numbers and two needs in one. Free, and your work stays in your browser.',
+  },
+  {
+    path: '/tools/requirement-checker/guide',
+    title: titled('Fast is not a requirement'),
+    description:
+      'A four-minute read on writing requirements that two people understand the same way.',
+  },
+  {
+    path: '/tools/requirement-checker/sample',
+    title: titled('Requirement checker with sample lists'),
+    description:
+      'Try the requirement checker with 12 sample lists already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
     path: '/guides',
     title: titled('Guides'),
     description:
@@ -192,8 +212,7 @@ export const pageMeta = [
   {
     path: '/about',
     title: titled('About'),
-    description:
-      'Nine free tools for analysts and product owners, made by Chad Wambles. Your work stays on your device.',
+    description: `${tools.length} free tools for analysts and product owners, made by Chad Wambles. Your work stays on your device.`,
   },
 ];
 

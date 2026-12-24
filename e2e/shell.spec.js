@@ -1,16 +1,5 @@
+import { NAMES } from './names.js';
 import { expect, test } from './test.js';
-
-const NAMES = [
-  'User story writer',
-  'Test case generator',
-  'Traceability matrix',
-  'Data profile queries',
-  'Prioritization scorer',
-  'Stakeholder map',
-  'Process map',
-  'KPI cards',
-  'Readout builder',
-];
 
 const toolList = (page) => page.getByRole('navigation', { name: 'Tools' });
 const storyLink = (page) =>
@@ -24,7 +13,7 @@ async function openToolList(page) {
   await expect(toolList(page)).toBeVisible();
 }
 
-test('the tool list shows nine tools in order', async ({ page }) => {
+test('the tool list shows every tool in order', async ({ page }) => {
   await page.goto('/');
   await openToolList(page);
   const items = toolList(page).getByRole('listitem');

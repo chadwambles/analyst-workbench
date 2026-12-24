@@ -23,6 +23,7 @@ Each link opens the tool with sample data in it.
 | [Process map](https://www.analystworkbench.app/tools/process-map/sample) | Turns steps and who does them into a diagram |
 | [KPI cards](https://www.analystworkbench.app/tools/kpi-cards/sample) | One card for each measure: baseline, target, owner and how it is worked out |
 | [Readout builder](https://www.analystworkbench.app/tools/readout-builder/sample) | Shapes the same facts for a sponsor and for a delivery team |
+| [Requirement checker](https://www.analystworkbench.app/tools/requirement-checker/sample) | Finds the requirements nobody can test, and asks what is missing |
 
 Every tool also has a short guide, a blank Excel template, import and export, and a skill to download for your own AI agent.
 

@@ -1,3 +1,4 @@
+import { NAMES } from './names.js';
 import { expect } from './test.js';
 
 // What Tab reaches and how it looks, for every tool's tests.
@@ -124,18 +125,5 @@ export function headerStops(page) {
   const { width } = page.viewportSize();
   if (width < 700) return ['Tools'];
   if (width < 1100) return ['Tools', 'Guides', 'Templates'];
-  return [
-    'Find a tool',
-    'Guides',
-    'Templates',
-    'User story writer',
-    'Test case generator',
-    'Traceability matrix',
-    'Data profile queries',
-    'Prioritization scorer',
-    'Stakeholder map',
-    'Process map',
-    'KPI cards',
-    'Readout builder',
-  ];
+  return ['Find a tool', 'Guides', 'Templates', ...NAMES];
 }

@@ -191,6 +191,11 @@ test.each([
     ],
     'Problem,Going well,Worth knowing',
   ],
+  [
+    'requirement-checker',
+    ['list', 'requirement', 'reference', 'why it can stay'],
+    null,
+  ],
 ])('%s has a template import can read', (tool, columns, kinds) => {
   const files = readTemplate(tool);
   const words = [
@@ -199,5 +204,5 @@ test.each([
   const sheet = files['xl/worksheets/sheet1.xml'];
   const cells = [...sheet.matchAll(/<c [^>]*t="s"[^>]*><v>(\d+)<\/v>/g)];
   expect(cells.map(([, index]) => words[index])).toEqual(columns);
-  expect(sheet).toContain(`"${kinds}"`);
+  if (kinds) expect(sheet).toContain(`"${kinds}"`);
 });

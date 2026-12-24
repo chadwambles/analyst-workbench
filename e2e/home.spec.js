@@ -1,9 +1,11 @@
 import { expect, test } from './test.js';
-import { tools } from '../src/tools/registry.js';
+import { NAMES } from './names.js';
+import { toolPath, tools } from '../src/tools/registry.js';
 
 const HEADING =
   'Working tools for business analysts, data analysts and product owners';
-const toolGrid = (page) => page.getByRole('list', { name: 'The nine tools' });
+const toolGrid = (page) =>
+  page.getByRole('list', { name: `The ${NAMES.length} tools` });
 
 test('home page says what the site is and that work stays private', async ({
   page,
@@ -18,13 +20,11 @@ test('home page says what the site is and that work stays private', async ({
     main.getByText('Open one, do the work, and copy or download the result.'),
   ).toBeVisible();
   await expect(
-    main.getByText(
-      'All nine tools are ready to use: the user story writer, the test case generator, the traceability matrix, data profile queries, the prioritization scorer, the stakeholder map, the process map, KPI cards and the readout builder.',
-    ),
+    main.getByText(`All ${NAMES.length} tools are ready to use.`),
   ).toBeVisible();
 });
 
-test('home page shows all nine tools', async ({ page }) => {
+test('home page shows every tool', async ({ page }) => {
   await page.goto('/');
   await expect(toolGrid(page).getByRole('listitem')).toHaveText(
     tools.map(({ name, description }) => name + description),
@@ -36,29 +36,13 @@ test('the ready tools open from the home page, by keyboard too', async ({
 }) => {
   await page.goto('/');
   const links = page.getByRole('main').getByRole('link');
-  await expect(links).toHaveText([
-    'User story writer',
-    'Test case generator',
-    'Traceability matrix',
-    'Data profile queries',
-    'Prioritization scorer',
-    'Stakeholder map',
-    'Process map',
-    'KPI cards',
-    'Readout builder',
-  ]);
+  await expect(links).toHaveText(NAMES);
   await links.first().focus();
-  await page.keyboard.press('Tab');
-  await page.keyboard.press('Tab');
-  await page.keyboard.press('Tab');
-  await page.keyboard.press('Tab');
-  await page.keyboard.press('Tab');
-  await page.keyboard.press('Tab');
-  await page.keyboard.press('Tab');
-  await page.keyboard.press('Tab');
+  for (let left = NAMES.length - 1; left > 0; left -= 1)
+    await page.keyboard.press('Tab');
   await expect(links.last()).toBeFocused();
   await page.keyboard.press('Enter');
-  await expect(page).toHaveURL('/tools/readout-builder');
+  await expect(page).toHaveURL(toolPath(tools.at(-1)));
 });
 
 test('tapping the story writer description opens it', async ({ page }) => {

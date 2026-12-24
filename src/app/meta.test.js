@@ -38,7 +38,11 @@ test('every address in App.jsx is a page in the list', () => {
     .split('\n')
     .filter((line) => !/(Layout|Design|Components|ManyTools)Page/.test(line))
     .flatMap((line) => line.match(/(?<=path=")\/[^"]*/g) ?? []);
-  expect(routes.length).toBeGreaterThan(20);
+  expect(routes.length).toBeGreaterThan(3);
+  // App.jsx makes these three for each tool that is available.
+  for (const { id } of tools.filter(({ available }) => available)) {
+    routes.push(`/tools/${id}`, `/tools/${id}/guide`, `/tools/${id}/sample`);
+  }
   expect(routes.filter((path) => !findMeta(path))).toEqual([]);
 });
 

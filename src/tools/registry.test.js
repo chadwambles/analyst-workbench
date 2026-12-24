@@ -1,10 +1,6 @@
 import { expect, test } from 'vitest';
 import { toolPath, tools } from './registry.js';
 
-test('lists nine tools', () => {
-  expect(tools).toHaveLength(9);
-});
-
 test('every id is unique and safe to use in an address', () => {
   const ids = tools.map((tool) => tool.id);
   expect(new Set(ids).size).toBe(ids.length);
@@ -18,9 +14,9 @@ test('every tool has a name and a one-line description', () => {
   }
 });
 
-test('all nine tools are available', () => {
-  const available = tools.filter((tool) => tool.available);
-  expect(available.map(toolPath)).toEqual([
+test('every tool is listed, in its place, and available', () => {
+  expect(tools.every(({ available }) => available)).toBe(true);
+  expect(tools.map(toolPath)).toEqual([
     '/tools/user-story-writer',
     '/tools/test-case-generator',
     '/tools/traceability-matrix',
@@ -30,5 +26,6 @@ test('all nine tools are available', () => {
     '/tools/process-map',
     '/tools/kpi-cards',
     '/tools/readout-builder',
+    '/tools/requirement-checker',
   ]);
 });

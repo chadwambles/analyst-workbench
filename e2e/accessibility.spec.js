@@ -56,12 +56,12 @@ for (const { id, name } of tools.filter(({ available }) => available)) {
     await expect(main(page)).toContainText('Nothing was added.');
     expect(await problemsOn(page), 'a problem').toEqual([]);
 
-    // The example in the tool's skill, and one that can't be added.
+    // The example in the tool's skill, and the same with a title that is too long.
     const skill = readFileSync(`src/tools/${id}/SKILL.md`, 'utf8');
     const [, example] = skill.match(/```\w*\r?\n(## [^]*?)```/);
     await page
       .getByLabel('Or paste text')
-      .fill(`## Wrong\nhello\n\n${example}`);
+      .fill(`${example.replace(/^## .*/, `## ${'x'.repeat(81)}`)}\n${example}`);
     await press(page, 'Preview the text');
     await expect(
       page.getByRole('list', { name: 'Cannot be added' }),
@@ -96,10 +96,7 @@ for (const { id, name } of tools.filter(({ available }) => available)) {
       await expect(page.getByRole('region', { name: 'Editor' })).toBeVisible();
       expect(await problemsOn(page), `sample ${at + 1}`).toEqual([]);
     }
-    await press(
-      page,
-      /^Delete (story|test set|matrix|table|ranking|map|card|readout)$/,
-    );
+    await press(page, /^Delete [a-z ]+$/);
     await expect(page.getByRole('button', { name: 'Undo' })).toBeVisible();
     // It stays for as long as something in it has the focus.
     await page.getByRole('button', { name: 'Undo' }).focus();

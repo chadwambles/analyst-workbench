@@ -1,0 +1,364 @@
+{
+  "lists": [
+    {
+      "id": "sample-1",
+      "title": "Web shop, first release",
+      "requirements": [
+        {
+          "id": "sample-1-1",
+          "text": "The shop must show the total within 2 seconds",
+          "ref": "REQ-1",
+          "keep": ""
+        },
+        {
+          "id": "sample-1-2",
+          "text": "The shop must send a receipt by email within 5 minutes",
+          "ref": "REQ-2",
+          "keep": ""
+        },
+        {
+          "id": "sample-1-3",
+          "text": "The shop must accept up to 2 discount codes for each order",
+          "ref": "REQ-3",
+          "keep": ""
+        },
+        {
+          "id": "sample-1-4",
+          "text": "The shop must store personal data securely",
+          "ref": "REQ-4",
+          "keep": "The security team has a standard that says what this means"
+        },
+        {
+          "id": "sample-1-5",
+          "text": "The shop must keep a basket for 30 days",
+          "ref": "REQ-5",
+          "keep": ""
+        },
+        {
+          "id": "sample-1-6",
+          "text": "The shop must refuse a card that is out of date",
+          "ref": "REQ-6",
+          "keep": ""
+        },
+        {
+          "id": "sample-1-7",
+          "text": "A guest must be allowed to order without an account",
+          "ref": "REQ-7",
+          "keep": ""
+        },
+        {
+          "id": "sample-1-8",
+          "text": "The shop must show the delivery day before a customer pays",
+          "ref": "REQ-8",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-2",
+      "title": "Library app",
+      "requirements": [
+        {
+          "id": "sample-2-1",
+          "text": "The app must be fast",
+          "ref": "L-1",
+          "keep": ""
+        },
+        {
+          "id": "sample-2-2",
+          "text": "The app must send a reminder 2 days before a book is due",
+          "ref": "L-2",
+          "keep": ""
+        },
+        {
+          "id": "sample-2-3",
+          "text": "The app must be easy to use for older members",
+          "ref": "L-3",
+          "keep": ""
+        },
+        {
+          "id": "sample-2-4",
+          "text": "The app must show some books that a member may like",
+          "ref": "L-4",
+          "keep": ""
+        },
+        {
+          "id": "sample-2-5",
+          "text": "The app must work normally on a phone",
+          "ref": "L-5",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-27T09:00:00.000Z"
+    },
+    {
+      "id": "sample-3",
+      "title": "Gym bookings",
+      "requirements": [
+        {
+          "id": "sample-3-1",
+          "text": "The app must let a member book a class up to 7 days ahead",
+          "ref": "G-1",
+          "keep": ""
+        },
+        {
+          "id": "sample-3-2",
+          "text": "The app must refuse a booking when a class has 20 people",
+          "ref": "G-2",
+          "keep": ""
+        },
+        {
+          "id": "sample-3-3",
+          "text": "The app must email a member when a class is canceled",
+          "ref": "G-3",
+          "keep": ""
+        },
+        {
+          "id": "sample-3-4",
+          "text": "The app must keep a waiting list of at most 10 people for each class",
+          "ref": "G-4",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-26T09:00:00.000Z"
+    },
+    {
+      "id": "sample-4",
+      "title": "Warehouse scanners",
+      "requirements": [
+        {
+          "id": "sample-4-1",
+          "text": "The scanner must read a label and send it to the stock system",
+          "ref": "W-1",
+          "keep": ""
+        },
+        {
+          "id": "sample-4-2",
+          "text": "The scanner must read a label from 1 meter away",
+          "ref": "W-2",
+          "keep": ""
+        },
+        {
+          "id": "sample-4-3",
+          "text": "The scanner must show the shelf and/or the bin",
+          "ref": "W-3",
+          "keep": ""
+        },
+        {
+          "id": "sample-4-4",
+          "text": "The scanner must work for 10 hours on one battery",
+          "ref": "W-4",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-25T09:00:00.000Z"
+    },
+    {
+      "id": "sample-5",
+      "title": "Clinic appointments",
+      "requirements": [
+        {
+          "id": "sample-5-1",
+          "text": "The appointment must be confirmed",
+          "ref": "C-1",
+          "keep": ""
+        },
+        {
+          "id": "sample-5-2",
+          "text": "Password reset by email",
+          "ref": "C-2",
+          "keep": ""
+        },
+        {
+          "id": "sample-5-3",
+          "text": "It must close after 10 minutes without use",
+          "ref": "C-3",
+          "keep": ""
+        },
+        {
+          "id": "sample-5-4",
+          "text": "The clinic must call a patient who missed two appointments",
+          "ref": "C-4",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-24T09:00:00.000Z"
+    },
+    {
+      "id": "sample-6",
+      "title": "Parking permits",
+      "requirements": [
+        {
+          "id": "sample-6-1",
+          "text": "The website must answer within the time agreed",
+          "ref": "P-1",
+          "keep": ""
+        },
+        {
+          "id": "sample-6-2",
+          "text": "The website must allow no more than the maximum of permits",
+          "ref": "P-2",
+          "keep": ""
+        },
+        {
+          "id": "sample-6-3",
+          "text": "The website must show the price for each zone",
+          "ref": "P-3",
+          "keep": ""
+        },
+        {
+          "id": "sample-6-4",
+          "text": "The website must send the permit within 1 working day",
+          "ref": "P-4",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-23T09:00:00.000Z"
+    },
+    {
+      "id": "sample-7",
+      "title": "Bakery orders",
+      "requirements": [
+        {
+          "id": "sample-7-1",
+          "text": "The till must print an order number on each receipt",
+          "ref": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-7-2",
+          "text": "The till must ask for a phone number when an order is over 50 dollars",
+          "ref": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-7-3",
+          "text": "The till must print an order number on each receipt",
+          "ref": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-7-4",
+          "text": "The baker must see the orders for the next day at 16:00",
+          "ref": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-22T09:00:00.000Z"
+    },
+    {
+      "id": "sample-8",
+      "title": "Museum tickets",
+      "requirements": [
+        {
+          "id": "sample-8-1",
+          "text": "The ticket desk must sell a ticket in under 1 minute",
+          "ref": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-8-2",
+          "text": "",
+          "ref": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-8-3",
+          "text": "The website must show how many places are left for each hour",
+          "ref": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-21T09:00:00.000Z"
+    },
+    {
+      "id": "sample-9",
+      "title": "Travel expenses",
+      "requirements": [],
+      "updatedAt": "2027-03-20T09:00:00.000Z"
+    },
+    {
+      "id": "sample-10",
+      "title": "School lunches",
+      "requirements": [
+        {
+          "id": "sample-10-1",
+          "text": "The kitchen must know about an allergy before 9:00 on the same day",
+          "ref": "S-1",
+          "keep": ""
+        },
+        {
+          "id": "sample-10-2",
+          "text": "The kitchen must offer enough vegetables",
+          "ref": "S-2",
+          "keep": "The city has a table with the grams for each age"
+        },
+        {
+          "id": "sample-10-3",
+          "text": "The website must let a parent cancel a lunch until 8:00",
+          "ref": "S-3",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-19T09:00:00.000Z"
+    },
+    {
+      "id": "sample-11",
+      "title": "Help desk chat",
+      "requirements": [
+        {
+          "id": "sample-11-1",
+          "text": "The chat must answer immediately",
+          "ref": "H-1",
+          "keep": ""
+        },
+        {
+          "id": "sample-11-2",
+          "text": "The chat must pass a question on to a person as soon as possible",
+          "ref": "H-2",
+          "keep": ""
+        },
+        {
+          "id": "sample-11-3",
+          "text": "The chat must save each conversation for 1 year",
+          "ref": "H-3",
+          "keep": ""
+        },
+        {
+          "id": "sample-11-4",
+          "text": "The help desk must reply to customers regularly",
+          "ref": "H-4",
+          "keep": "Taken from the contract. We asked the supplier for a number"
+        }
+      ],
+      "updatedAt": "2027-03-18T09:00:00.000Z"
+    },
+    {
+      "id": "sample-12",
+      "title": "Festival app",
+      "requirements": [
+        {
+          "id": "sample-12-1",
+          "text": "The app must show the program without a network",
+          "ref": "F-1",
+          "keep": ""
+        },
+        {
+          "id": "sample-12-2",
+          "text": "The app must warn a visitor 15 minutes before a show they marked",
+          "ref": "F-2",
+          "keep": ""
+        },
+        {
+          "id": "sample-12-3",
+          "text": "The app must show the name of the stage",
+          "ref": "F-3",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-17T09:00:00.000Z"
+    }
+  ],
+  "selectedId": null
+}

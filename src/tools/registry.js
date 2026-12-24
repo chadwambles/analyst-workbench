@@ -59,6 +59,13 @@ export const tools = [
     description: 'Shape the same facts for a sponsor and for a delivery team',
     available: true,
   },
+  {
+    id: 'requirement-checker',
+    name: 'Requirement checker',
+    description:
+      'Paste requirements and see the words two people would read differently',
+    available: true,
+  },
 ];
 
 export function toolPath(tool) {

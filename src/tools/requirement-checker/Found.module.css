@@ -1,0 +1,49 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.requirement {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.number {
+  flex: 0 0 24px;
+  color: var(--ink-3);
+  font-weight: 600;
+}
+
+.about {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.reference {
+  color: var(--ink-3);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Bold and underlined, so that it does not depend on color. */
+.mark {
+  background: none;
+  color: var(--refuse-ink);
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.open {
+  color: var(--warn-ink);
+}
+
+.closed {
+  color: var(--ink-3);
+}

@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises';
+import { NAMES } from './names.js';
 import { expect, test } from './test.js';
 import {
   expectPageEnd,
@@ -2171,8 +2172,10 @@ test('AC-111: every tool can be opened, and none is still to come', async ({
 }) => {
   await page.goto('/');
   const main = page.getByRole('main');
-  await expect(main.getByRole('listitem')).toHaveCount(9);
-  await expect(main.getByRole('listitem').getByRole('link')).toHaveCount(9);
+  await expect(main.getByRole('listitem')).toHaveCount(NAMES.length);
+  await expect(main.getByRole('listitem').getByRole('link')).toHaveCount(
+    NAMES.length,
+  );
   await expect(page.locator('body')).not.toContainText('Coming soon');
   await main.getByRole('link', { name: 'Readout builder' }).click();
   await expect(page).toHaveURL(TOOL);

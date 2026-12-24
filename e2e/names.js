@@ -1,0 +1,81 @@
+// Every tool, in the order it has on the site: what it is called, its guide, and
+// its template with the name of the file. Written out here, so that the tests
+// notice when the site shows something else.
+const ALL = [
+  [
+    'User story writer',
+    'Why every story needs a check that refuses',
+    'user story template',
+    'user-story-template.xlsx',
+  ],
+  [
+    'Test case generator',
+    'Why every limit needs a test on each side',
+    'test case template',
+    'test-case-template.xlsx',
+  ],
+  [
+    'Traceability matrix',
+    'Why every story needs someone who asked for it',
+    'matrix template',
+    'matrix-template.xlsx',
+  ],
+  [
+    'Data profile queries',
+    'Why every column needs a rule that can fail',
+    'columns template',
+    'columns-template.xlsx',
+  ],
+  [
+    'Prioritization scorer',
+    'Why every score needs a reason',
+    'ranking template',
+    'ranking-template.xlsx',
+  ],
+  [
+    'Stakeholder map',
+    'What you think about people is a guess',
+    'map template',
+    'map-template.xlsx',
+  ],
+  [
+    'Process map',
+    'Half of the process is what happens when it goes wrong',
+    'process map template',
+    'process-map-template.xlsx',
+  ],
+  [
+    'KPI cards',
+    'A target can be met while things get worse',
+    'kpi card template',
+    'kpi-card-template.xlsx',
+  ],
+  [
+    'Readout builder',
+    'Two versions, one story',
+    'readout template',
+    'readout-template.xlsx',
+  ],
+  [
+    'Requirement checker',
+    'Fast is not a requirement',
+    'requirements template',
+    'requirements-template.xlsx',
+  ],
+];
+
+export const NAMES = ALL.map(([name]) => name);
+
+// The name as it reads in the middle of a sentence.
+const inSentence = (name) =>
+  name.startsWith('KPI') ? name : name[0].toLowerCase() + name.slice(1);
+
+export const GUIDES = ALL.map(
+  ([name, guide]) => `${guide}For the ${inSentence(name)}.`,
+);
+
+export const TEMPLATES = ALL.map(([name, , template, fileName]) => ({
+  words: `Excel file, for the ${inSentence(name)}.`,
+  link: `Download the ${template}`,
+  fileName,
+}));

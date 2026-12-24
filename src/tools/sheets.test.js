@@ -1,0 +1,50 @@
+import { readFileSync } from 'node:fs';
+import { expect, test } from 'vitest';
+import { fromText } from '../lib/sheet/in.js';
+import { isSavedWork } from '../lib/sheet/work.js';
+
+// Holds for every tool that works with src/lib/sheet: its samples show each
+// status, and the example in its skill can be imported.
+const logic = import.meta.glob('./*/logic.js', { eager: true });
+const samples = import.meta.glob('./*/sample.json', {
+  eager: true,
+  import: 'default',
+});
+const all = Object.entries(logic)
+  .filter(([, { sheet }]) => sheet)
+  .map(([path, { sheet, STATUS }]) => ({
+    id: path.split('/')[1],
+    sheet,
+    STATUS,
+    sample: samples[path.replace('logic.js', 'sample.json')],
+  }));
+
+test('there are tools of this kind', () => {
+  expect(all.length).toBeGreaterThan(0);
+});
+
+test.each(all)(
+  '$id has samples in every status',
+  ({ sheet, STATUS, sample }) => {
+    expect(isSavedWork(sheet, sample)).toBe(true);
+    const statuses = sample[sheet.key].map(sheet.status);
+    // The first one is open when the page is, so it shows a finished one.
+    expect(statuses[0]).toBe(sheet.ready);
+    expect(new Set(statuses)).toEqual(new Set(Object.values(STATUS)));
+  },
+);
+
+test.each(all)(
+  '$id has a skill with an example that is ready',
+  ({ id, sheet }) => {
+    const skill = readFileSync(
+      new URL(`./${id}/SKILL.md`, import.meta.url),
+      'utf8',
+    );
+    const [, example] = skill.match(/```\n(## [\s\S]*?)```/);
+    const { found, notes = [] } = fromText(sheet, example);
+    expect(found).toHaveLength(1);
+    expect(notes).toEqual([]);
+    expect(sheet.status(found[0].value)).toBe(sheet.ready);
+  },
+);

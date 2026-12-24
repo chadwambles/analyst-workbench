@@ -20,17 +20,12 @@ export default function HomePage() {
             Your work stays on this device. There is no account and nothing is
             uploaded.
           </p>
-          <p>
-            All nine tools are ready to use: the user story writer, the test
-            case generator, the traceability matrix, data profile queries, the
-            prioritization scorer, the stakeholder map, the process map, KPI
-            cards and the readout builder.
-          </p>
+          <p>All {tools.length} tools are ready to use.</p>
         </div>
       </Panel>
 
       <Panel>
-        <h2 id="home-tools">The nine tools</h2>
+        <h2 id="home-tools">The {tools.length} tools</h2>
         <ul className={styles.tools} aria-labelledby="home-tools">
           {tools.map((tool) => (
             <li key={tool.id} className={styles.tool}>

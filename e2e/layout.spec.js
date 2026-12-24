@@ -149,3 +149,38 @@ test('a tool without items has no middle column', async ({ page }) => {
   expect(main.x).toBeCloseTo(expectedLeft, 0);
   await expect(page.getByRole('main').getByRole('button')).toHaveCount(0);
 });
+
+// Puts the control that has the focus off the screen, as Safari does at times.
+// Then waits until the page has been drawn a few times.
+const scrollAway = (page) =>
+  page.evaluate(
+    () =>
+      new Promise((done) => {
+        window.scrollTo(0, document.body.scrollHeight);
+        const next = (left) =>
+          left > 0
+            ? requestAnimationFrame(() => next(left - 1))
+            : done(window.scrollY);
+        next(4);
+      }),
+  );
+
+test('what Tab reaches stays in view, unless the visitor scrolls', async ({
+  page,
+}) => {
+  await page.goto('/tools/readout-builder/guide');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  await page.getByRole('link', { name: 'Analyst Workbench' }).focus();
+  // A busy computer can take longer than the time this holds for.
+  await expect(async () => {
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.keyboard.press('Tab');
+    expect(await scrollAway(page)).toBeLessThan(100);
+  }).toPass({ timeout: 15000 });
+
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.keyboard.press('Tab');
+  await page.evaluate(() => document.dispatchEvent(new WheelEvent('wheel')));
+  expect(await scrollAway(page)).toBeGreaterThan(300);
+});
