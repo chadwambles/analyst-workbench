@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Outlet, useLocation } from 'react-router';
+import { NavLink, Outlet, useLocation } from 'react-router';
 import ToolList from '../components/ToolList.jsx';
 import { tools } from '../tools/registry.js';
 import Header from './Header.jsx';
@@ -50,6 +50,11 @@ export default function Shell() {
         </div>
         <Outlet />
       </div>
+      <footer className={styles.footer}>
+        <NavLink to="/about" className={styles.about}>
+          Made by Chad Wambles
+        </NavLink>
+      </footer>
     </div>
   );
 }

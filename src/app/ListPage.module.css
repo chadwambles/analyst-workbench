@@ -5,6 +5,10 @@
   font-size: 16px;
 }
 
+.page h1 {
+  justify-self: start;
+}
+
 .list {
   display: grid;
   gap: var(--space-5);

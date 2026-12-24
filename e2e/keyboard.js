@@ -66,6 +66,18 @@ export async function expectTabOrder(page, names, dark = []) {
     .focus();
 }
 
+// After the last control of a tool comes the footer, and then the page ends.
+export async function expectPageEnd(page) {
+  await page.keyboard.press('Tab');
+  expect(await readFocus(page)).toEqual({
+    name: 'Made by Chad Wambles',
+    ring: GREEN,
+    whole: true,
+  });
+  await page.keyboard.press('Tab');
+  expect(await readFocus(page)).toBeNull();
+}
+
 // What Tab reaches after the product name and before the page.
 export function headerStops(page) {
   const { width } = page.viewportSize();

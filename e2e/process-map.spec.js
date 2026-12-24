@@ -1,6 +1,12 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
-import { expectTabOrder, GREEN, headerStops, readFocus } from './keyboard.js';
+import {
+  expectPageEnd,
+  expectTabOrder,
+  GREEN,
+  headerStops,
+  readFocus,
+} from './keyboard.js';
 
 // Every criterion in specs/process-map.md has a test here.
 
@@ -1938,9 +1944,7 @@ test('AC-106: Tab reaches everything in the editor, in order, with a full ring',
     ],
     [next],
   );
-  // The next Tab leaves the page.
-  await page.keyboard.press('Tab');
-  expect(await readFocus(page)).toBeNull();
+  await expectPageEnd(page);
 });
 
 test('AC-106: a ready map is made, moved, scrolled and copied by keyboard alone', async ({
@@ -2021,8 +2025,7 @@ test('the first screen says what the tool does, and Tab reaches all of it', asyn
     'Restore backup',
     AGENT_ROW,
   ]);
-  await page.keyboard.press('Tab');
-  expect(await readFocus(page)).toBeNull();
+  await expectPageEnd(page);
 });
 
 test('the agent instructions are used by keyboard', async ({ page }) => {

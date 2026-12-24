@@ -53,11 +53,13 @@ test('the layout changes exactly at 1100 and 700px', async ({
   }
 });
 
-test('the columns fill the height of the screen', async ({ page }) => {
+test('the columns fill the screen down to the footer', async ({ page }) => {
   await page.goto('/layout');
   const { height } = page.viewportSize();
   const box = await items(page).boundingBox();
-  expect(box.y + box.height).toBeCloseTo(height - 14, 0);
+  const footer = await page.getByRole('contentinfo').boundingBox();
+  expect(box.y + box.height).toBeCloseTo(footer.y - 12, 0);
+  expect(footer.y + footer.height).toBeCloseTo(height - 14, 0);
   const scrolls = await page.evaluate(
     () => document.documentElement.scrollHeight > window.innerHeight,
   );

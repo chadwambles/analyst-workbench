@@ -82,6 +82,7 @@ const ReadoutSample = lazy(() => import('../tools/readout-builder/Sample.jsx'));
 
 const GuidesPage = lazy(() => import('./GuidesPage.jsx'));
 const TemplatesPage = lazy(() => import('./TemplatesPage.jsx'));
+const AboutPage = lazy(() => import('./AboutPage.jsx'));
 
 // Set in vite.config.js. The live site's build leaves these pages out.
 const DesignPage = import.meta.env.SHOW_TEST_PAGES
@@ -110,6 +111,7 @@ export default function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/guides" element={<GuidesPage />} />
           <Route path="/templates" element={<TemplatesPage />} />
+          <Route path="/about" element={<AboutPage />} />
           {availableTools.map((tool) => (
             <Route
               key={tool.id}

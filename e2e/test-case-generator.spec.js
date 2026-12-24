@@ -1,6 +1,12 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
-import { expectTabOrder, GREEN, headerStops, readFocus } from './keyboard.js';
+import {
+  expectPageEnd,
+  expectTabOrder,
+  GREEN,
+  headerStops,
+  readFocus,
+} from './keyboard.js';
 
 // Every criterion in specs/test-case-generator.md.
 
@@ -1584,9 +1590,8 @@ test('AC-47: Tab reaches everything in the editor, in order, with a full ring', 
     ],
     ['Add a boundary case', 'Undo'],
   );
-  // Undo is last. The next Tab leaves the page.
-  await page.keyboard.press('Tab');
-  expect(await readFocus(page)).toBeNull();
+  // Undo is last.
+  await expectPageEnd(page);
 });
 
 test('AC-47: Tab reaches every field of the drafting form', async ({
@@ -1707,8 +1712,7 @@ test('the first screen says what the tool does, and Tab reaches all of it', asyn
     'Start again',
     ...firstScreen,
   ]);
-  await page.keyboard.press('Tab');
-  expect(await readFocus(page)).toBeNull();
+  await expectPageEnd(page);
 });
 
 test('AC-48: the page does not scroll sideways, and the table has its own scroll', async ({

@@ -1,7 +1,13 @@
 import { readFile } from 'node:fs/promises';
 import { PGlite } from '@electric-sql/pglite';
 import { expect, test } from '@playwright/test';
-import { expectTabOrder, GREEN, headerStops, readFocus } from './keyboard.js';
+import {
+  expectPageEnd,
+  expectTabOrder,
+  GREEN,
+  headerStops,
+  readFocus,
+} from './keyboard.js';
 
 // Every criterion in specs/data-profile-queries.md has a test here.
 
@@ -1636,9 +1642,7 @@ test('AC-73: Tab reaches everything in the editor, in order, with a full ring', 
     ],
     ['Go to total'],
   );
-  // The next Tab leaves the page.
-  await page.keyboard.press('Tab');
-  expect(await readFocus(page)).toBeNull();
+  await expectPageEnd(page);
 });
 
 test('AC-73: a ready table is made, copied and deleted by keyboard alone', async ({
@@ -1706,8 +1710,7 @@ test('the first screen says what the tool does, and Tab reaches all of it', asyn
     'Restore backup',
     AGENT_ROW,
   ]);
-  await page.keyboard.press('Tab');
-  expect(await readFocus(page)).toBeNull();
+  await expectPageEnd(page);
 });
 
 test('AC-74: the page does not scroll sideways, and each part has its own scroll', async ({

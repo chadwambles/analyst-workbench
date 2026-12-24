@@ -21,6 +21,24 @@
   display: grid;
 }
 
+.footer {
+  padding: 0 var(--space-2);
+}
+
+.about {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  color: var(--ink-3);
+  font-size: 13px;
+}
+
+@media (max-width: 699.98px) {
+  .about {
+    min-height: 44px;
+  }
+}
+
 @media (max-width: 1099.98px) {
   .shut {
     display: none;

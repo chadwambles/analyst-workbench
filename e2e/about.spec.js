@@ -1,0 +1,98 @@
+import { expect, test } from '@playwright/test';
+import { pageMeta } from '../src/app/meta.js';
+
+const footerLink = (page) =>
+  page
+    .getByRole('contentinfo')
+    .getByRole('link', { name: 'Made by Chad Wambles' });
+
+test('every page has the footer, inside the screen', async ({ page }) => {
+  const paths = pageMeta
+    .map(({ path }) => path)
+    .filter((path) => !path.endsWith('/guide') && !path.endsWith('/sample'));
+  for (const path of [
+    ...paths,
+    '/tools/kpi-cards/guide',
+    '/tools/kpi-cards/sample',
+    '/no-such-page',
+  ]) {
+    await page.goto(path);
+    await expect(footerLink(page)).toBeVisible();
+    const { x, width, height } = await footerLink(page).boundingBox();
+    expect(x).toBeGreaterThanOrEqual(0);
+    expect(x + width).toBeLessThanOrEqual(page.viewportSize().width);
+    expect(height).toBeGreaterThanOrEqual(
+      page.viewportSize().width < 700 ? 44 : 36,
+    );
+  }
+});
+
+test('the footer is the last stop by keyboard, and opens the About page', async ({
+  page,
+}) => {
+  await page.goto('/guides');
+  await expect(footerLink(page)).toBeVisible();
+  await page.getByRole('main').getByRole('link').last().focus();
+  await page.keyboard.press('Tab');
+  await expect(footerLink(page)).toBeFocused();
+  await expect(footerLink(page)).toHaveCSS('outline-style', 'solid');
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL('/about');
+  await expect(page).toHaveTitle('About | Analyst Workbench');
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'About' }),
+  ).toBeVisible();
+  await expect(footerLink(page)).toHaveAttribute('aria-current', 'page');
+});
+
+test('the About page says who made the site, and where to find more', async ({
+  page,
+  baseURL,
+}) => {
+  const outside = [];
+  page.on('request', (request) => {
+    if (!request.url().startsWith(baseURL)) outside.push(request.url());
+  });
+  await page.goto('/about', { waitUntil: 'networkidle' });
+  const main = page.getByRole('main');
+  await expect(main).toContainText("I'm Chad Wambles, and I made it.");
+  const links = main.getByRole('link');
+  expect(
+    await links.evaluateAll((all) =>
+      all.map((link) => [link.textContent, link.getAttribute('href')]),
+    ),
+  ).toEqual([
+    ['chadtheanalyst.com', 'https://www.chadtheanalyst.com'],
+    ['The code on GitHub', 'https://github.com/chadwambles/analyst-workbench'],
+    ['JobFit', 'https://jobfit-web-bice.vercel.app'],
+    ['Isla Velaluz', 'https://www.islavelaluz.com'],
+  ]);
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
+  // The links are only followed when someone chooses one.
+  expect(outside).toEqual([]);
+
+  // The security header lets a chosen link through.
+  await page.route('https://www.islavelaluz.com/**', (route) =>
+    route.fulfill({ contentType: 'text/html', body: '<h1>Arrived</h1>' }),
+  );
+  await links.last().click();
+  await expect(page.getByRole('heading', { name: 'Arrived' })).toBeVisible();
+});
+
+test('the About page opens at its top, also from the end of a long page', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: page.viewportSize().width, height: 500 });
+  await page.goto('/tools/user-story-writer/guide');
+  await footerLink(page).scrollIntoViewIfNeeded();
+  const scrolled = () => page.evaluate(() => window.scrollY);
+  expect(await scrolled()).toBeGreaterThan(300);
+  await footerLink(page).click();
+  const heading = page.getByRole('heading', { level: 1, name: 'About' });
+  await expect(heading).toBeFocused();
+  await expect(heading).toBeInViewport({ ratio: 1 });
+  expect(await scrolled()).toBe(0);
+});

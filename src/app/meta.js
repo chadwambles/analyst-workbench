@@ -189,6 +189,12 @@ export const pageMeta = [
     description:
       "Blank templates for analysts and product owners, for when you can't use the site.",
   },
+  {
+    path: '/about',
+    title: titled('About'),
+    description:
+      'Nine free tools for analysts and product owners, made by Chad Wambles. Your work stays on your device.',
+  },
 ];
 
 // Also finds a page when its address ends with a slash.

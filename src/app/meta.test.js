@@ -16,6 +16,7 @@ test('every public page has a title and description of its own', () => {
     '/',
     ...toolPages,
     ...pages.map(({ path }) => path),
+    '/about',
   ]);
   for (const field of ['title', 'description']) {
     const texts = pageMeta.map((page) => page[field]);

@@ -1,6 +1,12 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
-import { expectTabOrder, GREEN, headerStops, readFocus } from './keyboard.js';
+import {
+  expectPageEnd,
+  expectTabOrder,
+  GREEN,
+  headerStops,
+  readFocus,
+} from './keyboard.js';
 
 const isPhone = (page) => page.viewportSize().width < 700;
 const list = (page) => page.getByRole('list', { name: 'Your stories' });
@@ -1220,9 +1226,8 @@ test('AC-22: Tab reaches everything in the editor, in order, with a full ring', 
     ],
     ['Finish the sentence', 'Undo'],
   );
-  // Undo is last. The next Tab leaves the page.
-  await page.keyboard.press('Tab');
-  expect(await readFocus(page)).toBeNull();
+  // Undo is last.
+  await expectPageEnd(page);
 });
 
 test('Tab reaches everything on the first screen and in a message', async ({
@@ -1244,8 +1249,7 @@ test('Tab reaches everything on the first screen and in a message', async ({
     'Restore backup',
     AGENT_ROW,
   ]);
-  await page.keyboard.press('Tab');
-  expect(await readFocus(page)).toBeNull();
+  await expectPageEnd(page);
 });
 
 test('Ctrl+Z and Cmd+Z undo a delete while the bar shows', async ({ page }) => {
