@@ -1,0 +1,562 @@
+{
+  "maps": [
+    {
+      "id": "sample-1",
+      "title": "Taking a cake order",
+      "noQuestionReason": "",
+      "steps": [
+        {
+          "id": "sample-1-s1",
+          "name": "Write down the cake, the date and the name",
+          "who": "Shop counter",
+          "next": "next",
+          "ifNo": ""
+        },
+        {
+          "id": "sample-1-s2",
+          "name": "Can we bake it by that date?",
+          "who": "Head baker",
+          "next": "sample-1-s6",
+          "ifNo": "sample-1-s3"
+        },
+        {
+          "id": "sample-1-s3",
+          "name": "Offer another date",
+          "who": "Shop counter",
+          "next": "next",
+          "ifNo": ""
+        },
+        {
+          "id": "sample-1-s4",
+          "name": "Does the customer want it?",
+          "who": "Customer",
+          "next": "sample-1-s6",
+          "ifNo": "sample-1-s5"
+        },
+        {
+          "id": "sample-1-s5",
+          "name": "Tell them which bakery nearby could help",
+          "who": "Shop counter",
+          "next": "end",
+          "ifNo": ""
+        },
+        {
+          "id": "sample-1-s6",
+          "name": "Has the customer paid a deposit?",
+          "who": "Shop counter",
+          "next": "sample-1-s8",
+          "ifNo": "sample-1-s7"
+        },
+        {
+          "id": "sample-1-s7",
+          "name": "Ask for the deposit",
+          "who": "Shop counter",
+          "next": "sample-1-s6",
+          "ifNo": ""
+        },
+        {
+          "id": "sample-1-s8",
+          "name": "Bake and decorate the cake",
+          "who": "Head baker",
+          "next": "next",
+          "ifNo": ""
+        },
+        {
+          "id": "sample-1-s9",
+          "name": "Does it match the order?",
+          "who": "Shop counter",
+          "next": "next",
+          "ifNo": "sample-1-s8"
+        },
+        {
+          "id": "sample-1-s10",
+          "name": "Hand over the cake and take the rest of the payment",
+          "who": "Shop counter",
+          "next": "end",
+          "ifNo": ""
+        }
+      ],
+      "updatedAt": "2026-12-23T09:00:00.000Z"
+    },
+    {
+      "id": "sample-2",
+      "title": "Handling a bike repair",
+      "noQuestionReason": "",
+      "steps": [
+        {
+          "id": "sample-2-s1",
+          "name": "Write down what is wrong with the bike",
+          "who": "Front desk",
+          "next": "next",
+          "ifNo": ""
+        },
+        {
+          "id": "sample-2-s2",
+          "name": "Check the bike and list the parts",
+          "who": "Mechanic",
+          "next": "next",
+          "ifNo": ""
+        },
+        {
+          "id": "sample-2-s3",
+          "name": "Is the bike safe to repair?",
+          "who": "Mechanic",
+          "next": "sample-2-s5",
+          "ifNo": "sample-2-s4"
+        },
+        {
+          "id": "sample-2-s4",
+          "name": "Explain to the customer why it is not",
+          "who": "Front desk",
+          "next": "sample-2-s19",
+          "ifNo": ""
+        },
+        {
+          "id": "sample-2-s5",
+          "name": "Work out the price",
+          "who": "Mechanic",
+          "next": "next",
+          "ifNo": ""
+        },
+        {
+          "id": "sample-2-s6",
+          "name": "Does it cost more than 50 dollars?",
+          "who": "Mechanic",
+          "next": "sample-2-s7",
+          "ifNo": "sample-2-s9"
+        },
+        {
+          "id": "sample-2-s7",
+          "name": "Call the customer with the price",
+          "who": "Front desk",
+          "next": "next",
+          "ifNo": ""
+        },
+        {
+          "id": "sample-2-s8",
+          "name": "Does the customer agree?",
+          "who": "Customer",
+          "next": "sample-2-s9",
+          "ifNo": "sample-2-s19"
+        },
+        {
+          "id": "sample-2-s9",
+          "name": "Is every part in stock?",
+          "who": "Mechanic",
+          "next": "sample-2-s13",
+          "ifNo": "sample-2-s10"
+        },
+        {
+          "id": "sample-2-s10",
+          "name": "Order the missing parts",
+          "who": "Parts buyer",
+          "next": "next",
+          "ifNo": ""
+        },
+        {
+          "id": "sample-2-s11",
+          "name": "Have the parts arrived?",
+          "who": "Parts buyer",
+          "next": "sample-2-s13",
+          "ifNo": "sample-2-s12"
+        },
+        {
+          "id": "sample-2-s12",
+          "name": "Tell the customer that it takes longer",
+          "who": "Front desk",
+          "next": "sample-2-s11",
+          "ifNo": ""
+        },
+        {
+          "id": "sample-2-s13",
+          "name": "Repair the bike",
+          "who": "Mechanic",
+          "next": "next",
+          "ifNo": ""
+        },
+        {
+          "id": "sample-2-s14",
+          "name": "Does it pass the test ride?",
+          "who": "Mechanic",
+          "next": "sample-2-s15",
+          "ifNo": "sample-2-s13"
+        },
+        {
+          "id": "sample-2-s15",
+          "name": "Clean the bike",
+          "who": "Workshop helper",
+          "next": "next",
+          "ifNo": ""
+        },
+        {
+          "id": "sample-2-s16",
+          "name": "Write the bill",
+          "who": "Front desk",
+          "next": "next",
+          "ifNo": ""
+        },
+        {
+          "id": "sample-2-s17",
+          "name": "Does the customer pay on the spot?",
+          "who": "Customer",
+          "next": "sample-2-s19",
+          "ifNo": "sample-2-s18"
+        },
+        {
+          "id": "sample-2-s18",
+          "name": "Send the bill by email",
+          "who": "Bookkeeper",
+          "next": "next",
+          "ifNo": ""
+        },
+        {
+          "id": "sample-2-s19",
+          "name": "Give the bike back",
+          "who": "Front desk",
+          "next": "end",
+          "ifNo": ""
+        }
+      ],
+      "updatedAt": "2026-12-23T09:00:00.000Z"
+    },
+    {
+      "id": "sample-3",
+      "title": "Posting the weekly menu",
+      "noQuestionReason": "The kitchen has checked the menu, and a late one harms nobody",
+      "steps": [
+        {
+          "id": "sample-3-s1",
+          "name": "Get the new menu from the kitchen",
+          "who": "Canteen desk",
+          "next": "next",
+          "ifNo": ""
+        },
+        {
+          "id": "sample-3-s2",
+          "name": "Take down the old one",
+          "who": "Caretaker",
+          "next": "next",
+          "ifNo": ""
+        },
+        {
+          "id": "sample-3-s3",
+          "name": "Put the new one on the board",
+          "who": "Caretaker",
+          "next": "end",
+          "ifNo": ""
+        }
+      ],
+      "updatedAt": "2026-12-23T09:00:00.000Z"
+    },
+    {
+      "id": "sample-4",
+      "title": "Replacing a lost library card",
+      "noQuestionReason": "",
+      "steps": [
+        {
+          "id": "sample-4-s1",
+          "name": "Is the lost card blocked?",
+          "who": "Library desk",
+          "next": "sample-4-s3",
+          "ifNo": "sample-4-s2"
+        },
+        {
+          "id": "sample-4-s2",
+          "name": "Block the card",
+          "who": "Library desk",
+          "next": "next",
+          "ifNo": ""
+        },
+        {
+          "id": "sample-4-s3",
+          "name": "Does the member have proof of address?",
+          "who": "Library desk",
+          "next": "next",
+          "ifNo": ""
+        },
+        {
+          "id": "sample-4-s4",
+          "name": "Print the new card",
+          "who": "Library desk",
+          "next": "next",
+          "ifNo": ""
+        },
+        {
+          "id": "sample-4-s5",
+          "name": "Tell the member that the card is there",
+          "who": "Member service",
+          "next": "end",
+          "ifNo": ""
+        }
+      ],
+      "updatedAt": "2026-12-23T09:00:00.000Z"
+    },
+    {
+      "id": "sample-5",
+      "title": "Booking a swimming lesson",
+      "noQuestionReason": "",
+      "steps": [
+        {
+          "id": "sample-5-s1",
+          "name": "Write down the age and the level",
+          "who": "Reception",
+          "next": "next",
+          "ifNo": ""
+        },
+        {
+          "id": "sample-5-s2",
+          "name": "Is there a place in a group?",
+          "who": "Reception",
+          "next": "sample-5-s4",
+          "ifNo": "sample-5-s3"
+        },
+        {
+          "id": "sample-5-s3",
+          "name": "Put them on the waiting list",
+          "who": "",
+          "next": "next",
+          "ifNo": ""
+        },
+        {
+          "id": "sample-5-s4",
+          "name": "Send the first date",
+          "who": "Reception",
+          "next": "end",
+          "ifNo": ""
+        }
+      ],
+      "updatedAt": "2026-12-23T09:00:00.000Z"
+    },
+    {
+      "id": "sample-6",
+      "title": "Answering a complaint about noise",
+      "noQuestionReason": "",
+      "steps": [
+        {
+          "id": "sample-6-s1",
+          "name": "Write down what happened",
+          "who": "Service desk",
+          "next": "next",
+          "ifNo": ""
+        },
+        {
+          "id": "sample-6-s2",
+          "name": "Is it the first complaint?",
+          "who": "Service desk",
+          "next": "next",
+          "ifNo": "sample-6-s4"
+        },
+        {
+          "id": "sample-6-s3",
+          "name": "Send a friendly letter",
+          "who": "Service desk",
+          "next": "end",
+          "ifNo": ""
+        },
+        {
+          "id": "sample-6-s4",
+          "name": "Visit the address",
+          "who": "Neighborhood team",
+          "next": "",
+          "ifNo": ""
+        },
+        {
+          "id": "sample-6-s5",
+          "name": "Tell the caller what was done",
+          "who": "Service desk",
+          "next": "end",
+          "ifNo": ""
+        }
+      ],
+      "updatedAt": "2026-12-23T09:00:00.000Z"
+    },
+    {
+      "id": "sample-7",
+      "title": "Planting a street tree",
+      "noQuestionReason": "",
+      "steps": [
+        {
+          "id": "sample-7-s1",
+          "name": "Choose the place",
+          "who": "Park team",
+          "next": "next",
+          "ifNo": ""
+        },
+        {
+          "id": "sample-7-s2",
+          "name": "Are there pipes in the ground?",
+          "who": "City engineer",
+          "next": "sample-7-s1",
+          "ifNo": "sample-7-s4"
+        },
+        {
+          "id": "sample-7-s3",
+          "name": "Ask the neighbors what they think",
+          "who": "Park team",
+          "next": "next",
+          "ifNo": ""
+        },
+        {
+          "id": "sample-7-s4",
+          "name": "Plant the tree",
+          "who": "Park team",
+          "next": "end",
+          "ifNo": ""
+        }
+      ],
+      "updatedAt": "2026-12-23T09:00:00.000Z"
+    },
+    {
+      "id": "sample-8",
+      "title": "Checking in a hotel guest",
+      "noQuestionReason": "",
+      "steps": [
+        {
+          "id": "sample-8-s1",
+          "name": "Is there a booking?",
+          "who": "Front desk",
+          "next": "sample-8-s3",
+          "ifNo": "sample-8-s2"
+        },
+        {
+          "id": "sample-8-s2",
+          "name": "Is a room free?",
+          "who": "Front desk",
+          "next": "sample-8-s3",
+          "ifNo": "sample-8-s5"
+        },
+        {
+          "id": "sample-8-s3",
+          "name": "Is the room clean?",
+          "who": "Front desk",
+          "next": "sample-8-s7",
+          "ifNo": "sample-8-s4"
+        },
+        {
+          "id": "sample-8-s4",
+          "name": "Clean the room",
+          "who": "Housekeeping",
+          "next": "sample-8-s3",
+          "ifNo": ""
+        },
+        {
+          "id": "sample-8-s5",
+          "name": "Call another hotel",
+          "who": "Front desk",
+          "next": "next",
+          "ifNo": ""
+        },
+        {
+          "id": "sample-8-s6",
+          "name": "Tell the guest where there is a room",
+          "who": "Front desk",
+          "next": "sample-8-s5",
+          "ifNo": ""
+        },
+        {
+          "id": "sample-8-s7",
+          "name": "Give the key",
+          "who": "Front desk",
+          "next": "end",
+          "ifNo": ""
+        }
+      ],
+      "updatedAt": "2026-12-23T09:00:00.000Z"
+    },
+    {
+      "id": "sample-9",
+      "title": "Packing a food box",
+      "noQuestionReason": "",
+      "steps": [
+        {
+          "id": "sample-9-s1",
+          "name": "Print the list",
+          "who": "Volunteers",
+          "next": "next",
+          "ifNo": ""
+        },
+        {
+          "id": "sample-9-s2",
+          "name": "Fill the box",
+          "who": "Volunteers",
+          "next": "next",
+          "ifNo": ""
+        },
+        {
+          "id": "sample-9-s3",
+          "name": "Check the dates on the food",
+          "who": "Volunteers",
+          "next": "next",
+          "ifNo": ""
+        },
+        {
+          "id": "sample-9-s4",
+          "name": "Hand over the box",
+          "who": "Front desk",
+          "next": "end",
+          "ifNo": ""
+        }
+      ],
+      "updatedAt": "2026-12-23T09:00:00.000Z"
+    },
+    {
+      "id": "sample-10",
+      "title": "Sorting donated books",
+      "noQuestionReason": "",
+      "steps": [
+        {
+          "id": "sample-10-s1",
+          "name": "Open the boxes",
+          "who": "Volunteers",
+          "next": "next",
+          "ifNo": ""
+        },
+        {
+          "id": "sample-10-s2",
+          "name": "",
+          "who": "Volunteers",
+          "next": "next",
+          "ifNo": ""
+        },
+        {
+          "id": "sample-10-s3",
+          "name": "Can the book be sold?",
+          "who": "Shop manager",
+          "next": "end",
+          "ifNo": "sample-10-s4"
+        },
+        {
+          "id": "sample-10-s4",
+          "name": "Take it to the paper bin",
+          "who": "Volunteers",
+          "next": "end",
+          "ifNo": ""
+        }
+      ],
+      "updatedAt": "2026-12-23T09:00:00.000Z"
+    },
+    {
+      "id": "sample-11",
+      "title": "Opening the community garden",
+      "noQuestionReason": "",
+      "steps": [
+        {
+          "id": "sample-11-s1",
+          "name": "Unlock the gate",
+          "who": "Garden team",
+          "next": "next",
+          "ifNo": ""
+        }
+      ],
+      "updatedAt": "2026-12-23T09:00:00.000Z"
+    },
+    {
+      "id": "sample-12",
+      "title": "Lost and found at the station",
+      "noQuestionReason": "",
+      "steps": [],
+      "updatedAt": "2026-12-23T09:00:00.000Z"
+    }
+  ],
+  "selectedId": null
+}

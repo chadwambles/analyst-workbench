@@ -80,5 +80,6 @@ export function headerStops(page) {
     'Data profile queries',
     'Prioritization scorer',
     'Stakeholder map',
+    'Process map',
   ];
 }

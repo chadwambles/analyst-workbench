@@ -9,6 +9,7 @@ import ImportPanel from '../../components/ImportPanel.jsx';
 import ItemList from '../../components/ItemList.jsx';
 import Notice from '../../components/Notice.jsx';
 import Panel from '../../components/Panel.jsx';
+import SampleNote from '../../components/SampleNote.jsx';
 import SaveNotice from '../../components/SaveNotice.jsx';
 import TitleField from '../../components/TitleField.jsx';
 import Toast from '../../components/Toast.jsx';
@@ -70,12 +71,15 @@ import StepList from './StepList.jsx';
 
 const TOOL_ID = 'process-map';
 const TOOL_NAME = 'Process map';
-const GUIDE = '/tools/process-map/guide';
+const HOME = `/tools/${TOOL_ID}`;
+const GUIDE = `${HOME}/guide`;
+const SAMPLE = `${HOME}/sample`;
 const now = () => new Date().toISOString();
 
-export default function ProcessMap() {
-  const work = useSavedWork(TOOL_ID, {
-    empty: EMPTY,
+// saveAs and samples are only for the page with sample maps.
+export default function ProcessMap({ saveAs = TOOL_ID, samples }) {
+  const work = useSavedWork(saveAs, {
+    empty: samples ?? EMPTY,
     isValid: isSavedWork,
     isSame: isSameWork,
   });
@@ -253,6 +257,13 @@ export default function ProcessMap() {
     openEditor();
   }
 
+  function handleBringBack(event) {
+    // The pressed button is about to go.
+    event.currentTarget.closest('main').focus({ preventScroll: true });
+    setUndoable(null);
+    work.update(() => samples);
+  }
+
   function handleImport() {
     clearFocusTargets();
     setImporting(true);
@@ -385,11 +396,12 @@ export default function ProcessMap() {
     />
   );
 
-  const notice = (work.problem || ask) && (
+  const notice = (samples || work.problem || ask) && (
     <>
+      {samples && <SampleNote items="maps" own={HOME} />}
       {work.problem && (
         <SaveNotice
-          toolId={TOOL_ID}
+          toolId={saveAs}
           items="maps"
           work={{ ...work, loadSaved: handleLoadSaved }}
         />
@@ -467,6 +479,19 @@ export default function ProcessMap() {
                 text="List the steps and who does them, and the diagram draws itself. The tool asks what happens when the answer is no."
               >
                 <Button onClick={handleNew}>Start your first map</Button>
+                {samples ? (
+                  <Button variant="quiet" onClick={handleBringBack}>
+                    Bring back the sample maps
+                  </Button>
+                ) : (
+                  <Button
+                    variant="quiet"
+                    to={SAMPLE}
+                    onClick={() => window.scrollTo(0, 0)}
+                  >
+                    See it with sample maps
+                  </Button>
+                )}
                 {importButton}
                 {restoreButton}
               </EmptyState>

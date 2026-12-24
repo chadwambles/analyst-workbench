@@ -44,7 +44,7 @@ export const tools = [
     id: 'process-map',
     name: 'Process map',
     description: 'Type the steps and who does them, and get a diagram',
-    available: false,
+    available: true,
   },
   {
     id: 'kpi-cards',

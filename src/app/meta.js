@@ -124,6 +124,24 @@ export const pageMeta = [
       'Try the stakeholder map with 12 sample maps already in it. Change anything you like. Nothing is uploaded.',
   },
   {
+    path: '/tools/process-map',
+    title: titled('Process map'),
+    description:
+      'List the steps and who does them, and get a swimlane diagram that asks what happens after a no. No account, nothing uploaded.',
+  },
+  {
+    path: '/tools/process-map/guide',
+    title: titled('Half of the process is what happens when it goes wrong'),
+    description:
+      'A three-minute read on writing steps, asking yes or no questions, and looking at the handoffs first.',
+  },
+  {
+    path: '/tools/process-map/sample',
+    title: titled('Process map with sample maps'),
+    description:
+      'Try the process map with 12 sample maps already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
     path: '/guides',
     title: titled('Guides'),
     description: 'Short reads on doing analyst work well. Two minutes each.',

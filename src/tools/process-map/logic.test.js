@@ -31,6 +31,8 @@ import {
   updateMap,
   updateStep,
 } from './logic.js';
+import { listArrows, listLanes } from './flow.js';
+import sample from './sample.json';
 import { stepsOf } from './testSteps.js';
 
 const NOW = '2026-12-23T10:00:00.000Z';
@@ -486,4 +488,46 @@ describe('R10. Saved work', () => {
     expect(isSameWork(data, { ...data, selectedId: null })).toBe(true);
     expect(isSameWork(data, EMPTY)).toBe(false);
   });
+});
+
+test('AC-108: the samples are saved work, and show everything', () => {
+  expect(isSavedWork(sample)).toBe(true);
+  expect(sample.maps).toHaveLength(12);
+  const statuses = sample.maps.map(mapStatus);
+  expect(new Set(statuses)).toEqual(new Set(Object.values(STATUS)));
+  expect(statuses.filter((status) => status === STATUS.ready)).toHaveLength(3);
+  // Roles and teams only. Someone new here has to be one too.
+  const everyone = sample.maps.flatMap(({ steps }) =>
+    steps.map(({ who }) => who).filter(Boolean),
+  );
+  expect([...new Set(everyone)].sort()).toEqual([
+    'Bookkeeper',
+    'Canteen desk',
+    'Caretaker',
+    'City engineer',
+    'Customer',
+    'Front desk',
+    'Garden team',
+    'Head baker',
+    'Housekeeping',
+    'Library desk',
+    'Mechanic',
+    'Member service',
+    'Neighborhood team',
+    'Park team',
+    'Parts buyer',
+    'Reception',
+    'Service desk',
+    'Shop counter',
+    'Shop manager',
+    'Volunteers',
+    'Workshop helper',
+  ]);
+  // One goes back to an earlier step, and one is long, with many lanes.
+  const goesBack = ({ steps }) =>
+    listArrows(steps).some(({ from, to }) => to <= from);
+  expect(sample.maps.some(goesBack)).toBe(true);
+  const isLong = ({ steps }) =>
+    steps.length >= 15 && listLanes(steps).lanes.length >= 4;
+  expect(sample.maps.some(isLong)).toBe(true);
 });

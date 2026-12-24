@@ -40,7 +40,7 @@ If the choice depends on an amount, put the amount in the question: "Is it over 
 
 There are always two processes: the one in the manual and the one people follow. Map the second one. If a step gets skipped when it is busy, that belongs on the map. You can't improve a process that nobody follows.
 
-Keep your ideas for later. Make a copy with "Duplicate map" and change that one, so you can put the two side by side.
+Keep your ideas for later. Make a copy with "Duplicate map" and change that one, then download both pictures to put the two side by side.
 
 ## Look at the handoffs first
 

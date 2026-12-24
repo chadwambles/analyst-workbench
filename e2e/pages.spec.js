@@ -68,6 +68,7 @@ test('the Guides page lists the guide and opens it by keyboard', async ({
     'Why every column needs a rule that can failFor the data profile queries.',
     'Why every score needs a reasonFor the prioritization scorer.',
     'What you think about people is a guessFor the stakeholder map.',
+    'Half of the process is what happens when it goes wrongFor the process map.',
   ]);
   const link = entries.getByRole('link', { name: GUIDE });
   await link.focus();
@@ -81,7 +82,7 @@ test('the Templates page downloads the template and opens the tool', async ({
 }) => {
   await page.goto('/templates');
   const entries = page.getByRole('list', { name: 'Templates' });
-  await expect(entries.getByRole('listitem')).toHaveCount(6);
+  await expect(entries.getByRole('listitem')).toHaveCount(7);
   await expect(entries).toContainText('Excel file, for the user story writer.');
   await expect(entries).toContainText(
     'Excel file, for the test case generator.',
@@ -111,6 +112,10 @@ test('the Templates page downloads the template and opens the tool', async ({
   await expect(
     entries.getByRole('link', { name: 'Download the map template' }),
   ).toHaveAttribute('download', 'map-template.xlsx');
+  await expect(entries).toContainText('Excel file, for the process map.');
+  await expect(
+    entries.getByRole('link', { name: 'Download the process map template' }),
+  ).toHaveAttribute('download', 'process-map-template.xlsx');
 
   await entries
     .getByRole('link', { name: 'Download the user story template' })
@@ -143,6 +148,7 @@ test('the links in the phone menu follow the tools by keyboard', async ({
     'Data profile queries',
     'Prioritization scorer',
     'Stakeholder map',
+    'Process map',
     'Guides',
     'Templates',
   ]) {
