@@ -1,0 +1,600 @@
+{
+  "maps": [
+    {
+      "id": "sample-1",
+      "title": "New booking system at the clinic",
+      "nobodyReason": "",
+      "people": [
+        {
+          "id": "sample-1-p1",
+          "name": "Head of reception",
+          "influence": "high",
+          "interest": "high",
+          "belief": "Check-in will be slower for the first month",
+          "test": "Time ten check-ins a day for the first month",
+          "result": "held",
+          "found": "Each one took four minutes longer until the end of week four"
+        },
+        {
+          "id": "sample-1-p2",
+          "name": "Clinic manager",
+          "influence": "high",
+          "interest": "high",
+          "belief": "They will accept a slow first month",
+          "test": "Show them the timings and ask what is too slow",
+          "result": "held",
+          "found": "They will add one person at the desk for three weeks"
+        },
+        {
+          "id": "sample-1-p3",
+          "name": "Doctors",
+          "influence": "high",
+          "interest": "low",
+          "belief": "They only care that the day list is right",
+          "test": "Ask three of them what they look at before the first patient",
+          "result": "wrong",
+          "found": "They also need to see why a patient is coming"
+        },
+        {
+          "id": "sample-1-p4",
+          "name": "Finance office",
+          "influence": "high",
+          "interest": "low",
+          "belief": "They will pay if fewer visits are missed",
+          "test": "Ask which number they would want to see after six months",
+          "result": "",
+          "found": ""
+        },
+        {
+          "id": "sample-1-p5",
+          "name": "Patients who book by phone",
+          "influence": "low",
+          "interest": "high",
+          "belief": "Most of them could book online",
+          "test": "Ask 50 callers why they phoned",
+          "result": "wrong",
+          "found": "Half of them call because they have a question first"
+        },
+        {
+          "id": "sample-1-p6",
+          "name": "Night shift",
+          "influence": "low",
+          "interest": "high",
+          "belief": "They change bookings when nobody is at the desk",
+          "test": "Look at the changes made after eight in the evening",
+          "result": "held",
+          "found": "They made 31 changes last month"
+        },
+        {
+          "id": "sample-1-p7",
+          "name": "Interpreters",
+          "influence": "low",
+          "interest": "high",
+          "belief": "They hear about a changed time too late",
+          "test": "Compare the time of ten changes with the time they were told",
+          "result": "unclear",
+          "found": "Nobody writes down when they are told"
+        },
+        {
+          "id": "sample-1-p8",
+          "name": "Referring practices",
+          "influence": "low",
+          "interest": "high",
+          "belief": "They send letters and will not stop",
+          "test": "Count letters and online referrals for a month",
+          "result": "",
+          "found": ""
+        },
+        {
+          "id": "sample-1-p9",
+          "name": "Supplier of the current system",
+          "influence": "high",
+          "interest": "low",
+          "belief": "They will hand over the data without extra cost",
+          "test": "Read what the contract says about leaving",
+          "result": "wrong",
+          "found": "They charge for more than one export"
+        },
+        {
+          "id": "sample-1-p10",
+          "name": "Data protection officer",
+          "influence": "high",
+          "interest": "low",
+          "belief": "They have not heard about this yet",
+          "test": "Send them one page and ask what is missing",
+          "result": "",
+          "found": ""
+        },
+        {
+          "id": "sample-1-p11",
+          "name": "Cleaning team",
+          "influence": "low",
+          "interest": "low",
+          "belief": "",
+          "test": "",
+          "result": "",
+          "found": ""
+        },
+        {
+          "id": "sample-1-p12",
+          "name": "Pharmacy next door",
+          "influence": "low",
+          "interest": "low",
+          "belief": "They will not notice anything",
+          "test": "Ask if they ever call the desk about a booking",
+          "result": "",
+          "found": ""
+        }
+      ],
+      "updatedAt": "2026-12-23T09:00:00.000Z"
+    },
+    {
+      "id": "sample-2",
+      "title": "New opening hours at the library",
+      "nobodyReason": "",
+      "people": [
+        {
+          "id": "sample-2-p1",
+          "name": "Head librarian",
+          "influence": "high",
+          "interest": "high",
+          "belief": "They want to stay open late on Thursdays",
+          "test": "Ask which evening they would give up for it",
+          "result": "wrong",
+          "found": "They would rather open earlier on Saturdays"
+        },
+        {
+          "id": "sample-2-p2",
+          "name": "City council",
+          "influence": "high",
+          "interest": "low",
+          "belief": "They will agree if it costs nothing more",
+          "test": "Show them two plans at the same cost",
+          "result": "",
+          "found": ""
+        },
+        {
+          "id": "sample-2-p3",
+          "name": "Students",
+          "influence": "low",
+          "interest": "high",
+          "belief": "They need a quiet place after six",
+          "test": "Count people at the tables at six, seven and eight for two weeks",
+          "result": "held",
+          "found": "The tables are full until eight"
+        },
+        {
+          "id": "sample-2-p4",
+          "name": "Parents with small children",
+          "influence": "low",
+          "interest": "high",
+          "belief": "They would lose the Wednesday morning",
+          "test": "Ask at the reading hour which mornings they use",
+          "result": "",
+          "found": ""
+        },
+        {
+          "id": "sample-2-p5",
+          "name": "Security company",
+          "influence": "low",
+          "interest": "low",
+          "belief": "",
+          "test": "",
+          "result": "",
+          "found": ""
+        }
+      ],
+      "updatedAt": "2026-12-23T09:00:00.000Z"
+    },
+    {
+      "id": "sample-3",
+      "title": "New scanners in the warehouse",
+      "nobodyReason": "",
+      "people": [
+        {
+          "id": "sample-3-p1",
+          "name": "Warehouse manager",
+          "influence": "high",
+          "interest": "high",
+          "belief": "They expect fewer wrong parcels within a month",
+          "test": "Ask what they want to see after the first month",
+          "result": "held",
+          "found": "They want fewer than 20 a week by then. It is 35 now"
+        },
+        {
+          "id": "sample-3-p2",
+          "name": "Shift leads",
+          "influence": "high",
+          "interest": "high",
+          "belief": "They will train their own teams",
+          "test": "Ask two of them to plan the first training",
+          "result": "wrong",
+          "found": "They have no time for it before the holidays"
+        },
+        {
+          "id": "sample-3-p3",
+          "name": "Pickers",
+          "influence": "low",
+          "interest": "high",
+          "belief": "The new scanner is too heavy for a full shift",
+          "test": "Let four pickers use it for a week and ask each day",
+          "result": "unclear",
+          "found": "Two liked it and two did not"
+        },
+        {
+          "id": "sample-3-p4",
+          "name": "IT operations",
+          "influence": "high",
+          "interest": "low",
+          "belief": "They can support a new device",
+          "test": "Ask who would answer a call at five in the morning",
+          "result": "",
+          "found": ""
+        },
+        {
+          "id": "sample-3-p5",
+          "name": "Drivers",
+          "influence": "low",
+          "interest": "low",
+          "belief": "They will not notice",
+          "test": "Ask how they know that a parcel is missing",
+          "result": "",
+          "found": ""
+        }
+      ],
+      "updatedAt": "2026-12-23T09:00:00.000Z"
+    },
+    {
+      "id": "sample-4",
+      "title": "One form for expense claims",
+      "nobodyReason": "",
+      "people": [
+        {
+          "id": "sample-4-p1",
+          "name": "Head of accounting",
+          "influence": "high",
+          "interest": "high",
+          "belief": "They will not accept photos of receipts",
+          "test": "Ask what an auditor needs to see",
+          "result": "wrong",
+          "found": "Photos are fine if the amount can be read"
+        },
+        {
+          "id": "sample-4-p2",
+          "name": "Team leads",
+          "influence": "high",
+          "interest": "low",
+          "belief": "They have little time to check each claim",
+          "test": "Look at how long 30 claims were open before approval",
+          "result": "",
+          "found": ""
+        },
+        {
+          "id": "sample-4-p3",
+          "name": "Staff who travel each week",
+          "influence": "low",
+          "interest": "high",
+          "belief": "They wait too long for their money",
+          "test": "Compare the date of 20 claims with the date of payment",
+          "result": "held",
+          "found": "It takes 24 days on average"
+        },
+        {
+          "id": "sample-4-p4",
+          "name": "Travel agency",
+          "influence": "low",
+          "interest": "low",
+          "belief": "",
+          "test": "",
+          "result": "",
+          "found": ""
+        }
+      ],
+      "updatedAt": "2026-12-23T09:00:00.000Z"
+    },
+    {
+      "id": "sample-5",
+      "title": "Paid parking at the hospital",
+      "nobodyReason": "",
+      "people": [
+        {
+          "id": "sample-5-p1",
+          "name": "Hospital board",
+          "influence": "high",
+          "interest": "high",
+          "belief": "They want the income",
+          "test": "Ask what they would do if it only paid for itself",
+          "result": "",
+          "found": ""
+        },
+        {
+          "id": "sample-5-p2",
+          "name": "Facilities team",
+          "influence": "high",
+          "interest": "high",
+          "belief": "They expect cars in the streets nearby",
+          "test": "Count cars in three streets on two mornings",
+          "result": "",
+          "found": ""
+        },
+        {
+          "id": "sample-5-p3",
+          "name": "City traffic office",
+          "influence": "high",
+          "interest": "low",
+          "belief": "They will want a plan for the streets",
+          "test": "Ask what they asked of the last hospital that did this",
+          "result": "",
+          "found": ""
+        },
+        {
+          "id": "sample-5-p4",
+          "name": "Visitors",
+          "influence": "",
+          "interest": "",
+          "belief": "",
+          "test": "",
+          "result": "",
+          "found": ""
+        },
+        {
+          "id": "sample-5-p5",
+          "name": "Nurses on early shifts",
+          "influence": "low",
+          "interest": "",
+          "belief": "They have no bus at five in the morning",
+          "test": "Look at the timetable for the four main routes",
+          "result": "held",
+          "found": "The first bus is at 5:50"
+        }
+      ],
+      "updatedAt": "2026-12-23T09:00:00.000Z"
+    },
+    {
+      "id": "sample-6",
+      "title": "Digital job cards in the workshop",
+      "nobodyReason": "",
+      "people": [
+        {
+          "id": "sample-6-p1",
+          "name": "Workshop owner",
+          "influence": "high",
+          "interest": "high",
+          "belief": "They want to stop looking for paper",
+          "test": "Ask how often a card was lost last month",
+          "result": "",
+          "found": ""
+        },
+        {
+          "id": "sample-6-p2",
+          "name": "Mechanics",
+          "influence": "high",
+          "interest": "high",
+          "belief": "They do not want a screen with dirty hands",
+          "test": "Put one tablet at one lift for a week",
+          "result": "",
+          "found": ""
+        },
+        {
+          "id": "sample-6-p3",
+          "name": "Office staff",
+          "influence": "high",
+          "interest": "low",
+          "belief": "They would send bills a day earlier",
+          "test": "Compare the dates of ten jobs and their bills",
+          "result": "",
+          "found": ""
+        },
+        {
+          "id": "sample-6-p4",
+          "name": "Parts supplier",
+          "influence": "low",
+          "interest": "low",
+          "belief": "",
+          "test": "",
+          "result": "",
+          "found": ""
+        }
+      ],
+      "updatedAt": "2026-12-23T09:00:00.000Z"
+    },
+    {
+      "id": "sample-7",
+      "title": "New menu system for the canteen",
+      "nobodyReason": "",
+      "people": [
+        {
+          "id": "sample-7-p1",
+          "name": "Kitchen lead",
+          "influence": "high",
+          "interest": "high",
+          "belief": "They plan the menu two weeks ahead",
+          "test": "Ask to see the last three plans",
+          "result": "wrong",
+          "found": "They plan it on Monday for the same week"
+        },
+        {
+          "id": "sample-7-p2",
+          "name": "School head",
+          "influence": "high",
+          "interest": "low",
+          "belief": "",
+          "test": "",
+          "result": "",
+          "found": ""
+        },
+        {
+          "id": "sample-7-p3",
+          "name": "Pupils who eat in the canteen",
+          "influence": "low",
+          "interest": "high",
+          "belief": "They choose at the counter and not from the menu",
+          "test": "Stand at the counter for two lunches",
+          "result": "",
+          "found": ""
+        },
+        {
+          "id": "sample-7-p4",
+          "name": "Parents",
+          "influence": "low",
+          "interest": "high",
+          "belief": "",
+          "test": "",
+          "result": "",
+          "found": ""
+        }
+      ],
+      "updatedAt": "2026-12-23T09:00:00.000Z"
+    },
+    {
+      "id": "sample-8",
+      "title": "Online permits for street parties",
+      "nobodyReason": "",
+      "people": [
+        {
+          "id": "sample-8-p1",
+          "name": "Permit office",
+          "influence": "high",
+          "interest": "high",
+          "belief": "They check each request by hand",
+          "test": "Follow three requests from start to end",
+          "result": "held",
+          "found": "Each one is typed in twice"
+        },
+        {
+          "id": "sample-8-p2",
+          "name": "Fire service",
+          "influence": "high",
+          "interest": "low",
+          "belief": "They only need to know which streets are closed",
+          "test": "",
+          "result": "",
+          "found": ""
+        },
+        {
+          "id": "sample-8-p3",
+          "name": "Residents",
+          "influence": "low",
+          "interest": "high",
+          "belief": "They ask in spring for a day in summer",
+          "test": "Look at the dates of the requests from last year",
+          "result": "",
+          "found": ""
+        }
+      ],
+      "updatedAt": "2026-12-23T09:00:00.000Z"
+    },
+    {
+      "id": "sample-9",
+      "title": "Moving the help desk to chat",
+      "nobodyReason": "",
+      "people": [
+        {
+          "id": "sample-9-p1",
+          "name": "Head of support",
+          "influence": "high",
+          "interest": "high",
+          "belief": "They think chat is faster",
+          "test": "Compare 50 calls and 50 chats about the same problem",
+          "result": "wrong",
+          "found": ""
+        },
+        {
+          "id": "sample-9-p2",
+          "name": "Support team",
+          "influence": "high",
+          "interest": "high",
+          "belief": "They can handle two chats at once",
+          "test": "Try it with four people for a week",
+          "result": "",
+          "found": ""
+        },
+        {
+          "id": "sample-9-p3",
+          "name": "Customers without internet at home",
+          "influence": "low",
+          "interest": "high",
+          "belief": "They would have nobody to turn to",
+          "test": "Ask 30 callers how else they could reach us",
+          "result": "",
+          "found": ""
+        },
+        {
+          "id": "sample-9-p4",
+          "name": "Phone provider",
+          "influence": "high",
+          "interest": "low",
+          "belief": "They will let us leave the contract early",
+          "test": "Read the contract",
+          "result": "",
+          "found": ""
+        }
+      ],
+      "updatedAt": "2026-12-23T09:00:00.000Z"
+    },
+    {
+      "id": "sample-10",
+      "title": "Badges for the new office",
+      "nobodyReason": "",
+      "people": [
+        {
+          "id": "sample-10-p1",
+          "name": "Office manager",
+          "influence": "high",
+          "interest": "high",
+          "belief": "They want one badge for all doors",
+          "test": "Ask which doors have a key today",
+          "result": "",
+          "found": ""
+        },
+        {
+          "id": "sample-10-p2",
+          "name": "",
+          "influence": "low",
+          "interest": "high",
+          "belief": "",
+          "test": "",
+          "result": "",
+          "found": ""
+        },
+        {
+          "id": "sample-10-p3",
+          "name": "Building owner",
+          "influence": "high",
+          "interest": "low",
+          "belief": "They decide who opens the front door",
+          "test": "Ask who gave out the last keys",
+          "result": "",
+          "found": ""
+        }
+      ],
+      "updatedAt": "2026-12-23T09:00:00.000Z"
+    },
+    {
+      "id": "sample-11",
+      "title": "Shared calendar for the sports hall",
+      "nobodyReason": "",
+      "people": [
+        {
+          "id": "sample-11-p1",
+          "name": "Hall manager",
+          "influence": "high",
+          "interest": "high",
+          "belief": "They would stop the paper list at once",
+          "test": "Ask who still writes on it",
+          "result": "",
+          "found": ""
+        }
+      ],
+      "updatedAt": "2026-12-23T09:00:00.000Z"
+    },
+    {
+      "id": "sample-12",
+      "title": "Reusable cups at the festival",
+      "nobodyReason": "",
+      "people": [],
+      "updatedAt": "2026-12-23T09:00:00.000Z"
+    }
+  ],
+  "selectedId": null
+}

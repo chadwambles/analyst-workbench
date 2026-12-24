@@ -79,5 +79,6 @@ export function headerStops(page) {
     'Traceability matrix',
     'Data profile queries',
     'Prioritization scorer',
+    'Stakeholder map',
   ];
 }

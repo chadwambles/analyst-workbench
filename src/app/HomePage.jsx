@@ -21,9 +21,10 @@ export default function HomePage() {
             uploaded.
           </p>
           <p>
-            Five tools are ready to use: the user story writer, the test case
-            generator, the traceability matrix, data profile queries and the
-            prioritization scorer. The others follow one at a time.
+            Six tools are ready to use: the user story writer, the test case
+            generator, the traceability matrix, data profile queries, the
+            prioritization scorer and the stakeholder map. The others follow one
+            at a time.
           </p>
         </div>
       </Panel>

@@ -10,11 +10,14 @@ export default function ReasonField({ map, onChange }) {
     <div
       className={styles.field}
       data-fields
-      // By itself the browser only shows the line with the cursor, and can cut
-      // off the ring around the box.
-      onFocus={(event) =>
-        event.currentTarget.scrollIntoView({ block: 'nearest' })
-      }
+      // On Tab the browser only shows the line with the cursor, and can cut off
+      // the ring around the box. A click or coming back to the window should not
+      // move the page.
+      onKeyUp={(event) => {
+        if (event.key === 'Tab' && !event.altKey && !event.ctrlKey) {
+          event.currentTarget.scrollIntoView({ block: 'nearest' });
+        }
+      }}
     >
       <label className={styles.field}>
         <span className={styles.label}>Why nobody to keep informed</span>

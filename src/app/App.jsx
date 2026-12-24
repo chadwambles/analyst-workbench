@@ -22,6 +22,7 @@ const toolPages = {
   'prioritization-scorer': lazy(
     () => import('../tools/prioritization-scorer/index.jsx'),
   ),
+  'stakeholder-map': lazy(() => import('../tools/stakeholder-map/index.jsx')),
 };
 
 const StoryGuide = lazy(() => import('../tools/user-story-writer/Guide.jsx'));
@@ -60,6 +61,10 @@ const PrioritizationSample = lazy(
   () => import('../tools/prioritization-scorer/Sample.jsx'),
 );
 
+const MapGuide = lazy(() => import('../tools/stakeholder-map/Guide.jsx'));
+// The stakeholder map, opened with sample maps in it.
+const MapSample = lazy(() => import('../tools/stakeholder-map/Sample.jsx'));
+
 const GuidesPage = lazy(() => import('./GuidesPage.jsx'));
 const TemplatesPage = lazy(() => import('./TemplatesPage.jsx'));
 
@@ -73,11 +78,6 @@ const ComponentsPage = import.meta.env.SHOW_TEST_PAGES
 
 const LayoutPage = import.meta.env.SHOW_TEST_PAGES
   ? lazy(() => import('./LayoutPage.jsx'))
-  : null;
-
-// Until it is shown to visitors, this tool is only in previews.
-const StakeholderMap = import.meta.env.SHOW_TEST_PAGES
-  ? lazy(() => import('../tools/stakeholder-map/index.jsx'))
   : null;
 
 function ToolPage({ tool }) {
@@ -142,9 +142,8 @@ export default function App() {
             path="/tools/prioritization-scorer/sample"
             element={<PrioritizationSample />}
           />
-          {StakeholderMap && (
-            <Route path="/tools/stakeholder-map" element={<StakeholderMap />} />
-          )}
+          <Route path="/tools/stakeholder-map/guide" element={<MapGuide />} />
+          <Route path="/tools/stakeholder-map/sample" element={<MapSample />} />
           {LayoutPage && <Route path="/layout" element={<LayoutPage />} />}
           <Route path="*" element={<NotFoundPage />} />
         </Route>

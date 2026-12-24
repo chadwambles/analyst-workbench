@@ -19,17 +19,17 @@ test('home page says what the site is and that work stays private', async ({
   ).toBeVisible();
   await expect(
     main.getByText(
-      'Five tools are ready to use: the user story writer, the test case generator, the traceability matrix, data profile queries and the prioritization scorer.',
+      'Six tools are ready to use: the user story writer, the test case generator, the traceability matrix, data profile queries, the prioritization scorer and the stakeholder map.',
     ),
   ).toBeVisible();
 });
 
-test('home page shows all nine tools, four coming soon', async ({ page }) => {
+test('home page shows all nine tools, three coming soon', async ({ page }) => {
   await page.goto('/');
   await expect(toolGrid(page).getByRole('listitem')).toHaveText(
     tools.map(
       ({ name, description }, i) =>
-        name + description + (i < 5 ? '' : 'Coming soon'),
+        name + description + (i < 6 ? '' : 'Coming soon'),
     ),
   );
 });
@@ -45,15 +45,17 @@ test('the ready tools open from the home page, by keyboard too', async ({
     'Traceability matrix',
     'Data profile queries',
     'Prioritization scorer',
+    'Stakeholder map',
   ]);
   await links.first().focus();
   await page.keyboard.press('Tab');
   await page.keyboard.press('Tab');
   await page.keyboard.press('Tab');
   await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
   await expect(links.last()).toBeFocused();
   await page.keyboard.press('Enter');
-  await expect(page).toHaveURL('/tools/prioritization-scorer');
+  await expect(page).toHaveURL('/tools/stakeholder-map');
 });
 
 test('tapping the story writer description opens it', async ({ page }) => {

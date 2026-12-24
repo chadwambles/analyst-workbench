@@ -34,6 +34,8 @@ import {
   updateMap,
   updatePerson,
 } from './logic.js';
+import sample from './sample.json';
+import { groupOf } from './values.js';
 
 const NOW = '2026-12-23T10:00:00.000Z';
 const LATER = '2026-12-23T11:00:00.000Z';
@@ -451,4 +453,20 @@ describe('R9. Saved work', () => {
     expect(isSameWork(data, { ...data, selectedId: null })).toBe(true);
     expect(isSameWork(data, EMPTY)).toBe(false);
   });
+});
+
+test('AC-80: the samples are saved work, and show everything', () => {
+  expect(isSavedWork(sample)).toBe(true);
+  expect(sample.maps).toHaveLength(12);
+  const statuses = sample.maps.map(mapStatus);
+  expect(new Set(statuses)).toEqual(new Set(Object.values(STATUS)));
+  expect(statuses.filter((status) => status === STATUS.ready)).toHaveLength(4);
+  const everyone = sample.maps.flatMap(({ people }) => people);
+  expect(new Set(everyone.map(groupOf).filter(Boolean)).size).toBe(4);
+  expect(new Set(everyone.map(({ result }) => result))).toEqual(
+    new Set(['', 'held', 'wrong', 'unclear']),
+  );
+  // One that is long, too.
+  const sizes = sample.maps.map(({ people }) => people.length);
+  expect(Math.max(...sizes)).toBeGreaterThanOrEqual(10);
 });

@@ -2,8 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 import { expectTabOrder, GREEN, headerStops, readFocus } from './keyboard.js';
 
-// Every criterion in specs/stakeholder-map.md. When you write one, change test.fixme to
-// test and put what it checks after the number.
+// Every criterion in specs/stakeholder-map.md has a test here.
 
 const TOOL = '/tools/stakeholder-map';
 const isPhone = (page) => page.viewportSize().width < 700;
@@ -1576,6 +1575,7 @@ test('the first screen says what the tool does, and Tab reaches all of it', asyn
     'Download the saved file',
     'Start again',
     'Start your first map',
+    'See it with sample maps',
     'Import maps',
     'Restore backup',
     AGENT_ROW,
@@ -1680,11 +1680,150 @@ test('a refresh keeps the map open, and a new visit starts at the list', async (
   if (isPhone(page)) await expect(titleField(visit)).toBeHidden();
 });
 
-// Given no maps, when I choose "See it with sample maps", then the tool opens with 12 sample maps, some "Ready" and some not. Every status, every group and every result is there, and every person is a role or a group.
-test.fixme('AC-80: to write', async () => {});
+const heading = (page, name) => page.getByRole('heading', { name });
 
-// Given I have maps of my own, when I change or delete a sample, then my own maps are unchanged.
-test.fixme('AC-81: to write', async () => {});
+test('the guide opens from the counts at its top, and the work is kept', async ({
+  page,
+}) => {
+  await rename(page, 'Kept');
+  await page.getByRole('link', { name: 'Read the guide' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(`${TOOL}/guide`);
+  const title = heading(page, 'What you think about people is a guess');
+  await expect(title).toBeFocused();
+  await expect(title).toBeInViewport();
+  expect(await extraWidth(page)).toBeLessThanOrEqual(0);
+  const back = page.getByRole('link', {
+    name: 'Back to the stakeholder map',
+  });
+  await expect(back).toHaveCount(2);
+  await back.last().click();
+  await expect(page).toHaveURL(TOOL);
+  // The way back is a new visit, so a phone shows the list.
+  await expect(list(page)).toBeVisible();
+  expect(await titles(page)).toEqual(['Kept']);
+});
 
-// Given the page with samples is open, when I choose "Go to your own maps", then I see my own maps as I left them.
-test.fixme('AC-82: to write', async () => {});
+test('"How to add a skill" opens that part of the guide', async ({ page }) => {
+  await openAgent(page);
+  await page.getByRole('link', { name: 'How to add a skill' }).click();
+  const part = heading(page, 'How to add a skill');
+  await expect(part).toBeFocused();
+  await expect(part).toBeInViewport();
+  await expect(page.locator('article li a')).toHaveCount(4);
+});
+
+test('the guide ends with a blank template to download by keyboard', async ({
+  page,
+}) => {
+  await page.goto(`${TOOL}/guide`);
+  const link = page.getByRole('link', { name: 'Download a blank template' });
+  await link.focus();
+  // As a separate file, Vercel would replace its name.
+  expect(await link.getAttribute('href')).toMatch(/^data:/);
+  const downloading = page.waitForEvent('download');
+  await page.keyboard.press('Enter');
+  const file = await downloading;
+  expect(file.suggestedFilename()).toBe('map-template.xlsx');
+  expect(await readFile(await file.path())).toEqual(
+    await readFile('src/tools/stakeholder-map/template.xlsx'),
+  );
+});
+
+const NOTE = 'These are sample maps. Change anything you like.';
+const SAMPLE_KEY = 'aw:stakeholder-map-sample:v1';
+const savedSamples = (page) =>
+  page.evaluate((key) => localStorage.getItem(key), SAMPLE_KEY);
+
+test('AC-80: the first screen opens the tool with 12 sample maps', async ({
+  page,
+}) => {
+  await press(page, 'Delete map');
+  await expect(undo(page)).toBeVisible();
+  await page.waitForTimeout(200); // Nobody presses the next key sooner.
+  await page.getByRole('link', { name: 'See it with sample maps' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(`${TOOL}/sample`);
+  await expect(page.getByText(NOTE)).toBeVisible();
+  await expect(items(page)).toHaveCount(12);
+  const words = await items(page).allTextContents();
+  const ready = words.filter((text) => text.endsWith('Ready')).length;
+  expect(ready).toBeGreaterThan(0);
+  expect(ready).toBeLessThan(12);
+  expect(await extraWidth(page)).toBeLessThanOrEqual(0);
+});
+
+test('AC-81, AC-82: samples leave my own maps alone, and I can go back to them', async ({
+  page,
+}) => {
+  await rename(page, 'My own');
+  await paste(page, 'mine');
+  await expectSaved(page, '"mine"');
+  const mine = await savedText(page);
+  await page.goto(`${TOOL}/sample`);
+  await items(page).first().click();
+  await rename(page, 'Changed sample');
+  await expect.poll(() => savedSamples(page)).toContain('Changed sample');
+  await press(page, 'Delete map');
+  await expect(items(page)).toHaveCount(11);
+  expect(await savedText(page)).toBe(mine);
+
+  await page.getByRole('link', { name: 'Go to your own maps' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(TOOL);
+  await expect(page.getByText(NOTE)).toHaveCount(0);
+  await expect(list(page)).toBeVisible();
+  expect(await titles(page)).toEqual(['My own']);
+  await items(page).click();
+  await expect(cell(page, 'Person', 1)).toHaveValue('mine');
+  expect(await savedText(page)).toBe(mine);
+});
+
+test('the samples can all be brought back', async ({ page }) => {
+  const sample = JSON.parse(
+    await readFile('src/tools/stakeholder-map/sample.json', 'utf8'),
+  );
+  const one = { maps: sample.maps.slice(0, 1), selectedId: null };
+  await page.evaluate(
+    ([key, text]) => localStorage.setItem(key, text),
+    [SAMPLE_KEY, JSON.stringify(one)],
+  );
+  await page.goto(`${TOOL}/sample`);
+  await items(page).click();
+  await press(page, 'Delete map');
+  await press(page, 'Bring back the sample maps');
+  await expect(items(page)).toHaveCount(12);
+  await expect(undo(page)).toHaveCount(0);
+  await expect(page.getByRole('main')).toBeFocused();
+});
+
+test('writing, exporting, importing and restoring sends nothing to outside hosts', async ({
+  page,
+  context,
+  baseURL,
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  const hosts = new Set();
+  context.on('request', (request) => {
+    const { protocol, host } = new URL(request.url());
+    if (protocol.startsWith('http')) hosts.add(host);
+  });
+  for (const address of [`${TOOL}/guide`, `${TOOL}/sample`]) {
+    await page.goto(address, { waitUntil: 'networkidle' });
+  }
+  await items(page).first().click();
+  await copied(page, 'Copy as Markdown');
+  await copied(page, 'Copy the map');
+  const csv = await download(page, 'Download CSV');
+  await openImport(page);
+  await chooseCsv(page, csv.text);
+  await press(page, 'Add 12 maps');
+  await expect(titleField(page)).toBeVisible();
+  await showList(page);
+  const { text } = await download(page, 'Download backup');
+  await restoreFile(page, text);
+  await press(page, 'Replace my maps');
+  await expect(status(page)).toContainText('Backup restored.');
+  await page.waitForLoadState('networkidle');
+  expect([...hosts]).toEqual([new URL(baseURL).host]);
+});

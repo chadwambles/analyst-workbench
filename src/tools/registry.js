@@ -38,7 +38,7 @@ export const tools = [
     name: 'Stakeholder map',
     description:
       'Place people by influence and interest, and note beliefs to test',
-    available: false,
+    available: true,
   },
   {
     id: 'process-map',

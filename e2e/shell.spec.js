@@ -24,21 +24,21 @@ async function openToolList(page) {
   await expect(toolList(page)).toBeVisible();
 }
 
-test('the tool list shows nine tools in order, four coming soon', async ({
+test('the tool list shows nine tools in order, three coming soon', async ({
   page,
 }) => {
   await page.goto('/');
   await openToolList(page);
   const items = toolList(page).getByRole('listitem');
   await expect(items).toHaveText(
-    NAMES.map((name, i) => (i < 5 ? name : `${name}Coming soon`)),
+    NAMES.map((name, i) => (i < 6 ? name : `${name}Coming soon`)),
   );
 });
 
 test('only the ready tools are links', async ({ page }) => {
   await page.goto('/');
   await openToolList(page);
-  await expect(toolList(page).getByRole('link')).toHaveText(NAMES.slice(0, 5));
+  await expect(toolList(page).getByRole('link')).toHaveText(NAMES.slice(0, 6));
 });
 
 test('the story writer link opens its page and is marked as current', async ({

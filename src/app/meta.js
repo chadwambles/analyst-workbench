@@ -106,6 +106,24 @@ export const pageMeta = [
       'Try the prioritization scorer with 12 sample rankings already in it. Change anything you like. Nothing is uploaded.',
   },
   {
+    path: '/tools/stakeholder-map',
+    title: titled('Stakeholder map'),
+    description:
+      'Place the people your work touches by influence and interest, and write beliefs you can test. No account, nothing uploaded.',
+  },
+  {
+    path: '/tools/stakeholder-map/guide',
+    title: titled('What you think about people is a guess'),
+    description:
+      'A three-minute read on who to list, how to test what you believe about them, and what to keep private.',
+  },
+  {
+    path: '/tools/stakeholder-map/sample',
+    title: titled('Stakeholder map with sample maps'),
+    description:
+      'Try the stakeholder map with 12 sample maps already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
     path: '/guides',
     title: titled('Guides'),
     description: 'Short reads on doing analyst work well. Two minutes each.',
