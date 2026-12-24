@@ -59,11 +59,10 @@ export function measureText(text, isBold = false) {
 
 // Resolves when the font is there to measure and draw this text with. The letters
 // of some languages are in a file of their own, which loads when it is needed.
-export async function loadFont(text) {
+// fonts: such as the ones fontFor gives.
+export async function loadFont(text, fonts = [fontFor(true), fontFor(false)]) {
   try {
-    await Promise.all(
-      [true, false].map((isBold) => document.fonts.load(fontFor(isBold), text)),
-    );
+    await Promise.all(fonts.map((font) => document.fonts.load(font, text)));
   } catch {
     // The device's own font is used, on the screen too.
   }

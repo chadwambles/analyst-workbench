@@ -1072,32 +1072,288 @@ test('AC-66: work that cannot be read is kept until "Start again"', async ({
   await expectSaved(page, 'Something new');
 });
 
-// Given a map, when I choose "Download picture", then I get a PNG file named after the map that shows the title and the whole diagram, also the part that was out of view.
-test.fixme('AC-67: to write', async () => {});
+async function copied(page, name) {
+  await page.evaluate(() => navigator.clipboard.writeText(''));
+  await press(page, name);
+  await expect(status(page)).toContainText('Copied.');
+  const text = await page.evaluate(() => navigator.clipboard.readText());
+  return text.replaceAll('\r\n', '\n');
+}
 
-// Given a map of 60 steps with 10 lanes, when I choose "Download picture", then the picture is whole and at most 16 million pixels.
-test.fixme('AC-68: to write', async () => {});
+async function download(page, name) {
+  const [file] = await Promise.all([
+    page.waitForEvent('download'),
+    press(page, name),
+  ]);
+  const text = await readFile(await file.path(), 'utf8');
+  return { name: file.suggestedFilename(), text };
+}
 
-// Given no step has a name, then "Download picture" is not available. Given the browser can't make the picture, then a message says so and nothing is lost.
-test.fixme('AC-69: to write', async () => {});
+async function restoreFile(page, text) {
+  const [chooser] = await Promise.all([
+    page.waitForEvent('filechooser'),
+    press(page, 'Restore backup'),
+  ]);
+  await chooser.setFiles({
+    name: 'backup.json',
+    mimeType: 'application/octet-stream',
+    buffer: Buffer.from(text),
+  });
+}
 
-// Given a downloaded picture, then the file holds no text beside the image, such as an author or a program.
-test.fixme('AC-70: to write', async () => {});
+// What a PNG file says about itself, and how much dark ink is in parts of it.
+// parts: [[left, top, right, bottom]], as shares of the width and the height.
+async function readPicture(page, bytes, parts = []) {
+  const chunks = [];
+  for (let at = 8; at < bytes.length; at += 12 + bytes.readUInt32BE(at)) {
+    chunks.push(bytes.toString('latin1', at + 4, at + 8));
+  }
+  const ink = await page.evaluate(
+    async ([base64, areas]) => {
+      const image = new Image();
+      image.src = `data:image/png;base64,${base64}`;
+      await image.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = image.width;
+      canvas.height = image.height;
+      const context = canvas.getContext('2d');
+      context.drawImage(image, 0, 0);
+      return areas.map(([left, top, right, bottom]) => {
+        const { data } = context.getImageData(
+          Math.floor(left * image.width),
+          Math.floor(top * image.height),
+          Math.ceil((right - left) * image.width),
+          Math.ceil((bottom - top) * image.height),
+        );
+        let dark = 0;
+        for (let at = 0; at < data.length; at += 4) {
+          if (data[at] < 100) dark += 1;
+        }
+        return dark;
+      });
+    },
+    [bytes.toString('base64'), parts],
+  );
+  return {
+    chunks: [...new Set(chunks)],
+    width: bytes.readUInt32BE(16),
+    height: bytes.readUInt32BE(20),
+    ink,
+  };
+}
 
-// Given a map, when I choose "Copy as Markdown", then the clipboard holds the title and every step with who does it and where it goes, and a confirmation appears.
-test.fixme('AC-71: to write', async () => {});
+async function downloadPicture(page) {
+  const [file] = await Promise.all([
+    page.waitForEvent('download'),
+    press(page, 'Download picture'),
+  ]);
+  return {
+    name: file.suggestedFilename(),
+    bytes: await readFile(await file.path()),
+  };
+}
 
-// Given three maps, when I download CSV, then it has one row per step and opens in Excel with the columns in the listed order.
-test.fixme('AC-72: to write', async () => {});
+const drawnSize = (page) =>
+  diagram(page)
+    .getByRole('img')
+    .evaluate((svg) => [svg.width.baseVal.value, svg.height.baseVal.value]);
 
-// Given text containing a comma, a double quote and a line break, when I download CSV, then that cell is intact when opened in Excel.
-test.fixme('AC-73: to write', async () => {});
+test('AC-67, AC-70: the picture is the title and the whole diagram, and nothing else', async ({
+  page,
+}) => {
+  await rename(page, 'Orders: in/out');
+  const teams = ['Sales', 'Warehouse', 'Finance', 'Driver', 'Customer'];
+  await start(page, ...teams.map((team, i) => [`Do ${i}`, team]));
+  const [width, height] = await drawnSize(page);
+  const { name, bytes } = await downloadPicture(page);
+  expect(name).toBe('Orders in out.png');
+  // The title, the name of the last lane, and the last step and the end.
+  const lane = 1 - 0.9 / teams.length;
+  const picture = await readPicture(page, bytes, [
+    [0, 0, 1, 60 / height],
+    [lane, 60 / height, 1, 110 / height],
+    [lane, 0.8, 1, 1],
+  ]);
+  // Twice the size, with room for the title and the edges.
+  expect(picture.width).toBe(2 * (width + 48));
+  expect(picture.height).toBeGreaterThan(2 * (height + 60));
+  for (const ink of picture.ink) expect(ink).toBeGreaterThan(200);
+  // The image itself. Text would be in tEXt, iTXt, zTXt or eXIf.
+  for (const chunk of picture.chunks) {
+    expect(['IHDR', 'sRGB', 'gAMA', 'pHYs', 'IDAT', 'IEND']).toContain(chunk);
+  }
+});
 
-// Given existing maps, when I restore a backup, then I am asked to confirm before anything is replaced, and cancelling changes nothing.
-test.fixme('AC-74: to write', async () => {});
+test('AC-68: the largest map is a whole picture', async ({ page }) => {
+  const long = 'A step with a long name that needs a lot of room in its box ';
+  await start(
+    page,
+    ...Array.from({ length: 60 }, (_, i) => [
+      `${long.repeat(2).slice(0, 110)} ${i}`,
+      `Team ${i % 10}`,
+      i % 7 === 3 ? `${((i * 13 + 1) % 60) + 1}` : NEXT,
+    ]),
+  );
+  const [width, height] = await drawnSize(page);
+  const { bytes } = await downloadPicture(page);
+  const picture = await readPicture(page, bytes, [[0.9, 0.95, 1, 1]]);
+  expect(picture.width * picture.height).toBeLessThanOrEqual(16_000_000);
+  expect(picture.width * picture.height).toBeGreaterThan(14_000_000);
+  // Nothing is cut off or pulled out of shape.
+  expect(picture.width / picture.height).toBeCloseTo(
+    (width + 48) / (height + 94),
+    2,
+  );
+  expect(picture.ink[0]).toBeGreaterThan(50);
+});
 
-// Given a file that is not a valid backup, when I try to restore it, then nothing changes and a message says the file could not be read.
-test.fixme('AC-75: to write', async () => {});
+test('AC-69: no picture without a name, and a failed one says so', async ({
+  page,
+}) => {
+  const button = page.getByRole('button', { name: 'Download picture' });
+  await addButton(page).click();
+  await cell(page, 'Who does it', 1).fill('Sales');
+  await expect(button).toHaveCount(0);
+  await cell(page, 'Step', 1).fill('Take the order');
+  await page.evaluate(() => {
+    HTMLCanvasElement.prototype.toBlob = (call) => call(null);
+  });
+  await button.click();
+  await expect(alert(page)).toHaveText(
+    'The picture could not be made. Your map is unchanged.',
+  );
+  await press(page, 'Close');
+  await expect(alert(page)).toHaveCount(0);
+  await expect(cell(page, 'Step', 1)).toHaveValue('Take the order');
+});
+
+test('a picture is made without the fonts of the site too', async ({
+  page,
+}) => {
+  await page.route(/\.woff2?$/, (route) => route.abort());
+  await page.reload();
+  await start(page, ORDER, PACK);
+  const { bytes } = await downloadPicture(page);
+  const { ink } = await readPicture(page, bytes, [[0, 0, 1, 0.12]]);
+  expect(ink[0]).toBeGreaterThan(200);
+});
+
+test('AC-71: a map is copied as Markdown', async ({ page }) => {
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await rename(page, 'New order');
+  await start(
+    page,
+    ORDER,
+    ['In stock?', 'Warehouse', '4', '3'],
+    ['Buy more', 'Sales', '2'],
+    [...PACK, 'The end'],
+  );
+  expect(await copied(page, 'Copy as Markdown')).toBe(`## New order
+
+1. **Take the order.** Who: Sales.
+2. **In stock?** Who: Warehouse. If yes: Step 4. If no: Step 3.
+3. **Buy more.** Who: Sales. Next: Step 2.
+4. **Pack it.** Who: Warehouse. Next: The end.
+`);
+});
+
+test('AC-72: the CSV has a row for each step of every map', async ({
+  page,
+}) => {
+  await start(page, ORDER);
+  await newMap(page);
+  await rename(page, 'Second');
+  await start(page, ['Paid?', 'Sales', NEXT, 'The end'], [...PACK, '1']);
+  await newMap(page);
+  const { name, text } = await download(page, 'Download CSV');
+  expect(name).toBe('process-map.csv');
+  const [heads, ...rows] = text.split('\r\n');
+  expect(heads).toBe(
+    '\uFEFFmap,step number,step,who does it,next,if no,why nothing can go wrong,missing,map number',
+  );
+  expect(rows).toEqual([
+    'Untitled map,,,,,,,No steps yet.,1',
+    'Second,1,Paid?,Sales,The next step,The end,,None,2',
+    'Second,2,Pack it,Warehouse,1,,,None,2',
+    'Untitled map,1,Take the order,Sales,The next step,,,Add another step.,3',
+    '',
+  ]);
+});
+
+test('AC-73: awkward text stays in its own cell of the CSV', async ({
+  page,
+}) => {
+  await start(page, ['a, "b"', 'LINES']);
+  await showList(page);
+  // Fields hold one line, so a line break comes in with a backup.
+  const backup = await download(page, 'Download backup');
+  await restoreFile(page, backup.text.replace('LINES', 'one\\ntwo'));
+  await press(page, 'Replace my maps');
+  await items(page).click();
+  const { text } = await download(page, 'Download CSV');
+  expect(text).toContain(',"a, ""b""","one\ntwo",');
+});
+
+test('AC-74: a restore asks first, and cancelling changes nothing', async ({
+  page,
+}) => {
+  await rename(page, 'In the backup');
+  await paste(page, lines(ORDER));
+  const before = await steps(page);
+  await showList(page);
+  const backup = await download(page, 'Download backup');
+  expect(backup.name).toMatch(/^process-maps-backup-\d{4}-\d\d-\d\d\.json$/);
+  await items(page).click();
+  await rename(page, 'Changed');
+  await newMap(page);
+  await rename(page, 'Newer');
+  await showList(page);
+  await restoreFile(page, backup.text);
+  await expect(alert(page)).toHaveText(
+    'Replace your 2 maps with the one in this backup?',
+  );
+  await press(page, 'Cancel');
+  await expect(alert(page)).toHaveCount(0);
+  expect(await titles(page)).toEqual(['Newer', 'Changed']);
+
+  await restoreFile(page, backup.text);
+  await press(page, 'Replace my maps');
+  await expect(status(page)).toContainText('Backup restored.');
+  await expect.poll(() => titles(page)).toEqual(['In the backup']);
+  await expectSaved(page, 'In the backup');
+  await page.reload();
+  if (isPhone(page)) await items(page).click();
+  await expect(cell(page, 'Step', 1)).toBeVisible();
+  expect(await steps(page)).toEqual(before);
+});
+
+test('a backup is restored at once from the first screen', async ({ page }) => {
+  await rename(page, 'Moved');
+  await showList(page);
+  const { text } = await download(page, 'Download backup');
+  await items(page).click();
+  await press(page, 'Delete map');
+  await restoreFile(page, text);
+  await expect(items(page)).toContainText('Moved');
+  await expect(page.getByRole('main')).toBeFocused();
+  await expect(alert(page)).toHaveCount(0);
+  await expect(undo(page)).toHaveCount(0);
+});
+
+test('AC-75: a file that is not a backup changes nothing', async ({ page }) => {
+  await rename(page, 'Mine');
+  await showList(page);
+  const other = await readFile('src/tools/stakeholder-map/sample.json', 'utf8');
+  for (const text of ['not a backup', '{"maps":[{"id":1}]}', other]) {
+    await restoreFile(page, text);
+    await expect(alert(page)).toHaveText(
+      'That file could not be read as a backup. Nothing has changed.',
+    );
+    expect(await titles(page)).toEqual(['Mine']);
+    await press(page, 'Close');
+    await expect(alert(page)).toHaveCount(0);
+  }
+});
 
 // Given a CSV downloaded from this tool, when I import it into an empty tool, then every map matches the original, including its arrows, commas, quotes, line breaks, text that starts with "=", and two steps with the same words.
 test.fixme('AC-76: to write', async () => {});
