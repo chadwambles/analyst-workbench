@@ -1289,74 +1289,418 @@ test('AC-73: a file that is not a backup changes nothing', async ({ page }) => {
   }
 });
 
-// Given a CSV downloaded from this tool, when I import it into an empty tool, then every readout matches the original, including hidden parts, both reasons, commas, quotes, text that starts with "=", and two facts with the same words.
-test.fixme('AC-74: to write', async () => {});
+const importPanel = (page) =>
+  page.getByRole('region', { name: 'Import readouts' });
+const canAdd = (page) => page.getByRole('list', { name: 'Can be added' });
+const cannotAdd = (page) => page.getByRole('list', { name: 'Cannot be added' });
 
-// Given "As of" is "14 May", "By when?" is "5/20" and a fact is "007", when I download CSV, save it in Excel and import it, then they are unchanged.
-test.fixme('AC-75: to write', async () => {});
+async function openImport(page) {
+  if (isPhone(page) && (await titleField(page).isVisible())) {
+    await showList(page);
+  }
+  await press(page, 'Import readouts');
+  await expect(importPanel(page)).toBeFocused();
+}
 
-// Given a readout without facts, and one with a fact without words between two others, when I export them as CSV or Markdown and import that, then both come back the same.
-test.fixme('AC-76: to write', async () => {});
+async function chooseCsv(page, content) {
+  const [chooser] = await Promise.all([
+    page.waitForEvent('filechooser'),
+    press(page, 'Choose a CSV file'),
+  ]);
+  await chooser.setFiles({
+    name: 'readouts.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from(content),
+  });
+}
 
-// Given text made by "Copy as Markdown", when I paste it into Import, then the preview shows that readout, and adding it gives the same parts and facts in the same order.
-test.fixme('AC-77: to write', async () => {});
+async function pasteText(page, text) {
+  await field(page, 'Or paste text').fill(text);
+  await press(page, 'Preview the text');
+}
 
-// Given a fact that contains "Kind:" and ends with a period, when I copy the readout as Markdown and import it, then it comes back unchanged.
-test.fixme('AC-78: to write', async () => {});
+const THREE = 'readout,fact\nOne,a\nTwo,b\nThree,c\n';
 
-// Given a CSV with only the columns readout and fact, when I import it, then neighboring rows with the same title are one readout, and its facts go to both and have no kind.
-test.fixme('AC-79: to write', async () => {});
+// The saved work, without what an import makes new.
+const savedReadouts = async (page) =>
+  JSON.parse(await savedText(page)).readouts.map((one) => ({
+    ...one,
+    id: 0,
+    updatedAt: 0,
+    facts: one.facts.map((fact) => ({ ...fact, id: 0 })),
+  }));
 
-// Given a CSV with the bottom line on the first row of a readout only, when I import it, then it is one readout with that bottom line.
-test.fixme('AC-80: to write', async () => {});
+// Replaces everything with a backup of nothing.
+async function empty(page) {
+  await showList(page);
+  await restoreFile(page, '{"readouts":[],"selectedId":null}');
+  await press(page, 'Replace my readouts');
+  await expect(items(page)).toHaveCount(0);
+}
 
-// Given "PROBLEM", "team" and "decision" in their columns, when I import the CSV, then the fact is a problem for the team only and a decision is needed.
-test.fixme('AC-81: to write', async () => {});
+test('AC-74: an exported CSV comes back with nothing lost', async ({
+  page,
+}) => {
+  await around(page);
+  await rename(page, 'Twin');
+  await start(
+    page,
+    ['=1+1, "quoted"', 'Going well', 'Team', 'hidden, really', "'tis so"],
+    GOOD,
+    GOOD,
+  );
+  await noProblem(page).fill('One, small "shop"');
+  await pick(page, KIND, 1).selectOption('Problem');
+  await oneSided(page).fill('=SUM(A1)');
+  await need(page).selectOption('Nothing right now');
+  await newReadout(page);
+  await rename(page, 'Twin');
+  await start(page, PROBLEM);
+  await expectSaved(page, 'Labels fail');
+  const before = await savedReadouts(page);
+  expect(before).toHaveLength(2);
+  const { text } = await download(page, 'Download CSV');
+  await empty(page);
+  await openImport(page);
+  await chooseCsv(page, text);
+  await press(page, 'Add 2 readouts');
+  await expect(titleField(page)).toHaveValue('Twin');
+  await expect.poll(() => savedReadouts(page)).toEqual(before);
+});
 
-// Given a CSV with the kind "Risk", then that readout is left out, with the row number and the words it can be.
-test.fixme('AC-82: to write', async () => {});
+test('AC-75: what Excel would change comes back as typed', async ({ page }) => {
+  await around(page);
+  await field(page, DATE).fill('14 May');
+  await field(page, BY).fill('5/20');
+  await start(page, ['007', '', '', 'true', '+3']);
+  await expectSaved(page, '007');
+  const before = await savedReadouts(page);
+  const { text } = await download(page, 'Download CSV');
+  for (const typed of ["'14 May", "'5/20", "'007", "'true", "'+3"]) {
+    expect(text).toContain(`,${typed},`);
+  }
+  await empty(page);
+  await openImport(page);
+  await chooseCsv(page, text);
+  await press(page, 'Add 1 readout');
+  await expect.poll(() => savedReadouts(page)).toEqual(before);
+});
 
-// Given two rows with the same readout number but another title or another bottom line, then that readout is left out with the reason.
-test.fixme('AC-83: to write', async () => {});
+test('AC-76, AC-77, AC-78: a CSV and copied Markdown bring back everything', async ({
+  page,
+}) => {
+  await allowCopy(page);
+  await around(page);
+  await start(
+    page,
+    ['It said Kind: this.', 'Problem', 'Team', 'hidden.', 'Who gets it: me?'],
+    ['(no words yet)', 'Going well'],
+    GOOD,
+  );
+  await oneSided(page).fill('By when: never.');
+  await newReadout(page);
+  await rename(page, 'Nothing yet');
+  await expectSaved(page, 'Nothing yet');
+  const before = await savedReadouts(page);
+  const { text } = await download(page, 'Download CSV');
+  let copy = await copied(page, 'Copy as Markdown');
+  await openReadout(page, 'Returns pilot');
+  copy += `\n${await copied(page, 'Copy as Markdown')}`;
+  const shown = [
+    'Nothing yet0 facts. No facts yet',
+    'Returns pilot3 facts. Finish the facts',
+  ];
+  for (const bring of [
+    () => chooseCsv(page, text),
+    () => pasteText(page, copy),
+  ]) {
+    await empty(page);
+    await openImport(page);
+    await bring();
+    await expect(canAdd(page).getByRole('listitem')).toHaveText(shown);
+    await press(page, 'Add 2 readouts');
+    await expect.poll(() => savedReadouts(page)).toEqual(before);
+  }
+});
 
-// Given two neighboring rows with the same title, no readout number and different bottom lines, then that readout is left out with the reason.
-test.fixme('AC-84: to write', async () => {});
+test('AC-79, AC-80, AC-81: a file with less in it, and in other letters', async ({
+  page,
+}) => {
+  await openImport(page);
+  await chooseCsv(page, 'readout,fact\nShort,A\nShort,B\n');
+  await press(page, 'Add 1 readout');
+  expect(await facts(page)).toEqual([
+    ['A', 'Choose', 'Both', '', ''],
+    ['B', 'Choose', 'Both', '', ''],
+  ]);
+  await openImport(page);
+  await chooseCsv(
+    page,
+    'readout,fact,bottom line,kind,who gets it,needed from the sponsor\nOnce,A,It works,PROBLEM,team,decision\nOnce,B,,,,\n',
+  );
+  await press(page, 'Add 1 readout');
+  await expect(titleField(page)).toHaveValue('Once');
+  expect(await facts(page)).toEqual([
+    ['A', 'Problem', 'Team only', '', ''],
+    ['B', 'Choose', 'Both', '', ''],
+  ]);
+  await expect(field(page, LINE)).toHaveValue('It works');
+  await expect(need(page).locator('option:checked')).toHaveText('A decision');
+});
 
-// Given I have two readouts, when I import three more, then I have five and the first two are unchanged.
-test.fixme('AC-85: to write', async () => {});
+test('AC-82, AC-83, AC-84, AC-88, AC-89, AC-93: one with a problem is named, and the good one is offered', async ({
+  page,
+}) => {
+  await openImport(page);
+  const long = 'x'.repeat(81);
+  await chooseCsv(
+    page,
+    [
+      'readout,fact,kind,bottom line,readout number,owner',
+      'Kind,a,Risk,,1',
+      'Title,a,,,2',
+      'Other,b,,,2',
+      'Line,a,,one,3',
+      'Line,b,,two,3',
+      'Plain,a,,one,',
+      'Plain,b,,two,',
+      `${long},a,,,4`,
+      'Comma,a,,,5,me,more',
+      'Good,a,,,6',
+      ...Array(31).fill('Long,a,,,7'),
+    ].join('\n'),
+  );
+  await expect(cannotAdd(page).getByRole('listitem')).toHaveText([
+    'KindRow 2: "Risk" is not a kind. It can be "Problem", "Going well" or "Worth knowing".',
+    'TitleRows 3 and 4 have the same readout number, but "readout" is different.',
+    'LineRows 5 and 6 have the same readout number, but "bottom line" is different.',
+    'PlainRows 7 and 8 have the same title, but "bottom line" is different.',
+    `${long}The title is 81 characters. The most is 80.`,
+    'CommaRow 10 has text after its last column. Put quotes around a text with a comma in it.',
+    'LongIt has 31 facts. The most is 30.',
+  ]);
+  await expect(importPanel(page)).toContainText(
+    'This column was not used: owner.',
+  );
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
+  await press(page, 'Add 1 readout');
+  await expect(titleField(page)).toHaveValue('Good');
+});
 
-// Given the preview is open, when I cancel, then nothing is added.
-test.fixme('AC-86: to write', async () => {});
+test('AC-85, AC-95: an import adds to the end, and Undo takes it all back', async ({
+  page,
+}) => {
+  await rename(page, 'Mine');
+  await start(page, PROBLEM);
+  await newReadout(page);
+  await rename(page, 'Mine too');
+  await expectSaved(page, 'Mine too');
+  const before = await savedReadouts(page);
+  await openImport(page);
+  await chooseCsv(page, THREE);
+  await press(page, 'Add 3 readouts');
+  await expect(status(page)).toContainText('Added 3 readouts.');
+  await expect(titleField(page)).toHaveValue('One');
+  await showList(page);
+  expect(await titles(page)).toEqual([
+    'Mine too',
+    'Mine',
+    'One',
+    'Two',
+    'Three',
+  ]);
+  await expectSaved(page, 'Three');
+  expect((await savedReadouts(page)).slice(0, 2)).toEqual(before);
+  await undo(page).click();
+  await expect.poll(() => titles(page)).toEqual(['Mine too', 'Mine']);
+  await expect.poll(() => savedReadouts(page)).toEqual(before);
+});
 
-// Given a CSV with no "fact" column, when I choose it, then nothing is added and the message names the missing column.
-test.fixme('AC-87: to write', async () => {});
+test('AC-86: cancelling adds nothing', async ({ page }) => {
+  await rename(page, 'Mine');
+  await openImport(page);
+  await chooseCsv(page, THREE);
+  await expect(canAdd(page).getByRole('listitem')).toHaveCount(3);
+  await press(page, 'Cancel');
+  await expect(importPanel(page)).toHaveCount(0);
+  await expect(list(page)).toBeVisible();
+  expect(await titles(page)).toEqual(['Mine']);
+  await expectSaved(page, 'Mine');
+  expect(await savedText(page)).not.toContain('Three');
+});
 
-// Given a file with one good readout and one with a title of 81 characters, then the preview offers the good one and says why the other cannot be imported.
-test.fixme('AC-88: to write', async () => {});
+test('AC-87, AC-92, AC-93: what cannot be used says why and adds nothing', async ({
+  page,
+}) => {
+  await allowCopy(page);
+  await rename(page, 'Mine');
+  await start(page, PROBLEM);
+  const versions = [
+    await copyFor(page, 'sponsor'),
+    await copyFor(page, 'team'),
+  ];
+  await openImport(page);
+  await chooseCsv(page, 'readout,kind\nOne,Problem\n');
+  await expect(alert(page)).toHaveText(
+    'The file has no "fact" column. Nothing was added.',
+  );
+  await chooseCsv(page, 'x'.repeat(1024 * 1024 + 1));
+  await expect(alert(page)).toContainText('over 1 MB');
+  for (const text of versions) {
+    await pasteText(page, 'just some words');
+    await expect(alert(page)).toContainText('No readouts were found.');
+    await pasteText(page, text);
+    await expect(alert(page)).toHaveText(
+      'This looks like one version. Paste the text from Copy as Markdown, which holds both. Nothing was added.',
+    );
+  }
+  await press(page, 'Cancel');
+  expect(await titles(page)).toEqual(['Mine']);
+});
 
-// Given a CSV with a readout of 31 facts, or with text after the last column, then that readout is left out with the reason. Given text under a column with no heading, then the preview says that text will not be imported.
-test.fixme('AC-89: to write', async () => {});
+test('AC-89: text under a column with no heading is not lost silently', async ({
+  page,
+}) => {
+  await openImport(page);
+  await chooseCsv(page, 'readout,,fact\nOne,lost,a\n');
+  await expect(importPanel(page)).toContainText(
+    'There is text under a column with no heading. It will not be imported.',
+  );
+});
 
-// Given a CSV saved by Excel, with columns in a different order and a line break in a cell, then it imports correctly and the line break is a space.
-test.fixme('AC-90: to write', async () => {});
+test('AC-90: a file saved by Excel, in another order, is read correctly', async ({
+  page,
+}) => {
+  await openImport(page);
+  const text =
+    'KIND;Fact;by when;readout;for the team\r\ngoing well;"x, y\nz";;Caf\u00e9;Jos\u00e9\r\n;B;Friday;Caf\u00e9;\r\n';
+  await chooseCsv(page, Buffer.from(text, 'latin1'));
+  await press(page, 'Add 1 readout');
+  await expect(titleField(page)).toHaveValue('Caf\u00e9');
+  expect(await facts(page)).toEqual([
+    ['x, y z', 'Going well', 'Both', '', 'Jos\u00e9'],
+    ['B', 'Choose', 'Both', '', ''],
+  ]);
+  await expectSaved(page, '"needBy":"Friday"');
+});
 
-// Given pasted text with a note after the facts, when I preview it, then the note is named and is not in any field.
-test.fixme('AC-91: to write', async () => {});
+test('AC-91, AC-94: a note is named and in no field, and a part is there once', async ({
+  page,
+}) => {
+  await openImport(page);
+  await pasteText(
+    page,
+    `## One
+1. **A.** Kind: Problem.
 
-// Given the copied text of one version, when I paste it into Import, then nothing is added and a message says why.
-test.fixme('AC-92: to write', async () => {});
+These are guesses.
 
-// Given a CSV with a column it does not know, then the preview names it. Given a file over 1 MB, then it is refused.
-test.fixme('AC-93: to write', async () => {});
+## Two
+- **Bottom line:** one
+- **Bottom line:** two
 
-// Given a pasted readout with two lines for "Bottom line", then it is left out with the reason.
-test.fixme('AC-94: to write', async () => {});
+1. **B.**
 
-// Given I have just imported three readouts, when I choose Undo within 8 seconds, then all three are removed and nothing else changes.
-test.fixme('AC-95: to write', async () => {});
+## Three
+1. **C.**`,
+  );
+  await expect(cannotAdd(page).getByRole('listitem')).toHaveText([
+    'OneThis is not part of a readout: "These are guesses."',
+    'Two"Bottom line:" is there more than once.',
+  ]);
+  await press(page, 'Add 1 readout');
+  await expect(titleField(page)).toHaveValue('Three');
+  await expectSaved(page, 'Three');
+  expect(await savedText(page)).not.toContain('guesses');
+});
 
-// Given I have just imported three readouts and changed one, then Undo is no longer offered.
-test.fixme('AC-96: to write', async () => {});
+test('AC-96: Undo of an import goes away once an imported readout is changed', async ({
+  page,
+}) => {
+  await rename(page, 'Mine');
+  const importThree = async () => {
+    await openImport(page);
+    await chooseCsv(page, THREE);
+    await press(page, 'Add 3 readouts');
+    await expect(undo(page)).toBeVisible();
+  };
+  for (const change of [
+    () => titleField(page).fill('typed'),
+    () => cell(page, TEAM, 1).fill('typed'),
+    () => pick(page, KIND, 1).selectOption('Problem'),
+    () => need(page).selectOption('A decision'),
+    async () => {
+      await press(page, 'Add several at once');
+      await field(page, 'Paste facts, one on each line').fill('typed');
+    },
+  ]) {
+    await importThree();
+    await change();
+    await expect(undo(page)).toHaveCount(0);
+  }
+  // Changing a readout that was there before leaves it.
+  await importThree();
+  await openReadout(page, 'Mine');
+  await titleField(page).fill('still here');
+  await undo(page).click();
+  await expect(items(page)).toHaveCount(16);
+  await expectSaved(page, 'still here');
+});
+
+test('readouts can be imported on the first screen, by keyboard alone', async ({
+  page,
+}) => {
+  await press(page, 'Delete readout');
+  await expect(undo(page)).toBeVisible();
+  await page.waitForTimeout(200); // Nobody presses the next key sooner.
+  await page.getByRole('button', { name: 'Import readouts' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(importPanel(page)).toBeFocused();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await page.keyboard.type('## Typed\n1. **A.** Kind: Problem.');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+  await expect(importPanel(page)).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(
+    page.getByRole('button', { name: 'Add 1 readout' }),
+  ).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(titleField(page)).toHaveValue('Typed');
+  await undo(page).click();
+  await expect(
+    page.getByRole('button', { name: 'Start your first readout' }),
+  ).toBeVisible();
+});
+
+test('loading the newer work ends the Undo of an import', async ({ page }) => {
+  await openImport(page);
+  await chooseCsv(page, THREE);
+  await press(page, 'Add 3 readouts');
+  await expectSaved(page, 'Three');
+  const other = await page.context().newPage();
+  await other.goto(TOOL);
+  if (isPhone(other)) await items(other).first().click();
+  await titleField(other).fill('Newer');
+  await expectSaved(other, 'Newer');
+  await expect(undo(page)).toBeVisible();
+  await press(page, 'Load the newer readouts');
+  await expect(titleField(page)).toHaveValue('Newer');
+  await expect(undo(page)).toHaveCount(0);
+});
+
+test("a phone's back button leaves the import", async ({ page }) => {
+  test.skip(!isPhone(page), 'Wider screens add nothing to go back to');
+  await showList(page);
+  await openImport(page);
+  await page.goBack();
+  await expect(importPanel(page)).toHaveCount(0);
+  await expect(list(page)).toBeVisible();
+});
 
 // Given the row is closed, when I open it and choose "Copy instructions", then the clipboard holds the text of `SKILL.md` without its settings block, and a confirmation appears.
 test.fixme('AC-97: to write', async () => {});
