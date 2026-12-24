@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 
 // Every criterion in specs/stakeholder-map.md. When you write one, change test.fixme to
@@ -615,26 +616,195 @@ test('AC-37: a result can be kept after a typing mistake', async ({ page }) => {
   expect((await people(page))[0].slice(5)).toEqual(LEAD.slice(5));
 });
 
-// Given I have typed people and beliefs, when I refresh the page after one second, then they are still there and the same map is open.
-test.fixme('AC-38: to write', async () => {});
+const SAVED = 'aw:stakeholder-map:v1';
+const savedText = (page) =>
+  page.evaluate((key) => localStorage.getItem(key), SAVED);
+const expectSaved = (page, text) =>
+  expect.poll(() => savedText(page)).toContain(text);
+const titles = (page) =>
+  items(page).locator('span:first-child').allTextContents();
 
-// Given saving is blocked by the browser, when I make a change, then a message says the work could not be saved and what is on screen is not lost.
-test.fixme('AC-39: to write', async () => {});
+async function openMap(page, title) {
+  await showList(page);
+  await items(page).filter({ hasText: title }).click();
+  await expect(titleField(page)).toHaveValue(title);
+}
 
-// Given a map, when I delete it and choose Undo within 8 seconds, then it returns in its original position with everything in it.
-test.fixme('AC-40: to write', async () => {});
+test('AC-38: a refresh keeps the work and the open map', async ({ page }) => {
+  await rename(page, 'Mine');
+  await start(page, LEAD, PRESS);
+  await reason(page).fill('Only reception uses it');
+  const before = await people(page);
+  await newMap(page);
+  await rename(page, 'Second');
+  await openMap(page, 'Mine');
+  await page.waitForTimeout(1000);
+  await page.reload();
+  await expect(titleField(page)).toHaveValue('Mine');
+  await expect(reason(page)).toHaveValue('Only reception uses it');
+  expect(await people(page)).toEqual(before);
+  await showList(page);
+  expect(await titles(page)).toEqual(['Second', 'Mine']);
+  await expect(alert(page)).toHaveCount(0);
+});
 
-// Given a person between two others, when I delete them and choose Undo, then they return between them with everything about them.
-test.fixme('AC-41: to write', async () => {});
+test('leaving the page at once loses nothing', async ({ page }) => {
+  await paste(page, 'Half typed');
+  await cell(page, 'What you believe', 1).fill('They');
+  await page.reload();
+  await expect(cell(page, 'What you believe', 1)).toHaveValue('They');
+});
 
-// Given a map, when I duplicate it, then "Copy of" it is at the top with the same people, and changing the copy leaves the first as it was.
-test.fixme('AC-42: to write', async () => {});
+test('AC-39: a failed save says so and keeps the work', async ({ page }) => {
+  await page.evaluate(() => {
+    const { setItem } = Storage.prototype;
+    window.repair = () => {
+      Storage.prototype.setItem = setItem;
+    };
+    Storage.prototype.setItem = () => {
+      throw new DOMException('Refused', 'SecurityError');
+    };
+  });
+  await paste(page, 'Kept on screen');
+  await expect(alert(page)).toContainText('Your work could not be saved.');
+  await expect(cell(page, 'Person', 1)).toHaveValue('Kept on screen');
+  await page.evaluate(() => window.repair());
+  await press(page, 'Try again');
+  await expect(alert(page)).toHaveCount(0);
+  await expectSaved(page, 'Kept on screen');
+});
 
-// Given the tool is open in two tabs, when I change something in one, then the other stops saving, says so, and lets me choose which work to keep.
-test.fixme('AC-43: to write', async () => {});
+test('AC-40: a deleted map comes back in its place', async ({ page }) => {
+  await rename(page, 'Bottom');
+  await newMap(page);
+  await rename(page, 'Middle');
+  await paste(page, lines(LEAD, FINANCE));
+  const before = await people(page);
+  await newMap(page);
+  await rename(page, 'Top');
+  await openMap(page, 'Middle');
+  await press(page, 'Delete map');
+  await expect(status(page)).toContainText('Deleted.');
+  await expect(list(page)).toBeVisible();
+  expect(await titles(page)).toEqual(['Top', 'Bottom']);
+  await undo(page).click();
+  await expect(titleField(page)).toHaveValue('Middle');
+  expect(await people(page)).toEqual(before);
+  await showList(page);
+  expect(await titles(page)).toEqual(['Top', 'Middle', 'Bottom']);
+});
 
-// Given saved work that cannot be read, when I open the tool, then nothing is saved over it until I choose "Start again", and I can download the old file first.
-test.fixme('AC-44: to write', async () => {});
+test('the only map is deleted and brought back by keyboard', async ({
+  page,
+}) => {
+  await rename(page, 'Only one');
+  await page.getByRole('button', { name: 'Delete map' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(
+    page.getByRole('button', { name: 'Start your first map' }),
+  ).toBeVisible();
+  await page.waitForTimeout(200); // Nobody presses the next key sooner.
+  await page.keyboard.press('Tab');
+  await expect(undo(page)).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(titleField(page)).toHaveValue('Only one');
+});
+
+test('AC-41: a deleted person comes back in their place', async ({ page }) => {
+  await paste(page, `First\n${lines(LEAD)}\nLast`);
+  const before = await people(page);
+  await press(page, 'Delete person 2');
+  expect(await names(page)).toEqual(['First', 'Last']);
+  await undo(page).click();
+  await expect(cell(page, 'Person', 2)).toBeFocused();
+  expect(await people(page)).toEqual(before);
+});
+
+test('AC-42: a copy is on top, and changes on its own', async ({ page }) => {
+  await rename(page, 'New rota');
+  await start(page, LEAD);
+  const before = await people(page);
+  await press(page, 'Duplicate map');
+  await expect(titleField(page)).toHaveValue('Copy of New rota');
+  expect(await people(page)).toEqual(before);
+  await cell(page, 'Person', 1).fill('Changed');
+  await pick(page, 'Influence', 1).selectOption('Low');
+  await showList(page);
+  expect(await titles(page)).toEqual(['Copy of New rota', 'New rota']);
+  await items(page).last().click();
+  await expect(titleField(page)).toHaveValue('New rota');
+  expect(await people(page)).toEqual(before);
+});
+
+test('AC-43: in two tabs, either version can be kept', async ({ page }) => {
+  await rename(page, 'First tab');
+  await expectSaved(page, 'First tab');
+  const other = await page.context().newPage();
+  await other.goto(TOOL);
+  if (isPhone(other)) await items(other).click();
+  await rename(other, 'Second tab');
+  await expectSaved(other, 'Second tab');
+  await expect(alert(page)).toHaveText(
+    'Your maps were changed in another tab.',
+  );
+  await paste(page, 'Not saved');
+  await expect(undo(page)).toBeVisible();
+  await page.waitForTimeout(600);
+  expect(await savedText(page)).toContain('Second tab');
+  await press(page, 'Load the newer maps');
+  await expect(titleField(page)).toHaveValue('Second tab');
+  await expect(undo(page)).toHaveCount(0);
+  await rename(page, 'Third');
+  await expectSaved(page, 'Third');
+  await press(other, 'Keep what is here');
+  await expectSaved(other, 'Second tab');
+});
+
+test('newer work from another tab ends the question about an old belief', async ({
+  page,
+}) => {
+  await start(page, LEAD, PATIENTS);
+  await cell(page, 'What you believe', 1).fill('Check-in will be faster');
+  await cell(page, 'How to test it', 1).focus();
+  await expect(oldResult(page, 'Head of reception')).toBeVisible();
+  await expectSaved(page, 'Check-in will be faster');
+  const other = await page.context().newPage();
+  await other.goto(TOOL);
+  if (isPhone(other)) await items(other).click();
+  await cell(other, 'What you found', 1).fill('It took one minute less');
+  await expectSaved(other, 'It took one minute less');
+  await press(page, 'Load the newer maps');
+  await expect(cell(page, 'What you found', 1)).toHaveValue(
+    'It took one minute less',
+  );
+  await expect(oldResult(page, 'Head of reception')).toHaveCount(0);
+});
+
+test('AC-44: work that cannot be read is kept until "Start again"', async ({
+  page,
+}) => {
+  await expectSaved(page, 'Untitled map');
+  const bad = '{"maps":[{"id":"a"}],"selectedId":null}';
+  await page.evaluate(
+    ([key, text]) => localStorage.setItem(key, text),
+    [SAVED, bad],
+  );
+  await page.reload();
+  await expect(alert(page)).toHaveText(
+    'Your saved maps could not be read. They have not been changed.',
+  );
+  await press(page, 'Start your first map');
+  await rename(page, 'Someone new');
+  await page.waitForTimeout(600);
+  expect(await savedText(page)).toBe(bad);
+  const [file] = await Promise.all([
+    page.waitForEvent('download'),
+    press(page, 'Download the saved file'),
+  ]);
+  expect(await readFile(await file.path(), 'utf8')).toBe(bad);
+  await press(page, 'Start again');
+  await expectSaved(page, 'Someone new');
+});
 
 // Given a map, when I choose "Copy as Markdown", then the clipboard holds the title, every person with everything about them, and the groups, and a confirmation appears.
 test.fixme('AC-45: to write', async () => {});

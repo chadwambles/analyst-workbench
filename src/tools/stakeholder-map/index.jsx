@@ -5,6 +5,7 @@ import CountBar from '../../components/CountBar.jsx';
 import EmptyState from '../../components/EmptyState.jsx';
 import ItemList from '../../components/ItemList.jsx';
 import Panel from '../../components/Panel.jsx';
+import SaveNotice from '../../components/SaveNotice.jsx';
 import TitleField from '../../components/TitleField.jsx';
 import Toast from '../../components/Toast.jsx';
 import Workspace from '../../components/Workspace.jsx';
@@ -20,7 +21,9 @@ import {
   clearResult,
   countLabels,
   addMap,
+  copyMap,
   createMap,
+  deleteMap,
   deletePeople,
   EMPTY,
   isSameWork,
@@ -29,6 +32,7 @@ import {
   isFull,
   nextStep,
   renameMap,
+  restoreMap,
   restorePerson,
   restoreResult,
   selectMap,
@@ -67,8 +71,9 @@ export default function StakeholderMap() {
   const [newPersonId, setNewPersonId] = useState(null);
 
   // The last delete, paste or cleared result, while it can be undone:
-  // { id, message, mapId, held, addedIds, cleared }. held is a deleted person, as
-  // { person, index }. cleared is { id, result, found }.
+  // { id, message, mapId, held, addedIds, cleared, deletedFrom }. held is a deleted
+  // person, as { person, index }. cleared is { id, result, found }. deletedFrom is
+  // the work from before a map was deleted.
   const [undoable, setUndoable] = useState(null);
   const toastRef = useRef(null);
   const editorRef = useRef(null);
@@ -86,13 +91,15 @@ export default function StakeholderMap() {
   const map =
     data.maps.find(({ id }) => id === data.selectedId) ?? data.maps[0];
 
-  // Work from another tab may no longer have the map of a deleted person. A full
-  // map has no room for a person to come back to.
+  // Work from another tab may no longer have the map of a deleted person, or may
+  // still have a deleted map. A full map has no room for a person to come back to.
   const changed = data.maps.find(({ id }) => id === undoable?.mapId);
-  const canUndo =
-    changed &&
-    !(undoable.held && isFull(changed)) &&
-    !(undoable.cleared && !canRestoreResult(changed, undoable.cleared));
+  function canStillUndo({ held, cleared, deletedFrom }) {
+    if (deletedFrom) return !changed;
+    if (!changed || (held && isFull(changed))) return false;
+    return !cleared || canRestoreResult(changed, cleared);
+  }
+  const canUndo = undoable && canStillUndo(undoable);
 
   function clearFocusTargets() {
     setCreatedId(null);
@@ -207,14 +214,47 @@ export default function StakeholderMap() {
     });
   }
 
+  function handleDeleteMap() {
+    const { id } = map;
+    // The pressed button is about to go. From here, Tab goes to Undo.
+    toastRef.current.focus();
+    work.update((current) => deleteMap(current, id));
+    clearFocusTargets();
+    closeEditor();
+    setUndoable({
+      id: newId(),
+      message: 'Deleted.',
+      mapId: id,
+      deletedFrom: data,
+    });
+  }
+
+  function handleDuplicate() {
+    const copy = copyMap(map, newId, now());
+    work.update((current) => addMap(current, copy));
+    clearFocusTargets();
+    setCreatedId(copy.id);
+    openEditor();
+  }
+
+  // Undo of a paste would now take away what the other tab saved. Undo of a
+  // delete only ever adds, so it can stay. The results may be new ones.
+  function handleLoadSaved() {
+    work.loadSaved();
+    setOldBeliefs({});
+    setUndoable((toast) => (toast?.addedIds || toast?.cleared ? null : toast));
+  }
+
   function handleUndo() {
-    const { mapId, held, addedIds, cleared } = undoable;
+    const { mapId, held, addedIds, cleared, deletedFrom } = undoable;
     const undo = (item) => {
       if (cleared) return restoreResult(item, cleared);
       return held ? restorePerson(item, held) : deletePeople(item, addedIds);
     };
     work.update((current) =>
-      selectMap(updateMap(current, mapId, undo, now()), mapId),
+      deletedFrom
+        ? restoreMap(current, deletedFrom, mapId)
+        : selectMap(updateMap(current, mapId, undo, now()), mapId),
     );
     clearFocusTargets();
     // Focus goes to the person that came back.
@@ -223,19 +263,50 @@ export default function StakeholderMap() {
     openEditor();
   }
 
+  const toast = (
+    <Toast
+      ref={toastRef}
+      toasts={
+        canUndo
+          ? [
+              {
+                id: undoable.id,
+                message: undoable.message,
+                action: 'Undo',
+                onAction: handleUndo,
+              },
+            ]
+          : []
+      }
+      onClose={closeToast}
+    />
+  );
+
+  const notice = work.problem && (
+    <SaveNotice
+      toolId={TOOL_ID}
+      items="maps"
+      work={{ ...work, loadSaved: handleLoadSaved }}
+    />
+  );
+
   if (!map) {
     return (
-      <Workspace
-        title={TOOL_NAME}
-        editor={
-          <EmptyState
-            heading="Find out what people really think"
-            text="Stakeholders are the people your work touches. Place them by influence and interest, and write down what you believe about them and how to check it."
-          >
-            <Button onClick={handleNew}>Start your first map</Button>
-          </EmptyState>
-        }
-      />
+      <>
+        <Workspace
+          title={TOOL_NAME}
+          notice={notice}
+          editor={
+            <EmptyState
+              heading="Find out what people really think"
+              text="Stakeholders are the people your work touches. Place them by influence and interest, and write down what you believe about them and how to check it."
+            >
+              <Button onClick={handleNew}>Start your first map</Button>
+            </EmptyState>
+          }
+        />
+        {toast}
+      </>
     );
   }
 
@@ -251,6 +322,7 @@ export default function StakeholderMap() {
     <>
       <Workspace
         title={TOOL_NAME}
+        notice={notice}
         itemsLabel="Your maps"
         backLabel="Back to your maps"
         editorOpen={editorOpen}
@@ -325,26 +397,19 @@ export default function StakeholderMap() {
                   <PeopleGrid map={map} />
                 )}
               </Fragment>
+              <div className={styles.actions}>
+                <Button variant="quiet" onClick={handleDuplicate}>
+                  Duplicate map
+                </Button>
+                <Button variant="quiet" onClick={handleDeleteMap}>
+                  Delete map
+                </Button>
+              </div>
             </div>
           </Panel>
         }
       />
-      <Toast
-        ref={toastRef}
-        toasts={
-          canUndo
-            ? [
-                {
-                  id: undoable.id,
-                  message: undoable.message,
-                  action: 'Undo',
-                  onAction: handleUndo,
-                },
-              ]
-            : []
-        }
-        onClose={closeToast}
-      />
+      {toast}
     </>
   );
 }
