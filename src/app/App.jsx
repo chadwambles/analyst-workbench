@@ -94,6 +94,9 @@ const LayoutPage = import.meta.env.SHOW_TEST_PAGES
 const ReadoutBuilder = import.meta.env.SHOW_TEST_PAGES
   ? lazy(() => import('../tools/readout-builder/index.jsx'))
   : null;
+const ReadoutGuide = import.meta.env.SHOW_TEST_PAGES
+  ? lazy(() => import('../tools/readout-builder/Guide.jsx'))
+  : null;
 
 function ToolPage({ tool }) {
   const Page = toolPages[tool.id];
@@ -165,6 +168,12 @@ export default function App() {
           <Route path="/tools/kpi-cards/sample" element={<KpiSample />} />
           {ReadoutBuilder && (
             <Route path="/tools/readout-builder" element={<ReadoutBuilder />} />
+          )}
+          {ReadoutGuide && (
+            <Route
+              path="/tools/readout-builder/guide"
+              element={<ReadoutGuide />}
+            />
           )}
           {LayoutPage && <Route path="/layout" element={<LayoutPage />} />}
           <Route path="*" element={<NotFoundPage />} />

@@ -1856,6 +1856,7 @@ test('AC-105: Tab reaches everything in the editor, in order, with a full ring',
       'Duplicate readout',
       'Delete readout',
       AGENT_ROW,
+      'Read the guide',
     ],
     [next],
   );
@@ -1958,6 +1959,7 @@ test('the agent instructions are used by keyboard', async ({ page }) => {
   for (const name of [
     'Copy instructions',
     'Download skill',
+    'How to add a skill',
     'Agent instructions',
   ]) {
     await page.keyboard.press('Tab');
@@ -2036,6 +2038,56 @@ test('a refresh keeps the readout open, and a new visit starts at the list', asy
   await visit.goto(TOOL);
   await expect(list(visit)).toBeVisible();
   if (isPhone(page)) await expect(titleField(visit)).toBeHidden();
+});
+
+const heading = (page, name) => page.getByRole('heading', { name });
+
+test('the guide opens from the counts at its top, and the work is kept', async ({
+  page,
+}) => {
+  await rename(page, 'Kept');
+  await page.getByRole('link', { name: 'Read the guide' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(`${TOOL}/guide`);
+  const title = heading(page, 'Two versions, one story');
+  await expect(title).toBeFocused();
+  await expect(title).toBeInViewport();
+  expect(await extraWidth(page)).toBeLessThanOrEqual(0);
+  const back = page.getByRole('link', {
+    name: 'Back to the readout builder',
+  });
+  await expect(back).toHaveCount(2);
+  await back.last().click();
+  await expect(page).toHaveURL(TOOL);
+  // The way back is a new visit, so a phone shows the list.
+  await expect(list(page)).toBeVisible();
+  expect(await titles(page)).toEqual(['Kept']);
+});
+
+test('"How to add a skill" opens that part of the guide', async ({ page }) => {
+  await openAgent(page);
+  await page.getByRole('link', { name: 'How to add a skill' }).click();
+  const part = heading(page, 'How to add a skill');
+  await expect(part).toBeFocused();
+  await expect(part).toBeInViewport();
+  await expect(page.locator('article li a')).toHaveCount(4);
+});
+
+test('the guide ends with a blank template to download by keyboard', async ({
+  page,
+}) => {
+  await page.goto(`${TOOL}/guide`);
+  const link = page.getByRole('link', { name: 'Download a blank template' });
+  await link.focus();
+  // As a separate file, Vercel would replace its name.
+  expect(await link.getAttribute('href')).toMatch(/^data:/);
+  const downloading = page.waitForEvent('download');
+  await page.keyboard.press('Enter');
+  const file = await downloading;
+  expect(file.suggestedFilename()).toBe('readout-template.xlsx');
+  expect(await readFile(await file.path())).toEqual(
+    await readFile('src/tools/readout-builder/template.xlsx'),
+  );
 });
 
 // Given no readouts, when I choose "See it with sample readouts", then the tool opens with 14 sample readouts, some "Ready" and some not. Every status, every kind of fact and every kind of need is there, both reasons are used, and one readout has ten or more facts.

@@ -65,6 +65,8 @@ import Versions from './Versions.jsx';
 
 const TOOL_ID = 'readout-builder';
 const TOOL_NAME = 'Readout builder';
+const HOME = `/tools/${TOOL_ID}`;
+const GUIDE = `${HOME}/guide`;
 const now = () => new Date().toISOString();
 
 export default function ReadoutBuilder() {
@@ -407,6 +409,7 @@ export default function ReadoutBuilder() {
       skill={skill}
       task="shape a readout"
       item="a readout"
+      guide={GUIDE}
       onCopied={() => setDone({ id: newId(), message: 'Copied.' })}
     />
   );
@@ -498,7 +501,9 @@ export default function ReadoutBuilder() {
         }
         editor={
           importPanel || (
-            <Panel footer={<CountBar counts={countLabels(readout)} />}>
+            <Panel
+              footer={<CountBar counts={countLabels(readout)} guide={GUIDE} />}
+            >
               <div ref={editorRef} className={styles.editor}>
                 <Fragment key={readout.id}>
                   <div className={styles.top}>

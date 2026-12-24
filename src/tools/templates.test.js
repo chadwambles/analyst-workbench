@@ -172,6 +172,25 @@ test.each([
     ],
     'Number,Share,Average,Other',
   ],
+  [
+    'readout-builder',
+    [
+      'readout',
+      'as of',
+      'bottom line',
+      'needed from the sponsor',
+      'what exactly',
+      'by when',
+      'fact',
+      'kind',
+      'who gets it',
+      'for the sponsor',
+      'for the team',
+      'why there is no problem',
+      'why only one hears about a problem',
+    ],
+    'Problem,Going well,Worth knowing',
+  ],
 ])('%s has a template import can read', (tool, columns, kinds) => {
   const files = readTemplate(tool);
   const words = [
