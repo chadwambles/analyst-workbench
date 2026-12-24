@@ -388,50 +388,221 @@ test('AC-23, AC-24: the bottom line is one line, and stops at 240 characters', a
   await expect(field(page, LINE)).toHaveValue('x'.repeat(240));
 });
 
-// Given a new readout, then the status is "Name the readout" and the callout goes to the title. Given a title and no facts, then it is "No facts yet".
-test.fixme('AC-25: to write', async () => {});
+const DATE = 'As of';
+const callout = (page) => page.getByRole('region', { name: 'What is missing' });
+const counts = (page) =>
+  page.getByRole('list', { name: 'Counts' }).getByRole('listitem');
 
-// Given a fact without words or without a kind, then the status is "Finish the facts" and the callout names its number and goes to the field that is missing.
-test.fixme('AC-26: to write', async () => {});
+async function expectStatus(page, words) {
+  await showList(page);
+  await expect(items(page)).toHaveText([new RegExp(`${words}$`)]);
+  if (isPhone(page)) await items(page).click();
+}
 
-// Given facts without a problem and no reason, then the status is "Ask what is going wrong" and the callout goes to the reason. Given a reason, then the status moves on.
-test.fixme('AC-27: to write', async () => {});
+// Reads the callout, and presses its button.
+async function follow(page, message, action) {
+  await expect(callout(page).getByRole('paragraph')).toHaveText(message);
+  await callout(page)
+    .getByRole('button', { name: action, exact: true })
+    .click();
+}
 
-// Given facts that all go to the team only, then the status is "Give both some facts" and the callout names the sponsor.
-test.fixme('AC-28: to write', async () => {});
+// A readout with everything in order but its facts.
+async function around(page) {
+  await rename(page, 'Returns pilot');
+  await need(page).selectOption('A decision');
+  await field(page, WHAT).fill('Choose three or five stores');
+  await field(page, BY).fill('20 May');
+  await field(page, LINE).fill('Returns work in three stores');
+  await field(page, DATE).fill('14 May 2027');
+}
 
-// Given both get at least one fact, a problem goes to only one of them and there is no reason, then the status is "Tell both about the problem" and the callout says who doesn't hear about it. Given a reason, then the status moves on.
-test.fixme('AC-29: to write', async () => {});
+// The status with these facts, and where the callout goes.
+async function expectMissing(page, all, { words, message, action, goes }) {
+  await around(page);
+  await start(page, ...all);
+  await expectStatus(page, words);
+  await follow(page, message, action);
+  await expect(goes).toBeFocused();
+}
 
-// Given a fact for both without a meaning for the sponsor or for the team, then the status is "Say what it means" and the callout goes to that cell.
-test.fixme('AC-30: to write', async () => {});
+const FOR_TEAM = ['Tests fail', 'Problem', 'Team only', '', 'Run them again'];
 
-// Given a fact for the team only, then a missing meaning for the sponsor is not a gap.
-test.fixme('AC-31: to write', async () => {});
+test('AC-25: no title, then no facts', async ({ page }) => {
+  await expectStatus(page, 'Name the readout');
+  await follow(page, 'What is this readout about?', 'Name it');
+  await expect(titleField(page)).toBeFocused();
+  await page.keyboard.type('Returns');
+  await expect(titleField(page)).toHaveValue('Returns');
+  await titleField(page).press('Enter');
+  await expectStatus(page, 'No facts yet');
+  await follow(
+    page,
+    'What do you know now that they should know too?',
+    'Add a fact',
+  );
+  await expect(cell(page, FACT, 1)).toBeFocused();
+});
 
-// Given a fact whose two meanings differ only in letter case or spaces, then the status is "Say what it means", and the callout says that it says the same to both and goes to the team's cell. Given the fact goes to one of them only, then it is not a gap.
-test.fixme('AC-32: to write', async () => {});
+test('AC-26: a fact without words, then without a kind', async ({ page }) => {
+  await expectMissing(page, [PROBLEM, ['(no words yet)']], {
+    words: 'Finish the facts',
+    message: 'Fact 2 has no words yet.',
+    action: 'Go to fact 2',
+    goes: cell(page, FACT, 2),
+  });
+  await page.keyboard.type('B');
+  await expectStatus(page, 'Finish the facts');
+  await follow(
+    page,
+    'Is fact 2 a problem, going well, or only worth knowing?',
+    'Go to fact 2',
+  );
+  await expect(pick(page, KIND, 2)).toBeFocused();
+});
 
-// Given no choice for what I need, or a decision without its words or its date, then the status is "Say what you need".
-test.fixme('AC-33: to write', async () => {});
+test('AC-27: no problem and no reason', async ({ page }) => {
+  await expectMissing(page, [GOOD], {
+    words: 'Ask what is going wrong',
+    message:
+      'Nothing here is a problem. What would you not like to be asked about? If there is really nothing, say why.',
+    action: 'Go to the reason',
+    goes: noProblem(page),
+  });
+  await noProblem(page).fill('It is one small shop');
+  await expectStatus(page, 'Ready');
+});
 
-// Given "Nothing right now", then nothing more is asked about the need.
-test.fixme('AC-34: to write', async () => {});
+test('AC-28: everything goes to the team', async ({ page }) => {
+  await expectMissing(page, [FOR_TEAM], {
+    words: 'Give both some facts',
+    message: 'The sponsor gets no facts. Which one matters to them?',
+    action: 'Go to fact 1',
+    goes: pick(page, WHO, 1),
+  });
+});
 
-// Given no bottom line, then the status is "Write the bottom line". Given no date after that, then it is "Say when it is from".
-test.fixme('AC-35: to write', async () => {});
+test('AC-29: a problem that one of them does not hear about', async ({
+  page,
+}) => {
+  await expectMissing(page, [GOOD, FOR_TEAM], {
+    words: 'Tell both about the problem',
+    message:
+      'Only the team hears about fact 2, and it is a problem. Tell the sponsor too, or say why not.',
+    action: 'Go to fact 2',
+    goes: pick(page, WHO, 2),
+  });
+  await oneSided(page).fill('It is fixed today');
+  await expectStatus(page, 'Ready');
+});
 
-// Given a readout with nothing missing, then the status is "Ready" and no callout is shown.
-test.fixme('AC-36: to write', async () => {});
+test('AC-30: what a fact means is missing for one, then the other', async ({
+  page,
+}) => {
+  await expectMissing(page, [PROBLEM, ['B', 'Going well']], {
+    words: 'Say what it means',
+    message:
+      'What does fact 2 mean for the sponsor? Think of money, dates, customers or risk.',
+    action: 'Go to fact 2',
+    goes: cell(page, SPONSOR, 2),
+  });
+  await page.keyboard.type('It saves time');
+  await expectStatus(page, 'Say what it means');
+  await follow(page, 'What does the team do with fact 2?', 'Go to fact 2');
+  await expect(cell(page, TEAM, 2)).toBeFocused();
+});
 
-// Given a bottom line that is only spaces, then it counts as empty.
-test.fixme('AC-37: to write', async () => {});
+test('AC-31, AC-36: only who gets a fact needs its meaning, and then it is ready', async ({
+  page,
+}) => {
+  await around(page);
+  await start(page, PROBLEM, ['B', 'Worth knowing', 'Team', '', 'Read it']);
+  await expect(callout(page)).toHaveCount(0);
+  await expect(counts(page).last()).toHaveText('0 gaps');
+  await expectStatus(page, 'Ready');
+});
 
-// Given a new readout, then the counts say 0 facts, 0 problems, 0 words for each and 5 gaps. When I choose "Nothing right now", then there are 4 gaps.
-test.fixme('AC-38: to write', async () => {});
+test('AC-32: the same words for both', async ({ page }) => {
+  await expectMissing(
+    page,
+    [['A', 'Going well', 'Both', 'Costs  more', 'costs more '], PROBLEM],
+    {
+      words: 'Say what it means',
+      message: 'Fact 1 says the same to both. What does the team do with it?',
+      action: 'Go to fact 1',
+      goes: cell(page, TEAM, 1),
+    },
+  );
+  await pick(page, WHO, 1).selectOption('Team only');
+  await expect(callout(page)).toHaveCount(0);
+});
 
-// Given one fact with no words, no kind and no meanings, then it is one gap and not several.
-test.fixme('AC-39: to write', async () => {});
+test('AC-33, AC-34: the need is asked for until it is complete', async ({
+  page,
+}) => {
+  await rename(page, 'Returns');
+  await start(page, PROBLEM);
+  const words = 'Say what you need';
+  const action = 'Go to what you need';
+  await expectStatus(page, words);
+  await follow(
+    page,
+    'What do you need from the sponsor? Nothing is an answer too.',
+    action,
+  );
+  await expect(need(page)).toBeFocused();
+  await need(page).selectOption('A decision');
+  await follow(page, 'What exactly should the sponsor decide?', action);
+  await expect(field(page, WHAT)).toBeFocused();
+  await field(page, WHAT).fill('Choose');
+  await expectStatus(page, words);
+  await follow(page, 'By when do you need it?', action);
+  await expect(field(page, BY)).toBeFocused();
+  await need(page).selectOption('Nothing right now');
+  await expectStatus(page, 'Write the bottom line');
+});
+
+test('AC-35, AC-37: the bottom line, then the date, and spaces are neither', async ({
+  page,
+}) => {
+  await rename(page, 'Returns');
+  await start(page, PROBLEM);
+  await need(page).selectOption('Nothing right now');
+  await field(page, LINE).fill('   ');
+  await expectStatus(page, 'Write the bottom line');
+  await follow(
+    page,
+    'If they read only one sentence, which one?',
+    'Go to the bottom line',
+  );
+  await expect(field(page, LINE)).toBeFocused();
+  await field(page, LINE).fill('It works');
+  await expectStatus(page, 'Say when it is from');
+  await follow(
+    page,
+    'When were these facts true? Readouts get forwarded and read later.',
+    'Go to the date',
+  );
+  await expect(field(page, DATE)).toBeFocused();
+});
+
+test('AC-38, AC-39: the counts, and one gap for each fact', async ({
+  page,
+}) => {
+  await expect(counts(page)).toHaveText([
+    '0 facts',
+    '0 problems',
+    '0 words for the sponsor',
+    '0 words for the team',
+    '5 gaps',
+  ]);
+  await need(page).selectOption('Nothing right now');
+  await expect(counts(page).last()).toHaveText('4 gaps');
+  // No facts was a gap, and now the empty fact is one.
+  await addButton(page).click();
+  await expect(counts(page).first()).toHaveText('1 fact');
+  await expect(counts(page).last()).toHaveText('4 gaps');
+});
 
 // Given a version, when I copy it and count the words, then the number is the one in the bottom bar.
 test.fixme('AC-40: to write', async () => {});

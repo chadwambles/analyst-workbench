@@ -1,5 +1,7 @@
 import { Fragment, useCallback, useRef, useState } from 'react';
 import Button from '../../components/Button.jsx';
+import Callout from '../../components/Callout.jsx';
+import CountBar from '../../components/CountBar.jsx';
 import EmptyState from '../../components/EmptyState.jsx';
 import ItemList from '../../components/ItemList.jsx';
 import Panel from '../../components/Panel.jsx';
@@ -15,12 +17,14 @@ import {
   addFact,
   addReadout,
   changePart,
+  countLabels,
   createReadout,
   deleteFacts,
   EMPTY,
   isSameWork,
   isSavedWork,
   moveFact,
+  nextStep,
   readoutStatus,
   renameReadout,
   selectReadout,
@@ -55,6 +59,7 @@ export default function ReadoutBuilder() {
   // The last paste, while it can be undone: { id, message, readoutId, addedIds }.
   const [undoable, setUndoable] = useState(null);
   const toastRef = useRef(null);
+  const editorRef = useRef(null);
   const closeToast = useCallback((id) => {
     const keepOthers = (toast) => (toast?.id === id ? null : toast);
     setUndoable(keepOthers);
@@ -102,6 +107,18 @@ export default function ReadoutBuilder() {
     const id = newId();
     editReadout((item) => addFact(item, id));
     setNewFactId(id);
+  }
+
+  // Goes to the field, or adds a fact.
+  function handleNextStep({ fieldId, isTitle }) {
+    if (isTitle) {
+      const title = editorRef.current.querySelector('input');
+      title.focus();
+      // The first title is there to be typed over.
+      return title.select();
+    }
+    if (!fieldId) return handleAddFact();
+    editorRef.current.querySelector(`[data-field-id="${fieldId}"]`).focus();
   }
 
   function handleMoveFact(id, place) {
@@ -175,6 +192,8 @@ export default function ReadoutBuilder() {
     );
   }
 
+  const next = nextStep(readout);
+
   return (
     <>
       <Workspace
@@ -202,8 +221,8 @@ export default function ReadoutBuilder() {
           />
         }
         editor={
-          <Panel>
-            <div className={styles.editor}>
+          <Panel footer={<CountBar counts={countLabels(readout)} />}>
+            <div ref={editorRef} className={styles.editor}>
               <Fragment key={readout.id}>
                 <div className={styles.top}>
                   <div className={styles.title}>
@@ -219,6 +238,14 @@ export default function ReadoutBuilder() {
                     />
                   </div>
                 </div>
+                {next && (
+                  <Callout
+                    label="What is missing"
+                    message={next.message}
+                    action={next.action}
+                    onAction={() => handleNextStep(next)}
+                  />
+                )}
                 <ReasonFields
                   readout={readout}
                   onChange={(part, value) =>
