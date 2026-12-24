@@ -1,21 +1,21 @@
 import { useCallback, useRef, useState } from 'react';
 import { Link } from 'react-router';
-import AgentInstructions from '../components/AgentInstructions.jsx';
-import Button from '../components/Button.jsx';
-import Callout from '../components/Callout.jsx';
-import ChecksTable from '../components/ChecksTable.jsx';
-import CountBar from '../components/CountBar.jsx';
-import EmptyState from '../components/EmptyState.jsx';
-import FileButton from '../components/FileButton.jsx';
-import ImportPanel from '../components/ImportPanel.jsx';
-import ItemList from '../components/ItemList.jsx';
-import Notice from '../components/Notice.jsx';
-import Panel from '../components/Panel.jsx';
-import Pill from '../components/Pill.jsx';
-import SentenceBuilder from '../components/SentenceBuilder.jsx';
-import Toast from '../components/Toast.jsx';
-import { readTable } from '../lib/import.js';
-import { newId } from '../lib/ids.js';
+import AgentInstructions from '../../components/AgentInstructions.jsx';
+import Button from '../../components/Button.jsx';
+import Callout from '../../components/Callout.jsx';
+import ChecksTable from '../../components/ChecksTable.jsx';
+import CountBar from '../../components/CountBar.jsx';
+import EmptyState from '../../components/EmptyState.jsx';
+import FileButton from '../../components/FileButton.jsx';
+import ImportPanel from '../../components/ImportPanel.jsx';
+import ItemList from '../../components/ItemList.jsx';
+import Notice from '../../components/Notice.jsx';
+import Panel from '../../components/Panel.jsx';
+import Pill from '../../components/Pill.jsx';
+import SentenceBuilder from '../../components/SentenceBuilder.jsx';
+import Toast from '../../components/Toast.jsx';
+import { readTable } from '../../lib/import.js';
+import { newId } from '../../lib/ids.js';
 import styles from './ComponentsPage.module.css';
 
 function SampleSentence() {

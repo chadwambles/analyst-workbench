@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
-import Button from '../components/Button.jsx';
-import Panel from '../components/Panel.jsx';
-import Workspace from '../components/Workspace.jsx';
+import Button from '../../components/Button.jsx';
+import Panel from '../../components/Panel.jsx';
+import Workspace from '../../components/Workspace.jsx';
 import styles from './LayoutPage.module.css';
 
 const ITEMS = ['First item', 'Second item', 'Third item'];

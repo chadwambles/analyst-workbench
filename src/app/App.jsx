@@ -85,14 +85,14 @@ const TemplatesPage = lazy(() => import('./TemplatesPage.jsx'));
 
 // Set in vite.config.js. The live site's build leaves these pages out.
 const DesignPage = import.meta.env.SHOW_TEST_PAGES
-  ? lazy(() => import('./DesignPage.jsx'))
+  ? lazy(() => import('./test-pages/DesignPage.jsx'))
   : null;
 const ComponentsPage = import.meta.env.SHOW_TEST_PAGES
-  ? lazy(() => import('./ComponentsPage.jsx'))
+  ? lazy(() => import('./test-pages/ComponentsPage.jsx'))
   : null;
 
 const LayoutPage = import.meta.env.SHOW_TEST_PAGES
-  ? lazy(() => import('./LayoutPage.jsx'))
+  ? lazy(() => import('./test-pages/LayoutPage.jsx'))
   : null;
 
 function ToolPage({ tool }) {
