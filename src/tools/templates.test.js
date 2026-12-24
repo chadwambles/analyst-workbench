@@ -123,6 +123,21 @@ test.each([
     ],
     'RICE,WSJF,MoSCoW',
   ],
+  [
+    'stakeholder-map',
+    [
+      'map',
+      'person',
+      'influence',
+      'interest',
+      'belief',
+      'test',
+      'result',
+      'found',
+      'why nobody to keep informed',
+    ],
+    'High,Low',
+  ],
 ])('%s has a template import can read', (tool, columns, kinds) => {
   const files = readTemplate(tool);
   const words = [
