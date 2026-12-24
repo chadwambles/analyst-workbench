@@ -214,7 +214,12 @@ function insideCodeBlocks(lines) {
 // Returns { sections: [{ heading, paragraphs, points }], leftOut }. A section
 // starts at each heading. leftOut is true when there was text outside them.
 // The text still has its Markdown marks. toPlainText takes them off.
-export function readMarkdown(text) {
+// pointForm: what a point looks like, with its text as the first group.
+// joinLines: whether a line belongs to the one above, when nothing is between them.
+export function readMarkdown(
+  text,
+  { pointForm = /^\s*[-*+]\s+(.*)$/, joinLines = true } = {},
+) {
   const read = insideCodeBlocks(text.replace(/\r\n?/g, '\n').split('\n'));
   const sections = [];
   let { leftOut } = read;
@@ -224,7 +229,8 @@ export function readMarkdown(text) {
   };
   for (const line of read.lines) {
     const section = sections.at(-1);
-    const point = line.match(/^\s*[-*+]\s+(.*)$/);
+    if (!joinLines) blocks = null;
+    const point = line.match(pointForm);
     if (isHeading(line)) {
       const heading = line.replace(/^\s*#+\s+/, '').trim();
       sections.push({ heading, paragraphs: [], points: [] });

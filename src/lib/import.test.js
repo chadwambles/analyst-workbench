@@ -193,6 +193,22 @@ describe('readMarkdown', () => {
     });
   });
 
+  test('numbered lines can be the points, each on its own', () => {
+    const text = '## One\nwhy\n1. a\nnote\n2) b\n- c\n';
+    expect(
+      readMarkdown(text, { pointForm: /^(\d+[.)] .*)$/, joinLines: false }),
+    ).toEqual({
+      sections: [
+        {
+          heading: 'One',
+          paragraphs: ['why', 'note', '- c'],
+          points: ['1. a', '2) b'],
+        },
+      ],
+      leftOut: false,
+    });
+  });
+
   test('only the code block counts when the headings are in one', () => {
     const text = 'Here you go:\n```md\n## One\n```\n## Status\nReady';
     expect(readMarkdown(text)).toMatchObject({

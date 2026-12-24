@@ -4,6 +4,7 @@ import Callout from '../../components/Callout.jsx';
 import CountBar from '../../components/CountBar.jsx';
 import EmptyState from '../../components/EmptyState.jsx';
 import FileButton from '../../components/FileButton.jsx';
+import ImportPanel from '../../components/ImportPanel.jsx';
 import ItemList from '../../components/ItemList.jsx';
 import Notice from '../../components/Notice.jsx';
 import Panel from '../../components/Panel.jsx';
@@ -27,9 +28,11 @@ import {
   toBackup,
   toMarkdown,
 } from './exports.js';
+import { mapsFromCsv, mapsFromText } from './import.js';
 import { isFilled, NEXT } from './flow.js';
 import styles from './index.module.css';
 import {
+  addImported,
   addMap,
   addStep,
   arrowsTo,
@@ -54,6 +57,7 @@ import {
   restoreMap,
   restoreStep,
   TITLE_LIMIT,
+  undoImport,
   UNTITLED,
   updateMap,
   updateStep,
@@ -84,9 +88,13 @@ export default function ProcessMap() {
   // lanes would jump with every letter.
   const [typingWho, setTypingWho] = useState(null);
 
-  // The last delete or paste, while it can be undone: { id, message, mapId, held,
-  // addedIds, deletedFrom }. held is a deleted step, as { step, index, arrows }.
-  // deletedFrom is the work from before a map was deleted.
+  // Whether the import panel is where the editor goes.
+  const [importing, setImporting] = useState(false);
+
+  // The last delete, paste or import, while it can be undone: { id, message, mapId,
+  // held, addedIds, deletedFrom, importedInto, importedIds }. held is a deleted
+  // step, as { step, index, arrows }. deletedFrom is the work from before a map was
+  // deleted, and importedInto from before an import.
   const [undoable, setUndoable] = useState(null);
   const toastRef = useRef(null);
   const editorRef = useRef(null);
@@ -109,7 +117,8 @@ export default function ProcessMap() {
   // Work from another tab may no longer have the map of a deleted step, or may
   // still have what was deleted. A full map has no room for a step to come back to.
   const changed = data.maps.find(({ id }) => id === undoable?.mapId);
-  function canStillUndo({ held, deletedFrom }) {
+  function canStillUndo({ held, deletedFrom, importedIds }) {
+    if (importedIds) return true;
     if (deletedFrom) return !changed;
     if (!changed || !held) return changed;
     return (
@@ -121,6 +130,7 @@ export default function ProcessMap() {
   function clearFocusTargets() {
     setCreatedId(null);
     setNewStepId(null);
+    setImporting(false);
   }
 
   function handleNew() {
@@ -139,14 +149,18 @@ export default function ProcessMap() {
 
   function editMap(change) {
     work.update((current) => updateMap(current, map.id, change, now()));
-    // Taking a paste back would now lose what was just typed or chosen.
-    const { addedIds } = undoable ?? {};
-    if (!addedIds) return;
+    // Taking a paste or an import back would now lose what was just typed or chosen.
+    const { addedIds, importedIds } = undoable ?? {};
+    if (!addedIds && !importedIds?.includes(map.id)) return;
     const chosen = (item) =>
-      JSON.stringify([
-        item.steps.filter(({ id }) => addedIds.includes(id)),
-        arrowsTo(item, addedIds),
-      ]);
+      JSON.stringify(
+        importedIds
+          ? item
+          : [
+              item.steps.filter(({ id }) => addedIds.includes(id)),
+              arrowsTo(item, addedIds),
+            ],
+      );
     if (chosen(change(map)) !== chosen(map)) setUndoable(null);
   }
 
@@ -236,14 +250,48 @@ export default function ProcessMap() {
     openEditor();
   }
 
-  // Undo of a paste would now take away what the other tab saved. Undo of a delete
-  // only ever adds, so it can stay.
+  function handleImport() {
+    clearFocusTargets();
+    setImporting(true);
+    openEditor();
+  }
+
+  function handleCancelImport() {
+    setImporting(false);
+    closeEditor();
+  }
+
+  function handleAddImported(maps) {
+    const after = addImported(data, maps, newId, now());
+    work.update(() => after);
+    clearFocusTargets();
+    openEditor();
+    setUndoable({
+      id: newId(),
+      message:
+        maps.length === 1 ? 'Added 1 map.' : `Added ${maps.length} maps.`,
+      importedInto: data,
+      importedIds: after.maps.slice(data.maps.length).map(({ id }) => id),
+    });
+  }
+
+  // Undo of a paste or an import would now take away what the other tab saved.
+  // Undo of a delete only ever adds, so it can stay.
   function handleLoadSaved() {
     work.loadSaved();
-    setUndoable((toast) => (toast?.addedIds ? null : toast));
+    setUndoable((toast) =>
+      toast?.addedIds || toast?.importedIds ? null : toast,
+    );
   }
 
   function handleUndo() {
+    const { importedInto, importedIds } = undoable;
+    if (importedIds) {
+      work.update((current) => undoImport(current, importedInto, importedIds));
+      clearFocusTargets();
+      setUndoable(null);
+      return closeEditor();
+    }
     const { mapId, held, addedIds, deletedFrom } = undoable;
     const undo = (item) =>
       held ? restoreStep(item, held) : deleteSteps(item, addedIds);
@@ -373,6 +421,25 @@ export default function ProcessMap() {
     </FileButton>
   );
 
+  const importButton = (
+    <Button variant="quiet" onClick={handleImport}>
+      Import maps
+    </Button>
+  );
+
+  // The back button on a phone closes the editor, and this with it.
+  const importPanel = importing && editorOpen && (
+    <ImportPanel
+      item="map"
+      items="maps"
+      pasteHint='Maps in the "Copy as Markdown" layout. Each one starts with a heading, then a numbered line for each step.'
+      readFile={mapsFromCsv}
+      readText={mapsFromText}
+      onAdd={handleAddImported}
+      onCancel={handleCancelImport}
+    />
+  );
+
   if (!map) {
     return (
       <>
@@ -380,13 +447,16 @@ export default function ProcessMap() {
           title={TOOL_NAME}
           notice={notice}
           editor={
-            <EmptyState
-              heading="Show how the work really gets done"
-              text="List the steps and who does them, and the diagram draws itself. The tool asks what happens when the answer is no."
-            >
-              <Button onClick={handleNew}>Start your first map</Button>
-              {restoreButton}
-            </EmptyState>
+            importPanel || (
+              <EmptyState
+                heading="Show how the work really gets done"
+                text="List the steps and who does them, and the diagram draws itself. The tool asks what happens when the answer is no."
+              >
+                <Button onClick={handleNew}>Start your first map</Button>
+                {importButton}
+                {restoreButton}
+              </EmptyState>
+            )
           }
         />
         {toast}
@@ -426,6 +496,7 @@ export default function ProcessMap() {
             onNew={handleNew}
             footer={
               <div className={styles.actions}>
+                {importButton}
                 <Button
                   variant="quiet"
                   onClick={() =>
@@ -444,91 +515,96 @@ export default function ProcessMap() {
           />
         }
         editor={
-          <Panel footer={<CountBar counts={countLabels(map)} />}>
-            <div ref={editorRef} className={styles.editor}>
-              <Fragment key={map.id}>
-                <div className={styles.top}>
-                  <div className={styles.title}>
-                    <TitleField
-                      label="Map title"
-                      autoFocus={map.id === createdId}
-                      limit={TITLE_LIMIT}
-                      title={map.title}
-                      renamed={map.title !== UNTITLED}
-                      onRename={(title) =>
-                        editMap((item) => renameMap(item, title))
+          importPanel || (
+            <Panel footer={<CountBar counts={countLabels(map)} />}>
+              <div ref={editorRef} className={styles.editor}>
+                <Fragment key={map.id}>
+                  <div className={styles.top}>
+                    <div className={styles.title}>
+                      <TitleField
+                        label="Map title"
+                        autoFocus={map.id === createdId}
+                        limit={TITLE_LIMIT}
+                        title={map.title}
+                        renamed={map.title !== UNTITLED}
+                        onRename={(title) =>
+                          editMap((item) => renameMap(item, title))
+                        }
+                      />
+                    </div>
+                    <div className={styles.actions}>
+                      <Button
+                        variant="quiet"
+                        onClick={() => handleCopy(toMarkdown(map), 'map')}
+                      >
+                        Copy as Markdown
+                      </Button>
+                      <Button
+                        variant="quiet"
+                        onClick={() =>
+                          handleDownload(
+                            'process-map.csv',
+                            toCsv(CSV_COLUMNS, csvRows(data)),
+                            'text/csv;charset=utf-8',
+                          )
+                        }
+                      >
+                        Download CSV
+                      </Button>
+                    </div>
+                  </div>
+                  {asksForReason(map) && (
+                    <ReasonField
+                      map={map}
+                      onChange={(text) =>
+                        editMap((item) => changeReason(item, text))
                       }
                     />
-                  </div>
-                  <div className={styles.actions}>
-                    <Button
-                      variant="quiet"
-                      onClick={() => handleCopy(toMarkdown(map), 'map')}
-                    >
-                      Copy as Markdown
-                    </Button>
-                    <Button
-                      variant="quiet"
-                      onClick={() =>
-                        handleDownload(
-                          'process-map.csv',
-                          toCsv(CSV_COLUMNS, csvRows(data)),
-                          'text/csv;charset=utf-8',
-                        )
-                      }
-                    >
-                      Download CSV
-                    </Button>
-                  </div>
-                </div>
-                {asksForReason(map) && (
-                  <ReasonField
+                  )}
+                  <StepList
                     map={map}
-                    onChange={(text) =>
-                      editMap((item) => changeReason(item, text))
-                    }
+                    newId={newStepId}
+                    pasted={pasted[map.id]}
+                    onPaste={(text) => {
+                      // Undo of an import would take the text with it.
+                      if (undoable?.importedIds?.includes(map.id))
+                        setUndoable(null);
+                      setPasted((all) => ({ ...all, [map.id]: text }));
+                    }}
+                    onAdd={handleAddStep}
+                    onAddSeveral={handleAddSeveral}
+                    onChange={handleChangeStep}
+                    onMove={handleMoveStep}
+                    onTypeWho={setTypingWho}
+                    onDelete={handleDeleteStep}
                   />
-                )}
-                <StepList
-                  map={map}
-                  newId={newStepId}
-                  pasted={pasted[map.id]}
-                  onPaste={(text) =>
-                    setPasted((all) => ({ ...all, [map.id]: text }))
-                  }
-                  onAdd={handleAddStep}
-                  onAddSeveral={handleAddSeveral}
-                  onChange={handleChangeStep}
-                  onMove={handleMoveStep}
-                  onTypeWho={setTypingWho}
-                  onDelete={handleDeleteStep}
-                />
-                {next && (
-                  <Callout
-                    label="What is missing"
-                    message={next.message}
-                    action={next.action}
-                    onAction={() => handleNextStep(next)}
-                  />
-                )}
-                {map.steps.some(({ name }) => isFilled(name)) && (
-                  <Diagram title={map.title} steps={drawnSteps}>
-                    <Button variant="quiet" onClick={handlePicture}>
-                      Download picture
-                    </Button>
-                  </Diagram>
-                )}
-              </Fragment>
-              <div className={styles.actions}>
-                <Button variant="quiet" onClick={handleDuplicate}>
-                  Duplicate map
-                </Button>
-                <Button variant="quiet" onClick={handleDeleteMap}>
-                  Delete map
-                </Button>
+                  {next && (
+                    <Callout
+                      label="What is missing"
+                      message={next.message}
+                      action={next.action}
+                      onAction={() => handleNextStep(next)}
+                    />
+                  )}
+                  {map.steps.some(({ name }) => isFilled(name)) && (
+                    <Diagram title={map.title} steps={drawnSteps}>
+                      <Button variant="quiet" onClick={handlePicture}>
+                        Download picture
+                      </Button>
+                    </Diagram>
+                  )}
+                </Fragment>
+                <div className={styles.actions}>
+                  <Button variant="quiet" onClick={handleDuplicate}>
+                    Duplicate map
+                  </Button>
+                  <Button variant="quiet" onClick={handleDeleteMap}>
+                    Delete map
+                  </Button>
+                </div>
               </div>
-            </div>
-          </Panel>
+            </Panel>
+          )
         }
       />
       {toast}

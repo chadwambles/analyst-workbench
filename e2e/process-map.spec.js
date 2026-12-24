@@ -1355,71 +1355,425 @@ test('AC-75: a file that is not a backup changes nothing', async ({ page }) => {
   }
 });
 
-// Given a CSV downloaded from this tool, when I import it into an empty tool, then every map matches the original, including its arrows, commas, quotes, line breaks, text that starts with "=", and two steps with the same words.
-test.fixme('AC-76: to write', async () => {});
+const importPanel = (page) => page.getByRole('region', { name: 'Import maps' });
+const canAdd = (page) => page.getByRole('list', { name: 'Can be added' });
+const cannotAdd = (page) => page.getByRole('list', { name: 'Cannot be added' });
 
-// Given a step called "mar2" and a team called "DEC-1", when I download CSV, save it in Excel and import it, then they are unchanged.
-test.fixme('AC-77: to write', async () => {});
+async function openImport(page) {
+  if (isPhone(page) && (await titleField(page).isVisible())) {
+    await showList(page);
+  }
+  await press(page, 'Import maps');
+  await expect(importPanel(page)).toBeFocused();
+}
 
-// Given a map with no steps, and one with an empty step between two others and one with nothing chosen for what comes next, when I download CSV and import it, then all come back the same.
-test.fixme('AC-78: to write', async () => {});
+async function chooseCsv(page, content) {
+  const [chooser] = await Promise.all([
+    page.waitForEvent('filechooser'),
+    press(page, 'Choose a CSV file'),
+  ]);
+  await chooser.setFiles({
+    name: 'maps.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from(content),
+  });
+}
 
-// Given text made by "Copy as Markdown", when I paste it into Import, then the preview shows that map, and adding it gives the same steps and arrows, and the reason why nothing can go wrong, also when that field was hidden.
-test.fixme('AC-79: to write', async () => {});
+async function pasteText(page, text) {
+  await field(page, 'Or paste text').fill(text);
+  await press(page, 'Preview the text');
+}
 
-// Given a step that contains "Who:" and ends with a period, when I copy it as Markdown and import it, then it comes back unchanged.
-test.fixme('AC-80: to write', async () => {});
+const THREE = 'map,step\nOne,a\nTwo,b\nThree,c\n';
 
-// Given a step that is not a question and still has an "If no", when I export it as CSV or Markdown and import it, then its "If no" comes back.
-test.fixme('AC-81: to write', async () => {});
+// The saved work, without what an import makes new. A step goes to a place instead
+// of an id.
+const placeIn = ({ steps: all }, value) => {
+  const place = all.findIndex(({ id }) => id === value);
+  return place === -1 ? value : place + 1;
+};
+const savedMaps = async (page) =>
+  JSON.parse(await savedText(page)).maps.map((one) => ({
+    ...one,
+    id: 0,
+    updatedAt: 0,
+    steps: one.steps.map((step) => ({
+      ...step,
+      id: 0,
+      next: placeIn(one, step.next),
+      ifNo: placeIn(one, step.ifNo),
+    })),
+  }));
 
-// Given a CSV with only the columns map and step, when I import it, then each step goes to the next one.
-test.fixme('AC-82: to write', async () => {});
+// Replaces everything with a backup of nothing.
+async function empty(page) {
+  await showList(page);
+  await restoreFile(page, '{"maps":[],"selectedId":null}');
+  await press(page, 'Replace my maps');
+  await expect(items(page)).toHaveCount(0);
+}
 
-// Given a CSV with step numbers 10, 20 and 30 and a step that goes to 30, when I import it, then it goes to the third step.
-test.fixme('AC-83: to write', async () => {});
+test('AC-76: an exported CSV comes back with nothing lost', async ({
+  page,
+}) => {
+  await rename(page, 'Twin');
+  await start(page, ['=1+1, "quoted"', 'LINES', '2'], ORDER, ORDER);
+  await reason(page).fill("It's only them, really.");
+  await press(page, 'Duplicate map');
+  await rename(page, 'Twin');
+  await showList(page);
+  const backup = await download(page, 'Download backup');
+  // Fields hold one line, so a line break comes in with a backup.
+  await restoreFile(page, backup.text.replaceAll('LINES', 'one\\ntwo'));
+  await press(page, 'Replace my maps');
+  await expectSaved(page, 'one\\ntwo');
+  const before = await savedMaps(page);
+  expect(before).toHaveLength(2);
+  await items(page).first().click();
+  const { text } = await download(page, 'Download CSV');
+  await empty(page);
+  await openImport(page);
+  await chooseCsv(page, text);
+  await press(page, 'Add 2 maps');
+  await expect(titleField(page)).toHaveValue('Twin');
+  await expect.poll(() => savedMaps(page)).toEqual(before);
+});
 
-// Given a step that goes to a number no step has, to a number two steps have, or to itself, then that map is left out, with the row number and the reason.
-test.fixme('AC-84: to write', async () => {});
+test('AC-77: what Excel would change comes back as typed', async ({ page }) => {
+  await rename(page, 'Dates');
+  await start(page, ['mar2', 'DEC-1'], ['1/2', '+3', '1']);
+  const before = await steps(page);
+  const { text } = await download(page, 'Download CSV');
+  for (const typed of [",'mar2,", ",'DEC-1,", ",'1/2,", ",'+3,"]) {
+    expect(text).toContain(typed);
+  }
+  await press(page, 'Delete map');
+  await openImport(page);
+  await chooseCsv(page, text);
+  await press(page, 'Add 1 map');
+  await expect(titleField(page)).toHaveValue('Dates');
+  expect(await steps(page)).toEqual(before);
+});
 
-// Given a CSV with the next step "Later", then that map is left out, with the row number and the words it can be.
-test.fixme('AC-85: to write', async () => {});
+test('AC-78: an empty step, an empty map and nothing chosen all come back', async ({
+  page,
+}) => {
+  await rename(page, 'Gap');
+  await start(page, ORDER, ['(no name yet)'], [...PACK, '(not chosen yet)']);
+  await newMap(page);
+  await rename(page, 'Nothing yet');
+  await expectSaved(page, 'Nothing yet');
+  const before = await savedMaps(page);
+  const { text } = await download(page, 'Download CSV');
+  await empty(page);
+  await openImport(page);
+  await chooseCsv(page, text);
+  await expect(canAdd(page).getByRole('listitem')).toHaveText([
+    'Nothing yet0 steps. No steps yet',
+    'Gap3 steps. Finish the steps',
+  ]);
+  await press(page, 'Add 2 maps');
+  await expect.poll(() => savedMaps(page)).toEqual(before);
+});
 
-// Given pasted steps numbered 1, 2 and 4, then that map is left out with the reason.
-test.fixme('AC-86: to write', async () => {});
+test('AC-79, AC-80, AC-81: copied Markdown brings back everything', async ({
+  page,
+}) => {
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await rename(page, 'New order');
+  await start(page, ['Ask Who: did it.', 'Sales', '2'], PACK);
+  await reason(page).fill('Next: nothing else.');
+  // A question hides the reason. Then it is no question, with an "If no".
+  await cell(page, 'Step', 2).fill('Pack it?');
+  await pick(page, 'If no', 2).selectOption('The end');
+  await cell(page, 'Step', 2).fill('Pack it');
+  await addButton(page).click();
+  await cell(page, 'Step', 3).fill('Paid?');
+  await expect(reason(page)).toHaveCount(0);
+  const before = [await steps(page), await arrows(page)];
+  await expectSaved(page, 'Paid?');
+  const [saved] = await savedMaps(page);
+  const copy = await copied(page, 'Copy as Markdown');
+  // So that it can't be taken for the one that comes in.
+  await rename(page, 'The first one');
+  await openImport(page);
+  await pasteText(page, copy);
+  await expect(canAdd(page).getByRole('listitem')).toHaveText([
+    /^New order3 steps\. /,
+  ]);
+  await press(page, 'Add 1 map');
+  await expect(status(page)).toContainText('Added 1 map.');
+  await expect(titleField(page)).toHaveValue('New order');
+  expect([await steps(page), await arrows(page)]).toEqual(before);
+  await expect.poll(async () => (await savedMaps(page))[1]).toEqual(saved);
 
-// Given I have two maps, when I import three more, then I have five and the first two are unchanged.
-test.fixme('AC-87: to write', async () => {});
+  // The same through a CSV.
+  const { text } = await download(page, 'Download CSV');
+  await empty(page);
+  await openImport(page);
+  await chooseCsv(page, text);
+  await press(page, 'Add 2 maps');
+  await expect.poll(async () => (await savedMaps(page))[1]).toEqual(saved);
+});
 
-// Given the preview is open, when I cancel, then nothing is added.
-test.fixme('AC-88: to write', async () => {});
+test('AC-82, AC-83: a file with less in it, or with its own step numbers', async ({
+  page,
+}) => {
+  await openImport(page);
+  await chooseCsv(page, 'map,step\nShort,A\nShort,B\n');
+  await press(page, 'Add 1 map');
+  expect(await arrows(page)).toEqual([
+    'Start > 1. A',
+    '1. A > 2. B',
+    '2. B > End',
+  ]);
+  await openImport(page);
+  await chooseCsv(
+    page,
+    'map,step number,step,next\nTens,10,A,30\nTens,20,B,\nTens,30,C,\n',
+  );
+  await press(page, 'Add 1 map');
+  await expect.poll(() => arrows(page)).toContain('1. A > 3. C');
+});
 
-// Given a CSV with no "step" column, when I choose it, then nothing is added and the message names the missing column.
-test.fixme('AC-89: to write', async () => {});
+test('AC-87, AC-96: an import adds to the end, and Undo takes it all back', async ({
+  page,
+}) => {
+  await rename(page, 'Mine');
+  await paste(page, lines(ORDER));
+  await newMap(page);
+  await rename(page, 'Mine too');
+  await expectSaved(page, 'Mine too');
+  const before = await savedMaps(page);
+  await openImport(page);
+  await chooseCsv(page, THREE);
+  await press(page, 'Add 3 maps');
+  await expect(status(page)).toContainText('Added 3 maps.');
+  await expect(titleField(page)).toHaveValue('One');
+  await showList(page);
+  expect(await titles(page)).toEqual([
+    'Mine too',
+    'Mine',
+    'One',
+    'Two',
+    'Three',
+  ]);
+  await expectSaved(page, 'Three');
+  expect((await savedMaps(page)).slice(0, 2)).toEqual(before);
+  await undo(page).click();
+  await expect.poll(() => titles(page)).toEqual(['Mine too', 'Mine']);
+  await expect.poll(() => savedMaps(page)).toEqual(before);
+});
 
-// Given a file with one good map and one with a title of 81 characters, then the preview offers the good one and says why the other cannot be imported.
-test.fixme('AC-90: to write', async () => {});
+test('AC-88: cancelling adds nothing', async ({ page }) => {
+  await rename(page, 'Mine');
+  await openImport(page);
+  await chooseCsv(page, THREE);
+  await expect(canAdd(page).getByRole('listitem')).toHaveCount(3);
+  await press(page, 'Cancel');
+  await expect(importPanel(page)).toHaveCount(0);
+  await expect(list(page)).toBeVisible();
+  expect(await titles(page)).toEqual(['Mine']);
+  await expectSaved(page, 'Mine');
+  expect(await savedText(page)).not.toContain('Three');
+});
 
-// Given two rows with the same map number but another title, or another reason why nothing can go wrong, then that map is left out with the reason.
-test.fixme('AC-91: to write', async () => {});
+test('AC-89: a file that cannot be used says why and adds nothing', async ({
+  page,
+}) => {
+  await rename(page, 'Mine');
+  await openImport(page);
+  await chooseCsv(page, 'map,next\nOne,2\n');
+  await expect(alert(page)).toHaveText(
+    'The file has no "step" column. Nothing was added.',
+  );
+  await chooseCsv(page, 'x'.repeat(1024 * 1024 + 1));
+  await expect(alert(page)).toContainText('over 1 MB');
+  await pasteText(page, 'just some words');
+  await expect(alert(page)).toContainText('No maps were found.');
+  await press(page, 'Cancel');
+  expect(await titles(page)).toEqual(['Mine']);
+});
 
-// Given a CSV with a map of 61 steps, or with text after the last column, then that map is left out with the reason.
-test.fixme('AC-92: to write', async () => {});
+test('AC-84, AC-85, AC-90, AC-91, AC-92: one with a problem is named, and the good one is offered', async ({
+  page,
+}) => {
+  await openImport(page);
+  const long = 'x'.repeat(81);
+  await chooseCsv(
+    page,
+    [
+      'map,step number,step,next,why nothing can go wrong,map number,owner',
+      'Title,1,a,,,1',
+      'Other,2,b,,,1',
+      'Reason,1,a,,one,2',
+      'Reason,2,b,,two,2',
+      `${long},1,a,,,3`,
+      'Words,1,a,Later,,4',
+      'Nowhere,1,a,7,,5',
+      'Two,1,a,2,,6',
+      'Two,2,b,,,6',
+      'Two,2,c,,,6',
+      'Itself,1,a,1,,7',
+      'Comma,1,a,,,8,me,more',
+      'Good,1,a,,,9',
+      ...Array(61).fill('Long,,a,,,10'),
+    ].join('\n'),
+  );
+  await expect(cannotAdd(page).getByRole('listitem')).toHaveText([
+    'TitleRows 2 and 3 have the same map number, but "map" is different.',
+    'ReasonRows 4 and 5 have the same map number, but "why nothing can go wrong" is different.',
+    `${long}The title is 81 characters. The most is 80.`,
+    'WordsRow 7: "Later" is not somewhere to go. It can be "The next step", "The end" or the number of a step, such as 4.',
+    'NowhereRow 8: There is no step 7 to go to.',
+    'TwoRow 9: It goes to step 2, but 2 have that number.',
+    'ItselfRow 12: It goes to itself.',
+    'CommaRow 13 has text after its last column. Put quotes around a text with a comma in it.',
+    'LongIt has 61 steps. The most is 60.',
+  ]);
+  await expect(importPanel(page)).toContainText(
+    'This column was not used: owner.',
+  );
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
+  await press(page, 'Add 1 map');
+  await expect(titleField(page)).toHaveValue('Good');
+});
 
-// Given a CSV saved by Excel, with columns in a different order, then it imports correctly.
-test.fixme('AC-93: to write', async () => {});
+test('AC-86: steps with a number missing are refused', async ({ page }) => {
+  await openImport(page);
+  await pasteText(page, '## Orders\n1. **A.**\n2. **B.**\n4. **C.**');
+  await expect(cannotAdd(page).getByRole('listitem')).toHaveText([
+    'OrdersThe steps have to be numbered 1, 2, 3 and on. Step 4 is where step 3 should be.',
+  ]);
+  await expect(canAdd(page)).toHaveCount(0);
+});
 
-// Given a CSV with text under a column with no heading, when I choose it, then the preview says that text will not be imported.
-test.fixme('AC-94: to write', async () => {});
+test('AC-93: a file saved by Excel, in another order, is read correctly', async ({
+  page,
+}) => {
+  await openImport(page);
+  const text =
+    'If no;STEP;Step number;next;map;who does it\r\nthe end;x, y?;1;STEP 2;Caf\u00e9;Jos\u00e9\r\n;B;2;;Caf\u00e9;\r\n';
+  await chooseCsv(page, Buffer.from(text, 'latin1'));
+  await press(page, 'Add 1 map');
+  await expect(titleField(page)).toHaveValue('Caf\u00e9');
+  expect(await steps(page)).toEqual([
+    ['x, y?', 'Jos\u00e9', '2. B', 'The end'],
+    ['B', '', NEXT, NOT],
+  ]);
+});
 
-// Given pasted text with a note after the steps, when I preview it, then the note is named and is not in any field.
-test.fixme('AC-95: to write', async () => {});
+test('AC-94: text under a column with no heading is not lost silently', async ({
+  page,
+}) => {
+  await openImport(page);
+  await chooseCsv(page, 'map,,step\nOne,lost,a\n');
+  await expect(importPanel(page)).toContainText(
+    'There is text under a column with no heading. It will not be imported.',
+  );
+});
 
-// Given I have just imported three maps, when I choose Undo within 8 seconds, then all three are removed and nothing else changes.
-test.fixme('AC-96: to write', async () => {});
+test('AC-95: a note after the steps is named, and in no field', async ({
+  page,
+}) => {
+  await openImport(page);
+  await pasteText(
+    page,
+    '## One\n1. **A.** Who: Sales.\n\nThese are guesses.\n\n## Two\n1. **B.** Who: Sales.',
+  );
+  await expect(cannotAdd(page).getByRole('listitem')).toHaveText([
+    'OneThis is not part of a map: "These are guesses."',
+  ]);
+  await press(page, 'Add 1 map');
+  await expect(titleField(page)).toHaveValue('Two');
+  await expectSaved(page, 'Two');
+  expect(await savedText(page)).not.toContain('guesses');
+});
 
-// Given I have just imported three maps and changed one, then Undo is no longer offered.
-test.fixme('AC-97: to write', async () => {});
+test('AC-97: Undo of an import goes away once an imported map is changed', async ({
+  page,
+}) => {
+  await rename(page, 'Mine');
+  const importThree = async () => {
+    await openImport(page);
+    await chooseCsv(page, THREE);
+    await press(page, 'Add 3 maps');
+    await expect(undo(page)).toBeVisible();
+  };
+  for (const change of [
+    () => titleField(page).fill('typed'),
+    () => cell(page, 'Who does it', 1).fill('typed'),
+    () => pick(page, YES, 1).selectOption('The end'),
+    async () => {
+      await press(page, 'Add several at once');
+      await field(page, 'Paste steps, one on each line').fill('typed');
+    },
+  ]) {
+    await importThree();
+    await change();
+    await expect(undo(page)).toHaveCount(0);
+  }
+  // Changing a map that was there before leaves it.
+  await importThree();
+  await openMap(page, 'Mine');
+  await titleField(page).fill('still here');
+  await undo(page).click();
+  await expect(items(page)).toHaveCount(13);
+  await expectSaved(page, 'still here');
+});
+
+test('maps can be imported on the first screen, by keyboard alone', async ({
+  page,
+}) => {
+  await press(page, 'Delete map');
+  await expect(undo(page)).toBeVisible();
+  await page.waitForTimeout(200); // Nobody presses the next key sooner.
+  await page.getByRole('button', { name: 'Import maps' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(importPanel(page)).toBeFocused();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await page.keyboard.type('## Typed\n1. **A.** Who: Sales.');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+  await expect(importPanel(page)).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Add 1 map' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(titleField(page)).toHaveValue('Typed');
+  await undo(page).click();
+  await expect(
+    page.getByRole('button', { name: 'Start your first map' }),
+  ).toBeVisible();
+});
+
+test('loading the newer work ends the Undo of an import', async ({ page }) => {
+  await openImport(page);
+  await chooseCsv(page, THREE);
+  await press(page, 'Add 3 maps');
+  await expectSaved(page, 'Three');
+  const other = await page.context().newPage();
+  await other.goto(TOOL);
+  if (isPhone(other)) await items(other).first().click();
+  await titleField(other).fill('Newer');
+  await expectSaved(other, 'Newer');
+  await expect(undo(page)).toBeVisible();
+  await press(page, 'Load the newer maps');
+  await expect(titleField(page)).toHaveValue('Newer');
+  await expect(undo(page)).toHaveCount(0);
+});
+
+test("a phone's back button leaves the import", async ({ page }) => {
+  test.skip(!isPhone(page), 'Wider screens add nothing to go back to');
+  await showList(page);
+  await openImport(page);
+  await page.goBack();
+  await expect(importPanel(page)).toHaveCount(0);
+  await expect(list(page)).toBeVisible();
+});
 
 // Given the row is closed, when I open it and choose "Copy instructions", then the clipboard holds the text of `SKILL.md` without its settings block, and a confirmation appears.
 test.fixme('AC-98: to write', async () => {});
