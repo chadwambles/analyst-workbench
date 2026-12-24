@@ -1,7 +1,7 @@
 # Spec: KPI cards
 
 Tool id: `kpi-cards`
-Status: draft
+Status: approved 2026-12-24
 
 ## Purpose
 
@@ -397,15 +397,15 @@ Three columns as in `DESIGN.md`: tool list, "Your cards" with a New card button,
 | Percentage points for a share, percent for the rest | The usual difference between the two, as described on [Wikipedia](https://en.wikipedia.org/wiki/Percentage_point) |
 | Not Ready without what is left out and what could get worse | This tool's own point of view. The sources ask for both, but don't make a card wait for them |
 
-## Open questions for the product owner
+## Decisions by the product owner
 
-| Question | Suggested answer |
+| Question | Decision |
 |---|---|
-| Is one item one measure, or a set of measures? | One measure. It is the simplest screen, and the CSV gives all of them in one table. The cost: measures for two projects share one list |
-| Can a card be Ready without a baseline? | No. It says "Measure the baseline" until there is one. It can still be exported, so an honest "we don't know yet" is not hidden |
-| Does "What is left out" have to be filled in? | Yes, and "Nothing" is an answer. It is where two people most easily get different numbers |
-| Does "What could get worse" have to be filled in? | Yes. It is the question that a plain template lets you skip |
-| Should it also ask what you will do if the target is missed? | Not in the first version. A card already has 14 or 15 parts, and the aim is a usable export in under five minutes |
-| Are dates typed as text? | Yes. "Q3 2027" and "end of the school year" are how people say it. The cost: the tool can't see that a date has passed |
-| Can the finished card be downloaded as a picture? | Not in the first version. Markdown goes into a document and the CSV into a sheet. The parts for making a picture exist, so it can be added later with its own approval |
-| Can a target be a range, such as between 20 and 22 degrees? | Not in the first version. It would need a second number and other words everywhere, for a few measures |
+| Is one item one measure, or a set of measures? | One measure. It is the simplest screen, and the CSV gives all of them in one table. The cost: measures for two projects share one list. Decided 2026-12-24 |
+| Can a card be Ready without a baseline? | No. It says "Measure the baseline" until there is one. It can still be exported, so an honest "we don't know yet" is not hidden. Decided 2026-12-24 |
+| Does "What is left out" have to be filled in? | Yes, and "Nothing" is an answer. It is where two people most easily get different numbers. Decided 2026-12-24 |
+| Does "What could get worse" have to be filled in? | Yes. It is the question that a plain template lets you skip. Decided 2026-12-24 |
+| Should it also ask what you will do if the target is missed? | Not in the first version. A card already has 14 or 15 parts, and the aim is a usable export in under five minutes. Decided 2026-12-24 |
+| Are dates typed as text? | Yes. "Q3 2027" and "end of the school year" are how people say it. The cost: the tool can't see that a date has passed. Decided 2026-12-24 |
+| Can the finished card be downloaded as a picture? | Not in the first version. Markdown goes into a document and the CSV into a sheet. The parts for making a picture exist, so it can be added later with its own approval. Decided 2026-12-24 |
+| Can a target be a range, such as between 20 and 22 degrees? | Not in the first version. It would need a second number and other words everywhere, for a few measures. Decided 2026-12-24 |

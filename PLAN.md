@@ -182,7 +182,7 @@ Spec: `specs/process-map.md`. Approved, with its open questions answered.
 
 ## Milestone 10: KPI cards
 
-Spec: `specs/kpi-cards.md`. Draft, waiting for approval.
+Spec: `specs/kpi-cards.md`. Approved, with its open questions answered.
 
 | # | Step | Done when |
 |---|---|---|
@@ -212,7 +212,7 @@ Each new tool is its own milestone, in the order in `PRODUCT.md`. Write its spec
 | 5 | Prioritization scorer | Approved. See milestone 7 |
 | 6 | Stakeholder map | Approved. See milestone 8 |
 | 7 | Process map | Approved. See milestone 9 |
-| 8 | KPI cards | Draft. See milestone 10 |
+| 8 | KPI cards | Approved. See milestone 10 |
 | 9 | Readout builder | To write |
 
 ## Decisions already made
