@@ -19,18 +19,15 @@ test('home page says what the site is and that work stays private', async ({
   ).toBeVisible();
   await expect(
     main.getByText(
-      'Eight tools are ready to use: the user story writer, the test case generator, the traceability matrix, data profile queries, the prioritization scorer, the stakeholder map, the process map and KPI cards.',
+      'All nine tools are ready to use: the user story writer, the test case generator, the traceability matrix, data profile queries, the prioritization scorer, the stakeholder map, the process map, KPI cards and the readout builder.',
     ),
   ).toBeVisible();
 });
 
-test('home page shows all nine tools, one coming soon', async ({ page }) => {
+test('home page shows all nine tools', async ({ page }) => {
   await page.goto('/');
   await expect(toolGrid(page).getByRole('listitem')).toHaveText(
-    tools.map(
-      ({ name, description }, i) =>
-        name + description + (i < 8 ? '' : 'Coming soon'),
-    ),
+    tools.map(({ name, description }) => name + description),
   );
 });
 
@@ -48,6 +45,7 @@ test('the ready tools open from the home page, by keyboard too', async ({
     'Stakeholder map',
     'Process map',
     'KPI cards',
+    'Readout builder',
   ]);
   await links.first().focus();
   await page.keyboard.press('Tab');
@@ -57,9 +55,10 @@ test('the ready tools open from the home page, by keyboard too', async ({
   await page.keyboard.press('Tab');
   await page.keyboard.press('Tab');
   await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
   await expect(links.last()).toBeFocused();
   await page.keyboard.press('Enter');
-  await expect(page).toHaveURL('/tools/kpi-cards');
+  await expect(page).toHaveURL('/tools/readout-builder');
 });
 
 test('tapping the story writer description opens it', async ({ page }) => {

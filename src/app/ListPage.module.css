@@ -31,10 +31,6 @@
   gap: var(--space-1) var(--space-5);
 }
 
-.more {
-  color: var(--ink-3);
-}
-
 /* Easier to tap. */
 @media (max-width: 699.98px) {
   .entry a {

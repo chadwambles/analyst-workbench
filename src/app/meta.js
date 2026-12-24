@@ -160,6 +160,24 @@ export const pageMeta = [
       'Try the KPI cards with 14 sample cards already in them. Change anything you like. Nothing is uploaded.',
   },
   {
+    path: '/tools/readout-builder',
+    title: titled('Readout builder'),
+    description:
+      'List the facts once, and get one version for your sponsor and one for your team. Free, and your work stays in your browser.',
+  },
+  {
+    path: '/tools/readout-builder/guide',
+    title: titled('Two versions, one story'),
+    description:
+      'A four-minute read on telling your sponsor and your team the same facts, and saying what is going wrong.',
+  },
+  {
+    path: '/tools/readout-builder/sample',
+    title: titled('Readout builder with sample readouts'),
+    description:
+      'Try the readout builder with 14 sample readouts already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
     path: '/guides',
     title: titled('Guides'),
     description: 'Short reads on doing analyst work well. Two minutes each.',

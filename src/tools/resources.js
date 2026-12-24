@@ -3,6 +3,7 @@ import rankings from './prioritization-scorer/resources.js';
 import cards from './kpi-cards/resources.js';
 import maps from './stakeholder-map/resources.js';
 import processes from './process-map/resources.js';
+import readouts from './readout-builder/resources.js';
 import testCases from './test-case-generator/resources.js';
 import matrices from './traceability-matrix/resources.js';
 import storyWriter from './user-story-writer/resources.js';
@@ -18,4 +19,5 @@ export const resources = [
   maps,
   processes,
   cards,
+  readouts,
 ];

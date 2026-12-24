@@ -33,7 +33,7 @@ test.each(resources)("$toolId's guide has the same title", (resource) => {
 test('finds a page with or without a slash at the end', () => {
   expect(findMeta('/')).toBe(pageMeta[0]);
   expect(findMeta('/guides/').path).toBe('/guides');
-  expect(findMeta('/tools/readout-builder')).toBeUndefined();
+  expect(findMeta('/tools/no-such-tool')).toBeUndefined();
 });
 
 test('fills in a page, and refuses a file without the mark', () => {

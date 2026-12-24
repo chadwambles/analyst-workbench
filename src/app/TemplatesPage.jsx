@@ -27,7 +27,6 @@ export default function TemplatesPage() {
               </li>
             ))}
           </ul>
-          <p className={styles.more}>More follow with each tool.</p>
         </div>
       </Panel>
     </main>

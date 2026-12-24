@@ -82,5 +82,6 @@ export function headerStops(page) {
     'Stakeholder map',
     'Process map',
     'KPI cards',
+    'Readout builder',
   ];
 }

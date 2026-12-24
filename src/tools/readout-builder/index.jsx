@@ -9,6 +9,7 @@ import ImportPanel from '../../components/ImportPanel.jsx';
 import ItemList from '../../components/ItemList.jsx';
 import Notice from '../../components/Notice.jsx';
 import Panel from '../../components/Panel.jsx';
+import SampleNote from '../../components/SampleNote.jsx';
 import SaveNotice from '../../components/SaveNotice.jsx';
 import TitleField from '../../components/TitleField.jsx';
 import Toast from '../../components/Toast.jsx';
@@ -67,11 +68,13 @@ const TOOL_ID = 'readout-builder';
 const TOOL_NAME = 'Readout builder';
 const HOME = `/tools/${TOOL_ID}`;
 const GUIDE = `${HOME}/guide`;
+const SAMPLE = `${HOME}/sample`;
 const now = () => new Date().toISOString();
 
-export default function ReadoutBuilder() {
-  const work = useSavedWork(TOOL_ID, {
-    empty: EMPTY,
+// saveAs and samples are only for the page with sample readouts.
+export default function ReadoutBuilder({ saveAs = TOOL_ID, samples }) {
+  const work = useSavedWork(saveAs, {
+    empty: samples ?? EMPTY,
     isValid: isSavedWork,
     isSame: isSameWork,
   });
@@ -229,6 +232,13 @@ export default function ReadoutBuilder() {
     openEditor();
   }
 
+  function handleBringBack(event) {
+    // The pressed button is about to go.
+    event.currentTarget.closest('main').focus({ preventScroll: true });
+    setUndoable(null);
+    work.update(() => samples);
+  }
+
   function handleImport() {
     clearFocusTargets();
     setImporting(true);
@@ -356,11 +366,12 @@ export default function ReadoutBuilder() {
     />
   );
 
-  const notice = (work.problem || ask) && (
+  const notice = (samples || work.problem || ask) && (
     <>
+      {samples && <SampleNote items="readouts" own={HOME} />}
       {work.problem && (
         <SaveNotice
-          toolId={TOOL_ID}
+          toolId={saveAs}
           items="readouts"
           work={{ ...work, loadSaved: handleLoadSaved }}
         />
@@ -441,6 +452,19 @@ export default function ReadoutBuilder() {
                 text="A readout is a short update on your work. List the facts once, and get one version for your sponsor, who pays for the work or can stop it, and one for the team that does it."
               >
                 <Button onClick={handleNew}>Start your first readout</Button>
+                {samples ? (
+                  <Button variant="quiet" onClick={handleBringBack}>
+                    Bring back the sample readouts
+                  </Button>
+                ) : (
+                  <Button
+                    variant="quiet"
+                    to={SAMPLE}
+                    onClick={() => window.scrollTo(0, 0)}
+                  >
+                    See it with sample readouts
+                  </Button>
+                )}
                 {importButton}
                 {restoreButton}
               </EmptyState>

@@ -18,7 +18,7 @@ test('every tool has a name and a one-line description', () => {
   }
 });
 
-test('the first eight tools are available', () => {
+test('all nine tools are available', () => {
   const available = tools.filter((tool) => tool.available);
   expect(available.map(toolPath)).toEqual([
     '/tools/user-story-writer',
@@ -29,5 +29,6 @@ test('the first eight tools are available', () => {
     '/tools/stakeholder-map',
     '/tools/process-map',
     '/tools/kpi-cards',
+    '/tools/readout-builder',
   ]);
 });

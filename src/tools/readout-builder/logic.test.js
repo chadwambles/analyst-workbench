@@ -29,6 +29,7 @@ import {
   UNTITLED,
   updateFact,
 } from './logic.js';
+import sample from './sample.json';
 import { factsOf, readoutOf } from './testReadouts.js';
 
 const maker = () => {
@@ -409,4 +410,25 @@ test('the words of a choice are read in any letter case', () => {
   expect(readChoice('kind', 'Risk').problem).toBe(
     '"Risk" is not a kind. It can be "Problem", "Going well" or "Worth knowing".',
   );
+});
+
+test('AC-107: the samples are saved work, and show everything', () => {
+  expect(isSavedWork(sample)).toBe(true);
+  const { readouts } = sample;
+  expect(readouts).toHaveLength(14);
+  expect(new Set(readouts.map(readoutStatus))).toEqual(
+    new Set(Object.values(STATUS)),
+  );
+  const facts = readouts.flatMap((readout) => readout.facts);
+  const all = (key, from) => new Set(from.map((one) => one[key]));
+  expect(all('kind', facts)).toEqual(new Set(['problem', 'good', 'know', '']));
+  expect(all('goesTo', facts)).toEqual(new Set(['both', 'sponsor', 'team']));
+  expect(all('need', readouts)).toEqual(
+    new Set(['decision', 'help', 'nothing', '']),
+  );
+  expect(readouts.some((readout) => readout.facts.length >= 10)).toBe(true);
+  // Each reason is there where it is asked for.
+  const ready = readouts.filter((one) => readoutStatus(one) === STATUS.ready);
+  expect(ready.some((one) => asksWhyNoProblem(one))).toBe(true);
+  expect(ready.some((one) => asksWhyOneSided(one))).toBe(true);
 });

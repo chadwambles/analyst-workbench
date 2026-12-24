@@ -57,7 +57,7 @@ export const tools = [
     id: 'readout-builder',
     name: 'Readout builder',
     description: 'Shape the same facts for a sponsor and for a delivery team',
-    available: false,
+    available: true,
   },
 ];
 
