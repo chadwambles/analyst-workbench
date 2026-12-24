@@ -1,7 +1,8 @@
+/* A column, not a grid. Safari takes three times as long for each grid inside a
+   grid. */
 .field {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-content: start;
+  display: flex;
+  flex-direction: column;
   gap: var(--space-1);
 }
 

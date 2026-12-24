@@ -5,11 +5,13 @@ import { tools } from '../tools/registry.js';
 import Header from './Header.jsx';
 import { findMeta } from './meta.js';
 import { pages } from './pages.js';
+import { useWholeFocus } from '../lib/useWholeFocus.js';
 import styles from './Shell.module.css';
 
 const MENU_ID = 'tool-menu';
 
 export default function Shell() {
+  useWholeFocus();
   const { key, pathname } = useLocation();
   // Holds the visit the menu was opened on, so choosing a tool closes it.
   const [openedOn, setOpenedOn] = useState(null);

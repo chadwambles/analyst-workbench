@@ -1,9 +1,11 @@
+/* Columns, not grids. Safari takes three times as long for each grid inside a
+   grid. */
 .section,
 .card,
 .rows,
 .row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
 }
 
 .section {

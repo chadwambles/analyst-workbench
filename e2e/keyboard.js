@@ -43,6 +43,21 @@ export const readFocus = (page) =>
     };
   });
 
+// Firefox also lets Tab stop at a box that scrolls, so that the arrow keys can
+// move it. Goes past those.
+export async function pressTab(page, key = 'Tab') {
+  const isScrollBox = () => {
+    const active = document.activeElement;
+    return (
+      active !== document.body &&
+      active.tabIndex < 0 &&
+      active.scrollWidth > active.clientWidth
+    );
+  };
+  await page.keyboard.press(key);
+  if (await page.evaluate(isScrollBox)) await page.keyboard.press(key);
+}
+
 // Tabs through the names in order and back again. Names in dark have the
 // yellow ring.
 export async function expectTabOrder(page, names, dark = []) {
@@ -52,11 +67,11 @@ export async function expectTabOrder(page, names, dark = []) {
     whole: true,
   }));
   for (const stop of stops) {
-    await page.keyboard.press('Tab');
+    await pressTab(page);
     expect(await readFocus(page)).toEqual(stop);
   }
   for (const stop of stops.slice(0, -1).reverse()) {
-    await page.keyboard.press('Shift+Tab');
+    await pressTab(page, 'Shift+Tab');
     expect(await readFocus(page)).toEqual(stop);
   }
   await page
@@ -74,8 +89,14 @@ export async function expectPageEnd(page) {
     ring: GREEN,
     whole: true,
   });
+  const isFirefox = await page.evaluate(() =>
+    navigator.userAgent.includes('Firefox'),
+  );
   await page.keyboard.press('Tab');
-  expect(await readFocus(page)).toBeNull();
+  // Firefox goes on to its own buttons, and at times the footer link keeps its
+  // place meanwhile. Nothing else on the page may get focus.
+  const last = isFirefox ? [undefined, 'Made by Chad Wambles'] : [undefined];
+  expect(last).toContain((await readFocus(page))?.name);
 }
 
 // What Tab reaches after the product name and before the page.

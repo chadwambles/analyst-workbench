@@ -54,7 +54,11 @@ test('the browser refuses to send anything to another site', async ({
       method: 'post',
     });
     document.body.append(form);
-    form.submit();
+    try {
+      form.submit();
+    } catch {
+      // Firefox says no with an error.
+    }
     await new Promise((resolve) => {
       setTimeout(resolve, 300);
     });

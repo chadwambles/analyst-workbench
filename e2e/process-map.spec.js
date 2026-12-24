@@ -1186,13 +1186,17 @@ const drawnSize = (page) =>
 
 test('AC-67, AC-70: the picture is the title and the whole diagram, and nothing else', async ({
   page,
+  browserName,
 }) => {
   await rename(page, 'Orders: in/out');
   const teams = ['Sales', 'Warehouse', 'Finance', 'Driver', 'Customer'];
   await start(page, ...teams.map((team, i) => [`Do ${i}`, team]));
   const [width, height] = await drawnSize(page);
   const { name, bytes } = await downloadPicture(page);
-  expect(name).toBe('Orders in out.png');
+  // WebKit on Linux saves a space as an underscore.
+  expect(browserName === 'webkit' ? name.replaceAll('_', ' ') : name).toBe(
+    'Orders in out.png',
+  );
   // The title, the name of the last lane, and the last step and the end.
   const lane = 1 - 0.9 / teams.length;
   const picture = await readPicture(page, bytes, [
@@ -1206,7 +1210,11 @@ test('AC-67, AC-70: the picture is the title and the whole diagram, and nothing 
   for (const ink of picture.ink) expect(ink).toBeGreaterThan(200);
   // The image itself. Text would be in tEXt, iTXt, zTXt or eXIf.
   for (const chunk of picture.chunks) {
-    expect(['IHDR', 'sRGB', 'gAMA', 'pHYs', 'IDAT', 'IEND']).toContain(chunk);
+    // Firefox adds deBG, which holds a background color. WebKit can add sBIT,
+    // the number of bits in a color.
+    expect('IHDR sRGB gAMA pHYs deBG sBIT IDAT IEND'.split(' ')).toContain(
+      chunk,
+    );
   }
 });
 
@@ -1949,6 +1957,7 @@ test('AC-106: Tab reaches everything in the editor, in order, with a full ring',
 
 test('AC-106: a ready map is made, moved, scrolled and copied by keyboard alone', async ({
   page,
+  browserName,
 }) => {
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
   const { keyboard } = page;
@@ -1961,9 +1970,20 @@ test('AC-106: a ready map is made, moved, scrolled and copied by keyboard alone'
   await keyboard.press('Tab');
   await keyboard.press('Enter');
   await cell(page, 'Step', 2).focus();
-  for (const text of ['Sales', 'The n', 'The e']) {
+  await keyboard.press('Tab');
+  await keyboard.type('Sales');
+  for (const [text, downs] of [
+    ['The n', 0],
+    ['The e', 2],
+  ]) {
     await keyboard.press('Tab');
-    await keyboard.type(text);
+    // WebKit on Linux takes each letter as a new search, so it gets arrow keys.
+    if (browserName === 'webkit') {
+      await keyboard.press('Home');
+      for (let i = 0; i < downs; i += 1) await keyboard.press('ArrowDown');
+    } else {
+      await keyboard.type(text);
+    }
   }
   await pick(page, 'Place', 2).focus();
   await keyboard.type('1');

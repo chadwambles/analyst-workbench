@@ -32,4 +32,16 @@ export const test = base.extend({
     }
     await use(context);
   },
+  page: async ({ page, browserName }, use) => {
+    if (browserName !== 'chromium') {
+      const press = page.keyboard.press.bind(page.keyboard);
+      page.keyboard.press = async (key, options) => {
+        if (!/^Control(OrMeta)?\+v$/i.test(key)) return press(key, options);
+        // Pastes what was copied, since the real clipboard is not used.
+        const text = await page.evaluate(() => navigator.clipboard.readText());
+        return page.keyboard.insertText(text);
+      };
+    }
+    await use(page);
+  },
 });

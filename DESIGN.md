@@ -88,6 +88,7 @@ Three columns on a desktop:
 - The tool list is flat. No groups, no phases, no numbering.
 - With more than nine tools the list stays flat. All 20 names can be reached on a 768px tall screen and on a phone, by keyboard too. The header gets "Find a tool". Both come in step 13.12, and how they look is added here first.
 - A tool that has only one thing to edit drops the middle column.
+- Stack things with a flex column, not a grid. Safari takes three times as long for each grid inside a grid, and six deep froze the KPI cards for seconds.
 - The bottom bar of the editor always shows counts for the current item and one link to the guide.
 
 ### Smaller screens
@@ -162,4 +163,5 @@ Build each once in `src/components/` and reuse it.
 
 - Real `button`, `a`, `input` and `label` elements. Nothing clickable is a `div`.
 - Everything works by keyboard, with a visible focus ring (2px, 2px offset). The ring is `--highlight` on dark panels and `--accent` everywhere else. Mark a dark panel with `data-surface="dark"` to get the right ring.
+- What Tab reaches is fully in view, with its ring. `useWholeFocus` does this for Firefox and Safari.
 - Respect `prefers-reduced-motion`. Motion is limited to showing what just changed.

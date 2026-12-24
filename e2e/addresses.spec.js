@@ -25,7 +25,10 @@ test('a deep link opens its page, also after a refresh', async ({ page }) => {
       await expect(page.getByRole('main')).toBeVisible();
       await expect(notFound(page)).toHaveCount(0);
       await expect(page).toHaveTitle(title);
-      if (time === 0) expect((await page.reload()).status()).toBe(200);
+      // 304 is Firefox asking whether the page it has is still right.
+      if (time === 0) {
+        expect([200, 304]).toContain((await page.reload()).status());
+      }
     }
   }
 });
