@@ -168,7 +168,7 @@ Spec: `specs/process-map.md`. Approved, with its open questions answered.
 |---|---|---|
 | 9.1 ✅ | Set up: the starter files from `/add-tool process-map` | All checks pass and the tool still says "Coming soon" |
 | 9.2 ✅ | `logic.js`: status R1, title R2, the lanes and paths, counts R8. Tests first | Every status, path and count in the spec has a passing test |
-| 9.3 | The maps column | AC-1 to AC-4 pass |
+| 9.3 ✅ | The maps column | AC-1 to AC-4 pass |
 | 9.4 | The steps, moving them, and adding several at once. `DESIGN.md` learns that the shared table's choices can differ by row | AC-5 to AC-19 pass, and the other tools' tests still pass |
 | 9.5 | The callout, the reason field and the counts on screen | AC-20 to AC-41 pass |
 | 9.6 | The diagram, tried on test maps of up to 60 steps. `DESIGN.md` learns how it looks | AC-42 to AC-53 pass |

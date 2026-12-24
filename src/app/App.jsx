@@ -80,6 +80,11 @@ const LayoutPage = import.meta.env.SHOW_TEST_PAGES
   ? lazy(() => import('./LayoutPage.jsx'))
   : null;
 
+// Until it is shown to visitors, this tool is only in previews.
+const ProcessMap = import.meta.env.SHOW_TEST_PAGES
+  ? lazy(() => import('../tools/process-map/index.jsx'))
+  : null;
+
 function ToolPage({ tool }) {
   const Page = toolPages[tool.id];
   return <Page />;
@@ -144,6 +149,9 @@ export default function App() {
           />
           <Route path="/tools/stakeholder-map/guide" element={<MapGuide />} />
           <Route path="/tools/stakeholder-map/sample" element={<MapSample />} />
+          {ProcessMap && (
+            <Route path="/tools/process-map" element={<ProcessMap />} />
+          )}
           {LayoutPage && <Route path="/layout" element={<LayoutPage />} />}
           <Route path="*" element={<NotFoundPage />} />
         </Route>
