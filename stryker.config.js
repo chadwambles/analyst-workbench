@@ -1,0 +1,26 @@
+// Mutation tests: breaks a tool's rules in small ways, and checks that a logic
+// test notices. scripts/mutation.js runs it for each tool.
+const tool = process.env.TOOL ?? '*';
+
+export default {
+  testRunner: 'vitest',
+  plugins: ['@stryker-mutator/vitest-runner'],
+  vitest: { configFile: 'vitest.mutation.config.js' },
+  // Every rule of a tool is in a .js file. Its screen is in .jsx.
+  mutate: [
+    `src/tools/${tool}/*.js`,
+    '!src/tools/random/**',
+    '!src/tools/*/*.test.js',
+    '!src/tools/*/test*.js',
+    '!src/tools/*/resources.js',
+  ],
+  coverageAnalysis: 'perTest',
+  ignoreStatic: true,
+  reporters: ['clear-text', 'json'],
+  clearTextReporter: { logTests: false, allowColor: false },
+  jsonReporter: {
+    fileName: `reports/mutation/${tool === '*' ? 'all' : tool}.json`,
+  },
+  tempDirName: '.stryker-tmp',
+  thresholds: { high: 90, low: 80, break: null },
+};
