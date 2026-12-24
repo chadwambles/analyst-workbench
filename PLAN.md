@@ -160,6 +160,26 @@ Spec: `specs/stakeholder-map.md`. Approved, with its open questions answered.
 | 8.11 ✅ | The guide and the blank template | The template opens in Excel, and a filled-in copy imports |
 | 8.12 ✅ | Show it to visitors, with a page of sample maps | AC-80 to AC-82 pass. The done checklist passes on the live site |
 
+## Milestone 9: process map
+
+Spec: `specs/process-map.md`. Draft, waiting for approval.
+
+| # | Step | Done when |
+|---|---|---|
+| 9.1 | Set up: the starter files from `/add-tool process-map` | All checks pass and the tool still says "Coming soon" |
+| 9.2 | `logic.js`: status R1, title R2, the lanes and paths, counts R8. Tests first | Every status, path and count in the spec has a passing test |
+| 9.3 | The maps column | AC-1 to AC-4 pass |
+| 9.4 | The steps, moving them, and adding several at once | AC-5 to AC-17 pass |
+| 9.5 | The callout, the reason field and the counts on screen | AC-18 to AC-36 pass |
+| 9.6 | The diagram. `DESIGN.md` learns how it looks | AC-37 to AC-45 pass |
+| 9.7 | Saving, refresh, delete with Undo, duplicate | AC-46 to AC-54 pass |
+| 9.8 | Exports: the picture, Markdown, CSV, backup and restore | AC-55 to AC-63 pass. The CSV opens in Excel, and the picture in Word |
+| 9.9 | Import | AC-64 to AC-84 pass. A CSV saved by Excel comes back with nothing lost |
+| 9.10 | Agent instructions and skill | AC-85 to AC-92 pass. A map from a real agent imports with no edits |
+| 9.11 | Empty state, phone flow, keyboard, and a look at 1280 and 390px | AC-93 to AC-94 pass. The screen matches `DESIGN.md` |
+| 9.12 | The guide and the blank template | The template opens in Excel, and a filled-in copy imports |
+| 9.13 | Show it to visitors, with a page of sample maps | AC-95 to AC-97 pass. The done checklist passes on the live site |
+
 ## After the first tool
 
 Each new tool is its own milestone, in the order in `PRODUCT.md`. Write its spec from `specs/_template.md` and approve it before the milestone starts. Then add the milestone here, with the steps from `/add-tool`. Every tool gets an import step and an agent instructions and skill step, before its final browser tests.
@@ -171,7 +191,7 @@ Each new tool is its own milestone, in the order in `PRODUCT.md`. Write its spec
 | 4 | Data profile queries | Approved. See milestone 6 |
 | 5 | Prioritization scorer | Approved. See milestone 7 |
 | 6 | Stakeholder map | Approved. See milestone 8 |
-| 7 | Process map | To write |
+| 7 | Process map | Draft. See milestone 9 |
 | 8 | KPI cards | To write |
 | 9 | Readout builder | To write |
 
