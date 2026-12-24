@@ -21,7 +21,7 @@ describe('Copy as Markdown', () => {
 - **What exactly:** Choose if we open in all five stores or in three
 - **By when:** 20 May
 
-1. **Two of five stores can't scan the new labels.** Kind: Problem. Who gets it: Both. For the sponsor: Returns there take a week longer to pay back. For the team: Test the scanner update in one store first.
+1. **Two of five stores can't scan the new labels.** Kind: Problem. Who gets it: Both. For the sponsor: Returns in two stores take a week longer to pay back. For the team: Test the scanner update in one store first.
 2. **Refunds in the other three stores take two days, down from nine.** Kind: Going well. Who gets it: Both. For the sponsor: Fewer customers call about their money. For the team: Keep the new steps as they are.
 `);
   });

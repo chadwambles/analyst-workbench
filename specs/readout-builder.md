@@ -91,7 +91,7 @@ The title is the first line of both versions. New readouts are added at the top 
 | Fact | What is true, such as "Two of five stores can't scan the new labels" |
 | Kind | Problem, Going well or Worth knowing |
 | Who gets it | Both, Sponsor only or Team only |
-| What it means for the sponsor | Money, dates, customers or risk, such as "Returns there take a week longer to pay back" |
+| What it means for the sponsor | Money, dates, customers or risk, such as "Returns in two stores take a week longer to pay back" |
 | What it means for the team | What they do with it, such as "Test the scanner update in one store first" |
 
 - Two lines above the table say: "Write what you can show, with a number if you have one. Put the most important fact first." and "Write a role, not a name. People forward readouts."
@@ -164,7 +164,7 @@ Bottom line: Online returns work in three of five stores.
 Decision needed by 20 May: Choose if we open in all five stores or in three.
 
 Problems
-- Returns there take a week longer to pay back. Two of five stores can't scan the new labels.
+- Returns in two stores take a week longer to pay back. Two of five stores can't scan the new labels.
 
 Going well
 - Fewer customers call about their money. Refunds in the other three stores take two days, down from nine.
@@ -304,7 +304,7 @@ Every change is saved within half a second. If saving fails, the tool says so in
 |---|---|---|
 | Copy for the sponsor | Open readout | The sponsor's version as plain text (R7) |
 | Copy for the team | Open readout | The team's version as plain text (R7) |
-| Copy as Markdown | Open readout | The whole readout, with both meanings: title as a level two heading (`##`), one line per part, such as "- **Bottom line:** Online returns work in three of five stores.", then one numbered line per fact, such as "1. **Two of five stores can't scan the new labels.** Kind: Problem. Who gets it: Both. For the sponsor: Returns there take a week longer to pay back. For the team: Test the scanner update in one store first." |
+| Copy as Markdown | Open readout | The whole readout, with both meanings: title as a level two heading (`##`), one line per part, such as "- **Bottom line:** Online returns work in three of five stores.", then one numbered line per fact, such as "1. **Two of five stores can't scan the new labels.** Kind: Problem. Who gets it: Both. For the sponsor: Returns in two stores take a week longer to pay back. For the team: Test the scanner update in one store first." |
 | Download CSV | All readouts | One row per fact. Columns: readout, fact, kind, who gets it, for the sponsor, for the team, as of, bottom line, needed from the sponsor, what exactly, by when, why there is no problem, why only one hears about a problem, missing, readout number |
 | Download backup | All readouts | The saved JSON, as a file |
 | Restore backup | All readouts | Reads a backup file. Asks before replacing existing work |

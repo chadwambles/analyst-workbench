@@ -15,7 +15,7 @@ Bottom line: Online returns work in three of five stores.
 Decision needed by 20 May: Choose if we open in all five stores or in three.
 
 Problems
-- Returns there take a week longer to pay back. Two of five stores can't scan the new labels.
+- Returns in two stores take a week longer to pay back. Two of five stores can't scan the new labels.
 
 Going well
 - Fewer customers call about their money. Refunds in the other three stores take two days, down from nine.`);

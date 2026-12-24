@@ -18,7 +18,7 @@ export const readoutOf = (parts = {}) => ({
   needWhat: 'Choose if we open in all five stores or in three',
   needBy: '20 May',
   facts: factsOf(
-    "Two of five stores can't scan the new labels | problem | both | Returns there take a week longer to pay back | Test the scanner update in one store first",
+    "Two of five stores can't scan the new labels | problem | both | Returns in two stores take a week longer to pay back | Test the scanner update in one store first",
     'Refunds in the other three stores take two days, down from nine | good | both | Fewer customers call about their money | Keep the new steps as they are',
   ),
   ...parts,
