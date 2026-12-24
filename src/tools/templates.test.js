@@ -138,6 +138,19 @@ test.each([
     ],
     'High,Low',
   ],
+  [
+    'process-map',
+    [
+      'map',
+      'step number',
+      'step',
+      'who does it',
+      'next',
+      'if no',
+      'why nothing can go wrong',
+    ],
+    'The next step,The end',
+  ],
 ])('%s has a template import can read', (tool, columns, kinds) => {
   const files = readTemplate(tool);
   const words = [
