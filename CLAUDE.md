@@ -58,8 +58,9 @@ src/
       (others)        Parts of this tool's screen and rules
 e2e/              One Playwright file per tool, and one for each shared part of the site
 specs/            One spec per tool. The spec is the source of truth. New ones start from _template.md
-scripts/          page-files.js writes a file for each page during the build
-public/           Icons and the picture for shared links
+scripts/          page-files.js writes a file for each page, the 404 page and the sitemap during the build.
+                  as-published.js makes the local preview answer like Vercel, for the browser tests
+public/           robots.txt, icons and the picture for shared links
 .claude/          Settings, the reviewer agent and the /add-tool skill
 ```
 

@@ -3,9 +3,7 @@ import { NOT_FOUND_TITLE, pageMeta } from '../src/app/meta.js';
 
 // What a site that previews links reads: the file as it is sent.
 async function readPage(request, path) {
-  // The local server only finds a page's own file with a slash at the end.
-  const address = path.replace(/\/?$/, '/');
-  const html = await (await request.get(address)).text();
+  const html = await (await request.get(path)).text();
   const find = (pattern) => html.match(pattern)?.[1].replaceAll('&quot;', '"');
   return {
     title: find(/<title>(.*?)<\/title>/),

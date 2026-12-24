@@ -1,9 +1,10 @@
 import { expect, test } from 'vitest';
-import { fillPage } from '../../scripts/page-files.js';
+import { readFileSync } from 'node:fs';
+import { fillNotFound, fillPage, sitemap } from '../../scripts/page-files.js';
 import { readGuide } from '../lib/guide.js';
 import { toolPath, tools } from '../tools/registry.js';
 import { resources } from '../tools/resources.js';
-import { findMeta, pageMeta } from './meta.js';
+import { ADDRESS, findMeta, pageMeta } from './meta.js';
 import { pages } from './pages.js';
 
 test('every public page has a title and description of its own', () => {
@@ -30,10 +31,37 @@ test.each(resources)("$toolId's guide has the same title", (resource) => {
   expect(title).toContain(readGuide(resource.guide)[0].text);
 });
 
+// Without an entry a page still shows, but Vercel sends it with status 404.
+test('every address in App.jsx is a page in the list', () => {
+  const routes = readFileSync('src/app/App.jsx', 'utf8')
+    .split('\n')
+    .filter((line) => !/(Layout|Design|Components)Page/.test(line))
+    .flatMap((line) => line.match(/(?<=path=")\/[^"]*/g) ?? []);
+  expect(routes.length).toBeGreaterThan(20);
+  expect(routes.filter((path) => !findMeta(path))).toEqual([]);
+});
+
 test('finds a page with or without a slash at the end', () => {
   expect(findMeta('/')).toBe(pageMeta[0]);
   expect(findMeta('/guides/').path).toBe('/guides');
   expect(findMeta('/tools/no-such-tool')).toBeUndefined();
+});
+
+test('the sitemap lists every public page, and robots.txt points to it', () => {
+  const listed = [...sitemap().matchAll(/<loc>(.*?)<\/loc>/g)];
+  expect(listed.map(([, address]) => address)).toEqual(
+    pageMeta.map(({ path }) => ADDRESS + path),
+  );
+  const robots = readFileSync('public/robots.txt', 'utf8');
+  expect(robots).toContain(`Sitemap: ${ADDRESS}/sitemap.xml`);
+  expect(robots).not.toContain('Disallow');
+});
+
+test('the page for an unknown address stays out of search engines', () => {
+  const html = fillNotFound('<head><!-- page details --></head>');
+  expect(html).toContain('<title>Page not found | Analyst Workbench</title>');
+  expect(html).toContain('name="robots" content="noindex"');
+  expect(html).not.toContain('canonical');
 });
 
 test('fills in a page, and refuses a file without the mark', () => {
