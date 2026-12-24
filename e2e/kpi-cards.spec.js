@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
+import { expectTabOrder, headerStops, readFocus } from './keyboard.js';
 
 // Every criterion in specs/kpi-cards.md. When you write one, change test.fixme to
 // test and put what it checks after the number.
@@ -1461,11 +1462,192 @@ test('AC-84, AC-85: the zip holds one folder with a skill agents accept', async 
   );
 });
 
-// Given only a keyboard, when I tab through the editor, then I can reach and use every field and every button.
-test.fixme('AC-87: to write', async () => {});
+const extraWidth = (page) =>
+  page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+const listStops = (page, title) =>
+  isPhone(page)
+    ? ['Back to your cards']
+    : ['New card', title, 'Import cards', 'Download backup', 'Restore backup'];
+const REST = Object.keys(SHARE).slice(3);
 
-// Given a screen 390px wide, when I open a card, then the page does not scroll sideways, and all of the finished card is in view without scrolling sideways.
-test.fixme('AC-88: to write', async () => {});
+test('AC-87: Tab reaches everything in the editor, in order, with a full ring', async ({
+  page,
+}) => {
+  const parts = {
+    'A number': ['What is counted or added up?', 'Unit'],
+    'A share, in %': ['Which part?', 'Out of what?'],
+    'An average': ['What is added up?', 'Divided by what?', 'Unit'],
+    'Another way': ['How is it worked out?', 'Unit'],
+  };
+  await rename(page, 'Mine');
+  for (const [kind, names] of Object.entries(parts)) {
+    await choice(page, KIND).selectOption(kind);
+    await page.getByRole('link', { name: 'Analyst Workbench' }).focus();
+    await expectTabOrder(
+      page,
+      [
+        ...headerStops(page),
+        ...listStops(page, 'MineSay how it is worked out'),
+        'Name of the measure',
+        'Copy as Markdown',
+        'Download CSV',
+        'Go to the calculation',
+        KIND,
+        ...names,
+        ...REST,
+        'Duplicate card',
+        'Delete card',
+        AGENT_ROW,
+      ],
+      ['Go to the calculation'],
+    );
+    // The next Tab leaves the page.
+    await page.keyboard.press('Tab');
+    expect(await readFocus(page)).toBeNull();
+  }
+});
+
+test('AC-87: a ready card is made, copied and deleted by keyboard alone', async ({
+  page,
+}) => {
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  const { keyboard } = page;
+  const go = async (name) => {
+    await page.getByRole('button', { name, exact: true }).focus();
+    await keyboard.press('Enter');
+  };
+  await titleField(page).focus();
+  await keyboard.press('Control+a');
+  await keyboard.type('Late parcels');
+  await choice(page, KIND).focus();
+  for (const [name, text] of Object.entries(SHARE)) {
+    // Letters choose from a list, as they type in a field.
+    await keyboard.type(text);
+    if (!CHOICES.includes(name))
+      await expect(field(page, name)).toHaveValue(text);
+    else expect(await chosen(page, name)).toBe(text);
+    await keyboard.press('Tab');
+  }
+  await expect(callout(page)).toHaveCount(0);
+  await expect(change(page)).toHaveText('Up 13 percentage points');
+  await go('Copy as Markdown');
+  await expect(status(page)).toContainText('Copied.');
+  await go('Delete card');
+  await expect(
+    page.getByRole('button', { name: 'Start your first card' }),
+  ).toBeVisible();
+  await page.waitForTimeout(200); // Nobody presses the next key sooner.
+  await keyboard.press('Tab');
+  await expect(undo(page)).toBeFocused();
+  await keyboard.press('Enter');
+  await expect(titleField(page)).toHaveValue('Late parcels');
+});
+
+test('the first screen says what the tool does, and Tab reaches all of it', async ({
+  page,
+}) => {
+  await press(page, 'Delete card');
+  await expectSaved(page, '"cards":[]');
+  await page.evaluate((key) => localStorage.setItem(key, '{'), SAVED);
+  await page.reload();
+  await expect(alert(page)).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Define a number everyone can trust' }),
+  ).toBeVisible();
+  await expect(
+    page.getByText(/^Say how it is worked out, where it stands/),
+  ).toBeVisible();
+  expect(await extraWidth(page)).toBeLessThanOrEqual(0);
+  await expect(list(page)).toHaveCount(0);
+  await page.getByRole('link', { name: 'Analyst Workbench' }).focus();
+  await expectTabOrder(page, [
+    ...headerStops(page),
+    'Download the saved file',
+    'Start again',
+    'Start your first card',
+    'Import cards',
+    'Restore backup',
+    AGENT_ROW,
+  ]);
+  await page.keyboard.press('Tab');
+  expect(await readFocus(page)).toBeNull();
+});
+
+test('AC-88: the page does not scroll sideways, and all of the finished card shows', async ({
+  page,
+}) => {
+  const word = 'x'.repeat(240);
+  await rename(page, word.slice(0, 80));
+  const expectToFit = async () => {
+    expect(await extraWidth(page)).toBeLessThanOrEqual(0);
+    const cutOff = await finished(page).evaluate((card) =>
+      [card, ...card.querySelectorAll('*')]
+        .filter(
+          (one) =>
+            one.scrollWidth > one.clientWidth + 1 &&
+            getComputedStyle(one).display !== 'inline',
+        )
+        .map((one) => one.outerHTML.slice(0, 80)),
+    );
+    expect(cutOff).toEqual([]);
+    const box = await finished(page).boundingBox();
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize().width);
+  };
+  await fillIn(page, {
+    ...AVERAGE,
+    'What is added up?': word,
+    'Divided by what?': word.slice(1),
+    Unit: word.slice(0, 40),
+    'What is left out': word,
+    Source: word.slice(0, 160),
+    Baseline: '-999999999.99',
+    'Baseline from': word.slice(0, 60),
+    Target: '-999999999.98',
+    'Reach it by': word.slice(0, 60),
+    Owner: word.slice(0, 60),
+    'What could get worse': word,
+  });
+  await expect(change(page)).toBeVisible();
+  await expectToFit();
+  await fillIn(page, { Baseline: '1,000,000,000,000,000,000', Unit: '' });
+  await expectToFit();
+});
+
+test("the browser's back button returns to the list, then leaves", async ({
+  page,
+}) => {
+  await rename(page, 'Mine');
+  await expectSaved(page, 'Mine');
+  await page.goto('/');
+  await page.goto(TOOL);
+  const item = items(page).filter({ hasText: 'Mine' });
+  await item.click();
+  await expect(titleField(page)).toBeVisible();
+  if (isPhone(page)) {
+    await page.goBack();
+    await expect(item).toBeFocused();
+    await expect(titleField(page)).toBeHidden();
+    // The button on the page goes the same way back, so nothing piles up.
+    await item.click();
+    await showList(page);
+  }
+  await page.goBack();
+  await expect(page).toHaveURL('/');
+});
+
+test('a refresh keeps the card open, and a new visit starts at the list', async ({
+  page,
+}) => {
+  await rename(page, 'Mine');
+  await expectSaved(page, 'Mine');
+  await page.reload();
+  await expect(titleField(page)).toBeVisible();
+  const visit = await page.context().newPage();
+  await visit.goto(TOOL);
+  await expect(list(visit)).toBeVisible();
+  if (isPhone(page)) await expect(titleField(visit)).toBeHidden();
+});
 
 // Given no cards, when I choose "See it with sample cards", then the tool opens with 14 sample cards, some "Ready" and some not. Every status and every kind is there, one target is the same as its baseline, and every owner is a role or a team.
 test.fixme('AC-89: to write', async () => {});

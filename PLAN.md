@@ -196,7 +196,7 @@ Spec: `specs/kpi-cards.md`. Approved, with its open questions answered.
 | 10.8 ✅ | Exports: Markdown, CSV, backup and restore | AC-55 to AC-61 pass. The CSV opens in Excel |
 | 10.9 ✅ | Import | AC-62 to AC-78 pass. A CSV saved by Excel comes back with nothing lost |
 | 10.10 | Agent instructions and skill | AC-79 to AC-86 pass. A card from a real agent imports with no edits |
-| 10.11 | Empty state, phone flow, keyboard, and a look at 1280 and 390px | AC-87 to AC-88 pass. The screen matches `DESIGN.md` |
+| 10.11 ✅ | Empty state, phone flow, keyboard, and a look at 1280 and 390px | AC-87 to AC-88 pass. The screen matches `DESIGN.md` |
 | 10.12 | The guide and the blank template | The template opens in Excel, and a filled-in copy imports |
 | 10.13 | Show it to visitors, with a page of sample cards | AC-89 to AC-91 pass. The done checklist passes on the live site |
 
