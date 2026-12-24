@@ -1,4 +1,4 @@
-import { expect } from '@playwright/test';
+import { expect } from './test.js';
 
 // What Tab reaches and how it looks, for every tool's tests.
 

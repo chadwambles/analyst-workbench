@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './test.js';
 import { ADDRESS, NOT_FOUND_TITLE, pageMeta } from '../src/app/meta.js';
 
 const notFound = (page) =>

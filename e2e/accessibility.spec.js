@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { expect, test } from './test.js';
 import { pageMeta } from '../src/app/meta.js';
 import { tools } from '../src/tools/registry.js';
 
@@ -75,6 +75,7 @@ for (const { id, name } of tools.filter(({ available }) => available)) {
   test(`${name}: every sample, and the message after a delete`, async ({
     page,
   }) => {
+    test.slow(); // About twelve scans.
     await page.goto(`/tools/${id}/sample`);
     const all = main(page)
       .getByRole('list', { includeHidden: true })

@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './test.js';
 
 const toolList = (page) => page.getByRole('navigation', { name: 'Tools' });
 const menuButton = (page) => page.getByRole('button', { name: 'Tools' });

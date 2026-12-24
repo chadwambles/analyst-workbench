@@ -3,6 +3,20 @@ import { defineConfig } from '@playwright/test';
 // A port of its own, so tests never run against another local site.
 const url = 'http://localhost:5199';
 
+const WIDTHS = {
+  desktop: { width: 1280, height: 800 },
+  tablet: { width: 900, height: 800 },
+  phone: { width: 390, height: 844 },
+};
+// Chromium keeps the short names, such as "phone". The others are
+// "phone-firefox" and "phone-webkit".
+const projects = ['chromium', 'firefox', 'webkit'].flatMap((browserName) =>
+  Object.entries(WIDTHS).map(([width, viewport]) => ({
+    name: browserName === 'chromium' ? width : `${width}-${browserName}`,
+    use: { browserName, viewport },
+  })),
+);
+
 export default defineConfig({
   testDir: 'e2e',
   fullyParallel: true,
@@ -10,14 +24,9 @@ export default defineConfig({
   reporter: 'list',
   use: {
     baseURL: url,
-    browserName: 'chromium',
     trace: 'retain-on-failure',
   },
-  projects: [
-    { name: 'desktop', use: { viewport: { width: 1280, height: 800 } } },
-    { name: 'tablet', use: { viewport: { width: 900, height: 800 } } },
-    { name: 'phone', use: { viewport: { width: 390, height: 844 } } },
-  ],
+  projects,
   webServer: {
     // The site as it is published, with the test pages. React behaves
     // differently in development, which can hide a fault.

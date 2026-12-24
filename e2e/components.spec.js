@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './test.js';
 
 const ACCENT = 'rgb(28, 107, 72)';
 const HIGHLIGHT = 'rgb(246, 214, 107)';

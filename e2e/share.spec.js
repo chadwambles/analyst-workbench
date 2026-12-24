@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './test.js';
 import { NOT_FOUND_TITLE, pageMeta } from '../src/app/meta.js';
 
 // What a site that previews links reads: the file as it is sent.

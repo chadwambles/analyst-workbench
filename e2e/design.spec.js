@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { expect, test } from '@playwright/test';
+import { expect, test } from './test.js';
 
 // Reads the token tables, so this fails if tokens.css and DESIGN.md disagree.
 function tokensFromDesignRules() {

@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import { expect, test } from '@playwright/test';
+import { expect, test } from './test.js';
 
 const TOOL = '/tools/user-story-writer';
 const GUIDE = 'Why every story needs a check that refuses';
