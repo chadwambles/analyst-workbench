@@ -162,7 +162,7 @@ Spec: `specs/stakeholder-map.md`. Approved, with its open questions answered.
 
 ## Milestone 9: process map
 
-Spec: `specs/process-map.md`. Draft, waiting for approval.
+Spec: `specs/process-map.md`. Approved, with its open questions answered.
 
 | # | Step | Done when |
 |---|---|---|
@@ -191,7 +191,7 @@ Each new tool is its own milestone, in the order in `PRODUCT.md`. Write its spec
 | 4 | Data profile queries | Approved. See milestone 6 |
 | 5 | Prioritization scorer | Approved. See milestone 7 |
 | 6 | Stakeholder map | Approved. See milestone 8 |
-| 7 | Process map | Draft. See milestone 9 |
+| 7 | Process map | Approved. See milestone 9 |
 | 8 | KPI cards | To write |
 | 9 | Readout builder | To write |
 

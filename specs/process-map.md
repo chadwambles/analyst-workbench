@@ -1,7 +1,7 @@
 # Spec: Process map
 
 Tool id: `process-map`
-Status: draft
+Status: approved 2026-12-23
 
 ## Purpose
 
@@ -398,15 +398,15 @@ Three columns as in `DESIGN.md`: tool list, "Your maps" with a New map button, a
 | Looking at handoffs first | Common advice about these diagrams, such as from [Umbrex](https://umbrex.com/resources/frameworks/process-improvement-frameworks/swimlane-process-map/), a consulting firm. No study behind it was checked |
 | Not Ready until something can go another way | This tool's own point of view. No source for it was found |
 
-## Open questions for the product owner
+## Decisions by the product owner
 
-| Question | Suggested answer |
+| Question | Decision |
 |---|---|
-| Can a question have only yes and no as answers? | Yes. It keeps the steps to one plain table that also works in Excel. The cost: "approved, rejected or sent back" takes two questions, and an arrow can't say "Over 500 dollars". The step asks that instead |
-| How does the tool know that a step is a question? | It ends with a question mark. There is no extra column to fill in, and no way to mark a question and forget to ask it |
-| Does the diagram run down the page or across? | Down. It fits a document page and a phone, and a long process gets longer instead of wider. Many people are used to lanes that run across, so this one is a matter of taste |
-| Is a question a diamond? | No, a box with pointed ends. A diamond has little room for words, so it gets very large or the text very small |
-| Does a map without any question stop short of Ready? | Yes, until the visitor says why nothing can go wrong. It is the same idea as "Ask who has no say" in the stakeholder map |
-| What happens to arrows that go to a deleted step? | They are emptied, and the tool asks where they go now. Joining them up by itself would be a guess that nobody sees |
-| Which picture format? | PNG only. It opens everywhere and looks the same everywhere. SVG stays sharp at any size, but would show other fonts on devices without this site's fonts |
-| How many steps at most? | 60. A longer process is easier to read as two maps |
+| Can a question have only yes and no as answers? | Yes. It keeps the steps to one plain table that also works in Excel. The cost: "approved, rejected or sent back" takes two questions, and an arrow can't say "Over 500 dollars". The step asks that instead. Decided 2026-12-23 |
+| How does the tool know that a step is a question? | It ends with a question mark. There is no extra column to fill in, and no way to mark a question and forget to ask it. Decided 2026-12-23 |
+| Does the diagram run down the page or across? | Down. It fits a document page and a phone, and a long process gets longer instead of wider. Many people are used to lanes that run across, so this one is a matter of taste. Decided 2026-12-23 |
+| Is a question a diamond? | No, a box with pointed ends. A diamond has little room for words, so it gets very large or the text very small. Decided 2026-12-23 |
+| Does a map without any question stop short of Ready? | Yes, until the visitor says why nothing can go wrong. It is the same idea as "Ask who has no say" in the stakeholder map. Decided 2026-12-23 |
+| What happens to arrows that go to a deleted step? | They are emptied, and the tool asks where they go now. Joining them up by itself would be a guess that nobody sees. Decided 2026-12-23 |
+| Which picture format? | PNG only. It opens everywhere and looks the same everywhere. SVG stays sharp at any size, but would show other fonts on devices without this site's fonts. Decided 2026-12-23 |
+| How many steps at most? | 60. A longer process is easier to read as two maps. Decided 2026-12-23 |
