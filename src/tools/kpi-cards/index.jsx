@@ -1,4 +1,5 @@
 import { Fragment, useCallback, useRef, useState } from 'react';
+import AgentInstructions from '../../components/AgentInstructions.jsx';
 import Button from '../../components/Button.jsx';
 import Callout from '../../components/Callout.jsx';
 import CountBar from '../../components/CountBar.jsx';
@@ -52,6 +53,7 @@ import {
   UNTITLED,
   updateCard,
 } from './logic.js';
+import skill from './SKILL.md?raw';
 
 const TOOL_ID = 'kpi-cards';
 const TOOL_NAME = 'KPI cards';
@@ -312,6 +314,15 @@ export default function KpiCards() {
     </Button>
   );
 
+  const instructions = (
+    <AgentInstructions
+      skill={skill}
+      task="define a measure"
+      item="a KPI card"
+      onCopied={() => setDone({ id: newId(), message: 'Copied.' })}
+    />
+  );
+
   // The back button on a phone closes the editor, and this with it.
   const importPanel = importing && editorOpen && (
     <ImportPanel
@@ -335,6 +346,7 @@ export default function KpiCards() {
             importPanel || (
               <EmptyState
                 heading="Define a number everyone can trust"
+                more={instructions}
                 text="Say how it is worked out, where it stands and where it should go. The tool asks what is left out and what could get worse."
               >
                 <Button onClick={handleNew}>Start your first card</Button>
@@ -463,6 +475,7 @@ export default function KpiCards() {
                     Delete card
                   </Button>
                 </div>
+                {instructions}
               </div>
             </Panel>
           )

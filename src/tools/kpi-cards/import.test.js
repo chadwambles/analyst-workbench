@@ -1,24 +1,149 @@
+import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
-import { readRows, REQUIRED } from './import.js';
-import { CSV_COLUMNS } from './logic.js';
+import { toCsv } from '../../lib/export.js';
+import { csvRows, toMarkdown } from './exports.js';
+import { cardsFromCsv, cardsFromText, readRows, REQUIRED } from './import.js';
+import {
+  createCard,
+  CSV_COLUMNS,
+  LIMITS,
+  STATUS,
+  TITLE_LIMIT,
+} from './logic.js';
+import { orders, readyCard } from './testCards.js';
+import { CHOICES } from './values.js';
 
 const HEADER = CSV_COLUMNS.map(({ label }) => label).join(',');
+const plain = (card) => ({ ...card, id: '', updatedAt: '' });
+const values = ({ found }) => found.map(({ value }) => value);
 
-test('reads a file with the columns from "Download CSV"', () => {
-  const { rows } = readRows(`${HEADER}\nsome text\n`);
-  expect(rows).toHaveLength(1);
+const AWKWARD = [
+  readyCard(),
+  orders({ baseline: '-250.5', target: '-0.25', better: 'higher' }),
+  readyCard({ kind: 'average', unit: 'minutes per call' }),
+  readyCard({ kind: 'other', unit: 'x', outOf: '' }),
+  createCard('', ''),
+  // The same words twice.
+  createCard('', ''),
+  orders({
+    title: '=1+1',
+    what: '+1, "quoted" and\ttabs',
+    leftOut: "'=typed",
+    source: '1.10',
+    baselineFrom: 'Mar 2027',
+    owner: 'Owner: **the** shop.',
+    watch: '- #1  two spaces \\ back|slash <b>',
+    baseline: 'lots',
+    target: '1,000',
+  }),
+  readyCard({ owner: 'true', baselineFrom: "'March 2027", target: '101' }),
+  orders({ baseline: '007', target: '1.50', unit: '%' }),
+  orders({ baseline: '9%', target: '1/2' }),
+  orders({ baseline: '123456789.25', target: "'5" }),
+];
+
+test('a CSV from this tool comes back with nothing lost', () => {
+  const text = toCsv(CSV_COLUMNS, csvRows({ cards: AWKWARD }));
+  const read = cardsFromCsv(text);
+  expect(read.unused).toEqual([]);
+  expect(values(read)).toEqual(AWKWARD.map(plain));
+});
+
+test('copied Markdown comes back, apart from hidden parts', () => {
+  const shown = AWKWARD.map((card) => ({
+    ...card,
+    outOf: card.kind === 'share' || card.kind === 'average' ? card.outOf : '',
+  }));
+  const read = cardsFromText(shown.map(toMarkdown).join('\n'));
+  // A tab is a space in Markdown.
+  expect(values(read)).toEqual(
+    shown.map(plain).map((card) => ({
+      ...card,
+      what: card.what.replace('\t', ' '),
+    })),
+  );
+});
+
+test('labels in other forms are read too', () => {
+  const read = cardsFromText(
+    '## A\n* Owner: Baker\nSOURCE: Till\n- **Kind**: Share\n- **Unit:**\n- Change: Up 5',
+  );
+  expect(values(read)[0]).toMatchObject({
+    title: 'A',
+    owner: 'Baker',
+    source: 'Till',
+    kind: 'share',
+    unit: '',
+  });
+});
+
+test('what cannot be read is said, and never put in a field', () => {
+  const problems = (text) => cardsFromText(text).found.map((f) => f.problem);
+  expect(
+    problems('## A\n- Owner: Baker\nand the shop\n## B\n- Colour: red'),
+  ).toEqual([
+    'This is not part of a card: "and the shop"',
+    'This is not part of a card: "Colour: red"',
+  ]);
+  expect(problems('## A\n- Better: more')).toEqual([
+    '"more" is not a way to be better. It can be "Higher" or "Lower".',
+  ]);
+  expect(problems('## A\n- Change: Up 5\n- Change: Up 6')).toEqual([
+    '"Change" is there more than once.',
+  ]);
+  expect(problems(`## A\n- Owner: ${'x'.repeat(61)}`)).toEqual([
+    '"Owner" is 61 characters. The most is 60.',
+  ]);
 });
 
 test('says why a file cannot be used', () => {
   expect(REQUIRED).toContain('measure');
-  expect(
-    readRows(
-      'kind,what is measured,out of,unit,left out,source,one number for each,better,baseline,baseline from,target,reach it by,owner,what could get worse,change,missing\nx\n',
-    ).problem,
-  ).toContain('"measure"');
+  expect(readRows(HEADER.replace('measure,', '')).problem).toContain(
+    '"measure"',
+  );
   expect(readRows(HEADER).problem).toContain('no cards');
+  expect(cardsFromText('hello').problem).toContain('No cards were found');
 });
 
-test.todo('a CSV from this tool comes back with nothing lost');
-test.todo('copied Markdown comes back');
-test.todo('the example in SKILL.md is ready, with no errors');
+test('a row without a name is a card without a name', () => {
+  const read = cardsFromCsv('measure,owner\n,Baker\n,\n');
+  expect(read.found).toHaveLength(1);
+  expect(read.found[0]).toMatchObject({
+    title: 'Untitled measure',
+    status: 'Name the measure',
+    ready: false,
+  });
+});
+
+const skill = readFileSync(
+  new URL('./SKILL.md', import.meta.url),
+  'utf8',
+).replaceAll('\r\n', '\n');
+
+test('AC-81: the example in SKILL.md is ready, with no errors', () => {
+  const { found } = cardsFromText(skill);
+  expect(found).toMatchObject([
+    { title: 'Waiting time on the library phone', status: 'Ready' },
+  ]);
+  // It is written the way "Copy as Markdown" writes it.
+  expect(skill).toContain(toMarkdown(found[0].value));
+});
+
+test('what SKILL.md says about words, limits and the change is what the tool does', () => {
+  for (const choices of Object.values(CHOICES)) {
+    for (const { words } of Object.values(choices)) {
+      expect(skill).toContain(`"${words}"`);
+    }
+  }
+  for (const status of Object.values(STATUS)) {
+    expect(skill).toMatch(new RegExp(`^   - ${status}( \\(|$)`, 'm'));
+  }
+  const last = (card) => toMarkdown(card).trim().split('\n').at(-1);
+  expect(skill).toContain(`\`${last(readyCard())}\``);
+  const same = { unit: 'days', baseline: '4', target: '4' };
+  expect(skill).toContain(`\`${last(orders(same))}\``);
+  expect(TITLE_LIMIT).toBe(80);
+  expect(LIMITS).toMatchObject({ what: 240, outOf: 240, leftOut: 240 });
+  expect(LIMITS).toMatchObject({ watch: 240, source: 160, unit: 40 });
+  expect(LIMITS).toMatchObject({ baselineFrom: 60, targetBy: 60, owner: 60 });
+});
