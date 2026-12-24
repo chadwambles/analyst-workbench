@@ -215,6 +215,12 @@ test('AC-13: a number that cannot be used stays, and says why', async ({
   ]) {
     await expectNumber(page, text, problem);
     await expect(field(page, 'Baseline')).toHaveValue(text);
+    // Someone who can't see it hears it, and that the field is wrong.
+    await expect(page.getByRole('alert')).toHaveText(problem);
+    await expect(field(page, 'Baseline')).toHaveAttribute(
+      'aria-invalid',
+      'true',
+    );
   }
 });
 
@@ -224,6 +230,9 @@ test('AC-14, AC-15: a share goes from 0 to 100, and one % is taken off', async (
   await choice(page, KIND).selectOption('A share, in %');
   await expectNumber(page, '101', 'A share goes from 0 to 100.');
   await expectNumber(page, '-1', 'A share goes from 0 to 100.');
+  await expectNumber(page, '101%', 'A share goes from 0 to 100.');
+  await expect(field(page, 'Baseline')).toHaveValue('101%');
+  await expectNumber(page, '82%%', '"82%%" is not a number.');
   await expectNumber(page, '100');
   await expectNumber(page, '82%');
   await expect(field(page, 'Baseline')).toHaveValue('82');
@@ -235,65 +244,253 @@ test('AC-16: 0, a loss, and the largest numbers are fine', async ({ page }) => {
     await expectNumber(page, text);
 });
 
-// Given a new card, then the status is "Name the measure" and the callout goes to the title.
-test.fixme('AC-17: to write', async () => {});
+const same = (parts, names) =>
+  Object.fromEntries(
+    Object.entries(parts).filter(([name]) => !names.includes(name)),
+  );
+const AVERAGE = {
+  [KIND]: 'An average',
+  Unit: 'minutes',
+  'What is added up?': 'Minutes on the phone',
+  'Divided by what?': 'calls answered',
+  ...same(SHARE, [KIND, 'Which part?', 'Out of what?']),
+};
 
-// Given a named card without a kind, or a share without "Out of what?", then the status is "Say how it is worked out" and the callout goes to the first field that is missing.
-test.fixme('AC-18: to write', async () => {});
+const callout = (page) => page.getByRole('region', { name: 'What is missing' });
+const counts = (page) =>
+  page.getByRole('list', { name: 'Counts' }).getByRole('listitem');
 
-// Given a number, an average or another way without a unit, then the status is "Say how it is worked out". Given a share, then no unit is asked for.
-test.fixme('AC-19: to write', async () => {});
+async function expectStatus(page, words) {
+  if (words === 'Ready') await expect(callout(page)).toHaveCount(0);
+  // On a phone the list is there, but hidden.
+  const all = page.getByRole('list', {
+    name: 'Your cards',
+    includeHidden: true,
+  });
+  await expect(all.locator('[aria-current="true"]')).toContainText(words);
+}
 
-// Given a share whose two parts differ only in letter case or spaces, then the status is "Say how it is worked out" and the callout says the answer is always 100%. Given an average with two equal parts, then it says the answer is always 1.
-test.fixme('AC-20: to write', async () => {});
+// Reads the callout, presses its button and says where the cursor went.
+async function follow(page, message, action, target) {
+  await expect(callout(page)).toContainText(message);
+  await callout(page).getByRole('button', { name: action }).click();
+  await expect(target).toBeFocused();
+}
 
-// Given nothing about what is left out, then the status is "Say what is left out". Given "Nothing", then it moves on.
-test.fixme('AC-21: to write', async () => {});
+async function start(page, parts, title = 'On-time delivery') {
+  await rename(page, title);
+  await fillIn(page, parts);
+}
 
-// Given no source, or no choice for how often, then the status is "Say where it comes from".
-test.fixme('AC-22: to write', async () => {});
+test('AC-17: a card without a name asks what to measure', async ({ page }) => {
+  await expectStatus(page, 'Name the measure');
+  await follow(
+    page,
+    'What do you want to measure?',
+    'Name it',
+    titleField(page),
+  );
+  // The first title is there to be typed over.
+  await page.keyboard.type('Waiting time');
+  await expect(titleField(page)).toHaveValue('Waiting time');
+});
 
-// Given a target of "1,000" and no baseline, then the status is "Fix a number" and the callout goes to the target.
-test.fixme('AC-23: to write', async () => {});
+test('AC-18: the callout asks for each part of the calculation', async ({
+  page,
+}) => {
+  await rename(page, 'On-time delivery');
+  await expectStatus(page, 'Say how it is worked out');
+  const go = 'Go to the calculation';
+  await follow(page, 'What kind of measure is it?', go, choice(page, KIND));
+  await choice(page, KIND).selectOption('A share, in %');
+  await follow(page, 'Which part is it?', go, field(page, 'Which part?'));
+  await page.keyboard.type('Orders on time');
+  await follow(page, 'Out of what?', go, field(page, 'Out of what?'));
+  await page.keyboard.type('all orders');
+  await expectStatus(page, 'Say what is left out');
+});
 
-// Given a target and no baseline, then the status is "Measure the baseline" and not "Ready".
-test.fixme('AC-24: to write', async () => {});
+test('AC-19: every kind but a share needs a unit', async ({ page }) => {
+  await start(page, { ...AVERAGE, Unit: '' });
+  for (const kind of ['An average', 'A number', 'Another way']) {
+    await choice(page, KIND).selectOption(kind);
+    await expectStatus(page, 'Say how it is worked out');
+    await follow(
+      page,
+      'What unit is it in?',
+      'Go to the calculation',
+      field(page, 'Unit'),
+    );
+  }
+  await choice(page, KIND).selectOption('A share, in %');
+  await expectStatus(page, 'Ready');
+});
 
-// Given a baseline of 0, then it is not missing.
-test.fixme('AC-25: to write', async () => {});
+test('AC-20: two equal parts say what the answer always is', async ({
+  page,
+}) => {
+  await start(page, {
+    ...SHARE,
+    'Out of what?': 'ORDERS delivered on the  promised day',
+  });
+  await expectStatus(page, 'Say how it is worked out');
+  await follow(
+    page,
+    'the answer is always 100%',
+    'Go to the calculation',
+    field(page, 'Out of what?'),
+  );
+  await choice(page, KIND).selectOption('An average');
+  await field(page, 'Unit').fill('orders');
+  await expect(callout(page)).toContainText('the answer is always 1.');
+});
 
-// Given a baseline without when it is from, then the status is "Measure the baseline" and the callout asks when.
-test.fixme('AC-26: to write', async () => {});
+test('AC-21, AC-22: what is left out, the source and how often', async ({
+  page,
+}) => {
+  await start(page, {
+    ...same(SHARE, [EVERY]),
+    'What is left out': '',
+    Source: '',
+  });
+  await expectStatus(page, 'Say what is left out');
+  await follow(
+    page,
+    "What doesn't count?",
+    'Go to what is left out',
+    field(page, 'What is left out'),
+  );
+  await page.keyboard.type('Nothing');
+  await expectStatus(page, 'Say where it comes from');
+  const go = 'Go to the source';
+  await follow(page, 'Which system or report', go, field(page, 'Source'));
+  await page.keyboard.type('A survey');
+  await expectStatus(page, 'Say where it comes from');
+  await follow(page, 'Is there one number', go, choice(page, EVERY));
+  await choice(page, EVERY).selectOption('Week');
+  await expectStatus(page, 'Ready');
+});
 
-// Given no target, no date for it, or no choice for which way is better, then the status is "Set the target".
-test.fixme('AC-27: to write', async () => {});
+test('AC-23, AC-24, AC-26: a number to fix comes before an empty baseline', async ({
+  page,
+}) => {
+  await start(page, {
+    ...SHARE,
+    Baseline: '',
+    'Baseline from': '',
+    Target: '1,000',
+  });
+  await expectStatus(page, 'Fix a number');
+  await follow(
+    page,
+    'Target: type numbers without commas, such as 1000 or 1.5.',
+    'Go to the number',
+    field(page, 'Target'),
+  );
+  await field(page, 'Target').fill('95');
+  await expectStatus(page, 'Measure the baseline');
+  const go = 'Go to the baseline';
+  await follow(page, 'Where does it stand today?', go, field(page, 'Baseline'));
+  await page.keyboard.type('82');
+  await expectStatus(page, 'Measure the baseline');
+  await follow(
+    page,
+    'When is the baseline from?',
+    go,
+    field(page, 'Baseline from'),
+  );
+  await page.keyboard.type('May');
+  await expectStatus(page, 'Ready');
+});
 
-// Given higher is better, a baseline of 82 and a target of 75, then the status is "Check the target" and the callout names both numbers. When I choose Lower, then the status moves on.
-test.fixme('AC-28: to write', async () => {});
+test('AC-25: a baseline of 0 is not missing', async ({ page }) => {
+  await start(page, { ...SHARE, Baseline: '0' });
+  await expectStatus(page, 'Ready');
+});
 
-// Given a target equal to the baseline, then the target is not a gap.
-test.fixme('AC-29: to write', async () => {});
+test('AC-27: a target needs a direction, a number and a date', async ({
+  page,
+}) => {
+  await start(page, {
+    ...same(SHARE, [BETTER]),
+    Target: '',
+    'Reach it by': '',
+  });
+  const go = 'Go to the target';
+  await expectStatus(page, 'Set the target');
+  await follow(page, 'Is higher or lower better?', go, choice(page, BETTER));
+  await choice(page, BETTER).selectOption('Higher');
+  await follow(page, 'Which number', go, field(page, 'Target'));
+  await page.keyboard.type('95');
+  await follow(page, 'By when?', go, field(page, 'Reach it by'));
+  await expectStatus(page, 'Set the target');
+  await page.keyboard.type('June');
+  await expectStatus(page, 'Ready');
+});
 
-// Given no owner, then the status is "Say who owns it".
-test.fixme('AC-30: to write', async () => {});
+test('AC-28, AC-29: a target on the wrong side is pointed out, an equal one is not', async ({
+  page,
+}) => {
+  await start(page, { ...SHARE, Target: '75' });
+  await expectStatus(page, 'Check the target');
+  await follow(
+    page,
+    'Higher is better, but the target of 75% is below the baseline of 82%. Which one is wrong?',
+    'Go to the target',
+    field(page, 'Target'),
+  );
+  await choice(page, BETTER).selectOption('Lower');
+  await expectStatus(page, 'Ready');
+  await field(page, 'Target').fill('82');
+  await expectStatus(page, 'Ready');
+  await expect(counts(page)).toHaveText(['14 of 14 parts filled in', '0 gaps']);
+});
 
-// Given nothing about what could get worse, then the status is "Ask what could get worse".
-test.fixme('AC-31: to write', async () => {});
+test('AC-30, AC-31, AC-32, AC-33: the owner, what could get worse, then Ready', async ({
+  page,
+}) => {
+  await start(page, { ...SHARE, Owner: '   ', 'What could get worse': '' });
+  await expectStatus(page, 'Say who owns it');
+  await follow(
+    page,
+    'Which role answers for this number?',
+    'Go to the owner',
+    field(page, 'Owner'),
+  );
+  await field(page, 'Owner').fill('Shop manager');
+  await expectStatus(page, 'Ask what could get worse');
+  await follow(
+    page,
+    'If people only chase this number, what could get worse?',
+    'Go to what could get worse',
+    field(page, 'What could get worse'),
+  );
+  await page.keyboard.type('Quality');
+  await expectStatus(page, 'Ready');
+});
 
-// Given a card with nothing missing, then the status is "Ready" and no callout is shown.
-test.fixme('AC-32: to write', async () => {});
+test('AC-34: a hidden unit counts again when the kind asks for it', async ({
+  page,
+}) => {
+  await start(page, AVERAGE);
+  await choice(page, KIND).selectOption('A share, in %');
+  await expectStatus(page, 'Ready');
+  await choice(page, KIND).selectOption('An average');
+  await expectStatus(page, 'Ready');
+  await field(page, 'Unit').fill('');
+  await expectStatus(page, 'Say how it is worked out');
+  await expect(counts(page)).toHaveText(['14 of 15 parts filled in', '1 gap']);
+});
 
-// Given an owner that is only spaces, then it counts as empty.
-test.fixme('AC-33: to write', async () => {});
-
-// Given a Ready share with a unit from before still hidden, then it is Ready. When I change the kind to "An average" and empty the unit, then the unit is a gap.
-test.fixme('AC-34: to write', async () => {});
-
-// Given a new card, then the count says 0 of 12. When I choose "An average", then it says 1 of 15.
-test.fixme('AC-35: to write', async () => {});
-
-// Given a card with two gaps, when I fill in one of them, then the count of gaps goes down by one.
-test.fixme('AC-36: to write', async () => {});
+test('AC-35, AC-36: the counts follow what is filled in', async ({ page }) => {
+  await expect(counts(page)).toHaveText(['0 of 12 parts filled in', '12 gaps']);
+  await choice(page, KIND).selectOption('An average');
+  await expect(counts(page)).toHaveText(['1 of 15 parts filled in', '14 gaps']);
+  await start(page, { ...AVERAGE, Owner: '', Source: '' });
+  await expect(counts(page)).toHaveText(['13 of 15 parts filled in', '2 gaps']);
+  await field(page, 'Owner').fill('Team lead');
+  await expect(counts(page)).toHaveText(['14 of 15 parts filled in', '1 gap']);
+});
 
 // Given a complete card, then the finished card shows the title, both numbers with their dates, the calculation in one sentence, what is left out, the source, the owner and what could get worse.
 test.fixme('AC-37: to write', async () => {});

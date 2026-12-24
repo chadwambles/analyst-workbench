@@ -53,7 +53,9 @@ test('R4: a share goes from 0 to 100, and one % is fine', () => {
   for (const text of ['101', '-1', '100.01', '101%'])
     expect(problem('share', text), text).toBe('A share goes from 0 to 100.');
   for (const text of ['%', '82%%', '82 percent'])
-    expect(problem('share', text), text).toMatch(/is not a number\.$/);
+    expect(problem('share', text), text).toBe(`"${text}" is not a number.`);
+  // Without a kind, it can still become a share.
+  expect(value('', '82%')).toBe(8200);
 });
 
 test('R5: numbers are shown without zeros that say nothing', () => {

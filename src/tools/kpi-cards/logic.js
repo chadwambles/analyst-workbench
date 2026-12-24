@@ -210,22 +210,22 @@ export function changeWords(card) {
 const withoutPeriod = (text) => text.trim().replace(/(?<!\.)\.$/, '');
 const asSentence = (text) => (/[.!?]$/.test(text) ? text : `${text}.`);
 
-// R5. How it is worked out, in one sentence, or null when nothing is given.
-// missing is what stands in for a part that is empty.
-export function calculationWords(card, missing) {
+const NOT_GIVEN = 'Not given yet';
+const INSIDE = `(${NOT_GIVEN.toLowerCase()})`;
+
+// R5. How it is worked out, in one sentence. It says so when a part is empty.
+export function calculationWords(card) {
   const { kind, what, outOf, every } = card;
-  if (!kind && !every) return null;
-  const partWords = (text) => withoutPeriod(text) || missing;
-  const sentences = [];
-  if (kind) {
-    const { join } = KINDS[kind];
-    const words = join
-      ? `${partWords(what)}, ${join} ${partWords(outOf)}`
-      : partWords(what);
-    sentences.push(asSentence(words));
-  }
-  if (every) sentences.push(`One number for each ${every}.`);
-  return sentences.join(' ');
+  const parts = [what, outOf].map(withoutPeriod);
+  const join = KINDS[kind]?.join;
+  const isEmpty = !kind || !(parts[0] || (join && parts[1]));
+  const words = join
+    ? `${parts[0] || INSIDE}, ${join} ${parts[1] || INSIDE}`
+    : parts[0];
+  return [
+    asSentence(isEmpty ? NOT_GIVEN : words),
+    `One number for each${every ? ` ${every}` : `: ${NOT_GIVEN.toLowerCase()}`}.`,
+  ].join(' ');
 }
 
 const ASK_FIRST_PART = {

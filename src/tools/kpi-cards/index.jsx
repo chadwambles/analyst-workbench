@@ -1,5 +1,7 @@
-import { Fragment, useState } from 'react';
+import { Fragment, useRef, useState } from 'react';
 import Button from '../../components/Button.jsx';
+import Callout from '../../components/Callout.jsx';
+import CountBar from '../../components/CountBar.jsx';
 import EmptyState from '../../components/EmptyState.jsx';
 import ItemList from '../../components/ItemList.jsx';
 import Panel from '../../components/Panel.jsx';
@@ -14,10 +16,12 @@ import {
   addCard,
   cardStatus,
   changePart,
+  countLabels,
   createCard,
   EMPTY,
   isSameWork,
   isSavedWork,
+  nextStep,
   renameCard,
   selectCard,
   settleNumber,
@@ -42,6 +46,7 @@ export default function KpiCards() {
   const { editorOpen, openEditor, closeEditor } = useEditorScreen();
   // The card just made, so its title is ready to change.
   const [createdId, setCreatedId] = useState(null);
+  const editorRef = useRef(null);
   const card =
     data.cards.find(({ id }) => id === data.selectedId) ?? data.cards[0];
 
@@ -67,6 +72,15 @@ export default function KpiCards() {
     work.update((current) => updateCard(current, card.id, change, now()));
   }
 
+  function handleNextStep({ part }) {
+    const field = editorRef.current.querySelector(
+      part === 'title' ? 'input' : `[data-field-id="${card.id}-${part}"]`,
+    );
+    field.focus();
+    // The first title is there to be typed over.
+    if (part === 'title') field.select();
+  }
+
   if (!card) {
     return (
       <>
@@ -84,6 +98,8 @@ export default function KpiCards() {
       </>
     );
   }
+
+  const next = nextStep(card);
 
   return (
     <>
@@ -112,8 +128,8 @@ export default function KpiCards() {
           />
         }
         editor={
-          <Panel>
-            <div className={styles.editor}>
+          <Panel footer={<CountBar counts={countLabels(card)} />}>
+            <div ref={editorRef} className={styles.editor}>
               <Fragment key={card.id}>
                 <div className={styles.top}>
                   <div className={styles.title}>
@@ -129,6 +145,14 @@ export default function KpiCards() {
                     />
                   </div>
                 </div>
+                {next && (
+                  <Callout
+                    label="What is missing"
+                    message={next.message}
+                    action={next.action}
+                    onAction={() => handleNextStep(next)}
+                  />
+                )}
                 <CardFields
                   card={card}
                   onChange={(part, value) =>

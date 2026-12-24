@@ -7,6 +7,7 @@ import styles from './GrowingField.module.css';
 // lineBreak: what a pasted line break turns into.
 // exact: for a name from another system. The phone's keyboard leaves it alone.
 // describedBy: the id of a hint for the field.
+// invalid: whether something is wrong with the text.
 // onLeave: for a field that changes only when the visitor leaves it or presses
 // Enter. Use it instead of onChange.
 export default function GrowingField({
@@ -21,6 +22,7 @@ export default function GrowingField({
   lineBreak = ' ',
   autoFocus,
   exact,
+  invalid,
   className,
 }) {
   const valueOnFocus = useRef(value);
@@ -59,6 +61,7 @@ export default function GrowingField({
         data-field-id={fieldId}
         aria-label={label}
         aria-describedby={describedBy}
+        aria-invalid={invalid ? true : undefined}
         placeholder={prompt}
         maxLength={limit}
         rows={1}

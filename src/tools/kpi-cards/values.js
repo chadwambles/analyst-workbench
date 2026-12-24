@@ -84,15 +84,21 @@ export const isSameText = (a, b) => plain(a) === plain(b);
 const MOST = 1_000_000_000;
 const LARGER = 'Try a larger unit, such as million dollars.';
 
-// R4. A % after a share is only how someone wrote it.
+const stripPercent = (text) => text.trim().replace(/\s*%$/, '');
+
+// R4. A % after a share is only how someone wrote it. Text that can't be used
+// stays as it was typed.
 export const withoutPercent = (kind, text) =>
-  kind === 'share' ? text.trim().replace(/\s*%$/, '') : text;
+  kind === 'share' && readNumber(kind, text)?.hundredths !== undefined
+    ? stripPercent(text)
+    : text;
 
 // R4. A typed baseline or target as { hundredths }, a whole number so that
 // nothing is rounded, or { problem } in words. null when it is empty.
 export function readNumber(kind, text) {
-  const typed = withoutPercent(kind, text).trim();
-  if (!typed) return isFilled(text) ? { problem: notNumber(text) } : null;
+  if (!isFilled(text)) return null;
+  // Without a kind, it can still become a share.
+  const typed = kind === 'share' || !kind ? stripPercent(text) : text.trim();
   if (/^[+-]?[\d.\s]*,[\d.,\s]*$/.test(typed) && /\d/.test(typed)) {
     return { problem: 'Type numbers without commas, such as 1000 or 1.5.' };
   }
@@ -105,7 +111,7 @@ export function readNumber(kind, text) {
       problem:
         hasUnit && kind !== 'share'
           ? 'Type the number only. The unit has a field of its own.'
-          : notNumber(typed),
+          : notNumber(text),
     };
   }
   const [, minus, whole, decimals = ''] = match;

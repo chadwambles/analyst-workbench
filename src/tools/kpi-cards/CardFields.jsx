@@ -63,13 +63,14 @@ export default function CardFields({ card, onChange, onSettle }) {
   return (
     <div className={styles.fields} data-fields>
       <Group heading="How it is worked out">
-        <div className={styles.pair}>
-          {choice('kind', 'Kind of measure')}
-          {shown.includes('unit') &&
-            text('unit', 'Unit', 'such as orders or minutes')}
-        </div>
+        <div className={styles.pair}>{choice('kind', 'Kind of measure')}</div>
         {shown.includes('what') && text('what', kind.what, kind.prompt)}
         {shown.includes('outOf') && text('outOf', kind.outOf, kind.outOfPrompt)}
+        {shown.includes('unit') && (
+          <div className={styles.pair}>
+            {text('unit', 'Unit', 'such as orders or minutes')}
+          </div>
+        )}
         {text(
           'leftOut',
           'What is left out',

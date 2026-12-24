@@ -100,6 +100,15 @@ test('R1: the first status that fits wins', () => {
   expect(cardStatus(card)).toBe('Ready');
 });
 
+test('R1: a number to fix and a wrong target keep their place in the order', () => {
+  expect(statusOf({ source: '', baseline: 'lots' })).toBe(
+    'Say where it comes from',
+  );
+  expect(statusOf({ target: '75', owner: '', watch: '' })).toBe(
+    'Check the target',
+  );
+});
+
 test('R1: a target that is the same is fine, and 0 is a number', () => {
   expect(statusOf({ target: '82' })).toBe('Ready');
   expect(statusOf({ target: '82', better: 'lower' })).toBe('Ready');
@@ -131,14 +140,12 @@ test('R3: text stops at its limit', () => {
   expect(card.source).toHaveLength(160);
 });
 
-test('R4: leaving the field takes a % off a share only', () => {
-  expect(
-    settleNumber(readyCard({ baseline: '82 %' }), 'baseline').baseline,
-  ).toBe('82');
-  expect(settleNumber(orders({ target: '9%' }), 'target').target).toBe('9%');
-  expect(settleNumber(orders({ target: 'lots ' }), 'target').target).toBe(
-    'lots ',
-  );
+test('R4: leaving the field only takes a % off a share that can be used', () => {
+  const settled = (card) => settleNumber(card, 'target').target;
+  expect(settled(readyCard({ target: '82 %' }))).toBe('82');
+  for (const target of ['101%', '82%%', '%', 'lots%', 'lots '])
+    expect(settled(readyCard({ target })), target).toBe(target);
+  expect(settled(orders({ target: '9%' }))).toBe('9%');
 });
 
 test('R5: the change of a share is in percentage points', () => {
@@ -173,20 +180,31 @@ test('R5: no change until it can be said', () => {
 });
 
 test('R5: the calculation in one sentence', () => {
-  const words = (parts) => calculationWords(readyCard(parts), '(missing)');
+  const words = (parts) => calculationWords(readyCard(parts));
   expect(words()).toBe(
     'Orders delivered on the promised day, out of all orders delivered. One number for each month.',
   );
-  expect(
-    words({ kind: 'average', what: 'Minutes.', outOf: 'calls. ', every: '' }),
-  ).toBe('Minutes, divided by calls.');
-  expect(words({ kind: 'number', what: 'Orders', every: 'day' })).toBe(
-    'Orders. One number for each day.',
+  expect(words({ kind: 'average', what: 'Minutes.', outOf: 'calls. ' })).toBe(
+    'Minutes, divided by calls. One number for each month.',
   );
-  expect(words({ outOf: '', every: '' })).toBe(
-    'Orders delivered on the promised day, out of (missing).',
+  expect(words({ kind: 'number', what: 'Which orders?', every: 'day' })).toBe(
+    'Which orders? One number for each day.',
   );
-  expect(words({ kind: '', every: '' })).toBeNull();
+});
+
+test('R5: the calculation says which part is not given yet', () => {
+  const words = (parts) => calculationWords(readyCard(parts));
+  const rest = ' One number for each month.';
+  expect(words({ outOf: '' })).toBe(
+    `Orders delivered on the promised day, out of (not given yet).${rest}`,
+  );
+  expect(words({ kind: '' })).toBe(`Not given yet.${rest}`);
+  expect(words({ what: '', outOf: ' ' })).toBe(`Not given yet.${rest}`);
+  // The second part is hidden, so it does not count.
+  expect(words({ kind: 'number', what: '' })).toBe(`Not given yet.${rest}`);
+  expect(calculationWords(orders({ every: '' }))).toBe(
+    'Orders sent back. One number for each: not given yet.',
+  );
 });
 
 test('R6: the callout asks for the first thing missing', () => {
@@ -210,12 +228,31 @@ test('R6: the callout asks for the first thing missing', () => {
   );
 });
 
-test('R6: every status but Ready has a question and a button', () => {
-  for (const kind of ['number', 'share', 'average', 'other'])
-    for (const part of ['what', 'outOf', 'unit', 'baselineFrom', 'targetBy']) {
-      const step = nextStep(readyCard({ kind, unit: 'x', [part]: '' }));
-      if (step) expect(step.message, `${kind} ${part}`).toMatch(/[?.]$/);
-    }
+test('R6: every status but Ready has a message, a button and a field', () => {
+  const cases = {
+    noName: { title: UNTITLED },
+    noCalculation: { kind: '' },
+    noLeftOut: { leftOut: '' },
+    noSource: { source: '' },
+    badNumber: { baseline: 'lots' },
+    noBaseline: { baseline: '' },
+    noTarget: { target: '' },
+    wrongTarget: { target: '75' },
+    noOwner: { owner: '' },
+    noWatch: { watch: '' },
+  };
+  expect([...Object.keys(cases), 'ready']).toEqual(Object.keys(STATUS));
+  for (const [problem, parts] of Object.entries(cases)) {
+    expect(statusOf(parts)).toBe(STATUS[problem]);
+    const { message, action, part } = nextStep(readyCard(parts));
+    expect(message, problem).toMatch(/[?.]$/);
+    expect(action, problem).toMatch(/^(Go to|Name it)/);
+    expect(part, problem).toBeTruthy();
+  }
+  for (const kind of ['number', 'share', 'average', 'other']) {
+    const { message } = nextStep(readyCard({ kind, what: '' }));
+    expect(message, kind).toMatch(/[?.]$/);
+  }
 });
 
 test('R7: counts', () => {

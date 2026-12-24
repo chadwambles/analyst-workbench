@@ -1,4 +1,5 @@
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
+import { useAfterPress } from '../lib/useAfterPress.js';
 import styles from './FormField.module.css';
 import GrowingField from './GrowingField.jsx';
 
@@ -10,16 +11,22 @@ import GrowingField from './GrowingField.jsx';
 export function TextField({ label, hint, problem, onSettle, ...field }) {
   const hintId = useId();
   const problemId = useId();
+  const boxRef = useRef(null);
+  // The problem moves the page below it, and a button there would be missed.
+  const afterPress = useAfterPress(boxRef);
   // The text that the visitor last left here.
   const [settled, setSettled] = useState(field.value);
   const shownProblem = settled === field.value ? problem : null;
   return (
     <div
       className={styles.field}
-      onBlur={() => {
-        setSettled(field.value);
-        onSettle?.();
-      }}
+      ref={boxRef}
+      onBlur={() =>
+        afterPress(() => {
+          setSettled(field.value);
+          onSettle?.();
+        })
+      }
     >
       <label className={styles.field}>
         <span className={styles.label}>{label}</span>
@@ -30,12 +37,13 @@ export function TextField({ label, hint, problem, onSettle, ...field }) {
               .filter(Boolean)
               .join(' ') || undefined
           }
+          invalid={Boolean(shownProblem)}
           className={styles.text}
           {...field}
         />
       </label>
       {shownProblem && (
-        <p id={problemId} className={styles.problem}>
+        <p id={problemId} role="alert" className={styles.problem}>
           {shownProblem}
         </p>
       )}
