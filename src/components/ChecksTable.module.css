@@ -21,6 +21,10 @@
   table-layout: fixed;
 }
 
+.table.snug {
+  min-width: 770px;
+}
+
 .table.wide {
   min-width: 960px;
 }
@@ -57,7 +61,7 @@
 }
 
 .table .long {
-  width: 188px;
+  width: 144px;
 }
 
 /* For short text, such as a reference. */

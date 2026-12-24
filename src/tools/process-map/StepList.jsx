@@ -36,6 +36,7 @@ function columnsFor(steps) {
     {
       part: 'who',
       label: 'Who does it',
+      narrow: true,
       prompt: 'which role or team?',
       limit: LIMITS.who,
     },
@@ -180,7 +181,7 @@ export default function StepList({
       </p>
       <p className={styles.hint}>Write a role, not a name.</p>
       <ChecksTable
-        wide
+        wide="less"
         name="Steps"
         item="step"
         checks={steps.map((step, index) => ({

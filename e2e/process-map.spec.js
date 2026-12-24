@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
+import { expectTabOrder, GREEN, headerStops, readFocus } from './keyboard.js';
 
 // Every criterion in specs/process-map.md. When you write one, change test.fixme to
 // test and put what it checks after the number.
@@ -1872,11 +1873,219 @@ test('AC-103, AC-104: the zip holds one folder with a skill agents accept', asyn
   );
 });
 
-// Given only a keyboard, when I tab through the editor, then I can reach and use every field and every button, move a step, and scroll the diagram.
-test.fixme('AC-106: to write', async () => {});
+const extraWidth = (page) =>
+  page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+const listStops = (page, title) =>
+  isPhone(page)
+    ? ['Back to your maps']
+    : ['New map', title, 'Import maps', 'Download backup', 'Restore backup'];
 
-// Given a screen 390px wide, when I open a map, then the page does not scroll sideways, and the steps and the diagram scroll inside their own boxes.
-test.fixme('AC-107: to write', async () => {});
+test('AC-106: Tab reaches everything in the editor, in order, with a full ring', async ({
+  page,
+}) => {
+  await rename(page, 'Mine');
+  await start(page, ORDER, PACK);
+  await cell(page, 'Step', 2).fill('Pack'); // So that there is no Undo.
+  await press(page, 'Add several at once');
+  const next = 'Go to the reason';
+  await page.getByRole('link', { name: 'Analyst Workbench' }).focus();
+  await expectTabOrder(
+    page,
+    [
+      ...headerStops(page),
+      ...listStops(page, 'MineAsk what can go wrong'),
+      'Map title',
+      'Copy as Markdown',
+      'Download CSV',
+      'Why nothing can go wrong',
+      ...[1, 2].flatMap((row) => [
+        ...['Place', 'Step', 'Who does it', YES, 'If no'].map(
+          (part) => `${part}, step ${row}`,
+        ),
+        `Delete step ${row}`,
+      ]),
+      'Add a step',
+      'Add several at once',
+      'Paste steps, one on each line',
+      'Add these steps',
+      'Cancel',
+      next,
+      'Download picture',
+      'Diagram, scrolls',
+      'Duplicate map',
+      'Delete map',
+      AGENT_ROW,
+      'Read the guide',
+    ],
+    [next],
+  );
+  // The next Tab leaves the page.
+  await page.keyboard.press('Tab');
+  expect(await readFocus(page)).toBeNull();
+});
+
+test('AC-106: a ready map is made, moved, scrolled and copied by keyboard alone', async ({
+  page,
+}) => {
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  const { keyboard } = page;
+  const go = async (name) => {
+    await page.getByRole('button', { name, exact: true }).last().focus();
+    await keyboard.press('Enter');
+  };
+  await go('Add several at once');
+  await keyboard.type('Send it\tWarehouse\nPaid?');
+  await keyboard.press('Tab');
+  await keyboard.press('Enter');
+  await cell(page, 'Step', 2).focus();
+  for (const text of ['Sales', 'The n', 'The e']) {
+    await keyboard.press('Tab');
+    await keyboard.type(text);
+  }
+  await pick(page, 'Place', 2).focus();
+  await keyboard.type('1');
+  await keyboard.press('Enter');
+  await expect(cell(page, 'Step', 1)).toHaveValue('Paid?');
+  await expect(pick(page, 'Place', 1)).toBeFocused();
+  await expect(callout(page)).toHaveCount(0);
+  expect(await arrows(page)).toEqual([
+    'Start > 1. Paid?',
+    '1. Paid? > 2. Send it, Yes',
+    '1. Paid? > End, No',
+    '2. Send it > End',
+  ]);
+  if (isPhone(page)) {
+    const box = page.getByRole('group', { name: 'Diagram, scrolls' });
+    await box.focus();
+    await keyboard.press('ArrowRight');
+    await expect
+      .poll(() => box.evaluate((element) => element.scrollLeft))
+      .toBeGreaterThan(0);
+  }
+  await go('Copy as Markdown');
+  await expect(status(page)).toContainText('Copied.');
+  await go('Delete map');
+  await expect(
+    page.getByRole('button', { name: 'Start your first map' }),
+  ).toBeVisible();
+  await page.waitForTimeout(200); // Nobody presses the next key sooner.
+  await keyboard.press('Control+z');
+  await expect(cell(page, 'Step', 1)).toHaveValue('Paid?');
+});
+
+test('the first screen says what the tool does, and Tab reaches all of it', async ({
+  page,
+}) => {
+  await press(page, 'Delete map');
+  await expectSaved(page, '"maps":[]');
+  await page.evaluate((key) => localStorage.setItem(key, '{'), SAVED);
+  await page.reload();
+  await expect(alert(page)).toBeVisible();
+  await expect(
+    page.getByRole('heading', {
+      name: 'Show how the work really gets done',
+    }),
+  ).toBeVisible();
+  await expect(
+    page.getByText(/^List the steps and who does them/),
+  ).toBeVisible();
+  expect(await extraWidth(page)).toBeLessThanOrEqual(0);
+  await expect(list(page)).toHaveCount(0);
+  await page.getByRole('link', { name: 'Analyst Workbench' }).focus();
+  await expectTabOrder(page, [
+    ...headerStops(page),
+    'Download the saved file',
+    'Start again',
+    'Start your first map',
+    'Import maps',
+    'Restore backup',
+    AGENT_ROW,
+  ]);
+  await page.keyboard.press('Tab');
+  expect(await readFocus(page)).toBeNull();
+});
+
+test('the agent instructions are used by keyboard', async ({ page }) => {
+  await page.getByText(AGENT_ROW).focus();
+  await page.keyboard.press('Enter');
+  for (const name of [
+    'Copy instructions',
+    'Download skill',
+    'How to add a skill',
+    'Agent instructions',
+  ]) {
+    await page.keyboard.press('Tab');
+    expect(await readFocus(page)).toMatchObject({ name, ring: GREEN });
+  }
+});
+
+test('AC-107: the page does not scroll sideways, and the steps and the diagram have their own scroll', async ({
+  page,
+}) => {
+  const word = 'x'.repeat(119);
+  await rename(page, 'x'.repeat(80));
+  await start(
+    page,
+    [word, 'y'.repeat(60), '2'],
+    [`${word}y`, 'z'.repeat(60)],
+    ['Send it', 'Sales'],
+  );
+  await reason(page).fill(word + word);
+  await openAgent(page);
+  expect(await extraWidth(page)).toBeLessThanOrEqual(0);
+  const scrolls = (element) =>
+    element.evaluate((box) => {
+      box.scrollLeft = 1000;
+      return {
+        hides: box.scrollWidth > box.clientWidth,
+        scrolled: box.scrollLeft > 0,
+        inside: box.getBoundingClientRect().right <= window.innerWidth,
+      };
+    });
+  const all = { hides: true, scrolled: true, inside: true };
+  expect(
+    await scrolls(page.getByRole('group', { name: 'Diagram, scrolls' })),
+  ).toEqual(all);
+  // On a wide screen every column of the steps may fit.
+  const inTable = await scrolls(table(page).locator('..'));
+  expect(inTable.inside).toBe(true);
+  if (isPhone(page)) expect(inTable).toEqual(all);
+});
+
+test("the browser's back button returns to the list, then leaves", async ({
+  page,
+}) => {
+  await rename(page, 'Mine');
+  await expectSaved(page, 'Mine');
+  await page.goto('/');
+  await page.goto(TOOL);
+  const item = items(page).filter({ hasText: 'Mine' });
+  await item.click();
+  await expect(titleField(page)).toBeVisible();
+  if (isPhone(page)) {
+    await page.goBack();
+    await expect(item).toBeFocused();
+    await expect(titleField(page)).toBeHidden();
+    // The button on the page goes the same way back, so nothing piles up.
+    await item.click();
+    await showList(page);
+  }
+  await page.goBack();
+  await expect(page).toHaveURL('/');
+});
+
+test('a refresh keeps the map open, and a new visit starts at the list', async ({
+  page,
+}) => {
+  await rename(page, 'Mine');
+  await expectSaved(page, 'Mine');
+  await page.reload();
+  await expect(titleField(page)).toBeVisible();
+  const visit = await page.context().newPage();
+  await visit.goto(TOOL);
+  await expect(list(visit)).toBeVisible();
+  if (isPhone(page)) await expect(titleField(visit)).toBeHidden();
+});
 
 // Given no maps, when I choose "See it with sample maps", then the tool opens with 12 sample maps, some "Ready" and some not. Every status is there, everyone who does a step is a role or a team, and each diagram is drawn without an arrow behind a box.
 test.fixme('AC-108: to write', async () => {});
