@@ -51,6 +51,15 @@
   width: 136px;
 }
 
+/* For a dropdown of numbers, and for one of whole sentences. */
+.table .number {
+  width: 72px;
+}
+
+.table .long {
+  width: 188px;
+}
+
 /* For short text, such as a reference. */
 .table .narrow {
   width: 112px;
@@ -102,6 +111,7 @@
 
 .choice .select {
   width: 100%;
+  overflow: hidden;
   padding-left: var(--space-2);
   border-radius: var(--radius-chip);
 }

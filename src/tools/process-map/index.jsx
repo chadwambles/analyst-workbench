@@ -1,28 +1,39 @@
-import { Fragment, useState } from 'react';
+import { Fragment, useCallback, useRef, useState } from 'react';
 import Button from '../../components/Button.jsx';
 import EmptyState from '../../components/EmptyState.jsx';
 import ItemList from '../../components/ItemList.jsx';
 import Panel from '../../components/Panel.jsx';
 import TitleField from '../../components/TitleField.jsx';
+import Toast from '../../components/Toast.jsx';
 import Workspace from '../../components/Workspace.jsx';
 import { newId } from '../../lib/ids.js';
 import { useEditorScreen } from '../../lib/useEditorScreen.js';
 import { useSavedWork } from '../../lib/useSavedWork.js';
+import { NEXT } from './flow.js';
 import styles from './index.module.css';
 import {
   addMap,
+  addStep,
+  arrowsTo,
   createMap,
+  deleteSteps,
   EMPTY,
+  isFull,
   isSameWork,
   isSavedWork,
   renameMap,
   selectMap,
   STATUS,
   mapStatus,
+  moveStep,
+  restoreStep,
   TITLE_LIMIT,
   UNTITLED,
   updateMap,
+  updateStep,
 } from './logic.js';
+import { addSeveral } from './paste.js';
+import StepList from './StepList.jsx';
 
 const TOOL_ID = 'process-map';
 const TOOL_NAME = 'Process map';
@@ -39,12 +50,31 @@ export default function ProcessMap() {
   const { editorOpen, openEditor, closeEditor } = useEditorScreen();
   // The map just made, so its title is ready to change.
   const [createdId, setCreatedId] = useState(null);
+  // The step just added, so its name is ready to type in.
+  const [newStepId, setNewStepId] = useState(null);
+
+  // The last delete or paste, while it can be undone: { id, message, mapId, held,
+  // addedIds }. held is a deleted step, as { step, index, arrows }.
+  const [undoable, setUndoable] = useState(null);
+  const toastRef = useRef(null);
+  const closeToast = useCallback(
+    (id) => setUndoable((toast) => (toast?.id === id ? null : toast)),
+    [],
+  );
+  // What is in the boxes for adding several steps, by map. A box without text
+  // here is closed.
+  const [pasted, setPasted] = useState({});
 
   const map =
     data.maps.find(({ id }) => id === data.selectedId) ?? data.maps[0];
 
+  // A full map has no room for a step to come back to.
+  const changed = data.maps.find(({ id }) => id === undoable?.mapId);
+  const canUndo = changed && !(undoable.held && isFull(changed));
+
   function clearFocusTargets() {
     setCreatedId(null);
+    setNewStepId(null);
   }
 
   function handleNew() {
@@ -63,7 +93,103 @@ export default function ProcessMap() {
 
   function editMap(change) {
     work.update((current) => updateMap(current, map.id, change, now()));
+    // Taking a paste back would now lose what was just typed or chosen.
+    const { addedIds } = undoable ?? {};
+    if (!addedIds) return;
+    const chosen = (item) =>
+      JSON.stringify([
+        item.steps.filter(({ id }) => addedIds.includes(id)),
+        arrowsTo(item, addedIds),
+      ]);
+    if (chosen(change(map)) !== chosen(map)) setUndoable(null);
   }
+
+  function handleAddStep() {
+    const id = newId();
+    editMap((item) => addStep(item, id));
+    setNewStepId(id);
+  }
+
+  function handleChangeStep(id, part, value) {
+    // An arrow that is chosen again is not one to bring back.
+    setUndoable((toast) =>
+      toast?.held
+        ? {
+            ...toast,
+            held: {
+              ...toast.held,
+              arrows: toast.held.arrows.filter(
+                (arrow) => arrow.id !== id || arrow.part !== part,
+              ),
+            },
+          }
+        : toast,
+    );
+    editMap((item) => updateStep(item, id, part, value));
+    // Now it goes to a pasted step, without its id.
+    const below = map.steps[map.steps.findIndex((one) => one.id === id) + 1];
+    if (value === NEXT && undoable?.addedIds?.includes(below?.id)) {
+      setUndoable(null);
+    }
+  }
+
+  function handleMoveStep(id, place) {
+    editMap((item) => moveStep(item, id, place));
+    if (undoable?.addedIds?.includes(id)) setUndoable(null);
+  }
+
+  // Returns a problem in words, or null.
+  function handleAddSeveral(text) {
+    const { problem, map: after, ids, message } = addSeveral(map, text, newId);
+    if (problem) return problem;
+    editMap(() => after);
+    setUndoable({ id: newId(), message, mapId: map.id, addedIds: ids });
+    return null;
+  }
+
+  function handleDeleteStep(id) {
+    const index = map.steps.findIndex((step) => step.id === id);
+    editMap((item) => deleteSteps(item, [id]));
+    setUndoable({
+      id: newId(),
+      message: 'Deleted.',
+      mapId: map.id,
+      held: { step: map.steps[index], index, arrows: arrowsTo(map, [id]) },
+    });
+  }
+
+  function handleUndo() {
+    const { mapId, held, addedIds } = undoable;
+    const undo = (item) =>
+      held ? restoreStep(item, held) : deleteSteps(item, addedIds);
+    work.update((current) =>
+      selectMap(updateMap(current, mapId, undo, now()), mapId),
+    );
+    clearFocusTargets();
+    // Focus goes to the step that came back.
+    setNewStepId(held?.step.id ?? null);
+    setUndoable(null);
+    openEditor();
+  }
+
+  const toast = (
+    <Toast
+      ref={toastRef}
+      toasts={
+        canUndo
+          ? [
+              {
+                id: undoable.id,
+                message: undoable.message,
+                action: 'Undo',
+                onAction: handleUndo,
+              },
+            ]
+          : []
+      }
+      onClose={closeToast}
+    />
+  );
 
   if (!map) {
     return (
@@ -82,46 +208,64 @@ export default function ProcessMap() {
   }
 
   return (
-    <Workspace
-      title={TOOL_NAME}
-      itemsLabel="Your maps"
-      backLabel="Back to your maps"
-      editorOpen={editorOpen}
-      onBack={closeEditor}
-      items={
-        <ItemList
-          heading="Your maps"
-          newLabel="New map"
-          items={data.maps.map((item) => {
-            const status = mapStatus(item);
-            return {
-              id: item.id,
-              title: item.title,
-              status,
-              ready: status === STATUS.ready,
-            };
-          })}
-          selectedId={map.id}
-          onSelect={handleSelect}
-          onNew={handleNew}
-        />
-      }
-      editor={
-        <Panel>
-          <div className={styles.editor}>
-            <Fragment key={map.id}>
-              <TitleField
-                label="Map title"
-                autoFocus={map.id === createdId}
-                limit={TITLE_LIMIT}
-                title={map.title}
-                renamed={map.title !== UNTITLED}
-                onRename={(title) => editMap((item) => renameMap(item, title))}
-              />
-            </Fragment>
-          </div>
-        </Panel>
-      }
-    />
+    <>
+      <Workspace
+        title={TOOL_NAME}
+        itemsLabel="Your maps"
+        backLabel="Back to your maps"
+        editorOpen={editorOpen}
+        onBack={closeEditor}
+        items={
+          <ItemList
+            heading="Your maps"
+            newLabel="New map"
+            items={data.maps.map((item) => {
+              const status = mapStatus(item);
+              return {
+                id: item.id,
+                title: item.title,
+                status,
+                ready: status === STATUS.ready,
+              };
+            })}
+            selectedId={map.id}
+            onSelect={handleSelect}
+            onNew={handleNew}
+          />
+        }
+        editor={
+          <Panel>
+            <div className={styles.editor}>
+              <Fragment key={map.id}>
+                <TitleField
+                  label="Map title"
+                  autoFocus={map.id === createdId}
+                  limit={TITLE_LIMIT}
+                  title={map.title}
+                  renamed={map.title !== UNTITLED}
+                  onRename={(title) =>
+                    editMap((item) => renameMap(item, title))
+                  }
+                />
+                <StepList
+                  map={map}
+                  newId={newStepId}
+                  pasted={pasted[map.id]}
+                  onPaste={(text) =>
+                    setPasted((all) => ({ ...all, [map.id]: text }))
+                  }
+                  onAdd={handleAddStep}
+                  onAddSeveral={handleAddSeveral}
+                  onChange={handleChangeStep}
+                  onMove={handleMoveStep}
+                  onDelete={handleDeleteStep}
+                />
+              </Fragment>
+            </div>
+          </Panel>
+        }
+      />
+      {toast}
+    </>
   );
 }

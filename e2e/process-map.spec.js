@@ -73,50 +73,243 @@ test('AC-4: clearing the title brings the first one back', async ({ page }) => {
   await expect(titleField(page)).toHaveValue('Untitled map');
 });
 
-// Given an open map, when I choose "Add a step", then an empty row is added at the end, the cursor is in its name, and what comes next is "The next step".
-test.fixme('AC-5: to write', async () => {});
+const table = (page) => page.getByRole('table', { name: 'Steps' });
+const cell = (page, label, row) => field(page, `${label}, step ${row}`);
+const pick = (page, label, row) =>
+  page.getByRole('combobox', { name: `${label}, step ${row}`, exact: true });
+const undo = (page) => page.getByRole('button', { name: 'Undo', exact: true });
+const status = (page) => page.getByRole('status');
+const alert = (page) => page.getByRole('alert');
+const YES = 'Next, or if yes';
 
-// Given a step, when I end its name with a question mark, then its "If no" says "Choose". When I take the question mark away, then it says "Not a question".
-test.fixme('AC-6: to write', async () => {});
+// Every step, as the text of its fields without the place.
+const steps = (page) =>
+  table(page)
+    .locator('tbody tr')
+    .evaluateAll((rows) =>
+      rows.map((row) =>
+        [...row.querySelectorAll('textarea, select')]
+          .map((one) =>
+            one.tagName === 'SELECT' ? one.selectedOptions[0].text : one.value,
+          )
+          .slice(1),
+      ),
+    );
+const names = async (page) => (await steps(page)).map(([name]) => name);
 
-// Given a question with an "If no", when I take its question mark away, then what I chose for "If no" is still there.
-test.fixme('AC-7: to write', async () => {});
+const addButton = (page) =>
+  page
+    .getByRole('region', { name: 'Steps' })
+    .getByRole('button', { name: 'Add a step', exact: true });
 
-// Given four steps, when I set the place of the fourth to 2, then it is second, the others keep their order, and the cursor is still in its place.
-test.fixme('AC-8: to write', async () => {});
+async function paste(page, text) {
+  await press(page, 'Add several at once');
+  const box = field(page, 'Paste steps, one on each line');
+  await expect(box).toBeFocused();
+  await box.fill(text);
+  await press(page, 'Add these steps');
+  return box;
+}
 
-// Given a step that goes to "4. Pack the order", when I move that step to place 2, then the arrow still goes to it, now as "2. Pack the order".
-test.fixme('AC-9: to write', async () => {});
+const lines = (...rows) => rows.map((cells) => cells.join('\t')).join('\n');
+const crowd = (count) =>
+  Array.from({ length: count }, (_, i) => `Do ${i}`).join('\n');
 
-// Given a step that goes to "The next step", when I move another step to the place below it, then it goes to that one.
-test.fixme('AC-10: to write', async () => {});
+async function start(page, ...rows) {
+  await paste(page, lines(...rows));
+  await expect(table(page).locator('tbody tr')).toHaveCount(rows.length);
+}
 
-// Given a step, when I open its "Next, or if yes", then the step itself is not offered.
-test.fixme('AC-11: to write', async () => {});
+const NEXT = 'The next step';
+const NOT = 'Not a question';
 
-// Given rows copied from a spreadsheet with Step, Who does it, Next and If no, when I paste them into "Add several at once", then each step has all four.
-test.fixme('AC-12: to write', async () => {});
+test('AC-5: a new step goes at the end, ready for its name', async ({
+  page,
+}) => {
+  await paste(page, 'Take the order');
+  await addButton(page).click();
+  await expect(cell(page, 'Step', 2)).toBeFocused();
+  expect(await steps(page)).toEqual([
+    ['Take the order', '', NEXT, NOT],
+    ['', '', NEXT, NOT],
+  ]);
+  await expect(page.getByText('Write a role, not a name.')).toBeVisible();
+});
 
-// Given a map with three steps, when I paste two lines and the first one goes to 2, then it goes to the fifth step of the map.
-test.fixme('AC-13: to write', async () => {});
+test('AC-6, AC-7: a question mark makes a question, and what I chose stays', async ({
+  page,
+}) => {
+  await start(page, ['Paid'], ['Pack it']);
+  const chosen = pick(page, 'If no', 1).locator('option:checked');
+  await expect(chosen).toHaveText(NOT);
+  await cell(page, 'Step', 1).press('End');
+  await cell(page, 'Step', 1).pressSequentially('?');
+  await expect(chosen).toHaveText('Choose');
+  await pick(page, 'If no', 1).selectOption('The end');
+  await cell(page, 'Step', 1).press('Backspace');
+  await expect(cell(page, 'Step', 1)).toHaveValue('Paid');
+  await expect(chosen).toHaveText('The end');
+  // It can be emptied again.
+  await pick(page, 'If no', 1).selectOption(NOT);
+  await expect(chosen).toHaveText(NOT);
+});
 
-// Given a paste with a blank line between two steps, when the first goes to 2, then it goes to the second step pasted.
-test.fixme('AC-14: to write', async () => {});
+test('AC-8: a step moves to its new place, and keeps the focus', async ({
+  page,
+}) => {
+  await start(page, ['A'], ['B'], ['C'], ['D']);
+  await pick(page, 'Place', 4).focus();
+  await pick(page, 'Place', 4).selectOption('2');
+  await expect(pick(page, 'Place', 2)).toBeFocused();
+  expect(await names(page)).toEqual(['A', 'D', 'B', 'C']);
+  await expect(pick(page, 'Place', 2)).toHaveValue('2');
+  // Down again, so that other rows are the ones that move.
+  await pick(page, 'Place', 2).selectOption('4');
+  await expect(pick(page, 'Place', 4)).toBeFocused();
+  expect(await names(page)).toEqual(['A', 'B', 'C', 'D']);
+});
 
-// Given a paste where line 2 goes to a line that is not there, when I add it, then nothing is added, the message names line 2, and the paste is still in the box.
-test.fixme('AC-15: to write', async () => {});
+test('a typed place of two digits is one number', async ({ page }) => {
+  await paste(page, crowd(14));
+  await pick(page, 'Place', 5).focus();
+  await page.keyboard.type('12', { delay: 80 });
+  await expect(pick(page, 'Place', 12)).toBeFocused();
+  expect((await names(page))[11]).toBe('Do 4');
+  // Leaving the field does not wait, and the focus goes where it was sent.
+  await pick(page, 'Place', 12).focus();
+  await page.keyboard.type('3');
+  await page.keyboard.press('Tab');
+  await expect(cell(page, 'Step', 3)).toBeFocused();
+  expect((await names(page))[2]).toBe('Do 4');
+});
 
-// Given a map with 60 steps, when I paste one more, then it is refused with the reason.
-test.fixme('AC-16: to write', async () => {});
+test('AC-9: an arrow stays with its step when that step moves', async ({
+  page,
+}) => {
+  await start(page, ['A', '', '4'], ['B'], ['C'], ['Pack the order']);
+  const chosen = pick(page, YES, 1).locator('option:checked');
+  await expect(chosen).toHaveText('4. Pack the order');
+  await pick(page, 'Place', 4).selectOption('2');
+  await expect(chosen).toHaveText('2. Pack the order');
+});
 
-// Given a map with 60 steps, then "Add a step" is not available and a line says why.
-test.fixme('AC-17: to write', async () => {});
+test('AC-10: "The next step" follows the list', async ({ page }) => {
+  await start(page, ['A'], ['B'], ['C']);
+  await pick(page, 'Place', 3).selectOption('2');
+  await expect(pick(page, YES, 1).locator('option:checked')).toHaveText(NEXT);
+  expect(await names(page)).toEqual(['A', 'C', 'B']);
+});
 
-// Given I have just pasted three steps, when I choose Undo, then all three are removed and nothing else changes.
-test.fixme('AC-18: to write', async () => {});
+test('AC-11: a step is not offered to itself', async ({ page }) => {
+  await start(page, ['A'], ['B?'], ['(no name yet)']);
+  const offered = (label) =>
+    pick(page, label, 2).locator('option').allTextContents();
+  const places = [NEXT, 'The end', '1. A', '3.'];
+  expect(await offered(YES)).toEqual(places);
+  expect(await offered('If no')).toEqual(['Choose', ...places]);
+});
 
-// Given I have just pasted three steps, when I change one, move one, or send another step to one, then Undo is no longer offered.
-test.fixme('AC-19: to write', async () => {});
+test('AC-12: rows copied from a spreadsheet keep everything', async ({
+  page,
+}) => {
+  await paste(
+    page,
+    'Take the order\tSales\t\t\r\nIn stock?\tWarehouse\tThe next step\t1\r\nPack it\tWarehouse\tThe end\r\nCall\r\n',
+  );
+  expect(await steps(page)).toEqual([
+    ['Take the order', 'Sales', NEXT, NOT],
+    ['In stock?', 'Warehouse', NEXT, '1. Take the order'],
+    ['Pack it', 'Warehouse', 'The end', NOT],
+    ['Call', '', NEXT, NOT],
+  ]);
+  await expect(
+    page.getByRole('button', { name: 'Add several at once' }),
+  ).toBeFocused();
+});
+
+test('AC-13, AC-14: a number is a line of the paste, without empty ones', async ({
+  page,
+}) => {
+  await start(page, ['A'], ['B'], ['C']);
+  await paste(page, 'D\t\t2\n\nE\t\t1');
+  const [, , , fourth, fifth] = await steps(page);
+  expect(fourth[2]).toBe('5. E');
+  expect(fifth[2]).toBe('4. D');
+});
+
+test('AC-15: one line that cannot be used adds nothing', async ({ page }) => {
+  const text = 'A\nB\t\t3';
+  const box = await paste(page, text);
+  await expect(alert(page)).toHaveText(
+    'Line 2: There is no line 3 to go to. Nothing was added.',
+  );
+  await expect(box).toBeFocused();
+  await expect(box).toHaveValue(text);
+  await expect(table(page)).toHaveCount(0);
+});
+
+test('AC-16: a full map refuses a paste, and says why', async ({ page }) => {
+  await paste(page, crowd(60));
+  await expect(table(page).locator('tbody tr')).toHaveCount(60);
+  const box = await paste(page, 'One more');
+  await expect(alert(page)).toHaveText(
+    'That would make 61 steps. The most is 60. Nothing was added.',
+  );
+  await expect(box).toHaveValue('One more');
+  await expect(table(page).locator('tbody tr')).toHaveCount(60);
+});
+
+test('AC-17, AC-63: a full map takes no new step, and one deleted from it has no way back', async ({
+  page,
+}) => {
+  await paste(page, crowd(60));
+  await expect(addButton(page)).toBeDisabled();
+  await expect(
+    page.getByText(
+      'A map has 60 steps at most, and this one is full. Split the process into two maps.',
+    ),
+  ).toBeVisible();
+  await press(page, 'Delete step 60');
+  await expect(undo(page)).toBeVisible();
+  await addButton(page).click();
+  await expect(undo(page)).toHaveCount(0);
+  await expect(addButton(page)).toBeDisabled();
+});
+
+test('AC-18: Undo takes back every step that was pasted', async ({ page }) => {
+  await start(page, ['A?', 'Sales', '', 'The end'], ['B', 'Sales', '1']);
+  const before = await steps(page);
+  await paste(page, 'One\nTwo\t\t1\nThree');
+  await expect(status(page)).toContainText('Added 3 steps.');
+  await undo(page).click();
+  await expect(table(page).locator('tbody tr')).toHaveCount(2);
+  expect(await steps(page)).toEqual(before);
+});
+
+test('AC-19: Undo of a paste ends when one of its steps is used', async ({
+  page,
+}) => {
+  await paste(page, 'Mine\nMine too');
+  const rows = table(page).locator('tbody tr');
+  let count = 2;
+  for (const change of [
+    () => cell(page, 'Who does it', count).fill('Sales'),
+    () => pick(page, 'Place', count).selectOption('1'),
+    () => pick(page, YES, 1).selectOption({ index: count }),
+    () => pick(page, YES, count - 3).selectOption(NEXT),
+  ]) {
+    // So that nothing leads to what is pasted.
+    await pick(page, YES, count).selectOption('The end');
+    await paste(page, 'One\nTwo\nThree');
+    count += 3;
+    await expect(rows).toHaveCount(count);
+    // Changing one of the others leaves it.
+    await cell(page, 'Step', 2).fill(`Changed ${count}`);
+    await expect(undo(page)).toBeVisible();
+    await change();
+    await expect(undo(page)).toHaveCount(0);
+  }
+});
 
 // Given no steps, then the status is "No steps yet". Given one named step, then it is "Add another step".
 test.fixme('AC-20: to write', async () => {});
@@ -246,9 +439,6 @@ test.fixme('AC-61: to write', async () => {});
 
 // Given that step is deleted and I have chosen another next step, when I choose Undo, then the step is back and my new choice is unchanged.
 test.fixme('AC-62: to write', async () => {});
-
-// Given I have just deleted a step from a map of 60, when I add another, then Undo is no longer offered.
-test.fixme('AC-63: to write', async () => {});
 
 // Given a map, when I duplicate it, then "Copy of" it is at the top with the same steps and arrows, and changing the copy leaves the first as it was.
 test.fixme('AC-64: to write', async () => {});

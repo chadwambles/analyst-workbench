@@ -10,9 +10,11 @@ import pillStyles from './Pill.module.css';
 // checks: [{ id, kind, ...parts }].
 // kinds: { [kind]: { words, color } }, in the order they are offered. Without
 // it there is no Kind column.
-// columns: [{ part, label, prompt, limit, narrow, onLeave, lineBreak, exact }].
+// columns: [{ part, label, prompt, limit, narrow, size, onLeave, lineBreak, exact }].
 // One with options, as { [value]: words }, or as [value, words] in the order to
-// offer them, is a dropdown. An empty value means nothing is chosen yet.
+// offer them, is a dropdown. options can also be a function that gets the row, for
+// choices that differ from row to row. An empty value means nothing is chosen yet.
+// size: of a dropdown, 'number' for a short one or 'long' for whole sentences.
 // prompt is text, or a function that gets the row and returns it. narrow: for
 // short text. onLeave: true for a cell that changes only when the visitor leaves it.
 // lineBreak: what a pasted line break turns into.
@@ -91,11 +93,11 @@ export default function ChecksTable({
                     Kind
                   </th>
                 )}
-                {columns.map(({ part, label, narrow, options }) => (
+                {columns.map(({ part, label, narrow, size, options }) => (
                   <th
                     key={part}
                     scope="col"
-                    className={`${styles.textColumn} ${narrow ? styles.narrow : ''} ${options ? styles.choiceColumn : ''}`}
+                    className={`${styles.textColumn} ${narrow ? styles.narrow : ''} ${options ? styles.choiceColumn : ''} ${size ? styles[size] : ''}`}
                   >
                     {label}
                   </th>
@@ -147,6 +149,10 @@ export default function ChecksTable({
                     }) => {
                       const change = (text) => onChange(check.id, part, text);
                       if (options) {
+                        const choices =
+                          typeof options === 'function'
+                            ? options(check)
+                            : options;
                         return (
                           <td key={part}>
                             <span className={`${styles.kind} ${styles.choice}`}>
@@ -157,9 +163,9 @@ export default function ChecksTable({
                                 value={check[part]}
                                 onChange={(event) => change(event.target.value)}
                               >
-                                {(Array.isArray(options)
-                                  ? options
-                                  : Object.entries(options)
+                                {(Array.isArray(choices)
+                                  ? choices
+                                  : Object.entries(choices)
                                 ).map(([value, words]) => (
                                   <option key={value} value={value}>
                                     {words}
