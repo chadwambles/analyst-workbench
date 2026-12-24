@@ -7,7 +7,15 @@ import styles from './ReasonField.module.css';
 export default function ReasonField({ map, onChange }) {
   const hintId = useId();
   return (
-    <div className={styles.field} data-fields>
+    <div
+      className={styles.field}
+      data-fields
+      // By itself the browser only shows the line with the cursor, and can cut
+      // off the ring around the box.
+      onFocus={(event) =>
+        event.currentTarget.scrollIntoView({ block: 'nearest' })
+      }
+    >
       <label className={styles.field}>
         <span className={styles.label}>Why nobody to keep informed</span>
         <GrowingField
