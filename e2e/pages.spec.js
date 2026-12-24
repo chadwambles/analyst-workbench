@@ -151,6 +151,10 @@ test('the links in the phone menu follow the tools by keyboard', async ({
   await page.goto('/');
   await page.getByRole('button', { name: 'Tools' }).focus();
   await page.keyboard.press('Enter');
+  await page.keyboard.press('Tab');
+  await expect(
+    page.getByRole('textbox', { name: 'Find a tool' }),
+  ).toBeFocused();
   for (const name of [
     'User story writer',
     'Test case generator',

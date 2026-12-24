@@ -1,0 +1,90 @@
+.find {
+  display: block;
+  position: relative;
+}
+
+.field {
+  width: 100%;
+  min-height: 36px;
+  padding: 0 var(--space-4);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+}
+
+.field::placeholder {
+  color: var(--ink-3);
+  opacity: 1;
+}
+
+.found {
+  margin-top: var(--space-1);
+  padding: var(--space-1);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-item);
+}
+
+.floating .found {
+  position: absolute;
+  z-index: 1;
+  top: 100%;
+  left: 0;
+  width: 360px;
+  max-height: calc(100dvh - 90px);
+  overflow-y: auto;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.match {
+  display: block;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-chip);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.match:hover {
+  background: var(--ground);
+  color: var(--ink);
+}
+
+.name,
+.about {
+  display: block;
+}
+
+.name {
+  font-weight: 600;
+}
+
+.about,
+.none {
+  color: var(--ink-3);
+  font-size: 13px;
+}
+
+.none:not(:empty) {
+  padding: var(--space-2) var(--space-3);
+}
+
+/* Read out, but not shown. */
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 699.98px) {
+  .field {
+    min-height: 44px;
+  }
+}

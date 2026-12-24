@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router';
+import FindTool from '../components/FindTool.jsx';
 import ToolList from '../components/ToolList.jsx';
-import { tools } from '../tools/registry.js';
+import { tools as allTools } from '../tools/registry.js';
 import Header from './Header.jsx';
 import { findMeta } from './meta.js';
 import { pages } from './pages.js';
@@ -10,7 +11,8 @@ import styles from './Shell.module.css';
 
 const MENU_ID = 'tool-menu';
 
-export default function Shell() {
+// children: a page that brings its own list of tools, instead of a route.
+export default function Shell({ tools = allTools, children }) {
   useWholeFocus();
   const { key, pathname } = useLocation();
   // Holds the visit the menu was opened on, so choosing a tool closes it.
@@ -27,7 +29,8 @@ export default function Shell() {
   useEffect(() => {
     if (!menuOpen) return undefined;
     function closeOnEscape(event) {
-      if (event.key !== 'Escape') return;
+      // Something inside the menu can use Escape first.
+      if (event.key !== 'Escape' || event.defaultPrevented) return;
       setOpenedOn(null);
       menuButtonRef.current.focus();
     }
@@ -38,6 +41,7 @@ export default function Shell() {
   return (
     <div className={styles.shell}>
       <Header
+        tools={tools}
         menuId={MENU_ID}
         menuOpen={menuOpen}
         menuButtonRef={menuButtonRef}
@@ -48,9 +52,12 @@ export default function Shell() {
           id={MENU_ID}
           className={menuOpen ? styles.tools : `${styles.tools} ${styles.shut}`}
         >
+          <div className={styles.find}>
+            <FindTool tools={tools} />
+          </div>
           <ToolList tools={tools} pages={pages} />
         </div>
-        <Outlet />
+        {children ?? <Outlet />}
       </div>
       <footer className={styles.footer}>
         <NavLink to="/about" className={styles.about}>

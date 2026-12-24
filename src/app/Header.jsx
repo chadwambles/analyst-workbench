@@ -1,9 +1,11 @@
 import { Link, NavLink } from 'react-router';
 import Button from '../components/Button.jsx';
+import FindTool from '../components/FindTool.jsx';
 import styles from './Header.module.css';
 import { pages } from './pages.js';
 
 export default function Header({
+  tools,
   menuId,
   menuOpen,
   menuButtonRef,
@@ -14,6 +16,9 @@ export default function Header({
       <Link to="/" className={styles.name}>
         Analyst Workbench
       </Link>
+      <div className={styles.find}>
+        <FindTool tools={tools} floating />
+      </div>
       <div className={styles.menu}>
         <Button
           ref={menuButtonRef}

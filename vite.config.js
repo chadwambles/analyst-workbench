@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react';
 import { asPublished } from './scripts/as-published.js';
 import { pageFiles } from './scripts/page-files.js';
 
-const TEST_PAGES = ['/design', '/components', '/layout'];
+const TEST_PAGES = ['/design', '/components', '/layout', '/many-tools'];
 
 export default defineConfig(({ command }) => {
   // The test pages exist locally and on Vercel previews, never on the live site.

@@ -96,6 +96,10 @@ const LayoutPage = import.meta.env.SHOW_TEST_PAGES
   ? lazy(() => import('./test-pages/LayoutPage.jsx'))
   : null;
 
+const ManyToolsPage = import.meta.env.SHOW_TEST_PAGES
+  ? lazy(() => import('./test-pages/ManyToolsPage.jsx'))
+  : null;
+
 function ToolPage({ tool }) {
   const Page = toolPages[tool.id];
   return <Page />;
@@ -177,6 +181,9 @@ export default function App() {
           <Route path="*" element={<NotFoundPage />} />
         </Route>
         {DesignPage && <Route path="/design" element={<DesignPage />} />}
+        {ManyToolsPage && (
+          <Route path="/many-tools" element={<ManyToolsPage />} />
+        )}
         {ComponentsPage && (
           <Route path="/components" element={<ComponentsPage />} />
         )}

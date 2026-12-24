@@ -266,7 +266,7 @@ Not a tool, so it has no spec. Visitors see only step 13.12, and any fix the new
 | 13.9 | Two new agents beside `reviewer`, described below. `/add-tool` learns when to use them | Each finds a problem planted in a copy of an existing tool |
 | 13.10 | GitHub Actions runs check, all browsers, axe and picture tests on every push. The check, and the browser tests in Chromium, are there since step 12.5. Mutation testing runs when a milestone branch is ready | A red run is visible on the branch |
 | 13.11 | `npm run milestone`: runs everything above and writes one short report | The report lists passed, failed, skipped, criteria without a test, axe results, picture differences, mutation score and run time |
-| 13.12 | "Find a tool" in the header, and a tool list that works with 20 entries. The list stays flat | All 20 names can be reached on a 768px tall screen and on a phone, by keyboard too |
+| 13.12 ✅ | "Find a tool" in the header, and a tool list that works with 20 entries. The list stays flat | All 20 names can be reached on a 768px tall screen and on a phone, by keyboard too |
 
 ### The two new agents
 

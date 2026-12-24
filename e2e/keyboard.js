@@ -105,6 +105,7 @@ export function headerStops(page) {
   if (width < 700) return ['Tools'];
   if (width < 1100) return ['Tools', 'Guides', 'Templates'];
   return [
+    'Find a tool',
     'Guides',
     'Templates',
     'User story writer',

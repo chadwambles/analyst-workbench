@@ -86,7 +86,7 @@ Three columns on a desktop:
 ```
 
 - The tool list is flat. No groups, no phases, no numbering.
-- With more than nine tools the list stays flat. All 20 names can be reached on a 768px tall screen and on a phone, by keyboard too. The header gets "Find a tool". Both come in step 13.12, and how they look is added here first.
+- With more than nine tools the list stays flat. All 20 names can be reached on a 768px tall screen and on a phone, by keyboard too. `/many-tools` shows it in previews.
 - A tool that has only one thing to edit drops the middle column.
 - Stack things with a flex column, not a grid. Safari takes three times as long for each grid inside a grid, and six deep froze the KPI cards for seconds.
 - The bottom bar of the editor always shows counts for the current item and one link to the guide.
@@ -99,7 +99,7 @@ Three columns on a desktop:
 | 700 to 1099px | Tool list collapses to a menu button. Items and editor side by side |
 | Under 700px | Tool list stays behind the menu button. One column. Items list first, tap one to open the editor. The back button on the page and the phone's own both return to the list |
 
-The menu button says "Tools" and sits in the header. The list opens under the header and pushes the page down. It closes when a tool is chosen, on Escape, or on a second press. Under 700px it also holds the links to Guides and Templates, because the header has no room for them. Columns fill the height of the screen down to the footer, and the page scrolls as one.
+The menu button says "Tools" and sits in the header. The list opens under the header, with "Find a tool" on top, and pushes the page down. It closes when a tool is chosen, on Escape, or on a second press. Under 700px it also holds the links to Guides and Templates, because the header has no room for them. Columns fill the height of the screen down to the footer, and the page scrolls as one.
 
 The page itself never scrolls sideways. What a table does depends on the width:
 
@@ -120,6 +120,7 @@ Build each once in `src/components/` and reuse it.
 | `Pill` | Colors: allow, refuse, edge. Each tool gives its own words for a kind. Text always present |
 | `Panel` | White, `--radius-panel`. Optional footer. `compact` uses 8px padding, for lists, and its footer is white so quiet buttons show |
 | `Header` | Product name (links home), the "Tools" menu button below 1100px, links to Guides and Templates (from 700px up, the current one on `--panel`), and the privacy line in `--allow-bg` and `--allow-ink`. Lives in `src/app/` |
+| `FindTool` | "Find a tool", a field on white with a `--line` border and `--radius-pill`, 240px wide in the header from 1100px up. Below that it is on top of the open "Tools" menu, as wide as the menu. While typing, the tools with every typed word in their name or description are listed under it on white with `--radius-item`: the name in weight 600 and the description in 13px `--ink-3`, those that match by name first. In the header the list lies over the page. In the menu it pushes the tools down. Enter opens the first match. Escape empties the field, and a second one closes the menu. Without a match it says "No tool matches. Try another word, such as story." |
 | Footer | One link under the columns on every page, "Made by Chad Wambles", to the About page. 13px in `--ink-3`, at least 36px tall, 44px under 700px. Lives in `src/app/Shell.jsx` |
 | `ToolList` | Left rail. Current tool is accent with white text. Hover is `--ground`. A tool that is not ready is plain text with "Coming soon" under it in `--ink-3`, 13px. Links are at least 36px tall, 44px under 700px. On a phone, Guides and Templates sit under the tools |
 | `Workspace` | The items and editor columns, with the back button under 700px. Leave out the items for a tool with one thing to edit |

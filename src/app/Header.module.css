@@ -17,6 +17,10 @@
   text-decoration: none;
 }
 
+.find {
+  width: 240px;
+}
+
 .menu {
   display: none;
 }
@@ -59,6 +63,11 @@
 }
 
 @media (max-width: 1099.98px) {
+  /* In the menu instead. */
+  .find {
+    display: none;
+  }
+
   .menu {
     display: block;
   }

@@ -84,16 +84,24 @@ test('header and tool list work by keyboard', async ({ page }) => {
   await expect(
     page.getByRole('banner').getByRole('link', { name: 'Analyst Workbench' }),
   ).toBeFocused();
-  if (page.viewportSize().width < 1100) {
-    await page.keyboard.press('Tab');
+  const findField = page.getByRole('textbox', { name: 'Find a tool' });
+  const inMenu = page.viewportSize().width < 1100;
+  await page.keyboard.press('Tab');
+  if (inMenu) {
     await expect(page.getByRole('button', { name: 'Tools' })).toBeFocused();
     await page.keyboard.press('Enter');
+  } else {
+    await expect(findField).toBeFocused();
   }
   if (page.viewportSize().width >= 700) {
     for (const name of ['Guides', 'Templates']) {
       await page.keyboard.press('Tab');
       await expect(page.getByRole('link', { name })).toBeFocused();
     }
+  }
+  if (inMenu) {
+    await page.keyboard.press('Tab');
+    await expect(findField).toBeFocused();
   }
   await page.keyboard.press('Tab');
   await expect(storyLink(page)).toBeFocused();
