@@ -14,6 +14,7 @@ import styles from './index.module.css';
 import {
   addFact,
   addReadout,
+  changePart,
   createReadout,
   deleteFacts,
   EMPTY,
@@ -29,7 +30,9 @@ import {
   updateFact,
   updateReadout,
 } from './logic.js';
+import NeedFields from './NeedFields.jsx';
 import { addSeveral } from './paste.js';
+import ReasonFields from './ReasonFields.jsx';
 
 const TOOL_ID = 'readout-builder';
 const TOOL_NAME = 'Readout builder';
@@ -216,6 +219,12 @@ export default function ReadoutBuilder() {
                     />
                   </div>
                 </div>
+                <ReasonFields
+                  readout={readout}
+                  onChange={(part, value) =>
+                    editReadout((item) => changePart(item, part, value))
+                  }
+                />
                 <FactList
                   readout={readout}
                   newId={newFactId}
@@ -229,6 +238,12 @@ export default function ReadoutBuilder() {
                     editReadout((item) => updateFact(item, id, part, value))
                   }
                   onMove={handleMoveFact}
+                />
+                <NeedFields
+                  readout={readout}
+                  onChange={(part, value) =>
+                    editReadout((item) => changePart(item, part, value))
+                  }
                 />
               </Fragment>
             </div>

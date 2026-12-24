@@ -302,32 +302,91 @@ test('Undo right after typing a place does no harm', async ({ page }) => {
   expect(await texts(page)).toEqual(['Mine', 'Mine too']);
 });
 
-// Given a new readout, then what I need from the sponsor says "Choose", and I am not asked what exactly or by when.
-test.fixme('AC-16: to write', async () => {});
+const need = (page) =>
+  page.getByRole('combobox', {
+    name: 'What you need from the sponsor',
+    exact: true,
+  });
+const WHAT = 'What exactly?';
+const BY = 'By when?';
+const LINE = 'Bottom line';
+const noProblem = (page) => field(page, 'Why there is no problem');
+const oneSided = (page) =>
+  field(page, 'Why only one of them hears about a problem');
 
-// Given "A decision" or "Help with something", then I am asked what exactly and by when.
-test.fixme('AC-17: to write', async () => {});
+test('AC-16, AC-17, AC-18: a decision or help asks what and by when', async ({
+  page,
+}) => {
+  await expect(need(page).locator('option:checked')).toHaveText('Choose');
+  await expect(field(page, WHAT)).toHaveCount(0);
+  await expect(field(page, BY)).toHaveCount(0);
+  for (const choice of ['A decision', 'Help with something']) {
+    await need(page).selectOption(choice);
+    await expect(field(page, WHAT)).toBeVisible();
+    await expect(field(page, BY)).toBeVisible();
+    await expect(field(page, WHAT)).toHaveAccessibleDescription(
+      "The team's version says this too.",
+    );
+  }
+  await expect(field(page, BY)).toHaveAccessibleDescription(
+    "Finishes the words 'needed by', such as '20 May' or 'the end of the month'.",
+  );
+});
 
-// Given "What exactly?" is shown, then a line under it says that the team's version says this too.
-test.fixme('AC-18: to write', async () => {});
+test('AC-19: what I typed about a decision comes back', async ({ page }) => {
+  await need(page).selectOption('A decision');
+  await field(page, WHAT).fill('Choose a store');
+  await field(page, BY).fill('20 May');
+  await need(page).selectOption('Nothing right now');
+  await expect(field(page, WHAT)).toHaveCount(0);
+  await expect(field(page, BY)).toHaveCount(0);
+  await need(page).selectOption('A decision');
+  await expect(field(page, WHAT)).toHaveValue('Choose a store');
+  await expect(field(page, BY)).toHaveValue('20 May');
+});
 
-// Given a decision with its words and date, when I choose "Nothing right now" and then "A decision" again, then both are still there.
-test.fixme('AC-19: to write', async () => {});
+test('AC-20: without a problem it asks why, and keeps the answer', async ({
+  page,
+}) => {
+  await start(page, GOOD, ['B']);
+  // Not while a fact still has no kind.
+  await expect(noProblem(page)).toHaveCount(0);
+  await pick(page, KIND, 2).selectOption('Worth knowing');
+  await noProblem(page).fill('It is one small shop');
+  await pick(page, KIND, 2).selectOption('Problem');
+  await expect(noProblem(page)).toHaveCount(0);
+  await pick(page, KIND, 2).selectOption('Going well');
+  await expect(noProblem(page)).toHaveValue('It is one small shop');
+});
 
-// Given facts that all have words and a kind, and none is a problem, then "Why there is no problem" appears. When I make one a problem, then the field is hidden, and what I typed is back when I change it back.
-test.fixme('AC-20: to write', async () => {});
+test('AC-21, AC-22: only a problem kept from one of them needs a reason', async ({
+  page,
+}) => {
+  await start(page, PROBLEM, GOOD);
+  await pick(page, WHO, 2).selectOption('Team only');
+  await expect(pick(page, WHO, 2).locator('option:checked')).toHaveText(
+    'Team only',
+  );
+  await expect(oneSided(page)).toHaveCount(0);
+  await pick(page, WHO, 1).selectOption('Team only');
+  await expect(oneSided(page)).toBeVisible();
+  await pick(page, WHO, 1).selectOption('Both');
+  await expect(oneSided(page)).toHaveCount(0);
+});
 
-// Given a problem that goes to the team only, then "Why only one of them hears about a problem" appears. When it goes to both, then the field is hidden.
-test.fixme('AC-21: to write', async () => {});
-
-// Given a fact that goes to the team only and is not a problem, then no reason is asked for.
-test.fixme('AC-22: to write', async () => {});
-
-// Given text with a line break, when I paste it into the bottom line, then the line break is a space.
-test.fixme('AC-23: to write', async () => {});
-
-// Given a bottom line of exactly 240 characters, when I type one more, then the extra character is not accepted.
-test.fixme('AC-24: to write', async () => {});
+test('AC-23, AC-24: the bottom line is one line, and stops at 240 characters', async ({
+  page,
+}) => {
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.evaluate(() => navigator.clipboard.writeText('one\ntwo'));
+  await field(page, LINE).focus();
+  await page.keyboard.press('ControlOrMeta+v');
+  await expect(field(page, LINE)).toHaveValue('one two');
+  await field(page, LINE).fill('x'.repeat(240));
+  await field(page, LINE).press('End');
+  await field(page, LINE).pressSequentially('y');
+  await expect(field(page, LINE)).toHaveValue('x'.repeat(240));
+});
 
 // Given a new readout, then the status is "Name the readout" and the callout goes to the title. Given a title and no facts, then it is "No facts yet".
 test.fixme('AC-25: to write', async () => {});
