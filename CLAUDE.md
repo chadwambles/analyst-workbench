@@ -62,6 +62,8 @@ scripts/          page-files.js writes a file for each page, the 404 page and th
                   as-published.js makes the local preview answer like Vercel, for the browser tests
 public/           robots.txt, icons and the picture for shared links
 .claude/          Settings, the reviewer agent and the /add-tool skill
+.github/          checks.yml runs the checks and the browser tests on every push
+docs/             The picture in README.md
 ```
 
 A tool's `SKILL.md` is site content, not a skill for this project, so it stays out of `.claude/skills/`.
