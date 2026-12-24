@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 
 // Every criterion in specs/readout-builder.md. When you write one, change test.fixme to
@@ -905,26 +906,229 @@ test('a blocked copy says so, and what is on screen stays', async ({
   expect(await facts(page)).toEqual([PROBLEM]);
 });
 
-// Given I have filled in a readout, when I refresh the page after one second, then everything is still there and the same readout is open.
-test.fixme('AC-61: to write', async () => {});
+const SAVED = 'aw:readout-builder:v1';
+const savedText = (page) =>
+  page.evaluate((key) => localStorage.getItem(key), SAVED);
+const expectSaved = (page, text) =>
+  expect.poll(() => savedText(page)).toContain(text);
+const titles = (page) =>
+  items(page).locator('span:first-child').allTextContents();
 
-// Given saving is blocked by the browser, when I make a change, then a message says the work could not be saved and what is on screen is not lost.
-test.fixme('AC-62: to write', async () => {});
+async function openReadout(page, title) {
+  await showList(page);
+  await items(page).filter({ hasText: title }).click();
+  await expect(titleField(page)).toHaveValue(title);
+}
 
-// Given a readout, when I delete it and choose Undo within 8 seconds, then it returns in its original position with everything in it. The same goes for a fact.
-test.fixme('AC-63: to write', async () => {});
+test('AC-61: a refresh keeps the work and the open readout', async ({
+  page,
+}) => {
+  await around(page);
+  await start(page, GOOD, ['B', 'Problem', 'Team', 'hidden', '']);
+  await oneSided(page).fill('It is fixed today');
+  await expectSaved(page, 'It is fixed today');
+  const before = await savedText(page);
+  await newReadout(page);
+  await rename(page, 'Second');
+  await openReadout(page, 'Returns pilot');
+  await page.waitForTimeout(1000);
+  await page.reload();
+  await expect(titleField(page)).toHaveValue('Returns pilot');
+  await expect(oneSided(page)).toHaveValue('It is fixed today');
+  await expect(field(page, WHAT)).toHaveValue('Choose three or five stores');
+  await expect(field(page, DATE)).toHaveValue('14 May 2027');
+  const [mine] = JSON.parse(before).readouts;
+  expect(JSON.parse(await savedText(page)).readouts[1]).toEqual(mine);
+  await showList(page);
+  expect(await titles(page)).toEqual(['Second', 'Returns pilot']);
+  await expect(alert(page)).toHaveCount(0);
+});
 
-// Given I have deleted a fact from a readout of 30, when I add another one, then Undo is no longer offered.
-test.fixme('AC-64: to write', async () => {});
+test('leaving the page while typing loses nothing', async ({ page }) => {
+  await paste(page, 'Half typed');
+  await cell(page, TEAM, 1).fill('Sal');
+  await page.reload();
+  await expect(cell(page, TEAM, 1)).toHaveValue('Sal');
+});
 
-// Given a readout, when I duplicate it, then "Copy of" it is at the top with everything except the two reasons, and changing the copy leaves the first as it was.
-test.fixme('AC-65: to write', async () => {});
+test('AC-62: a failed save says so and keeps the work', async ({ page }) => {
+  await page.evaluate(() => {
+    const { setItem } = Storage.prototype;
+    window.repair = () => {
+      Storage.prototype.setItem = setItem;
+    };
+    Storage.prototype.setItem = () => {
+      throw new DOMException('Refused', 'SecurityError');
+    };
+  });
+  await paste(page, 'Kept on screen');
+  await expect(alert(page)).toContainText('Your work could not be saved.');
+  await expect(cell(page, FACT, 1)).toHaveValue('Kept on screen');
+  await page.evaluate(() => window.repair());
+  await press(page, 'Try again');
+  await expect(alert(page)).toHaveCount(0);
+  await expectSaved(page, 'Kept on screen');
+});
 
-// Given the tool is open in two tabs, when I change something in one, then the other stops saving, says so, and lets me choose which work to keep.
-test.fixme('AC-66: to write', async () => {});
+test('AC-63: a deleted readout comes back in its place', async ({ page }) => {
+  await rename(page, 'Bottom');
+  await newReadout(page);
+  await rename(page, 'Middle');
+  await start(page, PROBLEM, GOOD);
+  const before = await facts(page);
+  await newReadout(page);
+  await rename(page, 'Top');
+  await openReadout(page, 'Middle');
+  await press(page, 'Delete readout');
+  await expect(status(page)).toContainText('Deleted.');
+  await expect(list(page)).toBeVisible();
+  expect(await titles(page)).toEqual(['Top', 'Bottom']);
+  await undo(page).click();
+  await expect(titleField(page)).toHaveValue('Middle');
+  expect(await facts(page)).toEqual(before);
+  await showList(page);
+  expect(await titles(page)).toEqual(['Top', 'Middle', 'Bottom']);
+});
 
-// Given saved work that cannot be read, when I open the tool, then nothing is saved over it until I choose "Start again", and I can download the old file first.
-test.fixme('AC-67: to write', async () => {});
+test('the only readout is deleted and brought back by keyboard', async ({
+  page,
+}) => {
+  await rename(page, 'Only one');
+  await page.getByRole('button', { name: 'Delete readout' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(
+    page.getByRole('button', { name: 'Start your first readout' }),
+  ).toBeVisible();
+  await page.waitForTimeout(200); // Nobody presses the next key sooner.
+  await page.keyboard.press('Tab');
+  await expect(undo(page)).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(titleField(page)).toHaveValue('Only one');
+});
+
+test('AC-63: a deleted fact comes back in its place', async ({ page }) => {
+  await paste(page, `First\n${lines(PROBLEM)}\nLast`);
+  const before = await facts(page);
+  await press(page, 'Delete fact 2');
+  expect(await texts(page)).toEqual(['First', 'Last']);
+  await undo(page).click();
+  await expect(cell(page, FACT, 2)).toBeFocused();
+  expect(await facts(page)).toEqual(before);
+});
+
+test('AC-64: a full readout has no room for a deleted fact', async ({
+  page,
+}) => {
+  await paste(page, crowd(30));
+  await press(page, 'Delete fact 30');
+  await expect(undo(page)).toBeVisible();
+  await addButton(page).click();
+  await expect(rows(page)).toHaveCount(30);
+  await expect(undo(page)).toHaveCount(0);
+});
+
+test('AC-65: a copy is on top without the reasons, and changes on its own', async ({
+  page,
+}) => {
+  await around(page);
+  await start(page, GOOD);
+  await noProblem(page).fill('It is one small shop');
+  const before = await facts(page);
+  await press(page, 'Duplicate readout');
+  await expect(titleField(page)).toHaveValue('Copy of Returns pilot');
+  expect(await facts(page)).toEqual(before);
+  await expect(noProblem(page)).toHaveValue('');
+  await expect(field(page, WHAT)).toHaveValue('Choose three or five stores');
+  await expect(field(page, LINE)).toHaveValue('Returns work in three stores');
+  await cell(page, FACT, 1).fill('Changed');
+  await field(page, LINE).fill('Changed too');
+  await showList(page);
+  expect(await titles(page)).toEqual([
+    'Copy of Returns pilot',
+    'Returns pilot',
+  ]);
+  await items(page).last().click();
+  await expect(titleField(page)).toHaveValue('Returns pilot');
+  expect(await facts(page)).toEqual(before);
+  await expect(noProblem(page)).toHaveValue('It is one small shop');
+  await expect(field(page, LINE)).toHaveValue('Returns work in three stores');
+});
+
+test('AC-66: in two tabs, either version can be kept', async ({ page }) => {
+  await rename(page, 'First tab');
+  await expectSaved(page, 'First tab');
+  const other = await page.context().newPage();
+  await other.goto(TOOL);
+  if (isPhone(other)) await items(other).click();
+  await rename(other, 'Second tab');
+  await expectSaved(other, 'Second tab');
+  await expect(alert(page)).toHaveText(
+    'Your readouts were changed in another tab.',
+  );
+  await paste(page, 'Not saved');
+  await expect(undo(page)).toBeVisible();
+  await page.waitForTimeout(600);
+  expect(await savedText(page)).toContain('Second tab');
+  await press(page, 'Load the newer readouts');
+  await expect(titleField(page)).toHaveValue('Second tab');
+  await expect(undo(page)).toHaveCount(0);
+  await rename(page, 'Third');
+  await expectSaved(page, 'Third');
+  await press(other, 'Keep what is here');
+  await expectSaved(other, 'Second tab');
+});
+
+test('a deleted fact can come back into newer work, unless it is there', async ({
+  page,
+}) => {
+  await start(page, PROBLEM, GOOD);
+  await expectSaved(page, GOOD[0]);
+  const other = await page.context().newPage();
+  await other.goto(TOOL);
+  if (isPhone(other)) await items(other).click();
+  await press(page, 'Delete fact 2');
+  await expect(alert(other)).toBeVisible();
+  await press(other, 'Keep what is here');
+  await press(page, 'Load the newer readouts');
+  expect(await texts(page)).toEqual([PROBLEM[0], GOOD[0]]);
+  await expect(undo(page)).toHaveCount(0);
+
+  await press(page, 'Delete fact 2');
+  await expect(alert(other)).toBeVisible();
+  await press(other, 'Load the newer readouts');
+  await rename(other, 'Newer');
+  await expect(alert(page)).toBeVisible();
+  await press(page, 'Load the newer readouts');
+  await undo(page).click();
+  await expect(titleField(page)).toHaveValue('Newer');
+  expect(await texts(page)).toEqual([PROBLEM[0], GOOD[0]]);
+});
+
+test('AC-67: work that cannot be read is kept until "Start again"', async ({
+  page,
+}) => {
+  await expectSaved(page, 'Untitled readout');
+  const bad = '{"readouts":[{"id":"a"}],"selectedId":null}';
+  await page.evaluate(
+    ([key, text]) => localStorage.setItem(key, text),
+    [SAVED, bad],
+  );
+  await page.reload();
+  await expect(alert(page)).toHaveText(
+    'Your saved readouts could not be read. They have not been changed.',
+  );
+  await press(page, 'Start your first readout');
+  await rename(page, 'Something new');
+  await page.waitForTimeout(600);
+  expect(await savedText(page)).toBe(bad);
+  const [file] = await Promise.all([
+    page.waitForEvent('download'),
+    press(page, 'Download the saved file'),
+  ]);
+  expect(await readFile(await file.path(), 'utf8')).toBe(bad);
+  await press(page, 'Start again');
+  await expectSaved(page, 'Something new');
+});
 
 // Given a Ready readout, when I choose "Copy as Markdown", then the clipboard holds the title, every part and every fact with both meanings, and a confirmation appears.
 test.fixme('AC-68: to write', async () => {});

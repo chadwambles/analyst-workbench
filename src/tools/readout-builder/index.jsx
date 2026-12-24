@@ -6,6 +6,7 @@ import EmptyState from '../../components/EmptyState.jsx';
 import ItemList from '../../components/ItemList.jsx';
 import Notice from '../../components/Notice.jsx';
 import Panel from '../../components/Panel.jsx';
+import SaveNotice from '../../components/SaveNotice.jsx';
 import TitleField from '../../components/TitleField.jsx';
 import Toast from '../../components/Toast.jsx';
 import Workspace from '../../components/Workspace.jsx';
@@ -19,16 +20,21 @@ import {
   addFact,
   addReadout,
   changePart,
+  copyReadout,
   countLabels,
   createReadout,
   deleteFacts,
+  deleteReadout,
   EMPTY,
+  isFull,
   isSameWork,
   isSavedWork,
   moveFact,
   nextStep,
   readoutStatus,
   renameReadout,
+  restoreFact,
+  restoreReadout,
   selectReadout,
   STATUS,
   TITLE_LIMIT,
@@ -59,7 +65,9 @@ export default function ReadoutBuilder() {
   // The fact just added, so its words are ready to type in.
   const [newFactId, setNewFactId] = useState(null);
 
-  // The last paste, while it can be undone: { id, message, readoutId, addedIds }.
+  // The last delete or paste, while it can be undone: { id, message, readoutId,
+  // held, addedIds, deletedFrom }. held is a deleted fact, as { fact, index }.
+  // deletedFrom is the work from before a readout was deleted.
   const [undoable, setUndoable] = useState(null);
   const toastRef = useRef(null);
   const editorRef = useRef(null);
@@ -79,8 +87,18 @@ export default function ReadoutBuilder() {
   const readout =
     data.readouts.find(({ id }) => id === data.selectedId) ?? data.readouts[0];
 
+  // Work from another tab may no longer have the readout of a deleted fact, or may
+  // still have what was deleted. A full readout has no room for a fact to come
+  // back to.
   const changed = data.readouts.find(({ id }) => id === undoable?.readoutId);
-  const canUndo = undoable && changed;
+  function canStillUndo({ held, deletedFrom }) {
+    if (deletedFrom) return !changed;
+    if (!changed || !held) return changed;
+    return (
+      !isFull(changed) && !changed.facts.some(({ id }) => id === held.fact.id)
+    );
+  }
+  const canUndo = undoable && canStillUndo(undoable);
 
   function clearFocusTargets() {
     setCreatedId(null);
@@ -148,20 +166,65 @@ export default function ReadoutBuilder() {
     return null;
   }
 
+  function handleDeleteFact(id) {
+    const index = readout.facts.findIndex((fact) => fact.id === id);
+    editReadout((item) => deleteFacts(item, [id]));
+    setUndoable({
+      id: newId(),
+      message: 'Deleted.',
+      readoutId: readout.id,
+      held: { fact: readout.facts[index], index },
+    });
+  }
+
+  function handleDeleteReadout() {
+    const { id } = readout;
+    // The pressed button is about to go. From here, Tab goes to Undo.
+    toastRef.current.focus();
+    work.update((current) => deleteReadout(current, id));
+    // With nothing left to replace, there is nothing to ask.
+    if (data.readouts.length === 1) setAsk(null);
+    setDone(null);
+    clearFocusTargets();
+    closeEditor();
+    setUndoable({
+      id: newId(),
+      message: 'Deleted.',
+      readoutId: id,
+      deletedFrom: data,
+    });
+  }
+
+  function handleDuplicate() {
+    const copy = copyReadout(readout, newId, now());
+    work.update((current) => addReadout(current, copy));
+    clearFocusTargets();
+    setCreatedId(copy.id);
+    openEditor();
+  }
+
+  // Undo of a paste would now take away what the other tab saved.
+  // Undo of a delete only ever adds, so it can stay.
+  function handleLoadSaved() {
+    work.loadSaved();
+    setUndoable((toast) => (toast?.addedIds ? null : toast));
+  }
+
   function handleUndo() {
-    const { readoutId, addedIds } = undoable;
+    const { readoutId, held, addedIds, deletedFrom } = undoable;
+    const undo = (item) =>
+      held ? restoreFact(item, held) : deleteFacts(item, addedIds);
     work.update((current) =>
-      selectReadout(
-        updateReadout(
-          current,
-          readoutId,
-          (item) => deleteFacts(item, addedIds),
-          now(),
-        ),
-        readoutId,
-      ),
+      deletedFrom
+        ? restoreReadout(current, deletedFrom, readoutId)
+        : selectReadout(
+            updateReadout(current, readoutId, undo, now()),
+            readoutId,
+          ),
     );
     clearFocusTargets();
+    // Focus goes to the fact that came back.
+    setNewFactId(held?.fact.id ?? null);
     setUndoable(null);
     openEditor();
   }
@@ -198,8 +261,15 @@ export default function ReadoutBuilder() {
     />
   );
 
-  const notice = ask && (
+  const notice = (work.problem || ask) && (
     <>
+      {work.problem && (
+        <SaveNotice
+          toolId={TOOL_ID}
+          items="readouts"
+          work={{ ...work, loadSaved: handleLoadSaved }}
+        />
+      )}
       {ask && (
         <Notice key={ask.id} takeFocus message={ask.message}>
           <Button variant="white" onClick={() => setAsk(null)}>
@@ -304,6 +374,7 @@ export default function ReadoutBuilder() {
                     editReadout((item) => updateFact(item, id, part, value))
                   }
                   onMove={handleMoveFact}
+                  onDelete={handleDeleteFact}
                 />
                 <NeedFields
                   readout={readout}
@@ -322,6 +393,14 @@ export default function ReadoutBuilder() {
                   }
                 />
               </Fragment>
+              <div className={styles.actions}>
+                <Button variant="quiet" onClick={handleDuplicate}>
+                  Duplicate readout
+                </Button>
+                <Button variant="quiet" onClick={handleDeleteReadout}>
+                  Delete readout
+                </Button>
+              </div>
             </div>
           </Panel>
         }
