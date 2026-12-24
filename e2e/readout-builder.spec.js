@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
+import { expectTabOrder, GREEN, headerStops, readFocus } from './keyboard.js';
 
 // Every criterion in specs/readout-builder.md. When you write one, change test.fixme to
 // test and put what it checks after the number.
@@ -1801,11 +1802,241 @@ test('AC-102, AC-103: the zip holds one folder with a skill agents accept', asyn
   );
 });
 
-// Given only a keyboard, when I tab through the editor, then I can reach and use every field and every button, and move a fact.
-test.fixme('AC-105: to write', async () => {});
+const extraWidth = (page) =>
+  page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+const listStops = (page, title) =>
+  isPhone(page)
+    ? ['Back to your readouts']
+    : [
+        'New readout',
+        title,
+        'Import readouts',
+        'Download backup',
+        'Restore backup',
+      ];
 
-// Given a screen 390px wide, when I open a readout, then the page does not scroll sideways, the facts scroll inside their own box, and both versions are in view without scrolling sideways.
-test.fixme('AC-106: to write', async () => {});
+test('AC-105: Tab reaches everything in the editor, in order, with a full ring', async ({
+  page,
+}) => {
+  await rename(page, 'Mine');
+  await start(page, GOOD, ['B', 'Problem', 'Team']);
+  await need(page).selectOption('Help with something');
+  await cell(page, FACT, 2).fill('Changed'); // So that there is no Undo.
+  await press(page, 'Add several at once');
+  const next = 'Go to fact 2';
+  await page.getByRole('link', { name: 'Analyst Workbench' }).focus();
+  await expectTabOrder(
+    page,
+    [
+      ...headerStops(page),
+      ...listStops(page, 'MineTell both about the problem'),
+      'Readout title',
+      'Copy as Markdown',
+      'Download CSV',
+      next,
+      'Why only one of them hears about a problem',
+      ...[1, 2].flatMap((row) => [
+        ...['Place', FACT, KIND, WHO, SPONSOR, TEAM].map(
+          (part) => `${part}, fact ${row}`,
+        ),
+        `Delete fact ${row}`,
+      ]),
+      'Add a fact',
+      'Add several at once',
+      'Paste facts, one on each line',
+      'Add these facts',
+      'Cancel',
+      'What you need from the sponsor',
+      WHAT,
+      BY,
+      LINE,
+      DATE,
+      'Copy for the sponsor',
+      'Copy for the team',
+      'Duplicate readout',
+      'Delete readout',
+      AGENT_ROW,
+    ],
+    [next],
+  );
+  // The next Tab leaves the page.
+  await page.keyboard.press('Tab');
+  expect(await readFocus(page)).toBeNull();
+});
+
+test('AC-105: a ready readout is made, moved and copied by keyboard alone', async ({
+  page,
+}) => {
+  await allowCopy(page);
+  const { keyboard } = page;
+  const go = async (name) => {
+    await page.getByRole('button', { name, exact: true }).last().focus();
+    await keyboard.press('Enter');
+  };
+  await titleField(page).focus();
+  await keyboard.press('ControlOrMeta+a');
+  await keyboard.type('Mine');
+  await keyboard.press('Enter');
+  await go('Add several at once');
+  await keyboard.type('One\nTwo');
+  await keyboard.press('Tab');
+  await keyboard.press('Enter');
+  for (const [row, kind] of [
+    [1, 'Goi'],
+    [2, 'Pro'],
+  ]) {
+    await cell(page, FACT, row).focus();
+    await keyboard.press('Tab');
+    await keyboard.type(kind);
+    await keyboard.press('Tab');
+    await keyboard.press('Tab');
+    await keyboard.type('for them');
+    await keyboard.press('Tab');
+    await keyboard.type('for us');
+  }
+  await pick(page, 'Place', 2).focus();
+  await keyboard.type('1');
+  await keyboard.press('Enter');
+  await expect(pick(page, 'Place', 1)).toBeFocused();
+  await need(page).focus();
+  await keyboard.type('Not');
+  await keyboard.press('Tab');
+  await keyboard.type('It works');
+  await keyboard.press('Tab');
+  await keyboard.type('14 May');
+  expect(await facts(page)).toEqual([
+    ['Two', 'Problem', 'Both', 'for them', 'for us'],
+    ['One', 'Going well', 'Both', 'for them', 'for us'],
+  ]);
+  await expect(callout(page)).toHaveCount(0);
+  await go('Copy for the team');
+  await expect(status(page)).toContainText('Copied for the team.');
+  await go('Delete readout');
+  await expect(
+    page.getByRole('button', { name: 'Start your first readout' }),
+  ).toBeVisible();
+  await page.waitForTimeout(200); // Nobody presses the next key sooner.
+  await keyboard.press('ControlOrMeta+z');
+  await expect(cell(page, FACT, 1)).toHaveValue('Two');
+});
+
+test('the first screen says what the tool does, and Tab reaches all of it', async ({
+  page,
+}) => {
+  await press(page, 'Delete readout');
+  await expectSaved(page, '"readouts":[]');
+  await page.evaluate((key) => localStorage.setItem(key, '{'), SAVED);
+  await page.reload();
+  await expect(alert(page)).toBeVisible();
+  await expect(
+    page.getByRole('heading', {
+      name: 'Tell both the same story',
+    }),
+  ).toBeVisible();
+  await expect(
+    page.getByText(/^A readout is a short update on your work\./),
+  ).toBeVisible();
+  expect(await extraWidth(page)).toBeLessThanOrEqual(0);
+  await expect(list(page)).toHaveCount(0);
+  await page.getByRole('link', { name: 'Analyst Workbench' }).focus();
+  await expectTabOrder(page, [
+    ...headerStops(page),
+    'Download the saved file',
+    'Start again',
+    'Start your first readout',
+    'Import readouts',
+    'Restore backup',
+    AGENT_ROW,
+  ]);
+  await page.keyboard.press('Tab');
+  expect(await readFocus(page)).toBeNull();
+});
+
+test('the agent instructions are used by keyboard', async ({ page }) => {
+  await page.getByText(AGENT_ROW).focus();
+  await page.keyboard.press('Enter');
+  for (const name of [
+    'Copy instructions',
+    'Download skill',
+    'Agent instructions',
+  ]) {
+    await page.keyboard.press('Tab');
+    expect(await readFocus(page)).toMatchObject({ name, ring: GREEN });
+  }
+});
+
+test('AC-106: the page does not scroll sideways, and both versions are in view', async ({
+  page,
+}) => {
+  const word = 'x'.repeat(240);
+  await rename(page, 'x'.repeat(80));
+  await start(page, [word, 'Going well', 'Both', word, `${word.slice(1)}y`]);
+  await noProblem(page).fill(word);
+  await need(page).selectOption('A decision');
+  await field(page, WHAT).fill(word);
+  await field(page, BY).fill('x'.repeat(60));
+  await field(page, LINE).fill(word);
+  await field(page, DATE).fill('x'.repeat(60));
+  await openAgent(page);
+  expect(await extraWidth(page)).toBeLessThanOrEqual(0);
+  for (const reader of ['sponsor', 'team']) {
+    const inside = await version(page, reader).evaluate((box) => {
+      const { left, right } = box.getBoundingClientRect();
+      return (
+        left >= 0 &&
+        right <= window.innerWidth &&
+        box.scrollWidth <= box.clientWidth
+      );
+    });
+    expect(inside).toBe(true);
+  }
+  const inTable = await table(page)
+    .locator('..')
+    .evaluate((box) => {
+      box.scrollLeft = 1000;
+      return {
+        scrolled: box.scrollLeft > 0,
+        inside: box.getBoundingClientRect().right <= window.innerWidth,
+      };
+    });
+  expect(inTable.inside).toBe(true);
+  if (isPhone(page)) expect(inTable.scrolled).toBe(true);
+});
+
+test("the browser's back button returns to the list, then leaves", async ({
+  page,
+}) => {
+  await rename(page, 'Mine');
+  await expectSaved(page, 'Mine');
+  await page.goto('/');
+  await page.goto(TOOL);
+  const item = items(page).filter({ hasText: 'Mine' });
+  await item.click();
+  await expect(titleField(page)).toBeVisible();
+  if (isPhone(page)) {
+    await page.goBack();
+    await expect(item).toBeFocused();
+    await expect(titleField(page)).toBeHidden();
+    // The button on the page goes the same way back, so nothing piles up.
+    await item.click();
+    await showList(page);
+  }
+  await page.goBack();
+  await expect(page).toHaveURL('/');
+});
+
+test('a refresh keeps the readout open, and a new visit starts at the list', async ({
+  page,
+}) => {
+  await rename(page, 'Mine');
+  await expectSaved(page, 'Mine');
+  await page.reload();
+  await expect(titleField(page)).toBeVisible();
+  const visit = await page.context().newPage();
+  await visit.goto(TOOL);
+  await expect(list(visit)).toBeVisible();
+  if (isPhone(page)) await expect(titleField(visit)).toBeHidden();
+});
 
 // Given no readouts, when I choose "See it with sample readouts", then the tool opens with 14 sample readouts, some "Ready" and some not. Every status, every kind of fact and every kind of need is there, both reasons are used, and one readout has ten or more facts.
 test.fixme('AC-107: to write', async () => {});
