@@ -180,7 +180,8 @@ export const pageMeta = [
   {
     path: '/guides',
     title: titled('Guides'),
-    description: 'Short reads on doing analyst work well. Two minutes each.',
+    description:
+      'Short reads on doing analyst work well. Each takes four minutes at most.',
   },
   {
     path: '/templates',

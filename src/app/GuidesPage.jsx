@@ -11,7 +11,9 @@ export default function GuidesPage() {
       <Panel>
         <div className={styles.page}>
           <h1 id="guides">Guides</h1>
-          <p>Short reads on doing the work well. Two minutes each.</p>
+          <p>
+            Short reads on doing the work well. Each takes four minutes at most.
+          </p>
           <ul className={styles.list} aria-labelledby="guides">
             {resources.map(({ toolId, toolName, guide }) => (
               <li key={toolId} className={styles.entry}>
