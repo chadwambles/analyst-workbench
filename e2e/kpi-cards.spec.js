@@ -1,19 +1,77 @@
-import { test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
 // Every criterion in specs/kpi-cards.md. When you write one, change test.fixme to
 // test and put what it checks after the number.
 
-// Given no cards, when I choose "Start your first card", then a card titled "Untitled measure" is created, selected and open in the editor.
-test.fixme('AC-1: to write', async () => {});
+const TOOL = '/tools/kpi-cards';
+const isPhone = (page) => page.viewportSize().width < 700;
+const list = (page) => page.getByRole('list', { name: 'Your cards' });
+const items = (page) => list(page).getByRole('button');
+const field = (page, name) => page.getByRole('textbox', { name, exact: true });
+const titleField = (page) => field(page, 'Name of the measure');
+const press = (page, name) =>
+  page.getByRole('button', { name, exact: true }).click();
 
-// Given two cards, when I rename one, then only its title changes, in the list and in the editor.
-test.fixme('AC-2: to write', async () => {});
+// On a phone the editor covers the list.
+async function showList(page) {
+  if (isPhone(page)) await press(page, 'Back to your cards');
+  await expect(list(page)).toBeVisible();
+}
 
-// Given a title of exactly 80 characters, when I type one more, then the extra character is not accepted.
-test.fixme('AC-3: to write', async () => {});
+async function newCard(page) {
+  await showList(page);
+  await press(page, 'New card');
+  await expect(titleField(page)).toHaveValue('Untitled measure');
+}
 
-// Given a renamed card, when I clear its title, then it is "Untitled measure" again.
-test.fixme('AC-4: to write', async () => {});
+async function rename(page, title) {
+  await titleField(page).fill(title);
+  await titleField(page).press('Enter');
+}
+
+test.beforeEach(async ({ page }) => {
+  await page.goto(TOOL);
+  await press(page, 'Start your first card');
+  await expect(titleField(page)).toBeVisible();
+});
+
+test('AC-1: the first card is created, selected and open', async ({ page }) => {
+  await expect(titleField(page)).toHaveValue('Untitled measure');
+  // On a phone focus lands on the editor, so its keyboard does not pop up.
+  await expect(
+    isPhone(page)
+      ? page.getByRole('region', { name: 'Editor' })
+      : titleField(page),
+  ).toBeFocused();
+  await showList(page);
+  await expect(items(page)).toHaveText(['Untitled measureName the measure']);
+  await expect(items(page)).toHaveAttribute('aria-current', 'true');
+});
+
+test('AC-2: renaming changes only that card', async ({ page }) => {
+  await newCard(page);
+  await rename(page, 'Waiting time');
+  await expect(titleField(page)).toHaveValue('Waiting time');
+  await showList(page);
+  await expect(items(page)).toHaveText([
+    'Waiting timeSay how it is worked out',
+    'Untitled measureName the measure',
+  ]);
+});
+
+test('AC-3: a title stops at 80 characters', async ({ page }) => {
+  await titleField(page).fill('x'.repeat(80));
+  await titleField(page).press('End');
+  await titleField(page).pressSequentially('y');
+  await expect(titleField(page)).toHaveValue('x'.repeat(80));
+});
+
+test('AC-4: clearing the title brings the first one back', async ({ page }) => {
+  await rename(page, 'Waiting time');
+  await expect(titleField(page)).toHaveValue('Waiting time');
+  await rename(page, '');
+  await expect(titleField(page)).toHaveValue('Untitled measure');
+});
 
 // Given a new card, then no choice is made for me: the kind, how often and which way is better all say "Choose".
 test.fixme('AC-5: to write', async () => {});

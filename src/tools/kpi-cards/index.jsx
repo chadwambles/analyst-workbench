@@ -1,0 +1,136 @@
+import { Fragment, useState } from 'react';
+import Button from '../../components/Button.jsx';
+import EmptyState from '../../components/EmptyState.jsx';
+import ItemList from '../../components/ItemList.jsx';
+import Panel from '../../components/Panel.jsx';
+import TitleField from '../../components/TitleField.jsx';
+import Workspace from '../../components/Workspace.jsx';
+import { newId } from '../../lib/ids.js';
+import { useEditorScreen } from '../../lib/useEditorScreen.js';
+import { useSavedWork } from '../../lib/useSavedWork.js';
+import styles from './index.module.css';
+import {
+  addCard,
+  cardStatus,
+  createCard,
+  EMPTY,
+  isSameWork,
+  isSavedWork,
+  renameCard,
+  selectCard,
+  STATUS,
+  TITLE_LIMIT,
+  UNTITLED,
+  updateCard,
+} from './logic.js';
+
+const TOOL_ID = 'kpi-cards';
+const TOOL_NAME = 'KPI cards';
+const now = () => new Date().toISOString();
+
+export default function KpiCards() {
+  const work = useSavedWork(TOOL_ID, {
+    empty: EMPTY,
+    isValid: isSavedWork,
+    isSame: isSameWork,
+  });
+  const { data } = work;
+  // Under 700px the editor covers the list, so the screen tracks which shows.
+  const { editorOpen, openEditor, closeEditor } = useEditorScreen();
+  // The card just made, so its title is ready to change.
+  const [createdId, setCreatedId] = useState(null);
+  const card =
+    data.cards.find(({ id }) => id === data.selectedId) ?? data.cards[0];
+
+  function clearFocusTargets() {
+    setCreatedId(null);
+  }
+
+  function handleNew() {
+    const created = createCard(newId(), now());
+    work.update((current) => addCard(current, created));
+    clearFocusTargets();
+    setCreatedId(created.id);
+    openEditor();
+  }
+
+  function handleSelect(id) {
+    work.update((current) => selectCard(current, id));
+    clearFocusTargets();
+    openEditor();
+  }
+
+  function editCard(change) {
+    work.update((current) => updateCard(current, card.id, change, now()));
+  }
+
+  if (!card) {
+    return (
+      <>
+        <Workspace
+          title={TOOL_NAME}
+          editor={
+            <EmptyState
+              heading="Define a number everyone can trust"
+              text="Say how it is worked out, where it stands and where it should go. The tool asks what is left out and what could get worse."
+            >
+              <Button onClick={handleNew}>Start your first card</Button>
+            </EmptyState>
+          }
+        />
+      </>
+    );
+  }
+
+  return (
+    <>
+      <Workspace
+        title={TOOL_NAME}
+        itemsLabel="Your cards"
+        backLabel="Back to your cards"
+        editorOpen={editorOpen}
+        onBack={closeEditor}
+        items={
+          <ItemList
+            heading="Your cards"
+            newLabel="New card"
+            items={data.cards.map((item) => {
+              const status = cardStatus(item);
+              return {
+                id: item.id,
+                title: item.title,
+                status,
+                ready: status === STATUS.ready,
+              };
+            })}
+            selectedId={card.id}
+            onSelect={handleSelect}
+            onNew={handleNew}
+          />
+        }
+        editor={
+          <Panel>
+            <div className={styles.editor}>
+              <Fragment key={card.id}>
+                <div className={styles.top}>
+                  <div className={styles.title}>
+                    <TitleField
+                      label="Name of the measure"
+                      autoFocus={card.id === createdId}
+                      limit={TITLE_LIMIT}
+                      title={card.title}
+                      renamed={card.title !== UNTITLED}
+                      onRename={(title) =>
+                        editCard((item) => renameCard(item, title))
+                      }
+                    />
+                  </div>
+                </div>
+              </Fragment>
+            </div>
+          </Panel>
+        }
+      />
+    </>
+  );
+}

@@ -85,6 +85,11 @@ const LayoutPage = import.meta.env.SHOW_TEST_PAGES
   ? lazy(() => import('./LayoutPage.jsx'))
   : null;
 
+// Until it is shown to visitors, this tool is only in previews.
+const KpiCards = import.meta.env.SHOW_TEST_PAGES
+  ? lazy(() => import('../tools/kpi-cards/index.jsx'))
+  : null;
+
 function ToolPage({ tool }) {
   const Page = toolPages[tool.id];
   return <Page />;
@@ -151,6 +156,7 @@ export default function App() {
           <Route path="/tools/stakeholder-map/sample" element={<MapSample />} />
           <Route path="/tools/process-map/guide" element={<ProcessGuide />} />
           <Route path="/tools/process-map/sample" element={<ProcessSample />} />
+          {KpiCards && <Route path="/tools/kpi-cards" element={<KpiCards />} />}
           {LayoutPage && <Route path="/layout" element={<LayoutPage />} />}
           <Route path="*" element={<NotFoundPage />} />
         </Route>
