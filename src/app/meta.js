@@ -142,6 +142,24 @@ export const pageMeta = [
       'Try the process map with 12 sample maps already in it. Change anything you like. Nothing is uploaded.',
   },
   {
+    path: '/tools/kpi-cards',
+    title: titled('KPI cards'),
+    description:
+      'Define a measure with its calculation, baseline, target and owner, and ask what could get worse. Free, and your work stays in your browser.',
+  },
+  {
+    path: '/tools/kpi-cards/guide',
+    title: titled('A target can be met while things get worse'),
+    description:
+      'A four-minute read on defining a measure, finding its baseline, and asking what could get worse.',
+  },
+  {
+    path: '/tools/kpi-cards/sample',
+    title: titled('KPI cards with sample cards'),
+    description:
+      'Try the KPI cards with 14 sample cards already in them. Change anything you like. Nothing is uploaded.',
+  },
+  {
     path: '/guides',
     title: titled('Guides'),
     description: 'Short reads on doing analyst work well. Two minutes each.',

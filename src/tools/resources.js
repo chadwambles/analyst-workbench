@@ -1,5 +1,6 @@
 import dataProfile from './data-profile-queries/resources.js';
 import rankings from './prioritization-scorer/resources.js';
+import cards from './kpi-cards/resources.js';
 import maps from './stakeholder-map/resources.js';
 import processes from './process-map/resources.js';
 import testCases from './test-case-generator/resources.js';
@@ -16,4 +17,5 @@ export const resources = [
   rankings,
   maps,
   processes,
+  cards,
 ];

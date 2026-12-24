@@ -41,6 +41,7 @@ A share has no unit. The two parts of a share or an average can't be the same.
 - Write the baseline and the target as numbers only, without commas: 1200 and not 1,200. The unit has its own line. Only a share has a % after it.
 - A share goes from 0% to 100%. Every number has two decimals at most, and lies between -1000000000 and 1000000000.
 - The baseline and the target are both the number for one period, such as one month. If my notes mix periods, ask me which one to use. Don't work it out yourself.
+- If a number in my notes doesn't fit, don't bend it until it does. That goes for a range, for more than two decimals, and for "20% fewer" when I gave no baseline. Leave out that line and ask.
 - The target is on the better side of the baseline, or the same as the baseline. If it is on the wrong side, keep what I wrote and ask.
 
 ## Format

@@ -81,5 +81,6 @@ export function headerStops(page) {
     'Prioritization scorer',
     'Stakeholder map',
     'Process map',
+    'KPI cards',
   ];
 }

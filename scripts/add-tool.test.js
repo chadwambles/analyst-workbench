@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { skillProblem } from '../src/lib/skill.js';
 import {
   findProblems,
@@ -7,6 +7,15 @@ import {
 } from '../.claude/skills/add-tool/create.js';
 
 const ID = 'kpi-cards';
+// Here it is always still to come, whatever the site shows.
+vi.mock('../src/tools/registry.js', async (original) => {
+  const { tools } = await original();
+  return {
+    tools: tools.map((tool) =>
+      tool.id === 'kpi-cards' ? { ...tool, available: false } : tool,
+    ),
+  };
+});
 const template = readFileSync('specs/_template.md', 'utf8').replace(
   /\r\n/g,
   '\n',

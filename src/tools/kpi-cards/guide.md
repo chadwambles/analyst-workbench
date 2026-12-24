@@ -61,7 +61,9 @@ Write a role and not a name. Roles stay when people move on.
 
 ## What "Ready" means
 
-"Ready" means that nothing is missing: someone else can work out the number, and everyone knows where it stands, where it should go and who answers for it. It doesn't mean that it is the right thing to measure. For that, ask what you would do differently if the number changed. If the answer is "nothing", you don't need it.
+"Ready" means that nothing is missing. The tool can't see if your numbers are true, or if a colleague would understand your words.
+
+It can't see if this is the right thing to measure either. For that, ask what you would do differently if the number changed. If the answer is "nothing", you don't need it.
 
 ## Moving your work
 

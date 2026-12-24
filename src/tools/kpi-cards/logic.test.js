@@ -26,6 +26,7 @@ import {
   UNTITLED,
   updateCard,
 } from './logic.js';
+import sample from './sample.json';
 import { orders, readyCard } from './testCards.js';
 
 const fresh = () => createCard('new', 'now');
@@ -341,4 +342,35 @@ test('a copy made before the visitor leaves a number has no % either', () => {
     '',
   );
   expect(copy).toMatchObject({ baseline: '82', target: '95' });
+});
+
+test('AC-89: the samples are saved work, and show everything', () => {
+  expect(isSavedWork(sample)).toBe(true);
+  expect(sample.cards).toHaveLength(14);
+  const statuses = sample.cards.map(cardStatus);
+  expect(new Set(statuses)).toEqual(new Set(Object.values(STATUS)));
+  const ready = sample.cards.filter((one) => cardStatus(one) === STATUS.ready);
+  expect(ready.map(({ kind }) => kind).sort()).toEqual([
+    'average',
+    'number',
+    'other',
+    'share',
+  ]);
+  expect(ready.some((one) => one.baseline === one.target)).toBe(true);
+  // Roles and teams only. Someone new here has to be one too.
+  const owners = sample.cards.map(({ owner }) => owner).filter(Boolean);
+  expect([...new Set(owners)].sort()).toEqual([
+    'Caretaker',
+    'Delivery manager',
+    'Head baker',
+    'Kitchen team',
+    'Library desk',
+    'Member service',
+    'Museum office',
+    'Service desk',
+    'Volunteer coordinator',
+    'Waste team',
+    'Web shop manager',
+    'Workshop lead',
+  ]);
 });

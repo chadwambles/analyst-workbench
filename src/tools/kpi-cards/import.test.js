@@ -11,7 +11,7 @@ import {
   TITLE_LIMIT,
 } from './logic.js';
 import { orders, readyCard } from './testCards.js';
-import { CHOICES } from './values.js';
+import { CHOICES, readNumber } from './values.js';
 
 const HEADER = CSV_COLUMNS.map(({ label }) => label).join(',');
 const plain = (card) => ({ ...card, id: '', updatedAt: '' });
@@ -142,8 +142,18 @@ test('what SKILL.md says about words, limits and the change is what the tool doe
   expect(skill).toContain(`\`${last(readyCard())}\``);
   const same = { unit: 'days', baseline: '4', target: '4' };
   expect(skill).toContain(`\`${last(orders(same))}\``);
-  expect(TITLE_LIMIT).toBe(80);
-  expect(LIMITS).toMatchObject({ what: 240, outOf: 240, leftOut: 240 });
-  expect(LIMITS).toMatchObject({ watch: 240, source: 160, unit: 40 });
-  expect(LIMITS).toMatchObject({ baselineFrom: 60, targetBy: 60, owner: 60 });
+  const { what, source, owner, unit } = LIMITS;
+  expect(LIMITS).toMatchObject({ outOf: what, leftOut: what, watch: what });
+  expect(LIMITS).toMatchObject({ baselineFrom: owner, targetBy: owner });
+  expect(skill).toContain(
+    `The title has ${TITLE_LIMIT} characters at most. "What is measured", "Out of", "Divided by", "Left out" and "What could get worse" have ${what}, "Source" ${source}, "Baseline from", "Reach it by" and "Owner" ${owner}, and "Unit" ${unit}.`,
+  );
+  const [, least, most] = skill.match(/lies between (-\d+) and (\d+)\./);
+  const problem = (number) => readNumber('number', number).problem;
+  for (const number of [least, most, '1.25']) {
+    expect(problem(number)).toBeUndefined();
+  }
+  for (const number of [`${least}.01`, `${most}.01`, '1.255']) {
+    expect(problem(number)).toBeTruthy();
+  }
 });

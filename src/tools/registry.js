@@ -51,7 +51,7 @@ export const tools = [
     name: 'KPI cards',
     description:
       "Record each measure's baseline, target, owner and calculation",
-    available: false,
+    available: true,
   },
   {
     id: 'readout-builder',

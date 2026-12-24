@@ -24,21 +24,21 @@ async function openToolList(page) {
   await expect(toolList(page)).toBeVisible();
 }
 
-test('the tool list shows nine tools in order, two coming soon', async ({
+test('the tool list shows nine tools in order, one coming soon', async ({
   page,
 }) => {
   await page.goto('/');
   await openToolList(page);
   const items = toolList(page).getByRole('listitem');
   await expect(items).toHaveText(
-    NAMES.map((name, i) => (i < 7 ? name : `${name}Coming soon`)),
+    NAMES.map((name, i) => (i < 8 ? name : `${name}Coming soon`)),
   );
 });
 
 test('only the ready tools are links', async ({ page }) => {
   await page.goto('/');
   await openToolList(page);
-  await expect(toolList(page).getByRole('link')).toHaveText(NAMES.slice(0, 7));
+  await expect(toolList(page).getByRole('link')).toHaveText(NAMES.slice(0, 8));
 });
 
 test('the story writer link opens its page and is marked as current', async ({
@@ -65,7 +65,7 @@ test('the story writer link opens its page and is marked as current', async ({
 });
 
 test('a tool that is not ready has no page yet', async ({ page }) => {
-  await page.goto('/tools/kpi-cards');
+  await page.goto('/tools/readout-builder');
   await expect(
     page.getByRole('heading', { level: 1, name: 'Page not found' }),
   ).toBeVisible();

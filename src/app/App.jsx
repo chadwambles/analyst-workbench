@@ -24,6 +24,7 @@ const toolPages = {
   ),
   'stakeholder-map': lazy(() => import('../tools/stakeholder-map/index.jsx')),
   'process-map': lazy(() => import('../tools/process-map/index.jsx')),
+  'kpi-cards': lazy(() => import('../tools/kpi-cards/index.jsx')),
 };
 
 const StoryGuide = lazy(() => import('../tools/user-story-writer/Guide.jsx'));
@@ -70,6 +71,10 @@ const ProcessGuide = lazy(() => import('../tools/process-map/Guide.jsx'));
 // The process map, opened with sample maps in it.
 const ProcessSample = lazy(() => import('../tools/process-map/Sample.jsx'));
 
+const KpiGuide = lazy(() => import('../tools/kpi-cards/Guide.jsx'));
+// The KPI cards, opened with sample cards in them.
+const KpiSample = lazy(() => import('../tools/kpi-cards/Sample.jsx'));
+
 const GuidesPage = lazy(() => import('./GuidesPage.jsx'));
 const TemplatesPage = lazy(() => import('./TemplatesPage.jsx'));
 
@@ -83,11 +88,6 @@ const ComponentsPage = import.meta.env.SHOW_TEST_PAGES
 
 const LayoutPage = import.meta.env.SHOW_TEST_PAGES
   ? lazy(() => import('./LayoutPage.jsx'))
-  : null;
-
-// Until it is shown to visitors, this tool is only in previews.
-const KpiCards = import.meta.env.SHOW_TEST_PAGES
-  ? lazy(() => import('../tools/kpi-cards/index.jsx'))
   : null;
 
 function ToolPage({ tool }) {
@@ -156,7 +156,8 @@ export default function App() {
           <Route path="/tools/stakeholder-map/sample" element={<MapSample />} />
           <Route path="/tools/process-map/guide" element={<ProcessGuide />} />
           <Route path="/tools/process-map/sample" element={<ProcessSample />} />
-          {KpiCards && <Route path="/tools/kpi-cards" element={<KpiCards />} />}
+          <Route path="/tools/kpi-cards/guide" element={<KpiGuide />} />
+          <Route path="/tools/kpi-cards/sample" element={<KpiSample />} />
           {LayoutPage && <Route path="/layout" element={<LayoutPage />} />}
           <Route path="*" element={<NotFoundPage />} />
         </Route>
