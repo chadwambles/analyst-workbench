@@ -1,5 +1,7 @@
 import { Fragment, useCallback, useRef, useState } from 'react';
 import Button from '../../components/Button.jsx';
+import Callout from '../../components/Callout.jsx';
+import CountBar from '../../components/CountBar.jsx';
 import EmptyState from '../../components/EmptyState.jsx';
 import ItemList from '../../components/ItemList.jsx';
 import Panel from '../../components/Panel.jsx';
@@ -15,6 +17,9 @@ import {
   addMap,
   addStep,
   arrowsTo,
+  asksForReason,
+  changeReason,
+  countLabels,
   createMap,
   deleteSteps,
   EMPTY,
@@ -26,6 +31,7 @@ import {
   STATUS,
   mapStatus,
   moveStep,
+  nextStep,
   restoreStep,
   TITLE_LIMIT,
   UNTITLED,
@@ -33,6 +39,7 @@ import {
   updateStep,
 } from './logic.js';
 import { addSeveral } from './paste.js';
+import ReasonField from './ReasonField.jsx';
 import StepList from './StepList.jsx';
 
 const TOOL_ID = 'process-map';
@@ -57,6 +64,7 @@ export default function ProcessMap() {
   // addedIds }. held is a deleted step, as { step, index, arrows }.
   const [undoable, setUndoable] = useState(null);
   const toastRef = useRef(null);
+  const editorRef = useRef(null);
   const closeToast = useCallback(
     (id) => setUndoable((toast) => (toast?.id === id ? null : toast)),
     [],
@@ -108,6 +116,12 @@ export default function ProcessMap() {
     const id = newId();
     editMap((item) => addStep(item, id));
     setNewStepId(id);
+  }
+
+  // Goes to the field, or adds a step.
+  function handleNextStep({ fieldId }) {
+    if (!fieldId) return handleAddStep();
+    editorRef.current.querySelector(`[data-field-id="${fieldId}"]`).focus();
   }
 
   function handleChangeStep(id, part, value) {
@@ -207,6 +221,8 @@ export default function ProcessMap() {
     );
   }
 
+  const next = nextStep(map);
+
   return (
     <>
       <Workspace
@@ -234,8 +250,8 @@ export default function ProcessMap() {
           />
         }
         editor={
-          <Panel>
-            <div className={styles.editor}>
+          <Panel footer={<CountBar counts={countLabels(map)} />}>
+            <div ref={editorRef} className={styles.editor}>
               <Fragment key={map.id}>
                 <TitleField
                   label="Map title"
@@ -247,6 +263,14 @@ export default function ProcessMap() {
                     editMap((item) => renameMap(item, title))
                   }
                 />
+                {asksForReason(map) && (
+                  <ReasonField
+                    map={map}
+                    onChange={(text) =>
+                      editMap((item) => changeReason(item, text))
+                    }
+                  />
+                )}
                 <StepList
                   map={map}
                   newId={newStepId}
@@ -260,6 +284,14 @@ export default function ProcessMap() {
                   onMove={handleMoveStep}
                   onDelete={handleDeleteStep}
                 />
+                {next && (
+                  <Callout
+                    label="What is missing"
+                    message={next.message}
+                    action={next.action}
+                    onAction={() => handleNextStep(next)}
+                  />
+                )}
               </Fragment>
             </div>
           </Panel>

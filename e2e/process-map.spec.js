@@ -311,71 +311,242 @@ test('AC-19: Undo of a paste ends when one of its steps is used', async ({
   }
 });
 
-// Given no steps, then the status is "No steps yet". Given one named step, then it is "Add another step".
-test.fixme('AC-20: to write', async () => {});
+const callout = (page) => page.getByRole('region', { name: 'What is missing' });
+const reason = (page) => field(page, 'Why nothing can go wrong');
+const counts = (page) =>
+  page.getByRole('list', { name: 'Counts' }).getByRole('listitem');
 
-// Given a step without a name, then the status is "Finish the steps" and the callout names its number.
-test.fixme('AC-21: to write', async () => {});
+async function expectStatus(page, words) {
+  await showList(page);
+  await expect(items(page)).toHaveText([new RegExp(`${words}$`)]);
+  if (isPhone(page)) await items(page).click();
+}
 
-// Given a step without anyone who does it, then the status is "Say who does it" and the callout goes to that field.
-test.fixme('AC-22: to write', async () => {});
+// Reads the callout, and presses its button.
+async function follow(page, message, action) {
+  await expect(callout(page).getByRole('paragraph')).toHaveText(message);
+  await callout(page)
+    .getByRole('button', { name: action, exact: true })
+    .click();
+}
 
-// Given a question without an "If no", then the status is "Finish the questions" and the callout goes to that field.
-test.fixme('AC-23: to write', async () => {});
+// The steps so far, the status, and where the callout goes.
+async function expectMissing(page, rows, { words, message, action, goes }) {
+  await start(page, ...rows);
+  await expectStatus(page, words);
+  await follow(page, message, action);
+  await expect(goes).toBeFocused();
+}
 
-// Given a question whose answers both go to the same step, one as "The next step" and one by its name, then the status is "Finish the questions".
-test.fixme('AC-24: to write', async () => {});
+const ORDER = ['Take the order', 'Sales'];
+const PACK = ['Pack it', 'Warehouse'];
+const ASK = ['In stock?', 'Warehouse', NEXT, 'The end'];
 
-// Given a question as the last step, with "The next step" for yes and "The end" for no, then the status is "Finish the questions".
-test.fixme('AC-25: to write', async () => {});
+test('AC-20: no steps, then only one', async ({ page }) => {
+  await expectStatus(page, 'No steps yet');
+  await follow(page, 'What happens first?', 'Add a step');
+  await cell(page, 'Step', 1).fill('Take the order');
+  await cell(page, 'Who does it', 1).fill('Sales');
+  await expectStatus(page, 'Add another step');
+  await follow(
+    page,
+    'One step is not a process yet. What happens after it?',
+    'Add a step',
+  );
+  await expect(cell(page, 'Step', 2)).toBeFocused();
+});
 
-// Given a step that is not a question and has an "If no", then the status is "Finish the questions".
-test.fixme('AC-26: to write', async () => {});
+test('AC-21: a step without a name', async ({ page }) => {
+  await expectMissing(page, [ORDER, ['(no name yet)', 'Sales']], {
+    words: 'Finish the steps',
+    message: 'Step 2 has no name yet.',
+    action: 'Go to step 2',
+    goes: cell(page, 'Step', 2),
+  });
+});
 
-// Given a step that goes to "The end" and nothing that goes to the step below it, then the status is "Connect every step", and the callout names the step below, says that it can also be an "If no" further up, and goes to what comes after the one above.
-test.fixme('AC-27: to write', async () => {});
+test('AC-22: a step that nobody does', async ({ page }) => {
+  await expectMissing(page, [ORDER, ['Pack it']], {
+    words: 'Say who does it',
+    message: 'Who does step 2, Pack it?',
+    action: 'Go to step 2',
+    goes: cell(page, 'Who does it', 2),
+  });
+});
 
-// Given two steps that only go to each other, then the status is "Give every path an end".
-test.fixme('AC-28: to write', async () => {});
+test('nothing chosen for what comes next', async ({ page }) => {
+  await expectMissing(page, [ORDER, [...PACK, '(not chosen yet)']], {
+    words: 'Say what comes next',
+    message: 'What comes after step 2, Pack it?',
+    action: 'Go to step 2',
+    goes: pick(page, YES, 2),
+  });
+});
 
-// Given step 1 goes to 2, 2 to 3, and 3 back to 2, then the callout names step 3, and when I choose "The end" there, nothing else is cut off and the status moves on.
-test.fixme('AC-29: to write', async () => {});
+test('AC-23: a question without an "If no"', async ({ page }) => {
+  await expectMissing(page, [['In stock?', 'Sales'], PACK], {
+    words: 'Finish the questions',
+    message: 'What happens after step 1, In stock?, if the answer is no?',
+    action: 'Go to step 1',
+    goes: pick(page, 'If no', 1),
+  });
+});
 
-// Given work that never ends and the step named is a question, then the callout goes to its "If no".
-test.fixme('AC-30: to write', async () => {});
+test('AC-24, AC-25: both answers go to the same place', async ({ page }) => {
+  const message = (step) =>
+    `Both answers to step ${step}, In stock?, go to the same place. What is different if the answer is no?`;
+  await expectMissing(page, [['In stock?', 'Sales', NEXT, '2'], PACK], {
+    words: 'Finish the questions',
+    message: message(1),
+    action: 'Go to step 1',
+    goes: pick(page, 'If no', 1),
+  });
+  await pick(page, 'If no', 1).selectOption('The end');
+  await expect(callout(page)).toHaveCount(0);
+  // As the last step, the next step is the end.
+  await pick(page, 'Place', 1).selectOption('2');
+  await expect(callout(page).getByRole('paragraph')).toHaveText(message(2));
+  await expectStatus(page, 'Finish the questions');
+});
 
-// Given a question whose no goes back to an earlier step and whose yes gets to the end, then going back is not a gap.
-test.fixme('AC-31: to write', async () => {});
+test('AC-26: an "If no" on a step that is not a question', async ({ page }) => {
+  await expectMissing(page, [[...ORDER, NEXT, 'The end'], PACK], {
+    words: 'Finish the questions',
+    message:
+      'Step 1, Take the order, has an "If no" but is not a question. End it with a question mark, or empty its "If no".',
+    action: 'Go to step 1',
+    goes: pick(page, 'If no', 1),
+  });
+});
 
-// Given nothing else is missing and no step is a question, then the status is "Ask what can go wrong" and the field for the reason is shown.
-test.fixme('AC-32: to write', async () => {});
+test('AC-27: a step that nothing leads to', async ({ page }) => {
+  await expectMissing(
+    page,
+    [ORDER, [...PACK, 'The end'], ['Cancel it', 'Sales']],
+    {
+      words: 'Connect every step',
+      message:
+        'Nothing leads to step 3, Cancel it. Which step goes there? It can also be the "If no" of a question further up.',
+      action: 'Go to step 2',
+      goes: pick(page, YES, 2),
+    },
+  );
+});
 
-// Given that field, when I fill in why, then the status is "Ready".
-test.fixme('AC-33: to write', async () => {});
+test('AC-28: work that never ends', async ({ page }) => {
+  await expectMissing(page, [ORDER, [...PACK, '1']], {
+    words: 'Give every path an end',
+    message:
+      'After step 2, Pack it, the work goes around and never ends. Where does it stop?',
+    action: 'Go to step 2',
+    goes: pick(page, YES, 2),
+  });
+});
 
-// Given a reason why nothing can go wrong, when I add a question and take it out again, then the reason is still there.
-test.fixme('AC-34: to write', async () => {});
+test('AC-29: ending the step it names cuts nothing off', async ({ page }) => {
+  await expectMissing(page, [ORDER, PACK, ['Send it', 'Sales', '2']], {
+    words: 'Give every path an end',
+    message:
+      'After step 3, Send it, the work goes around and never ends. Where does it stop?',
+    action: 'Go to step 3',
+    goes: pick(page, YES, 3),
+  });
+  await pick(page, YES, 3).selectOption('The end');
+  await expectStatus(page, 'Ask what can go wrong');
+});
 
-// Given a map with nothing missing, then the status is "Ready" and no callout is shown.
-test.fixme('AC-35: to write', async () => {});
+test('AC-30: a question that never ends is asked about its no', async ({
+  page,
+}) => {
+  await expectMissing(page, [ORDER, PACK, ['Paid?', 'Sales', '2', '1']], {
+    words: 'Give every path an end',
+    message:
+      'After step 3, Paid?, the work goes around and never ends. Where does it stop?',
+    action: 'Go to step 3',
+    goes: pick(page, 'If no', 3),
+  });
+});
 
-// Given a name that is only spaces, then it counts as empty. Given a question mark with a space after it, then the step is still a question.
-test.fixme('AC-36: to write', async () => {});
+test('AC-31, AC-35: a map with nothing missing is ready, also when work goes back', async ({
+  page,
+}) => {
+  await start(page, ORDER, ['Paid?', 'Sales', NEXT, '1'], PACK);
+  await expect(callout(page)).toHaveCount(0);
+  await expect(counts(page)).toHaveText([
+    '3 steps',
+    '2 lanes',
+    '1 handoff',
+    '0 gaps',
+  ]);
+  await expectStatus(page, 'Ready');
+});
 
-// Given three steps by Sales, Warehouse and Sales, one after the other, then there are two lanes and two handoffs.
-test.fixme('AC-37: to write', async () => {});
+test('AC-32, AC-33, AC-34: a map without a question needs a reason, and keeps it', async ({
+  page,
+}) => {
+  await start(page, ORDER, PACK);
+  await expectStatus(page, 'Ask what can go wrong');
+  await follow(
+    page,
+    'Where can this go another way? Add a question, such as "Is the order complete?". If nothing can go wrong, say why.',
+    'Go to the reason',
+  );
+  await expect(reason(page)).toBeFocused();
+  await reason(page).fill('A machine does all of it');
+  await expect(callout(page)).toHaveCount(0);
+  await expectStatus(page, 'Ready');
+  await cell(page, 'Step', 1).fill('Take the order?');
+  await expect(reason(page)).toHaveCount(0);
+  await cell(page, 'Step', 1).fill('Take the order');
+  await expect(reason(page)).toHaveValue('A machine does all of it');
+});
 
-// Given "Sales" and "sales " as who does two steps, then there is one lane and no handoff between them. Given "Ware house" and "Warehouse", then there are two lanes.
-test.fixme('AC-38: to write', async () => {});
+test('AC-36: spaces are not a name, and do not hide a question mark', async ({
+  page,
+}) => {
+  await start(page, ORDER, ASK, PACK);
+  await cell(page, 'Step', 1).fill('   ');
+  await expectStatus(page, 'Finish the steps');
+  await cell(page, 'Step', 1).fill('Paid?  ');
+  await expect(pick(page, 'If no', 1).locator('option:checked')).toHaveText(
+    'Choose',
+  );
+  await expectStatus(page, 'Finish the questions');
+});
 
-// Given a question whose answers both go to the same step in another lane, then that is one handoff. Given an "If no" on a step that is not a question, then it is none.
-test.fixme('AC-39: to write', async () => {});
+test('AC-37, AC-38: lanes and handoffs', async ({ page }) => {
+  await start(page, ORDER, PACK, ['Send it', 'Sales']);
+  const expectLanes = (lanes, handoffs) =>
+    expect(counts(page)).toHaveText([/steps/, lanes, handoffs, /gap/]);
+  await expectLanes('2 lanes', '2 handoffs');
+  await cell(page, 'Who does it', 2).fill('sales ');
+  await expectLanes('1 lane', '0 handoffs');
+  await cell(page, 'Who does it', 1).fill('Ware house');
+  await cell(page, 'Who does it', 2).fill('Warehouse');
+  await cell(page, 'Who does it', 3).fill('Warehouse');
+  await expectLanes('2 lanes', '1 handoff');
+});
 
-// Given a map with two steps that have gaps, when I complete one of them, then the count of gaps goes down by one.
-test.fixme('AC-40: to write', async () => {});
+test('AC-39: two answers to one step are one handoff', async ({ page }) => {
+  await start(page, ['In stock?', 'Sales', NEXT, '2'], PACK);
+  await expect(counts(page).nth(2)).toHaveText('1 handoff');
+  await pick(page, YES, 1).selectOption('The end');
+  await expect(counts(page).nth(2)).toHaveText('1 handoff');
+  await cell(page, 'Step', 1).fill('In stock');
+  await expect(counts(page).nth(2)).toHaveText('0 handoffs');
+});
 
-// Given several steps that nothing leads to, then they are one gap together.
-test.fixme('AC-41: to write', async () => {});
+test('AC-40, AC-41: gaps go down one at a time', async ({ page }) => {
+  await start(page, ['A'], ['B'], ['C?', 'x', NEXT, 'The end'], ['D', 'x']);
+  await expect(counts(page).nth(3)).toHaveText('2 gaps');
+  await cell(page, 'Who does it', 1).fill('x');
+  await expect(counts(page).nth(3)).toHaveText('1 gap');
+  await cell(page, 'Who does it', 2).fill('x');
+  await expect(counts(page).nth(3)).toHaveText('0 gaps');
+  // Three steps that nothing leads to.
+  await pick(page, YES, 1).selectOption('The end');
+  await expect(counts(page).nth(3)).toHaveText('1 gap');
+});
 
 // Given three steps by two teams, then the diagram has two lanes in the order they first appear, each step is in its own lane, and each one is lower than the one before.
 test.fixme('AC-42: to write', async () => {});
