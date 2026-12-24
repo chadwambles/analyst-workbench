@@ -243,7 +243,7 @@ Three columns as in `DESIGN.md`: tool list, "Your maps" with a New map button, a
 
 - **Empty state:** the heading "Show how the work really gets done", then "List the steps and who does them, and the diagram draws itself. The tool asks what happens when the answer is no.", a "Start your first map" button, "See it with sample maps", "Import maps" and "Restore backup".
 - **Editor:** title and export buttons, "Why nothing can go wrong" when it is needed, the steps, the callout, the diagram with "Download picture", "Duplicate map" and "Delete map", the agent instructions row, the count bar.
-- **Steps:** they use the shared table from the other tools, which scrolls in its own box.
+- **Steps:** they use the shared table from the other tools, which scrolls in its own box on screens under 1280px.
 - **Diagram:** white boxes with a `--line` border on lanes of `--ground` and `--panel-quiet` in turn, with text and arrows in `--ink`. No color tells anything apart. Text is at least 14px on screen.
 - **Under 700px:** the diagram keeps its size and scrolls sideways in its own box. The list of maps is the first screen. Opening a map shows the editor with a back button. The phone's own back button also returns to the list, and going back again leaves the tool. A refresh keeps the map open, and a new visit starts at the list.
 - **Additions to `DESIGN.md`:** the diagram, and in the shared table, dropdowns whose choices and empty words can differ from row to row.

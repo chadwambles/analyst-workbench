@@ -324,7 +324,7 @@ Three columns as in `DESIGN.md`: tool list, "Your readouts" with a New readout b
 
 - **Empty state:** the heading "Tell both the same story", then "A readout is a short update on your work. List the facts once, and get one version for your sponsor, who pays for the work or can stop it, and one for the team that does it.", a "Start your first readout" button, "See it with sample readouts", "Import readouts" and "Restore backup".
 - **Editor:** title and export buttons, the callout, the reasons when they are needed, the facts, what you need, the bottom line and the date, the two versions, "Duplicate readout" and "Delete readout", the agent instructions row, the count bar.
-- **Facts:** they use the shared table from the other tools, which scrolls in its own box.
+- **Facts:** they use the shared table from the other tools, which scrolls in its own box on screens under 1280px.
 - **The two versions:** side by side, the sponsor's first, each on `--panel-quiet` with a `--line` border and `--radius-item`, with its name and its copy button on top. Text is 14px. Under each other when there is no room. Long words wrap and are never cut. They differ in words and place, never in color.
 - **Under 700px:** the versions are under each other, the sponsor's first. The list is the first screen. Opening a readout shows the editor with a back button. The phone's own back button also returns to the list, and going back again leaves the tool. A refresh keeps the readout open, and a new visit starts at the list.
 - **Addition to `DESIGN.md`:** the two versions.

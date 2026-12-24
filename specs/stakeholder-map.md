@@ -237,7 +237,7 @@ Three columns as in `DESIGN.md`: tool list, "Your maps" with a New map button, a
 
 - **Empty state:** the heading "Find out what people really think", then "Stakeholders are the people your work touches. Place them by influence and interest, and write down what you believe about them and how to check it.", a "Start your first map" button, "See it with sample maps", "Import maps" and "Restore backup".
 - **Editor:** title and export buttons, "Why nobody to keep informed" when it is needed, the people, the callout, the map with "Copy the map", "Duplicate map" and "Delete map", the agent instructions row, the count bar.
-- **People:** they use the shared table from the other tools, which scrolls in its own box.
+- **People:** they use the shared table from the other tools, which scrolls in its own box on screens under 1280px.
 - **The map:** a grid of two by two on `--ground`, without color to tell the groups apart. Each group is a list with a heading, so a screen reader hears it in the order of R4.
 - **Under 700px:** the four groups are under each other, in the order of R4, and each says its influence and interest in words. The list of maps is the first screen. Opening a map shows the editor with a back button. The phone's own back button also returns to the list, and going back again leaves the tool. A refresh keeps the map open, and a new visit starts at the list.
 - **Addition to `DESIGN.md`:** the grid of four groups.
