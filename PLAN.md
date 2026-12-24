@@ -147,18 +147,18 @@ Spec: `specs/stakeholder-map.md`. Approved, with its open questions answered.
 
 | # | Step | Done when |
 |---|---|---|
-| 8.1 | Set up: the starter files from `/add-tool stakeholder-map` | All checks pass and the tool still says "Coming soon" |
+| 8.1 ✅ | Set up: the starter files from `/add-tool stakeholder-map` | All checks pass and the tool still says "Coming soon" |
 | 8.2 | `logic.js`: status R1, title R2, the groups R4, counts R7. Tests first | Every status, group and count in the spec has a passing test |
 | 8.3 | The maps column | AC-1 to AC-4 pass |
 | 8.4 | The people, and adding several at once | AC-5 to AC-11 pass |
-| 8.5 | The map, the callout and the counts on screen. `DESIGN.md` learns the grid of four groups | AC-12 to AC-36 pass |
-| 8.6 | Saving, refresh, delete with Undo, duplicate | AC-37 to AC-43 pass |
-| 8.7 | Exports: Markdown, the map to share, CSV, backup and restore | AC-44 to AC-51 pass. The CSV opens in Excel |
-| 8.8 | Import | AC-52 to AC-68 pass. A CSV saved by Excel comes back with nothing lost |
-| 8.9 | Agent instructions and skill | AC-69 to AC-76 pass. A map from a real agent imports with no edits |
-| 8.10 | Empty state, phone flow, keyboard, and a look at 1280 and 390px | AC-77 to AC-78 pass. The screen matches `DESIGN.md` |
+| 8.5 | The map, the callout and the counts on screen. `DESIGN.md` learns the grid of four groups | AC-12 to AC-37 pass |
+| 8.6 | Saving, refresh, delete with Undo, duplicate | AC-38 to AC-44 pass |
+| 8.7 | Exports: Markdown, the map to share, CSV, backup and restore | AC-45 to AC-52 pass. The CSV opens in Excel |
+| 8.8 | Import | AC-53 to AC-69 pass. A CSV saved by Excel comes back with nothing lost |
+| 8.9 | Agent instructions and skill | AC-70 to AC-77 pass. A map from a real agent imports with no edits |
+| 8.10 | Empty state, phone flow, keyboard, and a look at 1280 and 390px | AC-78 to AC-79 pass. The screen matches `DESIGN.md` |
 | 8.11 | The guide and the blank template | The template opens in Excel, and a filled-in copy imports |
-| 8.12 | Show it to visitors, with a page of sample maps | AC-79 to AC-81 pass. The done checklist passes on the live site |
+| 8.12 | Show it to visitors, with a page of sample maps | AC-80 to AC-82 pass. The done checklist passes on the live site |
 
 ## After the first tool
 

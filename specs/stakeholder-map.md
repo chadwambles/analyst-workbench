@@ -91,7 +91,7 @@ New maps are added at the top of the list, titled "Untitled map", and keep that 
 - Each person has one belief: the one that would hurt most if it were wrong. A person with low influence does not need one.
 - If the visitor knows nothing about someone, that is a belief too, and one that can be tested: "They have not heard about this yet". The guide says so.
 - "Can't tell yet" is for a test that settled nothing. A belief that is only partly right was wrong, and what was right about it goes under "What you found".
-- The result belongs to the belief. If the visitor changes a belief that has a result and leaves the field, the result stays, and a message says "The result is about what you believed before." with a "Clear the result" button. It empties the result and what was found, keeps the test, and shows "Cleared. Undo" for 8 seconds. Nothing is cleared without asking.
+- The result belongs to the belief. If the visitor changes a belief that has a result and leaves the field, the result stays, and a message under the people says "The result for Head of finance is about what you believed before." It has two buttons and stays until one of them is chosen, the result is changed or emptied, or the belief is put back. "Clear the result" empties the result and what was found, keeps the test, and shows "Cleared. Undo" for 8 seconds. "Keep the result" only closes the message, for someone who fixed a typing mistake. Nothing is cleared without asking.
 - The tool does not judge the words. It only sees if they are there.
 
 ### R4. The map
@@ -288,69 +288,70 @@ Three columns as in `DESIGN.md`: tool list, "Your maps" with a New map button, a
 - **AC-34 (edge)** Given a person without an influence and an interest, then the callout asks about influence first.
 - **AC-35 (refuses)** Given a belief with a result, when I change the belief, then the result is still there and a message offers to clear it.
 - **AC-36 (allows)** Given that message, when I choose "Clear the result" and then Undo, then the result and what was found are back.
+- **AC-37 (allows)** Given that message, when I choose "Keep the result", then the message is gone, and the result and what was found are unchanged.
 
 ### Saving and deleting (step 8.6)
 
-- **AC-37 (allows)** Given I have typed people and beliefs, when I refresh the page after one second, then they are still there and the same map is open.
-- **AC-38 (refuses)** Given saving is blocked by the browser, when I make a change, then a message says the work could not be saved and what is on screen is not lost.
-- **AC-39 (allows)** Given a map, when I delete it and choose Undo within 8 seconds, then it returns in its original position with everything in it.
-- **AC-40 (allows)** Given a person between two others, when I delete them and choose Undo, then they return between them with everything about them.
-- **AC-41 (allows)** Given a map, when I duplicate it, then "Copy of" it is at the top with the same people, and changing the copy leaves the first as it was.
-- **AC-42 (refuses)** Given the tool is open in two tabs, when I change something in one, then the other stops saving, says so, and lets me choose which work to keep.
-- **AC-43 (refuses)** Given saved work that cannot be read, when I open the tool, then nothing is saved over it until I choose "Start again", and I can download the old file first.
+- **AC-38 (allows)** Given I have typed people and beliefs, when I refresh the page after one second, then they are still there and the same map is open.
+- **AC-39 (refuses)** Given saving is blocked by the browser, when I make a change, then a message says the work could not be saved and what is on screen is not lost.
+- **AC-40 (allows)** Given a map, when I delete it and choose Undo within 8 seconds, then it returns in its original position with everything in it.
+- **AC-41 (allows)** Given a person between two others, when I delete them and choose Undo, then they return between them with everything about them.
+- **AC-42 (allows)** Given a map, when I duplicate it, then "Copy of" it is at the top with the same people, and changing the copy leaves the first as it was.
+- **AC-43 (refuses)** Given the tool is open in two tabs, when I change something in one, then the other stops saving, says so, and lets me choose which work to keep.
+- **AC-44 (refuses)** Given saved work that cannot be read, when I open the tool, then nothing is saved over it until I choose "Start again", and I can download the old file first.
 
 ### Exports (step 8.7)
 
-- **AC-44 (allows)** Given a map, when I choose "Copy as Markdown", then the clipboard holds the title, every person with everything about them, and the groups, and a confirmation appears.
-- **AC-45 (refuses)** Given people with beliefs, tests, results and findings, when I choose "Copy the map", then the clipboard holds the groups, the people and what to do, and none of those.
-- **AC-46 (edge)** Given people who are not placed or have no name, and an empty group, when I choose "Copy the map", then those people are in it, last or by their place in the list, and the empty group is not.
-- **AC-47 (allows)** Given a map, when I choose "Copy the map" and paste into Excel, then every row and column is in its own cell.
-- **AC-48 (allows)** Given three maps, when I download CSV, then it has one row per person and opens in Excel with the columns in the listed order.
-- **AC-49 (edge)** Given text containing a comma, a double quote and a line break, when I download CSV, then that cell is intact when opened in Excel.
-- **AC-50 (refuses)** Given existing maps, when I restore a backup, then I am asked to confirm before anything is replaced, and cancelling changes nothing.
-- **AC-51 (refuses)** Given a file that is not a valid backup, when I try to restore it, then nothing changes and a message says the file could not be read.
+- **AC-45 (allows)** Given a map, when I choose "Copy as Markdown", then the clipboard holds the title, every person with everything about them, and the groups, and a confirmation appears.
+- **AC-46 (refuses)** Given people with beliefs, tests, results and findings, when I choose "Copy the map", then the clipboard holds the groups, the people and what to do, and none of those.
+- **AC-47 (edge)** Given people who are not placed or have no name, and an empty group, when I choose "Copy the map", then those people are in it, last or by their place in the list, and the empty group is not.
+- **AC-48 (allows)** Given a map, when I choose "Copy the map" and paste into Excel, then every row and column is in its own cell.
+- **AC-49 (allows)** Given three maps, when I download CSV, then it has one row per person and opens in Excel with the columns in the listed order.
+- **AC-50 (edge)** Given text containing a comma, a double quote and a line break, when I download CSV, then that cell is intact when opened in Excel.
+- **AC-51 (refuses)** Given existing maps, when I restore a backup, then I am asked to confirm before anything is replaced, and cancelling changes nothing.
+- **AC-52 (refuses)** Given a file that is not a valid backup, when I try to restore it, then nothing changes and a message says the file could not be read.
 
 ### Import (step 8.8)
 
-- **AC-52 (allows)** Given a CSV downloaded from this tool, when I import it into an empty tool, then every map matches the original, including commas, quotes, line breaks, text that starts with "=", and two maps with the same words.
-- **AC-53 (edge)** Given a person called "mar2" and a finding "DEC-1", when I download CSV, save it in Excel and import it, then they are unchanged.
-- **AC-54 (edge)** Given a map with no people, and one with an empty person between two others, when I download CSV and import it, then both come back the same.
-- **AC-55 (allows)** Given text made by "Copy as Markdown", when I paste it into Import, then the preview shows that map, and adding it gives the same people with everything about them, and the reason for nobody to keep informed, also when that field was hidden.
-- **AC-56 (edge)** Given a belief that contains "Test:" and ends with a period, when I copy it as Markdown and import it, then it comes back unchanged.
-- **AC-57 (refuses)** Given I have two maps, when I import three more, then I have five and the first two are unchanged.
-- **AC-58 (refuses)** Given the preview is open, when I cancel, then nothing is added.
-- **AC-59 (refuses)** Given a CSV with no "person" column, when I choose it, then nothing is added and the message names the missing column.
-- **AC-60 (edge)** Given a file with one good map and one with a title of 81 characters, then the preview offers the good one and says why the other cannot be imported.
-- **AC-61 (refuses)** Given a CSV with the interest "Medium", then that map is left out, with the row number and the words it can be.
-- **AC-62 (refuses)** Given two rows with the same map number but another title, or another reason for nobody to keep informed, then that map is left out with the reason.
-- **AC-63 (refuses)** Given a CSV with a map of 201 people, or with text after the last column, then that map is left out with the reason.
-- **AC-64 (edge)** Given a CSV saved by Excel, with columns in a different order, then it imports correctly.
-- **AC-65 (refuses)** Given a CSV with text under a column with no heading, when I choose it, then the preview says that text will not be imported.
-- **AC-66 (refuses)** Given pasted text with a note after the people, when I preview it, then the note is named and is not in any field.
-- **AC-67 (allows)** Given I have just imported three maps, when I choose Undo within 8 seconds, then all three are removed and nothing else changes.
-- **AC-68 (refuses)** Given I have just imported three maps and changed one, then Undo is no longer offered.
+- **AC-53 (allows)** Given a CSV downloaded from this tool, when I import it into an empty tool, then every map matches the original, including commas, quotes, line breaks, text that starts with "=", and two maps with the same words.
+- **AC-54 (edge)** Given a person called "mar2" and a finding "DEC-1", when I download CSV, save it in Excel and import it, then they are unchanged.
+- **AC-55 (edge)** Given a map with no people, and one with an empty person between two others, when I download CSV and import it, then both come back the same.
+- **AC-56 (allows)** Given text made by "Copy as Markdown", when I paste it into Import, then the preview shows that map, and adding it gives the same people with everything about them, and the reason for nobody to keep informed, also when that field was hidden.
+- **AC-57 (edge)** Given a belief that contains "Test:" and ends with a period, when I copy it as Markdown and import it, then it comes back unchanged.
+- **AC-58 (refuses)** Given I have two maps, when I import three more, then I have five and the first two are unchanged.
+- **AC-59 (refuses)** Given the preview is open, when I cancel, then nothing is added.
+- **AC-60 (refuses)** Given a CSV with no "person" column, when I choose it, then nothing is added and the message names the missing column.
+- **AC-61 (edge)** Given a file with one good map and one with a title of 81 characters, then the preview offers the good one and says why the other cannot be imported.
+- **AC-62 (refuses)** Given a CSV with the interest "Medium", then that map is left out, with the row number and the words it can be.
+- **AC-63 (refuses)** Given two rows with the same map number but another title, or another reason for nobody to keep informed, then that map is left out with the reason.
+- **AC-64 (refuses)** Given a CSV with a map of 201 people, or with text after the last column, then that map is left out with the reason.
+- **AC-65 (edge)** Given a CSV saved by Excel, with columns in a different order, then it imports correctly.
+- **AC-66 (refuses)** Given a CSV with text under a column with no heading, when I choose it, then the preview says that text will not be imported.
+- **AC-67 (refuses)** Given pasted text with a note after the people, when I preview it, then the note is named and is not in any field.
+- **AC-68 (allows)** Given I have just imported three maps, when I choose Undo within 8 seconds, then all three are removed and nothing else changes.
+- **AC-69 (refuses)** Given I have just imported three maps and changed one, then Undo is no longer offered.
 
 ### Agent instructions and skill (step 8.9)
 
-- **AC-69 (allows)** Given the row is closed, when I open it and choose "Copy instructions", then the clipboard holds the text of `SKILL.md` without its settings block, and a confirmation appears.
-- **AC-70 (refuses)** Given I have work saved, when I copy the instructions or download the skill, then none of my text is in either.
-- **AC-71 (edge)** Given the example inside `SKILL.md`, when it goes through the import code, then it gives one map with no errors, and its groups are the ones the example shows.
-- **AC-72 (refuses)** Given `SKILL.md`, then it says to use roles, to leave out character, health and private life, never to invent a person, a belief or a result, and to ask for notes without names.
-- **AC-73 (refuses)** Given the clipboard is blocked by the browser, when I choose "Copy instructions", then a message says so and the text is selected for copying by hand.
-- **AC-74 (allows)** Given the row is open, when I choose "Download skill", then I get `map-stakeholders.zip`, and unzipping it on Windows and Mac gives `map-stakeholders/SKILL.md`.
-- **AC-75 (refuses)** Given a `SKILL.md` whose name is over 64 characters or not lowercase letters, numbers and hyphens, or whose description is empty or over 200 characters, when the tests run, then they fail.
-- **AC-76 (edge)** Given the copied instructions and the downloaded skill, when I compare them, then the only difference is the settings block.
+- **AC-70 (allows)** Given the row is closed, when I open it and choose "Copy instructions", then the clipboard holds the text of `SKILL.md` without its settings block, and a confirmation appears.
+- **AC-71 (refuses)** Given I have work saved, when I copy the instructions or download the skill, then none of my text is in either.
+- **AC-72 (edge)** Given the example inside `SKILL.md`, when it goes through the import code, then it gives one map with no errors, and its groups are the ones the example shows.
+- **AC-73 (refuses)** Given `SKILL.md`, then it says to use roles, to leave out character, health and private life, never to invent a person, a belief or a result, and to ask for notes without names.
+- **AC-74 (refuses)** Given the clipboard is blocked by the browser, when I choose "Copy instructions", then a message says so and the text is selected for copying by hand.
+- **AC-75 (allows)** Given the row is open, when I choose "Download skill", then I get `map-stakeholders.zip`, and unzipping it on Windows and Mac gives `map-stakeholders/SKILL.md`.
+- **AC-76 (refuses)** Given a `SKILL.md` whose name is over 64 characters or not lowercase letters, numbers and hyphens, or whose description is empty or over 200 characters, when the tests run, then they fail.
+- **AC-77 (edge)** Given the copied instructions and the downloaded skill, when I compare them, then the only difference is the settings block.
 
 ### Use (step 8.10)
 
-- **AC-77 (allows)** Given only a keyboard, when I tab through the editor, then I can reach and use every field and every button.
-- **AC-78 (allows)** Given a screen 390px wide, when I open a map, then the page does not scroll sideways, the people scroll inside their own box, and the four groups are under each other.
+- **AC-78 (allows)** Given only a keyboard, when I tab through the editor, then I can reach and use every field and every button.
+- **AC-79 (allows)** Given a screen 390px wide, when I open a map, then the page does not scroll sideways, the people scroll inside their own box, and the four groups are under each other.
 
 ### Sample maps (step 8.12)
 
-- **AC-79 (allows)** Given no maps, when I choose "See it with sample maps", then the tool opens with 12 sample maps, some "Ready" and some not. Every status, every group and every result is there, and every person is a role or a group.
-- **AC-80 (refuses)** Given I have maps of my own, when I change or delete a sample, then my own maps are unchanged.
-- **AC-81 (allows)** Given the page with samples is open, when I choose "Go to your own maps", then I see my own maps as I left them.
+- **AC-80 (allows)** Given no maps, when I choose "See it with sample maps", then the tool opens with 12 sample maps, some "Ready" and some not. Every status, every group and every result is there, and every person is a role or a group.
+- **AC-81 (refuses)** Given I have maps of my own, when I change or delete a sample, then my own maps are unchanged.
+- **AC-82 (allows)** Given the page with samples is open, when I choose "Go to your own maps", then I see my own maps as I left them.
 
 ## Out of scope
 
@@ -379,7 +380,7 @@ Three columns as in `DESIGN.md`: tool list, "Your maps" with a New map button, a
 | Who needs a belief before a map is Ready? | Everyone with high influence. For the others it is welcome, not needed. That includes "Keep informed", where the tool makes sure they are on the map at all. Decided 2026-12-23 |
 | Does an empty "Keep informed" stop a map from being Ready? | Yes, until the visitor says why. The people who can't stop a change are the ones most often forgotten. Decided 2026-12-23 |
 | What if a test settles nothing? | A fourth result, "Can't tell yet". Without it, people would have to claim an answer they don't have. Decided 2026-12-23 |
-| What happens to a result when the belief is changed? | It stays, and a message offers to clear it. Clearing it without asking could lose work, and saying nothing would leave a result on a belief that was never tested. Decided 2026-12-23 |
+| What happens to a result when the belief is changed? | It stays, and a message offers to clear it or keep it. Clearing it without asking could lose work, and saying nothing would leave a result on a belief that was never tested. Decided 2026-12-23 |
 | Does interest mean caring about the work, or being affected by it? | Either one. A sponsor who follows every step and a team whose day changes both need to hear from you. Decided 2026-12-23 |
 | Does a map need test results to be Ready? | No. Ready means you know what to find out. The counts show how much is tested. Decided 2026-12-23 |
 | Should there be a picture of the map to download? | Not yet. "Copy the map" gives a table. The process map is next and can't do without pictures, so build it there and then add it here. Decided 2026-12-23 |
