@@ -200,6 +200,26 @@ Spec: `specs/kpi-cards.md`. Approved, with its open questions answered.
 | 10.12 ✅ | The guide and the blank template | The template opens in Excel, and a filled-in copy imports |
 | 10.13 ✅ | Show it to visitors, with a page of sample cards | AC-89 to AC-91 pass. The done checklist passes on the live site |
 
+## Milestone 11: Readout builder
+
+Spec: `specs/readout-builder.md`. Approved, with its open questions answered.
+
+| # | Step | Done when |
+|---|---|---|
+| 11.1 | Set up: the starter files from `/add-tool readout-builder` | All checks pass and the tool still says "Coming soon" |
+| 11.2 | `logic.js`: status R1, title R2, the reasons R4, the two versions R6, counts R10. Tests first | Every status, version and count in the spec has a passing test |
+| 11.3 | The readouts column and the facts | AC-1 to AC-15 pass |
+| 11.4 | What you need, the bottom line, the date and the reasons | AC-16 to AC-24 pass |
+| 11.5 | The callout and the counts on screen | AC-25 to AC-39 pass |
+| 11.6 | The two versions and their copy buttons. `DESIGN.md` learns how they look | AC-40 to AC-60 pass |
+| 11.7 | Saving, refresh, delete with Undo, duplicate | AC-61 to AC-67 pass |
+| 11.8 | Exports: Markdown, CSV, backup and restore | AC-68 to AC-73 pass. The CSV opens in Excel |
+| 11.9 | Import | AC-74 to AC-96 pass. A CSV saved by Excel comes back with nothing lost |
+| 11.10 | Agent instructions and skill | AC-97 to AC-104 pass. A readout from a real agent imports with no edits |
+| 11.11 | Empty state, phone flow, keyboard, and a look at 1280 and 390px | AC-105 to AC-106 pass. The screen matches `DESIGN.md` |
+| 11.12 | The guide and the blank template | The template opens in Excel, and a filled-in copy imports |
+| 11.13 | Show it to visitors, with a page of sample readouts. The site no longer says a tool is still to come | AC-107 to AC-111 pass. The done checklist passes on the live site |
+
 ## After the first tool
 
 Each new tool is its own milestone, in the order in `PRODUCT.md`. Write its spec from `specs/_template.md` and approve it before the milestone starts. Then add the milestone here, with the steps from `/add-tool`. Every tool gets an import step and an agent instructions and skill step, before its final browser tests.
@@ -213,7 +233,7 @@ Each new tool is its own milestone, in the order in `PRODUCT.md`. Write its spec
 | 6 | Stakeholder map | Approved. See milestone 8 |
 | 7 | Process map | Approved. See milestone 9 |
 | 8 | KPI cards | Approved. See milestone 10 |
-| 9 | Readout builder | To write |
+| 9 | Readout builder | Approved. See milestone 11 |
 
 ## Decisions already made
 
