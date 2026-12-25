@@ -14,7 +14,7 @@ Milestones 13 to 24 are built, on branch `milestone-24`: stronger testing and el
 
 ## Next
 
-The product owner approves the pictures in `e2e/pictures/`, tries the preview, and says when to merge.
+A second night run adds milestones 25 to 35 from `PLAN.md`. Its rules and results are in `AWAY-REPORT.md`. After it, the product owner approves the pictures in `e2e/pictures/`, tries the previews, and says when to merge.
 
 ## Small things left. None loses work
 
@@ -23,6 +23,7 @@ The product owner approves the pictures in `e2e/pictures/`, tries the preview, a
 - **Story splitter, interview planner:** some words are still flagged wrongly, and some bad questions pass. A reason closes them. With 50 questions, the callout can still offer "Add a question", which then says there is no room.
 - **Field mapping, interview planner:** a pasted number and text that don't match, such as "2. Phone", go by the text, without a message.
 - **CSV inspector:** no drag and drop. A UTF-16 file without its mark is refused. On a phone, leaving while a file is read lets it finish without saying so.
+- **Decision table:** in the first sample, the last letter of "50 dollars or more" is hidden under the arrow of its dropdown.
 - **Business case:** a result less than half a unit below zero shows as 0.
 - **`/add-tool`:** it still makes the older kind of starter files, without `src/lib/sheet/`, and its last step names code that is gone. Update it before the next tool.
 - **Testing:** the four preview-only pages are not in the accessibility scan.
