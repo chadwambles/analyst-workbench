@@ -122,6 +122,12 @@ const ALL = [
     'interview template',
     'interview-template.xlsx',
   ],
+  [
+    'Data dictionary',
+    'Two people, one word, two numbers',
+    'data dictionary template',
+    'data-dictionary-template.xlsx',
+  ],
 ];
 
 export const NAMES = ALL.map(([name]) => name);

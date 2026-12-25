@@ -134,6 +134,13 @@ export const tools = [
       'Turn what you need to learn into questions that get an honest answer',
     available: true,
   },
+  {
+    id: 'data-dictionary',
+    name: 'Data dictionary',
+    description:
+      'Write down what your words and fields mean, so two people mean the same thing',
+    available: true,
+  },
 ];
 
 export function toolPath(tool) {

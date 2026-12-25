@@ -1,0 +1,435 @@
+{
+  "dictionaries": [
+    {
+      "id": "sample-1",
+      "title": "Online store",
+      "terms": [
+        {
+          "id": "sample-1-1",
+          "term": "Active customer",
+          "meaning": "Someone who ordered in the last 12 months",
+          "owner": "Head of sales",
+          "example": "Bought a lamp in March",
+          "codes": "",
+          "source": "orders table",
+          "keep": ""
+        },
+        {
+          "id": "sample-1-2",
+          "term": "Order date",
+          "meaning": "The day the customer paid, in store time",
+          "owner": "Finance lead",
+          "example": "Paid at 11:50 p.m. on May 3, so May 3",
+          "codes": "",
+          "source": "orders.paid_at",
+          "keep": ""
+        },
+        {
+          "id": "sample-1-3",
+          "term": "Order status",
+          "meaning": "How far along the order is",
+          "owner": "Warehouse lead",
+          "example": "S",
+          "codes": "N = New, S = Shipped, X = Canceled",
+          "source": "orders.status",
+          "keep": ""
+        },
+        {
+          "id": "sample-1-4",
+          "term": "Return",
+          "meaning": "An item a customer sent back and got a refund for",
+          "owner": "Customer service lead",
+          "example": "A lamp that arrived broken",
+          "codes": "",
+          "source": "returns table",
+          "keep": ""
+        },
+        {
+          "id": "sample-1-5",
+          "term": "Region",
+          "meaning": "The region",
+          "owner": "Head of sales",
+          "example": "North",
+          "codes": "",
+          "source": "customers.region",
+          "keep": "Everyone here knows the four of them"
+        },
+        {
+          "id": "sample-1-6",
+          "term": "Net sales",
+          "meaning": "What customers paid, without tax, shipping or returns",
+          "owner": "Finance lead",
+          "example": "",
+          "codes": "",
+          "source": "Monthly finance report",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-2",
+      "title": "Library loans",
+      "terms": [
+        {
+          "id": "sample-2-1",
+          "term": "Active member",
+          "meaning": "Someone who borrowed something in the last 12 months",
+          "owner": "Front desk lead",
+          "example": "",
+          "codes": "",
+          "source": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-2-2",
+          "term": "Overdue",
+          "meaning": "Not returned by the end of the day it was due",
+          "owner": "Front desk lead",
+          "example": "Due on May 3, still out on May 4",
+          "codes": "",
+          "source": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-2-3",
+          "term": "Loan status",
+          "meaning": "Where the item is right now",
+          "owner": "Systems librarian",
+          "example": "O",
+          "codes": "I = On the shelf, O = Checked out, R = Being repaired",
+          "source": "loans.status",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-27T09:00:00.000Z"
+    },
+    {
+      "id": "sample-3",
+      "title": "Sales and Finance",
+      "terms": [
+        {
+          "id": "sample-3-1",
+          "term": "Revenue",
+          "meaning": "Everything we sent an invoice for this month",
+          "owner": "Finance lead",
+          "example": "",
+          "codes": "",
+          "source": "invoices table",
+          "keep": ""
+        },
+        {
+          "id": "sample-3-2",
+          "term": "Customer",
+          "meaning": "A company with a signed contract",
+          "owner": "Head of sales",
+          "example": "",
+          "codes": "",
+          "source": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-3-3",
+          "term": "Revenue",
+          "meaning": "Everything customers signed for this month",
+          "owner": "Head of sales",
+          "example": "",
+          "codes": "",
+          "source": "contracts table",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-26T09:00:00.000Z"
+    },
+    {
+      "id": "sample-4",
+      "title": "Clinic",
+      "terms": [
+        {
+          "id": "sample-4-1",
+          "term": "Visit",
+          "meaning": "A patient who was seen by a doctor or a nurse",
+          "owner": "Clinic manager",
+          "example": "",
+          "codes": "",
+          "source": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-4-2",
+          "term": "No-show",
+          "meaning": "A patient who missed the appointment without calling",
+          "owner": "Front desk lead",
+          "example": "",
+          "codes": "",
+          "source": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-4-3",
+          "term": "Appointment",
+          "meaning": "A patient who was seen by a doctor or a nurse.",
+          "owner": "Clinic manager",
+          "example": "",
+          "codes": "",
+          "source": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-25T09:00:00.000Z"
+    },
+    {
+      "id": "sample-5",
+      "title": "Bike repair shop",
+      "terms": [
+        {
+          "id": "sample-5-1",
+          "term": "Repair date",
+          "meaning": "The date of the repair",
+          "owner": "Shop owner",
+          "example": "",
+          "codes": "",
+          "source": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-5-2",
+          "term": "Ready for pickup",
+          "meaning": "Fixed, tested and paid for",
+          "owner": "Shop owner",
+          "example": "",
+          "codes": "",
+          "source": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-24T09:00:00.000Z"
+    },
+    {
+      "id": "sample-6",
+      "title": "Employee file",
+      "terms": [
+        {
+          "id": "sample-6-1",
+          "term": "Employment type",
+          "meaning": "What kind of contract the person has",
+          "owner": "HR lead",
+          "example": "F",
+          "codes": "F = Full time, P = Part time, Z",
+          "source": "employees.type",
+          "keep": ""
+        },
+        {
+          "id": "sample-6-2",
+          "term": "Start date",
+          "meaning": "The first day the person was paid for",
+          "owner": "HR lead",
+          "example": "",
+          "codes": "",
+          "source": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-23T09:00:00.000Z"
+    },
+    {
+      "id": "sample-7",
+      "title": "Gym members",
+      "terms": [
+        {
+          "id": "sample-7-1",
+          "term": "Member",
+          "meaning": "Someone with a contract that is paid through today",
+          "owner": "Front desk lead",
+          "example": "",
+          "codes": "",
+          "source": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-7-2",
+          "term": "Check-in",
+          "meaning": "One scan of a card at the door",
+          "owner": "Front desk lead",
+          "example": "",
+          "codes": "",
+          "source": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-7-3",
+          "term": "Member",
+          "meaning": "Someone with a contract that is paid through today",
+          "owner": "Front desk lead",
+          "example": "",
+          "codes": "",
+          "source": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-22T09:00:00.000Z"
+    },
+    {
+      "id": "sample-8",
+      "title": "Town permits",
+      "terms": [
+        {
+          "id": "sample-8-1",
+          "term": "Applicant",
+          "meaning": "The person who signs the form",
+          "owner": "Permit office lead",
+          "example": "",
+          "codes": "",
+          "source": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-8-2",
+          "term": "Decision day",
+          "meaning": "The day the letter is mailed",
+          "owner": "",
+          "example": "",
+          "codes": "",
+          "source": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-21T09:00:00.000Z"
+    },
+    {
+      "id": "sample-9",
+      "title": "Warehouse",
+      "terms": [
+        {
+          "id": "sample-9-1",
+          "term": "Pallet position",
+          "meaning": "One spot on a rack that holds one pallet",
+          "owner": "Warehouse lead",
+          "example": "",
+          "codes": "",
+          "source": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-9-2",
+          "term": "Dead stock",
+          "meaning": "",
+          "owner": "Purchasing lead",
+          "example": "",
+          "codes": "",
+          "source": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-20T09:00:00.000Z"
+    },
+    {
+      "id": "sample-10",
+      "title": "Bakery orders",
+      "terms": [
+        {
+          "id": "sample-10-1",
+          "term": "Standing order",
+          "meaning": "An order that repeats every week until someone stops it",
+          "owner": "Shop manager",
+          "example": "",
+          "codes": "",
+          "source": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-10-2",
+          "term": "",
+          "meaning": "Bread from yesterday, at half price",
+          "owner": "Shop manager",
+          "example": "",
+          "codes": "",
+          "source": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-19T09:00:00.000Z"
+    },
+    {
+      "id": "sample-11",
+      "title": "Finance and law",
+      "terms": [
+        {
+          "id": "sample-11-1",
+          "term": "Customer",
+          "meaning": "Someone who paid us at least once",
+          "owner": "Head of sales",
+          "example": "",
+          "codes": "",
+          "source": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-11-2",
+          "term": "Customer",
+          "meaning": "Anyone we send an invoice to, paid or not",
+          "owner": "Finance lead",
+          "example": "",
+          "codes": "",
+          "source": "",
+          "keep": "Tax rules give Finance its own meaning"
+        },
+        {
+          "id": "sample-11-3",
+          "term": "Fiscal year",
+          "meaning": "July 1 through June 30",
+          "owner": "Finance lead",
+          "example": "",
+          "codes": "",
+          "source": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-18T09:00:00.000Z"
+    },
+    {
+      "id": "sample-12",
+      "title": "Help desk",
+      "terms": [
+        {
+          "id": "sample-12-1",
+          "term": "First reply",
+          "meaning": "The first answer from a person, not the automatic one",
+          "owner": "Help desk lead",
+          "example": "",
+          "codes": "",
+          "source": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-12-2",
+          "term": "Reopened",
+          "meaning": "Closed, and then the customer wrote again within 14 days",
+          "owner": "Help desk lead",
+          "example": "",
+          "codes": "",
+          "source": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-12-3",
+          "term": "Priority",
+          "meaning": "How long the customer can wait",
+          "owner": "Help desk lead",
+          "example": "1",
+          "codes": "1 = Can't work at all, today; 2 = Can work, this week; 3 = A question, no rush",
+          "source": "tickets.priority",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-17T09:00:00.000Z"
+    },
+    {
+      "id": "sample-13",
+      "title": "Museum visits",
+      "terms": [],
+      "updatedAt": "2027-03-16T09:00:00.000Z"
+    }
+  ],
+  "selectedId": null
+}

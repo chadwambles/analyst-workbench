@@ -86,7 +86,7 @@ Three columns on a desktop:
 ```
 
 - The tool list is flat. No groups, no phases, no numbering.
-- With more than nine tools the list stays flat. All 20 names can be reached on a 768px tall screen and on a phone, by keyboard too. `/many-tools` shows it in previews.
+- With more than nine tools the list stays flat. All names can be reached on a 768px tall screen and on a phone, by keyboard too. `/many-tools` shows it in previews.
 - A tool that has only one thing to edit drops the middle column.
 - Stack things with a flex column, not a grid. Safari takes three times as long for each grid inside a grid, and six deep froze the KPI cards for seconds.
 - The bottom bar of the editor always shows counts for the current item and one link to the guide.
@@ -127,6 +127,7 @@ Build each once in `src/components/` and reuse it.
 | `SheetTable`, `SheetFields` | The parts of `SheetTool`: a `ChecksTable` with "Add several at once" under a 16px heading, and fields in rows of one, two or three |
 | `ResultBox` | What a tool worked out from the visitor's work. A 16px heading with quiet buttons beside it, a box on `--panel-quiet` with a `--line` border and `--radius-item`, and a 13px line under it in `--ink-3` for what the visitor should know |
 | `ResultTable` | A table that a tool worked out, to read and not to type in. No fill, 1px `--line` between rows, labels 13px weight 500 in `--ink-3`, `--warn-ink` for a cell that says what is missing. It scrolls in its own box, which takes the focus |
+| `FoundList` | What a tool found in the rows of a table, inside a `ResultBox`. The number of the row, its words, and a line in `--warn-ink` for each thing that was found. With a reason to keep it, the lines turn `--ink-3` and the reason is under them. Words that were found are bold and underlined, never only colored |
 | `Drawing` | A diagram as lines, boxes and text, in a box that scrolls. `src/lib/drawing.js` works out the shapes, and `src/lib/picture.js` saves the same shapes as a picture. |
 | `Workspace` | The items and editor columns, with the back button under 700px. Leave out the items for a tool with one thing to edit |
 | `ItemList` | Middle column. Heading with a count and a primary button for a new item, which goes on top. Each item shows a title and a status line. Status is `--accent` when ready and `--warn-ink` when not. Selected item is highlight, with its status in `--highlight-ink`. The optional footer holds buttons about all the items |

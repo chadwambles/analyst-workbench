@@ -146,9 +146,9 @@ A meaning repeats the term when, without the small words, every word in it is in
 
 ### R10. Two terms with the same meaning
 
-Meanings are the same when they have the same words in the same order, apart from letter case, spaces, punctuation, and "a", "an" and "the". "The person who pays." and "a person who pays" are the same.
+Meanings are the same when they have the same words in the same order, apart from letter case, spaces, punctuation around a word, and "a", "an" and "the". "The person who pays." and "a person who pays" are the same. "< 5" and "> 5" are not, and neither are "1.5" and "15".
 
-Terms that already have the finding "Two meanings", or that are a duplicate, are not compared here.
+Terms that already have the finding "Two meanings", or that are a duplicate, are not compared here. With more than two terms that mean the same, each names the first.
 
 ### R11. Codes
 
@@ -157,7 +157,7 @@ Terms that already have the finding "Two meanings", or that are a duplicate, are
 - Codes have commas between them. When there is a semicolon in the text, the codes are what is between the semicolons, so a meaning can have a comma: "A = Active, paid; X = Closed".
 - What is in front of the first "=" is the code, and what comes after it is what it means. Spaces around them don't count. An empty part is skipped.
 - A code without "=", or with nothing after it, has no meaning. The callout names the first one.
-- A code has no meaning also when it says itself, such as "X = X".
+- A code has no meaning also when it says itself, such as "X = X". A part that starts with "=" has no code, and is named as it stands.
 
 ### R12. A reason to keep it
 
@@ -249,7 +249,7 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Active customer | Someone who ordered in the last 12 months | Head of sales | Bought a lamp in March |  | orders table |  |  |
 | Order status | How far along the order is | Warehouse lead | S | N = New, S = Shipped, C = Canceled | orders.status |  |  |
-| Region | The sales region | Head of sales | North |  |  | Everyone here knows the four regions | Repeats the term |
+| Region | The region | Head of sales | North |  |  | Everyone here knows the four regions | Repeats the term |
 ```
 
 An unfinished dictionary exports too. Empty cells stay empty. An empty one says "No terms yet."

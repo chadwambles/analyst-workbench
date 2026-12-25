@@ -350,6 +350,20 @@ test.each([
     ],
     null,
   ],
+  [
+    'data-dictionary',
+    [
+      'dictionary',
+      'term',
+      'meaning',
+      'owner',
+      'example',
+      'codes',
+      'comes from',
+      'keep it because',
+    ],
+    null,
+  ],
 ])('%s has a template import can read', (tool, columns, kinds) => {
   const files = readTemplate(tool);
   const words = [

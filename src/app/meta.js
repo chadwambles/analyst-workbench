@@ -378,6 +378,24 @@ export const pageMeta = [
       'Try the interview planner with 13 sample interviews already in it. Change anything you like. Nothing is uploaded.',
   },
   {
+    path: '/tools/data-dictionary',
+    title: titled('Data dictionary'),
+    description:
+      'Define the terms and fields your team uses. Finds a term with two meanings, two terms with the same one, and codes nobody explained. Free and private.',
+  },
+  {
+    path: '/tools/data-dictionary/guide',
+    title: titled('Two people, one word, two numbers'),
+    description:
+      'A four-minute read on why two people count the same thing and get two numbers, and how one line of text fixes it.',
+  },
+  {
+    path: '/tools/data-dictionary/sample',
+    title: titled('Data dictionary with sample dictionaries'),
+    description:
+      'Try the data dictionary with 13 sample dictionaries already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
     path: '/guides',
     title: titled('Guides'),
     description:

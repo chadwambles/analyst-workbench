@@ -1,8 +1,158 @@
-import { useLayoutEffect, useRef } from 'react';
+import { memo, useLayoutEffect, useRef } from 'react';
 import Button from './Button.jsx';
 import styles from './ChecksTable.module.css';
 import GrowingField from './GrowingField.jsx';
 import pillStyles from './Pill.module.css';
+
+// Whether two objects have the same values under the same names.
+const isSame = (a, b) =>
+  a === b ||
+  (Object.keys(a).length === Object.keys(b).length &&
+    Object.keys(a).every((name) => Object.is(a[name], b[name])));
+// The choices of a dropdown are made again for each letter that is typed.
+const isSameColumn = (a, b) =>
+  isSame({ ...a, options: null }, { ...b, options: null }) &&
+  (a.options === b.options ||
+    (typeof a.options === 'object' &&
+      JSON.stringify(a.options) === JSON.stringify(b.options)));
+
+// A row is drawn again only when something in it changed, or typing gets slow in
+// a table with hundreds of rows.
+const areSameRow = (before, after) =>
+  isSame(before.check, after.check) &&
+  before.columns.length === after.columns.length &&
+  before.columns.every((one, index) =>
+    isSameColumn(one, after.columns[index]),
+  ) &&
+  isSame(
+    { ...before, check: null, columns: null },
+    { ...after, check: null, columns: null },
+  );
+
+// on: a ref with what to do for { change, choose, remove }, always the latest.
+const Row = memo(function Row({
+  check,
+  index,
+  item,
+  kinds,
+  columns,
+  focusPart,
+  isNew,
+  canDelete,
+  on,
+}) {
+  return (
+    <tr role="row">
+      {kinds && (
+        <td role="cell" className={styles.kindColumn}>
+          <span
+            className={`${pillStyles.pill} ${pillStyles[kinds[check.kind].color]} ${styles.kind}`}
+          >
+            <select
+              className={styles.select}
+              aria-label={`Kind, ${item} ${index + 1}`}
+              value={check.kind}
+              onChange={(event) =>
+                on.current.change(check.id, 'kind', event.target.value)
+              }
+            >
+              {Object.entries(kinds).map(([kind, { words }]) => (
+                <option key={kind} value={kind}>
+                  {words}
+                </option>
+              ))}
+            </select>
+          </span>
+        </td>
+      )}
+      {columns.map(
+        ({
+          part,
+          label,
+          prompt,
+          limit,
+          onLeave,
+          lineBreak,
+          options,
+          exact,
+          narrow,
+          size,
+          below,
+        }) => {
+          const cell = {
+            role: 'cell',
+            className: `${narrow ? styles.narrow : ''} ${options ? styles.choiceColumn : ''} ${size ? styles[size] : ''} ${below ? styles.below : ''}`,
+            'data-label': below ? label : undefined,
+          };
+          const change = (text) => on.current.change(check.id, part, text);
+          if (options) {
+            const choices =
+              typeof options === 'function' ? options(check) : options;
+            return (
+              <td key={part} {...cell}>
+                <span className={`${styles.kind} ${styles.choice}`}>
+                  <select
+                    className={`${styles.select} ${check[part] === '' ? styles.empty : ''}`}
+                    data-field-id={`${check.id}-${part}`}
+                    autoFocus={part === focusPart && isNew}
+                    aria-label={`${label}, ${item} ${index + 1}`}
+                    value={check[part]}
+                    onChange={(event) =>
+                      on.current.choose(check.id, part, event.target)
+                    }
+                  >
+                    {(Array.isArray(choices)
+                      ? choices
+                      : Object.entries(choices)
+                    ).map(([value, words, isGone = false]) => (
+                      <option
+                        key={value}
+                        value={value}
+                        disabled={isGone}
+                        hidden={isGone}
+                      >
+                        {words}
+                      </option>
+                    ))}
+                  </select>
+                </span>
+              </td>
+            );
+          }
+          return (
+            <td key={part} {...cell}>
+              <GrowingField
+                fieldId={`${check.id}-${part}`}
+                className={styles.cell}
+                label={`${label}, ${item} ${index + 1}`}
+                value={check[part]}
+                prompt={typeof prompt === 'function' ? prompt(check) : prompt}
+                limit={limit}
+                autoFocus={part === focusPart && isNew}
+                lineBreak={lineBreak}
+                exact={exact}
+                onChange={change}
+                onLeave={onLeave && change}
+              />
+            </td>
+          );
+        },
+      )}
+      {canDelete && (
+        <td role="cell" className={styles.deleteCell}>
+          <Button
+            variant="quiet"
+            once
+            aria-label={`Delete ${item} ${index + 1}`}
+            onClick={() => on.current.remove(check.id, index)}
+          >
+            Delete
+          </Button>
+        </td>
+      )}
+    </tr>
+  );
+}, areSameRow);
 
 // A table of checks or cases, in the tool's own words.
 //
@@ -57,6 +207,20 @@ export default function ChecksTable({
   const deletedRow = useRef(null);
   const pressing = useRef(false);
   const chosen = useRef(null); // The last dropdown that was changed.
+  const on = useRef(null);
+  useLayoutEffect(() => {
+    on.current = {
+      change: onChange,
+      choose(id, part, select) {
+        chosen.current = { id, select };
+        onChange(id, part, select.value);
+      },
+      remove(id, index) {
+        deletedRow.current = index;
+        onDelete(id);
+      },
+    };
+  });
 
   // The pressed button is gone after a delete, so focus moves to a neighbor.
   useLayoutEffect(() => {
@@ -144,130 +308,18 @@ export default function ChecksTable({
             </thead>
             <tbody ref={bodyRef} role="rowgroup">
               {checks.map((check, index) => (
-                <tr key={check.id} role="row">
-                  {kinds && (
-                    <td role="cell" className={styles.kindColumn}>
-                      <span
-                        className={`${pillStyles.pill} ${pillStyles[kinds[check.kind].color]} ${styles.kind}`}
-                      >
-                        <select
-                          className={styles.select}
-                          aria-label={`Kind, ${item} ${index + 1}`}
-                          value={check.kind}
-                          onChange={(event) =>
-                            onChange(check.id, 'kind', event.target.value)
-                          }
-                        >
-                          {Object.entries(kinds).map(([kind, { words }]) => (
-                            <option key={kind} value={kind}>
-                              {words}
-                            </option>
-                          ))}
-                        </select>
-                      </span>
-                    </td>
-                  )}
-                  {columns.map(
-                    ({
-                      part,
-                      label,
-                      prompt,
-                      limit,
-                      onLeave,
-                      lineBreak,
-                      options,
-                      exact,
-                      narrow,
-                      size,
-                      below,
-                    }) => {
-                      const cell = {
-                        role: 'cell',
-                        className: `${narrow ? styles.narrow : ''} ${options ? styles.choiceColumn : ''} ${size ? styles[size] : ''} ${below ? styles.below : ''}`,
-                        'data-label': below ? label : undefined,
-                      };
-                      const change = (text) => onChange(check.id, part, text);
-                      if (options) {
-                        const choices =
-                          typeof options === 'function'
-                            ? options(check)
-                            : options;
-                        return (
-                          <td key={part} {...cell}>
-                            <span className={`${styles.kind} ${styles.choice}`}>
-                              <select
-                                className={`${styles.select} ${check[part] === '' ? styles.empty : ''}`}
-                                data-field-id={`${check.id}-${part}`}
-                                autoFocus={
-                                  part === focusPart && check.id === newId
-                                }
-                                aria-label={`${label}, ${item} ${index + 1}`}
-                                value={check[part]}
-                                onChange={(event) => {
-                                  chosen.current = {
-                                    id: check.id,
-                                    select: event.target,
-                                  };
-                                  change(event.target.value);
-                                }}
-                              >
-                                {(Array.isArray(choices)
-                                  ? choices
-                                  : Object.entries(choices)
-                                ).map(([value, words, isGone = false]) => (
-                                  <option
-                                    key={value}
-                                    value={value}
-                                    disabled={isGone}
-                                    hidden={isGone}
-                                  >
-                                    {words}
-                                  </option>
-                                ))}
-                              </select>
-                            </span>
-                          </td>
-                        );
-                      }
-                      return (
-                        <td key={part} {...cell}>
-                          <GrowingField
-                            fieldId={`${check.id}-${part}`}
-                            className={styles.cell}
-                            label={`${label}, ${item} ${index + 1}`}
-                            value={check[part]}
-                            prompt={
-                              typeof prompt === 'function'
-                                ? prompt(check)
-                                : prompt
-                            }
-                            limit={limit}
-                            autoFocus={part === focusPart && check.id === newId}
-                            lineBreak={lineBreak}
-                            exact={exact}
-                            onChange={change}
-                            onLeave={onLeave && change}
-                          />
-                        </td>
-                      );
-                    },
-                  )}
-                  {onDelete && (
-                    <td role="cell" className={styles.deleteCell}>
-                      <Button
-                        variant="quiet"
-                        once
-                        aria-label={`Delete ${item} ${index + 1}`}
-                        onClick={() => {
-                          deletedRow.current = index;
-                          onDelete(check.id);
-                        }}
-                      >
-                        Delete
-                      </Button>
-                    </td>
-                  )}
-                </tr>
+                <Row
+                  key={check.id}
+                  check={check}
+                  index={index}
+                  item={item}
+                  kinds={kinds}
+                  columns={columns}
+                  focusPart={focusPart}
+                  isNew={check.id === newId}
+                  canDelete={Boolean(onDelete)}
+                  on={on}
+                />
               ))}
             </tbody>
           </table>

@@ -63,7 +63,25 @@ With the same parts as the first nine, which makes 20. `PLAN.md` has what each o
 | 19 | Business case | Put a low, likely and high number on costs and benefits, and see when it pays back |
 | 20 | Interview planner | Turn what you need to learn into questions for a stakeholder |
 
-## Not in the first 20 tools
+## Eleven more, from milestones 25 to 35
+
+Built in this order, each on a branch of its own, until the product owner approves them. `PLAN.md` has what each one insists on.
+
+| Order | Tool | What it does |
+|---|---|---|
+| 21 | Data dictionary | Define the terms and fields a team uses: meaning, where it comes from, an example, who owns it |
+| 22 | Go or no-go checklist | List the conditions for a launch, with evidence and an owner for each |
+| 23 | Risk log | Write each risk as a cause, what could happen and what it would do, with chance, impact, trigger, owner and next step |
+| 24 | RACI checker | Say who does each task, who answers for it, who is asked and who is told |
+| 25 | Story map | Lay out activities, the steps under them, and the stories under each step, cut into releases |
+| 26 | Outcome roadmap | Now, next and later, with the result each item is meant to bring and how you will see it |
+| 27 | Release notes writer | Turn a list of changes into notes people can read: new, better, fixed, and what you need to do |
+| 28 | Survey checker | Write survey questions and their answers, and see which ones will give bad data |
+| 29 | Join checker | Say how two tables link and what one row is in each. See whether rows will multiply, disappear or stay the same, with SQL to prove it |
+| 30 | Metric tree | Break one number into the parts that drive it, and see it as a diagram |
+| 31 | Chart chooser | Say what you want to show and what your data is like, and get a chart type with the reason |
+
+## Not in these tools
 
 - Accounts, sign-in, or saving to a server
 - Sharing or working together in real time
