@@ -104,7 +104,9 @@ The editor shows one dark callout naming the single most important thing missing
 |  | From 95 it can't go up by 10. It has to stay under 100. | Go to the change |
 |  | From 5 it can't go down by 10. It has to stay above 0. | Go to the change |
 |  | "many" is no number of people. Write it like 500. | Go to the people |
+|  | That is more than 100,000,000 people a day. | Go to the people |
 |  | "a month" is no number of days. Write it like 28. | Go to the days |
+|  | That is more than 1,000 days. Nobody waits that long. | Go to the days |
 | Say where you are now | How many of 100 people do it now? | Go to now |
 | Say what is worth it | What is the smallest change that you would act on? | Go to the change |
 | Say how many people come | How many people a day can be in the test? | Go to the people |
