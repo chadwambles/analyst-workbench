@@ -51,6 +51,8 @@ Saved under the key `aw:kpi-cards:v1`.
 
 The change, the gaps and the status are worked out and never saved.
 
+There can be 500 cards. A new card, a copy or an import that would go past that adds nothing, and a message says so. Cards that are there already are never taken away: more than 500 still open, Undo of a delete always brings the card back, and a backup is restored with everything in it.
+
 ## Rules
 
 ### R1. Status of a card
@@ -369,6 +371,12 @@ Three columns as in `DESIGN.md`: tool list, "Your cards" with a New card button,
 - **AC-87 (allows)** Given only a keyboard, when I tab through the editor, then I can reach and use every field and every button.
 - **AC-88 (allows)** Given a screen 390px wide, when I open a card, then the page does not scroll sideways, and all of the finished card is in view without scrolling sideways.
 
+### The limit
+
+- **AC-92 (refuses)** Given 500 cards, when I choose "New card" or "Duplicate card", then nothing is added and a message says that the limit is 500. Given 499, then one more can be added.
+- **AC-93 (refuses)** Given 498 cards, when I import three, then nothing is added and a message says "That would make 501 cards. The limit is 500. Nothing was added." Given two, then both are added.
+- **AC-94 (allows)** Given 510 cards from before there was a limit, when I open the tool, delete one and choose Undo, or restore a backup with 510 cards, then all 510 are there.
+
 ### Sample cards (step 10.13)
 
 - **AC-89 (allows)** Given no cards, when I choose "See it with sample cards", then the tool opens with 14 sample cards, some "Ready" and some not. Every status and every kind is there, one target is the same as its baseline, and every owner is a role or a team.
@@ -408,4 +416,5 @@ Three columns as in `DESIGN.md`: tool list, "Your cards" with a New card button,
 | Should it also ask what you will do if the target is missed? | Not in the first version. A card already has 14 or 15 parts, and the aim is a usable export in under five minutes. Decided 2026-12-24 |
 | Are dates typed as text? | Yes. "Q3 2027" and "end of the school year" are how people say it. The cost: the tool can't see that a date has passed. Decided 2026-12-24 |
 | Can the finished card be downloaded as a picture? | Not in the first version. Markdown goes into a document and the CSV into a sheet. The parts for making a picture exist, so it can be added later with its own approval. Decided 2026-12-24 |
+| How many cards can there be? | 500. More makes the screen slow. Cards that someone already has are never taken away. Decided 2026-12-25 |
 | Can a target be a range, such as between 20 and 22 degrees? | Not in the first version. It would need a second number and other words everywhere, for a few measures. Decided 2026-12-24 |

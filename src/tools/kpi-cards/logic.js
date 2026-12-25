@@ -14,6 +14,7 @@ import {
 } from './values.js';
 
 export const TITLE_LIMIT = 80;
+export const CARD_LIMIT = 500;
 export const UNTITLED = 'Untitled measure';
 
 // The most characters each part that is typed in takes.
@@ -337,6 +338,15 @@ export function countLabels(card) {
 
 const isBad = (card, part) =>
   NUMBERS.includes(part) && Boolean(numberProblem(card, part));
+
+// Why this many more cards can't be added, or ''. imported: whether they come
+// from a file. What is there already always stays, even when it is more.
+export function fullProblem({ cards }, added, imported) {
+  if (cards.length + added <= CARD_LIMIT) return '';
+  return imported
+    ? `That would make ${cards.length + added} cards. The limit is ${CARD_LIMIT}. Nothing was added.`
+    : `You have ${cards.length} cards, and the limit is ${CARD_LIMIT}. Nothing was added.`;
+}
 
 // R2. New cards go on top and are selected.
 export function addCard(data, card) {

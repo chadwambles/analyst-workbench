@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises';
+import { createCard } from '../src/tools/kpi-cards/logic.js';
 import { expect, test } from './test.js';
 import {
   expectPageEnd,
@@ -959,6 +960,94 @@ test('a backup is restored at once from the first screen', async ({ page }) => {
   await expect(page.getByRole('main')).toBeFocused();
   await expect(alert(page)).toHaveCount(0);
   await expect(undo(page)).toHaveCount(0);
+});
+
+// Puts this many cards in the tool, as if they were saved before.
+async function saveMany(page, number) {
+  const cards = Array.from({ length: number }, (_, index) => ({
+    ...createCard(`many-${index + 1}`, '2027-04-01T09:00:00.000Z'),
+    title: `Card ${index + 1}`,
+  }));
+  const text = JSON.stringify({ cards, selectedId: 'many-1' });
+  await page.evaluate(
+    ([key, saved]) => localStorage.setItem(key, saved),
+    [SAVED, text],
+  );
+  await page.reload();
+  await expect(titleField(page)).toHaveValue('Card 1');
+  return text;
+}
+const savedCount = (page) =>
+  expect.poll(async () => JSON.parse(await savedText(page)).cards.length);
+const FULL = 'You have 500 cards, and the limit is 500. Nothing was added.';
+
+test('AC-92: the 500th card can be added, and the next one cannot', async ({
+  page,
+}) => {
+  await saveMany(page, 499);
+  await openCard(page, 'Card 499');
+  await press(page, 'Duplicate card');
+  await expect(titleField(page)).toHaveValue('Copy of Card 499');
+  await savedCount(page).toBe(500);
+
+  await press(page, 'Duplicate card');
+  await expect(alert(page)).toContainText(FULL);
+  await expect(titleField(page)).toHaveValue('Copy of Card 499');
+  await press(page, 'Close');
+  await showList(page);
+  await press(page, 'New card');
+  await expect(alert(page)).toContainText(FULL);
+  await expect(items(page)).toHaveCount(500);
+
+  // With room again, the message goes.
+  await items(page).filter({ hasText: 'Card 498' }).click();
+  await press(page, 'Delete card');
+  await expect(alert(page)).toHaveCount(0);
+  await press(page, 'New card');
+  await expect(titleField(page)).toHaveValue('Untitled measure');
+  await savedCount(page).toBe(500);
+});
+
+test('AC-93: an import that goes past 500 adds nothing, and says so', async ({
+  page,
+}) => {
+  await saveMany(page, 498);
+  await openImport(page);
+  await chooseCsv(page, 'measure\nOne\nTwo\nThree\n');
+  await press(page, 'Add 3 cards');
+  await expect(alert(page)).toContainText(
+    'That would make 501 cards. The limit is 500. Nothing was added.',
+  );
+  await press(page, 'Choose something else');
+  await chooseCsv(page, 'measure\nOne\nTwo\n');
+  await press(page, 'Add 2 cards');
+  await expect(titleField(page)).toHaveValue('One');
+  await expect(alert(page)).toHaveCount(0);
+  await savedCount(page).toBe(500);
+  await press(page, 'Duplicate card');
+  await expect(alert(page)).toContainText(FULL);
+  await undo(page).click();
+  await expect(alert(page)).toHaveCount(0);
+  await savedCount(page).toBe(498);
+});
+
+test('AC-94: more than 500 cards from before are never taken away', async ({
+  page,
+}) => {
+  const text = await saveMany(page, 510);
+  await openCard(page, 'Card 510');
+  await press(page, 'Delete card');
+  await expect(items(page)).toHaveCount(509);
+  await undo(page).click();
+  await expect(titleField(page)).toHaveValue('Card 510');
+  await savedCount(page).toBe(510);
+  await showList(page);
+  await restoreFile(page, text);
+  await press(page, 'Replace my cards');
+  await expect(items(page)).toHaveCount(510);
+  await savedCount(page).toBe(510);
+  await page.reload();
+  await expect(items(page)).toHaveCount(510);
 });
 
 test('AC-61: a file that is not a backup changes nothing', async ({ page }) => {

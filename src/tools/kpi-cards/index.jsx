@@ -41,6 +41,7 @@ import {
   CSV_COLUMNS,
   deleteCard,
   EMPTY,
+  fullProblem,
   isSameWork,
   isSavedWork,
   nextStep,
@@ -91,7 +92,8 @@ export default function KpiCards({ saveAs = TOOL_ID, samples }) {
     setUndoable(keepOthers);
     setDone(keepOthers);
   }, []);
-  // An export that failed, or a backup to ask about: { id, message, backup }.
+  // An export that failed, no room for more cards, or a backup to ask about:
+  // { id, message, isFull, backup }.
   const [ask, setAsk] = useState(null);
   const card =
     data.cards.find(({ id }) => id === data.selectedId) ?? data.cards[0];
@@ -107,7 +109,19 @@ export default function KpiCards({ saveAs = TOOL_ID, samples }) {
     setImporting(false);
   }
 
+  // Once there is room again, what it said is no longer true.
+  const closeFull = () => setAsk((old) => (old?.isFull ? null : old));
+
+  // Says so when there is no room for this many more.
+  function isFull(added, imported) {
+    const message = fullProblem(data, added, imported);
+    if (message) setAsk({ id: newId(), message, isFull: true });
+    else closeFull();
+    return message !== '';
+  }
+
   function handleNew() {
+    if (isFull(1)) return;
     const created = createCard(newId(), now());
     work.update((current) => addCard(current, created));
     clearFocusTargets();
@@ -148,6 +162,7 @@ export default function KpiCards({ saveAs = TOOL_ID, samples }) {
     work.update((current) => deleteCard(current, id));
     // With nothing left to replace, there is nothing to ask.
     if (data.cards.length === 1) setAsk(null);
+    closeFull();
     clearFocusTargets();
     setDone(null);
     closeEditor();
@@ -160,6 +175,7 @@ export default function KpiCards({ saveAs = TOOL_ID, samples }) {
   }
 
   function handleDuplicate() {
+    if (isFull(1)) return;
     const copy = copyCard(card, newId(), now());
     work.update((current) => addCard(current, copy));
     clearFocusTargets();
@@ -186,6 +202,7 @@ export default function KpiCards({ saveAs = TOOL_ID, samples }) {
   }
 
   function handleAddImported(cards) {
+    if (isFull(cards.length, true)) return;
     const after = addImported(data, cards, newId, now());
     work.update(() => after);
     clearFocusTargets();
@@ -203,6 +220,7 @@ export default function KpiCards({ saveAs = TOOL_ID, samples }) {
   // delete only ever adds, so it can stay.
   function handleLoadSaved() {
     work.loadSaved();
+    closeFull();
     setUndoable((toast) => (toast?.importedIds ? null : toast));
   }
 
@@ -210,6 +228,7 @@ export default function KpiCards({ saveAs = TOOL_ID, samples }) {
     const { importedInto, importedIds } = undoable;
     if (importedIds) {
       work.update((current) => undoImport(current, importedInto, importedIds));
+      closeFull();
       clearFocusTargets();
       setUndoable(null);
       return closeEditor();

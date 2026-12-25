@@ -14,6 +14,7 @@ import {
   deleteCard,
   EMPTY,
   firstProblem,
+  fullProblem,
   isSameWork,
   isSavedWork,
   nextStep,
@@ -496,3 +497,33 @@ test('AC-89: the samples are saved work, and show everything', () => {
     'Workshop lead',
   ]);
 });
+
+test.each([
+  [499, 1, false, ''],
+  [
+    500,
+    1,
+    false,
+    'You have 500 cards, and the limit is 500. Nothing was added.',
+  ],
+  [
+    510,
+    1,
+    false,
+    'You have 510 cards, and the limit is 500. Nothing was added.',
+  ],
+  [498, 2, true, ''],
+  [
+    498,
+    3,
+    true,
+    'That would make 501 cards. The limit is 500. Nothing was added.',
+  ],
+  [0, 500, true, ''],
+])(
+  'with %d cards, %d more (imported: %s): %s',
+  (have, more, imported, says) => {
+    const data = { cards: Array(have).fill(fresh()), selectedId: null };
+    expect(fullProblem(data, more, imported)).toBe(says);
+  },
+);
