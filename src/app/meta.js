@@ -339,7 +339,7 @@ export const pageMeta = [
     path: '/tools/experiment-planner/sample',
     title: titled('Experiment planner with sample plans'),
     description:
-      'Try the Experiment planner with 13 sample plans already in it. Change anything you like. Nothing is uploaded.',
+      'Try the experiment planner with 13 sample plans already in it. Change anything you like. Nothing is uploaded.',
   },
   {
     path: '/guides',
