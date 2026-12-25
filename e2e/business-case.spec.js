@@ -131,7 +131,7 @@ const tool = toolFor(sheet, {
   ],
   heading: 'What does doing nothing cost?',
   text: 'Put a low, a likely and a high number on what a plan costs and brings. The tool shows when it pays back, and which guess changes the answer most.',
-  samples: 13,
+  samples: 14,
 });
 const { check } = tool;
 

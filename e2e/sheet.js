@@ -140,6 +140,8 @@ export function toolFor(sheet, t) {
   }
 
   async function showList(page) {
+    // Right after a page loads, neither is there yet.
+    await expect(list(page).or(title(page)).first()).toBeVisible();
     if (isPhone(page) && (await title(page).isVisible())) {
       await press(page, `Back to your ${items}`);
     }

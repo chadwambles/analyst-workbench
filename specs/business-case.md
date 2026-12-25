@@ -199,7 +199,7 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 
 ### R13. Sample cases
 
-- A "See it with sample cases" button on the empty state opens `/tools/business-case/sample`: the same tool with 13 invented cases, some ready and some with something missing.
+- A "See it with sample cases" button on the empty state opens `/tools/business-case/sample`: the same tool with 14 invented cases, some ready and some with something missing.
 - A line at the top of that page says "These are sample cases. Change anything you like. Your own cases are kept separately.", with a "Go to your own cases" button.
 - The samples are saved under a key of their own. Nothing done there changes the visitor's cases.
 - Changes to the samples are kept after a refresh. If every sample is deleted, "Bring back the sample cases" puts them all back.
@@ -372,7 +372,7 @@ Three columns as in `DESIGN.md`: tool list, "Your cases" with a New case button,
 
 ### Sample cases
 
-- **AC-56 (allows)** Given no cases, when I choose "See it with sample cases", then the tool opens with 13 sample cases, some "Ready" and some not, and every status is there.
+- **AC-56 (allows)** Given no cases, when I choose "See it with sample cases", then the tool opens with 14 sample cases, some "Ready" and some not, and every status is there.
 - **AC-57 (refuses)** Given I have cases of my own, when I change or delete a sample, then my own cases are unchanged, and "Go to your own cases" shows them.
 
 ## Out of scope
