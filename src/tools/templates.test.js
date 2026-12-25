@@ -318,6 +318,25 @@ test.each([
     ],
     'Up,Down',
   ],
+  [
+    'business-case',
+    [
+      'case',
+      'what you want',
+      'if you do nothing',
+      'look ahead',
+      'months until it works',
+      'another reason',
+      'amount',
+      'kind',
+      'when',
+      'low',
+      'likely',
+      'high',
+      'source',
+    ],
+    '1 year,2 years,3 years,5 years',
+  ],
 ])('%s has a template import can read', (tool, columns, kinds) => {
   const files = readTemplate(tool);
   const words = [

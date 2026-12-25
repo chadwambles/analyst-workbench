@@ -342,6 +342,24 @@ export const pageMeta = [
       'Try the Experiment planner with 13 sample plans already in it. Change anything you like. Nothing is uploaded.',
   },
   {
+    path: '/tools/business-case',
+    title: titled('Business case'),
+    description:
+      'Write a business case with low, likely and high numbers. See when it pays back, what doing nothing costs, and which guess matters most. Free and private.',
+  },
+  {
+    path: '/tools/business-case/guide',
+    title: titled('One guess decides it'),
+    description:
+      'A four-minute read on guessing in ranges, finding the one number that decides, and what doing nothing costs.',
+  },
+  {
+    path: '/tools/business-case/sample',
+    title: titled('Business case with sample cases'),
+    description:
+      'Try the Business case with 14 sample cases already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
     path: '/guides',
     title: titled('Guides'),
     description:

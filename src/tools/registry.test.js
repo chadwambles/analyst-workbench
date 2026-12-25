@@ -35,5 +35,6 @@ test('every tool is listed, in its place, and available', () => {
     '/tools/csv-inspector',
     '/tools/field-mapping',
     '/tools/experiment-planner',
+    '/tools/business-case',
   ]);
 });

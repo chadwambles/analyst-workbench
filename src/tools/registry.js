@@ -121,6 +121,12 @@ export const tools = [
       'Work out how many people and days a test takes, before it starts',
     available: true,
   },
+  {
+    id: 'business-case',
+    name: 'Business case',
+    description: 'See when a plan pays back, and which guess decides it',
+    available: true,
+  },
 ];
 
 export function toolPath(tool) {

@@ -1,0 +1,450 @@
+{
+  "cases": [
+    {
+      "id": "sample-1",
+      "title": "Online booking for the clinic",
+      "what": "Patients book their own appointment online",
+      "nothing": "The front desk keeps answering 90 calls a day",
+      "years": "3",
+      "months": "4",
+      "reason": "",
+      "amounts": [
+        {
+          "id": "sample-1-1",
+          "name": "Building it",
+          "kind": "cost",
+          "when": "once",
+          "low": "14000",
+          "likely": "18000",
+          "high": "26000",
+          "source": "Quote of 3 May"
+        },
+        {
+          "id": "sample-1-2",
+          "name": "Hours to test it",
+          "kind": "cost",
+          "when": "once",
+          "low": "1200",
+          "likely": "2000",
+          "high": "3500",
+          "source": "Guess of the front desk"
+        },
+        {
+          "id": "sample-1-3",
+          "name": "License",
+          "kind": "cost",
+          "when": "month",
+          "low": "150",
+          "likely": "150",
+          "high": "200",
+          "source": "Price list"
+        },
+        {
+          "id": "sample-1-4",
+          "name": "Hours at the front desk",
+          "kind": "gain",
+          "when": "month",
+          "low": "500",
+          "likely": "1100",
+          "high": "1500",
+          "source": "Counted for two weeks in April"
+        },
+        {
+          "id": "sample-1-5",
+          "name": "Missed appointments",
+          "kind": "gain",
+          "when": "month",
+          "low": "0",
+          "likely": "250",
+          "high": "600",
+          "source": "Guess of the clinic manager"
+        },
+        {
+          "id": "sample-1-6",
+          "name": "Phone contract",
+          "kind": "nothing",
+          "when": "month",
+          "low": "300",
+          "likely": "400",
+          "high": "500",
+          "source": "Invoice of March"
+        }
+      ],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-2",
+      "title": "Parcel lockers at the station",
+      "what": "Customers pick up parcels day and night",
+      "nothing": "We keep the shop open until nine",
+      "years": "5",
+      "months": "6",
+      "reason": "",
+      "amounts": [
+        {
+          "id": "sample-2-1",
+          "name": "12 lockers",
+          "kind": "cost",
+          "when": "once",
+          "low": "30000",
+          "likely": "34000",
+          "high": "41000",
+          "source": "Two quotes"
+        },
+        {
+          "id": "sample-2-2",
+          "name": "Rent of the spot",
+          "kind": "cost",
+          "when": "year",
+          "low": "3600",
+          "likely": "4800",
+          "high": "4800",
+          "source": "Call with the station"
+        },
+        {
+          "id": "sample-2-3",
+          "name": "Power and repairs",
+          "kind": "cost",
+          "when": "month",
+          "low": "90",
+          "likely": "140",
+          "high": "260",
+          "source": "Another city that has them"
+        },
+        {
+          "id": "sample-2-4",
+          "name": "Evening hours",
+          "kind": "nothing",
+          "when": "month",
+          "low": "900",
+          "likely": "1150",
+          "high": "1300",
+          "source": "Payroll of last year"
+        },
+        {
+          "id": "sample-2-5",
+          "name": "New customers",
+          "kind": "gain",
+          "when": "month",
+          "low": "0",
+          "likely": "300",
+          "high": "900",
+          "source": "Guess of the shop manager"
+        }
+      ],
+      "updatedAt": "2027-03-27T09:00:00.000Z"
+    },
+    {
+      "id": "sample-3",
+      "title": "New gym software",
+      "what": "Members change their contract themselves",
+      "nothing": "We type 60 changes a month",
+      "years": "2",
+      "months": "3",
+      "reason": "",
+      "amounts": [
+        {
+          "id": "sample-3-1",
+          "name": "Setting it up",
+          "kind": "cost",
+          "when": "once",
+          "low": "9000",
+          "likely": "12000",
+          "high": "18000",
+          "source": "Quote"
+        },
+        {
+          "id": "sample-3-2",
+          "name": "License",
+          "kind": "cost",
+          "when": "month",
+          "low": "320",
+          "likely": "320",
+          "high": "320",
+          "source": "Price list"
+        },
+        {
+          "id": "sample-3-3",
+          "name": "Hours for changes",
+          "kind": "gain",
+          "when": "month",
+          "low": "300",
+          "likely": "450",
+          "high": "600",
+          "source": "Counted in June"
+        }
+      ],
+      "updatedAt": "2027-03-26T09:00:00.000Z"
+    },
+    {
+      "id": "sample-4",
+      "title": "Rules for storing patient files",
+      "what": "Files are deleted after 15 years",
+      "nothing": "We break the law from January on",
+      "years": "3",
+      "months": "5",
+      "reason": "The law asks for it, and a fine costs more",
+      "amounts": [
+        {
+          "id": "sample-4-1",
+          "name": "Building it",
+          "kind": "cost",
+          "when": "once",
+          "low": "8000",
+          "likely": "11000",
+          "high": "15000",
+          "source": "Guess of the IT team"
+        },
+        {
+          "id": "sample-4-2",
+          "name": "Less storage",
+          "kind": "gain",
+          "when": "month",
+          "low": "20",
+          "likely": "35",
+          "high": "50",
+          "source": "Invoice of the data center"
+        }
+      ],
+      "updatedAt": "2027-03-25T09:00:00.000Z"
+    },
+    {
+      "id": "sample-5",
+      "title": "Second oven",
+      "what": "Bake two kinds of bread at once",
+      "nothing": "We say no to 20 orders a week",
+      "years": "3",
+      "months": "1",
+      "reason": "",
+      "amounts": [
+        {
+          "id": "sample-5-1",
+          "name": "Oven",
+          "kind": "cost",
+          "when": "once",
+          "low": "6500",
+          "likely": "7200",
+          "high": "7900",
+          "source": "Quote"
+        },
+        {
+          "id": "sample-5-2",
+          "name": "More bread sold",
+          "kind": "gain",
+          "when": "month",
+          "low": "200",
+          "likely": "600",
+          "high": "900",
+          "source": ""
+        },
+        {
+          "id": "sample-5-3",
+          "name": "Power",
+          "kind": "cost",
+          "when": "month",
+          "low": "60",
+          "likely": "80",
+          "high": "110",
+          "source": "Meter of the old oven"
+        }
+      ],
+      "updatedAt": "2027-03-24T09:00:00.000Z"
+    },
+    {
+      "id": "sample-6",
+      "title": "Museum audio tour",
+      "what": "Visitors listen on their own phone",
+      "nothing": "We repair 40 old players",
+      "years": "3",
+      "months": "6",
+      "reason": "",
+      "amounts": [
+        {
+          "id": "sample-6-1",
+          "name": "Recording",
+          "kind": "cost",
+          "when": "once",
+          "low": "5000",
+          "likely": "5000",
+          "high": "5000",
+          "source": "Quote"
+        },
+        {
+          "id": "sample-6-2",
+          "name": "Repairs",
+          "kind": "nothing",
+          "when": "year",
+          "low": "2400",
+          "likely": "2400",
+          "high": "2400",
+          "source": "Invoice"
+        }
+      ],
+      "updatedAt": "2027-03-23T09:00:00.000Z"
+    },
+    {
+      "id": "sample-7",
+      "title": "Bike rental by app",
+      "what": "Unlock a bike with a phone",
+      "nothing": "Rental stays by key",
+      "years": "3",
+      "months": "8",
+      "reason": "",
+      "amounts": [
+        {
+          "id": "sample-7-1",
+          "name": "App",
+          "kind": "cost",
+          "when": "once",
+          "low": "25000",
+          "likely": "20000",
+          "high": "38000",
+          "source": "Quote"
+        },
+        {
+          "id": "sample-7-2",
+          "name": "More rentals",
+          "kind": "gain",
+          "when": "month",
+          "low": "400",
+          "likely": "1500",
+          "high": "2600",
+          "source": "Guess of the owner"
+        }
+      ],
+      "updatedAt": "2027-03-22T09:00:00.000Z"
+    },
+    {
+      "id": "sample-8",
+      "title": "Water meters that report by themselves",
+      "what": "Nobody has to read a meter",
+      "nothing": "Two people read 9,000 meters a year",
+      "years": "5",
+      "months": "12",
+      "reason": "",
+      "amounts": [
+        {
+          "id": "sample-8-1",
+          "name": "Meters",
+          "kind": "cost",
+          "when": "once",
+          "low": "180000",
+          "likely": "210000",
+          "high": "1 000",
+          "source": "Tender"
+        },
+        {
+          "id": "sample-8-2",
+          "name": "Reading rounds",
+          "kind": "nothing",
+          "when": "year",
+          "low": "52000",
+          "likely": "58000",
+          "high": "61000",
+          "source": "Payroll"
+        }
+      ],
+      "updatedAt": "2027-03-21T09:00:00.000Z"
+    },
+    {
+      "id": "sample-9",
+      "title": "Library notices by text message",
+      "what": "Fewer books come back late",
+      "nothing": "We send letters",
+      "years": "1",
+      "months": "1",
+      "reason": "",
+      "amounts": [
+        {
+          "id": "sample-9-1",
+          "name": "Messages",
+          "kind": "cost",
+          "when": "month",
+          "low": "40",
+          "likely": "60",
+          "high": "90",
+          "source": "Price list"
+        }
+      ],
+      "updatedAt": "2027-03-20T09:00:00.000Z"
+    },
+    {
+      "id": "sample-10",
+      "title": "Welcome gift",
+      "what": "Every new member gets a bottle",
+      "nothing": "New members get a folder",
+      "years": "1",
+      "months": "0",
+      "reason": "",
+      "amounts": [
+        {
+          "id": "sample-10-1",
+          "name": "Members who stay longer",
+          "kind": "gain",
+          "when": "month",
+          "low": "50",
+          "likely": "120",
+          "high": "300",
+          "source": "Guess"
+        }
+      ],
+      "updatedAt": "2027-03-19T09:00:00.000Z"
+    },
+    {
+      "id": "sample-11",
+      "title": "School lunches",
+      "what": "Parents pay online",
+      "nothing": "Children bring cash",
+      "years": "3",
+      "months": "2",
+      "reason": "",
+      "amounts": [
+        {
+          "id": "sample-11-1",
+          "name": "",
+          "kind": "cost",
+          "when": "once",
+          "low": "900",
+          "likely": "1200",
+          "high": "2000",
+          "source": "Quote"
+        }
+      ],
+      "updatedAt": "2027-03-18T09:00:00.000Z"
+    },
+    {
+      "id": "sample-12",
+      "title": "Night bus",
+      "what": "A bus after midnight on Fridays",
+      "nothing": "People drive or walk",
+      "years": "3",
+      "months": "3",
+      "reason": "",
+      "amounts": [],
+      "updatedAt": "2027-03-17T09:00:00.000Z"
+    },
+    {
+      "id": "sample-13",
+      "title": "Tennis club canteen",
+      "what": "",
+      "nothing": "",
+      "years": "3",
+      "months": "",
+      "reason": "",
+      "amounts": [],
+      "updatedAt": "2027-03-16T09:00:00.000Z"
+    },
+    {
+      "id": "sample-14",
+      "title": "Solar panels",
+      "what": "Panels on the roof of the sports hall",
+      "nothing": "",
+      "years": "5",
+      "months": "2",
+      "reason": "",
+      "amounts": [],
+      "updatedAt": "2027-03-15T09:00:00.000Z"
+    }
+  ],
+  "selectedId": null
+}
