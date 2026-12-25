@@ -30,7 +30,8 @@ jobs:
   e2e:
     name: Browser tests, part ${{ matrix.part }} of 16
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # Downloading the browsers alone can take 18 on a slow day.
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
