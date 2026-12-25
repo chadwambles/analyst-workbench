@@ -233,7 +233,7 @@ describe('R1 and R3: the status and the callout', () => {
       'AC-18',
       { hours: '13' },
       'Say how many hours',
-      'How many hours a day can one person test? Use a number from 0.5 to 12, such as 2.',
+      'How many hours a day can one person test? Use a number from 0.5 to 12, such as 2 or 1.25.',
       'Go to "Hours a day"',
       'hours',
     ],
@@ -374,11 +374,11 @@ describe('R1: good numbers', () => {
     expect(withNumber({}, { days })).toBe('Ready'),
   );
 
-  test.each(['', ' ', '0', '0.4', '12.1', '13', '2.55', 'two', '-2'])(
+  test.each(['', ' ', '0', '0.4', '12.1', '13', '2.555', 'two', '-2'])(
     'AC-18: "%s" is no number of hours',
     (hours) => expect(withNumber({}, { hours })).toBe('Say how many hours'),
   );
-  test.each(['0.5', '1', '2.5', '12', ' 2 '])(
+  test.each(['0.5', '1', '1.25', '2.5', '12', ' 2 '])(
     'AC-18: "%s" hours is fine',
     (hours) => expect(withNumber({}, { hours })).toBe('Ready'),
   );
@@ -496,7 +496,7 @@ describe('R9 and R11: the time', () => {
     // 481 / 60 = 8.02, rounded up.
     expect(timesOf(over)[0]).toMatchObject({
       tests: 2,
-      needed: '8.1 hours',
+      needed: '8 hours 1 minute',
       has: '8 hours',
       isTooMuch: true,
     });
@@ -504,13 +504,13 @@ describe('R9 and R11: the time', () => {
 
   test.each([
     // 3 x 0.7 = 2.1 hours = 126 minutes
-    ['3', '0.7', 126, '2.1 hours'],
+    ['3', '0.7', 126, '2 hours 6 minutes'],
     // 3 x 1.1 = 3.3 hours = 198 minutes
-    ['3', '1.1', 198, '3.3 hours'],
+    ['3', '1.1', 198, '3 hours 18 minutes'],
     // 1 x 2.3 = 2.3 hours = 138 minutes
-    ['1', '2.3', 138, '2.3 hours'],
+    ['1', '2.3', 138, '2 hours 18 minutes'],
     ['1', '1', 60, '1 hour'],
-    ['1', '0.5', 30, '0.5 hours'],
+    ['1', '0.5', 30, '30 minutes'],
   ])(
     'AC-20: %s days of %s hours is exactly %i minutes',
     (days, hours, minutes, words) => {
@@ -527,13 +527,13 @@ describe('R9 and R11: the time', () => {
   );
 
   test.each([
-    [1, '0.1 hours'],
-    [6, '0.1 hours'],
-    [7, '0.2 hours'],
-    [59, '1 hour'],
+    [1, '1 minute'],
+    [6, '6 minutes'],
+    [7, '7 minutes'],
+    [59, '59 minutes'],
     [60, '1 hour'],
-    [61, '1.1 hours'],
-    [90, '1.5 hours'],
+    [61, '1 hour 1 minute'],
+    [90, '1 hour 30 minutes'],
   ])('%i minutes is "%s"', (minutes, words) => {
     expect(timesOf(planOf([lasting(minutes)]))[0].needed).toBe(words);
   });
@@ -559,14 +559,14 @@ describe('R9 and R11: the time', () => {
       {
         who: 'Cashier',
         tests: 32,
-        needed: '6.4 hours',
+        needed: '6 hours 20 minutes',
         has: '8 hours',
         isTooMuch: false,
       },
       {
         who: 'Shift lead',
         tests: 2,
-        needed: '1.5 hours',
+        needed: '1 hour 30 minutes',
         has: '8 hours',
         isTooMuch: false,
       },
@@ -591,7 +591,7 @@ describe('R9 and R11: the time', () => {
       hours: '1',
     });
     expect(nextStep(plan).message).toBe(
-      '"Buyer" has 1.5 hours of tests, and 1 hour to do them. Cut some tests, add a tester or add days. If it does fit, say why under "Why it still fits".',
+      '"Buyer" has 1 hour 30 minutes of tests, and 1 hour to do them. Cut some tests, add a tester or add days. If it does fit, say why under "Why it still fits".',
     );
   });
 
@@ -603,7 +603,7 @@ describe('R9 and R11: the time', () => {
       { ...CLOSE, minutes: '481' },
     ]);
     expect(timesOf(plan)).toMatchObject([
-      { who: 'Shift lead', tests: 2, needed: '1.5 hours' },
+      { who: 'Shift lead', tests: 2, needed: '1 hour 30 minutes' },
     ]);
     expect(timesOf(planOf([]))).toEqual([]);
   });
@@ -615,7 +615,7 @@ describe('R9 and R11: the time', () => {
         {
           who: 'Shift lead',
           tests: 2,
-          needed: '1.5 hours',
+          needed: '1 hour 30 minutes',
           has: '',
           isTooMuch: false,
         },

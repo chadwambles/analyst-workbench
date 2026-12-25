@@ -384,7 +384,7 @@ test('AC-18: test days and hours a day have to be possible', async ({
       'Hours a day',
       '2.5',
       'Say how many hours',
-      'How many hours a day can one person test? Use a number from 0.5 to 12, such as 2.',
+      'How many hours a day can one person test? Use a number from 0.5 to 12, such as 2 or 1.25.',
       ['13'],
     ],
   ]) {
@@ -433,10 +433,10 @@ test('AC-20: exactly enough time fits, and a minute more does not', async ({
   await type(page, 2, 'Minutes for one test', '16');
   await expectCallout(
     page,
-    '"Cashier" has 8.1 hours of tests, and 8 hours to do them. Cut some tests, add a tester or add days. If it does fit, say why under "Why it still fits".',
+    '"Cashier" has 8 hours 1 minute of tests, and 8 hours to do them. Cut some tests, add a tester or add days. If it does fit, say why under "Why it still fits".',
   );
   await expectTimes(page, [
-    ['Cashier', '32', '8.1 hours, too much', '8 hours'],
+    ['Cashier', '32', '8 hours 1 minute, too much', '8 hours'],
   ]);
   await expectStatus(page, 'Make it fit');
 });
@@ -457,8 +457,8 @@ test('AC-22: each tester has a row with their time', async ({ page }) => {
   // 20 x 10 + 12 x 15 = 380 minutes is 6.33 hours. 2 x 45 = 90 minutes.
   await startAreas(page, [SELL, CLOSE, { ...REFUND, who: 'CASHIER' }]);
   await expectTimes(page, [
-    ['Cashier', '32', '6.4 hours', '8 hours'],
-    ['Shift lead', '2', '1.5 hours', '8 hours'],
+    ['Cashier', '32', '6 hours 20 minutes', '8 hours'],
+    ['Shift lead', '2', '1 hour 30 minutes', '8 hours'],
   ]);
   await expect(
     region(page, 'The time').getByText(TIME_NOTE, { exact: true }),
@@ -466,8 +466,8 @@ test('AC-22: each tester has a row with their time', async ({ page }) => {
 
   await settle(field(page, 'Test days'), '');
   await expectTimes(page, [
-    ['Cashier', '32', '6.4 hours'],
-    ['Shift lead', '2', '1.5 hours'],
+    ['Cashier', '32', '6 hours 20 minutes'],
+    ['Shift lead', '2', '1 hour 30 minutes'],
   ]);
 });
 

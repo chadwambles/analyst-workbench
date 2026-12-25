@@ -7,13 +7,13 @@ export const minutesOf = ({ minutes }) =>
   typedNumber(minutes, { min: 1, max: 480 });
 export const daysOf = ({ days }) => typedNumber(days, { min: 1, max: 60 });
 export const hoursOf = ({ hours }) =>
-  typedNumber(hours, { min: 0.5, max: 12, decimals: 1 });
+  typedNumber(hours, { min: 0.5, max: 12, decimals: 2 });
 
-// Rounded up, so that it never looks shorter than it is.
-export function hoursWords(minutes) {
-  const hours = Math.ceil(minutes / 6) / 10;
-  return hours === 1 ? '1 hour' : `${hours.toLocaleString('en-US')} hours`;
-}
+const amount = (number, word) =>
+  number === 0 ? '' : `${number} ${word}${number === 1 ? '' : 's'}`;
+
+export const hoursWords = (minutes) =>
+  `${amount(Math.floor(minutes / 60), 'hour')} ${amount(minutes % 60, 'minute')}`.trim();
 
 // The minutes that each tester has, or null.
 function timeThere(plan) {

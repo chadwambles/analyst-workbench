@@ -109,7 +109,7 @@ const GAPS = [
     STATUS.noHours,
     'hours',
     (plan) => hoursOf(plan) === null,
-    'How many hours a day can one person test? Use a number from 0.5 to 12, such as 2.',
+    'How many hours a day can one person test? Use a number from 0.5 to 12, such as 2 or 1.25.',
     'Hours a day',
   ),
   inField(

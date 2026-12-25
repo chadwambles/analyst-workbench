@@ -110,7 +110,7 @@ The editor shows one dark callout naming the single most important thing missing
 | Say how many tests | How many tests are there for "Refund an order"? Use a whole number from 1 to 500. | Go to area 2 |
 | Say how long a test takes | How many minutes does one test of "Refund an order" take? Use a whole number from 1 to 480. | Go to area 2 |
 | Say how many days | How many days do you have for testing? Use a whole number from 1 to 60. | Go to "Test days" |
-| Say how many hours | How many hours a day can one person test? Use a number from 0.5 to 12, such as 2. | Go to "Hours a day" |
+| Say how many hours | How many hours a day can one person test? Use a number from 0.5 to 12, such as 2 or 1.25. | Go to "Hours a day" |
 | Make it fit | "Cashier" has 12 hours of tests, and 8 hours to do them. Cut some tests, add a tester or add days. If it does fit, say why under "Why it still fits". | Go to "Test days" |
 | Say when you are done | What has to be true before this can go live? Decide that before you start testing. | Go to "When we are done" |
 | Say who signs off | Who makes the final call to go live? Name one person or role. | Go to "Who signs off" |
@@ -139,7 +139,7 @@ Every change is saved within half a second. If saving fails, the tool says so in
 | Field | What it is for |
 |---|---|
 | Test days | How many days there are for testing. A whole number from 1 to 60 |
-| Hours a day | How long one person can test on one of those days. From 0.5 to 12, with at most one digit after the point |
+| Hours a day | How long one person can test on one of those days. From 0.5 to 12, with at most two digits after the point |
 | When we are done | Such as "Every test is done, and no open problem stops a sale" |
 | Who signs off | One person or role, such as "Store manager" |
 | Why it still fits | Optional. For a plan that is too full |
@@ -174,7 +174,7 @@ For each tester, the tool adds up tests times minutes for one test, for all of t
 
 - An area without a tester, or without good numbers, is left out of the sum.
 - Each test counts once. Testing again after a fix comes on top, and the page says so.
-- Hours are shown with at most one digit after the point, rounded up, so the time is never shown as less than it is. The check itself uses the exact minutes. When a tester has exactly the time they need, it fits.
+- The time is shown in hours and minutes, such as "6 hours 20 minutes", and is exact to the minute. When a tester has exactly the time they need, it fits.
 - A reason under "Why it still fits" closes it, for all testers.
 - The callout names the first tester who has too much, in the order of the table.
 

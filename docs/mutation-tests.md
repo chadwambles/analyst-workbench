@@ -304,3 +304,8 @@ The rules for "what comes first" are in src/lib/sheet/gaps.js, and the word list
 
 - findings.js, a text with only small words: comparing the words or the whole text gives the same answer.
 - logic.js, the names of the counts, and summary.js, spaces around a name: only React uses the first, and the shared text tool trims the second.
+
+## UAT planner
+
+- logic.js, the names of the counts, and spaces around a name: only React uses the first, and the page shows the second as one space.
+- time.js, the time there is while a number is missing: the page shows nothing either way.
