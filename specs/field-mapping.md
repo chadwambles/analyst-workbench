@@ -153,7 +153,7 @@ A new field cuts text when both fields have a length, and the new one is shorter
 Codes are compared when both the old and the new field have codes.
 
 - An old code has a match when the new field has the same code, in the same letter case. In many systems "a" and "A" are two codes.
-- Without a match, the code has to be named in "Rule", as a whole word in the same letter case. So "X becomes Closed" closes the code "X".
+- Without a match, the code has to be named in "Rule", as a whole word in the same letter case. So "X becomes Closed" closes the code "X". A longer code doesn't close a shorter one: "A+ becomes 10" says nothing about "A" when "A+" is an old code too.
 - The callout names the first code without a match. Codes that only the new field has are fine.
 
 ### R11. What moves
@@ -167,7 +167,7 @@ When there is a new field with a name, "What moves" is a table with a row for ea
 | What happens | The rule, or "Copied as it is" for a field with a source and nothing to decide, or empty |
 | To decide | What R1 would ask about this field, the first that fits: "No source", "Cut from 60 to 40", "No match for X, Y", "Nothing fills it", or empty |
 
-- Under it, when there are such fields, it says which old fields stay behind: "Stay behind: Fax, Remarks." Those are the ones that no new field uses and that have a reason.
+- Under it, when there are such fields, it says which old fields stay behind: "Stay behind: Fax, Remarks." Those are the ones that no new field uses, that no rule names, and that have a reason. A field that is named in a rule, such as the second source of a field, moves too.
 - "Copy table" copies the table as Markdown.
 - A row with something to decide shows that cell as a warning.
 

@@ -54,8 +54,8 @@ Put the mapping in one code block, exactly like this, with nothing else inside i
 | Country | Yes | 2 |  |  | Always NL |
 ```
 
-- A length is a whole number of characters. Leave it empty if you don't know it, or if it is a number or a date.
-- Put commas between codes. What a code means can come after "=".
+- A length is a whole number of characters from 1 to 1000000, without commas, such as 4000. Leave it empty if you don't know it, or if it is a number or a date.
+- Put commas between codes. What a code means can come after "=", but without a comma in it. "a" and "A" are two codes.
 - "Required" is Yes or No.
 - "Comes from" is the number and the name of an old field, or empty.
 - Put a backslash before a "|" that is in my own words.
@@ -69,7 +69,7 @@ Put the mapping in one code block, exactly like this, with nothing else inside i
    | There are no new fields | Add the new fields |
    | There are no old fields | Add the old fields |
    | A field has no name | Name every field |
-   | Two old fields, or two new fields, have the same name | Say it once |
+   | Two old fields, or two new fields, have the same name, also in other letter case | Say it once |
    | A length is not a whole number from 1 | Fix the length |
    | A required new field has no source and no rule | Find a source |
    | A new field is shorter than its old one, without a rule | Say what is cut |

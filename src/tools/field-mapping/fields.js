@@ -1,7 +1,7 @@
 // The rules about fields, R7 to R11 in specs/field-mapping.md: what is cut, which
 // codes have no match, and what moves.
 import { toMarkdownTable } from '../../lib/sheet/out.js';
-import { isFilled } from '../../lib/sheet/work.js';
+import { isFilled, plain } from '../../lib/sheet/work.js';
 
 const LONGEST = 1000000;
 
@@ -19,22 +19,23 @@ export const isBadLength = ({ limit }) =>
 export const readCodes = (text) => [
   ...new Set(
     text
+      .normalize('NFC')
       .split(',')
       .map((code) => code.split('=')[0].trim())
       .filter(Boolean),
   ),
 ];
 
-// Whether the text has the code as a whole word.
-function names(text, code) {
+// Whether the text has the words as whole words.
+function names(text, words) {
   const isPart = /[\p{L}\p{N}_]/u;
   for (
-    let at = text.indexOf(code);
+    let at = text.indexOf(words);
     at !== -1;
-    at = text.indexOf(code, at + 1)
+    at = text.indexOf(words, at + 1)
   ) {
     const before = text.slice(0, at).at(-1) ?? '';
-    const after = text.slice(at + code.length).at(0) ?? '';
+    const after = text.slice(at + words.length).at(0) ?? '';
     if (!isPart.test(before) && !isPart.test(after)) return true;
   }
   return false;
@@ -43,8 +44,16 @@ function names(text, code) {
 export function missingCodes(oldField, newField) {
   const known = readCodes(newField.codes);
   if (known.length === 0) return [];
-  return readCodes(oldField.codes).filter(
-    (code) => !known.includes(code) && !names(newField.rule, code),
+  const codes = readCodes(oldField.codes);
+  const rule = newField.rule.normalize('NFC');
+  // In "A+ becomes 10" nothing is said about A.
+  const ruleWithout = (code) =>
+    codes
+      .filter((other) => other !== code && other.includes(code))
+      .sort((a, b) => b.length - a.length)
+      .reduce((text, longer) => text.replaceAll(longer, ' '), rule);
+  return codes.filter(
+    (code) => !known.includes(code) && !names(ruleWithout(code), code),
   );
 }
 
@@ -98,17 +107,28 @@ export function whatMoves(mapping) {
         id: field.id,
         name: `${field.name.trim()}${field.required === 'yes' ? ', required' : ''}`,
         from: source ? source.name.trim() || 'No name yet' : 'Nothing',
-        what: field.rule.trim() || (source && !open ? 'Copied as it is' : ''),
+        what:
+          field.rule.trim() ||
+          (source && !open && !isBadLength(source) && !isBadLength(field)
+            ? 'Copied as it is'
+            : ''),
         todo: open ? TO_DECIDE[open.kind](open) : '',
       };
     });
 }
 
+// A second source is named in the rule, and that one moves too.
+const isInRule = ({ news }, { name }) =>
+  news.some(({ rule }) => names(plain(rule), plain(name)));
+
 export const stayBehind = (mapping) =>
   mapping.olds
     .filter(
       (field) =>
-        isFilled(field.name) && isFilled(field.why) && !isUsed(mapping, field),
+        isFilled(field.name) &&
+        isFilled(field.why) &&
+        !isUsed(mapping, field) &&
+        !isInRule(mapping, field),
     )
     .map(({ name }) => name.trim());
 

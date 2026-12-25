@@ -321,7 +321,7 @@ export const pageMeta = [
     path: '/tools/field-mapping/sample',
     title: titled('Field mapping with sample mappings'),
     description:
-      'Try the Field mapping with 13 sample mappings already in it. Change anything you like. Nothing is uploaded.',
+      'Try the field mapping with 13 sample mappings already in it. Change anything you like. Nothing is uploaded.',
   },
   {
     path: '/guides',
