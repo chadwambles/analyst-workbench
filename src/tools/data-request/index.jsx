@@ -1,21 +1,20 @@
 import FoundBox from '../../components/FoundBox.jsx';
 import SheetTool from '../../components/SheetTool.jsx';
 import TextResult from '../../components/TextResult.jsx';
-import { linesOf } from './findings.js';
-import { counts, nextStep, sheet } from './logic.js';
-import { requestOf } from './request.js';
+import { counts, linesAt, nextStep, sheet } from './logic.js';
+import { requestOf, requestText } from './request.js';
 import skill from './SKILL.md?raw';
 
 // R14.
-function Found({ item: { questions } }) {
+function Found({ item }) {
   return (
     <FoundBox
       name="Questions with something found"
-      nothing="No problems found. Ask yourself what you would do with each answer."
-      rows={questions.map((question) => ({
+      nothing="Nothing found in the wording. Ask yourself what you would do with each answer."
+      rows={item.questions.map((question, index) => ({
         id: question.id,
         words: question.text,
-        lines: linesOf(question),
+        lines: linesAt(item, index),
         keep: question.keep,
       }))}
     />
@@ -30,6 +29,7 @@ function Request({ item, copy }) {
     <TextResult
       heading="The request"
       result={result}
+      text={requestText(item)}
       what="request"
       copy={copy}
     />
@@ -60,10 +60,11 @@ const VIEW = {
       prompt: 'such as Whether to add a second delivery company',
     },
     decider: { label: 'Who decides', prompt: 'such as Operations manager' },
-    by: { label: 'By when', prompt: 'such as June 1' },
+    by: { label: 'Answers needed by', prompt: 'such as June 1' },
     have: {
       label: 'What you already have',
-      prompt: 'such as The monthly report, without the reasons',
+      prompt:
+        "such as The monthly report, but it doesn't say why orders were late",
     },
     none: {
       label: 'Why there is no decision',
@@ -81,7 +82,7 @@ const VIEW = {
       hints: [
         'Write what you want to know, not which data you want. Ask one thing at a time.',
       ],
-      wide: 'more',
+      wide: true,
       pasteHint:
         'A list of questions, or cells copied from a spreadsheet, with the columns in this order: question, which part of the data, keep it because.',
       columns: {

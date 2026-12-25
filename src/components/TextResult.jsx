@@ -1,4 +1,4 @@
-import { partsWithText, toPlainResult } from '../lib/textResult.js';
+import { partsWithText } from '../lib/textResult.js';
 import Button from './Button.jsx';
 import ResultBox from './ResultBox.jsx';
 import styles from './TextResult.module.css';
@@ -15,14 +15,14 @@ const List = ({ items, steps }) => {
 };
 
 // A finished text to read and copy, such as a request to send. result: see
-// lib/textResult.js. what: what the button copies, such as 'request'. toText: how
-// it is copied. copy: from SheetTool. children: more buttons.
+// lib/textResult.js. text: what the button copies, and what: its name, such as
+// 'request'. copy: from SheetTool. children: more buttons.
 export default function TextResult({
   heading,
   result,
   what,
   copy,
-  toText = toPlainResult,
+  text: copied,
   note,
   children,
 }) {
@@ -32,7 +32,7 @@ export default function TextResult({
       note={note}
       actions={
         <>
-          <Button variant="quiet" onClick={() => copy(toText(result), what)}>
+          <Button variant="quiet" onClick={() => copy(copied, what)}>
             Copy {what}
           </Button>
           {children}

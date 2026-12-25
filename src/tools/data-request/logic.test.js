@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { createItem, newRow } from '../../lib/sheet/work.js';
 import { foundWords, isNoDay, linesOf, noDecisionWords } from './findings.js';
-import { counts, nextStep, sheet, STATUS } from './logic.js';
+import { counts, linesAt, nextStep, sheet, STATUS } from './logic.js';
 import { requestText } from './request.js';
 
 const LATE = { text: 'How many orders arrived late?' };
@@ -30,7 +30,7 @@ const statusOf = (rows, fields) => sheet.status(requestOf(rows, fields));
 
 const ASKS_DATA = 'Asks for data. What do you want to know from it?';
 const asksAll = (words) =>
-  `Asks for everything: "${words}". What is the least that would answer it?`;
+  `Asks for everything: "${words}". What is the least data that would answer it?`;
 const ASKS_TWO = 'Looks like two questions. Ask them one at a time.';
 const find = (text, part = '') => linesOf({ text, part });
 
@@ -46,7 +46,7 @@ test('the sheet has the names and limits of the spec', () => {
       asker: { name: 'who is asking', limit: 80 },
       decision: { name: 'what you will decide', limit: 200 },
       decider: { name: 'who decides', limit: 80 },
-      by: { name: 'by when', limit: 40 },
+      by: { name: 'answers needed by', limit: 40 },
       have: { name: 'what you already have', limit: 200 },
       none: { name: 'why there is no decision', limit: 200 },
     },
@@ -127,21 +127,21 @@ describe('R1 and R3: the status and the callout', () => {
       'AC-15',
       ALL,
       'Narrow it down',
-      'Question 2 says "all the data". What is the least that would answer your question?',
+      'Question 2 says "all the data". What is the least data that would answer it?',
       'text',
     ],
     [
       'AC-15',
       { ...WHICH, part: 'all the data' },
       'Narrow it down',
-      'Question 2 says "all the data". What is the least that would answer your question?',
+      'Question 2 says "all the data". What is the least data that would answer it?',
       'part',
     ],
     [
       'AC-16',
       TWO,
       'Split the question',
-      'Question 2 looks like two questions in one. Which one comes first?',
+      'Question 2 looks like two questions in one. Can you split it?',
       'text',
     ],
   ])('%s: with %j it is "%s"', (_, question, status, message, part) => {
@@ -209,7 +209,7 @@ describe('R1 and R3: the status and the callout', () => {
       'R1',
       { by: ' ' },
       'Say by when',
-      'By what day do you need the answers?',
+      'What day do you need the answers by?',
       'Go to the day',
       'by',
     ],
@@ -217,7 +217,7 @@ describe('R1 and R3: the status and the callout', () => {
       'AC-22',
       { by: 'ASAP' },
       'Say by when',
-      '"ASAP" is not a day. By what day do you need the answers?',
+      '"ASAP" is not a date. What day do you need the answers by?',
       'Go to the day',
       'by',
     ],
@@ -225,7 +225,7 @@ describe('R1 and R3: the status and the callout', () => {
       'AC-23',
       { have: ' ' },
       'Say what you have',
-      'What do you already have, such as a report or an older export? If it is nothing, write "Nothing yet".',
+      'What do you already have, such as a report or an older export? If you have nothing, write "Nothing yet".',
       'Go to what you have',
       'have',
     ],
@@ -487,7 +487,7 @@ describe('R11: a decision that is none', () => {
     'TBD',
   ])('AC-19: "%s" is no decision', (words) => {
     expect(noDecisionWords(words)).toBe(words);
-    expect(noDecisionWords(`Well, ${words.toUpperCase()}.`)).toBe(
+    expect(noDecisionWords(`It is just ${words.toUpperCase()}.`)).toBe(
       words.toUpperCase(),
     );
   });
@@ -499,6 +499,8 @@ describe('R11: a decision that is none', () => {
     'Curiously, whether to stop',
     'Which information to print',
     'Whether no decisions are late',
+    'Which nice to have features to drop',
+    'Whether to fund the curious kids program',
   ])('"%s" is not in the list', (text) => {
     expect(noDecisionWords(text)).toBe('');
   });
@@ -628,12 +630,12 @@ describe('R15: the request to send', () => {
       'Late in Ohio',
       '',
       'What we want to know',
-      '1. How many orders arrived late? Look at: orders in Ohio, January to April.',
+      '1. How many orders arrived late? Data needed: orders in Ohio, January to April.',
       '2. Which company brought them?',
       '',
       'What we will decide: Whether to add a second delivery company',
       'Who decides: Operations manager',
-      'By when: June 1, 2027',
+      'Answers needed by: June 1, 2027',
       'What we already have: Nothing yet',
       'Who is asking: Support lead',
     ]);
@@ -652,7 +654,7 @@ describe('R15: the request to send', () => {
       '1. Sales by region.',
       '2. Which company brought them?',
       '',
-      'By when: June 1',
+      'Answers needed by: June 1',
     ]);
   });
 
@@ -668,7 +670,7 @@ describe('R15: the request to send', () => {
     expect(text).not.toContain('Nice to know');
     expect(text).not.toContain('Who decides');
     expect(text).not.toContain('Operations manager');
-    expect(text).toContain('By when: June 1, 2027');
+    expect(text).toContain('Answers needed by: June 1, 2027');
   });
 
   test.each([
@@ -679,9 +681,9 @@ describe('R15: the request to send', () => {
     ['Somehow it broke', '', 'Somehow it broke.'],
     ['Count them!', '', 'Count them!'],
     ['Sales by region.', '', 'Sales by region.'],
-    ['Why?', 'orders in Ohio', 'Why? Look at: orders in Ohio.'],
-    ['Why?', 'orders in Ohio.', 'Why? Look at: orders in Ohio.'],
-    ['Why', 'the late ones!', 'Why? Look at: the late ones!'],
+    ['Why?', 'orders in Ohio', 'Why? Data needed: orders in Ohio.'],
+    ['Why?', 'orders in Ohio.', 'Why? Data needed: orders in Ohio.'],
+    ['Why', 'the late ones!', 'Why? Data needed: the late ones!'],
     ['Why?', '  ', 'Why?'],
   ])('%j with the part %j is "%s"', (text, part, line) => {
     expect(linesFor([{ text, part }])[3]).toBe(`1. ${line}`);
@@ -691,4 +693,50 @@ describe('R15: the request to send', () => {
     expect(requestText(requestOf([]))).toBe('');
     expect(requestText(requestOf([{ text: ' ', part: 'Ohio' }]))).toBe('');
   });
+});
+
+test('R14: the same question twice is found too, and a reason keeps it', () => {
+  const asked = (...questions) => ({
+    questions: questions.map((question) => ({
+      ...newRow(sheet, 'questions', 'one'),
+      ...question,
+    })),
+  });
+  expect(linesAt(asked(LATE, WHICH, LATE), 2)).toEqual([
+    'The same as question 1.',
+  ]);
+  expect(linesAt(asked(LATE, WHICH, LATE), 0)).toEqual([]);
+  expect(linesAt(asked(LATE, WHICH), 1)).toEqual([]);
+});
+
+test.each([
+  'In which region do we sell least',
+  'By how much did sales drop',
+  'For how long do people wait',
+  '売上は減りましたか？',
+])('R8: "%s" is a question', (text) => {
+  expect(linesOf({ ...newRow(sheet, 'questions', 'one'), text })).toEqual([]);
+});
+
+test('R1: the same question about another part of the data is another question', () => {
+  const parts = ['Ohio', 'Texas', ' texas'].map((part, index) => ({
+    ...newRow(sheet, 'questions', String(index)),
+    ...LATE,
+    part,
+  }));
+  expect(linesAt({ questions: parts }, 1)).toEqual([]);
+  expect(linesAt({ questions: parts }, 2)).toEqual(['The same as question 2.']);
+});
+
+test('R15: a decision with a reason beside it is still in the request', () => {
+  const text = requestText({
+    ...createItem(sheet, 'one'),
+    decision: 'Whether to stop buying parts just in case',
+    decider: 'Store manager',
+    none: 'It is one, really',
+    questions: [{ ...newRow(sheet, 'questions', 'one'), ...LATE }],
+  });
+  expect(text).toContain('What we will decide: Whether to stop buying parts');
+  expect(text).toContain('Who decides: Store manager');
+  expect(text).toContain('About the decision: It is one, really');
 });

@@ -11,13 +11,13 @@ const GOOD = `## Late deliveries in Ohio
 - **Who is asking:** Support lead
 - **What you will decide:** Whether to add a second delivery company
 - **Who decides:** Operations manager
-- **By when:** June 1, 2027
-- **What you already have:** The monthly report, without the reasons
+- **Answers needed by:** June 1, 2027
+- **What you already have:** The monthly report, but it doesn't say why orders were late
 
 | Question | Which part of the data | Keep it because | Found |
 | --- | --- | --- | --- |
 | How many orders arrived late each week? | Orders in Ohio, January to April |  |  |
-| Which delivery company brought the late ones? | The same orders |  |  |
+| Which delivery company handled the late orders? | The same orders |  |  |
 `;
 
 const tool = toolFor(sheet, {
@@ -44,7 +44,7 @@ const tool = toolFor(sheet, {
   csv: {
     name: 'data-requests.csv',
     header:
-      'request,who is asking,what you will decide,who decides,by when,what you already have,why there is no decision,row,question,which part of the data,keep it because,found,missing,request number',
+      'request,who is asking,what you will decide,who decides,answers needed by,what you already have,why there is no decision,row,question,which part of the data,keep it because,found,missing,request number',
     items: [
       {
         title: 'Shop',
@@ -78,7 +78,7 @@ const tool = toolFor(sheet, {
     'Who is asking',
     'What you will decide',
     'Who decides',
-    'By when',
+    'Answers needed by',
     'What you already have',
     'Why there is no decision',
     ...[1, 2].flatMap((number) => [
@@ -131,11 +131,11 @@ test('AC-10: a request with 50 questions is full, and says so', ({ page }) =>
 
 const NOT_AI = `This check looks for certain words. It isn't AI. It can miss things, and it can be wrong. If a finding is wrong, write why under "Keep it because".`;
 const NOTHING =
-  'No problems found. Ask yourself what you would do with each answer.';
+  'Nothing found in the wording. Ask yourself what you would do with each answer.';
 const REASON = 'The auditor asks for the full table';
 const ASKS_DATA = 'Asks for data. What do you want to know from it?';
 const ASKS_ALL =
-  'Asks for everything: "all the data". What is the least that would answer it?';
+  'Asks for everything: "all the data". What is the least data that would answer it?';
 const ASKS_TWO = 'Looks like two questions. Ask them one at a time.';
 const LATE = { text: 'How many orders arrived late?' };
 const WHICH = { text: 'Which company brought them?' };
@@ -240,7 +240,7 @@ test('AC-14: "I want to know if" is a question, and "Know the weekends" is not',
 
 test('AC-15: "all the data" is named, in either column', async ({ page }) => {
   const message =
-    'Question 1 says "all the data". What is the least that would answer your question?';
+    'Question 1 says "all the data". What is the least data that would answer it?';
   await startRequest(page, [{ text: 'What is in all the data?' }]);
   await expectCallout(page, message);
   await expectStatus(page, 'Narrow it down');
@@ -263,7 +263,7 @@ test('AC-16: two questions in one are found, and two things in one question are 
   await startRequest(page, [{ text }]);
   await expectCallout(
     page,
-    'Question 1 looks like two questions in one. Which one comes first?',
+    'Question 1 looks like two questions in one. Can you split it?',
   );
   await expectFound(page, [[1, text, ASKS_TWO]]);
   await expectStatus(page, 'Split the question');
@@ -329,9 +329,9 @@ test('AC-20: with a reason for no decision, only the day is still asked for', as
     field(page, 'Why there is no decision'),
     'The state asks for this number every year',
   );
-  await expectCallout(page, 'By what day do you need the answers?');
+  await expectCallout(page, 'What day do you need the answers by?');
   await expectStatus(page, 'Say by when');
-  await settle(field(page, 'By when'), 'June 1');
+  await settle(field(page, 'Answers needed by'), 'June 1');
   await expectReady(page);
 });
 
@@ -349,12 +349,12 @@ test('AC-22: "ASAP" is not a day, and "June 1" is', async ({ page }) => {
   await startRequest(page, [LATE], { by: 'ASAP' });
   await expectCallout(
     page,
-    '"ASAP" is not a day. By what day do you need the answers?',
+    '"ASAP" is not a date. What day do you need the answers by?',
   );
   await expectStatus(page, 'Say by when');
   await press(page, 'Go to the day');
-  await expect(field(page, 'By when')).toBeFocused();
-  await settle(field(page, 'By when'), 'June 1');
+  await expect(field(page, 'Answers needed by')).toBeFocused();
+  await settle(field(page, 'Answers needed by'), 'June 1');
   await expectReady(page);
 });
 
@@ -364,7 +364,7 @@ test('AC-23: what is there already has to be said, also when it is nothing', asy
   await startRequest(page, [LATE], { have: '' });
   await expectCallout(
     page,
-    'What do you already have, such as a report or an older export? If it is nothing, write "Nothing yet".',
+    'What do you already have, such as a report or an older export? If you have nothing, write "Nothing yet".',
   );
   await expectStatus(page, 'Say what you have');
   await press(page, 'Go to what you have');
@@ -409,10 +409,10 @@ test('AC-26: the request has its parts in order, and is copied as text', async (
     { asker: 'Support lead' },
   );
   const first =
-    'How many orders arrived late? Look at: orders in Ohio, January to April.';
+    'How many orders arrived late? Data needed: orders in Ohio, January to April.';
   await expect(questionsToSend(page)).toHaveText([first, WHICH.text]);
   await expect(theRequest(page)).toContainText(
-    /Mine.*What we want to know.*What we will decide.*Whether to add a second delivery company.*Who decides.*Operations manager.*By when.*June 1, 2027.*What we already have.*The monthly report.*Who is asking.*Support lead/s,
+    /Mine.*What we want to know.*What we will decide.*Whether to add a second delivery company.*Who decides.*Operations manager.*Answers needed by.*June 1, 2027.*What we already have.*The monthly report.*Who is asking.*Support lead/s,
   );
   expect((await copied(page, 'Copy request')).trimEnd().split('\n')).toEqual([
     'Mine',
@@ -423,7 +423,7 @@ test('AC-26: the request has its parts in order, and is copied as text', async (
     '',
     'What we will decide: Whether to add a second delivery company',
     'Who decides: Operations manager',
-    'By when: June 1, 2027',
+    'Answers needed by: June 1, 2027',
     'What we already have: The monthly report',
     'Who is asking: Support lead',
   ]);
@@ -444,7 +444,7 @@ test('AC-27: what is empty is not in the request, and neither are reasons to kee
     'Look at',
     'What we will decide',
     'Who decides',
-    'By when',
+    'Answers needed by',
     'What we already have',
     'Who is asking',
     REASON,

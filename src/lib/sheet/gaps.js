@@ -7,7 +7,7 @@
 // ask: the message. action: the words on the button. goTo and part: where that
 // goes, see nextStep in SheetTool. Each is a value, or a function that gets the
 // item, or for a row: (row, number, item).
-import { isSameText } from './work.js';
+import { isFilled, isSameText } from './work.js';
 
 const valueOf = (value, ...about) =>
   typeof value === 'function' ? value(...about) : value;
@@ -62,13 +62,19 @@ export function fromGaps(gaps, { rowNames, ready }) {
   };
 }
 
-// The place of an earlier row with the same words under this part, or -1. A row
-// without words has none.
-export function earlierTwin(rows, index, part) {
-  if (rows[index][part].trim() === '') return -1;
+// The place of the first row above this one with the same text in part, or -1.
+// other: a part that tells two such rows apart, when both have something in it.
+export function earlierTwin(rows, index, part, other) {
+  const row = rows[index];
+  if (!isFilled(row[part])) return -1;
+  const isOther = (one) =>
+    other &&
+    isFilled(one[other]) &&
+    isFilled(row[other]) &&
+    !isSameText(one[other], row[other]);
   return rows
     .slice(0, index)
-    .findIndex((row) => isSameText(row[part], rows[index][part]));
+    .findIndex((one) => isSameText(one[part], row[part]) && !isOther(one));
 }
 
 // A count for the bottom bar, such as "1 question" or "2 questions".

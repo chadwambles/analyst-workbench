@@ -1,7 +1,7 @@
 // Looking for words in what somebody typed: whole words, in any letter case, with
 // the letters of every language. Lists are plain words, with a space in a phrase.
 
-const escape = (text) => text.replace(/[.*+?^${}()|[\]\\/-]/g, '\\$&');
+const escape = (text) => text.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
 
 // As the lists are written: one space, and a straight apostrophe.
 export const tidy = (text) =>
@@ -41,11 +41,11 @@ export function onlyWords(list) {
 
 // The end that a sentence needs: "?", or "." after anything else.
 const ASKS =
-  /^(?:how|what|which|who|whose|where|when|why|is|are|was|were|do|does|did|has|have|can|will)(?![\p{L}\p{N}])/iu;
-export const isAsked = (text) => ASKS.test(tidy(text));
-export function withEnd(text, end = isAsked(text) ? '?' : '.') {
+  /^(?:how|what|which|who|whose|where|when|why|is|are|was|were|do|does|did|has|have|had|can|could|will|would|should)(?![\p{L}\p{N}])/iu;
+export function withEnd(text, end = ASKS.test(tidy(text)) ? '?' : '.') {
   const words = text.trim();
-  return words === '' || /[.?!]["'\u201d\u2019)]*$/.test(words)
+  return words === '' ||
+    /[.?!\u2026\u3002\uff1f\uff01\u061f]["'\u201d\u2019)]*$/.test(words)
     ? words
     : `${words}${end}`;
 }

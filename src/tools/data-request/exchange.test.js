@@ -23,7 +23,7 @@ const partsOf = (request) => ({
   questions: request.questions.map((question) => ({ ...question, id: '' })),
 });
 const HEADER =
-  'request,who is asking,what you will decide,who decides,by when,what you already have,why there is no decision,row,question,which part of the data,keep it because,found,missing,request number';
+  'request,who is asking,what you will decide,who decides,answers needed by,what you already have,why there is no decision,row,question,which part of the data,keep it because,found,missing,request number';
 
 // The example under "Exports" in the spec.
 const OHIO = requestOf(
@@ -33,7 +33,7 @@ const OHIO = requestOf(
     decision: 'Whether to add a second delivery company',
     decider: 'Operations manager',
     by: 'June 1, 2027',
-    have: 'The monthly report, without the reasons',
+    have: "The monthly report, but it doesn't say why orders were late",
   },
   [
     {
@@ -41,7 +41,7 @@ const OHIO = requestOf(
       part: 'Orders in Ohio, January to April',
     },
     {
-      text: 'Which delivery company brought the late ones?',
+      text: 'Which delivery company handled the late orders?',
       part: 'The same orders',
     },
   ],
@@ -80,8 +80,8 @@ describe('CSV', () => {
   test('AC-35: a row for each question, and one for a request without any', () => {
     expect(csv(OHIO, flagged, empty).split('\r\n')).toEqual([
       `\uFEFF${HEADER}`,
-      `Late deliveries in Ohio,Support lead,Whether to add a second delivery company,Operations manager,"'June 1, 2027","The monthly report, without the reasons",,1,How many orders arrived late each week?,"Orders in Ohio, January to April",,,,1`,
-      `Late deliveries in Ohio,Support lead,Whether to add a second delivery company,Operations manager,"'June 1, 2027","The monthly report, without the reasons",,2,Which delivery company brought the late ones?,The same orders,,,,1`,
+      `Late deliveries in Ohio,Support lead,Whether to add a second delivery company,Operations manager,"'June 1, 2027","The monthly report, but it doesn't say why orders were late",,1,How many orders arrived late each week?,"Orders in Ohio, January to April",,,,1`,
+      `Late deliveries in Ohio,Support lead,Whether to add a second delivery company,Operations manager,"'June 1, 2027","The monthly report, but it doesn't say why orders were late",,2,Which delivery company handled the late orders?,The same orders,,,,1`,
       'Shop,,,,ASAP,,The state asks for this,1,Can you send me all the data and why it changed?,,The auditor asks,"Asks for data; Asks for everything: ""all the data""; Two questions",Ask a question,2',
       'Shop,,,,ASAP,,The state asks for this,2,Sales by region,everything,,"Asks for data; Asks for everything: ""everything""",Ask a question,2',
       'Empty,,,,,,,,,,,,Add a question,3',
@@ -149,7 +149,7 @@ describe('CSV', () => {
     ['who is asking', '"Who is asking"', 80],
     ['what you will decide', '"What you will decide"', 200],
     ['who decides', '"Who decides"', 80],
-    ['by when', '"By when"', 40],
+    ['answers needed by', '"Answers needed by"', 40],
     ['what you already have', '"What you already have"', 200],
     ['why there is no decision', '"Why there is no decision"', 200],
     ['question', 'Row 2: "Question"', 200],
@@ -185,13 +185,13 @@ describe('Markdown', () => {
 - **Who is asking:** Support lead
 - **What you will decide:** Whether to add a second delivery company
 - **Who decides:** Operations manager
-- **By when:** June 1, 2027
-- **What you already have:** The monthly report, without the reasons
+- **Answers needed by:** June 1, 2027
+- **What you already have:** The monthly report, but it doesn't say why orders were late
 
 | Question | Which part of the data | Keep it because | Found |
 | --- | --- | --- | --- |
 | How many orders arrived late each week? | Orders in Ohio, January to April |  |  |
-| Which delivery company brought the late ones? | The same orders |  |  |
+| Which delivery company handled the late orders? | The same orders |  |  |
 `;
     expect(toMarkdown(sheet, OHIO)).toBe(text);
     const { found } = fromText(sheet, text);
@@ -212,7 +212,7 @@ describe('Markdown', () => {
   test('says what was found, also with a reason', () => {
     expect(toMarkdown(sheet, flagged)).toBe(`## Shop
 
-- **By when:** ASAP
+- **Answers needed by:** ASAP
 - **Why there is no decision:** The state asks for this
 
 | Question | Which part of the data | Keep it because | Found |

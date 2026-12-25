@@ -13,7 +13,7 @@ Writes down what someone wants to know before anyone pulls data. The tool's poin
 
 1. Create, rename, duplicate and delete requests.
 2. Write the questions, each with the part of the data it is about.
-3. Say what will be decided with the answers, who decides, by when, and what is there already.
+3. Say what will be decided with the answers, who decides, when the answers are needed, and what is there already.
 4. See requests for data with no question behind them, requests for everything, and two questions in one.
 5. Keep something that was flagged, with a reason, also when there is no decision.
 6. Copy the finished request, to send to whoever pulls the data.
@@ -68,7 +68,7 @@ Worked out in this order. The first rule that matches wins.
 | 3 | A question sounds like a request for data (R8), and there is no reason to keep it | "Ask a question" |
 | 4 | A question asks for everything (R9), and there is no reason to keep it | "Narrow it down" |
 | 5 | A question looks like two in one (R10), and there is no reason to keep it | "Split the question" |
-| 6 | Two questions have the same text, apart from letter case and spaces, and there is no reason to keep the second one | "Remove the duplicate" |
+| 6 | Two questions have the same text, apart from letter case and spaces, they don't name two different parts of the data, and there is no reason to keep the second one | "Remove the duplicate" |
 | 7 | There is no decision, or it only says that there is none (R11), and there is no reason under "Why there is no decision" | "Name the decision" |
 | 8 | There is nobody under "Who decides", and no reason under "Why there is no decision" | "Say who decides" |
 | 9 | There is no day, or only a word such as "ASAP" (R12) | "Say by when" |
@@ -92,15 +92,15 @@ The editor shows one dark callout naming the single most important thing missing
 | Add a question | What do you want to know? | Add a question |
 | Write every question | Question 2 has no text. What do you want to know? | Go to question 2 |
 | Ask a question | Question 2 asks for data. What do you want to know from it? | Go to question 2 |
-| Narrow it down | Question 2 says "all the data". What is the least that would answer your question? | Go to question 2 |
-| Split the question | Question 2 looks like two questions in one. Which one comes first? | Go to question 2 |
+| Narrow it down | Question 2 says "all the data". What is the least data that would answer it? | Go to question 2 |
+| Split the question | Question 2 looks like two questions in one. Can you split it? | Go to question 2 |
 | Remove the duplicate | Questions 1 and 4 are the same. Which one stays? | Go to question 4 |
 | Name the decision | What will you decide with the answers? | Go to the decision |
 |  | The decision says "nice to know". What will you do differently once you know? | Go to the decision |
 | Say who decides | Who makes this decision? | Go to who decides |
-| Say by when | By what day do you need the answers? | Go to the day |
-|  | "ASAP" is not a day. By what day do you need the answers? | Go to the day |
-| Say what you have | What do you already have, such as a report or an older export? If it is nothing, write "Nothing yet". | Go to what you have |
+| Say by when | What day do you need the answers by? | Go to the day |
+|  | "ASAP" is not a date. What day do you need the answers by? | Go to the day |
+| Say what you have | What do you already have, such as a report or an older export? If you have nothing, write "Nothing yet". | Go to what you have |
 
 ### R4. Counts
 
@@ -128,8 +128,8 @@ Above the questions is "About this request":
 | Who is asking | Optional. A role, such as "Support lead" |
 | What you will decide | Such as "Whether to add a second delivery company" |
 | Who decides | A role, such as "Operations manager" |
-| By when | Free text with a day in it, such as "June 1, 2027" or "before the board meeting on May 3" |
-| What you already have | Such as "The monthly report, without the reasons" |
+| Answers needed by | Free text with a day in it, such as "June 1, 2027" or "before the board meeting on May 3" |
+| What you already have | Such as "The monthly report, but it doesn't say why orders were late" |
 | Why there is no decision | Optional. For a request that has to be answered without a decision, such as "The state asks for this number every year". With a reason, nothing is asked about the decision or who decides. The day is still asked for |
 
 Each question has "Question", "Which part of the data" and "Keep it because".
@@ -141,7 +141,7 @@ Each question has "Question", "Which part of the data" and "Keep it because".
 A question is a request for data when it has text, and one of these is true:
 
 1. It asks somebody to hand something over. It starts with, after an optional "please", "hi" or "hello": can you, could you, would you or will you, then an optional "please", and then send, give, export, pull, get, share, provide, show, run, make, create, build, prepare, extract, download or email. This also counts with a question mark.
-2. It has no question in it. A text has a question in it when it has a question mark, when it starts with a question word (how, what, which, who, whose, where, when, why, whether, if, do, does, did, is, are, was, were, can, could, will, would, should, has, have, had), or when it says know, learn, find out, understand, see, tell, check, decide or wonder, followed by one of how, what, which, who, whose, where, when, why, whether or if. Up to two words can be in between, such as "know for sure whether".
+2. It has no question in it. A text has a question in it when it has a question mark, when it starts with a question word, also after a word such as "in", "by" or "for" (how, what, which, who, whose, where, when, why, whether, if, do, does, did, is, are, was, were, can, could, will, would, should, has, have, had), or when it says know, learn, find out, understand, see, tell, check, decide or wonder, followed by one of how, what, which, who, whose, where, when, why, whether or if. Up to two words can be in between, such as "know for sure whether".
 
 So "Sales by region" and "Can you send me the orders?" are requests for data. "How many orders were late" and "I want to know if weekends are slower" are questions. Whole words only, in any letter case.
 
@@ -157,34 +157,37 @@ The same check as in the interview planner and the survey checker. A question is
 
 ### R11. A decision that is none
 
-"What you will decide" says that there is no decision when it has one of these, as whole words and in any letter case: just in case, nice to know, nice to have, good to know, for information, for your information, FYI, curious, curiosity, no decision, nothing yet, not sure yet, don't know yet, to be decided, TBD.
+"What you will decide" says that there is no decision when it starts with one of these, in any letter case: just in case, nice to know, nice to have, good to know, for information, for your information, FYI, curious, curiosity, no decision, nothing yet, not sure yet, don't know yet, to be decided, TBD. In front of it can be: it is, it's, it would be, that is, that's, just, only, I am, I'm, we are, we're, we, I, out of.
+
+So "It would be nice to know" is none. "Which nice to have features to drop" is a decision.
 
 The callout names what it found. A reason under "Why there is no decision" closes it.
 
 ### R12. A day that is none
 
-"By when" has no day when all of its text, apart from letter case, spaces and a "." or "!" at the end, is one of: asap, as soon as possible, soon, now, today if possible, urgent, urgently, whenever, whenever you can, when you can, no rush, no hurry, tbd, later, yesterday, right away, immediately.
+"Answers needed by" has no day when all of its text, apart from letter case, spaces and a "." or "!" at the end, is one of: asap, as soon as possible, soon, now, today if possible, urgent, urgently, whenever, whenever you can, when you can, no rush, no hurry, tbd, later, yesterday, right away, immediately.
 
 Everything else is taken as it is. The tool doesn't check whether a day is real.
 
 ### R13. A reason to keep it
 
-"Keep it because" beside a question closes what was found in it by R8 to R10, and that it is there twice, such as "The auditor asks for the full table". It still shows under "What was found", with the reason. It doesn't stand in for a question without text.
+"Keep it because" beside a question closes what was found in it by R8 to R10, or that it is there twice, such as "The auditor asks for the full table". It still shows under "What was found", with the reason. It doesn't stand in for a question without text.
 
 The field is there for every question. A reason on a question without findings changes nothing.
 
 ### R14. What was found
 
-Under the questions, "What was found" shows each question with a finding of R8 to R10, in the order of the table: its number, its text, and a line for each finding, in the order below.
+Under the questions, "What was found" shows each question with a finding of R8 to R10, or that is there twice, in the order of the table: its number, its text, and a line for each finding, in the order below.
 
 | Kind | Line |
 |---|---|
 | A request for data | "Asks for data. What do you want to know from it?" |
-| Everything | "Asks for everything: "all the data". What is the least that would answer it?" |
+| Everything | "Asks for everything: "all the data". What is the least data that would answer it?" |
 | Two in one | "Looks like two questions. Ask them one at a time." |
+| The same question twice | "The same as question 1." With two different parts of the data they are two questions |
 
 - With a reason, one more line says "Kept: " and the reason.
-- When nothing is found, it says "No problems found. Ask yourself what you would do with each answer."
+- When nothing is found, it says "Nothing found in the wording. Ask yourself what you would do with each answer."
 - While no question has text, the part is not shown.
 - Under it, always: "This check looks for certain words. It isn't AI. It can miss things, and it can be wrong. If a finding is wrong, write why under "Keep it because"."
 
@@ -193,12 +196,13 @@ Under the questions, "What was found" shows each question with a finding of R8 t
 When a question has text, "The request" shows what to send, in this order:
 
 1. The title.
-2. "What we want to know", with the questions as a numbered list. Behind each is its part of the data: "How many orders arrived late? Look at: Orders in Ohio, January to April." Questions without text are left out.
-3. "What we will decide": the decision. With a reason under "Why there is no decision", it says "No decision: " and the reason instead.
-4. "Who decides", "By when", "What we already have" and "Who is asking", each on its own line.
+2. "What we want to know", with the questions as a numbered list. Behind each is its part of the data: "How many orders arrived late? Data needed: Orders in Ohio, January to April." Questions without text are left out.
+3. "What we will decide": the decision, and then "Who decides". With a reason under "Why there is no decision", it says "No decision: " and the reason in their place.
+4. When there is a real decision beside that reason (R11), both stay, and the reason follows as "About the decision: ". Nothing the visitor decided is lost.
+5. "Answers needed by", "What we already have" and "Who is asking", each on its own line.
 
-- What is still empty is left out, also its name. "Who decides" is left out when there is no decision to make.
-- A question without a ".", "?" or "!" at the end gets a "?" when it starts with a question word of R8, and otherwise a ".". The part of the data gets a "." the same way.
+- What is still empty is left out, also its name.
+- A question without a ".", "?" or "!" at the end gets a "?" when it starts with a question word of R8 other than "whether" and "if", and otherwise a ".". The part of the data gets a "." the same way.
 - "Copy request" copies it as text without marks, for an email or a ticket. The reasons under "Keep it because" are not in it.
 
 ### R16. Adding several at once
@@ -254,7 +258,7 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 | Export | Scope | Format |
 |---|---|---|
 | Copy as Markdown | Open request | The layout below |
-| Download CSV | All requests | `data-requests.csv`. One row for each question, and one for a request without any. Columns: request, who is asking, what you will decide, who decides, by when, what you already have, why there is no decision, row, question, which part of the data, keep it because, found, missing, request number |
+| Download CSV | All requests | `data-requests.csv`. One row for each question, and one for a request without any. Columns: request, who is asking, what you will decide, who decides, answers needed by, what you already have, why there is no decision, row, question, which part of the data, keep it because, found, missing, request number |
 | Download backup | All requests | The saved JSON, as a file |
 | Restore backup | All requests | Reads a backup file. Asks before replacing existing work |
 
@@ -268,13 +272,13 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 - **Who is asking:** Support lead
 - **What you will decide:** Whether to add a second delivery company
 - **Who decides:** Operations manager
-- **By when:** June 1, 2027
-- **What you already have:** The monthly report, without the reasons
+- **Answers needed by:** June 1, 2027
+- **What you already have:** The monthly report, but it doesn't say why orders were late
 
 | Question | Which part of the data | Keep it because | Found |
 | --- | --- | --- | --- |
 | How many orders arrived late each week? | Orders in Ohio, January to April |  |  |
-| Which delivery company brought the late ones? | The same orders |  |  |
+| Which delivery company handled the late orders? | The same orders |  |  |
 ```
 
 An unfinished request exports too. Fields without text are left out. Empty cells stay empty. An empty one says "No questions yet."
@@ -318,7 +322,7 @@ Three columns as in `DESIGN.md`: tool list, "Your requests" with a New request b
 - **AC-19 (refuses)** Given no decision, then the status is "Name the decision". Given "Nice to know", then it is too, and the callout names "Nice to know".
 - **AC-20 (allows)** Given no decision and a reason under "Why there is no decision", then nothing is asked about the decision or who decides, and the day is still asked for.
 - **AC-21 (refuses)** Given a decision and nobody who decides, then the status is "Say who decides".
-- **AC-22 (refuses)** Given "ASAP" under "By when", then the status is "Say by when" and the callout names "ASAP". Given "June 1", then it is not.
+- **AC-22 (refuses)** Given "ASAP" under "Answers needed by", then the status is "Say by when" and the callout names "ASAP". Given "June 1", then it is not.
 - **AC-23 (refuses)** Given nothing under "What you already have", then the status is "Say what you have". Given "Nothing yet", then the request is "Ready".
 
 ### What was found

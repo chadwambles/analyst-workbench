@@ -273,3 +273,10 @@ The rules for names in SQL moved to src/lib/sqlNames.js. The tests of the data p
 - needs.js, a chart with no columns: the message is the same either way.
 - logic.js, the names of the counts: only React uses them.
 - advice.js, the start of a chart's name: the names come from a fixed list.
+
+## Data request form
+
+- findings.js, spaces around the parts of a question: the check for two questions in one trims them itself.
+- logic.js, the names of the counts: only React uses them.
+
+The rules for "what comes first" are in src/lib/sheet/gaps.js, and the word lists of the new tools are read by src/lib/words.js.

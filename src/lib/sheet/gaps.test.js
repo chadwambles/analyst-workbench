@@ -118,6 +118,18 @@ describe('an earlier row with the same words', () => {
   });
 });
 
+test('a twin can have to be the same in more than one part', () => {
+  const rows = [
+    row('a', 'Sales', 'Ohio'),
+    row('b', 'Sales', 'Texas'),
+    row('c', 'sales', 'texas'),
+    row('d', 'sales', ' '),
+  ];
+  expect(earlierTwin(rows, 1, 'text', 'other')).toBe(-1);
+  expect(earlierTwin(rows, 2, 'text', 'other')).toBe(1);
+  expect(earlierTwin(rows, 3, 'text', 'other')).toBe(0);
+});
+
 test('one is written as one', () => {
   expect(countOf('all', 1, 'line')).toEqual({
     id: 'all',

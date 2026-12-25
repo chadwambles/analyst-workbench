@@ -12,7 +12,7 @@ const result = {
     { heading: 'Who', text: 'The baker ' },
     { heading: 'When', text: 'June 1' },
     { heading: 'Nobody', text: '  ' },
-    { heading: 'What to do', steps: ['Pack ', 'Drive'] },
+    { heading: 'What to do', steps: ['Pack ', '', 'Drive'] },
     { heading: 'What to take', items: ['The oven', 'The cat'] },
     { heading: 'Nothing', items: [] },
     { heading: 'Why', body: 'The roof leaks.' },
@@ -67,6 +67,17 @@ The roof leaks.
 
 - **How:** By truck
 `);
+});
+
+test("what was typed can't change the look of the document", () => {
+  const typed = {
+    title: 'New *orders*',
+    parts: [{ heading: 'What', items: ['# one'] }, { text: '<b>' }],
+  };
+  expect(toMarkdownResult(typed)).toBe(
+    '# New \\*orders\\*\n\n## What\n\n- \\# one\n\n\\<b\\>\n',
+  );
+  expect(toPlainResult(typed)).toBe('New *orders*\n\nWhat\n- # one\n\n<b>\n');
 });
 
 test('a part with nothing in it is left out', () => {

@@ -7,7 +7,7 @@
       "decision": "Whether to add a second delivery company",
       "decider": "Operations manager",
       "by": "June 1, 2027",
-      "have": "The monthly report, without the reasons",
+      "have": "The monthly report, but it doesn't say why orders were late",
       "none": "",
       "questions": [
         {
@@ -18,7 +18,7 @@
         },
         {
           "id": "sample-1-2",
-          "text": "Which delivery company brought the late ones?",
+          "text": "Which delivery company handled the late orders?",
           "part": "The same orders",
           "keep": ""
         },
@@ -38,7 +38,7 @@
       "decision": "Which two evenings we stay open until 9",
       "decider": "Library director",
       "by": "before the budget meeting on March 12",
-      "have": "A door counter, without times",
+      "have": "Daily door counts, without times",
       "none": "",
       "questions": [
         {
@@ -69,7 +69,7 @@
         {
           "id": "sample-3-1",
           "text": "How many employees did we have on December 31?",
-          "part": "Everyone on the payroll, also part-time",
+          "part": "Everyone on the payroll, including part-time",
           "keep": ""
         },
         {
@@ -113,7 +113,7 @@
       "decision": "Whether to raise the evening price",
       "decider": "City council",
       "by": "May 3",
-      "have": "The yearly income",
+      "have": "The garage's yearly income",
       "none": "",
       "questions": [
         {
@@ -151,7 +151,7 @@
       "decision": "Whether to sell gift cards online",
       "decider": "Owner",
       "by": "October 1",
-      "have": "The sales of last December",
+      "have": "Last December's sales",
       "none": "",
       "questions": [
         {
@@ -162,7 +162,7 @@
         },
         {
           "id": "sample-7-2",
-          "text": "What share is never used?",
+          "text": "What share of gift cards is never used?",
           "part": "Cards sold before 2026",
           "keep": ""
         },
@@ -198,7 +198,7 @@
       "id": "sample-9",
       "title": "School bus routes",
       "asker": "Parent council",
-      "decision": "Which two routes we combine",
+      "decision": "Which two routes to combine",
       "decider": "",
       "by": "August 1",
       "have": "The route map",
@@ -217,7 +217,7 @@
       "id": "sample-10",
       "title": "Broken scooters",
       "asker": "Repair lead",
-      "decision": "How many spare batteries to order",
+      "decision": "Which spare parts to order",
       "decider": "Repair lead",
       "by": "ASAP",
       "have": "The repair log on paper",

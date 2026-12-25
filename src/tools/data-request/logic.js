@@ -5,6 +5,7 @@ import { isFilled } from '../../lib/sheet/work.js';
 import {
   findingsOf,
   foundWords,
+  linesOf,
   isNoDay,
   noDecisionWords,
 } from './findings.js';
@@ -28,6 +29,10 @@ const isOpen = (kind) => (question) =>
   findingsOf(question).some((one) => one.kind === kind);
 const found = (question, kind) =>
   findingsOf(question).find((one) => one.kind === kind);
+
+// The same question about another part of the data is another question.
+const twinOf = (questions, index) =>
+  earlierTwin(questions, index, 'text', 'part');
 
 // R1 and R3.
 const GAPS = [
@@ -59,7 +64,7 @@ const GAPS = [
     table: 'questions',
     when: isOpen('everything'),
     ask: (question, number) =>
-      `Question ${number} says "${found(question, 'everything').words}". What is the least that would answer your question?`,
+      `Question ${number} says "${found(question, 'everything').words}". What is the least data that would answer it?`,
     part: (question) => found(question, 'everything').part,
   },
   {
@@ -67,16 +72,16 @@ const GAPS = [
     table: 'questions',
     when: isOpen('two'),
     ask: (question, number) =>
-      `Question ${number} looks like two questions in one. Which one comes first?`,
+      `Question ${number} looks like two questions in one. Can you split it?`,
     part: 'text',
   },
   {
     status: STATUS.twice,
     table: 'questions',
     when: ({ keep }, index, all) =>
-      !isFilled(keep) && earlierTwin(all, index, 'text') !== -1,
+      !isFilled(keep) && twinOf(all, index) !== -1,
     ask: (question, number, { questions }) =>
-      `Questions ${earlierTwin(questions, number - 1, 'text') + 1} and ${number} are the same. Which one stays?`,
+      `Questions ${twinOf(questions, number - 1) + 1} and ${number} are the same. Which one stays?`,
     part: 'text',
   },
   {
@@ -102,14 +107,14 @@ const GAPS = [
     status: STATUS.noDay,
     when: ({ by }) => !isFilled(by) || isNoDay(by),
     ask: ({ by }) =>
-      `${isFilled(by) ? `"${by.trim()}" is not a day. ` : ''}By what day do you need the answers?`,
+      `${isFilled(by) ? `"${by.trim()}" is not a date. ` : ''}What day do you need the answers by?`,
     action: 'Go to the day',
     goTo: { part: 'by' },
   },
   {
     status: STATUS.noHave,
     when: ({ have }) => !isFilled(have),
-    ask: 'What do you already have, such as a report or an older export? If it is nothing, write "Nothing yet".',
+    ask: 'What do you already have, such as a report or an older export? If you have nothing, write "Nothing yet".',
     action: 'Go to what you have',
     goTo: { part: 'have' },
   },
@@ -120,6 +125,15 @@ const rules = fromGaps(GAPS, {
   ready: STATUS.ready,
 });
 export const { nextStep } = rules;
+
+// R14. All that was found in the question at this place.
+export function linesAt({ questions }, index) {
+  const twin = twinOf(questions, index);
+  return [
+    ...linesOf(questions[index]),
+    ...(twin === -1 ? [] : [`The same as question ${twin + 1}.`]),
+  ];
+}
 
 // R4.
 export const counts = (request) => [
@@ -143,7 +157,7 @@ export const sheet = {
     asker: { name: 'who is asking', limit: 80 },
     decision: { name: 'what you will decide', limit: 200 },
     decider: { name: 'who decides', limit: 80 },
-    by: { name: 'by when', limit: 40 },
+    by: { name: 'answers needed by', limit: 40 },
     have: { name: 'what you already have', limit: 200 },
     none: { name: 'why there is no decision', limit: 200 },
   },

@@ -18,29 +18,29 @@ This is the part most requests leave out. **What will you decide with the answer
 
 It helps in three ways:
 
-- The person who pulls the data can see what matters. For a choice between two delivery companies, you don't need the color of the box.
-- They know how exact it has to be. "Roughly a third" is often enough.
+- The person who pulls the data can see what matters. If you're choosing between two delivery companies, nobody needs to look up the color of the boxes.
+- They know how exact the answer has to be. "Roughly a third" is often enough.
 - You may notice that no answer would change anything. Then nobody has to pull the data at all.
 
-"Nice to know" is not a decision. Ask yourself what you would do if the number is high, and what if it is low. If it is the same thing, you have your answer already.
+"Nice to know" is not a decision. Ask yourself what you would do if the number were high, and what you would do if it were low. If you would do the same thing either way, you don't need the number.
 
 Some numbers have no decision behind them, and that is fine. The state may ask for one every year. Write that under "Why there is no decision".
 
 ## Ask for the least that answers it
 
-"All the data" sounds safe. It takes longer to pull, it is harder to read, and it can include private details that nobody needed.
+"All the data" sounds safe, but it takes longer to pull, it is harder to read, and it can include private details that nobody needed.
 
 Say which part instead: a place, a period, a kind of customer. "Orders in Ohio, January to April" is enough to start.
 
 ## A day, and what you already have
 
-"ASAP" puts your request behind everyone who wrote a day. Say when you need it, and why then: "before the budget meeting on March 12".
+"ASAP" puts your request behind everyone who gave a date. Say when you need it, and why: "before the budget meeting on March 12".
 
 And say what you already have. A report from last month may answer half of it, and nobody wants to make the same thing twice.
 
 ## When the tool is wrong
 
-The tool looks for words. It doesn't understand your work. If it flags a question that is right as it is, write why under "Keep it because". The question still shows, with your reason under it, but it no longer counts.
+The tool looks for words. It doesn't understand your work. If it flags a question that is right as it is, write why under "Keep it because". The question stays on the list with your reason under it, but it no longer counts as something to change.
 
 ## Keeping your work
 

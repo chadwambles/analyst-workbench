@@ -1,7 +1,15 @@
 import { expect, test } from 'vitest';
-import { isAsked, onlyWords, tidy, wordFinder, withEnd } from './words.js';
+import { onlyWords, tidy, wordFinder, withEnd } from './words.js';
 
-const find = wordFinder(['all', 'all the data', "don't know", '100%', 'a.b']);
+const find = wordFinder([
+  'all',
+  'all the data',
+  "don't know",
+  '100%',
+  'a.b',
+  'follow-up',
+  'n/a',
+]);
 
 test.each([
   ['Give me ALL  the\ndata now', 'ALL the data'],
@@ -13,6 +21,8 @@ test.each([
   ['It is 100% sure', '100%'],
   ['a.b', 'a.b'],
   ['axb', ''],
+  ['A Follow-up call', 'Follow-up'],
+  ['N/A', 'N/A'],
   ['', ''],
 ])('in %j the first is %j', (text, words) => {
   expect(find(text)).toBe(words);
@@ -34,6 +44,7 @@ test('spaces and apostrophes are made the same', () => {
 
 test.each([
   ['How many were late', 'How many were late?'],
+  ['Willow trees', 'Willow trees.'],
   ['howls at night', 'howls at night.'],
   [' Sales went up ', 'Sales went up.'],
   ['Did it?', 'Did it?'],
@@ -47,6 +58,4 @@ test.each([
 
 test('an end can be given', () => {
   expect(withEnd('How it went', '.')).toBe('How it went.');
-  expect(isAsked('Will it rain')).toBe(true);
-  expect(isAsked('Willow')).toBe(false);
 });

@@ -2,7 +2,7 @@
 // specs/data-request.md.
 import { isFilled } from '../../lib/sheet/work.js';
 import { asksTwo } from '../../lib/questionWords.js';
-import { onlyWords, tidy, whole, wordFinder } from '../../lib/words.js';
+import { oneOf, onlyWords, tidy, whole, wordFinder } from '../../lib/words.js';
 
 const HAND_OVER = new RegExp(
   `^(?:(?:please|hi|hello)[,!]? )*(?:can|could|would|will) you (?:please )?${
@@ -14,18 +14,23 @@ const HAND_OVER = new RegExp(
 );
 const ASKING =
   'how|what|which|who|whose|where|when|why|whether|if|do|does|did|is|are|was|were|can|could|will|would|should|has|have|had';
-const STARTS_ASKING = new RegExp(`^(?:${ASKING})(?![\\p{L}\\p{N}])`, 'iu');
+const STARTS_ASKING = new RegExp(
+  `^(?:(?:in|on|at|by|for|to|from|of|with|about|since|until|during|under|over) )?(?:${ASKING})(?![\\p{L}\\p{N}])`,
+  'iu',
+);
 const WANTS_TO_KNOW = whole(
   "(?:know|learn|find out|understand|see|tell|check|decide|wonder)(?: [\\p{L}\\p{N}']+){0,2} (?:how|what|which|who|whose|where|when|why|whether|if)",
 );
-
-export const startsAsking = (text) => STARTS_ASKING.test(tidy(text));
 
 const asksForData = (text) => {
   const words = tidy(text);
   return (
     HAND_OVER.test(words) ||
-    !(words.includes('?') || startsAsking(words) || WANTS_TO_KNOW.test(words))
+    !(
+      /[?\uff1f\u061f]/.test(words) ||
+      STARTS_ASKING.test(words) ||
+      WANTS_TO_KNOW.test(words)
+    )
   );
 };
 
@@ -59,23 +64,31 @@ const everythingIn = wordFinder([
   'just in case',
 ]);
 
-export const noDecisionWords = wordFinder([
-  'just in case',
-  'nice to know',
-  'nice to have',
-  'good to know',
-  'for information',
-  'for your information',
-  'FYI',
-  'curious',
-  'curiosity',
-  'no decision',
-  'nothing yet',
-  'not sure yet',
-  "don't know yet",
-  'to be decided',
-  'TBD',
-]);
+const NO_DECISION = new RegExp(
+  `^(?:(?:it is|it's|it would be|that is|that's|just|only|i am|i'm|we are|we're|we|i|out of) )*?(${oneOf(
+    [
+      'just in case',
+      'nice to know',
+      'nice to have',
+      'good to know',
+      'for information',
+      'for your information',
+      'FYI',
+      'curious',
+      'curiosity',
+      'no decision',
+      'nothing yet',
+      'not sure yet',
+      "don't know yet",
+      'to be decided',
+      'TBD',
+    ],
+  )})(?![\\p{L}\\p{N}])`,
+  'iu',
+);
+
+export const noDecisionWords = (text) =>
+  NO_DECISION.exec(tidy(text))?.[1] ?? '';
 
 export const isNoDay = onlyWords([
   'asap',
@@ -114,7 +127,7 @@ export function findingsOf({ text, part }) {
 const LINES = {
   data: () => 'Asks for data. What do you want to know from it?',
   everything: (words) =>
-    `Asks for everything: "${words}". What is the least that would answer it?`,
+    `Asks for everything: "${words}". What is the least data that would answer it?`,
   two: () => 'Looks like two questions. Ask them one at a time.',
 };
 const SHORT = {

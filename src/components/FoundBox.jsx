@@ -10,7 +10,8 @@ const NOTE =
 // is found. note: for a check that does more than look for words. While no row has
 // words, there is nothing to show.
 export default function FoundBox({ rows, name, nothing, note = NOTE }) {
-  if (rows.every(({ words }) => words.trim() === '')) return null;
+  if (rows.every(({ words }) => words === '' || /^\s+$/.test(words)))
+    return null;
   const found = rows
     .map((row, index) => ({ ...row, number: index + 1 }))
     .filter(({ lines }) => lines.length > 0);

@@ -30,5 +30,6 @@
   "survey-checker": 92,
   "join-checker": 92,
   "metric-tree": 94,
-  "chart-chooser": 98
+  "chart-chooser": 98,
+  "data-request": 93
 }

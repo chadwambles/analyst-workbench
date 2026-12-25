@@ -7,32 +7,47 @@
 //                  { heading, body }        text of its own under a heading
 //                  { text }] }              text without a heading
 //
-// A part without text or without anything in its list is left out.
+// A part without text or without anything in its list is left out. So is a point
+// without text.
+
+import { toMarkdownText } from './export.js';
+
+const isFilled = (words) => Boolean(words?.trim());
 
 export const partsWithText = ({ parts }) =>
-  parts.filter(({ text, body, items, steps }) =>
-    [text, body, ...(items ?? steps ?? [])].some((words) => words?.trim()),
-  );
+  parts
+    .map((part) => ({
+      ...part,
+      ...(part.items && { items: part.items.filter(isFilled) }),
+      ...(part.steps && { steps: part.steps.filter(isFilled) }),
+    }))
+    .filter(({ text, body, items, steps }) =>
+      [text, body, ...(items ?? steps ?? [])].some(isFilled),
+    );
 
 const isLine = ({ heading, text }) => Boolean(heading && text);
 
 // marks: how each thing is written. after: what stands between a heading and what
 // is under it.
-function toText({ title, ...result }, { titled, heading, after, line }) {
-  const blocks = [titled(title)];
+function toText(
+  { title, ...result },
+  { titled, heading, after, line, typed = (words) => words },
+) {
+  const blocks = [titled(typed(title))];
   let wasLine = false;
   for (const part of partsWithText(result)) {
     const { items, steps, body, text } = part;
     if (isLine(part)) {
-      const words = line(part.heading, text.trim());
+      const words = line(part.heading, typed(text.trim()));
       // Lines next to each other are one block.
       if (wasLine) blocks.push(`${blocks.pop()}\n${words}`);
       else blocks.push(words);
     } else {
       const list = (items ?? steps)?.map(
-        (words, index) => `${steps ? `${index + 1}.` : '-'} ${words.trim()}`,
+        (words, index) =>
+          `${steps ? `${index + 1}.` : '-'} ${typed(words.trim())}`,
       );
-      const words = list?.join('\n') ?? (body ?? text).trim();
+      const words = list?.join('\n') ?? typed((body ?? text).trim());
       blocks.push(
         part.heading ? `${heading(part.heading)}${after}${words}` : words,
       );
@@ -54,6 +69,7 @@ export const toPlainResult = (result) =>
 // For a document.
 export const toMarkdownResult = (result) =>
   toText(result, {
+    typed: toMarkdownText,
     titled: (title) => `# ${title}`,
     heading: (words) => `## ${words}`,
     after: '\n\n',
