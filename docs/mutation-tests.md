@@ -149,5 +149,4 @@ Below is what no test notices, by tool, and why that is right. It names function
 
 ## Access matrix
 
-- logic.js, quoted, a name with spaces around it: the names in a message come from the matrix, which takes the spaces off, except in a row about a single role. There the page shows no difference, because a browser leaves out such spaces.
 - logic.js, twice, the part that the callout goes to: the first part of a row is where it goes without one.

@@ -572,3 +572,9 @@ describe('R4: the counts', () => {
     });
   });
 });
+
+test('a name with spaces around it is named without them', () => {
+  expect(nextStep(matrixOf([[' Clerk ', ' Invoice ']])).message).toBe(
+    'May "Clerk" see "Invoice"?',
+  );
+});
