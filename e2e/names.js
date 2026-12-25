@@ -110,7 +110,7 @@ export const NAMES = ALL.map(([name]) => name);
 
 // The name as it reads in the middle of a sentence.
 const inSentence = (name) =>
-  name.startsWith('KPI') ? name : name[0].toLowerCase() + name.slice(1);
+  /^[A-Z]{3}/.test(name) ? name : name[0].toLowerCase() + name.slice(1);
 
 export const GUIDES = ALL.map(
   ([name, guide]) => `${guide}For the ${inSentence(name)}.`,

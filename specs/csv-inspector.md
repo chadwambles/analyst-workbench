@@ -129,7 +129,7 @@ An inspection without columns has a part "The file" with the line "Any CSV file 
 | Problem | Message |
 |---|---|
 | Over 10 MB | "This file is over 10 MB. Nothing was read." |
-| It has a character that no text has (code 0) | "This is not a CSV file. In a spreadsheet, choose Save as, and then CSV." |
+| It has a character that no text has (code 0), or it starts like a PDF, a web page or JSON | "This is not a CSV file. In a spreadsheet, choose Save as, and then CSV." |
 | No rows under the headings, or an empty file | "This file has no rows under its headings." |
 | Over 100,000 rows | "This file has more than 100,000 rows. Nothing was kept." |
 | Over 100 columns | "This file has more than 100 columns. Nothing was kept." |
@@ -137,8 +137,10 @@ An inspection without columns has a part "The file" with the line "Any CSV file 
 
 How the file is read:
 
-- The first row that is not empty has the headings. A cell between double quotes may hold commas, line breaks and doubled quotes.
-- The separator is the comma, semicolon, tab or "|" that gives the first row the most cells. With none of them there is one column.
+- The first row that is not empty has the headings. Rows above them with one filled cell, such as a title, are left out and counted in a question, when most of the first 10 rows have more filled cells.
+- A cell between double quotes may hold commas, line breaks and doubled quotes. Spaces before the first quote don't count.
+- A first line such as "sep=;" says what the separator is, as in Excel. It is no row of data, but it counts in the row numbers.
+- The separator is the tab, semicolon, "|" or comma that gives the most cells. That is the number in the middle of the first 10 rows that are not empty, and then the largest of them. When two are the same, the first in this list counts. With none of them there is one column.
 - Rows are numbered as in a spreadsheet, so the first one under the headings is row 2. A row in which every cell is empty is skipped, but it keeps its number.
 - The number of columns is the number of cells in the first row, without empty ones at the end that are empty in every other row too.
 - Text encodings are the ones Import knows.
@@ -152,9 +154,9 @@ Spaces around a value don't count. A value is one of these:
 | Value | Looks like |
 |---|---|
 | Word for empty | "n/a", "na", "null", "none", "nan", "unknown", "-", "?" or "#N/A", in any letter case |
-| Number | Digits with an optional minus in front, such as 12, -3.5, 12,5 and 1,234,567.89. A comma with exactly three digits after it, in every group, stands between thousands, but not after a single 0, so 0,125 is less than 1. Otherwise one comma is a decimal comma. In 1.234,56 the period stands between thousands |
-| Date | 2027-05-03 or 2027/05/03, or 3/5/2027, 3-5-2027 or 3.5.2027, with or without a time after it. It has to exist, so 2027-02-30 is no date |
-| Yes or no | yes, no, y, n, true or false, in any letter case |
+| Number | Digits with an optional minus in front, such as 12, -3.5, 12,5 and 1,234,567.89. A comma with exactly three digits after it, in every group, stands between thousands, but not after a single 0, so 0,125 is less than 1. Otherwise one comma is a decimal comma. In 1.234,56 and 1.234.567 the period stands between thousands. 12.000 is 12, but it is 12000 when another number in the column has a decimal comma and none has a decimal point. "$", "€", "£", "¥" or "%" may stand around it, and (5) is -5 |
+| Date | 2027-05-03 or 2027/05/03, or 3/5/2027, 3-5-2027 or 3.5.2027, with or without a time after it. Also 3/5/27 and 3-5-27, and with the month in English: 3 May 2027, 3-May-27 and May 3, 2027. A year of two digits is from 1970 to 2069. It has to exist, so 2027-02-30 is no date |
+| Yes or no | yes, no, y, n, true or false, in any letter case. When more than a fifth of the column is text, y and n are text too, as in N, E, S and W |
 | Text | Anything else |
 
 | Kind | When, among the values that are not empty and no word for empty |
@@ -176,6 +178,7 @@ Each finding becomes a question with "About", "Found" and "Question". First come
 
 | About | When | Found | Question |
 |---|---|---|---|
+| The whole file | Rows above the headings (R7) | 1 row above the headings was left out, such as "Sales report". | Does it say something about the data? |
 | The whole file | A heading is a date, or half of the headings or more are numbers | The first row looks like data, such as "1001". | What are the columns called? |
 | The whole file | A double quote without an end | A double quote in row 4 is never closed, so all that comes after it is in one cell. | Where should it end? |
 | The whole file | Rows with a value past the last column | 3 rows have more cells than there are headings, such as row 7. | Does a text with a comma miss its quotes? |
@@ -185,6 +188,8 @@ Each finding becomes a question with "About", "Found" and "Question". First come
 | The column | Kind is None, and no row has a word for empty | Every row is empty. | Is it still used? |
 | The column | Some rows are empty, and not all | 12 of 340 rows are empty, such as row 7. | What does empty mean here: unknown, none or forgotten? |
 | The column | Rows with a word for empty | 5 of 340 rows say "n/a" or something like it, such as row 9. | Is that the same as empty? |
+| The column | Letters that were read in the wrong way, such as "BjÃ¶rn" | 2 values have damaged letters, such as "BjÃ¶rn" in row 2. | Can the file be sent again, saved as UTF-8? |
+| The column | Cells with "#REF!" or another mistake of a formula | 2 cells have a formula that went wrong, such as "#REF!" in row 3. | What should be there? |
 | The column | Kind is Number, Date or Yes or no, and some values are something else | 3 of 340 values are no number, such as "abc" in row 12. | What should they be? |
 | The column | Kind is Mixed | Different kinds are mixed: 120 numbers, 40 dates and 30 texts. | Which kind should it be? |
 | The column | Kind is Date, some have the day first and some the month | Some dates have the day first and some the month, such as 25/3/2027 in row 5 and 3/25/2027 in row 9. | Which one is right? |
@@ -198,15 +203,15 @@ Each finding becomes a question with "About", "Found" and "Question". First come
 - "rows" counts the rows of the file, "values" those that are not empty and no word for empty, and "numbers" the numbers. Kinds that are not there are left out of "Different kinds are mixed", and one is written as "1 number", "1 date", "1 yes or no" and "1 text". More than one is "2 yes or no".
 - Numbers from 1,000 are written with a comma, such as 1,340. An example over 40 characters is cut and ends in "…". A line break in it is a space.
 - **Day or month first:** a date such as 25/3/2027 shows that the day is first, and 3/25/2027 that the month is. 3/3/2027 shows nothing, and asks nothing. A date that starts with the year is always clear, and doesn't count here.
-- **Far from the others:** with at least 20 numbers in order, a quarter of them is below Q1 and a quarter above Q3. Q1 is the number at place (n - 1) x 0.25, counted from 0 and rounded down, and Q3 at (n - 1) x 0.75, rounded up. A number is far when it is more than 3 times (Q3 - Q1) under Q1 or above Q3. When Q1 and Q3 are the same, nothing is far.
-- **Nearly every value is there once:** Kind is Number, Code or Text, with at least 20 values, no value has a space or a period or comma in it, at least 95 percent of the values are there once, and some are not.
+- **Far from the others:** with at least 20 numbers in order, a quarter of them is below Q1 and a quarter above Q3. Q1 is the number at place (n - 1) x 0.25, counted from 0 and rounded down, and Q3 at (n - 1) x 0.75, rounded up. A number is far when it is more than 3 times (Q3 - Q1) under Q1 or above Q3. When Q1 and Q3 are the same, nothing is far. When more than 1 in 100 numbers are far, and more than 3, that is how the numbers are, and nothing is asked.
+- **Nearly every value is there once:** Kind is Number, Code or Text, with at least 20 values, no value has a space in it, at least 95 percent of the values are there once, and some are not. Numbers count only when they look like names of things: digits only, and either close together (the highest minus the lowest is at most 10 times how many there are) or all equally long, with 5 digits or more.
 
 ### R10. Questions
 
 Each question has "About", "Found", "Question" and "Answer". All four can be changed, and the visitor can add questions of their own. "Found" and "About" may be empty.
 
 - A question that doesn't matter can be deleted, or answered with why.
-- On a screen without room for all columns, "Answer" is on a second line of the row.
+- On a screen without room for all columns, the table scrolls sideways, as in the other tools.
 
 ### R11. To ask the owner
 

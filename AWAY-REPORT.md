@@ -213,7 +213,11 @@ Preview, already filled: https://analyst-workbench-git-milestone-17-chadwambles.
 
 ## Milestone 18: release forecaster
 
-Branch `milestone-18`. Its test numbers are in this file on the branches after it.
+Branch `milestone-18`. `npm run milestone` passed on commit f0a9570, with [this run at GitHub](https://github.com/chadwambles/analyst-workbench/actions/runs/51711927300).
+
+| Logic tests | Browser tests | Pictures | Criteria without a test |
+|---|---|---|---|
+| 3,591 passed, 0 failed, 2 skipped | 11,761 passed, 0 failed, 587 skipped | 58 passed, 0 failed, 0 skipped | none |
 
 Preview, already filled: https://analyst-workbench-git-milestone-18-chadwambles.vercel.app/tools/release-forecaster/sample
 
@@ -239,7 +243,11 @@ The dates were compared with exact chances for 18 forecasts, and with other time
 
 ## Milestone 19: story splitter
 
-Branch `milestone-19`. Its test numbers are in this file on the branches after it.
+Branch `milestone-19`. `npm run milestone` passed on commit a8fb272, with [this run at GitHub](https://github.com/chadwambles/analyst-workbench/actions/runs/51715691419).
+
+| Logic tests | Browser tests | Pictures | Criteria without a test |
+|---|---|---|---|
+| 3,918 passed, 0 failed, 2 skipped | 12,358 passed, 0 failed, 620 skipped | 62 passed, 0 failed, 0 skipped | none |
 
 Preview, already filled: https://analyst-workbench-git-milestone-19-chadwambles.vercel.app/tools/story-splitter/sample
 
@@ -254,12 +262,41 @@ Preview, already filled: https://analyst-workbench-git-milestone-19-chadwambles.
 - "Delete" did nothing when it was clicked right after typing a place. Also fixed for all three.
 - "As an US customer", "As an usability tester" and "As a unidentified caller" have the right word now.
 - "So that" was there twice after two spaces or a space copied from a web page.
+- **Two tests measure in hundredths of a pixel now.** The first full run failed because Firefox gave 43.99994 for a link that is 44 pixels high. The link was right, and the tests still ask for 44.
 
 **Mutation scores:** story splitter 97.2, shared engine as in milestone 18.
 
 **Decisions to confirm:** the spec `specs/story-splitter.md`, with its list at the end.
 
 **Unfinished:** the list of words for layers is short on purpose. These good slices are still turned away: "test my server connection", "server can take an order at the table" and "UX course can be booked". Try the template in Excel and the skill in a real agent.
+
+## Milestone 20: CSV inspector
+
+Branch `milestone-20`. Its test numbers are in this file on the branches after it.
+
+Preview, already filled: https://analyst-workbench-git-milestone-20-chadwambles.vercel.app/tools/csv-inspector/sample
+
+**What is new:** open a CSV file and get the questions to ask its owner. The tool shows for each column what kind it is, how many rows are empty and what is lowest and highest, and writes a question for everything that is odd. The file is read in the browser. It is never uploaded or kept: only the questions and up to one example for each are saved.
+
+**Bugs found and fixed before this was finished**
+
+- Real files were read wrongly: with a title above the headings, with "sep=;" as the first line, with a space before a quote, and with a comma in a heading.
+- Columns with "$5", "5%" or "3 May 2027" were called text, so a wrong value in them was never mentioned.
+- In a European column 12.000 counted as 12, so lowest and highest were the wrong way around.
+- Letters that are damaged, such as "BjÃ¶rn", and mistakes of a formula, such as "#REF!", were passed over.
+- Questions that help nobody are gone: 5,000 amounts "far from the others", a compass column with "6 yes or no", and prices that "should be there only once".
+- A PDF or a web page that is called .csv is refused.
+- A double quote without an end swallowed the rest of the file in silence.
+- Rows with very many cells froze the page for a moment.
+- After a file that is read quickly, the keyboard was back at the top of the page.
+
+**A test changed, with a reason:** "Copy questions" was expected to protect signs for Markdown, so `unit_price` came out as `unit\_price` in an email. It copies plain text now. Twelve expectations about money and short dates being text changed with the rule.
+
+**Mutation scores:** CSV inspector 93.5, shared engine as in milestone 19.
+
+**Decisions to confirm:** the spec `specs/csv-inspector.md`, with its list at the end.
+
+**Unfinished:** a file in the older coding UTF-16 without its mark is refused. On a phone, leaving while a file is read lets it finish, and the list doesn't say so. A file can't be dropped on the page. Try a real export of yours, the template in Excel and the skill in a real agent.
 
 ## Reference pictures waiting for approval
 
@@ -272,3 +309,4 @@ They are in `e2e/pictures/`, taken at GitHub on Linux. From now on, a change in 
 - Milestone 17: 4 new ones, for the access matrix. Those at 1280px of the other tools changed, because the list of tools has one more.
 - Milestone 18: 4 new ones, for the release forecaster. Those at 1280px of the other tools changed, because the list of tools has one more.
 - Milestone 19: 4 new ones, for the story splitter. Those at 1280px of the other tools changed, because the list of tools has one more.
+- Milestone 20: 4 new ones, for the CSV inspector. Those at 1280px of the other tools changed, because the list of tools has one more.

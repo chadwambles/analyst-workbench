@@ -814,15 +814,14 @@ describe('R9: nearly every value is there once', () => {
     expect(askedOf(ids(40, {}))).toEqual([]);
   });
 
-  test.each([
-    ['a space', 'A 1'],
-    ['a period', 'A.1'],
-    ['a comma', 'A,1'],
-  ])('%s in one value means that they are no ids', (_, odd) => {
-    const values = ids(60, { 17: 0 }, (id) => `A${id}`);
-    expect(askedOf(values)).toHaveLength(1);
-    expect(askedOf([...values, odd])).toEqual([]);
-  });
+  test.each([['a space', 'A 1']])(
+    '%s in one value means that they are no ids',
+    (_, odd) => {
+      const values = ids(60, { 17: 0 }, (id) => `A${id}`);
+      expect(askedOf(values)).toHaveLength(1);
+      expect(askedOf([...values, odd])).toEqual([]);
+    },
+  );
 
   test('dates are no ids', () => {
     // 40 days, of which 2027-01-01 is there twice.
@@ -978,5 +977,216 @@ describe('files that are not neat', () => {
     let turns = 0;
     while (!steps.next().done) turns += 1;
     expect(turns).toBeGreaterThan(10);
+  });
+});
+
+describe('files as people really have them', () => {
+  const file = (...rows) => rows.join('\n');
+  const found = (text) => inspect(text).questions.map((one) => one.found);
+  const namesIn = (text) => inspect(text).columns.map(({ name }) => name);
+  const many = (length, make) => Array.from({ length }, (_, at) => make(at));
+
+  test('a title above the headings is left out, and said', () => {
+    const text = file('Sales report,', '', 'order,city', '7,Oslo', '8,Rome');
+    expect(namesIn(text)).toEqual(['order', 'city']);
+    expect(inspect(text).rows).toBe(2);
+    expect(inspect(text).questions[0]).toEqual({
+      about: 'The whole file',
+      found: '1 row above the headings was left out, such as "Sales report".',
+      ask: 'Does it say something about the data?',
+    });
+    expect(found(file('Sales', 'May', 'a;b;c', '1;2;3', '4;5;6'))[0]).toBe(
+      '2 rows above the headings were left out, such as "Sales".',
+    );
+  });
+
+  test('a file with one column has no title', () => {
+    expect(namesIn(file('city', 'Oslo', 'Rome'))).toEqual(['city']);
+  });
+
+  test('the line sep= says what stands between the cells', () => {
+    const text = file('sep=;', 'a,b;c', 'Oslo;', 'Rome;x');
+    expect(namesIn(text)).toEqual(['a,b', 'c']);
+    expect(found(text)).toEqual(['1 of 2 rows is empty, such as row 3.']);
+  });
+
+  test('a comma in the headings is no separator', () => {
+    const text = file('Name (last, first);City', 'Smith;Oslo', 'Jones;Rome');
+    expect(namesIn(text)).toEqual(['Name (last, first)', 'City']);
+    expect(
+      namesIn(file('Name;City', 'Smith, J;Oslo', 'Jones, K;Rome')),
+    ).toEqual(['Name', 'City']);
+  });
+
+  test('rows can have fewer cells than the headings', () => {
+    expect(namesIn(file('a,b', '1', '2', '3'))).toEqual(['a', 'b']);
+  });
+
+  test('a space can stand before a quote', () => {
+    const text = file('id, "name", city', '1, "Smith, J", Oslo');
+    expect(namesIn(text)).toEqual(['id', 'name', 'city']);
+    expect(found(text)).toEqual([]);
+  });
+
+  test.each([
+    '%PDF-1.7\n1 0 obj',
+    '<!DOCTYPE html>\n<p>a,b',
+    '<html><body>\n1',
+    '<?xml version="1.0"?>\n<a/>',
+    '{"a": 1,\n"b": 2}',
+    '[{"a": 1},\n{"a": 2}]',
+  ])('another kind of file is refused: %s', (text) => {
+    expect(inspect(text)).toEqual({
+      problem:
+        'This is not a CSV file. In a spreadsheet, choose Save as, and then CSV.',
+    });
+  });
+
+  test('with 950,00 next to it, 12.000 is twelve thousand', () => {
+    const [column] = inspect(
+      file('bedrag;x', '950,00;a', '1.250,00;b', '12.000;c', '980,00;d'),
+    ).columns;
+    expect([column.lowest, column.highest]).toEqual(['950,00', '12.000']);
+    const [other] = inspect(
+      file('price;x', '9.50;a', '12.000;c', '80,5;d'),
+    ).columns;
+    expect([other.lowest, other.highest]).toEqual(['9.50', '80,5']);
+  });
+
+  test('a price that is no number is asked about', () => {
+    const text = file('price', '$5', '$6.50', '$7', '$8', 'abc');
+    expect(found(text)).toEqual([
+      '1 of 5 values is no number, such as "abc" in row 6.',
+    ]);
+  });
+
+  test('damaged letters and formulas that went wrong', () => {
+    const text = file(
+      'name,sum',
+      'Bj\u00c3\u00b6rn,Oslo',
+      'Zo\ufffd,#REF!',
+      'Ann,x',
+    );
+    expect(found(text)).toEqual([
+      '2 values have damaged letters, such as "Bj\u00c3\u00b6rn" in row 2.',
+      '1 cell has a formula that went wrong, such as "#REF!" in row 3.',
+    ]);
+    expect(found(file('name', '\u00c3 la carte', 'S\u00c3O'))).toEqual([]);
+  });
+
+  test('the N of a compass is no "no"', () => {
+    const text = file('wind', ...many(12, (at) => 'NESW'[at % 4]));
+    expect(found(text).filter((one) => /mixed|no yes/.test(one))).toEqual([]);
+    expect(inspect(text).columns[0].kind).toBe('text');
+    expect(inspect(file('ok', 'y', 'n', 'Y')).columns[0].kind).toBe('yesno');
+  });
+
+  test('many numbers that are far are how the numbers are', () => {
+    const with_ = (far) =>
+      file('sum', ...many(100, (at) => (at < far ? 9000 + at : 100 + at)));
+    const isFar = (one) => one.includes('far from');
+    expect(found(with_(3)).some(isFar)).toBe(true);
+    expect(found(with_(4)).some(isFar)).toBe(false);
+  });
+
+  test('a price that comes back is fine, and an email or an order is not', () => {
+    const asks = (values) =>
+      found(file('x', ...values, values[0])).some((one) =>
+        one.startsWith('Nearly every'),
+      );
+    expect(asks(many(40, (at) => `${100 + at * 37}`))).toBe(false);
+    expect(asks(many(40, (at) => `${at}.50`))).toBe(false);
+    expect(asks(many(40, (at) => `${1001 + at}`))).toBe(true);
+    expect(asks(many(40, (at) => `${10000 + at * 2111}`))).toBe(true);
+    expect(asks(many(40, (at) => `ann${at}@example.com`))).toBe(true);
+  });
+});
+
+describe('small things in what is said and read', () => {
+  const file = (...rows) => rows.join('\n');
+  const many = (length, make) => Array.from({ length }, (_, at) => make(at));
+
+  test('damaged letters and wrong formulas, one and more, with a question', () => {
+    const asked = (text) =>
+      inspect(text)
+        .questions.filter(({ found }) => /damaged|formula/.test(found))
+        .map(({ found, ask }) => [found, ask]);
+    expect(asked(file('a,b', 'Zo\ufffd,#REF!', 'x,#N/A!', 'y,z'))).toEqual([
+      [
+        '1 value has damaged letters, such as "Zo\ufffd" in row 2.',
+        'Can the file be sent again, saved as UTF-8?',
+      ],
+      [
+        '1 cell has a formula that went wrong, such as "#REF!" in row 2.',
+        'What should be there?',
+      ],
+    ]);
+    expect(asked(file('b', '#REF!', '#DIV/0!', 'z'))[0][0]).toBe(
+      '2 cells have a formula that went wrong, such as "#REF!" in row 2.',
+    );
+  });
+
+  test('a quote without an end keeps what comes after it, and asks', () => {
+    const { rows, questions } = inspect(file('a,b', '1,2', '3,"x', '4,5'));
+    expect(rows).toBe(2);
+    expect(questions[0]).toEqual({
+      about: 'The whole file',
+      found:
+        'A double quote in row 3 is never closed, so all that comes after it is in one cell.',
+      ask: 'Where should it end?',
+    });
+  });
+
+  test('a separator at the very end is an empty cell', () => {
+    const last = (text) => inspect(text).questions.map(({ found }) => found);
+    expect(last('a,b\n1,2\n3,')).toEqual([
+      '1 of 2 rows is empty, such as row 3.',
+    ]);
+  });
+
+  test('five columns with the same heading are named, and six are counted', () => {
+    const same = (number) =>
+      inspect(
+        file(many(number, () => 'x').join(), many(number, () => 'y').join()),
+      ).questions.find(({ found }) => found.startsWith('Columns')).found;
+    expect(same(5)).toBe('Columns 1, 2, 3, 4 and 5 have the same heading.');
+    expect(same(6)).toBe(
+      'Columns 1, 2, 3, 4 and 2 more have the same heading.',
+    );
+  });
+
+  test('old Mac line ends, and sep= only on the first line', () => {
+    expect(inspect('a,b\r1,2\r3,4').rows).toBe(2);
+    expect(inspect(file('a,b', 'sep=;', '1,2')).rows).toBe(2);
+  });
+
+  test('a page or JSON in the middle of a file is text', () => {
+    expect(inspect(file('a', 'x', '<html>')).problem).toBeUndefined();
+  });
+
+  test('the first and the last of two dates that are the same', () => {
+    const [column] = inspect(
+      file('day', '2027-05-03', '2027/05/03', '2027-05-03 10:00'),
+    ).columns;
+    expect([column.lowest, column.highest]).toEqual([
+      '2027-05-03',
+      '2027-05-03',
+    ]);
+  });
+
+  test('orders are names when all are close, or all are long', () => {
+    const asks = (values) =>
+      inspect(file('x', ...values, values[0])).questions.some(({ found }) =>
+        found.startsWith('Nearly every'),
+      );
+    // Four digits, and 40 of them over more than 400.
+    expect(asks(many(40, (at) => `${1001 + at * 11}`))).toBe(false);
+    expect(asks(many(40, (at) => `${1001 + at * 10}`))).toBe(true);
+    // One of them is longer.
+    expect(asks([...many(40, (at) => `${10000 + at * 2111}`), '1234567'])).toBe(
+      false,
+    );
+    // One of them is no whole number.
+    expect(asks([...many(40, (at) => `${1001 + at}`), '1.5'])).toBe(false);
   });
 });
