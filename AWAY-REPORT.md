@@ -4,7 +4,11 @@ Work done while the product owner was asleep, from 25 December 2026.
 
 ## The five decisions that matter most
 
-To be written when the run ends.
+1. **Merge everything at once, or in parts?** Nothing is merged. `milestone-35` has all the work since milestone 13: 22 new tools, which makes 31. My advice: try the previews below, then merge `milestone-35` in one go. Merging one milestone at a time also works, in order.
+2. **Do you approve the eleven draft specs?** They are `specs/<tool>.md`, marked "Draft, not approved". Each has its choices under "Decisions to confirm". The ones that matter most are repeated below.
+3. **Do you approve the new pictures?** GitHub compares every page with the pictures in `e2e/pictures/`. I added pictures of the eleven new tools, and new ones of pages where the longer tool list shows. The checks pass against them, so they only prove something once you have looked at them.
+4. **Can the join checker give SQL that never ran?** Its SQL was run on PostgreSQL. The SQL for SQL Server and MySQL was only read, and the tool says so under the queries. You can leave it like that, try it on a real database, or offer only PostgreSQL until then.
+5. **Are 31 tools too many for one list?** The list on the left scrolls now, and tools are in the order they were built. "Find a tool" helps. Groups, such as "Stories", "Data" and "Planning", would help more. I changed nothing, because it touches the whole site.
 
 ## Rules for this run
 
@@ -61,6 +65,129 @@ These replace the rules in `CLAUDE.md` about waiting for the product owner, for 
 - Interview planner's guide: "write something you wouldn't mind them reading", not "write something they can read".
 - Status map's skill: "each move that doesn't say who can make it", not "each move that nobody can make".
 - Experiment planner: "Count each person once, even if they come back", not "Count someone who comes back only once".
+
+## Milestone 25: data dictionary
+
+**Preview:** https://analyst-workbench-git-milestone-25-chadwambles.vercel.app/tools/data-dictionary/sample
+
+**Tests:** `npm run milestone` passed for commit `40ad906`, in 20 minutes.
+
+- Logic tests: 6,059 passed, 0 failed, 2 skipped.
+- Browser tests: 16,021 passed, 0 failed, 818 skipped, in Chromium, Firefox and WebKit.
+- Accessibility checks: 669. Picture tests: 86. No criterion without a test.
+- [The run on GitHub](https://github.com/chadwambles/analyst-workbench/actions/runs/51765687661)
+
+**Mutation score:** 94.9 percent. The shared engine has 93.9.
+
+**Bugs found and fixed before it was done**
+
+- Reviewer: a term copied on purpose had no way out. It can now stay with a reason. The skill left out the status "Duplicate".
+- Breaker: "-5", "5%" and ".5" counted as the same code. A capital "The" at the start of a term was missed.
+- Reader: 34 of 36 suggested wordings are used.
+
+**A test expects something else than spec-tester wrote:** AC-15 follows the new rule for a term copied on purpose. Other changes are wording only.
+
+**Decisions to confirm**
+
+- One reason closes everything found about a term, as in the requirement checker.
+- "Customer" and "Customers" are two terms. Saying that they are the same would be wrong for "Good" and "Goods".
+- Codes go in one cell, as "A = Active, X = Closed".
+- The other choices are in `specs/data-dictionary.md`.
+
+**Unfinished:** terms can't be sorted yet.
+
+## Milestone 26: go or no-go checklist
+
+**Preview:** https://analyst-workbench-git-milestone-26-chadwambles.vercel.app/tools/go-no-go/sample
+
+**Tests:** `npm run milestone` passed for commit `a5bda65`, in 10 minutes.
+
+- Logic tests: 6,197 passed, 0 failed, 2 skipped.
+- Browser tests: 16,600 passed, 0 failed, 851 skipped, in Chromium, Firefox and WebKit.
+- Accessibility checks: 699. Picture tests: 90. No criterion without a test.
+- [The run on GitHub](https://github.com/chadwambles/analyst-workbench/actions/runs/51767906142)
+
+**Mutation score:** 95 percent. The shared engine has 94.
+
+It took three runs. In the first, a browser download at GitHub was too slow. In the second, the connection dropped while the script waited for GitHub. No test had failed in either.
+
+**Bugs found and fixed before it was done**
+
+- Reviewer: 2 real problems and 4 small ones, all fixed.
+- Breaker: nothing broke.
+- Reader: 40 suggested wordings, worked in.
+
+**A test expects something else than spec-tester wrote:** the line with the result has clearer words.
+
+**Decisions to confirm**
+
+- "Done" without evidence counts as open, and can't be kept with a reason. Any text under "Evidence" is enough, such as "I saw it myself on Monday".
+- Someone can choose "Go" too early. The choice is kept, but the result says that it doesn't count yet.
+- A no-go needs only a name and a day.
+- The other choices are in `specs/go-no-go.md`.
+
+**Unfinished:** nothing.
+
+## Milestone 27: risk log
+
+**Preview:** https://analyst-workbench-git-milestone-27-chadwambles.vercel.app/tools/risk-log/sample
+
+**Tests:** `npm run milestone` passed for commit `f3b6593`, in 19 minutes.
+
+- Logic tests: 6,444 passed, 0 failed, 2 skipped.
+- Browser tests: 17,233 passed, 0 failed, 884 skipped, in Chromium, Firefox and WebKit.
+- Accessibility checks: 729. Picture tests: 94. No criterion without a test.
+- [The run on GitHub](https://github.com/chadwambles/analyst-workbench/actions/runs/51770820922)
+
+**Mutation score:** 96.5 percent. The shared engine has 94.
+
+**Bugs found and fixed before it was done**
+
+- Reviewer: a risk that is there twice was not in the counts.
+- Breaker: 3 small faults, all fixed.
+- Reader: the suggested wordings are worked in.
+
+**A test expects something else than spec-tester wrote:** two rules about flagged words, and the counts, which now include a risk that is there twice.
+
+**Decisions to confirm**
+
+- Chance and impact have three steps: low, medium and high.
+- A low chance with a high impact is a medium risk.
+- Only a high risk must have a next step.
+- The other choices are in `specs/risk-log.md`.
+
+**Unfinished:** the table can't be sorted. "Highest risks first" shows the risks in order under it.
+
+## Milestone 28: RACI checker
+
+**Preview:** https://analyst-workbench-git-milestone-28-chadwambles.vercel.app/tools/raci-checker/sample
+
+**Tests:** `npm run milestone` passed for commit `7e21f14`, in 24 minutes.
+
+- Logic tests: 6,611 passed, 0 failed, 2 skipped.
+- Browser tests: 17,884 passed, 0 failed, 917 skipped, in Chromium, Firefox and WebKit.
+- Accessibility checks: 759. Picture tests: 98. No criterion without a test.
+- [The run on GitHub](https://github.com/chadwambles/analyst-workbench/actions/runs/51776789268)
+
+**Mutation score:** 94 percent. The shared engine has 94.
+
+**Bugs found and fixed before it was done**
+
+- Reviewer: 4 real problems and 3 small ones, all fixed.
+- Breaker: 5 faults, of which 4 are fixed. The fifth is under "Unfinished".
+- Reader: 39 suggested wordings, worked in.
+
+**A test expects something else than spec-tester wrote:** the status after importing a CSV with a comma in the name of a role.
+
+**Decisions to confirm**
+
+- The page says "Does it" and "Answers for it", and not "Responsible" and "Accountable". People mix those two up.
+- Nobody answering for a task can't be kept with a reason. Two people answering for it can.
+- "Nearly everything" is more than 80 percent, from 5 tasks on.
+- When a role gets another name, the tasks keep the old one, and the tool asks about it.
+- The other choices are in `specs/raci-checker.md`.
+
+**Unfinished:** "Answers for 5 of the 5 tasks" counts only the tasks where someone answers. In a chart of 8 tasks, that can look odd.
 
 ## Wording: before and after
 

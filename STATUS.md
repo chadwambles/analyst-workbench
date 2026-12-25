@@ -10,11 +10,11 @@ User story writer, test case generator, traceability matrix, data profile querie
 
 ## Current milestone
 
-Milestones 13 to 24 are built, on branch `milestone-24`: stronger testing and eleven more tools, which makes 20. The product owner approved the eleven specs and the wording of all 20 tools. Nothing is merged.
+Milestones 13 to 35 are built: stronger testing and 22 more tools, which makes 31. Nothing is merged. Each milestone has its own branch, `milestone-24` to `milestone-35`, and each one contains the one before it, so `milestone-35` has everything. The product owner approved the specs up to milestone 24. The eleven specs of milestones 25 to 35 are drafts.
 
 ## Next
 
-A second night run adds milestones 25 to 35 from `PLAN.md`, each on its own branch, `milestone-25` and so on, from the one before. The steps that are done are ticked in `PLAN.md`. The branch with the highest number is the newest. Its rules and results are in `AWAY-REPORT.md`. After it, the product owner reads the draft specs, approves the pictures in `e2e/pictures/`, tries the previews, and says when to merge.
+The steps that passed are ticked in `PLAN.md`. If the last column of a milestone is empty, run `npm run milestone` on its branch, then add its results to `AWAY-REPORT.md`. After that, the product owner reads the five decisions at the top of that report, tries the previews, reads the draft specs, approves the pictures in `e2e/pictures/`, and says when to merge.
 
 ## Small things left. None loses work
 
@@ -26,6 +26,9 @@ A second night run adds milestones 25 to 35 from `PLAN.md`, each on its own bran
 - **Decision table:** in the first sample, the last letter of "50 dollars or more" is hidden under the arrow of its dropdown.
 - **Business case:** a result less than half a unit below zero shows as 0.
 - **`/add-tool`:** it still makes the older kind of starter files, without `src/lib/sheet/`, and its last step names code that is gone. Update it before the next tool.
+- **Join checker:** its SQL ran on PostgreSQL only, not on SQL Server or MySQL.
+- **Story map:** on a phone, choosing a story can scroll the table sideways.
+- **RACI checker, metric tree, data dictionary, risk log:** see "Unfinished" in `AWAY-REPORT.md`.
 - **Testing:** the four preview-only pages are not in the accessibility scan.
 
 ## Open decisions
