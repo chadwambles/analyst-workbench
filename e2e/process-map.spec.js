@@ -184,11 +184,13 @@ test('a typed place of two digits is one number', async ({ page }) => {
   await expect(pick(page, 'Place', 12)).toBeFocused();
   expect((await names(page))[11]).toBe('Do 4');
   // Leaving the field does not wait, and the focus goes where it was sent.
-  await pick(page, 'Place', 12).focus();
+  // In another row, because Safari puts digits typed in the same field within a
+  // second together, and 12 and 3 make 123.
+  await pick(page, 'Place', 14).focus();
   await page.keyboard.type('3');
   await page.keyboard.press('Tab');
   await expect(cell(page, 'Step', 3)).toBeFocused();
-  expect((await names(page))[2]).toBe('Do 4');
+  expect((await names(page))[2]).toBe('Do 13');
 });
 
 test('Undo right after typing a place does no harm', async ({ page }) => {
