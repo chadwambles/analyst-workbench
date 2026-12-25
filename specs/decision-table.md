@@ -1,9 +1,7 @@
 # Spec: Decision table
 
 Tool id: `decision-table`
-Status: Draft, not approved
-
-Written while the product owner was away. What was decided without them is under "Decisions to confirm".
+Status: approved 2026-12-25
 
 ## Purpose
 
@@ -352,9 +350,7 @@ Three columns as in `DESIGN.md`: tool list, "Your rules" with a New rule button,
 - Numbers that are compared, such as "over 50". An answer is a piece of text
 - Rows that count only when no other row does
 
-## Decisions to confirm
-
-Chosen without the product owner, as the simplest option that fits `PRODUCT.md`.
+## Decisions by the product owner
 
 | Question | Choice |
 |---|---|

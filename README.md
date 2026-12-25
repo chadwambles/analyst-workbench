@@ -41,7 +41,7 @@ Every tool also has a short guide, a blank Excel template, import and export, an
 
 I'm Chad Wambles, and I was the product owner. The code was written with [Claude Code](https://claude.com/claude-code), one approved plan at a time.
 
-1. **A spec for each tool.** The specs in [`specs/`](specs) hold the rules, the wording and the acceptance criteria, 714 of them for the first nine tools. Each criterion says whether it allows something, refuses something or covers an edge case. I approved each of those nine before its tool was built. Parts that came later, such as import, were added to the spec too.
+1. **A spec for each tool.** The specs in [`specs/`](specs) hold the rules, the wording and the acceptance criteria, 717 of them for the first nine tools. Each criterion says whether it allows something, refuses something or covers an edge case. I approved each of those nine before its tool was built. Parts that came later, such as import, were added to the spec too.
 2. **A plan with a "Done when" for each step.** See [`PLAN.md`](PLAN.md).
 3. **Tests for the criteria.** The rules are plain functions with logic tests. Browser tests use the site the way a visitor does, at three screen widths, and are named after the criteria they cover.
 4. **A second look.** From the second tool on, a separate review agent read the changes to each tool before they were saved. There is also a done checklist, in [`CLAUDE.md`](CLAUDE.md).

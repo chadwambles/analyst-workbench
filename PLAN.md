@@ -285,7 +285,7 @@ One tool per milestone. Same parts as the first nine: samples, guide, template, 
 | 16 | `status-map` | Status map | List the statuses a thing can have and the moves allowed between them, and get a diagram | Finds dead ends, statuses nothing leads to, and moves with no one allowed to make them. Lists the moves that must be refused |
 | 17 | `access-matrix` | Access matrix | Set who can see, create, change, approve and delete each thing | Flags a role that can approve its own work, an action nobody can do, and a delete with no reason |
 | 18 | `release-forecaster` | Release forecaster | Type what the team finished each week and how much is left, and get a range of dates | Never gives one date. Shows the 50 and 85 percent dates, and says when there is too little history |
-| 19 | `story-splitter` | Story splitter | Take a story that is too big and cut it by path, rule, data, role or step | A slice that gives nobody anything on its own, such as "build the database", is not accepted as a story |
+| 19 | `story-splitter` | Story splitter | Take a story that is too big and cut it by path, rule, data, role or step | A slice that gives nobody anything on its own, such as "build the database", counts as a story only with a reason why it can stay |
 | 20 | `csv-inspector` | CSV inspector | Open a CSV and see blanks, duplicates, mixed types, odd dates and outliers for each column | Names what to ask the owner of the data. The file never leaves the browser |
 | 21 | `field-mapping` | Field mapping | Map old fields to new ones for a migration or an interface | Flags required fields with no source, text that will be cut, codes with no match, and old fields nobody decided on |
 | 22 | `experiment-planner` | Experiment planner | Work out how many people and how many days a test needs before it starts | Asks for the smallest change worth acting on, and what you will do for each result. Says so when the test would never finish |
@@ -294,15 +294,15 @@ One tool per milestone. Same parts as the first nine: samples, guide, template, 
 
 ### Steps of each tool
 
-Milestones 14 to 24 are built the same way, while the product owner is away. Their specs are drafts until the product owner approves them.
+Milestones 14 to 24 were built the same way, while the product owner was away. The product owner approved their specs on 25 December 2026.
 
 | Step | Done when |
 |---|---|
-| N.1 The spec, with "Decisions to confirm" | It has an Import and an Agent instructions section, each with criteria |
+| N.1 The spec, with its decisions | It has an Import and an Agent instructions section, each with criteria |
 | N.2 The tests, written from the spec before the code | They fail because there is no code |
 | N.3 The tool, with its guide, template, skill and samples | Every criterion passes at 1280, 900 and 390px |
 | N.4 `breaker`, then `reviewer` | What they found is fixed, or written down |
-| N.5 `npm run milestone` | It passes. The report is in `AWAY-REPORT.md` |
+| N.5 `npm run milestone` | It passes |
 
 | Milestone | N.1 | N.2 | N.3 | N.4 | N.5 |
 |---|---|---|---|---|---|
@@ -355,6 +355,5 @@ Decision record, data dictionary, root cause tree, go or no-go checklist, chart 
 
 | Question | Needed by |
 |---|---|
-| How the CSV inspector fits the rules on import and saving | Its spec, before milestone 20 |
 | A license for the public repo. Without one, people can read the code but have no stated right to reuse it | No date |
 | When Facilitator App, Persona Validator, ReviewLens and Chronos join the site | No date |

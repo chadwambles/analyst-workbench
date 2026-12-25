@@ -1,9 +1,7 @@
 # Spec: Field mapping
 
 Tool id: `field-mapping`
-Status: Draft, not approved
-
-Written while the product owner was away. What was decided without them is under "Decisions to confirm".
+Status: approved 2026-12-25
 
 ## Purpose
 
@@ -361,9 +359,7 @@ Three columns as in `DESIGN.md`: tool list, "Your mappings" with a New mapping b
 - Field types, such as text or date. Write what changes under "Rule"
 - More than one source in the dropdown. Name the second one under "Rule"
 
-## Decisions to confirm
-
-Chosen without the product owner, as the simplest option that fits `PRODUCT.md`.
+## Decisions by the product owner
 
 | Question | Choice |
 |---|---|

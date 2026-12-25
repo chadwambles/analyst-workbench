@@ -1,9 +1,7 @@
 # Spec: Access matrix
 
 Tool id: `access-matrix`
-Status: Draft, not approved
-
-Written while the product owner was away. What was decided without them is under "Decisions to confirm".
+Status: approved 2026-12-25
 
 ## Purpose
 
@@ -332,9 +330,7 @@ Three columns as in `DESIGN.md`: tool list, "Your matrices" with a New matrix bu
 - Rules inside a cell, such as "only their own". Write it under "Why"
 - Checking a real system
 
-## Decisions to confirm
-
-Chosen without the product owner, as the simplest option that fits `PRODUCT.md`.
+## Decisions by the product owner
 
 | Question | Choice |
 |---|---|

@@ -1,9 +1,7 @@
 # Spec: Release forecaster
 
 Tool id: `release-forecaster`
-Status: Draft, not approved
-
-Written while the product owner was away. What was decided without them is under "Decisions to confirm".
+Status: approved 2026-12-25
 
 ## Purpose
 
@@ -351,9 +349,7 @@ Three columns as in `DESIGN.md`: tool list, "Your forecasts" with a New forecast
 - Work that is added on the way, other than counting it under what is left
 - Reading a list of tickets
 
-## Decisions to confirm
-
-Chosen without the product owner, as the simplest option that fits `PRODUCT.md`.
+## Decisions by the product owner
 
 | Question | Choice |
 |---|---|

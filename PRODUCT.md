@@ -27,9 +27,9 @@ Built first for a working business analyst and product owner who wants to produc
 5. **Plain words.** Labels say what things do ("It refuses", "Edge case"). No jargon a first-year analyst would have to look up.
 6. **Every tool imports, and every tool can be taught to your agent.** Each tool imports the CSV and text it exports. Import only ever adds and never replaces. Each tool also ships with instructions to copy and a skill to download, so people's own AI agents can do the work the same way.
 
-## Version one
+## The first nine tools
 
-Nine tools, released one at a time. The site is useful from the first one.
+Released one at a time. The site was useful from the first one.
 
 | Order | Tool | What it does |
 |---|---|---|
@@ -45,9 +45,9 @@ Nine tools, released one at a time. The site is useful from the first one.
 
 Each tool ships with a short guide, a blank template to download, and instructions for people's own AI agent, to paste in or download as a skill.
 
-## Version two
+## The next eleven tools
 
-Eleven more tools, one at a time, with the same parts as the first nine. `PLAN.md` has their order and what each one insists on.
+With the same parts as the first nine, which makes 20. `PLAN.md` has what each one insists on.
 
 | Order | Tool | What it does |
 |---|---|---|
@@ -63,7 +63,7 @@ Eleven more tools, one at a time, with the same parts as the first nine. `PLAN.m
 | 19 | Business case | Put a low, likely and high number on costs and benefits, and see when it pays back |
 | 20 | Interview planner | Turn what you need to learn into questions for a stakeholder |
 
-## Not in version one or two
+## Not in the first 20 tools
 
 - Accounts, sign-in, or saving to a server
 - Sharing or working together in real time

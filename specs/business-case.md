@@ -1,9 +1,7 @@
 # Spec: Business case
 
 Tool id: `business-case`
-Status: Draft, not approved
-
-Written while the product owner was away. What was decided without them is under "Decisions to confirm".
+Status: approved 2026-12-25
 
 ## Purpose
 
@@ -388,9 +386,7 @@ Three columns as in `DESIGN.md`: tool list, "Your cases" with a New case button,
 - Working out how likely the worst and the best case are
 - More than one currency
 
-## Decisions to confirm
-
-Chosen without the product owner, as the simplest option that fits `PRODUCT.md`.
+## Decisions by the product owner
 
 | Question | Choice |
 |---|---|

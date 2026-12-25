@@ -1,9 +1,7 @@
 # Spec: Requirement checker
 
 Tool id: `requirement-checker`
-Status: Draft, not approved
-
-Written while the product owner was away. What was decided without them is under "Decisions to confirm".
+Status: approved 2026-12-25
 
 ## Purpose
 
@@ -382,9 +380,7 @@ Three columns as in `DESIGN.md`: tool list, "Your lists" with a New list button,
 - Languages other than English
 - Knowing if a requirement is right, wanted or possible
 
-## Decisions to confirm
-
-Chosen without the product owner, as the simplest option that fits `PRODUCT.md`.
+## Decisions by the product owner
 
 | Question | Choice |
 |---|---|

@@ -1,9 +1,7 @@
 # Spec: Experiment planner
 
 Tool id: `experiment-planner`
-Status: Draft, not approved
-
-Written while the product owner was away. What was decided without them is under "Decisions to confirm".
+Status: approved 2026-12-25
 
 ## Purpose
 
@@ -398,9 +396,7 @@ Three columns as in `DESIGN.md`: tool list, "Your plans" with a New plan button,
 - Looking at the result every day and stopping early. The numbers don't allow it
 - Dividing people into groups
 
-## Decisions to confirm
-
-Chosen without the product owner, as the simplest option that fits `PRODUCT.md`.
+## Decisions by the product owner
 
 | Question | Choice |
 |---|---|

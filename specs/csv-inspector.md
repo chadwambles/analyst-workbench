@@ -1,9 +1,7 @@
 # Spec: CSV inspector
 
 Tool id: `csv-inspector`
-Status: Draft, not approved
-
-Written while the product owner was away. What was decided without them is under "Decisions to confirm".
+Status: approved 2026-12-25
 
 ## Purpose
 
@@ -413,9 +411,7 @@ Three columns as in `DESIGN.md`: tool list, "Your inspections" with a New inspec
 - Comparing two files
 - Writing SQL. The data profile tool does that
 
-## Decisions to confirm
-
-Chosen without the product owner, as the simplest option that fits `PRODUCT.md`.
+## Decisions by the product owner
 
 | Question | Choice |
 |---|---|

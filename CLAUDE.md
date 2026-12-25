@@ -21,11 +21,14 @@ Static website of separate, browser-only tools for business analysts, data analy
 | `npm run e2e` | Browser tests (Playwright), run on a fresh build of the site as it is published |
 | `npm run lint` | ESLint and Prettier check |
 | `npm run check` | Lint, logic tests and build together. Run before every commit |
+| `npm run mutation` | Mutation tests (Stryker). They break the code in small ways and check that a test notices. See `docs/mutation-tests.md` |
+| `npm run milestone` | Everything above and the run on GitHub, with one report at the end. Needs a clean, pushed branch. Takes 15 to 45 minutes |
 
 ## File layout
 
 ```
 STATUS.md         Where the project stands, in under 40 lines
+mutation-floors.json   The lowest mutation score each tool may have
 src/
   main.jsx        Starts the site
   app/            Shell, header, routes and the pages that belong to no tool
@@ -34,12 +37,16 @@ src/
     pages.js      The links to Guides and Templates
     test-pages/   Design, components and layout pages. In previews only, never on the live site
   components/     Shared components (see DESIGN.md)
+    SheetTool.jsx, SheetTable.jsx   The whole screen of a tool that uses lib/sheet/
+    FindTool.jsx                    "Find a tool" in the header
   lib/            Shared code without a screen
     storage.js, savedWork.js, useSavedWork.js     Saving in the browser
     export.js, import.js, zip.js                  Files and text, in and out
     guide.js, skill.js, ids.js                    Reading guides and skills, making ids
     drawing.js, picture.js                        Diagrams, and saving one as a picture
-    useEditorScreen.js, useRowPlaces.js, useAfterPress.js   How the screens behave
+    useEditorScreen.js, useRowPlaces.js, useAfterPress.js, useWholeFocus.js   How the screens behave
+    findTools.js, cutText.js                      Finding a tool by its words, and cutting text to its limit
+    sheet/                                        The engine of the tools from the tenth on: saving, import, exports, undo and limits
   styles/         tokens.css, base.css
   tools/
     registry.js   The list of tools shown in the left rail
@@ -52,6 +59,8 @@ src/
       logic.test.js   Tests for logic.js
       exports.js      What leaves the tool. In the first three tools this is in logic.js
       import.js       Reading the tool's own format
+                      Tools that use lib/sheet/ have neither. They describe their columns in logic.js
+      exchange.test.js   In those tools, the tests for import and exports
       guide.md        The short guide. Guide.jsx shows it
       sample.json     The invented samples. Sample.jsx opens the tool with them
       template.*      The blank template to download
@@ -59,13 +68,17 @@ src/
       resources.js    The tool's guide and template, for the Guides and Templates pages
       (others)        Parts of this tool's screen and rules
 e2e/              One Playwright file per tool, and one for each shared part of the site
+  sheet.js        The tests that every tool on lib/sheet/ shares
+  pictures/       The approved pictures that GitHub compares each page with
 specs/            One spec per tool. The spec is the source of truth. New ones start from _template.md
 scripts/          page-files.js writes a file for each page, the 404 page and the sitemap during the build.
                   as-published.js makes the local preview answer like Vercel, for the browser tests
+                  mutation.js and milestone.js are the two long runs under Commands
 public/           robots.txt, icons and the picture for shared links
-.claude/          Settings, the reviewer agent and the /add-tool skill
+.claude/          Settings, the reviewer, breaker and spec-tester agents, and the /add-tool skill
+  hooks/          Check lint and format after each edit, and `npm run check` before a turn ends
 .github/          checks.yml runs the checks and the browser tests on every push
-docs/             The picture in README.md
+docs/             The picture in README.md, and mutation-tests.md
 ```
 
 A tool's `SKILL.md` is site content, not a skill for this project, so it stays out of `.claude/skills/`.
@@ -73,9 +86,9 @@ A tool's `SKILL.md` is site content, not a skill for this project, so it stays o
 ## Adding a tool
 
 1. Read `specs/<tool-id>.md`. If there is no spec, stop and ask for one. Every spec needs an Import section and an Agent instructions and skill section, each with its own acceptance criteria. If either is missing, stop and ask.
-2. Create `src/tools/<tool-id>/` with the files above. The product owner can type `/add-tool <tool-id>`, which checks the spec and makes the starter files.
+2. Create `src/tools/<tool-id>/` with the files above. A new tool uses `src/lib/sheet/` and `SheetTool`, so it needs no `exports.js` or `import.js`. The product owner can type `/add-tool <tool-id>`, which checks the spec and makes the starter files. They are still of the older kind, with an `import.js`.
 3. Put every rule in `logic.js` as a pure function and test it there.
-4. Leave the tool as "Coming soon" in `src/tools/registry.js` until showing it is approved. Then make it available there, and add its page and guide to `src/app/App.jsx`, its guide and template to `src/tools/resources.js`, and its page titles to `src/app/meta.js`.
+4. Leave the tool as "Coming soon" in `src/tools/registry.js` until showing it is approved. Then make it available there, and add its guide and template to `src/tools/resources.js` and its page titles to `src/app/meta.js`. `App.jsx` and the tests find its pages by themselves.
 5. Add `e2e/<tool-id>.spec.js` covering the spec's acceptance criteria, and `src/tools/random/<tool-id>.work.js`.
 6. Run the done checklist.
 

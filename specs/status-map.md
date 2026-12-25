@@ -1,9 +1,7 @@
 # Spec: Status map
 
 Tool id: `status-map`
-Status: Draft, not approved
-
-Written while the product owner was away. What was decided without them is under "Decisions to confirm".
+Status: approved 2026-12-25
 
 ## Purpose
 
@@ -373,9 +371,7 @@ Three columns as in `DESIGN.md`: tool list, "Your maps" with a New map button, a
 - Words on the arrows
 - Steps that people do between two statuses. The process map is for that
 
-## Decisions to confirm
-
-Chosen without the product owner, as the simplest option that fits `PRODUCT.md`.
+## Decisions by the product owner
 
 | Question | Choice |
 |---|---|

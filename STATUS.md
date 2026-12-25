@@ -2,8 +2,6 @@
 
 Updated 25 December 2026. Updated in the last commit of every milestone.
 
-## What this is
-
 Analyst Workbench: free, browser-only tools for business analysts, data analysts and product owners. No account, and work stays on the device. Live at https://www.analystworkbench.app
 
 ## Live tools (9)
@@ -12,27 +10,28 @@ User story writer, test case generator, traceability matrix, data profile querie
 
 ## Current milestone
 
-Milestones 13 to 24 were built while the product owner was away, each on its own branch from the one before. `npm run milestone` passed for each. Nothing went to `main`. The rules for this run and what each milestone gave are in `AWAY-REPORT.md`.
-
-- Milestone 13, stronger testing: `npm run milestone` passed on branch `milestone-13`. Two steps are blocked, see below.
-- Milestones 14 to 24: requirement checker, decision table, status map, access matrix, release forecaster, story splitter, CSV inspector, field mapping, experiment planner, business case and interview planner. Each is built on its own branch, such as `milestone-24`.
-
-All of it waits for the product owner to approve and merge, in order.
+Milestones 13 to 24 are built, on branch `milestone-24`: stronger testing and eleven more tools, which makes 20. The product owner approved the eleven specs and the wording of all 20 tools. Nothing is merged.
 
 ## Next
 
-The product owner reads `AWAY-REPORT.md`, and approves and merges in order.
+The product owner approves the pictures in `e2e/pictures/`, tries the preview, and says when to merge.
 
-## Blockers
+## Small things left. None loses work
 
-- Steps 13.1 and 13.2, the two hooks: Claude Code's safety check refused the command that writes them, because hooks change how Claude Code itself is watched. Nothing was written, and it was not tried another way. The product owner has to be there to allow it. No other milestone depends on it: `npm run milestone` runs the same checks.
+- **Every tool:** a double click on "New", "Duplicate" or the callout's "Add" makes two. After Undo by keyboard, Tab starts at the top of the page. The Undo message can cover the last button of a page. A CSV with an empty last heading gives two messages. In some tools, a pasted number with seven or more spaces in front is cut.
+- **Slow:** 100 forecasts of 50 periods open in 2 to 3 seconds. 200 mapped fields are slow in Safari.
+- **Story splitter, interview planner:** some words are still flagged wrongly, and some bad questions pass. A reason closes them. With 50 questions, the callout can still offer "Add a question", which then says there is no room.
+- **Field mapping, interview planner:** a pasted number and text that don't match, such as "2. Phone", go by the text, without a message.
+- **CSV inspector:** no drag and drop. A UTF-16 file without its mark is refused. On a phone, leaving while a file is read lets it finish without saying so.
+- **Business case:** a result less than half a unit below zero shows as 0.
+- **`/add-tool`:** it still makes the older kind of starter files, without `src/lib/sheet/`, and its last step names code that is gone. Update it before the next tool.
+- **Testing:** the four preview-only pages are not in the accessibility scan.
 
 ## Open decisions
 
-- Everything under "Decisions to confirm" and "Reference pictures waiting for approval" in `AWAY-REPORT.md`
 - A license for the public repo
 - When Facilitator App, Persona Validator, ReviewLens and Chronos join the site
 
 ## Not checked by hand yet
 
-A real phone, real Safari, a screen reader, and unzipping a skill on Windows and Mac.
+A real phone and real Safari (dropdowns, Copy, downloads), a screen reader, each new template and CSV in Excel, each new skill in a real agent, and unzipping a skill on Windows and Mac.
