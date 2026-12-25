@@ -7,7 +7,7 @@ import {
   headerStops,
   readFocus,
 } from './keyboard.js';
-import { expect } from './test.js';
+import { expect, test } from './test.js';
 
 // What every tool with fields and tables does the same way. Each tool's own file
 // names these checks with the numbers of its spec.
@@ -139,11 +139,15 @@ export function toolFor(sheet, t) {
     });
   }
 
+  // The most work a tool can hold opens in a second. But the story map then has 40,000
+  // choices in its dropdowns, and looking through those takes Playwright seconds at
+  // each step, in Firefox on a slow computer at GitHub.
+  const LONG = 60_000;
+
   async function showList(page) {
-    // Right after a page loads, neither is there yet. The most work a tool can hold
-    // takes Firefox longer than 5 seconds on a slow computer at GitHub.
+    // Right after a page loads, neither is there yet.
     await expect(list(page).or(title(page)).first()).toBeVisible({
-      timeout: 15_000,
+      timeout: LONG,
     });
     if (isPhone(page) && (await title(page).isVisible())) {
       await press(page, `Back to your ${items}`);
@@ -153,8 +157,7 @@ export function toolFor(sheet, t) {
   async function open(page, name) {
     await showList(page);
     await entries(page).filter({ hasText: name }).first().click();
-    // One with 200 rows takes half a second, and a slow computer at GitHub over 5.
-    await expect(title(page)).toHaveValue(name, { timeout: 15_000 });
+    await expect(title(page)).toHaveValue(name, { timeout: LONG });
   }
   async function rename(page, name) {
     await title(page).fill(name);
@@ -378,16 +381,18 @@ export function toolFor(sheet, t) {
     },
 
     async full(page) {
+      test.setTimeout(4 * LONG);
+      const slowly = expect.configure({ timeout: LONG });
       const many = Array.from({ length: limit }, (_, i) => `Row ${i + 1}`);
       await start(page, [{ title: 'Mine', rows: many }]);
       const words = page.getByText(
         `This is full. The limit is ${limit} ${rows}.`,
       );
-      await expect(words).toBeVisible();
-      await expect(addRow(page)).toBeDisabled();
+      await slowly(words).toBeVisible();
+      await slowly(addRow(page)).toBeDisabled();
       await deleteRow(page, 1);
-      await expect(addRow(page)).toBeEnabled();
-      await expect(words).toHaveCount(0);
+      await slowly(addRow(page)).toBeEnabled();
+      await slowly(words).toHaveCount(0);
     },
 
     async refresh(page) {
