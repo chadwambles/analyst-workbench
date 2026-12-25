@@ -134,6 +134,12 @@ const ALL = [
     'go or no-go checklist template',
     'go-no-go-template.xlsx',
   ],
+  [
+    'Risk log',
+    'Budget is not a risk',
+    'risk log template',
+    'risk-log-template.xlsx',
+  ],
 ];
 
 export const NAMES = ALL.map(([name]) => name);

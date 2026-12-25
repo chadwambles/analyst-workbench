@@ -1,0 +1,383 @@
+{
+  "logs": [
+    {
+      "id": "sample-1",
+      "title": "Move to the new invoice system",
+      "risks": [
+        {
+          "id": "sample-1-1",
+          "cause": "The new system reads dates differently",
+          "event": "Some invoices go out with the wrong date",
+          "effect": "Customers pay late",
+          "chance": "low",
+          "impact": "medium",
+          "trigger": "A test invoice shows the wrong date",
+          "owner": "Tester",
+          "next": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-1-2",
+          "cause": "Only one person knows the old system",
+          "event": "They leave before we've switched over",
+          "effect": "Nobody can fix the invoices in June",
+          "chance": "medium",
+          "impact": "high",
+          "trigger": "They stop planning past May",
+          "owner": "Finance lead",
+          "next": "Spend two days in March writing it all down",
+          "keep": ""
+        },
+        {
+          "id": "sample-1-3",
+          "cause": "The bank changes its file format every spring",
+          "event": "Our payment file is rejected",
+          "effect": "Suppliers wait a week for their money",
+          "chance": "high",
+          "impact": "medium",
+          "trigger": "The bank's newsletter announces a new version",
+          "owner": "Payments lead",
+          "next": "Send a test file on March 15",
+          "keep": ""
+        },
+        {
+          "id": "sample-1-4",
+          "cause": "Customers are used to the old invoice",
+          "event": "They think the new one is fake",
+          "effect": "The help desk gets twice as many calls",
+          "chance": "medium",
+          "impact": "medium",
+          "trigger": "More than 5 calls about it in the first week",
+          "owner": "Help desk lead",
+          "next": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-2",
+      "title": "Summer reading program",
+      "risks": [
+        {
+          "id": "sample-2-1",
+          "cause": "The printer closes for two weeks in May",
+          "event": "The reading cards arrive after June 1",
+          "effect": "Children start without a card",
+          "chance": "medium",
+          "impact": "high",
+          "trigger": "No proof from the printer by April 20",
+          "owner": "Library director",
+          "next": "Order by April 10, and ask a second printer for a price",
+          "keep": ""
+        },
+        {
+          "id": "sample-2-2",
+          "cause": "Two of our five volunteers are students",
+          "event": "They take summer jobs",
+          "effect": "We close the desk on Fridays",
+          "chance": "high",
+          "impact": "low",
+          "trigger": "They ask about their hours",
+          "owner": "Volunteer coordinator",
+          "next": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-2-3",
+          "cause": "The city is repaving the parking lot",
+          "event": "",
+          "effect": "Parents skip a week",
+          "chance": "medium",
+          "impact": "low",
+          "trigger": "Orange cones by the door",
+          "owner": "Library director",
+          "next": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-27T09:00:00.000Z"
+    },
+    {
+      "id": "sample-3",
+      "title": "Clinic phone line",
+      "risks": [
+        {
+          "id": "sample-3-1",
+          "cause": "Nobody has tested it with more than 20 callers",
+          "event": "It could be slow on Monday mornings",
+          "effect": "Patients hang up and drive over",
+          "chance": "medium",
+          "impact": "high",
+          "trigger": "Waits over 3 minutes on a quiet day",
+          "owner": "Front desk lead",
+          "next": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-3-2",
+          "cause": "The night shift has one nurse",
+          "event": "Two emergencies come in at once",
+          "effect": "A caller waits too long",
+          "chance": "low",
+          "impact": "high",
+          "trigger": "Three busy nights in a row",
+          "owner": "Head nurse",
+          "next": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-26T09:00:00.000Z"
+    },
+    {
+      "id": "sample-4",
+      "title": "New oven at the bakery",
+      "risks": [
+        {
+          "id": "sample-4-1",
+          "cause": "The oven comes by ship",
+          "event": "The supplier has already stopped deliveries",
+          "effect": "We bake in the old oven until fall",
+          "chance": "high",
+          "impact": "medium",
+          "trigger": "No date from the supplier",
+          "owner": "Shop owner",
+          "next": "Call a second supplier on Monday",
+          "keep": ""
+        },
+        {
+          "id": "sample-4-2",
+          "cause": "The new oven needs more power",
+          "event": "The breaker trips during the morning rush",
+          "effect": "No bread before 10 a.m.",
+          "chance": "medium",
+          "impact": "high",
+          "trigger": "The lights flicker in the test week",
+          "owner": "Head baker",
+          "next": "Have an electrician check the wiring in April",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-25T09:00:00.000Z"
+    },
+    {
+      "id": "sample-5",
+      "title": "Bike rental app",
+      "risks": [
+        {
+          "id": "sample-5-1",
+          "cause": "We have one developer",
+          "event": "Delays",
+          "effect": "We miss the summer",
+          "chance": "medium",
+          "impact": "high",
+          "trigger": "A week without a new version",
+          "owner": "App lead",
+          "next": "Plan a second person from May",
+          "keep": ""
+        },
+        {
+          "id": "sample-5-2",
+          "cause": "Phones lose signal in the park",
+          "event": "A bike stays locked",
+          "effect": "People leave a bad review",
+          "chance": "medium",
+          "impact": "medium",
+          "trigger": "Failed unlocks in the log",
+          "owner": "App lead",
+          "next": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-24T09:00:00.000Z"
+    },
+    {
+      "id": "sample-6",
+      "title": "Museum audio tour",
+      "risks": [
+        {
+          "id": "sample-6-1",
+          "cause": "",
+          "event": "The headphones break within a month",
+          "effect": "Visitors rent fewer tours",
+          "chance": "medium",
+          "impact": "medium",
+          "trigger": "More than 3 broken pairs a week",
+          "owner": "Tour manager",
+          "next": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-6-2",
+          "cause": "The text comes from five people",
+          "event": "Two stops tell a different story",
+          "effect": "Visitors stop trusting it",
+          "chance": "low",
+          "impact": "medium",
+          "trigger": "Visitors ask at the desk which version is right",
+          "owner": "Tour manager",
+          "next": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-23T09:00:00.000Z"
+    },
+    {
+      "id": "sample-7",
+      "title": "School lunch menu",
+      "risks": [
+        {
+          "id": "sample-7-1",
+          "cause": "The new supplier is 90 miles away",
+          "event": "Snow closes the road for a day",
+          "effect": "",
+          "chance": "medium",
+          "impact": "high",
+          "trigger": "A storm warning",
+          "owner": "Kitchen manager",
+          "next": "Keep two days of food in the freezer",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-22T09:00:00.000Z"
+    },
+    {
+      "id": "sample-8",
+      "title": "Warehouse move",
+      "risks": [
+        {
+          "id": "sample-8-1",
+          "cause": "Both buildings use the same labels",
+          "event": "Boxes end up on the wrong shelf",
+          "effect": "Orders go out with the wrong items",
+          "chance": "",
+          "impact": "high",
+          "trigger": "Counts that are off by more than 10",
+          "owner": "Warehouse lead",
+          "next": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-8-2",
+          "cause": "The lease ends on June 30",
+          "event": "The new floor is not dry in time",
+          "effect": "We pay for both buildings",
+          "chance": "medium",
+          "impact": "medium",
+          "trigger": "The contractor skips a weekly visit",
+          "owner": "Operations lead",
+          "next": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-21T09:00:00.000Z"
+    },
+    {
+      "id": "sample-9",
+      "title": "Parking permits online",
+      "risks": [
+        {
+          "id": "sample-9-1",
+          "cause": "Many residents have no printer",
+          "event": "They come to the desk anyway",
+          "effect": "The line gets longer, not shorter",
+          "chance": "high",
+          "impact": "low",
+          "trigger": "",
+          "owner": "Permit office lead",
+          "next": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-20T09:00:00.000Z"
+    },
+    {
+      "id": "sample-10",
+      "title": "Payroll change",
+      "risks": [
+        {
+          "id": "sample-10-1",
+          "cause": "The tax table changes on July 1",
+          "event": "We load the old one",
+          "effect": "Every pay stub is off by a few dollars",
+          "chance": "low",
+          "impact": "high",
+          "trigger": "The test run in June still uses last year's table",
+          "owner": "",
+          "next": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-19T09:00:00.000Z"
+    },
+    {
+      "id": "sample-11",
+      "title": "Farmers market",
+      "risks": [
+        {
+          "id": "sample-11-1",
+          "cause": "Three farms share one truck",
+          "event": "The truck breaks down on a Saturday",
+          "effect": "Half of the stalls stay empty",
+          "chance": "medium",
+          "impact": "medium",
+          "trigger": "A repair bill in the week before",
+          "owner": "Market manager",
+          "next": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-11-2",
+          "cause": "The truck is 15 years old",
+          "event": "The truck breaks down on a Saturday",
+          "effect": "Two farms can't get to the market",
+          "chance": "low",
+          "impact": "medium",
+          "trigger": "The check engine light comes on",
+          "owner": "Market manager",
+          "next": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-18T09:00:00.000Z"
+    },
+    {
+      "id": "sample-12",
+      "title": "Town website",
+      "risks": [
+        {
+          "id": "sample-12-1",
+          "cause": "The council votes in May",
+          "event": "Budget",
+          "effect": "We start a year later",
+          "chance": "low",
+          "impact": "medium",
+          "trigger": "It is not on the agenda by April 15",
+          "owner": "Web manager",
+          "next": "",
+          "keep": "\"Budget\" is what the council calls this vote"
+        },
+        {
+          "id": "sample-12-2",
+          "cause": "Old links are in printed letters",
+          "event": "People land on an empty page",
+          "effect": "They call the town hall",
+          "chance": "medium",
+          "impact": "low",
+          "trigger": "More calls than in the week before",
+          "owner": "Web manager",
+          "next": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-17T09:00:00.000Z"
+    },
+    {
+      "id": "sample-13",
+      "title": "Company picnic",
+      "risks": [],
+      "updatedAt": "2027-03-16T09:00:00.000Z"
+    }
+  ],
+  "selectedId": null
+}

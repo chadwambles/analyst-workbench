@@ -414,6 +414,24 @@ export const pageMeta = [
       'Try the go or no-go checklist with 13 sample checklists already in it. Change anything you like. Nothing is uploaded.',
   },
   {
+    path: '/tools/risk-log',
+    title: titled('Risk log'),
+    description:
+      'Write risks people can act on, with a cause, an event and an effect. Finds vague worries, issues in disguise and high risks with no next step.',
+  },
+  {
+    path: '/tools/risk-log/guide',
+    title: titled('Budget is not a risk'),
+    description:
+      'A four-minute read on why "budget" in a risk log helps nobody, and how to write a risk in three parts that someone can act on.',
+  },
+  {
+    path: '/tools/risk-log/sample',
+    title: titled('Risk log with sample logs'),
+    description:
+      'Try the risk log with 13 sample logs already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
     path: '/guides',
     title: titled('Guides'),
     description:

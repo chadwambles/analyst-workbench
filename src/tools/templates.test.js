@@ -379,6 +379,22 @@ test.each([
     ],
     'Must-have,Nice-to-have',
   ],
+  [
+    'risk-log',
+    [
+      'log',
+      'because',
+      'this could happen',
+      'and then',
+      'chance',
+      'impact',
+      'sign to watch for',
+      'owner',
+      'next step',
+      'keep it because',
+    ],
+    'Low,Medium,High',
+  ],
 ])('%s has a template import can read', (tool, columns, kinds) => {
   const files = readTemplate(tool);
   const words = [

@@ -148,6 +148,13 @@ export const tools = [
       'List what has to be true before you launch, with evidence, and see what is still open',
     available: true,
   },
+  {
+    id: 'risk-log',
+    name: 'Risk log',
+    description:
+      'Write risks people can act on, each with a cause, an effect and an owner',
+    available: true,
+  },
 ];
 
 export function toolPath(tool) {
