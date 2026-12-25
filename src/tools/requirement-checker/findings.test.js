@@ -547,3 +547,18 @@ test.each(['12 people must agree', 'Level 1. The shop must close at 6'])(
   '%s has an actor',
   (text) => expect(found(text)).toEqual(NOTHING),
 );
+
+test('only the number in the same sentence counts, before and after', () => {
+  expect(found('Room 2. The page must load in the maximum time.')).toEqual([
+    ['noNumber', 'maximum'],
+  ]);
+  expect(found('The page must load in the maximum time. Room 2.')).toEqual([
+    ['noNumber', 'maximum'],
+  ]);
+  expect(found('Room 2 has a maximum that the shop must show')).toEqual(
+    NOTHING,
+  );
+  expect(found('The shop must keep the Maximum')).toEqual([
+    ['noNumber', 'Maximum'],
+  ]);
+});
