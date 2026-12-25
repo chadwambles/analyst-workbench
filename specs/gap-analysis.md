@@ -142,7 +142,7 @@ With "Leave it" or "There is no gap", "What closes it" and "Who owns it" are not
 
 ### R8. Now and should say the same
 
-The two say the same when their words that matter are the same. To compare them, the tool takes off letter case, punctuation, accents and double spaces, and leaves out these words: a, an, the, is, are, be, will, should, must, now, today, still, then. The order counts. When nothing is left after that, the whole text is compared.
+The two say the same when their words that matter are the same. To compare them, the tool takes off letter case, punctuation, accents and double spaces, but keeps the minus and the point of a number and the signs <, >, =, + and #, and leaves out these words: a, an, the, is, are, be, will, should, must, now, today, still, then. The order counts. When nothing is left after that, the whole text is compared.
 
 "There is no gap" closes it. So does a reason.
 
@@ -150,9 +150,9 @@ The two say the same when their words that matter are the same. To compare them,
 
 "The gap" is only a solution when one of these is true, in any letter case and as whole words:
 
-1. It starts with one of these, also after "we", "they", "to", "please" or "need to": buy, build, install, implement, introduce, develop, create, add, hire, replace, automate, set up, roll out, switch to, move to, upgrade, migrate.
+1. It starts with one of these, also after a quote or a dash, or after "we", "they", "to", "please" or "need to": buy, build, install, implement, introduce, develop, create, add, hire, replace, automate, set up, roll out, switch to, move to, upgrade, migrate.
 2. It has "need to buy", "needs to buy", "need to build", "needs to build", "should buy" or "should build".
-3. It asks for a product: no, without, without a, without an, there is no, have no, has no, don't have a, don't have an, doesn't have a, doesn't have an, lack a, lacks a, lack of a, lack of an, missing, need, need a, need an, need new, need more, needs, needs a, needs an, needs new, needs more, should have a or should have an, and then, right after it or with one or two words between, one of: app, application, system, tool, software, platform, dashboard, database, portal, chatbot, AI, CRM, ERP, module, integration, API, also with an "s". Not when one, from, in, on, at or for comes right after the first words, as in "missing from the system".
+3. It asks for a product: no, without, without a, without an, there is no, have no, has no, don't have a, don't have an, doesn't have a, doesn't have an, do not have a, do not have an, does not have a, does not have an, there isn't a, there isn't an, there is not a, there is not an, lack a, lacks a, lack of a, lack of an, missing, need, need a, need an, need new, need more, needs, needs a, needs an, needs new, needs more, should have a or should have an, and then, right after it or with one or two words between, one of: app, application, system, tool, software, platform, dashboard, database, portal, chatbot, AI, CRM, ERP, module, integration, API, also with an "s". Not when "one" comes right after the first words, and not when from, in, into, on, at, for, to, of, with, by or between is in the middle, as in "missing from the system".
 
 The callout names the words of 1 or 2, or the whole of 3, such as "no booking app". "Two people book the same room" is a problem. The tool never writes a gap for you. A reason closes it. With "There is no gap", nothing is flagged.
 

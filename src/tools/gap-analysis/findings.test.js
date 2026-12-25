@@ -182,6 +182,10 @@ describe('R9: a gap that is only a solution', () => {
     'Customers need a second visit to finish',
     'Guards need more than ten minutes to find a name',
     'Six orders a day are missing from the system',
+    'Orders are missing in the system',
+    'No record in CRM',
+    'Staff have no access to system',
+    'Visitors need a day to get a badge',
     'They needed a list last year',
     'The desk should have the list',
     'Visitors have no badge',
@@ -244,6 +248,20 @@ test.each([
   ['Build-up of boxes in the hall', ''],
   ['Train times are unknown', ''],
   ['Buy: a new phone', 'Buy'],
+  ['"Buy a booking app"', 'Buy'],
+  ['- Buy a tool', 'Buy'],
+  ['We do not have a booking app', 'do not have a booking app'],
+  ["There isn't a booking app", "There isn't a booking app"],
 ])('R9: "%s" gives "%s"', (gap, words) => {
   expect(solutionWords(gap)).toBe(words);
+});
+
+test.each([
+  ['Answers take > 5 days', 'Answers take < 5 days', false],
+  ['Growth is 5%', 'Growth is -5%', false],
+  ['It takes 1.5 days', 'It takes 1 5 days', false],
+  ['It takes 1.5 days.', 'It takes 1.5 days', true],
+  ['Sign-in is quick', 'Sign in is quick', true],
+])('R8: "%s" and "%s"', (now, wanted, isSame) => {
+  expect(sameText(now, wanted)).toBe(isSame);
 });

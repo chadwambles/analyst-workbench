@@ -299,3 +299,8 @@ The rules for "what comes first" are in src/lib/sheet/gaps.js, and the word list
 ## Use case writer
 
 - logic.js, spaces around a text in the callout, and the names of the counts: only React uses them.
+
+## Gap analysis
+
+- findings.js, a text with only small words: comparing the words or the whole text gives the same answer.
+- logic.js, the names of the counts, and summary.js, spaces around a name: only React uses the first, and the shared text tool trims the second.
