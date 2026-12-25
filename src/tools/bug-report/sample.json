@@ -1,0 +1,355 @@
+{
+  "reports": [
+    {
+      "id": "sample-1",
+      "title": "Order disappears after paying",
+      "happened": "The page shows \"Error 500\", and the order is not in my list",
+      "expected": "The order shows at the top of my list",
+      "place": "Checkout, step 2",
+      "version": "Version 4.2, iPhone 13, Safari",
+      "often": "always",
+      "extra": "It worked last week",
+      "reason": "",
+      "steps": [
+        {
+          "id": "sample-1-1",
+          "text": "Put one mug in the cart",
+          "keep": ""
+        },
+        {
+          "id": "sample-1-2",
+          "text": "Choose \"Pay later\"",
+          "keep": ""
+        },
+        {
+          "id": "sample-1-3",
+          "text": "Press \"Place order\"",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-2",
+      "title": "Library card shows the wrong year",
+      "happened": "The card says \"Valid until 2022\"",
+      "expected": "The card says \"Valid until 2028\"",
+      "place": "My account, Library card",
+      "version": "Website, Firefox on Windows",
+      "often": "always",
+      "extra": "",
+      "reason": "",
+      "steps": [
+        {
+          "id": "sample-2-1",
+          "text": "Sign in with any test account",
+          "keep": ""
+        },
+        {
+          "id": "sample-2-2",
+          "text": "Open \"My account\"",
+          "keep": ""
+        },
+        {
+          "id": "sample-2-3",
+          "text": "Choose \"Library card\"",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-27T09:00:00.000Z"
+    },
+    {
+      "id": "sample-3",
+      "title": "Bus times jump back an hour",
+      "happened": "The 8:15 bus shows as 7:15 for a few seconds, and then as 8:15 again",
+      "expected": "The time stays at 8:15",
+      "place": "Stop page, any stop",
+      "version": "App version 12, Android 15",
+      "often": "sometimes",
+      "extra": "I saw it on the first Sunday after the clocks changed",
+      "reason": "",
+      "steps": [
+        {
+          "id": "sample-3-1",
+          "text": "Open the app before 8 a.m.",
+          "keep": ""
+        },
+        {
+          "id": "sample-3-2",
+          "text": "Choose any stop a few times",
+          "keep": "It only shows after the third or fourth time"
+        },
+        {
+          "id": "sample-3-3",
+          "text": "Look at the first bus in the list",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-26T09:00:00.000Z"
+    },
+    {
+      "id": "sample-4",
+      "title": "Sign-in page loops",
+      "happened": "The sign-in page comes back after I choose \"Continue\". It does so for pat.miller@mailbox.com",
+      "expected": "I see my account",
+      "place": "Sign-in page",
+      "version": "Website, Chrome",
+      "often": "always",
+      "extra": "",
+      "reason": "",
+      "steps": [
+        {
+          "id": "sample-4-1",
+          "text": "Open the site",
+          "keep": ""
+        },
+        {
+          "id": "sample-4-2",
+          "text": "Fill in an email address and a password",
+          "keep": ""
+        },
+        {
+          "id": "sample-4-3",
+          "text": "Choose \"Continue\"",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-25T09:00:00.000Z"
+    },
+    {
+      "id": "sample-5",
+      "title": "Report button",
+      "happened": "The button doesn't work at all",
+      "expected": "A PDF opens",
+      "place": "Reports, March",
+      "version": "Version 3.1, Edge on Windows",
+      "often": "always",
+      "extra": "",
+      "reason": "",
+      "steps": [
+        {
+          "id": "sample-5-1",
+          "text": "Open \"Reports\"",
+          "keep": ""
+        },
+        {
+          "id": "sample-5-2",
+          "text": "Choose March",
+          "keep": ""
+        },
+        {
+          "id": "sample-5-3",
+          "text": "Press \"Download\"",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-24T09:00:00.000Z"
+    },
+    {
+      "id": "sample-6",
+      "title": "Two things on the map",
+      "happened": "The map shows the wrong town. The search field is also empty after I press Enter",
+      "expected": "The map shows the town I typed",
+      "place": "Find a store",
+      "version": "Website, iPad",
+      "often": "always",
+      "extra": "",
+      "reason": "",
+      "steps": [
+        {
+          "id": "sample-6-1",
+          "text": "Open \"Find a store\"",
+          "keep": ""
+        },
+        {
+          "id": "sample-6-2",
+          "text": "Type Dayton and press Enter",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-23T09:00:00.000Z"
+    },
+    {
+      "id": "sample-7",
+      "title": "Price on the ticket",
+      "happened": "The ticket says $14",
+      "expected": "",
+      "place": "Ticket, second line",
+      "version": "Ticket machine 3",
+      "often": "always",
+      "extra": "",
+      "reason": "",
+      "steps": [
+        {
+          "id": "sample-7-1",
+          "text": "Choose one child ticket",
+          "keep": ""
+        },
+        {
+          "id": "sample-7-2",
+          "text": "Pay with a card",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-22T09:00:00.000Z"
+    },
+    {
+      "id": "sample-8",
+      "title": "Photos turn sideways",
+      "happened": "The photo shows on its side",
+      "expected": "The photo shows upright, as on my phone",
+      "place": "My profile",
+      "version": "App version 8.0, Pixel 9",
+      "often": "always",
+      "extra": "",
+      "reason": "",
+      "steps": [
+        {
+          "id": "sample-8-1",
+          "text": "Take a photo and upload it as usual",
+          "keep": ""
+        },
+        {
+          "id": "sample-8-2",
+          "text": "Open \"My profile\"",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-21T09:00:00.000Z"
+    },
+    {
+      "id": "sample-9",
+      "title": "Empty invoice",
+      "happened": "The PDF has a logo and no lines",
+      "expected": "The PDF lists the three things I bought",
+      "place": "",
+      "version": "Website, Safari on Mac",
+      "often": "once",
+      "extra": "",
+      "reason": "",
+      "steps": [
+        {
+          "id": "sample-9-1",
+          "text": "Open the order of May 3",
+          "keep": ""
+        },
+        {
+          "id": "sample-9-2",
+          "text": "Choose \"Invoice\"",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-20T09:00:00.000Z"
+    },
+    {
+      "id": "sample-10",
+      "title": "Calendar starts on Sunday",
+      "happened": "The week starts on Sunday",
+      "expected": "The week starts on Monday, as I set it",
+      "place": "Calendar, month view",
+      "version": "",
+      "often": "always",
+      "extra": "",
+      "reason": "",
+      "steps": [
+        {
+          "id": "sample-10-1",
+          "text": "Open \"Settings\" and set the first day to Monday",
+          "keep": ""
+        },
+        {
+          "id": "sample-10-2",
+          "text": "Open the calendar",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-19T09:00:00.000Z"
+    },
+    {
+      "id": "sample-11",
+      "title": "Slow search",
+      "happened": "It takes 40 seconds before the first result shows",
+      "expected": "Results show in a second or two",
+      "place": "Search, all products",
+      "version": "Website, Chrome on a laptop",
+      "often": "",
+      "extra": "",
+      "reason": "",
+      "steps": [
+        {
+          "id": "sample-11-1",
+          "text": "Type \"lamp\" in the search field",
+          "keep": ""
+        },
+        {
+          "id": "sample-11-2",
+          "text": "Press Enter",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-18T09:00:00.000Z"
+    },
+    {
+      "id": "sample-12",
+      "title": "Volume button",
+      "happened": "",
+      "expected": "The sound gets louder",
+      "place": "Player",
+      "version": "App version 2, tablet",
+      "often": "always",
+      "extra": "",
+      "reason": "",
+      "steps": [
+        {
+          "id": "sample-12-1",
+          "text": "Play any song",
+          "keep": ""
+        },
+        {
+          "id": "sample-12-2",
+          "text": "Press volume up",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-17T09:00:00.000Z"
+    },
+    {
+      "id": "sample-13",
+      "title": "Gate stays closed",
+      "happened": "The gate stays closed and the light stays red",
+      "expected": "The gate opens",
+      "place": "Parking garage, exit 2",
+      "version": "Gate software 5",
+      "often": "sometimes",
+      "extra": "",
+      "reason": "",
+      "steps": [
+        {
+          "id": "sample-13-1",
+          "text": "Pay at the machine",
+          "keep": ""
+        },
+        {
+          "id": "sample-13-2",
+          "text": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-16T09:00:00.000Z"
+    },
+    {
+      "id": "sample-14",
+      "title": "Something with the printer",
+      "happened": "",
+      "expected": "",
+      "place": "",
+      "version": "",
+      "often": "",
+      "extra": "",
+      "reason": "",
+      "steps": [],
+      "updatedAt": "2027-03-15T09:00:00.000Z"
+    }
+  ],
+  "selectedId": null
+}

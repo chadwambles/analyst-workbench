@@ -225,6 +225,13 @@ export const tools = [
       'List the charts a dashboard needs, and what people will do with each',
     available: true,
   },
+  {
+    id: 'bug-report',
+    name: 'Bug report writer',
+    description:
+      'Write what you did, expected and saw, so others can see the same bug',
+    available: true,
+  },
 ];
 
 export function toolPath(tool) {
@@ -245,6 +252,7 @@ export const groups = [
       'story-map',
       'test-case-generator',
       'traceability-matrix',
+      'bug-report',
     ],
   },
   {

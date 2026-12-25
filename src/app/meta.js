@@ -616,6 +616,24 @@ export const pageMeta = [
       'Try the dashboard planner with 13 sample dashboards already in it. Change anything you like. Nothing is uploaded.',
   },
   {
+    path: '/tools/bug-report',
+    title: titled('Bug report writer'),
+    description:
+      'Write a bug report others can follow, with steps, what you expected and what happened. Finds vague steps, two bugs in one and private details.',
+  },
+  {
+    path: '/tools/bug-report/guide',
+    title: titled('"It doesn\'t work" is where it starts'),
+    description:
+      'A four-minute read on writing a bug report that someone can act on, without a single "it doesn\'t work".',
+  },
+  {
+    path: '/tools/bug-report/sample',
+    title: titled('Bug report writer with sample reports'),
+    description:
+      'Try the bug report writer with 14 sample reports already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
     path: '/guides',
     title: titled('Guides'),
     description:

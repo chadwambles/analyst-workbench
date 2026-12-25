@@ -27,6 +27,7 @@ test('the groups and their tools are in the order of the plan', () => {
         'story-map',
         'test-case-generator',
         'traceability-matrix',
+        'bug-report',
       ],
     ],
     [

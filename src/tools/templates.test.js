@@ -540,6 +540,21 @@ test.each([
     ],
     'Every day,Every week,Every month,Every quarter,Less often',
   ],
+  [
+    'bug-report',
+    [
+      'report',
+      'what happened',
+      'what you expected',
+      'where',
+      'version and device',
+      'how often',
+      'anything else',
+      'step',
+      'keep it because',
+    ],
+    'Every time,Sometimes,Only once',
+  ],
 ])('%s has a template import can read', (tool, columns, kinds) => {
   const files = readTemplate(tool);
   const words = [

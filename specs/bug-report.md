@@ -157,7 +157,7 @@ A text has a private detail in it when it has one of these. It is looked for in 
 "What happened" says only that it failed when all of these are true, in any letter case:
 
 - It has ten words or fewer.
-- It has one of these: doesn't work, does not work, didn't work, did not work, not working, isn't working, is not working, stopped working, won't work, will not work, is broken, broken, it broke, it fails, it failed, fails, failed, it crashed, crashes, crashed, is wrong, goes wrong, went wrong, an error, error, errors, an issue, a problem, is buggy, a bug, bug, nothing works, nothing happens, nothing happened.
+- It has one of these: doesn't work, does not work, didn't work, did not work, not working, isn't working, is not working, stopped working, won't work, will not work, is broken, broken, it broke, it fails, it failed, fails, failed, it crashed, crashes, crashed, is wrong, goes wrong, went wrong, an error, error, errors, an issue, a problem, is buggy, a bug, bug, nothing works.
 - It has no digit, and no text in quotes.
 
 So "The button doesn't work" and "I get an error" are flagged. "It shows "Error 500"" is not, and neither is a longer text. The callout names the first one in the text.
