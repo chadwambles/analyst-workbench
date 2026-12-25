@@ -272,7 +272,11 @@ Preview, already filled: https://analyst-workbench-git-milestone-19-chadwambles.
 
 ## Milestone 20: CSV inspector
 
-Branch `milestone-20`. Its test numbers are in this file on the branches after it.
+Branch `milestone-20`. `npm run milestone` passed on commit 7b56ffe, with [this run at GitHub](https://github.com/chadwambles/analyst-workbench/actions/runs/51721563957).
+
+| Logic tests | Browser tests | Pictures | Criteria without a test |
+|---|---|---|---|
+| 4,381 passed, 0 failed, 2 skipped | 12,982 passed, 0 failed, 653 skipped | 66 passed, 0 failed, 0 skipped | none |
 
 Preview, already filled: https://analyst-workbench-git-milestone-20-chadwambles.vercel.app/tools/csv-inspector/sample
 
