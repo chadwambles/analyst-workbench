@@ -605,7 +605,7 @@ export default function SheetTool({
                 id: own.id,
                 title: own.title,
                 status,
-                ready: status === sheet.ready,
+                ready: sheets.isReady(sheet, status),
               };
             })}
             selectedId={item.id}

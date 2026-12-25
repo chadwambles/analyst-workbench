@@ -10,6 +10,7 @@
 //   tables: { [name]: { item, items, limit, parts: { [part]: shape } } }
 //   main: the table that an empty item says it has nothing in. Or the first
 //   status(item): in words. ready: the words for nothing missing
+//   alsoReady: [words], more of those
 //   partsToPaste(item, table, width): the parts for "Add several at once", in
 //     order, when that is not simply all of them. width: how many columns were pasted
 // }
@@ -34,6 +35,10 @@ export const isSameText = (a, b) => plain(a) === plain(b);
 // As people compare names: an "é" can be one character or two.
 export const plain = (text) =>
   text.trim().normalize('NFC').toLowerCase().replace(/\s+/g, ' ');
+
+// Whether a status says that nothing is missing.
+export const isReady = ({ ready, alsoReady = [] }, status) =>
+  status === ready || alsoReady.includes(status);
 
 export const emptyOf = (sheet) => ({ [sheet.key]: [], selectedId: null });
 

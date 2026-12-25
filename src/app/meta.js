@@ -396,6 +396,24 @@ export const pageMeta = [
       'Try the data dictionary with 13 sample dictionaries already in it. Change anything you like. Nothing is uploaded.',
   },
   {
+    path: '/tools/go-no-go',
+    title: titled('Go or no-go checklist'),
+    description:
+      "List what a launch needs, who makes sure of it and how you know it's done. See what is still open, and record who decided. Free, private, no account.",
+  },
+  {
+    path: '/tools/go-no-go/guide',
+    title: titled('Done, according to whom?'),
+    description:
+      'A four-minute read on why "done" is not enough on launch day, and how to write a checklist people can decide on.',
+  },
+  {
+    path: '/tools/go-no-go/sample',
+    title: titled('Go or no-go checklist with sample checklists'),
+    description:
+      'Try the go or no-go checklist with 13 sample checklists already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
     path: '/guides',
     title: titled('Guides'),
     description:

@@ -141,6 +141,13 @@ export const tools = [
       'Write down what your words and fields mean, so two people mean the same thing',
     available: true,
   },
+  {
+    id: 'go-no-go',
+    name: 'Go or no-go checklist',
+    description:
+      'List what has to be true before you launch, with evidence, and see what is still open',
+    available: true,
+  },
 ];
 
 export function toolPath(tool) {

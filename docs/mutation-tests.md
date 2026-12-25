@@ -210,3 +210,9 @@ Below is what no test notices, by tool, and why that is right. It names function
 - findings.js, the results that are kept while the terms are the same: without that it is only slower. The browser test for typing with 500 terms covers it.
 - findings.js, a meaning with nothing but articles: no pair in the tests has one.
 - logic.js, spaces around a term in the callout, and the names of the counts, which only React uses.
+
+## Go or no-go checklist
+
+- logic.js and result.js, spaces around a text: the tests type none. The browser shows them as one space.
+- result.js, a reason for a decision that was not made: nothing asks for one, and the line would only show too early.
+- logic.js, the names of the counts: only React uses them.

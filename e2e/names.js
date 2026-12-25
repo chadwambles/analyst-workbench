@@ -128,6 +128,12 @@ const ALL = [
     'data dictionary template',
     'data-dictionary-template.xlsx',
   ],
+  [
+    'Go or no-go checklist',
+    'Done, according to whom?',
+    'go or no-go checklist template',
+    'go-no-go-template.xlsx',
+  ],
 ];
 
 export const NAMES = ALL.map(([name]) => name);

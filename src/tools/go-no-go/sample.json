@@ -1,0 +1,463 @@
+{
+  "checklists": [
+    {
+      "id": "sample-1",
+      "title": "New online store",
+      "back": "Turn the old store back on. It takes 10 minutes",
+      "trigger": "More than 5 failed payments in 10 minutes",
+      "decision": "",
+      "by": "",
+      "day": "",
+      "why": "",
+      "conditions": [
+        {
+          "id": "sample-1-1",
+          "text": "A test order arrives at the warehouse",
+          "kind": "must",
+          "state": "done",
+          "owner": "Warehouse lead",
+          "evidence": "Three test orders on April 28",
+          "waivedBy": "",
+          "reason": ""
+        },
+        {
+          "id": "sample-1-2",
+          "text": "Customers can pay by card",
+          "kind": "must",
+          "state": "done",
+          "owner": "Finance lead",
+          "evidence": "Paid and refunded $1 with three cards on April 29",
+          "waivedBy": "",
+          "reason": ""
+        },
+        {
+          "id": "sample-1-3",
+          "text": "Backups are tested",
+          "kind": "must",
+          "state": "waived",
+          "owner": "Operations lead",
+          "evidence": "",
+          "waivedBy": "Head of sales",
+          "reason": "The old system keeps its own backups until June"
+        },
+        {
+          "id": "sample-1-4",
+          "text": "The help desk knows how returns work",
+          "kind": "must",
+          "state": "done",
+          "owner": "Help desk lead",
+          "evidence": "Everyone did a practice return on April 30",
+          "waivedBy": "",
+          "reason": ""
+        },
+        {
+          "id": "sample-1-5",
+          "text": "The store works in Spanish",
+          "kind": "nice",
+          "state": "open",
+          "owner": "Content lead",
+          "evidence": "",
+          "waivedBy": "",
+          "reason": ""
+        }
+      ],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-2",
+      "title": "Library app",
+      "back": "People use the desk again. The old cards still work",
+      "trigger": "",
+      "decision": "go",
+      "by": "Library director",
+      "day": "May 3, 2027",
+      "why": "The summer reading program starts in June",
+      "conditions": [
+        {
+          "id": "sample-2-1",
+          "text": "A member can renew a book",
+          "kind": "must",
+          "state": "done",
+          "owner": "App tester",
+          "evidence": "Twelve members tried it on April 20",
+          "waivedBy": "",
+          "reason": ""
+        },
+        {
+          "id": "sample-2-2",
+          "text": "The app shows the right due dates",
+          "kind": "must",
+          "state": "done",
+          "owner": "App tester",
+          "evidence": "Compared 50 due dates with the desk's records",
+          "waivedBy": "",
+          "reason": ""
+        }
+      ],
+      "updatedAt": "2027-03-27T09:00:00.000Z"
+    },
+    {
+      "id": "sample-3",
+      "title": "Phone line for the clinic",
+      "back": "Send calls to the old number",
+      "trigger": "",
+      "decision": "no",
+      "by": "Clinic manager",
+      "day": "May 10, 2027",
+      "why": "We would rather be a month late than miss a call",
+      "conditions": [
+        {
+          "id": "sample-3-1",
+          "text": "Calls reach the right desk",
+          "kind": "must",
+          "state": "done",
+          "owner": "Front desk lead",
+          "evidence": "20 test calls on May 8",
+          "waivedBy": "",
+          "reason": ""
+        },
+        {
+          "id": "sample-3-2",
+          "text": "Someone answers at night",
+          "kind": "must",
+          "state": "open",
+          "owner": "Night shift lead",
+          "evidence": "",
+          "waivedBy": "",
+          "reason": ""
+        }
+      ],
+      "updatedAt": "2027-03-26T09:00:00.000Z"
+    },
+    {
+      "id": "sample-4",
+      "title": "Payroll move",
+      "back": "Run May payroll on the old system. Both stay on until June 30",
+      "trigger": "",
+      "decision": "",
+      "by": "",
+      "day": "",
+      "why": "",
+      "conditions": [
+        {
+          "id": "sample-4-1",
+          "text": "April payroll comes out the same on both systems",
+          "kind": "must",
+          "state": "done",
+          "owner": "Payroll lead",
+          "evidence": "Compared all 212 pay stubs",
+          "waivedBy": "",
+          "reason": ""
+        },
+        {
+          "id": "sample-4-2",
+          "text": "The bank accepts the new file",
+          "kind": "must",
+          "state": "open",
+          "owner": "Payroll lead",
+          "evidence": "",
+          "waivedBy": "",
+          "reason": ""
+        },
+        {
+          "id": "sample-4-3",
+          "text": "The help page is ready",
+          "kind": "nice",
+          "state": "open",
+          "owner": "HR lead",
+          "evidence": "",
+          "waivedBy": "",
+          "reason": ""
+        }
+      ],
+      "updatedAt": "2027-03-25T09:00:00.000Z"
+    },
+    {
+      "id": "sample-5",
+      "title": "Museum audio tour",
+      "back": "",
+      "trigger": "",
+      "decision": "",
+      "by": "",
+      "day": "",
+      "why": "",
+      "conditions": [
+        {
+          "id": "sample-5-1",
+          "text": "The tour works without Wi-Fi",
+          "kind": "must",
+          "state": "done",
+          "owner": "Tour manager",
+          "evidence": "Walked the whole building on March 12",
+          "waivedBy": "",
+          "reason": ""
+        },
+        {
+          "id": "sample-5-2",
+          "text": "The headphones are cleaned after each use",
+          "kind": "must",
+          "state": "done",
+          "owner": "Front desk lead",
+          "evidence": "Two weeks of cleaning logs",
+          "waivedBy": "",
+          "reason": ""
+        }
+      ],
+      "updatedAt": "2027-03-24T09:00:00.000Z"
+    },
+    {
+      "id": "sample-6",
+      "title": "Gym check-in by phone",
+      "back": "Use the card readers again",
+      "trigger": "",
+      "decision": "",
+      "by": "",
+      "day": "",
+      "why": "",
+      "conditions": [
+        {
+          "id": "sample-6-1",
+          "text": "A phone opens the gate",
+          "kind": "must",
+          "state": "done",
+          "owner": "Site manager",
+          "evidence": "",
+          "waivedBy": "",
+          "reason": ""
+        },
+        {
+          "id": "sample-6-2",
+          "text": "Members know how it works",
+          "kind": "must",
+          "state": "done",
+          "owner": "Front desk lead",
+          "evidence": "Email sent on May 2, and posters at the door",
+          "waivedBy": "",
+          "reason": ""
+        }
+      ],
+      "updatedAt": "2027-03-23T09:00:00.000Z"
+    },
+    {
+      "id": "sample-7",
+      "title": "New oven at the bakery",
+      "back": "Bake in the old oven. It stays until August",
+      "trigger": "",
+      "decision": "",
+      "by": "",
+      "day": "",
+      "why": "",
+      "conditions": [
+        {
+          "id": "sample-7-1",
+          "text": "Bread comes out the same",
+          "kind": "must",
+          "state": "done",
+          "owner": "Head baker",
+          "evidence": "Baked 40 loaves in each on May 4",
+          "waivedBy": "",
+          "reason": ""
+        },
+        {
+          "id": "sample-7-2",
+          "text": "The night shift is trained",
+          "kind": "must",
+          "state": "waived",
+          "owner": "Shift lead",
+          "evidence": "",
+          "waivedBy": "Shop owner",
+          "reason": ""
+        },
+        {
+          "id": "sample-7-3",
+          "text": "The fire inspector signed off",
+          "kind": "must",
+          "state": "done",
+          "owner": "Shop owner",
+          "evidence": "Signed form dated April 30",
+          "waivedBy": "",
+          "reason": ""
+        }
+      ],
+      "updatedAt": "2027-03-22T09:00:00.000Z"
+    },
+    {
+      "id": "sample-8",
+      "title": "Parking permits online",
+      "back": "Paper forms at the desk",
+      "trigger": "",
+      "decision": "",
+      "by": "",
+      "day": "",
+      "why": "",
+      "conditions": [
+        {
+          "id": "sample-8-1",
+          "text": "A permit arrives within 5 days",
+          "kind": "must",
+          "state": "done",
+          "owner": "Permit office lead",
+          "evidence": "Ten test permits in April",
+          "waivedBy": "",
+          "reason": ""
+        },
+        {
+          "id": "sample-8-2",
+          "text": "People can pay online",
+          "kind": "must",
+          "state": "open",
+          "owner": "",
+          "evidence": "",
+          "waivedBy": "",
+          "reason": ""
+        }
+      ],
+      "updatedAt": "2027-03-21T09:00:00.000Z"
+    },
+    {
+      "id": "sample-9",
+      "title": "School lunch menu",
+      "back": "Send the paper menu home",
+      "trigger": "",
+      "decision": "",
+      "by": "",
+      "day": "",
+      "why": "",
+      "conditions": [
+        {
+          "id": "sample-9-1",
+          "text": "Parents can read it on a phone",
+          "kind": "nice",
+          "state": "done",
+          "owner": "Kitchen manager",
+          "evidence": "Tried on six phones",
+          "waivedBy": "",
+          "reason": ""
+        },
+        {
+          "id": "sample-9-2",
+          "text": "The menu has pictures",
+          "kind": "nice",
+          "state": "open",
+          "owner": "Kitchen manager",
+          "evidence": "",
+          "waivedBy": "",
+          "reason": ""
+        }
+      ],
+      "updatedAt": "2027-03-20T09:00:00.000Z"
+    },
+    {
+      "id": "sample-10",
+      "title": "Bike rental app",
+      "back": "Rent at the counter",
+      "trigger": "",
+      "decision": "",
+      "by": "",
+      "day": "",
+      "why": "",
+      "conditions": [
+        {
+          "id": "sample-10-1",
+          "text": "A bike unlocks within 10 seconds",
+          "kind": "must",
+          "state": "done",
+          "owner": "App lead",
+          "evidence": "200 test rides",
+          "waivedBy": "",
+          "reason": ""
+        },
+        {
+          "id": "sample-10-2",
+          "text": "",
+          "kind": "must",
+          "state": "open",
+          "owner": "Shop manager",
+          "evidence": "",
+          "waivedBy": "",
+          "reason": ""
+        }
+      ],
+      "updatedAt": "2027-03-19T09:00:00.000Z"
+    },
+    {
+      "id": "sample-11",
+      "title": "Help center",
+      "back": "Turn the old pages back on",
+      "trigger": "",
+      "decision": "go",
+      "by": "",
+      "day": "May 17, 2027",
+      "why": "",
+      "conditions": [
+        {
+          "id": "sample-11-1",
+          "text": "Search finds the top 20 questions",
+          "kind": "must",
+          "state": "done",
+          "owner": "Help desk lead",
+          "evidence": "Tested on May 12",
+          "waivedBy": "",
+          "reason": ""
+        }
+      ],
+      "updatedAt": "2027-03-18T09:00:00.000Z"
+    },
+    {
+      "id": "sample-12",
+      "title": "Warehouse scanners",
+      "back": "Count by hand. It takes one more person",
+      "trigger": "",
+      "decision": "",
+      "by": "",
+      "day": "",
+      "why": "",
+      "conditions": [
+        {
+          "id": "sample-12-1",
+          "text": "The scanners last a full shift",
+          "kind": "must",
+          "state": "done",
+          "owner": "Warehouse lead",
+          "evidence": "Used for 8 hours on May 6",
+          "waivedBy": "",
+          "reason": ""
+        },
+        {
+          "id": "sample-12-2",
+          "text": "A wrong scan can be undone",
+          "kind": "must",
+          "state": "done",
+          "owner": "Warehouse lead",
+          "evidence": "Tried it on May 6",
+          "waivedBy": "",
+          "reason": ""
+        },
+        {
+          "id": "sample-12-3",
+          "text": "Every shelf has a new label",
+          "kind": "must",
+          "state": "waived",
+          "owner": "Shift lead",
+          "evidence": "",
+          "waivedBy": "Operations manager",
+          "reason": "Aisle 9 is empty until July"
+        }
+      ],
+      "updatedAt": "2027-03-17T09:00:00.000Z"
+    },
+    {
+      "id": "sample-13",
+      "title": "Company picnic",
+      "back": "",
+      "trigger": "",
+      "decision": "",
+      "by": "",
+      "day": "",
+      "why": "",
+      "conditions": [],
+      "updatedAt": "2027-03-16T09:00:00.000Z"
+    }
+  ],
+  "selectedId": null
+}

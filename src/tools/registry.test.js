@@ -38,5 +38,6 @@ test('every tool is listed, in its place, and available', () => {
     '/tools/business-case',
     '/tools/interview-planner',
     '/tools/data-dictionary',
+    '/tools/go-no-go',
   ]);
 });

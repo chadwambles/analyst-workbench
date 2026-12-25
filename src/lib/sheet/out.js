@@ -7,7 +7,7 @@
 // }
 // Import knows these names and skips them.
 import { toMarkdownText } from '../export.js';
-import { isFilled } from './work.js';
+import { isFilled, isReady } from './work.js';
 
 export const ROW = 'row';
 export const MISSING = 'missing';
@@ -90,7 +90,7 @@ export const csvRows = (sheet, data) =>
       ...Object.fromEntries(
         workedFields(sheet).map(([name, work]) => [name, work(item)]),
       ),
-      [MISSING]: status === sheet.ready ? '' : status,
+      [MISSING]: isReady(sheet, status) ? '' : status,
       [numberName(sheet)]: index + 1,
     };
     const rows = tables(sheet).flatMap(([table, { item: one, parts }]) =>

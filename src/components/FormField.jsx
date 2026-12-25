@@ -56,11 +56,21 @@ export function TextField({ label, hint, problem, onSettle, ...field }) {
   );
 }
 
-// A label above a dropdown. choices: { [value]: words }. It says "Choose" until
-// something is chosen, and can't be emptied again. That line stays, out of sight.
+// A label above a dropdown. choices: { [value]: words }. empty: what it says until
+// something is chosen. It can go back to that only with canEmpty. Without it, that
+// line stays, out of sight.
 // Safari goes by the place of an option, so if the others moved up, it would take
 // the next choice for the last one and not tell the page.
-export function ChoiceField({ label, choices, value, fieldId, onChange }) {
+export function ChoiceField({
+  label,
+  choices,
+  value,
+  fieldId,
+  empty = 'Choose',
+  canEmpty = false,
+  onChange,
+}) {
+  const isGone = Boolean(value) && !canEmpty;
   const id = useId();
   return (
     <div className={styles.field}>
@@ -75,8 +85,8 @@ export function ChoiceField({ label, choices, value, fieldId, onChange }) {
           value={value}
           onChange={(event) => onChange(event.target.value)}
         >
-          <option value="" disabled={Boolean(value)} hidden={Boolean(value)}>
-            Choose
+          <option value="" disabled={isGone} hidden={isGone}>
+            {empty}
           </option>
           {Object.entries(choices).map(([choice, words]) => (
             <option key={choice} value={choice}>

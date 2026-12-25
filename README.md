@@ -35,6 +35,7 @@ Each link opens the tool with sample data in it.
 | [Business case](https://www.analystworkbench.app/tools/business-case/sample) | Puts low, likely and high numbers on a plan, and shows when it pays back |
 | [Interview planner](https://www.analystworkbench.app/tools/interview-planner/sample) | Turns what you need to learn into interview questions, and finds the ones that spoil the answer |
 | [Data dictionary](https://www.analystworkbench.app/tools/data-dictionary/sample) | Defines the terms and fields a team uses, and finds the ones with two meanings, no owner or a code nobody explained |
+| [Go or no-go checklist](https://www.analystworkbench.app/tools/go-no-go/sample) | Lists what a launch needs, with an owner and evidence for each, and shows what is still open |
 
 Every tool also has a short guide, a blank Excel template, import and export, and a skill to download for your own AI agent.
 

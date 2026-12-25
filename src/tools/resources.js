@@ -19,6 +19,7 @@ import experimentPlanner from './experiment-planner/resources.js';
 import businessCase from './business-case/resources.js';
 import interviewPlanner from './interview-planner/resources.js';
 import dataDictionary from './data-dictionary/resources.js';
+import goNoGo from './go-no-go/resources.js';
 
 // The guide and template of every available tool, in the order of the
 // registry. The Guides and Templates pages list what is here.
@@ -44,4 +45,5 @@ export const resources = [
   businessCase,
   interviewPlanner,
   dataDictionary,
+  goNoGo,
 ];

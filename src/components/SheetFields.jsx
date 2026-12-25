@@ -4,13 +4,15 @@ import styles from './SheetTool.module.css';
 
 // A group of fields of an item. view: { heading, hint, rows: [[part, ...]] }, where
 // a row of two sits side by side when there is room. parts: { [part]: { label,
-// hint, prompt, problem(item), settle(text), isShown(item) } }. One that is being
+// hint, prompt, problem(item), settle(text), isShown(item) } }. A choice can have empty, the words
+// for nothing chosen, and canEmpty to go back to that. One that is being
 // typed in stays, also when it would not show any more.
 export default function SheetFields({ sheet, item, view, parts, onChange }) {
   const [last, setLast] = useState(null); // The field that had the focus last.
   const show = (part) => {
     const { choices, limit } = sheet.fields[part];
-    const { problem, settle, hint, label, prompt } = parts[part];
+    const { problem, settle, hint, label, prompt, empty, canEmpty } =
+      parts[part];
     const shared = {
       label,
       value: item[part],
@@ -18,7 +20,15 @@ export default function SheetFields({ sheet, item, view, parts, onChange }) {
       onChange: (value) => onChange(part, value),
     };
     if (choices)
-      return <ChoiceField key={part} {...shared} choices={choices} />;
+      return (
+        <ChoiceField
+          key={part}
+          {...shared}
+          choices={choices}
+          empty={empty}
+          canEmpty={canEmpty}
+        />
+      );
     return (
       <TextField
         key={part}

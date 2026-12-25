@@ -27,6 +27,7 @@ import {
   addRows,
   createItem,
   isFilled,
+  isReady,
   isSameText,
   isSavedWork,
   newRow,
@@ -197,7 +198,7 @@ function toFound(sheet, { title: typed, fields, rows, problem }) {
     title,
     detail: `${words.join(', ')}.`,
     status,
-    ready: status === sheet.ready,
+    ready: isReady(sheet, status),
     value: item,
   };
 }
