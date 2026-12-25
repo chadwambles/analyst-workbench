@@ -524,6 +524,26 @@ export const pageMeta = [
       'Try the survey checker with 13 sample surveys already in it. Change anything you like. Nothing is uploaded.',
   },
   {
+    path: '/tools/join-checker',
+    title: titled('Join checker'),
+    description:
+      'See what an SQL join does to your rows. Finds rows that repeat or disappear, and totals that count twice, with SQL to prove it. Free, no account.',
+  },
+  {
+    path: '/tools/join-checker/guide',
+    title: titled(
+      'Sales went up 40 percent overnight. Nobody had sold anything',
+    ),
+    description:
+      'A five-minute read on joins: why a total counts twice, how a filter undoes a left join, and how to prove yours is right.',
+  },
+  {
+    path: '/tools/join-checker/sample',
+    title: titled('Join checker with sample joins'),
+    description:
+      'Try the join checker with 14 sample joins already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
     path: '/guides',
     title: titled('Guides'),
     description:

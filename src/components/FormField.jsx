@@ -85,9 +85,11 @@ export function ChoiceField({
           value={value}
           onChange={(event) => onChange(event.target.value)}
         >
-          <option value="" disabled={isGone} hidden={isGone}>
-            {empty}
-          </option>
+          {empty !== null && (
+            <option value="" disabled={isGone} hidden={isGone}>
+              {empty}
+            </option>
+          )}
           {Object.entries(choices).map(([choice, words]) => (
             <option key={choice} value={choice}>
               {words}

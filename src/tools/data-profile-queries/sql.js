@@ -1,60 +1,8 @@
 // R8 in specs/data-profile-queries.md. Turns a table into queries that a
 // visitor runs in their own database. Every one of them only reads.
 
+import { DATABASES, nameWriter } from '../../lib/sqlNames.js';
 import { canWriteSql, listChecks, nextStep, trace } from './logic.js';
-import { DATABASES } from './values.js';
-
-// Words that mean something in SQL in at least one of the databases. As a
-// name, they need quotes. Quotes around a word that did not need them do no
-// harm.
-const RESERVED = new Set(
-  `accessible add all alter analyse analyze and any array as asc asensitive
-  asymmetric authorization backup before begin between bigint binary blob both
-  break browse bulk by call cascade case cast change char character check
-  checkpoint close clustered coalesce collate collation column commit compute
-  concurrently condition constraint contains containstable continue convert
-  create cross cube cume_dist current current_catalog current_date
-  current_role current_schema current_time current_timestamp current_user
-  cursor database databases day_hour day_microsecond day_minute day_second
-  dbcc deallocate dec decimal declare default deferrable delayed delete
-  dense_rank deny desc describe deterministic disk distinct distinctrow
-  distributed div do double drop dual dump each else elseif empty enclosed end
-  errlvl escape escaped except exec execute exists exit explain external false
-  fetch file fillfactor first_value float float4 float8 for force foreign
-  freetext freetexttable freeze from full fulltext function generated get goto
-  grant group grouping groups having high_priority holdlock hour_microsecond
-  hour_minute hour_second identity identity_insert identitycol if ignore ilike
-  in index infile initially inner inout insensitive insert int int1 int2 int3
-  int4 int8 integer intersect interval into io_after_gtids io_before_gtids is
-  isnull iterate join json_table key keys kill lag last_value lateral lead
-  leading leave left like limit linear lineno lines load localtime
-  localtimestamp lock long longblob longtext loop low_priority manual
-  master_bind master_ssl_verify_server_cert match maxvalue mediumblob
-  mediumint mediumtext merge middleint minute_microsecond minute_second mod
-  modifies national natural no_write_to_binlog nocheck nonclustered not
-  notnull nth_value ntile null nullif numeric of off offset offsets on only
-  open opendatasource openquery openrowset openxml optimize optimizer_costs
-  option optionally or order out outer outfile over overlaps parallel
-  partition percent percent_rank pivot placing plan precision primary print
-  proc procedure public purge qualify raiserror range rank read read_write
-  reads readtext real reconfigure recursive references regexp release rename
-  repeat replace replication require resignal restore restrict return
-  returning revert revoke right rlike rollback row row_number rowcount
-  rowguidcol rows rule save schema schemas second_microsecond securityaudit
-  select semantickeyphrasetable semanticsimilaritydetailstable
-  semanticsimilaritytable sensitive separator session_user set setuser show
-  shutdown signal similar smallint some spatial specific sql sql_big_result
-  sql_calc_found_rows sql_small_result sqlexception sqlstate sqlwarning ssl
-  starting statistics stored straight_join symmetric system system_user table
-  tablesample terminated textsize then tinyblob tinyint tinytext to top
-  trailing tran transaction trigger true truncate try_convert tsequal undo
-  union unique unlock unpivot unsigned update updatetext usage use user using
-  utc_date utc_time utc_timestamp values varbinary varchar varcharacter
-  variadic varying verbose view virtual waitfor when where while window with
-  within write writetext xor year_month zerofill`.split(/\s+/),
-);
-
-const isPlainName = (name) => /^[\p{L}_][\p{L}\p{Nd}_]*$/u.test(name);
 
 // What differs between the databases. toText is for a value of any kind.
 // exactText is toText without anything lost, to compare values with. textToFind
@@ -118,19 +66,9 @@ const DIALECTS = {
 // The functions that write one table's SQL.
 function writerFor(table) {
   const { database } = table;
-  const [open, close] = DATABASES[database].quotes;
   const dialect = DIALECTS[database];
 
-  function writeName({ name, quoted }) {
-    const isWord = RESERVED.has(name.toLowerCase());
-    if (!quoted && !isWord && isPlainName(name)) return name;
-    // PostgreSQL stores a name typed without quotes in lowercase.
-    const exact =
-      isWord && !quoted && database === 'postgresql'
-        ? name.toLowerCase()
-        : name;
-    return `${open}${exact.replaceAll(close, close + close)}${close}`;
-  }
+  const writeName = nameWriter(database);
   const writeNames = (parts) => parts.map(writeName).join('.');
   const inTable = ({ name }) => `checked.${writeName(name)}`;
 

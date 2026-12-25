@@ -1,0 +1,360 @@
+{
+  "joins": [
+    {
+      "id": "sample-1",
+      "title": "Orders with their customer",
+      "database": "postgresql",
+      "left": "orders",
+      "leftRow": "One order",
+      "leftTwice": "yes",
+      "right": "customers",
+      "rightRow": "One customer",
+      "rightTwice": "no",
+      "kind": "left",
+      "sum": "a.total",
+      "filter": "",
+      "place": "where",
+      "keep": "",
+      "links": [
+        {
+          "id": "sample-1-1",
+          "a": "customer_id",
+          "b": "id",
+          "aEmpty": "no",
+          "bEmpty": "no"
+        }
+      ],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-2",
+      "title": "Orders with their payments",
+      "database": "postgresql",
+      "left": "orders",
+      "leftRow": "One order",
+      "leftTwice": "no",
+      "right": "payments",
+      "rightRow": "One payment",
+      "rightTwice": "yes",
+      "kind": "left",
+      "sum": "a.total",
+      "filter": "",
+      "place": "where",
+      "keep": "",
+      "links": [
+        {
+          "id": "sample-2-1",
+          "a": "id",
+          "b": "order_id",
+          "aEmpty": "no",
+          "bEmpty": "no"
+        }
+      ],
+      "updatedAt": "2027-03-27T09:00:00.000Z"
+    },
+    {
+      "id": "sample-3",
+      "title": "Orders with a paid invoice",
+      "database": "postgresql",
+      "left": "orders",
+      "leftRow": "One order",
+      "leftTwice": "no",
+      "right": "invoices",
+      "rightRow": "One invoice",
+      "rightTwice": "no",
+      "kind": "left",
+      "sum": "",
+      "filter": "b.status = 'paid'",
+      "place": "where",
+      "keep": "",
+      "links": [
+        {
+          "id": "sample-3-1",
+          "a": "id",
+          "b": "order_id",
+          "aEmpty": "no",
+          "bEmpty": "no"
+        }
+      ],
+      "updatedAt": "2027-03-26T09:00:00.000Z"
+    },
+    {
+      "id": "sample-4",
+      "title": "Library books and loans",
+      "database": "postgresql",
+      "left": "books",
+      "leftRow": "One copy of a book",
+      "leftTwice": "yes",
+      "right": "loans",
+      "rightRow": "One loan",
+      "rightTwice": "yes",
+      "kind": "left",
+      "sum": "",
+      "filter": "",
+      "place": "where",
+      "keep": "",
+      "links": [
+        {
+          "id": "sample-4-1",
+          "a": "isbn",
+          "b": "isbn",
+          "aEmpty": "no",
+          "bEmpty": "no"
+        }
+      ],
+      "updatedAt": "2027-03-25T09:00:00.000Z"
+    },
+    {
+      "id": "sample-5",
+      "title": "Employees with their manager",
+      "database": "postgresql",
+      "left": "employees",
+      "leftRow": "One employee",
+      "leftTwice": "yes",
+      "right": "managers",
+      "rightRow": "One manager",
+      "rightTwice": "no",
+      "kind": "left",
+      "sum": "",
+      "filter": "",
+      "place": "where",
+      "keep": "",
+      "links": [
+        {
+          "id": "sample-5-1",
+          "a": "manager_id",
+          "b": "id",
+          "aEmpty": "yes",
+          "bEmpty": "no"
+        }
+      ],
+      "updatedAt": "2027-03-24T09:00:00.000Z"
+    },
+    {
+      "id": "sample-6",
+      "title": "Stock in each store",
+      "database": "sqlserver",
+      "left": "stock",
+      "leftRow": "One product in one store",
+      "leftTwice": "no",
+      "right": "sales",
+      "rightRow": "One product sold in one store on one day",
+      "rightTwice": "yes",
+      "kind": "left",
+      "sum": "b.quantity",
+      "filter": "",
+      "place": "where",
+      "keep": "",
+      "links": [
+        {
+          "id": "sample-6-1",
+          "a": "store_id",
+          "b": "store_id",
+          "aEmpty": "no",
+          "bEmpty": "no"
+        },
+        {
+          "id": "sample-6-2",
+          "a": "product_id",
+          "b": "product_id",
+          "aEmpty": "no",
+          "bEmpty": "no"
+        }
+      ],
+      "updatedAt": "2027-03-23T09:00:00.000Z"
+    },
+    {
+      "id": "sample-7",
+      "title": "Patients and visits",
+      "database": "postgresql",
+      "left": "patients",
+      "leftRow": "One patient",
+      "leftTwice": "",
+      "right": "visits",
+      "rightRow": "One visit",
+      "rightTwice": "yes",
+      "kind": "left",
+      "sum": "",
+      "filter": "",
+      "place": "where",
+      "keep": "",
+      "links": [
+        {
+          "id": "sample-7-1",
+          "a": "id",
+          "b": "patient_id",
+          "aEmpty": "no",
+          "bEmpty": "no"
+        }
+      ],
+      "updatedAt": "2027-03-22T09:00:00.000Z"
+    },
+    {
+      "id": "sample-8",
+      "title": "Classes and teachers",
+      "database": "postgresql",
+      "left": "classes",
+      "leftRow": "One class",
+      "leftTwice": "yes",
+      "right": "teachers",
+      "rightRow": "One teacher",
+      "rightTwice": "no",
+      "kind": "left",
+      "sum": "",
+      "filter": "",
+      "place": "where",
+      "keep": "",
+      "links": [
+        {
+          "id": "sample-8-1",
+          "a": "teacher_id",
+          "b": "id",
+          "aEmpty": "",
+          "bEmpty": "no"
+        }
+      ],
+      "updatedAt": "2027-03-21T09:00:00.000Z"
+    },
+    {
+      "id": "sample-9",
+      "title": "Tickets sold",
+      "database": "postgresql",
+      "left": "shows",
+      "leftRow": "One show",
+      "leftTwice": "no",
+      "right": "tickets",
+      "rightRow": "One ticket",
+      "rightTwice": "yes",
+      "kind": "left",
+      "sum": "price",
+      "filter": "",
+      "place": "where",
+      "keep": "",
+      "links": [
+        {
+          "id": "sample-9-1",
+          "a": "id",
+          "b": "show_id",
+          "aEmpty": "no",
+          "bEmpty": "no"
+        }
+      ],
+      "updatedAt": "2027-03-20T09:00:00.000Z"
+    },
+    {
+      "id": "sample-10",
+      "title": "Open repairs",
+      "database": "postgresql",
+      "left": "repairs",
+      "leftRow": "One repair",
+      "leftTwice": "yes",
+      "right": "bikes",
+      "rightRow": "One bike",
+      "rightTwice": "no",
+      "kind": "left",
+      "sum": "",
+      "filter": "status = 'open'",
+      "place": "where",
+      "keep": "",
+      "links": [
+        {
+          "id": "sample-10-1",
+          "a": "bike_id",
+          "b": "id",
+          "aEmpty": "no",
+          "bEmpty": "no"
+        }
+      ],
+      "updatedAt": "2027-03-19T09:00:00.000Z"
+    },
+    {
+      "id": "sample-11",
+      "title": "Members and check-ins",
+      "database": "mysql",
+      "left": "members",
+      "leftRow": "One member",
+      "leftTwice": "no",
+      "right": "check_ins",
+      "rightRow": "One visit to the gym",
+      "rightTwice": "yes",
+      "kind": "left",
+      "sum": "",
+      "filter": "",
+      "place": "where",
+      "keep": "",
+      "links": [
+        {
+          "id": "sample-11-1",
+          "a": "id",
+          "b": "",
+          "aEmpty": "no",
+          "bEmpty": "no"
+        }
+      ],
+      "updatedAt": "2027-03-18T09:00:00.000Z"
+    },
+    {
+      "id": "sample-12",
+      "title": "Suppliers and deliveries",
+      "database": "postgresql",
+      "left": "suppliers",
+      "leftRow": "",
+      "leftTwice": "no",
+      "right": "deliveries",
+      "rightRow": "One delivery",
+      "rightTwice": "yes",
+      "kind": "left",
+      "sum": "",
+      "filter": "",
+      "place": "where",
+      "keep": "",
+      "links": [
+        {
+          "id": "sample-12-1",
+          "a": "id",
+          "b": "supplier_id",
+          "aEmpty": "no",
+          "bEmpty": "no"
+        }
+      ],
+      "updatedAt": "2027-03-17T09:00:00.000Z"
+    },
+    {
+      "id": "sample-13",
+      "title": "Donations by town",
+      "database": "postgresql",
+      "left": "donations",
+      "leftRow": "One donation",
+      "leftTwice": "yes",
+      "right": "towns",
+      "rightRow": "One town",
+      "rightTwice": "no",
+      "kind": "left",
+      "sum": "",
+      "filter": "",
+      "place": "where",
+      "keep": "",
+      "links": [],
+      "updatedAt": "2027-03-16T09:00:00.000Z"
+    },
+    {
+      "id": "sample-14",
+      "title": "Parking fines",
+      "database": "postgresql",
+      "left": "fines",
+      "leftRow": "One fine",
+      "leftTwice": "",
+      "right": "",
+      "rightRow": "",
+      "rightTwice": "",
+      "kind": "left",
+      "sum": "",
+      "filter": "",
+      "place": "where",
+      "keep": "",
+      "links": [],
+      "updatedAt": "2027-03-15T09:00:00.000Z"
+    }
+  ],
+  "selectedId": null
+}

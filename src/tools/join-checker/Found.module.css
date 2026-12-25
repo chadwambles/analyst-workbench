@@ -1,0 +1,10 @@
+.lines {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding-left: var(--space-5);
+}
+
+.kept {
+  color: var(--ink-3);
+}

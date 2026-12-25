@@ -254,3 +254,10 @@ Below is what no test notices, by tool, and why that is right. It names function
 - logic.js, the names of the counts: only React uses them.
 
 The word lists moved to src/lib/questionWords.js. src/tools/question-words.test.js checks them in both tools.
+
+## Join checker
+
+- read.js, spaces inside a filter: the tests have one kind of each.
+- logic.js, the names of the counts: only React uses them.
+
+The rules for names in SQL moved to src/lib/sqlNames.js. The tests of the data profile queries still check them.

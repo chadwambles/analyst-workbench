@@ -45,5 +45,6 @@ test('every tool is listed, in its place, and available', () => {
     '/tools/outcome-roadmap',
     '/tools/release-notes',
     '/tools/survey-checker',
+    '/tools/join-checker',
   ]);
 });

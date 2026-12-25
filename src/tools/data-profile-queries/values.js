@@ -2,13 +2,9 @@
 // R3 to R6 in specs/data-profile-queries.md. What can't be read comes back as
 // { problem }, in words that fit after "total: ".
 
-// R3. quotes: what goes around a name in SQL. parts: how many a table's name
-// can have, such as shop.sales.orders.
-export const DATABASES = {
-  postgresql: { words: 'PostgreSQL', quotes: ['"', '"'], parts: 3 },
-  sqlserver: { words: 'SQL Server', quotes: ['[', ']'], parts: 3 },
-  mysql: { words: 'MySQL', quotes: ['`', '`'], parts: 2 },
-};
+import { DATABASES, readName } from '../../lib/sqlNames.js';
+
+export { DATABASES, readName };
 
 // R4.
 export const TYPES = {
@@ -26,54 +22,6 @@ export const NEEDED = {
 };
 
 export const isFilled = (text) => text.trim() !== '';
-
-const CLOSING = { '"': '"', '[': ']', '`': '`' };
-
-// R3. The parts of a name, as { parts: [{ name, quoted }] }. Quotes of any
-// database are read, and a period inside them does not start a new part.
-export function readName(text, most) {
-  const all = text.trim();
-  const parts = [];
-  let at = 0;
-  for (;;) {
-    while (/\s/.test(all[at] ?? '')) at += 1;
-    const close = CLOSING[all[at]];
-    let name = '';
-    if (close) {
-      at += 1;
-      for (;;) {
-        if (at >= all.length) return { problem: 'the name has an open quote.' };
-        if (all[at] === close && all[at + 1] === close) at += 1;
-        else if (all[at] === close) break;
-        name += all[at];
-        at += 1;
-      }
-      at += 1;
-      while (/\s/.test(all[at] ?? '')) at += 1;
-      if (at < all.length && all[at] !== '.') {
-        return { problem: 'the name has text right after a quote.' };
-      }
-    } else {
-      const end = all.indexOf('.', at);
-      const stop = end === -1 ? all.length : end;
-      name = all.slice(at, stop).trim();
-      at = stop;
-    }
-    if (!isFilled(name)) return { problem: 'the name has an empty part.' };
-    parts.push({ name, quoted: Boolean(close) });
-    if (at >= all.length) break;
-    at += 1;
-  }
-  if (parts.length > most) {
-    return {
-      problem:
-        most === 1
-          ? 'a column name with a period in it needs quotes around it.'
-          : `the name has ${parts.length} parts. The limit is ${most}.`,
-    };
-  }
-  return { parts };
-}
 
 const NUMBER = /^[+-]?(\d+(\.\d+)?|\.\d+)$/;
 const DATE = /^(\d{4})-(\d{2})-(\d{2})$/;

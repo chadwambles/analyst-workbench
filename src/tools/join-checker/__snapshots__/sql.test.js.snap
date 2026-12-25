@@ -1,0 +1,531 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the queries for mysql have not changed 1`] = `
+"-- Can two rows have the same link in the second table?
+-- Should give some rows, because you said yes.
+SELECT b.order_id, COUNT(*) AS how_often
+FROM payments AS b
+WHERE b.order_id IS NOT NULL
+GROUP BY b.order_id
+HAVING COUNT(*) > 1
+ORDER BY COUNT(*) DESC
+LIMIT 100;
+
+-- Can two rows have the same link in the first table?
+-- Should give no rows, because you said no.
+SELECT a.id, COUNT(*) AS how_often
+FROM orders AS a
+WHERE a.id IS NOT NULL
+GROUP BY a.id
+HAVING COUNT(*) > 1
+ORDER BY COUNT(*) DESC
+LIMIT 100;
+
+-- Is the link ever empty?
+-- Should give 0 for each one you said can't be empty.
+SELECT
+(
+  SELECT COUNT(*) FROM orders AS a
+  WHERE a.id IS NULL
+) AS empty_in_first,
+(
+  SELECT COUNT(*) FROM payments AS b
+  WHERE b.order_id IS NULL
+) AS empty_in_second;
+
+-- How many rows have no match?
+-- These rows disappear, or stay with nothing beside them.
+SELECT
+(
+  SELECT COUNT(*) FROM orders AS a
+  WHERE NOT EXISTS (
+    SELECT 1 FROM payments AS b
+    WHERE a.id = b.order_id
+  )
+) AS first_without_match,
+(
+  SELECT COUNT(*) FROM payments AS b
+  WHERE NOT EXISTS (
+    SELECT 1 FROM orders AS a
+    WHERE a.id = b.order_id
+  )
+) AS second_without_match;
+
+-- How many rows before and after?
+-- Should give the same number twice, if every row stays and none repeats. Rows that repeat and rows that disappear can cancel each other out.
+SELECT
+(
+  SELECT COUNT(*) FROM orders AS a
+) AS rows_before,
+(
+  SELECT COUNT(*)
+  FROM orders AS a
+  LEFT JOIN payments AS b
+    ON a.id = b.order_id
+  WHERE a.x = 1 and  b.y = 'two'
+) AS rows_after;
+
+-- Is the sum still right?
+-- Should give the same number twice, if no row repeats or disappears. Rows that repeat and rows that disappear can cancel each other out.
+SELECT
+(
+  SELECT SUM(a.total) FROM orders AS a
+) AS sum_before,
+(
+  SELECT SUM(a.total)
+  FROM orders AS a
+  LEFT JOIN payments AS b
+    ON a.id = b.order_id
+  WHERE a.x = 1 and  b.y = 'two'
+) AS sum_after;
+
+-- The join itself
+-- This is the join as you described it.
+SELECT SUM(a.total) AS total
+FROM orders AS a
+LEFT JOIN payments AS b
+  ON a.id = b.order_id
+WHERE a.x = 1 and  b.y = 'two';
+"
+`;
+
+exports[`the queries for mysql have not changed 2`] = `
+"-- Can two rows have the same link in the second table?
+-- Should give some rows, because you said yes.
+SELECT b.order_id, COUNT(*) AS how_often
+FROM payments AS b
+WHERE b.order_id IS NOT NULL
+GROUP BY b.order_id
+HAVING COUNT(*) > 1
+ORDER BY COUNT(*) DESC
+LIMIT 100;
+
+-- Can two rows have the same link in the first table?
+-- Should give no rows, because you said no.
+SELECT a.id, COUNT(*) AS how_often
+FROM orders AS a
+WHERE a.id IS NOT NULL
+GROUP BY a.id
+HAVING COUNT(*) > 1
+ORDER BY COUNT(*) DESC
+LIMIT 100;
+
+-- Is the link ever empty?
+-- Should give 0 for each one you said can't be empty.
+SELECT
+(
+  SELECT COUNT(*) FROM orders AS a
+  WHERE a.id IS NULL
+) AS empty_in_first,
+(
+  SELECT COUNT(*) FROM payments AS b
+  WHERE b.order_id IS NULL
+) AS empty_in_second;
+
+-- How many rows have no match?
+-- These rows disappear, or stay with nothing beside them.
+SELECT
+(
+  SELECT COUNT(*) FROM orders AS a
+  WHERE NOT EXISTS (
+    SELECT 1 FROM payments AS b
+    WHERE a.id = b.order_id
+  )
+) AS first_without_match,
+(
+  SELECT COUNT(*) FROM payments AS b
+  WHERE NOT EXISTS (
+    SELECT 1 FROM orders AS a
+    WHERE a.id = b.order_id
+  )
+) AS second_without_match;
+
+-- How many rows before and after?
+-- Should give the same number twice, if every row stays and none repeats. Rows that repeat and rows that disappear can cancel each other out.
+SELECT
+(
+  SELECT COUNT(*) FROM orders AS a
+) AS rows_before,
+(
+  SELECT COUNT(*)
+  FROM orders AS a
+  INNER JOIN payments AS b
+    ON a.id = b.order_id
+  WHERE a.x = 1 and  b.y = 'two'
+) AS rows_after;
+
+-- Is the sum still right?
+-- Should give the same number twice, if no row repeats or disappears. Rows that repeat and rows that disappear can cancel each other out.
+SELECT
+(
+  SELECT SUM(a.total) FROM orders AS a
+) AS sum_before,
+(
+  SELECT SUM(a.total)
+  FROM orders AS a
+  INNER JOIN payments AS b
+    ON a.id = b.order_id
+  WHERE a.x = 1 and  b.y = 'two'
+) AS sum_after;
+
+-- The join itself
+-- This is the join as you described it.
+SELECT SUM(a.total) AS total
+FROM orders AS a
+INNER JOIN payments AS b
+  ON a.id = b.order_id
+WHERE a.x = 1 and  b.y = 'two';
+"
+`;
+
+exports[`the queries for postgresql have not changed 1`] = `
+"-- Can two rows have the same link in the second table?
+-- Should give some rows, because you said yes.
+SELECT b.order_id, COUNT(*) AS how_often
+FROM payments AS b
+WHERE b.order_id IS NOT NULL
+GROUP BY b.order_id
+HAVING COUNT(*) > 1
+ORDER BY COUNT(*) DESC
+LIMIT 100;
+
+-- Can two rows have the same link in the first table?
+-- Should give no rows, because you said no.
+SELECT a.id, COUNT(*) AS how_often
+FROM orders AS a
+WHERE a.id IS NOT NULL
+GROUP BY a.id
+HAVING COUNT(*) > 1
+ORDER BY COUNT(*) DESC
+LIMIT 100;
+
+-- Is the link ever empty?
+-- Should give 0 for each one you said can't be empty.
+SELECT
+(
+  SELECT COUNT(*) FROM orders AS a
+  WHERE a.id IS NULL
+) AS empty_in_first,
+(
+  SELECT COUNT(*) FROM payments AS b
+  WHERE b.order_id IS NULL
+) AS empty_in_second;
+
+-- How many rows have no match?
+-- These rows disappear, or stay with nothing beside them.
+SELECT
+(
+  SELECT COUNT(*) FROM orders AS a
+  WHERE NOT EXISTS (
+    SELECT 1 FROM payments AS b
+    WHERE a.id = b.order_id
+  )
+) AS first_without_match,
+(
+  SELECT COUNT(*) FROM payments AS b
+  WHERE NOT EXISTS (
+    SELECT 1 FROM orders AS a
+    WHERE a.id = b.order_id
+  )
+) AS second_without_match;
+
+-- How many rows before and after?
+-- Should give the same number twice, if every row stays and none repeats. Rows that repeat and rows that disappear can cancel each other out.
+SELECT
+(
+  SELECT COUNT(*) FROM orders AS a
+) AS rows_before,
+(
+  SELECT COUNT(*)
+  FROM orders AS a
+  LEFT JOIN payments AS b
+    ON a.id = b.order_id
+  WHERE a.x = 1 and  b.y = 'two'
+) AS rows_after;
+
+-- Is the sum still right?
+-- Should give the same number twice, if no row repeats or disappears. Rows that repeat and rows that disappear can cancel each other out.
+SELECT
+(
+  SELECT SUM(a.total) FROM orders AS a
+) AS sum_before,
+(
+  SELECT SUM(a.total)
+  FROM orders AS a
+  LEFT JOIN payments AS b
+    ON a.id = b.order_id
+  WHERE a.x = 1 and  b.y = 'two'
+) AS sum_after;
+
+-- The join itself
+-- This is the join as you described it.
+SELECT SUM(a.total) AS total
+FROM orders AS a
+LEFT JOIN payments AS b
+  ON a.id = b.order_id
+WHERE a.x = 1 and  b.y = 'two';
+"
+`;
+
+exports[`the queries for postgresql have not changed 2`] = `
+"-- Can two rows have the same link in the second table?
+-- Should give some rows, because you said yes.
+SELECT b.order_id, COUNT(*) AS how_often
+FROM payments AS b
+WHERE b.order_id IS NOT NULL
+GROUP BY b.order_id
+HAVING COUNT(*) > 1
+ORDER BY COUNT(*) DESC
+LIMIT 100;
+
+-- Can two rows have the same link in the first table?
+-- Should give no rows, because you said no.
+SELECT a.id, COUNT(*) AS how_often
+FROM orders AS a
+WHERE a.id IS NOT NULL
+GROUP BY a.id
+HAVING COUNT(*) > 1
+ORDER BY COUNT(*) DESC
+LIMIT 100;
+
+-- Is the link ever empty?
+-- Should give 0 for each one you said can't be empty.
+SELECT
+(
+  SELECT COUNT(*) FROM orders AS a
+  WHERE a.id IS NULL
+) AS empty_in_first,
+(
+  SELECT COUNT(*) FROM payments AS b
+  WHERE b.order_id IS NULL
+) AS empty_in_second;
+
+-- How many rows have no match?
+-- These rows disappear, or stay with nothing beside them.
+SELECT
+(
+  SELECT COUNT(*) FROM orders AS a
+  WHERE NOT EXISTS (
+    SELECT 1 FROM payments AS b
+    WHERE a.id = b.order_id
+  )
+) AS first_without_match,
+(
+  SELECT COUNT(*) FROM payments AS b
+  WHERE NOT EXISTS (
+    SELECT 1 FROM orders AS a
+    WHERE a.id = b.order_id
+  )
+) AS second_without_match;
+
+-- How many rows before and after?
+-- Should give the same number twice, if every row stays and none repeats. Rows that repeat and rows that disappear can cancel each other out.
+SELECT
+(
+  SELECT COUNT(*) FROM orders AS a
+) AS rows_before,
+(
+  SELECT COUNT(*)
+  FROM orders AS a
+  INNER JOIN payments AS b
+    ON a.id = b.order_id
+  WHERE a.x = 1 and  b.y = 'two'
+) AS rows_after;
+
+-- Is the sum still right?
+-- Should give the same number twice, if no row repeats or disappears. Rows that repeat and rows that disappear can cancel each other out.
+SELECT
+(
+  SELECT SUM(a.total) FROM orders AS a
+) AS sum_before,
+(
+  SELECT SUM(a.total)
+  FROM orders AS a
+  INNER JOIN payments AS b
+    ON a.id = b.order_id
+  WHERE a.x = 1 and  b.y = 'two'
+) AS sum_after;
+
+-- The join itself
+-- This is the join as you described it.
+SELECT SUM(a.total) AS total
+FROM orders AS a
+INNER JOIN payments AS b
+  ON a.id = b.order_id
+WHERE a.x = 1 and  b.y = 'two';
+"
+`;
+
+exports[`the queries for sqlserver have not changed 1`] = `
+"-- Can two rows have the same link in the second table?
+-- Should give some rows, because you said yes.
+SELECT TOP 100 b.order_id, COUNT(*) AS how_often
+FROM payments AS b
+WHERE b.order_id IS NOT NULL
+GROUP BY b.order_id
+HAVING COUNT(*) > 1
+ORDER BY COUNT(*) DESC;
+
+-- Can two rows have the same link in the first table?
+-- Should give no rows, because you said no.
+SELECT TOP 100 a.id, COUNT(*) AS how_often
+FROM orders AS a
+WHERE a.id IS NOT NULL
+GROUP BY a.id
+HAVING COUNT(*) > 1
+ORDER BY COUNT(*) DESC;
+
+-- Is the link ever empty?
+-- Should give 0 for each one you said can't be empty.
+SELECT
+(
+  SELECT COUNT(*) FROM orders AS a
+  WHERE a.id IS NULL
+) AS empty_in_first,
+(
+  SELECT COUNT(*) FROM payments AS b
+  WHERE b.order_id IS NULL
+) AS empty_in_second;
+
+-- How many rows have no match?
+-- These rows disappear, or stay with nothing beside them.
+SELECT
+(
+  SELECT COUNT(*) FROM orders AS a
+  WHERE NOT EXISTS (
+    SELECT 1 FROM payments AS b
+    WHERE a.id = b.order_id
+  )
+) AS first_without_match,
+(
+  SELECT COUNT(*) FROM payments AS b
+  WHERE NOT EXISTS (
+    SELECT 1 FROM orders AS a
+    WHERE a.id = b.order_id
+  )
+) AS second_without_match;
+
+-- How many rows before and after?
+-- Should give the same number twice, if every row stays and none repeats. Rows that repeat and rows that disappear can cancel each other out.
+SELECT
+(
+  SELECT COUNT(*) FROM orders AS a
+) AS rows_before,
+(
+  SELECT COUNT(*)
+  FROM orders AS a
+  LEFT JOIN payments AS b
+    ON a.id = b.order_id
+  WHERE a.x = 1 and  b.y = 'two'
+) AS rows_after;
+
+-- Is the sum still right?
+-- Should give the same number twice, if no row repeats or disappears. Rows that repeat and rows that disappear can cancel each other out.
+SELECT
+(
+  SELECT SUM(a.total) FROM orders AS a
+) AS sum_before,
+(
+  SELECT SUM(a.total)
+  FROM orders AS a
+  LEFT JOIN payments AS b
+    ON a.id = b.order_id
+  WHERE a.x = 1 and  b.y = 'two'
+) AS sum_after;
+
+-- The join itself
+-- This is the join as you described it.
+SELECT SUM(a.total) AS total
+FROM orders AS a
+LEFT JOIN payments AS b
+  ON a.id = b.order_id
+WHERE a.x = 1 and  b.y = 'two';
+"
+`;
+
+exports[`the queries for sqlserver have not changed 2`] = `
+"-- Can two rows have the same link in the second table?
+-- Should give some rows, because you said yes.
+SELECT TOP 100 b.order_id, COUNT(*) AS how_often
+FROM payments AS b
+WHERE b.order_id IS NOT NULL
+GROUP BY b.order_id
+HAVING COUNT(*) > 1
+ORDER BY COUNT(*) DESC;
+
+-- Can two rows have the same link in the first table?
+-- Should give no rows, because you said no.
+SELECT TOP 100 a.id, COUNT(*) AS how_often
+FROM orders AS a
+WHERE a.id IS NOT NULL
+GROUP BY a.id
+HAVING COUNT(*) > 1
+ORDER BY COUNT(*) DESC;
+
+-- Is the link ever empty?
+-- Should give 0 for each one you said can't be empty.
+SELECT
+(
+  SELECT COUNT(*) FROM orders AS a
+  WHERE a.id IS NULL
+) AS empty_in_first,
+(
+  SELECT COUNT(*) FROM payments AS b
+  WHERE b.order_id IS NULL
+) AS empty_in_second;
+
+-- How many rows have no match?
+-- These rows disappear, or stay with nothing beside them.
+SELECT
+(
+  SELECT COUNT(*) FROM orders AS a
+  WHERE NOT EXISTS (
+    SELECT 1 FROM payments AS b
+    WHERE a.id = b.order_id
+  )
+) AS first_without_match,
+(
+  SELECT COUNT(*) FROM payments AS b
+  WHERE NOT EXISTS (
+    SELECT 1 FROM orders AS a
+    WHERE a.id = b.order_id
+  )
+) AS second_without_match;
+
+-- How many rows before and after?
+-- Should give the same number twice, if every row stays and none repeats. Rows that repeat and rows that disappear can cancel each other out.
+SELECT
+(
+  SELECT COUNT(*) FROM orders AS a
+) AS rows_before,
+(
+  SELECT COUNT(*)
+  FROM orders AS a
+  INNER JOIN payments AS b
+    ON a.id = b.order_id
+  WHERE a.x = 1 and  b.y = 'two'
+) AS rows_after;
+
+-- Is the sum still right?
+-- Should give the same number twice, if no row repeats or disappears. Rows that repeat and rows that disappear can cancel each other out.
+SELECT
+(
+  SELECT SUM(a.total) FROM orders AS a
+) AS sum_before,
+(
+  SELECT SUM(a.total)
+  FROM orders AS a
+  INNER JOIN payments AS b
+    ON a.id = b.order_id
+  WHERE a.x = 1 and  b.y = 'two'
+) AS sum_after;
+
+-- The join itself
+-- This is the join as you described it.
+SELECT SUM(a.total) AS total
+FROM orders AS a
+INNER JOIN payments AS b
+  ON a.id = b.order_id
+WHERE a.x = 1 and  b.y = 'two';
+"
+`;

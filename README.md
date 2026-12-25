@@ -42,6 +42,7 @@ Each link opens the tool with sample data in it.
 | [Outcome roadmap](https://www.analystworkbench.app/tools/outcome-roadmap/sample) | Finds roadmap items that are only a feature, results without a number, and dates under "later" |
 | [Release notes](https://www.analystworkbench.app/tools/release-notes/sample) | Flags words only the team knows and ticket numbers, and puts what people need to do at the top |
 | [Survey checker](https://www.analystworkbench.app/tools/survey-checker/sample) | Flags questions that give the answer away or ask two things, uneven scales, ranges that overlap, and a missing "other" |
+| [Join checker](https://www.analystworkbench.app/tools/join-checker/sample) | Says which rows repeat or disappear, flags totals that count twice and filters that undo a left join, and writes the SQL to prove it |
 
 Every tool also has a short guide, a blank Excel template, import and export, and a skill to download for your own AI agent.
 

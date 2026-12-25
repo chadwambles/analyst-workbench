@@ -170,6 +170,12 @@ const ALL = [
     'survey template',
     'survey-template.xlsx',
   ],
+  [
+    'Join checker',
+    'Sales went up 40 percent overnight. Nobody had sold anything',
+    'join check template',
+    'join-check-template.xlsx',
+  ],
 ];
 
 export const NAMES = ALL.map(([name]) => name);

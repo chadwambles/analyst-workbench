@@ -457,6 +457,29 @@ test.each([
     ['survey', 'question', 'kind', 'answers', 'keep it because'],
     'Choose one,Choose all that apply,Scale,In their own words',
   ],
+  [
+    'join-checker',
+    [
+      'join',
+      'database',
+      'first table',
+      'one row of the first is',
+      'same link twice in the first',
+      'second table',
+      'one row of the second is',
+      'same link twice in the second',
+      'kind of join',
+      'column to add up',
+      'filter',
+      'where it goes',
+      'column in the first table',
+      'column in the second table',
+      'empty in the first',
+      'empty in the second',
+      'keep it because',
+    ],
+    'PostgreSQL,SQL Server,MySQL',
+  ],
 ])('%s has a template import can read', (tool, columns, kinds) => {
   const files = readTemplate(tool);
   const words = [

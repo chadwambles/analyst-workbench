@@ -190,6 +190,13 @@ export const tools = [
       "Write survey questions that get honest answers, and catch the ones that don't",
     available: true,
   },
+  {
+    id: 'join-checker',
+    name: 'Join checker',
+    description:
+      'See which rows a join repeats or drops before you trust the total',
+    available: true,
+  },
 ];
 
 export function toolPath(tool) {
