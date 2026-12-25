@@ -2,6 +2,13 @@
 
 Work done while the product owner is away, from 24 December 2026. Newest state first in each part.
 
+## Start here
+
+- Milestones 13 to 24 are built, each on its own branch from the one before. Nothing was pushed to `main`, so the live site still has nine tools.
+- To go through them, read the "Decisions to confirm" of a milestone, open its preview, and approve or change its spec. Then merge in order, 13 first. Branch `milestone-24` holds everything.
+- Only you can do two things: allow the two hooks of steps 13.1 and 13.2, and approve the reference pictures.
+- Try the preview of `milestone-24` on a real phone before anything goes live.
+
 ## Rules for this run
 
 They replace the rules in `CLAUDE.md` about waiting for the product owner, for this run only.
@@ -329,7 +336,7 @@ Preview, already filled: https://analyst-workbench-git-milestone-21-chadwambles.
 
 **Decisions to confirm:** the spec `specs/field-mapping.md`, with its list at the end.
 
-**Unfinished:** with 200 fields on each side, typing gets slow in Safari's engine, up to 0.4 seconds for a letter. With 30 it is quick. "2. Phone" in a pasted list takes field 2, also when that one has another name. Try the template in Excel and the skill in a real agent.
+**Unfinished:** with 200 fields on each side, typing gets slow in Safari's engine, up to 0.4 seconds for a letter. With 30 it is quick. When a pasted list says "2. Phone" and field 2 has another name, the field called "Phone" is taken. Try the template in Excel and the skill in a real agent.
 
 ## Milestone 22: Experiment planner
 
@@ -441,3 +448,27 @@ They are in `e2e/pictures/`, taken at GitHub on Linux. From now on, a change in 
 - Milestone 24: 4 new ones, for the Interview planner. Those at 1280px of the other tools changed, because the list of tools has one more.
 
 I looked at all of them on sheets before they were added.
+
+## Small things left, in more than one tool
+
+None of these loses work.
+
+- A double click on "New ..." or "Duplicate" makes two. A double click on "Add ..." in the callout can add the next thing too.
+- After "Undo" of a deleted item or a pasted list by keyboard, the next Tab starts at the top of the page.
+- On a phone, the "Undo" message can cover the last link of a page for a few seconds.
+- A CSV with an empty last heading gives two messages for one problem.
+- A number that is pasted with seven or more spaces in front can be cut without a word.
+- 100 forecasts of 50 periods take 2 to 3 seconds to open, and a field mapping with 200 fields on each side is slow in Safari.
+- `PRODUCT.md` and one sentence in the readout builder's spec speak of nine tools. That was right for version one. I left them, because they are yours to change.
+
+## To test by hand
+
+- A real phone and real Safari, mostly dropdowns, "Copy" and downloads.
+- A screen reader on one of the new tools. They share their parts, so one says a lot about all.
+- The template of each new tool in Excel, filled in and saved as CSV, then imported.
+- A CSV of each new tool, opened in Excel.
+- The skill of each new tool in a real agent, and unzipping it on Windows and Mac.
+
+## Suggested changes to CLAUDE.md
+
+They are under milestones 13 and 14. None was made.
