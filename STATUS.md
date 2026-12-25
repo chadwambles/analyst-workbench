@@ -10,7 +10,11 @@ User story writer, test case generator, traceability matrix, data profile querie
 
 ## Current milestone
 
-37 to 59, twenty-three more tools, one at a time on `milestone-37` and up. Each branch starts from the one before. The product owner is away: `AWAY-REPORT.md` has the rules of this run at its end, and what is done. `PLAN.md` shows which steps are ticked. Now: the part "Before milestone 37", on `milestone-37`. Milestones 13 to 36 are finished and on the live site.
+37 to 59, twenty-three more tools, one at a time on `milestone-37` and up. Each branch starts from the one before. The product owner is away: `AWAY-REPORT.md` has the rules of this run at its end, and what is done. `PLAN.md` shows which steps are ticked. Each finished one is listed below. New pictures wait for the product owner's approval. Milestones 13 to 36 are finished and on the live site.
+
+## Built, waiting for the product owner (not live)
+
+Data request form (37).
 
 ## Small things left. None loses work
 
@@ -22,7 +26,6 @@ User story writer, test case generator, traceability matrix, data profile querie
 - **CSV inspector:** no drag and drop. A UTF-16 file without its mark is refused. On a phone, leaving while a file is read lets it finish without saying so.
 - **Decision table:** in the first sample, the last letter of "50 dollars or more" is hidden under the arrow of its dropdown.
 - **Business case:** a result less than half a unit below zero shows as 0.
-- **`/add-tool`:** it still makes the older kind of starter files, without `src/lib/sheet/`, and its last step names code that is gone. Update it before the next tool.
 - **Join checker:** its SQL for SQL Server never ran on a real database. PostgreSQL has tests, and MySQL 8.0 was tried by hand.
 - **Data dictionary, risk log, RACI checker, chart chooser:** the first two can't be sorted. In the RACI checker, "Answers for 5 of the 5 tasks" counts only tasks where someone answers, which looks odd in a longer list. The chart chooser has no maps.
 - **Story map, metric tree:** on a phone, choosing a story can scroll the table sideways. In the metric tree, one reason also closes what is found about that part later.
