@@ -7,7 +7,7 @@ Written while the product owner was away. What was decided without them is under
 
 ## Purpose
 
-Cuts a story that is too big into smaller ones that each do something for somebody. The tool's point of view: a slice goes through everything from the screen to the data, however thin it is. "Build the database" is a layer. It gives nobody anything on its own, so it is not accepted as a story.
+Cuts a story that is too big into smaller ones that each do something for somebody. The tool's point of view: a slice goes through everything from the screen to the data, however thin it is. "Build the database" is a layer. It gives nobody anything on its own, so it is not accepted as a story without a reason.
 
 ## What the visitor can do
 
@@ -40,7 +40,8 @@ Saved under the key `aw:story-splitter:v1`.
           "text": "string, up to 200 characters",
           "by": "empty, path, rule, data, role or step",
           "gives": "string, up to 200 characters",
-          "who": "string, up to 80 characters"
+          "who": "string, up to 80 characters",
+          "keep": "string, up to 240 characters, why a layer can stay"
         }
       ],
       "updatedAt": "ISO date and time"
@@ -50,7 +51,7 @@ Saved under the key `aw:story-splitter:v1`.
 }
 ```
 
-Order in the array is display order, and the order to build the slices in. A story holds up to 30 slices.
+Order in the array is display order, and the order to build the slices in. A story holds up to 30 slices. Work saved without "keep" opens with it empty.
 
 ## Rules
 
@@ -64,7 +65,7 @@ Worked out in this order. The first rule that matches wins.
 | 2 | There are no slices | "Add a slice" |
 | 3 | A slice has no text | "Name every slice" |
 | 4 | Two slices have the same text | "Say it once" |
-| 5 | A slice is a layer (R9) | "Cut it another way" |
+| 5 | A slice is a layer (R9) and doesn't say why it can stay | "Cut it another way" |
 | 6 | A slice doesn't say what it gives | "Say what each one gives" |
 | 7 | A slice doesn't say how it was cut | "Say how you cut it" |
 | 8 | There is only one slice | "Cut it again" |
@@ -116,12 +117,13 @@ Every change is saved within half a second. If saving fails, the tool says so in
 
 The story has three fields: "Who", "What" and "Why". They are the big story, "As a customer, I want to order online, so that I don't have to call".
 
-A slice has a place, "Slice", "Cut by", "What it gives" and "For".
+A slice has a place, "Slice", "Cut by", "What it gives", "For" and "Why it can stay".
 
 - "Slice" is what somebody can do with it, such as "pay by card". It is read after "I want to".
 - "Cut by" is a dropdown with "Path", "Rule", "Data", "Role" and "Step". A new slice has "Choose".
 - "What it gives" is what somebody gets when this is the only slice that is there. It is read after "so that".
-- "For" is optional. It is who the slice is for when that is somebody else than "Who", such as the baker in a story of a customer. On a wide screen it is on a second line of the row, and on a narrow one it is the last column.
+- "For" is optional. It is who the slice is for when that is somebody else than "Who", such as the baker in a story of a customer. On a wide screen it is on a second line of the row, and on a narrow one it comes after "What it gives".
+- "Why it can stay" is optional, and next to "For". It is the reason to keep a slice that is a layer, such as "The list is wrong, customers do test their own server". With a reason, the slice counts as a story everywhere: in the status, in "As stories" and in every export. A slice that is not a layer doesn't need one, and a reason there changes nothing.
 - The place is the order to build in. Choosing another place moves the slice.
 
 ### R8. Five ways to cut
@@ -151,7 +153,7 @@ A slice is a layer when its text, after "to" or "I want to" in front, does one o
 | For making | add, build, code, configure, connect, create, define, deploy, design, develop, implement, install, integrate, make, migrate, model, prepare, program, redesign, set up, setup, test, update, upgrade, write |
 | For a part of a system | API, architecture, back end, back-end, backend, code base, data model, database, databases, endpoint, endpoints, framework, front end, front-end, frontend, infrastructure, middleware, schema, screens, server, servers, UI, user interface, UX, wireframes |
 
-Whole words count, in any letter case. A "framework agreement" is no framework. The lists leave out words that people who are not developers use too, such as "table", "page", "service", "environment", "pipeline" and "component". So the tool can miss a layer, and a slice that is wrongly called a layer has to be said in another way. Above the slices it says: "Layers are found with a list of words, not with AI. It can miss one."
+Whole words count, in any letter case. A "framework agreement" is no framework. The lists leave out words that people who are not developers use too, such as "table", "page", "service", "environment", "pipeline" and "component". So the tool can miss a layer, and call a good slice a layer. Then the visitor says why it can stay, or says it in another way. Above the slices it says: "The tool finds layers with a list of words, not with AI. It can miss one or be wrong. To keep a slice anyway, say why it can stay."
 
 ### R10. As stories
 
@@ -159,7 +161,7 @@ When there is a slice with text, "As stories" shows each slice as a sentence, in
 
 - "As an" comes before a word that starts with a, e, i, o, u or "hour". "As a" comes before words that sound like "you" or "won", such as "user", "unique", "utility", "European" and "one-time". When "Who" starts with "a", "an" or "the", that word is used, in small letters.
 - "As a" in front of "Who", "to" or "I want to" in front of the slice, "so that" in front of what it gives and a period at the end are not written twice.
-- A part that is missing is shown as "...". A slice without text, or that is a layer, is left out, and "as a story" is empty for it in the exports. The first letter of a slice is made small, unless the next one is a capital too. "!" and "?" at the end stay, without a period. And the numbers are the places of the slices.
+- A part that is missing is shown as "...". A slice without text, or that is a layer without a reason to stay, is left out, and "as a story" is empty for it in the exports. The first letter of a slice is made small, unless the next one is a capital too. "!" and "?" at the end stay, without a period. And the numbers are the places of the slices.
 - "Copy stories" copies the list as Markdown.
 
 ### R11. Adding several at once
@@ -215,7 +217,7 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 | Export | Scope | Format |
 |---|---|---|
 | Copy as Markdown | Open story | The layout below |
-| Download CSV | All stories | `split-stories.csv`. One row for each slice, and one for a story without any. Columns: title, who, what, why, row, slice, cut by, what it gives, for, as a story, missing, story number |
+| Download CSV | All stories | `split-stories.csv`. One row for each slice, and one for a story without any. Columns: title, who, what, why, row, slice, cut by, what it gives, for, why it can stay, as a story, missing, story number |
 | Download backup | All stories | The saved JSON, as a file |
 | Restore backup | All stories | Reads a backup file. Asks before replacing existing work |
 
@@ -228,10 +230,10 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 - **What:** order online
 - **Why:** I don't have to call
 
-| Slice | Cut by | What it gives | For | As a story |
-| --- | --- | --- | --- | --- |
-| order one cake and pay in the shop | Path | I can order at night |  | As a customer, I want to order one cake and pay in the shop, so that I can order at night. |
-| pay by card | Step | I don't need cash |  | As a customer, I want to pay by card, so that I don't need cash. |
+| Slice | Cut by | What it gives | For | Why it can stay | As a story |
+| --- | --- | --- | --- | --- | --- |
+| order one cake and pay in the shop | Path | I can order at night |  |  | As a customer, I want to order one cake and pay in the shop, so that I can order at night. |
+| pay by card | Step | I don't need cash |  |  | As a customer, I want to pay by card, so that I don't need cash. |
 ```
 
 An unfinished story exports too. Fields without text are left out. An empty one says "No slices yet."
@@ -273,6 +275,8 @@ Three columns as in `DESIGN.md`: tool list, "Your stories" with a New story butt
 - **AC-17 (refuses)** Given two slices with the same text in other letter case, then the status is "Say it once".
 - **AC-18 (refuses)** Given one slice that is complete, then the status is "Cut it again". Given two, then it is "Ready" and no callout shows.
 - **AC-19 (allows)** Given three slices, when I choose place 1 for the third, then it is the first, also after a refresh.
+- **AC-55 (allows)** Given "build the database" with a reason under "Why it can stay", then the slice counts as a story: the callout goes on to the next thing missing, "As stories" shows it, and the CSV and the Markdown have its sentence and the reason. Given a reason of only spaces, then it is still a layer.
+- **AC-56 (allows)** Given work saved before "Why it can stay" was there, when I open the tool or restore it as a backup, then it opens with everything in it.
 
 ### Five ways to cut
 
@@ -349,10 +353,10 @@ Chosen without the product owner, as the simplest option that fits `PRODUCT.md`.
 |---|---|
 | Which ways to cut? | The five in the plan: path, rule, data, role and step |
 | How does the tool know a layer? | By a list of words, and it says so. It is not AI. It would rather miss one than turn away a good slice |
-| Can a layer be kept with a reason? | No. The plan says that it is not accepted. Say what somebody can do with it, or make it part of the first slice that needs it |
+| Can a layer be kept with a reason? | Yes, as in the requirement checker. Then it counts as a story everywhere, also in the exports |
 | Is one slice enough? | No. A split has at least two |
 | Is the order of the slices the order to build? | Yes. The first one is the one to start with |
 | Can slices be sent to the user story writer? | No. Tools don't pass work to each other. "Copy stories" and the CSV can be used anywhere |
 | How big may a slice be? | The tool doesn't ask. That is for the team |
 | What if a slice is for somebody else? | "For" on that slice. Cutting by role often gives such a slice |
-| Does a layer show as a story? | No. It is left out of "As stories" and has no story in the exports, until it is written in another way |
+| Does a layer show as a story? | Not without a reason to stay. It is left out of "As stories" and has no story in the exports, until it has one or is written in another way |

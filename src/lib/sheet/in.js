@@ -31,6 +31,7 @@ import {
   isSavedWork,
   newRow,
   TITLE_LIMIT,
+  withNewParts,
 } from './work.js';
 
 const quote = (text) =>
@@ -602,7 +603,7 @@ export function addSeveral(sheet, item, table, text, makeId) {
 // The work in a backup file, or null if it is not one.
 export function readBackup(sheet, text) {
   try {
-    const data = JSON.parse(text);
+    const data = withNewParts(sheet, JSON.parse(text));
     return isSavedWork(sheet, data) ? data : null;
   } catch {
     return null;

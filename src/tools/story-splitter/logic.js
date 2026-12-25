@@ -1,7 +1,7 @@
 // The rules from specs/story-splitter.md. slices.js has the ones about slices.
 // src/lib/sheet/ holds, saves, exports and imports the stories.
 import { isFilled, isSameText } from '../../lib/sheet/work.js';
-import { asStory, isLayer, isStory, WAYS, waysOf } from './slices.js';
+import { asStory, isOnlyLayer, isStory, WAYS, waysOf } from './slices.js';
 
 export const STATUS = {
   unfinished: 'Finish the story',
@@ -46,7 +46,7 @@ const CHECKS = [
   },
   {
     status: STATUS.layer,
-    find: ({ text }) => isLayer(text),
+    find: isOnlyLayer,
     part: 'text',
     ask: (number, { text }) =>
       `Slice ${number}, "${text.trim()}", is a layer. Nobody can do anything with it yet. What could somebody do first?`,
@@ -168,6 +168,7 @@ export const sheet = {
         },
         gives: { name: 'what it gives', limit: 200 },
         who: { name: 'for', limit: 80 },
+        keep: { name: 'why it can stay', limit: 240, isNew: true },
       },
     },
   },

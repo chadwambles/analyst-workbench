@@ -11,10 +11,10 @@ const GOOD = `## Order online
 - **What:** order online
 - **Why:** I don't have to call
 
-| Slice | Cut by | What it gives | For | As a story |
-| --- | --- | --- | --- | --- |
-| order one cake and pay in the shop | Path | I can order at night |  | As a customer, I want to order one cake and pay in the shop, so that I can order at night. |
-| pay by card | Step | I don't need cash |  | As a customer, I want to pay by card, so that I don't need cash. |
+| Slice | Cut by | What it gives | For | Why it can stay | As a story |
+| --- | --- | --- | --- | --- | --- |
+| order one cake and pay in the shop | Path | I can order at night |  |  | As a customer, I want to order one cake and pay in the shop, so that I can order at night. |
+| pay by card | Step | I don't need cash |  |  | As a customer, I want to pay by card, so that I don't need cash. |
 `;
 
 const tool = toolFor(sheet, {
@@ -39,7 +39,7 @@ const tool = toolFor(sheet, {
   csv: {
     name: 'split-stories.csv',
     header:
-      'title,who,what,why,row,slice,cut by,what it gives,for,as a story,missing,story number',
+      'title,who,what,why,row,slice,cut by,what it gives,for,why it can stay,as a story,missing,story number',
     items: [
       {
         title: 'Shop',
@@ -53,9 +53,9 @@ const tool = toolFor(sheet, {
       },
     ],
     lines: [
-      'Nothing in it,,,,,,,,,,Finish the story,1',
-      'Shop,customer,"buy, online",I save time,1,pay by card,Step,I don\'t need cash,,"As a customer, I want to pay by card, so that I don\'t need cash.",Say what each one gives,2',
-      'Shop,customer,"buy, online",I save time,2,\'=1+1,,,,"As a customer, I want to =1+1, so that ...",Say what each one gives,2',
+      'Nothing in it,,,,,,,,,,,Finish the story,1',
+      'Shop,customer,"buy, online",I save time,1,pay by card,Step,I don\'t need cash,,,"As a customer, I want to pay by card, so that I don\'t need cash.",Say what each one gives,2',
+      'Shop,customer,"buy, online",I save time,2,\'=1+1,,,,,"As a customer, I want to =1+1, so that ...",Say what each one gives,2',
     ],
   },
   skill: 'split-story',
@@ -75,6 +75,7 @@ const tool = toolFor(sheet, {
       `Cut by, slice ${slice}`,
       `What it gives, slice ${slice}`,
       `For, slice ${slice}`,
+      `Why it can stay, slice ${slice}`,
       `Delete slice ${slice}`,
     ]),
     'Add a slice',
@@ -281,7 +282,7 @@ test('AC-14: a slice that is only a layer is named', async ({ page }) => {
   await expectStatus(page, 'Cut it another way');
   await expect(
     page.getByText(
-      'Layers are found with a list of words, not with AI. It can miss one.',
+      'The tool finds layers with a list of words, not with AI. It can miss one or be wrong. To keep a slice anyway, say why it can stay.',
       { exact: true },
     ),
   ).toBeVisible();
@@ -292,6 +293,50 @@ test('AC-14: a slice that is only a layer is named', async ({ page }) => {
   await expectStatus(page, 'Cut it another way');
   await type(page, 'Slice, slice 2', 'pay by card');
   await expectReady(page);
+});
+
+test('AC-55: a layer with a reason counts as a story', async ({ page }) => {
+  await startStory(page, [CAKE, { ...CARD, text: 'build the database' }]);
+  await expectStories(page, [[1, CAKE_STORY]]);
+  await type(page, 'Why it can stay, slice 2', '   ');
+  await expectCallout(page, layer(2, 'build the database'));
+  await type(page, 'Why it can stay, slice 2', 'Two teams wait for it');
+  await expectReady(page);
+  await expectStories(page, [
+    [1, CAKE_STORY],
+    [2, CARD_STORY.replace('pay by card', 'build the database')],
+  ]);
+  await page.reload();
+  await expect(field(page, 'Why it can stay, slice 2')).toHaveValue(
+    'Two teams wait for it',
+  );
+  await expectReady(page);
+});
+
+test('AC-56: work saved before a layer could stay opens with everything in it', async ({
+  page,
+}) => {
+  await startStory(page, [CAKE, CARD]);
+  await expectReady(page);
+  const saveOld = () =>
+    page.evaluate(() => {
+      const key = 'aw:story-splitter:v1';
+      const data = JSON.parse(localStorage.getItem(key));
+      for (const { slices } of data.stories) {
+        slices.forEach((slice) => delete slice.keep);
+      }
+      localStorage.setItem(key, JSON.stringify(data));
+      return localStorage.getItem(key);
+    });
+  expect(await saveOld()).not.toContain('keep');
+  await page.reload();
+  await expectReady(page);
+  await expectStories(page, [
+    [1, CAKE_STORY],
+    [2, CARD_STORY],
+  ]);
+  await expect(field(page, 'Why it can stay, slice 1')).toHaveValue('');
+  await expect(page.getByRole('alert')).toHaveCount(0);
 });
 
 test('AC-15: a slice that only sounds like a layer is fine', async ({

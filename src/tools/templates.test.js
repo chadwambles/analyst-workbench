@@ -262,6 +262,7 @@ test.each([
       'cut by',
       'what it gives',
       'for',
+      'why it can stay',
     ],
     'Path,Rule,Data,Role,Step',
   ],

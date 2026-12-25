@@ -57,6 +57,7 @@ test('the sheet has the names and limits of the spec', () => {
           },
           gives: { name: 'what it gives', limit: 200 },
           who: { name: 'for', limit: 80 },
+          keep: { name: 'why it can stay', limit: 240 },
         },
       },
     },
@@ -65,7 +66,7 @@ test('the sheet has the names and limits of the spec', () => {
   expect(Object.keys(sheet.fields)).toEqual(['who', 'what', 'why']);
   expect(Object.keys(sheet.tables)).toEqual(['slices']);
   const { parts } = sheet.tables.slices;
-  expect(Object.keys(parts)).toEqual(['text', 'by', 'gives', 'who']);
+  expect(Object.keys(parts)).toEqual(['text', 'by', 'gives', 'who', 'keep']);
   expect(Object.values(parts.by.choices)).toEqual([
     'Path',
     'Rule',
@@ -187,6 +188,27 @@ describe('R1 and R3: the status and the callout', () => {
       { message: layer(2, 'The API'), ...goToSlice(2, 'text') },
     ],
     [
+      'AC-55: a layer that has only spaces as its reason',
+      storyOf([['build the database', 'step', 'It is there', '', '  '], CARD]),
+      'Cut it another way',
+      { message: layer(1, 'build the database'), ...goToSlice(1, 'text') },
+    ],
+    [
+      'AC-55: a layer with a reason, and then one without',
+      storyOf([
+        ['build the database', 'step', 'It is there', '', 'We need it now'],
+        ['The API', 'step', 'x'],
+      ]),
+      'Cut it another way',
+      { message: layer(2, 'The API'), ...goToSlice(2, 'text') },
+    ],
+    [
+      'AC-55: a layer with a reason, that gives nothing yet',
+      storyOf([['build the database', 'step', '', '', 'We need it now'], CARD]),
+      'Say what each one gives',
+      { message: noGain(1), ...goToSlice(1, 'gives') },
+    ],
+    [
       'AC-16: the second slice gives nothing',
       storyOf([CAKE, ['pay by card', 'step', '']]),
       'Say what each one gives',
@@ -227,6 +249,13 @@ describe('R1 and R3: the status and the callout', () => {
         ['make a table reservation', 'path', 'I can sit'],
         ['add a page to my album', 'data', 'I keep it'],
         ['see the status of the server', 'role', 'I know'],
+      ]),
+    ],
+    [
+      'AC-55: a layer with a reason to stay',
+      storyOf([
+        CARD,
+        ['build the database', 'step', 'It is there', '', 'We need it now'],
       ]),
     ],
     [

@@ -490,4 +490,16 @@ describe('R10: what people type', () => {
     expect(storiesOf(story).map(({ number }) => number)).toEqual([1, 3]);
     expect(toList(story)).not.toContain('database');
   });
+
+  test('AC-55: a layer with a reason to stay is a story', () => {
+    const story = storyOf([
+      CAKE,
+      ['build the database', 'step', 'it is there', '', 'We need it now'],
+      ['the API', 'step', 'it is there', '', ' '],
+    ]);
+    expect(storiesOf(story).map(({ number }) => number)).toEqual([1, 2]);
+    expect(toList(story)).toContain(
+      '2. As a customer, I want to build the database, so that it is there.\n',
+    );
+  });
 });

@@ -9,22 +9,28 @@ export const SAVE_DELAY = 300;
 // empty: the work of a first visit.
 // isValid(data): whether saved work has the shape the tool expects.
 // isSame(a, b): whether two versions hold the same work.
+// complete(data): saved work with what the tool has added to it since.
 //
 // The state is { data, problem }. problem is null or { reason, text }:
 // full, blocked, failed: the last save did not work.
 // damaged: the saved work cannot be read. text holds it as it was saved.
 // changed: another tab saved different work.
 // After damaged and changed, nothing is saved until the visitor chooses.
-export function createSavedWork(toolId, { empty, isValid, isSame }) {
+export function createSavedWork(
+  toolId,
+  { empty, isValid, isSame, complete = (data) => data },
+) {
   const listeners = new Set();
   let timer = null;
   let unsaved = false;
 
   function read() {
     const stored = load(toolId);
-    return stored.status === 'ok' && !isValid(stored.data)
-      ? { status: 'damaged', text: JSON.stringify(stored.data) }
-      : stored;
+    if (stored.status !== 'ok') return stored;
+    const data = complete(stored.data);
+    return isValid(data)
+      ? { status: 'ok', data }
+      : { status: 'damaged', text: JSON.stringify(stored.data) };
   }
 
   const first = read();

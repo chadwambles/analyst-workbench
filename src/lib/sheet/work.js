@@ -19,6 +19,7 @@
 //   { name, choices, start }  one of { [value]: words }. start: the first value,
 //                             or nothing chosen yet. also: { [words]: value }
 //   { name, rowOf }           a row of another table of the item, by its id
+// isNew: a part that came later. Work saved before it opens with it empty.
 // name: the column in the CSV, and the label in Markdown. label: what the column is
 // called on the screen, when a pasted heading can be that too.
 //
@@ -309,6 +310,36 @@ function isSavedItem(sheet, item) {
       ),
     )
   );
+}
+
+// Saved work, with the parts that came after it was saved.
+export function withNewParts(sheet, data) {
+  const names = Object.keys(sheet.tables).filter((name) =>
+    entries(sheet.tables[name].parts).some(([, { isNew }]) => isNew),
+  );
+  if (names.length === 0 || !Array.isArray(data?.[sheet.key])) return data;
+  const complete = (name) => (row) => {
+    const added = entries(sheet.tables[name].parts).filter(
+      ([part, { isNew }]) => isNew && isObject(row) && row[part] === undefined,
+    );
+    return added.length === 0
+      ? row
+      : { ...row, ...startParts(Object.fromEntries(added)) };
+  };
+  return {
+    ...data,
+    [sheet.key]: data[sheet.key].map((item) => {
+      const filled = names.filter((name) => Array.isArray(item?.[name]));
+      return filled.length === 0
+        ? item
+        : {
+            ...item,
+            ...Object.fromEntries(
+              filled.map((name) => [name, item[name].map(complete(name))]),
+            ),
+          };
+    }),
+  };
 }
 
 // Whether data has the shape that the tool saves.

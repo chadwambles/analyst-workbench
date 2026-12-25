@@ -38,6 +38,8 @@ It doesn't go away. It goes into the first slice that needs it, and only as much
 
 It turns away a slice such as "build the database" or "the API". It finds them with a list of words, so it can miss one. It can't see if a slice is really useful. That is what "What it gives" is for: write it down, and read it out loud.
 
+Sometimes a layer is right, or the list of words is wrong. Then say why under "Why it can stay", and the slice counts as a story.
+
 ## Keeping your work
 
 - **"Copy as Markdown"** gives you the open story with its slices, for a ticket or a document. Import can read it.

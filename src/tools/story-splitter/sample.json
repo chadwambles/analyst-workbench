@@ -12,42 +12,56 @@
           "text": "order one birthday cake and pay in the shop",
           "by": "path",
           "gives": "I can order at night",
-          "who": ""
+          "who": "",
+          "keep": ""
         },
         {
           "id": "sample-1-2",
           "text": "choose the day to pick it up",
           "by": "step",
           "gives": "I know that it is ready when I come",
-          "who": ""
+          "who": "",
+          "keep": ""
         },
         {
           "id": "sample-1-3",
           "text": "pay by card",
           "by": "step",
           "gives": "I don't need cash",
-          "who": ""
+          "who": "",
+          "keep": ""
         },
         {
           "id": "sample-1-4",
           "text": "order wedding cakes too",
           "by": "data",
           "gives": "I can plan my wedding from home",
-          "who": ""
+          "who": "",
+          "keep": ""
         },
         {
           "id": "sample-1-5",
           "text": "use a discount code",
           "by": "rule",
           "gives": "I pay the price I was promised",
-          "who": ""
+          "who": "",
+          "keep": ""
         },
         {
           "id": "sample-1-6",
           "text": "see all orders for tomorrow",
           "by": "role",
           "gives": "I know what to bake tonight",
-          "who": "baker"
+          "who": "baker",
+          "keep": ""
+        },
+        {
+          "id": "sample-1-7",
+          "text": "add screens in both shops that show the orders",
+          "by": "step",
+          "gives": "I see the next cake without asking",
+          "who": "baker",
+          "keep": "These are real screens on the wall, not a layer"
         }
       ],
       "updatedAt": "2027-03-28T09:00:00.000Z"
@@ -64,21 +78,24 @@
           "text": "report a leaking tap and get called back",
           "by": "path",
           "gives": "I can report it at night",
-          "who": ""
+          "who": "",
+          "keep": ""
         },
         {
           "id": "sample-2-2",
           "text": "choose a day from the free ones",
           "by": "step",
           "gives": "I can plan to be home",
-          "who": ""
+          "who": "",
+          "keep": ""
         },
         {
           "id": "sample-2-3",
           "text": "report any other kind of repair",
           "by": "data",
           "gives": "I never need the phone for a repair",
-          "who": ""
+          "who": "",
+          "keep": ""
         }
       ],
       "updatedAt": "2027-03-27T09:00:00.000Z"
@@ -95,14 +112,16 @@
           "text": "send one receipt with an amount",
           "by": "path",
           "gives": "I am paid back without a paper form",
-          "who": ""
+          "who": "",
+          "keep": ""
         },
         {
           "id": "sample-3-2",
           "text": "claim up to 50 dollars without a check",
           "by": "rule",
           "gives": "I have small amounts back the same week",
-          "who": ""
+          "who": "",
+          "keep": ""
         }
       ],
       "updatedAt": "2027-03-26T09:00:00.000Z"
@@ -119,14 +138,16 @@
           "text": "build the database",
           "by": "step",
           "gives": "the data is ready",
-          "who": ""
+          "who": "",
+          "keep": ""
         },
         {
           "id": "sample-4-2",
           "text": "scan a book and take it home",
           "by": "path",
           "gives": "I can borrow after closing time",
-          "who": ""
+          "who": "",
+          "keep": ""
         }
       ],
       "updatedAt": "2027-03-25T09:00:00.000Z"
@@ -143,14 +164,16 @@
           "text": "see who is away this week",
           "by": "path",
           "gives": "",
-          "who": ""
+          "who": "",
+          "keep": ""
         },
         {
           "id": "sample-5-2",
           "text": "see the whole year",
           "by": "data",
           "gives": "I can plan the summer",
-          "who": ""
+          "who": "",
+          "keep": ""
         }
       ],
       "updatedAt": "2027-03-24T09:00:00.000Z"
@@ -167,14 +190,16 @@
           "text": "get a text message the day before",
           "by": "path",
           "gives": "I still remember it",
-          "who": ""
+          "who": "",
+          "keep": ""
         },
         {
           "id": "sample-6-2",
           "text": "move the appointment from the message",
           "by": "",
           "gives": "I don't have to call when I can't come",
-          "who": ""
+          "who": "",
+          "keep": ""
         }
       ],
       "updatedAt": "2027-03-23T09:00:00.000Z"
@@ -191,7 +216,8 @@
           "text": "ask for a permit for one car",
           "by": "path",
           "gives": "I can do it from home",
-          "who": ""
+          "who": "",
+          "keep": ""
         }
       ],
       "updatedAt": "2027-03-22T09:00:00.000Z"
@@ -208,14 +234,16 @@
           "text": "download the report",
           "by": "path",
           "gives": "I have it on the same day",
-          "who": ""
+          "who": "",
+          "keep": ""
         },
         {
           "id": "sample-8-2",
           "text": "Download the report",
           "by": "data",
           "gives": "I can keep it",
-          "who": ""
+          "who": "",
+          "keep": ""
         }
       ],
       "updatedAt": "2027-03-21T09:00:00.000Z"
@@ -232,14 +260,16 @@
           "text": "see if a class is full",
           "by": "step",
           "gives": "I know it before I leave home",
-          "who": ""
+          "who": "",
+          "keep": ""
         },
         {
           "id": "sample-9-2",
           "text": "",
           "by": "",
           "gives": "",
-          "who": ""
+          "who": "",
+          "keep": ""
         }
       ],
       "updatedAt": "2027-03-20T09:00:00.000Z"
@@ -274,28 +304,32 @@
           "text": "print a label for a whole order",
           "by": "path",
           "gives": "I can send it back without calling",
-          "who": ""
+          "who": "",
+          "keep": ""
         },
         {
           "id": "sample-12-2",
           "text": "send back a part of an order",
           "by": "data",
           "gives": "I can keep what fits",
-          "who": ""
+          "who": "",
+          "keep": ""
         },
         {
           "id": "sample-12-3",
           "text": "get the money back before it arrives",
           "by": "rule",
           "gives": "I can buy the right size today",
-          "who": ""
+          "who": "",
+          "keep": ""
         },
         {
           "id": "sample-12-4",
           "text": "see which returns are on their way",
           "by": "role",
           "gives": "I can plan the people in the warehouse",
-          "who": "warehouse manager"
+          "who": "warehouse manager",
+          "keep": ""
         }
       ],
       "updatedAt": "2027-03-17T09:00:00.000Z"

@@ -344,3 +344,53 @@ test('only spaces is nothing', () => {
     true,
   ]);
 });
+
+describe('a part that came later', () => {
+  const { lines: table } = notes.tables;
+  const extra = { name: 'extra', limit: 20, isNew: true };
+  const later = {
+    ...notes,
+    tables: { lines: { ...table, parts: { ...table.parts, extra } } },
+  };
+  const note = (lines) => ({
+    notes: [{ ...work.createItem(notes, 'a', ''), lines }],
+    selectedId: 'a',
+  });
+
+  test('is empty in older work, which keeps all it had', () => {
+    const old = note([work.newRow(notes, 'lines', 'l1'), { id: 'l2' }]);
+    const before = structuredClone(old);
+    const { notes: found, selectedId } = work.withNewParts(later, old);
+    expect(selectedId).toBe('a');
+    expect(found[0].lines).toEqual([
+      { ...before.notes[0].lines[0], extra: '' },
+      { id: 'l2', extra: '' },
+    ]);
+    expect(old).toEqual(before);
+    expect(work.isSavedWork(later, note([before.notes[0].lines[0]]))).toBe(
+      false,
+    );
+  });
+
+  test('stays as it was when it is there', () => {
+    const row = { ...work.newRow(notes, 'lines', 'l1'), extra: 'so' };
+    expect(work.withNewParts(later, note([row]))).toEqual(note([row]));
+    const wrong = { ...row, extra: 5 };
+    expect(work.withNewParts(later, note([wrong]))).toEqual(note([wrong]));
+  });
+
+  test.each([
+    [null],
+    ['text'],
+    [{}],
+    [{ notes: 'x' }],
+    [{ notes: [null, 'x', { lines: 'x' }, { lines: [null, 'x'] }] }],
+  ])('is not looked for in %j', (data) => {
+    expect(work.withNewParts(later, data)).toEqual(data);
+  });
+
+  test('a tool without one gets its work back untouched', () => {
+    const data = note([]);
+    expect(work.withNewParts(notes, data)).toBe(data);
+  });
+});

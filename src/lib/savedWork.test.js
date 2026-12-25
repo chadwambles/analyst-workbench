@@ -196,3 +196,27 @@ describe('another tab', () => {
     expect(stored()).toEqual(items('a', 'mine'));
   });
 });
+
+test('older saved work is completed when it is read, and damaged work is kept as it was', () => {
+  const start = (data) => {
+    saved.set(KEY, JSON.stringify(data));
+    work = createSavedWork('sample-tool', {
+      empty: EMPTY,
+      isValid: (all) => Array.isArray(all?.items) && all.isNow === true,
+      isSame: (a, b) => JSON.stringify(a) === JSON.stringify(b),
+      complete: (all) => ({ ...all, isNow: true }),
+    });
+    stop = work.start();
+    stop();
+  };
+  start(items('a'));
+  expect(work.getState()).toEqual({
+    data: { ...items('a'), isNow: true },
+    problem: null,
+  });
+  start({ items: 'x' });
+  expect(work.getState().problem).toEqual({
+    reason: 'damaged',
+    text: '{"items":"x"}',
+  });
+});

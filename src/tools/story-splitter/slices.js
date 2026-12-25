@@ -108,8 +108,11 @@ const withoutTo = (text) =>
 export const isLayer = (text) =>
   LAYER.some((pattern) => pattern.test(withoutTo(text)));
 
+// A layer that has no reason to stay.
+export const isOnlyLayer = ({ text, keep }) => isLayer(text) && !isFilled(keep);
+
 // Whether it can stand on its own as a story.
-export const isStory = ({ text }) => isFilled(text) && !isLayer(text);
+export const isStory = (slice) => isFilled(slice.text) && !isOnlyLayer(slice);
 
 const withoutPeriod = (text) => text.replace(/\s*\.+$/, '');
 

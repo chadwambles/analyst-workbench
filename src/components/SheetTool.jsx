@@ -72,6 +72,7 @@ export default function SheetTool({
     empty: samples ?? sheets.emptyOf(sheet),
     isValid: (saved) => sheets.isSavedWork(sheet, saved),
     isSame: (a, b) => sheets.isSameWork(sheet, a, b),
+    complete: (saved) => sheets.withNewParts(sheet, saved),
   });
   const { data } = work;
   const all = data[key];

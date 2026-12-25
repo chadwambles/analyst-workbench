@@ -1,12 +1,17 @@
 import { describe, expect, test } from 'vitest';
 import { toCsv } from '../../lib/export.js';
-import { addSeveral, fromCsv, fromText } from '../../lib/sheet/in.js';
+import {
+  addSeveral,
+  fromCsv,
+  fromText,
+  readBackup,
+} from '../../lib/sheet/in.js';
 import { csvColumns, csvRows, toMarkdown } from '../../lib/sheet/out.js';
 import { sheet } from './logic.js';
 import { CARD, ONLINE, storyOf } from './testStory.js';
 
 const HEADER =
-  'title,who,what,why,row,slice,cut by,what it gives,for,as a story,missing,story number';
+  'title,who,what,why,row,slice,cut by,what it gives,for,why it can stay,as a story,missing,story number';
 const csv = (...stories) =>
   toCsv(csvColumns(sheet), csvRows(sheet, { stories, selectedId: null }));
 // What is in a story, without what an import makes new.
@@ -29,6 +34,10 @@ const odd = storyOf(
   ],
   { who: '=1+1', what: '1. "Order", online', why: '-' },
 );
+const kept = storyOf([
+  ['build the database', 'step', 'it is there', '', '=We "need" it'],
+  CARD,
+]);
 const empty = storyOf([], { who: '', what: '', why: '' });
 const unfinished = storyOf([['pay by card'], ['', 'rule'], ['', '', 'x']], {
   why: '',
@@ -41,10 +50,10 @@ describe('CSV', () => {
       csv(ONLINE, { ...empty, title: 'Empty' }, open).split('\r\n'),
     ).toEqual([
       `\uFEFF${HEADER}`,
-      'Order online,customer,order online,I don\'t have to call,1,order one cake and pay in the shop,Path,I can order at night,,"As a customer, I want to order one cake and pay in the shop, so that I can order at night.",,1',
-      "Order online,customer,order online,I don't have to call,2,pay by card,Step,I don't need cash,,\"As a customer, I want to pay by card, so that I don't need cash.\",,1",
-      'Empty,,,,,,,,,,Finish the story,2',
-      '"Shop, new",customer,order online,I don\'t have to call,1,pay,Step,,,"As a customer, I want to pay, so that ...",Say what each one gives,3',
+      'Order online,customer,order online,I don\'t have to call,1,order one cake and pay in the shop,Path,I can order at night,,,"As a customer, I want to order one cake and pay in the shop, so that I can order at night.",,1',
+      "Order online,customer,order online,I don't have to call,2,pay by card,Step,I don't need cash,,,\"As a customer, I want to pay by card, so that I don't need cash.\",,1",
+      'Empty,,,,,,,,,,,Finish the story,2',
+      '"Shop, new",customer,order online,I don\'t have to call,1,pay,Step,,,,"As a customer, I want to pay, so that ...",Say what each one gives,3',
       '',
     ]);
   });
@@ -122,6 +131,7 @@ describe('CSV', () => {
     ['slice', 'Row 2: "Slice"', 200],
     ['what it gives', 'Row 2: "What it gives"', 200],
     ['for', 'Row 2: "For"', 80],
+    ['why it can stay', 'Row 2: "Why it can stay"', 240],
   ])('"%s" has a limit, and is never cut', (column, name, limit) => {
     const read = (length) =>
       fromCsv(sheet, `title,${column}\nShop,${'x'.repeat(length)}\n`).found[0];
@@ -151,10 +161,10 @@ describe('Markdown', () => {
 - **What:** order online
 - **Why:** I don't have to call
 
-| Slice | Cut by | What it gives | For | As a story |
-| --- | --- | --- | --- | --- |
-| order one cake and pay in the shop | Path | I can order at night |  | As a customer, I want to order one cake and pay in the shop, so that I can order at night. |
-| pay by card | Step | I don't need cash |  | As a customer, I want to pay by card, so that I don't need cash. |
+| Slice | Cut by | What it gives | For | Why it can stay | As a story |
+| --- | --- | --- | --- | --- | --- |
+| order one cake and pay in the shop | Path | I can order at night |  |  | As a customer, I want to order one cake and pay in the shop, so that I can order at night. |
+| pay by card | Step | I don't need cash |  |  | As a customer, I want to pay by card, so that I don't need cash. |
 `;
     expect(toMarkdown(sheet, ONLINE)).toBe(text);
     const { found } = fromText(sheet, text);
@@ -178,6 +188,7 @@ describe('Markdown', () => {
 
   test.each([
     ['odd text', odd],
+    ['a layer with a reason', kept],
     ['an unfinished story', unfinished],
   ])('%s comes back as it was', (_, story) => {
     const { found } = fromText(sheet, toMarkdown(sheet, story));
@@ -241,9 +252,9 @@ describe('R11: adding several at once', () => {
       'Line 2: "Size" is not known for "Cut by". It can be "Path", "Rule", "Data", "Role" or "Step". Nothing was added.',
     ],
     [
-      'a fifth cell',
-      'pay by phone\tstep\tIt is quick\tbaker\tgood\n',
-      'Line 1: There are more than 4 cells. Nothing was added.',
+      'a sixth cell',
+      'pay by phone\tstep\tIt is quick\tbaker\tgood\tx\n',
+      'Line 1: There are more than 5 cells. Nothing was added.',
     ],
     ['nothing in it', ' \n\n', 'There is nothing to add yet.'],
   ])('AC-9: %s is named, and nothing is added', (_, text, problem) => {
@@ -262,9 +273,31 @@ describe('R11: adding several at once', () => {
 test('a layer is no story in the exports', () => {
   const layer = storyOf([['build the database', 'step', 'the data is ready']]);
   expect(csv(layer)).toContain(
-    '1,build the database,Step,the data is ready,,,Cut it another way,1',
+    '1,build the database,Step,the data is ready,,,,Cut it another way,1',
   );
   expect(toMarkdown(sheet, layer)).toContain(
-    '| build the database | Step | the data is ready |  |  |',
+    '| build the database | Step | the data is ready |  |  |  |',
   );
+});
+
+test('AC-55: a layer with a reason is a story in the exports, and comes back', () => {
+  const words =
+    'As a customer, I want to build the database, so that it is there.';
+  expect(csv(kept)).toContain(
+    `build the database,Step,it is there,,"'=We ""need"" it","${words}",,1`,
+  );
+  expect(toMarkdown(sheet, kept)).toContain(`| ${words} |`);
+  const { found } = fromCsv(sheet, csv(kept));
+  expect(found[0].status).toBe('Ready');
+  expect(partsOf(found[0].value)).toEqual(partsOf(kept));
+});
+
+test('AC-56: a backup from before a layer could stay is read, with everything in it', () => {
+  const old = structuredClone(ONLINE);
+  old.slices.forEach((slice) => delete slice.keep);
+  const data = { stories: [old], selectedId: null };
+  expect(readBackup(sheet, JSON.stringify(data))).toEqual({
+    stories: [ONLINE],
+    selectedId: null,
+  });
 });

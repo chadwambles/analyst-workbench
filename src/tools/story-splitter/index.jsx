@@ -33,12 +33,12 @@ const VIEW = {
       heading: 'Slices',
       hints: [
         'What is the smallest part that already helps somebody? Put the one to build first on top.',
-        'Layers are found with a list of words, not with AI. It can miss one.',
+        'The tool finds layers with a list of words, not with AI. It can miss one or be wrong. To keep a slice anyway, say why it can stay.',
       ],
       inOrder: true,
       wide: 'less',
       pasteHint:
-        'The slice, how you cut it (path, rule, data, role or step), what it gives, and who it is for when that is somebody else. Only the first one is needed.',
+        'The slice, how you cut it (path, rule, data, role or step), what it gives, who it is for when that is somebody else, and why it can stay. Only the first one is needed.',
       columns: {
         text: { label: 'Slice', prompt: 'such as pay by card' },
         by: { label: 'Cut by', empty: 'Choose' },
@@ -46,6 +46,11 @@ const VIEW = {
         who: {
           label: 'For',
           prompt: 'only when it is somebody else',
+          below: true,
+        },
+        keep: {
+          label: 'Why it can stay',
+          prompt: 'only for a layer',
           below: true,
         },
       },
