@@ -424,7 +424,7 @@ Chosen without the product owner, as the simplest option that fits `PRODUCT.md`.
 | How large may a file be? | 10 MB and 100,000 rows. It is read in small parts, so the page stays usable |
 | Can the same inspection open a newer file? | No. It would mix or lose the answers. Make a new one |
 | Does the tool say that a file is good? | No. "Ready" means that every question has an answer, not that nothing is wrong |
-| Which dates does it know? | The two common ways in numbers. "3 May 2027" is text |
+| Which dates does it know? | The two common ways in numbers, and with the month in English: "3 May 2027" is a date |
 | When is a number far from the others? | The rule of Tukey with 3 times the middle half, for "far out". It works without any setting |
 | Is there a first row without headings? | The tool says when it looks like that. It doesn't guess |
 | What is not checked? | Rows with too few cells, because many programs leave out empty ones at the end |
