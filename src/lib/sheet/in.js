@@ -498,6 +498,15 @@ function withoutNumber(cells) {
   return [first.replace(/^\s*\d{1,3}[.)]\s+/, ''), ...others];
 }
 
+// Whether a pasted line holds the headings of the table. One word can be anything.
+const isHeadings = (names, parts, cells) =>
+  cells.filter(isFilled).length > 1 &&
+  cells.every((cell, index) =>
+    isFilled(cell)
+      ? parts[index] && isSameText(cell, names.parts[parts[index]].name)
+      : true,
+  );
+
 // "Add several at once". Adds the pasted rows, all of them or none. Returns
 // { item, ids, message }, or { problem } in words. makeId gives a new id each time.
 export function addSeveral(sheet, item, table, text, makeId) {
@@ -511,6 +520,7 @@ export function addSeveral(sheet, item, table, text, makeId) {
     sheet.partsToPaste?.(item, table, width) ?? Object.keys(names.parts);
   const added = [];
   const lines = [];
+  let note = '';
   const no = (line, problem) => ({
     problem: `Line ${line}: ${problem} Nothing was added.`,
   });
@@ -519,6 +529,10 @@ export function addSeveral(sheet, item, table, text, makeId) {
     // In front of a row of another table it is the number of that row.
     const cells = names.parts[parts[0]].rowOf ? marked : withoutNumber(marked);
     if (!cells.some(isFilled)) continue;
+    if (added.length === 0 && isHeadings(names, parts, cells)) {
+      note = ' The line with the headings was left out.';
+      continue;
+    }
     if (cells.slice(parts.length).some(isFilled)) {
       return no(
         line,
@@ -556,7 +570,7 @@ export function addSeveral(sheet, item, table, text, makeId) {
   return {
     item: addRows(item, table, rows),
     ids: added.map(({ id }) => id),
-    message: `Added ${count(names, added.length)}.`,
+    message: `Added ${count(names, added.length)}.${note}`,
   };
 }
 

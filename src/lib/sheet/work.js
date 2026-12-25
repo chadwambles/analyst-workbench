@@ -27,7 +27,9 @@ export const TITLE_LIMIT = 80;
 
 export const isFilled = (text) => text.trim() !== '';
 export const isSameText = (a, b) => plain(a) === plain(b);
-const plain = (text) => text.trim().toLowerCase().replace(/\s+/g, ' ');
+// As people compare names: an "é" can be one character or two.
+export const plain = (text) =>
+  text.trim().normalize('NFC').toLowerCase().replace(/\s+/g, ' ');
 
 export const emptyOf = (sheet) => ({ [sheet.key]: [], selectedId: null });
 

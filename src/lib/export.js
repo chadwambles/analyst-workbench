@@ -60,12 +60,16 @@ export function toCells(rows) {
 
 // One line of typed text, with symbols shown as typed.
 export function toMarkdownText(text) {
-  return text
-    .trim()
-    .replace(/\s+/g, ' ')
-    .replace(/[\\`*_[\]<>]/g, '\\$&')
-    .replace(/^[#+-]/, '\\$&')
-    .replace(/^(\d+)([.)])(?= |$)/, '$1\\$2');
+  return (
+    text
+      .trim()
+      .replace(/\s+/g, ' ')
+      .replace(/[\\`*_[\]<>]/g, '\\$&')
+      // Two of them strike words out, and "&amp;" would show as "&".
+      .replace(/~~|&(?=#?\w+;)/g, '\\$&')
+      .replace(/^[#+-]/, '\\$&')
+      .replace(/^(\d+)([.)])(?= |$)/, '$1\\$2')
+  );
 }
 
 // Returns { status }: ok or failed. ok means the browser accepted the file. A

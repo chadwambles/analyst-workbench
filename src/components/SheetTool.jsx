@@ -101,8 +101,9 @@ export default function SheetTool({
     setUndoable(keepOthers);
     setDone(keepOthers);
   }, []);
-  // An export that failed, or a backup to ask about: { id, message, backup }.
-  const [ask, setAsk] = useState(null);
+  // An export that failed, or a backup to ask about: { id, message, backup,
+  // about }. about: the item it is true for, as it was then.
+  const [asked, setAsk] = useState(null);
   // What is in the boxes for adding several rows, by item and table. A box
   // without text here is closed.
   const [pasted, setPasted] = useState({});
@@ -161,18 +162,22 @@ export default function SheetTool({
   const changeField = (part, value) =>
     edit((own) => sheets.changeField(sheet, own, part, value));
 
+  // Puts the focus in a new row, at the first thing that is not filled in yet.
+  function startIn(table, row) {
+    const { parts } = sheet.tables[table];
+    setNewRowId(row.id);
+    setNewPart(Object.keys(parts).find((part) => row[part] === ''));
+  }
+
   function handleAddRow(table, parts) {
     const { limit, items: rows } = sheet.tables[table];
     if (sheets.isFull(sheet, item, table)) {
-      return sayFailed(`No more can be added. ${limit} ${rows} is the most.`);
+      const message = `No more can be added. ${limit} ${rows} is the most.`;
+      return setAsk({ id: newId(), message, about: item });
     }
     const row = sheets.newRow(sheet, table, newId(), parts);
     edit((own) => sheets.addRows(own, table, [row]));
-    setNewRowId(row.id);
-    // What the callout has filled in is done.
-    setNewPart(
-      Object.keys(sheet.tables[table].parts).find((part) => !parts?.[part]),
-    );
+    startIn(table, row);
   }
 
   // Goes to the field, or adds a row.
@@ -207,7 +212,7 @@ export default function SheetTool({
     if (added.length === 0) return;
     edit((own) => sheets.addRows(own, table, added));
     // The button may be gone now.
-    setNewRowId(added[0].id);
+    startIn(table, added[0]);
     setUndoable({
       id: newId(),
       message: `Added ${countWords({ item: row, items: rows }, added.length)}.`,
@@ -391,6 +396,7 @@ export default function SheetTool({
     />
   );
 
+  const ask = asked?.about && asked.about !== item ? null : asked;
   const notice = (samples || work.problem || ask) && (
     <>
       {samples && <SampleNote items={many} own={home} />}

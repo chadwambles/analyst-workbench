@@ -153,11 +153,12 @@ Under the rows, "The whole matrix" is a table with a row for each thing and a co
 
 - It shows once a row has a role and a thing. Rows without one of the two are left out. When two rows are about the same role and thing, the first one counts.
 - "Copy table" copies it as a Markdown table.
+- With more than 1,000 cells, such as 40 roles and 30 things, it says "40 roles and 30 things are too many to show in one table. Can you put some of them together?" and there is nothing to copy. The rows, the callout and the exports work as always.
 - Under it: "The tool can't see if an answer is right. Ask the person who owns the data."
 
 ### R12. Adding several at once
 
-Under the table, "Add several at once" opens a box that takes a list or cells copied from a spreadsheet, one row on a line, in the order of the columns. Marks in front, such as "-" or "1.", are taken off. All rows are added, or none. The message names the first line with a problem. Undo takes them away again.
+Under the table, "Add several at once" opens a box that takes a list or cells copied from a spreadsheet, one row on a line, in the order of the columns. Marks in front, such as "-" or "1.", are taken off. A first line with only the headings of the columns, at least two, is left out, and the message says so. All rows are added, or none. The message names the first line with a problem. Undo takes them away again.
 
 ### R13. Sample matrices
 
@@ -177,7 +178,7 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 - CSV: column names may be in any order and any letter case. Required column: matrix. Ignored, because the tool works them out: missing.
 - Rows with the same "matrix number" belong together. Without that column, neighboring rows with the same title become one matrix.
 - Rows without a role, a thing, an answer or a reason give a matrix without rows.
-- An action may be Yes, No or N/A in any letter case, or also y, n and "not applicable". An empty one, or "?", has no answer.
+- An action may be Yes, No or N/A in any letter case, or also y, n, NA and "not applicable". An empty one, or "?", has no answer.
 - Text a spreadsheet could run as a formula, or would change, has an apostrophe in front in the CSV. Import takes it off again, and keeps one the visitor typed.
 - Pasted text: a heading starts a new matrix. Code block marks around the text are ignored. Text that is not part of a matrix is named, and never put in a field.
 - Text over the length limits in "Data" is never cut without saying so. That matrix is listed as not imported, with the part that is too long. So is one with more rows than fit.
@@ -348,3 +349,6 @@ Chosen without the product owner, as the simplest option that fits `PRODUCT.md`.
 | What does "None" mean in an imported cell? | "N/A". It is the word the tool saves |
 | What if a matrix with 200 rows still misses one? | "Add this row" says that no more can be added. Such a matrix needs to be two |
 | Where does the focus go in a row that the callout added? | To "See", the first answer it still needs |
+| How large can the matrix be? | 1,000 cells. Larger ones make each key slow, and nobody reads them |
+| What if one role has "Yes" for an action and another has "N/A"? | Nothing is said about it. The "Yes" counts |
+| Does a double click on "Add this row" count once? | No. It adds the next missing row too, and both can be deleted. In every tool of this kind |
