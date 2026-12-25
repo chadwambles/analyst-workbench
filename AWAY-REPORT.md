@@ -26,7 +26,7 @@ In Safari's engine (WebKit):
 
 - KPI cards froze for 3.6 seconds after each key, and for 7 seconds with the samples. Now 4 milliseconds. The readout builder had a smaller case of the same.
 - A dropdown could show one choice and save another: choose one, then the one after it. "Choose" went away after the first choice, so the others moved up one place, and Safari took the new choice for the old one. "Choose" now stays, out of sight.
-- A field reached with Tab was not always scrolled fully into view.
+- A field reached with Tab was not always scrolled fully into view, or its ring was cut off by 2 pixels.
 
 In every browser:
 
@@ -65,6 +65,7 @@ What is left, and why, is in `docs/mutation-tests.md`.
 - Firefox only: after the last control, Tab may leave the footer link marked. Firefox goes on to its own buttons.
 - WebKit only: dropdowns are chosen with arrow keys and not letters, and spaces in a downloaded file name may be underscores. That is how WebKit on Linux does it.
 - A saved picture may hold two more harmless technical parts (`sBIT`, `deBG`) that WebKit adds. The test still refuses anything that could name a person.
+- Process map, a typed place of two digits: the part about leaving the field with Tab now uses another row. Safari puts digits typed in one field within a second together, so 12 and then 3 make 123.
 - A page that is refreshed may answer 304 (not changed) as well as 200.
 
 **Decisions to confirm**
