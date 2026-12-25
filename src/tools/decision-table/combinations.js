@@ -167,8 +167,7 @@ export function missingRows(rule) {
   const conditions = conditionsOf(rule);
   return combinationsOf(rule)
     .filter(
-      ({ outcomes, answers }) =>
-        outcomes.length === 0 &&
+      ({ answers }) =>
         !rule.rows.some((row) => covers(row, conditions, answers)),
     )
     .slice(0, Math.max(0, ROW_LIMIT - rule.rows.length))
