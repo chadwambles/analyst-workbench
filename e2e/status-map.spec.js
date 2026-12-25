@@ -91,7 +91,7 @@ const tool = toolFor(sheet, {
       `Delete status ${row}`,
     ]),
     'Add a status',
-    'Add several statuses at once',
+    'Add several at once, statuses',
     ...[1, 2, 3, 4].flatMap((row) => [
       `From, move ${row}`,
       `To, move ${row}`,
@@ -100,7 +100,7 @@ const tool = toolFor(sheet, {
       `Delete move ${row}`,
     ]),
     'Add a move',
-    'Add several moves at once',
+    'Add several at once, moves',
     'Download picture',
     'Diagram, scrolls',
     'Copy table',
