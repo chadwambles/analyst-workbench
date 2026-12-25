@@ -6,6 +6,7 @@
   flex-direction: column;
   gap: var(--space-2);
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .top {
@@ -32,7 +33,6 @@
   background: var(--panel-quiet);
   border: 1px solid var(--line);
   border-radius: var(--radius-item);
-  overflow-wrap: anywhere;
 }
 
 .note {

@@ -416,8 +416,8 @@ describe('R11: to ask the owner', () => {
         }),
       ),
     ).toEqual([
-      'Questions about orders\\_may.csv',
-      '1. unit\\_price: Some say \\*new\\*. Is \\<b\\> right?',
+      'Questions about orders_may.csv',
+      '1. unit_price: Some say *new*. Is <b> right?',
     ]);
   });
 });

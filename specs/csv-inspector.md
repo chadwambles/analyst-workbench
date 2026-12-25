@@ -65,7 +65,7 @@ Saved under the key `aw:csv-inspector:v1`.
 
 Order in the arrays is display order. An inspection holds up to 200 questions and 100 columns. "size" is the number of rows in the file, without the headings. "none" is the kind of a column in which every row is empty.
 
-**The rows of the file are never saved.** Saved is only what is above: the numbers, the lowest and highest value of number and date columns, and the few values that a question names as an example.
+**The rows of the file are never saved.** Saved is only what is above: the names of the columns from the first row, the numbers, the lowest and highest value of number and date columns, and the few values that a question names as an example.
 
 ## Rules
 
@@ -137,8 +137,8 @@ An inspection without columns has a part "The file" with the line "Any CSV file 
 
 How the file is read:
 
-- The first row has the headings. A cell between double quotes may hold commas, line breaks and doubled quotes.
-- The separator is the comma, semicolon, tab or "|" that comes most in the first row, outside quotes. With none of them there is one column.
+- The first row that is not empty has the headings. A cell between double quotes may hold commas, line breaks and doubled quotes.
+- The separator is the comma, semicolon, tab or "|" that gives the first row the most cells. With none of them there is one column.
 - Rows are numbered as in a spreadsheet, so the first one under the headings is row 2. A row in which every cell is empty is skipped, but it keeps its number.
 - The number of columns is the number of cells in the first row, without empty ones at the end that are empty in every other row too.
 - Text encodings are the ones Import knows.
@@ -152,7 +152,7 @@ Spaces around a value don't count. A value is one of these:
 | Value | Looks like |
 |---|---|
 | Word for empty | "n/a", "na", "null", "none", "nan", "unknown", "-", "?" or "#N/A", in any letter case |
-| Number | Digits with an optional minus in front, such as 12, -3.5, 12,5 and 1,234,567.89. A comma with exactly three digits after it, in every group, stands between thousands. Otherwise one comma is a decimal comma |
+| Number | Digits with an optional minus in front, such as 12, -3.5, 12,5 and 1,234,567.89. A comma with exactly three digits after it, in every group, stands between thousands, but not after a single 0, so 0,125 is less than 1. Otherwise one comma is a decimal comma. In 1.234,56 the period stands between thousands |
 | Date | 2027-05-03 or 2027/05/03, or 3/5/2027, 3-5-2027 or 3.5.2027, with or without a time after it. It has to exist, so 2027-02-30 is no date |
 | Yes or no | yes, no, y, n, true or false, in any letter case |
 | Text | Anything else |
@@ -177,6 +177,7 @@ Each finding becomes a question with "About", "Found" and "Question". First come
 | About | When | Found | Question |
 |---|---|---|---|
 | The whole file | A heading is a date, or half of the headings or more are numbers | The first row looks like data, such as "1001". | What are the columns called? |
+| The whole file | A double quote without an end | A double quote in row 4 is never closed, so all that comes after it is in one cell. | Where should it end? |
 | The whole file | Rows with a value past the last column | 3 rows have more cells than there are headings, such as row 7. | Does a text with a comma miss its quotes? |
 | The whole file | Rows that are the same as an earlier one in every cell | 4 rows are the same as an earlier one, such as rows 8 and 20. | Are they real, or were they added twice? |
 | The column | It has no heading | It has no heading. | What is in it? |
@@ -212,7 +213,7 @@ Each question has "About", "Found", "Question" and "Answer". All four can be cha
 When a question has text and no answer, "To ask the owner" lists those questions in order, each as one line: "Price: 3 of 340 values are no number, such as "abc" in row 12. What should they be?"
 
 - A part that is empty is left out, with its colon.
-- "Copy questions" copies them as a numbered list, under the line "Questions about orders.csv". Without a file it is the title of the inspection. The numbers are 1, 2, 3.
+- "Copy questions" copies them as a numbered list, under the line "Questions about orders.csv". Without a file it is the title of the inspection. The numbers are 1, 2, 3. It is plain text, for an email: a column called unit_price is copied as it is.
 
 ### R12. One row
 

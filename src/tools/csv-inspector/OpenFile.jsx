@@ -20,12 +20,15 @@ function Reader({ item, change, goTo, sayFailed }) {
   });
   const [wasStopped, setWasStopped] = useState(false);
 
-  useEffect(
-    () => () => {
+  // A file can still be on its way when the visitor has left.
+  const isShown = useRef(true);
+  useEffect(() => {
+    isShown.current = true;
+    return () => {
+      isShown.current = false;
       reading.current = null;
-    },
-    [],
-  );
+    };
+  }, []);
 
   // The button that was pressed is gone, so the focus goes to the one instead.
   const isReading = rows !== null;
@@ -47,6 +50,7 @@ function Reader({ item, change, goTo, sayFailed }) {
   }
 
   async function read({ status, text, name }) {
+    if (!isShown.current) return undefined;
     if (status !== 'ok') {
       return sayFailed(status === 'large' ? PROBLEMS.large : PROBLEMS.failed);
     }
@@ -61,8 +65,12 @@ function Reader({ item, change, goTo, sayFailed }) {
       await new Promise((resolve) => setTimeout(resolve));
       if (reading.current !== steps) return;
       const end = performance.now() + TURN;
-      do step = steps.next();
-      while (!step.done && performance.now() < end);
+      try {
+        do step = steps.next();
+        while (!step.done && performance.now() < end);
+      } catch {
+        step = { done: true, value: { problem: PROBLEMS.failed } };
+      }
       if (!step.done) setRows(step.value);
     }
     reading.current = null;
@@ -97,7 +105,7 @@ function Reader({ item, change, goTo, sayFailed }) {
           )
         }
       >
-        <p role="status">
+        <p>
           {isReading
             ? `Reading row ${rows.toLocaleString('en-US')}`
             : 'No file yet.'}

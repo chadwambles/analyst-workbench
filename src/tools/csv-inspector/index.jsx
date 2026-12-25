@@ -38,7 +38,7 @@ const VIEW = {
       hints: ['What the tool found odd, and what you want to know yourself.'],
       wide: 'less',
       pasteHint:
-        'What it is about, what you found, the question and the answer. Only the first one is needed.',
+        'What it is about, what you found, the question and the answer, each in its own column. Only the question is needed.',
       columns: {
         about: { label: 'About', prompt: 'which column?' },
         found: { label: 'Found', prompt: 'optional' },
