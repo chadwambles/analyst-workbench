@@ -688,8 +688,13 @@ test('AC-50: a failed save says so and keeps the work', async ({ page }) => {
   await field(page, 'Source').fill('Kept on screen');
   await expect(alert(page)).toContainText('Your work could not be saved.');
   await expect(field(page, 'Source')).toHaveValue('Kept on screen');
-  await page.evaluate(() => window.repair());
-  await press(page, 'Try again');
+  // In one go, because the tool also tries again by itself.
+  await page
+    .getByRole('button', { name: 'Try again', exact: true })
+    .evaluate((button) => {
+      window.repair();
+      button.click();
+    });
   await expect(alert(page)).toHaveCount(0);
   await expectSaved(page, 'Kept on screen');
 });

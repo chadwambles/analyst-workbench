@@ -646,8 +646,13 @@ for (const [name, words] of [
     await expect(notice(page)).toBeVisible();
     await expect(why(page)).toHaveValue('it can be tested');
 
-    await page.evaluate(() => window.repair());
-    await press(page, 'Try again');
+    // In one go, because the tool also tries again by itself.
+    await page
+      .getByRole('button', { name: 'Try again', exact: true })
+      .evaluate((button) => {
+        window.repair();
+        button.click();
+      });
     await expect(notice(page)).toHaveCount(0);
     await expect(page.getByRole('main')).toBeFocused();
     await expectSaved(page, 'it can be tested');
