@@ -38,6 +38,22 @@ These replace the rules in `CLAUDE.md` about waiting for the product owner, for 
 - The eleven specs are approved. `PRODUCT.md`, the readout builder's spec and `CLAUDE.md` are updated.
 - The two hooks of steps 13.1 and 13.2 were written while the product owner was there.
 
+**Tests:** `npm run milestone` passed on 25 December 2026, for commit `cd69b72`, in 23 minutes.
+
+- Logic tests: 5,839 passed, 0 failed, 2 skipped.
+- Browser tests: 15,469 passed, 0 failed, 785 skipped, in Chromium, Firefox and WebKit. Skipped tests are for another width or browser.
+- Accessibility checks: 639. Picture tests: 82. No criterion without a test.
+- [The run on GitHub](https://github.com/chadwambles/analyst-workbench/actions/runs/51760520213)
+
+**Mutation scores, in percent:** story splitter 99.4, status map 99.4, access matrix 99.5, decision table 100, KPI cards 99.3, process map 99, stakeholder map 99, user story writer 98.9, traceability matrix 98.6, prioritization scorer 98.4, readout builder 98.2, test case generator 98.1, data profile queries 97.6, interview planner 96, experiment planner 95.4, field mapping 94.7, business case 94.6, CSV inspector 94.4, requirement checker 93.3, release forecaster 92.6. The shared engine has 93.9.
+
+**Decisions to confirm**
+
+- 51 new pictures of 18 tools in `e2e/pictures/` wait for you. They changed because the wording did.
+- The readout builder's spec says "all 20 tools" now. There will be 31 after this run.
+
+**Unfinished:** one thing you can see. In the decision table's first sample, the last letter of "50 dollars or more" is under the arrow of its dropdown.
+
 **Where the wording differs from the list the product owner approved.** A review found that these had changed the meaning, or said something untrue:
 
 - Decision table: "is not an answer for", not "is no longer an answer for". An imported row may never have had that answer.
