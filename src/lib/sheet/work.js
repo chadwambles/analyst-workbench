@@ -9,6 +9,8 @@
 //   fields: { [part]: shape }, the parts there is one of
 //   tables: { [name]: { item, items, limit, parts: { [part]: shape } } }
 //   status(item): in words. ready: the words for nothing missing
+//   partsToPaste(item, table): the parts for "Add several at once", in order, for
+//     a tool that doesn't always show all columns
 // }
 // shape: one of
 //   { name, limit }           text on one line. isNumber: Excel may see a number

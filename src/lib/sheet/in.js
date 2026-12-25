@@ -502,7 +502,8 @@ function withoutNumber(cells) {
 // { item, ids, message }, or { problem } in words. makeId gives a new id each time.
 export function addSeveral(sheet, item, table, text, makeId) {
   const names = sheet.tables[table];
-  const parts = Object.keys(names.parts);
+  // Only those with a column on the screen.
+  const parts = sheet.partsToPaste?.(item, table) ?? Object.keys(names.parts);
   const added = [];
   const lines = [];
   const no = (line, problem) => ({

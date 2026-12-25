@@ -20,7 +20,7 @@ function optionsFor({ number, answers }, row) {
   if (own.trim() === '' || same === own) return options;
   // Typed in other letters in a file that was imported.
   if (same) return options.map((one) => (one[0] === same ? [own, same] : one));
-  return [...options, [own, `${own} (not an answer now)`]];
+  return [...options, [own, `Not an answer now: ${own}`]];
 }
 
 const rowColumns = (rule) => ({

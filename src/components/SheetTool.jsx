@@ -189,6 +189,8 @@ export default function SheetTool({
       .slice(0, limit - item[table].length)
       .map((parts) => sheets.newRow(sheet, table, newId(), parts));
     edit((own) => sheets.addRows(own, table, added));
+    // The button may be gone now.
+    setNewRowId(added[0].id);
     setUndoable({
       id: newId(),
       message: `Added ${countWords({ item: row, items: rows }, added.length)}.`,

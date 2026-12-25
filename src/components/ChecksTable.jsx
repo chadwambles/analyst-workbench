@@ -55,6 +55,7 @@ export default function ChecksTable({
   const addRef = useRef(null);
   const deletedRow = useRef(null);
   const pressing = useRef(false);
+  const changedRow = useRef(null);
 
   // The pressed button is gone after a delete, so focus moves to a neighbor.
   useLayoutEffect(() => {
@@ -63,6 +64,14 @@ export default function ChecksTable({
     const next = buttons[Math.min(deletedRow.current, buttons.length - 1)];
     deletedRow.current = null;
     (next ?? addRef.current).focus();
+  }, [checks]);
+
+  // A choice can take its own column away, so focus moves to the next cell.
+  useLayoutEffect(() => {
+    const index = checks.findIndex(({ id }) => id === changedRow.current);
+    changedRow.current = null;
+    if (index === -1 || document.activeElement !== document.body) return;
+    bodyRef.current.rows[index].querySelector('select, textarea')?.focus();
   }, [checks]);
 
   // Browsers may leave part of a focused cell out of view. Not during a press,
@@ -192,7 +201,10 @@ export default function ChecksTable({
                                 }
                                 aria-label={`${label}, ${item} ${index + 1}`}
                                 value={check[part]}
-                                onChange={(event) => change(event.target.value)}
+                                onChange={(event) => {
+                                  changedRow.current = check.id;
+                                  change(event.target.value);
+                                }}
                               >
                                 {(Array.isArray(choices)
                                   ? choices
