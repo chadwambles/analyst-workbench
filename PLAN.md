@@ -306,7 +306,7 @@ Milestones 14 to 24 are built the same way, while the product owner is away. The
 
 | Milestone | N.1 | N.2 | N.3 | N.4 | N.5 |
 |---|---|---|---|---|---|
-| 14, with `src/lib/sheet` and `SheetTool`, which every tool after it uses | ✅ | ✅ | | | |
+| 14, with `src/lib/sheet` and `SheetTool`, which every tool after it uses | ✅ | ✅ | ✅ | ✅ | |
 
 ### Notes for the specs
 
