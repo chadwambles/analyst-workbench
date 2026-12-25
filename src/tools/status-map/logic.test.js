@@ -519,3 +519,21 @@ describe('R4: the counts', () => {
     expect(words(map)).toEqual(['2 statuses', '2 moves', '1 move to refuse']);
   });
 });
+
+test('a status that nothing leads to comes before one that waits for it', () => {
+  const lost = (...moves) =>
+    nextStep(
+      mapOf(
+        [['Draft', 'start'], ['Approved'], ['Checked'], ['Paid', 'end']],
+        moves,
+      ),
+    );
+  expect(lost([1, 4], [3, 2], [2, 4])).toMatchObject({
+    message: 'Nothing leads to "Checked". How does it get there?',
+    goTo: { add: 'moves', parts: { to: 's3' } },
+  });
+  expect(lost([1, 4], [3, 2], [2, 3], [2, 4])).toMatchObject({
+    message: 'From a start you never reach "Approved". How does it get there?',
+    goTo: { add: 'moves', parts: { to: 's2' } },
+  });
+});

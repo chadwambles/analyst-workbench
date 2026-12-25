@@ -132,11 +132,18 @@ function wrongMove(map) {
 function lostStatus(map) {
   const { statuses } = map;
   const reached = canBeReached(map);
-  const unreached = statuses.find(({ id }) => !reached.has(id));
-  if (unreached) {
+  const lost = statuses.filter(({ id }) => !reached.has(id));
+  if (lost.length > 0) {
+    // One that nothing leads to comes first, because the others may only wait for it.
+    const isAlone = ({ id }) => !pairsOf(map).some(({ to }) => to === id);
+    const alone = lost.find(isAlone);
+    const unreached = alone ?? lost[0];
+    const name = nameOf(map, unreached.id);
     return {
       status: STATUS.unreached,
-      message: `Nothing leads to ${nameOf(map, unreached.id)}. How does it get there?`,
+      message: alone
+        ? `Nothing leads to ${name}. How does it get there?`
+        : `From a start you never reach ${name}. How does it get there?`,
       ...addMove({ to: unreached.id }),
     };
   }

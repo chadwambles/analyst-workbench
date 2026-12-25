@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { copyText, downloadFile, toCsv } from '../lib/export.js';
 import { newId } from '../lib/ids.js';
 import { showWhole } from '../lib/useWholeFocus.js';
@@ -89,6 +89,11 @@ export default function SheetTool({
   const [undoable, setUndoable] = useState(null);
   const toastRef = useRef(null);
   const editorRef = useRef(null);
+  // A new row takes the focus, and a message may lie over the end of the page.
+  useEffect(() => {
+    const active = document.activeElement;
+    if (newRowId && editorRef.current?.contains(active)) showWhole(active);
+  }, [newRowId]);
   // What just happened, with nothing to undo: { id, message }.
   const [done, setDone] = useState(null);
   const closeToast = useCallback((id) => {
