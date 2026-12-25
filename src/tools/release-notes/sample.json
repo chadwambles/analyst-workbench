@@ -1,0 +1,411 @@
+{
+  "releases": [
+    {
+      "id": "sample-1",
+      "title": "Library app, May",
+      "day": "May 3, 2027",
+      "intro": "This month was all about picking up books.",
+      "changes": [
+        {
+          "id": "sample-1-1",
+          "text": "You can choose the library where you pick up a book",
+          "kind": "new",
+          "who": "Everyone with a card",
+          "action": "no",
+          "todo": "",
+          "by": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-1-2",
+          "text": "The old card numbers stop working on June 1",
+          "kind": "better",
+          "who": "People with a card from before 2020",
+          "action": "yes",
+          "todo": "Ask for a new card at the desk",
+          "by": "June 1",
+          "keep": ""
+        },
+        {
+          "id": "sample-1-3",
+          "text": "The list of your books loads faster",
+          "kind": "better",
+          "who": "Everyone with a card",
+          "action": "no",
+          "todo": "",
+          "by": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-1-4",
+          "text": "Books you returned no longer show as late",
+          "kind": "fixed",
+          "who": "People who return books at night",
+          "action": "no",
+          "todo": "",
+          "by": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-1-5",
+          "text": "LIB-88: moved the book list to a new server",
+          "kind": "inside",
+          "who": "",
+          "action": "no",
+          "todo": "",
+          "by": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-2",
+      "title": "Online store, spring",
+      "day": "March 14, 2027",
+      "intro": "",
+      "changes": [
+        {
+          "id": "sample-2-1",
+          "text": "SHOP-214: refactored the cart",
+          "kind": "better",
+          "who": "Shoppers",
+          "action": "no",
+          "todo": "",
+          "by": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-2-2",
+          "text": "You can pay with a gift card",
+          "kind": "new",
+          "who": "Shoppers",
+          "action": "no",
+          "todo": "",
+          "by": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-27T09:00:00.000Z"
+    },
+    {
+      "id": "sample-3",
+      "title": "Gym app 4.2",
+      "day": "Version 4.2",
+      "intro": "",
+      "changes": [
+        {
+          "id": "sample-3-1",
+          "text": "You need to sign in again",
+          "kind": "better",
+          "who": "Everyone",
+          "action": "no",
+          "todo": "",
+          "by": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-3-2",
+          "text": "You can bring a friend for free on Fridays",
+          "kind": "new",
+          "who": "Members",
+          "action": "no",
+          "todo": "",
+          "by": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-26T09:00:00.000Z"
+    },
+    {
+      "id": "sample-4",
+      "title": "Clinic portal",
+      "day": "April 2, 2027",
+      "intro": "",
+      "changes": [
+        {
+          "id": "sample-4-1",
+          "text": "You can see your test results online",
+          "kind": "new",
+          "who": "",
+          "action": "no",
+          "todo": "",
+          "by": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-4-2",
+          "text": "Reminders come the day before, not an hour before",
+          "kind": "better",
+          "who": "Patients",
+          "action": "no",
+          "todo": "",
+          "by": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-25T09:00:00.000Z"
+    },
+    {
+      "id": "sample-5",
+      "title": "Payroll, new year",
+      "day": "",
+      "intro": "",
+      "changes": [
+        {
+          "id": "sample-5-1",
+          "text": "Pay stubs have a new layout",
+          "kind": "better",
+          "who": "All employees",
+          "action": "no",
+          "todo": "",
+          "by": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-5-2",
+          "text": "Timesheets are moving to a new page",
+          "kind": "better",
+          "who": "People paid by the hour",
+          "action": "yes",
+          "todo": "",
+          "by": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-24T09:00:00.000Z"
+    },
+    {
+      "id": "sample-6",
+      "title": "School lunch orders",
+      "day": "August 20, 2027",
+      "intro": "A new school year, and a shorter form.",
+      "changes": [
+        {
+          "id": "sample-6-1",
+          "text": "You now order for the whole week at once",
+          "kind": "better",
+          "who": "Parents",
+          "action": "no",
+          "todo": "",
+          "by": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-6-2",
+          "text": "Last year's accounts are closing",
+          "kind": "better",
+          "who": "Parents",
+          "action": "yes",
+          "todo": "Sign up again on the school website",
+          "by": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-23T09:00:00.000Z"
+    },
+    {
+      "id": "sample-7",
+      "title": "Payments for developers",
+      "day": "Version 12",
+      "intro": "",
+      "changes": [
+        {
+          "id": "sample-7-1",
+          "text": "The API can send partial refunds",
+          "kind": "new",
+          "who": "Developers who use our payments",
+          "action": "no",
+          "todo": "",
+          "by": "",
+          "keep": "Our readers are developers"
+        },
+        {
+          "id": "sample-7-2",
+          "text": "You need to send the currency with every payment",
+          "kind": "better",
+          "who": "Developers who use our payments",
+          "action": "yes",
+          "todo": "Add the currency to each payment",
+          "by": "before July 1",
+          "keep": "Our readers are developers"
+        }
+      ],
+      "updatedAt": "2027-03-22T09:00:00.000Z"
+    },
+    {
+      "id": "sample-8",
+      "title": "Bike rental app",
+      "day": "",
+      "intro": "",
+      "changes": [
+        {
+          "id": "sample-8-1",
+          "text": "You can hold a bike for 10 minutes",
+          "kind": "new",
+          "who": "Riders",
+          "action": "no",
+          "todo": "",
+          "by": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-8-2",
+          "text": "The map shows only bikes that work",
+          "kind": "fixed",
+          "who": "Riders",
+          "action": "no",
+          "todo": "",
+          "by": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-8-3",
+          "text": "You can hold a bike for 10 minutes",
+          "kind": "better",
+          "who": "Riders",
+          "action": "no",
+          "todo": "",
+          "by": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-21T09:00:00.000Z"
+    },
+    {
+      "id": "sample-9",
+      "title": "Museum tickets",
+      "day": "",
+      "intro": "",
+      "changes": [
+        {
+          "id": "sample-9-1",
+          "text": "You can choose a time to visit",
+          "kind": "",
+          "who": "",
+          "action": "no",
+          "todo": "",
+          "by": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-9-2",
+          "text": "Kids under 6 don't need a ticket",
+          "kind": "new",
+          "who": "Families",
+          "action": "no",
+          "todo": "",
+          "by": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-20T09:00:00.000Z"
+    },
+    {
+      "id": "sample-10",
+      "title": "Warehouse scanners",
+      "day": "October",
+      "intro": "",
+      "changes": [
+        {
+          "id": "sample-10-1",
+          "text": "OPS-31: new logs",
+          "kind": "inside",
+          "who": "",
+          "action": "no",
+          "todo": "",
+          "by": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-10-2",
+          "text": "Moved the backups",
+          "kind": "inside",
+          "who": "",
+          "action": "no",
+          "todo": "",
+          "by": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-19T09:00:00.000Z"
+    },
+    {
+      "id": "sample-11",
+      "title": "Farmers market site",
+      "day": "",
+      "intro": "",
+      "changes": [
+        {
+          "id": "sample-11-1",
+          "text": "You can see which stands are open today",
+          "kind": "new",
+          "who": "Shoppers",
+          "action": "no",
+          "todo": "",
+          "by": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-11-2",
+          "text": "",
+          "kind": "",
+          "who": "",
+          "action": "no",
+          "todo": "",
+          "by": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-18T09:00:00.000Z"
+    },
+    {
+      "id": "sample-12",
+      "title": "Town website",
+      "day": "June 7, 2027",
+      "intro": "Fewer forms, and one place to pay.",
+      "changes": [
+        {
+          "id": "sample-12-1",
+          "text": "You can pay a parking ticket online",
+          "kind": "new",
+          "who": "Drivers",
+          "action": "no",
+          "todo": "",
+          "by": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-12-2",
+          "text": "Paper forms for dog licenses are gone",
+          "kind": "better",
+          "who": "Dog owners",
+          "action": "yes",
+          "todo": "Renew your license online",
+          "by": "the next time it runs out",
+          "keep": ""
+        },
+        {
+          "id": "sample-12-3",
+          "text": "The search box finds street names again",
+          "kind": "fixed",
+          "who": "Everyone",
+          "action": "no",
+          "todo": "",
+          "by": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-17T09:00:00.000Z"
+    },
+    {
+      "id": "sample-13",
+      "title": "Coffee cart app",
+      "day": "",
+      "intro": "",
+      "changes": [],
+      "updatedAt": "2027-03-16T09:00:00.000Z"
+    }
+  ],
+  "selectedId": null
+}

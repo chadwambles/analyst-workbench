@@ -486,6 +486,24 @@ export const pageMeta = [
       'Try the outcome roadmap with 13 sample roadmaps already in it. Change anything you like. Nothing is uploaded.',
   },
   {
+    path: '/tools/release-notes',
+    title: titled('Release notes'),
+    description:
+      'Turn a list of changes into notes your customers understand. Flags team jargon, ticket numbers, and changes people need to act on. Free, no account.',
+  },
+  {
+    path: '/tools/release-notes/guide',
+    title: titled('"Various bug fixes and improvements" tells nobody anything'),
+    description:
+      'A four-minute read on release notes: what is different, who it is for, and what people need to do by when.',
+  },
+  {
+    path: '/tools/release-notes/sample',
+    title: titled('Release notes with sample releases'),
+    description:
+      'Try the release notes tool with 13 sample releases already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
     path: '/guides',
     title: titled('Guides'),
     description:

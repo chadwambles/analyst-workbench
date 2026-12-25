@@ -176,6 +176,13 @@ export const tools = [
       'Sort work into now, next and later, and say what each item changes for people',
     available: true,
   },
+  {
+    id: 'release-notes',
+    name: 'Release notes',
+    description:
+      'Turn a list of changes into notes people understand, with anything they must do at the top',
+    available: true,
+  },
 ];
 
 export function toolPath(tool) {

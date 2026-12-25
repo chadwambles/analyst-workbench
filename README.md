@@ -40,6 +40,7 @@ Each link opens the tool with sample data in it.
 | [RACI checker](https://www.analystworkbench.app/tools/raci-checker/sample) | Finds tasks nobody or two people answer for, and roles with too much or nothing to do |
 | [Story map](https://www.analystworkbench.app/tools/story-map/sample) | Puts stories under what people do, and shows whether the first release works from start to finish |
 | [Outcome roadmap](https://www.analystworkbench.app/tools/outcome-roadmap/sample) | Finds roadmap items that are only a feature, results without a number, and dates under "later" |
+| [Release notes](https://www.analystworkbench.app/tools/release-notes/sample) | Flags words only the team knows and ticket numbers, and puts what people need to do at the top |
 
 Every tool also has a short guide, a blank Excel template, import and export, and a skill to download for your own AI agent.
 

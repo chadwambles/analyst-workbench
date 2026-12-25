@@ -241,3 +241,8 @@ Below is what no test notices, by tool, and why that is right. It names function
 - logic.js, spaces around a name in the callout: the browser shows them as one space.
 - findings.js, two dates that start at the same place: the longer one is taken either way in the tests.
 - logic.js, the names of the counts: only React uses them.
+
+## Release notes writer
+
+- findings.js, two findings that start at the same letter: they are marked once either way.
+- logic.js, the names of the counts: only React uses them.

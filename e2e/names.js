@@ -158,6 +158,12 @@ const ALL = [
     'outcome roadmap template',
     'outcome-roadmap-template.xlsx',
   ],
+  [
+    'Release notes',
+    '"Various bug fixes and improvements" tells nobody anything',
+    'release notes template',
+    'release-notes-template.xlsx',
+  ],
 ];
 
 export const NAMES = ALL.map(([name]) => name);

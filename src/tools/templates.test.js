@@ -436,6 +436,22 @@ test.each([
     ],
     'Now,Next,Later',
   ],
+  [
+    'release-notes',
+    [
+      'release',
+      'day or version',
+      'first line',
+      'change',
+      'kind',
+      'who notices',
+      'people need to act',
+      'what to do',
+      'by when',
+      'keep it because',
+    ],
+    'New,Better,Fixed,Not in the notes',
+  ],
 ])('%s has a template import can read', (tool, columns, kinds) => {
   const files = readTemplate(tool);
   const words = [
