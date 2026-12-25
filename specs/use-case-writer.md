@@ -216,8 +216,8 @@ Under the tables, "Add several at once" opens a box that takes a list or cells c
 - A preview comes first: each use case found, its status, and anything that cannot be imported with the reason. Nothing is saved until the visitor presses "Add 3 use cases" (the real number).
 - CSV: column names may be in any order and any letter case. Required column: use case. Ignored, because the tool works them out: found, missing.
 - Rows with the same "use case number" belong together. Without that column, neighboring rows with the same title become one use case.
-- The CSV has a row for each step, and then one for each other path. "row" says which: "step 1" or "path 2". Without that column, a row with something under "what happens" is a step, and one with something under "what else can happen" is a path.
-- "at step" and "back to step" have the number and the text of a step, such as "3. Pays". The number alone is enough. One that is not a step of this use case is a problem.
+- The CSV has a row for each step, and then one for each other path. "row" says which: "step 1" or "path 2". Steps go in the order of those numbers, also when a spreadsheet has sorted the file. Without that column, a row with something under "what happens" is a step, and one with something under "what else can happen" is a path.
+- "at step" and "back to step" have the number and the text of a step, such as "3. Pays". The number alone is enough, also as "step 3". One that is not a step of this use case is a problem.
 - "after that" is Goes back to a step or It ends there in any letter case, or also back and end. Empty is not chosen yet. Anything else is a problem, and the message says what it can be.
 - The parts above the tables are on each row of the use case in the CSV. They can't differ from row to row.
 - Text a spreadsheet could run as a formula, or would change, has an apostrophe in front in the CSV. Import takes it off again, and keeps one the visitor typed.

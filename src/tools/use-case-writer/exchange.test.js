@@ -323,3 +323,39 @@ describe('R13: adding several at once', () => {
     });
   });
 });
+
+describe('what the breaker found', () => {
+  const HEAD = 'use case,row,what happens,what else can happen,at step\n';
+  const stepsOf = (rows) => {
+    const [{ value }] = fromCsv(sheet, HEAD + rows).found;
+    return {
+      steps: value.steps.map(({ text }) => text),
+      at: value.steps.findIndex(({ id }) => id === value.paths[0]?.step) + 1,
+    };
+  };
+
+  test('steps that a spreadsheet sorted go back in the order of their numbers', () => {
+    expect(
+      stepsOf(
+        'A,step 2,Adds,,\nA,step 10,Ends,,\nA,step 1,Chooses,,\nA,path 1,,No card,1',
+      ),
+    ).toEqual({ steps: ['Chooses', 'Adds', 'Ends'], at: 1 });
+  });
+
+  test('without a number, or with one twice, they stay as they are', () => {
+    expect(stepsOf('A,step 2,Adds,,\nA,step,Pays,,').steps).toEqual([
+      'Adds',
+      'Pays',
+    ]);
+    expect(
+      stepsOf('A,step 2,Adds,,\nA,step 1,Pays,,\nA,step 1,Ends,,').steps,
+    ).toEqual(['Adds', 'Pays', 'Ends']);
+  });
+
+  test('"step 2" is the second step', () => {
+    expect(
+      stepsOf('A,step 1,Chooses,,\nA,step 2,Pays,,\nA,path 1,,No card,Step 2')
+        .at,
+    ).toBe(2);
+  });
+});
