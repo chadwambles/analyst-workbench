@@ -130,6 +130,7 @@ A requirement has no actor when one of these is true. The first that matches win
 | Nothing stands before the first duty word, or only a pronoun: it, they, this, that, these, those, there, he, she, you, we, one | "It must close after an hour" | The pronoun, if there is one |
 | The first duty word is followed by "be" (also "not be", "always be", "also be", "only be", "never be") and a word such as "sent" or one that ends in "ed", and no "by" comes later in the text | "The total must be shown" | From the duty word up to that word |
 
+- A mark in front, such as "1." or "-", an opening bracket and quotes are nothing.
 - What counts before the duty word is the last word. "If the card is refused, it must stop" has a pronoun there. "also", "always", "only", "never" and "then" are skipped.
 - The words that don't end in "ed" are: sent, made, shown, done, kept, paid, written, built, given, found, read, sold, held, told, put, set, seen, chosen, taken, hidden, left, cut, drawn, bought, brought, met, run.
 - "be allowed", "be required" and "be based" are fine, because the one in front is the actor: "A guest must be allowed to cancel". So is "be red", which is a color.
@@ -150,6 +151,7 @@ A limit word is a finding when no number comes after it before the end of the se
 
 - A number is a digit, or one of: zero, one, two, three, four, five, six, seven, eight, nine, ten, eleven, twelve, fifteen, twenty, thirty, forty, fifty, sixty, ninety, hundred, thousand, million, half, twice, once, a second, a minute, an hour, a day, a week, a month, a year.
 - "up to date" is not a limit.
+- A period ends no sentence after approx, ca, e.g, i.e, max or min, or in "No. 5".
 - When limit words overlap, the longest counts: "no more than" is one finding.
 
 ### R11. Vague
@@ -213,7 +215,7 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 - A preview comes first: each list found, its status, and anything that cannot be imported with the reason. Nothing is saved until the visitor presses "Add 3 lists" (the real number).
 - CSV: column names may be in any order and any letter case. Required column: list. Ignored, because the tool works them out: found, missing.
 - Rows with the same "list number" belong together. Without that column, neighboring rows with the same title become one list.
-- Rows without a requirement, a reference or a reason give an empty list.
+- Rows without a requirement, a reference or a reason give an empty list. One with a number under "row" is a requirement without words.
 - Text a spreadsheet could run as a formula, or would change, has an apostrophe in front in the CSV. Import takes it off again, and keeps one the visitor typed.
 - Pasted text: a heading starts a new list. Code block marks around the text are ignored. Text that is not part of a list is named, and never put in a field.
 - Text over the length limits in "Data" is never cut without saying so. That list is listed as not imported, with the part that is too long. So is one with more requirements than fit.
