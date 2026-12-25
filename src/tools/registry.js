@@ -162,6 +162,13 @@ export const tools = [
       'Say who does each task and who answers for it, and find the gaps and overlaps',
     available: true,
   },
+  {
+    id: 'story-map',
+    name: 'Story map',
+    description:
+      'Lay out what people do from start to finish, and split it into releases that work',
+    available: true,
+  },
 ];
 
 export function toolPath(tool) {

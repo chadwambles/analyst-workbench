@@ -229,3 +229,9 @@ Below is what no test notices, by tool, and why that is right. It names function
 - chart.js, a chart without tasks or a role without a name: other rules ask about those first.
 - logic.js, what is there twice, in "to settle": most of it is also counted by another rule in the tests.
 - logic.js, the names of the counts: only React uses them.
+
+## Story map
+
+- map.js, spaces around a name: the browser shows them as one space.
+- map.js, a map without a release, and a story without a step: other rules ask about those first.
+- logic.js, the names of the counts: only React uses them.

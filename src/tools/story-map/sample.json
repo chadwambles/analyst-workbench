@@ -1,0 +1,870 @@
+{
+  "maps": [
+    {
+      "id": "sample-1",
+      "title": "Book a class at the gym",
+      "activities": [
+        {
+          "id": "sample-1-activities-1",
+          "text": "Find a class",
+          "keep": ""
+        },
+        {
+          "id": "sample-1-activities-2",
+          "text": "Book it",
+          "keep": ""
+        },
+        {
+          "id": "sample-1-activities-3",
+          "text": "Pay",
+          "keep": "People pay at the desk for now"
+        },
+        {
+          "id": "sample-1-activities-4",
+          "text": "Show up",
+          "keep": ""
+        }
+      ],
+      "steps": [
+        {
+          "id": "sample-1-steps-1",
+          "text": "See the class schedule",
+          "activity": "sample-1-activities-1",
+          "keep": ""
+        },
+        {
+          "id": "sample-1-steps-2",
+          "text": "Read about a class",
+          "activity": "sample-1-activities-1",
+          "keep": ""
+        },
+        {
+          "id": "sample-1-steps-3",
+          "text": "Choose a time",
+          "activity": "sample-1-activities-2",
+          "keep": ""
+        },
+        {
+          "id": "sample-1-steps-4",
+          "text": "Get a reminder",
+          "activity": "sample-1-activities-2",
+          "keep": ""
+        },
+        {
+          "id": "sample-1-steps-5",
+          "text": "Pay with a card",
+          "activity": "sample-1-activities-3",
+          "keep": ""
+        },
+        {
+          "id": "sample-1-steps-6",
+          "text": "Check in at the door",
+          "activity": "sample-1-activities-4",
+          "keep": ""
+        }
+      ],
+      "releases": [
+        {
+          "id": "sample-1-releases-1",
+          "text": "First version"
+        },
+        {
+          "id": "sample-1-releases-2",
+          "text": "Summer"
+        },
+        {
+          "id": "sample-1-releases-3",
+          "text": "Later"
+        }
+      ],
+      "stories": [
+        {
+          "id": "sample-1-stories-1",
+          "text": "See every class with its time",
+          "step": "sample-1-steps-1",
+          "release": "sample-1-releases-1"
+        },
+        {
+          "id": "sample-1-stories-2",
+          "text": "Show only yoga",
+          "step": "sample-1-steps-1",
+          "release": "sample-1-releases-2"
+        },
+        {
+          "id": "sample-1-stories-3",
+          "text": "See who teaches it",
+          "step": "sample-1-steps-2",
+          "release": "sample-1-releases-1"
+        },
+        {
+          "id": "sample-1-stories-4",
+          "text": "Read what to bring",
+          "step": "sample-1-steps-2",
+          "release": "sample-1-releases-2"
+        },
+        {
+          "id": "sample-1-stories-5",
+          "text": "Take an open spot",
+          "step": "sample-1-steps-3",
+          "release": "sample-1-releases-1"
+        },
+        {
+          "id": "sample-1-stories-6",
+          "text": "Join a waiting list",
+          "step": "sample-1-steps-3",
+          "release": "sample-1-releases-3"
+        },
+        {
+          "id": "sample-1-stories-7",
+          "text": "Get an email the day before",
+          "step": "sample-1-steps-4",
+          "release": "sample-1-releases-2"
+        },
+        {
+          "id": "sample-1-stories-8",
+          "text": "Pay in the app",
+          "step": "sample-1-steps-5",
+          "release": "sample-1-releases-2"
+        },
+        {
+          "id": "sample-1-stories-9",
+          "text": "Give my name at the desk",
+          "step": "sample-1-steps-6",
+          "release": "sample-1-releases-1"
+        },
+        {
+          "id": "sample-1-stories-10",
+          "text": "Scan my phone at the door",
+          "step": "sample-1-steps-6",
+          "release": "sample-1-releases-3"
+        }
+      ],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-2",
+      "title": "Return a rental bike",
+      "activities": [
+        {
+          "id": "sample-2-activities-1",
+          "text": "Find a dock",
+          "keep": ""
+        },
+        {
+          "id": "sample-2-activities-2",
+          "text": "Lock the bike",
+          "keep": ""
+        },
+        {
+          "id": "sample-2-activities-3",
+          "text": "See the cost",
+          "keep": ""
+        }
+      ],
+      "steps": [
+        {
+          "id": "sample-2-steps-1",
+          "text": "See docks nearby",
+          "activity": "sample-2-activities-1",
+          "keep": ""
+        },
+        {
+          "id": "sample-2-steps-2",
+          "text": "Lock it",
+          "activity": "sample-2-activities-2",
+          "keep": ""
+        },
+        {
+          "id": "sample-2-steps-3",
+          "text": "Read the receipt",
+          "activity": "sample-2-activities-3",
+          "keep": ""
+        }
+      ],
+      "releases": [
+        {
+          "id": "sample-2-releases-1",
+          "text": "First version"
+        },
+        {
+          "id": "sample-2-releases-2",
+          "text": "Spring"
+        }
+      ],
+      "stories": [
+        {
+          "id": "sample-2-stories-1",
+          "text": "See the three closest docks",
+          "step": "sample-2-steps-1",
+          "release": "sample-2-releases-1"
+        },
+        {
+          "id": "sample-2-stories-2",
+          "text": "See how many spots are open",
+          "step": "sample-2-steps-1",
+          "release": "sample-2-releases-2"
+        },
+        {
+          "id": "sample-2-stories-3",
+          "text": "Lock it with the app",
+          "step": "sample-2-steps-2",
+          "release": "sample-2-releases-1"
+        },
+        {
+          "id": "sample-2-stories-4",
+          "text": "See the price on the screen",
+          "step": "sample-2-steps-3",
+          "release": "sample-2-releases-2"
+        }
+      ],
+      "updatedAt": "2027-03-27T09:00:00.000Z"
+    },
+    {
+      "id": "sample-3",
+      "title": "Order a birthday cake",
+      "activities": [
+        {
+          "id": "sample-3-activities-1",
+          "text": "Choose a cake",
+          "keep": ""
+        },
+        {
+          "id": "sample-3-activities-2",
+          "text": "Order it",
+          "keep": ""
+        },
+        {
+          "id": "sample-3-activities-3",
+          "text": "Pick it up",
+          "keep": ""
+        }
+      ],
+      "steps": [
+        {
+          "id": "sample-3-steps-1",
+          "text": "Look at the cakes",
+          "activity": "sample-3-activities-1",
+          "keep": ""
+        },
+        {
+          "id": "sample-3-steps-2",
+          "text": "Choose what it says",
+          "activity": "sample-3-activities-1",
+          "keep": ""
+        },
+        {
+          "id": "sample-3-steps-3",
+          "text": "Choose a day",
+          "activity": "sample-3-activities-2",
+          "keep": ""
+        },
+        {
+          "id": "sample-3-steps-4",
+          "text": "Come to the store",
+          "activity": "sample-3-activities-3",
+          "keep": ""
+        }
+      ],
+      "releases": [
+        {
+          "id": "sample-3-releases-1",
+          "text": "Opening day"
+        },
+        {
+          "id": "sample-3-releases-2",
+          "text": "Later"
+        }
+      ],
+      "stories": [
+        {
+          "id": "sample-3-stories-1",
+          "text": "See a photo of every cake",
+          "step": "sample-3-steps-1",
+          "release": "sample-3-releases-1"
+        },
+        {
+          "id": "sample-3-stories-2",
+          "text": "Pick a day at least two days ahead",
+          "step": "sample-3-steps-3",
+          "release": "sample-3-releases-1"
+        },
+        {
+          "id": "sample-3-stories-3",
+          "text": "Show the order number",
+          "step": "sample-3-steps-4",
+          "release": "sample-3-releases-1"
+        }
+      ],
+      "updatedAt": "2027-03-26T09:00:00.000Z"
+    },
+    {
+      "id": "sample-4",
+      "title": "Library card online",
+      "activities": [
+        {
+          "id": "sample-4-activities-1",
+          "text": "Sign up",
+          "keep": ""
+        },
+        {
+          "id": "sample-4-activities-2",
+          "text": "Borrow a book",
+          "keep": ""
+        }
+      ],
+      "steps": [
+        {
+          "id": "sample-4-steps-1",
+          "text": "Fill in the form",
+          "activity": "sample-4-activities-1",
+          "keep": ""
+        },
+        {
+          "id": "sample-4-steps-2",
+          "text": "Show proof of address",
+          "activity": "sample-4-activities-1",
+          "keep": ""
+        },
+        {
+          "id": "sample-4-steps-3",
+          "text": "Find a book",
+          "activity": "sample-4-activities-2",
+          "keep": ""
+        },
+        {
+          "id": "sample-4-steps-4",
+          "text": "Take it home",
+          "activity": "sample-4-activities-2",
+          "keep": ""
+        }
+      ],
+      "releases": [
+        {
+          "id": "sample-4-releases-1",
+          "text": "First version"
+        }
+      ],
+      "stories": [
+        {
+          "id": "sample-4-stories-1",
+          "text": "Fill in a name and an address",
+          "step": "sample-4-steps-1",
+          "release": "sample-4-releases-1"
+        },
+        {
+          "id": "sample-4-stories-2",
+          "text": "Send a photo of a bill",
+          "step": "sample-4-steps-2",
+          "release": ""
+        },
+        {
+          "id": "sample-4-stories-3",
+          "text": "Search by title",
+          "step": "sample-4-steps-3",
+          "release": "sample-4-releases-1"
+        },
+        {
+          "id": "sample-4-stories-4",
+          "text": "Scan the card at the desk",
+          "step": "sample-4-steps-4",
+          "release": "sample-4-releases-1"
+        }
+      ],
+      "updatedAt": "2027-03-25T09:00:00.000Z"
+    },
+    {
+      "id": "sample-5",
+      "title": "Report a pothole",
+      "activities": [
+        {
+          "id": "sample-5-activities-1",
+          "text": "Say where it is",
+          "keep": ""
+        },
+        {
+          "id": "sample-5-activities-2",
+          "text": "Hear what happens",
+          "keep": ""
+        }
+      ],
+      "steps": [
+        {
+          "id": "sample-5-steps-1",
+          "text": "Mark it on a map",
+          "activity": "sample-5-activities-1",
+          "keep": ""
+        },
+        {
+          "id": "sample-5-steps-2",
+          "text": "Get an answer",
+          "activity": "sample-5-activities-2",
+          "keep": ""
+        }
+      ],
+      "releases": [],
+      "stories": [
+        {
+          "id": "sample-5-stories-1",
+          "text": "Drop a pin",
+          "step": "sample-5-steps-1",
+          "release": ""
+        },
+        {
+          "id": "sample-5-stories-2",
+          "text": "Get an email when it is fixed",
+          "step": "sample-5-steps-2",
+          "release": ""
+        }
+      ],
+      "updatedAt": "2027-03-24T09:00:00.000Z"
+    },
+    {
+      "id": "sample-6",
+      "title": "Clinic visit",
+      "activities": [
+        {
+          "id": "sample-6-activities-1",
+          "text": "Make an appointment",
+          "keep": ""
+        },
+        {
+          "id": "sample-6-activities-2",
+          "text": "See the doctor",
+          "keep": ""
+        },
+        {
+          "id": "sample-6-activities-3",
+          "text": "Get the results",
+          "keep": ""
+        }
+      ],
+      "steps": [
+        {
+          "id": "sample-6-steps-1",
+          "text": "Choose a day",
+          "activity": "sample-6-activities-1",
+          "keep": ""
+        },
+        {
+          "id": "sample-6-steps-2",
+          "text": "Check in",
+          "activity": "sample-6-activities-2",
+          "keep": ""
+        },
+        {
+          "id": "sample-6-steps-3",
+          "text": "Read the results",
+          "activity": "",
+          "keep": ""
+        }
+      ],
+      "releases": [
+        {
+          "id": "sample-6-releases-1",
+          "text": "First version"
+        }
+      ],
+      "stories": [
+        {
+          "id": "sample-6-stories-1",
+          "text": "See which days are open",
+          "step": "sample-6-steps-1",
+          "release": "sample-6-releases-1"
+        },
+        {
+          "id": "sample-6-stories-2",
+          "text": "Check in at the front desk",
+          "step": "sample-6-steps-2",
+          "release": "sample-6-releases-1"
+        }
+      ],
+      "updatedAt": "2027-03-23T09:00:00.000Z"
+    },
+    {
+      "id": "sample-7",
+      "title": "School trip",
+      "activities": [
+        {
+          "id": "sample-7-activities-1",
+          "text": "Give permission",
+          "keep": ""
+        },
+        {
+          "id": "sample-7-activities-2",
+          "text": "Pack",
+          "keep": ""
+        },
+        {
+          "id": "sample-7-activities-3",
+          "text": "Leave",
+          "keep": ""
+        }
+      ],
+      "steps": [
+        {
+          "id": "sample-7-steps-1",
+          "text": "Sign the form",
+          "activity": "sample-7-activities-1",
+          "keep": ""
+        },
+        {
+          "id": "sample-7-steps-2",
+          "text": "Read the packing list",
+          "activity": "sample-7-activities-2",
+          "keep": ""
+        }
+      ],
+      "releases": [
+        {
+          "id": "sample-7-releases-1",
+          "text": "This year"
+        }
+      ],
+      "stories": [
+        {
+          "id": "sample-7-stories-1",
+          "text": "Sign on a phone",
+          "step": "sample-7-steps-1",
+          "release": "sample-7-releases-1"
+        }
+      ],
+      "updatedAt": "2027-03-22T09:00:00.000Z"
+    },
+    {
+      "id": "sample-8",
+      "title": "Farmers market app",
+      "activities": [
+        {
+          "id": "sample-8-activities-1",
+          "text": "Find a stand",
+          "keep": ""
+        },
+        {
+          "id": "sample-8-activities-2",
+          "text": "",
+          "keep": ""
+        }
+      ],
+      "steps": [
+        {
+          "id": "sample-8-steps-1",
+          "text": "See the map",
+          "activity": "sample-8-activities-1",
+          "keep": ""
+        }
+      ],
+      "releases": [
+        {
+          "id": "sample-8-releases-1",
+          "text": "Opening day"
+        }
+      ],
+      "stories": [
+        {
+          "id": "sample-8-stories-1",
+          "text": "See every stand on a map",
+          "step": "sample-8-steps-1",
+          "release": "sample-8-releases-1"
+        }
+      ],
+      "updatedAt": "2027-03-21T09:00:00.000Z"
+    },
+    {
+      "id": "sample-9",
+      "title": "Move to a new apartment",
+      "activities": [
+        {
+          "id": "sample-9-activities-1",
+          "text": "Pack",
+          "keep": ""
+        },
+        {
+          "id": "sample-9-activities-2",
+          "text": "Move",
+          "keep": ""
+        },
+        {
+          "id": "sample-9-activities-3",
+          "text": "Unpack",
+          "keep": ""
+        }
+      ],
+      "steps": [
+        {
+          "id": "sample-9-steps-1",
+          "text": "Get boxes",
+          "activity": "sample-9-activities-1",
+          "keep": ""
+        },
+        {
+          "id": "sample-9-steps-2",
+          "text": "Load the truck",
+          "activity": "sample-9-activities-2",
+          "keep": ""
+        },
+        {
+          "id": "sample-9-steps-3",
+          "text": "Set up the kitchen",
+          "activity": "sample-9-activities-3",
+          "keep": "We are eating out the first week"
+        },
+        {
+          "id": "sample-9-steps-4",
+          "text": "Make the beds",
+          "activity": "sample-9-activities-3",
+          "keep": ""
+        }
+      ],
+      "releases": [
+        {
+          "id": "sample-9-releases-1",
+          "text": "Moving day"
+        },
+        {
+          "id": "sample-9-releases-2",
+          "text": "The week after"
+        }
+      ],
+      "stories": [
+        {
+          "id": "sample-9-stories-1",
+          "text": "Pick up ten boxes at the store",
+          "step": "sample-9-steps-1",
+          "release": "sample-9-releases-1"
+        },
+        {
+          "id": "sample-9-stories-2",
+          "text": "Borrow a hand truck",
+          "step": "sample-9-steps-2",
+          "release": "sample-9-releases-1"
+        },
+        {
+          "id": "sample-9-stories-3",
+          "text": "Pack the sheets in a bag of their own",
+          "step": "sample-9-steps-4",
+          "release": "sample-9-releases-1"
+        },
+        {
+          "id": "sample-9-stories-4",
+          "text": "Hang the curtains",
+          "step": "sample-9-steps-4",
+          "release": "sample-9-releases-2"
+        }
+      ],
+      "updatedAt": "2027-03-20T09:00:00.000Z"
+    },
+    {
+      "id": "sample-10",
+      "title": "Museum audio tour",
+      "activities": [
+        {
+          "id": "sample-10-activities-1",
+          "text": "Get the tour",
+          "keep": ""
+        },
+        {
+          "id": "sample-10-activities-2",
+          "text": "Walk and listen",
+          "keep": ""
+        },
+        {
+          "id": "sample-10-activities-3",
+          "text": "Share it",
+          "keep": "Only a few people asked for this"
+        }
+      ],
+      "steps": [
+        {
+          "id": "sample-10-steps-1",
+          "text": "Open it on a phone",
+          "activity": "sample-10-activities-1",
+          "keep": ""
+        },
+        {
+          "id": "sample-10-steps-2",
+          "text": "Hear about a painting",
+          "activity": "sample-10-activities-2",
+          "keep": ""
+        },
+        {
+          "id": "sample-10-steps-3",
+          "text": "Send it to a friend",
+          "activity": "sample-10-activities-3",
+          "keep": ""
+        }
+      ],
+      "releases": [
+        {
+          "id": "sample-10-releases-1",
+          "text": "Spring show"
+        },
+        {
+          "id": "sample-10-releases-2",
+          "text": "Fall show"
+        }
+      ],
+      "stories": [
+        {
+          "id": "sample-10-stories-1",
+          "text": "Scan a code at the entrance",
+          "step": "sample-10-steps-1",
+          "release": "sample-10-releases-1"
+        },
+        {
+          "id": "sample-10-stories-2",
+          "text": "Type the number next to a painting",
+          "step": "sample-10-steps-2",
+          "release": "sample-10-releases-1"
+        },
+        {
+          "id": "sample-10-stories-3",
+          "text": "Hear it in Spanish",
+          "step": "sample-10-steps-2",
+          "release": "sample-10-releases-2"
+        },
+        {
+          "id": "sample-10-stories-4",
+          "text": "Send a link",
+          "step": "sample-10-steps-3",
+          "release": "sample-10-releases-2"
+        }
+      ],
+      "updatedAt": "2027-03-19T09:00:00.000Z"
+    },
+    {
+      "id": "sample-11",
+      "title": "Volunteer sign-up",
+      "activities": [
+        {
+          "id": "sample-11-activities-1",
+          "text": "Pick a shift",
+          "keep": ""
+        },
+        {
+          "id": "sample-11-activities-2",
+          "text": "Show up",
+          "keep": ""
+        }
+      ],
+      "steps": [
+        {
+          "id": "sample-11-steps-1",
+          "text": "See the open shifts",
+          "activity": "sample-11-activities-1",
+          "keep": ""
+        },
+        {
+          "id": "sample-11-steps-2",
+          "text": "Sign in",
+          "activity": "sample-11-activities-2",
+          "keep": ""
+        }
+      ],
+      "releases": [
+        {
+          "id": "sample-11-releases-1",
+          "text": "First version"
+        }
+      ],
+      "stories": [
+        {
+          "id": "sample-11-stories-1",
+          "text": "See the shifts for this month",
+          "step": "sample-11-steps-1",
+          "release": "sample-11-releases-1"
+        },
+        {
+          "id": "sample-11-stories-2",
+          "text": "Swap a shift with someone",
+          "step": "",
+          "release": ""
+        },
+        {
+          "id": "sample-11-stories-3",
+          "text": "Sign in on paper",
+          "step": "sample-11-steps-2",
+          "release": "sample-11-releases-1"
+        }
+      ],
+      "updatedAt": "2027-03-18T09:00:00.000Z"
+    },
+    {
+      "id": "sample-12",
+      "title": "Company picnic",
+      "activities": [
+        {
+          "id": "sample-12-activities-1",
+          "text": "Say if you are coming",
+          "keep": ""
+        },
+        {
+          "id": "sample-12-activities-2",
+          "text": "Eat",
+          "keep": ""
+        },
+        {
+          "id": "sample-12-activities-3",
+          "text": "Play",
+          "keep": ""
+        }
+      ],
+      "steps": [
+        {
+          "id": "sample-12-steps-1",
+          "text": "Answer the invite",
+          "activity": "sample-12-activities-1",
+          "keep": ""
+        },
+        {
+          "id": "sample-12-steps-2",
+          "text": "Choose food",
+          "activity": "sample-12-activities-2",
+          "keep": ""
+        },
+        {
+          "id": "sample-12-steps-3",
+          "text": "Join a game",
+          "activity": "sample-12-activities-3",
+          "keep": ""
+        }
+      ],
+      "releases": [
+        {
+          "id": "sample-12-releases-1",
+          "text": "This summer"
+        }
+      ],
+      "stories": [
+        {
+          "id": "sample-12-stories-1",
+          "text": "Answer yes or no",
+          "step": "sample-12-steps-1",
+          "release": "sample-12-releases-1"
+        },
+        {
+          "id": "sample-12-stories-2",
+          "text": "Say what I can't eat",
+          "step": "sample-12-steps-2",
+          "release": "sample-12-releases-1"
+        },
+        {
+          "id": "sample-12-stories-3",
+          "text": "Sign up for softball",
+          "step": "sample-12-steps-3",
+          "release": "sample-12-releases-1"
+        }
+      ],
+      "updatedAt": "2027-03-17T09:00:00.000Z"
+    },
+    {
+      "id": "sample-13",
+      "title": "New website",
+      "activities": [],
+      "steps": [],
+      "releases": [],
+      "stories": [],
+      "updatedAt": "2027-03-16T09:00:00.000Z"
+    }
+  ],
+  "selectedId": null
+}

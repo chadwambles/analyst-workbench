@@ -8,8 +8,8 @@ const names = (typed, list = tools) =>
 test.each([
   ['', []],
   ['   ', []],
-  ['story', ['User story writer', 'Story splitter']],
-  ['STORY', ['User story writer', 'Story splitter']],
+  ['story', ['User story writer', 'Story splitter', 'Story map']],
+  ['STORY', ['User story writer', 'Story splitter', 'Story map']],
   [' user  writer ', ['User story writer']],
   ['writer user', ['User story writer']],
   ['sql', ['Data profile queries']],

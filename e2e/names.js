@@ -146,6 +146,12 @@ const ALL = [
     'RACI chart template',
     'raci-chart-template.xlsx',
   ],
+  [
+    'Story map',
+    "A list of stories doesn't show you what is missing",
+    'story map template',
+    'story-map-template.xlsx',
+  ],
 ];
 
 export const NAMES = ALL.map(([name]) => name);

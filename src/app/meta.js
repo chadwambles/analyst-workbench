@@ -450,6 +450,24 @@ export const pageMeta = [
       'Try the RACI checker with 13 sample charts already in it. Change anything you like. Nothing is uploaded.',
   },
   {
+    path: '/tools/story-map',
+    title: titled('Story map'),
+    description:
+      'Put your stories in the order people use them, then split them into releases. Shows where people get stuck in the first one. Free, no account.',
+  },
+  {
+    path: '/tools/story-map/guide',
+    title: titled("A list of stories doesn't show you what is missing"),
+    description:
+      'A four-minute read on story maps: activities, steps and stories, and a first release that people can use from start to finish.',
+  },
+  {
+    path: '/tools/story-map/sample',
+    title: titled('Story map with sample maps'),
+    description:
+      'Try the story map with 13 sample maps already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
     path: '/guides',
     title: titled('Guides'),
     description:

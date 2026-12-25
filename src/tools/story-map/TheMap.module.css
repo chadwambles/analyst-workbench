@@ -1,0 +1,114 @@
+/* The map scrolls in here, so the page never does. */
+.scroll {
+  position: relative;
+  border-radius: var(--radius-chip);
+  overflow-x: auto;
+}
+
+.table {
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  min-width: 168px;
+  max-width: 220px;
+  padding: var(--space-2);
+  border: 1px solid var(--line);
+  overflow-wrap: anywhere;
+  text-align: left;
+  vertical-align: top;
+}
+
+/* The releases. */
+.table tr > :first-child {
+  min-width: 104px;
+}
+
+.table thead tr:last-child > :first-child {
+  min-width: 168px;
+}
+
+.table th,
+.step {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.step,
+.activity {
+  margin: 0;
+}
+
+.table .activity,
+.activity {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.table .activity {
+  max-width: none;
+  background: var(--panel);
+}
+
+.note {
+  display: block;
+  margin-top: var(--space-1);
+  color: var(--ink-3);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.stories,
+.lists,
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.stories {
+  padding: 0;
+  list-style: none;
+}
+
+.lists {
+  gap: var(--space-5);
+}
+
+.story {
+  width: 100%;
+  min-height: 36px;
+  padding: var(--space-2) var(--space-3);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-chip);
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  text-align: left;
+  /* Room for the focus ring, when Tab scrolls the map. */
+  scroll-margin: var(--space-3);
+}
+
+.story:hover {
+  border-color: var(--accent);
+}
+
+@media (max-width: 699.98px) {
+  .scroll {
+    display: none;
+  }
+
+  .story {
+    min-height: 44px;
+  }
+}
+
+@media (min-width: 700px) {
+  .lists {
+    display: none;
+  }
+}
