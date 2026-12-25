@@ -8,7 +8,34 @@ None yet.
 
 ## Milestones
 
-None finished yet.
+### 37. Data request form: passed
+
+**Preview:** https://analyst-workbench-git-milestone-37-chadwambles.vercel.app/tools/data-request/sample
+
+**Tests:** `npm run milestone` passed for commit `de90b65` ([run on GitHub](https://github.com/chadwambles/analyst-workbench/actions/runs/51851396257)). Logic tests: 8,969 passed, 0 failed, 2 skipped. Browser tests: 23,023 passed, 0 failed, 1,205 skipped. Pictures: 130 passed, 0 failed, 0 skipped. Criteria without a test: none.
+
+**Mutation score:** 95.7 percent. The floor is 93.
+
+**Bugs found and fixed**
+
+- A real decision such as "Which nice to have features to drop" could not be kept. The finished request left it out.
+- The same question about two different parts of the data was called a duplicate.
+- "What was found" said that nothing was found while a duplicate was open.
+- "In which region do we sell least" counted as a request for data, because it doesn't start with the question word.
+
+**Decisions to confirm**
+
+- A request can hold several questions, up to 50.
+- There has to be a decision, or a reason why there is none. Some numbers are required by law.
+- Only words such as "ASAP" are refused as a date. The tool doesn't check whether a date is real.
+- The tool never says who should pull the data.
+- The heading "Data" is now "Data files" and "SQL", as you asked. That makes seven headings.
+- All 60 desktop pictures of the older tools changed because of those headings. They wait for your approval, with four pictures of the new tool.
+
+**Unfinished**
+
+- One line in `CLAUDE.md` is out of date: it says that the starter files of `/add-tool` "are still of the older kind, with an `import.js`". They no longer are. I didn't change it, because that file is yours.
+- One browser test has another setup: the test that keeps an opened group in view uses a taller window now. Seven headings no longer fit in the old one. What it checks is the same.
 
 ## Rules of this run
 
