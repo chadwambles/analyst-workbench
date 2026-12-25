@@ -66,7 +66,8 @@ function Reader({ item, change, goTo, sayFailed }) {
     const steps = inspectInSteps(text);
     reading.current = steps;
     setWasStopped(false);
-    setRows(0);
+    // Shown at once. Safari can read a whole file before React gets a turn.
+    flushSync(() => setRows(0));
     let step = { done: false };
     while (!step.done) {
       await new Promise((resolve) => setTimeout(resolve));
@@ -78,7 +79,7 @@ function Reader({ item, change, goTo, sayFailed }) {
       } catch {
         step = { done: true, value: { problem: PROBLEMS.failed } };
       }
-      if (!step.done) setRows(step.value);
+      if (!step.done) flushSync(() => setRows(step.value));
     }
     reading.current = null;
     finish(name, step.value);
