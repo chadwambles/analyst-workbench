@@ -1,6 +1,6 @@
 # Away report
 
-Work done while the product owner was asleep, from 25 December 2026.
+Work done while the product owner was asleep, on 25 December 2026. The fix round and milestones 25 to 35 are finished, and `npm run milestone` passed for each. Nothing was pushed to `main`. The last commit on `milestone-35`, with this report, came after its full run and changes only this file, `PLAN.md` and `STATUS.md`.
 
 ## The five decisions that matter most
 
@@ -188,6 +188,236 @@ It took three runs. In the first, a browser download at GitHub was too slow. In 
 - The other choices are in `specs/raci-checker.md`.
 
 **Unfinished:** "Answers for 5 of the 5 tasks" counts only the tasks where someone answers. In a chart of 8 tasks, that can look odd.
+
+## Milestone 29: story map
+
+**Preview:** https://analyst-workbench-git-milestone-29-chadwambles.vercel.app/tools/story-map/sample
+
+**Tests:** `npm run milestone` passed for commit `388bd93`, in 26 minutes.
+
+- Logic tests: 6,728 passed, 0 failed, 2 skipped.
+- Browser tests: 18,526 passed, 0 failed, 950 skipped, in Chromium, Firefox and WebKit.
+- Accessibility checks: 789. Picture tests: 102. No criterion without a test.
+- [The run on GitHub](https://github.com/chadwambles/analyst-workbench/actions/runs/51794085428)
+
+**Mutation score:** 96.5 percent. The shared engine has 93.8.
+
+**Bugs found and fixed before it was done**
+
+- Reviewer: 3 real problems and 3 small ones, all fixed.
+- Breaker: 4 faults, of which 3 are fixed. The fourth is under "Unfinished".
+- Reader: 31 suggested wordings, worked in.
+
+**A test expects something else than spec-tester wrote:** the reason of an activity also counts for its steps. "Find a tool" now finds three tools for "story".
+
+**Also in this milestone**
+
+- The release forecaster's guide showed its three steps as one paragraph. They are a list now.
+- The random test of the KPI cards failed about once in 15,000 files. No work was lost. The tool writes ".5" as "0.5" on purpose, and the test didn't know that. After the fix, 800,000 random files came back right.
+- One browser test gives Firefox 15 seconds, not 5, to open a dictionary with 500 terms. It took too long once on a slow computer at GitHub. Here it takes 3 seconds.
+
+**Decisions to confirm**
+
+- Stories are moved with dropdowns and "Place", not by dragging.
+- A first release works from start to finish when every activity has a story in it. Not every step needs one.
+- An activity can be left out with a reason, such as "People pay at the desk for now".
+- The other choices are in `specs/story-map.md`.
+
+**Unfinished:** on a phone, choosing a story in the map can scroll the table sideways.
+
+**Found by the first full run at GitHub:** the map of the first sample has six steps, and its table scrolled at 1280px, where every table should fit. The columns are narrower now, and the sample has five steps. A map with six or more steps scrolls inside its own box, as the spec says. No test was changed for this.
+
+**It took more than one full run.** Besides the map, two things at GitHub got in the way. No tool was at fault.
+
+- Ubuntu's server was so slow that two machines spent half an hour on setup and were cut off. The setup now stops after 5 minutes and tries again. The same slowness cost milestone 26 a run.
+- The test of a story map with 200 stories ran out of time in Firefox, here and again in milestone 31. The map itself opens in under a second. It has 40,000 choices in its "Place" dropdowns, and the test program needs seconds to look through them at each step. That test now gets up to a minute for each step. What it expects is the same. A slow phone may feel this too. A lighter "Place" dropdown would help, but I didn't build one, because it has to be tried on a real iPhone.
+
+## Milestone 30: outcome roadmap
+
+**Preview:** https://analyst-workbench-git-milestone-30-chadwambles.vercel.app/tools/outcome-roadmap/sample
+
+**Tests:** `npm run milestone` passed for commit `2d6d2e3`, in 1 minutes.
+
+- Logic tests: 7,009 passed, 0 failed, 2 skipped.
+- Browser tests: 19,159 passed, 0 failed, 983 skipped, in Chromium, Firefox and WebKit.
+- Accessibility checks: 819. Picture tests: 106. No criterion without a test.
+- [The run on GitHub](https://github.com/chadwambles/analyst-workbench/actions/runs/51797339851)
+
+**Mutation score:** 96 percent. The shared engine has 93.8.
+
+**Bugs found and fixed before it was done**
+
+- Reviewer: 3 real problems and 3 small ones, all fixed.
+- Breaker: nothing broke. Four ideas for the rules came out of it.
+- Reader: 39 suggested wordings, worked in.
+
+**A test expects something else than spec-tester wrote:** some messages, dates and numbers that count as a way to see the result, and where the focus goes in AC-22.
+
+**Decisions to confirm**
+
+- More than three items under "Now" is too much, unless there is a reason.
+- A way to see the result needs a number, or a reason.
+- A date under "Later" needs a reason, such as a law that starts on a day.
+- The other choices are in `specs/outcome-roadmap.md`.
+
+**Unfinished:** nothing.
+
+The tests at GitHub had passed when my connection dropped. I started the script again, and it used that run. That is why it says 1 minute.
+
+## Milestone 31: release notes writer
+
+**Preview:** https://analyst-workbench-git-milestone-31-chadwambles.vercel.app/tools/release-notes/sample
+
+**Tests:** `npm run milestone` passed for commit `d4a90f9`, in 28 minutes.
+
+- Logic tests: 7,284 passed, 0 failed, 2 skipped.
+- Browser tests: 19,774 passed, 0 failed, 1,016 skipped, in Chromium, Firefox and WebKit.
+- Accessibility checks: 849. Picture tests: 110. No criterion without a test.
+- [The run on GitHub](https://github.com/chadwambles/analyst-workbench/actions/runs/51808890836)
+
+**Mutation score:** 96.5 percent. The shared engine has 93.8.
+
+**Bugs found and fixed before it was done**
+
+- Reviewer: 3 real problems and 3 small ones, all fixed.
+- Breaker: 4 faults, all fixed.
+- Reader: 29 suggested wordings, worked in.
+
+**A test expects something else than spec-tester wrote:** the counts now include a change that is there twice, and some wording.
+
+**Decisions to confirm**
+
+- The kinds are "New", "Better" and "Fixed", as in the plan. "Changed" would be more usual than "Better". Which one do you want?
+- A change nobody notices gets the kind "Not in the notes". It is not deleted.
+- Ticket numbers are flagged, not taken out.
+- The other choices are in `specs/release-notes.md`.
+
+**Unfinished:** nothing.
+
+It passed in the second full run. The first stopped at the slow test described under milestone 29.
+
+## Milestone 32: survey checker
+
+**Preview:** https://analyst-workbench-git-milestone-32-chadwambles.vercel.app/tools/survey-checker/sample
+
+**Tests:** `npm run milestone` passed for commit `d840648`, in 27 minutes.
+
+- Logic tests: 7,701 passed, 0 failed, 2 skipped.
+- Browser tests: 20,362 passed, 0 failed, 1,049 skipped, in Chromium, Firefox and WebKit.
+- Accessibility checks: 879. Picture tests: 114. No criterion without a test.
+- [The run on GitHub](https://github.com/chadwambles/analyst-workbench/actions/runs/51812329473)
+
+**Mutation score:** 93 percent. The shared engine has 93.8.
+
+**Bugs found and fixed before it was done**
+
+- Reviewer and breaker: ranges with units, thousands or "or more years" were read wrongly, and so were scales with words such as "very" and "somewhat". All fixed.
+- Reader: the suggested wordings are worked in.
+
+**A test expects something else than spec-tester wrote:** the counts include a question that is there twice or empty, "Choose all that apply" is not two questions, and some wording. The tests of the words that lead are now with the shared list.
+
+**Also in this milestone:** the lists of leading words are shared with the interview planner, in `src/lib/questionWords.js`. A test checks that both tools use them.
+
+**Decisions to confirm**
+
+- "Fair" is in the middle of a scale.
+- "Yes, No" without another answer is fine.
+- "How satisfied are you?" doesn't lead when the answers have both sides.
+- The other choices are in `specs/survey-checker.md`.
+
+**Unfinished:** nothing.
+
+## Milestone 33: join checker
+
+**Preview:** https://analyst-workbench-git-milestone-33-chadwambles.vercel.app/tools/join-checker/sample
+
+**Tests:** `npm run milestone` passed for commit `9983145`, in 25 minutes.
+
+- Logic tests: 8,025 passed, 0 failed, 2 skipped.
+- Browser tests: 20,968 passed, 0 failed, 1,082 skipped, in Chromium, Firefox and WebKit.
+- Accessibility checks: 909. Picture tests: 118. No criterion without a test.
+- [The run on GitHub](https://github.com/chadwambles/analyst-workbench/actions/runs/51815798427)
+
+**Mutation score:** 96.3 percent. The shared engine has 93.8.
+
+**Bugs found and fixed before it was done**
+
+- Reviewer: 2 that had to be fixed, 6 real problems and 2 small ones. The worst: a filter on the second table turns a left join into an inner join, and the tool didn't say so in every case.
+- Breaker: 7 faults, all worked in.
+- Reader: 37 suggested wordings, worked in.
+
+**A test expects something else than spec-tester wrote:** the first queries already show while a question is open, there is a row for what a filter takes out, empty links are counted for each column, and some names of columns.
+
+**Decisions to confirm**
+
+- Only left and inner joins.
+- Columns are written as `a.name` and `b.name`. The tool never guesses.
+- The tool says in words how to fix a join. It doesn't rewrite the query.
+- The other choices are in `specs/join-checker.md`.
+
+**Unfinished:** the SQL was run on PostgreSQL only. SQL Server and MySQL are not tried on a real database.
+
+## Milestone 34: metric tree
+
+**Preview:** https://analyst-workbench-git-milestone-34-chadwambles.vercel.app/tools/metric-tree/sample
+
+**Tests:** `npm run milestone` passed for commit `829412f`, in 36 minutes.
+
+- Logic tests: 8,317 passed, 0 failed, 2 skipped.
+- Browser tests: 21,601 passed, 0 failed, 1,115 skipped, in Chromium, Firefox and WebKit.
+- Accessibility checks: 939. Picture tests: 122. No criterion without a test.
+- [The run on GitHub](https://github.com/chadwambles/analyst-workbench/actions/runs/51818880074)
+
+**Mutation score:** 94.9 percent. The shared engine has 93.8.
+
+**Bugs found and fixed before it was done**
+
+- Reviewer: 2 that had to be fixed. Rounded numbers made a right sum look wrong, and 0.1 + 0.2 - 0.3 was "100% off". Also 3 real problems and 4 small ones, all fixed.
+- Breaker: long numbers were shown rounded, and a long value ran out of its box in the picture. Both fixed.
+- Reader: 35 suggested wordings, worked in.
+
+**A test expects something else than spec-tester wrote:** typed numbers are never rounded, a number with one part has a line of its own, and some wording.
+
+**Decisions to confirm**
+
+- A sum can be 1 percent off, and the tool says how much it is. More needs a reason.
+- Only the numbers at the end of a branch need a source and an answer to "Can you change it?".
+- A part belongs to one number only.
+- The other choices are in `specs/metric-tree.md`.
+
+**Unfinished:** one reason closes everything about a part, also something found later. The reason stays in sight beside it.
+
+## Milestone 35: chart chooser
+
+**Preview:** https://analyst-workbench-git-milestone-35-chadwambles.vercel.app/tools/chart-chooser/sample
+
+**Tests:** `npm run milestone` passed for commit `7c53396`, in 28 minutes.
+
+- Logic tests: 8,637 passed, 0 failed, 2 skipped.
+- Browser tests: 22,198 passed, 0 failed, 1,148 skipped, in Chromium, Firefox and WebKit.
+- Accessibility checks: 969. Picture tests: 126. No criterion without a test.
+- [The run on GitHub](https://github.com/chadwambles/analyst-workbench/actions/runs/51823319918)
+
+**Mutation score:** 98.9 percent. The shared engine has 93.8.
+
+**Bugs found and fixed before it was done**
+
+- Reviewer and breaker, each on their own, found advice that contradicted itself. The first version of the rules said "Use lines" for 40 lines, and warned about the same lines when you chose them yourself. One date got a chart of change over time. The rules in the draft spec are rewritten, and a test now checks that the first choice never gets a warning.
+- Breaker: importing "compare THINGS" and "Compare things" in two rows of one chart was refused. Fixed for every tool that uses the shared engine.
+- Reader: 50 suggested wordings, worked in.
+- While I rewrote the draft spec, a script of mine cut 9 of its rules. I put them back from a copy before anything was committed.
+
+**A test expects something else than spec-tester wrote:** the rows for the new rules, four more charts to choose from, and the wording.
+
+**Decisions to confirm**
+
+- One chart, never a list.
+- Above 30 of anything, the answer is a table or a top ten. That limit is our own.
+- A pie only for two or three parts. A warning comes above five slices.
+- For change over time, a second number is a line of its own. Next to a target it is not, because it is often the target.
+- The other choices are in `specs/chart-chooser.md`.
+
+**Unfinished:** there are no maps. The readout builder's approved spec still says "all 20 tools". It should say 31 when you approve these, and I left it because it is approved.
 
 ## Wording: before and after
 

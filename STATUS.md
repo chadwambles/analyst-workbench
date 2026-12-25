@@ -14,7 +14,7 @@ Milestones 13 to 35 are built: stronger testing and 22 more tools, which makes 3
 
 ## Next
 
-The steps that passed are ticked in `PLAN.md`. If the last column of a milestone is empty, run `npm run milestone` on its branch, then add its results to `AWAY-REPORT.md`. After that, the product owner reads the five decisions at the top of that report, tries the previews, reads the draft specs, approves the pictures in `e2e/pictures/`, and says when to merge.
+`npm run milestone` passed for every one of them, on 25 December 2026. The product owner reads the five decisions at the top of `AWAY-REPORT.md`, tries the previews, reads the draft specs, approves the pictures in `e2e/pictures/`, and says when to merge. The rules for the away run end there. After that, `CLAUDE.md` counts again.
 
 ## Small things left. None loses work
 
