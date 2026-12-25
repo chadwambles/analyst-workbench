@@ -1,6 +1,6 @@
 import Button from '../../components/Button.jsx';
 import ResultBox from '../../components/ResultBox.jsx';
-import { questionList, toTakeAlong } from './ask.js';
+import { forWhom, questionList, toTakeAlong } from './ask.js';
 import styles from './TakeAlong.module.css';
 
 // R13. The questions as they go on paper.
@@ -20,6 +20,7 @@ export default function TakeAlong({ item: interview, copy }) {
         </Button>
       }
     >
+      <p>{forWhom(interview)}</p>
       <ol className={styles.list}>
         {questions.map((text, index) => (
           <li key={index}>{text}</li>

@@ -32,22 +32,22 @@ It finds words, in any letter case. It looks in this order, and a question gets 
 
 **It gives the answer away:**
 
-- A sentence that starts with "don't", "doesn't", "didn't", "isn't", "aren't", "wasn't", "weren't", "wouldn't", "won't", "can't", "couldn't", "shouldn't", "haven't" or "hasn't".
+- A sentence that starts with "don't", "doesn't", "didn't", "isn't", "aren't", "wasn't", "weren't", "wouldn't", "won't", "can't", "couldn't", "shouldn't", "haven't", "hasn't" or "would you say".
 - A question that ends with a comma and "right", "correct", "yes", "no", "ok", "agreed", or a tail such as "isn't it" or "don't you".
-- "do you agree", "would you agree", "would you say", "of course", "obviously", "surely", "clearly", "as you know", "everybody knows" or "everyone knows".
-- "how" with annoying, bad, better, difficult, easy, faster, frustrating, good, great, hard, helpful, important, much better, much easier, much faster, slow, terrible or useful.
+- "do you agree", "would you agree", "of course", "obviously", "surely", "as you know", "everybody knows" or "everyone knows".
+- "how" with annoying, bad, better, difficult, easy, faster, frustrating, good, great, hard, helpful, important, much better, much easier, much faster, slow, terrible or useful. "How easy or hard" is fine.
 
 **It asks two things:**
 
 - More than one question mark.
-- "and", "or" or "but", and then what, why, how, when, where, who, which, or a word such as do, did, is, can or will.
+- "and", "or" or "but", and then what, why, how, when, where, who, which, or a word such as do, did, is, can or will with somebody or something after it.
 
 **It asks what somebody would do:**
 
 - "would you", "you would" or "you'd", but not "would you show me" and the like.
 - "will you", "you will" or "you'll" with use, buy, pay, need, want, like, try or switch.
 - "would people", "would they", "would customers", "would users" or "would your".
-- "if we" with add, build, had, make or offer, also in the past, and "if there was" or "if there were".
+- "if we" with add, build, had, make or offer, also in the past, and a sentence that starts with "if there was" or "if there were". "If you could change one thing" is fine.
 
 ## Format
 

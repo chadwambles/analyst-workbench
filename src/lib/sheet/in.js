@@ -436,7 +436,7 @@ function itemFromLines(sheet, heading, lines) {
         if (part) fields[part] = toPlainText(match[2] ?? '');
       } else if (isSameText(line, noRows(sheet))) isPart = true;
       else
-        problem ??= `This is not part of a ${sheet.item}: ${quote(line.trim())}`;
+        problem ??= `This is not part of ${withArticle(sheet.item)}: ${quote(line.trim())}`;
     } else header = null;
   }
   // Any other heading, with text under it or not.

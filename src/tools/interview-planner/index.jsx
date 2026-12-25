@@ -29,7 +29,7 @@ const VIEW = {
       table: 'goals',
       heading: 'What you need to learn',
       hints: ['What do you want to know when you walk out of the room?'],
-      wide: 'few',
+      wide: 'one',
       pasteHint: 'One goal on each line.',
       columns: {
         text: { label: 'Goal', prompt: 'such as what goes wrong' },

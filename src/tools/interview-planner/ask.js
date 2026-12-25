@@ -9,46 +9,56 @@ const TURNED =
   "(?:don't|doesn't|didn't|isn't|aren't|wasn't|weren't|wouldn't|won't|can't|couldn't|shouldn't|haven't|hasn't)";
 const PEOPLE = '(?:i|you|he|she|it|we|they|this|that|there)';
 
-const anyOf = (words) => new RegExp(`(?<!\\w)(?:${words.join('|')})(?!\\w)`);
+// With the letters of every language, so that "café" is one word.
+const LETTER = '[\\p{L}\\p{N}_]';
+const find = (pattern) => new RegExp(pattern, 'u');
+const anyOf = (words) =>
+  find(`(?<!${LETTER})(?:${words.join('|')})(?!${LETTER})`);
+
+// The start of a sentence.
+const START = '(?:^|[.!?]\\s*)';
 
 const LEADING = [
-  new RegExp(`(?:^|[.!?]\\s*)(${TURNED} [\\w']+)`),
-  new RegExp(
-    `,\\s*(right|correct|yes|no|ok|agreed|(?:${TURNED}|${AUXILIARY}) ${PEOPLE})[?!.\\s]*$`,
+  find(`${START}(${TURNED} (?:${LETTER}|')+)`),
+  find(
+    `,\\s*(right|correct|yes|no|ok|agreed|(?:${TURNED}|${AUXILIARY}) ${PEOPLE})(?:[?!.]|\\s*$)`,
   ),
+  find(`${START}(would you say)(?!${LETTER})`),
   anyOf([
     'do you agree',
     'would you agree',
-    'would you say',
     'of course',
     'obviously',
     'surely',
-    'clearly',
     'as you know',
     'everybody knows',
     'everyone knows',
   ]),
   anyOf([
-    'how (?:annoying|bad|better|difficult|easy|faster|frustrating|good|great|hard|helpful|important|much better|much easier|much faster|slow|terrible|useful)',
+    'how (?:annoying|bad|better|difficult|easy|faster|frustrating|good|great|hard|helpful|important|much better|much easier|much faster|slow|terrible|useful)(?! or )',
   ]),
 ];
 
 const POLITE = 'tell|show|describe|explain|walk|give|mind|share|draw|say';
 const WOULD = [
-  anyOf([`(?:would you|you would|you'd)(?! (?:${POLITE})(?!\\w))`]),
+  // "Did you think you would find it?" is about what happened.
+  anyOf([
+    `(?<!did you (?:think|expect|hope) )(?:would you|you would|you'd)(?! (?:please )?(?:${POLITE})(?!${LETTER}))`,
+  ]),
   anyOf([
     "(?:will you|you will|you'll) (?:use|buy|pay|need|want|like|try|switch)",
   ]),
   anyOf(['would (?:people|they|customers|users|your)']),
-  anyOf([
-    'if we (?:add|added|build|built|had|made|make|offer|offered)',
-    'if there (?:was|were)',
-  ]),
+  anyOf(['if we (?:add|added|build|built|had|made|make|offer|offered)']),
+  // "Which form tells you if there was a mistake?" is about something else.
+  find(`(?:${START}|what )(if there (?:was|were))(?!${LETTER})`),
 ];
 
-const TWO = anyOf([
-  `(?:and|or|but) (?:if so,? )?(?:what|why|how|when|where|who|which|${AUXILIARY})`,
-]);
+// Not at the start, as in "And who fixes it?". A word such as "is" only starts a
+// second question when somebody or something comes after it.
+const TWO = find(
+  `(?:${LETTER}|[^\\s.!?]) (?:and|or|but),? (?:if so,? )?(?:what|why|how|when|where|who|which|(?:${AUXILIARY}) (?:${PEOPLE}|the|a|an|your|their|his|her|our|my|people|somebody|someone|anybody|anyone))(?!${LETTER})`,
+);
 
 const toRead = (text) => plain(text).replace(/[\u2018\u2019]/g, "'");
 
@@ -62,7 +72,9 @@ function firstWords(patterns, text) {
 }
 
 export const leadingWords = (text) => firstWords(LEADING, text);
-export const wouldWords = (text) => firstWords(WOULD, text);
+// "If you could change one thing, what would you change?" is a way to hear a wish.
+export const wouldWords = (text) =>
+  toRead(text).startsWith('if you could ') ? '' : firstWords(WOULD, text);
 
 export const asksTwo = (text) =>
   /\?.*[\p{L}\p{N}].*\?/u.test(toRead(text)) || TWO.test(toRead(text));
@@ -96,10 +108,13 @@ export const forNothing = ({ questions }) =>
 export const toTakeAlong = ({ questions }) =>
   questions.map(({ text }) => text.trim()).filter(Boolean);
 
+export const forWhom = ({ who, title }) =>
+  `Questions for ${(isFilled(who) ? who : title).trim()}`;
+
 // What "Copy questions" copies.
 export const questionList = (interview) =>
   [
-    `Questions for ${(isFilled(interview.who) ? interview.who : interview.title).trim()}`,
+    forWhom(interview),
     '',
     ...toTakeAlong(interview).map((text, index) => `${index + 1}. ${text}`),
     '',

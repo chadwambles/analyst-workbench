@@ -142,9 +142,10 @@ A question gives the answer away when it has one of these. Letter case doesn't c
 | Where | Words |
 |---|---|
 | At the start of a sentence | A word that turns it around: "don't", "doesn't", "didn't", "isn't", "aren't", "wasn't", "weren't", "wouldn't", "won't", "can't", "couldn't", "shouldn't", "haven't" or "hasn't", with the word after it |
-| At the end, after a comma, with or without a question mark | "right", "correct", "yes", "no", "ok", "agreed", or a tail such as "don't you", "isn't it", "do you" and "is it" |
-| Anywhere, as whole words | "do you agree", "would you agree", "would you say", "of course", "obviously", "surely", "clearly", "as you know", "everybody knows", "everyone knows" |
-| Anywhere, as whole words | "how" and then "annoying", "bad", "better", "difficult", "easy", "faster", "frustrating", "good", "great", "hard", "helpful", "important", "much better", "much easier", "much faster", "slow", "terrible" or "useful" |
+| At the start of a sentence | "would you say" |
+| At the end of a sentence, after a comma, with or without a question mark | "right", "correct", "yes", "no", "ok", "agreed", or a tail such as "don't you", "isn't it", "do you" and "is it" |
+| Anywhere, as whole words | "do you agree", "would you agree", "of course", "obviously", "surely", "as you know", "everybody knows", "everyone knows" |
+| Anywhere, as whole words | "how" and then "annoying", "bad", "better", "difficult", "easy", "faster", "frustrating", "good", "great", "hard", "helpful", "important", "much better", "much easier", "much faster", "slow", "terrible" or "useful". Not when "or" comes after it, as in "how easy or hard" |
 
 A sentence starts at the start of the question and after ".", "!" or "?". A tail is one of do, does, did, is, are, was, were, will, would, can, could, should, have or has, with or without "n't" (and "won't" and "can't"), and then I, you, he, she, it, we, they, this, that or there.
 
@@ -155,21 +156,21 @@ A sentence starts at the start of the question and after ".", "!" or "?". A tail
 A question asks two things when one of these is true.
 
 - It has more than one "?", with a letter or digit in between.
-- It has "and", "or" or "but", then maybe "if so", and then one of these words: what, why, how, when, where, who, which, do, does, did, is, are, was, were, can, could, will, would, have, has or should.
+- It has "and", "or" or "but", then maybe "if so", with or without commas, and then what, why, how, when, where, who or which. Or one of do, does, did, is, are, was, were, can, could, will, would, have, has and should, with somebody or something after it: I, you, he, she, it, we, they, this, that, there, the, a, an, your, their, his, her, our, my, people, somebody, someone, anybody or anyone. At the start of the question it doesn't count, as in "And who fixes it?"
 
-So "What happens, and who fixes it?" asks two things, and "How do you copy and paste them?" asks one.
+So "What happens, and who fixes it?" asks two things, and "How do you copy and paste them?" and "What is allowed but is never done?" ask one.
 
 ### R11. What somebody would do
 
 A question asks what somebody would do when it has one of these, as whole words and in any letter case.
 
-- "would you", "you would" or "you'd". Not when the next word is tell, show, describe, explain, walk, give, mind, share, draw or say, because "Would you show me?" only asks politely. "Would you say" is for R9.
+- "would you", "you would" or "you'd". Not after "did you think", "did you expect" or "did you hope", which is about what happened. Not when the next word, or the one after "please", is tell, show, describe, explain, walk, give, mind, share, draw or say, because "Would you show me?" only asks politely. "Would you say" is for R9.
 - "will you", "you will" or "you'll", and then use, buy, pay, need, want, like, try or switch.
 - "would people", "would they", "would customers", "would users" or "would your".
 - "if we" and then add, added, build, built, had, made, make, offer or offered.
-- "if there was" or "if there were".
+- "if there was" or "if there were", at the start of a sentence or after "what".
 
-"If you could" is fine: it is a way to hear a wish, and nobody takes it for a promise.
+A question that starts with "If you could" is fine, also with "what would you change" after it. It is a way to hear a wish, and nobody takes it for a promise.
 
 A question that fits more than one of R9, R10 and R11 gets the status that comes first.
 
