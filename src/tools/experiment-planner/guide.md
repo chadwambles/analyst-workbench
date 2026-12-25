@@ -12,7 +12,7 @@ This one number decides how large the test is. To see a change half as small, yo
 
 **What will you do for each result?** Better, worse, and the one that nobody writes down: no clear difference. Most tests end there.
 
-If you would put the new form live when it is better, and also when it makes no difference, then don't test. Do it now, and use the weeks for something else.
+If you would put the new form live whatever comes out, then don't test. Do it now, and use the weeks for something else. A test that only has to show that nothing gets worse can be worth it, when "worse" would stop you.
 
 ## When a test never finishes
 
@@ -21,9 +21,19 @@ A form where 10 of 100 visitors order, and you want to see 12. That takes 3,841 
 Then you have four choices, and all of them are better than starting anyway:
 
 - Look for a larger change. A bolder idea needs a smaller test.
-- Count something that happens more often, such as people who start the form.
+- Count something closer to what you change, such as people who start the form. It often moves by more points.
 - Wait longer, if you can. Above 8 weeks a test gets worse, because people come back on another device and see both.
 - Don't test. Ask five people to order something while you watch.
+
+## Count each person once
+
+600 visits a day are not 600 people. Somebody who comes back is in the test already. Use the number of new people a day, or the test will be too short.
+
+The days are those in which people come in. If you count something that happens later, such as who is still a member after a month, add that month.
+
+## How sure
+
+With "80 percent" the test finds a change as large as yours in 8 of 10 cases, when it is really there. With "90 percent" it is 9 of 10, and it takes about a third more people. It says nothing about how sure you can be of the winner.
 
 ## Points, not percent
 

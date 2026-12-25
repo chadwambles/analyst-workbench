@@ -296,7 +296,7 @@ test('AC-14: a mistake shows under its field once I leave it', async ({
     [
       PEOPLE,
       'many',
-      '"many" is no number of people. Write it like 500.',
+      '"many" is no number of people. Write it like 500 or 1500.',
       '600',
     ],
     [
@@ -503,19 +503,18 @@ test('AC-25: no clear difference needs something to do too', async ({
   await expectReady(page);
 });
 
-test('AC-26: the same for better and for no difference needs no test', async ({
-  page,
-}) => {
+test('AC-26: the same for every result needs no test', async ({ page }) => {
   await startPlan(page);
   const name = 'If there is no clear difference';
   for (const same of [
     'Everybody gets the short form',
     'everybody gets  the SHORT form.',
   ]) {
+    await type(page, 'If it is worse', same);
     await type(page, name, same);
     await expectCallout(
       page,
-      'You do the same, better or not. Do it now, or change what you will do.',
+      'You do the same, whatever comes out. Do it now, or change what you will do.',
     );
     await expectStatus(page, "Then don't test");
     await expectGoTo(page, 'Go to that result', name);

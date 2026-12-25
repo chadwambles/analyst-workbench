@@ -53,11 +53,17 @@ const VIEW = {
       prompt: 'such as 2',
       hint: 'In points. From 10 to 12 percent is 2.',
     }),
-    ['power', { label: 'How sure to see it' }],
+    [
+      'power',
+      {
+        label: 'How sure to see it',
+        hint: 'The chance that the test finds a change that is really there.',
+      },
+    ],
     typed('people', {
       label: 'People a day',
       prompt: 'such as 500',
-      hint: 'Everybody who can be in the test, both groups together.',
+      hint: 'New people, both groups together. Who comes back counts once.',
     }),
     typed('days', { label: 'Most days you can wait', prompt: 'such as 28' }),
     [

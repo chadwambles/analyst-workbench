@@ -23,13 +23,13 @@ const toWatch = (number, part) => ({
 const noPercent = (text) =>
   `"${text}" is no percentage. Write it like 10 or 2.5.`;
 const noPeople = (text) =>
-  `"${text}" is no number of people. Write it like 500.`;
+  `"${text}" is no number of people. Write it like 500 or 1500.`;
 const noDays = (text) => `"${text}" is no number of days. Write it like 28.`;
 const outside = (number) =>
   `${number} percent can't be compared. It has to be more than 0 and less than 100.`;
 const NO_CHANGE = 'A change of 0 is no change.';
 const DO_IT =
-  'You do the same, better or not. Do it now, or change what you will do.';
+  'You do the same, whatever comes out. Do it now, or change what you will do.';
 
 test('the sheet has the names, limits and order of the spec', () => {
   expect(sheet).toMatchObject({
@@ -189,7 +189,13 @@ describe('R1, R3 and R7: a number that is not right', () => {
     ['AC-11', 'now', { now: '0' }, outside(0), toNow],
     ['AC-11', 'now', { now: '100' }, outside(100), toNow],
     ['a comma', 'now', { now: '2,5' }, noPercent('2,5'), toNow],
-    ['three digits', 'now', { now: '2.555' }, noPercent('2.555'), toNow],
+    [
+      'three digits',
+      'now',
+      { now: '2.555' },
+      '"2.555" has too many digits. Use two after the period, such as 2.55.',
+      toNow,
+    ],
     ['a minus', 'now', { now: '-5' }, noPercent('-5'), toNow],
     ['a formula', 'now', { now: '=1+1' }, noPercent('=1+1'), toNow],
     ['words', 'change', { change: 'a lot' }, noPercent('a lot'), toChange],
@@ -398,7 +404,7 @@ describe('R1, R3 and R11: what you will do', () => {
     ['accents in capitals', 'Caf\u00e9 opens', 'CAF\u00c9 opens'],
   ])('%s is the same', (_, better, same) => {
     expectStep(
-      make({ better, same }),
+      make({ better, same, worse: same }),
       "Then don't test",
       DO_IT,
       toResult('same'),
@@ -409,6 +415,7 @@ describe('R1, R3 and R11: what you will do', () => {
     ['another word', { better: 'We build it', same: 'We build that' }],
     ['a period in the middle', { better: 'Go. Now', same: 'Go Now' }],
     ['an accent', { better: 'Caf\u00e9', same: 'Cafe' }],
+    ['better and no difference the same', { better: 'Go', same: 'Go' }],
     ['better and worse the same', { better: 'Stop', worse: 'Stop' }],
     ['no difference and worse the same', { same: 'Stop', worse: 'Stop' }],
   ])('%s is fine', (_, parts) => {
@@ -530,7 +537,7 @@ test('the first status that fits wins, whatever comes after it', () => {
     { people: '50' },
     { days: '28' },
     { days: '154' },
-    { better: 'Do it', same: 'Do it', worse: 'Stop' },
+    { better: 'Do it', same: 'Do it', worse: 'Do it' },
     { same: 'Leave it' },
   ]) {
     parts = { ...parts, ...next };

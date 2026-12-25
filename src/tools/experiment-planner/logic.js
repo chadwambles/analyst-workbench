@@ -29,11 +29,16 @@ export const STATUS = {
 
 const count = (number) => number.toLocaleString('en-US');
 
+const noPercent = (text) =>
+  /^\d+\.\d{3,}\s*%?$/.test(text.trim())
+    ? `"${text.trim()}" has too many digits. Use two after the period, such as 2.55.`
+    : `"${text.trim()}" is no percentage. Write it like 10 or 2.5.`;
+
 const PROBLEMS = {
   now({ now }) {
     const number = readPercent(now);
     if (number === null) {
-      return `"${now.trim()}" is no percentage. Write it like 10 or 2.5.`;
+      return noPercent(now);
     }
     return canBe(number)
       ? ''
@@ -42,7 +47,7 @@ const PROBLEMS = {
   change({ now, way, change }) {
     const number = readPercent(change);
     if (number === null) {
-      return `"${change.trim()}" is no percentage. Write it like 10 or 2.5.`;
+      return noPercent(change);
     }
     if (number === 0) return 'A change of 0 is no change.';
     const from = readPercent(now);
@@ -57,7 +62,7 @@ const PROBLEMS = {
       return 'That is more than 100,000,000 people a day.';
     return number >= 1 && number <= MOST_PEOPLE
       ? ''
-      : `"${people.trim()}" is no number of people. Write it like 500.`;
+      : `"${people.trim()}" is no number of people. Write it like 500 or 1500.`;
   },
   days({ days }) {
     const number = readWhole(days);
@@ -179,12 +184,13 @@ function firstGap(plan) {
   if (never) return never;
   const result = RESULTS.find(isEmpty);
   if (result) return field(result);
-  if (deed(plan.better) === deed(plan.same)) {
+  const deeds = [plan.better, plan.same, plan.worse].map(deed);
+  if (new Set(deeds).size === 1) {
     return field(
       asksFor(
         STATUS.noUse,
         'same',
-        'You do the same, better or not. Do it now, or change what you will do.',
+        'You do the same, whatever comes out. Do it now, or change what you will do.',
         'Go to that result',
       ),
     );
@@ -222,7 +228,11 @@ const workedOut = (part) => (plan) => {
   return worked ? String(worked[part]) : '';
 };
 
-const sure = (number) => ({ [number]: number, [`${number}%`]: number });
+const sure = (number) => ({
+  [number]: number,
+  [`${number}%`]: number,
+  [`${number} %`]: number,
+});
 
 export const sheet = {
   key: 'plans',

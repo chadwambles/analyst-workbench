@@ -368,3 +368,30 @@ test('nothing changes the plan it is given', () => {
   toTable(plan);
   expect(plan).toEqual(before);
 });
+
+describe('what the first users found', () => {
+  test.each([
+    // It can only go down by less than 0.1.
+    [{ now: '0.05', way: 'down', change: '0.01', people: '10000' }, 0.03],
+    [{ now: '0.1', way: 'down', change: '0.03', people: '1000' }, 0.09],
+    [{ now: '0.05', change: '0.01', people: '10000' }, 0.03],
+  ])('a change below 0.1 can fit: %j', (parts, change) => {
+    const plan = make({ days: '28', ...parts });
+    expect(smallestInTime(plan)).toBe(change);
+    const days = (text) => whatItTakes({ ...plan, change: text }).days;
+    expect(days(String(change))).toBeLessThanOrEqual(28);
+    expect(
+      days(String(Math.round((change - 0.01) * 100) / 100)),
+    ).toBeGreaterThan(28);
+  });
+
+  test('fewer than 30 in each group are very few', () => {
+    const at = (change) => whatItTakes(make({ now: '10', change }));
+    expect([at('36').inEach, at('36').isFew]).toEqual([24, true]);
+    expect(at('2').isFew).toBe(false);
+  });
+
+  test.each(['10 percent', '10 Percent', '10%'])('%s is 10', (text) => {
+    expect(readPercent(text)).toBe(10);
+  });
+});
