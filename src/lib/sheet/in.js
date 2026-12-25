@@ -104,7 +104,9 @@ function readParts(shapes, texts) {
       },
     ]);
     if (problem) return { problem };
-    if (!shape.choices) parts[part] = text;
+    // Empty in a file: what a new one starts with.
+    if (!shape.choices)
+      parts[part] = isFilled(text) ? text : (shape.start ?? '');
     else {
       const read = readChoice(shape, text);
       if (read.problem) return read;

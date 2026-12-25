@@ -133,7 +133,7 @@ Each chart has "Question", "Who asks", "How often", "What they do when it change
 1. All of its text is one of: nothing, none, n/a, na, no action, not sure, don't know, unknown, tbd, ?, -.
 2. It has one of these, as whole words: keep an eye, keeps an eye, monitor, monitors, monitor it, be aware, is aware, stay informed, stays informed, for information, FYI, just looks, look at it, looks at it, take a look, nice to know, good to know, good to have, know how we are doing, knows how we are doing, see how we are doing, sees how we are doing, track it, tracks it, review it, reviews it, have insight, gain insight, insights.
 
-And it doesn't have "then", "calls", "call", "asks", "ask", "stops", "stop", "starts", "start", "moves", "move", "orders", "order", "changes", "change", "adds", "add", "cuts", "cut" or "sends" as a whole word. "Monitors the queue and calls in one more packer" is an action. "Nothing" on its own never is.
+And it doesn't say what they do then: it has no "then", and no call, ask, stop, start, move, order, change, add, cut or send, with or without an "s", at the start, after a comma, or after "and", "or" or "to". "Monitors the queue and calls in one more packer" is an action. "Monitors the calls" is not. "Nothing" on its own never is.
 
 The callout names what it found. The tool never writes an action for you.
 
@@ -181,7 +181,7 @@ When a chart has a question, "The plan" shows the charts as people will use them
 4. "Where the numbers come from": each source with its charts by number in the table, such as "Order system: charts 1, 3 and 4". One chart is "chart 2". Charts without a source come last: "No source yet: chart 5".
 
 - The same reader or source in other letter case is one, with the words of the first one.
-- A question without a "?", "." or "!" at the end gets a "?" when it starts with how, what, which, who, where, when, why, is, are, was, were, do, does, did, has, have, can or will, and otherwise a ".". An action without one of the three gets a ".".
+- A question without a "?", "." or "!" at the end gets a "?" when it starts with how, what, which, who, where, when, why, is, are, was, were, do, does, did, has, have, can, will, could, would or should, and otherwise a ".". An action without one of the three gets a ".".
 - "Copy plan" copies it as Markdown.
 
 ### R14. Adding several at once

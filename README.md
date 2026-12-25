@@ -46,6 +46,7 @@ Each link opens the tool with sample data in it.
 | [Metric tree](https://www.analystworkbench.app/tools/metric-tree/sample) | Breaks one number into the parts that make it up, checks the math, and draws the tree |
 | [Chart chooser](https://www.analystworkbench.app/tools/chart-chooser/sample) | Gives you one chart that fits your message and your data, and warns when a chart would mislead people |
 | [Data request form](https://www.analystworkbench.app/tools/data-request/sample) | Helps you write what you want to know before anyone pulls data, and finds requests for "all the data" or with no decision behind them |
+| [Dashboard planner](https://www.analystworkbench.app/tools/dashboard-planner/sample) | Helps you choose the charts for a dashboard, and finds ones nobody would act on, ones that ask the same thing and pages that are too full |
 
 Every tool also has a short guide, a blank Excel template, import and export, and a skill to download for your own AI agent.
 
@@ -53,7 +54,7 @@ Every tool also has a short guide, a blank Excel template, import and export, an
 
 I'm Chad Wambles, and I was the product owner. The code was written with [Claude Code](https://claude.com/claude-code), one approved plan at a time.
 
-1. **A spec for each tool.** The specs in [`specs/`](specs) hold the rules, the wording and the acceptance criteria, 2,042 of them for the 32 tools. Each criterion says whether it allows something, refuses something or covers an edge case. I approved each of the first nine before its tool was built. Claude Code drafted the other 22 specs and built those tools while I was away. I then reviewed them, asked for changes and approved them. The specs after those are drafts I have not reviewed yet.
+1. **A spec for each tool.** The specs in [`specs/`](specs) hold the rules, the wording and the acceptance criteria, 2,101 of them for the 33 tools. Each criterion says whether it allows something, refuses something or covers an edge case. I approved each of the first nine before its tool was built. Claude Code drafted the other 22 specs and built those tools while I was away. I then reviewed them, asked for changes and approved them. The specs after those are drafts I have not reviewed yet.
 2. **A plan with a "Done when" for each step.** See [`PLAN.md`](PLAN.md).
 3. **Tests for the criteria.** The rules are plain functions with logic tests. Browser tests use the site the way a visitor does, at three screen widths, in Chromium, Firefox and WebKit, and are named after the criteria they cover.
 4. **A second look.** From the second tool on, a separate review agent read the changes to each tool before they were saved. There is also a done checklist, in [`CLAUDE.md`](CLAUDE.md).

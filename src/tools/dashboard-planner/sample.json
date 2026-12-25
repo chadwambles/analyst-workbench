@@ -1,0 +1,427 @@
+{
+  "dashboards": [
+    {
+      "id": "sample-1",
+      "title": "Packing floor",
+      "most": "8",
+      "full": "",
+      "charts": [
+        {
+          "id": "sample-1-1",
+          "question": "How many orders are waiting right now?",
+          "who": "Shift lead",
+          "often": "daily",
+          "act": "Calls in one more packer",
+          "source": "Order system",
+          "keep": ""
+        },
+        {
+          "id": "sample-1-2",
+          "question": "Which orders are late?",
+          "who": "Shift lead",
+          "often": "daily",
+          "act": "Packs those first",
+          "source": "Order system",
+          "keep": ""
+        },
+        {
+          "id": "sample-1-3",
+          "question": "Which products come back most?",
+          "who": "Buyer",
+          "often": "monthly",
+          "act": "Asks the supplier for a better box",
+          "source": "Returns list",
+          "keep": ""
+        },
+        {
+          "id": "sample-1-4",
+          "question": "How many boxes are left?",
+          "who": "Buyer",
+          "often": "weekly",
+          "act": "Orders more below 500",
+          "source": "Stock count",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-2",
+      "title": "Library front desk",
+      "most": "8",
+      "full": "",
+      "charts": [
+        {
+          "id": "sample-2-1",
+          "question": "How many books are overdue?",
+          "who": "Desk lead",
+          "often": "weekly",
+          "act": "Sends a reminder on Monday",
+          "source": "Lending system",
+          "keep": ""
+        },
+        {
+          "id": "sample-2-2",
+          "question": "Which evening is the busiest?",
+          "who": "Library director",
+          "often": "quarterly",
+          "act": "Moves a volunteer to that evening",
+          "source": "Door counter",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-27T09:00:00.000Z"
+    },
+    {
+      "id": "sample-3",
+      "title": "Water plant wall screen",
+      "most": "4",
+      "full": "It hangs on the wall, and people stand in front of it all day",
+      "charts": [
+        {
+          "id": "sample-3-1",
+          "question": "What is the pressure right now?",
+          "who": "Operator",
+          "often": "daily",
+          "act": "Opens the second pump",
+          "source": "Pressure sensor",
+          "keep": ""
+        },
+        {
+          "id": "sample-3-2",
+          "question": "How full is each tank?",
+          "who": "Operator",
+          "often": "daily",
+          "act": "Switches to the full tank",
+          "source": "Tank sensors",
+          "keep": ""
+        },
+        {
+          "id": "sample-3-3",
+          "question": "How much chlorine is in the water?",
+          "who": "Operator",
+          "often": "daily",
+          "act": "Changes the dose",
+          "source": "Water test",
+          "keep": ""
+        },
+        {
+          "id": "sample-3-4",
+          "question": "Is an alarm on?",
+          "who": "Operator",
+          "often": "daily",
+          "act": "Follows the alarm card",
+          "source": "Alarm system",
+          "keep": ""
+        },
+        {
+          "id": "sample-3-5",
+          "question": "How much water did the town use yesterday?",
+          "who": "Plant manager",
+          "often": "daily",
+          "act": "Nothing",
+          "source": "Main meter",
+          "keep": "State rules say it has to be on the wall"
+        }
+      ],
+      "updatedAt": "2027-03-26T09:00:00.000Z"
+    },
+    {
+      "id": "sample-4",
+      "title": "Sales meeting",
+      "most": "8",
+      "full": "",
+      "charts": [
+        {
+          "id": "sample-4-1",
+          "question": "How many new customers did we get?",
+          "who": "Head of sales",
+          "often": "monthly",
+          "act": "Picks two regions to visit",
+          "source": "Customer list",
+          "keep": ""
+        },
+        {
+          "id": "sample-4-2",
+          "question": "What did we sell this month?",
+          "who": "Head of sales",
+          "often": "monthly",
+          "act": "Just looks at it",
+          "source": "Order system",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-25T09:00:00.000Z"
+    },
+    {
+      "id": "sample-5",
+      "title": "Bike share",
+      "most": "8",
+      "full": "",
+      "charts": [
+        {
+          "id": "sample-5-1",
+          "question": "Which stations are empty?",
+          "who": "Van driver",
+          "often": "daily",
+          "act": "Moves bikes there first",
+          "source": "Station sensors",
+          "keep": ""
+        },
+        {
+          "id": "sample-5-2",
+          "question": "How many bikes are broken?",
+          "who": "Workshop lead",
+          "often": "daily",
+          "act": "Plans the repairs of the day",
+          "source": "Repair list",
+          "keep": ""
+        },
+        {
+          "id": "sample-5-3",
+          "question": "Number of broken bikes today",
+          "who": "Workshop lead",
+          "often": "weekly",
+          "act": "Orders spare parts",
+          "source": "Repair list",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-24T09:00:00.000Z"
+    },
+    {
+      "id": "sample-6",
+      "title": "School attendance",
+      "most": "8",
+      "full": "",
+      "charts": [
+        {
+          "id": "sample-6-1",
+          "question": "Which classes have the most absences?",
+          "who": "Principal",
+          "often": "weekly",
+          "act": "Talks to the teacher",
+          "source": "Attendance list",
+          "keep": ""
+        },
+        {
+          "id": "sample-6-2",
+          "question": "How many students are late every week?",
+          "who": "",
+          "often": "weekly",
+          "act": "",
+          "source": "Attendance list",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-23T09:00:00.000Z"
+    },
+    {
+      "id": "sample-7",
+      "title": "Food bank",
+      "most": "8",
+      "full": "",
+      "charts": [
+        {
+          "id": "sample-7-1",
+          "question": "What are we short of?",
+          "who": "Coordinator",
+          "often": "weekly",
+          "act": "",
+          "source": "Stock list",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-22T09:00:00.000Z"
+    },
+    {
+      "id": "sample-8",
+      "title": "Museum tickets",
+      "most": "8",
+      "full": "",
+      "charts": [
+        {
+          "id": "sample-8-1",
+          "question": "How many tickets did we sell for this weekend?",
+          "who": "Desk manager",
+          "often": "daily",
+          "act": "Opens the second desk",
+          "source": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-8-2",
+          "question": "Which tours are full?",
+          "who": "Desk manager",
+          "often": "daily",
+          "act": "Offers a later tour",
+          "source": "Booking system",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-21T09:00:00.000Z"
+    },
+    {
+      "id": "sample-9",
+      "title": "Garden center",
+      "most": "8",
+      "full": "",
+      "charts": [
+        {
+          "id": "sample-9-1",
+          "question": "Which plants sell out first?",
+          "who": "Buyer",
+          "often": "",
+          "act": "Orders more of them for next week",
+          "source": "Cash register",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-20T09:00:00.000Z"
+    },
+    {
+      "id": "sample-10",
+      "title": "Clinic",
+      "most": "a few",
+      "full": "",
+      "charts": [
+        {
+          "id": "sample-10-1",
+          "question": "How long do people wait?",
+          "who": "Front desk lead",
+          "often": "daily",
+          "act": "Asks the second nurse to help",
+          "source": "Check-in system",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-19T09:00:00.000Z"
+    },
+    {
+      "id": "sample-11",
+      "title": "Help desk",
+      "most": "8",
+      "full": "",
+      "charts": [
+        {
+          "id": "sample-11-1",
+          "question": "How many tickets are open?",
+          "who": "Team lead",
+          "often": "daily",
+          "act": "Moves one person from email to chat",
+          "source": "Ticket system",
+          "keep": ""
+        },
+        {
+          "id": "sample-11-2",
+          "question": "How long do people wait for a first answer?",
+          "who": "Team lead",
+          "often": "weekly",
+          "act": "Adds a second person before lunch",
+          "source": "Ticket system",
+          "keep": ""
+        },
+        {
+          "id": "sample-11-3",
+          "question": "Which topic comes up most?",
+          "who": "Team lead",
+          "often": "daily",
+          "act": "Writes a help page about it",
+          "source": "Ticket system",
+          "keep": ""
+        },
+        {
+          "id": "sample-11-4",
+          "question": "How many tickets come back after we close them?",
+          "who": "Team lead",
+          "often": "weekly",
+          "act": "Goes through three of them with the team",
+          "source": "Ticket system",
+          "keep": ""
+        },
+        {
+          "id": "sample-11-5",
+          "question": "Which day is the busiest?",
+          "who": "Team lead",
+          "often": "daily",
+          "act": "Changes the schedule for next month",
+          "source": "Ticket system",
+          "keep": ""
+        },
+        {
+          "id": "sample-11-6",
+          "question": "How many calls do we miss?",
+          "who": "Help desk manager",
+          "often": "weekly",
+          "act": "Asks the phone company for a second line",
+          "source": "Phone system",
+          "keep": ""
+        },
+        {
+          "id": "sample-11-7",
+          "question": "Who has more than 20 open tickets?",
+          "who": "Help desk manager",
+          "often": "daily",
+          "act": "Hands some of them to someone else",
+          "source": "Ticket system",
+          "keep": ""
+        },
+        {
+          "id": "sample-11-8",
+          "question": "How happy are people with our answers?",
+          "who": "Help desk manager",
+          "often": "weekly",
+          "act": "Calls five people who were unhappy",
+          "source": "Ticket system",
+          "keep": ""
+        },
+        {
+          "id": "sample-11-9",
+          "question": "What share is solved on the first call?",
+          "who": "Help desk manager",
+          "often": "daily",
+          "act": "Picks a topic for the next training",
+          "source": "Ticket system",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-18T09:00:00.000Z"
+    },
+    {
+      "id": "sample-12",
+      "title": "Town website",
+      "most": "8",
+      "full": "",
+      "charts": [
+        {
+          "id": "sample-12-1",
+          "question": "",
+          "who": "",
+          "often": "",
+          "act": "",
+          "source": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-12-2",
+          "question": "Which pages do people leave right away?",
+          "who": "Web editor",
+          "often": "monthly",
+          "act": "Rewrites the first lines",
+          "source": "Visitor counter",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-17T09:00:00.000Z"
+    },
+    {
+      "id": "sample-13",
+      "title": "Team performance",
+      "most": "8",
+      "full": "",
+      "charts": [],
+      "updatedAt": "2027-03-16T09:00:00.000Z"
+    }
+  ],
+  "selectedId": null
+}

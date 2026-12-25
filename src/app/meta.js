@@ -598,6 +598,24 @@ export const pageMeta = [
       'Try the data request form with 13 sample requests already in it. Change anything you like. Nothing is uploaded.',
   },
   {
+    path: '/tools/dashboard-planner',
+    title: titled('Dashboard planner'),
+    description:
+      'Plan a dashboard before you build it. Finds charts nobody would act on, two charts with the same question, and pages with too much on them.',
+  },
+  {
+    path: '/tools/dashboard-planner/guide',
+    title: titled('Nobody needs a chart to look at'),
+    description:
+      'A four-minute read on choosing the charts for a dashboard, and on the question that removes half of them.',
+  },
+  {
+    path: '/tools/dashboard-planner/sample',
+    title: titled('Dashboard planner with sample dashboards'),
+    description:
+      'Try the dashboard planner with 13 sample dashboards already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
     path: '/guides',
     title: titled('Guides'),
     description:

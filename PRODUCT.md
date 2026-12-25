@@ -88,6 +88,7 @@ With the same parts as the others. They are built one at a time, which makes 54 
 | Order | Tool | What it does |
 |---|---|---|
 | 32 | Data request form | Write down what someone wants to know before anyone pulls data: the question, the decision, who decides, by when, and what they already have |
+| 33 | Dashboard planner | List the charts for a dashboard, each with its question, who asks it, how often, and what they do when the number moves |
 
 ## Not in these tools
 

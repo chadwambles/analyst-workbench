@@ -194,6 +194,12 @@ const ALL = [
     'data request template',
     'data-request-template.xlsx',
   ],
+  [
+    'Dashboard planner',
+    'Nobody needs a chart to look at',
+    'dashboard plan template',
+    'dashboard-plan-template.xlsx',
+  ],
 ];
 
 export const NAMES = ALL.map(([name]) => name);
@@ -207,7 +213,7 @@ export const GROUPS = [
   ['Data files', 3],
   ['SQL', 2],
   ['Measuring', 4],
-  ['People and updates', 6],
+  ['People and updates', 7],
 ].map(([name, count]) => {
   const start = before;
   before += count;

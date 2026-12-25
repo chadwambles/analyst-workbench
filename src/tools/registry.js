@@ -218,6 +218,13 @@ export const tools = [
       'Write down what you want to know, and why, before anyone pulls data',
     available: true,
   },
+  {
+    id: 'dashboard-planner',
+    name: 'Dashboard planner',
+    description:
+      'List the charts a dashboard needs, and what people will do with each',
+    available: true,
+  },
 ];
 
 export function toolPath(tool) {
@@ -288,6 +295,7 @@ export const groups = [
       'readout-builder',
       'release-notes',
       'data-request',
+      'dashboard-planner',
     ],
   },
 ];

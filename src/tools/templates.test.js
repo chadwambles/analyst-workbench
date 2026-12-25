@@ -527,6 +527,19 @@ test.each([
     ],
     null,
   ],
+  [
+    'dashboard-planner',
+    [
+      'dashboard',
+      'question',
+      'who asks',
+      'how often',
+      'what they do when it changes',
+      'source',
+      'keep it because',
+    ],
+    'Every day,Every week,Every month,Every quarter,Less often',
+  ],
 ])('%s has a template import can read', (tool, columns, kinds) => {
   const files = readTemplate(tool);
   const words = [
