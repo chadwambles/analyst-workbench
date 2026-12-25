@@ -48,10 +48,12 @@ function columnsFor(sheet, item, table, view) {
   ];
 }
 
-// Where typing goes on in a new row: the first part that has nothing yet.
-function firstEmpty(parts, rows, newId) {
+// Where the work goes on in a new row: its text, or for a row that starts with
+// dropdowns the first part that has nothing yet.
+function focusIn(parts, rows, newId) {
   const row = rows.find(({ id }) => id === newId);
   const all = Object.keys(parts);
+  if (!parts[all[0]].rowOf) return all[0];
   return all.find((part) => row?.[part] === '') ?? all[0];
 }
 
@@ -116,7 +118,7 @@ export default function SheetTable({
         item={names.item}
         checks={places.placed}
         columns={columnsFor(sheet, item, table, view)}
-        focusPart={firstEmpty(names.parts, item[table], newId)}
+        focusPart={focusIn(names.parts, item[table], newId)}
         newId={newId}
         full={
           isFull(sheet, item, table) &&
