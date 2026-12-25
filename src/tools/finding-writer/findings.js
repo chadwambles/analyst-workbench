@@ -42,7 +42,7 @@ const saysWhy = wordFinder([
   'affected',
 ]);
 
-export const tooSureWords = wordFinder([
+const saysTooSure = wordFinder([
   'prove',
   'proves',
   'proved',
@@ -64,9 +64,24 @@ export const tooSureWords = wordFinder([
   'guaranteed',
   'guarantees',
   'impossible',
-  '100 percent',
-  '100%',
+  '100 percent of',
+  '100% of',
 ]);
+const isAlways = wordFinder(['always', 'never']);
+// "40 percent of them never come back" is a count, and not a promise.
+const share = wordFinder([
+  'percent',
+  'out of',
+  'one in',
+  'half',
+  'most',
+  'some',
+]);
+export const tooSureWords = (claim) => {
+  const isShare = claim.includes('%') || share(claim) !== '';
+  const words = saysTooSure(claim);
+  return isShare && isAlways(words) !== '' ? '' : words;
+};
 
 const aNumber = wordFinder([
   'half',
@@ -115,21 +130,42 @@ export const isNoLimit = onlyWords([
   'none',
   'no',
   'nothing',
-  'n/a',
-  'na',
   'no limits',
   'no limitations',
   'there are none',
+]);
+// Not filled in yet, whatever it says.
+export const isBlankLimit = (text) =>
+  isEmptyWord(text) || !/[\p{L}\p{N}]/u.test(text);
+const isEmptyWord = onlyWords([
+  'n/a',
+  'na',
   'not applicable',
   'unknown',
-  '-',
-  '?',
   'tbd',
+]);
+
+// "6 in 10 said they left because of the price" is what people told us.
+const whatTheySay = wordFinder([
+  'say',
+  'says',
+  'said',
+  'tell',
+  'told',
+  'think',
+  'thought',
+  'believe',
+  'name',
+  'named',
+  'mentioned',
+  'gave',
 ]);
 
 // R8. After a controlled test it may say so.
 export const whyWords = ({ claim, how }) =>
-  how === 'test' ? '' : saysWhy(claim);
+  how === 'test' || (how === 'asked' && whatTheySay(claim) !== '')
+    ? ''
+    : saysWhy(claim);
 
 // Each thing found in the claim, in the order of R13: { kind, words }.
 export function findingsOf(finding) {
@@ -144,7 +180,7 @@ export function findingsOf(finding) {
 
 const LINES = {
   why: (words) =>
-    `Says why it happened: "${words}". Without a controlled test, you only know that things happened together.`,
+    `Says why it happened: "${words}". Without a controlled test, you only know that the two things happened together.`,
   sure: (words) => `Too sure: "${words}". One exception would prove you wrong.`,
   number: () => 'No number. How much, how many, or how often?',
 };

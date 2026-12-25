@@ -93,7 +93,7 @@ const tool = toolFor(sheet, {
     'Copy as plain text',
   ],
   heading: 'What did you find, and does it hold up?',
-  text: 'Write your claim, the facts under it and what the data can\'t tell. The tool flags "caused" when things only happened together, a claim without a number, and a finding with no "so what".',
+  text: 'Write your claim, the facts under it and what the data can\'t tell. The tool flags "caused" when there was no controlled test, a claim with no number, and a finding with no "so what".',
   samples: 14,
 });
 const { check } = tool;
@@ -133,13 +133,13 @@ test('AC-10: a finding with 50 facts is full, and says so', ({ page }) =>
 const NOT_AI =
   'This check looks for certain words. It isn\'t AI. It can miss things, and it can be wrong. If a finding is wrong, write why under "Why the claim can stay as it is".';
 const NOTHING =
-  'Nothing flagged in the claim. Ask someone who disagrees with you to read it.';
+  'Nothing was flagged in the claim. Before you share it, ask someone who might disagree to read it.';
 const REASON = 'The law changed on that day and nothing else did';
 const CAUSED = 'Free returns caused 20 more returns';
 const CAUSED_LINE =
-  'Says why it happened: "caused". Without a controlled test, you only know that things happened together.';
+  'Says why it happened: "caused". Without a controlled test, you only know that the two things happened together.';
 const FROM_NUMBERS =
-  'Numbers we already had, so this shows what happened together and not why';
+  'Numbers we already had, so this shows what happened, not why';
 const FACT = { text: '18 percent came back', source: 'return list, March' };
 const DONE = {
   claim: 'Orders with a free return come back twice as often',
@@ -206,7 +206,7 @@ test('AC-11: a claim of only spaces is none, and then it asks how you know', asy
 
   await expectCallout(
     page,
-    'How do you know this: from a test, from numbers you already had, or from people?',
+    'How do you know this: from a controlled test, from numbers you already had, from what people told you, or from watching it happen?',
   );
   await expectStatus(page, 'Say how you know');
   await press(page, 'Go to "How you know"');
@@ -244,7 +244,7 @@ test('AC-12: "caused" is named when the numbers were already there', async ({
   await startFinding(page, { claim: CAUSED });
   await expectCallout(
     page,
-    'The claim says "caused", but nobody ran a controlled test. Two things that happen together can have another reason. What did you see?',
+    'The claim says "caused", but this didn\'t come from a controlled test. Something else may be the reason. Say only what you saw.',
   );
   await expectStatus(page, 'Say only what you saw');
   await press(page, 'Go to the claim');
@@ -280,7 +280,7 @@ test('AC-15: "proves" is too strong, also after a controlled test', async ({
   });
   await expectCallout(
     page,
-    'The claim says "proves". One exception would prove you wrong. What did you see?',
+    'The claim says "proves". One exception would prove you wrong. Say how many, or how often.',
   );
   await expectStatus(page, 'Say it less strongly');
   await press(page, 'Go to the claim');
@@ -355,7 +355,7 @@ test('AC-19: there is always something the data cannot tell', async ({
 
   await expectCallout(
     page,
-    '"None" is never quite true. Who is not in the data, how long does it cover, and what else changed?',
+    '"None" can\'t be right. Who is not in the data, how long does it cover, and what else changed?',
   );
   await expectStatus(page, "Say what it can't tell");
   await press(page, 'Go to "What it can\'t tell you"');
@@ -446,10 +446,10 @@ ${DONE.claim}.
 - ${first}
 - ${second}
 
-- **How we know:** ${FROM_NUMBERS}
-- **What it can't tell you:** ${DONE.limits}
-- **Why it matters:** ${DONE.matters}
-- **What to do:** ${DONE.next}
+* **How we know:** ${FROM_NUMBERS}
+* **What it can't tell you:** ${DONE.limits}
+* **Why it matters:** ${DONE.matters}
+* **What to do:** ${DONE.next}
 `);
 
   // "Copied." can still be there from the first, so this waits for the text.
@@ -498,7 +498,7 @@ test('AC-25: what is empty is not in the finding, and neither is the reason', as
   }
 });
 
-test('AC-26: numbers that were already there show what happened together, and not why', async ({
+test('AC-26: numbers that were already there show what happened, not why', async ({
   page,
 }) => {
   await startFinding(page);

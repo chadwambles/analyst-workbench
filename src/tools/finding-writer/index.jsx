@@ -23,8 +23,8 @@ function Found({ item }) {
     >
       {lines.length === 0 ? (
         <p>
-          Nothing flagged in the claim. Ask someone who disagrees with you to
-          read it.
+          Nothing was flagged in the claim. Before you share it, ask someone who
+          might disagree to read it.
         </p>
       ) : (
         <FoundList
@@ -68,7 +68,7 @@ const VIEW = {
     'Paste text from "Copy as Markdown", or from an AI agent that used the instructions.',
   empty: {
     heading: 'What did you find, and does it hold up?',
-    text: 'Write your claim, the facts under it and what the data can\'t tell. The tool flags "caused" when things only happened together, a claim without a number, and a finding with no "so what".',
+    text: 'Write your claim, the facts under it and what the data can\'t tell. The tool flags "caused" when there was no controlled test, a claim with no number, and a finding with no "so what".',
   },
   skill: {
     text: skill,
@@ -100,7 +100,7 @@ const VIEW = {
     },
     reason: {
       label: 'Why the claim can stay as it is',
-      prompt: 'optional, for something found in the claim',
+      prompt: 'optional, if the tool flagged something in the claim',
     },
   },
   layout: [
@@ -112,9 +112,7 @@ const VIEW = {
     {
       table: 'facts',
       heading: 'Facts',
-      hints: [
-        'Write what you saw, one fact on each row, and where it is from.',
-      ],
+      hints: ['Write what you saw, one fact per row, and where it came from.'],
       wide: 'few',
       pasteHint:
         'A list of facts, or cells copied from a spreadsheet, with the columns in this order: what you saw, source.',

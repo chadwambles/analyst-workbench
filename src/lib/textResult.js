@@ -34,11 +34,13 @@ function toText(
   { titled, heading, after, line, typed = (words) => words },
 ) {
   const blocks = [titled(typed(title))];
+  // A list right after a list would be one list, unless it has another mark.
+  let mark = '-';
   let wasLine = false;
   for (const part of partsWithText(result)) {
     const { items, steps, body, text } = part;
     if (isLine(part)) {
-      const words = line(part.heading, typed(text.trim()));
+      const words = line(part.heading, typed(text.trim()), mark);
       // Lines next to each other are one block.
       if (wasLine) blocks.push(`${blocks.pop()}\n${words}`);
       else blocks.push(words);
@@ -54,6 +56,7 @@ function toText(
           : words,
       );
     }
+    if (!isLine(part)) mark = items ? '*' : '-';
     wasLine = isLine(part);
   }
   return `${blocks.join('\n\n')}\n`;
@@ -75,5 +78,5 @@ export const toMarkdownResult = (result) =>
     titled: (title) => `# ${title}`,
     heading: (words) => `## ${words}`,
     after: '\n\n',
-    line: (name, text) => `- **${name}:** ${text}`,
+    line: (name, text, mark) => `${mark} **${name}:** ${text}`,
   });

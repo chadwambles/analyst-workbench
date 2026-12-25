@@ -4,17 +4,17 @@
 
 The number was right. The word "caused" was not.
 
-## Together is not because
+## Happening together doesn't mean one caused the other
 
 Orders went up after the page went live. That is what you saw. The page may be the reason. So may the sale, the weather, or an email someone sent.
 
-Only one thing settles it: a test in which chance decides who gets what. Half of the visitors see the new page, the other half see the old one, and everything else is the same. If you ran a test like that, say so, and "caused" is fair.
+The surest way to settle it is a test in which chance decides who gets what. Half of the visitors see the new page, the other half see the old one, and everything else is the same. If you ran a test like that, say so, and "caused" is fair.
 
-If you didn't, say what you saw: "Orders were 12 percent higher in the two weeks after the new page went live." It is just as interesting, and it survives the first question.
+If you didn't, say what you saw: "Orders were 12 percent higher in the two weeks after the new page went live." It's just as interesting, and it holds up when someone asks a question.
 
-## Leave room for one more case
+## Leave room for exceptions
 
-"Line 9 is always late." Then the first bus tomorrow is on time, and you were wrong. "11 of the 14 buses we saw came late" can't be proved wrong by one bus.
+You say "Line 9 is always late." Then tomorrow's first bus is on time, and you're wrong. "11 of the 14 buses we saw came late" can't be proved wrong by one bus.
 
 "Proves", "always", "everyone" and "obviously" invite people to look for the exception. They will find it.
 
@@ -28,11 +28,11 @@ Then write the facts behind the claim, one on each row, each with its source. "R
 
 This is the part that earns trust. Ask yourself three things:
 
-- **Who is not in it?** People who never came to the library did not fill in the survey at its door.
+- **Who is not in it?** People who never go to the library didn't fill out the survey at its door.
 - **How long does it cover?** Six weeks in summer say little about winter.
 - **What else changed?** A sale, a price, a new law.
 
-"None" is never quite true.
+There is always something. "None" is never the right answer.
 
 ## So what
 

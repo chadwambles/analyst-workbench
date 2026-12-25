@@ -5,6 +5,7 @@ import { isFilled } from '../../lib/sheet/work.js';
 import {
   findingsOf,
   foundWords,
+  isBlankLimit,
   isNoLimit,
   tooSureWords,
   whyWords,
@@ -56,20 +57,20 @@ const GAPS = [
   noField(
     STATUS.noHow,
     'how',
-    'How do you know this: from a test, from numbers you already had, or from people?',
+    'How do you know this: from a controlled test, from numbers you already had, from what people told you, or from watching it happen?',
     'Go to "How you know"',
   ),
   inClaim(
     STATUS.why,
     'why',
     (finding) =>
-      `The claim says "${whyWords(finding)}", but nobody ran a controlled test. Two things that happen together can have another reason. What did you see?`,
+      `The claim says "${whyWords(finding)}", but this didn't come from a controlled test. Something else may be the reason. Say only what you saw.`,
   ),
   inClaim(
     STATUS.sure,
     'sure',
     ({ claim }) =>
-      `The claim says "${tooSureWords(claim)}". One exception would prove you wrong. What did you see?`,
+      `The claim says "${tooSureWords(claim)}". One exception would prove you wrong. Say how many, or how often.`,
   ),
   inClaim(
     STATUS.number,
@@ -97,9 +98,10 @@ const GAPS = [
     ask: (fact, number) => `Where does fact ${number} come from?`,
     part: 'source',
   },
-  noField(
+  inField(
     STATUS.noLimits,
     'limits',
+    ({ limits }) => isBlankLimit(limits),
     'What can this data not tell you? Think of who is not in it, how long it covers, and what else changed.',
     'Go to "What it can\'t tell you"',
   ),
@@ -108,7 +110,7 @@ const GAPS = [
     'limits',
     ({ limits }) => isNoLimit(limits),
     ({ limits }) =>
-      `"${limits.trim()}" is never quite true. Who is not in the data, how long does it cover, and what else changed?`,
+      `"${limits.trim()}" can't be right. Who is not in the data, how long does it cover, and what else changed?`,
     'Go to "What it can\'t tell you"',
   ),
   noField(

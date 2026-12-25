@@ -35,12 +35,12 @@
       "facts": [
         {
           "id": "sample-2-1",
-          "text": "Patients with a text missed 7 of 100 visits",
+          "text": "Patients with a text missed 210 of 3,000 visits",
           "source": "Test, May 1 to June 12"
         },
         {
           "id": "sample-2-2",
-          "text": "Patients without one missed 10 of 100",
+          "text": "Patients without one missed 300 of 3,000",
           "source": "Test, May 1 to June 12"
         }
       ],
@@ -54,7 +54,7 @@
       "limits": "We did not ask anyone why they stayed away",
       "matters": "Shops lost about a fifth of their sales",
       "next": "Run a free shuttle next time",
-      "reason": "There is no other way in, and it went back up the day the bridge opened",
+      "reason": "There is no other way in, and visits went back up the day the bridge reopened",
       "facts": [
         {
           "id": "sample-3-1",
@@ -85,7 +85,7 @@
     {
       "id": "sample-5",
       "title": "Late buses",
-      "claim": "Line 9 is always late, by 6 minutes",
+      "claim": "Line 9 is always 6 minutes late",
       "how": "watched",
       "limits": "Only weekday mornings, at one stop",
       "matters": "People miss the train",
@@ -183,7 +183,7 @@
       "facts": [
         {
           "id": "sample-10-1",
-          "text": "The middle visit was 9 minutes",
+          "text": "Half of the visits were shorter than 9 minutes, and half were longer",
           "source": "App numbers, June"
         }
       ],
@@ -192,7 +192,7 @@
     {
       "id": "sample-11",
       "title": "Gym classes",
-      "claim": "Two of three new members don't book a class",
+      "claim": "Two out of three new members don't book a class",
       "how": "numbers",
       "limits": "New members since January only",
       "matters": "",
@@ -210,7 +210,7 @@
     {
       "id": "sample-12",
       "title": "Order forms",
-      "claim": "Every fifth order form comes back with a question",
+      "claim": "One in five order forms comes back with a question",
       "how": "numbers",
       "limits": "Paper forms only",
       "matters": "It takes a day to sort out",

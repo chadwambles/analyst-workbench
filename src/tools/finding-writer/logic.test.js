@@ -1,6 +1,12 @@
 import { describe, expect, test } from 'vitest';
 import { createItem, newRow } from '../../lib/sheet/work.js';
-import { isNoLimit, linesOf, tooSureWords, whyWords } from './findings.js';
+import {
+  isBlankLimit,
+  isNoLimit,
+  linesOf,
+  tooSureWords,
+  whyWords,
+} from './findings.js';
 import { counts, nextStep, sheet, STATUS } from './logic.js';
 import { resultMarkdown, resultPlain } from './result.js';
 
@@ -31,7 +37,7 @@ const findingOf = (fields = {}, facts = [FACT]) => ({
 const statusOf = (fields, facts) => sheet.status(findingOf(fields, facts));
 
 const why = (words) =>
-  `Says why it happened: "${words}". Without a controlled test, you only know that things happened together.`;
+  `Says why it happened: "${words}". Without a controlled test, you only know that the two things happened together.`;
 const tooSure = (words) =>
   `Too sure: "${words}". One exception would prove you wrong.`;
 const NO_NUMBER = 'No number. How much, how many, or how often?';
@@ -99,7 +105,7 @@ describe('R1 and R3: the status and the callout', () => {
   const CANT_TELL =
     'What can this data not tell you? Think of who is not in it, how long it covers, and what else changed.';
   const noLimits = (words) =>
-    `"${words}" is never quite true. Who is not in the data, how long does it cover, and what else changed?`;
+    `"${words}" can't be right. Who is not in the data, how long does it cover, and what else changed?`;
 
   test.each([
     [
@@ -122,7 +128,7 @@ describe('R1 and R3: the status and the callout', () => {
       'AC-11',
       { how: '' },
       'Say how you know',
-      'How do you know this: from a test, from numbers you already had, or from people?',
+      'How do you know this: from a controlled test, from numbers you already had, from what people told you, or from watching it happen?',
       'Go to "How you know"',
       'how',
     ],
@@ -130,7 +136,7 @@ describe('R1 and R3: the status and the callout', () => {
       'AC-12',
       { claim: 'Free returns caused 20 more returns' },
       'Say only what you saw',
-      'The claim says "caused", but nobody ran a controlled test. Two things that happen together can have another reason. What did you see?',
+      'The claim says "caused", but this didn\'t come from a controlled test. Something else may be the reason. Say only what you saw.',
       'Go to the claim',
       'claim',
     ],
@@ -138,7 +144,7 @@ describe('R1 and R3: the status and the callout', () => {
       'AC-15',
       { claim: 'This proves that 3 in 10 leave', how: 'test' },
       'Say it less strongly',
-      'The claim says "proves". One exception would prove you wrong. What did you see?',
+      'The claim says "proves". One exception would prove you wrong. Say how many, or how often.',
       'Go to the claim',
       'claim',
     ],
@@ -178,7 +184,7 @@ describe('R1 and R3: the status and the callout', () => {
       'AC-19',
       { limits: 'n/a' },
       "Say what it can't tell",
-      noLimits('n/a'),
+      CANT_TELL,
       'Go to "What it can\'t tell you"',
       'limits',
     ],
@@ -414,8 +420,8 @@ describe('R9: too sure', () => {
     'guaranteed',
     'guarantees',
     'impossible',
-    '100 percent',
-    '100%',
+    '100 percent of',
+    '100% of',
   ])('AC-15: "%s" is too sure', (words) => {
     expect(tooSureWords(`Sales rose, ${words}, in May`)).toBe(words);
     expect(tooSureWords(words.toUpperCase())).toBe(words.toUpperCase());
@@ -432,6 +438,13 @@ describe('R9: too sure', () => {
     ['10 percent left', ''],
     ['Sales rose 1100 percent', ''],
     ['Sales rose 1100%', ''],
+    ['Sales rose 100 percent', ''],
+    ['2,100 percent more', ''],
+    ['40 percent of new users never come back', ''],
+    ['4% always pay late', ''],
+    ['One in five never come back', ''],
+    ['Line 9 is always 6 minutes late', 'always'],
+    ['40 percent clearly never come back', 'clearly'],
     ['', ''],
   ])('"%s" gives "%s"', (text, words) => {
     expect(tooSureWords(text)).toBe(words);
@@ -516,20 +529,22 @@ describe('R10: a number in the claim', () => {
 });
 
 describe('R11: no limits', () => {
+  test('AC-19: some answers count as empty', () => {
+    for (const text of ['', 'n/a', 'NA', 'not applicable', 'Unknown.', 'tbd'])
+      expect(isBlankLimit(text), text).toBe(true);
+    for (const text of ['-', ' ? ', '...'])
+      expect(isBlankLimit(text), text).toBe(true);
+    for (const text of ['none', 'Unknown browsers are left out', '- Ohio'])
+      expect(isBlankLimit(text), text).toBe(false);
+  });
+
   test.each([
     'none',
     'no',
     'nothing',
-    'n/a',
-    'na',
     'no limits',
     'no limitations',
     'there are none',
-    'not applicable',
-    'unknown',
-    '-',
-    '?',
-    'tbd',
   ])('AC-19: "%s" is no limit', (words) => {
     for (const text of [
       words,
@@ -657,10 +672,10 @@ Orders with a free return come back twice as often.
 - One in five orders with a free return came back. Source: return list, January to March.
 - Stores were asked! Source: Store survey.
 
-- **How we know:** Numbers we already had, so this shows what happened together and not why
-- **What it can't tell you:** Only online orders
-- **Why it matters:** Each return costs us $9
-- **What to do:** Try a $3 fee in one state for a month
+* **How we know:** Numbers we already had
+* **What it can't tell you:** Only online orders
+* **Why it matters:** Each return costs us $9
+* **What to do:** Try a $3 fee in one state for a month
 `);
   });
 
@@ -673,7 +688,7 @@ What we saw
 - One in five orders with a free return came back. Source: return list, January to March.
 - Stores were asked! Source: Store survey.
 
-How we know: Numbers we already had, so this shows what happened together and not why
+How we know: Numbers we already had
 What it can't tell you: Only online orders
 Why it matters: Each return costs us $9
 What to do: Try a $3 fee in one state for a month`);
@@ -681,10 +696,7 @@ What to do: Try a $3 fee in one state for a month`);
 
   test.each([
     ['test', 'A controlled test'],
-    [
-      'numbers',
-      'Numbers we already had, so this shows what happened together and not why',
-    ],
+    ['numbers', 'Numbers we already had, so this shows what happened, not why'],
     ['asked', 'People told us'],
     ['watched', 'We watched it happen'],
   ])('AC-26: "%s" is written as "%s"', (how, words) => {
@@ -746,10 +758,18 @@ What to do: Try a $3 fee in one state for a month`);
       [{ text: '# one', source: '[list]' }],
     );
     expect(resultMarkdown(typed)).toBe(
-      '# Use \\*it\\*\n\nHalf \\<b\\> \\`x\\`.\n\n## What we saw\n\n- \\# one. Source: \\[list\\].\n\n- **What to do:** Ask a\\_b\n',
+      '# Use \\*it\\*\n\nHalf \\<b\\> \\`x\\`.\n\n## What we saw\n\n- \\# one. Source: \\[list\\].\n\n* **What to do:** Ask a\\_b\n',
     );
     expect(resultPlain(typed).trimEnd()).toBe(
       'Use *it*\n\nHalf <b> `x`.\n\nWhat we saw\n- # one. Source: [list].\n\nWhat to do: Ask a_b',
     );
   });
+});
+
+test.each([
+  ['asked', '6 in 10 said they left because of the price', ''],
+  ['asked', 'The new page caused 5 more orders', 'caused'],
+  ['numbers', '6 in 10 said they left because of the price', 'because of'],
+])('R8: with "%s", "%s" gives "%s"', (how, claim, words) => {
+  expect(whyWords({ how, claim })).toBe(words);
 });

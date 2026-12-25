@@ -5,8 +5,7 @@ import { withEnd } from '../../lib/words.js';
 
 const HOW = {
   test: 'A controlled test',
-  numbers:
-    'Numbers we already had, so this shows what happened together and not why',
+  numbers: 'Numbers we already had',
   asked: 'People told us',
   watched: 'We watched it happen',
 };
@@ -18,7 +17,7 @@ const inOneLine = ({ text, source }) =>
 
 // See TextResult. Null while there is no claim.
 export function resultOf(finding) {
-  const { title, claim, how, limits, matters, next, facts } = finding;
+  const { title, claim, how, limits, matters, next, reason, facts } = finding;
   if (!isFilled(claim)) return null;
   return {
     title,
@@ -28,7 +27,14 @@ export function resultOf(finding) {
         heading: 'What we saw',
         items: facts.filter(({ text }) => isFilled(text)).map(inOneLine),
       },
-      { heading: 'How we know', text: HOW[how] },
+      {
+        heading: 'How we know',
+        // With a reason, the visitor knows better than this line.
+        text:
+          how === 'numbers' && !isFilled(reason)
+            ? `${HOW.numbers}, so this shows what happened, not why`
+            : HOW[how],
+      },
       { heading: "What it can't tell you", text: limits },
       { heading: 'Why it matters', text: matters },
       { heading: 'What to do', text: next },

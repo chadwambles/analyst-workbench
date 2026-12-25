@@ -91,15 +91,15 @@ The editor shows one dark callout naming the single most important thing missing
 | Status | Message | Button |
 |---|---|---|
 | Write the claim | What did you find, in one sentence? | Go to the claim |
-| Say how you know | How do you know this: from a test, from numbers you already had, or from people? | Go to "How you know" |
-| Say only what you saw | The claim says "caused", but nobody ran a controlled test. Two things that happen together can have another reason. What did you see? | Go to the claim |
-| Say it less strongly | The claim says "proves". One exception would prove you wrong. What did you see? | Go to the claim |
+| Say how you know | How do you know this: from a controlled test, from numbers you already had, from what people told you, or from watching it happen? | Go to "How you know" |
+| Say only what you saw | The claim says "caused", but this didn't come from a controlled test. Something else may be the reason. Say only what you saw. | Go to the claim |
+| Say it less strongly | The claim says "proves". One exception would prove you wrong. Say how many, or how often. | Go to the claim |
 | Put a number in it | The claim has no number. How much, how many, or how often? | Go to the claim |
 | Add a fact | What did you see that makes you say this? | Add a fact |
 | Write every fact | Fact 2 has no text. What did you see? | Go to fact 2 |
 | Name the source | Where does fact 2 come from? | Go to fact 2 |
 | Say what it can't tell | What can this data not tell you? Think of who is not in it, how long it covers, and what else changed. | Go to "What it can't tell you" |
-|  | "None" is never quite true. Who is not in the data, how long does it cover, and what else changed? | Go to "What it can't tell you" |
+|  | There is always something. "None" is never the right answer. Who is not in the data, how long does it cover, and what else changed? | Go to "What it can't tell you" |
 | Say why it matters | So what? What does this change for the people who read it? | Go to "Why it matters" |
 | Say what to do | What should happen now? | Go to "What to do" |
 
@@ -142,14 +142,15 @@ A hint under "How you know" says: "A controlled test means that chance decided w
 The claim says so when it has one of these, as whole words and in any letter case: cause, causes, caused, causing, because, because of, due to, thanks to, as a result of, resulted in, results in, result in, led to, leads to, lead to, leading to, makes people, made people, makes them, made them, increases, increased by the, reduces, improves, boosts, drives, drove, triggers, triggered, the reason, is why, that's why, impact of, effect of, affects, affected.
 
 - With "A controlled test" under "How you know", nothing is flagged.
+- With "People told us", nothing is flagged when the claim says that they did: with say, says, said, tell, told, think, thought, believe, name, named, mentioned or gave, such as "6 in 10 said they left because of the price".
 - "Increased by 5 percent" and "Sales increased" are not flagged. They say what happened, and not why.
 - The callout names the first one in the text.
 
 ### R9. Too sure
 
-The claim is too sure when it has one of these, as whole words and in any letter case: prove, proves, proved, proven, proof, definitely, certainly, clearly, obviously, undoubtedly, without a doubt, no doubt, always, never, everyone, everybody, nobody, no one, guaranteed, guarantees, impossible, 100 percent, 100%.
+The claim is too sure when it has one of these, as whole words and in any letter case: prove, proves, proved, proven, proof, definitely, certainly, clearly, obviously, undoubtedly, without a doubt, no doubt, always, never, everyone, everybody, nobody, no one, guaranteed, guarantees, impossible, 100 percent of, 100% of.
 
-This holds after a controlled test too.
+This holds after a controlled test too. "Always" and "never" don't count in a claim about a part of something: with a "%", or with percent, out of, one in, half, most or some. "40 percent of new users never come back" is a count.
 
 ### R10. A number in the claim
 
@@ -159,7 +160,7 @@ Digits inside a word, such as "Q3", "2027" on its own, or "Version 4", count too
 
 ### R11. No limits
 
-"What it can't tell you" says that there are no limits when all of its text, apart from letter case, spaces and a "." at the end, is one of: none, no, nothing, n/a, na, no limits, no limitations, there are none, not applicable, unknown, -, ?, tbd.
+"What it can't tell you" says that there are no limits when all of its text, apart from letter case, spaces and a "." at the end, is one of: none, no, nothing, no limits, no limitations, there are none. It counts as empty when it is one of n/a, na, not applicable, unknown, tbd, or has no letter or digit, such as "-" or "?".
 
 ### R12. A reason to keep it
 
@@ -171,12 +172,12 @@ Under the facts, "What was found" shows the claim with a line for each finding o
 
 | Kind | Line |
 |---|---|
-| Caused | "Says why it happened: "caused". Without a controlled test, you only know that things happened together." |
+| Caused | "Says why it happened: "caused". Without a controlled test, you only know that the two things happened together." |
 | Too sure | "Too sure: "proves". One exception would prove you wrong." |
 | No number | "No number. How much, how many, or how often?" |
 
 - With a reason, one more line says "Kept: " and the reason.
-- When nothing is found, it says "Nothing flagged in the claim. Ask someone who disagrees with you to read it."
+- When nothing is found, it says "Nothing was flagged in the claim. Before you share it, ask someone who might disagree to read it."
 - "How you know" is part of it. While nothing is chosen there, "caused" is flagged.
 - While there is no claim, the part is not shown.
 - Under it, always: "This check looks for certain words. It isn't AI. It can miss things, and it can be wrong. If a finding is wrong, write why under "Why the claim can stay as it is"."
@@ -191,7 +192,7 @@ When there is a claim, "The finding" shows what to send:
 
 - What is empty is left out, also its name. A fact without text is left out. The reason to keep the claim is not in it.
 - A claim or a fact without a ".", "?" or "!" at the end gets a ".". So does the source.
-- "How we know" says: "A controlled test", "Numbers we already had, so this shows what happened together and not why", "People told us" or "We watched it happen".
+- "How we know" says: "A controlled test", "Numbers we already had, so this shows what happened, not why", "People told us" or "We watched it happen". With a reason to keep the claim, it says only "Numbers we already had".
 - "Copy finding" copies it as Markdown. "Copy as plain text" copies it without marks.
 
 ### R15. Adding several at once
@@ -277,7 +278,7 @@ An unfinished finding exports too. Fields without text are left out. Empty cells
 
 Three columns as in `DESIGN.md`: tool list, "Your findings" with a New finding button, and the editor.
 
-- **Empty state:** "What did you find, and does it hold up?", then "Write your claim, the facts under it and what the data can't tell. The tool flags "caused" when things only happened together, a claim without a number, and a finding with no "so what".", with "Start your first finding", "See it with sample findings", "Import findings" and "Restore backup".
+- **Empty state:** "What did you find, and does it hold up?", then "Write your claim, the facts under it and what the data can't tell. The tool flags "caused" when there was no controlled test, a claim with no number, and a finding with no "so what".", with "Start your first finding", "See it with sample findings", "Import findings" and "Restore backup".
 - **Editor:** title and exports, the callout when something is missing, "About this finding" with its fields, the table of facts with "Add a fact" and "Add several at once", then "What was found", then "The finding", then "Duplicate finding", "Delete finding" and the agent instructions.
 - **Under 700px:** the list is the first screen. Opening a finding shows the editor with a back button. The phone's own back button also returns to the list, and going back again leaves the tool. A refresh keeps the finding open, and a new visit starts at the list.
 
@@ -325,7 +326,7 @@ Three columns as in `DESIGN.md`: tool list, "Your findings" with a New finding b
 
 - **AC-24 (allows)** Given a finished finding, then "The finding" shows its parts in the order of R14, "Copy finding" copies it as Markdown, and "Copy as plain text" copies it without marks.
 - **AC-25 (refuses)** Given parts that are empty, then neither they nor their names are in it.
-- **AC-26 (allows)** Given "Numbers we already had", then the finding says that this shows what happened together and not why.
+- **AC-26 (allows)** Given "Numbers we already had", then the finding says that this shows what happened, not why.
 - **AC-27 (allows)** Given everything is filled in, then the status is "Ready", no callout shows, and the bottom bar shows "0 to change".
 
 ### Saving

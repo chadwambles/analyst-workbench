@@ -643,7 +643,7 @@ export const pageMeta = [
     path: '/tools/finding-writer/guide',
     title: titled('Say what you saw, not what you think caused it'),
     description:
-      'A four-minute read on writing a finding that still stands after someone asks the first hard question.',
+      'A four-minute read on writing a finding that holds up when someone asks a hard question.',
   },
   {
     path: '/tools/finding-writer/sample',
