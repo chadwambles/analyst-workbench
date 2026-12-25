@@ -253,6 +253,13 @@ export const tools = [
       'Compare how the work goes now with how it should go, and decide what to do about each gap',
     available: true,
   },
+  {
+    id: 'uat-planner',
+    name: 'UAT planner',
+    description:
+      'Plan user acceptance testing: who tests what, when, with which data, and who signs off',
+    available: true,
+  },
 ];
 
 export function toolPath(tool) {
@@ -275,6 +282,7 @@ export const groups = [
       'traceability-matrix',
       'bug-report',
       'use-case-writer',
+      'uat-planner',
     ],
   },
   {

@@ -35,6 +35,7 @@ import bugReport from './bug-report/resources.js';
 import findingWriter from './finding-writer/resources.js';
 import useCaseWriter from './use-case-writer/resources.js';
 import gapAnalysis from './gap-analysis/resources.js';
+import uatPlanner from './uat-planner/resources.js';
 
 // The guide and template of every available tool, in the order of the
 // registry. The Guides and Templates pages list what is here.
@@ -76,4 +77,5 @@ export const resources = [
   findingWriter,
   useCaseWriter,
   gapAnalysis,
+  uatPlanner,
 ];

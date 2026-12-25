@@ -688,6 +688,24 @@ export const pageMeta = [
       'Try the gap analysis with 15 sample gap analyses already in it. Change anything you like. Nothing is uploaded.',
   },
   {
+    path: '/tools/uat-planner',
+    title: titled('UAT planner'),
+    description:
+      'Plan user acceptance testing: who tests what, when and with which data. Adds up the time, and flags areas that no real user tests.',
+  },
+  {
+    path: '/tools/uat-planner/guide',
+    title: titled("The people who built it can't test it for you"),
+    description:
+      'A three-minute read on planning user acceptance testing with real users, real data and enough time.',
+  },
+  {
+    path: '/tools/uat-planner/sample',
+    title: titled('UAT planner with sample test plans'),
+    description:
+      'Try the UAT planner with 19 sample test plans already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
     path: '/guides',
     title: titled('Guides'),
     description:

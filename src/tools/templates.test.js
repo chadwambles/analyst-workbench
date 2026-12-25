@@ -603,6 +603,25 @@ test.each([
     ],
     'Close it,Leave it,There is no gap',
   ],
+  [
+    'uat-planner',
+    [
+      'test plan',
+      'test days',
+      'hours a day',
+      'when we are done',
+      'who signs off',
+      'what gets tested',
+      'who tests it',
+      'who the tester is',
+      'when',
+      'test data',
+      'tests',
+      'minutes for one test',
+      'keep it because',
+    ],
+    'Will use it at work,Helped build it,Someone else',
+  ],
 ])('%s has a template import can read', (tool, columns, kinds) => {
   const files = readTemplate(tool);
   const words = [

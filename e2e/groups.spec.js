@@ -144,13 +144,24 @@ test('the group I open or close stays in view, however many are open', async ({
   }
 });
 
+// A window with room for so many tools and headings, and for little more.
+const heightFor = (page, rows) =>
+  inMenu(page) ? 250 + 44 * rows : 180 + 40 * rows;
+
+// For the tests that press Planning, the third heading, with the first group open:
+// three headings and its tools.
+async function makeLow(page) {
+  const { width } = page.viewportSize();
+  const height = heightFor(page, GROUPS[0].tools.length + 3);
+  await page.setViewportSize({ width, height });
+}
+
 test('a heading stays under the pointer when its group is in view already', async ({
   page,
 }) => {
   // Too low for the first group and the last tool together.
   const { width } = page.viewportSize();
-  const rows = GROUPS[0].tools.length + 1;
-  const height = inMenu(page) ? 250 + 44 * rows : 180 + 40 * rows;
+  const height = heightFor(page, GROUPS[0].tools.length + 1);
   await page.setViewportSize({ width, height });
   await page.goto('/tools/release-notes');
   await showList(page);
@@ -179,8 +190,7 @@ async function pressHeading(page, name) {
 test('a quick second press closes the group, also when the list moved', async ({
   page,
 }) => {
-  const { width } = page.viewportSize();
-  await page.setViewportSize({ width, height: width < 700 ? 844 : 600 });
+  await makeLow(page);
   await page.goto('/tools/user-story-writer');
   await showList(page);
   const { place, y } = await pressHeading(page, 'Planning');
@@ -195,7 +205,7 @@ test('a quick second press closes the group, also when the list moved', async ({
 
 test('a quick press after scrolling opens the tool', async ({ page }) => {
   test.skip(inMenu(page), 'A phone has no wheel');
-  await page.setViewportSize({ width: 1280, height: 600 });
+  await makeLow(page);
   await page.goto('/tools/user-story-writer');
   const { place } = await pressHeading(page, 'Planning');
   await page.mouse.wheel(0, 1);
@@ -215,7 +225,7 @@ test('a tool under the pointer opens when I press it later', async ({
   page,
 }) => {
   test.skip(inMenu(page), 'The same code, and the list is in the menu');
-  await page.setViewportSize({ width: 1280, height: 600 });
+  await makeLow(page);
   await page.goto('/tools/user-story-writer');
   const { x, y, height } = await heading(page, 'Planning').boundingBox();
   await page.mouse.click(x + 40, y + height / 2);

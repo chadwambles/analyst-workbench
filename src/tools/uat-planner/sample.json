@@ -1,0 +1,507 @@
+{
+  "plans": [
+    {
+      "id": "sample-1",
+      "title": "New checkout in the stores",
+      "days": "4",
+      "hours": "2",
+      "done": "Every test is done, and no open problem stops a sale",
+      "signer": "Store manager",
+      "tight": "",
+      "areas": [
+        {
+          "id": "sample-1-1",
+          "area": "Sell with cash and card",
+          "who": "Cashier",
+          "link": "user",
+          "day": "Monday and Tuesday",
+          "data": "A test card, and $100 in coins and bills",
+          "tests": "20",
+          "minutes": "10",
+          "keep": ""
+        },
+        {
+          "id": "sample-1-2",
+          "area": "Refund an order",
+          "who": "Cashier",
+          "link": "user",
+          "day": "Wednesday",
+          "data": "Ten orders from last week",
+          "tests": "12",
+          "minutes": "15",
+          "keep": ""
+        },
+        {
+          "id": "sample-1-3",
+          "area": "Close the day",
+          "who": "Shift lead",
+          "link": "user",
+          "day": "Thursday evening",
+          "data": "A full day of test sales",
+          "tests": "2",
+          "minutes": "45",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-2",
+      "title": "Vacation requests",
+      "days": "2",
+      "hours": "1.5",
+      "done": "Ten people asked for a day off without help",
+      "signer": "Head of HR",
+      "tight": "",
+      "areas": [
+        {
+          "id": "sample-2-1",
+          "area": "Ask for a day off",
+          "who": "Nurse",
+          "link": "user",
+          "day": "Day 1",
+          "data": "Three nurses with days left, and one without",
+          "tests": "8",
+          "minutes": "10",
+          "keep": ""
+        },
+        {
+          "id": "sample-2-2",
+          "area": "Ask for a day off",
+          "who": "Outside tester",
+          "link": "other",
+          "day": "Day 1",
+          "data": "The same four nurses",
+          "tests": "8",
+          "minutes": "10",
+          "keep": ""
+        },
+        {
+          "id": "sample-2-3",
+          "area": "Approve a request",
+          "who": "Team lead",
+          "link": "user",
+          "day": "Day 2",
+          "data": "Six open requests",
+          "tests": "6",
+          "minutes": "15",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-27T09:00:00.000Z"
+    },
+    {
+      "id": "sample-3",
+      "title": "Library cards",
+      "days": "1",
+      "hours": "3",
+      "done": "Every step works, and the desk can do it alone",
+      "signer": "Head librarian",
+      "tight": "",
+      "areas": [
+        {
+          "id": "sample-3-1",
+          "area": "Make a new card",
+          "who": "Desk clerk",
+          "link": "user",
+          "day": "Tuesday",
+          "data": "Five made-up library members",
+          "tests": "5",
+          "minutes": "12",
+          "keep": ""
+        },
+        {
+          "id": "sample-3-2",
+          "area": "Read old cards",
+          "who": "Developer",
+          "link": "built",
+          "day": "Tuesday",
+          "data": "A box of old cards",
+          "tests": "30",
+          "minutes": "2",
+          "keep": "The old cards are locked away, and only they may open the box"
+        }
+      ],
+      "updatedAt": "2027-03-26T09:00:00.000Z"
+    },
+    {
+      "id": "sample-4",
+      "title": "Ticket machine",
+      "days": "2",
+      "hours": "2",
+      "done": "All six tickets come out right",
+      "signer": "Station manager",
+      "tight": "The clerk gets two extra hours on day 2",
+      "areas": [
+        {
+          "id": "sample-4-1",
+          "area": "Buy a ticket with cash",
+          "who": "Station clerk",
+          "link": "user",
+          "day": "Both days",
+          "data": "Coins and bills",
+          "tests": "30",
+          "minutes": "10",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-25T09:00:00.000Z"
+    },
+    {
+      "id": "sample-5",
+      "title": "Online exams",
+      "days": "3",
+      "hours": "2",
+      "done": "Two classes took a test exam",
+      "signer": "Principal",
+      "tight": "",
+      "areas": [
+        {
+          "id": "sample-5-1",
+          "area": "Start an exam",
+          "who": "Developer",
+          "link": "built",
+          "day": "Monday",
+          "data": "One test exam",
+          "tests": "6",
+          "minutes": "10",
+          "keep": ""
+        },
+        {
+          "id": "sample-5-2",
+          "area": "Grade an exam",
+          "who": "Teacher",
+          "link": "user",
+          "day": "Tuesday",
+          "data": "Twelve exams from last year",
+          "tests": "12",
+          "minutes": "10",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-24T09:00:00.000Z"
+    },
+    {
+      "id": "sample-6",
+      "title": "Parking app",
+      "days": "3",
+      "hours": "2",
+      "done": "Every test is done, and nobody had to ask for help",
+      "signer": "Head of the department",
+      "tight": "",
+      "areas": [
+        {
+          "id": "sample-6-1",
+          "area": "Pay for an hour",
+          "who": "Consultant",
+          "link": "other",
+          "day": "Day 1",
+          "data": "A test card",
+          "tests": "10",
+          "minutes": "5",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-23T09:00:00.000Z"
+    },
+    {
+      "id": "sample-7",
+      "title": "Pharmacy orders",
+      "days": "2",
+      "hours": "2",
+      "done": "No order gets lost in two days",
+      "signer": "Pharmacist",
+      "tight": "",
+      "areas": [
+        {
+          "id": "sample-7-1",
+          "area": "Order medicine",
+          "who": "Pharmacy tech",
+          "link": "user",
+          "day": "Both days",
+          "data": "Forty orders from May",
+          "tests": "40",
+          "minutes": "10",
+          "keep": ""
+        },
+        {
+          "id": "sample-7-2",
+          "area": "Check a delivery",
+          "who": "Pharmacist",
+          "link": "user",
+          "day": "Day 2",
+          "data": "Two boxes",
+          "tests": "4",
+          "minutes": "15",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-22T09:00:00.000Z"
+    },
+    {
+      "id": "sample-8",
+      "title": "Warehouse scanner",
+      "days": "",
+      "hours": "2",
+      "done": "Every box is found on the first try",
+      "signer": "Shift lead",
+      "tight": "",
+      "areas": [
+        {
+          "id": "sample-8-1",
+          "area": "Find a box",
+          "who": "Picker",
+          "link": "user",
+          "day": "Monday",
+          "data": "Twenty boxes on four shelves",
+          "tests": "20",
+          "minutes": "5",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-21T09:00:00.000Z"
+    },
+    {
+      "id": "sample-9",
+      "title": "Meal orders",
+      "days": "2",
+      "hours": "24",
+      "done": "",
+      "signer": "",
+      "tight": "",
+      "areas": [
+        {
+          "id": "sample-9-1",
+          "area": "Order lunch",
+          "who": "Ward nurse",
+          "link": "user",
+          "day": "Monday",
+          "data": "Six patients, one with an allergy",
+          "tests": "12",
+          "minutes": "5",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-20T09:00:00.000Z"
+    },
+    {
+      "id": "sample-10",
+      "title": "Repair requests",
+      "days": "2",
+      "hours": "2",
+      "done": "",
+      "signer": "Building manager",
+      "tight": "",
+      "areas": [
+        {
+          "id": "sample-10-1",
+          "area": "Report a broken lamp",
+          "who": "Custodian",
+          "link": "user",
+          "day": "Day 1",
+          "data": "Three buildings",
+          "tests": "6",
+          "minutes": "10",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-19T09:00:00.000Z"
+    },
+    {
+      "id": "sample-11",
+      "title": "Gift cards",
+      "days": "2",
+      "hours": "2",
+      "done": "Every card works in every store",
+      "signer": "",
+      "tight": "",
+      "areas": [
+        {
+          "id": "sample-11-1",
+          "area": "Sell a gift card",
+          "who": "Cashier",
+          "link": "user",
+          "day": "Day 1",
+          "data": "Ten blank cards",
+          "tests": "10",
+          "minutes": "6",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-18T09:00:00.000Z"
+    },
+    {
+      "id": "sample-12",
+      "title": "Bus schedule",
+      "days": "3",
+      "hours": "2",
+      "done": "Every test is done, and nobody had to ask for help",
+      "signer": "Head of the department",
+      "tight": "",
+      "areas": [
+        {
+          "id": "sample-12-1",
+          "area": "Move a bus to another line",
+          "who": "Planner",
+          "link": "user",
+          "day": "Day 1",
+          "data": "The March schedule",
+          "tests": "a few",
+          "minutes": "10",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-17T09:00:00.000Z"
+    },
+    {
+      "id": "sample-13",
+      "title": "Museum tours",
+      "days": "3",
+      "hours": "2",
+      "done": "Every test is done, and nobody had to ask for help",
+      "signer": "Head of the department",
+      "tight": "",
+      "areas": [
+        {
+          "id": "sample-13-1",
+          "area": "Book a group",
+          "who": "Guide",
+          "link": "user",
+          "day": "Day 1",
+          "data": "Three school groups",
+          "tests": "6",
+          "minutes": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-16T09:00:00.000Z"
+    },
+    {
+      "id": "sample-14",
+      "title": "Address changes",
+      "days": "3",
+      "hours": "2",
+      "done": "Every test is done, and nobody had to ask for help",
+      "signer": "Head of the department",
+      "tight": "",
+      "areas": [
+        {
+          "id": "sample-14-1",
+          "area": "Change an address",
+          "who": "Desk clerk",
+          "link": "user",
+          "day": "Day 2",
+          "data": "",
+          "tests": "",
+          "minutes": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-15T09:00:00.000Z"
+    },
+    {
+      "id": "sample-15",
+      "title": "Swimming lessons",
+      "days": "3",
+      "hours": "2",
+      "done": "Every test is done, and nobody had to ask for help",
+      "signer": "Head of the department",
+      "tight": "",
+      "areas": [
+        {
+          "id": "sample-15-1",
+          "area": "Sign up a child",
+          "who": "Parent",
+          "link": "user",
+          "day": "",
+          "data": "",
+          "tests": "",
+          "minutes": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-14T09:00:00.000Z"
+    },
+    {
+      "id": "sample-16",
+      "title": "Stock count",
+      "days": "3",
+      "hours": "2",
+      "done": "Every test is done, and nobody had to ask for help",
+      "signer": "Head of the department",
+      "tight": "",
+      "areas": [
+        {
+          "id": "sample-16-1",
+          "area": "Count a shelf",
+          "who": "Store clerk",
+          "link": "",
+          "day": "",
+          "data": "",
+          "tests": "",
+          "minutes": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-13T09:00:00.000Z"
+    },
+    {
+      "id": "sample-17",
+      "title": "Return labels",
+      "days": "3",
+      "hours": "2",
+      "done": "Every test is done, and nobody had to ask for help",
+      "signer": "Head of the department",
+      "tight": "",
+      "areas": [
+        {
+          "id": "sample-17-1",
+          "area": "Print a label",
+          "who": "",
+          "link": "",
+          "day": "",
+          "data": "",
+          "tests": "",
+          "minutes": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-12T09:00:00.000Z"
+    },
+    {
+      "id": "sample-18",
+      "title": "Invoices in two languages",
+      "days": "3",
+      "hours": "2",
+      "done": "Every test is done, and nobody had to ask for help",
+      "signer": "Head of the department",
+      "tight": "",
+      "areas": [
+        {
+          "id": "sample-18-1",
+          "area": "",
+          "who": "",
+          "link": "",
+          "day": "",
+          "data": "",
+          "tests": "",
+          "minutes": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-11T09:00:00.000Z"
+    },
+    {
+      "id": "sample-19",
+      "title": "New phones, details to come",
+      "days": "",
+      "hours": "",
+      "done": "",
+      "signer": "",
+      "tight": "",
+      "areas": [],
+      "updatedAt": "2027-03-10T09:00:00.000Z"
+    }
+  ],
+  "selectedId": null
+}

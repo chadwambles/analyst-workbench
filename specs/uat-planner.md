@@ -215,7 +215,7 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 
 ### R14. Sample test plans
 
-- A "See it with sample test plans" button on the empty state opens `/tools/uat-planner/sample`: the same tool with 18 invented test plans, some ready and some with something missing.
+- A "See it with sample test plans" button on the empty state opens `/tools/uat-planner/sample`: the same tool with 19 invented test plans, some ready and some with something missing.
 - A line at the top of that page says "These are sample test plans. Change anything you like. Your own test plans are kept separately.", with a "Go to your own test plans" button.
 - The samples are saved under a key of their own. Nothing done there changes the visitor's test plans.
 - Changes to the samples are kept after a refresh. If every sample is deleted, "Bring back the sample test plans" puts them all back.
@@ -385,7 +385,7 @@ Three columns as in `DESIGN.md`: tool list, "Your test plans" with a New test pl
 
 ### Sample test plans
 
-- **AC-58 (allows)** Given no test plans, when I choose "See it with sample test plans", then the tool opens with 18 sample test plans, some "Ready" and some not, and every status is there.
+- **AC-58 (allows)** Given no test plans, when I choose "See it with sample test plans", then the tool opens with 19 sample test plans, some "Ready" and some not, and every status is there.
 - **AC-59 (refuses)** Given I have test plans of my own, when I change or delete a sample, then my own test plans are unchanged, and "Go to your own test plans" shows them.
 
 ## Out of scope
