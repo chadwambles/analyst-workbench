@@ -1,4 +1,4 @@
-// The tools in the left rail, in the order from PRODUCT.md.
+// Every tool, in the order from PRODUCT.md. The pages show them in the groups below.
 // Set available to true to turn a tool into a link.
 export const tools = [
   {
@@ -216,3 +216,83 @@ export const tools = [
 export function toolPath(tool) {
   return `/tools/${tool.id}`;
 }
+
+// The headings on the home page, in the left rail and on the Guides and Templates
+// pages, with the tools in the order they show. They only help to find a tool.
+// There is no order to follow, and no tool depends on another.
+export const groups = [
+  {
+    id: 'stories',
+    name: 'Stories and tests',
+    tools: [
+      'user-story-writer',
+      'requirement-checker',
+      'story-splitter',
+      'story-map',
+      'test-case-generator',
+      'traceability-matrix',
+    ],
+  },
+  {
+    id: 'rules',
+    name: 'Rules and processes',
+    tools: [
+      'process-map',
+      'decision-table',
+      'status-map',
+      'access-matrix',
+      'raci-checker',
+    ],
+  },
+  {
+    id: 'planning',
+    name: 'Planning',
+    tools: [
+      'prioritization-scorer',
+      'business-case',
+      'outcome-roadmap',
+      'release-forecaster',
+      'risk-log',
+      'go-no-go',
+    ],
+  },
+  {
+    id: 'data',
+    name: 'Data',
+    tools: [
+      'data-profile-queries',
+      'csv-inspector',
+      'data-dictionary',
+      'field-mapping',
+      'join-checker',
+    ],
+  },
+  {
+    id: 'measuring',
+    name: 'Measuring',
+    tools: ['kpi-cards', 'metric-tree', 'experiment-planner', 'chart-chooser'],
+  },
+  {
+    id: 'people',
+    name: 'People and updates',
+    tools: [
+      'stakeholder-map',
+      'interview-planner',
+      'survey-checker',
+      'readout-builder',
+      'release-notes',
+    ],
+  },
+];
+
+// The groups, each with its own items. idOf: gives the id of the tool an item is
+// about. A group without any is left out.
+export const inGroups = (items, idOf) =>
+  groups
+    .map((group) => ({
+      ...group,
+      items: group.tools.flatMap((id) =>
+        items.filter((item) => idOf(item) === id),
+      ),
+    }))
+    .filter((group) => group.items.length > 0);
