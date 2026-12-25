@@ -426,6 +426,9 @@ describe('AC-19 and AC-24: once it is tested', () => {
   const wrong = { ...CHECK, basis: 'wrong', evidence: 'Only 3 of 15 did' };
 
   test('something that turned out wrong is fine with a reason, or when not much happens', () => {
+    expect(sheet.status(ideaOf({ ...wrong, evidence: '' }))).toBe(
+      'Say what you saw or heard',
+    );
     expect(sheet.status(ideaOf(wrong))).toBe('Change the idea');
     expect(sheet.status(ideaOf({ ...wrong, harm: 'change' }))).toBe(
       'Change the idea',

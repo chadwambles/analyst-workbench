@@ -129,4 +129,12 @@ describe('R14: the plan', () => {
     expect(planText(ideaOf(...rows))).toBe('');
     expect(planPlain(ideaOf(...rows))).toBe('');
   });
+
+  test('what turned out wrong has a heading of its own', () => {
+    const wrong = { ...CHECK, basis: 'wrong', evidence: '3 of 15 opened it' };
+    const lines = planPlain(ideaOf(wrong, PHONE)).split('\n');
+    const from = lines.indexOf('What turned out wrong');
+    expect(lines[from + 1]).toMatch(/3 of 15 opened it\.$/);
+    expect(from).toBeGreaterThan(lines.indexOf('What we saw'));
+  });
 });
