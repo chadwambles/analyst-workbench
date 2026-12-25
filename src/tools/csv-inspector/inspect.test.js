@@ -596,14 +596,14 @@ describe('R9: other kinds in a column', () => {
 
   test('an example of 40 characters is whole, and a longer one is cut', () => {
     const found = (example) => askedOf(['1', '2', '3', '4', example])[0][1];
-    expect(foundIn('x'.repeat(40))).toBe(
+    expect(found('x'.repeat(40))).toBe(
       `1 of 5 values is no number, such as "${'x'.repeat(40)}" in row 6.`,
     );
     // The spec does not say if the "\u2026" is one of the 40.
-    expect(foundIn('x'.repeat(41))).toMatch(
+    expect(found('x'.repeat(41))).toMatch(
       /^1 of 5 values is no number, such as "x{39,40}\u2026" in row 6\.$/,
     );
-    expect(foundIn('\u{1F680}'.repeat(50)).isWellFormed()).toBe(true);
+    expect(found('\u{1F680}'.repeat(50)).isWellFormed()).toBe(true);
   });
 
   test('a line break in an example is a space', () => {
