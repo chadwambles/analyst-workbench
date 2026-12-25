@@ -45,6 +45,12 @@ const ALL = [
     'bug-report-template.xlsx',
   ],
   [
+    'Use case writer',
+    'What if the card is refused?',
+    'use case template',
+    'use-case-template.xlsx',
+  ],
+  [
     'Process map',
     'Half the process is what happens when it goes wrong',
     'process map template',
@@ -219,7 +225,7 @@ export const NAMES = ALL.map(([name]) => name);
 // The headings, each with how many of the tools above are under it.
 let before = 0;
 export const GROUPS = [
-  ['Stories and tests', 7],
+  ['Stories and tests', 8],
   ['Rules and processes', 5],
   ['Planning', 6],
   ['Data files', 3],

@@ -652,6 +652,24 @@ export const pageMeta = [
       'Try the finding writer with 14 sample findings already in it. Change anything you like. Nothing is uploaded.',
   },
   {
+    path: '/tools/use-case-writer',
+    title: titled('Use case writer'),
+    description:
+      'Write a use case with its main path and what else can happen at each step. Flags steps with nobody who does them, and screen details.',
+  },
+  {
+    path: '/tools/use-case-writer/guide',
+    title: titled('What if the card is refused?'),
+    description:
+      'A four-minute read on writing a use case: the way it goes when all goes well, and all the ways it can go otherwise.',
+  },
+  {
+    path: '/tools/use-case-writer/sample',
+    title: titled('Use case writer with sample use cases'),
+    description:
+      'Try the use case writer with 16 sample use cases already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
     path: '/guides',
     title: titled('Guides'),
     description:

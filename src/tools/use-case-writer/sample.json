@@ -1,0 +1,510 @@
+{
+  "cases": [
+    {
+      "id": "sample-1",
+      "title": "Send a present",
+      "who": "Customer",
+      "goal": "Send a present to a friend",
+      "before": "",
+      "after": "The present is paid for, and the friend gets a message",
+      "only": "",
+      "steps": [
+        {
+          "id": "sample-1-steps-1",
+          "text": "Chooses a present",
+          "who": "Customer",
+          "keep": ""
+        },
+        {
+          "id": "sample-1-steps-2",
+          "text": "Gives the friend's address",
+          "who": "Customer",
+          "keep": ""
+        },
+        {
+          "id": "sample-1-steps-3",
+          "text": "Pays",
+          "who": "Customer",
+          "keep": ""
+        },
+        {
+          "id": "sample-1-steps-4",
+          "text": "Sends the friend a message",
+          "who": "Shop",
+          "keep": ""
+        }
+      ],
+      "paths": [
+        {
+          "id": "sample-1-paths-1",
+          "when": "The card is refused",
+          "step": "sample-1-steps-3",
+          "then": "The shop asks for another card",
+          "ends": "back",
+          "back": "sample-1-steps-3"
+        },
+        {
+          "id": "sample-1-paths-2",
+          "when": "We don't deliver to that country",
+          "step": "sample-1-steps-2",
+          "then": "The shop says so, and keeps the present in the cart",
+          "ends": "end",
+          "back": ""
+        },
+        {
+          "id": "sample-1-paths-3",
+          "when": "The present is sold out",
+          "step": "sample-1-steps-1",
+          "then": "The shop shows something like it",
+          "ends": "back",
+          "back": "sample-1-steps-1"
+        }
+      ],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-2",
+      "title": "Borrow a bike",
+      "who": "Member",
+      "goal": "Get to work without a car",
+      "before": "The member has an account with a card",
+      "after": "The bike is unlocked, and the ride has started",
+      "only": "",
+      "steps": [
+        {
+          "id": "sample-2-steps-1",
+          "text": "Asks for a bike at the station",
+          "who": "Member",
+          "keep": ""
+        },
+        {
+          "id": "sample-2-steps-2",
+          "text": "Unlocks a bike",
+          "who": "Bike system",
+          "keep": ""
+        },
+        {
+          "id": "sample-2-steps-3",
+          "text": "Takes the bike out",
+          "who": "Member",
+          "keep": ""
+        }
+      ],
+      "paths": [
+        {
+          "id": "sample-2-paths-1",
+          "when": "No bike is left",
+          "step": "sample-2-steps-1",
+          "then": "The system names the closest station that has one",
+          "ends": "end",
+          "back": ""
+        },
+        {
+          "id": "sample-2-paths-2",
+          "when": "The bike has a flat tire",
+          "step": "sample-2-steps-3",
+          "then": "The member reports it, and the ride costs nothing",
+          "ends": "back",
+          "back": "sample-2-steps-1"
+        }
+      ],
+      "updatedAt": "2027-03-27T09:00:00.000Z"
+    },
+    {
+      "id": "sample-3",
+      "title": "Scan a parcel",
+      "who": "Driver",
+      "goal": "Hand over a parcel",
+      "before": "",
+      "after": "The parcel is delivered, and the time is saved",
+      "only": "",
+      "steps": [
+        {
+          "id": "sample-3-steps-1",
+          "text": "Presses the button on the scanner",
+          "who": "Driver",
+          "keep": "The scanner has only this one button"
+        },
+        {
+          "id": "sample-3-steps-2",
+          "text": "Saves the time",
+          "who": "Parcel system",
+          "keep": ""
+        },
+        {
+          "id": "sample-3-steps-3",
+          "text": "Hands over the parcel",
+          "who": "Driver",
+          "keep": ""
+        }
+      ],
+      "paths": [
+        {
+          "id": "sample-3-paths-1",
+          "when": "Nobody is home",
+          "step": "sample-3-steps-3",
+          "then": "The driver takes the parcel to a neighbor",
+          "ends": "end",
+          "back": ""
+        }
+      ],
+      "updatedAt": "2027-03-26T09:00:00.000Z"
+    },
+    {
+      "id": "sample-4",
+      "title": "Read the opening hours",
+      "who": "Visitor",
+      "goal": "Know when the pool is open",
+      "before": "",
+      "after": "The visitor knows the hours for today",
+      "only": "The hours are on a sign at the door",
+      "steps": [
+        {
+          "id": "sample-4-steps-1",
+          "text": "Looks up the hours for today",
+          "who": "Visitor",
+          "keep": ""
+        }
+      ],
+      "paths": [],
+      "updatedAt": "2027-03-25T09:00:00.000Z"
+    },
+    {
+      "id": "sample-5",
+      "title": "Report a pothole",
+      "who": "Resident",
+      "goal": "Get a pothole fixed",
+      "before": "",
+      "after": "The road crew has the report",
+      "only": "",
+      "steps": [
+        {
+          "id": "sample-5-steps-1",
+          "text": "Clicks the red button on the map screen",
+          "who": "Resident",
+          "keep": ""
+        },
+        {
+          "id": "sample-5-steps-2",
+          "text": "Sends the report to the road crew",
+          "who": "City website",
+          "keep": ""
+        }
+      ],
+      "paths": [
+        {
+          "id": "sample-5-paths-1",
+          "when": "Someone has reported it already",
+          "step": "sample-5-steps-2",
+          "then": "The website shows the first report",
+          "ends": "end",
+          "back": ""
+        }
+      ],
+      "updatedAt": "2027-03-24T09:00:00.000Z"
+    },
+    {
+      "id": "sample-6",
+      "title": "Return a library book",
+      "who": "Reader",
+      "goal": "Return a book after closing time",
+      "before": "",
+      "after": "The book is off the reader's list",
+      "only": "",
+      "steps": [
+        {
+          "id": "sample-6-steps-1",
+          "text": "Drops the book in the box",
+          "who": "Reader",
+          "keep": ""
+        },
+        {
+          "id": "sample-6-steps-2",
+          "text": "Takes the book off the list",
+          "who": "",
+          "keep": ""
+        }
+      ],
+      "paths": [
+        {
+          "id": "sample-6-paths-1",
+          "when": "The box is full",
+          "step": "sample-6-steps-1",
+          "then": "The reader comes back the next day",
+          "ends": "end",
+          "back": ""
+        }
+      ],
+      "updatedAt": "2027-03-23T09:00:00.000Z"
+    },
+    {
+      "id": "sample-7",
+      "title": "Book a haircut",
+      "who": "Customer",
+      "goal": "Get a haircut this week",
+      "before": "",
+      "after": "There is an appointment in the calendar",
+      "only": "",
+      "steps": [
+        {
+          "id": "sample-7-steps-1",
+          "text": "Chooses a day and a time",
+          "who": "Customer",
+          "keep": ""
+        },
+        {
+          "id": "sample-7-steps-2",
+          "text": "Saves the appointment",
+          "who": "Salon",
+          "keep": ""
+        }
+      ],
+      "paths": [],
+      "updatedAt": "2027-03-22T09:00:00.000Z"
+    },
+    {
+      "id": "sample-8",
+      "title": "Check in for a flight",
+      "who": "Traveler",
+      "goal": "Get a seat on the plane",
+      "before": "",
+      "after": "The traveler has a boarding pass",
+      "only": "",
+      "steps": [
+        {
+          "id": "sample-8-steps-1",
+          "text": "Gives the booking number",
+          "who": "Traveler",
+          "keep": ""
+        },
+        {
+          "id": "sample-8-steps-2",
+          "text": "Chooses a seat",
+          "who": "Traveler",
+          "keep": ""
+        },
+        {
+          "id": "sample-8-steps-3",
+          "text": "Sends the boarding pass",
+          "who": "Airline",
+          "keep": ""
+        }
+      ],
+      "paths": [
+        {
+          "id": "sample-8-paths-1",
+          "when": "",
+          "step": "sample-8-steps-1",
+          "then": "The airline asks again",
+          "ends": "back",
+          "back": "sample-8-steps-1"
+        }
+      ],
+      "updatedAt": "2027-03-21T09:00:00.000Z"
+    },
+    {
+      "id": "sample-9",
+      "title": "Order lunch at school",
+      "who": "Parent",
+      "goal": "Order lunch for the week",
+      "before": "",
+      "after": "The kitchen knows what to cook",
+      "only": "",
+      "steps": [
+        {
+          "id": "sample-9-steps-1",
+          "text": "Chooses a meal for each day",
+          "who": "Parent",
+          "keep": ""
+        },
+        {
+          "id": "sample-9-steps-2",
+          "text": "Sends the list to the kitchen",
+          "who": "School website",
+          "keep": ""
+        }
+      ],
+      "paths": [
+        {
+          "id": "sample-9-paths-1",
+          "when": "The child has an allergy",
+          "step": "",
+          "then": "The website shows only meals that are safe",
+          "ends": "back",
+          "back": "sample-9-steps-1"
+        }
+      ],
+      "updatedAt": "2027-03-20T09:00:00.000Z"
+    },
+    {
+      "id": "sample-10",
+      "title": "Pay a parking ticket",
+      "who": "Driver",
+      "goal": "Pay a ticket on time",
+      "before": "",
+      "after": "The ticket is paid",
+      "only": "",
+      "steps": [
+        {
+          "id": "sample-10-steps-1",
+          "text": "Gives the ticket number",
+          "who": "Driver",
+          "keep": ""
+        },
+        {
+          "id": "sample-10-steps-2",
+          "text": "Pays",
+          "who": "Driver",
+          "keep": ""
+        }
+      ],
+      "paths": [
+        {
+          "id": "sample-10-paths-1",
+          "when": "The number does not exist",
+          "step": "sample-10-steps-1",
+          "then": "",
+          "ends": "",
+          "back": ""
+        }
+      ],
+      "updatedAt": "2027-03-19T09:00:00.000Z"
+    },
+    {
+      "id": "sample-11",
+      "title": "Sign up for a class",
+      "who": "Member",
+      "goal": "Join the yoga class on Monday",
+      "before": "",
+      "after": "The member is on the list",
+      "only": "",
+      "steps": [
+        {
+          "id": "sample-11-steps-1",
+          "text": "Chooses a class",
+          "who": "Member",
+          "keep": ""
+        },
+        {
+          "id": "sample-11-steps-2",
+          "text": "Adds the member to the list",
+          "who": "Gym website",
+          "keep": ""
+        }
+      ],
+      "paths": [
+        {
+          "id": "sample-11-paths-1",
+          "when": "The class is full",
+          "step": "sample-11-steps-2",
+          "then": "The website offers a waiting list",
+          "ends": "",
+          "back": ""
+        }
+      ],
+      "updatedAt": "2027-03-18T09:00:00.000Z"
+    },
+    {
+      "id": "sample-12",
+      "title": "Refill a prescription",
+      "who": "Patient",
+      "goal": "Get more of the same medicine",
+      "before": "",
+      "after": "",
+      "only": "",
+      "steps": [
+        {
+          "id": "sample-12-steps-1",
+          "text": "Asks for a refill",
+          "who": "Patient",
+          "keep": ""
+        },
+        {
+          "id": "sample-12-steps-2",
+          "text": "Checks the prescription",
+          "who": "Pharmacist",
+          "keep": ""
+        },
+        {
+          "id": "sample-12-steps-3",
+          "text": "Hands over the medicine",
+          "who": "Pharmacist",
+          "keep": ""
+        }
+      ],
+      "paths": [
+        {
+          "id": "sample-12-paths-1",
+          "when": "There are no refills left",
+          "step": "sample-12-steps-2",
+          "then": "The pharmacist calls the doctor",
+          "ends": "end",
+          "back": ""
+        }
+      ],
+      "updatedAt": "2027-03-17T09:00:00.000Z"
+    },
+    {
+      "id": "sample-13",
+      "title": "Change an address",
+      "who": "Customer",
+      "goal": "Get the mail at the new address",
+      "before": "",
+      "after": "All letters go to the new address",
+      "only": "",
+      "steps": [
+        {
+          "id": "sample-13-steps-1",
+          "text": "Gives the new address",
+          "who": "Customer",
+          "keep": ""
+        },
+        {
+          "id": "sample-13-steps-2",
+          "text": "",
+          "who": "",
+          "keep": ""
+        }
+      ],
+      "paths": [],
+      "updatedAt": "2027-03-16T09:00:00.000Z"
+    },
+    {
+      "id": "sample-14",
+      "title": "Sell a ticket",
+      "who": "Desk clerk",
+      "goal": "Sell a ticket for tonight",
+      "before": "",
+      "after": "",
+      "only": "",
+      "steps": [],
+      "paths": [],
+      "updatedAt": "2027-03-15T09:00:00.000Z"
+    },
+    {
+      "id": "sample-15",
+      "title": "Give money",
+      "who": "Donor",
+      "goal": "",
+      "before": "",
+      "after": "",
+      "only": "",
+      "steps": [],
+      "paths": [],
+      "updatedAt": "2027-03-14T09:00:00.000Z"
+    },
+    {
+      "id": "sample-16",
+      "title": "Something with refunds",
+      "who": "",
+      "goal": "",
+      "before": "",
+      "after": "",
+      "only": "",
+      "steps": [],
+      "paths": [],
+      "updatedAt": "2027-03-13T09:00:00.000Z"
+    }
+  ],
+  "selectedId": null
+}

@@ -33,6 +33,7 @@ import dataRequest from './data-request/resources.js';
 import dashboardPlanner from './dashboard-planner/resources.js';
 import bugReport from './bug-report/resources.js';
 import findingWriter from './finding-writer/resources.js';
+import useCaseWriter from './use-case-writer/resources.js';
 
 // The guide and template of every available tool, in the order of the
 // registry. The Guides and Templates pages list what is here.
@@ -72,4 +73,5 @@ export const resources = [
   dashboardPlanner,
   bugReport,
   findingWriter,
+  useCaseWriter,
 ];

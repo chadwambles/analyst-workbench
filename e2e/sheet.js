@@ -679,7 +679,7 @@ export function toolFor(sheet, t) {
       await openImport(page);
       await pasteText(page, `${t.good.text}\nAsk them on Monday.\n`);
       await expect(cannotAdd(page)).toHaveText([
-        `${t.good.title}This is not part of ${/^[aeiou]/.test(item) ? 'an' : 'a'} ${item}: "Ask them on Monday."`,
+        `${t.good.title}This is not part of ${/^(?!use\b)[aeiou]/.test(item) ? 'an' : 'a'} ${item}: "Ask them on Monday."`,
       ]);
       await expect(canAdd(page)).toHaveCount(0);
     },

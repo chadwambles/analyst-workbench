@@ -91,6 +91,7 @@ With the same parts as the others. They are built one at a time, which makes 54 
 | 33 | Dashboard planner | List the charts for a dashboard, each with its question, who asks it, how often, and what they do when the number moves |
 | 34 | Bug report writer | Write what you did, what you expected and what happened, so someone else can see the same thing |
 | 35 | Finding writer | Write down what you found, with the facts behind it, what the data can't tell, why it matters and what to do |
+| 36 | Use case writer | Write how someone gets one thing done, step by step, and what else can happen at each step |
 
 ## Not in these tools
 

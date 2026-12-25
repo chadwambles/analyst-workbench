@@ -144,7 +144,7 @@ Every change is saved within half a second. If saving fails, the tool says so in
 | What is true after | Such as "The present is paid for, and the friend gets a message" |
 | Why nothing else can happen | Optional. For a use case without other paths |
 
-"Main path" is a table with "What happens", "Who does it" and "Keep it because". The first one says how it goes when all goes well.
+"Main path" is a table with "What happens", "Who does it" and "Keep it because". The first one says how it goes when all goes well. "Place" in front of a step puts it somewhere else in the path. The other paths stay with their steps.
 
 "What else can happen" is a table with:
 

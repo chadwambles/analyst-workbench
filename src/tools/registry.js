@@ -239,6 +239,13 @@ export const tools = [
       "Write one thing your data shows, how you know, and what it can't tell you",
     available: true,
   },
+  {
+    id: 'use-case-writer',
+    name: 'Use case writer',
+    description:
+      'Write how someone gets one thing done, and what else can happen on the way',
+    available: true,
+  },
 ];
 
 export function toolPath(tool) {
@@ -260,6 +267,7 @@ export const groups = [
       'test-case-generator',
       'traceability-matrix',
       'bug-report',
+      'use-case-writer',
     ],
   },
   {

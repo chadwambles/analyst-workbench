@@ -7,9 +7,9 @@ const NOTE =
 // "What was found" in the rows of a table. rows: all of them, [{ id, words, lines,
 // keep, above }], see FoundList. A row without lines is left out, and the others
 // keep their number. name: what the list is called. nothing: the text when nothing
-// is found. note: for a check that does more than look for words. While no row has
-// words, there is nothing to show.
-export default function FoundBox({ rows, name, nothing, note = NOTE }) {
+// is found. note: for a check that does more than look for words. after: a line
+// under them. While no row has words, there is nothing to show.
+export default function FoundBox({ rows, name, nothing, note = NOTE, after }) {
   if (rows.every(({ words }) => words === '' || /^\s+$/.test(words)))
     return null;
   const found = rows
@@ -22,6 +22,7 @@ export default function FoundBox({ rows, name, nothing, note = NOTE }) {
       ) : (
         <FoundList name={name} rows={found} />
       )}
+      {after && <p>{after}</p>}
     </ResultBox>
   );
 }

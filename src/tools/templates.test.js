@@ -569,6 +569,24 @@ test.each([
     ],
     'A controlled test,Numbers we already had,People told us,We watched it happen',
   ],
+  [
+    'use-case-writer',
+    [
+      'use case',
+      'who',
+      'what they want',
+      'what is true after',
+      'row',
+      'what happens',
+      'who does it',
+      'what else can happen',
+      'at step',
+      'what happens then',
+      'after that',
+      'back to step',
+    ],
+    'Goes back to the main path,It ends there',
+  ],
 ])('%s has a template import can read', (tool, columns, kinds) => {
   const files = readTemplate(tool);
   const words = [

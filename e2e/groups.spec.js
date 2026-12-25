@@ -149,7 +149,9 @@ test('a heading stays under the pointer when its group is in view already', asyn
 }) => {
   // Too low for the first group and the last tool together.
   const { width } = page.viewportSize();
-  await page.setViewportSize({ width, height: inMenu(page) ? 600 : 500 });
+  const rows = GROUPS[0].tools.length + 1;
+  const height = inMenu(page) ? 250 + 44 * rows : 180 + 40 * rows;
+  await page.setViewportSize({ width, height });
   await page.goto('/tools/release-notes');
   await showList(page);
   await page.evaluate(() => {
@@ -157,11 +159,11 @@ test('a heading stays under the pointer when its group is in view already', asyn
     document.querySelector('#tool-menu').lastElementChild.scrollTop = 0;
   });
   const first = heading(page, GROUPS[0].name);
-  const { x, y, height } = await first.boundingBox();
-  await page.mouse.click(x + 30, y + height / 2);
+  const { x, y, height: tall } = await first.boundingBox();
+  await page.mouse.click(x + 30, y + tall / 2);
   await expectGroupInView(page, GROUPS[0], true);
   expect((await first.boundingBox()).y).toBeCloseTo(y, 0);
-  await page.mouse.click(x + 30, y + height / 2);
+  await page.mouse.click(x + 30, y + tall / 2);
   await isOpen(page, GROUPS[0].name, false);
   await expect(page).toHaveURL('/tools/release-notes');
 });
