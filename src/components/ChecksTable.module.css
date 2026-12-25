@@ -23,6 +23,11 @@
   table-layout: fixed;
 }
 
+/* For many pairs of a dropdown and its text. See the second line below. */
+.table.pairs {
+  min-width: 1480px;
+}
+
 /* For two columns or so, so that a phone shows all of a cell. */
 .table.few {
   min-width: 480px;
@@ -237,6 +242,11 @@
     }
   }
 
+  /* All of the columns never fit on one line, however wide the screen is. */
+  .twoLinesAlways {
+    max-width: 1159px;
+  }
+
   /* Two lines for each row, until there is room for all of it on one. What
      goes below comes last in the row, so Tab still goes from left to right. */
   @container (max-width: 1159.98px) {
@@ -294,6 +304,11 @@
     .twoLines td.below {
       order: 3;
       padding-top: 0;
+    }
+
+    /* Two pairs fill a line. */
+    .pairs td.below:not(.longer) {
+      flex: 0 0 calc(50% - 178.5px);
     }
 
     .twoLines td.below::before {

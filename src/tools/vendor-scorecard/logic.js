@@ -3,7 +3,13 @@
 import { countOf, fromGaps } from '../../lib/sheet/gaps.js';
 import { isFilled, isSameText } from '../../lib/sheet/work.js';
 import { inQuotes } from '../../lib/words.js';
-import { NUMBERS, productsOf, resultOf } from './points.js';
+import {
+  NUMBERS,
+  productsOf,
+  resultOf,
+  shownProducts,
+  tieLine,
+} from './points.js';
 
 export const STATUS = {
   none: 'Add a need',
@@ -51,7 +57,7 @@ const GAPS = [
   {
     status: STATUS.none,
     when: ({ needs }) => needs.length === 0,
-    ask: 'What do you need, whatever you buy? Write that before you look at products.',
+    ask: 'What do you need, no matter which product you buy? Write that down before you look at products.',
     action: 'Add a need',
     goTo: 'needs',
   },
@@ -72,7 +78,7 @@ const GAPS = [
   {
     status: STATUS.noProducts,
     when: (card) => productsOf(card).length < 2,
-    ask: 'Which products do you compare? You need at least two. Doing nothing can be one of them.',
+    ask: 'Which products are you comparing? You need at least two. Doing nothing can be one of them.',
     action: (card) => `Go to product ${nameless(card)}`,
     goTo: (card) => ({ part: `product${nameless(card)}` }),
   },
@@ -89,13 +95,13 @@ const GAPS = [
     'order',
     ({ order }) => order === '',
     'Did you decide what matters before you scored anything, or after?',
-    'Go to "When did you decide what matters"',
+    'Go to "When you decided what matters"',
   ),
   inField(
     STATUS.late,
     'late',
     ({ order, late }) => order === 'after' && !isFilled(late),
-    'What matters was decided after some scores, so it may fit a favorite. Go through it again, or say why it is fine.',
+    "You decided what matters after some of the scoring, so the list may favor a product you already liked. Go through it again, then say why it's fine.",
     'Go to "Why that is fine"',
   ),
   inNeed(
@@ -108,7 +114,7 @@ const GAPS = [
     STATUS.noProof,
     withoutProof,
     (product, need) =>
-      `${product} has a score on ${need}, and no proof. What did you see, and where?`,
+      `${product} has a score on ${need}, but no proof. What did you see, and where?`,
     'proof',
   ),
   inField(
@@ -117,7 +123,7 @@ const GAPS = [
     (card) => !isFilled(card.tie) && (resultOf(card)?.isClose ?? false),
     (card) => {
       const [first, second] = resultOf(card).ranked;
-      return `${first.name} has ${first.total} and ${second.name} has ${second.total}. That is too close to call on points. What decides?`;
+      return `${tieLine(first, second)} What decides?`;
     },
     'Go to "What decides"',
   ),
@@ -155,7 +161,7 @@ export const sheet = {
       [`product${number}`, { name: `product ${number}`, limit: 60 }],
     ]),
     order: {
-      name: 'when did you decide what matters',
+      name: 'when you decided what matters',
       choices: { before: 'Before any score', after: 'After some scores' },
     },
     late: { name: 'why that is fine', limit: 200 },
@@ -199,7 +205,7 @@ export const sheet = {
   partsToPaste: (card) => [
     'need',
     'weight',
-    ...productsOf(card).flatMap(({ number }) => [
+    ...shownProducts(card).flatMap(({ number }) => [
       `score${number}`,
       `proof${number}`,
     ]),

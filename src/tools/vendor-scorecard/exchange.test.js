@@ -23,7 +23,7 @@ const partsOf = (card) => ({
   needs: card.needs.map((need) => ({ ...need, id: '' })),
 });
 const HEADER =
-  'scorecard,product 1,product 2,product 3,product 4,when did you decide what matters,why that is fine,what decides,row,need,how much it matters,score 1,proof 1,score 2,proof 2,score 3,proof 3,score 4,proof 4,missing,scorecard number';
+  'scorecard,product 1,product 2,product 3,product 4,when you decided what matters,why that is fine,what decides,row,need,how much it matters,score 1,proof 1,score 2,proof 2,score 3,proof 3,score 4,proof 4,missing,scorecard number';
 
 const CLINIC = cardOf(
   'Booking software for the clinic',
@@ -42,7 +42,7 @@ const CLINIC = cardOf(
       score1: '3',
       proof1: 'Got one on my phone',
       score2: '1',
-      proof2: 'Only sends email',
+      proof2: 'Texts an hour before, not the day before',
     },
     {
       need: 'Shows two weeks on one screen',
@@ -195,7 +195,7 @@ describe('CSV', () => {
   ])('R15: when it was decided, %j, is read as "%s"', (typed, order) => {
     const { found } = fromCsv(
       sheet,
-      `scorecard,when did you decide what matters\nShop,${typed}\n`,
+      `scorecard,when you decided what matters\nShop,${typed}\n`,
     );
     expect(found[0].value.order).toBe(order);
   });
@@ -224,9 +224,9 @@ describe('CSV', () => {
       `Row 2: "2.5" is not known for "Score 1". It can be ${SCORES}.`,
     ],
     [
-      'when did you decide what matters',
+      'when you decided what matters',
       'later',
-      '"later" is not known for "When did you decide what matters". It can be "Before any score" or "After some scores".',
+      '"later" is not known for "When you decided what matters". It can be "Before any score" or "After some scores".',
     ],
   ])('R15: under "%s", "%s" is a problem', (column, typed, problem) => {
     expect(
@@ -284,12 +284,12 @@ describe('Markdown', () => {
 
 - **Product 1:** Blue
 - **Product 2:** Green
-- **When did you decide what matters:** Before any score
+- **When you decided what matters:** Before any score
 
 | Need | How much it matters | Score 1 | Proof 1 | Score 2 | Proof 2 | Score 3 | Proof 3 | Score 4 | Proof 4 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Works without internet for a day | Must have | 3, does it well | Unplugged it on June 3 | 2, does it | Unplugged it on June 4 |  |  |  |  |
-| Sends a text the day before | A lot | 3, does it well | Got one on my phone | 1, does part of it | Only sends email |  |  |  |  |
+| Sends a text the day before | A lot | 3, does it well | Got one on my phone | 1, does part of it | Texts an hour before, not the day before |  |  |  |  |
 | Shows two weeks on one screen | A little | 1, does part of it | One week at a time | 3, does it well | Seen in the demo |  |  |  |  |
 `;
     expect(toMarkdown(sheet, CLINIC)).toBe(text);

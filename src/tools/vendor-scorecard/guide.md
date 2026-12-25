@@ -18,21 +18,21 @@ If you already saw a demo, go through the list again with someone who didn't.
 
 Try it yourself where you can. Unplug the internet. Load your own list, with the odd names in it. Write down what you did and what happened. If the seller only told you, write that down too. Next to "Tried it on June 3", everyone can see the difference.
 
-## A must-have isn't worth points
+## Points can't make up for a missing must-have
 
 A product can be great at ten things and still not work without internet. If you need that, the ten things don't help. That's why a product that misses a must-have is left out of the ranking, however many points it has.
 
-Is part of it enough? Then write the need that way.
+If part of it is enough, write the need so it asks for only that part.
 
 ## Don't trust a small lead
 
-81 against 78 looks like a winner. Change one score from 2 to 3, and it's the other way around. The tool calls totals that are 5 or less apart a tie. That number is a rule of thumb.
+81 to 78 looks like a win. Change one score from 2 to 3, and the order can flip. The tool calls totals that are 5 or less apart a tie. That number is a rule of thumb.
 
 In a tie, something else has to decide: the price, the contract, or the people who have to use it every day. Write down what it was.
 
 ## Say what the winner is bad at
 
-Every product has a weak point. If you know it before you buy, you can plan for it. If your boss finds it later, it's your fault. "Copy summary" lists the weak points of each product, also of the one that won.
+Every product has a weak point. If you know it before you buy, you can plan for it. If your boss finds it later, it's your fault. "Copy summary" lists the weak points of each product, including the winner.
 
 ## Keeping your work
 

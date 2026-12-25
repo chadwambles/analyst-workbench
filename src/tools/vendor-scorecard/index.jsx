@@ -15,11 +15,10 @@ import {
 import skill from './SKILL.md?raw';
 import { summaryOf, summaryPlain, summaryText } from './summary.js';
 
-function mustWords({ failed }, hasMusts) {
+function mustWords({ failed, isOpen }, hasMusts) {
   if (!hasMusts) return 'None listed';
-  return failed.length === 0
-    ? 'Has them all'
-    : `Fails ${failed.length}: ${failed.join(', ')}`;
+  if (failed.length > 0) return `Misses ${failed.length}: ${failed.join(', ')}`;
+  return isOpen ? 'Not all scored yet' : 'Has them all';
 }
 
 // R11.
@@ -32,7 +31,7 @@ function Result({ item }) {
     <ResultBox
       heading="The result"
       note={
-        'Totals 5 or less apart are a tie. That is a rule of thumb. If you can live without a must-have, choose "A lot" instead.'
+        'A total is a percentage of the most a product can get. "Must have" and "A lot" count three times, "Some" twice and "A little" once. Totals that are 5 or less apart count as a tie, which is a rule of thumb. If you can live without a must-have, choose "A lot" instead.'
       }
     >
       <ResultTable
@@ -137,14 +136,14 @@ const VIEW = {
   counts,
   parts: {
     ...Object.fromEntries(NUMBERS.map(productField)),
-    order: { label: 'When did you decide what matters', canEmpty: true },
+    order: { label: 'When you decided what matters', canEmpty: true },
     late: {
       label: 'Why that is fine',
-      prompt: 'optional, for "After some scores"',
+      prompt: 'only if you chose "After some scores"',
     },
     tie: {
       label: 'What decides',
-      prompt: 'optional, for totals that are too close to call',
+      prompt: 'only if the totals are too close to call',
     },
   },
   layout: [
@@ -165,7 +164,7 @@ const VIEW = {
       hints: [
         'Write all the needs first, and decide how much each one matters. Then score the products.',
       ],
-      wide: 'more',
+      wide: (card) => (shownProducts(card).length > 2 ? 'pairs' : 'more'),
       pasteHint:
         'A list of needs, or cells copied from a spreadsheet, with the columns in this order: need, how much it matters, and then a score and proof for each product with a name.',
       columns: needColumns,

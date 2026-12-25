@@ -77,7 +77,7 @@ Worked out in this order. The first rule that matches wins.
 | 3 | A need has nothing chosen under "How much it matters" | "Say how much it matters" |
 | 4 | There are fewer than two products | "Name the products" |
 | 5 | Two products have the same name, apart from letter case and spaces | "Rename a product" |
-| 6 | Nothing is chosen under "When did you decide what matters" | "Say when you decided" |
+| 6 | Nothing is chosen under "When you decided what matters" | "Say when you decided" |
 | 7 | "After some scores" is chosen, and there is no reason under "Why that is fine" | "Look at what matters again" |
 | 8 | A need has no score for a product | "Score every product" |
 | 9 | A score has no proof | "Show the proof" |
@@ -98,15 +98,15 @@ The editor shows one dark callout naming the single most important thing missing
 
 | Status | Message | Button |
 |---|---|---|
-| Add a need | What do you need, whatever you buy? Write that before you look at products. | Add a need |
+| Add a need | What do you need, no matter which product you buy? Write that down before you look at products. | Add a need |
 | Write every need | Need 2 has no text. What do you need? | Go to need 2 |
 | Say how much it matters | How much does "Works offline" matter? | Go to need 2 |
-| Name the products | Which products do you compare? You need at least two. Doing nothing can be one of them. | Go to product 1 |
+| Name the products | Which products are you comparing? You need at least two. Doing nothing can be one of them. | Go to product 1 |
 | Rename a product | Two products are called "Blue". Give one of them another name. | Go to product 2 |
-| Say when you decided | Did you decide what matters before you scored anything, or after? | Go to "When did you decide what matters" |
-| Look at what matters again | What matters was decided after some scores, so it may fit a favorite. Go through it again, or say why it is fine. | Go to "Why that is fine" |
+| Say when you decided | Did you decide what matters before you scored anything, or after? | Go to "When you decided what matters" |
+| Look at what matters again | You decided what matters after some of the scoring, so the list may favor a product you already liked. Go through it again, then say why it's fine. | Go to "Why that is fine" |
 | Score every product | How does Blue do on "Works offline"? | Go to need 2 |
-| Show the proof | Blue has a score on "Works offline", and no proof. What did you see, and where? | Go to need 2 |
+| Show the proof | Blue has a score on "Works offline", but no proof. What did you see, and where? | Go to need 2 |
 | Say what decides | Blue has 81 and Green has 78. That is too close to call on points. What decides? | Go to "What decides" |
 
 ### R4. Counts
@@ -132,7 +132,7 @@ Every change is saved within half a second. If saving fails, the tool says so in
 
 | Field | What it is for |
 |---|---|
-| When did you decide what matters | A dropdown with "Before any score" and "After some scores" |
+| When you decided what matters | A dropdown with "Before any score" and "After some scores" |
 | Why that is fine | Optional. For "After some scores" |
 | What decides | Optional. For totals that are too close to call |
 
@@ -147,19 +147,19 @@ Each need has:
 | Score | For each product with a name, a dropdown with "0, doesn't do it", "1, does part of it", "2, does it" and "3, does it well" |
 | Proof | For each product with a name: what you saw, and where, such as "Tried it on June 3" |
 
-On the page, the columns for a product have its name in front, such as "Blue: score" and "Blue: proof". For a product without a name that has scores, they say "Product 3". In a callout, a need is cut at 60 characters, with "..." behind it.
+On a wide screen, two products fit on a line. On the page, the columns for a product have its name in front, such as "Blue: score" and "Blue: proof". For a product without a name that has scores, they say "Product 3". In a callout, a need is cut at 60 characters, with "..." behind it.
 
 ### R8. The points
 
 - "Must have" and "A lot" count 3 times, "Some" 2 times, and "A little" 1 time.
 - The points of a product are its scores times how much each need counts, added up. The total is those points as a part of the most it could get, on a scale of 0 to 100, rounded to a whole number. Halves go up.
 - A need without text still counts. One without a choice under "How much it matters", or without a score for one of the products, is left out for all products, so that they are compared on the same needs. The page says how many are left out.
-- A product fails a must-have when its score there is 1 or 0. Doing part of a must-have is not having it. It keeps its total, but it has no place in the ranking, however high the total is.
+- A product misses a must-have when its score there is 1 or 0, also when another product has no score there yet. Doing part of a must-have is not having it. It keeps its total, but it has no place in the ranking, however high the total is.
 - Only products with a name take part.
 
 ### R9. Too close to call
 
-When the two best products in the ranking are 5 or less apart, before rounding, they are too close to call. A text under "What decides" closes it, such as "Blue has a store nearby". The totals still say that they are close. With fewer than two products in the ranking, nothing is too close.
+When the totals of the two best products in the ranking, as they show, are 5 or less apart, they are too close to call. A text under "What decides" closes it, such as "Blue has a store nearby". The totals still say that they are close. With fewer than two products in the ranking, nothing is too close.
 
 The number 5 is a rule of thumb. One score that is 1 higher can move a total that much. The page says so.
 
@@ -172,18 +172,18 @@ The number 5 is a rule of thumb. One score that is 1 higher can move a total tha
 When two products have a name and one need counts, "The result" shows a table with a row for each product: "Place", "Product", "Total" and "Must-haves".
 
 - The ranking is by total, before rounding, with the highest first. Two with exactly the same total have the same place, and stay in the order they were named. Products that fail a must-have come after it, in the order they were named, with "Not in the ranking" as their place.
-- "Must-haves" says "Has them all", "Fails 1: Works offline" or "Fails 2: Works offline, Exports to Excel". Without any must-haves among the needs that count, it says "None listed".
-- Under it is one line. The first that fits: "No product has every must-have. Look at more products, or ask if each must-have really is one.", "Only Blue has every must-have.", "Blue and Green are 3 apart. That is too close to call on points.", or "Blue comes first, 12 ahead of Green." The distance is that between the two totals as they show. When those are the same and it is too close, it says "Blue and Green have the same total. That is too close to call on points."
-- When needs are left out, one more line says "2 needs don't count yet, because something is missing.", or "1 need doesn't count yet, because something is missing."
-- Always under it: "Totals 5 or less apart are a tie. That is a rule of thumb. If you can live without a must-have, choose "A lot" instead."
+- "Must-haves" says "Misses 1: Works offline", "Misses 2: Works offline, Exports to Excel", "Not all scored yet" while the product has no score on one, or "Has them all". Without any must-haves, it says "None listed".
+- Under it is one line. The first that fits: "No product has every must-have. Look at more products, or ask whether every must-have really is one.", "Only Blue has every must-have.", or "Only Blue hasn't missed a must-have so far." while one isn't scored, "Blue has 81 and Green has 78. That is too close to call on points.", "Blue and Green both have 81. Points can't settle it.", or "Blue comes first, 12 ahead of Green." The numbers are the totals as they show.
+- When needs are left out, one more line says "2 needs don't count yet. Say how much each one matters, and score every product on it.", or "1 need doesn't count yet. Say how much it matters, and score every product on it."
+- Always under it: "A total is a percentage of the most a product can get. "Must have" and "A lot" count three times, "Some" twice and "A little" once. Totals that are 5 or less apart count as a tie, which is a rule of thumb. If you can live without a must-have, choose "A lot" instead."
 
 ### R12. The summary
 
 When the result shows, "The summary" has what to send:
 
 1. The title, then the lines of the result, without the last one.
-2. "What decides", when there is something under it.
-3. "Totals", with a point for each product, such as "1. Blue: 81 of 100. Has them all." is written as "Blue: 81 of 100. Has every must-have." and "Red: 90 of 100. Not in the ranking. Fails: Works offline."
+2. "What decides", when the totals are too close to call.
+3. "Totals", with a point for each product, such as "Blue: 81 of 100. Has every must-have.", "Blue: 81 of 100. Not every must-have is scored yet." and "Red: 90 of 100. Not in the ranking. Misses: Works offline."
 4. For each product a heading "Blue: weak points", with a point for each need with a score of 1 or 0: "Works offline: 0, doesn't do it. Tried it on June 3." A product without one is left out.
 
 "Copy summary" copies it as Markdown. "Copy as plain text" copies it without marks.
@@ -211,7 +211,7 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 - Rows with the same "scorecard number" belong together. Without that column, neighboring rows with the same title become one scorecard.
 - Rows without any text for a need give an empty scorecard. One with a number under "row" is an empty need.
 - "how much it matters" is Must have, A lot, Some or A little in any letter case, or also must, high, medium and low.
-- "when did you decide what matters" is Before any score or After some scores, or also before and after.
+- "when you decided what matters" is Before any score or After some scores, or also before and after.
 - A score is a number from 0 to 3, or the words of the dropdown. Empty is not chosen yet. Anything else is a problem, and the message says what it can be.
 - The parts above the needs are on each row of the scorecard in the CSV. They can't differ from row to row.
 - Text a spreadsheet could run as a formula, or would change, has an apostrophe in front in the CSV. Import takes it off again, and keeps one the visitor typed.
@@ -244,7 +244,7 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 | Export | Scope | Format |
 |---|---|---|
 | Copy as Markdown | Open scorecard | The layout below |
-| Download CSV | All scorecards | `scorecards.csv`. One row for each need, and one for a scorecard without any. Columns: scorecard, product 1, product 2, product 3, product 4, when did you decide what matters, why that is fine, what decides, row, need, how much it matters, score 1, proof 1, score 2, proof 2, score 3, proof 3, score 4, proof 4, missing, scorecard number |
+| Download CSV | All scorecards | `scorecards.csv`. One row for each need, and one for a scorecard without any. Columns: scorecard, product 1, product 2, product 3, product 4, when you decided what matters, why that is fine, what decides, row, need, how much it matters, score 1, proof 1, score 2, proof 2, score 3, proof 3, score 4, proof 4, missing, scorecard number |
 | Download backup | All scorecards | The saved JSON, as a file |
 | Restore backup | All scorecards | Reads a backup file. Asks before replacing existing work |
 
@@ -257,12 +257,12 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 
 - **Product 1:** Blue
 - **Product 2:** Green
-- **When did you decide what matters:** Before any score
+- **When you decided what matters:** Before any score
 
 | Need | How much it matters | Score 1 | Proof 1 | Score 2 | Proof 2 | Score 3 | Proof 3 | Score 4 | Proof 4 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Works without internet for a day | Must have | 3, does it well | Unplugged it on June 3 | 2, does it | Unplugged it on June 4 |  |  |  |  |
-| Sends a text the day before | A lot | 3, does it well | Got one on my phone | 1, does part of it | Only sends email |  |  |  |  |
+| Sends a text the day before | A lot | 3, does it well | Got one on my phone | 1, does part of it | Texts an hour before, not the day before |  |  |  |  |
 | Shows two weeks on one screen | A little | 1, does part of it | One week at a time | 3, does it well | Seen in the demo |  |  |  |  |
 ```
 
@@ -305,7 +305,7 @@ Three columns as in `DESIGN.md`: tool list, "Your scorecards" with a New scoreca
 - **AC-17 (allows)** Given the example under "Exports", then Blue has 90 of 100 and Green has 57 of 100, and Blue comes first, 33 ahead.
 - **AC-18 (refuses)** Given a product with the highest total and a 1 on a must-have, then it is not in the ranking, and the result names the must-have.
 - **AC-19 (refuses)** Given every product fails a must-have, then the result says that no product has every must-have.
-- **AC-20 (edge)** Given two totals exactly 5 apart, then they are too close to call. Given a little more than 5, then they are not.
+- **AC-20 (edge)** Given two totals that show as 5 apart, then they are too close to call. Given 6, then they are not.
 - **AC-21 (refuses)** Given a tie and nothing under "What decides", then the status is "Say what decides". Given a text there, then it is "Ready", and the result still says that it is close.
 - **AC-22 (edge)** Given a need without a score for one product, then it counts for none, and the page says how many needs don't count yet.
 - **AC-23 (edge)** Given no must-haves, then the result says "None listed", and nobody fails.

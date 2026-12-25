@@ -17,7 +17,7 @@ const TEXTS = {
   score1: '3',
   proof1: 'Got one on my phone',
   score2: '1',
-  proof2: 'Only sends email',
+  proof2: 'Texts an hour before, not the day before',
 };
 const WEEKS = {
   need: 'Shows two weeks on one screen',
@@ -58,7 +58,7 @@ Blue comes first, 33 ahead of Green.
 
 ## Green: weak points
 
-- Sends a text the day before: 1, does part of it. Only sends email.
+- Sends a text the day before: 1, does part of it. Texts an hour before, not the day before.
 `);
   });
 
@@ -76,7 +76,7 @@ Blue: weak points
 - Shows two weeks on one screen: 1, does part of it. One week at a time.
 
 Green: weak points
-- Sends a text the day before: 1, does part of it. Only sends email.`);
+- Sends a text the day before: 1, does part of it. Texts an hour before, not the day before.`);
   });
 
   test('AC-26: a product without a weak point has no heading', () => {
@@ -100,16 +100,16 @@ Green: weak points
       expect.arrayContaining([
         'Only Green has every must-have.',
         '- Green: 44 of 100. Has every must-have.',
-        '- Blue: 44 of 100. Not in the ranking. Fails: Works offline, Exports to Excel.',
+        '- Blue: 44 of 100. Not in the ranking. Misses: Works offline, Exports to Excel.',
         "- Exports to Excel: 0, doesn't do it. No button.",
-        "- Sends a text the day before: 0, doesn't do it. Only sends email.",
+        "- Sends a text the day before: 0, doesn't do it. Texts an hour before, not the day before.",
       ]),
     );
   });
 
   test('AC-22: it says how many needs do not count yet', () => {
     expect(linesOf([OFFLINE, { ...TEXTS, score1: '' }])).toContain(
-      "1 need doesn't count yet, because something is missing.",
+      "1 need doesn't count yet. Say how much it matters, and score every product on it.",
     );
     expect(linesOf([OFFLINE]).join('\n')).not.toContain('count yet');
   });
@@ -118,7 +118,7 @@ Green: weak points
     const summary = (tie) =>
       summaryPlain(cardOf([{ ...OFFLINE, score2: '3' }], { tie }));
     expect(summary('Blue has a store nearby')).toMatch(
-      /same total\. That is too close to call on points\.[^]*What decides[^]*Blue has a store nearby[^]*Totals/,
+      /Points can't settle it\.[^]*What decides[^]*Blue has a store nearby[^]*Totals/,
     );
     expect(summary('  ')).not.toContain('What decides');
   });

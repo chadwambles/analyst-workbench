@@ -52,7 +52,7 @@ test('the sheet has the names and limits of the spec', () => {
       product3: { name: 'product 3', limit: 60 },
       product4: { name: 'product 4', limit: 60 },
       order: {
-        name: 'when did you decide what matters',
+        name: 'when you decided what matters',
         choices: { before: 'Before any score', after: 'After some scores' },
       },
       late: { name: 'why that is fine', limit: 200 },
@@ -118,7 +118,7 @@ describe('R1 and R3: the status and the callout', () => {
     expect(statusOf([])).toBe('Add a need');
     expect(nextStep(cardOf([]))).toEqual({
       message:
-        'What do you need, whatever you buy? Write that before you look at products.',
+        'What do you need, no matter which product you buy? Write that down before you look at products.',
       action: 'Add a need',
       goTo: 'needs',
     });
@@ -126,7 +126,7 @@ describe('R1 and R3: the status and the callout', () => {
 
   const NO_TEXT = 'Need 2 has no text. What do you need?';
   const proofOf = (name) =>
-    `${name} has a score on "Exports to Excel", and no proof. What did you see, and where?`;
+    `${name} has a score on "Exports to Excel", but no proof. What did you see, and where?`;
   test.each([
     ['AC-11', { need: '' }, 'Write every need', NO_TEXT, 'need'],
     ['AC-11', { need: '   ' }, 'Write every need', NO_TEXT, 'need'],
@@ -181,7 +181,7 @@ describe('R1 and R3: the status and the callout', () => {
       'AC-12',
       { product1: '', product2: ' ' },
       'Name the products',
-      'Which products do you compare? You need at least two. Doing nothing can be one of them.',
+      'Which products are you comparing? You need at least two. Doing nothing can be one of them.',
       'Go to product 1',
       'product1',
     ],
@@ -198,14 +198,14 @@ describe('R1 and R3: the status and the callout', () => {
       { order: '' },
       'Say when you decided',
       'Did you decide what matters before you scored anything, or after?',
-      'Go to "When did you decide what matters"',
+      'Go to "When you decided what matters"',
       'order',
     ],
     [
       'AC-14',
       { order: 'after', late: '  ' },
       'Look at what matters again',
-      'What matters was decided after some scores, so it may fit a favorite. Go through it again, or say why it is fine.',
+      "You decided what matters after some of the scoring, so the list may favor a product you already liked. Go through it again, then say why it's fine.",
       'Go to "Why that is fine"',
       'late',
     ],
@@ -243,7 +243,7 @@ describe('R1 and R3: the status and the callout', () => {
     expect(sheet.status(card)).toBe('Say what decides');
     expect(nextStep(card)).toEqual({
       message:
-        'Blue has 83 and Green has 83. That is too close to call on points. What decides?',
+        "Blue and Green both have 83. Points can't settle it. What decides?",
       action: 'Go to "What decides"',
       goTo: { part: 'tie' },
     });
@@ -261,8 +261,8 @@ describe('R1 and R3: the status and the callout', () => {
     ).toBe(
       'Green has 100 and Blue has 95. That is too close to call on points. What decides?',
     );
-    // With "A little" it is 57 at most, and 54 is 94.7.
-    expect(statusOf([...six, { ...all, weight: 'low' }])).toBe('Ready');
+    // Without that one it is 54 at most, and 51 is 94.4.
+    expect(statusOf(six)).toBe('Ready');
   });
 
   test('the first status that fits wins, wherever it is in the table', () => {

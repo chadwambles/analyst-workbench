@@ -176,7 +176,8 @@ const Row = memo(function Row({
 // exact: see GrowingField. wide: 'one' for a table with one column, 'less' for one with short columns and dropdowns,
 // true for one with more columns than most, or
 // 'more' for one with four or more of text beside its dropdowns. 'few' for one with
-// two columns or so.
+// two columns or so. 'pairs' for one with more columns than fit, where those below
+// are a dropdown of size 'longer' and its text, again and again: two pairs to a line.
 // full: why no more rows can be added, or nothing.
 // newId: a row just added, so a cell of it is ready to type in: the first one,
 // or the one for focusPart.
@@ -257,7 +258,7 @@ export default function ChecksTable({
     <div className={styles.checks}>
       {checks.length > 0 && (
         <div
-          className={styles.scroll}
+          className={`${styles.scroll} ${wide === 'pairs' ? styles.twoLinesAlways : ''}`}
           onFocus={showWholeCell}
           onPointerDown={() => {
             pressing.current = true;
@@ -267,7 +268,7 @@ export default function ChecksTable({
           onPointerLeave={release}
         >
           <table
-            className={`${styles.table} ${wide === true || wide === 'more' ? styles.wide : ''} ${wide === 'more' ? styles.wider : ''} ${wide === 'less' ? styles.snug : ''} ${wide === 'few' ? styles.few : ''} ${wide === 'one' ? styles.one : ''} ${hasBelow ? styles.twoLines : ''}`}
+            className={`${styles.table} ${wide === true || wide === 'more' ? styles.wide : ''} ${wide === 'more' ? styles.wider : ''} ${wide === 'pairs' ? styles.pairs : ''} ${wide === 'less' ? styles.snug : ''} ${wide === 'few' ? styles.few : ''} ${wide === 'one' ? styles.one : ''} ${hasBelow ? styles.twoLines : ''}`}
             role="table"
             aria-label={name}
             data-fields

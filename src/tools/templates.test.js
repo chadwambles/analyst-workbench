@@ -628,7 +628,7 @@ test.each([
       'scorecard',
       'product 1',
       'product 2',
-      'when did you decide what matters',
+      'when you decided what matters',
       'need',
       'how much it matters',
       'score 1',

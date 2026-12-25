@@ -26,10 +26,11 @@ export const shownProducts = (card) =>
     name: card[`product${number}`].trim() || `Product ${number}`,
   }));
 
-const fails = (need, { number }) =>
-  need.weight === 'must' && Number(need[`score${number}`]) < 2;
+const mustHaves = ({ needs }) =>
+  needs.filter(({ weight }) => weight === 'must');
 
-// Compares without rounding: two totals are points out of the same most.
+// { rows, ranked, isClose, hasMusts, leftOut }, or null while there is nothing to
+// compare. Each row: { number, name, total, failed, isOpen, place }.
 export function resultOf(card) {
   const products = productsOf(card);
   const counting = card.needs.filter(
@@ -42,19 +43,22 @@ export function resultOf(card) {
     (sum, { weight }) => sum + COUNTS[weight] * BEST,
     0,
   );
+  const musts = mustHaves(card);
   const all = products.map((product) => {
+    const scoreOf = (need) => need[`score${product.number}`];
     const points = counting.reduce(
-      (sum, need) =>
-        sum + COUNTS[need.weight] * Number(need[`score${product.number}`]),
+      (sum, need) => sum + COUNTS[need.weight] * Number(scoreOf(need)),
       0,
     );
     return {
       ...product,
       points,
       total: Math.round((points * 100) / most),
-      failed: counting
-        .filter((need) => fails(need, product))
+      // Also when another product has no score there yet.
+      failed: musts
+        .filter((need) => ['0', '1'].includes(scoreOf(need)))
         .map(({ need }) => need.trim() || 'a need without text'),
+      isOpen: musts.some((need) => scoreOf(need) === ''),
     };
   });
   const ranked = all
@@ -68,29 +72,35 @@ export function resultOf(card) {
   return {
     rows: [...ranked, ...all.filter(({ failed }) => failed.length > 0)],
     ranked,
-    isClose:
-      second !== undefined &&
-      (first.points - second.points) * 100 <= CLOSE * most,
-    hasMusts: counting.some(({ weight }) => weight === 'must'),
+    // By the totals as they show, so that the page never disagrees with itself.
+    isClose: second !== undefined && first.total - second.total <= CLOSE,
+    hasMusts: musts.length > 0,
     leftOut: card.needs.length - counting.length,
   };
 }
+
+export const tieLine = (first, second) =>
+  first.total === second.total
+    ? `${first.name} and ${second.name} both have ${first.total}. Points can't settle it.`
+    : `${first.name} has ${first.total} and ${second.name} has ${second.total}. That is too close to call on points.`;
 
 // The line that says who comes first.
 export function verdictOf({ ranked, isClose }) {
   const [first, second] = ranked;
   if (!first)
-    return 'No product has every must-have. Look at more products, or ask if each must-have really is one.';
-  if (!second) return `Only ${first.name} has every must-have.`;
-  const apart = first.total - second.total;
-  if (!isClose)
-    return `${first.name} comes first, ${apart} ahead of ${second.name}.`;
-  return `${first.name} and ${second.name} ${apart === 0 ? 'have the same total' : `are ${apart} apart`}. That is too close to call on points.`;
+    return 'No product has every must-have. Look at more products, or ask whether every must-have really is one.';
+  if (!second)
+    return first.isOpen
+      ? `Only ${first.name} hasn't missed a must-have so far.`
+      : `Only ${first.name} has every must-have.`;
+  return isClose
+    ? tieLine(first, second)
+    : `${first.name} comes first, ${first.total - second.total} ahead of ${second.name}.`;
 }
 
 export function leftOutLine({ leftOut }) {
   if (leftOut === 0) return '';
   return leftOut === 1
-    ? "1 need doesn't count yet, because something is missing."
-    : `${leftOut} needs don't count yet, because something is missing.`;
+    ? "1 need doesn't count yet. Say how much it matters, and score every product on it."
+    : `${leftOut} needs don't count yet. Say how much each one matters, and score every product on it.`;
 }

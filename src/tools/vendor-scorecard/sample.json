@@ -31,7 +31,7 @@
           "score1": "3",
           "proof1": "Got one on my phone",
           "score2": "1",
-          "proof2": "Only sends email",
+          "proof2": "Texts an hour before, not the day before",
           "score3": "",
           "proof3": "",
           "score4": "",
@@ -95,7 +95,7 @@
           "need": "Costs less than $300 each",
           "weight": "medium",
           "score1": "1",
-          "proof1": "Price list, $420",
+          "proof1": "$420 each, $295 if we buy 50",
           "score2": "2",
           "proof2": "Price list, $290",
           "score3": "3",
@@ -225,7 +225,7 @@
         },
         {
           "id": "sample-5-2",
-          "need": "Has a meal without nuts",
+          "need": "Has a nut-free meal",
           "weight": "must",
           "score1": "2",
           "proof1": "On the menu",
@@ -332,7 +332,7 @@
       "needs": [
         {
           "id": "sample-8-1",
-          "need": "Sends a call on to a cell phone",
+          "need": "Forwards calls to a cell phone",
           "weight": "must",
           "score1": "3",
           "proof1": "Called it from home",

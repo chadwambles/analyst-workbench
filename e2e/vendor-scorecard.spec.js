@@ -10,12 +10,12 @@ const GOOD = `## Booking software for the clinic
 
 - **Product 1:** Blue
 - **Product 2:** Green
-- **When did you decide what matters:** Before any score
+- **When you decided what matters:** Before any score
 
 | Need | How much it matters | Score 1 | Proof 1 | Score 2 | Proof 2 | Score 3 | Proof 3 | Score 4 | Proof 4 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Works without internet for a day | Must have | 3, does it well | Unplugged it on June 3 | 2, does it | Unplugged it on June 4 |  |  |  |  |
-| Sends a text the day before | A lot | 3, does it well | Got one on my phone | 1, does part of it | Only sends email |  |  |  |  |
+| Sends a text the day before | A lot | 3, does it well | Got one on my phone | 1, does part of it | Texts an hour before, not the day before |  |  |  |  |
 | Shows two weeks on one screen | A little | 1, does part of it | One week at a time | 3, does it well | Seen in the demo |  |  |  |  |
 `;
 
@@ -43,7 +43,7 @@ const tool = toolFor(sheet, {
   csv: {
     name: 'scorecards.csv',
     header:
-      'scorecard,product 1,product 2,product 3,product 4,when did you decide what matters,why that is fine,what decides,row,need,how much it matters,score 1,proof 1,score 2,proof 2,score 3,proof 3,score 4,proof 4,missing,scorecard number',
+      'scorecard,product 1,product 2,product 3,product 4,when you decided what matters,why that is fine,what decides,row,need,how much it matters,score 1,proof 1,score 2,proof 2,score 3,proof 3,score 4,proof 4,missing,scorecard number',
     items: [
       {
         title: 'Shop',
@@ -84,7 +84,7 @@ const tool = toolFor(sheet, {
     'Product 1',
     'Product 2',
     'Product 3',
-    'When did you decide what matters',
+    'When you decided what matters',
     'Why that is fine',
     'What decides',
     ...[1, 2, 3].flatMap((number) => [
@@ -152,7 +152,7 @@ const OFFLINE = {
 const EXCEL = { ...OFFLINE, need: 'Exports to Excel', weight: 'high' };
 const NAMED = { product1: 'Blue', product2: 'Green', order: 'before' };
 const RULE =
-  'Totals 5 or less apart are a tie. That is a rule of thumb. If you can live without a must-have, choose "A lot" instead.';
+  'A total is a percentage of the most a product can get. "Must have" and "A lot" count three times, "Some" twice and "A little" once. Totals that are 5 or less apart count as a tie, which is a rule of thumb. If you can live without a must-have, choose "A lot" instead.';
 
 // A scorecard that is complete apart from what is given.
 const startNeeds = (page, rows, fields = {}) =>
@@ -233,7 +233,7 @@ test('AC-12: it needs two products, with names that differ', async ({
   await startNeeds(page, [OFFLINE], { product1: '', product2: '' });
   await expectCallout(
     page,
-    'Which products do you compare? You need at least two. Doing nothing can be one of them.',
+    'Which products are you comparing? You need at least two. Doing nothing can be one of them.',
   );
   await pressCallout(page, 'Go to product 1');
   await expect(field(page, 'Product 1')).toBeFocused();
@@ -301,14 +301,14 @@ test('AC-14: deciding after some scores needs a reason', async ({ page }) => {
     'Did you decide what matters before you scored anything, or after?',
   );
   await expectStatus(page, 'Say when you decided');
-  await pressCallout(page, 'Go to "When did you decide what matters"');
-  const order = choice(page, 'When did you decide what matters');
+  await pressCallout(page, 'Go to "When you decided what matters"');
+  const order = choice(page, 'When you decided what matters');
   await expect(order).toBeFocused();
   await order.selectOption({ label: 'After some scores' });
 
   await expectCallout(
     page,
-    'What matters was decided after some scores, so it may fit a favorite. Go through it again, or say why it is fine.',
+    "You decided what matters after some of the scoring, so the list may favor a product you already liked. Go through it again, then say why it's fine.",
   );
   await expectStatus(page, 'Look at what matters again');
   await pressCallout(page, 'Go to "Why that is fine"');
@@ -335,7 +335,7 @@ test('AC-16: a score without proof is gone to', async ({ page }) => {
   await startNeeds(page, [OFFLINE, { ...EXCEL, proof2: '  ' }]);
   await expectCallout(
     page,
-    'Green has a score on "Exports to Excel", and no proof. What did you see, and where?',
+    'Green has a score on "Exports to Excel", but no proof. What did you see, and where?',
   );
   await expectStatus(page, 'Show the proof');
   await pressCallout(page, 'Go to need 2');
@@ -374,7 +374,7 @@ test('AC-18: a product without a must-have is not in the ranking', async ({
   await expectTotals(page, [
     ['1', 'Red', '75', 'Has them all'],
     ['2', 'Green', '42', 'Has them all'],
-    ['Not in the ranking', 'Blue', '83', 'Fails 1: Works offline'],
+    ['Not in the ranking', 'Blue', '83', 'Misses 1: Works offline'],
   ]);
   await expect(theResult(page)).toContainText(
     'Red comes first, 33 ahead of Green.',
@@ -395,16 +395,16 @@ test('AC-19: it says so when no product has every must-have', async ({
       'Not in the ranking',
       'Blue',
       '17',
-      'Fails 2: Works offline, Exports to Excel',
+      'Misses 2: Works offline, Exports to Excel',
     ],
-    ['Not in the ranking', 'Green', '50', 'Fails 1: Works offline'],
+    ['Not in the ranking', 'Green', '50', 'Misses 1: Works offline'],
   ]);
   await expect(theResult(page)).toContainText(
-    'No product has every must-have. Look at more products, or ask if each must-have really is one.',
+    'No product has every must-have. Look at more products, or ask whether every must-have really is one.',
   );
 });
 
-test('AC-20: exactly 5 apart is too close, and a little more is not', async ({
+test('AC-20: totals that show as 5 apart are too close, and 6 are not', async ({
   page,
 }) => {
   const all = { ...EXCEL, score2: '3' };
@@ -412,16 +412,16 @@ test('AC-20: exactly 5 apart is too close, and a little more is not', async ({
   // The most is 6 x 9 + 1 x 6 = 60. Green has 57, which is 95.
   await startNeeds(page, [...six, { ...all, weight: 'medium' }]);
   await expect(theResult(page)).toContainText(
-    'Blue and Green are 5 apart. That is too close to call on points.',
+    'Blue has 100 and Green has 95. That is too close to call on points.',
   );
   await expectCallout(
     page,
     'Blue has 100 and Green has 95. That is too close to call on points. What decides?',
   );
-  // Now the most is 6 x 9 + 1 x 3 = 57. Green has 54, which is 94.7.
-  await choose(page, 'How much it matters, need 7', 'A little');
+  // Now the most is 6 x 9 = 54. Green has 51, which is 94.4.
+  await press(page, 'Delete need 7');
   await expect(theResult(page)).toContainText(
-    'Blue comes first, 5 ahead of Green.',
+    'Blue comes first, 6 ahead of Green.',
   );
   await expectReady(page);
 });
@@ -429,8 +429,7 @@ test('AC-20: exactly 5 apart is too close, and a little more is not', async ({
 test('AC-21: a tie needs something that decides, and stays a tie', async ({
   page,
 }) => {
-  const TIE =
-    'Blue and Green have the same total. That is too close to call on points.';
+  const TIE = "Blue and Green both have 100. Points can't settle it.";
   await startNeeds(page, [{ ...OFFLINE, score2: '3' }]);
   await expectTotals(page, [
     ['1', 'Blue', '100', 'Has them all'],
@@ -461,11 +460,11 @@ test('AC-22: a need without every score counts for no product', async ({
   ];
   await expectTotals(page, totals);
   await expect(theResult(page)).toContainText(
-    "2 needs don't count yet, because something is missing.",
+    "2 needs don't count yet. Say how much each one matters, and score every product on it.",
   );
   await press(page, 'Delete need 3');
   await expect(theResult(page)).toContainText(
-    "1 need doesn't count yet, because something is missing.",
+    "1 need doesn't count yet. Say how much it matters, and score every product on it.",
   );
   await expectTotals(page, totals);
 });
@@ -492,7 +491,7 @@ test('AC-24: the only one left in the ranking is named', async ({ page }) => {
   await startNeeds(page, [{ ...OFFLINE, score2: '1' }]);
   await expectTotals(page, [
     ['1', 'Blue', '100', 'Has them all'],
-    ['Not in the ranking', 'Green', '33', 'Fails 1: Works offline'],
+    ['Not in the ranking', 'Green', '33', 'Misses 1: Works offline'],
   ]);
   await expect(theResult(page)).toContainText('Only Blue has every must-have.');
   await expectReady(page);
@@ -510,7 +509,7 @@ test('AC-25: the summary has the lines, the totals and the weak points', async (
   for (const words of [
     'Mine',
     'Only Blue has every must-have.',
-    "1 need doesn't count yet, because something is missing.",
+    "1 need doesn't count yet. Say how much it matters, and score every product on it.",
   ]) {
     await expect(summary).toContainText(words);
   }
@@ -523,7 +522,7 @@ test('AC-25: the summary has the lines, the totals and the weak points', async (
   // Of 18 at most, Blue has 9, and Green 3 + 9 = 12.
   await expect(summary.getByRole('listitem')).toHaveText([
     'Blue: 50 of 100. Has every must-have.',
-    'Green: 67 of 100. Not in the ranking. Fails: Works offline.',
+    'Green: 67 of 100. Not in the ranking. Misses: Works offline.',
     "Exports to Excel: 0, doesn't do it. No button.",
     'Works offline: 1, does part of it. Stops after an hour.',
   ]);
@@ -558,7 +557,7 @@ Blue comes first, 33 ahead of Green.
 
 ## Green: weak points
 
-- Sends a text the day before: 1, does part of it. Only sends email.
+- Sends a text the day before: 1, does part of it. Texts an hour before, not the day before.
 `);
   // "Copied." can still be there from the first, so this waits for the text.
   await press(page, 'Copy as plain text');
@@ -577,7 +576,7 @@ Blue: weak points
 - Shows two weeks on one screen: 1, does part of it. One week at a time.
 
 Green: weak points
-- Sends a text the day before: 1, does part of it. Only sends email.`);
+- Sends a text the day before: 1, does part of it. Texts an hour before, not the day before.`);
 });
 
 test('AC-28: a complete scorecard is ready, with nothing to change', async ({

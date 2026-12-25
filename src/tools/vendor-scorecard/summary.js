@@ -7,11 +7,14 @@ import { leftOutLine, resultOf, verdictOf } from './points.js';
 
 const SCORES = sheet.tables.needs.parts.score1.choices;
 
-function totalLine({ name, total, failed }, hasMusts) {
+function totalLine({ name, total, failed, isOpen }, hasMusts) {
   const words = `${name}: ${total} of 100.`;
   if (failed.length > 0)
-    return `${words} Not in the ranking. Fails: ${withEnd(failed.join(', '), '.')}`;
-  return hasMusts ? `${words} Has every must-have.` : words;
+    return `${words} Not in the ranking. Misses: ${withEnd(failed.join(', '), '.')}`;
+  if (!hasMusts) return words;
+  return isOpen
+    ? `${words} Not every must-have is scored yet.`
+    : `${words} Has every must-have.`;
 }
 
 const weakPoints = (needs, { number }) =>
@@ -33,7 +36,7 @@ export function summaryOf(card) {
     parts: [
       { text: verdictOf(result) },
       { text: leftOutLine(result) },
-      { heading: 'What decides', text: card.tie },
+      { heading: 'What decides', text: result.isClose ? card.tie : '' },
       {
         heading: 'Totals',
         items: result.rows.map((row) => totalLine(row, result.hasMusts)),

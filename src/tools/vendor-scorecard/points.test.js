@@ -34,7 +34,7 @@ const highs = (blue, green) =>
 const same = (number, score) => Array(number).fill(score);
 
 const NOBODY =
-  'No product has every must-have. Look at more products, or ask if each must-have really is one.';
+  'No product has every must-have. Look at more products, or ask whether every must-have really is one.';
 
 describe('R8: the points', () => {
   test('AC-17: the example of the spec', () => {
@@ -163,14 +163,14 @@ describe('R8: the points', () => {
       ['', 0, 3],
       ['low', '', ''],
     ]);
-    expect(result).toMatchObject({ hasMusts: false, leftOut: 3 });
+    expect(result).toMatchObject({ leftOut: 3 });
     expect(totalsOf(result)).toEqual([
-      ['Blue', 100],
       ['Green', 0],
+      ['Blue', 100],
     ]);
-    expect(result.rows.map(({ failed }) => failed)).toEqual([[], []]);
+    expect(result.rows.map(({ failed }) => failed)).toEqual([[], ['Need 2']]);
     expect(leftOutLine(result)).toBe(
-      "3 needs don't count yet, because something is missing.",
+      "3 needs don't count yet. Say how much each one matters, and score every product on it.",
     );
   });
 
@@ -180,7 +180,7 @@ describe('R8: the points', () => {
       ['high', 3, ''],
     ]);
     expect(leftOutLine(result)).toBe(
-      "1 need doesn't count yet, because something is missing.",
+      "1 need doesn't count yet. Say how much it matters, and score every product on it.",
     );
   });
 
@@ -220,7 +220,7 @@ describe('R9: too close to call', () => {
     // 13.33 and 8.33
     ['8 and 5', highs([2, 0, 0, 0, 0, 0], [1, 0, 0, 0, 0, 0]), [1, 1], 13, 8],
   ])(
-    'AC-20: %s of 60 are exactly 5 apart, and that is close',
+    'AC-20: %s of 60 show as 5 apart, and that is close',
     (_, lines, last, blue, green) => {
       const result = resultFor([...lines, ['medium', ...last]]);
       expect(totalsOf(result)).toEqual([
@@ -229,12 +229,12 @@ describe('R9: too close to call', () => {
       ]);
       expect(result.isClose).toBe(true);
       expect(verdictOf(result)).toBe(
-        'Blue and Green are 5 apart. That is too close to call on points.',
+        `Blue has ${blue} and Green has ${green}. That is too close to call on points.`,
       );
     },
   );
 
-  test('AC-20: a little more than 5 is not close, also when it shows as 5', () => {
+  test('AC-20: what counts is how far apart the totals show', () => {
     // The most is 6 x 9 + 1 x 3 = 57. 57 is 100 and 54 is 94.7.
     const result = resultFor([
       ...highs(same(6, 3), [3, 3, 3, 3, 3, 2]),
@@ -244,8 +244,15 @@ describe('R9: too close to call', () => {
       ['Blue', 100],
       ['Green', 95],
     ]);
-    expect(result.isClose).toBe(false);
-    expect(verdictOf(result)).toBe('Blue comes first, 5 ahead of Green.');
+    expect(result.isClose).toBe(true);
+    // 42 of 45 is 93.3, and 39 of 45 is 86.7: 93 and 87.
+    const six = resultFor([
+      ...highs(same(4, 3), [3, 3, 3, 2]),
+      ['low', 2, 2],
+      ['medium', 2, 2],
+    ]);
+    expect(six.isClose).toBe(false);
+    expect(verdictOf(six)).toBe('Blue comes first, 6 ahead of Green.');
   });
 
   test('exactly the same total is the same place, in the order they were named', () => {
@@ -259,7 +266,7 @@ describe('R9: too close to call', () => {
     ]);
     expect(result.isClose).toBe(true);
     expect(verdictOf(result)).toBe(
-      'Green and Red have the same total. That is too close to call on points.',
+      "Green and Red both have 100. Points can't settle it.",
     );
   });
 
@@ -274,7 +281,7 @@ describe('R9: too close to call', () => {
       { name: 'Blue', total: 100, place: 2 },
     ]);
     expect(verdictOf(result)).toBe(
-      'Green and Blue have the same total. That is too close to call on points.',
+      "Green and Blue both have 100. Points can't settle it.",
     );
   });
 
@@ -386,5 +393,30 @@ describe('R7: the products with columns', () => {
     ],
   ])('%s', (_, parts, fields, products) => {
     expect(shownProducts(cardWith(parts, fields))).toEqual(products);
+  });
+});
+
+describe('a must-have that is not scored for every product', () => {
+  const lines = [['high', 3, 2]];
+  const open = (blue, green) => {
+    const result = resultFor([...lines, ['must', blue, green]]);
+    return result.rows.map(({ name, failed, isOpen }) => [
+      name,
+      failed.length,
+      isOpen,
+    ]);
+  };
+
+  test('is missed by who scores low, and open for who has no score', () => {
+    expect(open(0, '')).toEqual([
+      ['Green', 0, true],
+      ['Blue', 1, false],
+    ]);
+  });
+
+  test('is not said to be there', () => {
+    expect(verdictOf(resultFor([...lines, ['must', 0, '']]))).toBe(
+      "Only Green hasn't missed a must-have so far.",
+    );
   });
 });
