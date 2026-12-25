@@ -4,7 +4,8 @@ import { allSql, queriesOf } from './sql.js';
 import { joinOf, LINK } from './testJoin.js';
 
 // The queries run on a real PostgreSQL, inside this test. The numbers are counted
-// by hand from these tables. SQL Server and MySQL can't run here.
+// by hand from these tables. SQL Server and MySQL can't run here. The product owner
+// ran those for MySQL by hand, on MySQL 8.0.
 
 const SECOND = 'Can two rows have the same link in the second table?';
 const FIRST = 'Can two rows have the same link in the first table?';

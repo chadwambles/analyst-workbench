@@ -162,7 +162,7 @@ const NOTHING =
   'No problems found. Run the SQL below to check that your answers are right.';
 const SAME = 'Rows of orders stay the same: each one appears once.';
 const RUN_THEM =
-  'Run these in your own database. The site never sees your data. The SQL for SQL Server and MySQL has not been tested on a real database.';
+  'Run these in your own database. The site never sees your data. The SQL for SQL Server has not been tested on a real database.';
 
 // The join called "Mine", which is Ready but for these parts.
 const startJoin = (page, parts = {}, links = [LINK]) =>

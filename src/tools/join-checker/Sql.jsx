@@ -17,7 +17,7 @@ export default function Sql({ item, copy }) {
         </Button>
       }
       note={
-        'Run these in your own database. The site never sees your data. The SQL for SQL Server and MySQL has not been tested on a real database.'
+        'Run these in your own database. The site never sees your data. The SQL for SQL Server has not been tested on a real database.'
       }
     >
       {queries.map(({ name, gives, sql }) => (

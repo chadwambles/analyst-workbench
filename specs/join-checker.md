@@ -236,7 +236,7 @@ When the names of both tables and of all links can be read, "SQL to prove it" sh
 - A filter that is only about the first table, and drops rows, is also in the number of rows and the sum before the join, when those are of the first table. So both numbers are about the same rows.
 - When rows can both repeat and disappear, equal numbers prove nothing. Then the line also says "Rows that repeat and rows that disappear can cancel each other out."
 - The filter is in the last two queries and in the number of rows after the join.
-- Under it, always: "Run these in your own database. The site never sees your data. The SQL for SQL Server and MySQL has not been tested on a real database."
+- Under it, always: "Run these in your own database. The site never sees your data. The SQL for SQL Server has not been tested on a real database."
 
 ### R16. Adding several at once
 
@@ -372,7 +372,7 @@ Three columns as in `DESIGN.md`: tool list, "Your joins" with a New join button,
 - **AC-24 (allows)** Given a ready join, when I choose "Copy" on a query, then the clipboard holds that query. "Copy all SQL" copies all of them.
 - **AC-25 (allows)** Given small tables in a real PostgreSQL that repeat, lose and keep rows, when the queries run on them, then each gives the numbers counted by hand.
 - **AC-26 (edge)** Given a table called "order" and a column with a space, then the queries still run in PostgreSQL.
-- **AC-27 (allows)** Given SQL Server or MySQL, then names have that database's quotes, and a line says that this SQL has not been tried on a real database.
+- **AC-27 (allows)** Given SQL Server or MySQL, then names have that database's quotes, and a line says that the SQL for SQL Server has not been tested on a real database. The product owner ran the queries for MySQL by hand on MySQL 8.0, and they gave the right results.
 - **AC-28 (refuses)** Given a table or a link has no name, then no SQL shows. Given only an answer is missing, then the queries that find it show, and the join itself doesn't.
 
 ### Saving
@@ -444,5 +444,5 @@ Chosen without the product owner, as the simplest option that fits `PRODUCT.md`.
 | Is an empty link in a left join a finding? | Yes, when it is in the first table. The rows stay, but look as if they had no match |
 | One reason for each finding, or one for the join? | One for the join |
 | Does the tool offer a corrected query? | It says in words what to do, such as adding up first. A rewritten query would need more questions |
-| Which databases? | The same three as the data profile queries. Only PostgreSQL is tested |
+| Which databases? | The same three as the data profile queries. A test runs the SQL for PostgreSQL. The product owner ran the SQL for MySQL by hand on MySQL 8.0. The SQL for SQL Server never ran |
 | Is there a safe way to compare text of two kinds? | Not here. When the two columns have different types, the database says so |
