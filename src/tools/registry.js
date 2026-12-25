@@ -183,6 +183,13 @@ export const tools = [
       'Turn a list of changes into notes people understand, with anything they must do at the top',
     available: true,
   },
+  {
+    id: 'survey-checker',
+    name: 'Survey checker',
+    description:
+      "Write survey questions that get honest answers, and catch the ones that don't",
+    available: true,
+  },
 ];
 
 export function toolPath(tool) {

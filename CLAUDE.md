@@ -44,6 +44,7 @@ src/
     export.js, import.js, zip.js                  Files and text, in and out
     guide.js, skill.js, ids.js                    Reading guides and skills, making ids
     drawing.js, picture.js                        Diagrams, and saving one as a picture
+    questionWords.js                              Leading words, for the interview planner and the survey checker
     useEditorScreen.js, useRowPlaces.js, useAfterPress.js, useWholeFocus.js   How the screens behave
     findTools.js, cutText.js                      Finding a tool by its words, and cutting text to its limit
     sheet/                                        The engine of the tools from the tenth on: saving, import, exports, undo and limits

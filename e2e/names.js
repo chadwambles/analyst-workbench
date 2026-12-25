@@ -164,6 +164,12 @@ const ALL = [
     'release notes template',
     'release-notes-template.xlsx',
   ],
+  [
+    'Survey checker',
+    '94 percent said the visit was great. We had asked "How great was your visit?"',
+    'survey template',
+    'survey-template.xlsx',
+  ],
 ];
 
 export const NAMES = ALL.map(([name]) => name);

@@ -246,3 +246,11 @@ Below is what no test notices, by tool, and why that is right. It names function
 
 - findings.js, two findings that start at the same letter: they are marked once either way.
 - logic.js, the names of the counts: only React uses them.
+
+## Survey checker
+
+- ranges.js, a last range such as "10 or more thousand", and spaces: rare, and read the same way in the tests.
+- findings.js, long questions in the callout: they are cut either way.
+- logic.js, the names of the counts: only React uses them.
+
+The word lists moved to src/lib/questionWords.js. src/tools/question-words.test.js checks them in both tools.

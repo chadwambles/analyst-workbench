@@ -1,0 +1,305 @@
+{
+  "surveys": [
+    {
+      "id": "sample-1",
+      "title": "After a visit to the museum",
+      "questions": [
+        {
+          "id": "sample-1-1",
+          "text": "How did you get here?",
+          "kind": "one",
+          "answers": "On foot, Bike, Car, Bus or train, Other",
+          "keep": ""
+        },
+        {
+          "id": "sample-1-2",
+          "text": "How old are you?",
+          "kind": "one",
+          "answers": "Under 18, 18-34, 35-64, 65 or older",
+          "keep": ""
+        },
+        {
+          "id": "sample-1-3",
+          "text": "How was the wait at the door?",
+          "kind": "scale",
+          "answers": "Very good, Good, Okay, Bad, Very bad",
+          "keep": ""
+        },
+        {
+          "id": "sample-1-4",
+          "text": "Which day did you come?",
+          "kind": "one",
+          "answers": "Saturday, Sunday",
+          "keep": "We are only open on those two days"
+        },
+        {
+          "id": "sample-1-5",
+          "text": "What would have made it better?",
+          "kind": "words",
+          "answers": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-2",
+      "title": "New coffee menu",
+      "questions": [
+        {
+          "id": "sample-2-1",
+          "text": "How great is the new menu?",
+          "kind": "scale",
+          "answers": "Very good, Good, Okay, Bad, Very bad",
+          "keep": ""
+        },
+        {
+          "id": "sample-2-2",
+          "text": "What did you order?",
+          "kind": "several",
+          "answers": "Coffee, Tea, Food, Something else",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-27T09:00:00.000Z"
+    },
+    {
+      "id": "sample-3",
+      "title": "Grocery delivery",
+      "questions": [
+        {
+          "id": "sample-3-1",
+          "text": "How do you rate the price and quality?",
+          "kind": "scale",
+          "answers": "Very good, Good, Fair, Poor, Very poor",
+          "keep": ""
+        },
+        {
+          "id": "sample-3-2",
+          "text": "What did you order?",
+          "kind": "several",
+          "answers": "Fruit, Bread, Milk, Other",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-26T09:00:00.000Z"
+    },
+    {
+      "id": "sample-4",
+      "title": "Gym members",
+      "questions": [
+        {
+          "id": "sample-4-1",
+          "text": "How old are you?",
+          "kind": "one",
+          "answers": "Under 18, 18-25, 25-34, 35 or older",
+          "keep": ""
+        },
+        {
+          "id": "sample-4-2",
+          "text": "How often do you come?",
+          "kind": "one",
+          "answers": "Every day, Once a week, Once a month, Never",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-25T09:00:00.000Z"
+    },
+    {
+      "id": "sample-5",
+      "title": "Moving to a new office",
+      "questions": [
+        {
+          "id": "sample-5-1",
+          "text": "How many days a week do you come in?",
+          "kind": "one",
+          "answers": "0, 1, 2, 4 or more",
+          "keep": ""
+        },
+        {
+          "id": "sample-5-2",
+          "text": "How do you get to work?",
+          "kind": "one",
+          "answers": "On foot, Bike, Car, Bus or train, Other",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-24T09:00:00.000Z"
+    },
+    {
+      "id": "sample-6",
+      "title": "Hotel stay",
+      "questions": [
+        {
+          "id": "sample-6-1",
+          "text": "How was your room?",
+          "kind": "scale",
+          "answers": "Excellent, Very good, Good, Poor",
+          "keep": ""
+        },
+        {
+          "id": "sample-6-2",
+          "text": "What should we fix first?",
+          "kind": "words",
+          "answers": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-23T09:00:00.000Z"
+    },
+    {
+      "id": "sample-7",
+      "title": "Library hours",
+      "questions": [
+        {
+          "id": "sample-7-1",
+          "text": "When do you want to come in?",
+          "kind": "several",
+          "answers": "Early morning, Afternoon, Evening",
+          "keep": ""
+        },
+        {
+          "id": "sample-7-2",
+          "text": "How easy was it to find a book?",
+          "kind": "scale",
+          "answers": "Very easy, Easy, Neither easy nor hard, Hard, Very hard",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-22T09:00:00.000Z"
+    },
+    {
+      "id": "sample-8",
+      "title": "Bus riders",
+      "questions": [
+        {
+          "id": "sample-8-1",
+          "text": "How often do you ride?",
+          "kind": "one",
+          "answers": "Every day, Every week, Often, Less often, Often",
+          "keep": ""
+        },
+        {
+          "id": "sample-8-2",
+          "text": "Where do you get on?",
+          "kind": "words",
+          "answers": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-21T09:00:00.000Z"
+    },
+    {
+      "id": "sample-9",
+      "title": "Dentist visits",
+      "questions": [
+        {
+          "id": "sample-9-1",
+          "text": "How long did you wait?",
+          "kind": "one",
+          "answers": "Up to 10 minutes, 11 to 30 minutes, More than 30 minutes",
+          "keep": ""
+        },
+        {
+          "id": "sample-9-2",
+          "text": "Were you in pain?",
+          "kind": "one",
+          "answers": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-20T09:00:00.000Z"
+    },
+    {
+      "id": "sample-10",
+      "title": "School lunches",
+      "questions": [
+        {
+          "id": "sample-10-1",
+          "text": "What does your child eat at lunch?",
+          "kind": "several",
+          "answers": "Sandwich, Hot meal, Fruit, Nothing",
+          "keep": ""
+        },
+        {
+          "id": "sample-10-2",
+          "text": "",
+          "kind": "one",
+          "answers": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-19T09:00:00.000Z"
+    },
+    {
+      "id": "sample-11",
+      "title": "Tax help online",
+      "questions": [
+        {
+          "id": "sample-11-1",
+          "text": "Did you finish the form?",
+          "kind": "one",
+          "answers": "Yes, No",
+          "keep": ""
+        },
+        {
+          "id": "sample-11-2",
+          "text": "How likely are you to use it again?",
+          "kind": "scale",
+          "answers": "Very likely, Likely, Unlikely, Very unlikely",
+          "keep": ""
+        },
+        {
+          "id": "sample-11-3",
+          "text": "Do you agree that the form was clear?",
+          "kind": "scale",
+          "answers": "Strongly agree, Agree, Neutral, Disagree, Strongly disagree",
+          "keep": ""
+        },
+        {
+          "id": "sample-11-4",
+          "text": "What did you spend on tax help last year?",
+          "kind": "one",
+          "answers": "Less than $100; $100 to $499; $500 to $1,000; More than $1,000",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-18T09:00:00.000Z"
+    },
+    {
+      "id": "sample-12",
+      "title": "Neighborhood park",
+      "questions": [
+        {
+          "id": "sample-12-1",
+          "text": "What do you do in the park?",
+          "kind": "several",
+          "answers": "Walk the dog, Play, Sit and read, Meet friends, Something else",
+          "keep": ""
+        },
+        {
+          "id": "sample-12-2",
+          "text": "What is missing?",
+          "kind": "words",
+          "answers": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-12-3",
+          "text": "How safe do you feel after dark?",
+          "kind": "scale",
+          "answers": "Very safe, Safe, Unsafe, Very unsafe, Never there after dark",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-17T09:00:00.000Z"
+    },
+    {
+      "id": "sample-13",
+      "title": "Book club",
+      "questions": [],
+      "updatedAt": "2027-03-16T09:00:00.000Z"
+    }
+  ],
+  "selectedId": null
+}

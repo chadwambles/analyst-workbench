@@ -1,7 +1,7 @@
 // The rules from specs/interview-planner.md. ask.js looks at the questions.
 // src/lib/sheet/ holds, saves, exports and imports the interviews.
 import { isFilled, isSameText } from '../../lib/sheet/work.js';
-import { leadingWords, wouldWords, problemOf } from './ask.js';
+import { leadingWords, problemOf, wouldWords } from './ask.js';
 
 export const STATUS = {
   noWho: 'Say who you will talk to',

@@ -1,0 +1,16 @@
+.questions {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding-left: var(--space-5);
+}
+
+.hint {
+  color: var(--ink-3);
+  font-size: 13px;
+}
+
+.answers {
+  margin: var(--space-1) 0 0;
+  padding-left: var(--space-5);
+}

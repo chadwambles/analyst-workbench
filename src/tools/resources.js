@@ -25,6 +25,7 @@ import raciChecker from './raci-checker/resources.js';
 import storyMap from './story-map/resources.js';
 import outcomeRoadmap from './outcome-roadmap/resources.js';
 import releaseNotes from './release-notes/resources.js';
+import surveyChecker from './survey-checker/resources.js';
 
 // The guide and template of every available tool, in the order of the
 // registry. The Guides and Templates pages list what is here.
@@ -56,4 +57,5 @@ export const resources = [
   storyMap,
   outcomeRoadmap,
   releaseNotes,
+  surveyChecker,
 ];

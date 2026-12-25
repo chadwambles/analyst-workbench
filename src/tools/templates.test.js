@@ -452,6 +452,11 @@ test.each([
     ],
     'New,Better,Fixed,Not in the notes',
   ],
+  [
+    'survey-checker',
+    ['survey', 'question', 'kind', 'answers', 'keep it because'],
+    'Choose one,Choose all that apply,Scale,In their own words',
+  ],
 ])('%s has a template import can read', (tool, columns, kinds) => {
   const files = readTemplate(tool);
   const words = [

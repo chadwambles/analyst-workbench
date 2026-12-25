@@ -504,6 +504,26 @@ export const pageMeta = [
       'Try the release notes tool with 13 sample releases already in it. Change anything you like. Nothing is uploaded.',
   },
   {
+    path: '/tools/survey-checker',
+    title: titled('Survey checker'),
+    description:
+      'Check survey questions before you send them. Finds questions that give the answer away, uneven scales, and ranges that overlap. Free, no account.',
+  },
+  {
+    path: '/tools/survey-checker/guide',
+    title: titled(
+      '94 percent said the visit was great. We had asked "How great was your visit?"',
+    ),
+    description:
+      'A four-minute read on survey questions: five things that go wrong, and how to fix each one before you send it.',
+  },
+  {
+    path: '/tools/survey-checker/sample',
+    title: titled('Survey checker with sample surveys'),
+    description:
+      'Try the survey checker with 13 sample surveys already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
     path: '/guides',
     title: titled('Guides'),
     description:
