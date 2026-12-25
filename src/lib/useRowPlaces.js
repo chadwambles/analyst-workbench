@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { showWhole } from './useWholeFocus.js';
 
 // The part of a row that holds its number in the list, for ChecksTable.
 export const PLACE = 'place';
@@ -26,10 +27,14 @@ export function useRowPlaces(rows, listRef, onMove) {
       });
     }
     if (!movedId.current) return;
-    listRef.current
-      .querySelector(`[data-field-id="${movedId.current}-${PLACE}"]`)
-      ?.focus();
+    const place = listRef.current.querySelector(
+      `[data-field-id="${movedId.current}-${PLACE}"]`,
+    );
     movedId.current = null;
+    if (!place) return;
+    place.focus();
+    // It kept the focus, so the page does not follow it by itself.
+    showWhole(place);
   }, [rows, listRef]);
 
   // Moving a row makes the browser forget the digits typed so far, and 12 would
@@ -46,14 +51,41 @@ export function useRowPlaces(rows, listRef, onMove) {
 
   // Without a new timer for every other change.
   const finish = useRef(finishTyping);
+  const latestMove = useRef(move);
   useEffect(() => {
     finish.current = finishTyping;
+    latestMove.current = move;
   });
   useEffect(() => {
     if (!typed) return undefined;
     const timer = setTimeout(() => finish.current(), TYPING_PAUSE);
-    return () => clearTimeout(timer);
+    // Before the work is saved for the last time.
+    const finishNow = () => finish.current();
+    window.addEventListener('pagehide', finishNow, true);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('pagehide', finishNow, true);
+    };
   }, [typed]);
+
+  // What the mouse or a finger is on, until it lets go.
+  const pressed = useRef(null);
+  useEffect(() => {
+    const press = ({ target }) => {
+      pressed.current = target;
+    };
+    const release = () => {
+      pressed.current = null;
+    };
+    window.addEventListener('pointerdown', press, true);
+    window.addEventListener('pointerup', release, true);
+    window.addEventListener('pointercancel', release, true);
+    return () => {
+      window.removeEventListener('pointerdown', press, true);
+      window.removeEventListener('pointerup', release, true);
+      window.removeEventListener('pointercancel', release, true);
+    };
+  }, []);
 
   // goesTo: what the visitor went to, when that is no longer this row's place.
   function move(id, place, goesTo = null) {
@@ -89,14 +121,19 @@ export function useRowPlaces(rows, listRef, onMove) {
       setTyped(null);
       // Once the focus has arrived, or Firefox and Safari lose it on the way.
       const { id, place } = typed;
-      setTimeout(() => {
-        const { activeElement, body } = document;
-        move(
-          id,
-          place,
-          activeElement === body ? (relatedTarget ?? body) : activeElement,
-        );
-      });
+      const moveSoon = () =>
+        setTimeout(() => {
+          const { activeElement, body } = document;
+          latestMove.current(
+            id,
+            place,
+            activeElement === body ? (relatedTarget ?? body) : activeElement,
+          );
+        });
+      // A button in the table would move away from under the mouse.
+      if (listRef.current.contains(pressed.current)) {
+        window.addEventListener('pointerup', moveSoon, { once: true });
+      } else moveSoon();
     },
   };
 }
