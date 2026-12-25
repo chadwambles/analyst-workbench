@@ -19,7 +19,7 @@ The steps that passed are ticked in `PLAN.md`. If the last column of a milestone
 ## Small things left. None loses work
 
 - **Every tool:** a double click on "New", "Duplicate" or the callout's "Add" makes two. After Undo by keyboard, Tab starts at the top of the page. The Undo message can cover the last button of a page. A CSV with an empty last heading gives two messages. In some tools, a pasted number with seven or more spaces in front is cut.
-- **Slow:** 100 forecasts of 50 periods open in 2 to 3 seconds. 200 mapped fields are slow in Safari.
+- **Slow:** 100 forecasts of 50 periods open in 2 to 3 seconds. 200 mapped fields are slow in Safari. A story map with 200 stories has 40,000 choices in its "Place" dropdowns, which a slow phone may feel.
 - **Story splitter, interview planner:** some words are still flagged wrongly, and some bad questions pass. A reason closes them. With 50 questions, the callout can still offer "Add a question", which then says there is no room.
 - **Field mapping, interview planner:** a pasted number and text that don't match, such as "2. Phone", go by the text, without a message.
 - **CSV inspector:** no drag and drop. A UTF-16 file without its mark is refused. On a phone, leaving while a file is read lets it finish without saying so.
