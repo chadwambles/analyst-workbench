@@ -425,3 +425,21 @@ describe('codes that would go wrong without a word', () => {
     expect(todoOf(old, next)).toBe(todo);
   });
 });
+
+test('each code is compared with the same code, and one rule is enough', () => {
+  const mapping = mappingOf(
+    [
+      ['Status', { codes: '2 = Closed' }],
+      ['Fax', { why: 'In the remarks' }],
+    ],
+    [
+      ['State', { from: 1, codes: '1 = Active, 2 = Closed' }],
+      ['Remarks', { rule: 'The fax number' }],
+    ],
+  );
+  expect(whatMoves(mapping)[0]).toMatchObject({
+    what: 'Copied as it is',
+    todo: '',
+  });
+  expect(stayBehind(mapping)).toEqual([]);
+});
