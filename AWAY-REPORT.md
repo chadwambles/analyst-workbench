@@ -323,7 +323,7 @@ Preview, already filled: https://analyst-workbench-git-milestone-21-chadwambles.
 - Import said "a old field".
 - With a large table inside, the whole page could move sideways on a phone.
 
-**A test changed, with a reason:** when a code has no match and the field is also shorter, the question is about the code now. Three tests with the old limit of 200 characters changed with it.
+**A test changed, with a reason:** when a code has no match and the field is also shorter, the question is about the code now. Three tests with the old limit of 200 characters changed with it. Three more tests of a size measure in hundredths of a pixel, as in milestone 19: Firefox gave 35.99994 for a link of 36 pixels.
 
 **Mutation scores:** field mapping 94.2, shared engine as in milestone 20.
 
