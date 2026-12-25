@@ -74,7 +74,13 @@ export default function Toast({ ref, toasts, onClose, duration = 8000 }) {
   }, [count, ref]);
 
   return (
-    <div ref={ref} role="status" tabIndex={-1} className={styles.area}>
+    <div
+      ref={ref}
+      role="status"
+      tabIndex={-1}
+      className={styles.area}
+      data-over-page
+    >
       {toasts.map((toast) => (
         <ToastBox
           key={toast.id}

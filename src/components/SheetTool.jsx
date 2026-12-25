@@ -1,6 +1,7 @@
 import { Fragment, useCallback, useRef, useState } from 'react';
 import { copyText, downloadFile, toCsv } from '../lib/export.js';
 import { newId } from '../lib/ids.js';
+import { showWhole } from '../lib/useWholeFocus.js';
 import { addSeveral, fromCsv, fromText, readBackup } from '../lib/sheet/in.js';
 import {
   backupName,
@@ -175,7 +176,11 @@ export default function SheetTool({
     if (typeof goTo === 'string') return handleAddRow(goTo);
     if (goTo.add) return handleAddRow(goTo.add, goTo.parts);
     const { row = item.id, part } = goTo;
-    editorRef.current.querySelector(`[data-field-id="${row}-${part}"]`).focus();
+    const field = editorRef.current.querySelector(
+      `[data-field-id="${row}-${part}"]`,
+    );
+    field.focus();
+    showWhole(field);
   }
 
   function handleMoveRow(table, id, place) {
