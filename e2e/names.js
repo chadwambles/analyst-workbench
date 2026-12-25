@@ -92,6 +92,12 @@ const ALL = [
     'story splitting template',
     'story-splitting-template.xlsx',
   ],
+  [
+    'CSV inspector',
+    'Ask before you repair',
+    'data question template',
+    'data-question-template.xlsx',
+  ],
 ];
 
 export const NAMES = ALL.map(([name]) => name);

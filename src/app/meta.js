@@ -288,6 +288,24 @@ export const pageMeta = [
       'Try the story splitter with 13 sample stories already in it. Change anything you like. Nothing is uploaded.',
   },
   {
+    path: '/tools/csv-inspector',
+    title: titled('CSV inspector'),
+    description:
+      'Open a CSV file and get a question for everything odd in it: blanks, duplicates, mixed kinds and outliers. Free, and the file never leaves your browser.',
+  },
+  {
+    path: '/tools/csv-inspector/guide',
+    title: titled('Ask before you repair'),
+    description:
+      'A four-minute read on what to look for in a CSV file, and why to ask the owner before you repair it.',
+  },
+  {
+    path: '/tools/csv-inspector/sample',
+    title: titled('CSV inspector with sample inspections'),
+    description:
+      'Try the CSV inspector with 13 sample inspections already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
     path: '/guides',
     title: titled('Guides'),
     description:

@@ -47,14 +47,16 @@ const countWords = ({ item, items }, number) =>
 //   skill: { text, task, item }, see AgentInstructions
 //   nextStep(item): { message, action, goTo } or null. goTo is 'title', the name
 //     of a table to add a row to, { add: table, parts } for a row that starts with
-//     those parts, { part } for a field, or { row, part }
+//     those parts, { part } for a field, { row, part },
+//     or { press } for the words on a button of the tool's own
 //   counts(item): [{ id, count, words }]
 //   parts: { [part]: ... }, see SheetFields
 //   layout: what the editor shows, in order. Each is { rows, heading, hint } for
 //     fields, { table, ... } for a table, see SheetTable, or { Show } for a part
 //     of the tool's own. It gets item, change(change), addRows(table, [parts]),
-//     copy(text, what), download(name, content, type) and
-//     sayFailed(message).
+//     copy(text, what), download(name, content, type),
+//     sayFailed(message), or with '' to take it away, and goTo(goTo), which goes
+//     there as the callout does.
 // }
 export default function SheetTool({
   toolId,
@@ -190,6 +192,16 @@ export default function SheetTool({
     }
     if (typeof goTo === 'string') return handleAddRow(goTo);
     if (goTo.add) return handleAddRow(goTo.add, goTo.parts);
+    if (goTo.press) {
+      // The callout itself is dark, and has a button with the same words.
+      return [...editorRef.current.querySelectorAll('button')]
+        .find(
+          (button) =>
+            button.textContent === goTo.press &&
+            !button.closest('[data-surface="dark"]'),
+        )
+        ?.click();
+    }
     const { row = item.id, part } = goTo;
     const field = editorRef.current.querySelector(
       `[data-field-id="${row}-${part}"]`,
@@ -333,7 +345,8 @@ export default function SheetTool({
     openEditor();
   }
 
-  const sayFailed = (message) => setAsk({ id: newId(), message });
+  const sayFailed = (message) =>
+    setAsk(message ? { id: newId(), message } : null);
 
   // what: in a sentence, such as "list".
   async function handleCopy(text, what = one) {
@@ -532,6 +545,7 @@ export default function SheetTool({
           copy={handleCopy}
           download={handleDownload}
           sayFailed={sayFailed}
+          goTo={(goTo) => handleNextStep({ goTo })}
         />
       );
     }

@@ -101,6 +101,12 @@ export const tools = [
       'Cut a story that is too big into slices that each do something',
     available: true,
   },
+  {
+    id: 'csv-inspector',
+    name: 'CSV inspector',
+    description: 'Open a CSV and get a question for everything odd in it',
+    available: true,
+  },
 ];
 
 export function toolPath(tool) {

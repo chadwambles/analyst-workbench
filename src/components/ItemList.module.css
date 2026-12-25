@@ -1,9 +1,15 @@
 .top {
   display: flex;
+  /* A long word on the button goes under the heading, and stays on one line. */
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
   padding: var(--space-1) var(--space-1) var(--space-3) var(--space-3);
+}
+
+.top button {
+  white-space: nowrap;
 }
 
 .heading {

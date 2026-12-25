@@ -265,6 +265,21 @@ test.each([
     ],
     'Path,Rule,Data,Role,Step',
   ],
+  [
+    'csv-inspector',
+    [
+      'inspection',
+      'file',
+      'rows in it',
+      'one row is',
+      'row',
+      'about',
+      'found',
+      'question',
+      'answer',
+    ],
+    null,
+  ],
 ])('%s has a template import can read', (tool, columns, kinds) => {
   const files = readTemplate(tool);
   const words = [

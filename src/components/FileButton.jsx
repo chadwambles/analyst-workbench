@@ -11,8 +11,8 @@ async function readFile(file, limit) {
   }
 }
 
-// A button that asks for a file. onRead gets { status }: ok (with text),
-// large (over limit, in bytes) or failed.
+// A button that asks for a file. onRead gets { status, name }: ok (with
+// text), large (over limit, in bytes) or failed. name: of the file.
 export default function FileButton({
   accept,
   limit = Infinity,
@@ -28,7 +28,7 @@ export default function FileButton({
     if (!file) return;
     const result = await readFile(file, limit);
     input.value = ''; // So the same file can be chosen again.
-    onRead(result);
+    onRead({ ...result, name: file.name });
   }
 
   return (

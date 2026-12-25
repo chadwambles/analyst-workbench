@@ -1,0 +1,638 @@
+{
+  "inspections": [
+    {
+      "id": "sample-1",
+      "title": "Orders of May",
+      "file": "orders.csv",
+      "size": "340",
+      "one": "one order",
+      "questions": [
+        {
+          "id": "sample-1-questions-1",
+          "about": "The whole file",
+          "found": "1 row is the same as an earlier one, such as rows 8 and 20.",
+          "ask": "Are they real, or were they added twice?",
+          "answer": "Sent twice by mistake. Leave out row 20"
+        },
+        {
+          "id": "sample-1-questions-2",
+          "about": "Order",
+          "found": "Nearly every value is there once, but 1 comes back, such as \"1007\" in rows 8 and 20.",
+          "ask": "Should each one be there only once?",
+          "answer": "Yes. Row 20 is the one that was sent twice"
+        },
+        {
+          "id": "sample-1-questions-3",
+          "about": "Price",
+          "found": "1 of 340 values is no number, such as \"gift\" in row 12.",
+          "ask": "What should they be?",
+          "answer": "It is a gift, so 0"
+        },
+        {
+          "id": "sample-1-questions-4",
+          "about": "Price",
+          "found": "1 of 339 numbers is far from the others, such as 9900 in row 202.",
+          "ask": "Is that right?",
+          "answer": "Yes, a large order from a hotel"
+        },
+        {
+          "id": "sample-1-questions-5",
+          "about": "Paid on",
+          "found": "12 of 340 rows are empty, such as row 7.",
+          "ask": "What does empty mean here: unknown, none or forgotten?",
+          "answer": "Not paid yet"
+        },
+        {
+          "id": "sample-1-questions-6",
+          "about": "Status",
+          "found": "Some texts differ only in capitals or spaces, such as \"Paid\" and \"paid\".",
+          "ask": "Are they the same?",
+          "answer": "Yes, the same"
+        }
+      ],
+      "columns": [
+        {
+          "id": "sample-1-columns-1",
+          "name": "Order",
+          "kind": "number",
+          "empty": "0",
+          "different": "339",
+          "lowest": "1001",
+          "highest": "1340"
+        },
+        {
+          "id": "sample-1-columns-2",
+          "name": "Customer number",
+          "kind": "number",
+          "empty": "0",
+          "different": "90",
+          "lowest": "40000",
+          "highest": "40979"
+        },
+        {
+          "id": "sample-1-columns-3",
+          "name": "Price",
+          "kind": "number",
+          "empty": "0",
+          "different": "73",
+          "lowest": "2.50",
+          "highest": "9900"
+        },
+        {
+          "id": "sample-1-columns-4",
+          "name": "Paid on",
+          "kind": "date",
+          "empty": "12",
+          "different": "30",
+          "lowest": "2027-05-01",
+          "highest": "2027-05-30"
+        },
+        {
+          "id": "sample-1-columns-5",
+          "name": "Status",
+          "kind": "text",
+          "empty": "0",
+          "different": "3",
+          "lowest": "",
+          "highest": ""
+        }
+      ],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-2",
+      "title": "Library members",
+      "file": "members.csv",
+      "size": "120",
+      "one": "one member",
+      "questions": [
+        {
+          "id": "sample-2-questions-1",
+          "about": "Joined",
+          "found": "2/6/2027 in row 3 can be February 6 or June 2.",
+          "ask": "Does the day or the month come first?",
+          "answer": ""
+        },
+        {
+          "id": "sample-2-questions-2",
+          "about": "City",
+          "found": "Some texts differ only in capitals or spaces, such as \"Utrecht\" and \"utrecht\".",
+          "ask": "Are they the same?",
+          "answer": ""
+        }
+      ],
+      "columns": [
+        {
+          "id": "sample-2-columns-1",
+          "name": "Member",
+          "kind": "text",
+          "empty": "0",
+          "different": "120",
+          "lowest": "",
+          "highest": ""
+        },
+        {
+          "id": "sample-2-columns-2",
+          "name": "Zip code",
+          "kind": "code",
+          "empty": "0",
+          "different": "120",
+          "lowest": "",
+          "highest": ""
+        },
+        {
+          "id": "sample-2-columns-3",
+          "name": "Joined",
+          "kind": "date",
+          "empty": "0",
+          "different": "12",
+          "lowest": "",
+          "highest": ""
+        },
+        {
+          "id": "sample-2-columns-4",
+          "name": "City",
+          "kind": "text",
+          "empty": "0",
+          "different": "7",
+          "lowest": "",
+          "highest": ""
+        }
+      ],
+      "updatedAt": "2027-03-27T09:00:00.000Z"
+    },
+    {
+      "id": "sample-3",
+      "title": "Water meters",
+      "file": "meters.csv",
+      "size": "260",
+      "one": "one reading of one meter",
+      "questions": [
+        {
+          "id": "sample-3-questions-1",
+          "about": "Read on",
+          "found": "7 dates look made up, such as 1900-01-01 in row 11.",
+          "ask": "What do they mean?",
+          "answer": "It was read by phone, and nobody noted the day"
+        }
+      ],
+      "columns": [
+        {
+          "id": "sample-3-columns-1",
+          "name": "Meter",
+          "kind": "text",
+          "empty": "0",
+          "different": "130",
+          "lowest": "",
+          "highest": ""
+        },
+        {
+          "id": "sample-3-columns-2",
+          "name": "Read on",
+          "kind": "date",
+          "empty": "0",
+          "different": "57",
+          "lowest": "1900-01-01",
+          "highest": "2027-06-28"
+        },
+        {
+          "id": "sample-3-columns-3",
+          "name": "Reading",
+          "kind": "number",
+          "empty": "0",
+          "different": "260",
+          "lowest": "-4,5",
+          "highest": "399,3"
+        }
+      ],
+      "updatedAt": "2027-03-26T09:00:00.000Z"
+    },
+    {
+      "id": "sample-4",
+      "title": "Clean price list",
+      "file": "prices.csv",
+      "size": "60",
+      "one": "one product",
+      "questions": [],
+      "columns": [
+        {
+          "id": "sample-4-columns-1",
+          "name": "Product",
+          "kind": "text",
+          "empty": "0",
+          "different": "60",
+          "lowest": "",
+          "highest": ""
+        },
+        {
+          "id": "sample-4-columns-2",
+          "name": "Price",
+          "kind": "number",
+          "empty": "0",
+          "different": "60",
+          "lowest": "1.00",
+          "highest": "15.75"
+        }
+      ],
+      "updatedAt": "2027-03-25T09:00:00.000Z"
+    },
+    {
+      "id": "sample-5",
+      "title": "Course sign-ups",
+      "file": "signups.csv",
+      "size": "45",
+      "one": "",
+      "questions": [
+        {
+          "id": "sample-5-questions-1",
+          "about": "The whole file",
+          "found": "30 rows are the same as an earlier one, such as rows 3 and 12.",
+          "ask": "Are they real, or were they added twice?",
+          "answer": ""
+        },
+        {
+          "id": "sample-5-questions-2",
+          "about": "Paid",
+          "found": "6 of 45 rows say \"n/a\" or something like it, such as row 2.",
+          "ask": "Is that the same as empty?",
+          "answer": ""
+        }
+      ],
+      "columns": [
+        {
+          "id": "sample-5-columns-1",
+          "name": "Name of course",
+          "kind": "text",
+          "empty": "0",
+          "different": "3",
+          "lowest": "",
+          "highest": ""
+        },
+        {
+          "id": "sample-5-columns-2",
+          "name": "Date",
+          "kind": "date",
+          "empty": "0",
+          "different": "9",
+          "lowest": "2027-09-13",
+          "highest": "2027-09-21"
+        },
+        {
+          "id": "sample-5-columns-3",
+          "name": "Paid",
+          "kind": "yesno",
+          "empty": "0",
+          "different": "2",
+          "lowest": "",
+          "highest": ""
+        }
+      ],
+      "updatedAt": "2027-03-24T09:00:00.000Z"
+    },
+    {
+      "id": "sample-6",
+      "title": "Stock count",
+      "file": "stock.csv",
+      "size": "80",
+      "one": "one product on one shelf",
+      "questions": [
+        {
+          "id": "sample-6-questions-1",
+          "about": "Pieces",
+          "found": "Columns 3 and 4 have the same heading.",
+          "ask": "What is the difference?",
+          "answer": ""
+        },
+        {
+          "id": "sample-6-questions-2",
+          "about": "Pieces",
+          "found": "1 of 80 values is no number, such as \"12 pcs\" in row 14.",
+          "ask": "What should they be?",
+          "answer": "12"
+        },
+        {
+          "id": "sample-6-questions-3",
+          "about": "Shelf",
+          "found": "",
+          "ask": "Is shelf 3 empty, or was it not counted?",
+          "answer": ""
+        }
+      ],
+      "columns": [
+        {
+          "id": "sample-6-columns-1",
+          "name": "Product",
+          "kind": "text",
+          "empty": "0",
+          "different": "40",
+          "lowest": "",
+          "highest": ""
+        },
+        {
+          "id": "sample-6-columns-2",
+          "name": "Shelf",
+          "kind": "number",
+          "empty": "0",
+          "different": "2",
+          "lowest": "1",
+          "highest": "2"
+        },
+        {
+          "id": "sample-6-columns-3",
+          "name": "Pieces",
+          "kind": "number",
+          "empty": "0",
+          "different": "51",
+          "lowest": "0",
+          "highest": "49"
+        },
+        {
+          "id": "sample-6-columns-4",
+          "name": "Pieces",
+          "kind": "number",
+          "empty": "0",
+          "different": "50",
+          "lowest": "0",
+          "highest": "49"
+        }
+      ],
+      "updatedAt": "2027-03-23T09:00:00.000Z"
+    },
+    {
+      "id": "sample-7",
+      "title": "Export without headings",
+      "file": "export1.csv",
+      "size": "30",
+      "one": "one payment",
+      "questions": [
+        {
+          "id": "sample-7-questions-1",
+          "about": "The whole file",
+          "found": "The first row looks like data, such as \"7001\".",
+          "ask": "What are the columns called?",
+          "answer": "Payment, day and amount"
+        }
+      ],
+      "columns": [
+        {
+          "id": "sample-7-columns-1",
+          "name": "7001",
+          "kind": "number",
+          "empty": "0",
+          "different": "30",
+          "lowest": "7002",
+          "highest": "7031"
+        },
+        {
+          "id": "sample-7-columns-2",
+          "name": "2027-04-01",
+          "kind": "date",
+          "empty": "0",
+          "different": "30",
+          "lowest": "2027-04-01",
+          "highest": "2027-04-30"
+        },
+        {
+          "id": "sample-7-columns-3",
+          "name": "25.00",
+          "kind": "number",
+          "empty": "0",
+          "different": "9",
+          "lowest": "20.00",
+          "highest": "28.00"
+        }
+      ],
+      "updatedAt": "2027-03-22T09:00:00.000Z"
+    },
+    {
+      "id": "sample-8",
+      "title": "Two systems in one",
+      "file": "visits.csv",
+      "size": "50",
+      "one": "one visit",
+      "questions": [
+        {
+          "id": "sample-8-questions-1",
+          "about": "Day",
+          "found": "Some dates have the day first and some the month, such as 14/6/2027 in row 3 and 6/13/2027 in row 2.",
+          "ask": "Which one is right?",
+          "answer": ""
+        }
+      ],
+      "columns": [
+        {
+          "id": "sample-8-columns-1",
+          "name": "Visit",
+          "kind": "number",
+          "empty": "0",
+          "different": "50",
+          "lowest": "1",
+          "highest": "50"
+        },
+        {
+          "id": "sample-8-columns-2",
+          "name": "Day",
+          "kind": "date",
+          "empty": "0",
+          "different": "14",
+          "lowest": "",
+          "highest": ""
+        },
+        {
+          "id": "sample-8-columns-3",
+          "name": "Minutes",
+          "kind": "number",
+          "empty": "0",
+          "different": "20",
+          "lowest": "5",
+          "highest": "24"
+        }
+      ],
+      "updatedAt": "2027-03-21T09:00:00.000Z"
+    },
+    {
+      "id": "sample-9",
+      "title": "Survey answers",
+      "file": "survey.csv",
+      "size": "40",
+      "one": "one person who answered",
+      "questions": [
+        {
+          "id": "sample-9-questions-1",
+          "about": "Age",
+          "found": "Different kinds are mixed: 26 numbers and 14 texts.",
+          "ask": "Which kind should it be?",
+          "answer": ""
+        },
+        {
+          "id": "sample-9-questions-2",
+          "about": "Remarks",
+          "found": "Every row is empty.",
+          "ask": "Is it still used?",
+          "answer": ""
+        }
+      ],
+      "columns": [
+        {
+          "id": "sample-9-columns-1",
+          "name": "Person",
+          "kind": "number",
+          "empty": "0",
+          "different": "40",
+          "lowest": "1",
+          "highest": "40"
+        },
+        {
+          "id": "sample-9-columns-2",
+          "name": "Age",
+          "kind": "mixed",
+          "empty": "0",
+          "different": "28",
+          "lowest": "",
+          "highest": ""
+        },
+        {
+          "id": "sample-9-columns-3",
+          "name": "Answer",
+          "kind": "yesno",
+          "empty": "0",
+          "different": "2",
+          "lowest": "",
+          "highest": ""
+        },
+        {
+          "id": "sample-9-columns-4",
+          "name": "Remarks",
+          "kind": "none",
+          "empty": "40",
+          "different": "0",
+          "lowest": "",
+          "highest": ""
+        }
+      ],
+      "updatedAt": "2027-03-20T09:00:00.000Z"
+    },
+    {
+      "id": "sample-10",
+      "title": "Packing list",
+      "file": "packing.csv",
+      "size": "22",
+      "one": "one box",
+      "questions": [
+        {
+          "id": "sample-10-questions-1",
+          "about": "The whole file",
+          "found": "2 rows have more cells than there are headings, such as row 6.",
+          "ask": "Does a text with a comma miss its quotes?",
+          "answer": "Yes, those are two things in one box"
+        }
+      ],
+      "columns": [
+        {
+          "id": "sample-10-columns-1",
+          "name": "Box",
+          "kind": "number",
+          "empty": "0",
+          "different": "22",
+          "lowest": "1",
+          "highest": "22"
+        },
+        {
+          "id": "sample-10-columns-2",
+          "name": "What",
+          "kind": "text",
+          "empty": "0",
+          "different": "21",
+          "lowest": "",
+          "highest": ""
+        }
+      ],
+      "updatedAt": "2027-03-19T09:00:00.000Z"
+    },
+    {
+      "id": "sample-11",
+      "title": "Bus stops",
+      "file": "stops.csv",
+      "size": "24",
+      "one": "one stop",
+      "questions": [
+        {
+          "id": "sample-11-questions-1",
+          "about": "City",
+          "found": "",
+          "ask": "",
+          "answer": ""
+        }
+      ],
+      "columns": [
+        {
+          "id": "sample-11-columns-1",
+          "name": "Stop",
+          "kind": "text",
+          "empty": "0",
+          "different": "24",
+          "lowest": "",
+          "highest": ""
+        },
+        {
+          "id": "sample-11-columns-2",
+          "name": "City",
+          "kind": "text",
+          "empty": "0",
+          "different": "6",
+          "lowest": "",
+          "highest": ""
+        }
+      ],
+      "updatedAt": "2027-03-18T09:00:00.000Z"
+    },
+    {
+      "id": "sample-12",
+      "title": "Parcel weights",
+      "file": "parcels.csv",
+      "size": "90",
+      "one": "one parcel",
+      "questions": [
+        {
+          "id": "sample-12-questions-1",
+          "about": "Kilos",
+          "found": "1 of 90 numbers is far from the others, such as 2400 in row 52.",
+          "ask": "Is that right?",
+          "answer": "No, that is in grams. It is 2.4"
+        }
+      ],
+      "columns": [
+        {
+          "id": "sample-12-columns-1",
+          "name": "Parcel",
+          "kind": "number",
+          "empty": "0",
+          "different": "90",
+          "lowest": "3000",
+          "highest": "3089"
+        },
+        {
+          "id": "sample-12-columns-2",
+          "name": "Kilos",
+          "kind": "number",
+          "empty": "0",
+          "different": "31",
+          "lowest": "0.50",
+          "highest": "2400"
+        }
+      ],
+      "updatedAt": "2027-03-17T09:00:00.000Z"
+    },
+    {
+      "id": "sample-13",
+      "title": "File from the bank",
+      "file": "",
+      "size": "",
+      "one": "",
+      "questions": [],
+      "columns": [],
+      "updatedAt": "2027-03-16T09:00:00.000Z"
+    }
+  ],
+  "selectedId": null
+}
