@@ -87,6 +87,13 @@ export const tools = [
       'Set who can see, create, change, approve and delete each thing',
     available: true,
   },
+  {
+    id: 'release-forecaster',
+    name: 'Release forecaster',
+    description:
+      'Type what the team finished each week, and get a range of dates',
+    available: true,
+  },
 ];
 
 export function toolPath(tool) {

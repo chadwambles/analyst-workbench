@@ -405,13 +405,13 @@ test('a tool says which columns a paste has, by how many there are', () => {
   };
   const plan = createItem(sheet, 'p', '');
   const paste = (text) => addSeveral(sheet, plan, 'rooms', text, () => 'n1');
-  expect(paste('4\t \n').item.rooms[0]).toMatchObject({ name: '', seats: '4' });
+  expect(paste('4\n').item.rooms[0]).toMatchObject({ name: '', seats: '4' });
   expect(paste('4\tHall').item.rooms[0]).toMatchObject({
     name: 'Hall',
     seats: '4',
   });
   expect(paste('4\tHall\tx').problem).toContain('more than 2 cells');
   expect(paste(' ').problem).toBe('There is nothing to add yet.');
-  expect(asked.map(([, , width]) => width)).toEqual([1, 2, 3, 0]);
+  expect(asked.map(([, , width]) => width)).toEqual([1, 2, 3, 1]);
   expect(asked[0].slice(0, 2)).toEqual([plan.title, 'rooms']);
 });

@@ -502,10 +502,14 @@ function withoutNumber(cells) {
 // { item, ids, message }, or { problem } in words. makeId gives a new id each time.
 export function addSeveral(sheet, item, table, text, makeId) {
   const names = sheet.tables[table];
-  const typedLines = readCells(text);
-  const width = Math.max(
-    ...typedLines.map(({ cells }) => cells.findLastIndex(isFilled) + 1),
-  );
+  // In front of a row of another table a number is the number of that row.
+  const isNumbered = !Object.values(names.parts)[0].rowOf;
+  const typedLines = readCells(text).map(({ line, cells }) => {
+    const marked = withoutMark(cells);
+    return { line, cells: isNumbered ? withoutNumber(marked) : marked };
+  });
+  // An empty column in a spreadsheet is a column too.
+  const width = Math.max(...typedLines.map(({ cells }) => cells.length));
   // Only those with a column on the screen.
   const parts =
     sheet.partsToPaste?.(item, table, width) ?? Object.keys(names.parts);
@@ -514,10 +518,7 @@ export function addSeveral(sheet, item, table, text, makeId) {
   const no = (line, problem) => ({
     problem: `Line ${line}: ${problem} Nothing was added.`,
   });
-  for (const { line, cells: typed } of typedLines) {
-    const marked = withoutMark(typed);
-    // In front of a row of another table it is the number of that row.
-    const cells = names.parts[parts[0]].rowOf ? marked : withoutNumber(marked);
+  for (const { line, cells } of typedLines) {
     if (!cells.some(isFilled)) continue;
     if (cells.slice(parts.length).some(isFilled)) {
       return no(

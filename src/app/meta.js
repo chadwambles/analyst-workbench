@@ -252,6 +252,24 @@ export const pageMeta = [
       'Try the access matrix with 13 sample matrices already in it. Change anything you like. Nothing is uploaded.',
   },
   {
+    path: '/tools/release-forecaster',
+    title: titled('Release forecaster'),
+    description:
+      'Type what the team finished each week and how much is left. Get a range of dates and how sure each one is. Free, and your work stays in your browser.',
+  },
+  {
+    path: '/tools/release-forecaster/guide',
+    title: titled('When will it be done?'),
+    description:
+      'A four-minute read on why one date is always wrong, and what to say in its place.',
+  },
+  {
+    path: '/tools/release-forecaster/sample',
+    title: titled('Release forecaster with sample forecasts'),
+    description:
+      'Try the release forecaster with 13 sample forecasts already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
     path: '/guides',
     title: titled('Guides'),
     description:

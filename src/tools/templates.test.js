@@ -236,6 +236,20 @@ test.each([
     ],
     'Yes,No,N/A',
   ],
+  [
+    'release-forecaster',
+    [
+      'forecast',
+      'left',
+      'length',
+      'start',
+      'asked for',
+      'row',
+      'when',
+      'finished',
+    ],
+    '1 week,2 weeks,3 weeks,4 weeks',
+  ],
 ])('%s has a template import can read', (tool, columns, kinds) => {
   const files = readTemplate(tool);
   const words = [

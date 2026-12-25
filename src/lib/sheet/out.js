@@ -48,7 +48,8 @@ export function csvColumns(sheet) {
     ...Object.values(sheet.fields),
     { name: ROW, isOurs: true },
     ...tables(sheet).flatMap(([, { parts }]) => Object.values(parts)),
-  ];
+    // The words of a dropdown are the tool's own.
+  ].map((shape) => (shape.choices ? { ...shape, isOurs: true } : shape));
   const worked = [
     ...workedFields(sheet),
     ...tables(sheet).flatMap(([table]) => workedRows(sheet, table)),
@@ -151,6 +152,12 @@ function tableText(sheet, item, table) {
   return tables(sheet).length > 1 ? `### ${toLabel(items)}\n\n${lines}` : lines;
 }
 
+// Whether every field is as a new item has it.
+const isUntouched = ({ fields }, item) =>
+  Object.entries(fields).every(
+    ([part, { start = '' }]) => item[part].trim() === start,
+  );
+
 // One item, for the clipboard, also when it is not ready.
 export function toMarkdown(sheet, item) {
   const fields = [
@@ -167,7 +174,7 @@ export function toMarkdown(sheet, item) {
     fields.join('\n'),
     ...filled.map((table) => tableText(sheet, item, table)),
     // A title alone could be any heading, so import would leave it out.
-    fields.length === 0 && filled.length === 0 && noRows(sheet),
+    filled.length === 0 && isUntouched(sheet, item) && noRows(sheet),
   ];
   return `${blocks.filter(Boolean).join('\n\n')}\n`;
 }

@@ -1,0 +1,562 @@
+{
+  "forecasts": [
+    {
+      "id": "sample-1",
+      "title": "Web shop, first release",
+      "left": "40",
+      "period": "week",
+      "start": "2027-05-03",
+      "target": "2027-06-13",
+      "periods": [
+        {
+          "id": "sample-1-1",
+          "when": "1 February",
+          "done": "6"
+        },
+        {
+          "id": "sample-1-2",
+          "when": "8 February",
+          "done": "9"
+        },
+        {
+          "id": "sample-1-3",
+          "when": "15 February",
+          "done": "4"
+        },
+        {
+          "id": "sample-1-4",
+          "when": "22 February",
+          "done": "7"
+        },
+        {
+          "id": "sample-1-5",
+          "when": "1 March",
+          "done": "8"
+        },
+        {
+          "id": "sample-1-6",
+          "when": "8 March",
+          "done": "5"
+        },
+        {
+          "id": "sample-1-7",
+          "when": "15 March",
+          "done": "7"
+        },
+        {
+          "id": "sample-1-8",
+          "when": "22 March",
+          "done": "10"
+        },
+        {
+          "id": "sample-1-9",
+          "when": "29 March",
+          "done": "6"
+        },
+        {
+          "id": "sample-1-10",
+          "when": "5 April",
+          "done": "8"
+        }
+      ],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-2",
+      "title": "Help center",
+      "left": "24",
+      "period": "two",
+      "start": "2027-05-03",
+      "target": "2027-07-31",
+      "periods": [
+        {
+          "id": "sample-2-1",
+          "when": "Sprint 1",
+          "done": "5"
+        },
+        {
+          "id": "sample-2-2",
+          "when": "Sprint 2",
+          "done": "3"
+        },
+        {
+          "id": "sample-2-3",
+          "when": "Sprint 3",
+          "done": "6"
+        },
+        {
+          "id": "sample-2-4",
+          "when": "Sprint 4",
+          "done": "0"
+        },
+        {
+          "id": "sample-2-5",
+          "when": "Sprint 5",
+          "done": "4"
+        },
+        {
+          "id": "sample-2-6",
+          "when": "Sprint 6",
+          "done": "7"
+        },
+        {
+          "id": "sample-2-7",
+          "when": "Sprint 7",
+          "done": "5"
+        },
+        {
+          "id": "sample-2-8",
+          "when": "Sprint 8",
+          "done": "4"
+        }
+      ],
+      "updatedAt": "2027-03-27T09:00:00.000Z"
+    },
+    {
+      "id": "sample-3",
+      "title": "Library app",
+      "left": "65",
+      "period": "week",
+      "start": "2027-05-10",
+      "target": "",
+      "periods": [
+        {
+          "id": "sample-3-1",
+          "when": "1 February",
+          "done": "8"
+        },
+        {
+          "id": "sample-3-2",
+          "when": "8 February",
+          "done": "12"
+        },
+        {
+          "id": "sample-3-3",
+          "when": "15 February",
+          "done": "0"
+        },
+        {
+          "id": "sample-3-4",
+          "when": "22 February",
+          "done": "9"
+        },
+        {
+          "id": "sample-3-5",
+          "when": "1 March",
+          "done": "11"
+        },
+        {
+          "id": "sample-3-6",
+          "when": "8 March",
+          "done": "14"
+        },
+        {
+          "id": "sample-3-7",
+          "when": "15 March",
+          "done": "7"
+        },
+        {
+          "id": "sample-3-8",
+          "when": "22 March",
+          "done": "10"
+        },
+        {
+          "id": "sample-3-9",
+          "when": "29 March",
+          "done": "3"
+        },
+        {
+          "id": "sample-3-10",
+          "when": "5 April",
+          "done": "12"
+        },
+        {
+          "id": "sample-3-11",
+          "when": "12 April",
+          "done": "9"
+        }
+      ],
+      "updatedAt": "2027-03-26T09:00:00.000Z"
+    },
+    {
+      "id": "sample-4",
+      "title": "Payroll move",
+      "left": "18",
+      "period": "four",
+      "start": "2027-06-07",
+      "target": "",
+      "periods": [
+        {
+          "id": "sample-4-1",
+          "when": "",
+          "done": "2"
+        },
+        {
+          "id": "sample-4-2",
+          "when": "",
+          "done": "3"
+        },
+        {
+          "id": "sample-4-3",
+          "when": "",
+          "done": "1"
+        },
+        {
+          "id": "sample-4-4",
+          "when": "",
+          "done": "2"
+        },
+        {
+          "id": "sample-4-5",
+          "when": "",
+          "done": "2"
+        }
+      ],
+      "updatedAt": "2027-03-25T09:00:00.000Z"
+    },
+    {
+      "id": "sample-5",
+      "title": "Clinic portal",
+      "left": "30",
+      "period": "week",
+      "start": "2027-05-03",
+      "target": "",
+      "periods": [
+        {
+          "id": "sample-5-1",
+          "when": "1 February",
+          "done": "4"
+        },
+        {
+          "id": "sample-5-2",
+          "when": "8 February",
+          "done": "6"
+        },
+        {
+          "id": "sample-5-3",
+          "when": "15 February",
+          "done": "5"
+        }
+      ],
+      "updatedAt": "2027-03-24T09:00:00.000Z"
+    },
+    {
+      "id": "sample-6",
+      "title": "Parking app",
+      "left": "22",
+      "period": "week",
+      "start": "2027-05-03",
+      "target": "",
+      "periods": [
+        {
+          "id": "sample-6-1",
+          "when": "1 February",
+          "done": "3"
+        },
+        {
+          "id": "sample-6-2",
+          "when": "8 February",
+          "done": "5"
+        },
+        {
+          "id": "sample-6-3",
+          "when": "15 February",
+          "done": "five"
+        },
+        {
+          "id": "sample-6-4",
+          "when": "22 February",
+          "done": "4"
+        },
+        {
+          "id": "sample-6-5",
+          "when": "1 March",
+          "done": "6"
+        },
+        {
+          "id": "sample-6-6",
+          "when": "8 March",
+          "done": "2"
+        }
+      ],
+      "updatedAt": "2027-03-23T09:00:00.000Z"
+    },
+    {
+      "id": "sample-7",
+      "title": "Gym bookings",
+      "left": "",
+      "period": "week",
+      "start": "2027-05-03",
+      "target": "",
+      "periods": [
+        {
+          "id": "sample-7-1",
+          "when": "",
+          "done": "7"
+        },
+        {
+          "id": "sample-7-2",
+          "when": "",
+          "done": "4"
+        },
+        {
+          "id": "sample-7-3",
+          "when": "",
+          "done": "6"
+        },
+        {
+          "id": "sample-7-4",
+          "when": "",
+          "done": "5"
+        },
+        {
+          "id": "sample-7-5",
+          "when": "",
+          "done": "8"
+        },
+        {
+          "id": "sample-7-6",
+          "when": "",
+          "done": "6"
+        }
+      ],
+      "updatedAt": "2027-03-22T09:00:00.000Z"
+    },
+    {
+      "id": "sample-8",
+      "title": "School calendar",
+      "left": "35",
+      "period": "week",
+      "start": "",
+      "target": "",
+      "periods": [
+        {
+          "id": "sample-8-1",
+          "when": "",
+          "done": "5"
+        },
+        {
+          "id": "sample-8-2",
+          "when": "",
+          "done": "6"
+        },
+        {
+          "id": "sample-8-3",
+          "when": "",
+          "done": "4"
+        },
+        {
+          "id": "sample-8-4",
+          "when": "",
+          "done": "7"
+        },
+        {
+          "id": "sample-8-5",
+          "when": "",
+          "done": "5"
+        },
+        {
+          "id": "sample-8-6",
+          "when": "",
+          "done": "3"
+        }
+      ],
+      "updatedAt": "2027-03-21T09:00:00.000Z"
+    },
+    {
+      "id": "sample-9",
+      "title": "Museum tickets",
+      "left": "28",
+      "period": "week",
+      "start": "2027-05-03",
+      "target": "summer",
+      "periods": [
+        {
+          "id": "sample-9-1",
+          "when": "",
+          "done": "4"
+        },
+        {
+          "id": "sample-9-2",
+          "when": "",
+          "done": "5"
+        },
+        {
+          "id": "sample-9-3",
+          "when": "",
+          "done": "3"
+        },
+        {
+          "id": "sample-9-4",
+          "when": "",
+          "done": "6"
+        },
+        {
+          "id": "sample-9-5",
+          "when": "",
+          "done": "4"
+        },
+        {
+          "id": "sample-9-6",
+          "when": "",
+          "done": "5"
+        },
+        {
+          "id": "sample-9-7",
+          "when": "",
+          "done": "2"
+        }
+      ],
+      "updatedAt": "2027-03-20T09:00:00.000Z"
+    },
+    {
+      "id": "sample-10",
+      "title": "Old intranet",
+      "left": "12",
+      "period": "week",
+      "start": "2027-05-03",
+      "target": "",
+      "periods": [
+        {
+          "id": "sample-10-1",
+          "when": "",
+          "done": "0"
+        },
+        {
+          "id": "sample-10-2",
+          "when": "",
+          "done": "0"
+        },
+        {
+          "id": "sample-10-3",
+          "when": "",
+          "done": "0"
+        },
+        {
+          "id": "sample-10-4",
+          "when": "",
+          "done": "0"
+        },
+        {
+          "id": "sample-10-5",
+          "when": "",
+          "done": "0"
+        }
+      ],
+      "updatedAt": "2027-03-19T09:00:00.000Z"
+    },
+    {
+      "id": "sample-11",
+      "title": "Whole new website",
+      "left": "900",
+      "period": "week",
+      "start": "2027-05-03",
+      "target": "",
+      "periods": [
+        {
+          "id": "sample-11-1",
+          "when": "",
+          "done": "1"
+        },
+        {
+          "id": "sample-11-2",
+          "when": "",
+          "done": "2"
+        },
+        {
+          "id": "sample-11-3",
+          "when": "",
+          "done": "0"
+        },
+        {
+          "id": "sample-11-4",
+          "when": "",
+          "done": "3"
+        },
+        {
+          "id": "sample-11-5",
+          "when": "",
+          "done": "1"
+        },
+        {
+          "id": "sample-11-6",
+          "when": "",
+          "done": "2"
+        }
+      ],
+      "updatedAt": "2027-03-18T09:00:00.000Z"
+    },
+    {
+      "id": "sample-12",
+      "title": "Bakery orders",
+      "left": "10",
+      "period": "week",
+      "start": "2027-05-03",
+      "target": "",
+      "periods": [
+        {
+          "id": "sample-12-1",
+          "when": "",
+          "done": "5"
+        },
+        {
+          "id": "sample-12-2",
+          "when": "",
+          "done": "5"
+        },
+        {
+          "id": "sample-12-3",
+          "when": "",
+          "done": "5"
+        },
+        {
+          "id": "sample-12-4",
+          "when": "",
+          "done": "5"
+        },
+        {
+          "id": "sample-12-5",
+          "when": "",
+          "done": "5"
+        },
+        {
+          "id": "sample-12-6",
+          "when": "",
+          "done": "5"
+        },
+        {
+          "id": "sample-12-7",
+          "when": "",
+          "done": "5"
+        },
+        {
+          "id": "sample-12-8",
+          "when": "",
+          "done": "5"
+        },
+        {
+          "id": "sample-12-9",
+          "when": "",
+          "done": "5"
+        },
+        {
+          "id": "sample-12-10",
+          "when": "",
+          "done": "5"
+        }
+      ],
+      "updatedAt": "2027-03-17T09:00:00.000Z"
+    },
+    {
+      "id": "sample-13",
+      "title": "Bike repair planner",
+      "left": "",
+      "period": "week",
+      "start": "",
+      "target": "",
+      "periods": [],
+      "updatedAt": "2027-03-16T09:00:00.000Z"
+    }
+  ],
+  "selectedId": null
+}

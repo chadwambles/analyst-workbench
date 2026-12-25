@@ -80,6 +80,12 @@ const ALL = [
     'access matrix template',
     'access-matrix-template.xlsx',
   ],
+  [
+    'Release forecaster',
+    'When will it be done?',
+    'release forecast template',
+    'release-forecast-template.xlsx',
+  ],
 ];
 
 export const NAMES = ALL.map(([name]) => name);
