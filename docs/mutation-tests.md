@@ -160,3 +160,7 @@ Below is what no test notices, by tool, and why that is right. It names function
 - runs.js, seedFrom and randomFrom (9 changes): another way to draw is as good, as long as the same forecast gives the same dates. The tests compare the shares with exact chances, and other draws come as close.
 - runs.js, readDate, a longer text with a date in it: it is no date for the browser either.
 - The time limit, and the tests in other time zones, are left out of these runs only. The changes are counted while the code runs, which makes it slow, and they run where the time zone can't be set.
+
+## Story splitter
+
+- logic.js, the callout about a layer, spaces around its text: the callout shows it the same way.

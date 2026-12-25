@@ -95,12 +95,14 @@ const LAYER = [
   `^(?:refactor|deploy(?! an? )|write (?:unit )?tests(?! for my ))${AFTER}`,
 ].map((pattern) => new RegExp(pattern, 'iu'));
 
+const oneSpace = (text) => text.trim().replace(/\s+/g, ' ');
+
 const withoutTo = (text) =>
-  text
+  oneSpace(text)
+    .replace(/^i want to(?= |$)/i, '')
     .trim()
-    .replace(/\s+/g, ' ')
-    .replace(/^i want to /i, '')
-    .replace(/^to /i, '');
+    .replace(/^to(?= |\.*$)/i, '')
+    .trim();
 
 // R9.
 export const isLayer = (text) =>
@@ -116,11 +118,15 @@ const smallFirst = (text) =>
     ? text[0].toLowerCase() + text.slice(1)
     : text;
 
-// By how it sounds: a user, a unique visitor and a one-time buyer.
-const AN = /^(?:hour|(?!us[eu]|uni(?![mn])|uti|eu|one\b|once)[aeiou])/i;
+// By how it sounds: a user, a unique visitor, a UX designer and a one-time buyer.
+const AN =
+  /^(?:hour|(?!us[aeu]|u[sikx]\b|ukr|uru|unanim|uni(?!n|mp|d)|uti|eu|one\b|once)[aeiou])/i;
 
 function nameWho(who) {
-  const name = withoutPeriod(who.trim()).replace(/^as (?=(?:an?|the) )/i, '');
+  const name = withoutPeriod(oneSpace(who)).replace(
+    /^as (?=(?:an?|the) )/i,
+    '',
+  );
   if (name === '') return '...';
   const own = /^(?:an?|the) /i;
   if (own.test(name)) return name.replace(own, (word) => word.toLowerCase());
@@ -130,8 +136,11 @@ function nameWho(who) {
 // R10. The slice as a sentence, for its own person or for that of the story.
 export function asStory(story, { text, gives, who }) {
   const what = smallFirst(withoutPeriod(withoutTo(text))) || '...';
-  const why = withoutPeriod(gives.trim().replace(/^so that\s+/i, '')) || '...';
-  const end = /(?:\.\.\.|[!?])$/.test(why) ? '' : '.';
+  const why =
+    withoutPeriod(oneSpace(gives).replace(/^so that(?= |\.*$)/i, '')).trim() ||
+    '...';
+  // Also when the last word is in quotes, such as: he says "yes."
+  const end = /(?:\.\.\.|[.!?…]["'”’)]*)$/.test(why) ? '' : '.';
   return `As ${nameWho(isFilled(who) ? who : story.who)}, I want to ${what}, so that ${why}${end}`;
 }
 

@@ -919,3 +919,64 @@ describe('reading in steps', () => {
     expect(readAll(text).result).toEqual(inspect(text));
   });
 });
+
+const foundIn = (text) =>
+  inspect(text).questions.map((question) => [question.about, question.found]);
+
+describe('files that are not neat', () => {
+  test('empty rows on top are passed over, and count in row numbers', () => {
+    expect(inspect('\n;;\nName;Price\nAnna;\n').columns).toMatchObject([
+      { name: 'Name', different: '1' },
+      { name: 'Price', empty: '1' },
+    ]);
+    expect(foundIn('\n\nName,Price\nAnna,\nBob,1\n')).toEqual([
+      ['Price', '1 of 2 rows is empty, such as row 4.'],
+    ]);
+  });
+
+  test('a quote without an end is named', () => {
+    expect(foundIn('Name,Price\nAnna,1\n"Bob,2\nCem,3\n')).toContainEqual([
+      'The whole file',
+      'A double quote in row 3 is never closed, so all that comes after it is in one cell.',
+    ]);
+    expect(foundIn('Name,Price\nAnna,1\n"Bob",2\n')).toEqual([]);
+  });
+
+  test('a quote inside a heading does not hide the separator', () => {
+    expect(
+      inspect('Size ";Price;Paid\n1;2;yes\n').columns.map(({ name }) => name),
+    ).toEqual(['Size "', 'Price', 'Paid']);
+  });
+
+  test('an empty cell at the end is the same as none', () => {
+    expect(foundIn('a,b,c\nx,y\nx,y,\n')).toContainEqual([
+      'The whole file',
+      '1 row is the same as an earlier one, such as rows 2 and 3.',
+    ]);
+    expect(foundIn('a,b,c\nx,,y\nx,y\n').map(([about]) => about)).not.toContain(
+      'The whole file',
+    );
+  });
+
+  test('many columns with the same heading fit in one question', () => {
+    const words = (times) =>
+      foundIn(
+        `${Array(times).fill('Price').join(',')}\n${'x,'.repeat(times)}`,
+      )[0][1];
+    expect(words(5)).toBe('Columns 1, 2, 3, 4 and 5 have the same heading.');
+    expect(words(100)).toBe(
+      'Columns 1, 2, 3, 4 and 96 more have the same heading.',
+    );
+  });
+
+  test.each([
+    ['empty rows', `a,b\n1,2\n${'\n'.repeat(60000)}`],
+    ['rows of only separators', `a,b\n1,2\n${',,,,,\n'.repeat(20000)}`],
+    ['wide rows', `a${','.repeat(9999)}\n${'1\n'.repeat(12)}`],
+  ])('%s give the page a turn', (_, text) => {
+    const steps = inspectInSteps(text);
+    let turns = 0;
+    while (!steps.next().done) turns += 1;
+    expect(turns).toBeGreaterThan(10);
+  });
+});

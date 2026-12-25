@@ -2,7 +2,6 @@
 // and values.js say what is in it. src/lib/sheet/ holds, saves, exports and
 // imports the inspections.
 import { cutText } from '../../lib/cutText.js';
-import { toMarkdownText } from '../../lib/export.js';
 import { isFilled, newRow } from '../../lib/sheet/work.js';
 
 export const STATUS = {
@@ -189,10 +188,8 @@ export const toAsk = ({ questions }) =>
 // What "Copy questions" copies.
 export const questionList = (inspection) =>
   [
-    `Questions about ${toMarkdownText(isFilled(inspection.file) ? inspection.file : inspection.title)}`,
+    `Questions about ${(isFilled(inspection.file) ? inspection.file : inspection.title).trim()}`,
     '',
-    ...toAsk(inspection).map(
-      (line, index) => `${index + 1}. ${toMarkdownText(line)}`,
-    ),
+    ...toAsk(inspection).map((line, index) => `${index + 1}. ${line}`),
     '',
   ].join('\n');
