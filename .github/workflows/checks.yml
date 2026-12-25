@@ -43,7 +43,15 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps --only-shell chromium firefox webkit
+      # What the browsers need from Ubuntu. Its server can be so slow that this takes
+      # half an hour, so it stops after 5 minutes and goes on with a new connection.
+      - run: |
+          for try in 1 2 3 4 5 6; do
+            sudo dpkg --configure -a
+            sudo env "PATH=$PATH" timeout -k 10 300 npx playwright install-deps chromium firefox webkit && exit 0
+          done
+          exit 1
+      - run: npx playwright install --only-shell chromium firefox webkit
       - run: npm run e2e -- --shard=${{ matrix.part }}/16
       # For npm run milestone.
       - uses: actions/upload-artifact@v7
