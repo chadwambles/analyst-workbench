@@ -46,18 +46,12 @@
         },
         {
           "id": "sample-1-steps-4",
-          "text": "Get a reminder",
-          "activity": "sample-1-activities-2",
-          "keep": ""
-        },
-        {
-          "id": "sample-1-steps-5",
           "text": "Pay with a card",
           "activity": "sample-1-activities-3",
           "keep": ""
         },
         {
-          "id": "sample-1-steps-6",
+          "id": "sample-1-steps-5",
           "text": "Check in at the door",
           "activity": "sample-1-activities-4",
           "keep": ""
@@ -117,25 +111,25 @@
         {
           "id": "sample-1-stories-7",
           "text": "Get an email the day before",
-          "step": "sample-1-steps-4",
+          "step": "sample-1-steps-3",
           "release": "sample-1-releases-2"
         },
         {
           "id": "sample-1-stories-8",
           "text": "Pay in the app",
-          "step": "sample-1-steps-5",
+          "step": "sample-1-steps-4",
           "release": "sample-1-releases-2"
         },
         {
           "id": "sample-1-stories-9",
           "text": "Give my name at the desk",
-          "step": "sample-1-steps-6",
+          "step": "sample-1-steps-5",
           "release": "sample-1-releases-1"
         },
         {
           "id": "sample-1-stories-10",
           "text": "Scan my phone at the door",
-          "step": "sample-1-steps-6",
+          "step": "sample-1-steps-5",
           "release": "sample-1-releases-3"
         }
       ],

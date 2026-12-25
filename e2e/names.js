@@ -175,8 +175,11 @@ const ALL = [
 export const NAMES = ALL.map(([name]) => name);
 
 // The name as it reads in the middle of a sentence.
-const inSentence = (name) =>
-  /^[A-Z]{3}/.test(name) ? name : name[0].toLowerCase() + name.slice(1);
+const inSentence = (name) => {
+  // The tool, and not the notes it makes.
+  if (name === 'Release notes') return 'release notes tool';
+  return /^[A-Z]{3}/.test(name) ? name : name[0].toLowerCase() + name.slice(1);
+};
 
 export const GUIDES = ALL.map(
   ([name, guide]) => `${guide}For the ${inSentence(name)}.`,
