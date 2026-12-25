@@ -98,6 +98,12 @@ const ALL = [
     'data question template',
     'data-question-template.xlsx',
   ],
+  [
+    'Field mapping',
+    'The field nobody talks about',
+    'field mapping template',
+    'field-mapping-template.xlsx',
+  ],
 ];
 
 export const NAMES = ALL.map(([name]) => name);

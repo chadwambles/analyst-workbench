@@ -107,6 +107,13 @@ export const tools = [
     description: 'Open a CSV and get a question for everything odd in it',
     available: true,
   },
+  {
+    id: 'field-mapping',
+    name: 'Field mapping',
+    description:
+      'Say where each field goes, and find what gets lost on the way',
+    available: true,
+  },
 ];
 
 export function toolPath(tool) {

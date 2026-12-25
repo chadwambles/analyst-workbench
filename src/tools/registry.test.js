@@ -33,5 +33,6 @@ test('every tool is listed, in its place, and available', () => {
     '/tools/release-forecaster',
     '/tools/story-splitter',
     '/tools/csv-inspector',
+    '/tools/field-mapping',
   ]);
 });

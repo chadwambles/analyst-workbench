@@ -1,0 +1,830 @@
+{
+  "mappings": [
+    {
+      "id": "sample-1",
+      "title": "Customers to the new shop",
+      "olds": [
+        {
+          "id": "sample-1-olds-1",
+          "name": "Customer no",
+          "limit": "8",
+          "codes": "",
+          "why": ""
+        },
+        {
+          "id": "sample-1-olds-2",
+          "name": "First name",
+          "limit": "40",
+          "codes": "",
+          "why": "Goes into Full name"
+        },
+        {
+          "id": "sample-1-olds-3",
+          "name": "Last name",
+          "limit": "60",
+          "codes": "",
+          "why": ""
+        },
+        {
+          "id": "sample-1-olds-4",
+          "name": "Street",
+          "limit": "60",
+          "codes": "",
+          "why": ""
+        },
+        {
+          "id": "sample-1-olds-5",
+          "name": "Zip code",
+          "limit": "10",
+          "codes": "",
+          "why": ""
+        },
+        {
+          "id": "sample-1-olds-6",
+          "name": "State",
+          "limit": "1",
+          "codes": "A = Active, B = Blocked, X = Closed",
+          "why": ""
+        },
+        {
+          "id": "sample-1-olds-7",
+          "name": "Email",
+          "limit": "120",
+          "codes": "",
+          "why": ""
+        },
+        {
+          "id": "sample-1-olds-8",
+          "name": "Fax",
+          "limit": "20",
+          "codes": "",
+          "why": "Not used since 2019"
+        },
+        {
+          "id": "sample-1-olds-9",
+          "name": "Remarks",
+          "limit": "200",
+          "codes": "",
+          "why": "Read by the front desk first. What matters goes on a list"
+        },
+        {
+          "id": "sample-1-olds-10",
+          "name": "Price group",
+          "limit": "2",
+          "codes": "10, 20, 30",
+          "why": ""
+        }
+      ],
+      "news": [
+        {
+          "id": "sample-1-news-1",
+          "name": "Customer number",
+          "required": "yes",
+          "limit": "12",
+          "codes": "",
+          "from": "sample-1-olds-1",
+          "rule": ""
+        },
+        {
+          "id": "sample-1-news-2",
+          "name": "Full name",
+          "required": "yes",
+          "limit": "100",
+          "codes": "",
+          "from": "sample-1-olds-3",
+          "rule": "First name, a space, and last name"
+        },
+        {
+          "id": "sample-1-news-3",
+          "name": "Street",
+          "required": "yes",
+          "limit": "40",
+          "codes": "",
+          "from": "sample-1-olds-4",
+          "rule": "Longer ones go to a list, and the front desk shortens them"
+        },
+        {
+          "id": "sample-1-news-4",
+          "name": "Zip code",
+          "required": "yes",
+          "limit": "10",
+          "codes": "",
+          "from": "sample-1-olds-5",
+          "rule": ""
+        },
+        {
+          "id": "sample-1-news-5",
+          "name": "Country",
+          "required": "yes",
+          "limit": "2",
+          "codes": "",
+          "from": "",
+          "rule": "Always NL"
+        },
+        {
+          "id": "sample-1-news-6",
+          "name": "Status",
+          "required": "yes",
+          "limit": "10",
+          "codes": "Active, Closed",
+          "from": "sample-1-olds-6",
+          "rule": "A becomes Active. B and X become Closed"
+        },
+        {
+          "id": "sample-1-news-7",
+          "name": "Email",
+          "required": "yes",
+          "limit": "254",
+          "codes": "",
+          "from": "sample-1-olds-7",
+          "rule": ""
+        },
+        {
+          "id": "sample-1-news-8",
+          "name": "Discount group",
+          "required": "no",
+          "limit": "10",
+          "codes": "10, 20, 30",
+          "from": "sample-1-olds-10",
+          "rule": ""
+        },
+        {
+          "id": "sample-1-news-9",
+          "name": "Birthday",
+          "required": "no",
+          "limit": "",
+          "codes": "",
+          "from": "",
+          "rule": "Stays empty"
+        }
+      ],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-2",
+      "title": "Library members",
+      "olds": [
+        {
+          "id": "sample-2-olds-1",
+          "name": "Member",
+          "limit": "10",
+          "codes": "",
+          "why": ""
+        },
+        {
+          "id": "sample-2-olds-2",
+          "name": "Name",
+          "limit": "80",
+          "codes": "",
+          "why": ""
+        },
+        {
+          "id": "sample-2-olds-3",
+          "name": "Card type",
+          "limit": "1",
+          "codes": "J = Junior, A = Adult, S = Senior",
+          "why": ""
+        },
+        {
+          "id": "sample-2-olds-4",
+          "name": "Fine",
+          "limit": "",
+          "codes": "",
+          "why": ""
+        }
+      ],
+      "news": [
+        {
+          "id": "sample-2-news-1",
+          "name": "Card number",
+          "required": "yes",
+          "limit": "10",
+          "codes": "",
+          "from": "sample-2-olds-1",
+          "rule": ""
+        },
+        {
+          "id": "sample-2-news-2",
+          "name": "Name",
+          "required": "yes",
+          "limit": "80",
+          "codes": "",
+          "from": "sample-2-olds-2",
+          "rule": ""
+        },
+        {
+          "id": "sample-2-news-3",
+          "name": "Membership",
+          "required": "yes",
+          "limit": "",
+          "codes": "J, A",
+          "from": "sample-2-olds-3",
+          "rule": ""
+        },
+        {
+          "id": "sample-2-news-4",
+          "name": "Balance",
+          "required": "yes",
+          "limit": "",
+          "codes": "",
+          "from": "sample-2-olds-4",
+          "rule": "A fine becomes a balance below zero"
+        }
+      ],
+      "updatedAt": "2027-03-27T09:00:00.000Z"
+    },
+    {
+      "id": "sample-3",
+      "title": "Webshop orders to the warehouse",
+      "olds": [
+        {
+          "id": "sample-3-olds-1",
+          "name": "Order",
+          "limit": "12",
+          "codes": "",
+          "why": ""
+        },
+        {
+          "id": "sample-3-olds-2",
+          "name": "Product code",
+          "limit": "20",
+          "codes": "",
+          "why": ""
+        },
+        {
+          "id": "sample-3-olds-3",
+          "name": "Pieces",
+          "limit": "",
+          "codes": "",
+          "why": ""
+        },
+        {
+          "id": "sample-3-olds-4",
+          "name": "Gift text",
+          "limit": "300",
+          "codes": "",
+          "why": ""
+        }
+      ],
+      "news": [
+        {
+          "id": "sample-3-news-1",
+          "name": "Order",
+          "required": "yes",
+          "limit": "12",
+          "codes": "",
+          "from": "sample-3-olds-1",
+          "rule": ""
+        },
+        {
+          "id": "sample-3-news-2",
+          "name": "Article",
+          "required": "yes",
+          "limit": "15",
+          "codes": "",
+          "from": "sample-3-olds-2",
+          "rule": ""
+        },
+        {
+          "id": "sample-3-news-3",
+          "name": "Quantity",
+          "required": "yes",
+          "limit": "",
+          "codes": "",
+          "from": "sample-3-olds-3",
+          "rule": ""
+        },
+        {
+          "id": "sample-3-news-4",
+          "name": "Card text",
+          "required": "no",
+          "limit": "300",
+          "codes": "",
+          "from": "sample-3-olds-4",
+          "rule": ""
+        }
+      ],
+      "updatedAt": "2027-03-26T09:00:00.000Z"
+    },
+    {
+      "id": "sample-4",
+      "title": "Patients to the new clinic system",
+      "olds": [
+        {
+          "id": "sample-4-olds-1",
+          "name": "Name",
+          "limit": "80",
+          "codes": "",
+          "why": ""
+        },
+        {
+          "id": "sample-4-olds-2",
+          "name": "Born on",
+          "limit": "",
+          "codes": "",
+          "why": ""
+        },
+        {
+          "id": "sample-4-olds-3",
+          "name": "Phone",
+          "limit": "20",
+          "codes": "",
+          "why": ""
+        },
+        {
+          "id": "sample-4-olds-4",
+          "name": "Doctor",
+          "limit": "40",
+          "codes": "",
+          "why": ""
+        }
+      ],
+      "news": [
+        {
+          "id": "sample-4-news-1",
+          "name": "Name",
+          "required": "yes",
+          "limit": "80",
+          "codes": "",
+          "from": "sample-4-olds-1",
+          "rule": ""
+        },
+        {
+          "id": "sample-4-news-2",
+          "name": "Date of birth",
+          "required": "yes",
+          "limit": "",
+          "codes": "",
+          "from": "sample-4-olds-2",
+          "rule": ""
+        },
+        {
+          "id": "sample-4-news-3",
+          "name": "Mobile",
+          "required": "yes",
+          "limit": "20",
+          "codes": "",
+          "from": "sample-4-olds-3",
+          "rule": "Only numbers that start with 06"
+        },
+        {
+          "id": "sample-4-news-4",
+          "name": "Insurance number",
+          "required": "yes",
+          "limit": "12",
+          "codes": "",
+          "from": "",
+          "rule": ""
+        },
+        {
+          "id": "sample-4-news-5",
+          "name": "Doctor",
+          "required": "no",
+          "limit": "40",
+          "codes": "",
+          "from": "sample-4-olds-4",
+          "rule": ""
+        }
+      ],
+      "updatedAt": "2027-03-25T09:00:00.000Z"
+    },
+    {
+      "id": "sample-5",
+      "title": "Gym contracts",
+      "olds": [
+        {
+          "id": "sample-5-olds-1",
+          "name": "Contract",
+          "limit": "8",
+          "codes": "",
+          "why": ""
+        },
+        {
+          "id": "sample-5-olds-2",
+          "name": "Starts",
+          "limit": "",
+          "codes": "",
+          "why": ""
+        },
+        {
+          "id": "sample-5-olds-3",
+          "name": "Ends",
+          "limit": "",
+          "codes": "",
+          "why": ""
+        },
+        {
+          "id": "sample-5-olds-4",
+          "name": "Sold by",
+          "limit": "30",
+          "codes": "",
+          "why": ""
+        },
+        {
+          "id": "sample-5-olds-5",
+          "name": "Locker",
+          "limit": "4",
+          "codes": "",
+          "why": ""
+        }
+      ],
+      "news": [
+        {
+          "id": "sample-5-news-1",
+          "name": "Contract",
+          "required": "yes",
+          "limit": "8",
+          "codes": "",
+          "from": "sample-5-olds-1",
+          "rule": ""
+        },
+        {
+          "id": "sample-5-news-2",
+          "name": "Start date",
+          "required": "yes",
+          "limit": "",
+          "codes": "",
+          "from": "sample-5-olds-2",
+          "rule": ""
+        },
+        {
+          "id": "sample-5-news-3",
+          "name": "End date",
+          "required": "no",
+          "limit": "",
+          "codes": "",
+          "from": "sample-5-olds-3",
+          "rule": ""
+        }
+      ],
+      "updatedAt": "2027-03-24T09:00:00.000Z"
+    },
+    {
+      "id": "sample-6",
+      "title": "Bookings for the tennis club",
+      "olds": [
+        {
+          "id": "sample-6-olds-1",
+          "name": "Court",
+          "limit": "2",
+          "codes": "",
+          "why": ""
+        },
+        {
+          "id": "sample-6-olds-2",
+          "name": "Member",
+          "limit": "10",
+          "codes": "",
+          "why": ""
+        },
+        {
+          "id": "sample-6-olds-3",
+          "name": "Time",
+          "limit": "",
+          "codes": "",
+          "why": ""
+        }
+      ],
+      "news": [
+        {
+          "id": "sample-6-news-1",
+          "name": "Court",
+          "required": "yes",
+          "limit": "2",
+          "codes": "",
+          "from": "sample-6-olds-1",
+          "rule": ""
+        },
+        {
+          "id": "sample-6-news-2",
+          "name": "Member",
+          "required": "yes",
+          "limit": "10",
+          "codes": "",
+          "from": "sample-6-olds-2",
+          "rule": ""
+        },
+        {
+          "id": "sample-6-news-3",
+          "name": "Starts at",
+          "required": "yes",
+          "limit": "",
+          "codes": "",
+          "from": "sample-6-olds-3",
+          "rule": ""
+        },
+        {
+          "id": "sample-6-news-4",
+          "name": "Paid",
+          "required": "no",
+          "limit": "",
+          "codes": "",
+          "from": "",
+          "rule": ""
+        }
+      ],
+      "updatedAt": "2027-03-23T09:00:00.000Z"
+    },
+    {
+      "id": "sample-7",
+      "title": "Staff list to payroll",
+      "olds": [
+        {
+          "id": "sample-7-olds-1",
+          "name": "Staff no",
+          "limit": "6",
+          "codes": "",
+          "why": ""
+        },
+        {
+          "id": "sample-7-olds-2",
+          "name": "Phone",
+          "limit": "15",
+          "codes": "",
+          "why": ""
+        },
+        {
+          "id": "sample-7-olds-3",
+          "name": "phone ",
+          "limit": "20",
+          "codes": "",
+          "why": ""
+        },
+        {
+          "id": "sample-7-olds-4",
+          "name": "Hours",
+          "limit": "",
+          "codes": "",
+          "why": ""
+        }
+      ],
+      "news": [
+        {
+          "id": "sample-7-news-1",
+          "name": "Employee",
+          "required": "yes",
+          "limit": "6",
+          "codes": "",
+          "from": "sample-7-olds-1",
+          "rule": ""
+        },
+        {
+          "id": "sample-7-news-2",
+          "name": "Hours a week",
+          "required": "yes",
+          "limit": "",
+          "codes": "",
+          "from": "sample-7-olds-4",
+          "rule": ""
+        }
+      ],
+      "updatedAt": "2027-03-22T09:00:00.000Z"
+    },
+    {
+      "id": "sample-8",
+      "title": "Parking permits",
+      "olds": [
+        {
+          "id": "sample-8-olds-1",
+          "name": "Permit",
+          "limit": "about 10",
+          "codes": "",
+          "why": ""
+        },
+        {
+          "id": "sample-8-olds-2",
+          "name": "Plate",
+          "limit": "8",
+          "codes": "",
+          "why": ""
+        }
+      ],
+      "news": [
+        {
+          "id": "sample-8-news-1",
+          "name": "Permit",
+          "required": "yes",
+          "limit": "10",
+          "codes": "",
+          "from": "sample-8-olds-1",
+          "rule": ""
+        },
+        {
+          "id": "sample-8-news-2",
+          "name": "Plate",
+          "required": "yes",
+          "limit": "8",
+          "codes": "",
+          "from": "sample-8-olds-2",
+          "rule": ""
+        }
+      ],
+      "updatedAt": "2027-03-21T09:00:00.000Z"
+    },
+    {
+      "id": "sample-9",
+      "title": "Products to the price tool",
+      "olds": [
+        {
+          "id": "sample-9-olds-1",
+          "name": "Code",
+          "limit": "20",
+          "codes": "",
+          "why": ""
+        },
+        {
+          "id": "sample-9-olds-2",
+          "name": "",
+          "limit": "40",
+          "codes": "",
+          "why": ""
+        },
+        {
+          "id": "sample-9-olds-3",
+          "name": "Price",
+          "limit": "",
+          "codes": "",
+          "why": ""
+        }
+      ],
+      "news": [
+        {
+          "id": "sample-9-news-1",
+          "name": "Code",
+          "required": "yes",
+          "limit": "20",
+          "codes": "",
+          "from": "sample-9-olds-1",
+          "rule": ""
+        },
+        {
+          "id": "sample-9-news-2",
+          "name": "Price",
+          "required": "yes",
+          "limit": "",
+          "codes": "",
+          "from": "sample-9-olds-3",
+          "rule": ""
+        }
+      ],
+      "updatedAt": "2027-03-20T09:00:00.000Z"
+    },
+    {
+      "id": "sample-10",
+      "title": "Museum tickets",
+      "olds": [],
+      "news": [
+        {
+          "id": "sample-10-news-1",
+          "name": "Ticket",
+          "required": "yes",
+          "limit": "12",
+          "codes": "",
+          "from": "",
+          "rule": ""
+        },
+        {
+          "id": "sample-10-news-2",
+          "name": "Day",
+          "required": "yes",
+          "limit": "",
+          "codes": "",
+          "from": "",
+          "rule": ""
+        },
+        {
+          "id": "sample-10-news-3",
+          "name": "Price",
+          "required": "yes",
+          "limit": "",
+          "codes": "",
+          "from": "",
+          "rule": ""
+        }
+      ],
+      "updatedAt": "2027-03-19T09:00:00.000Z"
+    },
+    {
+      "id": "sample-11",
+      "title": "School reports",
+      "olds": [
+        {
+          "id": "sample-11-olds-1",
+          "name": "Pupil",
+          "limit": "80",
+          "codes": "",
+          "why": ""
+        },
+        {
+          "id": "sample-11-olds-2",
+          "name": "Grade",
+          "limit": "2",
+          "codes": "1, 2, 3, 4, 5",
+          "why": ""
+        },
+        {
+          "id": "sample-11-olds-3",
+          "name": "Teacher",
+          "limit": "40",
+          "codes": "",
+          "why": ""
+        }
+      ],
+      "news": [
+        {
+          "id": "sample-11-news-1",
+          "name": "Student",
+          "required": "yes",
+          "limit": "80",
+          "codes": "",
+          "from": "sample-11-olds-1",
+          "rule": ""
+        },
+        {
+          "id": "sample-11-news-2",
+          "name": "Mark",
+          "required": "yes",
+          "limit": "1",
+          "codes": "A, B, C, D, E",
+          "from": "sample-11-olds-2",
+          "rule": "1 becomes E, 2 becomes D, 3 becomes C, 4 becomes B and 5 becomes A"
+        },
+        {
+          "id": "sample-11-news-3",
+          "name": "Given by",
+          "required": "yes",
+          "limit": "80",
+          "codes": "",
+          "from": "sample-11-olds-3",
+          "rule": ""
+        }
+      ],
+      "updatedAt": "2027-03-18T09:00:00.000Z"
+    },
+    {
+      "id": "sample-12",
+      "title": "Repairs",
+      "olds": [
+        {
+          "id": "sample-12-olds-1",
+          "name": "Bike",
+          "limit": "20",
+          "codes": "",
+          "why": ""
+        },
+        {
+          "id": "sample-12-olds-2",
+          "name": "Problem",
+          "limit": "200",
+          "codes": "",
+          "why": ""
+        },
+        {
+          "id": "sample-12-olds-3",
+          "name": "Ready",
+          "limit": "1",
+          "codes": "Y, N",
+          "why": ""
+        }
+      ],
+      "news": [
+        {
+          "id": "sample-12-news-1",
+          "name": "Bike",
+          "required": "yes",
+          "limit": "20",
+          "codes": "",
+          "from": "sample-12-olds-1",
+          "rule": ""
+        },
+        {
+          "id": "sample-12-news-2",
+          "name": "What is wrong",
+          "required": "yes",
+          "limit": "200",
+          "codes": "",
+          "from": "sample-12-olds-2",
+          "rule": ""
+        },
+        {
+          "id": "sample-12-news-3",
+          "name": "Done",
+          "required": "yes",
+          "limit": "1",
+          "codes": "Y, N",
+          "from": "sample-12-olds-3",
+          "rule": ""
+        }
+      ],
+      "updatedAt": "2027-03-17T09:00:00.000Z"
+    },
+    {
+      "id": "sample-13",
+      "title": "Suppliers",
+      "olds": [],
+      "news": [],
+      "updatedAt": "2027-03-16T09:00:00.000Z"
+    }
+  ],
+  "selectedId": null
+}

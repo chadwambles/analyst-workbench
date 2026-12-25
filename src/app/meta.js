@@ -306,6 +306,24 @@ export const pageMeta = [
       'Try the CSV inspector with 13 sample inspections already in it. Change anything you like. Nothing is uploaded.',
   },
   {
+    path: '/tools/field-mapping',
+    title: titled('Field mapping'),
+    description:
+      'Map the fields of an old system to a new one. Finds required fields without a source, text that is cut, and codes without a match. Free and private.',
+  },
+  {
+    path: '/tools/field-mapping/guide',
+    title: titled('The field nobody talks about'),
+    description:
+      'A four-minute read on what goes wrong when data moves to a new system, and the round through the old fields that finds it.',
+  },
+  {
+    path: '/tools/field-mapping/sample',
+    title: titled('Field mapping with sample mappings'),
+    description:
+      'Try the Field mapping with 13 sample mappings already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
     path: '/guides',
     title: titled('Guides'),
     description:

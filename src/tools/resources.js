@@ -14,6 +14,7 @@ import accessMatrix from './access-matrix/resources.js';
 import releaseForecaster from './release-forecaster/resources.js';
 import storySplitter from './story-splitter/resources.js';
 import csvInspector from './csv-inspector/resources.js';
+import fieldMapping from './field-mapping/resources.js';
 
 // The guide and template of every available tool, in the order of the
 // registry. The Guides and Templates pages list what is here.
@@ -34,4 +35,5 @@ export const resources = [
   releaseForecaster,
   storySplitter,
   csvInspector,
+  fieldMapping,
 ];
