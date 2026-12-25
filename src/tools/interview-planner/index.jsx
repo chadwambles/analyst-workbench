@@ -39,7 +39,7 @@ const VIEW = {
       table: 'questions',
       heading: 'Questions',
       hints: [
-        'Found with a list of words, not with AI. It can miss one, or be wrong. Then say why you keep it.',
+        'Questions to look at are found with a list of words, not with AI. It can miss one, or be wrong. Then say why you keep it.',
       ],
       inOrder: true,
       wide: 'less',
@@ -50,7 +50,7 @@ const VIEW = {
           label: 'Question',
           prompt: 'such as when did it last happen?',
         },
-        goal: { label: 'For', size: 'long' },
+        goal: { label: 'For', size: 'even' },
         why: {
           label: 'Keep it because',
           prompt: 'only when the tool is wrong',

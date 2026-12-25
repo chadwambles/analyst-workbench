@@ -133,7 +133,7 @@ A question has a place, "Question", "For" and "Keep it because".
 - The place is the order to ask in. Choosing another place moves the question.
 - "For" is a dropdown with the goals, such as "1. What goes wrong". A new question has "Choose". One goal can have many questions, and a question has one goal.
 - "Keep it because" is optional. It is for a question that the tool got wrong, or that is asked that way on purpose. It closes R9, R10 and R11 for that question.
-- Under the heading it says: "Found with a list of words, not with AI. It can miss one, or be wrong. Then say why you keep it."
+- Under the heading it says: "Questions to look at are found with a list of words, not with AI. It can miss one, or be wrong. Then say why you keep it."
 
 ### R9. Giving the answer away
 
