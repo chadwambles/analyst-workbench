@@ -399,7 +399,7 @@ Not a tool, so it has no spec. The 31 tools get six headings, on the home page, 
 | Step | What | Done when |
 |---|---|---|
 | 36.1 ✅ | The six groups in `src/tools/registry.js` | A test fails when a tool is in no group or in two, or when a group names a tool that doesn't exist |
-| 36.2 ✅ | The list on the left, and the menu on smaller screens. `DESIGN.md` learns the groups | On each of the 31 tool pages, the group with the open tool is expanded and that tool is in view, at 1280 by 768, 768 and 390px. The other groups open and close by mouse, touch, Enter and Space, and a screen reader hears whether they are open. Every tool can be reached by keyboard |
+| 36.2 ✅ | The list on the left, and the menu on smaller screens. `DESIGN.md` learns the groups | On each of the 31 tool pages, the group with the open tool is expanded and that tool is in view, at 1280 by 768, 768 and 390px. The other groups open and close by mouse, touch, Enter and Space, and a screen reader hears whether they are open. A group just opened or closed stays in view, with the open tool too when both fit. Every tool can be reached by keyboard |
 | 36.3 ✅ | The home page | Every tool is under its heading, in the order above. Nothing is folded away. No sideways scroll at 390px |
 | 36.4 ✅ | The Guides and Templates pages | Every guide and template is under the heading of its tool |
 | 36.5 | `breaker`, `reviewer`, new pictures and `STATUS.md` | `npm run milestone` passes. The product owner approves the pictures |

@@ -31,29 +31,47 @@ export default function Shell() {
   );
   // Only the groups that the visitor opened. Nothing is saved.
   const [openGroups, setOpenGroups] = useState([]);
-  const toggleGroup = (id) =>
+  const pressedRef = useRef(null);
+  function toggleGroup(id) {
+    pressedRef.current = id;
     setOpenGroups((open) =>
       open.includes(id) ? open.filter((one) => one !== id) : [...open, id],
     );
+  }
 
-  // Keeps the open tool in view, when a page opens and when a group opens or
-  // closes. In the menu the page scrolls. Beside a page, the list does.
+  // Keeps the open tool in view when a page opens. After a press on a heading,
+  // its group stays in view, and the open tool too if there is room for both. In
+  // the menu the page scrolls. Beside a page, the list does.
   const listRef = useRef(null);
   useEffect(() => {
-    const open = listRef.current.querySelector(
+    const box = listRef.current.lastElementChild;
+    const openTool = box.querySelector(
       '[aria-labelledby="tool-list-label"] [aria-current="page"]',
     );
-    if (!open) return;
-    const box = listRef.current.lastElementChild;
-    if (menuOpen) open.scrollIntoView({ block: 'nearest' });
-    const [link, edge] = [open, box].map((element) =>
-      element.getBoundingClientRect(),
-    );
+    const pressed =
+      pressedRef.current &&
+      box.querySelector(`#tool-group-${pressedRef.current}`).parentElement;
+    pressedRef.current = null;
     const RING = 8;
-    const below = link.bottom + RING - edge.bottom;
-    const above = edge.top + RING - link.top;
-    if (below > 0) box.scrollTop += below;
-    else if (above > 0) box.scrollTop -= above;
+    const place = (element) => element.getBoundingClientRect();
+    const show = (element) => {
+      if (menuOpen) element.scrollIntoView({ block: 'nearest' });
+      const [part, edge] = [place(element), place(box)];
+      const above = part.top - RING - edge.top;
+      const below = part.bottom + RING - edge.bottom;
+      // The top counts most, when it is taller than the list.
+      if (above < 0) box.scrollTop += above;
+      else if (below > 0) box.scrollTop += Math.min(above, below);
+    };
+    const bothFit = () => {
+      const [tool, group] = [place(openTool), place(pressed)];
+      const height =
+        Math.max(tool.bottom, group.bottom) - Math.min(tool.top, group.top);
+      const room = menuOpen ? window.innerHeight : box.clientHeight;
+      return height + 2 * RING <= room;
+    };
+    if (openTool && (!pressed || bothFit())) show(openTool);
+    if (pressed) show(pressed);
   }, [pathname, openGroups, menuOpen]);
 
   useEffect(() => {

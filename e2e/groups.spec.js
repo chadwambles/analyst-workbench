@@ -107,20 +107,78 @@ test.describe('on a touch screen', () => {
   });
 });
 
-test('the open tool stays in view when other groups open and close', async ({
+// The heading and every tool under it.
+async function expectGroupInView(page, { name, tools: own }, open) {
+  await expect(heading(page, name)).toBeInViewport({ ratio: 1 });
+  if (!open) return;
+  for (const tool of own) {
+    await expect(link(page, tool)).toBeInViewport({ ratio: 1 });
+  }
+}
+
+test('the group I open or close stays in view, however many are open', async ({
   page,
 }) => {
   if (!inMenu(page)) await page.setViewportSize({ width: 1280, height: 600 });
+  for (const [tool, others] of [
+    ['User story writer', GROUPS.slice(1)],
+    ['Release notes', GROUPS.slice(0, -1).reverse()],
+  ]) {
+    await page.goto(pathOf(tool));
+    await showList(page);
+    for (const open of [true, false]) {
+      for (const group of others) {
+        await heading(page, group.name).click();
+        await isOpen(page, group.name, open);
+        await expectGroupInView(page, group, open);
+      }
+    }
+    // With every other group closed again, both fit.
+    await expectInView(page, tool);
+  }
+});
+
+test('a heading stays under the pointer when its group is in view already', async ({
+  page,
+}) => {
+  // Too low for the first group and the last tool together.
+  const { width } = page.viewportSize();
+  await page.setViewportSize({ width, height: inMenu(page) ? 600 : 500 });
   await page.goto('/tools/release-notes');
   await showList(page);
-  const others = GROUPS.map(({ name }) => name).slice(0, -1);
-  for (const open of [true, false]) {
-    for (const name of others) {
-      await heading(page, name).click();
-      await isOpen(page, name, open);
-      await expectInView(page, 'Release notes');
-    }
-  }
+  await page.evaluate(() => {
+    window.scrollTo(0, 0);
+    document.querySelector('#tool-menu').lastElementChild.scrollTop = 0;
+  });
+  const first = heading(page, GROUPS[0].name);
+  const { x, y, height } = await first.boundingBox();
+  await page.mouse.click(x + 30, y + height / 2);
+  await expectGroupInView(page, GROUPS[0], true);
+  expect((await first.boundingBox()).y).toBeCloseTo(y, 0);
+  await page.mouse.click(x + 30, y + height / 2);
+  await isOpen(page, GROUPS[0].name, false);
+  await expect(page).toHaveURL('/tools/release-notes');
+});
+
+test('on a very low screen the heading I press stays in view', async ({
+  page,
+}) => {
+  await page.setViewportSize({ ...page.viewportSize(), height: 320 });
+  await page.goto('/tools/release-notes');
+  await showList(page);
+  await heading(page, GROUPS[0].name).click();
+  await isOpen(page, GROUPS[0].name, true);
+  await expect(heading(page, GROUPS[0].name)).toBeInViewport({ ratio: 1 });
+});
+
+test('the open tool stays in view too when both fit', async ({ page }) => {
+  if (!inMenu(page)) await page.setViewportSize({ width: 1280, height: 600 });
+  await page.goto('/tools/release-notes');
+  await showList(page);
+  const measuring = GROUPS.find(({ name }) => name === 'Measuring');
+  await heading(page, measuring.name).click();
+  await expectGroupInView(page, measuring, true);
+  await expectInView(page, 'Release notes');
 });
 
 test('the open tool stays in view while a long page scrolls', async ({
