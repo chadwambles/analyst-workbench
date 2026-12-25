@@ -206,6 +206,12 @@ const ALL = [
     'dashboard plan template',
     'dashboard-plan-template.xlsx',
   ],
+  [
+    'Finding writer',
+    'Say what you saw, not what you think caused it',
+    'finding template',
+    'finding-template.xlsx',
+  ],
 ];
 
 export const NAMES = ALL.map(([name]) => name);
@@ -219,7 +225,7 @@ export const GROUPS = [
   ['Data files', 3],
   ['SQL', 2],
   ['Measuring', 4],
-  ['People and updates', 7],
+  ['People and updates', 8],
 ].map(([name, count]) => {
   const start = before;
   before += count;

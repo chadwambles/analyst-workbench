@@ -51,5 +51,6 @@ test('every tool is listed, in its place, and available', () => {
     '/tools/data-request',
     '/tools/dashboard-planner',
     '/tools/bug-report',
+    '/tools/finding-writer',
   ]);
 });

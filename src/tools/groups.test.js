@@ -67,6 +67,7 @@ test('the groups and their tools are in the order of the plan', () => {
         'release-notes',
         'data-request',
         'dashboard-planner',
+        'finding-writer',
       ],
     ],
   ]);

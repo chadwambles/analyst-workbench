@@ -85,7 +85,6 @@ const VIEW = {
     how: {
       label: 'How you know',
       canEmpty: true,
-      hint: 'A controlled test means that chance decided who got what, such as an A/B test.',
     },
     limits: {
       label: "What it can't tell you",
@@ -107,6 +106,7 @@ const VIEW = {
   layout: [
     {
       heading: 'About this finding',
+      hint: 'A controlled test means that chance decided who got what, such as an A/B test.',
       rows: [['claim'], ['how'], ['limits'], ['matters'], ['next'], ['reason']],
     },
     {

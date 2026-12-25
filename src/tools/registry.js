@@ -232,6 +232,13 @@ export const tools = [
       'Write what you did, expected and saw, so others can see the same bug',
     available: true,
   },
+  {
+    id: 'finding-writer',
+    name: 'Finding writer',
+    description:
+      "Write one thing your data shows, how you know, and what it can't tell you",
+    available: true,
+  },
 ];
 
 export function toolPath(tool) {
@@ -304,6 +311,7 @@ export const groups = [
       'release-notes',
       'data-request',
       'dashboard-planner',
+      'finding-writer',
     ],
   },
 ];

@@ -555,6 +555,20 @@ test.each([
     ],
     'Every time,Sometimes,Only once',
   ],
+  [
+    'finding-writer',
+    [
+      'finding',
+      'claim',
+      'how you know',
+      "what it can't tell you",
+      'why it matters',
+      'what to do',
+      'what you saw',
+      'source',
+    ],
+    'A controlled test,Numbers we already had,People told us,We watched it happen',
+  ],
 ])('%s has a template import can read', (tool, columns, kinds) => {
   const files = readTemplate(tool);
   const words = [

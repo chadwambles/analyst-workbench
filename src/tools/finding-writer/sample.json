@@ -1,0 +1,254 @@
+{
+  "findings": [
+    {
+      "id": "sample-1",
+      "title": "Free returns",
+      "claim": "Orders with a free return come back twice as often",
+      "how": "numbers",
+      "limits": "Only online orders. In March there was also a sale",
+      "matters": "Each return costs us $9",
+      "next": "Try a $3 fee in one state for a month",
+      "reason": "",
+      "facts": [
+        {
+          "id": "sample-1-1",
+          "text": "18 percent of orders with a free return came back",
+          "source": "Return list, January to March"
+        },
+        {
+          "id": "sample-1-2",
+          "text": "9 percent of the other orders came back",
+          "source": "Return list, January to March"
+        }
+      ],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-2",
+      "title": "Reminder texts",
+      "claim": "A text the day before caused 30 percent fewer missed visits",
+      "how": "test",
+      "limits": "Only one clinic, for six weeks",
+      "matters": "A missed visit costs about 20 minutes",
+      "next": "Send the text at all four clinics",
+      "reason": "",
+      "facts": [
+        {
+          "id": "sample-2-1",
+          "text": "Patients with a text missed 7 of 100 visits",
+          "source": "Test, May 1 to June 12"
+        },
+        {
+          "id": "sample-2-2",
+          "text": "Patients without one missed 10 of 100",
+          "source": "Test, May 1 to June 12"
+        }
+      ],
+      "updatedAt": "2027-03-27T09:00:00.000Z"
+    },
+    {
+      "id": "sample-3",
+      "title": "Bridge closing",
+      "claim": "Fewer people came downtown because the bridge was closed for 3 weeks",
+      "how": "numbers",
+      "limits": "We did not ask anyone why they stayed away",
+      "matters": "Shops lost about a fifth of their sales",
+      "next": "Run a free shuttle next time",
+      "reason": "There is no other way in, and it went back up the day the bridge opened",
+      "facts": [
+        {
+          "id": "sample-3-1",
+          "text": "Visits fell from 4,100 to 2,900 a day",
+          "source": "Door counters, April"
+        }
+      ],
+      "updatedAt": "2027-03-26T09:00:00.000Z"
+    },
+    {
+      "id": "sample-4",
+      "title": "New checkout page",
+      "claim": "The new checkout page caused 12 percent more orders",
+      "how": "numbers",
+      "limits": "The page went live in the same week as the holiday sale",
+      "matters": "We want to use it in the app too",
+      "next": "Show it to half of the visitors for two weeks",
+      "reason": "",
+      "facts": [
+        {
+          "id": "sample-4-1",
+          "text": "Orders went from 500 to 560 a week",
+          "source": "Order system, November"
+        }
+      ],
+      "updatedAt": "2027-03-25T09:00:00.000Z"
+    },
+    {
+      "id": "sample-5",
+      "title": "Late buses",
+      "claim": "Line 9 is always late, by 6 minutes",
+      "how": "watched",
+      "limits": "Only weekday mornings, at one stop",
+      "matters": "People miss the train",
+      "next": "Start the first bus earlier",
+      "reason": "",
+      "facts": [
+        {
+          "id": "sample-5-1",
+          "text": "11 of the 14 buses we saw came late",
+          "source": "Notes from the stop, May 4 to 8"
+        }
+      ],
+      "updatedAt": "2027-03-24T09:00:00.000Z"
+    },
+    {
+      "id": "sample-6",
+      "title": "Library evenings",
+      "claim": "Most evening visitors come to study",
+      "how": "asked",
+      "limits": "We only asked people who were there",
+      "matters": "The quiet room closes at six",
+      "next": "Keep the quiet room open until nine",
+      "reason": "",
+      "facts": [
+        {
+          "id": "sample-6-1",
+          "text": "31 of 44 people said so",
+          "source": "Survey at the door, October"
+        }
+      ],
+      "updatedAt": "2027-03-23T09:00:00.000Z"
+    },
+    {
+      "id": "sample-7",
+      "title": "Parking app",
+      "claim": "One in four drivers gives up at the payment page",
+      "how": "numbers",
+      "limits": "We can't see why they stop",
+      "matters": "They get a ticket later",
+      "next": "Watch five people pay",
+      "reason": "",
+      "facts": [],
+      "updatedAt": "2027-03-22T09:00:00.000Z"
+    },
+    {
+      "id": "sample-8",
+      "title": "Food waste",
+      "claim": "We throw away 40 pounds of bread a week",
+      "how": "watched",
+      "limits": "Only one store",
+      "matters": "That is about $90",
+      "next": "Bake the second batch later",
+      "reason": "",
+      "facts": [
+        {
+          "id": "sample-8-1",
+          "text": "Sunday was the worst day",
+          "source": "Kitchen scale, 3 weeks"
+        },
+        {
+          "id": "sample-8-2",
+          "text": "",
+          "source": ""
+        }
+      ],
+      "updatedAt": "2027-03-21T09:00:00.000Z"
+    },
+    {
+      "id": "sample-9",
+      "title": "Password calls",
+      "claim": "A third of all calls are about passwords",
+      "how": "numbers",
+      "limits": "Calls that nobody wrote down are missing",
+      "matters": "Each call takes 7 minutes",
+      "next": "Add a reset link to the sign-in page",
+      "reason": "",
+      "facts": [
+        {
+          "id": "sample-9-1",
+          "text": "410 of 1,230 calls had that topic",
+          "source": ""
+        }
+      ],
+      "updatedAt": "2027-03-20T09:00:00.000Z"
+    },
+    {
+      "id": "sample-10",
+      "title": "Museum app",
+      "claim": "Visitors use the app for 9 minutes",
+      "how": "numbers",
+      "limits": "None",
+      "matters": "The tour takes 40 minutes",
+      "next": "Cut the tour into short parts",
+      "reason": "",
+      "facts": [
+        {
+          "id": "sample-10-1",
+          "text": "The middle visit was 9 minutes",
+          "source": "App numbers, June"
+        }
+      ],
+      "updatedAt": "2027-03-19T09:00:00.000Z"
+    },
+    {
+      "id": "sample-11",
+      "title": "Gym classes",
+      "claim": "Two of three new members don't book a class",
+      "how": "numbers",
+      "limits": "New members since January only",
+      "matters": "",
+      "next": "Show the schedule in the welcome email",
+      "reason": "",
+      "facts": [
+        {
+          "id": "sample-11-1",
+          "text": "212 of 318 had no booking",
+          "source": "Member list, June 1"
+        }
+      ],
+      "updatedAt": "2027-03-18T09:00:00.000Z"
+    },
+    {
+      "id": "sample-12",
+      "title": "Order forms",
+      "claim": "Every fifth order form comes back with a question",
+      "how": "numbers",
+      "limits": "Paper forms only",
+      "matters": "It takes a day to sort out",
+      "next": "",
+      "reason": "",
+      "facts": [
+        {
+          "id": "sample-12-1",
+          "text": "58 of 290 forms had a note on them",
+          "source": "Forms from March"
+        }
+      ],
+      "updatedAt": "2027-03-17T09:00:00.000Z"
+    },
+    {
+      "id": "sample-13",
+      "title": "Volunteer hours",
+      "claim": "",
+      "how": "asked",
+      "limits": "",
+      "matters": "",
+      "next": "",
+      "reason": "",
+      "facts": [],
+      "updatedAt": "2027-03-16T09:00:00.000Z"
+    },
+    {
+      "id": "sample-14",
+      "title": "Something about the newsletter",
+      "claim": "Half of the readers open the newsletter on a phone",
+      "how": "",
+      "limits": "",
+      "matters": "",
+      "next": "",
+      "reason": "",
+      "facts": [],
+      "updatedAt": "2027-03-15T09:00:00.000Z"
+    }
+  ],
+  "selectedId": null
+}

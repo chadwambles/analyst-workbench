@@ -634,6 +634,24 @@ export const pageMeta = [
       'Try the bug report writer with 14 sample reports already in it. Change anything you like. Nothing is uploaded.',
   },
   {
+    path: '/tools/finding-writer',
+    title: titled('Finding writer'),
+    description:
+      'Write a finding people can trust, with facts, sources and limits. Flags "caused" without a test, claims that are too sure, and claims without a number.',
+  },
+  {
+    path: '/tools/finding-writer/guide',
+    title: titled('Say what you saw, not what you think caused it'),
+    description:
+      'A four-minute read on writing a finding that still stands after someone asks the first hard question.',
+  },
+  {
+    path: '/tools/finding-writer/sample',
+    title: titled('Finding writer with sample findings'),
+    description:
+      'Try the finding writer with 14 sample findings already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
     path: '/guides',
     title: titled('Guides'),
     description:
