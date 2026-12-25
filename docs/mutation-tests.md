@@ -136,3 +136,13 @@ Below is what no test notices, by tool, and why that is right. It names function
 - findings.js, isTwoNeeds, "or equal" for where the duty word starts: two words never start in the same place.
 - findings.js, markedPieces, the order of the places (4 changes): they are found from the start of the text to its end, and one that lies in another is skipped.
 - logic.js, firstGap, which finding of a kind is named: the first one is always of that kind.
+
+## Decision table
+
+- Nothing is left that a test could notice, apart from words that are read once.
+
+## Status map
+
+- diagram.js, layOut, "or equal" for where a move goes: a move to its own status is not drawn.
+- diagram.js, layOut, a name with spaces around it: wrapping the text takes them off too.
+- diagram.js, the line beside the boxes, another word than "in": it only changes how far a line is thought to run, by less than the height of a box.
