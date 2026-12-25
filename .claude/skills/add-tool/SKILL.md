@@ -7,7 +7,7 @@ disable-model-invocation: true
 
 # Add a tool
 
-Set up the tool `$ARGUMENTS`, the way the user story writer was built. Read `CLAUDE.md`, `PRODUCT.md`, `DESIGN.md` and `specs/$ARGUMENTS.md` first. If no tool id was given, ask for one from `src/tools/registry.js`.
+Set up the tool `$ARGUMENTS`, the way the risk log was built. Read `CLAUDE.md`, `PRODUCT.md`, `DESIGN.md` and `specs/$ARGUMENTS.md` first. If no tool id was given, ask for one from `PLAN.md`.
 
 ## 1. Check that it can start
 
@@ -21,7 +21,7 @@ If it stops, tell the user what it said in plain words and wait. Don't write aro
 
 ## 2. Propose the plan
 
-Say which files will be made and that the tool stays "Coming soon". This is part of the milestone's plan, which is approved once. Use the milestone's branch.
+Say which files will be made, and that nothing shows on the site yet. This is part of the milestone's plan, which is approved once. Use the milestone's branch.
 
 ## 3. Make the files
 
@@ -29,14 +29,17 @@ Run `node .claude/skills/add-tool/create.js $ARGUMENTS`. It never writes over a 
 
 | File | What it starts with |
 |---|---|
-| `src/tools/<tool-id>/logic.js` | The columns, statuses and title limit from the spec |
+| `src/tools/<tool-id>/logic.js` | `sheet`, with the names, parts and limits from the spec, and the first and last status |
 | `src/tools/<tool-id>/logic.test.js` | A test to write for each rule |
-| `src/tools/<tool-id>/import.js` | The import settings, and the messages for a file that can't be used |
-| `src/tools/<tool-id>/import.test.js` | Tests for those settings |
-| `src/tools/<tool-id>/SKILL.md` | A starter with the parts every tool's skill has |
-| `src/tools/<tool-id>/guide.md` | A starter guide, with "How to add a skill" ready |
+| `src/tools/<tool-id>/exchange.test.js` | Tests for the CSV and the copied text |
+| `src/tools/<tool-id>/index.jsx` | `VIEW`, with a column for each part. `SheetTool` shows the rest |
+| `src/tools/<tool-id>/sample.json`, `Sample.jsx` | Two samples, and their page |
+| `src/tools/<tool-id>/Guide.jsx`, `guide.md` | A starter guide, with "How to add a skill" ready |
 | `src/tools/<tool-id>/resources.js` | What the Guides and Templates pages show |
+| `src/tools/<tool-id>/SKILL.md` | A starter with the parts every tool's skill has |
 | `e2e/<tool-id>.spec.js` | Every acceptance criterion, each waiting for its test |
+
+Together they are a small tool that works. Saving, import, exports, undo and limits come from `src/lib/sheet/` and `src/components/SheetTool.jsx`, so don't write those again.
 
 Text to replace is marked `TO WRITE`. A test fails if any is left when the tool is shown to visitors.
 
@@ -76,7 +79,18 @@ Three agents help. Each starts fresh, and gets the spec and the step:
 
 A tool with one thing to edit leaves out the items column. Use the shared parts in `src/components/` and `src/lib/` before making anything new.
 
-**To show it to visitors**, change all of these together: `available` in `src/tools/registry.js`, `toolPages` and the routes for the guide and the sample page in `src/app/App.jsx`, `src/tools/resources.js`, `src/app/meta.js`, and the lines on the home page and in the tests that say which tools are ready. Tests fail if one is forgotten.
+**To show it to visitors**, change all of these together. `App.jsx` finds the pages by itself:
+
+- `src/tools/registry.js`: its name, one line about it and `available`, and its place in a group under `groups`. `src/tools/groups.test.js` and `src/tools/registry.test.js` list them too
+- `src/tools/resources.js`: its guide and template. `src/tools/templates.test.js` has the columns of the template
+- `src/app/meta.js`: the title and description of its three pages
+- `e2e/names.js`: its name, guide and template, in the order of the groups, and the number of tools in the group
+- `src/tools/random/<tool-id>.work.js`: its random work, as in `risk-log.work.js`
+
+No test notices when one of these is forgotten:
+
+- `mutation-floors.json`: the lowest score it may have
+- `README.md` and `PRODUCT.md`: the list of tools and how many there are
 
 ## What we learned from the first tool
 

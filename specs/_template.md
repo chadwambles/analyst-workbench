@@ -23,6 +23,7 @@ Status: draft
 Saved under the key `aw:[tool-id]:v1`.
 
 > Give every text part a length limit. Import checks against these.
+> The names in a list of rows are the plural of one row, such as "risks". `/add-tool` reads this block, so keep it valid JSON.
 
 ```
 {
@@ -31,6 +32,12 @@ Saved under the key `aw:[tool-id]:v1`.
       "id": "string, unique",
       "title": "string, up to 80 characters",
       "[part]": "string, up to [limit]",
+      "[rows]": [
+        {
+          "id": "string, unique within [an item]",
+          "[part]": "string, up to [limit]"
+        }
+      ],
       "updatedAt": "ISO date and time"
     }
   ],
