@@ -77,7 +77,7 @@ Worked out in this order. The first rule that matches wins.
 | 7 | "Most days you can wait" is empty | "Say how long you can wait" |
 | 8 | The test needs more days than that (R8) | "It would never finish" |
 | 9 | One of the three results has nothing to do | "Say what you will do" |
-| 10 | "If it is better" and "If there is no clear difference" say the same | "Then don't test" |
+| 10 | All three results say the same | "Then don't test" |
 | 11 | A number to watch has no name, or no "Stop when" | "Say when you stop" |
 | 12 | Otherwise | "Ready" |
 
@@ -103,8 +103,10 @@ The editor shows one dark callout naming the single most important thing missing
 |  | A change of 0 is no change. | Go to the change |
 |  | From 95 it can't go up by 10. It has to stay under 100. | Go to the change |
 |  | From 5 it can't go down by 10. It has to stay above 0. | Go to the change |
-|  | "many" is no number of people. Write it like 500. | Go to the people |
+|  | "many" is no number of people. Write it like 500 or 1500. | Go to the people |
+|  | That is more than 100,000,000 people a day. | Go to the people |
 |  | "a month" is no number of days. Write it like 28. | Go to the days |
+|  | That is more than 1,000 days. Nobody waits that long. | Go to the days |
 | Say where you are now | How many of 100 people do it now? | Go to now |
 | Say what is worth it | What is the smallest change that you would act on? | Go to the change |
 | Say how many people come | How many people a day can be in the test? | Go to the people |
@@ -115,7 +117,7 @@ The editor shows one dark callout naming the single most important thing missing
 | Say what you will do | What will you do if it is better? | Go to that result |
 |  | What will you do if there is no clear difference? | Go to that result |
 |  | What will you do if it is worse? | Go to that result |
-| Then don't test | You do the same, better or not. Do it now, or change what you will do. | Go to that result |
+| Then don't test | You do the same, whatever comes out. Do it now, or change what you will do. | Go to that result |
 | Say when you stop | Number to watch 1 has no name. What must not get worse? | Go to number to watch 1 |
 |  | When is "Returns" so bad that you stop? | Go to number to watch 1 |
 
@@ -144,10 +146,10 @@ Every change is saved within half a second. If saving fails, the tool says so in
 | It should go | "Up" or "Down". A new plan has "Up" |
 | Smallest change worth acting on | In points: from 10 to 12 percent is a change of 2. More than 0, and the result has to stay above 0 and under 100 |
 | How sure to see it | "80 percent" or "90 percent": the chance that the test finds that change when it is really there. A new plan has "80 percent" |
-| People a day | Everybody who can be in the test on one day, both groups together. A whole number from 1 to 100,000,000 |
+| People a day | New people who can be in the test on one day, both groups together. Somebody who comes back counts once. A whole number from 1 to 100,000,000 |
 | Most days you can wait | A whole number from 1 to 1,000 |
 
-- A percentage is written with digits, and at most two after a period, such as 2.5. "2,5" is no percentage. One "%" at the end is fine, and so are spaces around it.
+- A percentage is written with digits, and at most two after a period, such as 2.5. "2,5" is no percentage. One "%" or "percent" at the end is fine, and so are spaces around it. With more digits it says: "2.555" has too many digits. Use two after the period, such as 2.55.
 - A whole number has no comma: 1500, and not 1,500.
 - A problem with a field shows under it once the visitor leaves the field, in the words of the callout.
 - The hint under the change says: "In points. From 10 to 12 percent is 2."
@@ -180,11 +182,12 @@ When the numbers are right, "What it takes" is a table with a row for the change
 - When the days are more than the visitor can wait, "Days" says "154, too long", as a warning.
 - Under it: "Two groups of the same size. Whole weeks, so that every day of the week counts the same. 5 percent chance of a difference that is not there."
 - When the test needs more than 56 days, a line says: "In more than 8 weeks many people come back on another device and see both. Trust it less."
+- When the chosen change needs fewer than 30 people in each group, a line says: "These are very few people. With fewer than 30 in each group, one person more or less can change the result."
 - "Copy table" copies it as Markdown.
 
 ### R10. When it would never finish
 
-When the days are more than "Most days you can wait", the callout names the smallest change that can be seen in time. It is worked out in the same direction, in steps of 0.1 point, and is the smallest one whose days fit.
+When the days are more than "Most days you can wait", the callout names the smallest change that can be seen in time. It is worked out in the same direction, in steps of 0.1 point, and is the smallest one whose days fit. When 0.1 fits already, or no step of 0.1 does, it is worked out in steps of 0.01.
 
 - When less than a week can be waited, it says that a test takes at least a whole week.
 - When no change fits, it says so.
@@ -333,7 +336,7 @@ Three columns as in `DESIGN.md`: tool list, "Your plans" with a New plan button,
 ### What you will do
 
 - **AC-25 (refuses)** Given nothing under "If there is no clear difference", then the status is "Say what you will do" and the callout goes there.
-- **AC-26 (refuses)** Given the same text for better and for no clear difference, then the status is "Then don't test".
+- **AC-26 (refuses)** Given the same text for all three results, then the status is "Then don't test".
 - **AC-27 (refuses)** Given a number to watch without "Stop when", then the status is "Say when you stop".
 - **AC-28 (allows)** Given everything is filled in and the test fits, then the status is "Ready" and no callout shows.
 
@@ -406,6 +409,6 @@ Chosen without the product owner, as the simplest option that fits `PRODUCT.md`.
 | How sure? | 80 percent, or 90 for a decision that is hard to undo. The chance of a difference that is not there is 5 percent, and can't be changed |
 | Why whole weeks? | People on a Monday differ from people on a Sunday |
 | When is a test too long? | When the visitor says so. Above 8 weeks there is also a warning |
-| What if better and no difference lead to the same? | Then the status is "Then don't test". It is the most useful thing the tool can say |
+| What if every result leads to the same? | Then the status is "Then don't test". When only "worse" differs, the test can be worth it, to see that nothing gets worse |
 | Must there be a number to watch? | No. But one that is there needs a point to stop at |
 | Does it say if a test has a winner? | No. The plan is about before the test |

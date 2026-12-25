@@ -31,7 +31,7 @@ Write it down at the top. Many of the other questions go away once you know.
 
 It reads the file on your device, up to 10 MB and 100,000 rows, and makes a question of everything odd. Copy the questions and send them to the owner. Then write down the answers.
 
-The file itself is not saved, and it goes nowhere. What is kept are the columns with their counts, and the questions. A question can name a value from the file as an example, and so can the lowest and highest. Think of that before you share an inspection.
+The file itself is not saved, and it goes nowhere. What is kept are the names of the columns with their counts, and the questions. The names come from the first row, also when that row is data. A question can name a value from the file as an example, and so can the lowest and highest. Think of that before you share an inspection.
 
 "Ready" means that every question has an answer. It doesn't mean that the file is good. The tool knows some kinds of odd, and not all.
 

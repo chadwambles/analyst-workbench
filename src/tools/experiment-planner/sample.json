@@ -81,7 +81,7 @@
       "days": "28",
       "better": "It becomes green",
       "same": "It becomes green",
-      "worse": "It stays yellow",
+      "worse": "It becomes green",
       "watches": [],
       "updatedAt": "2027-03-25T09:00:00.000Z"
     },
@@ -104,22 +104,22 @@
     },
     {
       "id": "sample-6",
-      "title": "Longer trial",
-      "idea": "A free month instead of two weeks",
-      "count": "People who stay after the trial",
+      "title": "Trial without a bank card",
+      "idea": "A trial that asks for no bank card",
+      "count": "Visitors who start the trial",
       "now": "18",
       "way": "up",
       "change": "5",
       "power": "80",
       "people": "120",
       "days": "42",
-      "better": "Everybody gets a month",
-      "same": "Two weeks stays",
-      "worse": "Two weeks stays",
+      "better": "No card for everybody",
+      "same": "We keep asking",
+      "worse": "We keep asking",
       "watches": [
         {
           "id": "sample-6-1",
-          "name": "Costs for each new member",
+          "name": "Trials with a made-up name",
           "stop": ""
         }
       ],

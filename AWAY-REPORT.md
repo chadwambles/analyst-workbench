@@ -161,7 +161,11 @@ Preview, already filled: https://analyst-workbench-git-milestone-15-chadwambles.
 
 ## Milestone 16: status map
 
-Branch `milestone-16`. Its test numbers are in this file on the branches after it.
+Branch `milestone-16`. `npm run milestone` passed on commit 5b3257e, with [this run at GitHub](https://github.com/chadwambles/analyst-workbench/actions/runs/51704979148).
+
+| Logic tests | Browser tests | Pictures | Criteria without a test |
+|---|---|---|---|
+| 3,112 passed, 0 failed, 2 skipped | 10,555 passed, 0 failed, 515 skipped | 50 passed, 0 failed, 0 skipped | none |
 
 Preview, already filled: https://analyst-workbench-git-milestone-16-chadwambles.vercel.app/tools/status-map/sample
 
@@ -182,7 +186,11 @@ Preview, already filled: https://analyst-workbench-git-milestone-16-chadwambles.
 
 ## Milestone 17: access matrix
 
-Branch `milestone-17`. Its test numbers are in this file on the branches after it.
+Branch `milestone-17`. `npm run milestone` passed on commit ca5f6ae, with [this run at GitHub](https://github.com/chadwambles/analyst-workbench/actions/runs/51705379532).
+
+| Logic tests | Browser tests | Pictures | Criteria without a test |
+|---|---|---|---|
+| 3,278 passed, 0 failed, 2 skipped | 11,170 passed, 0 failed, 548 skipped | 54 passed, 0 failed, 0 skipped | none |
 
 Preview, already filled: https://analyst-workbench-git-milestone-17-chadwambles.vercel.app/tools/access-matrix/sample
 
@@ -219,6 +227,7 @@ Preview, already filled: https://analyst-workbench-git-milestone-18-chadwambles.
 - "29. March" lost its 29 when it was pasted, because it looked like a numbered list.
 - A pasted list with an empty first column put the numbers in the wrong column.
 - The words of a dropdown, such as "1 week", had an apostrophe in front in the CSV.
+- With this many tools, the list on the left was taller than a small laptop screen, and the whole page scrolled for it. The list scrolls in its own box now, with the open tool in view.
 
 The dates were compared with exact chances for 18 forecasts, and with other time zones, leap days and year ends. All were right.
 
@@ -227,6 +236,30 @@ The dates were compared with exact chances for 18 forecasts, and with other time
 **Decisions to confirm:** the spec `specs/release-forecaster.md`, with its list at the end.
 
 **Unfinished:** with 100 forecasts of 50 periods each, the page takes two to three seconds to open. Typing stays quick. Try the template in Excel, above all its dates, and the skill in a real agent.
+
+## Milestone 19: story splitter
+
+Branch `milestone-19`. Its test numbers are in this file on the branches after it.
+
+Preview, already filled: https://analyst-workbench-git-milestone-19-chadwambles.vercel.app/tools/story-splitter/sample
+
+**What is new:** write one big story and cut it into slices. The tool offers five ways to cut, each with a question to ask yourself. It turns away a slice that is only a layer, such as "build the database", because nobody can do anything with it yet. The rest comes out as finished stories, in the order to build them.
+
+**Bugs found and fixed before this was finished**
+
+- A slice for somebody else, such as the baker in a story about a customer, came out as a wish of the customer. A slice has an optional "For" now.
+- Good slices were turned away as layers, such as "add a customer to the database list". The words are looked at more closely. The tool can still miss one, and says so.
+- A place typed with the keyboard was lost when the page was refreshed within a second. This was in the process map and the readout builder too, and is fixed for all three.
+- A row that was moved far away by keyboard left the screen, together with the cursor. Also fixed for all three.
+- "Delete" did nothing when it was clicked right after typing a place. Also fixed for all three.
+- "As an US customer", "As an usability tester" and "As a unidentified caller" have the right word now.
+- "So that" was there twice after two spaces or a space copied from a web page.
+
+**Mutation scores:** story splitter 97.2, shared engine as in milestone 18.
+
+**Decisions to confirm:** the spec `specs/story-splitter.md`, with its list at the end.
+
+**Unfinished:** the list of words for layers is short on purpose. These good slices are still turned away: "test my server connection", "server can take an order at the table" and "UX course can be booked". Try the template in Excel and the skill in a real agent.
 
 ## Reference pictures waiting for approval
 
@@ -238,3 +271,4 @@ They are in `e2e/pictures/`, taken at GitHub on Linux. From now on, a change in 
 - Milestone 16: 4 new ones, for the status map. Those at 1280px of the other tools changed, because the list of tools has one more.
 - Milestone 17: 4 new ones, for the access matrix. Those at 1280px of the other tools changed, because the list of tools has one more.
 - Milestone 18: 4 new ones, for the release forecaster. Those at 1280px of the other tools changed, because the list of tools has one more.
+- Milestone 19: 4 new ones, for the story splitter. Those at 1280px of the other tools changed, because the list of tools has one more.

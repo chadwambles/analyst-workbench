@@ -26,6 +26,21 @@ export default function Shell({ tools = allTools, children }) {
     if (page) document.title = page.title;
   }, [pathname]);
 
+  // On a low screen the list scrolls in its own box, and the tool that is open
+  // can be under its edge.
+  const listRef = useRef(null);
+  useEffect(() => {
+    const current = listRef.current.querySelector('[aria-current="page"]');
+    const box = listRef.current.lastElementChild;
+    if (!current || box.scrollHeight <= box.clientHeight) return;
+    const [link, edge] = [current, box].map((element) =>
+      element.getBoundingClientRect(),
+    );
+    if (link.top < edge.top || link.bottom > edge.bottom) {
+      box.scrollTop += link.bottom - edge.top - edge.height / 2;
+    }
+  }, [pathname]);
+
   useEffect(() => {
     if (!menuOpen) return undefined;
     function closeOnEscape(event) {
@@ -50,6 +65,7 @@ export default function Shell({ tools = allTools, children }) {
       <div className={styles.columns}>
         <div
           id={MENU_ID}
+          ref={listRef}
           className={menuOpen ? styles.tools : `${styles.tools} ${styles.shut}`}
         >
           <div className={styles.find}>

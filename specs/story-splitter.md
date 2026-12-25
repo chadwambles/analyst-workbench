@@ -121,7 +121,7 @@ A slice has a place, "Slice", "Cut by", "What it gives" and "For".
 - "Slice" is what somebody can do with it, such as "pay by card". It is read after "I want to".
 - "Cut by" is a dropdown with "Path", "Rule", "Data", "Role" and "Step". A new slice has "Choose".
 - "What it gives" is what somebody gets when this is the only slice that is there. It is read after "so that".
-- "For" is optional. It is who the slice is for when that is somebody else than "Who", such as the baker in a story of a customer. On a screen without room for all columns, it is on a second line of the row.
+- "For" is optional. It is who the slice is for when that is somebody else than "Who", such as the baker in a story of a customer. On a wide screen it is on a second line of the row, and on a narrow one it is the last column.
 - The place is the order to build in. Choosing another place moves the slice.
 
 ### R8. Five ways to cut

@@ -3,18 +3,20 @@
 import { toMarkdownTable } from '../../lib/sheet/out.js';
 
 // How far from the middle of the normal curve: 97.5, 80 and 90 percent of it.
-const BOTH_WAYS = 1.959963984540054;
-const SURE = { 80: 0.8416212335729143, 90: 1.2815515655446004 };
+const BOTH_WAYS = 1.959964;
+const SURE = { 80: 0.841621, 90: 1.281552 };
 const WEEK = 7;
 // More than 8 weeks.
 const LONG = 56;
 const OTHERS = [0.5, 1, 2, 3];
 // 7.0000000001 is 7.
 const roundUp = (number) => Math.ceil(number - 1e-9);
-const round = (number) => Math.round(number * 100) / 100;
+// 127.49999999 is 127.5.
+const round = (number) => Math.round(Number((number * 100).toFixed(6))) / 100;
 
 export function readPercent(text) {
-  const [, digits] = /^(\d+(?:\.\d{1,2})?)\s*%?$/.exec(text.trim()) ?? [];
+  const [, digits] =
+    /^(\d+(?:\.\d{1,2})?)\s*(?:%|percent)?$/i.exec(text.trim()) ?? [];
   return digits === undefined ? null : Number(digits);
 }
 
@@ -83,6 +85,7 @@ export function whatItTakes(plan) {
     days: mine.days,
     most,
     isLong: mine.days > LONG,
+    isFew: mine.inEach < FEW,
     rows: changes.map((other) => {
       const row = takes(numbers, other);
       return { ...row, isMine: other === change, isTooLong: row.days > most };
@@ -90,15 +93,22 @@ export function whatItTakes(plan) {
   };
 }
 
-// R10. In steps of 0.1.
+// With fewer in each group, one person more or less changes the result.
+const FEW = 30;
+
+// R10. In steps of 0.1, or of 0.01 where 0.1 is too coarse.
 export function smallestInTime(plan) {
   const numbers = numbersOf(plan);
   if (!numbers) return null;
   const { now, way, most } = numbers;
-  for (let tenths = 1; canBe(becomesWith(now, way, tenths / 10)); tenths += 1) {
-    if (takes(numbers, tenths / 10).days <= most) return tenths / 10;
-  }
-  return null;
+  const first = (steps) => {
+    for (let at = 1; canBe(becomesWith(now, way, at / steps)); at += 1) {
+      if (takes(numbers, at / steps).days <= most) return at / steps;
+    }
+    return null;
+  };
+  const coarse = first(10);
+  return coarse === null || coarse === 0.1 ? first(100) : coarse;
 }
 
 const count = (number) => number.toLocaleString('en-US');

@@ -28,6 +28,12 @@ export default function Takes({ item: plan, copy }) {
           warnAt: worked.rows[index].isTooLong ? 3 : null,
         }))}
       />
+      {worked.isFew && (
+        <p>
+          These are very few people. With fewer than 30 in each group, one
+          person more or less can change the result.
+        </p>
+      )}
       {worked.isLong && (
         <p>
           In more than 8 weeks many people come back on another device and see

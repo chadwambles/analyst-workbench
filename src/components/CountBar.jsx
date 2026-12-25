@@ -9,10 +9,7 @@ export default function CountBar({ counts, guide }) {
       <ul className={styles.counts} aria-label="Counts">
         {counts.map(({ id, count, words }) => (
           <li key={id}>
-            <strong className={styles.number}>
-              {count.toLocaleString('en-US')}
-            </strong>{' '}
-            {words}
+            <strong className={styles.number}>{count}</strong> {words}
           </li>
         ))}
       </ul>

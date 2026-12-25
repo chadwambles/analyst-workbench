@@ -52,8 +52,12 @@ test('Enter opens the first match, and nothing when there is none', async ({
   await expect(none(page)).toHaveCount(0);
   await field(page).press('Enter');
   await expect(page).toHaveURL('/tools/process-map');
-  // The next page starts with an empty field.
-  if (inMenu(page)) await menuButton(page).click();
+  // The next page starts with an empty field. The menu closes a moment after
+  // the address changes, and a press before that would only close it.
+  if (inMenu(page)) {
+    await expect(field(page)).toBeHidden();
+    await menuButton(page).click();
+  }
   await expect(field(page)).toHaveValue('');
 });
 

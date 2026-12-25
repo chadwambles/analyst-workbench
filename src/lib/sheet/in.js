@@ -236,6 +236,9 @@ function tableOfRow(sheet, values) {
       };
 }
 
+const withArticle = (words) =>
+  `${/^[aeiou]/i.test(words) ? 'an' : 'a'} ${words}`;
+
 // Text in a column that only another table has: a problem in words, or null.
 function strayCell(sheet, table, values) {
   const namesOf = ({ parts }) => Object.values(parts).map(({ name }) => name);
@@ -244,7 +247,7 @@ function strayCell(sheet, table, values) {
     .flatMap(namesOf)
     .find((name) => !own.includes(name) && isFilled(values[name] ?? ''));
   return stray
-    ? `${quote(values[stray])} is under "${toLabel(stray)}", which is not for a ${sheet.tables[table].item}.`
+    ? `${quote(values[stray])} is under "${toLabel(stray)}", which is not for ${withArticle(sheet.tables[table].item)}.`
     : null;
 }
 

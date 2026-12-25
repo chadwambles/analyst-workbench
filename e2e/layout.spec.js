@@ -213,3 +213,21 @@ test('Tab brings all of a field into view, with the box and ring around it', asy
     .poll(() => readFocus(page))
     .toEqual({ name: 'Name in the database', ring: GREEN, whole: true });
 });
+
+test('on a low screen the list of tools scrolls in its own box', async ({
+  page,
+}) => {
+  test.skip(page.viewportSize().width < 1100, 'In the menu under 1100px');
+  await page.setViewportSize({ width: 1280, height: 480 });
+  await page.goto('/tools/release-forecaster');
+  const link = page
+    .getByRole('navigation', { name: 'Tools' })
+    .getByRole('link', { name: 'Release forecaster' });
+  await expect(link).toHaveAttribute('aria-current', 'page');
+  await expect(link).toBeInViewport({ ratio: 1 });
+  const heights = await page.evaluate(() => [
+    document.documentElement.scrollHeight,
+    window.innerHeight,
+  ]);
+  expect(heights[0]).toBe(heights[1]);
+});
