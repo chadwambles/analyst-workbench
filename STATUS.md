@@ -10,7 +10,7 @@ User story writer, test case generator, traceability matrix, data profile querie
 
 ## Current milestone
 
-36, "Find your way", is on the branch `milestone-36` and not on the live site: the 31 tools under six headings. It waits for the product owner, also for its new pictures. Milestones 13 to 35 are finished: stronger testing and 22 more tools. The product owner approved every spec and the pictures in `e2e/pictures/`, and had `milestone-35` merged on 25 December 2026. The next tool needs a spec from `specs/_template.md` and a milestone in `PLAN.md`.
+36, "Find your way", is on the branch `milestone-36` and not on the live site: the 31 tools under six headings. Its new pictures are approved. It waits for the product owner to merge it. Milestones 13 to 35 are finished: stronger testing and 22 more tools. The product owner approved every spec and the pictures in `e2e/pictures/`, and had `milestone-35` merged on 25 December 2026. The next tool needs a spec from `specs/_template.md` and a milestone in `PLAN.md`.
 
 ## Small things left. None loses work
 
