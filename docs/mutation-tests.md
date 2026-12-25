@@ -154,6 +154,8 @@ Below is what no test notices, by tool, and why that is right. It names function
 ## Release forecaster
 
 - forecast.js, the runs that are kept (6 changes): without them the same dates come out, only slower.
+- forecast.js, canRun, a history of only zeros: no run ends then, so there are no dates either way.
+- forecast.js, percentWords, exactly 1 percent: no forecast in the tests gives exactly 100 runs.
 - forecast.js, dayWords, readNumber and the like, spaces around a number: they are taken off again when it is read.
 - runs.js, seedFrom and randomFrom (9 changes): another way to draw is as good, as long as the same forecast gives the same dates. The tests compare the shares with exact chances, and other draws come as close.
 - runs.js, readDate, a longer text with a date in it: it is no date for the browser either.

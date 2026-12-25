@@ -380,7 +380,7 @@ test('AC-18: four dates, each with how sure it is', async ({ page }) => {
   await expect(
     inForecast(
       page,
-      'Drawn 10,000 times from your own history. It only holds if the next periods look like the last ones.',
+      'Drawn 10,000 times from your own history. Only whole periods count, so a date can be surer than its row says. It only holds if the next periods look like the last ones.',
     ),
   ).toBeVisible();
   await expect(shown(page, LITTLE)).toHaveCount(0);

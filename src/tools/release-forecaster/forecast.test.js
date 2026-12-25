@@ -262,3 +262,9 @@ test('exactly 99 percent is not more than that', () => {
     );
   }
 });
+
+test('all four dates count for "the same", not only the first two', () => {
+  const { rows, isSame } = forecastOf(make(WEEKS, { left: '40' }));
+  expect(rows.map(({ periods }) => periods)).toEqual([6, 6, 7, 7]);
+  expect(isSame).toBe(false);
+});
