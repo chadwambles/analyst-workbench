@@ -415,3 +415,51 @@ test('a tool says which columns a paste has, by how many there are', () => {
   expect(asked.map(([, , width]) => width)).toEqual([1, 2, 3, 0]);
   expect(asked[0].slice(0, 2)).toEqual([plan.title, 'rooms']);
 });
+
+describe('a pasted line with the headings', () => {
+  const plan = createItem(plans, 'p', '');
+  const paste = (text, table = 'rooms') =>
+    addSeveral(plans, plan, table, text, () => 'n1');
+  const names = (text) => paste(text).item?.rooms.map(({ name }) => name);
+
+  test.each([
+    'Name\tSeats\nHall\t4',
+    ' NAME \tseats\n Hall\t4',
+    'Name\tSeats\t\t\nHall\t4',
+    '\nName\tSeats\nHall\t4',
+  ])('is left out: %j', (text) => {
+    expect(names(text)).toEqual(['Hall']);
+    expect(paste(text).message).toBe(
+      'Added 1 room. The line with the headings was left out.',
+    );
+  });
+
+  test('may have an empty cell between', () => {
+    const { item } = paste(
+      'What moves\t\tTo\nDesk\t\t\nWhat moves\t\t',
+      'moves',
+    );
+    expect(item.moves.map(({ what }) => what)).toEqual(['Desk', 'What moves']);
+  });
+
+  test.each([
+    ['Name\nHall', ['Name', 'Hall']],
+    ['Name\t4\nHall\t4', ['Name', 'Hall']],
+    ['Hall\tSeats\nAttic\t4', ['Hall', 'Attic']],
+    ['Seats\tName\nAttic\t4', ['Seats', 'Attic']],
+    ['Hall\t4\nName\tSeats', ['Hall', 'Name']],
+  ])('is a row when it is something else: %j', (text, expected) => {
+    expect(names(text)).toEqual(expected);
+    expect(paste(text).message).toBe('Added 2 rooms.');
+  });
+
+  test('with one word too many has too many cells', () => {
+    expect(paste('Name\tSeats\tFloor\nHall\t4').problem).toBe(
+      'Line 1: There are more than 2 cells. Nothing was added.',
+    );
+  });
+
+  test('alone is nothing to add', () => {
+    expect(paste('Name\tSeats').problem).toBe('There is nothing to add yet.');
+  });
+});
