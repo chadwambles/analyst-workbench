@@ -30,9 +30,10 @@ const tool = toolFor(sheet, {
     'Add an assumption',
     'Write every assumption',
     'Say how you know',
-    'Show what you saw',
-    'Call it a guess',
+    'Say what you saw or heard',
+    'Reword the guess',
     'Say how bad it is',
+    'Change the idea',
     'Plan a test',
     'Make a test that can fail',
     'Say when to stop',
@@ -72,8 +73,8 @@ const tool = toolFor(sheet, {
     ],
     lines: [
       'Nothing in it,,,,,,,,,,,Add an assumption,1',
-      `Shop,1,"Customers, all of them, never call",It's a guess,The idea fails,,Ask people if it helps,Nobody signs up,Longer,,Guess written as a fact; Test can't fail; Long test,Call it a guess,2`,
-      "Shop,2,They pay,We saw it happen,We change the plan,'007,,,,The board says this,,Call it a guess,2",
+      `Shop,1,"Customers, all of them, never call",It's a guess,The idea fails,,Ask people if it helps,Nobody signs up,Longer,,Guess written as a fact; Test can't fail; Long test,Reword the guess,2`,
+      "Shop,2,They pay,We saw it happen,We change the plan,'007,,,,The board says this,,Reword the guess,2",
     ],
   },
   skill: 'test-assumptions',
@@ -105,8 +106,8 @@ const tool = toolFor(sheet, {
     'Copy as plain text',
   ],
   heading: 'What has to be true for this to work?',
-  text: "List what your idea depends on, how you know it, and what happens if it's wrong. The tool shows which one to test first. It flags a guess written as a fact, a test that can't fail, and a test with no line that says when to stop.",
-  samples: 15,
+  text: "List the things your idea depends on. For each one, say how you know it's true and what happens if it isn't. The tool shows which one to test first. It flags a guess written as a fact, a test that can't fail, and a test that doesn't say when to stop.",
+  samples: 16,
 });
 const { check } = tool;
 
@@ -147,7 +148,7 @@ const NOT_AI =
 const NOTHING =
   "Nothing was flagged. Ask someone who doesn't like the idea what's missing.";
 const ORDER =
-  'The order is how bad it is when you\'re wrong, times how unsure you are. After a test, change "How you know" and look again.';
+  "The order comes from how bad it would be if you're wrong, multiplied by how unsure you are.";
 const NO_TEST = 'Nothing here needs a test.';
 const LONG_TEST =
   'This test takes longer than a week. What could you find out in a day?';
@@ -211,9 +212,9 @@ const expectFound = (page, all) =>
     })
     .toEqual(all.map((parts) => parts.join('').replace(/\s+/g, '')));
 const asFact = (words) =>
-  `Written as a fact, but it's a guess: "${words}". How would you say it if you weren't sure?`;
+  `"${words}" makes this guess sound like a fact. How would you say it if you weren't sure?`;
 const polite = (words) =>
-  `This test can't fail: "${words}". What could you watch people do?`;
+  `This test can't fail, because it says "${words}". What could you watch people do instead?`;
 
 const expectOrder = (page, rows) =>
   expect
@@ -264,7 +265,7 @@ test('AC-12: what you saw or were told needs what you saw or heard', async ({
       page,
       'What did you see or hear about "Drivers check the app before a shift"? If you can\'t say, choose "It\'s a guess".',
     );
-    await expectStatus(page, 'Show what you saw');
+    await expectStatus(page, 'Say what you saw or heard');
   }
   await press(page, 'Go to assumption 1');
   await expect(tool.cell(page, 1, 'What you saw or heard')).toBeFocused();
@@ -283,7 +284,7 @@ test('AC-13: a guess that is written as a fact is named', async ({ page }) => {
     page,
     '"Drivers of course want this" is a guess, but "of course" makes it sound like a fact. How would you say it if you weren\'t sure?',
   );
-  await expectStatus(page, 'Call it a guess');
+  await expectStatus(page, 'Reword the guess');
   await expectFound(page, [[2, assumption, asFact('of course')]]);
   await press(page, 'Go to assumption 2');
   await expect(tool.cell(page, 2)).toBeFocused();
@@ -298,7 +299,7 @@ test('AC-14: with a reason a guess no longer counts, and still shows', async ({
   await startIdea(page, { ...CHECK, assumption });
   await expectCounts(page, ['1 assumption', '1 guess', '1 to change']);
   await type(page, 1, 'Keep it because', '   ');
-  await expectStatus(page, 'Call it a guess');
+  await expectStatus(page, 'Reword the guess');
   await type(page, 1, 'Keep it because', REASON);
   await expectCounts(page, ['1 assumption', '1 guess', '0 to change']);
   await expectReady(page);
@@ -405,11 +406,11 @@ test('AC-18: when nothing needs a test, the page says so', async ({ page }) => {
   await expectReady(page);
 });
 
-test('AC-19: only the one to test first needs a test', async ({ page }) => {
+test('AC-20: only the one to test first needs a test', async ({ page }) => {
   await startIdea(page, PLANNERS, { ...CHECK, test: '', stop: '', length: '' });
   await expectCallout(
     page,
-    'Test "Drivers check the app before a shift" first. What is the quickest way to find out if it\'s wrong?',
+    'Test "Drivers check the app before a shift" first. What\'s the quickest way to find out if it\'s wrong?',
   );
   await expectStatus(page, 'Plan a test');
   await expectCounts(page, ['2 assumptions', '1 guess', '1 to change']);
@@ -421,11 +422,29 @@ test('AC-19: only the one to test first needs a test', async ({ page }) => {
   await expectReady(page);
 });
 
-test("AC-20: a test that can't fail is named", async ({ page }) => {
+test('AC-19: what turned out wrong asks for another idea, and a reason closes it', async ({
+  page,
+}) => {
+  await startIdea(page, CHECK);
+  await choose(page, 1, 'How you know', 'It turned out wrong');
+  await type(page, 1, 'What you saw or heard', 'Only 3 of 15 opened it');
+  await expectCallout(
+    page,
+    '"Drivers check the app before a shift" turned out wrong. Change the idea so that it no longer depends on this, or say why you go on under "Keep it because".',
+  );
+  await expectStatus(page, 'Change the idea');
+  await expect(part(page, 'What to test first')).toContainText(
+    'Tested: it was wrong',
+  );
+  await type(page, 1, 'Keep it because', REASON);
+  await expectReady(page);
+});
+
+test("AC-21: a test that can't fail is named", async ({ page }) => {
   await startIdea(page, { ...CHECK, test: 'Then ask if they like it' });
   await expectCallout(
     page,
-    'The test of "Drivers check the app before a shift" can\'t fail: "ask if they like". People are polite. What could you watch them do?',
+    'Your test for "Drivers check the app before a shift" can\'t fail, because it says "ask if they like". People are polite. What could you watch them do instead?',
   );
   await expectStatus(page, 'Make a test that can fail');
   await expectFound(page, [[1, CHECK.assumption, polite('ask if they like')]]);
@@ -435,7 +454,7 @@ test("AC-20: a test that can't fail is named", async ({ page }) => {
   await expectReady(page);
 });
 
-test('AC-21: a test needs a result to stop for, and "Nothing" is none', async ({
+test('AC-22: a test needs a result to stop for, and "Nothing" is none', async ({
   page,
 }) => {
   await startIdea(page, { ...CHECK, stop: '' });
@@ -449,21 +468,21 @@ test('AC-21: a test needs a result to stop for, and "Nothing" is none', async ({
   await type(page, 1, 'Stop if', 'Nothing');
   await expectCallout(
     page,
-    'The test of "Drivers check the app before a shift" can\'t fail: "Nothing". People are polite. What could you watch them do?',
+    'You wrote "Nothing" under "Stop if", so your test for "Drivers check the app before a shift" can\'t fail. What result would make you stop or change the idea?',
   );
   await expectStatus(page, 'Make a test that can fail');
   await type(page, 1, 'Stop if', 'Nobody signs up');
   await expectReady(page);
 });
 
-test('AC-22: a long test is asked about, and a reason closes it', async ({
+test('AC-23: a long test is asked about, and a reason closes it', async ({
   page,
 }) => {
   await startIdea(page, CHECK);
   await choose(page, 1, 'How long it takes', 'Longer');
   await expectCallout(
     page,
-    'The test of "Drivers check the app before a shift" takes longer than a week. What could you find out in a day?',
+    'Your test for "Drivers check the app before a shift" takes longer than a week. What could you find out in a day?',
   );
   await expectStatus(page, 'Look for a shorter test');
   await expectFound(page, [[1, CHECK.assumption, LONG_TEST]]);
@@ -473,7 +492,7 @@ test('AC-22: a long test is asked about, and a reason closes it', async ({
   await expectReady(page);
 });
 
-test('AC-23: a second test needs a stop line and a length too', async ({
+test('AC-24: a second test needs a stop line and a length too', async ({
   page,
 }) => {
   await startIdea(page, CHECK, PLANNERS);
@@ -495,7 +514,7 @@ test('AC-23: a second test needs a stop line and a length too', async ({
   await expectReady(page);
 });
 
-test('AC-24: two findings are both there, and one reason closes both', async ({
+test('AC-25: two findings are both there, and one reason closes both', async ({
   page,
 }) => {
   const assumption = 'Drivers never call';
@@ -508,7 +527,7 @@ test('AC-24: two findings are both there, and one reason closes both', async ({
   await expectReady(page);
 });
 
-test('AC-25: when nothing is found it says so, and always that it is not AI', async ({
+test('AC-26: when nothing is found it says so, and always that it is not AI', async ({
   page,
 }) => {
   const found = part(page, 'What was found');
@@ -526,16 +545,16 @@ test('AC-25: when nothing is found it says so, and always that it is not AI', as
   await expect(found.getByText(NOT_AI, { exact: true })).toBeVisible();
 });
 
-test('AC-26: the plan has its parts in order, without what is empty', async ({
+test('AC-27: the plan has its parts in order, without what is empty', async ({
   page,
 }) => {
   const plan = part(page, 'The plan');
   await tool.startGood(page);
   await expect(plan).toContainText(
-    /Shift changes by phone.*Test this first.*Drivers check the app before a shift\..*If it's wrong.*The idea fails.*The test.*Send a fake schedule change at 6 a\.m\., and count who opens it\. Takes a day or less\..*Stop if.*Fewer than 8 of 15 open it\..*Not tested yet.*Planners stop calling\..*What we saw.*Drivers have a phone that runs the app: 15 of 15 showed theirs\./s,
+    /Shift changes by phone.*Test this first.*Drivers check the app before a shift\..*If it's wrong.*The idea fails.*The test.*Send a fake schedule change at 6 a\.m\., and count who opens it\. Takes a day or less\..*Stop if.*Fewer than 8 of 15 open it\..*Test later.*Planners stop calling\..*What we saw.*Drivers have a phone that runs the app: 15 of 15 showed theirs\./s,
   );
   await press(page, 'Delete assumption 3');
-  await expect(plan).not.toContainText('Not tested yet');
+  await expect(plan).not.toContainText('Test later');
   await press(page, 'Delete assumption 2');
   await expect(plan).not.toContainText('What we saw');
   await type(page, 1, 'Stop if', '');
@@ -546,7 +565,7 @@ test('AC-26: the plan has its parts in order, without what is empty', async ({
   await expect(part(page, 'What to test first')).toHaveCount(0);
 });
 
-test('AC-27: the plan is copied in two ways', async ({ page }) => {
+test('AC-28: the plan is copied in two ways', async ({ page }) => {
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
   await tool.startGood(page);
   // How a heading and its text are set apart is not in the spec, or whether the
@@ -555,7 +574,7 @@ test('AC-27: the plan is copied in two ways', async ({ page }) => {
     text
       .replace(/\*\*|^(#+|[-*]) /gm, '')
       .replace(
-        /^(Test this first|If it's wrong|The test|Stop if|Not tested yet|What we saw):?\s+/gm,
+        /^(Test this first|If it's wrong|The test|Stop if|Test later|What we saw):?\s+/gm,
         '$1: ',
       )
       .replace(/^(If it's wrong: .*)\.$/m, '$1')
@@ -567,7 +586,7 @@ test('AC-27: the plan is copied in two ways', async ({ page }) => {
     "If it's wrong: The idea fails",
     'The test: Send a fake schedule change at 6 a.m., and count who opens it. Takes a day or less.',
     'Stop if: Fewer than 8 of 15 open it.',
-    'Not tested yet: Planners stop calling.',
+    'Test later: Planners stop calling.',
     'What we saw: Drivers have a phone that runs the app: 15 of 15 showed theirs.',
   ];
   const markdown = await copied(page, 'Copy plan');
@@ -587,7 +606,7 @@ test('AC-27: the plan is copied in two ways', async ({ page }) => {
   expect(linesOf(plain)).toEqual(PLAN);
 });
 
-test('AC-28: a complete idea is ready, with nothing to change', async ({
+test('AC-29: a complete idea is ready, with nothing to change', async ({
   page,
 }) => {
   await startIdea(page, CHECK, PHONE, { ...PLANNERS, evidence: '' });
@@ -597,106 +616,106 @@ test('AC-28: a complete idea is ready, with nothing to change', async ({
   await expectReady(page);
 });
 
-test('AC-29: a refresh keeps the work and the open idea', ({ page }) =>
+test('AC-30: a refresh keeps the work and the open idea', ({ page }) =>
   check.refresh(page));
 
-test('AC-30: a failed save says so and keeps the work', ({ page }) =>
+test('AC-31: a failed save says so and keeps the work', ({ page }) =>
   check.failedSave(page));
 
-test('AC-31: in two tabs, either version can be kept', ({ page }) =>
+test('AC-32: in two tabs, either version can be kept', ({ page }) =>
   check.twoTabs(page));
 
-test('AC-32: work that cannot be read is kept until "Start again"', ({
+test('AC-33: work that cannot be read is kept until "Start again"', ({
   page,
 }) => check.damaged(page));
 
-test('AC-33: a ready idea is copied as Markdown', ({ page }) =>
+test('AC-34: a ready idea is copied as Markdown', ({ page }) =>
   check.markdown(page));
 
-test('AC-34: the CSV has a row for each assumption', ({ page }) =>
+test('AC-35: the CSV has a row for each assumption', ({ page }) =>
   check.csv(page));
 
-test('AC-35: a comma, a quote and a formula stay text in the CSV', ({ page }) =>
+test('AC-36: a comma, a quote and a formula stay text in the CSV', ({ page }) =>
   check.csvCell(page));
 
-test('AC-36: a restore asks first, and cancelling changes nothing', ({
+test('AC-37: a restore asks first, and cancelling changes nothing', ({
   page,
 }) => check.restore(page));
 
-test('AC-37: a file that is not a backup changes nothing', ({ page }) =>
+test('AC-38: a file that is not a backup changes nothing', ({ page }) =>
   check.badBackup(page));
 
-test('AC-38: an exported CSV comes back with nothing lost', ({ page }) =>
+test('AC-39: an exported CSV comes back with nothing lost', ({ page }) =>
   check.csvBack(page));
 
-test('AC-39: copied Markdown can be pasted in', ({ page }) =>
+test('AC-40: copied Markdown can be pasted in', ({ page }) =>
   check.markdownBack(page));
 
-test('AC-40: an import adds to the end, and Undo takes it all back', ({
+test('AC-41: an import adds to the end, and Undo takes it all back', ({
   page,
 }) => check.importAdds(page));
 
-test('AC-41: cancelling adds nothing', ({ page }) => check.cancelImport(page));
+test('AC-42: cancelling adds nothing', ({ page }) => check.cancelImport(page));
 
-test('AC-42: a file that cannot be used says why and adds nothing', ({
+test('AC-43: a file that cannot be used says why and adds nothing', ({
   page,
 }) => check.wrongFile(page));
 
-test('AC-43: one with a problem is named, and the good one is offered', ({
+test('AC-44: one with a problem is named, and the good one is offered', ({
   page,
 }) => check.oneBad(page));
 
-test('AC-44: a file saved by Excel, in another order, is read correctly', ({
+test('AC-45: a file saved by Excel, in another order, is read correctly', ({
   page,
 }) => check.excelFile(page));
 
-test('AC-45: text with no column of its own is not lost silently', ({ page }) =>
+test('AC-46: text with no column of its own is not lost silently', ({ page }) =>
   check.strayText(page));
 
-test('AC-46: a note in pasted text is named', ({ page }) =>
+test('AC-47: a note in pasted text is named', ({ page }) =>
   check.strayNote(page));
 
-test('AC-47: Undo of an import goes away once an imported idea is changed', ({
+test('AC-48: Undo of an import goes away once an imported idea is changed', ({
   page,
 }) => check.undoGone(page));
 
-test('AC-48: the copy and the skill hold the same text', ({ page }) =>
+test('AC-49: the copy and the skill hold the same text', ({ page }) =>
   check.copySkill(page));
 
-test('AC-49: none of my text is in the instructions', ({ page }) =>
+test('AC-50: none of my text is in the instructions', ({ page }) =>
   check.noWorkInSkill(page));
 
-test('AC-50: the instructions pasted into Import give one ready idea', ({
+test('AC-51: the instructions pasted into Import give one ready idea', ({
   page,
 }) => check.skillExample(page));
 
-test('AC-51: the instructions say what the agent must not do', ({ page }) =>
+test('AC-52: the instructions say what the agent must not do', ({ page }) =>
   check.skillRules(page));
 
-test('AC-52: a blocked copy says so and selects the text', ({ page }) =>
+test('AC-53: a blocked copy says so and selects the text', ({ page }) =>
   check.blockedCopy(page));
 
-test('AC-53: the zip holds one folder with a skill agents accept', ({ page }) =>
+test('AC-54: the zip holds one folder with a skill agents accept', ({ page }) =>
   check.zip(page));
 
-test('AC-54: Tab reaches everything in the editor, in order, with a full ring', ({
+test('AC-55: Tab reaches everything in the editor, in order, with a full ring', ({
   page,
 }) => check.tabOrder(page));
 
-test('AC-55: an idea is made, copied and deleted by keyboard alone', ({
+test('AC-56: an idea is made, copied and deleted by keyboard alone', ({
   page,
 }) => check.keyboard(page));
 
-test('AC-56: the page does not scroll sideways, also with long words', ({
+test('AC-57: the page does not scroll sideways, also with long words', ({
   page,
 }) => check.narrow(page));
 
-test('AC-57: the samples show every status', ({ page }) => check.samples(page));
+test('AC-58: the samples show every status', ({ page }) => check.samples(page));
 
-test('AC-58: changing a sample leaves my own ideas alone', ({ page }) =>
+test('AC-59: changing a sample leaves my own ideas alone', ({ page }) =>
   check.ownApart(page));
 
-test('AC-54: the dropdowns can be chosen by keyboard', async ({ page }) => {
+test('AC-55: the dropdowns can be chosen by keyboard', async ({ page }) => {
   await startIdea(page, { ...CHECK, basis: '', harm: '', length: '' });
   for (const [name, words] of [
     ['How you know', "It's a guess"],
@@ -712,7 +731,7 @@ test('AC-54: the dropdowns can be chosen by keyboard', async ({ page }) => {
   await expectReady(page);
 });
 
-test('AC-56: long words in what was found and the plan do not widen the page', async ({
+test('AC-57: long words in what was found and the plan do not widen the page', async ({
   page,
 }) => {
   const long = 'x'.repeat(200);

@@ -30,6 +30,7 @@ const NEEDS = {
   first: 'Test this first',
   later: 'Later',
   seen: 'No need: you saw it',
+  wrong: 'Tested: it was wrong',
   small: 'No need: not much happens',
 };
 
@@ -41,7 +42,7 @@ function Order({ item }) {
   return (
     <ResultBox
       heading="What to test first"
-      note={`${isDone ? 'Nothing here needs a test. ' : ''}The order is how bad it is when you're wrong, times how unsure you are. After a test, change "How you know" and look again.`}
+      note={`${isDone ? 'Nothing here needs a test. ' : ''}The order comes from how bad it would be if you're wrong, multiplied by how unsure you are.${isDone ? '' : ' After a test, change "How you know" and look again.'}`}
     >
       <ResultTable
         name="What to test first"
@@ -61,7 +62,7 @@ function Order({ item }) {
             basis.choices[row.basis],
             NEEDS[need],
           ],
-          warnAt: need === 'first' ? 4 : null,
+          warnAt: ['first', 'wrong'].includes(need) ? 4 : null,
         }))}
       />
     </ResultBox>
@@ -95,7 +96,7 @@ const VIEW = {
     'Paste text from "Copy as Markdown", or from an AI agent that used the instructions.',
   empty: {
     heading: 'What has to be true for this to work?',
-    text: "List what your idea depends on, how you know it, and what happens if it's wrong. The tool shows which one to test first. It flags a guess written as a fact, a test that can't fail, and a test with no line that says when to stop.",
+    text: "List the things your idea depends on. For each one, say how you know it's true and what happens if it isn't. The tool shows which one to test first. It flags a guess written as a fact, a test that can't fail, and a test that doesn't say when to stop.",
   },
   skill: {
     text: skill,
@@ -109,7 +110,7 @@ const VIEW = {
       table: 'assumptions',
       heading: 'What has to be true',
       hints: [
-        'One thing per row. Only the one to test first needs a test. After the test, change "How you know" to "We saw it happen", and write what you saw.',
+        'One thing per row. Only the one to test first needs a test. After the test, write what you saw. Then change "How you know" to "We saw it happen" or "It turned out wrong".',
       ],
       wide: 'more',
       pasteHint:

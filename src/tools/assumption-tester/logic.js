@@ -3,16 +3,17 @@
 import { countOf, fromGaps } from '../../lib/sheet/gaps.js';
 import { isFilled } from '../../lib/sheet/work.js';
 import { inQuotes } from '../../lib/words.js';
-import { cantFail, factWord, foundWords, isLong } from './findings.js';
+import { cantFail, factWord, foundWords, hasTest, isLong } from './findings.js';
 import { firstOf } from './order.js';
 
 export const STATUS = {
   none: 'Add an assumption',
   noText: 'Write every assumption',
   noBasis: 'Say how you know',
-  noEvidence: 'Show what you saw',
-  fact: 'Call it a guess',
+  noEvidence: 'Say what you saw or heard',
+  fact: 'Reword the guess',
   noHarm: 'Say how bad it is',
+  wrong: 'Change the idea',
   noTest: 'Plan a test',
   cantFail: 'Make a test that can fail',
   noStop: 'Say when to stop',
@@ -31,14 +32,13 @@ const inRow = (status, part, when, ask) => ({
 });
 
 const isOpen = ({ keep }) => !isFilled(keep);
-const hasTest = ({ test }) => isFilled(test);
 
 // R1 and R3.
 const GAPS = [
   {
     status: STATUS.none,
     when: ({ assumptions }) => assumptions.length === 0,
-    ask: 'What has to be true for this idea to work? Think of who wants it, who pays, and what has to work.',
+    ask: 'What has to be true for this idea to work? Think about who has to want it, who has to pay, and what people have to stop doing.',
     action: 'Add an assumption',
     goTo: 'assumptions',
   },
@@ -59,7 +59,7 @@ const GAPS = [
     STATUS.noEvidence,
     'evidence',
     ({ basis, evidence }) =>
-      ['seen', 'told'].includes(basis) && !isFilled(evidence),
+      ['seen', 'told', 'wrong'].includes(basis) && !isFilled(evidence),
     (name) =>
       `What did you see or hear about ${name}? If you can't say, choose "It's a guess".`,
   ),
@@ -78,18 +78,29 @@ const GAPS = [
     (name) => `What happens to the idea if ${name} is wrong?`,
   ),
   inRow(
+    STATUS.wrong,
+    'assumption',
+    (row) => isOpen(row) && row.basis === 'wrong' && row.harm !== 'small',
+    (name) =>
+      `${name} turned out wrong. Change the idea so that it no longer depends on this, or say why you go on under "Keep it because".`,
+  ),
+  inRow(
     STATUS.noTest,
     'test',
-    (row, idea) => !hasTest(row) && firstOf(idea) === row,
+    (row, idea) => !isFilled(row.test) && firstOf(idea) === row,
     (name) =>
-      `Test ${name} first. What is the quickest way to find out if it's wrong?`,
+      `Test ${name} first. What's the quickest way to find out if it's wrong?`,
   ),
   inRow(
     STATUS.cantFail,
-    'test',
-    (row) => isOpen(row) && cantFail(row) !== '',
-    (name, row) =>
-      `The test of ${name} can't fail: "${cantFail(row)}". People are polite. What could you watch them do?`,
+    (row) => cantFail(row).part,
+    (row) => isOpen(row) && cantFail(row) !== null,
+    (name, row) => {
+      const { part, words } = cantFail(row);
+      return part === 'test'
+        ? `Your test for ${name} can't fail, because it says "${words}". People are polite. What could you watch them do instead?`
+        : `You wrote "${words}" under "Stop if", so your test for ${name} can't fail. What result would make you stop or change the idea?`;
+    },
   ),
   inRow(
     STATUS.noStop,
@@ -109,7 +120,7 @@ const GAPS = [
     'test',
     (row) => isOpen(row) && isLong(row),
     (name) =>
-      `The test of ${name} takes longer than a week. What could you find out in a day?`,
+      `Your test for ${name} takes longer than a week. What could you find out in a day?`,
   ),
 ];
 
@@ -157,6 +168,7 @@ export const sheet = {
             seen: 'We saw it happen',
             told: 'People told us',
             guess: "It's a guess",
+            wrong: 'It turned out wrong',
           },
         },
         harm: {

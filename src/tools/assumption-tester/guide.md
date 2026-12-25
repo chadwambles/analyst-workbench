@@ -1,6 +1,6 @@
 # Test the guess that scares you
 
-The team built the app in four months. It shows every driver their next shift. It works, it looks good, and on Monday 3 of 40 drivers open it. The rest call the planner, like they always did.
+A team spent four months building an app. It shows every driver their next shift. It works, it looks good, and on Monday 3 of 40 drivers open it. The rest call the planner, like they always did.
 
 Everyone on the team had assumed that drivers look at their phone before a shift. Nobody ever said it out loud.
 
@@ -18,7 +18,7 @@ So say how you know. You saw it happen, someone told you, or it's a guess. What 
 
 ## Start with the one that hurts most
 
-Some guesses can be wrong without much harm. Others sink the whole idea. The tool puts the one on top that would hurt most and that you know least about. That is the one people like to avoid, because they are a little afraid of the answer.
+Some guesses can be wrong without much harm. Others sink the whole idea. The tool marks the one that would hurt most and that you know least about. That's the one people tend to avoid, because they're a little afraid of the answer.
 
 Test that one first. The others can wait. If the first one is wrong, you may never need them.
 
@@ -26,15 +26,15 @@ Test that one first. The others can wait. If the first one is wrong, you may nev
 
 "Ask people if they would use it" can't fail. People are polite, and saying yes is free.
 
-Watch what they do. Send a fake schedule change and count who opens it. Put a price on a sign and count who asks. Sell ten cards at the counter. Most guesses can be checked in a day or two, without building anything.
+Watch what they do. Send a fake schedule change and count who opens it. Put a price on a sign and count who asks. Offer ten cards at the counter. Most guesses can be checked in a day or two, without building anything.
 
 ## Decide when to stop, before you start
 
 After a test, every result looks like good news. "3 of 15 opened it, that's a start!"
 
-So write the line down first: "Stop if fewer than 8 of 15 open it." A number is best. If you end up below it, you change the idea or you drop it. That is not a failure. You found out in a day, not in four months.
+So decide where the line is first: "Stop if fewer than 8 of 15 open it." A number is best. If you end up below it, change the idea or drop it. That's not a failure. You found out in a day, not in four months.
 
-After the test, change "How you know" to "We saw it happen", write what you saw, and look at the list again. There is a new one on top.
+After the test, write what you saw. If it held up, change "How you know" to "We saw it happen". If it didn't, choose "It turned out wrong", and change the idea. Then look at the list again. If something else needs a test, the tool marks it.
 
 ## Keeping your work
 

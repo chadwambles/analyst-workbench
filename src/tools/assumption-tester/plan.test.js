@@ -38,7 +38,7 @@ const linesOf = (text) =>
   text
     .replace(/\*\*|^(#+|[-*]) /gm, '')
     .replace(
-      /^(Test this first|If it's wrong|The test|Stop if|Not tested yet|What we saw):?\s+/gm,
+      /^(Test this first|If it's wrong|The test|Stop if|Test later|What we saw):?\s+/gm,
       '$1: ',
     )
     .replace(/^(If it's wrong: .*)\.$/m, '$1')
@@ -53,7 +53,7 @@ describe('R14: the plan', () => {
     'The test: Send a fake schedule change at 6 a.m. Takes a day or less.',
     'Stop if: Fewer than 8 of 15 open it.',
     // 3 x 2 = 6 comes before 2 x 2 = 4.
-    'Not tested yet: Managers read the log.',
+    'Test later: Managers read the log.',
     'Planners stop calling.',
     'What we saw: Drivers have a phone: 15 of 15 showed theirs.',
   ];
@@ -66,18 +66,18 @@ describe('R14: the plan', () => {
     { assumption: 'The icon is green', basis: 'guess', harm: 'small' },
   );
 
-  test('AC-26, AC-27: every part in order, in both', () => {
+  test('AC-27, AC-28: every part in order, in both', () => {
     expect(linesOf(planText(whole))).toEqual(WHOLE);
     expect(linesOf(planPlain(whole))).toEqual(WHOLE);
   });
 
-  test('AC-27: Markdown has marks, and plain text has none', () => {
+  test('AC-28: Markdown has marks, and plain text has none', () => {
     expect(planText(whole)).toMatch(/^#+ Shift changes by phone\n/);
     expect(planPlain(whole)).toMatch(/^Shift changes by phone\n/);
     expect(planPlain(whole)).not.toMatch(/^#|\*\*/m);
   });
 
-  test('AC-26: what is empty is left out, with its heading', () => {
+  test('AC-27: what is empty is left out, with its heading', () => {
     const bare = { ...CHECK, test: ' ', stop: ' ', length: '' };
     expect(linesOf(planPlain(ideaOf(bare)))).toEqual(WHOLE.slice(0, 3));
     expect(linesOf(planText(ideaOf(bare)))).toEqual(WHOLE.slice(0, 3));

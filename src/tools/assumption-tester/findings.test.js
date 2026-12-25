@@ -4,9 +4,9 @@ import { cantFail, factWord, findingsOf } from './findings.js';
 import { sheet } from './logic.js';
 
 const FACT =
-  'Written as a fact, but it\'s a guess: "of course". How would you say it if you weren\'t sure?';
+  '"of course" makes this guess sound like a fact. How would you say it if you weren\'t sure?';
 const POLITE =
-  'This test can\'t fail: "ask if they like". What could you watch people do?';
+  'This test can\'t fail, because it says "ask if they like". What could you watch people do instead?';
 const LONG =
   'This test takes longer than a week. What could you find out in a day?';
 
@@ -32,6 +32,7 @@ describe('R8: a guess that is written as a fact', () => {
     'everybody',
     'nobody',
     'no one',
+    'no-one',
   ])('"%s" is found, in any letter case, as it was typed', (words) => {
     expect(factWord(`Drivers ${words} want this`)).toBe(words);
     const loud = words.toUpperCase();
@@ -99,6 +100,11 @@ describe("R10: a test that can't fail", () => {
     'ask whether they like',
     'ask whether they want',
     'ask whether they would',
+    'ask 20 drivers if they like',
+    'ask our best customers whether they would',
+    'ask parents if they want',
+    "ask drivers if they'd",
+    'ask customers what they think',
     'ask people if',
     'ask customers if',
     'ask users if',
@@ -124,11 +130,12 @@ describe("R10: a test that can't fail", () => {
     'present the idea',
     'pitch the idea',
   ])('"%s" is found, in any letter case, as it was typed', (words) => {
-    expect(cantFail({ test: `First ${words} on Monday`, stop: STOP })).toBe(
+    expect(cantFail({ test: `First ${words} on Monday`, stop: STOP })).toEqual({
+      part: 'test',
       words,
-    );
+    });
     const loud = words.toUpperCase();
-    expect(cantFail({ test: `${loud}.`, stop: '' })).toBe(loud);
+    expect(cantFail({ test: `${loud}.`, stop: '' }).words).toBe(loud);
   });
 
   test.each([
@@ -137,13 +144,16 @@ describe("R10: a test that can't fail", () => {
     'Send a fake schedule change at 6 a.m., and count who opens it',
     'Ask if they will pay $5 today',
     'Task people if needed',
+    'Ask customers if they can show their last bill',
+    'Ask people if they will pay today',
+    'Ask one, two, three, four, five, six people if they like it',
     'See how drivers react',
     'Forget feedback',
     'Collect feedbacks',
     'Show 5 drivers a price, and count who pays',
     'x'.repeat(200),
   ])('%j can fail', (text) => {
-    expect(cantFail({ test: text, stop: STOP })).toBe('');
+    expect(cantFail({ test: text, stop: STOP })).toBeNull();
   });
 
   test.each([
@@ -160,10 +170,9 @@ describe("R10: a test that can't fail", () => {
     'N/A',
   ])('"%s" and nothing more under "Stop if" can\'t fail', (stop) => {
     const plan = { test: 'Ask 20 drivers to sign up' };
-    expect(cantFail({ ...plan, stop })).toBe(stop);
-    // The spec does not say whether the punctuation is quoted too.
-    expect(cantFail({ ...plan, stop: `${stop}.` })).toContain(stop);
-    expect(cantFail({ ...plan, stop: `"${stop}"!` })).toContain(stop);
+    expect(cantFail({ ...plan, stop })).toEqual({ part: 'stop', words: stop });
+    expect(cantFail({ ...plan, stop: `${stop}.` }).words).toBe(stop);
+    expect(cantFail({ ...plan, stop: `"${stop}"!` }).words).toBe(stop);
   });
 
   test.each([
@@ -177,7 +186,13 @@ describe("R10: a test that can't fail", () => {
     'nothings',
     '0',
   ])('"Stop if" can be %j', (stop) => {
-    expect(cantFail({ test: 'Ask 20 drivers to sign up', stop })).toBe('');
+    expect(cantFail({ test: 'Ask 20 drivers to sign up', stop })).toBeNull();
+  });
+
+  test.each(['seen', 'wrong'])('is over once it is "%s"', (basis) => {
+    expect(
+      cantFail({ test: 'Get feedback', stop: 'Nothing', basis }),
+    ).toBeNull();
   });
 });
 
@@ -205,11 +220,13 @@ describe('R12: the lines of an assumption', () => {
     [
       'nothing to stop for',
       { stop: 'Nothing' },
-      ['This test can\'t fail: "Nothing". What could you watch people do?'],
+      [
+        'This test can\'t fail, because "Nothing" makes you stop. What result would?',
+      ],
     ],
     ['a long test', long, [LONG]],
     ['a week', { length: 'week' }, []],
-    ['AC-24: two', { ...fact, ...long }, [FACT, LONG]],
+    ['AC-25: two', { ...fact, ...long }, [FACT, LONG]],
     ['all three', { ...fact, ...polite, ...long }, [FACT, POLITE, LONG]],
   ])('%s', (_, parts, lines) => {
     expect(linesOf(parts)).toEqual(lines);
@@ -219,6 +236,13 @@ describe('R12: the lines of an assumption', () => {
     'AC-13: the same words are fine when "How you know" is "%s"',
     (basis) => {
       expect(linesOf({ ...fact, basis })).toEqual([]);
+    },
+  );
+
+  test.each(['seen', 'wrong'])(
+    'AC-24: a test is over once it is "%s"',
+    (basis) => {
+      expect(linesOf({ ...polite, ...long, basis })).toEqual([]);
     },
   );
 

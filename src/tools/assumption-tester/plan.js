@@ -40,10 +40,11 @@ export function planOf(idea) {
         text: isFilled(first.stop) ? withEnd(first.stop, '.') : '',
       },
       {
-        heading: 'Not tested yet',
+        heading: 'Test later',
         items: those('later').map(({ assumption }) => withEnd(assumption, '.')),
       },
       { heading: 'What we saw', items: those('seen').map(saw) },
+      { heading: 'What turned out wrong', items: those('wrong').map(saw) },
     ],
   };
 }

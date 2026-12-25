@@ -100,9 +100,10 @@ test('R1: these are all the statuses', () => {
       'Add an assumption',
       'Write every assumption',
       'Say how you know',
-      'Show what you saw',
-      'Call it a guess',
+      'Say what you saw or heard',
+      'Reword the guess',
       'Say how bad it is',
+      'Change the idea',
       'Plan a test',
       'Make a test that can fail',
       'Say when to stop',
@@ -118,7 +119,7 @@ describe('R1 and R3: the status and the callout', () => {
     expect(statusOf()).toBe('Add an assumption');
     expect(nextStep(ideaOf())).toEqual({
       message:
-        'What has to be true for this idea to work? Think of who wants it, who pays, and what has to work.',
+        'What has to be true for this idea to work? Think about who has to want it, who has to pay, and what people have to stop doing.',
       action: 'Add an assumption',
       goTo: 'assumptions',
     });
@@ -142,21 +143,21 @@ describe('R1 and R3: the status and the callout', () => {
     [
       'AC-12',
       { basis: 'seen' },
-      'Show what you saw',
+      'Say what you saw or heard',
       'What did you see or hear about "Drivers check the app before a shift"? If you can\'t say, choose "It\'s a guess".',
       'evidence',
     ],
     [
       'AC-12',
       { basis: 'told' },
-      'Show what you saw',
+      'Say what you saw or heard',
       'What did you see or hear about "Drivers check the app before a shift"? If you can\'t say, choose "It\'s a guess".',
       'evidence',
     ],
     [
       'AC-13',
       { assumption: FACT.assumption },
-      'Call it a guess',
+      'Reword the guess',
       '"Drivers of course want this" is a guess, but "of course" makes it sound like a fact. How would you say it if you weren\'t sure?',
       'assumption',
     ],
@@ -168,28 +169,35 @@ describe('R1 and R3: the status and the callout', () => {
       'harm',
     ],
     [
-      'AC-19',
-      { test: '' },
-      'Plan a test',
-      'Test "Drivers check the app before a shift" first. What is the quickest way to find out if it\'s wrong?',
-      'test',
+      'AC-18',
+      { basis: 'wrong', evidence: 'Only 3 of 15 opened it' },
+      'Change the idea',
+      '"Drivers check the app before a shift" turned out wrong. Change the idea so that it no longer depends on this, or say why you go on under "Keep it because".',
+      'assumption',
     ],
     [
       'AC-20',
+      { test: '' },
+      'Plan a test',
+      'Test "Drivers check the app before a shift" first. What\'s the quickest way to find out if it\'s wrong?',
+      'test',
+    ],
+    [
+      'AC-21',
       { test: POLITE.test },
       'Make a test that can fail',
-      'The test of "Drivers check the app before a shift" can\'t fail: "ask if they like". People are polite. What could you watch them do?',
+      'Your test for "Drivers check the app before a shift" can\'t fail, because it says "ask if they like". People are polite. What could you watch them do instead?',
       'test',
     ],
     [
-      'AC-21',
+      'AC-22',
       { stop: 'Nothing' },
       'Make a test that can fail',
-      'The test of "Drivers check the app before a shift" can\'t fail: "Nothing". People are polite. What could you watch them do?',
-      'test',
+      'You wrote "Nothing" under "Stop if", so your test for "Drivers check the app before a shift" can\'t fail. What result would make you stop or change the idea?',
+      'stop',
     ],
     [
-      'AC-21',
+      'AC-22',
       { stop: '' },
       'Say when to stop',
       'What result would make you stop or change the idea? Decide that before you test "Drivers check the app before a shift".',
@@ -203,10 +211,10 @@ describe('R1 and R3: the status and the callout', () => {
       'length',
     ],
     [
-      'AC-22',
+      'AC-23',
       { length: 'longer' },
       'Look for a shorter test',
-      'The test of "Drivers check the app before a shift" takes longer than a week. What could you find out in a day?',
+      'Your test for "Drivers check the app before a shift" takes longer than a week. What could you find out in a day?',
       'test',
     ],
   ])('%s: with %j it is "%s"', (_, parts, status, message, part) => {
@@ -221,7 +229,7 @@ describe('R1 and R3: the status and the callout', () => {
 
   test.each([
     [CHECK, 'assumption', 'Write every assumption'],
-    [PHONE, 'evidence', 'Show what you saw'],
+    [PHONE, 'evidence', 'Say what you saw or heard'],
     [CHECK, 'test', 'Plan a test'],
     [CHECK, 'stop', 'Say when to stop'],
   ])('only spaces count as empty: %j without %s', (row, part, status) => {
@@ -248,6 +256,7 @@ describe('R1 and R3: the status and the callout', () => {
       { ...told, stop: '' },
       { ...told, test: POLITE.test },
       { ...CHECK, test: '', stop: '', length: '' },
+      { ...CHECK, basis: 'wrong', evidence: 'Nobody did' },
       { ...CHECK, harm: '' },
       FACT,
       { ...PHONE, evidence: '' },
@@ -262,9 +271,10 @@ describe('R1 and R3: the status and the callout', () => {
     expect(statuses).toEqual([
       'Write every assumption',
       'Say how you know',
-      'Show what you saw',
-      'Call it a guess',
+      'Say what you saw or heard',
+      'Reword the guess',
       'Say how bad it is',
+      'Change the idea',
       'Plan a test',
       'Make a test that can fail',
       'Say when to stop',
@@ -281,7 +291,7 @@ describe('R1 and R3: the status and the callout', () => {
     ).toEqual({ row: 'a2', part: 'harm' });
   });
 
-  test('AC-19: only the one to test first needs a test', () => {
+  test('AC-20: only the one to test first needs a test', () => {
     const bare = { ...CHECK, test: '', stop: '', length: '' };
     // 2 x 2 = 4 for the planners, and 3 x 3 = 9 for the third.
     expect(nextStep(ideaOf(PHONE, PLANNERS, bare))).toMatchObject({
@@ -293,7 +303,7 @@ describe('R1 and R3: the status and the callout', () => {
     expect(statusOf(bare, CHECK)).toBe('Plan a test');
   });
 
-  test('AC-23: a second one with a test needs the rest too', () => {
+  test('AC-24: a second one with a test needs the rest too', () => {
     const second = { ...PLANNERS, test: 'Count the calls for a day' };
     expect(statusOf(CHECK, second)).toBe('Say when to stop');
     const stop = 'They call as often';
@@ -322,11 +332,11 @@ describe('R1 and R3: the status and the callout', () => {
     ).toBe('Ready');
   });
 
-  test.each(['day', 'week'])('AC-22: "%s" is short enough', (length) => {
+  test.each(['day', 'week'])('AC-23: "%s" is short enough', (length) => {
     expect(statusOf({ ...CHECK, length })).toBe('Ready');
   });
 
-  test('AC-28: a complete idea is ready, without a callout', () => {
+  test('AC-29: a complete idea is ready, without a callout', () => {
     const idea = ideaOf(CHECK, PHONE, PLANNERS);
     expect(sheet.status(idea)).toBe('Ready');
     expect(nextStep(idea)).toBeNull();
@@ -335,17 +345,17 @@ describe('R1 and R3: the status and the callout', () => {
 
 describe('a reason to keep it', () => {
   test.each([
-    ['AC-14', 'Call it a guess', FACT],
+    ['AC-14', 'Reword the guess', FACT],
     ['R10', 'Make a test that can fail', POLITE],
     ['R10', 'Make a test that can fail', { ...CHECK, stop: 'Nothing' }],
-    ['AC-22', 'Look for a shorter test', LONG],
+    ['AC-23', 'Look for a shorter test', LONG],
   ])('%s: with a reason it is no longer "%s"', (_, status, row) => {
     expect(statusOf(row)).toBe(status);
     expect(statusOf({ ...row, keep: '   ' })).toBe(status);
     expect(statusOf({ ...row, keep: REASON })).toBe('Ready');
   });
 
-  test('AC-24: one reason closes everything', () => {
+  test('AC-25: one reason closes everything', () => {
     const all = { ...FACT, test: POLITE.test, length: 'longer' };
     expect(statusOf({ ...all, keep: REASON })).toBe('Ready');
   });
@@ -409,5 +419,25 @@ describe('R4: the counts', () => {
       ),
       // To change: the empty one, the first bare one and the first fact.
     ).toEqual(['6 assumptions', '4 guesses', '3 to change']);
+  });
+});
+
+describe('AC-19 and AC-24: once it is tested', () => {
+  const wrong = { ...CHECK, basis: 'wrong', evidence: 'Only 3 of 15 did' };
+
+  test('something that turned out wrong is fine with a reason, or when not much happens', () => {
+    expect(sheet.status(ideaOf(wrong))).toBe('Change the idea');
+    expect(sheet.status(ideaOf({ ...wrong, harm: 'change' }))).toBe(
+      'Change the idea',
+    );
+    expect(sheet.status(ideaOf({ ...wrong, keep: 'We go on' }))).toBe('Ready');
+    expect(sheet.status(ideaOf({ ...wrong, harm: 'small' }))).toBe('Ready');
+  });
+
+  test('nothing more is asked about the test', () => {
+    const over = { test: 'Get feedback', stop: '', length: '' };
+    const seen = { ...CHECK, basis: 'seen', evidence: '12 of 15 did' };
+    expect(sheet.status(ideaOf({ ...seen, ...over }))).toBe('Ready');
+    expect(sheet.status(ideaOf({ ...seen, length: 'longer' }))).toBe('Ready');
   });
 });

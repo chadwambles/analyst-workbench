@@ -67,25 +67,25 @@ const odd = ideaOf('Shop', [
 const empty = ideaOf('Empty', []);
 
 describe('CSV', () => {
-  test('AC-34: a row for each assumption, and one for an idea without any', () => {
+  test('AC-35: a row for each assumption, and one for an idea without any', () => {
     expect(csv(SHIFTS, flagged, empty).split('\r\n')).toEqual([
       `\uFEFF${HEADER}`,
       'Shift changes by phone,1,Drivers check the app before a shift,It\'s a guess,The idea fails,,"Send a fake schedule change at 6 a.m., and count who opens it",Fewer than 8 of 15 open it,A day or less,,,,1',
       "Shift changes by phone,2,Drivers have a phone that runs the app,We saw it happen,The idea fails,'15 of 15 showed theirs,,,,,,,1",
       'Shift changes by phone,3,Planners stop calling,People told us,We change the plan,Two of three planners said so,,,,,,,1',
-      "Shop,1,People always pay,It's a guess,The idea fails,,Ask people if they pay,Nobody pays,Longer,,Guess written as a fact; Test can't fail; Long test,Call it a guess,2",
-      "Shop,2,Bread sells,It's a guess,Not much happens,,,,,It does,,Call it a guess,2",
+      "Shop,1,People always pay,It's a guess,The idea fails,,Ask people if they pay,Nobody pays,Longer,,Guess written as a fact; Test can't fail; Long test,Reword the guess,2",
+      "Shop,2,Bread sells,It's a guess,Not much happens,,,,,It does,,Reword the guess,2",
       'Empty,,,,,,,,,,,Add an assumption,3',
       '',
     ]);
   });
 
-  test('AC-38: what goes out comes back, also with the same title', () => {
+  test('AC-39: what goes out comes back, also with the same title', () => {
     const ideas = [SHIFTS, flagged, odd, empty];
     const { found, unused, unnamed } = fromCsv(sheet, csv(...ideas));
     expect(found.map(({ title, status }) => [title, status])).toEqual([
       ['Shift changes by phone', 'Ready'],
-      ['Shop', 'Call it a guess'],
+      ['Shop', 'Reword the guess'],
       ['Shop', 'Write every assumption'],
       ['Empty', 'Add an assumption'],
     ]);
@@ -164,7 +164,7 @@ describe('CSV', () => {
     [
       'how you know',
       'maybe',
-      'Row 3: "maybe" is not known for "How you know". It can be "We saw it happen", "People told us" or "It\'s a guess".',
+      'Row 3: "maybe" is not known for "How you know". It can be "We saw it happen", "People told us", "It\'s a guess" or "It turned out wrong".',
     ],
     [
       "if it's wrong",
@@ -211,7 +211,7 @@ describe('CSV', () => {
 });
 
 describe('Markdown', () => {
-  test('AC-33, AC-39: is the layout of the spec, and comes back', () => {
+  test('AC-34, AC-40: is the layout of the spec, and comes back', () => {
     const text = `## Shift changes by phone
 
 | What has to be true | How you know | If it's wrong | What you saw or heard | How to test it | Stop if | How long it takes | Keep it because | Found |
@@ -245,7 +245,7 @@ describe('Markdown', () => {
   test.each([
     ['odd text', odd],
     ['an unfinished idea', flagged],
-  ])('AC-39: %s comes back as it was', (_, idea) => {
+  ])('AC-40: %s comes back as it was', (_, idea) => {
     const { found } = fromText(sheet, toMarkdown(sheet, idea));
     expect(partsOf(found[0].value)).toEqual(partsOf(idea));
   });
@@ -318,7 +318,7 @@ describe('R15: adding several at once', () => {
     [
       'another word for how you know',
       'Good\nOne\tmaybe',
-      'Line 2: "maybe" is not known for "How you know". It can be "We saw it happen", "People told us" or "It\'s a guess". Nothing was added.',
+      'Line 2: "maybe" is not known for "How you know". It can be "We saw it happen", "People told us", "It\'s a guess" or "It turned out wrong". Nothing was added.',
     ],
     [
       'a ninth cell',

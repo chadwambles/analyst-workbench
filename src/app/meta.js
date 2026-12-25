@@ -739,7 +739,7 @@ export const pageMeta = [
     path: '/tools/assumption-tester/sample',
     title: titled('Assumption tester with sample ideas'),
     description:
-      'Try the assumption tester with 14 sample ideas already in it. Change anything you like. Nothing is uploaded.',
+      'Try the assumption tester with 16 sample ideas already in it. Change anything you like. Nothing is uploaded.',
   },
   {
     path: '/guides',

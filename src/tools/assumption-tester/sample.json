@@ -119,10 +119,10 @@
           "basis": "told",
           "harm": "stop",
           "evidence": "The builder thinks so",
-          "test": "Have an engineer measure the roof",
+          "test": "Have an engineer inspect the roof",
           "stop": "It can carry less than 20 pounds per square foot",
           "length": "longer",
-          "keep": "Only an engineer may say so, and the first date is in three weeks"
+          "keep": "Only an engineer can sign off on it, and the first opening is in three weeks"
         }
       ],
       "updatedAt": "2027-03-25T09:00:00.000Z"
@@ -137,7 +137,7 @@
           "basis": "guess",
           "harm": "stop",
           "evidence": "",
-          "test": "Sell ten monthly cards at the counter",
+          "test": "Offer ten monthly cards at the counter",
           "stop": "Fewer than 4 are sold",
           "length": "longer",
           "keep": ""
@@ -169,7 +169,7 @@
       "assumptions": [
         {
           "id": "sample-7-1",
-          "assumption": "People finish a class of an hour",
+          "assumption": "People stay for a one-hour class",
           "basis": "guess",
           "harm": "stop",
           "evidence": "",
@@ -201,25 +201,14 @@
     },
     {
       "id": "sample-9",
-      "title": "Bike parking at the station",
+      "title": "Night bus to the airport",
       "assumptions": [
         {
           "id": "sample-9-1",
-          "assumption": "Riders walk two more minutes for a safe spot",
-          "basis": "guess",
+          "assumption": "Travelers book the bus before they land",
+          "basis": "wrong",
           "harm": "stop",
-          "evidence": "",
-          "test": "",
-          "stop": "",
-          "length": "",
-          "keep": ""
-        },
-        {
-          "id": "sample-9-2",
-          "assumption": "The city lets us use the lot",
-          "basis": "told",
-          "harm": "change",
-          "evidence": "Someone at city hall said yes",
+          "evidence": "4 of 200 did in the first week",
           "test": "",
           "stop": "",
           "length": "",
@@ -230,14 +219,25 @@
     },
     {
       "id": "sample-10",
-      "title": "Paperless forms",
+      "title": "Bike parking at the station",
       "assumptions": [
         {
           "id": "sample-10-1",
-          "assumption": "Visitors fill in a form on a tablet",
+          "assumption": "Riders will walk two extra minutes for a safe spot",
           "basis": "guess",
-          "harm": "",
+          "harm": "stop",
           "evidence": "",
+          "test": "",
+          "stop": "",
+          "length": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-10-2",
+          "assumption": "The city lets us use the lot",
+          "basis": "told",
+          "harm": "change",
+          "evidence": "Someone at city hall said yes",
           "test": "",
           "stop": "",
           "length": "",
@@ -248,13 +248,13 @@
     },
     {
       "id": "sample-11",
-      "title": "Same-day repairs",
+      "title": "Paperless forms",
       "assumptions": [
         {
           "id": "sample-11-1",
-          "assumption": "Of course customers want it the same day",
+          "assumption": "Visitors fill in a form on a tablet",
           "basis": "guess",
-          "harm": "stop",
+          "harm": "",
           "evidence": "",
           "test": "",
           "stop": "",
@@ -266,12 +266,12 @@
     },
     {
       "id": "sample-12",
-      "title": "A second coffee cart",
+      "title": "Same-day repairs",
       "assumptions": [
         {
           "id": "sample-12-1",
-          "assumption": "The first cart has a line every morning",
-          "basis": "seen",
+          "assumption": "Of course customers want it the same day",
+          "basis": "guess",
           "harm": "stop",
           "evidence": "",
           "test": "",
@@ -284,24 +284,13 @@
     },
     {
       "id": "sample-13",
-      "title": "Plant care reminders",
+      "title": "A second coffee cart",
       "assumptions": [
         {
           "id": "sample-13-1",
-          "assumption": "People forget to water their plants",
-          "basis": "guess",
-          "harm": "change",
-          "evidence": "",
-          "test": "",
-          "stop": "",
-          "length": "",
-          "keep": ""
-        },
-        {
-          "id": "sample-13-2",
-          "assumption": "",
-          "basis": "",
-          "harm": "",
+          "assumption": "The first cart has a line every morning",
+          "basis": "seen",
+          "harm": "stop",
           "evidence": "",
           "test": "",
           "stop": "",
@@ -313,11 +302,22 @@
     },
     {
       "id": "sample-14",
-      "title": "Reuse old laptops",
+      "title": "Plant care reminders",
       "assumptions": [
         {
           "id": "sample-14-1",
-          "assumption": "Schools take laptops that are five years old",
+          "assumption": "People forget to water their plants",
+          "basis": "guess",
+          "harm": "change",
+          "evidence": "",
+          "test": "",
+          "stop": "",
+          "length": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-14-2",
+          "assumption": "",
           "basis": "",
           "harm": "",
           "evidence": "",
@@ -331,9 +331,27 @@
     },
     {
       "id": "sample-15",
+      "title": "Reuse old laptops",
+      "assumptions": [
+        {
+          "id": "sample-15-1",
+          "assumption": "Schools take laptops that are five years old",
+          "basis": "",
+          "harm": "",
+          "evidence": "",
+          "test": "",
+          "stop": "",
+          "length": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-14T09:00:00.000Z"
+    },
+    {
+      "id": "sample-16",
       "title": "Something with the empty storefront",
       "assumptions": [],
-      "updatedAt": "2027-03-14T09:00:00.000Z"
+      "updatedAt": "2027-03-13T09:00:00.000Z"
     }
   ],
   "selectedId": null

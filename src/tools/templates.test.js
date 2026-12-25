@@ -651,7 +651,7 @@ test.each([
       'how long it takes',
       'keep it because',
     ],
-    "We saw it happen,People told us,It's a guess",
+    "We saw it happen,People told us,It's a guess,It turned out wrong",
   ],
 ])('%s has a template import can read', (tool, columns, kinds) => {
   const files = readTemplate(tool);
