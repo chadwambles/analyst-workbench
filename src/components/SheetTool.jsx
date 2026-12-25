@@ -1,6 +1,7 @@
 import { Fragment, useCallback, useRef, useState } from 'react';
 import { copyText, downloadFile, toCsv } from '../lib/export.js';
 import { newId } from '../lib/ids.js';
+import { showWhole } from '../lib/useWholeFocus.js';
 import { addSeveral, fromCsv, fromText, readBackup } from '../lib/sheet/in.js';
 import {
   backupName,
@@ -180,7 +181,11 @@ export default function SheetTool({
     if (typeof goTo === 'string') return handleAddRow(goTo);
     if (goTo.add) return handleAddRow(goTo.add, goTo.parts);
     const { row = item.id, part } = goTo;
-    editorRef.current.querySelector(`[data-field-id="${row}-${part}"]`).focus();
+    const field = editorRef.current.querySelector(
+      `[data-field-id="${row}-${part}"]`,
+    );
+    field.focus();
+    showWhole(field);
   }
 
   function handleMoveRow(table, id, place) {
@@ -192,9 +197,12 @@ export default function SheetTool({
   function handleAddWorked(table, all) {
     const { limit, item: row, items: rows } = sheet.tables[table];
     const added = all
-      .slice(0, limit - item[table].length)
+      .slice(0, Math.max(0, limit - item[table].length))
       .map((parts) => sheets.newRow(sheet, table, newId(), parts));
+    if (added.length === 0) return;
     edit((own) => sheets.addRows(own, table, added));
+    // The button may be gone now.
+    setNewRowId(added[0].id);
     setUndoable({
       id: newId(),
       message: `Added ${countWords({ item: row, items: rows }, added.length)}.`,

@@ -1,10 +1,13 @@
+import { useState } from 'react';
 import { ChoiceField, TextField } from './FormField.jsx';
 import styles from './SheetTool.module.css';
 
 // A group of fields of an item. view: { heading, hint, rows: [[part, ...]] }, where
 // a row of two sits side by side when there is room. parts: { [part]: { label,
-// hint, prompt, problem(item), settle(text), isShown(item) } }.
+// hint, prompt, problem(item), settle(text), isShown(item) } }. One that is being
+// typed in stays, also when it would not show any more.
 export default function SheetFields({ sheet, item, view, parts, onChange }) {
+  const [last, setLast] = useState(null); // The field that had the focus last.
   const show = (part) => {
     const { choices, limit } = sheet.fields[part];
     const { problem, settle, hint, label, prompt } = parts[part];
@@ -33,11 +36,21 @@ export default function SheetFields({ sheet, item, view, parts, onChange }) {
     );
   };
   const rows = view.rows
-    .map((row) => row.filter((part) => parts[part].isShown?.(item) ?? true))
+    .map((row) => {
+      const isLast = row.some((part) => last === `${item.id}-${part}`);
+      return row.filter(
+        (part) => isLast || (parts[part].isShown?.(item) ?? true),
+      );
+    })
     .filter((row) => row.length > 0);
   if (rows.length === 0) return null;
   return (
-    <section className={styles.section} aria-label={view.heading} data-fields>
+    <section
+      className={styles.section}
+      aria-label={view.heading}
+      data-fields
+      onFocus={({ target }) => setLast(target.dataset.fieldId ?? null)}
+    >
       <h2 className={styles.heading}>{view.heading}</h2>
       {view.hint && <p className={styles.hint}>{view.hint}</p>}
       {rows.map((row) =>

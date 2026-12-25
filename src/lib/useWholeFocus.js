@@ -10,6 +10,27 @@ const ROOM = 8;
 // Some fields show the ring on the box around them, which is larger.
 const ringed = (target) => target.closest('[data-ring]') ?? target;
 
+// Where the screen ends for something: at the message about what just happened,
+// if that lies over it.
+function endOfScreen({ left, right }) {
+  const message = document.querySelector('[data-over-page]');
+  const own = message?.getBoundingClientRect();
+  return own?.height > 0 && own.left < right + ROOM && own.right > left - ROOM
+    ? own.top
+    : window.innerHeight;
+}
+
+// Brings all of what has the focus into view. Does nothing when it shows already.
+export function showWhole(target) {
+  if (target.closest('[data-over-page]')) return;
+  target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  const place = ringed(target).getBoundingClientRect();
+  const { top, bottom } = place;
+  const under = bottom + ROOM - endOfScreen(place);
+  if (top < ROOM) window.scrollBy(0, top - ROOM);
+  else if (under > 0) window.scrollBy(0, Math.min(under, top - ROOM));
+}
+
 // Firefox, and at times Safari, leave what Tab reaches partly off the screen,
 // with part of its focus ring. This brings all of it into view.
 export function useWholeFocus() {
@@ -20,16 +41,10 @@ export function useWholeFocus() {
       isTab = event.key === 'Tab';
       settling = null;
     };
-    // Does nothing when all of it shows already.
     const settle = () => {
       if (!settling || performance.now() > settling.until) return;
       const { target } = settling;
-      if (target !== document.activeElement) return;
-      target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-      const { top, bottom } = ringed(target).getBoundingClientRect();
-      const under = bottom + ROOM - window.innerHeight;
-      if (top < ROOM) window.scrollBy(0, top - ROOM);
-      else if (under > 0) window.scrollBy(0, Math.min(under, top - ROOM));
+      if (target === document.activeElement) showWhole(target);
     };
     // The visitor scrolls: leave it to them.
     const stop = () => {

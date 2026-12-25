@@ -359,7 +359,7 @@ Three columns as in `DESIGN.md`: tool list, "Your maps" with a New map button, a
 
 ### Sample maps
 
-- **AC-56 (allows)** Given no maps, when I choose "See it with sample maps", then the tool opens with 13 sample maps, some "Ready" and some not, and every status is there.
+- **AC-56 (allows)** Given no maps, when I choose "See it with sample maps", then the tool opens with 14 sample maps, some "Ready" and some not, and every status is there.
 - **AC-57 (refuses)** Given I have maps of my own, when I change or delete a sample, then my own maps are unchanged, and "Go to your own maps" shows them.
 
 ## Out of scope
@@ -384,3 +384,7 @@ Chosen without the product owner, as the simplest option that fits `PRODUCT.md`.
 | Is "When" required? | No. Many moves have no condition, and then people would type "always" |
 | How many statuses and moves? | 30 and 100. A diagram with more can't be read |
 | Why are the boxes in one column? | It always fits on a phone and never has crossing boxes. The visitor chooses the order |
+| What is the number of moves to refuse while the table is not there yet? | 0 |
+| Are statuses without a name in "What to refuse"? | No. The callout asks for their name first |
+| Does a new move take the focus, also one from the callout? | Yes, at the first thing it still needs |
+| What if somebody types the wrong number with the right name, such as "2. Draft" for status 1? | The name counts, because rows can have been moved since |

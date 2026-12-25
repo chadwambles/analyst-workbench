@@ -125,7 +125,7 @@ Every change is saved within half a second. If saving fails, the tool says so in
 
 ### R7. Conditions and their answers
 
-There are four pairs of fields: "Condition 1" and "Answers of condition 1", and so on. The first two pairs always show. The third shows when the second is in use, and the fourth when the third is. A pair that is in use always shows.
+There are four pairs of fields: "Condition 1" and "Answers of condition 1", and so on. The first two pairs always show. The third shows when the second is in use, and the fourth when the third is. A pair that is in use always shows. A pair that somebody is typing in stays until they go to another field under "Conditions".
 
 - Answers are separated by commas: "Yes, No". When there is a semicolon in the field, only semicolons separate them, so that an answer can hold a comma: "Under 1,000; 1,000 or more".
 - Spaces around an answer are left out. Empty ones are skipped.
@@ -149,7 +149,7 @@ The callout names the first combination with two outcomes, and the first two row
 Each row has a dropdown for each condition in use, with its name on top, and the outcome. The dropdown offers "Any" and the answers of the condition.
 
 - Rows show the conditions first and the outcome last.
-- A row can hold an answer that has been changed or taken out since. The dropdown shows it with "(not an answer now)" behind it, so nothing is lost.
+- A row can hold an answer that has been changed or taken out since. The dropdown shows it with "Not an answer now:" in front of it, so nothing is lost.
 - When a row has an answer for a condition that is not in use, its column shows too, called "Condition 3".
 - A new row from "Add a row" has "Any" everywhere. One from the callout has the answers of the combination it names.
 
@@ -171,7 +171,7 @@ Under the rows, "Every combination" is a table with a column for each condition,
 
 ### R12. Adding several at once
 
-Under the table, "Add several at once" opens a box that takes a list or cells copied from a spreadsheet, one row on a line, in the order of the columns. Marks in front, such as "-" or "1.", are taken off. All rows are added, or none. The message names the first line with a problem. Undo takes them away again.
+Under the table, "Add several at once" opens a box that takes a list or cells copied from a spreadsheet, one row on a line: the outcome first, then an answer for each condition that has a column in the rows, in order. Marks in front, such as "-" or "1.", are taken off. All rows are added, or none. The message names the first line with a problem. Undo takes them away again.
 
 ### R13. Sample rules
 
@@ -368,3 +368,5 @@ Chosen without the product owner, as the simplest option that fits `PRODUCT.md`.
 | What does import do with the word "Any"? | It becomes an empty answer, unless "Any" is an answer of that condition |
 | Is there an "otherwise" row? | No. "Any" does part of it, and "otherwise" hides the cases nobody thought of |
 | Why is the outcome the first column in the files, and the last on the screen? | On the screen a rule reads as "when this, then that". In the files the text comes first, so that a list of outcomes can be pasted |
+| What if a condition had an answer called "Any", and it was taken out while a row still has it? | The row says so. After an export and an import it covers every answer, because the word "Any" means that. Rare enough to leave |
+| Does a row with an answer for a condition that is not in use still cover combinations? | Yes, for the conditions that are in use. The status says "Fix a row" first |

@@ -755,3 +755,46 @@ test('AC-56: the samples show every status', ({ page }) => check.samples(page));
 
 test('AC-57: changing a sample leaves my own maps alone', ({ page }) =>
   check.ownApart(page));
+
+test('the message with Undo does not lie over what the callout goes to', async ({
+  page,
+}) => {
+  await page.setViewportSize({ ...page.viewportSize(), height: 768 });
+  const names = ['Draft', 'Sent', 'Checked', 'Approved', 'Packed', 'Paid'];
+  await tool.start(page, [
+    {
+      title: 'Mine',
+      statuses: names.map((name, index) => ({
+        id: `s${index}`,
+        name,
+        kind: ['start', 'middle', 'middle', 'middle', 'middle', 'end'][index],
+      })),
+      moves: names.slice(1).map((_, index) => ({
+        id: `m${index}`,
+        from: `s${index}`,
+        to: `s${index + 1}`,
+        who: 'Customer',
+        when: '',
+      })),
+    },
+  ]);
+  await press(page, 'Delete status 2');
+  await expect(undo(page)).toBeVisible();
+  await press(page, 'Go to move 1');
+  const field = choice(page, 'To, move 1');
+  await expect(field).toBeFocused();
+  const isCovered = () =>
+    field.evaluate((element) => {
+      const { left, right, top, bottom } = element.getBoundingClientRect();
+      const over = document
+        .querySelector('[data-over-page]')
+        .getBoundingClientRect();
+      return (
+        over.top < bottom &&
+        over.bottom > top &&
+        over.left < right &&
+        over.right > left
+      );
+    });
+  expect(await isCovered()).toBe(false);
+});

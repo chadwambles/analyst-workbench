@@ -436,7 +436,7 @@ test('AC-21: a row keeps an answer that is taken out, and says so', async ({
   ]);
   await expect(callout(page)).toHaveCount(0);
   await type(page, 'Answers of condition 1', 'Yes, No');
-  await expectChosen(page, 'Member, row 2', 'Maybe (not an answer now)');
+  await expectChosen(page, 'Member, row 2', 'Not an answer now: Maybe');
   await expectCallout(
     page,
     'Row 2 has "Maybe", which is not an answer of "Member" now.',
@@ -628,3 +628,80 @@ test('AC-56: the samples show every status', ({ page }) => check.samples(page));
 
 test('AC-57: changing a sample leaves my own rules alone', ({ page }) =>
   check.ownApart(page));
+
+// Faults that were found by trying things out.
+
+test('pasted answers go to the conditions that have a column', async ({
+  page,
+}) => {
+  await tool.start(page, [
+    {
+      title: 'Mine',
+      condition1: 'Member',
+      answers1: 'Yes, No',
+      condition3: 'Channel',
+      answers3: 'Shop, Web',
+    },
+  ]);
+  await press(page, 'Add several at once');
+  await page.locator('[data-paste]').fill('Free\tYes\tWeb');
+  await press(page, 'Add these rows');
+  await expectChosen(page, 'Member, row 1', 'Yes');
+  await expectChosen(page, 'Channel, row 1', 'Web');
+});
+
+test('the name of a third condition can be typed again', async ({ page }) => {
+  await tool.start(page, [{ title: 'Mine', ...MEMBER, condition3: 'Channel' }]);
+  const name = field(page, 'Condition 3');
+  await name.fill('');
+  await expect(name).toBeFocused();
+  await name.pressSequentially('Shop');
+  await expect(name).toHaveValue('Shop');
+  await name.fill('');
+  await field(page, 'Condition 1').focus();
+  await expect(name).toHaveCount(0);
+});
+
+test('the focus goes on when the control that had it goes away', async ({
+  page,
+}) => {
+  await tool.start(page, [
+    {
+      title: 'Mine',
+      ...MEMBER,
+      rows: [{ outcome: 'Free', when1: 'Yes', when3: 'Web' }],
+    },
+  ]);
+  const stale = choice(page, 'Condition 3, row 1');
+  await stale.focus();
+  await stale.selectOption({ label: 'Any' });
+  await expect(stale).toHaveCount(0);
+  await expect(choice(page, 'Member, row 1')).toBeFocused();
+  await press(page, 'Add the missing ones');
+  await expect(tool.cell(page, 2)).toBeFocused();
+});
+
+test('an answer that was there twice leaves nothing behind', async ({
+  page,
+}) => {
+  await tool.start(page, [
+    {
+      title: 'Mine',
+      condition1: 'Member',
+      answers1: 'Yes, Yes, No',
+      rows: ['Free'],
+    },
+  ]);
+  const answers = field(page, 'Answers of condition 1');
+  await answers.focus();
+  await page.keyboard.press('Home');
+  for (let at = 0; at < 3; at += 1) await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('Backspace');
+  await expect(answers).toHaveValue('Ye, Yes, No');
+  await expect(choice(page, 'Member, row 1').getByRole('option')).toHaveText([
+    'Any',
+    'Ye',
+    'Yes',
+    'No',
+  ]);
+});
