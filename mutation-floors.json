@@ -38,5 +38,6 @@
   "use-case-writer": 92,
   "gap-analysis": 91,
   "uat-planner": 92,
-  "vendor-scorecard": 92
+  "vendor-scorecard": 92,
+  "assumption-tester": 92
 }
