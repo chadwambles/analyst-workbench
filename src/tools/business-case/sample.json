@@ -51,7 +51,7 @@
         },
         {
           "id": "sample-1-5",
-          "name": "Missed appointments",
+          "name": "Missed visits",
           "kind": "gain",
           "when": "month",
           "low": "0",
