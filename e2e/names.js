@@ -196,7 +196,7 @@ const ALL = [
   ],
   [
     'Dashboard planner',
-    'Nobody needs a chart to look at',
+    'Nobody needs a chart just to look at',
     'dashboard plan template',
     'dashboard-plan-template.xlsx',
   ],
