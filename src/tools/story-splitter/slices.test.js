@@ -411,11 +411,59 @@ describe('R10: what people type', () => {
     ['one-time buyer', 'As a one-time buyer'],
     ['usual buyer', 'As a usual buyer'],
     ['usher', 'As an usher'],
+    ['usability tester', 'As a usability tester'],
+    ['US customer', 'As a US customer'],
+    ['UX designer', 'As a UX designer'],
+    ['UK buyer', 'As a UK buyer'],
+    ['Ukrainian buyer', 'As a Ukrainian buyer'],
+    ['Uruguayan', 'As a Uruguayan'],
+    ['unanimous board', 'As a unanimous board'],
+    ['unidentified caller', 'As an unidentified caller'],
+    ['uninsured driver', 'As an uninsured driver'],
+    ['unimpressed buyer', 'As an unimpressed buyer'],
+    ['university student', 'As a university student'],
+    ['as  a customer', 'As a customer'],
+    ['a\u00a0customer', 'As a customer'],
   ])('who: "%s"', (who, words) => {
     expect(story(['pay', 'step', 'x'], { who })).toBe(
       `${words}, I want to pay, so that x.`,
     );
   });
+
+  test.each(['so  that I win', 'so\u00a0that I win', 'So that I win.'])(
+    '"%s" does not say "so that" twice',
+    (gives) => {
+      expect(story(['pay', 'step', gives])).toBe(
+        'As a customer, I want to pay, so that I win.',
+      );
+    },
+  );
+
+  test.each([
+    ['to', 'so that'],
+    ['To.', 'so that.'],
+    ['I want to', 'So that '],
+    ['i want to to', 'so that...'],
+  ])('"%s" and "%s" say nothing yet', (text, gives) => {
+    expect(story([text, 'step', gives])).toBe(
+      'As a customer, I want to ..., so that ...',
+    );
+  });
+
+  test('a word that starts with "to" stays', () => {
+    expect(story(['total my orders', 'step', 'so thatched'])).toBe(
+      'As a customer, I want to total my orders, so that so thatched.',
+    );
+  });
+
+  test.each(['they say "ok."', 'I win…', 'they ask (why?)', 'I hear “yes!”'])(
+    '%s has its own end',
+    (gives) => {
+      expect(story(['pay', 'step', gives])).toBe(
+        `As a customer, I want to pay, so that ${gives}`,
+      );
+    },
+  );
 
   test('a slice for somebody else names them', () => {
     expect(
