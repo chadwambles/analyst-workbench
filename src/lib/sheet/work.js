@@ -33,9 +33,15 @@ export const TITLE_LIMIT = 80;
 
 export const isFilled = (text) => text.trim() !== '';
 export const isSameText = (a, b) => plain(a) === plain(b);
-// As people compare names: an "é" can be one character or two.
+// As people compare names: an "é" can be one character or two, and an apostrophe
+// can be curly.
 export const plain = (text) =>
-  text.trim().normalize('NFC').toLowerCase().replace(/\s+/g, ' ');
+  text
+    .trim()
+    .normalize('NFC')
+    .toLowerCase()
+    .replace(/[\u2018\u2019]/g, "'")
+    .replace(/\s+/g, ' ');
 
 // Whether a status says that nothing is missing.
 export const isReady = ({ ready, alsoReady = [] }, status) =>

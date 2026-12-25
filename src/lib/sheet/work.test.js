@@ -394,3 +394,9 @@ describe('a part that came later', () => {
     expect(work.withNewParts(notes, data)).toBe(data);
   });
 });
+
+test('a curly apostrophe is the same as a straight one', () => {
+  expect(
+    work.isSameText('What it can\u2019t tell', "what it can't  tell"),
+  ).toBe(true);
+});

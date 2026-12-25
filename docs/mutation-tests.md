@@ -291,3 +291,7 @@ The rules for "what comes first" are in src/lib/sheet/gaps.js, and the word list
 
 - findings.js, spaces and marks around a password or a word in quotes: what is found is the same either way.
 - logic.js, spaces around a name in the callout: the page shows them as one space.
+
+## Finding writer
+
+- logic.js, spaces around a text in the callout, and the names of the counts: only React uses them.

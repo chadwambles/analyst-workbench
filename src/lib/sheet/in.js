@@ -399,7 +399,7 @@ function itemFromLines(sheet, heading, lines) {
   const field =
     names.length > 0 &&
     new RegExp(
-      `^\\s*(?:[-*+]\\s+)?\\*{0,2}(${names.map(([name]) => escapeForRegex(name)).join('|')})\\*{0,2}:\\*{0,2}(?:\\s+(.*))?$`,
+      `^\\s*(?:[-*+]\\s+)?\\*{0,2}(${names.map(([name]) => escapeForRegex(name).replaceAll("'", "['\u2018\u2019]")).join('|')})\\*{0,2}:\\*{0,2}(?:\\s+(.*))?$`,
       'i',
     );
   const fields = {};
