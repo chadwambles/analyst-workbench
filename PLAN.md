@@ -337,7 +337,7 @@ Decision record, root cause tree.
 
 ## Milestones 25 to 35: eleven more tools
 
-One tool per milestone, in this order, built during the second night run. Each gets the same parts as every other tool: samples, guide, template, import, export, agent instructions and skill. They use the shared engine in `src/lib/sheet/` wherever it fits. The steps are the ones under "Steps of each tool" above. The specs are drafts until the product owner approves them.
+One tool per milestone, in this order, built during the second night run. Each gets the same parts as every other tool: samples, guide, template, import, export, agent instructions and skill. They use the shared engine in `src/lib/sheet/` wherever it fits. The steps are the ones under "Steps of each tool" above. The product owner approved the specs on 25 December 2026.
 
 | Milestone | Tool id | Name | What it does | What it insists on |
 |---|---|---|---|---|
@@ -375,7 +375,7 @@ One tool per milestone, in this order, built during the second night run. Each g
   - The join checker writes SQL for how two tables link, and never for one table on its own.
   - The metric tree shows how numbers make up another number. KPI cards describe one number in full.
   - The outcome roadmap orders results. The prioritization scorer ranks options by score.
-- **Join checker.** Test the SQL on a real PostgreSQL (`pglite` is already here), with small tables that multiply, lose and keep rows. Offer the same three databases as the data profile queries. Mark SQL Server and MySQL as not tried by hand.
+- **Join checker.** Test the SQL on a real PostgreSQL (`pglite` is already here), with small tables that multiply, lose and keep rows. Offer the same three databases as the data profile queries. Mark SQL Server as not tried. MySQL was tried by hand after the build.
 - **Metric tree.** Reuse the shared drawing code. Allow rounding differences, and say how much. At most four levels.
 - **Story map.** On a phone it is one list, grouped by activity. It never needs sideways scrolling of the page. Moving a story must work by keyboard and without dragging.
 - **Chart chooser.** Draw the example charts with the shared drawing code. No chart package. Name the published guidance the rules come from in the spec.
@@ -405,3 +405,4 @@ One tool per milestone, in this order, built during the second night run. Each g
 |---|---|
 | A license for the public repo. Without one, people can read the code but have no stated right to reuse it | No date |
 | When Facilitator App, Persona Validator, ReviewLens and Chronos join the site | No date |
+| Whether the list of 31 tools gets groups, such as "Stories", "Data" and "Planning" | No date |

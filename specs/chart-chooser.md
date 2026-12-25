@@ -1,9 +1,7 @@
 # Spec: Chart chooser
 
 Tool id: `chart-chooser`
-Status: Draft, not approved
-
-Written while the product owner was away. What was decided without them is under "Decisions to confirm".
+Status: approved 2026-12-25
 
 ## Purpose
 
@@ -461,9 +459,9 @@ Three columns as in `DESIGN.md`: tool list, "Your charts" with a New chart butto
 - Colors, fonts and other styling
 - A list of every chart type
 
-## Decisions to confirm
+## Decisions
 
-Chosen without the product owner, as the simplest option that fits `PRODUCT.md`.
+Chosen as the simplest option that fits `PRODUCT.md`. The product owner confirmed them on 2026-12-25.
 
 | Question | Choice |
 |---|---|

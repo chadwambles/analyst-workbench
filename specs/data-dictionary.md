@@ -1,9 +1,7 @@
 # Spec: Data dictionary
 
 Tool id: `data-dictionary`
-Status: Draft, not approved
-
-Written while the product owner was away. What was decided without them is under "Decisions to confirm".
+Status: approved 2026-12-25
 
 ## Purpose
 
@@ -373,9 +371,9 @@ Three columns as in `DESIGN.md`: tool list, "Your dictionaries" with a New dicti
 - Sorting the terms, or searching in them. A spreadsheet can do that with the CSV
 - Knowing whether a meaning is right
 
-## Decisions to confirm
+## Decisions
 
-Chosen without the product owner, as the simplest option that fits `PRODUCT.md`.
+Chosen as the simplest option that fits `PRODUCT.md`. The product owner confirmed them on 2026-12-25.
 
 | Question | Choice |
 |---|---|
