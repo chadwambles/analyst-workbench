@@ -450,7 +450,7 @@ test.each([
       'by when',
       'keep it because',
     ],
-    'New,Better,Fixed,Not in the notes',
+    'New,Improved,Fixed,Not in the notes',
   ],
   [
     'survey-checker',

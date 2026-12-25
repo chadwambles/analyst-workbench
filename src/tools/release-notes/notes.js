@@ -4,7 +4,7 @@ import { isFilled } from '../../lib/sheet/work.js';
 
 export const KINDS = {
   new: 'New',
-  better: 'Better',
+  improved: 'Improved',
   fixed: 'Fixed',
   inside: 'Not in the notes',
 };
@@ -51,7 +51,7 @@ export function notesOf({ title, day, intro, changes }) {
       heading: 'What you need to do',
       items: shown.filter(({ action }) => action === 'yes').map(todoLine),
     },
-    ...['new', 'better', 'fixed'].map((name) => ({
+    ...['new', 'improved', 'fixed'].map((name) => ({
       heading: KINDS[name],
       items: shown.filter(({ kind }) => kind === name).map(changeLine),
     })),

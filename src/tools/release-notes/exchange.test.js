@@ -36,7 +36,7 @@ const LIBRARY = releaseOf(
     },
     {
       text: 'The old card numbers stop working on June 1',
-      kind: 'better',
+      kind: 'improved',
       who: 'People with a card from before 2020',
       action: 'yes',
       todo: 'Ask for a new card at the desk',
@@ -55,7 +55,7 @@ const LIBRARY = releaseOf(
 );
 const flagged = releaseOf('Shop', [
   { text: 'SHOP-214: refactored the cart', kind: 'new', who: 'Customers' },
-  { text: 'Now you need to pay online', kind: 'better', keep: 'They know' },
+  { text: 'Now you need to pay online', kind: 'improved', keep: 'They know' },
   { text: 'SHOP-215: moved the files', kind: 'inside' },
 ]);
 const odd = releaseOf(
@@ -77,10 +77,10 @@ describe('CSV', () => {
     expect(csv(LIBRARY, flagged, empty).split('\r\n')).toEqual([
       `\uFEFF${HEADER}`,
       `${shared},1,You can choose the library where you pick up a book,New,Everyone with a card,No,,,,,,1`,
-      `${shared},2,The old card numbers stop working on June 1,Better,People with a card from before 2020,Yes,Ask for a new card at the desk,'June 1,,,,1`,
+      `${shared},2,The old card numbers stop working on June 1,Improved,People with a card from before 2020,Yes,Ask for a new card at the desk,'June 1,,,,1`,
       `${shared},3,Books you returned no longer show as late,Fixed,People who return books at night,No,,,,,,1`,
       'Shop,,,1,SHOP-214: refactored the cart,New,Customers,No,,,,"Ticket number ""SHOP-214""; Only your team knows ""refactored""",Use words people know,2',
-      'Shop,,,2,Now you need to pay online,Better,,No,,,They know,"Sounds like action ""you need to""",Use words people know,2',
+      'Shop,,,2,Now you need to pay online,Improved,,No,,,They know,"Sounds like action ""you need to""",Use words people know,2',
       'Shop,,,3,SHOP-215: moved the files,Not in the notes,,No,,,,,Use words people know,2',
       'Empty,,,,,,,,,,,,Add a change,3',
       '',
@@ -131,7 +131,7 @@ describe('CSV', () => {
 
   test.each([
     ['kind', 'New', 'new'],
-    ['kind', 'BETTER', 'better'],
+    ['kind', 'IMPROVED', 'improved'],
     ['kind', ' fixed ', 'fixed'],
     ['kind', 'not in the NOTES', 'inside'],
     ['kind', '', ''],
@@ -153,7 +153,7 @@ describe('CSV', () => {
       {
         title: 'Shop',
         problem:
-          'Row 3: "Faster" is not known for "Kind". It can be "New", "Better", "Fixed" or "Not in the notes".',
+          'Row 3: "Faster" is not known for "Kind". It can be "New", "Improved", "Fixed" or "Not in the notes".',
       },
     ]);
   });
@@ -225,7 +225,7 @@ describe('Markdown', () => {
 | Change | Kind | Who notices | People need to act | What to do | By when | Keep it because | Found |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | You can choose the library where you pick up a book | New | Everyone with a card | No |  |  |  |  |
-| The old card numbers stop working on June 1 | Better | People with a card from before 2020 | Yes | Ask for a new card at the desk | June 1 |  |  |
+| The old card numbers stop working on June 1 | Improved | People with a card from before 2020 | Yes | Ask for a new card at the desk | June 1 |  |  |
 | Books you returned no longer show as late | Fixed | People who return books at night | No |  |  |  |  |
 `;
     expect(toMarkdown(sheet, LIBRARY)).toBe(text);
@@ -247,7 +247,7 @@ describe('Markdown', () => {
   test('says what was found, also with a reason', () => {
     expect(toMarkdown(sheet, flagged).split('\n').slice(4, 7)).toEqual([
       '| SHOP-214: refactored the cart | New | Customers | No |  |  |  | Ticket number "SHOP-214"; Only your team knows "refactored" |',
-      '| Now you need to pay online | Better |  | No |  |  | They know | Sounds like action "you need to" |',
+      '| Now you need to pay online | Improved |  | No |  |  | They know | Sounds like action "you need to" |',
       '| SHOP-215: moved the files | Not in the notes |  | No |  |  |  |  |',
     ]);
   });
@@ -324,7 +324,7 @@ describe('R13: adding several at once', () => {
     [
       'another kind',
       'Good\nOne\tfaster',
-      'Line 2: "faster" is not known for "Kind". It can be "New", "Better", "Fixed" or "Not in the notes". Nothing was added.',
+      'Line 2: "faster" is not known for "Kind". It can be "New", "Improved", "Fixed" or "Not in the notes". Nothing was added.',
     ],
     [
       'an eighth cell',

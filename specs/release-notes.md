@@ -7,7 +7,7 @@ Written while the product owner was away. What was decided without them is under
 
 ## Purpose
 
-Turns a list of changes into notes that people can read: what is new, what is better, what is fixed, and what they need to do. The tool's point of view: readers don't know your ticket numbers, every change is for someone, and a change that asks people to do something says what and by when.
+Turns a list of changes into notes that people can read: what is new, what is improved, what is fixed, and what they need to do. The tool's point of view: readers don't know your ticket numbers, every change is for someone, and a change that asks people to do something says what and by when.
 
 ## What the visitor can do
 
@@ -38,7 +38,7 @@ Saved under the key `aw:release-notes:v1`.
         {
           "id": "string, unique within the release",
           "text": "string, up to 300 characters",
-          "kind": "empty, new, better, fixed or inside",
+          "kind": "empty, new, improved, fixed or inside",
           "who": "string, up to 100 characters",
           "action": "no or yes",
           "todo": "string, up to 200 characters",
@@ -91,7 +91,7 @@ The editor shows one dark callout naming the single most important thing missing
 |---|---|---|
 | Add a change | What is different after this release? | Add a change |
 | Write every change | Change 2 has no text. What is different? | Go to change 2 |
-| Choose a kind | Is change 2 new, better or fixed? | Go to change 2 |
+| Choose a kind | Is change 2 new, improved or fixed? | Go to change 2 |
 | Use words people know | Change 2 says "refactored". What does a customer notice? | Go to change 2 |
 | Say who it is for | Who notices change 2? | Go to change 2 |
 | Does it need action? | Change 2 says "you need to". Do people have to do something? | Go to change 2 |
@@ -121,7 +121,7 @@ Every change is saved within half a second. If saving fails, the tool says so in
 
 Each change has "Change", "Kind", "Who notices", "People need to act", "What to do", "By when" and "Keep it because".
 
-- "Kind" is a dropdown with "New", "Better", "Fixed" and "Not in the notes". A new row has "Choose". The last one is for a change nobody outside the team notices. It stays in the list, and out of the notes.
+- "Kind" is a dropdown with "New", "Improved", "Fixed" and "Not in the notes". A new row has "Choose". The last one is for a change nobody outside the team notices. It stays in the list, and out of the notes.
 - "People need to act" is "No" or "Yes". A new row has "No". Text under "What to do" or "By when" shows in the notes only with "Yes".
 - "By when" is free text, such as "before June 1" or "the next time you sign in".
 
@@ -158,11 +158,11 @@ The field is there for every change. A reason on a change without findings chang
 
 ### R11. The notes
 
-When a change with text has the kind New, Better or Fixed, "The notes" shows them as people will read them:
+When a change with text has the kind New, Improved or Fixed, "The notes" shows them as people will read them:
 
 1. The title, then the day or version, then the first line, as far as they are there.
 2. "What you need to do": every change with "Yes", with what to do, and by when, such as "Choose a new password by June 1. For: everyone with an account." When there is nothing under "What to do" yet, it shows the change itself. "By" goes only in front of a day, a month, a time, or words such as "the end of May" and "next week". Otherwise the text is used as it is: "Choose a new password the next time you sign in."
-3. "New", "Better" and "Fixed": the changes of that kind in the order of the table, each with who it is for behind it: "You can pick your own time. For: customers."
+3. "New", "Improved" and "Fixed": the changes of that kind in the order of the table, each with who it is for behind it: "You can pick your own time. For: customers."
 
 - A heading without changes is left out. A change with "Yes" is also under its own kind.
 - A text without a period, a question mark or an exclamation point at the end gets a period.
@@ -209,7 +209,7 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 - CSV: column names may be in any order and any letter case. Required column: release. Ignored, because the tool works them out: found, missing.
 - Rows with the same "release number" belong together. Without that column, neighboring rows with the same title become one release.
 - Rows without any text for a change give an empty release. One with a number under "row" is an empty change.
-- "kind" is New, Better, Fixed or Not in the notes in any letter case. "people need to act" is Yes or No, or also y and n. Empty means what a new row has. Anything else is a problem, and the message says what it can be.
+- "kind" is New, Improved, Fixed or Not in the notes in any letter case. "people need to act" is Yes or No, or also y and n. Empty means what a new row has. Anything else is a problem, and the message says what it can be.
 - The day and the first line are on each row of the release in the CSV. They can't differ from row to row.
 - Text a spreadsheet could run as a formula, or would change, has an apostrophe in front in the CSV. Import takes it off again, and keeps one the visitor typed.
 - Pasted text: a heading starts a new release. Code block marks around the text are ignored. Text that is not part of a release is named, and never put in a field.
@@ -258,7 +258,7 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 | Change | Kind | Who notices | People need to act | What to do | By when | Keep it because | Found |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | You can choose the library where you pick up a book | New | Everyone with a card | No |  |  |  |  |
-| The old card numbers stop working on June 1 | Better | People with a card from before 2020 | Yes | Ask for a new card at the desk | June 1 |  |  |
+| The old card numbers stop working on June 1 | Improved | People with a card from before 2020 | Yes | Ask for a new card at the desk | June 1 |  |  |
 | Books you returned no longer show as late | Fixed | People who return books at night | No |  |  |  |  |
 ```
 
@@ -305,7 +305,7 @@ Three columns as in `DESIGN.md`: tool list, "Your releases" with a New release b
 
 ### The notes
 
-- **AC-21 (allows)** Given changes of each kind, then the notes show "New", "Better" and "Fixed" in that order, and leave out a heading without changes.
+- **AC-21 (allows)** Given changes of each kind, then the notes show "New", "Improved" and "Fixed" in that order, and leave out a heading without changes.
 - **AC-22 (refuses)** Given a change that is "Not in the notes", then its text is not in the notes.
 - **AC-23 (allows)** Given the notes, when I choose "Copy notes", then the clipboard holds them as Markdown. When I choose "Copy as plain text", then it holds them without marks.
 
@@ -385,4 +385,4 @@ Chosen without the product owner, as the simplest option that fits `PRODUCT.md`.
 | Are ticket numbers taken out by the tool? | No. It flags them. Changing words by itself could take out the wrong thing |
 | Where does a change go that needs action? | At the top under "What you need to do", and also under its own kind |
 | Is "By when" a real date? | No, free text. "The next time you sign in" is fine |
-| Why is there a third kind called "Better"? | It is in the plan: new, better, fixed. It is for something that was there and works better now |
+| Why is there a third kind called "Improved"? | It was called "Better" in the plan. The product owner chose "Improved". It is for something that was there and works better now |

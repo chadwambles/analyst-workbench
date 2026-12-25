@@ -23,7 +23,7 @@ const GOOD = `## Library app, May
 | Change | Kind | Who notices | People need to act | What to do | By when | Keep it because | Found |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | You can choose the library where you pick up a book | New | Everyone with a card | No |  |  |  |  |
-| The old card numbers stop working on June 1 | Better | People with a card from before 2020 | Yes | Ask for a new card at the desk | June 1 |  |  |
+| The old card numbers stop working on June 1 | Improved | People with a card from before 2020 | Yes | Ask for a new card at the desk | June 1 |  |  |
 | Books you returned no longer show as late | Fixed | People who return books at night | No |  |  |  |  |
 `;
 
@@ -65,7 +65,7 @@ const tool = toolFor(sheet, {
           },
           {
             text: 'The old cards stop',
-            kind: 'better',
+            kind: 'improved',
             who: '007',
             action: 'yes',
             todo: 'Ask for a new card',
@@ -77,7 +77,7 @@ const tool = toolFor(sheet, {
     lines: [
       'Nothing in it,,,,,,,,,,,,Add a change,1',
       'Shop,Version 4,"New, and better",1,SHOP-214: refactored the cart,New,Customers,No,,,,"Ticket number ""SHOP-214""; Only your team knows ""refactored""",Use words people know,2',
-      `Shop,Version 4,"New, and better",2,The old cards stop,Better,'007,Yes,Ask for a new card,'June 1,,,Use words people know,2`,
+      `Shop,Version 4,"New, and better",2,The old cards stop,Improved,'007,Yes,Ask for a new card,'June 1,,,Use words people know,2`,
     ],
   },
   skill: 'write-release-notes',
@@ -156,7 +156,7 @@ const TIME = {
 };
 const CARD = {
   text: 'The old cards stop',
-  kind: 'better',
+  kind: 'improved',
   who: 'VIP members',
   action: 'yes',
   todo: 'Choose a new password',
@@ -212,7 +212,7 @@ const action = (word) =>
 
 const theNotes = (page) =>
   page.getByRole('region', { name: 'The notes', exact: true });
-const HEADINGS = ['What you need to do', 'New', 'Better', 'Fixed'];
+const HEADINGS = ['What you need to do', 'New', 'Improved', 'Fixed'];
 // The headings that the notes have, and every change under them.
 async function expectNotes(page, headings, items) {
   await expect
@@ -231,11 +231,11 @@ test('AC-11: a change needs a kind, and then someone who notices', async ({
   await expect(kind(page, 2).locator('option')).toHaveText([
     'Choose',
     'New',
-    'Better',
+    'Improved',
     'Fixed',
     'Not in the notes',
   ]);
-  await expectCallout(page, 'Is change 2 new, better or fixed?');
+  await expectCallout(page, 'Is change 2 new, improved or fixed?');
   await expectStatus(page, 'Choose a kind');
   await press(page, 'Go to change 2');
   await expect(kind(page, 2)).toBeFocused();
@@ -393,7 +393,7 @@ test('AC-20: the notes start with what people need to do', async ({ page }) => {
   await startChanges(page, TIME, CARD);
   await expectNotes(
     page,
-    ['What you need to do', 'New', 'Better'],
+    ['What you need to do', 'New', 'Improved'],
     [
       'Choose a new password by June 1. For: VIP members.',
       'You can pick your own time. For: customers.',
@@ -403,7 +403,7 @@ test('AC-20: the notes start with what people need to do', async ({ page }) => {
   await act(page, 2).selectOption({ label: 'No' });
   await expectNotes(
     page,
-    ['New', 'Better'],
+    ['New', 'Improved'],
     [
       'You can pick your own time. For: customers.',
       'The old cards stop. For: VIP members.',
@@ -417,13 +417,13 @@ test('AC-21, AC-22: the notes go by kind, and leave out what is not for them', a
   await startChanges(
     page,
     { ...TIME, text: 'Books show the right day', kind: 'fixed' },
-    { ...TIME, text: 'The menu is shorter', kind: 'better' },
+    { ...TIME, text: 'The menu is shorter', kind: 'improved' },
     { ...TIME, text: 'Moved the files', kind: 'inside' },
     TIME,
   );
   await expectNotes(
     page,
-    ['New', 'Better', 'Fixed'],
+    ['New', 'Improved', 'Fixed'],
     [
       'You can pick your own time. For: customers.',
       'The menu is shorter. For: customers.',
@@ -464,7 +464,7 @@ for (const [button, lines] of [
       '- Choose a new password by June 1. For: VIP members.',
       '## New',
       '- You can pick your own time. For: customers.',
-      '## Better',
+      '## Improved',
       '- The old cards stop. For: VIP members.',
     ],
   ],
@@ -477,7 +477,7 @@ for (const [button, lines] of [
       '- Choose a new password by June 1. For: VIP members.',
       'New:',
       '- You can pick your own time. For: customers.',
-      'Better:',
+      'Improved:',
       '- The old cards stop. For: VIP members.',
     ],
   ],

@@ -9,7 +9,7 @@ const TIME = {
 };
 const CARD = {
   text: 'The old card numbers stop working on June 1',
-  kind: 'better',
+  kind: 'improved',
   who: 'People with an old card',
   action: 'yes',
   todo: 'Ask for a new card at the desk',
@@ -51,7 +51,7 @@ test('the sheet has the names and limits of the spec', () => {
             name: 'kind',
             choices: {
               new: 'New',
-              better: 'Better',
+              improved: 'Improved',
               fixed: 'Fixed',
               inside: 'Not in the notes',
             },
@@ -100,7 +100,7 @@ describe('R1 and R3: the status and the callout', () => {
       'AC-11',
       { kind: '' },
       'Choose a kind',
-      'Is change 2 new, better or fixed?',
+      'Is change 2 new, improved or fixed?',
       'kind',
     ],
     [

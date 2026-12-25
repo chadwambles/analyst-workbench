@@ -42,7 +42,7 @@ It looks for certain words, so it can be wrong. If your readers are developers, 
 ## Three kinds are enough
 
 - **New:** people couldn't do this before.
-- **Better:** it was already there, and it works better now.
+- **Improved:** it was already there, and it works better now.
 - **Fixed:** it was broken, and now it works. Say what works again, not what was wrong with the code.
 
 ## Before you send it

@@ -75,7 +75,7 @@ Built in this order, each on a branch of its own, until the product owner approv
 | 24 | RACI checker | Say who does each task, who answers for it, who is asked and who is told |
 | 25 | Story map | Lay out activities, the steps under them, and the stories under each step, cut into releases |
 | 26 | Outcome roadmap | Now, next and later, with the result each item is meant to bring and how you will see it |
-| 27 | Release notes writer | Turn a list of changes into notes people can read: new, better, fixed, and what you need to do |
+| 27 | Release notes writer | Turn a list of changes into notes people can read: new, improved, fixed, and what you need to do |
 | 28 | Survey checker | Write survey questions and their answers, and see which ones will give bad data |
 | 29 | Join checker | Say how two tables link and what one row is in each. See whether rows will multiply, disappear or stay the same, with SQL to prove it |
 | 30 | Metric tree | Break one number into the parts that drive it, and see it as a diagram |

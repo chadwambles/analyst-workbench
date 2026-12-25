@@ -19,7 +19,7 @@
         {
           "id": "sample-1-2",
           "text": "The old card numbers stop working on June 1",
-          "kind": "better",
+          "kind": "improved",
           "who": "People with a card from before 2020",
           "action": "yes",
           "todo": "Ask for a new card at the desk",
@@ -29,7 +29,7 @@
         {
           "id": "sample-1-3",
           "text": "The list of your books loads faster",
-          "kind": "better",
+          "kind": "improved",
           "who": "Everyone with a card",
           "action": "no",
           "todo": "",
@@ -68,7 +68,7 @@
         {
           "id": "sample-2-1",
           "text": "SHOP-214: refactored the cart",
-          "kind": "better",
+          "kind": "improved",
           "who": "Shoppers",
           "action": "no",
           "todo": "",
@@ -97,7 +97,7 @@
         {
           "id": "sample-3-1",
           "text": "You need to sign in again",
-          "kind": "better",
+          "kind": "improved",
           "who": "Everyone",
           "action": "no",
           "todo": "",
@@ -136,7 +136,7 @@
         {
           "id": "sample-4-2",
           "text": "Reminders come the day before, not an hour before",
-          "kind": "better",
+          "kind": "improved",
           "who": "Patients",
           "action": "no",
           "todo": "",
@@ -155,7 +155,7 @@
         {
           "id": "sample-5-1",
           "text": "Pay stubs have a new layout",
-          "kind": "better",
+          "kind": "improved",
           "who": "All employees",
           "action": "no",
           "todo": "",
@@ -165,7 +165,7 @@
         {
           "id": "sample-5-2",
           "text": "Timesheets are moving to a new page",
-          "kind": "better",
+          "kind": "improved",
           "who": "People paid by the hour",
           "action": "yes",
           "todo": "",
@@ -184,7 +184,7 @@
         {
           "id": "sample-6-1",
           "text": "You now order for the whole week at once",
-          "kind": "better",
+          "kind": "improved",
           "who": "Parents",
           "action": "no",
           "todo": "",
@@ -194,7 +194,7 @@
         {
           "id": "sample-6-2",
           "text": "Last year's accounts are closing",
-          "kind": "better",
+          "kind": "improved",
           "who": "Parents",
           "action": "yes",
           "todo": "Sign up again on the school website",
@@ -223,7 +223,7 @@
         {
           "id": "sample-7-2",
           "text": "You need to send the currency with every payment",
-          "kind": "better",
+          "kind": "improved",
           "who": "Developers who use our payments",
           "action": "yes",
           "todo": "Add the currency to each payment",
@@ -262,7 +262,7 @@
         {
           "id": "sample-8-3",
           "text": "You can hold a bike for 10 minutes",
-          "kind": "better",
+          "kind": "improved",
           "who": "Riders",
           "action": "no",
           "todo": "",
@@ -378,7 +378,7 @@
         {
           "id": "sample-12-2",
           "text": "Paper forms for dog licenses are gone",
-          "kind": "better",
+          "kind": "improved",
           "who": "Dog owners",
           "action": "yes",
           "todo": "Renew your license online",

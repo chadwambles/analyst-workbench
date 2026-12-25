@@ -42,7 +42,7 @@ const GAPS = [
     status: 'noKind',
     test: ({ kind }) => kind === '',
     part: 'kind',
-    ask: (_, number) => `Is change ${number} new, better or fixed?`,
+    ask: (_, number) => `Is change ${number} new, improved or fixed?`,
   },
   {
     status: 'words',

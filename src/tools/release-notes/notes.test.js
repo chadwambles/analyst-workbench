@@ -20,7 +20,7 @@ const linesIn = (text) =>
 const TIME = { text: 'You can pick your own time', kind: 'new' };
 const CARD = {
   text: 'The old cards stop',
-  kind: 'better',
+  kind: 'improved',
   who: 'VIP members',
   action: 'yes',
   todo: 'Choose a new password',
@@ -46,7 +46,7 @@ test('AC-20, AC-21, AC-23: the notes are in the order that people read', () => {
     '## New',
     '- You can pick your own time. For: customers.',
     '- You can block a card.',
-    '## Better',
+    '## Improved',
     '- The old cards stop. For: VIP members.',
     '## Fixed',
     '- Books show the right day. For: VIP members.',
@@ -60,7 +60,7 @@ test('AC-20, AC-21, AC-23: the notes are in the order that people read', () => {
     'New:',
     '- You can pick your own time. For: customers.',
     '- You can block a card.',
-    'Better:',
+    'Improved:',
     '- The old cards stop. For: VIP members.',
     'Fixed:',
     '- Books show the right day. For: VIP members.',
