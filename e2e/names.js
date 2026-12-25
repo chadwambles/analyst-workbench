@@ -152,6 +152,12 @@ const ALL = [
     'story map template',
     'story-map-template.xlsx',
   ],
+  [
+    'Outcome roadmap',
+    'Nobody wants your feature. They want what it does for them',
+    'outcome roadmap template',
+    'outcome-roadmap-template.xlsx',
+  ],
 ];
 
 export const NAMES = ALL.map(([name]) => name);

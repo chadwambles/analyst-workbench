@@ -424,6 +424,18 @@ test.each([
     ],
     null,
   ],
+  [
+    'outcome-roadmap',
+    [
+      'roadmap',
+      'what you will do',
+      'when',
+      'what it changes',
+      'how you will see it',
+      'keep it because',
+    ],
+    'Now,Next,Later',
+  ],
 ])('%s has a template import can read', (tool, columns, kinds) => {
   const files = readTemplate(tool);
   const words = [

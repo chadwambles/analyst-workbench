@@ -468,6 +468,24 @@ export const pageMeta = [
       'Try the story map with 13 sample maps already in it. Change anything you like. Nothing is uploaded.',
   },
   {
+    path: '/tools/outcome-roadmap',
+    title: titled('Outcome roadmap'),
+    description:
+      "Write a roadmap with now, next and later that says what changes for people. Finds items that are only a feature, and dates you can't promise. Free, no account.",
+  },
+  {
+    path: '/tools/outcome-roadmap/guide',
+    title: titled('Nobody wants your feature. They want what it does for them'),
+    description:
+      'A four-minute read on roadmaps about results: what changes for people, how you will see it, and why "later" has no dates.',
+  },
+  {
+    path: '/tools/outcome-roadmap/sample',
+    title: titled('Outcome roadmap with sample roadmaps'),
+    description:
+      'Try the outcome roadmap with 13 sample roadmaps already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
     path: '/guides',
     title: titled('Guides'),
     description:

@@ -42,5 +42,6 @@ test('every tool is listed, in its place, and available', () => {
     '/tools/risk-log',
     '/tools/raci-checker',
     '/tools/story-map',
+    '/tools/outcome-roadmap',
   ]);
 });

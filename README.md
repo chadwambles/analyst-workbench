@@ -39,6 +39,7 @@ Each link opens the tool with sample data in it.
 | [Risk log](https://www.analystworkbench.app/tools/risk-log/sample) | Helps you write risks in three parts, finds vague ones and ones that have already happened, and puts the highest first |
 | [RACI checker](https://www.analystworkbench.app/tools/raci-checker/sample) | Finds tasks nobody or two people answer for, and roles with too much or nothing to do |
 | [Story map](https://www.analystworkbench.app/tools/story-map/sample) | Puts stories under what people do, and shows whether the first release works from start to finish |
+| [Outcome roadmap](https://www.analystworkbench.app/tools/outcome-roadmap/sample) | Finds roadmap items that are only a feature, results without a number, and dates under "later" |
 
 Every tool also has a short guide, a blank Excel template, import and export, and a skill to download for your own AI agent.
 

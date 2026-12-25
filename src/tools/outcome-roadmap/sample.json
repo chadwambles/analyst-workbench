@@ -1,0 +1,356 @@
+{
+  "roadmaps": [
+    {
+      "id": "sample-1",
+      "title": "Bike store, this year",
+      "much": "",
+      "items": [
+        {
+          "id": "sample-1-1",
+          "text": "Send a message when a repair is ready",
+          "when": "now",
+          "result": "People stop calling to ask",
+          "seen": "Calls about repairs go from 60 a week to 20",
+          "keep": ""
+        },
+        {
+          "id": "sample-1-2",
+          "text": "Put a price next to every repair",
+          "when": "now",
+          "result": "People know what they will pay before they come in",
+          "seen": "Fewer than 5 people a month are surprised by the bill",
+          "keep": ""
+        },
+        {
+          "id": "sample-1-3",
+          "text": "Show open times online",
+          "when": "next",
+          "result": "People pick their own time",
+          "seen": "Half of the repairs are booked online",
+          "keep": ""
+        },
+        {
+          "id": "sample-1-4",
+          "text": "Lend out a bike during a repair",
+          "when": "next",
+          "result": "People can still ride to work",
+          "seen": "All 6 loaner bikes are out on most days",
+          "keep": ""
+        },
+        {
+          "id": "sample-1-5",
+          "text": "Sell parts online",
+          "when": "later",
+          "result": "People outside the city can buy from us",
+          "seen": "More orders from out of town",
+          "keep": "Too early for a number"
+        }
+      ],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-2",
+      "title": "Clinic app",
+      "much": "",
+      "items": [
+        {
+          "id": "sample-2-1",
+          "text": "Launch the app",
+          "when": "now",
+          "result": "Launch the app",
+          "seen": "The front desk gets 30 fewer calls a day",
+          "keep": ""
+        },
+        {
+          "id": "sample-2-2",
+          "text": "Send reminders",
+          "when": "next",
+          "result": "Fewer people miss their appointment",
+          "seen": "Missed appointments go from 12% to 6%",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-27T09:00:00.000Z"
+    },
+    {
+      "id": "sample-3",
+      "title": "School website",
+      "much": "",
+      "items": [
+        {
+          "id": "sample-3-1",
+          "text": "Move the lunch menu to the front page",
+          "when": "now",
+          "result": "Parents find it without calling",
+          "seen": "Everyone finds it in under 10 seconds",
+          "keep": ""
+        },
+        {
+          "id": "sample-3-2",
+          "text": "Put the calendar online",
+          "when": "next",
+          "result": "Families plan around days off",
+          "seen": "Happier parents",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-26T09:00:00.000Z"
+    },
+    {
+      "id": "sample-4",
+      "title": "Museum visits",
+      "much": "",
+      "items": [
+        {
+          "id": "sample-4-1",
+          "text": "Open one evening a week",
+          "when": "next",
+          "result": "People with a day job can come",
+          "seen": "At least 80 visitors each evening",
+          "keep": ""
+        },
+        {
+          "id": "sample-4-2",
+          "text": "Audio tour in Spanish",
+          "when": "later",
+          "result": "Visitors can listen in Spanish by summer",
+          "seen": "1 in 10 tours is in Spanish",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-25T09:00:00.000Z"
+    },
+    {
+      "id": "sample-5",
+      "title": "Coffee cart",
+      "much": "",
+      "items": [
+        {
+          "id": "sample-5-1",
+          "text": "Take cards",
+          "when": "now",
+          "result": "Nobody leaves because they have no cash",
+          "seen": "We lose 0 sales a day",
+          "keep": ""
+        },
+        {
+          "id": "sample-5-2",
+          "text": "Add oat milk",
+          "when": "now",
+          "result": "People who skip milk can buy a latte",
+          "seen": "15 oat lattes a day",
+          "keep": ""
+        },
+        {
+          "id": "sample-5-3",
+          "text": "Open at 6:30",
+          "when": "now",
+          "result": "Early commuters can stop by",
+          "seen": "20 sales before 7",
+          "keep": ""
+        },
+        {
+          "id": "sample-5-4",
+          "text": "Put up a second menu",
+          "when": "now",
+          "result": "The line moves faster",
+          "seen": "Nobody waits longer than 4 minutes",
+          "keep": ""
+        },
+        {
+          "id": "sample-5-5",
+          "text": "Try a second cart",
+          "when": "later",
+          "result": "People at the station can buy from us",
+          "seen": "It sells half as much as the first one",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-24T09:00:00.000Z"
+    },
+    {
+      "id": "sample-6",
+      "title": "Two teams at the library",
+      "much": "We have two teams, with two items each",
+      "items": [
+        {
+          "id": "sample-6-1",
+          "text": "Longer hours on Sunday",
+          "when": "now",
+          "result": "Families can come after lunch",
+          "seen": "100 visits each Sunday afternoon",
+          "keep": ""
+        },
+        {
+          "id": "sample-6-2",
+          "text": "Return books at the station",
+          "when": "now",
+          "result": "Commuters return books on time",
+          "seen": "Half as many books come back late",
+          "keep": ""
+        },
+        {
+          "id": "sample-6-3",
+          "text": "Quiet room",
+          "when": "now",
+          "result": "Students have a place to study",
+          "seen": "All 12 seats are taken during finals",
+          "keep": ""
+        },
+        {
+          "id": "sample-6-4",
+          "text": "Homework help",
+          "when": "now",
+          "result": "Kids finish homework before dinner",
+          "seen": "25 kids come every week",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-23T09:00:00.000Z"
+    },
+    {
+      "id": "sample-7",
+      "title": "Farmers market",
+      "much": "",
+      "items": [
+        {
+          "id": "sample-7-1",
+          "text": "Map of the stands",
+          "when": "now",
+          "result": "People find the stand they want",
+          "seen": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-7-2",
+          "text": "Take food stamps",
+          "when": "next",
+          "result": "More families can shop here",
+          "seen": "40 families a week",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-22T09:00:00.000Z"
+    },
+    {
+      "id": "sample-8",
+      "title": "Payroll",
+      "much": "",
+      "items": [
+        {
+          "id": "sample-8-1",
+          "text": "New time sheets",
+          "when": "now",
+          "result": "",
+          "seen": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-8-2",
+          "text": "Pay stubs by email",
+          "when": "next",
+          "result": "People stop asking for copies",
+          "seen": "Requests go from 25 a month to 5",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-21T09:00:00.000Z"
+    },
+    {
+      "id": "sample-9",
+      "title": "Town website",
+      "much": "",
+      "items": [
+        {
+          "id": "sample-9-1",
+          "text": "Report a pothole online",
+          "when": "",
+          "result": "People see what happens to their report",
+          "seen": "Nobody has to call twice",
+          "keep": ""
+        },
+        {
+          "id": "sample-9-2",
+          "text": "Pay a parking ticket online",
+          "when": "next",
+          "result": "People don't have to take time off work",
+          "seen": "3 out of 4 tickets are paid online",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-20T09:00:00.000Z"
+    },
+    {
+      "id": "sample-10",
+      "title": "Community garden",
+      "much": "",
+      "items": [
+        {
+          "id": "sample-10-1",
+          "text": "Water the beds with rainwater",
+          "when": "now",
+          "result": "Volunteers don't carry water anymore",
+          "seen": "Two fewer hours of work a week",
+          "keep": ""
+        },
+        {
+          "id": "sample-10-2",
+          "text": "",
+          "when": "",
+          "result": "",
+          "seen": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-19T09:00:00.000Z"
+    },
+    {
+      "id": "sample-11",
+      "title": "New tax rules",
+      "much": "",
+      "items": [
+        {
+          "id": "sample-11-1",
+          "text": "Show tax on every receipt",
+          "when": "next",
+          "result": "Customers can check what they paid",
+          "seen": "Zero questions about tax at the counter",
+          "keep": ""
+        },
+        {
+          "id": "sample-11-2",
+          "text": "Send the yearly report to the state",
+          "when": "later",
+          "result": "We follow the law starting in January",
+          "seen": "The first report is accepted",
+          "keep": "The law takes effect in January"
+        }
+      ],
+      "updatedAt": "2027-03-18T09:00:00.000Z"
+    },
+    {
+      "id": "sample-12",
+      "title": "Volunteer sign-up",
+      "much": "",
+      "items": [
+        {
+          "id": "sample-12-1",
+          "text": "Sign up by text",
+          "when": "now",
+          "result": "The sign-up form is live",
+          "seen": "We fill 9 out of 10 shifts",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-17T09:00:00.000Z"
+    },
+    {
+      "id": "sample-13",
+      "title": "Company picnic",
+      "much": "",
+      "items": [],
+      "updatedAt": "2027-03-16T09:00:00.000Z"
+    }
+  ],
+  "selectedId": null
+}

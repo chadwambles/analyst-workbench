@@ -235,3 +235,9 @@ Below is what no test notices, by tool, and why that is right. It names function
 - map.js, spaces around a name: the browser shows them as one space.
 - map.js, a map without a release, and a story without a step: other rules ask about those first.
 - logic.js, the names of the counts: only React uses them.
+
+## Outcome roadmap
+
+- logic.js, spaces around a name in the callout: the browser shows them as one space.
+- findings.js, two dates that start at the same place: the longer one is taken either way in the tests.
+- logic.js, the names of the counts: only React uses them.

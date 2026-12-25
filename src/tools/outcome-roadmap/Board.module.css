@@ -1,0 +1,45 @@
+.columns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.column,
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.name {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.item {
+  gap: var(--space-1);
+  padding: var(--space-3);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-chip);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.text {
+  font-weight: 500;
+}
+
+.item p + p,
+.empty {
+  color: var(--ink-3);
+  font-size: 13px;
+}
+
+@media (max-width: 699.98px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+  }
+}

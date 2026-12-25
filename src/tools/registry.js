@@ -169,6 +169,13 @@ export const tools = [
       'Lay out what people do from start to finish, and split it into releases that work',
     available: true,
   },
+  {
+    id: 'outcome-roadmap',
+    name: 'Outcome roadmap',
+    description:
+      'Sort work into now, next and later, and say what each item changes for people',
+    available: true,
+  },
 ];
 
 export function toolPath(tool) {

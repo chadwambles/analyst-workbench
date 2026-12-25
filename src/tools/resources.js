@@ -23,6 +23,7 @@ import goNoGo from './go-no-go/resources.js';
 import riskLog from './risk-log/resources.js';
 import raciChecker from './raci-checker/resources.js';
 import storyMap from './story-map/resources.js';
+import outcomeRoadmap from './outcome-roadmap/resources.js';
 
 // The guide and template of every available tool, in the order of the
 // registry. The Guides and Templates pages list what is here.
@@ -52,4 +53,5 @@ export const resources = [
   riskLog,
   raciChecker,
   storyMap,
+  outcomeRoadmap,
 ];

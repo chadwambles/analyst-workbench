@@ -4,13 +4,17 @@ import styles from './SheetTool.module.css';
 
 // A group of fields of an item. view: { heading, hint, rows: [[part, ...]] }, where
 // a row of two sits side by side when there is room. parts: { [part]: { label,
-// hint, prompt, problem(item), settle(text), isShown(item) } }. A choice can have empty, the words
-// for nothing chosen, and canEmpty to go back to that. One that is being
-// typed in stays, also when it would not show any more.
+// hint, prompt, problem(item), settle(text), isShown(item) } }. A choice can have
+// empty, the words for nothing chosen, canEmpty to go back to that, and choices, for
+// longer words than the files have. A field that is being typed in stays, also when it
+// would not show any more. It goes at the first change
+// after that, and not at once, because then a press would miss the button that moves.
 export default function SheetFields({ sheet, item, view, parts, onChange }) {
-  const [last, setLast] = useState(null); // The field that had the focus last.
+  // The field that had the focus last: { id, item }, with item as it was when the
+  // focus left, or null while it is there.
+  const [last, setLast] = useState(null);
   const show = (part) => {
-    const { choices, limit } = sheet.fields[part];
+    const { choices, start, limit } = sheet.fields[part];
     const { problem, settle, hint, label, prompt, empty, canEmpty } =
       parts[part];
     const shared = {
@@ -24,8 +28,9 @@ export default function SheetFields({ sheet, item, view, parts, onChange }) {
         <ChoiceField
           key={part}
           {...shared}
-          choices={choices}
-          empty={empty}
+          choices={parts[part].choices ?? choices}
+          // One that starts with a choice is never empty.
+          empty={start ? null : empty}
           canEmpty={canEmpty}
         />
       );
@@ -47,7 +52,9 @@ export default function SheetFields({ sheet, item, view, parts, onChange }) {
   };
   const rows = view.rows
     .map((row) => {
-      const isLast = row.some((part) => last === `${item.id}-${part}`);
+      const isLast =
+        [null, item].includes(last?.item) &&
+        row.some((part) => last.id === `${item.id}-${part}`);
       return row.filter(
         (part) => isLast || (parts[part].isShown?.(item) ?? true),
       );
@@ -59,7 +66,10 @@ export default function SheetFields({ sheet, item, view, parts, onChange }) {
       className={styles.section}
       aria-label={view.heading}
       data-fields
-      onFocus={({ target }) => setLast(target.dataset.fieldId ?? null)}
+      onFocus={({ target }) =>
+        setLast({ id: target.dataset.fieldId, item: null })
+      }
+      onBlur={() => setLast((left) => left && { ...left, item })}
     >
       <h2 className={styles.heading}>{view.heading}</h2>
       {view.hint && <p className={styles.hint}>{view.hint}</p>}
