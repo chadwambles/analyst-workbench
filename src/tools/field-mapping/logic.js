@@ -1,6 +1,6 @@
 // The rules from specs/field-mapping.md. src/lib/sheet/ holds, saves, exports and
 // imports the mappings.
-import { isFilled } from '../../lib/sheet/work.js';
+import { isFilled, plain } from '../../lib/sheet/work.js';
 import { isBadLength, isOpenOld, openPoint, sourceOf } from './fields.js';
 
 export const STATUS = {
@@ -21,7 +21,6 @@ const TABLES = [
   ['olds', 'Old', 'old'],
   ['news', 'New', 'new'],
 ];
-const plain = (text) => text.trim().replace(/\s+/g, ' ').toLowerCase();
 
 const goToRow = (rows, index, word, part) => ({
   action: `Go to ${word} field ${index + 1}`,

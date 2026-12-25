@@ -550,3 +550,45 @@ test('AC-53: the samples show every status', ({ page }) => check.samples(page));
 
 test('AC-54: changing a sample leaves my own stories alone', ({ page }) =>
   check.ownApart(page));
+
+const orderOf = (page) =>
+  page
+    .getByRole('textbox', { name: /^Slice, slice/ })
+    .evaluateAll((all) => all.map(({ value }) => value));
+
+test('a place that was typed is kept when the page is refreshed at once', async ({
+  page,
+}) => {
+  await startStory(page, [CAKE, CARD, { ...CARD, text: 'pay by phone' }]);
+  await choice(page, 'Place, slice 3').focus();
+  await page.keyboard.press('1');
+  await expect(choice(page, 'Place, slice 3')).toHaveValue('1');
+  await page.reload();
+  await expect
+    .poll(() => orderOf(page))
+    .toEqual(['pay by phone', CAKE.text, CARD.text]);
+});
+
+test('a slice that moves far away stays in view', async ({ page }) => {
+  await startStory(
+    page,
+    Array.from({ length: 30 }, (_, index) => ({
+      ...CARD,
+      text: `pay in way ${index + 1}`,
+    })),
+  );
+  await choice(page, 'Place, slice 3').selectOption('30');
+  await expect(field(page, 'Slice, slice 30')).toHaveValue('pay in way 3');
+  await expect(choice(page, 'Place, slice 30')).toBeFocused();
+  await expect(choice(page, 'Place, slice 30')).toBeInViewport({ ratio: 1 });
+});
+
+test('Delete works right after a place was typed', async ({ page }) => {
+  await startStory(page, [CAKE, CARD, { ...CARD, text: 'pay by phone' }]);
+  await choice(page, 'Place, slice 3').focus();
+  await page.keyboard.press('1');
+  await page
+    .getByRole('button', { name: 'Delete slice 3' })
+    .click({ delay: 100 });
+  await expect.poll(() => orderOf(page)).toEqual([CAKE.text, CARD.text]);
+});

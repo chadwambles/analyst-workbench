@@ -320,3 +320,58 @@ describe('R11: the table to copy', () => {
     ]);
   });
 });
+
+describe('what the first readers of this code found', () => {
+  const field = (parts) => ({
+    name: 'Mark',
+    limit: '',
+    codes: '',
+    why: '',
+    rule: '',
+    ...parts,
+  });
+
+  test.each([
+    ['A, A+', 'A+ becomes 10', ['A']],
+    ['A, A+', 'A becomes 9, A+ becomes 10', []],
+    ['C, C.1, C.1.2', 'C.1.2 becomes x', ['C', 'C.1']],
+    ['On, On hold', 'On hold becomes 2', ['On']],
+  ])('codes "%s" with the rule "%s"', (codes, rule, missing) => {
+    expect(
+      missingCodes(field({ codes }), field({ codes: '9, 10', rule })),
+    ).toEqual(missing);
+  });
+
+  test('an accent can be written in two ways', () => {
+    const [one, two] = ['\u00c9', 'E\u0301'];
+    expect(
+      missingCodes(field({ codes: one }), field({ codes: `${two}, B` })),
+    ).toEqual([]);
+    expect(
+      missingCodes(
+        field({ codes: one }),
+        field({ codes: 'B', rule: `${two} becomes B` }),
+      ),
+    ).toEqual([]);
+  });
+
+  test('a second source that a rule names does not stay behind', () => {
+    const mapping = mappingOf(
+      [
+        ['Last name'],
+        ['First name', { why: 'Goes into Full name' }],
+        ['Fax', { why: 'Not used' }],
+      ],
+      [['Full name', { from: 1, rule: 'first name, a space, last name' }]],
+    );
+    expect(stayBehind(mapping)).toEqual(['Fax']);
+  });
+
+  test('nothing is said about a field with a length that is wrong', () => {
+    const mapping = mappingOf(
+      [['Name', { limit: '1,000' }]],
+      [['Name', { from: 1, limit: '40' }]],
+    );
+    expect(whatMoves(mapping)[0]).toMatchObject({ what: '', todo: '' });
+  });
+});

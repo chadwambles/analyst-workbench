@@ -13,12 +13,17 @@ const WORDS_FOR_EMPTY = new Set([
 ]);
 const YES_NO = new Set(['yes', 'no', 'y', 'n', 'true', 'false']);
 
-const THOUSANDS = /^-?\d{1,3}(,\d{3})+(\.\d+)?$/;
+const THOUSANDS = /^-?[1-9]\d{0,2}(,\d{3})+(\.\d+)?$/;
+// As in 1.234,56.
+const OTHER_THOUSANDS = /^-?[1-9]\d{0,2}(\.\d{3})+,\d+$/;
 const PLAIN = /^-?\d+([.,]\d+)?$/;
 
 // As a number, or null.
 function readNumber(text) {
   if (THOUSANDS.test(text)) return Number(text.replaceAll(',', ''));
+  if (OTHER_THOUSANDS.test(text)) {
+    return Number(text.replaceAll('.', '').replace(',', '.'));
+  }
   return PLAIN.test(text) ? Number(text.replace(',', '.')) : null;
 }
 

@@ -20,7 +20,9 @@ const VIEW = {
     {
       table: 'olds',
       heading: 'Old fields',
-      hints: ['What is there now. A length and codes are optional.'],
+      hints: [
+        'What is there now. A length and codes are optional. A length is a whole number of characters, without commas.',
+      ],
       pasteHint:
         'The old field, its length, its codes and why it stays behind. Only the name is needed.',
       columns: {

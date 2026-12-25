@@ -13,7 +13,9 @@ import { readValue } from './values.js';
 export const MOST_BYTES = 10 * 1024 * 1024;
 export const MOST_ROWS = 100000;
 export const MOST_COLUMNS = 100;
-const STEP = 1000;
+// The page gets a turn after about this many cells.
+const STEP = 5000;
+const SEPARATORS = [',', ';', '\t', '|'];
 
 export const PROBLEMS = {
   large: 'This file is over 10 MB. Nothing was read.',
@@ -25,24 +27,13 @@ export const PROBLEMS = {
   failed: 'This file could not be read.',
 };
 
-// The separator that comes most in the first row, outside quotes.
-function separatorOf(text) {
-  const times = { ',': 0, ';': 0, '\t': 0, '|': 0 };
-  let isQuoted = false;
-  for (const char of text) {
-    if (char === '"') isQuoted = !isQuoted;
-    else if (!isQuoted && char === '\n') break;
-    else if (!isQuoted && char in times) times[char] += 1;
-  }
-  return Object.entries(times).reduce((a, b) => (b[1] > a[1] ? b : a))[0];
-}
-
-// The rows of the file, one by one, as lists of cells.
-function* rowsOf(text) {
-  const separator = separatorOf(text);
+// The rows of the file, one by one: { cells, isUnclosed }. isUnclosed: a quote
+// that starts in this row has no end.
+function* rowsOf(text, separator) {
   let at = 0;
   while (at < text.length) {
     const cells = [];
+    let isUnclosed = false;
     let isOpen = true;
     while (isOpen) {
       let cell = '';
@@ -53,6 +44,7 @@ function* rowsOf(text) {
           if (end === -1) {
             cell += text.slice(at);
             at = text.length;
+            isUnclosed = true;
             break;
           }
           cell += text.slice(at, end);
@@ -79,8 +71,21 @@ function* rowsOf(text) {
         isOpen = false;
       }
     }
-    yield cells;
+    yield { cells, isUnclosed };
   }
+}
+
+// The separator that gives the first row the most cells.
+function separatorOf(text) {
+  const start = text.lastIndexOf('\n', Math.max(0, text.search(/\S/))) + 1;
+  const first = text.slice(start);
+  const cellsWith = (separator) => {
+    const { cells } = rowsOf(first, separator).next().value ?? { cells: [] };
+    return cells.length;
+  };
+  return SEPARATORS.map((one) => [one, cellsWith(one)]).reduce((a, b) =>
+    b[1] > a[1] ? b : a,
+  )[0];
 }
 
 const isFilled = (cell) => cell.trim() !== '';
@@ -112,16 +117,24 @@ function nameFindings(headings, index) {
     plain(text) === plain(headings[index]) ? [place + 1] : [],
   );
   if (same.length < 2 || same[0] !== index + 1) return [];
+  const last = same.length > 5 ? `${same.length - 4} more` : same.at(-1);
+  const others = same.slice(0, same.length > 5 ? 4 : -1).join(', ');
   return [
     [
-      `Columns ${same.slice(0, -1).join(', ')} and ${same.at(-1)} have the same heading.`,
+      `Columns ${others} and ${last} have the same heading.`,
       'What is the difference?',
     ],
   ];
 }
 
-function fileFindings(headings, long, twice) {
+function fileFindings(headings, unclosed, long, twice) {
   const found = headingFindings(headings);
+  if (unclosed) {
+    found.push([
+      `A double quote in row ${count(unclosed)} is never closed, so all that comes after it is in one cell.`,
+      'Where should it end?',
+    ]);
+  }
   if (long.times > 0) {
     found.push([
       `${rowsWord(long.times)} ${long.times === 1 ? 'has' : 'have'} more cells than there are headings, such as row ${count(long.row)}.`,
@@ -144,20 +157,33 @@ const are = (number) => (number === 1 ? 'is' : 'are');
 export function* inspectInSteps(file) {
   if (file.includes('\0')) return { problem: PROBLEMS.notText };
   const text = file.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
-  const lines = rowsOf(text);
-  const { value: headings = [] } = lines.next();
-  if (headings.filter(isFilled).length > MOST_COLUMNS) {
-    return { problem: PROBLEMS.columns };
-  }
-  const columns = headings.map(newColumn);
+  const lines = rowsOf(text, separatorOf(text));
+  let number = 0;
+  let rows = 0;
+  let unclosed = 0;
+  let work = 0;
+  let headings = [];
+  let columns = [];
   const known = new Map();
   const long = { times: 0 };
   const twice = { times: 0 };
-  let number = 1;
-  let rows = 0;
-  for (const cells of lines) {
+  for (const { cells, isUnclosed } of lines) {
     number += 1;
+    work += Math.max(cells.length, columns.length);
+    if (work >= STEP) {
+      work = 0;
+      yield rows;
+    }
+    if (isUnclosed) unclosed = number;
     if (!cells.some(isFilled)) continue;
+    if (columns.length === 0) {
+      headings = cells;
+      if (headings.filter(isFilled).length > MOST_COLUMNS) {
+        return { problem: PROBLEMS.columns };
+      }
+      columns = headings.map(newColumn);
+      continue;
+    }
     rows += 1;
     if (rows > MOST_ROWS) return { problem: PROBLEMS.rows };
     if (cells.slice(headings.length).some(isFilled)) {
@@ -167,13 +193,17 @@ export function* inspectInSteps(file) {
     for (const [index, column] of columns.entries()) {
       addCell(column, cells[index] ?? '', number);
     }
-    const whole = JSON.stringify(cells.map((cell) => cell.trim()));
+    // An empty cell at the end is the same as none.
+    const whole = JSON.stringify(
+      cells
+        .slice(0, cells.findLastIndex(isFilled) + 1)
+        .map((cell) => cell.trim()),
+    );
     if (known.has(whole)) {
       twice.times += 1;
       twice.earlier ??= known.get(whole);
       twice.row ??= number;
     } else known.set(whole, number);
-    if (rows % STEP === 0) yield rows;
   }
   // Empty cells at the end of the headings, with nothing under them.
   let width = headings.length;
@@ -188,11 +218,13 @@ export function* inspectInSteps(file) {
   if (rows === 0) return { problem: PROBLEMS.noRows };
 
   const used = headings.slice(0, width);
-  const questions = fileFindings(used, long, twice).map(([found, ask]) => ({
-    about: 'The whole file',
-    found,
-    ask,
-  }));
+  const questions = fileFindings(used, unclosed, long, twice).map(
+    ([found, ask]) => ({
+      about: 'The whole file',
+      found,
+      ask,
+    }),
+  );
   const closed = [];
   for (let index = 0; index < width; index += 1) {
     const name = headingOf(used[index], index);

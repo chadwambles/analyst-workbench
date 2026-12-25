@@ -61,4 +61,18 @@
     display: grid;
     grid-template-columns: 216px minmax(0, 1fr);
   }
+
+  /* As tall as the page beside it, and never the reason that a page is taller
+     than the screen. */
+  .tools {
+    height: 0;
+    min-height: 100%;
+  }
+
+  .tools > :last-child {
+    min-height: 0;
+    overflow-y: auto;
+    /* Room for a focus ring. */
+    scroll-padding-block: var(--space-2);
+  }
 }
