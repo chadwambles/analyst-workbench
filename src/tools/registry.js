@@ -246,6 +246,13 @@ export const tools = [
       'Write how someone gets one thing done, and what else can happen on the way',
     available: true,
   },
+  {
+    id: 'gap-analysis',
+    name: 'Gap analysis',
+    description:
+      'Compare how the work goes now with how it should go, and decide what to do about each gap',
+    available: true,
+  },
 ];
 
 export function toolPath(tool) {
@@ -279,6 +286,7 @@ export const groups = [
       'status-map',
       'access-matrix',
       'raci-checker',
+      'gap-analysis',
     ],
   },
   {

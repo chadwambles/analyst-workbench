@@ -670,6 +670,24 @@ export const pageMeta = [
       'Try the use case writer with 16 sample use cases already in it. Change anything you like. Nothing is uploaded.',
   },
   {
+    path: '/tools/gap-analysis',
+    title: titled('Gap analysis'),
+    description:
+      'Compare how work goes now with how it should go. Flags a gap that is really a solution, a "now" nobody has checked, and a gap without an owner.',
+  },
+  {
+    path: '/tools/gap-analysis/guide',
+    title: titled('"We need a new system" is not a gap'),
+    description:
+      'A three-minute read on gap analysis: see how the work really goes, name what goes wrong, and decide which gaps to leave.',
+  },
+  {
+    path: '/tools/gap-analysis/sample',
+    title: titled('Gap analysis with sample gap analyses'),
+    description:
+      'Try the gap analysis with 15 sample gap analyses already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
     path: '/guides',
     title: titled('Guides'),
     description:

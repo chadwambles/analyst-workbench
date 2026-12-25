@@ -150,9 +150,9 @@ The two say the same when their words that matter are the same. To compare them,
 
 "The gap" is only a solution when one of these is true, in any letter case and as whole words:
 
-1. It starts with one of these, also after "we", "they", "to", "please" or "need to": buy, build, install, implement, introduce, develop, create, add, hire, replace, automate, set up, roll out, switch to, move to, upgrade, migrate, train.
+1. It starts with one of these, also after "we", "they", "to", "please" or "need to": buy, build, install, implement, introduce, develop, create, add, hire, replace, automate, set up, roll out, switch to, move to, upgrade, migrate.
 2. It has "need a", "need an", "need new", "need more", "needs a", "needs an", "needs new", "needs more", "need to buy", "need to build", "should buy", "should build", "should have a" or "should have an".
-3. It says that a product is missing: no, without, without a, without an, there is no, have no, has no, don't have a, don't have an, doesn't have a, doesn't have an, lack a, lacks a, lack of a, lack of an or missing, and then, right after it or with one or two words between, one of: app, application, system, tool, software, platform, dashboard, database, portal, chatbot, AI, CRM, ERP, module, integration, API.
+3. It says that a product is missing: no, without, without a, without an, there is no, have no, has no, don't have a, don't have an, doesn't have a, doesn't have an, lack a, lacks a, lack of a, lack of an or missing, and then, right after it or with one or two words between, one of: app, application, system, tool, software, platform, dashboard, database, portal, chatbot, AI, CRM, ERP, module, integration, API, also with an "s". "No one" does not count.
 
 The callout names the words of 1 or 2, or the whole of 3, such as "no booking app". "Two people book the same room" is a problem. The tool never writes a gap for you. A reason closes it. With "There is no gap", nothing is flagged.
 
@@ -192,7 +192,7 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 
 ### R14. Sample gap analyses
 
-- A "See it with sample gap analyses" button on the empty state opens `/tools/gap-analysis/sample`: the same tool with 14 invented gap analyses, some ready and some with something missing.
+- A "See it with sample gap analyses" button on the empty state opens `/tools/gap-analysis/sample`: the same tool with 15 invented gap analyses, some ready and some with something missing.
 - A line at the top of that page says "These are sample gap analyses. Change anything you like. Your own gap analyses are kept separately.", with a "Go to your own gap analyses" button.
 - The samples are saved under a key of their own. Nothing done there changes the visitor's gap analyses.
 - Changes to the samples are kept after a refresh. If every sample is deleted, "Bring back the sample gap analyses" puts them all back.
@@ -350,7 +350,7 @@ Three columns as in `DESIGN.md`: tool list, "Your gap analyses" with a New gap a
 
 ### Sample gap analyses
 
-- **AC-57 (allows)** Given no gap analyses, when I choose "See it with sample gap analyses", then the tool opens with 14 sample gap analyses, some "Ready" and some not, and every status is there.
+- **AC-57 (allows)** Given no gap analyses, when I choose "See it with sample gap analyses", then the tool opens with 15 sample gap analyses, some "Ready" and some not, and every status is there.
 - **AC-58 (refuses)** Given I have gap analyses of my own, when I change or delete a sample, then my own gap analyses are unchanged, and "Go to your own gap analyses" shows them.
 
 ## Out of scope

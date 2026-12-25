@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { onlyWords, tidy, wordFinder, withEnd } from './words.js';
+import { inQuotes, onlyWords, tidy, wordFinder, withEnd } from './words.js';
 
 const find = wordFinder([
   'all',
@@ -58,4 +58,10 @@ test.each([
 
 test('an end can be given', () => {
   expect(withEnd('How it went', '.')).toBe('How it went.');
+});
+
+test('a name in a message is cut when it is long', () => {
+  expect(inQuotes(' Front desk ')).toBe('"Front desk"');
+  expect(inQuotes('a'.repeat(60))).toBe(`"${'a'.repeat(60)}"`);
+  expect(inQuotes('a'.repeat(61))).toBe(`"${'a'.repeat(60)}..."`);
 });

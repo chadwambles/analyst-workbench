@@ -1,0 +1,349 @@
+{
+  "analyses": [
+    {
+      "id": "sample-1",
+      "title": "Visitors at the front desk",
+      "parts": [
+        {
+          "id": "sample-1-1",
+          "area": "Signing in",
+          "now": "Visitors write their name in a book",
+          "wanted": "The guard can see who is inside",
+          "source": "Two mornings at the desk",
+          "gap": "In a fire, nobody knows who is inside",
+          "plan": "close",
+          "fix": "Visitors sign in on a tablet, and the guard has the list",
+          "owner": "Front desk",
+          "reason": ""
+        },
+        {
+          "id": "sample-1-2",
+          "area": "Badges",
+          "now": "Visitors have no badge",
+          "wanted": "Everyone can see who is a visitor",
+          "source": "Two mornings at the desk",
+          "gap": "Staff can't tell visitors from new people",
+          "plan": "leave",
+          "fix": "",
+          "owner": "",
+          "reason": "Someone always walks with a visitor"
+        },
+        {
+          "id": "sample-1-3",
+          "area": "Parking",
+          "now": "Visitors park in the marked spots",
+          "wanted": "Visitors find a spot close to the door",
+          "source": "The parking lot, on Monday",
+          "gap": "",
+          "plan": "none",
+          "fix": "",
+          "owner": "",
+          "reason": ""
+        }
+      ],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-2",
+      "title": "Lending laptops",
+      "parts": [
+        {
+          "id": "sample-2-1",
+          "area": "Handing out",
+          "now": "The librarian writes the number on a card",
+          "wanted": "The library knows who has which laptop",
+          "source": "Watched it for a day",
+          "gap": "Six laptops are missing, and nobody knows who had them",
+          "plan": "close",
+          "fix": "Scan the library card and the laptop",
+          "owner": "Library desk",
+          "reason": ""
+        },
+        {
+          "id": "sample-2-2",
+          "area": "Charging",
+          "now": "Laptops charge when someone remembers",
+          "wanted": "Every laptop is full in the morning",
+          "source": "The librarian told us",
+          "gap": "One in four runs out during class",
+          "plan": "close",
+          "fix": "The evening shift plugs them in",
+          "owner": "Evening shift",
+          "reason": ""
+        }
+      ],
+      "updatedAt": "2027-03-27T09:00:00.000Z"
+    },
+    {
+      "id": "sample-3",
+      "title": "Kitchen deliveries",
+      "parts": [
+        {
+          "id": "sample-3-1",
+          "area": "Checking the order",
+          "now": "The cook counts the boxes",
+          "wanted": "The cook counts the boxes",
+          "source": "Watched three deliveries",
+          "gap": "",
+          "plan": "none",
+          "fix": "",
+          "owner": "",
+          "reason": ""
+        },
+        {
+          "id": "sample-3-2",
+          "area": "Cold food",
+          "now": "The fridge door stands open while boxes come in",
+          "wanted": "Milk is in the fridge in ten minutes",
+          "source": "Watched three deliveries",
+          "gap": "No alarm system on the fridge door",
+          "plan": "close",
+          "fix": "A bell that rings when the door stays open",
+          "owner": "Kitchen",
+          "reason": "The health inspector asked for exactly this"
+        }
+      ],
+      "updatedAt": "2027-03-26T09:00:00.000Z"
+    },
+    {
+      "id": "sample-4",
+      "title": "Booking a meeting room",
+      "parts": [
+        {
+          "id": "sample-4-1",
+          "area": "Finding a room",
+          "now": "People walk past the rooms to find a free one",
+          "wanted": "People see from their desk which room is free",
+          "source": "Asked twelve people",
+          "gap": "Buy a booking app",
+          "plan": "close",
+          "fix": "",
+          "owner": "",
+          "reason": ""
+        },
+        {
+          "id": "sample-4-2",
+          "area": "Leaving a room",
+          "now": "Nobody says when a room is free early",
+          "wanted": "A free room can be used",
+          "source": "Asked twelve people",
+          "gap": "Rooms stand empty while people look for one",
+          "plan": "close",
+          "fix": "The screen at the door has a \"We're done\" button",
+          "owner": "Office team",
+          "reason": ""
+        }
+      ],
+      "updatedAt": "2027-03-25T09:00:00.000Z"
+    },
+    {
+      "id": "sample-5",
+      "title": "Answering email",
+      "parts": [
+        {
+          "id": "sample-5-1",
+          "area": "First answer",
+          "now": "Every customer gets an answer in two days",
+          "wanted": "Every customer gets an answer in two days",
+          "source": "The mail count of May",
+          "gap": "",
+          "plan": "",
+          "fix": "",
+          "owner": "",
+          "reason": ""
+        }
+      ],
+      "updatedAt": "2027-03-24T09:00:00.000Z"
+    },
+    {
+      "id": "sample-6",
+      "title": "New volunteers",
+      "parts": [
+        {
+          "id": "sample-6-1",
+          "area": "First day",
+          "now": "A new volunteer waits until someone has time",
+          "wanted": "Someone is there when a volunteer starts",
+          "source": "Two volunteers told us",
+          "gap": "",
+          "plan": "",
+          "fix": "",
+          "owner": "",
+          "reason": ""
+        }
+      ],
+      "updatedAt": "2027-03-23T09:00:00.000Z"
+    },
+    {
+      "id": "sample-7",
+      "title": "Lost and found",
+      "parts": [
+        {
+          "id": "sample-7-1",
+          "area": "Keeping things",
+          "now": "Things go in a box under the desk",
+          "wanted": "The owner gets a call within a day",
+          "source": "Looked in the box",
+          "gap": "People ask at three desks for the same umbrella",
+          "plan": "",
+          "fix": "",
+          "owner": "",
+          "reason": ""
+        }
+      ],
+      "updatedAt": "2027-03-22T09:00:00.000Z"
+    },
+    {
+      "id": "sample-8",
+      "title": "Paying bills",
+      "parts": [
+        {
+          "id": "sample-8-1",
+          "area": "Approving",
+          "now": "The manager signs on paper",
+          "wanted": "A bill is paid within a week",
+          "source": "Watched two bills",
+          "gap": "A bill waits until the manager is back",
+          "plan": "close",
+          "fix": "",
+          "owner": "",
+          "reason": ""
+        }
+      ],
+      "updatedAt": "2027-03-21T09:00:00.000Z"
+    },
+    {
+      "id": "sample-9",
+      "title": "Bus passes",
+      "parts": [
+        {
+          "id": "sample-9-1",
+          "area": "Renewing",
+          "now": "People stand in line at the station",
+          "wanted": "People renew without a trip to the station",
+          "source": "Counted the line on June 1",
+          "gap": "One in five passes runs out before the owner can come",
+          "plan": "close",
+          "fix": "Renew by mail",
+          "owner": "",
+          "reason": ""
+        }
+      ],
+      "updatedAt": "2027-03-20T09:00:00.000Z"
+    },
+    {
+      "id": "sample-10",
+      "title": "Printing forms",
+      "parts": [
+        {
+          "id": "sample-10-1",
+          "area": "Old forms",
+          "now": "Each desk has its own stack",
+          "wanted": "Everyone uses the same form",
+          "source": "Looked at four desks",
+          "gap": "Two of the four desks have last year's form",
+          "plan": "leave",
+          "fix": "",
+          "owner": "",
+          "reason": ""
+        }
+      ],
+      "updatedAt": "2027-03-19T09:00:00.000Z"
+    },
+    {
+      "id": "sample-11",
+      "title": "Safety checks",
+      "parts": [
+        {
+          "id": "sample-11-1",
+          "area": "Fire doors",
+          "now": "Someone looks at the doors now and then",
+          "wanted": "Every door is checked once a month",
+          "source": "",
+          "gap": "",
+          "plan": "",
+          "fix": "",
+          "owner": "",
+          "reason": ""
+        }
+      ],
+      "updatedAt": "2027-03-18T09:00:00.000Z"
+    },
+    {
+      "id": "sample-12",
+      "title": "Team vacation",
+      "parts": [
+        {
+          "id": "sample-12-1",
+          "area": "Asking for days off",
+          "now": "Everybody writes on the same calendar",
+          "wanted": "",
+          "source": "The calendar in the hall",
+          "gap": "",
+          "plan": "",
+          "fix": "",
+          "owner": "",
+          "reason": ""
+        }
+      ],
+      "updatedAt": "2027-03-17T09:00:00.000Z"
+    },
+    {
+      "id": "sample-13",
+      "title": "Museum tickets",
+      "parts": [
+        {
+          "id": "sample-13-1",
+          "area": "Group tickets",
+          "now": "",
+          "wanted": "",
+          "source": "",
+          "gap": "",
+          "plan": "",
+          "fix": "",
+          "owner": "",
+          "reason": ""
+        },
+        {
+          "id": "sample-13-2",
+          "area": "",
+          "now": "",
+          "wanted": "",
+          "source": "",
+          "gap": "",
+          "plan": "",
+          "fix": "",
+          "owner": "",
+          "reason": ""
+        }
+      ],
+      "updatedAt": "2027-03-16T09:00:00.000Z"
+    },
+    {
+      "id": "sample-14",
+      "title": "School visits",
+      "parts": [
+        {
+          "id": "sample-14-1",
+          "area": "Booking a guide",
+          "now": "",
+          "wanted": "",
+          "source": "",
+          "gap": "",
+          "plan": "",
+          "fix": "",
+          "owner": "",
+          "reason": ""
+        }
+      ],
+      "updatedAt": "2027-03-15T09:00:00.000Z"
+    },
+    {
+      "id": "sample-15",
+      "title": "Something with the warehouse",
+      "parts": [],
+      "updatedAt": "2027-03-14T09:00:00.000Z"
+    }
+  ],
+  "selectedId": null
+}

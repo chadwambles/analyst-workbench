@@ -587,6 +587,22 @@ test.each([
     ],
     'Goes back to a step,It ends there',
   ],
+  [
+    'gap-analysis',
+    [
+      'gap analysis',
+      'part of the work',
+      'how it works now',
+      'how it should work',
+      'how you know',
+      'the gap',
+      'what to do',
+      'what closes it',
+      'who owns it',
+      'reason',
+    ],
+    'Close it,Leave it,There is no gap',
+  ],
 ])('%s has a template import can read', (tool, columns, kinds) => {
   const files = readTemplate(tool);
   const words = [

@@ -81,6 +81,12 @@ const ALL = [
     'raci-chart-template.xlsx',
   ],
   [
+    'Gap analysis',
+    '"We need a new system" is not a gap',
+    'gap analysis template',
+    'gap-analysis-template.xlsx',
+  ],
+  [
     'Prioritization scorer',
     'Why every score needs a reason',
     'ranking template',
@@ -226,7 +232,7 @@ export const NAMES = ALL.map(([name]) => name);
 let before = 0;
 export const GROUPS = [
   ['Stories and tests', 8],
-  ['Rules and processes', 5],
+  ['Rules and processes', 6],
   ['Planning', 6],
   ['Data files', 3],
   ['SQL', 2],

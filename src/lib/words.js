@@ -1,6 +1,8 @@
 // Looking for words in what somebody typed: whole words, in any letter case, with
 // the letters of every language. Lists are plain words, with a space in a phrase.
 
+import { cutText } from './cutText.js';
+
 const escape = (text) => text.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
 
 // As the lists are written: one space, and a straight apostrophe.
@@ -37,6 +39,12 @@ export function onlyWords(list) {
         .replace(/[\s.!]+$/, '')
         .toLowerCase(),
     );
+}
+
+// A name in a message, cut when it is long.
+export function inQuotes(text, limit = 60) {
+  const words = text.trim();
+  return `"${words.length > limit ? `${cutText(words, limit)}...` : words}"`;
 }
 
 // The end that a sentence needs: "?", or "." after anything else.

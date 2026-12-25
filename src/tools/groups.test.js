@@ -39,6 +39,7 @@ test('the groups and their tools are in the order of the plan', () => {
         'status-map',
         'access-matrix',
         'raci-checker',
+        'gap-analysis',
       ],
     ],
     [
