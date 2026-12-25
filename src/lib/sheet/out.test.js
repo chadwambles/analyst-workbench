@@ -155,3 +155,31 @@ test('a table of the tool itself is Markdown, with every sign as typed', () => {
     ].join('\n'),
   );
 });
+
+describe('fields in Markdown', () => {
+  const worked = (words) => ({
+    ...plans,
+    worked: { fields: { left: () => words } },
+  });
+
+  test('a number that the tool worked out has no mark, and a typed one has', () => {
+    const text = out.toMarkdown(worked('-400'), { ...plan, owner: '-400' });
+    expect(text).toContain('- **Left:** -400\n');
+    expect(text).toContain('- **Owner:** \\-400\n');
+  });
+
+  test('other words of the tool keep their signs', () => {
+    expect(out.toMarkdown(worked('- 4'), plan)).toContain('- **Left:** \\- 4');
+    expect(out.toMarkdown(worked('a \\-4'), plan)).toContain('\\\\-4');
+  });
+
+  test('an item without rows says so only when nothing was filled in', () => {
+    const nothing = { ...plan, owner: '', size: '', open: 'yes' };
+    const bare = { ...nothing, rooms: [], moves: [] };
+    const none = out.toMarkdown(worked(''), bare);
+    expect(out.toMarkdown(worked(''), { ...bare, owner: ' ' })).toBe(none);
+    const said = out.toMarkdown(worked(''), { ...bare, owner: 'Ann' });
+    expect(none.trim().split('\n').at(-1)).toMatch(/^No /);
+    expect(said.trim().split('\n').at(-1)).toMatch(/Ann|Yes/);
+  });
+});

@@ -390,7 +390,7 @@ Preview, already filled: https://analyst-workbench-git-milestone-23-chadwambles.
 - In a pasted table, a negative worked-out number had a backslash in front. This is fixed in the part that every newer tool shares.
 - In every tool, a new item had its name filled in with the cursor behind it. The name is selected now, so that typing replaces it.
 
-**A test changed, with a reason:** those that expected "no number" for a number that is too large or has too many digits. The shared test of a new item also checks that its name is selected.
+**A test changed, with a reason:** those that expected "no number" for a number that is too large or has too many digits. The shared test of a new item also checks that its name is selected. The first full run found two gaps in nine older tests of a failed save: the message could come while a button was being pressed, and the tool could save by itself before the test pressed "Try again". They wait for the first save now, and press at the moment that saving works again. They still check the same things.
 
 **Mutation scores:** business case 93.7, shared engine as in milestone 21.
 

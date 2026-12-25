@@ -845,6 +845,8 @@ test('leaving the page at once loses nothing', async ({ page }) => {
 });
 
 test('AC-44: a failed save says so and keeps the work', async ({ page }) => {
+  // Its own first save, or the message comes while a button is being pressed.
+  await expectSaved(page, 'Untitled table');
   await page.evaluate(() => {
     const { setItem } = Storage.prototype;
     window.repair = () => {
@@ -857,8 +859,13 @@ test('AC-44: a failed save says so and keeps the work', async ({ page }) => {
   await add(page, 'kept_on_screen');
   await expect(alert(page)).toContainText('Your work could not be saved.');
   await expect(cell(page, 'Column', 1)).toHaveValue('kept_on_screen');
-  await page.evaluate(() => window.repair());
-  await press(page, 'Try again');
+  // In one go, because the tool also tries again by itself.
+  await page
+    .getByRole('button', { name: 'Try again', exact: true })
+    .evaluate((button) => {
+      window.repair();
+      button.click();
+    });
   await expect(alert(page)).toHaveCount(0);
   await expectSaved(page, 'kept_on_screen');
 });

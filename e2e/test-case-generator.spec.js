@@ -673,8 +673,13 @@ for (const [name, words] of [
     await expect(notice(page)).toContainText('Your work could not be saved.');
     await expect(notice(page)).toContainText(words);
     await expect(rule(page)).toHaveValue('Kept on screen');
-    await page.evaluate(() => window.repair());
-    await press(page, 'Try again');
+    // In one go, because the tool also tries again by itself.
+    await page
+      .getByRole('button', { name: 'Try again', exact: true })
+      .evaluate((button) => {
+        window.repair();
+        button.click();
+      });
     await expect(notice(page)).toHaveCount(0);
     await expectSaved(page, 'Kept on screen');
   });
