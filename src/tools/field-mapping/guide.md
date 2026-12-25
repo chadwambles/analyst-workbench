@@ -4,13 +4,15 @@ You move customers from an old system to a new one. In the meeting you talk abou
 
 Two weeks after the move, somebody calls. "Where are the remarks? I wrote there which customers must pay first." The old system had a field called "Remarks". Nobody said that it would stay behind, because nobody said anything about it.
 
-## Four things that go wrong
+## Five things that go wrong
 
 **A required field that nothing fills.** The new system wants a country, and the old one never had it. Somebody has to say what goes there. Better now than on the night of the move.
 
 **Text that is cut.** A street had 60 characters and now has 40. Most of them fit. The ones that don't lose the house number, and nothing warns you.
 
 **A code without a match.** The old system has "A", "B" and "X". The new one knows "Active" and "Closed". A and X are easy. What was B again?
+
+**The same code with another meaning.** In the old system 1 is "Active", and in the new one 1 is "Closed". Everything fits, and every customer is wrong. Write the meaning with the code, such as "1 = Active", and the tool sees it.
 
 **An old field that nobody decided on.** This is the one from the meeting. "It stays behind" is a fine answer, as long as somebody gave it.
 

@@ -23,14 +23,14 @@ const odd = mappingOf(
     ['Same', { limit: 'abc' }],
     ['Same', { limit: '1,000' }],
     ['2', { codes: 'A = Active, X = "Closed"' }],
-    ['x'.repeat(80), { codes: 'y'.repeat(200), why: 'z'.repeat(200) }],
+    ['x'.repeat(80), { codes: 'y'.repeat(1000), why: 'z'.repeat(200) }],
   ],
   [
     ['@home', { required: 'yes', from: 1, rule: '=1+1' }],
     ['-5', { from: 4, limit: '1000000', codes: '01, 1.10' }],
     ['1.10', { from: 5 }],
-    ['x'.repeat(80), { from: 6, codes: 'y'.repeat(200) }],
-    ['Name', { from: 2, rule: 'z'.repeat(200) }],
+    ['x'.repeat(80), { from: 6, codes: 'y'.repeat(1000) }],
+    ['Name', { from: 2, rule: 'z'.repeat(1000) }],
     ['name', { from: 3 }],
   ],
 );
@@ -174,12 +174,12 @@ describe('CSV', () => {
   test.each([
     ['old field', '"Old field"', 80],
     ['old length', '"Old length"', 10],
-    ['old codes', '"Old codes"', 200],
+    ['old codes', '"Old codes"', 1000],
     ['left behind because', '"Left behind because"', 200],
     ['new field', '"New field"', 80],
     ['length', '"Length"', 10],
-    ['codes', '"Codes"', 200],
-    ['rule', '"Rule"', 200],
+    ['codes', '"Codes"', 1000],
+    ['rule', '"Rule"', 1000],
   ])('"%s" has a limit, and is never cut', (column, name, limit) => {
     const read = (length) =>
       fromCsv(sheet, `mapping,${column}\nShop,${'x'.repeat(length)}\n`)

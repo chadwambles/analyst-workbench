@@ -41,7 +41,10 @@ for (const [name, path] of [
     await showLinks(page);
     await expect(pageLink(page, name)).toHaveCount(1);
     const { height } = await pageLink(page, name).boundingBox();
-    expect(height).toBeGreaterThanOrEqual(isPhone(page) ? 44 : 36);
+    // Firefox can measure 44 pixels as 43.99994.
+    expect(Number(height.toFixed(2))).toBeGreaterThanOrEqual(
+      isPhone(page) ? 44 : 36,
+    );
     await pageLink(page, name).click();
 
     await expect(page).toHaveURL(path);
