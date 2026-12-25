@@ -10,11 +10,12 @@ User story writer, test case generator, traceability matrix, data profile querie
 
 ## Current milestone
 
-None. Milestones 13 to 35 are finished: stronger testing and 22 more tools. The product owner approved every spec and the pictures in `e2e/pictures/`, and had `milestone-35` merged on 25 December 2026. The next tool needs a spec from `specs/_template.md` and a milestone in `PLAN.md`.
+36, "Find your way", is on the branch `milestone-36` and not on the live site: the 31 tools under six headings. It waits for the product owner, also for its new pictures. Milestones 13 to 35 are finished: stronger testing and 22 more tools. The product owner approved every spec and the pictures in `e2e/pictures/`, and had `milestone-35` merged on 25 December 2026. The next tool needs a spec from `specs/_template.md` and a milestone in `PLAN.md`.
 
 ## Small things left. None loses work
 
 - **Every tool:** a double click on "New", "Duplicate" or the callout's "Add" makes two. After Undo by keyboard, Tab starts at the top of the page. The Undo message can cover the last button of a page. A CSV with an empty last heading gives two messages. In some tools, a pasted number with seven or more spaces in front is cut.
+- **The menu on a phone:** Back, after a tool was chosen in the menu, shows the menu open again. Back can also lose the place of the keyboard in the list.
 - **Slow:** 100 forecasts of 50 periods open in 2 to 3 seconds. 200 mapped fields are slow in Safari. A story map with 200 stories has 40,000 choices in its "Place" dropdowns, which a slow phone may feel.
 - **Story splitter, interview planner:** some words are still flagged wrongly, and some bad questions pass. A reason closes them. With 50 questions, the callout can still offer "Add a question", which then says there is no room.
 - **Field mapping, interview planner:** a pasted number and text that don't match, such as "2. Phone", go by the text, without a message.
@@ -25,11 +26,10 @@ None. Milestones 13 to 35 are finished: stronger testing and 22 more tools. The 
 - **Join checker:** its SQL for SQL Server never ran on a real database. PostgreSQL has tests, and MySQL 8.0 was tried by hand.
 - **Data dictionary, risk log, RACI checker, chart chooser:** the first two can't be sorted. In the RACI checker, "Answers for 5 of the 5 tasks" counts only tasks where someone answers, which looks odd in a longer list. The chart chooser has no maps.
 - **Story map, metric tree:** on a phone, choosing a story can scroll the table sideways. In the metric tree, one reason also closes what is found about that part later.
-- **Testing:** the four preview-only pages are not in the accessibility scan.
+- **Testing:** the three preview-only pages are not in the accessibility scan.
 
 ## Open decisions
 
-- 31 tools in one long list. Groups, such as "Stories", "Data" and "Planning", would help
 - A license for the public repo
 - When Facilitator App, Persona Validator, ReviewLens and Chronos join the site
 
