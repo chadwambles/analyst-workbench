@@ -517,3 +517,49 @@ describe('numbers in front, in a column whose text can start with one', () => {
     expect(names(plans, '5. Hall\t4')).toEqual(['Hall']);
   });
 });
+
+describe('the numbers of rows that others point to', () => {
+  const planOf = (lines) => only(fromCsv(plans, `${HEAD}${lines}`)).value;
+  const namesOf = ({ rooms }) => rooms.map(({ name }) => name);
+  const target = ({ rooms, moves }) =>
+    rooms.find(({ id }) => id === moves[0].to)?.name;
+
+  test('rows that a spreadsheet sorted go back in their own order', () => {
+    const plan = planOf(
+      'A,room 2,Hall,,,,,\nA,room 10,Yard,,,,,\nA,room 1,Attic,,,,,\nA,move 1,,,Chairs,,1,\n',
+    );
+    expect(namesOf(plan)).toEqual(['Attic', 'Hall', 'Yard']);
+    expect(target(plan)).toBe('Attic');
+  });
+
+  test('without a number, or with one twice, they stay as they are', () => {
+    expect(namesOf(planOf('A,room 2,Hall,,,,,\nA,room,Attic,,,,,\n'))).toEqual([
+      'Hall',
+      'Attic',
+    ]);
+    expect(
+      namesOf(
+        planOf('A,room 2,Hall,,,,,\nA,room 1,Attic,,,,,\nA,room 1,Yard,,,,,\n'),
+      ),
+    ).toEqual(['Hall', 'Attic', 'Yard']);
+  });
+
+  test('rows that nothing points to keep the order of the file', () => {
+    const { moves } = planOf(
+      'A,move 2,,,Chairs,,,\nA,move 1,,,Lamps,,,\nA,room 1,Hall,,,,,\n',
+    );
+    expect(moves.map(({ what }) => what)).toEqual(['Chairs', 'Lamps']);
+  });
+
+  test('"room 2" is the second room, unless one is called that', () => {
+    const lines = 'A,room 1,Hall,,,,,\nA,room 2,Attic,,,,,\n';
+    expect(target(planOf(`${lines}A,move 1,,,Chairs,,Room 2,\n`))).toBe(
+      'Attic',
+    );
+    expect(
+      target(
+        planOf(`${lines}A,room 3,Room 2,,,,,\nA,move 1,,,Chairs,,Room 2,\n`),
+      ),
+    ).toBe('Room 2');
+  });
+});

@@ -76,7 +76,10 @@ function readRow({ tables }, { rowOf }, text, rows) {
   const [part] = Object.keys(parts);
   const isNamed = (name) => rows.filter((row) => isSameText(row[part], name));
   const [, number, dot, name = ''] =
-    text.trim().match(/^(\d+)(?:(\.)(?:\s+(.*))?)?$/) ?? [];
+    text
+      .trim()
+      .replace(new RegExp(`^${item} (?=\\d+$)`, 'i'), '')
+      .match(/^(\d+)(?:(\.)(?:\s+(.*))?)?$/) ?? [];
   const byNumber = rows[Number(number) - 1];
   // Exactly as the tool writes it, so that comes before a row with this name.
   if (byNumber && dot && isSameText(byNumber[part], name)) {
@@ -245,8 +248,9 @@ function tableOfRow(sheet, values) {
       };
 }
 
+// "Use case" sounds as if it starts with a y.
 const withArticle = (words) =>
-  `${/^[aeiou]/i.test(words) ? 'an' : 'a'} ${words}`;
+  `${/^(?!use\b)[aeiou]/i.test(words) ? 'an' : 'a'} ${words}`;
 
 // Text in a column that only another table has: a problem in words, or null.
 function strayCell(sheet, table, values) {
@@ -258,6 +262,23 @@ function strayCell(sheet, table, values) {
   return stray
     ? `${quote(values[stray])} is under "${toLabel(stray)}", which is not for ${withArticle(sheet.tables[table].item)}.`
     : null;
+}
+
+// Other rows can point to these by number, so they go in the order of their own
+// numbers when a spreadsheet has sorted them. Rows without a number, or with one
+// that is there twice, stay as they are.
+function inOwnOrder(sheet, table, rows) {
+  const isLinked = tablesOf(sheet).some(([, { parts }]) =>
+    Object.values(parts).some(({ rowOf }) => rowOf === table),
+  );
+  const numbers = rows.map(({ said }) => Number(said.match(/\d+$/)?.[0]));
+  return isLinked &&
+    !numbers.some(Number.isNaN) &&
+    new Set(numbers).size === rows.length
+    ? rows.toSorted(
+        (a, b) => numbers[rows.indexOf(a)] - numbers[rows.indexOf(b)],
+      )
+    : rows;
 }
 
 function itemFromRows(sheet, group) {
@@ -299,11 +320,15 @@ function itemFromRows(sheet, group) {
     rows[own.table] ??= [];
     rows[own.table].push({
       where,
+      said: (row.values[ROW] ?? '').trim(),
       texts: partsOf(
         sheet.tables[own.table].parts,
         (name) => row.values[name] ?? '',
       ),
     });
+  }
+  for (const table of Object.keys(rows)) {
+    rows[table] = inOwnOrder(sheet, table, rows[table]);
   }
   return toFound(sheet, { title, fields, rows, problem });
 }
