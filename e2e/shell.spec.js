@@ -104,9 +104,10 @@ test('the story writer link is tall enough for the screen', async ({
 }) => {
   await page.goto('/');
   await openToolList(page);
+  // Firefox can measure 44 pixels as 43.99994.
   const { height } = await storyLink(page).boundingBox();
   const minimum = page.viewportSize().width < 700 ? 44 : 36;
-  expect(height).toBeGreaterThanOrEqual(minimum);
+  expect(Number(height.toFixed(2))).toBeGreaterThanOrEqual(minimum);
 });
 
 test('tool page stays inside the screen and on its own host', async ({

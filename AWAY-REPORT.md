@@ -254,6 +254,7 @@ Preview, already filled: https://analyst-workbench-git-milestone-19-chadwambles.
 - "Delete" did nothing when it was clicked right after typing a place. Also fixed for all three.
 - "As an US customer", "As an usability tester" and "As a unidentified caller" have the right word now.
 - "So that" was there twice after two spaces or a space copied from a web page.
+- **Two tests measure in hundredths of a pixel now.** The first full run failed because Firefox gave 43.99994 for a link that is 44 pixels high. The link was right, and the tests still ask for 44.
 
 **Mutation scores:** story splitter 97.2, shared engine as in milestone 18.
 
