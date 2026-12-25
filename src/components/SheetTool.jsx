@@ -153,6 +153,10 @@ export default function SheetTool({
     edit((own) => sheets.changeField(sheet, own, part, value));
 
   function handleAddRow(table) {
+    const { limit, items: rows } = sheet.tables[table];
+    if (sheets.isFull(sheet, item, table)) {
+      return sayFailed(`No more can be added. ${limit} ${rows} is the most.`);
+    }
     const row = sheets.newRow(sheet, table, newId());
     edit((own) => sheets.addRows(own, table, [row]));
     setNewRowId(row.id);

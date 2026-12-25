@@ -322,3 +322,31 @@ describe('what points to a row', () => {
     }
   });
 });
+
+test('the number of a row in the first column of a paste is not a mark', () => {
+  const { rooms, moves } = plans.tables;
+  const { from, what } = moves.parts;
+  const sheet = {
+    ...plans,
+    tables: { rooms, moves: { ...moves, parts: { from, what } } },
+  };
+  const item = {
+    ...work.createItem(sheet, 'a', ''),
+    rooms: ['r1', 'r2'].map((id) =>
+      work.newRow(sheet, 'rooms', id, { name: 'Attic' }),
+    ),
+  };
+  let number = 0;
+  const added = addSeveral(
+    sheet,
+    item,
+    'moves',
+    '2. Attic\tDesk\n1.\tChair\n- 1. Attic\tLamp',
+    () => `n${(number += 1)}`,
+  );
+  expect(added.item.moves.map((row) => [row.from, row.what])).toEqual([
+    ['r2', 'Desk'],
+    ['r1', 'Chair'],
+    ['r1', 'Lamp'],
+  ]);
+});

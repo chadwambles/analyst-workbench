@@ -186,6 +186,9 @@ export default function ChecksTable({
                               <select
                                 className={`${styles.select} ${check[part] === '' ? styles.empty : ''}`}
                                 data-field-id={`${check.id}-${part}`}
+                                autoFocus={
+                                  part === focusPart && check.id === newId
+                                }
                                 aria-label={`${label}, ${item} ${index + 1}`}
                                 value={check[part]}
                                 onChange={(event) => change(event.target.value)}

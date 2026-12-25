@@ -505,7 +505,9 @@ export function addSeveral(sheet, item, table, text, makeId) {
     problem: `Line ${line}: ${problem} Nothing was added.`,
   });
   for (const { line, cells: typed } of readCells(text)) {
-    const cells = withoutNumber(withoutMark(typed));
+    const marked = withoutMark(typed);
+    // In front of a row of another table it is the number of that row.
+    const cells = names.parts[parts[0]].rowOf ? marked : withoutNumber(marked);
     if (!cells.some(isFilled)) continue;
     if (cells.slice(parts.length).some(isFilled)) {
       return no(
