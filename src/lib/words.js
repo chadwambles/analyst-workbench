@@ -49,9 +49,3 @@ export function withEnd(text, end = ASKS.test(tidy(text)) ? '?' : '.') {
     ? words
     : `${words}${end}`;
 }
-
-// "1", "1 and 2" or "1, 2 and 3".
-export const inWords = (list) =>
-  list.length < 2
-    ? list.join('')
-    : `${list.slice(0, -1).join(', ')} and ${list.at(-1)}`;

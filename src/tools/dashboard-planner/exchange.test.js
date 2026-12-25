@@ -23,7 +23,7 @@ const partsOf = (dashboard) => ({
   charts: dashboard.charts.map((chart) => ({ ...chart, id: '' })),
 });
 const HEADER =
-  'dashboard,most charts on one page,why there are more,row,question,who asks,how often,what they do when it changes,source,keep it because,found,missing,dashboard number';
+  'dashboard,chart limit,why you need more,row,question,who asks,how often,what they do when it changes,source,keep it because,found,missing,dashboard number';
 
 // The example under "Exports" in the spec.
 const PACKING = dashboardOf('Packing floor', [
@@ -162,10 +162,10 @@ describe('CSV', () => {
   });
 
   test.each([
-    ['an empty limit', 'dashboard,most charts on one page\nShop,\n', '8'],
+    ['an empty limit', 'dashboard,chart limit\nShop,\n', '8'],
     ['no column for it', 'dashboard\nShop\n', '8'],
-    ['a limit of 12', 'dashboard,most charts on one page\nShop,12\n', '12'],
-    ['a limit of 0', 'dashboard,most charts on one page\nShop,0\n', '0'],
+    ['a limit of 12', 'dashboard,chart limit\nShop,12\n', '12'],
+    ['a limit of 0', 'dashboard,chart limit\nShop,0\n', '0'],
   ])('R16: with %s it is as expected', (_, text, most) => {
     expect(fromCsv(sheet, text).found[0].value.most).toBe(most);
   });
@@ -174,19 +174,19 @@ describe('CSV', () => {
     const read = (second) =>
       fromCsv(
         sheet,
-        `dashboard,most charts on one page,question\nShop,8,One\nShop,${second},Two\n`,
+        `dashboard,chart limit,question\nShop,8,One\nShop,${second},Two\n`,
       ).found[0];
     expect(read('8').value.charts).toHaveLength(2);
     expect(read('9')).toEqual({
       title: 'Shop',
       problem:
-        'Rows 2 and 3 have the same title, but "most charts on one page" is different.',
+        'Rows 2 and 3 have the same title, but "chart limit" is different.',
     });
   });
 
   test.each([
-    ['most charts on one page', '"Most charts on one page"', 2],
-    ['why there are more', '"Why there are more"', 200],
+    ['chart limit', '"Chart limit"', 6],
+    ['why you need more', '"Why you need more"', 200],
     ['question', 'Row 2: "Question"', 200],
     ['who asks', 'Row 2: "Who asks"', 80],
     [
@@ -223,7 +223,7 @@ describe('Markdown', () => {
   test('AC-34, AC-40: is the layout of the spec, and comes back', () => {
     const text = `## Packing floor
 
-- **Most charts on one page:** 8
+- **Chart limit:** 8
 
 | Question | Who asks | How often | What they do when it changes | Source | Keep it because | Found |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -239,9 +239,7 @@ describe('Markdown', () => {
 
   test('an empty dashboard says "No charts yet.", and comes back', () => {
     const text = toMarkdown(sheet, empty);
-    expect(text).toBe(
-      '## Empty\n\n- **Most charts on one page:** 8\n\nNo charts yet.\n',
-    );
+    expect(text).toBe('## Empty\n\n- **Chart limit:** 8\n\nNo charts yet.\n');
     const { found } = fromText(sheet, text);
     expect(found[0].status).toBe('Add a chart');
     expect(partsOf(found[0].value)).toEqual(partsOf(empty));
@@ -256,8 +254,8 @@ describe('Markdown', () => {
   test('says what was found, also with a reason', () => {
     expect(toMarkdown(sheet, flagged)).toBe(`## Shop
 
-- **Most charts on one page:** 2
-- **Why there are more:** It hangs on the wall, high up
+- **Chart limit:** 2
+- **Why you need more:** It hangs on the wall, high up
 
 | Question | Who asks | How often | What they do when it changes | Source | Keep it because | Found |
 | --- | --- | --- | --- | --- | --- | --- |

@@ -50,8 +50,8 @@ test('the sheet has the names and limits of the spec', () => {
     column: 'dashboard',
     ready: 'Ready',
     fields: {
-      most: { name: 'most charts on one page', limit: 2 },
-      full: { name: 'why there are more', limit: 200 },
+      most: { name: 'chart limit', limit: 6 },
+      full: { name: 'why you need more', limit: 200 },
     },
     tables: {
       charts: {
@@ -133,28 +133,28 @@ describe('R1 and R3: the status and the callout', () => {
       'AC-12',
       { who: ' ' },
       'Say who asks',
-      'Who asks the question of chart 2?',
+      'Who asks the question in chart 2?',
       'who',
     ],
     [
       'AC-12',
       { act: ' ' },
       'Say what they will do',
-      'Chart 2 is for "Buyer". What do they do when the number changes? If it is nothing, take the chart off.',
+      'Chart 2 is for "Buyer". What do they do when the number changes? If the answer is nothing, delete the chart, or write "Nothing" and say under "Keep it because" why it stays.',
       'act',
     ],
     [
       'AC-13',
       { act: 'Keep an eye on it' },
       'Find the action',
-      'Chart 2 says "Keep an eye". What does someone do differently when it changes?',
+      'Chart 2 says "Keep an eye". What does someone do differently when the number changes?',
       'act',
     ],
     [
       'AC-13',
       { act: 'Nothing' },
       'Find the action',
-      'Chart 2 says "Nothing". What does someone do differently when it changes?',
+      'Chart 2 says "Nothing". What does someone do differently when the number changes?',
       'act',
     ],
     [
@@ -185,7 +185,8 @@ describe('R1 and R3: the status and the callout', () => {
     const dashboard = dashboardOf([LATE, WAIT, BACK, LATE_TOO]);
     expect(sheet.status(dashboard)).toBe('Remove the duplicate');
     expect(nextStep(dashboard)).toEqual({
-      message: 'Charts 1 and 4 answer the same question. Which one stays?',
+      message:
+        'Charts 1 and 4 seem to ask the same question. Can one chart serve everyone who asks it?',
       action: 'Go to chart 4',
       goTo: { row: 'c4', part: 'question' },
     });
@@ -242,7 +243,7 @@ describe('R10: a page that is too full', () => {
     // 9 - 8 = 1
     expect(nextStep(dashboard)).toEqual({
       message:
-        'There are 9 charts, and the limit is 8. Which 1 can go, or move to a page of their own?',
+        'There are 9 charts, and the limit is 8. Which one can go, or move to a page of its own?',
       action: 'Go to the limit',
       goTo: { part: 'most' },
     });
@@ -260,14 +261,19 @@ describe('R10: a page that is too full', () => {
     expect(statusOf(many(9), { full: '   ' })).toBe('Take some charts off');
   });
 
-  test.each(['0', '51', 'ten', '', '  ', '-1', '1.5', '1,5', 'x'])(
+  test('R10: an empty limit counts as 8', () => {
+    expect(statusOf(many(8), { most: ' ' })).toBe('Ready');
+    expect(statusOf(many(9), { most: ' 9 ' })).toBe('Ready');
+    expect(statusOf(many(9), { most: '' })).toBe('Take some charts off');
+  });
+
+  test.each(['0', '51', '120', '150', '500', 'ten', '-1', '1.5', '1,5', 'x'])(
     'AC-22: a limit of "%s" has to be fixed, also with a reason',
     (most) => {
       const dashboard = dashboardOf([WAIT], { most, full: 'It is a wall' });
       expect(sheet.status(dashboard)).toBe('Fix the limit');
       expect(nextStep(dashboard)).toEqual({
-        message:
-          '"Most charts on one page" has to be a whole number from 1 to 50.',
+        message: '"Chart limit" has to be a whole number from 1 to 50.',
         action: 'Go to the limit',
         goTo: { part: 'most' },
       });
@@ -338,6 +344,16 @@ describe('R8: an action that is none', () => {
     );
   });
 
+  test.each([
+    'Does nothing',
+    'Not sure yet',
+    'No idea',
+    'Keeping an eye on it',
+    'Monitoring',
+  ])('"%s" is no action', (text) => {
+    expect(noActionWords(text)).not.toBe('');
+  });
+
   test('AC-13: "Monitor it" is no action', () => {
     expect(noActionWords('Monitor it')).toMatch(/^Monitor( it)?$/);
   });
@@ -346,6 +362,9 @@ describe('R8: an action that is none', () => {
     '',
     '   ',
     'Calls in one more packer',
+    'Monitors the queue. Calls in one more packer.',
+    'Reviews it and emails the supplier',
+    'Turns the monitor off',
     'Nothing changes',
     'Keeps an eyeglass ready',
     'Buys a monitoring tool',
@@ -393,7 +412,7 @@ describe('R8: an action that is none', () => {
 
 describe('R9: two charts with the same question', () => {
   test.each(
-    'how many much what which is are was were do does did the a an of our we have has there in on for to right now today currently number total count'.split(
+    'how many much what is are was were do does did the a an of our we have has there in on for to right now currently number count'.split(
       ' ',
     ),
   )('AC-15: "%s" does not count', (word) => {
@@ -407,6 +426,7 @@ describe('R9: two charts with the same question', () => {
     ['How many orders are late?', 'ORDERS,  late!'],
     ['Caf\u00e9 sales', 'Cafe\u0301 sales'],
     ['Caf\u00e9 sales', 'cafe sales'],
+    ["What's our churn?", 'What is our churn?'],
     // Nothing is left of these, so the whole text is compared.
     ['How many are there?', 'How many are there?'],
   ])('AC-15: "%s" and "%s" are the same', (first, second) => {
@@ -417,6 +437,8 @@ describe('R9: two charts with the same question', () => {
     ['How many orders are late?', 'How many orders are lost?'],
     ['How many orders are late?', 'How many orders are late in Ohio?'],
     ['Late orders', 'Late order'],
+    ['How many orders today?', 'Total number of orders'],
+    ['Which orders are late?', 'How many orders are late?'],
     ['Late orders', 'Who late orders'],
     ['Late orders', 'Late orders where'],
     ['Late orders', 'Late orders not'],
@@ -491,7 +513,7 @@ test('AC-18, AC-23: there is a line for each finding, in order, also with a reas
   expect(linesOf(dashboard, 0)).toEqual([]);
   expect(linesOf(dashboard, 1)).toEqual([
     'Nobody acts on it: "Keep an eye". What does someone do differently?',
-    'Answers the same question as chart 1.',
+    'Asks the same question as chart 1.',
   ]);
   expect(linesOf(dashboard, 2)).toEqual([
     'Nobody acts on it: "nothing". What does someone do differently?',
@@ -568,32 +590,34 @@ describe('R13: the plan', () => {
 
 1. Which products come back most? Every month. When it changes: Asks the supplier for a better box.
 
-## Nobody asks for these yet
+## No reader yet
 
 1. How late is line 2? Every day. When it changes: Calls in one more packer.
 
 ## Where the numbers come from
 
-- Order system: charts 1, 3 and 4
-- Returns list: chart 2
-- No source yet: chart 5
+- Order system: How many orders are waiting right now? How many orders are late? How late is line 1?
+- Returns list: Which products come back most?
+- No source yet: How late is line 2?
 `);
   });
 
   test('AC-26: two charts from one source', () => {
-    expect(planOf(WAIT, LATE)).toContain('\n- Order system: charts 1 and 2\n');
+    expect(planOf(WAIT, LATE)).toContain(
+      '\n- Order system: How many orders are waiting right now? How many orders are late?\n',
+    );
   });
 
   test('AC-27: a chart with only a question is in it', () => {
     expect(planOf({ question: 'Late orders' })).toBe(`# Packing floor
 
-## Nobody asks for these yet
+## No reader yet
 
 1. Late orders.
 
 ## Where the numbers come from
 
-- No source yet: chart 1
+- No source yet: Late orders.
 `);
   });
 

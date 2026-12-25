@@ -280,3 +280,9 @@ The rules for names in SQL moved to src/lib/sqlNames.js. The tests of the data p
 - logic.js, the names of the counts: only React uses them.
 
 The rules for "what comes first" are in src/lib/sheet/gaps.js, and the word lists of the new tools are read by src/lib/words.js.
+
+## Dashboard planner
+
+- findings.js, how the words of two questions are put together to compare them: any way that is the same for both works.
+- logic.js, spaces around a name in the callout, and the names of the counts: only React uses them.
+- plan.js, spaces around the name of a reader or a source: the page shows them as one space.

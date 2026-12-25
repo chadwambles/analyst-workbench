@@ -8,7 +8,7 @@ import { expect, test } from './test.js';
 // The example under "Exports" in the spec.
 const GOOD = `## Packing floor
 
-- **Most charts on one page:** 8
+- **Chart limit:** 8
 
 | Question | Who asks | How often | What they do when it changes | Source | Keep it because | Found |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -40,7 +40,7 @@ const tool = toolFor(sheet, {
   csv: {
     name: 'dashboards.csv',
     header:
-      'dashboard,most charts on one page,why there are more,row,question,who asks,how often,what they do when it changes,source,keep it because,found,missing,dashboard number',
+      'dashboard,chart limit,why you need more,row,question,who asks,how often,what they do when it changes,source,keep it because,found,missing,dashboard number',
     items: [
       {
         title: 'Shop',
@@ -78,8 +78,8 @@ const tool = toolFor(sheet, {
   // The example under "Exports" in the spec.
   example: { title: 'Packing floor', detail: '2 charts.' },
   stops: [
-    'Most charts on one page',
-    'Why there are more',
+    'Chart limit',
+    'Why you need more',
     ...[1, 2].flatMap((number) => [
       `Question, chart ${number}`,
       `Who asks, chart ${number}`,
@@ -93,8 +93,8 @@ const tool = toolFor(sheet, {
     'Add several at once',
     'Copy plan',
   ],
-  heading: 'What will people do with it?',
-  text: 'Write each chart as a question, with who asks it and what they do when the number changes. The tool flags charts nobody would act on, two charts with the same question, and a page that is too full.',
+  heading: 'What will people do with your dashboard?',
+  text: 'Write each chart as a question, with who asks it and what they do when the number changes. The tool flags charts nobody would act on, charts that ask the same question, and pages that are too full.',
   samples: 13,
 });
 const { check } = tool;
@@ -134,11 +134,11 @@ test('AC-10: a dashboard with 50 charts is full, and says so', ({ page }) =>
 
 const NOT_AI = `This check compares words. It isn't AI. It can miss things, and it can be wrong. If a finding is wrong, write why under "Keep it because".`;
 const NOTHING =
-  'No problems found. Ask each reader what they did the last time the number changed.';
+  'No problems found. Ask the people who use each chart what they did the last time the number changed.';
 const REASON = 'The law requires it on the wall';
 const ACT = 'What they do when it changes';
-const LIMIT = 'Most charts on one page';
-const SAME = 'Answers the same question as chart 1.';
+const LIMIT = 'Chart limit';
+const SAME = 'Asks the same question as chart 1.';
 const noAction = (words) =>
   `Nobody acts on it: "${words}". What does someone do differently?`;
 const WAIT = {
@@ -229,7 +229,7 @@ test('AC-12: a chart needs somebody who asks, and then what they do', async ({
   page,
 }) => {
   await startCharts(page, WAIT, { ...BACK, who: '', act: '' });
-  await expectCallout(page, 'Who asks the question of chart 2?');
+  await expectCallout(page, 'Who asks the question in chart 2?');
   await expectStatus(page, 'Say who asks');
   await press(page, 'Go to chart 2');
   await expect(tool.cell(page, 2, 'Who asks')).toBeFocused();
@@ -237,7 +237,7 @@ test('AC-12: a chart needs somebody who asks, and then what they do', async ({
 
   await expectCallout(
     page,
-    'Chart 2 is for "Buyer". What do they do when the number changes? If it is nothing, take the chart off.',
+    'Chart 2 is for "Buyer". What do they do when the number changes? If the answer is nothing, delete the chart, or write "Nothing" and say under "Keep it because" why it stays.',
   );
   await expectStatus(page, 'Say what they will do');
   await press(page, 'Go to chart 2');
@@ -252,7 +252,7 @@ test('AC-13: "Keep an eye on it" and "Nothing" are no actions', async ({
   await startCharts(page, { ...WAIT, act: 'Keep an eye on it' });
   await expectCallout(
     page,
-    'Chart 1 says "Keep an eye". What does someone do differently when it changes?',
+    'Chart 1 says "Keep an eye". What does someone do differently when the number changes?',
   );
   await expectStatus(page, 'Find the action');
   await press(page, 'Go to chart 1');
@@ -260,7 +260,7 @@ test('AC-13: "Keep an eye on it" and "Nothing" are no actions', async ({
   await type(page, 1, ACT, 'Nothing');
   await expectCallout(
     page,
-    'Chart 1 says "Nothing". What does someone do differently when it changes?',
+    'Chart 1 says "Nothing". What does someone do differently when the number changes?',
   );
   await expectStatus(page, 'Find the action');
 });
@@ -285,7 +285,7 @@ test('AC-15: the same question in other words is a duplicate', async ({
   });
   await expectCallout(
     page,
-    'Charts 1 and 3 answer the same question. Which one stays?',
+    'Charts 1 and 3 seem to ask the same question. Can one chart serve everyone who asks it?',
   );
   await expectStatus(page, 'Remove the duplicate');
   await press(page, 'Go to chart 3');
@@ -358,7 +358,7 @@ test('AC-20: 8 charts fit, and with a ninth it says how many can go', async ({
   await startCharts(page, ...many(9));
   await expectCallout(
     page,
-    'There are 9 charts, and the limit is 8. Which 1 can go, or move to a page of their own?',
+    'There are 9 charts, and the limit is 8. Which one can go, or move to a page of its own?',
   );
   await expectStatus(page, 'Take some charts off');
   await press(page, 'Go to the limit');
@@ -369,23 +369,22 @@ test('AC-20: 8 charts fit, and with a ninth it says how many can go', async ({
 
 test('AC-21: with a reason there can be more', async ({ page }) => {
   await startCharts(page, ...many(9));
-  await settle(field(page, 'Why there are more'), '   ');
+  await settle(field(page, 'Why you need more'), '   ');
   await expectStatus(page, 'Take some charts off');
   await settle(
-    field(page, 'Why there are more'),
-    'It hangs on the wall and nobody scrolls',
+    field(page, 'Why you need more'),
+    'Operators need every tank in view',
   );
   await expectReady(page);
 });
 
 test('AC-22: the limit is a whole number from 1 to 50', async ({ page }) => {
   await startCharts(page, WAIT);
-  // The field holds two characters, so "ten" does not fit in it whole.
-  for (const limit of ['0', '51', 'ten']) {
+  for (const limit of ['0', '51', 'ten', '120']) {
     await settle(field(page, LIMIT), limit);
     await expectCallout(
       page,
-      '"Most charts on one page" has to be a whole number from 1 to 50.',
+      '"Chart limit" has to be a whole number from 1 to 50.',
     );
     await expectStatus(page, 'Fix the limit');
     await press(page, 'Go to the limit');
@@ -445,10 +444,12 @@ test('AC-26: the plan says which charts come from each source', async ({
 }) => {
   await startCharts(page, WAIT, BACK, { ...LATE, source: 'order SYSTEM' });
   await expect(thePlan(page)).toContainText('Where the numbers come from');
-  await expect(thePlan(page)).toContainText('Order system: charts 1 and 3');
-  await expect(thePlan(page)).toContainText('Returns list: chart 2');
+  await expect(thePlan(page)).toContainText(
+    `Order system: ${WAIT.question} ${LATE.question}`,
+  );
+  await expect(thePlan(page)).toContainText(`Returns list: ${BACK.question}`);
   await expect(thePlan(page)).not.toContainText('No source yet');
-  await expect(thePlan(page)).not.toContainText('Nobody asks for these yet');
+  await expect(thePlan(page)).not.toContainText('No reader yet');
 });
 
 test('AC-27: the plan has charts without a reader or a source too', async ({
@@ -456,12 +457,12 @@ test('AC-27: the plan has charts without a reader or a source too', async ({
 }) => {
   await startCharts(page, { ...LATE, who: '' }, { ...BACK, source: '' });
   await expect(
-    thePlan(page).getByRole('heading', { name: 'Nobody asks for these yet' }),
+    thePlan(page).getByRole('heading', { name: 'No reader yet' }),
   ).toBeVisible();
   // They come last, after the reader of chart 2.
   await expect(chartsOf(page, 0)).toHaveText([BACK_LINE]);
   await expect(chartsOf(page, 1)).toHaveText([LATE_LINE]);
-  await expect(thePlan(page)).toContainText('No source yet: chart 2');
+  await expect(thePlan(page)).toContainText(`No source yet: ${BACK.question}`);
 });
 
 test('AC-28: the plan is copied as Markdown', async ({ page }) => {
@@ -477,15 +478,15 @@ test('AC-28: the plan is copied as Markdown', async ({ page }) => {
 
 1. ${BACK_LINE}
 
-## Nobody asks for these yet
+## No reader yet
 
 1. ${LATE_LINE}
 
 ## Where the numbers come from
 
-- Order system: chart 1
-- Returns list: chart 2
-- No source yet: chart 3
+- Order system: ${WAIT.question}
+- Returns list: ${BACK.question}
+- No source yet: ${LATE.question}
 `);
 });
 

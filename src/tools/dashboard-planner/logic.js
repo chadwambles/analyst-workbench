@@ -4,6 +4,8 @@ import { countOf, fromGaps } from '../../lib/sheet/gaps.js';
 import { isFilled, plain } from '../../lib/sheet/work.js';
 import { foundWords, noActionWords, sameAs } from './findings.js';
 
+const START = '8';
+
 export const STATUS = {
   none: 'Add a chart',
   noQuestion: 'Write every question',
@@ -18,9 +20,11 @@ export const STATUS = {
   ready: 'Ready',
 };
 
-// R10. Null when it isn't a whole number from 1 to 50.
-const limitOf = ({ most }) =>
-  /^0?[1-9]$|^[1-4]\d$|^50$/.test(most.trim()) ? Number(most) : null;
+// R10. Empty is 8. Null when it isn't a whole number from 1 to 50.
+const limitOf = ({ most }) => {
+  if (!isFilled(most)) return Number(START);
+  return /^0?[1-9]$|^[1-4]\d$|^50$/.test(most.trim()) ? Number(most) : null;
+};
 
 const isEmpty = (part) => (chart) => !isFilled(chart[part]);
 
@@ -45,7 +49,7 @@ const GAPS = [
     status: STATUS.noReader,
     table: 'charts',
     when: isEmpty('who'),
-    ask: (chart, number) => `Who asks the question of chart ${number}?`,
+    ask: (chart, number) => `Who asks the question in chart ${number}?`,
     part: 'who',
   },
   {
@@ -53,7 +57,7 @@ const GAPS = [
     table: 'charts',
     when: isEmpty('act'),
     ask: ({ who }, number) =>
-      `Chart ${number} is for "${who.trim()}". What do they do when the number changes? If it is nothing, take the chart off.`,
+      `Chart ${number} is for "${who.trim()}". What do they do when the number changes? If the answer is nothing, delete the chart, or write "Nothing" and say under "Keep it because" why it stays.`,
     part: 'act',
   },
   {
@@ -61,7 +65,7 @@ const GAPS = [
     table: 'charts',
     when: ({ act, keep }) => !isFilled(keep) && noActionWords(act) !== '',
     ask: ({ act }, number) =>
-      `Chart ${number} says "${noActionWords(act)}". What does someone do differently when it changes?`,
+      `Chart ${number} says "${noActionWords(act)}". What does someone do differently when the number changes?`,
     part: 'act',
   },
   {
@@ -69,7 +73,7 @@ const GAPS = [
     table: 'charts',
     when: ({ keep }, index, all) => !isFilled(keep) && sameAs(all, index) > 0,
     ask: (chart, number, { charts }) =>
-      `Charts ${sameAs(charts, number - 1)} and ${number} answer the same question. Which one stays?`,
+      `Charts ${sameAs(charts, number - 1)} and ${number} seem to ask the same question. Can one chart serve everyone who asks it?`,
     part: 'question',
   },
   {
@@ -90,7 +94,7 @@ const GAPS = [
   {
     status: STATUS.badLimit,
     when: (dashboard) => limitOf(dashboard) === null,
-    ask: '"Most charts on one page" has to be a whole number from 1 to 50.',
+    ask: '"Chart limit" has to be a whole number from 1 to 50.',
     action: 'Go to the limit',
     goTo: { part: 'most' },
   },
@@ -101,7 +105,7 @@ const GAPS = [
     ask: (dashboard) => {
       const { length } = dashboard.charts;
       const limit = limitOf(dashboard);
-      return `There are ${length} charts, and the limit is ${limit}. Which ${length - limit} can go, or move to a page of their own?`;
+      return `There are ${length} charts, and the limit is ${limit}. ${length - limit === 1 ? 'Which one can go, or move to a page of its own?' : `Which ${length - limit} can go, or move to a page of their own?`}`;
     },
     action: 'Go to the limit',
     goTo: { part: 'most' },
@@ -141,12 +145,12 @@ export const sheet = {
   example: 'Packing floor',
   fields: {
     most: {
-      name: 'most charts on one page',
-      limit: 2,
-      start: '8',
+      name: 'chart limit',
+      limit: 6,
+      start: START,
       isNumber: true,
     },
-    full: { name: 'why there are more', limit: 200 },
+    full: { name: 'why you need more', limit: 200 },
   },
   tables: {
     charts: {
@@ -166,11 +170,6 @@ export const sheet = {
             rarely: 'Less often',
           },
           also: {
-            daily: 'daily',
-            weekly: 'weekly',
-            monthly: 'monthly',
-            quarterly: 'quarterly',
-            rarely: 'rarely',
             yearly: 'rarely',
           },
         },

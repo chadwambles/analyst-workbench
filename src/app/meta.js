@@ -605,9 +605,9 @@ export const pageMeta = [
   },
   {
     path: '/tools/dashboard-planner/guide',
-    title: titled('Nobody needs a chart to look at'),
+    title: titled('Nobody needs a chart just to look at'),
     description:
-      'A four-minute read on choosing the charts for a dashboard, and on the question that removes half of them.',
+      'A four-minute read on choosing the charts for a dashboard, and on the one question that can cut the list in half.',
   },
   {
     path: '/tools/dashboard-planner/sample',

@@ -49,7 +49,9 @@ function toText(
       );
       const words = list?.join('\n') ?? typed((body ?? text).trim());
       blocks.push(
-        part.heading ? `${heading(part.heading)}${after}${words}` : words,
+        part.heading
+          ? `${heading(typed(part.heading))}${after}${words}`
+          : words,
       );
     }
     wasLine = isLine(part);

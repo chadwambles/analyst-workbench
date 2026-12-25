@@ -13,14 +13,20 @@ const isNothing = onlyWords([
   "don't know",
   'unknown',
   'tbd',
+  'does nothing',
+  'nothing yet',
+  'not sure yet',
+  'no idea',
   '?',
   '-',
 ]);
 const onlyLooks = wordFinder([
   'keep an eye',
   'keeps an eye',
+  'keeping an eye',
   'monitor',
   'monitors',
+  'monitoring',
   'monitor it',
   'be aware',
   'is aware',
@@ -47,9 +53,9 @@ const onlyLooks = wordFinder([
   'gain insight',
   'insights',
 ]);
-// Such as "and calls". In "monitors the calls" it is not something they do.
+// Such as "and calls" or ". Calls". In "monitors the calls" it is not something they do.
 const ACTS =
-  /(?<![\p{L}\p{N}])then(?![\p{L}\p{N}])|(?:^|, ?|(?<![\p{L}\p{N}])(?:and|or|to) )(?:calls?|asks?|stops?|starts?|moves?|orders?|changes?|adds?|cuts?|sends?)(?![\p{L}\p{N}])/iu;
+  /(?<![\p{L}\p{N}])then(?![\p{L}\p{N}])|(?:^|[,.;:!] ?|(?<![\p{L}\p{N}])(?:and|or|to) )(?:adds?|asks?|books?|buys?|calls?|cancels?|changes?|closes?|cuts?|emails?|fix(?:es)?|gives?|hires?|invites?|lowers?|moves?|offers?|opens?|orders?|pays?|picks?|plans?|raises?|removes?|repairs?|replaces?|schedules?|sends?|sets?|starts?|stops?|switch(?:es)?|talks?|tells?|turns?|visits?|writes?)(?![\p{L}\p{N}])/iu;
 
 export function noActionWords(text) {
   const words = tidy(text);
@@ -58,7 +64,7 @@ export function noActionWords(text) {
 }
 
 const LEFT_OUT = new Set(
-  'how many much what which is are was were do does did the a an of our we have has there in on for to right now today currently number total count'.split(
+  'how many much what is are was were do does did the a an of our we have has there in on for to right now currently number count'.split(
     ' ',
   ),
 );
@@ -67,6 +73,7 @@ function keyOf(text) {
   const words =
     text
       .normalize('NFD')
+      .replace(/['\u2018\u2019]s\b/g, ' ')
       .replace(/\p{M}/gu, '')
       .toLowerCase()
       .match(/[\p{L}\p{N}]+/gu) ?? [];
@@ -92,7 +99,7 @@ export function linesOf({ charts }, index) {
   const twin = sameAs(charts, index);
   return [
     none && `Nobody acts on it: "${none}". What does someone do differently?`,
-    twin > 0 && `Answers the same question as chart ${twin}.`,
+    twin > 0 && `Asks the same question as chart ${twin}.`,
   ].filter(Boolean);
 }
 

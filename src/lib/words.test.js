@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { inWords, onlyWords, tidy, wordFinder, withEnd } from './words.js';
+import { onlyWords, tidy, wordFinder, withEnd } from './words.js';
 
 const find = wordFinder([
   'all',
@@ -58,13 +58,4 @@ test.each([
 
 test('an end can be given', () => {
   expect(withEnd('How it went', '.')).toBe('How it went.');
-});
-
-test.each([
-  [[], ''],
-  [[1], '1'],
-  [[1, 3], '1 and 3'],
-  [[1, 3, 4], '1, 3 and 4'],
-])('the list %j is "%s"', (list, words) => {
-  expect(inWords(list)).toBe(words);
 });

@@ -38,7 +38,7 @@
           "question": "How many boxes are left?",
           "who": "Buyer",
           "often": "weekly",
-          "act": "Orders more below 500",
+          "act": "Orders more when fewer than 500 are left",
           "source": "Stock count",
           "keep": ""
         }
@@ -173,13 +173,13 @@
           "question": "How many bikes are broken?",
           "who": "Workshop lead",
           "often": "daily",
-          "act": "Plans the repairs of the day",
+          "act": "Plans the day's repairs",
           "source": "Repair list",
           "keep": ""
         },
         {
           "id": "sample-5-3",
-          "question": "Number of broken bikes today",
+          "question": "Number of broken bikes",
           "who": "Workshop lead",
           "often": "weekly",
           "act": "Orders spare parts",
@@ -282,7 +282,7 @@
     {
       "id": "sample-10",
       "title": "Clinic",
-      "most": "a few",
+      "most": "0",
       "full": "",
       "charts": [
         {
@@ -377,7 +377,7 @@
         },
         {
           "id": "sample-11-9",
-          "question": "What share is solved on the first call?",
+          "question": "What share of problems do we solve on the first call?",
           "who": "Help desk manager",
           "often": "daily",
           "act": "Picks a topic for the next training",

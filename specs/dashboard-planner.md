@@ -32,7 +32,7 @@ Saved under the key `aw:dashboard-planner:v1`.
     {
       "id": "string, unique",
       "title": "string, up to 80 characters",
-      "most": "string, up to 2 characters",
+      "most": "string, up to 6 characters",
       "full": "string, up to 200 characters",
       "charts": [
         {
@@ -70,8 +70,8 @@ Worked out in this order. The first rule that matches wins.
 | 6 | Two charts have the same question (R9), and there is no reason to keep the second one | "Remove the duplicate" |
 | 7 | A chart has no source | "Name the source" |
 | 8 | A chart has nothing under "How often" | "Say how often" |
-| 9 | "Most charts on one page" is not a whole number from 1 to 50 | "Fix the limit" |
-| 10 | There are more charts than the limit (R10), and there is no reason under "Why there are more" | "Take some charts off" |
+| 9 | "Chart limit" is not a whole number from 1 to 50 | "Fix the limit" |
+| 10 | There are more charts than the limit (R10), and there is no reason under "Why you need more" | "Take some charts off" |
 | 11 | Otherwise | "Ready" |
 
 Text that is only spaces counts as empty.
@@ -90,14 +90,14 @@ The editor shows one dark callout naming the single most important thing missing
 |---|---|---|
 | Add a chart | What is the first question people want answered? | Add a chart |
 | Write every question | Chart 2 has no question. What should it answer? | Go to chart 2 |
-| Say who asks | Who asks the question of chart 2? | Go to chart 2 |
-| Say what they will do | Chart 2 is for "Shift lead". What do they do when the number changes? If it is nothing, take the chart off. | Go to chart 2 |
-| Find the action | Chart 2 says "keep an eye on it". What does someone do differently when it changes? | Go to chart 2 |
-| Remove the duplicate | Charts 1 and 4 answer the same question. Which one stays? | Go to chart 4 |
+| Say who asks | Who asks the question in chart 2? | Go to chart 2 |
+| Say what they will do | Chart 2 is for "Shift lead". What do they do when the number changes? If the answer is nothing, delete the chart, or write "Nothing" and say under "Keep it because" why it stays. | Go to chart 2 |
+| Find the action | Chart 2 says "keep an eye on it". What does someone do differently when the number changes? | Go to chart 2 |
+| Remove the duplicate | Charts 1 and 4 seem to ask the same question. Can one chart serve everyone who asks it? | Go to chart 4 |
 | Name the source | Where does the number in chart 2 come from? | Go to chart 2 |
 | Say how often | How often does someone look at chart 2? | Go to chart 2 |
-| Fix the limit | "Most charts on one page" has to be a whole number from 1 to 50. | Go to the limit |
-| Take some charts off | There are 12 charts, and the limit is 8. Which 4 can go, or move to a page of their own? | Go to the limit |
+| Fix the limit | "Chart limit" has to be a whole number from 1 to 50. | Go to the limit |
+| Take some charts off | There are 12 charts, and the limit is 8. Which 4 can go, or move to a page of their own? With one too many: Which one can go, or move to a page of its own? | Go to the limit |
 
 ### R4. Counts
 
@@ -130,26 +130,26 @@ Each chart has "Question", "Who asks", "How often", "What they do when it change
 
 "What they do when it changes" says that nobody acts when one of these is true, in any letter case:
 
-1. All of its text is one of: nothing, none, n/a, na, no action, not sure, don't know, unknown, tbd, ?, -.
-2. It has one of these, as whole words: keep an eye, keeps an eye, monitor, monitors, monitor it, be aware, is aware, stay informed, stays informed, for information, FYI, just looks, look at it, looks at it, take a look, nice to know, good to know, good to have, know how we are doing, knows how we are doing, see how we are doing, sees how we are doing, track it, tracks it, review it, reviews it, have insight, gain insight, insights.
+1. All of its text is one of: nothing, none, n/a, na, no action, not sure, don't know, unknown, tbd, does nothing, nothing yet, not sure yet, no idea, ?, -.
+2. It has one of these, as whole words: keep an eye, keeps an eye, keeping an eye, monitor, monitors, monitoring, monitor it, be aware, is aware, stay informed, stays informed, for information, FYI, just looks, look at it, looks at it, take a look, nice to know, good to know, good to have, know how we are doing, knows how we are doing, see how we are doing, sees how we are doing, track it, tracks it, review it, reviews it, have insight, gain insight, insights.
 
-And it doesn't say what they do then: it has no "then", and no call, ask, stop, start, move, order, change, add, cut or send, with or without an "s", at the start, after a comma, or after "and", "or" or "to". "Monitors the queue and calls in one more packer" is an action. "Monitors the calls" is not. "Nothing" on its own never is.
+And it doesn't say what they do then: it has no "then", and none of these, with or without an "s": add, ask, book, buy, call, cancel, change, close, cut, email, fix, give, hire, invite, lower, move, offer, open, order, pay, pick, plan, raise, remove, repair, replace, schedule, send, set, start, stop, switch, talk, tell, turn, visit or write, at the start, after a comma, a period or another mark, or after "and", "or" or "to". "Monitors the queue and calls in one more packer" is an action. "Monitors the calls" is not. "Nothing" on its own never is.
 
 The callout names what it found. The tool never writes an action for you.
 
 ### R9. Two charts with the same question
 
-Two charts have the same question when the words that matter are the same. To compare them, the tool takes off letter case, punctuation, accents and double spaces, and leaves out these words: how, many, much, what, which, is, are, was, were, do, does, did, the, a, an, of, our, we, have, has, there, in, on, for, to, right, now, today, currently, number, total, count.
+Two charts have the same question when the words that matter are the same. To compare them, the tool takes off letter case, punctuation, accents and double spaces, and leaves out "'s" and these words: how, many, much, what, is, are, was, were, do, does, did, the, a, an, of, our, we, have, has, there, in, on, for, to, right, now, currently, number, count.
 
 The order doesn't matter. So "How many orders are late?" and "Number of late orders" are the same. When nothing is left after that, the whole text is compared. The second chart is the one that is flagged, and it can be kept with a reason, such as "One is for each store".
 
 ### R10. A page that is too full
 
-Under "About this dashboard" are "Most charts on one page" and "Why there are more".
+Under "About this dashboard" are "Chart limit" and "Why you need more".
 
-- "Most charts on one page" starts at 8, and can be any whole number from 1 to 50. It is a rule of thumb, and the page says so.
+- "Chart limit" starts at 8, and can be any whole number from 1 to 50. Empty counts as 8. It is a rule of thumb, and the page says so.
 - Charts without a question count too.
-- A reason under "Why there are more" closes it, such as "It hangs on the wall and nobody scrolls".
+- A reason under "Why you need more" closes it, such as "Operators need every tank in view".
 
 ### R11. A reason to keep it
 
@@ -164,10 +164,10 @@ Under the charts, "What was found" shows each chart with a finding of R8 or R9, 
 | Kind | Line |
 |---|---|
 | No action | "Nobody acts on it: "keep an eye". What does someone do differently?" |
-| Same question | "Answers the same question as chart 1." |
+| Same question | "Asks the same question as chart 1." |
 
 - With a reason, one more line says "Kept: " and the reason.
-- When nothing is found, it says "No problems found. Ask each reader what they did the last time the number changed."
+- When nothing is found, it says "No problems found. Ask the people who use each chart what they did the last time the number changed."
 - While no chart has a question, the part is not shown.
 - Under it, always: "This check compares words. It isn't AI. It can miss things, and it can be wrong. If a finding is wrong, write why under "Keep it because"."
 
@@ -177,8 +177,8 @@ When a chart has a question, "The plan" shows the charts as people will use them
 
 1. The title.
 2. For each reader, in the order of the table, the name as a heading and their charts as a numbered list. Each says the question, how often, and what they do: "How many orders are waiting right now? Every day. When it changes: Calls in one more packer." What is empty is left out.
-3. Charts with nobody under "Who asks" come last, under "Nobody asks for these yet".
-4. "Where the numbers come from": each source with its charts by number in the table, such as "Order system: charts 1, 3 and 4". One chart is "chart 2". Charts without a source come last: "No source yet: chart 5".
+3. Charts with nobody under "Who asks" come last, under "No reader yet".
+4. "Where the numbers come from": each source with the questions of its charts, such as "Order system: How many orders are waiting right now? Which orders are late?". Charts without a source come last, under "No source yet".
 
 - The same reader or source in other letter case is one, with the words of the first one.
 - A question without a "?", "." or "!" at the end gets a "?" when it starts with how, what, which, who, where, when, why, is, are, was, were, do, does, did, has, have, can, will, could, would or should, and otherwise a ".". An action without one of the three gets a ".".
@@ -207,7 +207,7 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 - Rows with the same "dashboard number" belong together. Without that column, neighboring rows with the same title become one dashboard.
 - Rows without any text for a chart give an empty dashboard. One with a number under "row" is an empty chart.
 - "how often" is Every day, Every week, Every month, Every quarter or Less often in any letter case, or also daily, weekly, monthly, quarterly, rarely and yearly. Yearly is "Less often". Empty is not chosen yet. Anything else is a problem, and the message says what it can be.
-- "most charts on one page" that is empty is 8.
+- "chart limit" that is empty is 8.
 - The parts above the charts are on each row of the dashboard in the CSV. They can't differ from row to row.
 - Text a spreadsheet could run as a formula, or would change, has an apostrophe in front in the CSV. Import takes it off again, and keeps one the visitor typed.
 - Pasted text: a heading starts a new dashboard. Code block marks around the text are ignored. Text that is not part of a dashboard is named, and never put in a field.
@@ -239,7 +239,7 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 | Export | Scope | Format |
 |---|---|---|
 | Copy as Markdown | Open dashboard | The layout below |
-| Download CSV | All dashboards | `dashboards.csv`. One row for each chart, and one for a dashboard without any. Columns: dashboard, most charts on one page, why there are more, row, question, who asks, how often, what they do when it changes, source, keep it because, found, missing, dashboard number |
+| Download CSV | All dashboards | `dashboards.csv`. One row for each chart, and one for a dashboard without any. Columns: dashboard, chart limit, why you need more, row, question, who asks, how often, what they do when it changes, source, keep it because, found, missing, dashboard number |
 | Download backup | All dashboards | The saved JSON, as a file |
 | Restore backup | All dashboards | Reads a backup file. Asks before replacing existing work |
 
@@ -250,7 +250,7 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 ```
 ## Packing floor
 
-- **Most charts on one page:** 8
+- **Chart limit:** 8
 
 | Question | Who asks | How often | What they do when it changes | Source | Keep it because | Found |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -264,7 +264,7 @@ An unfinished dashboard exports too. Fields without text are left out. Empty cel
 
 Three columns as in `DESIGN.md`: tool list, "Your dashboards" with a New dashboard button, and the editor.
 
-- **Empty state:** "What will people do with it?", then "Write each chart as a question, with who asks it and what they do when the number changes. The tool flags charts nobody would act on, two charts with the same question, and a page that is too full.", with "Start your first dashboard", "See it with sample dashboards", "Import dashboards" and "Restore backup".
+- **Empty state:** "What will people do with your dashboard?", then "Write each chart as a question, with who asks it and what they do when the number changes. The tool flags charts nobody would act on, charts that ask the same question, and pages that are too full.", with "Start your first dashboard", "See it with sample dashboards", "Import dashboards" and "Restore backup".
 - **Editor:** title and exports, the callout when something is missing, "About this dashboard" with its two fields, the table of charts with "Add a chart" and "Add several at once", then "What was found", then "The plan", then "Duplicate dashboard", "Delete dashboard" and the agent instructions.
 - **Under 700px:** the list is the first screen. Opening a dashboard shows the editor with a back button. The phone's own back button also returns to the list, and going back again leaves the tool. A refresh keeps the dashboard open, and a new visit starts at the list.
 
@@ -296,9 +296,9 @@ Three columns as in `DESIGN.md`: tool list, "Your dashboards" with a New dashboa
 
 ### A page that is too full
 
-- **AC-19 (allows)** Given a new dashboard, then "Most charts on one page" is 8.
+- **AC-19 (allows)** Given a new dashboard, then "Chart limit" is 8.
 - **AC-20 (edge)** Given 8 finished charts and a limit of 8, then the status is "Ready". Given a ninth, then it is "Take some charts off", and the callout says how many can go.
-- **AC-21 (allows)** Given too many charts and a reason under "Why there are more", then the status is "Ready".
+- **AC-21 (allows)** Given too many charts and a reason under "Why you need more", then the status is "Ready".
 - **AC-22 (refuses)** Given a limit of 0, 51 or "ten", then the status is "Fix the limit".
 
 ### What was found

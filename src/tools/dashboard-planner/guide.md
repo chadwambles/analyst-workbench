@@ -1,4 +1,4 @@
-# Nobody needs a chart to look at
+# Nobody needs a chart just to look at
 
 A team spends six weeks on a dashboard with 24 charts. On the first day everybody opens it. A month later one person does, and they look at one number.
 
@@ -8,15 +8,15 @@ The other 23 charts were not wrong. But nobody ever asked what they were for.
 
 For each chart, ask one question: **What will you do when this number changes?**
 
-"I call in one more packer" is an answer. That chart belongs on the page, near the top. "I keep an eye on it" is not. Neither is "It is good to know". If the number doubled overnight and nobody would do anything, the chart is decoration.
+"I call in one more packer" is an answer. That chart belongs on the page, near the top. "I keep an eye on it" is not. Neither is "It's good to know". If the number doubled overnight and nobody would do anything, the chart is decoration.
 
-This question removes about half of most lists. It is easier to ask before anyone has built something.
+This question often cuts a list in half. It's easier to ask before anyone has built anything.
 
 ## Start from a question
 
-"Orders" is not a chart. It is a topic. "How many orders are waiting right now?" is a question, and it tells the builder what to show: one number, today, and not a line for the whole year.
+"Orders" is not a chart. It is a topic. "How many orders are waiting right now?" is a question, and it tells the builder what to show: one number for right now, not a line for the whole year.
 
-Two charts often turn out to ask the same thing. "How many bikes are broken?" and "Number of broken bikes today" need one chart, not two. The tool compares the words and points these out.
+Two charts often turn out to ask the same thing. "How many bikes are broken?" and "Number of broken bikes" need one chart, not two. The tool compares the words and points these out.
 
 ## Name who asks
 
@@ -26,7 +26,7 @@ Then write how often they look. A number that someone checks once a quarter does
 
 ## Say where it comes from
 
-Every number lives somewhere: in a system, in a table, in a file that someone updates by hand. Find out before you promise the chart. "The plan" lists the sources with their charts, so you can ask each owner once.
+Every number lives somewhere: in a system, in a table, in a file that someone updates by hand. Find out before you promise the chart. Under "The plan" you'll find each source with its charts, so you only have to ask each owner once.
 
 ## Keep the page short
 
@@ -36,7 +36,7 @@ Leave out what the charts will look like. That is the next step, once you know t
 
 ## When the tool is wrong
 
-The tool compares words. It doesn't understand your work. If it flags a chart that is right as it is, write why under "Keep it because". A number the law requires on the wall can stay, even if nobody acts on it.
+The tool compares words. It doesn't understand your work. If it flags a chart that is right as it is, write why under "Keep it because". If the law says a number has to be on the wall, write "Nothing" for what people do, and the reason under "Keep it because".
 
 ## Keeping your work
 

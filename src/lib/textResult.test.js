@@ -72,12 +72,12 @@ The roof leaks.
 test("what was typed can't change the look of the document", () => {
   const typed = {
     title: 'New *orders*',
-    parts: [{ heading: 'What', items: ['# one'] }, { text: '<b>' }],
+    parts: [{ heading: '_What_', items: ['# one'] }, { text: '<b>' }],
   };
   expect(toMarkdownResult(typed)).toBe(
-    '# New \\*orders\\*\n\n## What\n\n- \\# one\n\n\\<b\\>\n',
+    '# New \\*orders\\*\n\n## \\_What\\_\n\n- \\# one\n\n\\<b\\>\n',
   );
-  expect(toPlainResult(typed)).toBe('New *orders*\n\nWhat\n- # one\n\n<b>\n');
+  expect(toPlainResult(typed)).toBe('New *orders*\n\n_What_\n- # one\n\n<b>\n');
 });
 
 test('a part with nothing in it is left out', () => {

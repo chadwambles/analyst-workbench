@@ -11,7 +11,7 @@ function Found({ item }) {
   return (
     <FoundBox
       name="Charts with something found"
-      nothing="No problems found. Ask each reader what they did the last time the number changed."
+      nothing="No problems found. Ask the people who use each chart what they did the last time the number changed."
       note={
         'This check compares words. It isn\'t AI. It can miss things, and it can be wrong. If a finding is wrong, write why under "Keep it because".'
       }
@@ -47,8 +47,8 @@ const VIEW = {
   pasteHint:
     'Paste text from "Copy as Markdown", or from an AI agent that used the instructions.',
   empty: {
-    heading: 'What will people do with it?',
-    text: 'Write each chart as a question, with who asks it and what they do when the number changes. The tool flags charts nobody would act on, two charts with the same question, and a page that is too full.',
+    heading: 'What will people do with your dashboard?',
+    text: 'Write each chart as a question, with who asks it and what they do when the number changes. The tool flags charts nobody would act on, charts that ask the same question, and pages that are too full.',
   },
   skill: {
     text: skill,
@@ -58,16 +58,16 @@ const VIEW = {
   nextStep,
   counts,
   parts: {
-    most: { label: 'Most charts on one page', prompt: 'such as 8' },
+    most: { label: 'Chart limit', prompt: 'such as 8' },
     full: {
-      label: 'Why there are more',
-      prompt: 'optional, such as It hangs on the wall and nobody scrolls',
+      label: 'Why you need more',
+      prompt: 'optional, such as Operators need every tank in view',
     },
   },
   layout: [
     {
       heading: 'About this dashboard',
-      hint: 'More than about 8 charts are hard to take in at once. That is a rule of thumb, so change it when you need to.',
+      hint: "It's hard to take in more than about 8 charts at once. That's a rule of thumb, so change the limit if you need to.",
       rows: [['most', 'full']],
     },
     {
