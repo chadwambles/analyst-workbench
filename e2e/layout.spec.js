@@ -1,3 +1,4 @@
+import { GREEN, readFocus } from './keyboard.js';
 import { expect, test } from './test.js';
 
 const toolList = (page) => page.getByRole('navigation', { name: 'Tools' });
@@ -148,4 +149,32 @@ test('a tool without items has no middle column', async ({ page }) => {
   const expectedLeft = page.viewportSize().width >= 1100 ? 14 + 216 + 12 : 14;
   expect(main.x).toBeCloseTo(expectedLeft, 0);
   await expect(page.getByRole('main').getByRole('button')).toHaveCount(0);
+});
+
+test('Tab brings all of a field into view, with the box and ring around it', async ({
+  page,
+}) => {
+  await page.goto('/tools/data-profile-queries/sample');
+  if (page.viewportSize().width < 700) {
+    await page
+      .getByRole('list', { name: 'Your tables' })
+      .getByRole('button')
+      .first()
+      .click();
+  }
+  const text = page.getByRole('textbox', { name: 'Name in the database' });
+  await expect(text).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  await page.getByRole('combobox', { name: 'Database' }).focus();
+  // The words of the field just fit, and the box around it does not.
+  await text.evaluate((field) => {
+    // Room to scroll, also on a wide screen.
+    document.body.style.minHeight = '300vh';
+    window.scrollBy(0, field.getBoundingClientRect().top - 1);
+  });
+  await page.keyboard.press('Shift+Tab');
+  await expect(text).toBeFocused();
+  await expect
+    .poll(() => readFocus(page))
+    .toEqual({ name: 'Name in the database', ring: GREEN, whole: true });
 });

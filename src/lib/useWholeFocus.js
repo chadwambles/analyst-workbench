@@ -7,6 +7,9 @@ const SETTLE = 400;
 // which Safari leaves out for something that only just fits.
 const ROOM = 8;
 
+// Some fields show the ring on the box around them, which is larger.
+const ringed = (target) => target.closest('[data-ring]') ?? target;
+
 // Firefox, and at times Safari, leave what Tab reaches partly off the screen,
 // with part of its focus ring. This brings all of it into view.
 export function useWholeFocus() {
@@ -23,7 +26,7 @@ export function useWholeFocus() {
       const { target } = settling;
       if (target !== document.activeElement) return;
       target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-      const { top, bottom } = target.getBoundingClientRect();
+      const { top, bottom } = ringed(target).getBoundingClientRect();
       const under = bottom + ROOM - window.innerHeight;
       if (top < ROOM) window.scrollBy(0, top - ROOM);
       else if (under > 0) window.scrollBy(0, Math.min(under, top - ROOM));

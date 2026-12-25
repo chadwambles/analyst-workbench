@@ -51,7 +51,7 @@ export default function GrowingField({
   }
 
   return (
-    <span className={`${styles.box} ${className}`}>
+    <span className={`${styles.box} ${className}`} data-ring>
       {/* Same text behind the field, so the box grows to fit it. */}
       <span className={styles.size} aria-hidden="true">
         {shown || prompt}

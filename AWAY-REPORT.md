@@ -26,7 +26,7 @@ In Safari's engine (WebKit):
 
 - KPI cards froze for 3.6 seconds after each key, and for 7 seconds with the samples. Now 4 milliseconds. The readout builder had a smaller case of the same.
 - A dropdown could show one choice and save another: choose one, then the one after it. "Choose" went away after the first choice, so the others moved up one place, and Safari took the new choice for the old one. "Choose" now stays, out of sight.
-- A field reached with Tab was not always scrolled fully into view, or its ring was cut off by 2 pixels.
+- A field reached with Tab was not always scrolled fully into view, or the ring around it was cut off by a few pixels.
 
 In every browser:
 
