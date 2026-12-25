@@ -327,7 +327,7 @@ export const pageMeta = [
     path: '/tools/experiment-planner',
     title: titled('Experiment planner'),
     description:
-      'Plan an A/B test before it starts: how many people and days it takes, and what you will do for each result. Says so when it would never finish. Free and private.',
+      'Plan an A/B test before it starts: how many people and days it takes, and what you will do for each result. Free, and nothing leaves your browser.',
   },
   {
     path: '/tools/experiment-planner/guide',
