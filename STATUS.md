@@ -26,9 +26,7 @@ The steps that passed are ticked in `PLAN.md`. If the last column of a milestone
 - **Decision table:** in the first sample, the last letter of "50 dollars or more" is hidden under the arrow of its dropdown.
 - **Business case:** a result less than half a unit below zero shows as 0.
 - **`/add-tool`:** it still makes the older kind of starter files, without `src/lib/sheet/`, and its last step names code that is gone. Update it before the next tool.
-- **Join checker:** its SQL ran on PostgreSQL only, not on SQL Server or MySQL.
-- **Story map:** on a phone, choosing a story can scroll the table sideways.
-- **RACI checker, metric tree, data dictionary, risk log:** see "Unfinished" in `AWAY-REPORT.md`.
+- **Join checker:** its SQL ran on PostgreSQL only, not on SQL Server or MySQL. For the other new tools, see "Unfinished" in `AWAY-REPORT.md`.
 - **Testing:** the four preview-only pages are not in the accessibility scan.
 
 ## Open decisions
