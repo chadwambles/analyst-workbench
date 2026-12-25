@@ -620,3 +620,21 @@ test('nothing changes the plan it is given', () => {
   problemOf(plan, 'now');
   expect(plan).toEqual(before);
 });
+
+test('the largest and the smallest numbers, and one more', () => {
+  const problem = (part, text) => problemOf(make({ [part]: text }), part);
+  expect(problem('people', '100000000')).toBe('');
+  expect(problem('people', '100000001')).toBe(
+    'That is more than 100,000,000 people a day.',
+  );
+  expect(problem('days', '1')).toBe('');
+  expect(problem('days', '1000')).toBe('');
+  expect(problem('days', '1001')).toBe(
+    'That is more than 1,000 days. Nobody waits that long.',
+  );
+  expect(problem('now', '12.555 %')).toBe(
+    '"12.555 %" has too many digits. Use two after the period, such as 2.55.',
+  );
+  expect(problem('now', 'about 2.555')).toContain('is no percentage');
+  expect(problem('now', '2.555 or so')).toContain('is no percentage');
+});

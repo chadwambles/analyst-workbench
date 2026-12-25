@@ -272,7 +272,11 @@ Preview, already filled: https://analyst-workbench-git-milestone-19-chadwambles.
 
 ## Milestone 20: CSV inspector
 
-Branch `milestone-20`. Its test numbers are in this file on the branches after it.
+Branch `milestone-20`. `npm run milestone` passed on commit 7b56ffe, with [this run at GitHub](https://github.com/chadwambles/analyst-workbench/actions/runs/51721563957).
+
+| Logic tests | Browser tests | Pictures | Criteria without a test |
+|---|---|---|---|
+| 4,381 passed, 0 failed, 2 skipped | 12,982 passed, 0 failed, 653 skipped | 66 passed, 0 failed, 0 skipped | none |
 
 Preview, already filled: https://analyst-workbench-git-milestone-20-chadwambles.vercel.app/tools/csv-inspector/sample
 
@@ -289,6 +293,7 @@ Preview, already filled: https://analyst-workbench-git-milestone-20-chadwambles.
 - A double quote without an end swallowed the rest of the file in silence.
 - Rows with very many cells froze the page for a moment.
 - After a file that is read quickly, the keyboard was back at the top of the page.
+- In Safari a file could be read before "Reading row" and "Stop" were on the screen. The first full run found this.
 
 **A test changed, with a reason:** "Copy questions" was expected to protect signs for Markdown, so `unit_price` came out as `unit\_price` in an email. It copies plain text now. Twelve expectations about money and short dates being text changed with the rule.
 
@@ -297,6 +302,94 @@ Preview, already filled: https://analyst-workbench-git-milestone-20-chadwambles.
 **Decisions to confirm:** the spec `specs/csv-inspector.md`, with its list at the end.
 
 **Unfinished:** a file in the older coding UTF-16 without its mark is refused. On a phone, leaving while a file is read lets it finish, and the list doesn't say so. A file can't be dropped on the page. Try a real export of yours, the template in Excel and the skill in a real agent.
+
+## Milestone 21: Field mapping
+
+Branch `milestone-21`. Its test numbers are in this file on the branches after it.
+
+Preview, already filled: https://analyst-workbench-git-milestone-21-chadwambles.vercel.app/tools/field-mapping/sample
+
+**What is new:** put the fields of an old system next to those of a new one, and say for each new field where it comes from. The tool finds what goes wrong in a migration: a required field that nothing fills, text that is cut, a code that the new system doesn't know, and an old field that nobody decided on.
+
+**Bugs found and fixed before this was finished**
+
+- The same code with another meaning counted as fine, such as 1 for "Active" in the old system and "Closed" in the new one. That would have changed every customer in silence. The tool asks about it now.
+- "A+ becomes 10" also closed the code "A".
+- A field that goes into another one together with a second field was listed under "Stay behind".
+- "Copied as it is" was shown for a field with a length that was wrong.
+- An old length of 10 with codes of one letter asked a question that made no sense.
+- A rule and a list of codes hold 1,000 characters now. With 200, the codes of 14 countries didn't fit.
+- An accent that is stored in two ways counted as two different names or codes.
+- Import said "a old field".
+- With a large table inside, the whole page could move sideways on a phone.
+
+**A test changed, with a reason:** when a code has no match and the field is also shorter, the question is about the code now. Three tests with the old limit of 200 characters changed with it.
+
+**Mutation scores:** field mapping 94.2, shared engine as in milestone 20.
+
+**Decisions to confirm:** the spec `specs/field-mapping.md`, with its list at the end.
+
+**Unfinished:** with 200 fields on each side, typing gets slow in Safari's engine, up to 0.4 seconds for a letter. With 30 it is quick. "2. Phone" in a pasted list takes field 2, also when that one has another name. Try the template in Excel and the skill in a real agent.
+
+## Milestone 22: Experiment planner
+
+Branch `milestone-22`. Its test numbers are in this file on the branches after it.
+
+Preview, already filled: https://analyst-workbench-git-milestone-22-chadwambles.vercel.app/tools/experiment-planner/sample
+
+**What is new:** plan a test with two groups before it starts. Say what you count, the smallest change you would act on and how many people come. The tool works out how many people and days it takes, says so when it would never finish, and asks what you will do for each result. When you would do the same whatever comes out, it says "Then don't test".
+
+The numbers were checked against published ones: the manual of R (77 in each group) and a page of UCLA (121), and by hand for about 700 plans.
+
+**Bugs found and fixed before this was finished**
+
+- "No change is large enough to see in that time" was wrong when a change smaller than 0.1 fits. That happens close to 0 and 100 percent.
+- "Then don't test" came when only "better" and "no difference" led to the same. A test that has to show that nothing gets worse can be worth it, so all three have to be the same now.
+- With very few people in each group the plan was "Ready" without a word. The tool warns under 30 now.
+- The hint for "People a day" let people fill in visits. Somebody who comes back counts once.
+- "How sure to see it" was never explained. It has a hint now, and a part in the guide.
+- The guide advised to count something that happens more often. That can need more people, so it says something else now.
+- One sample had a result that comes a month later, and planned only the days in which people join.
+- "2.555 is no percentage" was not true. It says now that there are too many digits.
+
+**A test changed, with a reason:** the four that expected "Then don't test" for two results that are the same.
+
+**Mutation scores:** experiment planner 92.8, shared engine as in milestone 21.
+
+**Decisions to confirm:** the spec `specs/experiment-planner.md`, with its list at the end. The most important one is when to say "Then don't test".
+
+**Unfinished:** a number pasted with seven or more spaces in front is cut without a word. Try the template in Excel and the skill in a real agent.
+
+## Milestone 23: Business case
+
+Branch `milestone-23`. Its test numbers are in this file on the branches after it.
+
+Preview, already filled: https://analyst-workbench-git-milestone-23-chadwambles.vercel.app/tools/business-case/sample
+
+**What is new:** put a low, likely and high number on what a plan costs, what it brings and what it costs to do nothing. The tool shows the worst, likely and best case, when the plan pays back, and which guess matters most. It asks where each number comes from.
+
+**Bugs found and fixed before this was finished**
+
+- A saving could be counted twice: as a benefit, and as a cost of doing nothing that ends. The tool now says to write it once.
+- Costs for each month start when the plan works. Nothing said where to put what is paid sooner. It does now.
+- Half amounts were rounded down below zero and up above it, so the same plan could show two numbers.
+- A plan that doesn't pay back got the advice to look at the largest guess, also when that guess could not change anything. It names one that can now, or says that there is none.
+- "Each month" was cut off in its dropdown.
+- A number with too many digits was called "no number".
+- In a pasted table, a negative worked-out number had a backslash in front. This is fixed in the part that every newer tool shares.
+- In every tool, a new item had its name filled in with the cursor behind it. The name is selected now, so that typing replaces it.
+
+**A test changed, with a reason:** those that expected "no number" for a number that is too large or has too many digits. The shared test of a new item also checks that its name is selected.
+
+**Mutation scores:** business case 93.7, shared engine as in milestone 21.
+
+**Decisions to confirm:** the spec `specs/business-case.md`, with its list at the end. The most important ones are that the worst case takes every cost high and every benefit low at once, and that money later counts the same as money now.
+
+**Unfinished**
+
+- "18,000" with a comma is refused, with a message that says how to write it. In half of the world that comma means something else.
+- A plan that ends less than half a unit below zero shows 0 and says that it doesn't pay back.
+- Try the template in Excel and the skill in a real agent.
 
 ## Reference pictures waiting for approval
 
@@ -310,3 +403,6 @@ They are in `e2e/pictures/`, taken at GitHub on Linux. From now on, a change in 
 - Milestone 18: 4 new ones, for the release forecaster. Those at 1280px of the other tools changed, because the list of tools has one more.
 - Milestone 19: 4 new ones, for the story splitter. Those at 1280px of the other tools changed, because the list of tools has one more.
 - Milestone 20: 4 new ones, for the CSV inspector. Those at 1280px of the other tools changed, because the list of tools has one more.
+- Milestone 21: 4 new ones, for the Field mapping. Those at 1280px of the other tools changed, because the list of tools has one more.
+- Milestone 22: 4 new ones, for the Experiment planner. Those at 1280px of the other tools changed, because the list of tools has one more.
+- Milestone 23: 4 new ones, for the Business case. Those at 1280px of the other tools changed, because the list of tools has one more.
