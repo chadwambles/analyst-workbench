@@ -150,6 +150,7 @@ A limit word is a finding when no number comes after it before the end of the se
 
 - A number is a digit, or one of: zero, one, two, three, four, five, six, seven, eight, nine, ten, eleven, twelve, fifteen, twenty, thirty, forty, fifty, sixty, ninety, hundred, thousand, million, half, twice, once, a second, a minute, an hour, a day, a week, a month, a year.
 - "up to date" is not a limit.
+- A period ends no sentence after approx, ca, e.g, i.e, max or min, or in "No. 5".
 - When limit words overlap, the longest counts: "no more than" is one finding.
 
 ### R11. Vague

@@ -192,10 +192,25 @@ Size: big
   test('says when there was text outside', () => {
     expect(fromText(plans, TEXT).leftOut).toBe(false);
     expect(fromText(plans, `Hello\n\n${TEXT}`).leftOut).toBe(true);
-    expect(fromText(plans, `${TEXT}\n## Notes\n\nCall me.`)).toMatchObject({
-      leftOut: true,
-      found: [{ title: 'Move' }],
-    });
+  });
+
+  test.each([
+    ['## Notes\n\nCall me.', 'Notes'],
+    ['## Second\n\n- One\n- Two', 'Second'],
+    ['## Alone', 'Alone'],
+    ['##  ', 'Untitled plan'],
+    [`## ${'x'.repeat(81)}\n\nOne`, 'x'.repeat(81)],
+  ])('names a heading without a plan under it: %j', (more, title) => {
+    for (const text of [`${TEXT}\n${more}`, `${more}\n\n${TEXT}`]) {
+      const { found, leftOut } = fromText(plans, text);
+      expect(leftOut).toBe(false);
+      expect(found).toHaveLength(2);
+      expect(found.find(({ problem }) => problem)).toEqual({
+        title,
+        problem:
+          'There is no plan under this heading, only the heading or other text.',
+      });
+    }
   });
 
   test('an empty one comes back, and so does one of two tables', () => {
@@ -338,3 +353,24 @@ test('a backup is read only when it is one of this tool', () => {
     expect(readBackup(plans, text)).toBeNull();
   }
 });
+
+test.each([
+  ['1. Attic\n2. Hall'],
+  ['1.\tAttic\n2.\tHall'],
+  ['1) Attic\n2) Hall'],
+  [' 4. Attic\n 5.\tHall'],
+  ['- Attic\n- Hall'],
+])('the marks of a pasted list are taken off: %j', (text) => {
+  const [plan] = [createItem(plans, 'p', '')];
+  const { item } = addSeveral(plans, plan, 'rooms', text, () => 'n');
+  expect(item.rooms.map(({ name }) => name)).toEqual(['Attic', 'Hall']);
+});
+
+test.each(['2.5 rooms', '2027. A year', '12', '1.'])(
+  'a number that is not the mark of a list stays: %j',
+  (text) => {
+    const plan = createItem(plans, 'p', '');
+    const { item } = addSeveral(plans, plan, 'rooms', text, () => 'n');
+    expect(item.rooms[0].name).toBe(text);
+  },
+);

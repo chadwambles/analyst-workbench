@@ -410,7 +410,8 @@ function itemFromLines(sheet, heading, lines) {
     } else header = null;
   }
   // Any other heading, with text under it or not.
-  if (!isPart) return null;
+  if (!isPart)
+    return { title: toPlainText(heading), problem: '', isOther: true };
   return toFound(sheet, {
     title: toPlainText(heading),
     fields,
@@ -442,15 +443,32 @@ export function fromText(sheet, text) {
   const found = sections.map(({ heading, lines }) =>
     itemFromLines(sheet, heading, lines),
   );
-  if (!found.some(Boolean)) {
+  if (found.every(({ isOther }) => isOther)) {
     return {
       problem: `No ${sheet.items} were found. Each one starts with a heading, such as "## ${sheet.example}". Nothing was added.`,
     };
   }
   return {
-    found: found.filter(Boolean),
-    leftOut: leftOut || found.includes(null),
+    found: found.map(({ isOther, ...one }) =>
+      isOther
+        ? {
+            title: one.title || sheet.untitled,
+            problem: `There is no ${sheet.item} under this heading, only the heading or other text.`,
+          }
+        : one,
+    ),
+    leftOut,
   };
+}
+
+// The cells of a line in a numbered list, without the number. Word puts a tab
+// after it.
+function withoutNumber(cells) {
+  if (cells.length > 1 && /^\s*\d{1,3}[.)]\s*$/.test(cells[0])) {
+    return cells.slice(1);
+  }
+  const [first, ...others] = cells;
+  return [first.replace(/^\s*\d{1,3}[.)]\s+/, ''), ...others];
 }
 
 // "Add several at once". Adds the pasted rows, all of them or none. Returns
@@ -464,7 +482,7 @@ export function addSeveral(sheet, item, table, text, makeId) {
     problem: `Line ${line}: ${problem} Nothing was added.`,
   });
   for (const { line, cells: typed } of readCells(text)) {
-    const cells = withoutMark(typed);
+    const cells = withoutNumber(withoutMark(typed));
     if (!cells.some(isFilled)) continue;
     if (cells.slice(parts.length).some(isFilled)) {
       return no(

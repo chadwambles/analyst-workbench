@@ -85,11 +85,19 @@ function noActorAt(text, duties) {
   return BY.test(text.slice(end)) ? null : [[start, end]];
 }
 
+// A period after one of these ends no sentence. "No." only does with a number.
+const SHORT = /(?:^|[\s(])(?:approx|ca|e\.g|i\.e|max|min)$/i;
+
+const endsShort = (text, stop) =>
+  text[stop] === '.' &&
+  (SHORT.test(text.slice(0, stop)) ||
+    (/\bno$/i.test(text.slice(0, stop)) && /^\.\s*\d/.test(text.slice(stop))));
+
 // The sentence around a place, as [start, end]. A period in 2.5 ends nothing.
 function sentenceAt(text, [start, end]) {
-  const stops = [...text.matchAll(/[.!?](?=\s|$)|\n/g)].map(
-    ({ index }) => index,
-  );
+  const stops = [...text.matchAll(/[.!?](?=\s|$)|\n/g)]
+    .map(({ index }) => index)
+    .filter((stop) => !endsShort(text, stop));
   return [
     (stops.findLast((stop) => stop < start) ?? -1) + 1,
     stops.find((stop) => stop >= end) ?? text.length,

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { findingsOf, foundWords, lineOf } from './findings.js';
+import { findingsOf, foundWords, lineOf, markedPieces } from './findings.js';
 
 // What is found in a text, as [kind, words].
 const found = (text) =>
@@ -469,4 +469,66 @@ test('AC-41: the words for the "found" column', () => {
 test('a color is not something that was done', () => {
   expect(findingsOf('The light must be red')).toEqual([]);
   expect(findingsOf('The light must be reduced')).toHaveLength(1);
+});
+
+describe('R10: a period that ends no sentence', () => {
+  test.each([
+    'within approx. 2 seconds',
+    'within ca. 2 seconds',
+    'within the time agreed, e.g. 2 seconds',
+    'within a time (i.e. 2 seconds)',
+    'at least No. 5',
+    'at least no.5 of them',
+    'within max. 3 minutes',
+  ])('%s has a number', (words) => {
+    expect(found(`The shop must answer ${words}`)).toEqual(NOTHING);
+  });
+  test.each([
+    'within the time. 2 people check it',
+    'within a casino. 2 people check it',
+    'at least no. It has 2',
+    'within approx! 2 people check it',
+  ])('%s has none', (words) => {
+    expect(found(`The shop must answer ${words}`)).toEqual([
+      ['noNumber', words.startsWith('at least') ? 'at least' : 'within'],
+    ]);
+  });
+});
+
+describe('the pieces of a text, with what was found marked', () => {
+  const pieces = (text) =>
+    markedPieces(text).map(({ text: part, isFound }) =>
+      isFound ? `[${part}]` : part,
+    );
+
+  test('nothing found is one piece, and nothing typed is none', () => {
+    expect(pieces('The shop must send the receipt')).toEqual([
+      'The shop must send the receipt',
+    ]);
+    expect(pieces('')).toEqual([]);
+  });
+
+  test('words at the start, in the middle and at the end, in their order', () => {
+    expect(pieces('Fast and easy')).toEqual(['[Fast]', ' and ', '[easy]']);
+    expect(pieces('The shop must be fast now')).toEqual([
+      'The shop must be ',
+      '[fast]',
+      ' now',
+    ]);
+  });
+
+  test('the pieces are always the whole text, and never marked twice', () => {
+    for (const text of [
+      'It must be sent within the time, quickly and quickly',
+      'The page must be fast and must be easy at least',
+      'They must send it and email it as soon as possible',
+    ]) {
+      expect(
+        markedPieces(text)
+          .map((one) => one.text)
+          .join(''),
+      ).toBe(text);
+      expect(markedPieces(text).every((one) => one.text !== '')).toBe(true);
+    }
+  });
 });
