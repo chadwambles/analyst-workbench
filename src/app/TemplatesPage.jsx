@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import Panel from '../components/Panel.jsx';
-import { toolPath } from '../tools/registry.js';
+import { inGroups, toolPath } from '../tools/registry.js';
 import { resources } from '../tools/resources.js';
 import styles from './ListPage.module.css';
 
@@ -13,24 +13,33 @@ export default function TemplatesPage() {
     <main>
       <Panel>
         <div className={styles.page}>
-          <h1 id="templates">Templates</h1>
+          <h1>Templates</h1>
           <p>Blank files for when you can&apos;t use the site.</p>
-          <ul className={styles.list} aria-labelledby="templates">
-            {resources.map(({ toolId, toolName, template }) => (
-              <li key={toolId} className={styles.entry}>
-                <h2 className={styles.name}>{template.name}</h2>
-                <p>
-                  {template.format}, for the {toolName}.
-                </p>
-                <p className={styles.links}>
-                  <a href={template.href} download={template.fileName}>
-                    Download the {inSentence(template.name)}
-                  </a>
-                  <Link to={toolPath({ id: toolId })}>Open the {toolName}</Link>
-                </p>
-              </li>
-            ))}
-          </ul>
+          {inGroups(resources, ({ toolId }) => toolId).map(
+            ({ id, name, items }) => (
+              <section key={id} className={styles.group}>
+                <h2 id={`templates-${id}`}>{name}</h2>
+                <ul className={styles.list} aria-labelledby={`templates-${id}`}>
+                  {items.map(({ toolId, toolName, template }) => (
+                    <li key={toolId} className={styles.entry}>
+                      <h3 className={styles.name}>{template.name}</h3>
+                      <p>
+                        {template.format}, for the {toolName}.
+                      </p>
+                      <p className={styles.links}>
+                        <a href={template.href} download={template.fileName}>
+                          Download the {inSentence(template.name)}
+                        </a>
+                        <Link to={toolPath({ id: toolId })}>
+                          Open the {toolName}
+                        </Link>
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ),
+          )}
         </div>
       </Panel>
     </main>
