@@ -140,8 +140,11 @@ export function toolFor(sheet, t) {
   }
 
   async function showList(page) {
-    // Right after a page loads, neither is there yet.
-    await expect(list(page).or(title(page)).first()).toBeVisible();
+    // Right after a page loads, neither is there yet. The most work a tool can hold
+    // takes Firefox longer than 5 seconds on a slow computer at GitHub.
+    await expect(list(page).or(title(page)).first()).toBeVisible({
+      timeout: 15_000,
+    });
     if (isPhone(page) && (await title(page).isVisible())) {
       await press(page, `Back to your ${items}`);
     }
