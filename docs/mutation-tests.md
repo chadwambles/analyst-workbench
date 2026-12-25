@@ -309,3 +309,8 @@ The rules for "what comes first" are in src/lib/sheet/gaps.js, and the word list
 
 - logic.js, the names of the counts, and spaces around a name: only React uses the first, and the page shows the second as one space.
 - time.js, the time there is while a number is missing: the page shows nothing either way.
+
+## Vendor scorecard
+
+- logic.js, the names of the counts: only React uses them.
+- points.js and summary.js, spaces around a name: the page shows them as one space, and the shared text tool trims them.

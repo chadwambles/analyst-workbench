@@ -120,11 +120,8 @@ const GAPS = [
   inField(
     STATUS.tie,
     'tie',
-    (card) => !isFilled(card.tie) && (resultOf(card)?.isClose ?? false),
-    (card) => {
-      const [first, second] = resultOf(card).ranked;
-      return `${tieLine(first, second)} What decides?`;
-    },
+    (card) => !isFilled(card.tie) && Boolean(resultOf(card)?.isClose),
+    (card) => `${tieLine(resultOf(card).ranked)} What decides?`,
     'Go to "What decides"',
   ),
 ];

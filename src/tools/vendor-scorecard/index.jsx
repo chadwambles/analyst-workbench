@@ -166,7 +166,7 @@ const VIEW = {
       ],
       wide: (card) => (shownProducts(card).length > 2 ? 'pairs' : 'more'),
       pasteHint:
-        'A list of needs, or cells copied from a spreadsheet, with the columns in this order: need, how much it matters, and then a score and proof for each product with a name.',
+        'A list of needs, or cells copied from a spreadsheet, with the columns in this order: need, how much it matters, and then a score and proof for each product in the table. Leave out the line with the headings.',
       columns: needColumns,
     },
     { Show: Result },

@@ -294,7 +294,29 @@ describe('R9: too close to call', () => {
     expect(result.isClose).toBe(true);
   });
 
-  test('only the first two in the ranking count', () => {
+  test('AC-21: a tie of three or four names them all', () => {
+    expect(verdictOf(resultFor([['must', 3, 3, 3]]))).toBe(
+      "Blue, Green and Red all have 100. Points can't settle it.",
+    );
+    // Blue 60 of 60, Green 58 is 97, Red 57 is 95.
+    const close = resultFor([
+      ...Array(6).fill(['high', 3, 3, 3]),
+      ['medium', 3, 2, 3],
+      ['low', 3, 3, 3],
+      ['low', 3, 3, 2],
+    ]);
+    expect(verdictOf(close)).toMatch(
+      /^Blue has 100, Red has \d+ and Green has \d+\. That is too close to call on points\.$/,
+    );
+  });
+
+  test('a third that is far behind is not in the tie', () => {
+    expect(verdictOf(resultFor([['must', 3, 3, 2]]))).toBe(
+      "Blue and Green both have 100. Points can't settle it.",
+    );
+  });
+
+  test('when the second is far behind, nothing is close', () => {
     // The second and the third have the same total.
     expect(resultFor([['high', 3, 1, 1]]).isClose).toBe(false);
     // Green has the same total as Blue, and fails.

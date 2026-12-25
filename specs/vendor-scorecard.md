@@ -159,7 +159,7 @@ On a wide screen, two products fit on a line. On the page, the columns for a pro
 
 ### R9. Too close to call
 
-When the totals of the two best products in the ranking, as they show, are 5 or less apart, they are too close to call. A text under "What decides" closes it, such as "Blue has a store nearby". The totals still say that they are close. With fewer than two products in the ranking, nothing is too close.
+When the totals of the two best products in the ranking, as they show, are 5 or less apart, they are too close to call. A text under "What decides" closes it, such as "Blue has a store nearby". The totals still say that they are close. The line names every product that is 5 or less behind the first. With fewer than two products in the ranking, nothing is too close.
 
 The number 5 is a rule of thumb. One score that is 1 higher can move a total that much. The page says so.
 
@@ -173,7 +173,7 @@ When two products have a name and one need counts, "The result" shows a table wi
 
 - The ranking is by total, before rounding, with the highest first. Two with exactly the same total have the same place, and stay in the order they were named. Products that fail a must-have come after it, in the order they were named, with "Not in the ranking" as their place.
 - "Must-haves" says "Misses 1: Works offline", "Misses 2: Works offline, Exports to Excel", "Not all scored yet" while the product has no score on one, or "Has them all". Without any must-haves, it says "None listed".
-- Under it is one line. The first that fits: "No product has every must-have. Look at more products, or ask whether every must-have really is one.", "Only Blue has every must-have.", or "Only Blue hasn't missed a must-have so far." while one isn't scored, "Blue has 81 and Green has 78. That is too close to call on points.", "Blue and Green both have 81. Points can't settle it.", or "Blue comes first, 12 ahead of Green." The numbers are the totals as they show.
+- Under it is one line. The first that fits: "No product has every must-have. Look at more products, or ask whether every must-have really is one.", "Only Blue has every must-have.", or "Only Blue hasn't missed a must-have so far." while one isn't scored, "Blue has 81 and Green has 78. That is too close to call on points.", "Blue and Green both have 81. Points can't settle it.", "Blue, Green and Amber all have 81. Points can't settle it.", or "Blue comes first, 12 ahead of Green." The numbers are the totals as they show.
 - When needs are left out, one more line says "2 needs don't count yet. Say how much each one matters, and score every product on it.", or "1 need doesn't count yet. Say how much it matters, and score every product on it."
 - Always under it: "A total is a percentage of the most a product can get. "Must have" and "A lot" count three times, "Some" twice and "A little" once. Totals that are 5 or less apart count as a tie, which is a rule of thumb. If you can live without a must-have, choose "A lot" instead."
 

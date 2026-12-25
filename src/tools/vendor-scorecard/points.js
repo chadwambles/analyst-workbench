@@ -6,6 +6,9 @@ const CLOSE = 5;
 const BEST = 3;
 const COUNTS = { must: 3, high: 3, medium: 2, low: 1 };
 
+// "Blue, Green and Amber"
+const inWords = (all) => `${all.slice(0, -1).join(', ')} and ${all.at(-1)}`;
+
 // Those with a name: [{ number, name }].
 export const productsOf = (card) =>
   NUMBERS.filter((number) => isFilled(card[`product${number}`])).map(
@@ -79,10 +82,16 @@ export function resultOf(card) {
   };
 }
 
-export const tieLine = (first, second) =>
-  first.total === second.total
-    ? `${first.name} and ${second.name} both have ${first.total}. Points can't settle it.`
-    : `${first.name} has ${first.total} and ${second.name} has ${second.total}. That is too close to call on points.`;
+// Names everyone who is too close to the first.
+export function tieLine(ranked) {
+  const [{ total }] = ranked;
+  const tied = ranked.filter((one) => total - one.total <= CLOSE);
+  if (tied.every((one) => one.total === total)) {
+    const what = tied.length === 2 ? 'both have' : 'all have';
+    return `${inWords(tied.map(({ name }) => name))} ${what} ${total}. Points can't settle it.`;
+  }
+  return `${inWords(tied.map((one) => `${one.name} has ${one.total}`))}. That is too close to call on points.`;
+}
 
 // The line that says who comes first.
 export function verdictOf({ ranked, isClose }) {
@@ -94,7 +103,7 @@ export function verdictOf({ ranked, isClose }) {
       ? `Only ${first.name} hasn't missed a must-have so far.`
       : `Only ${first.name} has every must-have.`;
   return isClose
-    ? tieLine(first, second)
+    ? tieLine(ranked)
     : `${first.name} comes first, ${first.total - second.total} ahead of ${second.name}.`;
 }
 

@@ -107,6 +107,17 @@ Green: weak points
     );
   });
 
+  test('a must-have that is not scored yet is said, and nothing without must-haves', () => {
+    const open = { ...OFFLINE, need: 'Exports to Excel', score1: '' };
+    expect(linesOf([OFFLINE, open])).toEqual(
+      expect.arrayContaining([
+        '- Blue: 100 of 100. Not every must-have is scored yet.',
+        '- Green: 67 of 100. Has every must-have.',
+      ]),
+    );
+    expect(linesOf([TEXTS])).toContain('- Blue: 100 of 100.');
+  });
+
   test('AC-22: it says how many needs do not count yet', () => {
     expect(linesOf([OFFLINE, { ...TEXTS, score1: '' }])).toContain(
       "1 need doesn't count yet. Say how much it matters, and score every product on it.",
