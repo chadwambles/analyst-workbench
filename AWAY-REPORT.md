@@ -312,7 +312,11 @@ Preview, already filled: https://analyst-workbench-git-milestone-20-chadwambles.
 
 ## Milestone 21: Field mapping
 
-Branch `milestone-21`. Its test numbers are in this file on the branches after it.
+Branch `milestone-21`. `npm run milestone` passed on commit 9551120, with [this run at GitHub](https://github.com/chadwambles/analyst-workbench/actions/runs/51726545933).
+
+| Logic tests | Browser tests | Pictures | Criteria without a test |
+|---|---|---|---|
+| 4,650 passed, 0 failed, 2 skipped | 13,570 passed, 0 failed, 686 skipped | 70 passed, 0 failed, 0 skipped | none |
 
 Preview, already filled: https://analyst-workbench-git-milestone-21-chadwambles.vercel.app/tools/field-mapping/sample
 
