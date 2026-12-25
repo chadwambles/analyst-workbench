@@ -308,8 +308,8 @@ Milestones 14 to 24 are built the same way, while the product owner is away. The
 |---|---|---|---|---|---|
 | 14, with `src/lib/sheet` and `SheetTool`, which every tool after it uses | ✅ | ✅ | ✅ | ✅ | ✅ |
 | 15 | ✅ | ✅ | ✅ | ✅ | ✅ |
-| 16 | ✅ | ✅ | ✅ | ✅ | |
-| 17 | ✅ | ✅ | ✅ | ✅ | |
+| 16 | ✅ | ✅ | ✅ | ✅ | ✅ |
+| 17 | ✅ | ✅ | ✅ | ✅ | ✅ |
 | 18 | ✅ | ✅ | ✅ | ✅ | |
 | 19 | ✅ | ✅ | ✅ | | |
 

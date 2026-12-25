@@ -161,7 +161,11 @@ Preview, already filled: https://analyst-workbench-git-milestone-15-chadwambles.
 
 ## Milestone 16: status map
 
-Branch `milestone-16`. Its test numbers are in this file on the branches after it.
+Branch `milestone-16`. `npm run milestone` passed on commit 5b3257e, with [this run at GitHub](https://github.com/chadwambles/analyst-workbench/actions/runs/51704979148).
+
+| Logic tests | Browser tests | Pictures | Criteria without a test |
+|---|---|---|---|
+| 3,112 passed, 0 failed, 2 skipped | 10,555 passed, 0 failed, 515 skipped | 50 passed, 0 failed, 0 skipped | none |
 
 Preview, already filled: https://analyst-workbench-git-milestone-16-chadwambles.vercel.app/tools/status-map/sample
 
@@ -182,7 +186,11 @@ Preview, already filled: https://analyst-workbench-git-milestone-16-chadwambles.
 
 ## Milestone 17: access matrix
 
-Branch `milestone-17`. Its test numbers are in this file on the branches after it.
+Branch `milestone-17`. `npm run milestone` passed on commit ca5f6ae, with [this run at GitHub](https://github.com/chadwambles/analyst-workbench/actions/runs/51705379532).
+
+| Logic tests | Browser tests | Pictures | Criteria without a test |
+|---|---|---|---|
+| 3,278 passed, 0 failed, 2 skipped | 11,170 passed, 0 failed, 548 skipped | 54 passed, 0 failed, 0 skipped | none |
 
 Preview, already filled: https://analyst-workbench-git-milestone-17-chadwambles.vercel.app/tools/access-matrix/sample
 
