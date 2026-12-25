@@ -502,13 +502,19 @@ function withoutNumber(cells) {
 // { item, ids, message }, or { problem } in words. makeId gives a new id each time.
 export function addSeveral(sheet, item, table, text, makeId) {
   const names = sheet.tables[table];
-  const parts = Object.keys(names.parts);
+  const typedLines = readCells(text);
+  const width = Math.max(
+    ...typedLines.map(({ cells }) => cells.findLastIndex(isFilled) + 1),
+  );
+  // Only those with a column on the screen.
+  const parts =
+    sheet.partsToPaste?.(item, table, width) ?? Object.keys(names.parts);
   const added = [];
   const lines = [];
   const no = (line, problem) => ({
     problem: `Line ${line}: ${problem} Nothing was added.`,
   });
-  for (const { line, cells: typed } of readCells(text)) {
+  for (const { line, cells: typed } of typedLines) {
     const marked = withoutMark(typed);
     // In front of a row of another table it is the number of that row.
     const cells = names.parts[parts[0]].rowOf ? marked : withoutNumber(marked);
@@ -545,8 +551,10 @@ export function addSeveral(sheet, item, table, text, makeId) {
   );
   if (linked.problem)
     return { problem: `${linked.problem} Nothing was added.` };
+  // Only what is new. The rows that were there stay as they are.
+  const { [table]: rows } = settled(sheet, { ...item, [table]: linked.rows });
   return {
-    item: settled(sheet, addRows(item, table, linked.rows)),
+    item: addRows(item, table, rows),
     ids: added.map(({ id }) => id),
     message: `Added ${count(names, added.length)}.`,
   };

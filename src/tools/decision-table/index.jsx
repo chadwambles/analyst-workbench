@@ -13,14 +13,19 @@ import {
 } from './logic.js';
 
 // The condition's answers, and one that was taken out while a row still has it.
-function optionsFor({ number, answers }, row) {
+function optionsFor({ number, answers: all }, row) {
+  // Two that are the same would get in each other's way.
+  const answers = all.filter(
+    (answer, index) =>
+      all.findIndex((one) => isSameText(one, answer)) === index,
+  );
   const own = row[`when${number}`];
   const same = answers.find((answer) => isSameText(answer, own));
   const options = [['', ANY], ...answers.map((answer) => [answer, answer])];
   if (own.trim() === '' || same === own) return options;
   // Typed in other letters in a file that was imported.
   if (same) return options.map((one) => (one[0] === same ? [own, same] : one));
-  return [...options, [own, `${own} (not an answer now)`]];
+  return [...options, [own, `Not an answer now: ${own}`]];
 }
 
 const rowColumns = (rule) => ({

@@ -223,6 +223,13 @@ export const sheet = {
     },
   },
   worked: { rows: { rows: { 'in words': rowWords } } },
+  partsToPaste: (rule) => {
+    const shown = shownConditions(rule);
+    const all = Object.keys(sheet.tables.rows.parts);
+    return shown.length === 0
+      ? all
+      : ['outcome', ...shown.map(({ number }) => `when${number}`)];
+  },
   // After an import or a paste.
   settle: withoutAny,
   ready: STATUS.ready,
