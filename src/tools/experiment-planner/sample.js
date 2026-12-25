@@ -3,15 +3,16 @@
 import { toMarkdownTable } from '../../lib/sheet/out.js';
 
 // How far from the middle of the normal curve: 97.5, 80 and 90 percent of it.
-const BOTH_WAYS = 1.959963984540054;
-const SURE = { 80: 0.8416212335729143, 90: 1.2815515655446004 };
+const BOTH_WAYS = 1.959964;
+const SURE = { 80: 0.841621, 90: 1.281552 };
 const WEEK = 7;
 // More than 8 weeks.
 const LONG = 56;
 const OTHERS = [0.5, 1, 2, 3];
 // 7.0000000001 is 7.
 const roundUp = (number) => Math.ceil(number - 1e-9);
-const round = (number) => Math.round(number * 100) / 100;
+// 127.49999999 is 127.5.
+const round = (number) => Math.round(Number((number * 100).toFixed(6))) / 100;
 
 export function readPercent(text) {
   const [, digits] = /^(\d+(?:\.\d{1,2})?)\s*%?$/.exec(text.trim()) ?? [];

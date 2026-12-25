@@ -53,12 +53,16 @@ const PROBLEMS = {
   },
   people({ people }) {
     const number = readWhole(people);
+    if (number > MOST_PEOPLE)
+      return 'That is more than 100,000,000 people a day.';
     return number >= 1 && number <= MOST_PEOPLE
       ? ''
       : `"${people.trim()}" is no number of people. Write it like 500.`;
   },
   days({ days }) {
     const number = readWhole(days);
+    if (number > MOST_DAYS)
+      return 'That is more than 1,000 days. Nobody waits that long.';
     return number >= 1 && number <= MOST_DAYS
       ? ''
       : `"${days.trim()}" is no number of days. Write it like 28.`;
@@ -205,8 +209,8 @@ export function counts(plan) {
   return [
     ...(worked
       ? [
-          { id: 'each', count: worked.inEach, words: 'in each group' },
-          { id: 'days', count: worked.days, words: 'days' },
+          { id: 'each', count: count(worked.inEach), words: 'in each group' },
+          { id: 'days', count: count(worked.days), words: 'days' },
         ]
       : []),
     { id: 'watches', count: plan.watches.length, words: 'to watch' },
