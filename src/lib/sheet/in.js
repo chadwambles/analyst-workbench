@@ -488,6 +488,23 @@ export function fromText(sheet, text) {
   };
 }
 
+// Whether the numbers in front only number the lines. With more cells on a line,
+// as from a spreadsheet, "29. March" is a date and "12. Sprint" a name, so there
+// the numbers have to be 1, 2, 3.
+function isNumberedList(lines) {
+  if (lines.every(({ cells }) => cells.length === 1)) return true;
+  const numbers = lines.map(({ cells }) =>
+    Number(/^\s*(\d{1,3})[.)](\s|$)/.exec(cells[0])?.[1]),
+  );
+  // Word puts the number in a cell of its own.
+  if (lines.every(({ cells }) => /^\s*\d{1,3}[.)]\s*$/.test(cells[0]))) {
+    return true;
+  }
+  return (
+    lines.length > 1 && numbers.every((number, index) => number === index + 1)
+  );
+}
+
 // The cells of a line in a numbered list, without the number. Word puts a tab
 // after it.
 function withoutNumber(cells) {
@@ -502,12 +519,16 @@ function withoutNumber(cells) {
 // { item, ids, message }, or { problem } in words. makeId gives a new id each time.
 export function addSeveral(sheet, item, table, text, makeId) {
   const names = sheet.tables[table];
+  const marked = readCells(text).map(({ line, cells }) => ({
+    line,
+    cells: withoutMark(cells),
+  }));
+  const { rowOf, canStartWithNumber } = Object.values(names.parts)[0];
   // In front of a row of another table a number is the number of that row.
-  const isNumbered = !Object.values(names.parts)[0].rowOf;
-  const typedLines = readCells(text).map(({ line, cells }) => {
-    const marked = withoutMark(cells);
-    return { line, cells: isNumbered ? withoutNumber(marked) : marked };
-  });
+  const keepsNumbers = rowOf || (canStartWithNumber && !isNumberedList(marked));
+  const typedLines = keepsNumbers
+    ? marked
+    : marked.map(({ line, cells }) => ({ line, cells: withoutNumber(cells) }));
   // An empty column in a spreadsheet is a column too.
   const width = Math.max(...typedLines.map(({ cells }) => cells.length));
   // Only those with a column on the screen.

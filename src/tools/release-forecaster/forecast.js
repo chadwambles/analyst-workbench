@@ -19,13 +19,13 @@ export const lengthOf = ({ period }) => ({
   days: 7 * LENGTHS[period],
 });
 
-// The list asks for the status of every forecast with each key, so the last ones
-// are kept.
+// The list asks for the status of every forecast with each key. So the runs are
+// kept as long as the forecast itself, and the last ones also by their numbers.
+const runsOf = new WeakMap();
 const known = new Map();
 const KEPT = 200;
 
-// The runs of a forecast whose numbers are all right.
-export function countsOf({ left, periods }) {
+function countsFor({ left, periods }) {
   const history = periods.map(({ done }) => readNumber(done));
   const key = JSON.stringify([readNumber(left), history]);
   if (!known.has(key)) {
@@ -33,6 +33,12 @@ export function countsOf({ left, periods }) {
     known.set(key, runsFor(readNumber(left), history));
   }
   return known.get(key);
+}
+
+// The runs of a forecast whose numbers are all right.
+export function countsOf(forecast) {
+  if (!runsOf.has(forecast)) runsOf.set(forecast, countsFor(forecast));
+  return runsOf.get(forecast);
 }
 
 // The last day of so many periods, in words.
@@ -51,7 +57,7 @@ export const LITTLE = 10;
 function percentWords(runs) {
   const percent = Math.floor((runs * 100) / RUNS);
   if (percent < 1) return 'less than 1 percent';
-  return percent >= 99 ? 'more than 99 percent' : `${percent} percent`;
+  return runs > RUNS * 0.99 ? 'more than 99 percent' : `${percent} percent`;
 }
 
 // R11.
@@ -92,7 +98,7 @@ export function forecastOf(forecast) {
   };
 }
 
-export const COLUMNS = ['How sure', 'Done by', 'Periods'];
+export const COLUMNS = ['At least this sure', 'Done by', 'Periods'];
 
 // The table in words.
 export const tableRows = ({ rows }) =>

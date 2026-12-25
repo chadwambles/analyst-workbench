@@ -146,15 +146,16 @@ The tool plays the future 10,000 times. In each run, it draws one of the periods
 
 "Forecast" shows a table once there is a forecast.
 
-| How sure | Meaning |
+| At least this sure | Meaning |
 |---|---|
 | 50 percent, an even chance | The smallest number of periods in which at least half of the runs were done |
 | 70 percent | The same, for 70 of each 100 runs |
 | 85 percent, a date to promise | The same, for 85 of each 100 runs |
 | 95 percent, nearly sure | The same, for 95 of each 100 runs |
 
-- Columns: "How sure", "Done by" and "Periods". "Done by" is the last day of that period, such as "30 May 2027".
-- The tool never shows one date alone. When all four dates are the same, a line says: "All four dates are the same, because your periods hardly differ. Real life differs more."
+- Columns: "At least this sure", "Done by" and "Periods". "Done by" is the last day of that period, such as "30 May 2027".
+- Under it: "Only whole periods count, so a date can be surer than its row says."
+- The tool never shows one date alone. When all four dates are the same, a line says: "All four dates are the same, because little is left or your periods hardly differ. Real life differs more."
 - "Copy table" copies the table as Markdown.
 - Under it: "Drawn 10,000 times from your own history. It only holds if the next periods look like the last ones."
 
@@ -163,7 +164,7 @@ The tool plays the future 10,000 times. In each run, it draws one of the periods
 With a date under "Asked for", a line says how likely it is: "Done by 30 June 2027: 62 percent, or 6,214 of 10,000 runs."
 
 - Only whole periods count. A period that ends after the date is not done by then.
-- The number is rounded down. Below 1 it says "less than 1 percent", and from 99 on "more than 99 percent" when not all runs made it. When all runs made it, it also says "more than 99 percent", because nothing is certain.
+- The number is rounded down. Below 1 it says "less than 1 percent", and above 99 "more than 99 percent" when not all runs made it. When all runs made it, it also says "more than 99 percent", because nothing is certain.
 
 ### R12. Adding several at once
 
