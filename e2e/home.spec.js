@@ -1,11 +1,11 @@
 import { expect, test } from './test.js';
-import { NAMES } from './names.js';
+import { GROUPS, NAMES } from './names.js';
 import { toolPath, tools } from '../src/tools/registry.js';
 
 const HEADING =
   'Working tools for business analysts, data analysts and product owners';
-const toolGrid = (page) =>
-  page.getByRole('list', { name: `The ${NAMES.length} tools` });
+const grid = (page, name) =>
+  page.getByRole('main').getByRole('list', { name, exact: true });
 
 test('home page says what the site is and that work stays private', async ({
   page,
@@ -24,11 +24,24 @@ test('home page says what the site is and that work stays private', async ({
   ).toBeVisible();
 });
 
-test('home page shows every tool', async ({ page }) => {
+test('home page shows every tool under its heading', async ({ page }) => {
   await page.goto('/');
-  await expect(toolGrid(page).getByRole('listitem')).toHaveText(
-    tools.map(({ name, description }) => name + description),
+  const main = page.getByRole('main');
+  await expect(main.getByRole('heading', { level: 2 })).toHaveText(
+    `The ${NAMES.length} tools`,
   );
+  await expect(main.getByRole('heading', { level: 3 })).toHaveText(
+    GROUPS.map(({ name }) => name),
+  );
+  const words = (name) =>
+    name + tools.find((tool) => tool.name === name).description;
+  for (const group of GROUPS) {
+    await expect(grid(page, group.name).getByRole('listitem')).toHaveText(
+      group.tools.map(words),
+    );
+  }
+  await expect(main.getByRole('listitem')).toHaveCount(NAMES.length);
+  await expect(main.getByRole('button')).toHaveCount(0);
 });
 
 test('the ready tools open from the home page, by keyboard too', async ({
@@ -42,12 +55,14 @@ test('the ready tools open from the home page, by keyboard too', async ({
     await page.keyboard.press('Tab');
   await expect(links.last()).toBeFocused();
   await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(toolPath(tools.at(-1)));
+  await expect(page).toHaveURL(
+    toolPath(tools.find(({ name }) => name === NAMES.at(-1))),
+  );
 });
 
 test('tapping the story writer description opens it', async ({ page }) => {
   await page.goto('/');
-  const box = await toolGrid(page)
+  const box = await grid(page, GROUPS[0].name)
     .getByText(tools[0].description)
     .boundingBox();
   await page.mouse.click(box.x + 10, box.y + box.height - 5);

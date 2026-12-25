@@ -112,7 +112,11 @@ test('the menu on a phone has no accessibility problems', async ({
   test.skip(viewport.width !== 390, 'The menu is only on a phone');
   await page.goto('/');
   await page.getByRole('banner').getByRole('button', { name: 'Tools' }).click();
-  await expect(page.getByRole('navigation', { name: 'Tools' })).toBeVisible();
+  const list = page.getByRole('navigation', { name: 'Tools' });
+  await expect(list).toBeVisible();
+  expect(await problemsOn(page)).toEqual([]);
+  await list.getByRole('button', { name: 'Planning' }).click();
+  await expect(list.getByRole('link', { name: 'Risk log' })).toBeVisible();
   expect(await problemsOn(page)).toEqual([]);
 });
 

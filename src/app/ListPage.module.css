@@ -9,10 +9,14 @@
   justify-self: start;
 }
 
+.group {
+  margin-top: var(--space-5);
+}
+
 .list {
   display: grid;
   gap: var(--space-5);
-  margin: var(--space-3) 0;
+  margin: var(--space-4) 0 0;
   padding: 0;
   list-style: none;
 }

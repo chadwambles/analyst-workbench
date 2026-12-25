@@ -383,12 +383,33 @@ One tool per milestone, in this order, built during the second night run. Each g
 - **Release notes.** It works from lists of words and says that it is not AI, like the requirement checker.
 - **Data dictionary.** At most 500 terms, and typing stays quick at that size.
 
+## Milestone 36: Find your way
+
+Not a tool, so it has no spec. The 31 tools get six headings, on the home page, in the list on the left, and on the Guides and Templates pages. They are headings only. There is no order to follow, and no tool depends on another.
+
+| Heading | Tools, in this order |
+|---|---|
+| Stories and tests | User story writer, requirement checker, story splitter, story map, test case generator, traceability matrix |
+| Rules and processes | Process map, decision table, status map, access matrix, RACI checker |
+| Planning | Prioritization scorer, business case, outcome roadmap, release forecaster, risk log, go or no-go checklist |
+| Data | Data profile queries, CSV inspector, data dictionary, field mapping, join checker |
+| Measuring | KPI cards, metric tree, experiment planner, chart chooser |
+| People and updates | Stakeholder map, interview planner, survey checker, readout builder, release notes |
+
+| Step | What | Done when |
+|---|---|---|
+| 36.1 ✅ | The six groups in `src/tools/registry.js` | A test fails when a tool is in no group or in two, or when a group names a tool that doesn't exist |
+| 36.2 ✅ | The list on the left, and the menu on smaller screens. `DESIGN.md` learns the groups | On each of the 31 tool pages, the group with the open tool is expanded and that tool is in view, at 1280 by 768, 768 and 390px. The other groups open and close by mouse, touch, Enter and Space, and a screen reader hears whether they are open. A group just opened or closed stays in view, with the open tool too when both fit. Every tool can be reached by keyboard |
+| 36.3 ✅ | The home page | Every tool is under its heading, in the order above. Nothing is folded away. No sideways scroll at 390px |
+| 36.4 ✅ | The Guides and Templates pages | Every guide and template is under the heading of its tool |
+| 36.5 ✅ | `breaker`, `reviewer`, new pictures and `STATUS.md` | `npm run milestone` passes. The product owner approves the pictures |
+
 ## Decisions already made
 
 | Decision | Choice |
 |---|---|
 | Name | Analyst Workbench |
-| Structure | Flat list of separate tools. No phases, no shared project |
+| Structure | Separate tools under six headings. The headings only help to find a tool. No phases, no shared project |
 | Import | Every tool imports the CSV and text it exports. Import only ever adds and never replaces |
 | AI agents | Every tool has instructions to copy and a skill to download. No AI on the site |
 | Saving | Browser only. No accounts |
@@ -405,4 +426,3 @@ One tool per milestone, in this order, built during the second night run. Each g
 |---|---|
 | A license for the public repo. Without one, people can read the code but have no stated right to reuse it | No date |
 | When Facilitator App, Persona Validator, ReviewLens and Chronos join the site | No date |
-| Whether the list of 31 tools gets groups, such as "Stories", "Data" and "Planning" | No date |

@@ -1,4 +1,5 @@
-import { NAMES } from './names.js';
+import { toolPath, tools } from '../src/tools/registry.js';
+import { GROUPS } from './names.js';
 import { expect } from './test.js';
 
 // What Tab reaches and how it looks, for every tool's tests.
@@ -120,10 +121,18 @@ export async function expectPageEnd(page) {
   expect(last).toContain((await readFocus(page))?.name);
 }
 
-// What Tab reaches after the product name and before the page.
+// What Tab reaches after the product name and before the page. In the list on the
+// left that is the tools of the group with the open tool, and the other headings.
 export function headerStops(page) {
   const { width } = page.viewportSize();
   if (width < 700) return ['Tools'];
   if (width < 1100) return ['Tools', 'Guides', 'Templates'];
-  return ['Find a tool', 'Guides', 'Templates', ...NAMES];
+  const { pathname } = new URL(page.url());
+  const open = tools.find((tool) =>
+    `${pathname}/`.startsWith(`${toolPath(tool)}/`),
+  );
+  const list = GROUPS.flatMap((group) =>
+    group.tools.includes(open?.name) ? group.tools : [group.name],
+  );
+  return ['Find a tool', 'Guides', 'Templates', ...list];
 }

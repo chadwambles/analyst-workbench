@@ -1,11 +1,10 @@
 import { findTools } from '../src/lib/findTools.js';
 import { tools } from '../src/tools/registry.js';
+import { GROUPS } from './names.js';
 import { expect, test } from './test.js';
 
 // More than one tool has this word, and new ones may have it too.
 const maps = findTools(tools, 'map').length;
-// The page with many tools has the real ones, and at least 20.
-const many = Math.max(20, tools.length);
 
 const field = (page) => page.getByRole('textbox', { name: 'Find a tool' });
 const matches = (page) =>
@@ -126,19 +125,28 @@ test('all of many tools can be found, seen and reached by keyboard', async ({
   page,
 }) => {
   await page.setViewportSize({ ...page.viewportSize(), height: 768 });
-  await start(page, '/many-tools');
-  const links = page
-    .getByRole('navigation', { name: 'Tools', exact: true })
-    .getByRole('link');
-  await expect(links).toHaveCount(many);
+  await start(page);
+  const list = page.getByRole('navigation', { name: 'Tools', exact: true });
+  for (const { name } of GROUPS) {
+    await list.getByRole('button', { name }).click();
+  }
+  const links = list.getByRole('link');
+  await expect(links).toHaveCount(tools.length);
   expect(await extraWidth(page)).toBeLessThanOrEqual(0);
   await field(page).fill('tool');
   await field(page).press('Escape');
-  await links.first().focus();
-  for (let index = 0; index < many; index += 1) {
-    await expect(links.nth(index)).toBeFocused();
-    await expect(links.nth(index)).toBeInViewport({ ratio: 1 });
-    await page.keyboard.press('Tab');
+  const first = list.getByRole('button', { name: GROUPS[0].name });
+  await first.focus();
+  for (const group of GROUPS) {
+    const stops = [
+      list.getByRole('button', { name: group.name }),
+      ...group.tools.map((name) => list.getByRole('link', { name })),
+    ];
+    for (const stop of stops) {
+      await expect(stop).toBeFocused();
+      await expect(stop).toBeInViewport({ ratio: 1 });
+      await page.keyboard.press('Tab');
+    }
   }
   await field(page).fill(await links.last().textContent());
   await expect(matches(page)).toHaveCount(1);

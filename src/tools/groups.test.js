@@ -1,0 +1,95 @@
+import { expect, test } from 'vitest';
+import { groups, inGroups, tools } from './registry.js';
+
+const ids = tools.map(({ id }) => id);
+
+test('every tool is in one group, and every group has only tools', () => {
+  const placed = groups.flatMap((group) => group.tools);
+  expect(placed.toSorted()).toEqual(ids.toSorted());
+});
+
+test('every group has an id and a name of its own', () => {
+  for (const part of ['id', 'name']) {
+    const all = groups.map((group) => group[part]);
+    expect(all.every(Boolean)).toBe(true);
+    expect(new Set(all).size).toBe(all.length);
+  }
+});
+
+test('the groups and their tools are in the order of the plan', () => {
+  expect(groups.map(({ name, tools: own }) => [name, own])).toEqual([
+    [
+      'Stories and tests',
+      [
+        'user-story-writer',
+        'requirement-checker',
+        'story-splitter',
+        'story-map',
+        'test-case-generator',
+        'traceability-matrix',
+      ],
+    ],
+    [
+      'Rules and processes',
+      [
+        'process-map',
+        'decision-table',
+        'status-map',
+        'access-matrix',
+        'raci-checker',
+      ],
+    ],
+    [
+      'Planning',
+      [
+        'prioritization-scorer',
+        'business-case',
+        'outcome-roadmap',
+        'release-forecaster',
+        'risk-log',
+        'go-no-go',
+      ],
+    ],
+    [
+      'Data',
+      [
+        'data-profile-queries',
+        'csv-inspector',
+        'data-dictionary',
+        'field-mapping',
+        'join-checker',
+      ],
+    ],
+    [
+      'Measuring',
+      ['kpi-cards', 'metric-tree', 'experiment-planner', 'chart-chooser'],
+    ],
+    [
+      'People and updates',
+      [
+        'stakeholder-map',
+        'interview-planner',
+        'survey-checker',
+        'readout-builder',
+        'release-notes',
+      ],
+    ],
+  ]);
+});
+
+test('anything about the tools can be put in the groups', () => {
+  const guides = [
+    { toolId: 'story-map', words: 'Map' },
+    { toolId: 'user-story-writer', words: 'Story' },
+    { toolId: 'kpi-cards', words: 'Card' },
+  ];
+  expect(
+    inGroups(guides, ({ toolId }) => toolId).map(({ name, items }) => [
+      name,
+      items.map(({ words }) => words),
+    ]),
+  ).toEqual([
+    ['Stories and tests', ['Story', 'Map']],
+    ['Measuring', ['Card']],
+  ]);
+});

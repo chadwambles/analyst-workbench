@@ -134,7 +134,8 @@ test('the menu opens, and closes on a second press or Escape', async ({
     page.getByRole('textbox', { name: 'Find a tool' }),
   ).toBeFocused();
   await page.keyboard.press('Tab');
-  await expect(toolList(page).getByRole('link').first()).toBeFocused();
+  // The headings of the groups, which start closed.
+  await expect(toolList(page).getByRole('button').first()).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(toolList(page)).toBeHidden();
   await expect(menuButton(page)).toBeFocused();
@@ -219,10 +220,11 @@ test('on a low screen the list of tools scrolls in its own box', async ({
 }) => {
   test.skip(page.viewportSize().width < 1100, 'In the menu under 1100px');
   await page.setViewportSize({ width: 1280, height: 480 });
-  await page.goto('/tools/release-forecaster');
+  // The last tool of the last group, which is under the edge without scrolling.
+  await page.goto('/tools/release-notes');
   const link = page
     .getByRole('navigation', { name: 'Tools' })
-    .getByRole('link', { name: 'Release forecaster' });
+    .getByRole('link', { name: 'Release notes' });
   await expect(link).toHaveAttribute('aria-current', 'page');
   await expect(link).toBeInViewport({ ratio: 1 });
   const heights = await page.evaluate(() => [

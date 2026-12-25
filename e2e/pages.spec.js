@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import { GUIDES, NAMES, TEMPLATES } from './names.js';
+import { GROUPS, GUIDES, TEMPLATES } from './names.js';
 import { expect, test } from './test.js';
 
 const TOOL = '/tools/user-story-writer';
@@ -60,11 +60,36 @@ for (const [name, path] of [
   });
 }
 
+for (const [path, words] of [
+  ['/guides', GUIDES],
+  ['/templates', TEMPLATES.map((template) => template.words)],
+]) {
+  test(`${path} has everything under the heading of its tool`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+    const main = page.getByRole('main');
+    await expect(main.getByRole('heading', { level: 2 })).toHaveText(
+      GROUPS.map(({ name }) => name),
+    );
+    for (const { name, start, tools } of GROUPS) {
+      const items = main
+        .getByRole('list', { name, exact: true })
+        .getByRole('listitem');
+      await expect(items).toContainText(
+        words.slice(start, start + tools.length),
+      );
+      await expect(items).toHaveCount(tools.length);
+    }
+    await expect(main.getByRole('button')).toHaveCount(0);
+  });
+}
+
 test('the Guides page lists the guide and opens it by keyboard', async ({
   page,
 }) => {
   await page.goto('/guides');
-  const entries = page.getByRole('list', { name: 'Guides' });
+  const entries = page.getByRole('main');
   await expect(entries.getByRole('listitem')).toHaveText(GUIDES);
   const link = entries.getByRole('link', { name: GUIDE });
   await link.focus();
@@ -77,7 +102,7 @@ test('the Templates page downloads the template and opens the tool', async ({
   page,
 }) => {
   await page.goto('/templates');
-  const entries = page.getByRole('list', { name: 'Templates' });
+  const entries = page.getByRole('main');
   await expect(entries.getByRole('listitem')).toHaveCount(TEMPLATES.length);
   for (const { words, link, fileName } of TEMPLATES) {
     await expect(entries).toContainText(words);
@@ -114,11 +139,13 @@ test('the links in the phone menu follow the tools by keyboard', async ({
   await expect(
     page.getByRole('textbox', { name: 'Find a tool' }),
   ).toBeFocused();
-  for (const name of [...NAMES, 'Guides', 'Templates']) {
+  for (const { name } of GROUPS) {
     await page.keyboard.press('Tab');
-    await expect(
-      page.getByRole('link', { name }).and(page.locator(':focus')),
-    ).toBeVisible();
+    await expect(page.getByRole('button', { name })).toBeFocused();
+  }
+  for (const name of ['Guides', 'Templates']) {
+    await page.keyboard.press('Tab');
+    await expect(pageLink(page, name)).toBeFocused();
   }
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL('/templates');
