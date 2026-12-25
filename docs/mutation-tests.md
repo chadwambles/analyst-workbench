@@ -109,3 +109,30 @@ Below is what no test notices, by tool, and why that is right. It names function
 - logic.js, countLabels, the ids of the counts (4 changes): never shown. They only tell the counts apart on screen.
 - logic.js, countLabels, "word for the sponsor": can't happen. A copied version has a heading and a fact, so it has two words or more.
 - logic.js, isFact, the id of the example fact: only the names of its parts are used.
+
+## The shared engine (`src/lib/sheet`)
+
+- in.js, toFound, the empty id and time, the ids of rows with another number, and every "" that is used when a cell is not there: addImported gives real ids, and a missing cell is read as empty in any case.
+- in.js, oneLine, and out.js, keepSpaces, one line break instead of several (5 changes): the spaces around it are taken with it, and a line break counts as one.
+- in.js, readRow, readChoice and the messages, no trim: the text is already one line without spaces around it.
+- in.js, readRow, "or" instead of "and" for the number and the dot: without a dot there is no name, and the name is compared after that.
+- in.js, tableOfRow, the short way for a tool with one table: the longer way gives the same answer.
+- in.js, fromCsv, which columns may have an apostrophe in front: the others hold only the tool's own words.
+- in.js, cellsOf, isTableLine, isRule and the headings, patterns without their start or end (17 changes): the line is already known to start with "|" or "#", and what comes before that is spaces.
+- in.js, readHeader, "or equal" for the table that fits best: with the same number of columns that fit, both have a column that is not known, or the file could be either.
+- in.js, itemFromLines, when a line counts as part of an item (3 changes): the next line of the same table says it too.
+- out.js, isPlainNumber, "-0" without its question mark: "0" is in the first choice.
+- out.js, keepSpaces, two spaces or one, and which pieces are text: a space has no marks to take off.
+- out.js, toMarkdown, "No rows yet" when there are fields too: only when there are no rows, so it is true.
+- out.js, csvColumns, a name that two tables share (2 changes): reading it as text is always safe.
+- work.js, plain, capitals instead of small letters: both sides are compared in the same way.
+- work.js, cutTitle and fit: a text is cut in the same place with or without the check in front of it.
+- work.js, isObject: a text or a number has none of the parts that are looked for next.
+
+## Requirement checker
+
+- findings.js, sentenceAt and endsShort, patterns that are a little wider (5 changes): they only differ for a text that ends in the middle of a word.
+- findings.js, grouped, capitals instead of small letters: both sides are compared in the same way.
+- findings.js, isTwoNeeds, "or equal" for where the duty word starts: two words never start in the same place.
+- findings.js, markedPieces, the order of the places (4 changes): they are found from the start of the text to its end, and one that lies in another is skipped.
+- logic.js, firstGap, which finding of a kind is named: the first one is always of that kind.

@@ -50,6 +50,13 @@ function columnsFor(sheet, item, table, view) {
   ];
 }
 
+// Where typing goes on in a new row: the first part that has nothing yet.
+function firstEmpty(parts, rows, newId) {
+  const row = rows.find(({ id }) => id === newId);
+  const all = Object.keys(parts);
+  return all.find((part) => row?.[part] === '') ?? all[0];
+}
+
 // One table of an item. view: { heading, hints, columns: { [part]: how it looks,
 // see ChecksTable }, in the order they show, or a function that gets the item and
 // returns that, wide, pasteHint, inOrder, full }. pasted: the text in the box
@@ -112,7 +119,7 @@ export default function SheetTable({
         item={names.item}
         checks={places.placed}
         columns={columnsFor(sheet, item, table, view)}
-        focusPart={Object.keys(names.parts)[0]}
+        focusPart={firstEmpty(names.parts, item[table], newId)}
         newId={newId}
         full={
           isFull(sheet, item, table) &&
