@@ -70,7 +70,7 @@ Worked out in this order. The first rule that matches wins.
 | 5 | A question looks like two in one (R10), and there is no reason to keep it | "Split the question" |
 | 6 | Two questions have the same text, apart from letter case and spaces, and there is no reason to keep the second one | "Remove the duplicate" |
 | 7 | There is no decision, or it only says that there is none (R11), and there is no reason under "Why there is no decision" | "Name the decision" |
-| 8 | There is a decision and nobody under "Who decides" | "Say who decides" |
+| 8 | There is nobody under "Who decides", and no reason under "Why there is no decision" | "Say who decides" |
 | 9 | There is no day, or only a word such as "ASAP" (R12) | "Say by when" |
 | 10 | There is nothing under "What you already have" | "Say what you have" |
 | 11 | Otherwise | "Ready" |
@@ -193,7 +193,7 @@ Under the questions, "What was found" shows each question with a finding of R8 t
 When a question has text, "The request" shows what to send, in this order:
 
 1. The title.
-2. "What we want to know", with the questions as a numbered list. Behind each is its part of the data: "How many orders arrived late? Look at: orders in Ohio, January to April." Questions without text are left out.
+2. "What we want to know", with the questions as a numbered list. Behind each is its part of the data: "How many orders arrived late? Look at: Orders in Ohio, January to April." Questions without text are left out.
 3. "What we will decide": the decision. With a reason under "Why there is no decision", it says "No decision: " and the reason instead.
 4. "Who decides", "By when", "What we already have" and "Who is asking", each on its own line.
 

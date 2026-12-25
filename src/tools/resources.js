@@ -29,6 +29,7 @@ import surveyChecker from './survey-checker/resources.js';
 import joinChecker from './join-checker/resources.js';
 import metricTree from './metric-tree/resources.js';
 import chartChooser from './chart-chooser/resources.js';
+import dataRequest from './data-request/resources.js';
 
 // The guide and template of every available tool, in the order of the
 // registry. The Guides and Templates pages list what is here.
@@ -64,4 +65,5 @@ export const resources = [
   joinChecker,
   metricTree,
   chartChooser,
+  dataRequest,
 ];

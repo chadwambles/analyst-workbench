@@ -511,6 +511,22 @@ test.each([
     ],
     'Compare things,Change over time,Parts of a whole,How values are spread,How two numbers relate,A number against a target',
   ],
+  [
+    'data-request',
+    [
+      'request',
+      'who is asking',
+      'what you will decide',
+      'who decides',
+      'by when',
+      'what you already have',
+      'why there is no decision',
+      'question',
+      'which part of the data',
+      'keep it because',
+    ],
+    null,
+  ],
 ])('%s has a template import can read', (tool, columns, kinds) => {
   const files = readTemplate(tool);
   const words = [

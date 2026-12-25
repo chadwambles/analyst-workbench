@@ -188,6 +188,12 @@ const ALL = [
     'release notes template',
     'release-notes-template.xlsx',
   ],
+  [
+    'Data request form',
+    '"All the data" is not a question',
+    'data request template',
+    'data-request-template.xlsx',
+  ],
 ];
 
 export const NAMES = ALL.map(([name]) => name);
@@ -201,7 +207,7 @@ export const GROUPS = [
   ['Data files', 3],
   ['SQL', 2],
   ['Measuring', 4],
-  ['People and updates', 5],
+  ['People and updates', 6],
 ].map(([name, count]) => {
   const start = before;
   before += count;

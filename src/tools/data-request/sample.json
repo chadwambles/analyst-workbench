@@ -1,0 +1,293 @@
+{
+  "requests": [
+    {
+      "id": "sample-1",
+      "title": "Late deliveries in Ohio",
+      "asker": "Support lead",
+      "decision": "Whether to add a second delivery company",
+      "decider": "Operations manager",
+      "by": "June 1, 2027",
+      "have": "The monthly report, without the reasons",
+      "none": "",
+      "questions": [
+        {
+          "id": "sample-1-1",
+          "text": "How many orders arrived late each week?",
+          "part": "Orders in Ohio, January to April",
+          "keep": ""
+        },
+        {
+          "id": "sample-1-2",
+          "text": "Which delivery company brought the late ones?",
+          "part": "The same orders",
+          "keep": ""
+        },
+        {
+          "id": "sample-1-3",
+          "text": "How many days late were they?",
+          "part": "The same orders",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-2",
+      "title": "Evening hours at the library",
+      "asker": "Library director",
+      "decision": "Which two evenings we stay open until 9",
+      "decider": "Library director",
+      "by": "before the budget meeting on March 12",
+      "have": "A door counter, without times",
+      "none": "",
+      "questions": [
+        {
+          "id": "sample-2-1",
+          "text": "How many people come in after 5 p.m. on each weekday?",
+          "part": "Main branch, September to December",
+          "keep": ""
+        },
+        {
+          "id": "sample-2-2",
+          "text": "What do they come for?",
+          "part": "The sign-in sheet at the desk",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-27T09:00:00.000Z"
+    },
+    {
+      "id": "sample-3",
+      "title": "Yearly report to the state",
+      "asker": "Finance lead",
+      "decision": "",
+      "decider": "",
+      "by": "January 31, 2028",
+      "have": "Last year's report",
+      "none": "The state asks for these numbers every year",
+      "questions": [
+        {
+          "id": "sample-3-1",
+          "text": "How many employees did we have on December 31?",
+          "part": "Everyone on the payroll, also part-time",
+          "keep": ""
+        },
+        {
+          "id": "sample-3-2",
+          "text": "Full export of all training hours",
+          "part": "The training system, 2027",
+          "keep": "The state wants the list itself, not a total"
+        }
+      ],
+      "updatedAt": "2027-03-26T09:00:00.000Z"
+    },
+    {
+      "id": "sample-4",
+      "title": "Churn numbers",
+      "asker": "Marketing",
+      "decision": "Which customers get a call in May",
+      "decider": "Head of sales",
+      "by": "April 20",
+      "have": "Nothing yet",
+      "none": "",
+      "questions": [
+        {
+          "id": "sample-4-1",
+          "text": "Which customers stopped ordering this year?",
+          "part": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-4-2",
+          "text": "Customer list by region",
+          "part": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-25T09:00:00.000Z"
+    },
+    {
+      "id": "sample-5",
+      "title": "Parking garage",
+      "asker": "City council member",
+      "decision": "Whether to raise the evening price",
+      "decider": "City council",
+      "by": "May 3",
+      "have": "The yearly income",
+      "none": "",
+      "questions": [
+        {
+          "id": "sample-5-1",
+          "text": "Is there anything odd in all the data?",
+          "part": "Everything since 2015",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-24T09:00:00.000Z"
+    },
+    {
+      "id": "sample-6",
+      "title": "Clinic waiting times",
+      "asker": "Front desk lead",
+      "decision": "When to add a second nurse",
+      "decider": "Clinic manager",
+      "by": "the end of June",
+      "have": "A paper list from last month",
+      "none": "",
+      "questions": [
+        {
+          "id": "sample-6-1",
+          "text": "How long do people wait and why do some leave?",
+          "part": "Monday to Friday, March",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-23T09:00:00.000Z"
+    },
+    {
+      "id": "sample-7",
+      "title": "Gift cards",
+      "asker": "Store manager",
+      "decision": "Whether to sell gift cards online",
+      "decider": "Owner",
+      "by": "October 1",
+      "have": "The sales of last December",
+      "none": "",
+      "questions": [
+        {
+          "id": "sample-7-1",
+          "text": "How many gift cards did we sell each month?",
+          "part": "All three stores, 2026",
+          "keep": ""
+        },
+        {
+          "id": "sample-7-2",
+          "text": "What share is never used?",
+          "part": "Cards sold before 2026",
+          "keep": ""
+        },
+        {
+          "id": "sample-7-3",
+          "text": "how many gift cards did we sell each month?",
+          "part": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-22T09:00:00.000Z"
+    },
+    {
+      "id": "sample-8",
+      "title": "Website visits",
+      "asker": "Communications",
+      "decision": "Nice to know",
+      "decider": "Web manager",
+      "by": "June 15",
+      "have": "The visitor counter",
+      "none": "",
+      "questions": [
+        {
+          "id": "sample-8-1",
+          "text": "Which ten pages do people open most?",
+          "part": "The public site, last three months",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-21T09:00:00.000Z"
+    },
+    {
+      "id": "sample-9",
+      "title": "School bus routes",
+      "asker": "Parent council",
+      "decision": "Which two routes we combine",
+      "decider": "",
+      "by": "August 1",
+      "have": "The route map",
+      "none": "",
+      "questions": [
+        {
+          "id": "sample-9-1",
+          "text": "How many children ride each bus?",
+          "part": "Morning rides, February to May",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-20T09:00:00.000Z"
+    },
+    {
+      "id": "sample-10",
+      "title": "Broken scooters",
+      "asker": "Repair lead",
+      "decision": "How many spare batteries to order",
+      "decider": "Repair lead",
+      "by": "ASAP",
+      "have": "The repair log on paper",
+      "none": "",
+      "questions": [
+        {
+          "id": "sample-10-1",
+          "text": "Which part breaks most often?",
+          "part": "Repairs since January",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-19T09:00:00.000Z"
+    },
+    {
+      "id": "sample-11",
+      "title": "Museum shop",
+      "asker": "Shop manager",
+      "decision": "What to stop selling",
+      "decider": "Shop manager",
+      "by": "September 5",
+      "have": "",
+      "none": "",
+      "questions": [
+        {
+          "id": "sample-11-1",
+          "text": "Which products sold fewer than ten times?",
+          "part": "The last twelve months",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-18T09:00:00.000Z"
+    },
+    {
+      "id": "sample-12",
+      "title": "Volunteer hours",
+      "asker": "Volunteer coordinator",
+      "decision": "Whether to ask for a paid position",
+      "decider": "Director",
+      "by": "November 1",
+      "have": "A sign-up sheet",
+      "none": "",
+      "questions": [
+        {
+          "id": "sample-12-1",
+          "text": "",
+          "part": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-12-2",
+          "text": "How many hours did volunteers work each month?",
+          "part": "2026",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-17T09:00:00.000Z"
+    },
+    {
+      "id": "sample-13",
+      "title": "Something about returns",
+      "asker": "",
+      "decision": "",
+      "decider": "",
+      "by": "",
+      "have": "",
+      "none": "",
+      "questions": [],
+      "updatedAt": "2027-03-16T09:00:00.000Z"
+    }
+  ],
+  "selectedId": null
+}

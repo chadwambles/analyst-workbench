@@ -48,5 +48,6 @@ test('every tool is listed, in its place, and available', () => {
     '/tools/join-checker',
     '/tools/metric-tree',
     '/tools/chart-chooser',
+    '/tools/data-request',
   ]);
 });

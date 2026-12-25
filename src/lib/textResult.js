@@ -1,0 +1,61 @@
+// A finished text that a tool puts together from the visitor's work, such as a
+// request to send. TextResult shows it, and these two copy it.
+//
+// { title, parts: [{ heading, text }        one line: "By when: June 1"
+//                  { heading, items }       a list under a heading
+//                  { heading, steps }       the same, numbered
+//                  { heading, body }        text of its own under a heading
+//                  { text }] }              text without a heading
+//
+// A part without text or without anything in its list is left out.
+
+export const partsWithText = ({ parts }) =>
+  parts.filter(({ text, body, items, steps }) =>
+    [text, body, ...(items ?? steps ?? [])].some((words) => words?.trim()),
+  );
+
+const isLine = ({ heading, text }) => Boolean(heading && text);
+
+// marks: how each thing is written. after: what stands between a heading and what
+// is under it.
+function toText({ title, ...result }, { titled, heading, after, line }) {
+  const blocks = [titled(title)];
+  let wasLine = false;
+  for (const part of partsWithText(result)) {
+    const { items, steps, body, text } = part;
+    if (isLine(part)) {
+      const words = line(part.heading, text.trim());
+      // Lines next to each other are one block.
+      if (wasLine) blocks.push(`${blocks.pop()}\n${words}`);
+      else blocks.push(words);
+    } else {
+      const list = (items ?? steps)?.map(
+        (words, index) => `${steps ? `${index + 1}.` : '-'} ${words.trim()}`,
+      );
+      const words = list?.join('\n') ?? (body ?? text).trim();
+      blocks.push(
+        part.heading ? `${heading(part.heading)}${after}${words}` : words,
+      );
+    }
+    wasLine = isLine(part);
+  }
+  return `${blocks.join('\n\n')}\n`;
+}
+
+// For an email or a ticket.
+export const toPlainResult = (result) =>
+  toText(result, {
+    titled: (title) => title,
+    heading: (words) => words,
+    after: '\n',
+    line: (name, text) => `${name}: ${text}`,
+  });
+
+// For a document.
+export const toMarkdownResult = (result) =>
+  toText(result, {
+    titled: (title) => `# ${title}`,
+    heading: (words) => `## ${words}`,
+    after: '\n\n',
+    line: (name, text) => `- **${name}:** ${text}`,
+  });

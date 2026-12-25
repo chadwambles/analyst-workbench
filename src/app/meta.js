@@ -580,6 +580,24 @@ export const pageMeta = [
       'Try the chart chooser with 14 sample charts already in it. Change anything you like. Nothing is uploaded.',
   },
   {
+    path: '/tools/data-request',
+    title: titled('Data request form'),
+    description:
+      'Write a data request that starts with a question. Finds "all the data", two questions in one, and requests with no decision behind them. Free and private.',
+  },
+  {
+    path: '/tools/data-request/guide',
+    title: titled('"All the data" is not a question'),
+    description:
+      'A four-minute read on why "all the data" never helps, and what to ask before anyone pulls a number.',
+  },
+  {
+    path: '/tools/data-request/sample',
+    title: titled('Data request form with sample requests'),
+    description:
+      'Try the data request form with 13 sample requests already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
     path: '/guides',
     title: titled('Guides'),
     description:

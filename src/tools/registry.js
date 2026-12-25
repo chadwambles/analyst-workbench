@@ -211,6 +211,13 @@ export const tools = [
       'Get one chart that fits your message, with the reason and what not to use',
     available: true,
   },
+  {
+    id: 'data-request',
+    name: 'Data request form',
+    description:
+      'Write down what you want to know, and why, before anyone pulls data',
+    available: true,
+  },
 ];
 
 export function toolPath(tool) {
@@ -280,6 +287,7 @@ export const groups = [
       'survey-checker',
       'readout-builder',
       'release-notes',
+      'data-request',
     ],
   },
 ];

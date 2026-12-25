@@ -63,7 +63,7 @@ With the same parts as the first nine, which makes 20. `PLAN.md` has what each o
 | 19 | Business case | Put a low, likely and high number on costs and benefits, and see when it pays back |
 | 20 | Interview planner | Turn what you need to learn into questions for a stakeholder |
 
-## The last eleven tools
+## The eleven tools after that
 
 With the same parts as the others, which makes 31. `PLAN.md` has what each one insists on.
 
@@ -80,6 +80,14 @@ With the same parts as the others, which makes 31. `PLAN.md` has what each one i
 | 29 | Join checker | Say how two tables link and what one row is in each. See whether rows will multiply, disappear or stay the same, with SQL to prove it |
 | 30 | Metric tree | Break one number into the parts that drive it, and see it as a diagram |
 | 31 | Chart chooser | Say what you want to show and what your data is like, and get a chart type with the reason |
+
+## The next twenty-three tools
+
+With the same parts as the others. They are built one at a time, which makes 54 when all are done. `PLAN.md` has what each one insists on.
+
+| Order | Tool | What it does |
+|---|---|---|
+| 32 | Data request form | Write down what someone wants to know before anyone pulls data: the question, the decision, who decides, by when, and what they already have |
 
 ## Not in these tools
 

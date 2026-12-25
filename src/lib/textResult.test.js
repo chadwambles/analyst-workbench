@@ -1,0 +1,84 @@
+import { expect, test } from 'vitest';
+import {
+  partsWithText,
+  toMarkdownResult,
+  toPlainResult,
+} from './textResult.js';
+
+const result = {
+  title: 'Move the shop',
+  parts: [
+    { text: ' It is time. ' },
+    { heading: 'Who', text: 'The baker ' },
+    { heading: 'When', text: 'June 1' },
+    { heading: 'Nobody', text: '  ' },
+    { heading: 'What to do', steps: ['Pack ', 'Drive'] },
+    { heading: 'What to take', items: ['The oven', 'The cat'] },
+    { heading: 'Nothing', items: [] },
+    { heading: 'Why', body: 'The roof leaks.' },
+    { heading: 'How', text: 'By truck' },
+  ],
+};
+
+test('without marks, for an email', () => {
+  expect(toPlainResult(result)).toBe(`Move the shop
+
+It is time.
+
+Who: The baker
+When: June 1
+
+What to do
+1. Pack
+2. Drive
+
+What to take
+- The oven
+- The cat
+
+Why
+The roof leaks.
+
+How: By truck
+`);
+});
+
+test('as Markdown, for a document', () => {
+  expect(toMarkdownResult(result)).toBe(`# Move the shop
+
+It is time.
+
+- **Who:** The baker
+- **When:** June 1
+
+## What to do
+
+1. Pack
+2. Drive
+
+## What to take
+
+- The oven
+- The cat
+
+## Why
+
+The roof leaks.
+
+- **How:** By truck
+`);
+});
+
+test('a part with nothing in it is left out', () => {
+  const none = [
+    {},
+    { heading: 'A', text: '' },
+    { heading: 'B', items: [' '] },
+    { heading: 'C', steps: [] },
+    { heading: 'D', body: ' ' },
+  ];
+  expect(partsWithText({ parts: none })).toEqual([]);
+  expect(toPlainResult({ title: 'Only this', parts: none })).toBe(
+    'Only this\n',
+  );
+});
