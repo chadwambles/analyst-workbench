@@ -217,10 +217,10 @@ describe('R11: what moves', () => {
       ['New', 'Old', 'X becomes A', 'No match for Y'],
     ],
     [
-      'cut and a code without a match, where cut comes first',
+      'a code without a match, where the length does not count',
       { limit: '60', codes: 'X' },
       { from: 1, limit: '40', codes: 'A' },
-      ['New', 'Old', '', 'Cut from 60 to 40'],
+      ['New', 'Old', '', 'No match for X'],
     ],
     [
       'a source that is not there',
@@ -373,5 +373,55 @@ describe('what the first readers of this code found', () => {
       [['Name', { from: 1, limit: '40' }]],
     );
     expect(whatMoves(mapping)[0]).toMatchObject({ what: '', todo: '' });
+  });
+});
+
+describe('codes that would go wrong without a word', () => {
+  const todoOf = (old, next) =>
+    whatMoves(
+      mappingOf([['Status', old]], [['State', { from: 1, ...next }]]),
+    )[0].todo;
+
+  test.each([
+    [
+      '1 = Active, 2 = Closed',
+      '1 = Closed, 2 = Active',
+      '',
+      '1 means something else',
+    ],
+    [
+      '1 = Active, 2 = Closed',
+      '1 = active, 2 = Gone',
+      '',
+      '2 means something else',
+    ],
+    ['1 = Active', '1 = Closed', '1 becomes 2', ''],
+    [
+      '1 = Active, 1.5 = Half',
+      '1 = Closed, 1.5 = Half',
+      '1.5 stays',
+      '1 means something else',
+    ],
+    ['1 = Active', '1 =  ACTIVE ', '', ''],
+    ['1 = Active', '1', '', ''],
+    ['1', '1 = Closed', '', ''],
+    ['1 = a = b', '1 = a = c', '', '1 means something else'],
+  ])('%s and %s, with the rule "%s": "%s"', (codes, known, rule, todo) => {
+    expect(todoOf({ codes }, { codes: known, rule })).toBe(todo);
+  });
+
+  test.each([
+    // Every code fits, however long the old field is.
+    [{ limit: '10', codes: 'A, X' }, { limit: '1', codes: 'A, X' }, ''],
+    [{ codes: 'Active, X' }, { limit: '2' }, 'Cut from 6 to 2'],
+    [
+      { codes: 'Active, X' },
+      { limit: '2', codes: 'Active, X' },
+      'Cut from 6 to 2',
+    ],
+    [{ codes: 'Active, X' }, { limit: '2', codes: 'X' }, 'No match for Active'],
+    [{ limit: '10', codes: 'A' }, { codes: 'A' }, ''],
+  ])('the length of %j in %j', (old, next, todo) => {
+    expect(todoOf(old, next)).toBe(todo);
   });
 });

@@ -32,7 +32,7 @@ test('the sheet has the names and limits of the spec', () => {
         parts: {
           name: { name: 'old field', limit: 80 },
           limit: { name: 'old length', limit: 10 },
-          codes: { name: 'old codes', limit: 200 },
+          codes: { name: 'old codes', limit: 1000 },
           why: { name: 'left behind because', limit: 200 },
         },
       },
@@ -48,9 +48,9 @@ test('the sheet has the names and limits of the spec', () => {
             start: 'no',
           },
           limit: { name: 'length', limit: 10 },
-          codes: { name: 'codes', limit: 200 },
+          codes: { name: 'codes', limit: 1000 },
           from: { name: 'comes from', rowOf: 'olds' },
-          rule: { name: 'rule', limit: 200 },
+          rule: { name: 'rule', limit: 1000 },
         },
       },
     },
@@ -580,5 +580,19 @@ describe('R4: the counts', () => {
     ],
   ])('%s', (_, mapping, expected) => {
     expect(words(mapping)).toEqual(expected);
+  });
+});
+
+test('the same code with another meaning is asked about', () => {
+  const mapping = mappingOf(
+    [['Status', { codes: '1 = Active, 2 = Closed' }]],
+    [['State', { from: 1, codes: '1 = Closed, 2 = Active' }]],
+  );
+  expect(mappingStatus(mapping)).toBe('Match every code');
+  expect(nextStep(mapping)).toEqual({
+    message:
+      '"1" is "Active" in "Status", and "Closed" in the new field. What does it become?',
+    action: 'Go to new field 1',
+    goTo: { row: 'n1', part: 'rule' },
   });
 });

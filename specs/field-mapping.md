@@ -38,7 +38,7 @@ Saved under the key `aw:field-mapping:v1`.
           "id": "string, unique within the mapping",
           "name": "string, up to 80 characters",
           "limit": "string, up to 10 characters",
-          "codes": "string, up to 200 characters",
+          "codes": "string, up to 1000 characters",
           "why": "string, up to 200 characters"
         }
       ],
@@ -48,9 +48,9 @@ Saved under the key `aw:field-mapping:v1`.
           "name": "string, up to 80 characters",
           "required": "yes or no",
           "limit": "string, up to 10 characters",
-          "codes": "string, up to 200 characters",
+          "codes": "string, up to 1000 characters",
           "from": "the id of an old field, or empty",
-          "rule": "string, up to 200 characters"
+          "rule": "string, up to 1000 characters"
         }
       ],
       "updatedAt": "ISO date and time"
@@ -77,7 +77,7 @@ Worked out in this order. The first rule that matches wins.
 | 5 | A "Length" is not a whole number from 1 | "Fix the length" |
 | 6 | A required new field has no "Comes from" and no "Rule" | "Find a source" |
 | 7 | A new field is shorter than the old one it comes from, and has no "Rule" | "Say what is cut" |
-| 8 | An old code has no match in the new field, and there is no "Rule" that names it | "Match every code" |
+| 8 | An old code has no match in the new field or means something else there, and there is no "Rule" that names it | "Match every code" |
 | 9 | A new field that is not required has no "Comes from" and no "Rule" | "Decide every new field" |
 | 10 | An old field is used by no new field, and has no "Left behind because" | "Decide every old field" |
 | 11 | Otherwise | "Ready" |
@@ -106,6 +106,7 @@ The editor shows one dark callout naming the single most important thing missing
 | Find a source | "Email" is required, and nothing fills it. Where does it come from? | Go to new field 2 |
 | Say what is cut | "Street" goes from 60 to 40 characters. What happens to a longer one? | Go to new field 3 |
 | Match every code | "Status" has the code "X", and the new field doesn't know it. What does it become? | Go to new field 4 |
+|  | "1" is "Active" in "Status", and "Closed" in the new field. What does it become? | Go to new field 4 |
 | Decide every new field | Nothing fills "Fax". Should it stay empty? | Go to new field 5 |
 | Decide every old field | Nobody decided on "Remarks". Does it move, or stay behind? | Go to old field 6 |
 
@@ -148,12 +149,15 @@ Each new field has "New field", "Required", "Length", "Codes", "Comes from" and 
 
 A new field cuts text when both fields have a length, and the new one is shorter. A length in only one of the two asks nothing. Any "Rule" closes it.
 
+When the old field has codes, the longest of them counts as its length. A code that the new field doesn't know is left out of that, because it asks for a match (R10).
+
 ### R10. Codes
 
 Codes are compared when both the old and the new field have codes.
 
 - An old code has a match when the new field has the same code, in the same letter case. In many systems "a" and "A" are two codes.
 - Without a match, the code has to be named in "Rule", as a whole word in the same letter case. So "X becomes Closed" closes the code "X". A longer code doesn't close a shorter one: "A+ becomes 10" says nothing about "A" when "A+" is an old code too.
+- A code that both know, with another meaning after "=", has to be named in the rule too, such as 1 = Active and 1 = Closed. Letter case and spaces in a meaning don't count, and a code without a meaning asks nothing. This comes after the codes without a match.
 - The callout names the first code without a match. Codes that only the new field has are fine.
 
 ### R11. What moves
@@ -165,7 +169,7 @@ When there is a new field with a name, "What moves" is a table with a row for ea
 | New field | Its name, with ", required" after it when it is |
 | Comes from | The name of the old field, or "Nothing" |
 | What happens | The rule, or "Copied as it is" for a field with a source and nothing to decide, or empty |
-| To decide | What R1 would ask about this field, the first that fits: "No source", "Cut from 60 to 40", "No match for X, Y", "Nothing fills it", or empty |
+| To decide | What R1 would ask about this field, the first that fits: "No source", "Cut from 60 to 40", "No match for X, Y", "1 means something else", "Nothing fills it", or empty |
 
 - Under it, when there are such fields, it says which old fields stay behind: "Stay behind: Fax, Remarks." Those are the ones that no new field uses, that no rule names, and that have a reason. A field that is named in a rule, such as the second source of a field, moves too.
 - "Copy table" copies the table as Markdown.

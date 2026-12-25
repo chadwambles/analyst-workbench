@@ -28,7 +28,7 @@ You map the fields of an old system to those of a new one with me. The fields th
 - A new field without a source needs a rule, such as "Always NL" or "Stays empty".
 - One new field that comes from two old ones names the first under "Comes from" and the second under "Rule". The second one gets a reason under "Left behind because", such as "Goes into Full name".
 - Never say that the data itself is right. You only see the fields.
-- A name has 80 characters at most. Codes, a reason and a rule have 200.
+- A name has 80 characters at most. A reason has 200, and codes and a rule have 1000.
 
 ## Format
 
@@ -73,7 +73,7 @@ Put the mapping in one code block, exactly like this, with nothing else inside i
    | A length is not a whole number from 1 | Fix the length |
    | A required new field has no source and no rule | Find a source |
    | A new field is shorter than its old one, without a rule | Say what is cut |
-   | An old code is not in the new field, and the rule doesn't name it | Match every code |
+   | An old code is not in the new field or means something else there, and the rule doesn't name it | Match every code |
    | Another new field has no source and no rule | Decide every new field |
    | An old field is not used, and has no reason | Decide every old field |
    | Otherwise | Ready |

@@ -16,14 +16,18 @@ export const isBadLength = ({ limit }) =>
   isFilled(limit) && readLength(limit) === null;
 
 // R10. "A = Active, X" are the codes A and X.
+const readMeanings = (text) =>
+  text
+    .normalize('NFC')
+    .split(',')
+    .map((part) => {
+      const [code, ...meaning] = part.split('=');
+      return { code: code.trim(), meaning: meaning.join('=').trim() };
+    })
+    .filter(({ code }) => code !== '');
+
 export const readCodes = (text) => [
-  ...new Set(
-    text
-      .normalize('NFC')
-      .split(',')
-      .map((code) => code.split('=')[0].trim())
-      .filter(Boolean),
-  ),
+  ...new Set(readMeanings(text).map(({ code }) => code)),
 ];
 
 // Whether the text has the words as whole words.
@@ -41,25 +45,58 @@ function names(text, words) {
   return false;
 }
 
+// Whether the rule says what becomes of the code. "A+ becomes 10" says nothing
+// about A when the old field has both.
+function isInCodeRule(codes, { rule }, code) {
+  const without = codes
+    .filter((other) => other !== code && other.includes(code))
+    .sort((a, b) => b.length - a.length)
+    .reduce((text, longer) => text.replaceAll(longer, ' '), rule);
+  return names(without, code);
+}
+
 export function missingCodes(oldField, newField) {
   const known = readCodes(newField.codes);
   if (known.length === 0) return [];
   const codes = readCodes(oldField.codes);
-  const rule = newField.rule.normalize('NFC');
-  // In "A+ becomes 10" nothing is said about A.
-  const ruleWithout = (code) =>
-    codes
-      .filter((other) => other !== code && other.includes(code))
-      .sort((a, b) => b.length - a.length)
-      .reduce((text, longer) => text.replaceAll(longer, ' '), rule);
+  const field = { rule: newField.rule.normalize('NFC') };
   return codes.filter(
-    (code) => !known.includes(code) && !names(ruleWithout(code), code),
+    (code) => !known.includes(code) && !isInCodeRule(codes, field, code),
   );
+}
+
+// The first code that both fields have with another meaning, such as 1 = Active
+// and 1 = Closed: { code, was, is }, or null.
+export function changedCode(oldField, newField) {
+  const known = readMeanings(newField.codes);
+  const codes = readCodes(oldField.codes);
+  const field = { rule: newField.rule.normalize('NFC') };
+  for (const { code, meaning: was } of readMeanings(oldField.codes)) {
+    const is = known.find((other) => other.code === code)?.meaning;
+    if (was && is && plain(was) !== plain(is)) {
+      if (!isInCodeRule(codes, field, code)) return { code, was, is };
+    }
+  }
+  return null;
+}
+
+// How long a value of the old field can be, or null. With codes it is the longest
+// of those that stay as they are.
+function longestOf(oldField, newField) {
+  const codes = readCodes(oldField.codes);
+  if (codes.length === 0) return readLength(oldField.limit);
+  const known = readCodes(newField.codes);
+  return codes
+    .filter((code) => known.length === 0 || known.includes(code))
+    .reduce((most, code) => Math.max(most, code.length), 0);
 }
 
 // R9.
 export function isCut(oldField, newField) {
-  const [from, to] = [readLength(oldField.limit), readLength(newField.limit)];
+  const [from, to] = [
+    longestOf(oldField, newField),
+    readLength(newField.limit),
+  ];
   return from !== null && to !== null && to < from && !isFilled(newField.rule);
 }
 
@@ -76,12 +113,14 @@ export function openPoint(mapping, field) {
   if (isCut(source, field)) {
     return {
       kind: 'cut',
-      from: readLength(source.limit),
+      from: longestOf(source, field),
       to: readLength(field.limit),
     };
   }
   const codes = missingCodes(source, field);
-  return codes.length > 0 ? { kind: 'codes', codes } : null;
+  if (codes.length > 0) return { kind: 'codes', codes };
+  const changed = changedCode(source, field);
+  return changed && { kind: 'meaning', ...changed };
 }
 
 const isUsed = ({ news }, { id }) => news.some(({ from }) => from === id);
@@ -94,6 +133,7 @@ const TO_DECIDE = {
   nothing: () => 'Nothing fills it',
   cut: ({ from, to }) => `Cut from ${from} to ${to}`,
   codes: ({ codes }) => `No match for ${codes.join(', ')}`,
+  meaning: ({ code }) => `${code} means something else`,
 };
 
 // R11. A row for each new field with a name.
@@ -118,19 +158,19 @@ export function whatMoves(mapping) {
 }
 
 // A second source is named in the rule, and that one moves too.
-const isInRule = ({ news }, { name }) =>
-  news.some(({ rule }) => names(plain(rule), plain(name)));
-
-export const stayBehind = (mapping) =>
-  mapping.olds
+export function stayBehind(mapping) {
+  const rules = mapping.news.map(({ rule }) => plain(rule));
+  const isInRule = (name) => rules.some((rule) => names(rule, plain(name)));
+  return mapping.olds
     .filter(
       (field) =>
         isFilled(field.name) &&
         isFilled(field.why) &&
         !isUsed(mapping, field) &&
-        !isInRule(mapping, field),
+        !isInRule(field.name),
     )
     .map(({ name }) => name.trim());
+}
 
 export const HEADINGS = [
   'New field',
