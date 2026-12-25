@@ -153,7 +153,8 @@ export function toolFor(sheet, t) {
   async function open(page, name) {
     await showList(page);
     await entries(page).filter({ hasText: name }).first().click();
-    await expect(title(page)).toHaveValue(name);
+    // One with 200 rows takes half a second, and a slow computer at GitHub over 5.
+    await expect(title(page)).toHaveValue(name, { timeout: 15_000 });
   }
   async function rename(page, name) {
     await title(page).fill(name);
