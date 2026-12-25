@@ -105,6 +105,8 @@ The editor shows one dark callout naming the single most important thing missing
 |  | "License" has no likely number. What do you expect? | Go to amount 2 |
 |  | "License" has no high number. What is the most it could be? | Go to amount 2 |
 |  | "1,500" is no amount. Write it like 1500 or 12.50. | Go to amount 2 |
+| | "1000000000" is too large. Leave out three zeros in every amount. | Go to amount 2 |
+| | "12.555" has too many digits. Use two after the period, such as 12.50. | Go to amount 2 |
 | Put them in order | In "License" the low number is more than the likely one. | Go to amount 2 |
 |  | In "License" the likely number is more than the high one. | Go to amount 2 |
 | Give a range | Every amount is exact. Which one are you least sure of? | Go to amount 1 |
@@ -179,7 +181,7 @@ When every number is right and in order, "Does it pay back?" is a table with thr
 | Likely | Likely | Likely |
 | Best | Low | High |
 
-- Amounts are rounded to whole numbers, with commas, such as 12,500 and -3,000. "Pays back after" is such as "1 month" or "14 months".
+- Amounts are rounded to whole numbers, and halves away from zero, with commas, such as 12,500 and -3,000. "Pays back after" is such as "1 month" or "14 months".
 - A difference below zero shows as a warning.
 - "Copy table" copies it as Markdown.
 - Under it: "Compared with doing nothing, over 3 years. Money later counts the same as money now."
@@ -189,7 +191,7 @@ When every number is right and in order, "Does it pay back?" is a table with thr
 
 Under it, "Which guess matters most?" lists the amounts whose low and high differ, with the one that changes the likely difference most on top, and at most 5: "Amount", "If it is low", "If it is high" and "Between them". The first two are the difference when only that amount changes and all others stay likely. "Between them" is how far they are apart.
 
-- When the first one makes the difference go from below zero to above zero, or back, a line says: "\"New customers\" alone decides if this pays back. Look into that one first." Otherwise it says: "Look into \"New customers\" first. It changes the answer most."
+- A guess decides when its low and its high make the difference go from below zero to zero or more, or back. With one of them a line says: "\"New customers\" alone decides if this pays back. Look into that one first." With more it says: "Each of these can decide if this pays back: \"Building it\", \"New customers\". Look into those first.", also for one that is not in the table. With none it says: "Look into \"New customers\" first. It changes the answer most."
 - Two amounts that change it as much stay in the order of the case.
 - Without an amount that has a range it does not show.
 

@@ -36,6 +36,10 @@ export default function TitleField({
       maxLength={limit}
       value={draft?.text ?? title}
       onChange={(event) => handleChange(event.target.value)}
+      // The name that a new item starts with is there to type over.
+      onFocus={(event) => {
+        if (autoFocus && !renamed) event.target.select();
+      }}
       onBlur={() => setDraft(null)}
       onKeyDown={handleKeyDown}
     />

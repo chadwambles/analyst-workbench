@@ -249,6 +249,12 @@ export function toolFor(sheet, t) {
           : title(page),
       ).toBeFocused();
       await expect(callout(page)).toBeVisible();
+      if (!isPhone(page)) {
+        await page.keyboard.type('Typed over');
+        await expect(title(page)).toHaveValue('Typed over');
+        await page.keyboard.press('Escape');
+        await expect(title(page)).toHaveValue(untitled);
+      }
       await showList(page);
       await expect(entries(page)).toHaveText([`${untitled}${t.status}`]);
       await expect(entries(page)).toHaveAttribute('aria-current', 'true');

@@ -357,7 +357,7 @@ export const pageMeta = [
     path: '/tools/business-case/sample',
     title: titled('Business case with sample cases'),
     description:
-      'Try the Business case with 14 sample cases already in it. Change anything you like. Nothing is uploaded.',
+      'Try the business case with 14 sample cases already in it. Change anything you like. Nothing is uploaded.',
   },
   {
     path: '/guides',

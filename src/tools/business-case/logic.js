@@ -56,6 +56,13 @@ const MISSING = {
   high: ['no high number', 'What is the most it could be?'],
 };
 
+const noAmount = (text) =>
+  /^\d{10,}(\.\d{1,2})?$/.test(text)
+    ? `"${text}" is too large. Leave out three zeros in every amount.`
+    : /^\d+\.\d{3,}$/.test(text)
+      ? `"${text}" has too many digits. Use two after the period, such as 12.50.`
+      : `"${text}" is no amount. Write it like 1500 or 12.50.`;
+
 function badNumber(plan) {
   const { amounts, months } = plan;
   const problem = isFilled(months)
@@ -74,7 +81,7 @@ function badNumber(plan) {
         STATUS.badNumber,
         part,
         isFilled(amount[part])
-          ? `"${amount[part].trim()}" is no amount. Write it like 1500 or 12.50.`
+          ? noAmount(amount[part].trim())
           : `"${amount.name.trim()}" has ${what}. ${ask}`,
       );
     }

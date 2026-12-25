@@ -628,3 +628,19 @@ test('nothing changes the case it is given', () => {
   problemOf(plan);
   expect(plan).toEqual(before);
 });
+
+test('an amount with too many digits is called too large', () => {
+  const step = (high) =>
+    nextStep(
+      make([
+        amount('cost', 'once', ['1', '2', high]),
+        amount('gain', 'once', 5),
+      ]),
+    )?.message;
+  expect(step('1000000000')).toBe(
+    '"1000000000" is too large. Leave out three zeros in every amount.',
+  );
+  expect(step('1000000000.555')).toBe(
+    '"1000000000.555" has too many digits. Use two after the period, such as 12.50.',
+  );
+});

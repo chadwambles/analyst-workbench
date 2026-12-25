@@ -72,6 +72,20 @@
   width: 144px;
 }
 
+/* For a dropdown with a few short words, and for one with a line of them. */
+.table .short {
+  width: 120px;
+}
+
+.table .longer {
+  width: 178px;
+}
+
+/* For an amount of money. */
+.table .amount {
+  width: 68px;
+}
+
 /* As wide as a column of text. */
 .table .even {
   width: auto;
@@ -243,6 +257,9 @@
     .twoLines .choiceColumn,
     .twoLines .narrow,
     .twoLines .number,
+    .twoLines .amount,
+    .twoLines .longer,
+    .twoLines .short,
     .twoLines .long {
       flex: 0 0 auto;
     }

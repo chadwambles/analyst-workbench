@@ -6,6 +6,7 @@ import {
   readMonths,
   resultOf,
   toTable,
+  whereToLook,
 } from './money.js';
 import {
   amount,
@@ -550,4 +551,45 @@ test('nothing changes the case it is given', () => {
   toTable(plan);
   readMonths(plan);
   expect(plan).toEqual(before);
+});
+
+describe('what the first readers of this code found', () => {
+  const plan1 = (amounts) => make(amounts, { years: '1' });
+
+  test('a guess that decides is named, also when another changes more', () => {
+    const plan = plan1([
+      amount('cost', 'once', [900, 1000, 1300], { name: 'Building it' }),
+      amount('gain', 'month', [100, 100, 200], { name: 'Hours' }),
+    ]);
+    expect(guessesOf(plan).map(({ name }) => name)).toEqual([
+      'Hours',
+      'Building it',
+    ]);
+    expect(whereToLook(plan)).toBe(
+      '"Building it" alone decides if this pays back. Look into that one first.',
+    );
+  });
+
+  test('two that decide are both named', () => {
+    const plan = plan1([
+      amount('cost', 'once', [500, 1000, 2000], { name: 'Building it' }),
+      amount('gain', 'month', [50, 100, 140], { name: 'Hours' }),
+    ]);
+    expect(whereToLook(plan)).toBe(
+      'Each of these can decide if this pays back: "Building it", "Hours". Look into those first.',
+    );
+  });
+
+  test('without a guess that decides, the largest is named', () => {
+    expect(whereToLook(plan1([amount('gain', 'month', [50, 100, 140])]))).toBe(
+      'Look into "License" first. It changes the answer most.',
+    );
+    expect(whereToLook(plan1([amount('gain', 'month', 100)]))).toBe('');
+  });
+
+  test('halves go away from zero on both sides', () => {
+    const likely = (kind) =>
+      resultOf(plan1([amount(kind, 'once', 10.5)]))[1].difference;
+    expect([likely('cost'), likely('gain')]).toEqual([-11, 11]);
+  });
 });

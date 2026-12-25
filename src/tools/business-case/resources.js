@@ -4,7 +4,7 @@ import template from './template.xlsx?url&inline';
 
 export default {
   toolId: 'business-case',
-  toolName: 'Business case', // As it reads in the middle of a sentence.
+  toolName: 'business case', // As it reads in the middle of a sentence.
   guide,
   template: {
     name: 'Business case template',

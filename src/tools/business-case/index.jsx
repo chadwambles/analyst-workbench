@@ -51,17 +51,18 @@ const VIEW = {
       heading: 'Amounts',
       hints: [
         'All in the same currency. Low and high are what you would be surprised to go under or over.',
+        'Write each saving once: as a benefit, or as a cost of doing nothing that ends. What you pay each month counts from the month it works. If you pay it sooner, add that part as a cost once.',
       ],
-      wide: 'less',
+      wide: true,
       pasteHint:
-        'The amount, Cost or Benefit, Once or Each month or Each year, then low, likely, high and the source.',
+        'Copy cells from a spreadsheet: the amount, its kind, when, low, likely, high and the source. A list of names works too.',
       columns: {
         name: { label: 'Amount', prompt: 'such as License' },
-        kind: { label: 'Kind' },
-        when: { label: 'When' },
-        low: { label: 'Low', prompt: '0' },
-        likely: { label: 'Likely', prompt: '0' },
-        high: { label: 'High', prompt: '0' },
+        kind: { label: 'Kind', size: 'longer' },
+        when: { label: 'When', size: 'short' },
+        low: { label: 'Low', prompt: '0', size: 'amount' },
+        likely: { label: 'Likely', prompt: '0', size: 'amount' },
+        high: { label: 'High', prompt: '0', size: 'amount' },
         source: {
           label: 'Source',
           prompt: 'who says so?',

@@ -76,8 +76,9 @@ function paysAfter({ start, first, monthly }, months, last) {
 }
 
 const toMoney = (value) => {
-  const whole = Math.round(value / 1200);
-  return whole === 0 ? 0 : whole;
+  // Halves go away from zero, so a cost of 10.50 shows as much as a benefit.
+  const whole = Math.round(Math.abs(value) / 1200);
+  return whole === 0 ? 0 : Math.sign(value) * whole;
 };
 
 // Which number counts in the worst, the likely and the best case.
@@ -105,8 +106,8 @@ export function resultOf(plan) {
   });
 }
 
-// R11. What the likely difference becomes when one amount is low or high.
-export function guessesOf(plan) {
+// What the likely difference becomes when one amount is low or high.
+function allGuesses(plan) {
   const months = readMonths(plan);
   const amounts = readAmounts(plan.amounts);
   if (months === null || !amounts) return [];
@@ -130,7 +131,6 @@ export function guessesOf(plan) {
       };
     })
     .sort((a, b) => b.exact - a.exact)
-    .slice(0, MOST_SHOWN)
     .map(({ id, name, low, high, between, decides }) => ({
       id,
       name,
@@ -139,6 +139,26 @@ export function guessesOf(plan) {
       between,
       decides,
     }));
+}
+
+// R11. The ones that change it most.
+export const guessesOf = (plan) => allGuesses(plan).slice(0, MOST_SHOWN);
+
+// Which one to look into. A guess that decides comes before one that only
+// changes more.
+export function whereToLook(plan) {
+  const guesses = allGuesses(plan);
+  if (guesses.length === 0) return '';
+  const deciding = guesses
+    .filter(({ decides }) => decides)
+    .map(({ name }) => `"${name}"`);
+  if (deciding.length === 0) {
+    return `Look into "${guesses[0].name}" first. It changes the answer most.`;
+  }
+  if (deciding.length === 1) {
+    return `${deciding[0]} alone decides if this pays back. Look into that one first.`;
+  }
+  return `Each of these can decide if this pays back: ${deciding.join(', ')}. Look into those first.`;
 }
 
 const count = (number) => number.toLocaleString('en-US');

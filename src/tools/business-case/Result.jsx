@@ -9,6 +9,7 @@ import {
   resultInWords,
   resultOf,
   toTable,
+  whereToLook,
   yearsWords,
 } from './money.js';
 
@@ -18,14 +19,9 @@ const GUESSES = 'Which guess matters most?';
 function Guesses({ plan }) {
   const guesses = guessesOf(plan);
   if (guesses.length === 0) return null;
-  const [{ name, decides }] = guesses;
   return (
     <ResultBox heading={GUESSES}>
-      <p>
-        {decides
-          ? `"${name}" alone decides if this pays back. Look into that one first.`
-          : `Look into "${name}" first. It changes the answer most.`}
-      </p>
+      <p>{whereToLook(plan)}</p>
       <ResultTable
         name={GUESSES}
         columns={GUESS_COLUMNS}
