@@ -236,6 +236,30 @@ The dates were compared with exact chances for 18 forecasts, and with other time
 
 **Unfinished:** with 100 forecasts of 50 periods each, the page takes two to three seconds to open. Typing stays quick. Try the template in Excel, above all its dates, and the skill in a real agent.
 
+## Milestone 19: story splitter
+
+Branch `milestone-19`. Its test numbers are in this file on the branches after it.
+
+Preview, already filled: https://analyst-workbench-git-milestone-19-chadwambles.vercel.app/tools/story-splitter/sample
+
+**What is new:** write one big story and cut it into slices. The tool offers five ways to cut, each with a question to ask yourself. It turns away a slice that is only a layer, such as "build the database", because nobody can do anything with it yet. The rest comes out as finished stories, in the order to build them.
+
+**Bugs found and fixed before this was finished**
+
+- A slice for somebody else, such as the baker in a story about a customer, came out as a wish of the customer. A slice has an optional "For" now.
+- Good slices were turned away as layers, such as "add a customer to the database list". The words are looked at more closely. The tool can still miss one, and says so.
+- A place typed with the keyboard was lost when the page was refreshed within a second. This was in the process map and the readout builder too, and is fixed for all three.
+- A row that was moved far away by keyboard left the screen, together with the cursor. Also fixed for all three.
+- "Delete" did nothing when it was clicked right after typing a place. Also fixed for all three.
+- "As an US customer", "As an usability tester" and "As a unidentified caller" have the right word now.
+- "So that" was there twice after two spaces or a space copied from a web page.
+
+**Mutation scores:** story splitter 97.2, shared engine as in milestone 18.
+
+**Decisions to confirm:** the spec `specs/story-splitter.md`, with its list at the end.
+
+**Unfinished:** the list of words for layers is short on purpose. These good slices are still turned away: "test my server connection", "server can take an order at the table" and "UX course can be booked". Try the template in Excel and the skill in a real agent.
+
 ## Reference pictures waiting for approval
 
 They are in `e2e/pictures/`, taken at GitHub on Linux. From now on, a change in how a page looks fails the picture tests until somebody approves a new picture.
@@ -246,3 +270,4 @@ They are in `e2e/pictures/`, taken at GitHub on Linux. From now on, a change in 
 - Milestone 16: 4 new ones, for the status map. Those at 1280px of the other tools changed, because the list of tools has one more.
 - Milestone 17: 4 new ones, for the access matrix. Those at 1280px of the other tools changed, because the list of tools has one more.
 - Milestone 18: 4 new ones, for the release forecaster. Those at 1280px of the other tools changed, because the list of tools has one more.
+- Milestone 19: 4 new ones, for the story splitter. Those at 1280px of the other tools changed, because the list of tools has one more.

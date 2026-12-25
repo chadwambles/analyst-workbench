@@ -450,6 +450,17 @@ describe('R10: what people type', () => {
     );
   });
 
+  test('the same words further on stay', () => {
+    expect(
+      story(
+        ['show what I want to buy', 'step', 'I plan so that I win. Or lose'],
+        { who: 'buyer as a customer' },
+      ),
+    ).toBe(
+      'As a buyer as a customer, I want to show what I want to buy, so that I plan so that I win. Or lose.',
+    );
+  });
+
   test('a word that starts with "to" stays', () => {
     expect(story(['total my orders', 'step', 'so thatched'])).toBe(
       'As a customer, I want to total my orders, so that so thatched.',
