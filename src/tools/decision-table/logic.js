@@ -3,7 +3,6 @@
 import { isFilled, isSameText } from '../../lib/sheet/work.js';
 import {
   ANSWER_LIMIT,
-  combinationCount,
   combinationsOf,
   conditionProblem,
   conditionsOf,
@@ -146,15 +145,11 @@ export function counts(rule) {
     words: conditions.length === 1 ? 'condition' : 'conditions',
   };
   if (conditionProblem(rule)) return [first];
-  const count = combinationCount(conditions);
   const all = combinationsOf(rule);
   return [
     first,
-    {
-      id: 'combinations',
-      count,
-      words: count === 1 ? 'combination' : 'combinations',
-    },
+    // Never one, because a condition has two answers or more.
+    { id: 'combinations', count: all.length, words: 'combinations' },
     {
       id: 'missing',
       count: all.filter(({ rows }) => rows.length === 0).length,

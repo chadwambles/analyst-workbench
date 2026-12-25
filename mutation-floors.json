@@ -1,11 +1,12 @@
 {
   "data-profile-queries": 97,
+  "decision-table": 99,
   "kpi-cards": 99,
   "prioritization-scorer": 98,
   "process-map": 98,
   "readout-builder": 98,
   "requirement-checker": 93,
-  "sheet": 92,
+  "sheet": 93,
   "stakeholder-map": 99,
   "test-case-generator": 98,
   "traceability-matrix": 98,
