@@ -1,0 +1,164 @@
+// What the tool finds in the words of a claim. Rules R8 to R11 and R13 in
+// specs/finding-writer.md.
+import { isFilled } from '../../lib/sheet/work.js';
+import { onlyWords, wordFinder } from '../../lib/words.js';
+
+const saysWhy = wordFinder([
+  'cause',
+  'causes',
+  'caused',
+  'causing',
+  'because',
+  'because of',
+  'due to',
+  'thanks to',
+  'as a result of',
+  'resulted in',
+  'results in',
+  'result in',
+  'led to',
+  'leads to',
+  'lead to',
+  'leading to',
+  'makes people',
+  'made people',
+  'makes them',
+  'made them',
+  'increases',
+  'increased by the',
+  'reduces',
+  'improves',
+  'boosts',
+  'drives',
+  'drove',
+  'triggers',
+  'triggered',
+  'the reason',
+  'is why',
+  "that's why",
+  'impact of',
+  'effect of',
+  'affects',
+  'affected',
+]);
+
+export const tooSureWords = wordFinder([
+  'prove',
+  'proves',
+  'proved',
+  'proven',
+  'proof',
+  'definitely',
+  'certainly',
+  'clearly',
+  'obviously',
+  'undoubtedly',
+  'without a doubt',
+  'no doubt',
+  'always',
+  'never',
+  'everyone',
+  'everybody',
+  'nobody',
+  'no one',
+  'guaranteed',
+  'guarantees',
+  'impossible',
+  '100 percent',
+  '100%',
+]);
+
+const aNumber = wordFinder([
+  'half',
+  'third',
+  'thirds',
+  'quarter',
+  'quarters',
+  'fifth',
+  'fifths',
+  'tenth',
+  'twice',
+  'double',
+  'doubled',
+  'triple',
+  'tripled',
+  'two',
+  'three',
+  'four',
+  'five',
+  'six',
+  'seven',
+  'eight',
+  'nine',
+  'ten',
+  'eleven',
+  'twelve',
+  'twenty',
+  'thirty',
+  'forty',
+  'fifty',
+  'sixty',
+  'seventy',
+  'eighty',
+  'ninety',
+  'hundred',
+  'thousand',
+  'million',
+  'billion',
+  'dozen',
+  'percent',
+  'one in',
+]);
+const hasNumber = (text) => /\p{N}/u.test(text) || aNumber(text) !== '';
+
+export const isNoLimit = onlyWords([
+  'none',
+  'no',
+  'nothing',
+  'n/a',
+  'na',
+  'no limits',
+  'no limitations',
+  'there are none',
+  'not applicable',
+  'unknown',
+  '-',
+  '?',
+  'tbd',
+]);
+
+// R8. After a controlled test it may say so.
+export const whyWords = ({ claim, how }) =>
+  how === 'test' ? '' : saysWhy(claim);
+
+// Each thing found in the claim, in the order of R13: { kind, words }.
+export function findingsOf(finding) {
+  const { claim } = finding;
+  if (!isFilled(claim)) return [];
+  return [
+    { kind: 'why', words: whyWords(finding) },
+    { kind: 'sure', words: tooSureWords(claim) },
+    { kind: 'number', words: hasNumber(claim) ? '' : 'none' },
+  ].filter(({ words }) => words !== '');
+}
+
+const LINES = {
+  why: (words) =>
+    `Says why it happened: "${words}". Without a controlled test, you only know that things happened together.`,
+  sure: (words) => `Too sure: "${words}". One exception would prove you wrong.`,
+  number: () => 'No number. How much, how many, or how often?',
+};
+const SHORT = {
+  why: (words) => `Says why: "${words}"`,
+  sure: (words) => `Too sure: "${words}"`,
+  number: () => 'No number',
+};
+
+export const linesOf = (finding) =>
+  findingsOf(finding).map(({ kind, words }) => LINES[kind](words));
+
+// For the exports.
+export const foundWords = (finding) =>
+  findingsOf(finding)
+    .map(({ kind, words }) => SHORT[kind](words))
+    .join('; ');

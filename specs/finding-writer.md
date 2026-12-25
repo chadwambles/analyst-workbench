@@ -91,17 +91,17 @@ The editor shows one dark callout naming the single most important thing missing
 | Status | Message | Button |
 |---|---|---|
 | Write the claim | What did you find, in one sentence? | Go to the claim |
-| Say how you know | Where does this come from: a test, numbers you already had, or people? | Go to how you know |
+| Say how you know | How do you know this: from a test, from numbers you already had, or from people? | Go to "How you know" |
 | Say only what you saw | The claim says "caused", but nobody ran a controlled test. Two things that happen together can have another reason. What did you see? | Go to the claim |
-| Say it less strongly | The claim says "proves". What would you say if one more case turned out differently? | Go to the claim |
-| Put a number in it | How much, how many, or how often? The claim has no number. | Go to the claim |
+| Say it less strongly | The claim says "proves". One exception would prove you wrong. What did you see? | Go to the claim |
+| Put a number in it | The claim has no number. How much, how many, or how often? | Go to the claim |
 | Add a fact | What did you see that makes you say this? | Add a fact |
 | Write every fact | Fact 2 has no text. What did you see? | Go to fact 2 |
 | Name the source | Where does fact 2 come from? | Go to fact 2 |
-| Say what it can't tell | What can this data not tell you? Think of who is not in it, how long it covers, and what else changed. | Go to what it can't tell you |
-|  | "None" is never quite true. Who is not in the data, how long does it cover, and what else changed? | Go to what it can't tell you |
-| Say why it matters | So what? What does this change for the people who read it? | Go to why it matters |
-| Say what to do | What should happen now? | Go to what to do |
+| Say what it can't tell | What can this data not tell you? Think of who is not in it, how long it covers, and what else changed. | Go to "What it can't tell you" |
+|  | "None" is never quite true. Who is not in the data, how long does it cover, and what else changed? | Go to "What it can't tell you" |
+| Say why it matters | So what? What does this change for the people who read it? | Go to "Why it matters" |
+| Say what to do | What should happen now? | Go to "What to do" |
 
 ### R4. Counts
 
@@ -126,7 +126,7 @@ Above the facts is "About this finding":
 
 | Field | What it is for |
 |---|---|
-| Claim | One sentence, such as "Orders with a free return are sent back twice as often" |
+| Claim | One sentence, such as "Orders with a free return come back twice as often" |
 | How you know | A dropdown: "A controlled test", "Numbers we already had", "People told us" and "We watched it happen". A new finding has "Choose", and it can go back to that |
 | What it can't tell you | Such as "Only online orders. In March there was also a sale" |
 | Why it matters | Such as "Each return costs us $9" |
@@ -153,7 +153,7 @@ This holds after a controlled test too.
 
 ### R10. A number in the claim
 
-The claim has a number in it when it has a digit, or one of these words: half, third, thirds, quarter, quarters, twice, double, doubled, triple, tripled, two, three, four, five, six, seven, eight, nine, ten, eleven, twelve, twenty, thirty, forty, fifty, sixty, seventy, eighty, ninety, hundred, thousand, million, billion, dozen, percent, one in.
+The claim has a number in it when it has a digit, or one of these words: half, third, thirds, quarter, quarters, fifth, fifths, tenth, twice, double, doubled, triple, tripled, two, three, four, five, six, seven, eight, nine, ten, eleven, twelve, twenty, thirty, forty, fifty, sixty, seventy, eighty, ninety, hundred, thousand, million, billion, dozen, percent, one in.
 
 Digits inside a word, such as "Q3", "2027" on its own, or "Version 4", count too. The tool doesn't check what a number is about.
 
@@ -171,12 +171,12 @@ Under the facts, "What was found" shows the claim with a line for each finding o
 
 | Kind | Line |
 |---|---|
-| Caused | "Says why it happened: "caused". The data only shows that things happened together." |
-| Too sure | "Too sure: "proves". One more case could turn out differently." |
+| Caused | "Says why it happened: "caused". Without a controlled test, you only know that things happened together." |
+| Too sure | "Too sure: "proves". One exception would prove you wrong." |
 | No number | "No number. How much, how many, or how often?" |
 
 - With a reason, one more line says "Kept: " and the reason.
-- When nothing is found, it says "No problems found. Ask someone who disagrees with you to read it."
+- When nothing is found, it says "Nothing flagged in the claim. Ask someone who disagrees with you to read it."
 - "How you know" is part of it. While nothing is chosen there, "caused" is flagged.
 - While there is no claim, the part is not shown.
 - Under it, always: "This check looks for certain words. It isn't AI. It can miss things, and it can be wrong. If a finding is wrong, write why under "Why the claim can stay as it is"."
@@ -200,7 +200,7 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 
 ### R16. Sample findings
 
-- A "See it with sample findings" button on the empty state opens `/tools/finding-writer/sample`: the same tool with 13 invented findings, some ready and some with something missing.
+- A "See it with sample findings" button on the empty state opens `/tools/finding-writer/sample`: the same tool with 14 invented findings, some ready and some with something missing.
 - A line at the top of that page says "These are sample findings. Change anything you like. Your own findings are kept separately.", with a "Go to your own findings" button.
 - The samples are saved under a key of their own. Nothing done there changes the visitor's findings.
 - Changes to the samples are kept after a refresh. If every sample is deleted, "Bring back the sample findings" puts them all back.
@@ -259,7 +259,7 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 ```
 ## Free returns
 
-- **Claim:** Orders with a free return are sent back twice as often
+- **Claim:** Orders with a free return come back twice as often
 - **How you know:** Numbers we already had
 - **What it can't tell you:** Only online orders. In March there was also a sale
 - **Why it matters:** Each return costs us $9
@@ -267,8 +267,8 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 
 | What you saw | Source |
 | --- | --- |
-| 20 of 100 orders with a free return came back | Return list, January to March |
-| 10 of 100 other orders came back | Return list, January to March |
+| 18 percent of orders with a free return came back | Return list, January to March |
+| 9 percent of the other orders came back | Return list, January to March |
 ```
 
 An unfinished finding exports too. Fields without text are left out. Empty cells stay empty. An empty one says "No facts yet."
@@ -373,7 +373,7 @@ Three columns as in `DESIGN.md`: tool list, "Your findings" with a New finding b
 
 ### Sample findings
 
-- **AC-56 (allows)** Given no findings, when I choose "See it with sample findings", then the tool opens with 13 sample findings, some "Ready" and some not, and every status is there.
+- **AC-56 (allows)** Given no findings, when I choose "See it with sample findings", then the tool opens with 14 sample findings, some "Ready" and some not, and every status is there.
 - **AC-57 (refuses)** Given I have findings of my own, when I change or delete a sample, then my own findings are unchanged, and "Go to your own findings" shows them.
 
 ## Out of scope
