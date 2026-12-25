@@ -31,6 +31,7 @@ Each link opens the tool with sample data in it.
 | [Story splitter](https://www.analystworkbench.app/tools/story-splitter/sample) | Cuts a story that is too big into slices that each do something for somebody |
 | [CSV inspector](https://www.analystworkbench.app/tools/csv-inspector/sample) | Opens a CSV file and makes a question of everything odd in it |
 | [Field mapping](https://www.analystworkbench.app/tools/field-mapping/sample) | Maps old fields to new ones, and finds what is cut, missing or forgotten |
+| [Experiment planner](https://www.analystworkbench.app/tools/experiment-planner/sample) | Works out how many people and days a test takes, and what each result will change |
 
 Every tool also has a short guide, a blank Excel template, import and export, and a skill to download for your own AI agent.
 

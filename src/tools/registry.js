@@ -114,6 +114,13 @@ export const tools = [
       'Say where each field goes, and find what gets lost on the way',
     available: true,
   },
+  {
+    id: 'experiment-planner',
+    name: 'Experiment planner',
+    description:
+      'Work out how many people and days a test takes, before it starts',
+    available: true,
+  },
 ];
 
 export function toolPath(tool) {

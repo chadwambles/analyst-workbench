@@ -324,6 +324,24 @@ export const pageMeta = [
       'Try the Field mapping with 13 sample mappings already in it. Change anything you like. Nothing is uploaded.',
   },
   {
+    path: '/tools/experiment-planner',
+    title: titled('Experiment planner'),
+    description:
+      'Plan an A/B test before it starts: how many people and days it takes, and what you will do for each result. Says so when it would never finish. Free and private.',
+  },
+  {
+    path: '/tools/experiment-planner/guide',
+    title: titled('Would the result change anything?'),
+    description:
+      'A four-minute read on the two questions to ask before a test starts, and what to do when it would never finish.',
+  },
+  {
+    path: '/tools/experiment-planner/sample',
+    title: titled('Experiment planner with sample plans'),
+    description:
+      'Try the Experiment planner with 13 sample plans already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
     path: '/guides',
     title: titled('Guides'),
     description:

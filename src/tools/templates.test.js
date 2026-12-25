@@ -298,6 +298,26 @@ test.each([
     ],
     'Yes,No',
   ],
+  [
+    'experiment-planner',
+    [
+      'plan',
+      'what you try',
+      'what you count',
+      'now',
+      'it should go',
+      'change',
+      'how sure',
+      'people a day',
+      'days you can wait',
+      'if better',
+      'if no difference',
+      'if worse',
+      'number to watch',
+      'stop when',
+    ],
+    'Up,Down',
+  ],
 ])('%s has a template import can read', (tool, columns, kinds) => {
   const files = readTemplate(tool);
   const words = [

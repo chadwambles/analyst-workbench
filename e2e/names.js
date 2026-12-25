@@ -104,6 +104,12 @@ const ALL = [
     'field mapping template',
     'field-mapping-template.xlsx',
   ],
+  [
+    'Experiment planner',
+    'Would the result change anything?',
+    'test plan template',
+    'test-plan-template.xlsx',
+  ],
 ];
 
 export const NAMES = ALL.map(([name]) => name);
