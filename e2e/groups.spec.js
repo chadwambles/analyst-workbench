@@ -160,6 +160,74 @@ test('a heading stays under the pointer when its group is in view already', asyn
   await expect(page).toHaveURL('/tools/release-notes');
 });
 
+// Presses where the heading is now, and gives that place.
+async function pressHeading(page, name) {
+  const { x, y, height } = await heading(page, name).boundingBox();
+  const place = [x + 40, y + height / 2];
+  await page.mouse.click(...place);
+  return { place, y };
+}
+
+test('a quick second press closes the group, also when the list moved', async ({
+  page,
+}) => {
+  const { width } = page.viewportSize();
+  await page.setViewportSize({ width, height: width < 700 ? 844 : 600 });
+  await page.goto('/tools/user-story-writer');
+  await showList(page);
+  const { place, y } = await pressHeading(page, 'Planning');
+  const moved = await heading(page, 'Planning').boundingBox();
+  await page.mouse.click(...place);
+  // A tool was under the pointer.
+  expect(y - moved.y).toBeGreaterThan(36);
+  await isOpen(page, 'Planning', false);
+  await expect(heading(page, 'Planning')).toBeFocused();
+  await expect(page).toHaveURL('/tools/user-story-writer');
+});
+
+test('a quick press after scrolling opens the tool', async ({ page }) => {
+  test.skip(inMenu(page), 'A phone has no wheel');
+  await page.setViewportSize({ width: 1280, height: 600 });
+  await page.goto('/tools/user-story-writer');
+  const { place } = await pressHeading(page, 'Planning');
+  await page.mouse.wheel(0, 1);
+  await page.mouse.click(...place);
+  await expect(page).not.toHaveURL('/tools/user-story-writer');
+});
+
+test('a quick press on a tool elsewhere opens it', async ({ page }) => {
+  await page.goto('/tools/user-story-writer');
+  await showList(page);
+  await pressHeading(page, 'Rules and processes');
+  await link(page, 'Decision table').click({ position: { x: 120, y: 10 } });
+  await expect(page).toHaveURL('/tools/decision-table');
+});
+
+test('a tool under the pointer opens when I press it later', async ({
+  page,
+}) => {
+  test.skip(inMenu(page), 'The same code, and the list is in the menu');
+  await page.setViewportSize({ width: 1280, height: 600 });
+  await page.goto('/tools/user-story-writer');
+  const { x, y, height } = await heading(page, 'Planning').boundingBox();
+  await page.mouse.click(x + 40, y + height / 2);
+  await isOpen(page, 'Planning', true);
+  // The list has moved, and another tool is where the heading was.
+  await page.waitForTimeout(1100);
+  await page.mouse.click(x + 40, y + height / 2);
+  await expect(page).not.toHaveURL('/tools/user-story-writer');
+});
+
+test('the open tool comes back into view when the window changes size', async ({
+  page,
+}) => {
+  test.skip(inMenu(page), 'The menu is as tall as its list');
+  await page.goto('/tools/release-notes');
+  await expectInView(page, 'Release notes');
+  await page.setViewportSize({ width: 1280, height: 480 });
+  await expectInView(page, 'Release notes');
+});
+
 test('on a very low screen the heading I press stays in view', async ({
   page,
 }) => {

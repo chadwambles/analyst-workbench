@@ -8,7 +8,7 @@ const linkClass = ({ isActive }) =>
 
 // current: the id of the tool that is open, if there is one. Its group is always
 // expanded, so its heading is no button. opened: the ids of the groups that the
-// visitor opened. onToggle gets the id of a group.
+// visitor opened. onToggle gets the id of a group and the press.
 // pages: [{ path, name }], shown under the tools on a phone, where the header
 // has no room for them.
 export default function ToolList({ tools, current, opened, onToggle, pages }) {
@@ -37,7 +37,7 @@ export default function ToolList({ tools, current, opened, onToggle, pages }) {
                     className={`${styles.heading} ${styles.toggle}`}
                     aria-expanded={isOpen}
                     aria-controls={listId}
-                    onClick={() => onToggle(id)}
+                    onClick={(event) => onToggle(id, event)}
                   >
                     {name}
                   </button>

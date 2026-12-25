@@ -32,17 +32,49 @@ export default function Shell() {
   // Only the groups that the visitor opened. Nothing is saved.
   const [openGroups, setOpenGroups] = useState([]);
   const pressedRef = useRef(null);
-  function toggleGroup(id) {
+  const lastPressRef = useRef(null);
+  function toggleGroup(id, { detail, clientX, clientY, timeStamp }) {
     pressedRef.current = id;
+    // Enter and Space have no place, and count no presses.
+    lastPressRef.current =
+      detail > 0 ? { id, clientX, clientY, timeStamp } : null;
     setOpenGroups((open) =>
       open.includes(id) ? open.filter((one) => one !== id) : [...open, id],
     );
+  }
+
+  // Showing a group can move the list, and then a tool is under the pointer. A
+  // quick second press in the same place is still for the heading, unless the
+  // visitor scrolled. Another heading may be meant, and does no harm.
+  function catchSecondPress(event) {
+    const last = lastPressRef.current;
+    if (!last || !event.target.closest('a')) return;
+    const isSamePlace =
+      Math.hypot(event.clientX - last.clientX, event.clientY - last.clientY) <
+      8;
+    if (!isSamePlace || event.timeStamp - last.timeStamp > 1000) return;
+    event.preventDefault();
+    event.stopPropagation();
+    document
+      .getElementById(`tool-group-${last.id}`)
+      .focus({ preventScroll: true });
+    toggleGroup(last.id, event);
   }
 
   // Keeps the open tool in view when a page opens. After a press on a heading,
   // its group stays in view, and the open tool too if there is room for both. In
   // the menu the page scrolls. Beside a page, the list does.
   const listRef = useRef(null);
+  // Counts up when the window changes size and the list is beside the page. On a
+  // phone the size also changes while the page scrolls.
+  const [sizes, setSizes] = useState(0);
+  useEffect(() => {
+    const countUp = () => {
+      if (window.innerWidth >= 1100) setSizes((count) => count + 1);
+    };
+    window.addEventListener('resize', countUp);
+    return () => window.removeEventListener('resize', countUp);
+  }, []);
   useEffect(() => {
     const box = listRef.current.lastElementChild;
     const openTool = box.querySelector(
@@ -72,7 +104,7 @@ export default function Shell() {
     };
     if (openTool && (!pressed || bothFit())) show(openTool);
     if (pressed) show(pressed);
-  }, [pathname, openGroups, menuOpen]);
+  }, [pathname, openGroups, menuOpen, sizes]);
 
   useEffect(() => {
     if (!menuOpen) return undefined;
@@ -99,6 +131,10 @@ export default function Shell() {
         <div
           id={MENU_ID}
           ref={listRef}
+          onClickCapture={catchSecondPress}
+          onWheel={() => {
+            lastPressRef.current = null;
+          }}
           className={menuOpen ? styles.tools : `${styles.tools} ${styles.shut}`}
         >
           <div className={styles.find}>
