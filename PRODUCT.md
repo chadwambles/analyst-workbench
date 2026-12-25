@@ -63,9 +63,9 @@ With the same parts as the first nine, which makes 20. `PLAN.md` has what each o
 | 19 | Business case | Put a low, likely and high number on costs and benefits, and see when it pays back |
 | 20 | Interview planner | Turn what you need to learn into questions for a stakeholder |
 
-## Eleven more, from milestones 25 to 35
+## The last eleven tools
 
-Built in this order, each on a branch of its own, until the product owner approves them. `PLAN.md` has what each one insists on.
+With the same parts as the others, which makes 31. `PLAN.md` has what each one insists on.
 
 | Order | Tool | What it does |
 |---|---|---|

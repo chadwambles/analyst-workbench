@@ -328,7 +328,7 @@ Three columns as in `DESIGN.md`: tool list, "Your readouts" with a New readout b
 - **The two versions:** side by side, the sponsor's first, each on `--panel-quiet` with a `--line` border and `--radius-item`, with its name and its copy button on top. Text is 14px. Under each other when there is no room. Long words wrap and are never cut. They differ in words and place, never in color.
 - **Under 700px:** the versions are under each other, the sponsor's first. The list is the first screen. Opening a readout shows the editor with a back button. The phone's own back button also returns to the list, and going back again leaves the tool. A refresh keeps the readout open, and a new visit starts at the list.
 - **Addition to `DESIGN.md`:** the two versions.
-- **The rest of the site:** the home page and the tool list show all 20 tools, and none of them is still to come.
+- **The rest of the site:** the home page and the tool list show all 31 tools, and none of them is still to come.
 
 ## Acceptance criteria
 
@@ -473,7 +473,7 @@ In these criteria, everything earlier in R1 is in order, unless the criterion sa
 - **AC-108 (refuses)** Given I have readouts of my own, when I change or delete a sample, then my own readouts are unchanged.
 - **AC-109 (allows)** Given the page with samples is open, when I choose "Go to your own readouts", then I see my own readouts as I left them.
 - **AC-110 (allows)** Given I have deleted every sample, when I choose "Bring back the sample readouts", then all 14 are back.
-- **AC-111 (allows)** Given the home page and the tool list, then all 20 tools can be opened and none says "Coming soon".
+- **AC-111 (allows)** Given the home page and the tool list, then all 31 tools can be opened and none says "Coming soon".
 
 ## Out of scope
 
