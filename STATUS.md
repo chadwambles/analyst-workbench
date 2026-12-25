@@ -1,6 +1,6 @@
 # Status
 
-Updated 24 December 2026. Updated in the last commit of every milestone.
+Updated 25 December 2026. Updated in the last commit of every milestone.
 
 ## What this is
 
@@ -12,7 +12,7 @@ User story writer, test case generator, traceability matrix, data profile querie
 
 ## Current milestone
 
-The product owner is away, and milestones 13 to 24 are being built in order, each on its own branch from the one before. Nothing goes to `main`. The rules for this run and what each milestone gave are in `AWAY-REPORT.md`.
+Milestones 13 to 24 were built while the product owner was away, each on its own branch from the one before. `npm run milestone` passed for each. Nothing went to `main`. The rules for this run and what each milestone gave are in `AWAY-REPORT.md`.
 
 - Milestone 13, stronger testing: `npm run milestone` passed on branch `milestone-13`. Two steps are blocked, see below.
 - Milestones 14 to 24: requirement checker, decision table, status map, access matrix, release forecaster, story splitter, CSV inspector, field mapping, experiment planner, business case and interview planner. Each is built on its own branch, such as `milestone-24`.

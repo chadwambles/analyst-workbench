@@ -315,8 +315,8 @@ Milestones 14 to 24 are built the same way, while the product owner is away. The
 | 20 | ✅ | ✅ | ✅ | ✅ | ✅ |
 | 21 | ✅ | ✅ | ✅ | ✅ | ✅ |
 | 22 | ✅ | ✅ | ✅ | ✅ | ✅ |
-| 23 | ✅ | ✅ | ✅ | ✅ | |
-| 24 | ✅ | ✅ | ✅ | ✅ | |
+| 23 | ✅ | ✅ | ✅ | ✅ | ✅ |
+| 24 | ✅ | ✅ | ✅ | ✅ | ✅ |
 
 ### Notes for the specs
 

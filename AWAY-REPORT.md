@@ -4,7 +4,7 @@ Work done while the product owner is away, from 24 December 2026. Newest state f
 
 ## Start here
 
-- Milestones 13 to 24 are built, each on its own branch from the one before. Nothing was pushed to `main`, so the live site still has nine tools.
+- Milestones 13 to 24 are built, and `npm run milestone` passed for each. Each is on its own branch from the one before. Nothing was pushed to `main`, so the live site still has nine tools.
 - To go through them, read the "Decisions to confirm" of a milestone, open its preview, and approve or change its spec. Then merge in order, 13 first. Branch `milestone-24` holds everything.
 - Only you can do two things: allow the two hooks of steps 13.1 and 13.2, and approve the reference pictures.
 - Try the preview of `milestone-24` on a real phone before anything goes live.
@@ -377,7 +377,11 @@ The numbers were checked against published ones: the manual of R (77 in each gro
 
 ## Milestone 23: Business case
 
-Branch `milestone-23`. Its test numbers are in this file on the branches after it.
+Branch `milestone-23`. `npm run milestone` passed on commit fac8ae0, with [this run at GitHub](https://github.com/chadwambles/analyst-workbench/actions/runs/51734930814).
+
+| Logic tests | Browser tests | Pictures | Criteria without a test |
+|---|---|---|---|
+| 5,317 passed, 0 failed, 2 skipped | 14,773 passed, 0 failed, 752 skipped | 78 passed, 0 failed, 0 skipped | none |
 
 Preview, already filled: https://analyst-workbench-git-milestone-23-chadwambles.vercel.app/tools/business-case/sample
 
@@ -408,7 +412,11 @@ Preview, already filled: https://analyst-workbench-git-milestone-23-chadwambles.
 
 ## Milestone 24: Interview planner
 
-Branch `milestone-24`. Its test numbers are in this file on the branches after it.
+Branch `milestone-24`. `npm run milestone` passed on commit 6a3030e, with [this run at GitHub](https://github.com/chadwambles/analyst-workbench/actions/runs/51737654223).
+
+| Logic tests | Browser tests | Pictures | Criteria without a test |
+|---|---|---|---|
+| 5,786 passed, 0 failed, 2 skipped | 15,415 passed, 0 failed, 785 skipped | 82 passed, 0 failed, 0 skipped | none |
 
 Preview, already filled: https://analyst-workbench-git-milestone-24-chadwambles.vercel.app/tools/interview-planner/sample
 
