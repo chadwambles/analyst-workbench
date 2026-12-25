@@ -6,7 +6,7 @@ There is a better answer: "Probably by mid June, and almost surely by mid July."
 
 ## Why one date is always wrong
 
-A team finished 6 stories last week, 9 the week before and 4 before that. On average that is a little over 6. With 40 left, the average says six and a half weeks.
+A team finished 6 stories last week, 9 the week before and 4 before that. On average that is a little over 6. With 40 left, the average says a little over six weeks.
 
 But an average is a date you miss about half the time. It is as if you tell everybody to meet at a place that you reach in time every other day.
 
@@ -20,13 +20,15 @@ The tool plays the future with your own past. It does this:
 
 That is one run. It does 10,000 of them. In some, the good weeks come first. In others, the bad ones do. Then it looks at how many runs were done by each date.
 
-You don't need to estimate anything. You only count what was finished.
+You don't estimate how long the work takes. You count what was finished, and the past does the rest.
 
 ## Which date to give
 
 - **50 percent** is an even chance. Use it to know where you stand, not to promise.
-- **85 percent** is a date to promise. You miss it about one time in seven.
+- **85 percent** is a date to promise. If the coming weeks are like the past ones, you miss it at most one time in seven.
 - **95 percent** is for when missing it costs a lot, such as a printed date or a law.
+
+Only whole weeks count, so a date can be surer than its row says.
 
 Give two of them together. "Half a chance by June 13, and we would promise June 27." People ask what lies between the two. That is the talk you want.
 
@@ -42,7 +44,7 @@ Count what was finished, and never what was planned or started. Stories work, an
 
 A week in which nothing was finished counts as 0. Leave it in. Weeks like that come back.
 
-Five weeks is the least the tool works with. Ten is better.
+Five weeks is the least the tool works with. Ten is better. With so few, you will miss dates more often than the numbers say.
 
 ## When it is wrong
 
@@ -51,6 +53,7 @@ The forecast believes that the next weeks look like the last ones. It is wrong w
 - somebody leaves or joins the team
 - the work that is left is of another kind
 - new work keeps coming in
+- bad weeks come one after the other, because the tool draws each week on its own
 
 For the last one, count what you expect to be added. Then look again every week. A forecast is a photo, not a contract.
 

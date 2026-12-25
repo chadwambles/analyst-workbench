@@ -198,7 +198,7 @@ export const sheet = {
       items: 'periods',
       limit: 100,
       parts: {
-        when: { name: 'when', limit: 40 },
+        when: { name: 'when', limit: 40, canStartWithNumber: true },
         done: { name: 'finished', limit: 10, isNumber: true },
       },
     },

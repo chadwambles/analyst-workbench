@@ -488,6 +488,23 @@ export function fromText(sheet, text) {
   };
 }
 
+// Whether the numbers in front only number the lines. With more cells on a line,
+// as from a spreadsheet, "29. March" is a date and "12. Sprint" a name, so there
+// the numbers have to be 1, 2, 3.
+function isNumberedList(lines) {
+  if (lines.every(({ cells }) => cells.length === 1)) return true;
+  const numbers = lines.map(({ cells }) =>
+    Number(/^\s*(\d{1,3})[.)](\s|$)/.exec(cells[0])?.[1]),
+  );
+  // Word puts the number in a cell of its own.
+  if (lines.every(({ cells }) => /^\s*\d{1,3}[.)]\s*$/.test(cells[0]))) {
+    return true;
+  }
+  return (
+    lines.length > 1 && numbers.every((number, index) => number === index + 1)
+  );
+}
+
 // The cells of a line in a numbered list, without the number. Word puts a tab
 // after it.
 function withoutNumber(cells) {
@@ -498,16 +515,29 @@ function withoutNumber(cells) {
   return [first.replace(/^\s*\d{1,3}[.)]\s+/, ''), ...others];
 }
 
+// Whether a pasted line holds the headings of the table. One word can be anything.
+const isHeadings = (names, parts, cells) =>
+  cells.filter(isFilled).length > 1 &&
+  cells.every((cell, index) =>
+    isFilled(cell)
+      ? parts[index] && isSameText(cell, names.parts[parts[index]].name)
+      : true,
+  );
+
 // "Add several at once". Adds the pasted rows, all of them or none. Returns
 // { item, ids, message }, or { problem } in words. makeId gives a new id each time.
 export function addSeveral(sheet, item, table, text, makeId) {
   const names = sheet.tables[table];
+  const marked = readCells(text).map(({ line, cells }) => ({
+    line,
+    cells: withoutMark(cells),
+  }));
+  const { rowOf, canStartWithNumber } = Object.values(names.parts)[0];
   // In front of a row of another table a number is the number of that row.
-  const isNumbered = !Object.values(names.parts)[0].rowOf;
-  const typedLines = readCells(text).map(({ line, cells }) => {
-    const marked = withoutMark(cells);
-    return { line, cells: isNumbered ? withoutNumber(marked) : marked };
-  });
+  const keepsNumbers = rowOf || (canStartWithNumber && !isNumberedList(marked));
+  const typedLines = keepsNumbers
+    ? marked
+    : marked.map(({ line, cells }) => ({ line, cells: withoutNumber(cells) }));
   // An empty column in a spreadsheet is a column too.
   const width = Math.max(...typedLines.map(({ cells }) => cells.length));
   // Only those with a column on the screen.
@@ -515,11 +545,16 @@ export function addSeveral(sheet, item, table, text, makeId) {
     sheet.partsToPaste?.(item, table, width) ?? Object.keys(names.parts);
   const added = [];
   const lines = [];
+  let note = '';
   const no = (line, problem) => ({
     problem: `Line ${line}: ${problem} Nothing was added.`,
   });
   for (const { line, cells } of typedLines) {
     if (!cells.some(isFilled)) continue;
+    if (added.length === 0 && isHeadings(names, parts, cells)) {
+      note = ' The line with the headings was left out.';
+      continue;
+    }
     if (cells.slice(parts.length).some(isFilled)) {
       return no(
         line,
@@ -557,7 +592,7 @@ export function addSeveral(sheet, item, table, text, makeId) {
   return {
     item: addRows(item, table, rows),
     ids: added.map(({ id }) => id),
-    message: `Added ${count(names, added.length)}.`,
+    message: `Added ${count(names, added.length)}.${note}`,
   };
 }
 

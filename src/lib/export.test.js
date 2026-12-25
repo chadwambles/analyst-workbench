@@ -148,3 +148,9 @@ test('toCells keeps each text in one cell of a spreadsheet', () => {
     ]),
   ).toBe(`R1 one two three\tS1, S2\n'1.10\t'=1+1\n"""a"" b"\t`);
 });
+
+test('text that Markdown would strike out or turn into a sign is copied as typed', () => {
+  expect(toMarkdownText('~~old~~ &amp; &#38; R&D ~5')).toBe(
+    '\\~~old\\~~ \\&amp; \\&#38; R&D ~5',
+  );
+});

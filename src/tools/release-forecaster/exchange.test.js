@@ -349,3 +349,54 @@ test('typing stops at the limit of a field', () => {
     expect(next[part]).toBe('x'.repeat(20));
   }
 });
+
+test('dates with a period after the day keep their day', () => {
+  const { item } = addSeveral(
+    sheet,
+    createItem(sheet, 'f1', '2027-04-28T09:00:00.000Z'),
+    'periods',
+    '29. March\t6\n5. April\t9',
+    () => crypto.randomUUID(),
+  );
+  expect(item.periods.map(({ when }) => when)).toEqual([
+    '29. March',
+    '5. April',
+  ]);
+});
+
+describe('R12: numbers in front of pasted rows', () => {
+  const paste = (text) =>
+    addSeveral(
+      sheet,
+      createItem(sheet, 'f1', '2027-04-28T09:00:00.000Z'),
+      'periods',
+      text,
+      () => crypto.randomUUID(),
+    ).item.periods.map(({ when, done }) => [when, done]);
+
+  test.each([
+    ['every line is 1', '1. 6\n1. 9'],
+    ['a line was taken out', '1. 6\n3. 9'],
+    ['they are cells of their own', '4.\t6\n6.\t9'],
+  ])('are taken off when %s', (_, text) => {
+    expect(paste(text)).toEqual([
+      ['', '6'],
+      ['', '9'],
+    ]);
+  });
+
+  test('are taken off two columns when they are 1, 2, 3', () => {
+    expect(paste('1. Spring\t6\n2. Summer\t9')).toEqual([
+      ['Spring', '6'],
+      ['Summer', '9'],
+    ]);
+  });
+
+  test.each([
+    ['12. Sprint\t6\n13. Sprint\t9', ['12. Sprint', '13. Sprint']],
+    ['1. Feb\t6', ['1. Feb']],
+    ['1. Feb\t6\n8. Feb\t9', ['1. Feb', '8. Feb']],
+  ])('stay in a name or a date: %j', (text, names) => {
+    expect(paste(text).map(([when]) => when)).toEqual(names);
+  });
+});

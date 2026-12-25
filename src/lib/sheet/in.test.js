@@ -413,5 +413,99 @@ test('a tool says which columns a paste has, by how many there are', () => {
   expect(paste('4\tHall\tx').problem).toContain('more than 2 cells');
   expect(paste(' ').problem).toBe('There is nothing to add yet.');
   expect(asked.map(([, , width]) => width)).toEqual([1, 2, 3, 1]);
+  // The longest line counts.
+  paste('4\n4\tHall\n4');
+  expect(asked.at(-1)[2]).toBe(2);
   expect(asked[0].slice(0, 2)).toEqual([plan.title, 'rooms']);
+});
+
+describe('a pasted line with the headings', () => {
+  const plan = createItem(plans, 'p', '');
+  const paste = (text, table = 'rooms') =>
+    addSeveral(plans, plan, table, text, () => 'n1');
+  const names = (text) => paste(text).item?.rooms.map(({ name }) => name);
+
+  test.each([
+    'Name\tSeats\nHall\t4',
+    ' NAME \tseats\n Hall\t4',
+    'Name\tSeats\t\t\nHall\t4',
+    '\nName\tSeats\nHall\t4',
+  ])('is left out: %j', (text) => {
+    expect(names(text)).toEqual(['Hall']);
+    expect(paste(text).message).toBe(
+      'Added 1 room. The line with the headings was left out.',
+    );
+  });
+
+  test('may have an empty cell between', () => {
+    const { item } = paste(
+      'What moves\t\tTo\nDesk\t\t\nWhat moves\t\t',
+      'moves',
+    );
+    expect(item.moves.map(({ what }) => what)).toEqual(['Desk', 'What moves']);
+  });
+
+  test.each([
+    ['Name\nHall', ['Name', 'Hall']],
+    ['Name\t4\nHall\t4', ['Name', 'Hall']],
+    ['Hall\tSeats\nAttic\t4', ['Hall', 'Attic']],
+    ['Seats\tName\nAttic\t4', ['Seats', 'Attic']],
+    ['Hall\t4\nName\tSeats', ['Hall', 'Name']],
+  ])('is a row when it is something else: %j', (text, expected) => {
+    expect(names(text)).toEqual(expected);
+    expect(paste(text).message).toBe('Added 2 rooms.');
+  });
+
+  test('with one word too many has too many cells', () => {
+    expect(paste('Name\tSeats\tFloor\nHall\t4').problem).toBe(
+      'Line 1: There are more than 2 cells. Nothing was added.',
+    );
+  });
+
+  test('alone is nothing to add', () => {
+    expect(paste('Name\tSeats').problem).toBe('There is nothing to add yet.');
+  });
+});
+
+describe('numbers in front, in a column whose text can start with one', () => {
+  const { rooms } = plans.tables;
+  const { name } = rooms.parts;
+  const dated = {
+    ...plans,
+    tables: {
+      ...plans.tables,
+      rooms: {
+        ...rooms,
+        parts: { ...rooms.parts, name: { ...name, canStartWithNumber: true } },
+      },
+    },
+  };
+  const names = (sheet, text) =>
+    addSeveral(
+      sheet,
+      createItem(sheet, 'p', ''),
+      'rooms',
+      text,
+      () => 'n1',
+    ).item.rooms.map(({ name: own }) => own);
+
+  test.each([
+    ['1. Hall\n1. Attic', ['Hall', 'Attic']],
+    ['1. Hall\t4\n2. Attic\t2', ['Hall', 'Attic']],
+    ['7.\tHall\n 12) \tAttic', ['Hall', 'Attic']],
+    ['7.\tHall\n5. Attic\t2', ['7.', '5. Attic']],
+    ['No 7.\tHall', ['No 7.']],
+    ['5. Hall\t4', ['5. Hall']],
+    ['1. Hall\t4', ['1. Hall']],
+    ['1. Hall\t4\n3. Attic\t2', ['1. Hall', '3. Attic']],
+    ['2. Hall\t4\n3. Attic\t2', ['2. Hall', '3. Attic']],
+    ['1. Hall\t4\nAttic\t2', ['1. Hall', 'Attic']],
+    ['1.5 Hall\t4\n2.5 Attic\t2', ['1.5 Hall', '2.5 Attic']],
+  ])('%j', (text, expected) => {
+    expect(names(dated, text)).toEqual(expected);
+  });
+
+  test('always go in another column', () => {
+    expect(names(plans, '5. Hall\t4')).toEqual(['Hall']);
+  });
 });

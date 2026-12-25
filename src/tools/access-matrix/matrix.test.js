@@ -1,6 +1,10 @@
 import { describe, expect, test } from 'vitest';
+import { newRow } from '../../lib/sheet/work.js';
+import { sheet } from './logic.js';
 import {
+  cellCount,
   missingRows,
+  openPairs,
   rolesOf,
   thingsOf,
   toTable,
@@ -204,4 +208,44 @@ describe('AC-26: the table as Markdown', () => {
       '| In \\| out | Not decided |',
     ]);
   });
+});
+
+test('names are the same apart from letter case and spaces around words', () => {
+  const matrix = {
+    rows: [
+      { role: ' Sales  Rep ', thing: ' Price ' },
+      { role: 'sales rep', thing: 'price list' },
+      { role: 'Salesrep', thing: 'PRICE' },
+    ].map((names, index) =>
+      newRow(sheet, 'rows', `r${index}`, { ...names, see: 'yes' }),
+    ),
+  };
+  expect(rolesOf(matrix)).toEqual(['Sales  Rep', 'Salesrep']);
+  expect(thingsOf(matrix)).toEqual(['Price', 'price list']);
+  expect(missingRows(matrix)).toEqual([
+    { role: 'Salesrep', thing: 'price list' },
+  ]);
+});
+
+test('200 rows that each name another role and thing are quick', () => {
+  const matrix = matrixOf(
+    Array.from({ length: 200 }, (_, index) => [
+      `Role ${index}`,
+      `Thing ${index}`,
+    ]),
+  );
+  expect(cellCount(matrix)).toBe(40000);
+  const start = performance.now();
+  expect(wholeMatrix(matrix).rows).toHaveLength(200);
+  expect(openPairs(matrix)).toHaveLength(39800);
+  expect(performance.now() - start).toBeLessThan(1000);
+});
+
+test('an accent of its own makes no other name', () => {
+  const matrix = matrixOf([
+    ['Caf\u00e9', 'A'],
+    ['Cafe\u0301', 'B'],
+  ]);
+  expect(rolesOf(matrix)).toHaveLength(1);
+  expect(openPairs(matrix)).toEqual([]);
 });

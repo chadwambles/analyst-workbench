@@ -1,3 +1,4 @@
+import process from 'node:process';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import {
   dayWords,
@@ -309,7 +310,9 @@ describe('AC-19 and R9: the same forecast has the same runs', () => {
   });
 });
 
-test('R9: 100 periods and 260 to go are quick', () => {
+// The mutation tests, which set TOOL, put counters in the code. A time says
+// nothing about the tool there.
+test.skipIf(process.env.TOOL)('R9: 100 periods and 260 to go are quick', () => {
   // The best of a few tries, because the computer may be busy.
   const history = Array.from({ length: 100 }, (_, i) => (5 + (i % 11)) / 10);
   const times = [1, 2, 3, 4, 5].map((extra) => {

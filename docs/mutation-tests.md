@@ -146,3 +146,17 @@ Below is what no test notices, by tool, and why that is right. It names function
 - diagram.js, layOut, "or equal" for where a move goes: a move to its own status is not drawn.
 - diagram.js, layOut, a name with spaces around it: wrapping the text takes them off too.
 - diagram.js, the line beside the boxes, another word than "in": it only changes how far a line is thought to run, by less than the height of a box.
+
+## Access matrix
+
+- logic.js, twice, the part that the callout goes to: the first part of a row is where it goes without one.
+
+## Release forecaster
+
+- forecast.js, the runs that are kept (6 changes): without them the same dates come out, only slower.
+- forecast.js, canRun, a history of only zeros: no run ends then, so there are no dates either way.
+- forecast.js, percentWords, exactly 1 percent: no forecast in the tests gives exactly 100 runs.
+- forecast.js, dayWords, readNumber and the like, spaces around a number: they are taken off again when it is read.
+- runs.js, seedFrom and randomFrom (9 changes): another way to draw is as good, as long as the same forecast gives the same dates. The tests compare the shares with exact chances, and other draws come as close.
+- runs.js, readDate, a longer text with a date in it: it is no date for the browser either.
+- The time limit, and the tests in other time zones, are left out of these runs only. The changes are counted while the code runs, which makes it slow, and they run where the time zone can't be set.

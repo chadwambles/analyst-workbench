@@ -191,7 +191,7 @@ async function expectNoForecast(page) {
 const LITTLE =
   'This is little history. With 10 periods or more the dates are safer to use.';
 const ALL_SAME =
-  'All four dates are the same, because your periods hardly differ. Real life differs more.';
+  'All four dates are the same, because little is left or your periods hardly differ. Real life differs more.';
 
 test('AC-11: what is left has to be a number that is not 0', async ({
   page,
@@ -362,7 +362,7 @@ test('AC-18: four dates, each with how sure it is', async ({ page }) => {
   await startForecast(page, WEEKS);
   await expect(forecastTable(page)).toBeVisible();
   const [columns, ...rows] = await readTable(page);
-  expect(columns).toEqual(['How sure', 'Done by', 'Periods']);
+  expect(columns).toEqual(['At least this sure', 'Done by', 'Periods']);
   expect(rows.map(([sure]) => sure)).toEqual([
     '50 percent, an even chance',
     '70 percent',
@@ -380,7 +380,7 @@ test('AC-18: four dates, each with how sure it is', async ({ page }) => {
   await expect(
     inForecast(
       page,
-      'Drawn 10,000 times from your own history. It only holds if the next periods look like the last ones.',
+      'Drawn 10,000 times from your own history. Only whole periods count, so a date can be surer than its row says. It only holds if the next periods look like the last ones.',
     ),
   ).toBeVisible();
   await expect(shown(page, LITTLE)).toHaveCount(0);
@@ -460,7 +460,7 @@ test('AC-23: the four dates are copied as a Markdown table', async ({
   await startForecast(page, TENS, { left: '10', start: '2027-05-10' });
   const text = await copied(page, 'Copy table');
   expect(text.trimEnd().split('\n')).toEqual([
-    '| How sure | Done by | Periods |',
+    '| At least this sure | Done by | Periods |',
     '| --- | --- | --- |',
     '| 50 percent, an even chance | 16 May 2027 | 1 |',
     '| 70 percent | 16 May 2027 | 1 |',

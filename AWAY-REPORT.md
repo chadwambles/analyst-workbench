@@ -92,7 +92,11 @@ What is left, and why, is in `docs/mutation-tests.md`.
 
 ## Milestone 14: requirement checker, and the shared engine
 
-Branch `milestone-14`. Its test numbers are in this file on the branches after it.
+Branch `milestone-14`. `npm run milestone` passed on commit 9b5892b, with [this run at GitHub](https://github.com/chadwambles/analyst-workbench/actions/runs/51697655837).
+
+| Logic tests | Browser tests | Pictures | Criteria without a test |
+|---|---|---|---|
+| 2,848 passed, 0 failed, 2 skipped | 9,370 passed, 0 failed, 449 skipped | 42 passed, 0 failed, 0 skipped | none |
 
 Preview, already filled: https://analyst-workbench-git-milestone-14-chadwambles.vercel.app/tools/requirement-checker/sample
 
@@ -129,7 +133,11 @@ Preview, already filled: https://analyst-workbench-git-milestone-14-chadwambles.
 
 ## Milestone 15: decision table
 
-Branch `milestone-15`. Its test numbers are in this file on the branches after it.
+Branch `milestone-15`. `npm run milestone` passed on commit 091aeb3, with [this run at GitHub](https://github.com/chadwambles/analyst-workbench/actions/runs/51699445493).
+
+| Logic tests | Browser tests | Pictures | Criteria without a test |
+|---|---|---|---|
+| 2,982 passed, 0 failed, 2 skipped | 9,949 passed, 0 failed, 482 skipped | 46 passed, 0 failed, 0 skipped | none |
 
 Preview, already filled: https://analyst-workbench-git-milestone-15-chadwambles.vercel.app/tools/decision-table/sample
 
@@ -172,6 +180,54 @@ Preview, already filled: https://analyst-workbench-git-milestone-16-chadwambles.
 
 **Unfinished:** at the very end of a page, the message with "Undo" can still cover the last button, because there is nothing left to scroll. Try the template in Excel and the skill in a real agent.
 
+## Milestone 17: access matrix
+
+Branch `milestone-17`. Its test numbers are in this file on the branches after it.
+
+Preview, already filled: https://analyst-workbench-git-milestone-17-chadwambles.vercel.app/tools/access-matrix/sample
+
+**What is new:** list each role and each thing, and say who may see, create, change, approve and delete it. The tool finds what nobody decided, who approves their own work, who may delete without a reason, and actions that nobody can do. It shows the whole matrix with a column for each role.
+
+**Bugs found and fixed before this was finished**
+
+- 200 roles with 200 things made each letter slow. The table shows up to 1,000 cells now, and says so beyond that.
+- After "Add the missing rows" the first letter you typed replaced the name of a role. The focus goes to the first open answer now.
+- "No more can be added" stayed on the page when there was room again. Fixed for every tool of this kind.
+- A pasted first line with the headings, such as "Role" and "Thing", became a row. It is left out now, and the message says so. In every tool of this kind.
+- "Café" could count as two roles, when the accent was stored in another way. In every tool of this kind.
+- `~~` and `&amp;` in your own words were not copied as typed. This was in the first nine tools too.
+
+**Mutation scores:** access matrix 99, shared engine 93.7.
+
+**Decisions to confirm:** the spec `specs/access-matrix.md`, with its list at the end.
+
+**Unfinished:** a double click on "Add this row" in the callout adds the next missing row too. Try the template in Excel and the skill in a real agent.
+
+## Milestone 18: release forecaster
+
+Branch `milestone-18`. Its test numbers are in this file on the branches after it.
+
+Preview, already filled: https://analyst-workbench-git-milestone-18-chadwambles.vercel.app/tools/release-forecaster/sample
+
+**What is new:** type what the team finished in each period and how much is left. The tool plays the future 10,000 times from that history, and gives four dates with how sure each one is. It never gives one date alone. The same history always gives the same dates.
+
+**Bugs found and fixed before this was finished**
+
+- The table said "50 percent" for a date that was really 72 percent sure. Only whole periods count, so a date can be surer than its row says. The heading says "At least this sure" now, with a line that explains it.
+- "Your periods hardly differ" was shown when little was left, also when they differed a lot.
+- The skill let an agent write percentages without working them out. It leaves them to the tool now, unless it really ran the numbers.
+- "29. March" lost its 29 when it was pasted, because it looked like a numbered list.
+- A pasted list with an empty first column put the numbers in the wrong column.
+- The words of a dropdown, such as "1 week", had an apostrophe in front in the CSV.
+
+The dates were compared with exact chances for 18 forecasts, and with other time zones, leap days and year ends. All were right.
+
+**Mutation scores:** release forecaster 92.3, shared engine 93. Two kinds of tests are left out of the mutation runs only, because they can't work there: one time limit, and three time zones. They run in the normal tests.
+
+**Decisions to confirm:** the spec `specs/release-forecaster.md`, with its list at the end.
+
+**Unfinished:** with 100 forecasts of 50 periods each, the page takes two to three seconds to open. Typing stays quick. Try the template in Excel, above all its dates, and the skill in a real agent.
+
 ## Reference pictures waiting for approval
 
 They are in `e2e/pictures/`, taken at GitHub on Linux. From now on, a change in how a page looks fails the picture tests until somebody approves a new picture.
@@ -180,3 +236,5 @@ They are in `e2e/pictures/`, taken at GitHub on Linux. From now on, a change in 
 - Milestone 14: 4 new ones, for the requirement checker. 18 changed ones, all at 1280px, because the list of tools on the left has one more.
 - Milestone 15: 4 new ones, for the decision table. Those at 1280px of the other tools changed, because the list of tools has one more.
 - Milestone 16: 4 new ones, for the status map. Those at 1280px of the other tools changed, because the list of tools has one more.
+- Milestone 17: 4 new ones, for the access matrix. Those at 1280px of the other tools changed, because the list of tools has one more.
+- Milestone 18: 4 new ones, for the release forecaster. Those at 1280px of the other tools changed, because the list of tools has one more.

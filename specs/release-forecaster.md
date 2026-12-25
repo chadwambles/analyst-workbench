@@ -146,15 +146,16 @@ The tool plays the future 10,000 times. In each run, it draws one of the periods
 
 "Forecast" shows a table once there is a forecast.
 
-| How sure | Meaning |
+| At least this sure | Meaning |
 |---|---|
 | 50 percent, an even chance | The smallest number of periods in which at least half of the runs were done |
 | 70 percent | The same, for 70 of each 100 runs |
 | 85 percent, a date to promise | The same, for 85 of each 100 runs |
 | 95 percent, nearly sure | The same, for 95 of each 100 runs |
 
-- Columns: "How sure", "Done by" and "Periods". "Done by" is the last day of that period, such as "30 May 2027".
-- The tool never shows one date alone. When all four dates are the same, a line says: "All four dates are the same, because your periods hardly differ. Real life differs more."
+- Columns: "At least this sure", "Done by" and "Periods". "Done by" is the last day of that period, such as "30 May 2027".
+- Under it: "Only whole periods count, so a date can be surer than its row says."
+- The tool never shows one date alone. When all four dates are the same, a line says: "All four dates are the same, because little is left or your periods hardly differ. Real life differs more."
 - "Copy table" copies the table as Markdown.
 - Under it: "Drawn 10,000 times from your own history. It only holds if the next periods look like the last ones."
 
@@ -163,11 +164,11 @@ The tool plays the future 10,000 times. In each run, it draws one of the periods
 With a date under "Asked for", a line says how likely it is: "Done by 30 June 2027: 62 percent, or 6,214 of 10,000 runs."
 
 - Only whole periods count. A period that ends after the date is not done by then.
-- The number is rounded down. Below 1 it says "less than 1 percent", and from 99 on "more than 99 percent" when not all runs made it. When all runs made it, it also says "more than 99 percent", because nothing is certain.
+- The number is rounded down. Below 1 it says "less than 1 percent", and above 99 "more than 99 percent" when not all runs made it. When all runs made it, it also says "more than 99 percent", because nothing is certain.
 
 ### R12. Adding several at once
 
-Under the table, "Add several at once" opens a box that takes a list or cells copied from a spreadsheet, one row on a line, in the order of the columns. Marks in front, such as "-" or "1.", are taken off. All rows are added, or none. The message names the first line with a problem. Undo takes them away again.
+Under the table, "Add several at once" opens a box that takes a list or cells copied from a spreadsheet, one row on a line, in the order of the columns. Marks in front, such as "-" or "1.", are taken off. In two columns, a number in front of "When" stays, such as in "29. March", unless the lines are numbered 1, 2, 3. A first line with only the headings of the columns, at least two, is left out, and the message says so. All rows are added, or none. The message names the first line with a problem. Undo takes them away again.
 
 ### R13. Sample forecasts
 
@@ -365,3 +366,6 @@ Chosen without the product owner, as the simplest option that fits `PRODUCT.md`.
 | How is a date typed? | As 2027-05-03, the same everywhere. A date such as 3/5 means another day in another country |
 | What about work that is added later? | The visitor counts it in. A second number for growth would need a guess that few people can make |
 | Is a date that was asked for a reason not to be Ready? | No. The tool says how likely it is. What to do about it is a conversation |
+| What if the work has 100 or more forecasts with long histories? | The page takes a second or two to open. Typing stays quick |
+| May a date be surer than its row says? | Yes, because only whole periods count. The heading says "At least this sure", and a line under the table says why |
+| What does "When" start with? | Any text, also a number such as "29. March". It is only a label |

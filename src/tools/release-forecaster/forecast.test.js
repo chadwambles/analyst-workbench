@@ -1,3 +1,4 @@
+import process from 'node:process';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { forecastOf, toTable } from './forecast.js';
 import { runsFor } from './runs.js';
@@ -125,7 +126,10 @@ describe('AC-19 and R9: the same dates each time', () => {
     expect(forecastOf(typed)).toEqual(first());
   });
 
-  test.each(['Pacific/Kiritimati', 'Pacific/Pago_Pago', 'Europe/Amsterdam'])(
+  // The mutation tests run in threads, which can't change their time zone.
+  test
+    .skipIf(process.env.TOOL)
+    .each(['Pacific/Kiritimati', 'Pacific/Pago_Pago', 'Europe/Amsterdam'])(
     'on a computer in %s',
     (zone) => {
       const before = first();
@@ -181,7 +185,7 @@ describe('R11: a date that was asked for', () => {
       return askedFor(target, { left: '1' }, history);
     });
     const said = seen.map(({ runs, words }) => {
-      if (words === 'more than 99 percent') return runs >= 9900;
+      if (words === 'more than 99 percent') return runs > 9900;
       const percent = Number(words.match(/^([1-9]\d?) percent$/)?.[1]);
       return (
         percent < 99 && percent * 100 <= runs && runs < percent * 100 + 100
@@ -232,11 +236,35 @@ describe('R11: a date that was asked for', () => {
 test('AC-23: the table is copied as Markdown', () => {
   const forecast = make([2, 0, 5, 1, 3, 8], { left: '20' });
   expect(toTable(forecast).trimEnd().split('\n')).toEqual([
-    '| How sure | Done by | Periods |',
+    '| At least this sure | Done by | Periods |',
     '| --- | --- | --- |',
     '| 50 percent, an even chance | 20 June 2027 | 7 |',
     '| 70 percent | 27 June 2027 | 8 |',
     '| 85 percent, a date to promise | 4 July 2027 | 9 |',
     '| 95 percent, nearly sure | 18 July 2027 | 11 |',
   ]);
+});
+
+test('exactly 99 percent is not more than that', () => {
+  const words = (left, history) =>
+    forecastOf(
+      make(history, { left, target: '2027-05-09', start: '2027-05-03' }),
+    ).target;
+  for (let left = 1; left <= 60; left += 1) {
+    const { runs, words: said } = words(
+      String(left),
+      Array.from({ length: 100 }, (_, i) => String(i === 0 ? 0 : 60)),
+    );
+    expect(said).toBe(
+      runs > 9900
+        ? 'more than 99 percent'
+        : `${Math.floor(runs / 100)} percent`,
+    );
+  }
+});
+
+test('all four dates count for "the same", not only the first two', () => {
+  const { rows, isSame } = forecastOf(make(WEEKS, { left: '40' }));
+  expect(rows.map(({ periods }) => periods)).toEqual([6, 6, 7, 7]);
+  expect(isSame).toBe(false);
 });

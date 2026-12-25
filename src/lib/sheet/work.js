@@ -14,6 +14,7 @@
 // }
 // shape: one of
 //   { name, limit }           text on one line. isNumber: Excel may see a number
+//                             canStartWithNumber: "29. March" is no numbered list
 //   { name, choices, start }  one of { [value]: words }. start: the first value,
 //                             or nothing chosen yet. also: { [words]: value }
 //   { name, rowOf }           a row of another table of the item, by its id
@@ -27,7 +28,9 @@ export const TITLE_LIMIT = 80;
 
 export const isFilled = (text) => text.trim() !== '';
 export const isSameText = (a, b) => plain(a) === plain(b);
-const plain = (text) => text.trim().toLowerCase().replace(/\s+/g, ' ');
+// As people compare names: an "é" can be one character or two.
+export const plain = (text) =>
+  text.trim().normalize('NFC').toLowerCase().replace(/\s+/g, ' ');
 
 export const emptyOf = (sheet) => ({ [sheet.key]: [], selectedId: null });
 
