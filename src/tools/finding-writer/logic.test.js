@@ -773,3 +773,20 @@ test.each([
 ])('R8: with "%s", "%s" gives "%s"', (how, claim, words) => {
   expect(whyWords({ how, claim })).toBe(words);
 });
+
+test.each([
+  ['The new checkout page increased sales by 5 percent', 'increased'],
+  ['Reminder texts reduced no-shows by 5 percent', 'reduced'],
+  ['Reminders increase visits by 5 percent', 'increase'],
+  ['The ad boosted sales by half', 'boosted'],
+  ['Sales increased last month by 5 percent', ''],
+  ['Sales increased 5 percent', ''],
+  ['Sales increased two percent', ''],
+  ['Costs were reduced everywhere by 5 percent', ''],
+  ['The improved page sold 5 more', ''],
+  ['Improved pages sold 5 more', ''],
+  ['Sales increased.', ''],
+  ['The effects of 3 ads', 'effects of'],
+])('R8: "%s" says why with "%s"', (claim, words) => {
+  expect(whyWords({ how: 'numbers', claim })).toBe(words);
+});

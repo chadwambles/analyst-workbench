@@ -38,7 +38,12 @@ import {
 const quote = (text) =>
   `"${text.length > 60 ? `${cutText(text, 60)}...` : text}"`;
 const oneLine = (text) => text.trim().replace(/\s*[\r\n]+\s*/g, ' ');
-const lower = (text) => text.trim().toLowerCase();
+// Word processors and AI agents write a curly apostrophe.
+const lower = (text) =>
+  text
+    .trim()
+    .toLowerCase()
+    .replace(/[\u2018\u2019]/g, "'");
 const listWords = (words) => {
   const quoted = words.map((one) => `"${one}"`);
   return quoted.length > 1

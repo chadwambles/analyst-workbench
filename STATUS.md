@@ -14,7 +14,7 @@ User story writer, test case generator, traceability matrix, data profile querie
 
 ## Built, waiting for the product owner (not live)
 
-Data request form (37), dashboard planner (38), bug report writer (39).
+Data request form (37), dashboard planner (38), bug report writer (39), finding writer (40).
 
 ## Small things left. None loses work
 
@@ -28,13 +28,12 @@ Data request form (37), dashboard planner (38), bug report writer (39).
 - **Join checker:** its SQL for SQL Server never ran on a real database. PostgreSQL has tests, and MySQL 8.0 was tried by hand.
 - **Data dictionary, risk log, RACI checker, chart chooser:** the first two can't be sorted. In the RACI checker, "Answers for 5 of the 5 tasks" counts only tasks where someone answers, which looks odd in a longer list. The chart chooser has no maps.
 - **Story map, metric tree:** on a phone, choosing a story can scroll the table sideways. In the metric tree, one reason also closes what is found about that part later.
-- **Testing:** the three preview-only pages are not in the accessibility scan.
 
 ## Open decisions
 
 - A license for the public repo
 - When Facilitator App, Persona Validator, ReviewLens and Chronos join the site
 
-## Not checked by hand yet
+## Not checked yet
 
-A real phone and real Safari (dropdowns, Copy, downloads), a screen reader, each new template and CSV in Excel, each new skill in a real agent, and unzipping a skill on Windows and Mac.
+The three preview-only pages in the accessibility scan. By hand: a real phone and real Safari (dropdowns, Copy, downloads), a screen reader, each new template and CSV in Excel, each new skill in a real agent, and unzipping a skill on Windows and Mac.

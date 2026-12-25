@@ -139,10 +139,11 @@ A hint under "How you know" says: "A controlled test means that chance decided w
 
 ### R8. One thing caused another
 
-The claim says so when it has one of these, as whole words and in any letter case: cause, causes, caused, causing, because, because of, due to, thanks to, as a result of, resulted in, results in, result in, led to, leads to, lead to, leading to, makes people, made people, makes them, made them, increases, increased by the, reduces, improves, boosts, drives, drove, triggers, triggered, the reason, is why, that's why, impact of, effect of, affects, affected.
+The claim says so when it has one of these, as whole words and in any letter case: cause, causes, caused, causing, because, because of, due to, thanks to, as a result of, resulted in, results in, result in, led to, leads to, lead to, leading to, makes people, made people, makes them, made them, increases, increased by the, reduces, improves, boosts, drives, drove, triggers, triggered, the reason, is why, that's why, impact of, effect of, effects of, affects, affected.
 
 - With "A controlled test" under "How you know", nothing is flagged.
 - With "People told us", nothing is flagged when the claim says that they did: with say, says, said, tell, told, think, thought, believe, name, named, mentioned or gave, such as "6 in 10 said they left because of the price".
+- Increase, increased, reduce, reduced, improve, improved, boost and boosted count when something stands in front of them and the thing that changed right after them, such as "The new page increased sales by 5 percent". They do not count before a number, a time or words such as "by", "from" and "last", or after "the", "a", "our" or "were".
 - "Increased by 5 percent" and "Sales increased" are not flagged. They say what happened, and not why.
 - The callout names the first one in the text.
 

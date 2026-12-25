@@ -235,3 +235,12 @@ describe('readMarkdown', () => {
     },
   );
 });
+
+test('a heading with a curly apostrophe is the same heading', () => {
+  expect(
+    readTable('what it can\u2019t tell\nMay', {
+      columns: ["what it can't tell"],
+      required: ["what it can't tell"],
+    }),
+  ).toMatchObject({ status: 'ok', unused: [] });
+});

@@ -1,7 +1,7 @@
 // What the tool finds in the words of a claim. Rules R8 to R11 and R13 in
 // specs/finding-writer.md.
 import { isFilled } from '../../lib/sheet/work.js';
-import { onlyWords, wordFinder } from '../../lib/words.js';
+import { oneOf, onlyWords, tidy, whole, wordFinder } from '../../lib/words.js';
 
 const saysWhy = wordFinder([
   'cause',
@@ -38,6 +38,7 @@ const saysWhy = wordFinder([
   "that's why",
   'impact of',
   'effect of',
+  'effects of',
   'affects',
   'affected',
 ]);
@@ -145,6 +146,20 @@ const isEmptyWord = onlyWords([
   'tbd',
 ]);
 
+// "The new page increased sales" says why. "Sales increased last month", "sales
+// increased 5 percent" and "the improved page" don't.
+const CHANGED =
+  'increase,increased,reduce,reduced,improve,improved,boost,boosted';
+const WHEN_OR_HOW_MUCH =
+  "by,from,to,in,on,at,over,after,before,during,since,until,when,while,as,than,and,but,or,with,within,for,every,each,again,last,this,next,only,also,more,most,less,much,somewhat,slightly,sharply,quickly,slowly,steadily,almost,nearly,about,around,roughly,a,an,one,two,three,four,five,six,seven,eight,nine,ten,twice,half,didn't".split(
+    ',',
+  );
+const CHANGED_SOMETHING = new RegExp(
+  `(?<=[\\p{L}\\p{N}]\\s)(?<!(?:^|\\s)(?:the|an?|of|our|their|were|was|is|are|be|been|with)\\s)${whole(`(${oneOf(CHANGED.split(','))})`).source}(?=\\s\\p{L})(?!\\s${whole(oneOf(WHEN_OR_HOW_MUCH)).source})`,
+  'iu',
+);
+const saysItChanged = (text) => tidy(text).match(CHANGED_SOMETHING)?.[1] ?? '';
+
 // "6 in 10 said they left because of the price" is what people told us.
 const whatTheySay = wordFinder([
   'say',
@@ -165,7 +180,7 @@ const whatTheySay = wordFinder([
 export const whyWords = ({ claim, how }) =>
   how === 'test' || (how === 'asked' && whatTheySay(claim) !== '')
     ? ''
-    : saysWhy(claim);
+    : saysWhy(claim) || saysItChanged(claim);
 
 // Each thing found in the claim, in the order of R13: { kind, words }.
 export function findingsOf(finding) {

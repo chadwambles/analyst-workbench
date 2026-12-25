@@ -50,7 +50,12 @@ function splitCsv(text, separator) {
   return rows;
 }
 
-const plain = (text) => text.trim().toLowerCase();
+// Word processors and AI agents write a curly apostrophe.
+const plain = (text) =>
+  text
+    .trim()
+    .toLowerCase()
+    .replace(/[\u2018\u2019]/g, "'");
 const isText = (text) => text.trim() !== '';
 
 // Takes off the apostrophe that toCsv puts in front of a possible formula, and

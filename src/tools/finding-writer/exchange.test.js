@@ -344,3 +344,9 @@ describe('R15: adding several at once', () => {
     });
   });
 });
+
+test('a label with a curly apostrophe is the same label', () => {
+  const text =
+    '## A\n\n- **Claim:** 5 left\n- **What it can\u2019t tell you:** Only online\n';
+  expect(fromText(sheet, text).found[0].value.limits).toBe('Only online');
+});
