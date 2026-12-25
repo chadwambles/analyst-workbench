@@ -546,7 +546,8 @@ test('the callout and counts fit the page', async ({ page }) => {
   const button = await calloutButton(page, 'Add an edge case').boundingBox();
   if (isPhone(page)) {
     expect(button.y).toBeGreaterThanOrEqual(message.y + message.height);
-    expect(button.height).toBeGreaterThanOrEqual(44);
+    // Firefox can measure 44 pixels as 43.99994.
+    expect(Number(button.height.toFixed(2))).toBeGreaterThanOrEqual(44);
   } else {
     expect(button.x).toBeGreaterThanOrEqual(message.x + message.width);
   }
