@@ -1,22 +1,22 @@
-# What if the card is refused?
+# What if the card is declined?
 
-Everyone in the room agrees on how it goes. The customer chooses a present, gives an address and pays. Twenty minutes, done.
+Everyone in the room agrees on how it goes. The customer chooses a gift, gives an address and pays. Twenty minutes, done.
 
-Three months later someone calls: "My card was refused, and now my cart is empty." Nobody had talked about that. The person who built it had to decide on their own, on a Thursday evening.
+Three months later someone calls: "My card was declined, and now my cart is empty." Nobody had talked about that. The person who built it had to decide on their own, on a Thursday evening.
 
 A use case makes you talk about it first.
 
 ## One person, one goal
 
-Start with who wants something, and what. "Customer" and "Send a present to a friend". The customer doesn't want to fill in a form. That is only how they get there.
+Start with who wants something, and what. "Customer" and "Send a gift to a friend". The customer doesn't want to fill in a form. That is only how they get there.
 
 If you find two goals, write two use cases.
 
 ## Write how it goes when all goes well
 
-This is the main path: four to eight steps, from the start until the person has what they want. Each step says what happens and who does it. "Who" can be a person or a system: the customer pays, and the shop sends a message.
+This is the main path: four to eight steps, from the start until the person has what they want. Each step says what happens and who does it. "Who" can be a person or a system: the customer pays, and the shop sends a message. Some people call this the actor.
 
-A step without anyone who does it is where work gets forgotten. "The book is taken off the list." By whom?
+A step that doesn't say who does it is where work gets forgotten. "The book is taken off the list." By whom?
 
 ## Leave the screen out
 
@@ -24,25 +24,25 @@ A step without anyone who does it is where work gets forgotten. "The book is tak
 
 Sometimes the button is the point, such as on a scanner that has only one. Then keep it, and say why.
 
-## Go back and ask: what if not?
+## Go back and ask: what could happen instead?
 
 Now walk through the steps again. At each one, ask what else can happen.
 
-- **Chooses a present:** it is sold out.
+- **Chooses a gift:** it is sold out.
 - **Gives an address:** we don't deliver there.
-- **Pays:** the card is refused.
+- **Pays:** the card is declined.
 
-For each, write what happens then, and where it goes: back to a step, or it ends there. A path that just stops is a question that someone else will have to answer later.
+For each, write what happens then, and whether it goes back to a step or ends there. A path that just stops is a question that someone else will have to answer later.
 
-The tool lists the steps where nothing else can happen yet. That isn't wrong. It is a place to look once more.
+The tool lists the steps where nothing else can happen yet. That doesn't mean something is wrong. It's a place to look again.
 
 ## Say what is true after
 
-"The present is paid for, and the friend gets a message." Now everyone knows when it worked, and a tester knows what to check.
+"The gift is paid for, and the friend gets a message." Now everyone knows when it worked, and a tester knows what to check.
 
 ## When the tool is wrong
 
-The tool looks for words. It doesn't understand your work. If a step needs its screen word, write why under "Keep it because". If really nothing else can happen, say that under "Why nothing else can happen".
+The tool looks for words. It doesn't understand your work. If a step needs its screen word, write why under "Keep it because". If there really is nothing else that can happen, say why under "Why nothing else can happen".
 
 ## Keeping your work
 

@@ -1,15 +1,9 @@
 import { describe, expect, test } from 'vitest';
 import { deleteRows, holdRow, restoreRow } from '../../lib/sheet/work.js';
-import { screenWords, withoutPath } from './findings.js';
+import { screenWords, withoutPath, withoutPathLine } from './findings.js';
 import { counts, nextStep, sheet, STATUS } from './logic.js';
 import { casePlain, caseText } from './result.js';
-import {
-  caseOf,
-  PRESENT,
-  PRESENT_COPY,
-  PRESENT_PLAIN,
-  REFUSED,
-} from './testCase.js';
+import { caseOf, GIFT, GIFT_COPY, GIFT_PLAIN, DECLINED } from './testCase.js';
 
 const ALL = [
   'Say who it is for',
@@ -18,23 +12,23 @@ const ALL = [
   'Write every step',
   'Say who does it',
   'Leave the screen out',
-  'Add another path',
+  'Add a path',
   'Say what else can happen',
   'Say at which step',
   'Say what happens then',
   'Say where it goes',
-  'Say how it ends',
+  'Say what is true after',
   'Ready',
 ];
 const REASON = 'The scanner has only this one button';
-const FINE = 'Chooses a present';
+const FINE = 'Chooses a gift';
 const SCREEN = 'Finds the button';
 const NOBODY = { text: 'Pays', who: '' };
-const NO_WHEN = { ...REFUSED, when: '' };
-const NO_STEP = { ...REFUSED, step: 0 };
-const NO_THEN = { ...REFUSED, then: '' };
-const NO_END = { ...REFUSED, ends: '', back: 0 };
-const NO_BACK = { ...REFUSED, back: 0 };
+const NO_WHEN = { ...DECLINED, when: '' };
+const NO_STEP = { ...DECLINED, step: 0 };
+const NO_THEN = { ...DECLINED, then: '' };
+const NO_END = { ...DECLINED, ends: '', back: 0 };
+const NO_BACK = { ...DECLINED, back: 0 };
 
 const statusOf = (...parts) => sheet.status(caseOf(...parts));
 const messageOf = (...parts) => nextStep(caseOf(...parts))?.message;
@@ -77,7 +71,7 @@ test('the sheet has the names, limits and choices of the spec', () => {
           ends: {
             name: 'after that',
             choices: {
-              back: 'Goes back to the main path',
+              back: 'Goes back to a step',
               end: 'It ends there',
             },
           },
@@ -121,7 +115,7 @@ describe('R1 and R3: the status and the callout', () => {
   };
   const ADD_PATH = {
     message:
-      'What else can happen along the way? Go through the steps and ask of each: what if not?',
+      'What else can happen along the way? Go through the steps and ask of each: what could happen instead?',
     action: 'Add a path',
     goTo: 'paths',
   };
@@ -130,16 +124,16 @@ describe('R1 and R3: the status and the callout', () => {
     ...goToPath('when'),
   };
   const AT_STEP = {
-    message: 'At which step can "The card is refused" happen?',
+    message: 'At which step does this happen: "The card is declined"?',
     ...goToPath('step'),
   };
   const THEN = {
-    message: 'And then? What happens when "The card is refused"?',
+    message: 'What happens after this: "The card is declined"?',
     ...goToPath('then'),
   };
   const HOW_IT_ENDS = {
-    message: 'What is true when it worked?',
-    action: 'Go to what is true after',
+    message: 'What is true once it has worked?',
+    action: 'Go to "What is true after"',
     goTo: { part: 'after' },
   };
 
@@ -179,7 +173,7 @@ describe('R1 and R3: the status and the callout', () => {
       ALL[5],
       {
         message:
-          'Step 2 says "button". What does it get done, whatever the screen looks like?',
+          'Step 2 says "button". What does this step get done, no matter what the screen looks like?',
         ...goToStep('text'),
       },
     ],
@@ -196,24 +190,24 @@ describe('R1 and R3: the status and the callout', () => {
       ALL[12],
       null,
     ],
-    ['nothing else', withPaths(REFUSED, NO_WHEN), ALL[7], SAY_WHEN],
+    ['nothing else', withPaths(DECLINED, NO_WHEN), ALL[7], SAY_WHEN],
     [
       'only spaces for what else can happen',
-      withPaths(REFUSED, { ...REFUSED, when: '  ' }),
+      withPaths(DECLINED, { ...DECLINED, when: '  ' }),
       ALL[7],
       SAY_WHEN,
     ],
-    ['AC-18: no step', withPaths(REFUSED, NO_STEP), ALL[8], AT_STEP],
-    ['AC-18: nothing happens then', withPaths(REFUSED, NO_THEN), ALL[9], THEN],
+    ['AC-18: no step', withPaths(DECLINED, NO_STEP), ALL[8], AT_STEP],
+    ['AC-18: nothing happens then', withPaths(DECLINED, NO_THEN), ALL[9], THEN],
     [
       'only spaces for what happens then',
-      withPaths(REFUSED, { ...REFUSED, then: '  ' }),
+      withPaths(DECLINED, { ...DECLINED, then: '  ' }),
       ALL[9],
       THEN,
     ],
     [
       'nothing after that',
-      withPaths(REFUSED, NO_END),
+      withPaths(DECLINED, NO_END),
       ALL[10],
       {
         message:
@@ -223,13 +217,13 @@ describe('R1 and R3: the status and the callout', () => {
     ],
     [
       'AC-19: back, and no step',
-      withPaths(REFUSED, NO_BACK),
+      withPaths(DECLINED, NO_BACK),
       ALL[10],
       { message: 'Path 2 goes back. To which step?', ...goToPath('back') },
     ],
     [
       'AC-19: it ends there',
-      withPaths(REFUSED, { ...NO_BACK, ends: 'end' }),
+      withPaths(DECLINED, { ...NO_BACK, ends: 'end' }),
       ALL[12],
       null,
     ],
@@ -240,7 +234,7 @@ describe('R1 and R3: the status and the callout', () => {
       ALL[11],
       HOW_IT_ENDS,
     ],
-    ['AC-26: nothing missing', PRESENT, ALL[12], null],
+    ['AC-26: nothing missing', GIFT, ALL[12], null],
   ])('%s', (_, item, status, next) => {
     expect(sheet.status(item)).toBe(status);
     expect(nextStep(item)).toEqual(next);
@@ -285,10 +279,10 @@ describe('R1 and R3: the status and the callout', () => {
     ['x'.repeat(61), `${'x'.repeat(60)}...`],
   ])('R7: what else can happen is cut at 60: %s', (when, words) => {
     expect(messageOf({}, undefined, [{ ...NO_STEP, when }])).toBe(
-      `At which step can "${words}" happen?`,
+      `At which step does this happen: "${words}"?`,
     );
     expect(messageOf({}, undefined, [{ ...NO_THEN, when }])).toBe(
-      `And then? What happens when "${words}"?`,
+      `What happens after this: "${words}"?`,
     );
   });
 });
@@ -298,9 +292,9 @@ describe('R8: a screen detail', () => {
     [
       'click, clicks, clicked, double-click, button, buttons, dropdown',
       'drop-down, checkbox, check box, radio button, menu, icon, tab, tabs',
-      'scroll, scrolls, scrolls down, hover, hovers, swipe, swipes, popup',
+      'scroll, scrolls, scrolling, hover, hovers, swipe, swipes, popup',
       'pop-up, pops up, dialog, modal, text box, textbox, text field',
-      'input field, screen, page, link, left corner, right corner, top left',
+      'input field, screen, page, pages, left corner, right corner, top left',
       'top right, top of the, bottom of the, blue, green, red, gray, types in',
       'tap, taps, press, presses',
     ].flatMap((line) => line.split(', ')),
@@ -321,10 +315,10 @@ describe('R8: a screen detail', () => {
   test.each([
     '',
     '   ',
-    'Chooses a present',
+    'Chooses a gift',
     'Pays',
     'Reads the homepage',
-    'Sends the ordered present',
+    'Sends the ordered gift',
     'Connects over bluetooth',
     'Picks up the tablet',
     'Checks the pressure',
@@ -337,7 +331,7 @@ describe('R8: a screen detail', () => {
   });
 
   test('only the main path is looked at', () => {
-    const path = { ...REFUSED, when: SCREEN, then: 'Clicks again' };
+    const path = { ...DECLINED, when: SCREEN, then: 'Clicks again' };
     expect(statusOf({ goal: SCREEN }, undefined, [path])).toBe('Ready');
   });
 });
@@ -373,14 +367,14 @@ test('R9: with other paths, a reason for none changes nothing', () => {
 });
 
 test('AC-20: a deleted step empties what pointed to it, and Undo puts it back', () => {
-  const held = holdRow(sheet, PRESENT, 'steps', 's3');
-  const without = deleteRows(sheet, PRESENT, 'steps', ['s3']);
+  const held = holdRow(sheet, GIFT, 'steps', 's3');
+  const without = deleteRows(sheet, GIFT, 'steps', ['s3']);
   expect(without.paths).toMatchObject([
     { step: '', back: '' },
     { step: 's2', back: '' },
   ]);
   expect(sheet.status(without)).toBe('Say at which step');
-  expect(restoreRow(sheet, without, held)).toEqual(PRESENT);
+  expect(restoreRow(sheet, without, held)).toEqual(GIFT);
 });
 
 describe('R4: the counts', () => {
@@ -398,7 +392,7 @@ describe('R4: the counts', () => {
     ],
     [
       'AC-26: nothing to change',
-      PRESENT,
+      GIFT,
       ['4 steps', '2 other paths', '0 to change'],
     ],
     [
@@ -417,7 +411,7 @@ describe('R4: the counts', () => {
           { text: SCREEN, keep: REASON },
           FINE,
         ],
-        [{}, NO_WHEN, NO_STEP, NO_THEN, NO_END, NO_BACK, REFUSED],
+        [{}, NO_WHEN, NO_STEP, NO_THEN, NO_END, NO_BACK, DECLINED],
       ),
       // The first 3 steps and the first 6 paths: 3 + 6 = 9
       ['5 steps', '7 other paths', '9 to change'],
@@ -430,7 +424,8 @@ describe('R4: the counts', () => {
 });
 
 describe('R11: the steps where nothing else can happen yet', () => {
-  const at = (...steps) => steps.map((step) => ({ ...REFUSED, step, back: 0 }));
+  const at = (...steps) =>
+    steps.map((step) => ({ ...DECLINED, step, back: 0 }));
   test.each([
     ['AC-22: all but the one with a path', 4, at(2), [1, 3, 4]],
     ['one step is left', 3, at(1, 2, 2), [3]],
@@ -451,8 +446,8 @@ describe('R12: the use case to read', () => {
   const pointOf = (path) => textOf({}, undefined, [path]).split('\n').at(-1);
 
   test('AC-24, AC-25: as Markdown, and without marks', () => {
-    expect(caseText(PRESENT).trimEnd()).toBe(PRESENT_COPY);
-    expect(casePlain(PRESENT).trimEnd()).toBe(PRESENT_PLAIN);
+    expect(caseText(GIFT).trimEnd()).toBe(GIFT_COPY);
+    expect(casePlain(GIFT).trimEnd()).toBe(GIFT_PLAIN);
   });
 
   test('what is empty is left out, and the numbers stay right', () => {
@@ -471,7 +466,7 @@ describe('R12: the use case to read', () => {
 
 ## Main path
 
-1. Chooses a present
+1. Chooses a gift
 2. No text yet
 3. Customer: Pays`);
   });
@@ -480,36 +475,36 @@ describe('R12: the use case to read', () => {
     [
       'without a step',
       NO_STEP,
-      'The card is refused. The shop asks for another card. Back to step 2.',
+      'The card is declined. The shop asks for another card. Back to step 2.',
     ],
     [
       'without what happens then',
       NO_THEN,
-      'At step 2: The card is refused. Back to step 2.',
+      'At step 2: The card is declined. Back to step 2.',
     ],
     [
       'without what comes after that',
       NO_END,
-      'At step 2: The card is refused. The shop asks for another card.',
+      'At step 2: The card is declined. The shop asks for another card.',
     ],
     [
       'that goes back, and no step to go to',
       NO_BACK,
-      'At step 2: The card is refused. The shop asks for another card.',
+      'At step 2: The card is declined. The shop asks for another card.',
     ],
     [
       'that ends there, so a step to go back to does not count',
-      { ...REFUSED, ends: 'end' },
-      'At step 2: The card is refused. The shop asks for another card. It ends there.',
+      { ...DECLINED, ends: 'end' },
+      'At step 2: The card is declined. The shop asks for another card. It ends there.',
     ],
     [
       'with ends of its own',
-      { ...REFUSED, when: 'No money left?', then: 'The shop waits!' },
+      { ...DECLINED, when: 'No money left?', then: 'The shop waits!' },
       'At step 2: No money left? The shop waits! Back to step 2.',
     ],
     [
       'with a dot already',
-      { ...REFUSED, when: 'It fails.', then: 'It stops.' },
+      { ...DECLINED, when: 'It fails.', then: 'It stops.' },
       'At step 2: It fails. It stops. Back to step 2.',
     ],
   ])('another path %s', (_, path, words) => {
@@ -520,7 +515,7 @@ describe('R12: the use case to read', () => {
     const text = textOf({ only: 'It always works.' }, [FINE], []);
     // Whether this is a point or a line is not in the spec.
     expect(text).toMatch(
-      /\n\n## What else can happen\n\n(- )?Nothing: It always works\.$/,
+      /\n\n## What else can happen\n\n(- )?Nothing\. It always works\.$/,
     );
     expect(textOf({}, [FINE], [])).not.toContain('What else can happen');
   });
@@ -539,4 +534,43 @@ describe('R12: the use case to read', () => {
     expect(casePlain(typed)).toMatch(/^Use \*it\*\n/);
     expect(casePlain(typed)).toContain('1. Customer: Reads a_b\n');
   });
+});
+
+test('R11: a path counts for a step when it says what else can happen', () => {
+  const steps = ['Chooses', '', 'Pays'];
+  const at = (when, step) => ({ ...DECLINED, when, step });
+  expect(withoutPath(caseOf({}, steps, [at('No card', 1)]))).toEqual([3]);
+  expect(withoutPath(caseOf({}, steps, [at(' ', 1)]))).toEqual([1, 3]);
+});
+
+test('R8: a link to reset a password is no screen detail', () => {
+  expect(screenWords('Sends a link to reset the password')).toBe('');
+  expect(screenWords('Submits the form by clicking Save')).toBe('clicking');
+});
+
+test('R11: the line about the steps without another path', () => {
+  const line = (count, steps) =>
+    withoutPathLine(
+      caseOf(
+        {},
+        Array.from({ length: count }, (_, index) => `Step ${index}`),
+        steps.map((step) => ({ ...DECLINED, step, back: 1 })),
+      ),
+    );
+  expect(line(3, [1, 2, 3])).toBe('');
+  expect(line(3, [])).toBe('');
+  expect(line(3, [1, 3])).toBe(
+    "You haven't said what else can happen at this step: 2.",
+  );
+  expect(line(4, [2])).toBe(
+    "You haven't said what else can happen at these steps: 1, 3 and 4.",
+  );
+});
+
+test('R12: spaces around a text are left out, and a reason gets its end', () => {
+  const text = casePlain(
+    caseOf({ only: 'It works' }, [{ text: ' Pays ', who: ' Customer ' }], []),
+  );
+  expect(text).toContain('1. Customer: Pays\n');
+  expect(text).toContain('Nothing. It works.\n');
 });

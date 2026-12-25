@@ -295,3 +295,7 @@ The rules for "what comes first" are in src/lib/sheet/gaps.js, and the word list
 ## Finding writer
 
 - logic.js, spaces around a text in the callout, and the names of the counts: only React uses them.
+
+## Use case writer
+
+- logic.js, spaces around a text in the callout, and the names of the counts: only React uses them.

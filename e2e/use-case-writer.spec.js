@@ -1,11 +1,11 @@
 import { sheet } from '../src/tools/use-case-writer/logic.js';
 import {
   caseOf,
-  PRESENT,
-  PRESENT_COPY,
-  PRESENT_PLAIN,
-  PRESENT_TEXT,
-  REFUSED,
+  GIFT,
+  GIFT_COPY,
+  GIFT_PLAIN,
+  GIFT_TEXT,
+  DECLINED,
 } from '../src/tools/use-case-writer/testCase.js';
 import {
   callout,
@@ -32,18 +32,18 @@ const tool = toolFor(sheet, {
     'Write every step',
     'Say who does it',
     'Leave the screen out',
-    'Add another path',
+    'Add a path',
     'Say what else can happen',
     'Say at which step',
     'Say what happens then',
     'Say where it goes',
-    'Say how it ends',
+    'Say what is true after',
     'Ready',
   ],
   table: 'steps',
   label: 'What happens',
   other: { part: 'who', value: 'Customer' },
-  good: { title: PRESENT.title, text: PRESENT_TEXT },
+  good: { title: GIFT.title, text: GIFT_TEXT },
   csv: {
     name: 'use-cases.csv',
     header:
@@ -52,7 +52,7 @@ const tool = toolFor(sheet, {
       caseOf(
         { title: 'Shop', goal: 'Buy, and go home', after: 'It is paid' },
         ['Presses "Pay"', { text: '007', who: 'Shop' }],
-        [{ ...REFUSED, step: 1, then: 'Asks again, once' }],
+        [{ ...DECLINED, step: 1, then: 'Asks again, once' }],
       ),
     ],
     lines: [
@@ -60,7 +60,7 @@ const tool = toolFor(sheet, {
       'Shop,Customer,"Buy, and go home",,It is paid,,step 1,"Presses ""Pay""",Customer,,,,,,,"Screen detail: ""Presses""",Leave the screen out,2',
       // The apostrophe keeps Excel from reading a number.
       `Shop,Customer,"Buy, and go home",,It is paid,,step 2,'007,Shop,,,,,,,,Leave the screen out,2`,
-      `Shop,Customer,"Buy, and go home",,It is paid,,path 1,,,,The card is refused,"'1. Presses ""Pay""","Asks again, once",Goes back to the main path,'2. 007,,Leave the screen out,2`,
+      `Shop,Customer,"Buy, and go home",,It is paid,,path 1,,,,The card is declined,"'1. Presses ""Pay""","Asks again, once",Goes back to a step,'2. 007,,Leave the screen out,2`,
     ],
   },
   skill: 'write-use-case',
@@ -71,7 +71,7 @@ const tool = toolFor(sheet, {
     'buttons and screens',
   ],
   // The example under "Exports" in the spec.
-  example: { title: PRESENT.title, detail: '4 steps, 2 paths.' },
+  example: { title: GIFT.title, detail: '4 steps, 2 paths.' },
   stops: [
     'Who',
     'What they want',
@@ -100,8 +100,8 @@ const tool = toolFor(sheet, {
     'Copy use case',
     'Copy as plain text',
   ],
-  heading: 'How does it go, and what else can happen?',
-  text: 'Write how one person gets one thing done, step by step. Then go back over the steps and write what else can happen. The tool flags steps with nobody who does them, screen details, and paths that go nowhere.',
+  heading: 'How does someone get it done, and what else can happen?',
+  text: "Write how one person gets one thing done, step by step. Then go back over the steps and write what else can happen. The tool flags steps that don't say who does them, screen details, and paths that go nowhere.",
   samples: 16,
 });
 const { check } = tool;
@@ -139,13 +139,13 @@ test('AC-9: a pasted row that does not fit is named, and nothing is added', ({
 test('AC-10: a use case with 50 steps is full, and says so', ({ page }) =>
   check.full(page));
 
-const FINE = 'Chooses a present';
+const FINE = 'Chooses a gift';
 const REASON = 'The scanner has only this one button';
 const NOTHING = 'No screen details found.';
 const NOT_AI =
   'This check looks for certain words. It isn\'t AI. It can miss things, and it can be wrong. If a finding is wrong, write why under "Keep it because".';
 const ADD_PATH =
-  'What else can happen along the way? Go through the steps and ask of each: what if not?';
+  'What else can happen along the way? Go through the steps and ask of each: what could happen instead?';
 
 // Opens a use case called "Mine". See caseOf in testCase.js.
 const startCase = (page, ...parts) => tool.start(page, [caseOf(...parts)]);
@@ -206,7 +206,7 @@ test('AC-11: without somebody and then a goal, the callout goes to it', async ({
   await expectStatus(page, 'Name the goal');
   await pressCallout(page, 'Go to the goal');
   await expect(field(page, 'What they want')).toBeFocused();
-  await type(page, 'What they want', 'Send a present');
+  await type(page, 'What they want', 'Send a gift');
   await expectReady(page);
 });
 
@@ -232,7 +232,7 @@ test('AC-13: the callout names the first screen detail', async ({ page }) => {
   await startCase(page, {}, [FINE, 'Clicks the blue button']);
   await expectCallout(
     page,
-    'Step 2 says "Clicks". What does it get done, whatever the screen looks like?',
+    'Step 2 says "Clicks". What does this step get done, no matter what the screen looks like?',
   );
   await expectStatus(page, 'Leave the screen out');
   await pressCallout(page, 'Go to step 2');
@@ -261,7 +261,7 @@ test('AC-15: with a reason a screen detail no longer counts, and still shows', a
 test('AC-16: without other paths, the callout adds one', async ({ page }) => {
   await startCase(page, {}, [FINE, 'Pays'], []);
   await expectCallout(page, ADD_PATH);
-  await expectStatus(page, 'Add another path');
+  await expectStatus(page, 'Add a path');
   await pressCallout(page, 'Add a path');
   await expect(field(page, 'What else can happen, path 1')).toBeFocused();
   await expect(field(page, 'What else can happen, path 2')).toHaveCount(0);
@@ -281,17 +281,17 @@ test('AC-17: a reason why nothing else can happen is enough', async ({
 });
 
 test('AC-18: a path needs a step, and then what happens', async ({ page }) => {
-  await startCase(page, {}, undefined, [{ ...REFUSED, step: 0, then: '' }]);
-  await expectCallout(page, 'At which step can "The card is refused" happen?');
+  await startCase(page, {}, undefined, [{ ...DECLINED, step: 0, then: '' }]);
+  await expectCallout(
+    page,
+    'At which step does this happen: "The card is declined"?',
+  );
   await expectStatus(page, 'Say at which step');
   await pressCallout(page, 'Go to path 1');
   await expect(choice(page, 'At step, path 1')).toBeFocused();
   await choose(page, 'At step, path 1', '2. Pays');
 
-  await expectCallout(
-    page,
-    'And then? What happens when "The card is refused"?',
-  );
+  await expectCallout(page, 'What happens after this: "The card is declined"?');
   await expectStatus(page, 'Say what happens then');
   await pressCallout(page, 'Go to path 1');
   await expect(field(page, 'What happens then, path 1')).toBeFocused();
@@ -300,7 +300,7 @@ test('AC-18: a path needs a step, and then what happens', async ({ page }) => {
 });
 
 test('AC-19: a path goes back to a step, or ends there', async ({ page }) => {
-  await startCase(page, {}, undefined, [{ ...REFUSED, ends: '', back: 0 }]);
+  await startCase(page, {}, undefined, [{ ...DECLINED, ends: '', back: 0 }]);
   const afterThat = choice(page, 'After that, path 1');
   const backTo = choice(page, 'Back to step, path 1');
   await expectCallout(
@@ -309,7 +309,7 @@ test('AC-19: a path goes back to a step, or ends there', async ({ page }) => {
   );
   await pressCallout(page, 'Go to path 1');
   await expect(afterThat).toBeFocused();
-  await choose(page, 'After that, path 1', 'Goes back to the main path');
+  await choose(page, 'After that, path 1', 'Goes back to a step');
 
   await expectCallout(page, 'Path 1 goes back. To which step?');
   await expectStatus(page, 'Say where it goes');
@@ -322,7 +322,7 @@ test('AC-19: a path goes back to a step, or ends there', async ({ page }) => {
   ]);
   await choose(page, 'After that, path 1', 'It ends there');
   await expectReady(page);
-  await choose(page, 'After that, path 1', 'Goes back to the main path');
+  await choose(page, 'After that, path 1', 'Goes back to a step');
   await expectStatus(page, 'Say where it goes');
   await choose(page, 'Back to step, path 1', '2. Pays');
   await expectReady(page);
@@ -336,7 +336,10 @@ test('AC-20: a deleted step empties its path, and Undo brings back both', async 
   await expect(tool.cell(page, 2)).toHaveCount(0);
   await expect(choice(page, 'At step, path 1')).toHaveValue('');
   await expect(choice(page, 'Back to step, path 1')).toHaveValue('');
-  await expectCallout(page, 'At which step can "The card is refused" happen?');
+  await expectCallout(
+    page,
+    'At which step does this happen: "The card is declined"?',
+  );
   await undo(page).click();
   await expect(tool.cell(page, 2)).toHaveValue('Pays');
   await expectChosen(page, 'At step, path 1', '2. Pays');
@@ -361,20 +364,20 @@ test('AC-22: one line names the steps where nothing else can happen yet', async 
   const found = whatWasFound(page);
   await startCase(page, {}, [FINE, 'Pays', 'Signs the card', 'Goes home']);
   await expect(found).toContainText(
-    'Nothing else can happen at these steps yet: 1, 3 and 4.',
+    "You haven't said what else can happen at these steps: 1, 3 and 4.",
   );
   await expectCounts(page, ['4 steps', '1 other path', '0 to change']);
   await press(page, 'Delete step 4');
   await expect(found).toContainText(
-    'Nothing else can happen at these steps yet: 1 and 3.',
+    "You haven't said what else can happen at these steps: 1 and 3.",
   );
   await press(page, 'Delete step 1');
   await expect(found).toContainText(
-    'Nothing else can happen at this step yet: 2.',
+    "You haven't said what else can happen at this step: 2.",
   );
   await press(page, 'Delete step 2');
   await expect(found).toContainText(NOTHING);
-  await expect(found).not.toContainText('Nothing else can happen');
+  await expect(found).not.toContainText("You haven't said");
 });
 
 test('AC-23: when nothing is found it says so, and always that it is not AI', async ({
@@ -385,7 +388,7 @@ test('AC-23: when nothing is found it says so, and always that it is not AI', as
     page,
     {},
     [{ text: '   ' }],
-    [{ ...REFUSED, step: 1, back: 1 }],
+    [{ ...DECLINED, step: 1, back: 1 }],
   );
   await expect(tool.cell(page, 1)).toBeVisible();
   await expect(found).toHaveCount(0);
@@ -414,26 +417,26 @@ test('AC-24: the use case has the main path in numbers, and then what else can h
   page,
 }) => {
   const theCase = region(page, 'The use case');
-  await tool.start(page, [PRESENT]);
+  await tool.start(page, [GIFT]);
   await expect(theCase).toContainText(
-    /Send a present.*Who: Customer.*What they want: Send a present to a friend.*What is true after: The present is paid for, and the friend gets a message.*Main path.*What else can happen/s,
+    /Send a gift.*Who: Customer.*What they want: Send a gift to a friend.*What is true after: The gift is paid for, and the friend gets a message.*Main path.*What else can happen/s,
   );
   await expect(theCase.locator('ol > li')).toHaveText([
-    'Customer: Chooses a present',
+    'Customer: Chooses a gift',
     "Customer: Gives the friend's address",
     'Customer: Pays',
     'Shop: Sends the friend a message',
   ]);
   await expect(theCase.locator('ul > li')).toHaveText([
-    'At step 3: The card is refused. The shop asks for another card. Back to step 3.',
-    "At step 2: We don't deliver to that country. The shop says so, and keeps the present in the cart. It ends there.",
+    'At step 3: The card is declined. The shop asks for another card. Back to step 3.',
+    "At step 2: We don't deliver to that country. The shop says so, and keeps the gift in the cart. It ends there.",
   ]);
 });
 
 test('AC-25: the use case is copied in two ways', async ({ page }) => {
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
-  await tool.start(page, [PRESENT]);
-  expect((await copied(page, 'Copy use case')).trimEnd()).toBe(PRESENT_COPY);
+  await tool.start(page, [GIFT]);
+  expect((await copied(page, 'Copy use case')).trimEnd()).toBe(GIFT_COPY);
   // "Copied." can still be there from the first, so this waits for the text.
   await press(page, 'Copy as plain text');
   await expect
@@ -441,18 +444,18 @@ test('AC-25: the use case is copied in two ways', async ({ page }) => {
       const text = await page.evaluate(() => navigator.clipboard.readText());
       return text.replaceAll('\r\n', '\n').trimEnd();
     })
-    .toBe(PRESENT_PLAIN);
+    .toBe(GIFT_PLAIN);
 });
 
 test('AC-26: a complete use case is ready, with nothing to change', async ({
   page,
 }) => {
   await startCase(page, { after: '' });
-  await expectCallout(page, 'What is true when it worked?');
-  await expectStatus(page, 'Say how it ends');
-  await pressCallout(page, 'Go to what is true after');
+  await expectCallout(page, 'What is true once it has worked?');
+  await expectStatus(page, 'Say what is true after');
+  await pressCallout(page, 'Go to "What is true after"');
   await expect(field(page, 'What is true after')).toBeFocused();
-  await type(page, 'What is true after', 'The present is paid for');
+  await type(page, 'What is true after', 'The gift is paid for');
   await expectCounts(page, ['2 steps', '1 other path', '0 to change']);
   await expectReady(page);
 });

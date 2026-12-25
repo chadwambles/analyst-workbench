@@ -35,7 +35,10 @@ export function caseOf({ title, steps, paths, ...useCase }) {
       { heading: 'What is true after', text: after },
       { heading: 'Main path', steps: steps.map(stepWords) },
       isOnly
-        ? { heading: 'What else can happen', body: `Nothing: ${only.trim()}` }
+        ? {
+            heading: 'What else can happen',
+            body: `Nothing. ${withEnd(only, '.')}`,
+          }
         : {
             heading: 'What else can happen',
             items: paths

@@ -46,7 +46,7 @@ const ALL = [
   ],
   [
     'Use case writer',
-    'What if the card is refused?',
+    'What if the card is declined?',
     'use case template',
     'use-case-template.xlsx',
   ],

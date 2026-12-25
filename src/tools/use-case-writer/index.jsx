@@ -50,8 +50,8 @@ const VIEW = {
   pasteHint:
     'Paste text from "Copy as Markdown", or from an AI agent that used the instructions.',
   empty: {
-    heading: 'How does it go, and what else can happen?',
-    text: 'Write how one person gets one thing done, step by step. Then go back over the steps and write what else can happen. The tool flags steps with nobody who does them, screen details, and paths that go nowhere.',
+    heading: 'How does someone get it done, and what else can happen?',
+    text: "Write how one person gets one thing done, step by step. Then go back over the steps and write what else can happen. The tool flags steps that don't say who does them, screen details, and paths that go nowhere.",
   },
   skill: {
     text: skill,
@@ -64,7 +64,7 @@ const VIEW = {
     who: { label: 'Who', prompt: 'such as Customer' },
     goal: {
       label: 'What they want',
-      prompt: 'such as Send a present to a friend',
+      prompt: 'such as Send a gift to a friend',
     },
     before: {
       label: 'What has to be true first',
@@ -72,7 +72,7 @@ const VIEW = {
     },
     after: {
       label: 'What is true after',
-      prompt: 'such as The present is paid for, and the friend gets a message',
+      prompt: 'such as The gift is paid for, and the friend gets a message',
     },
     only: {
       label: 'Why nothing else can happen',
@@ -88,14 +88,14 @@ const VIEW = {
       table: 'steps',
       heading: 'Main path',
       hints: [
-        'How it goes when all goes well. One step on each row, with who does it: a person or a system.',
+        'How it goes when all goes well. One step per row. Say who does it: a person or a system.',
       ],
       inOrder: true,
       wide: true,
       pasteHint:
         'A list of steps, or cells copied from a spreadsheet, with the columns in this order: what happens, who does it, keep it because.',
       columns: {
-        text: { label: 'What happens', prompt: 'such as Chooses a present' },
+        text: { label: 'What happens', prompt: 'such as Chooses a gift' },
         who: { label: 'Who does it', prompt: 'such as Customer' },
         keep: { label: 'Keep it because', prompt: 'optional', below: true },
       },
@@ -103,25 +103,33 @@ const VIEW = {
     {
       table: 'paths',
       heading: 'What else can happen',
-      hints: ['Go through the main path, and ask of each step: what if not?'],
+      hints: [
+        'Go through the main path, and ask of each step: what could happen instead?',
+      ],
       wide: true,
       pasteHint:
-        'A list of what else can happen, or cells copied from a spreadsheet, with the columns in this order: what else can happen, at step, what happens then, after that, back to step. For a step, its number is enough.',
+        'A list of what else can happen, or cells copied from a spreadsheet, with the columns in this order: what else can happen, at step, what happens then, after that, back to step. For "at step" and "back to step", the number is enough.',
       columns: {
         when: {
           label: 'What else can happen',
-          prompt: 'such as The card is refused',
+          prompt: 'such as The card is declined',
         },
-        step: { label: 'At step' },
+        step: { label: 'At step', size: 'line' },
         then: {
           label: 'What happens then',
           prompt: 'such as The shop asks for another card',
           below: true,
         },
-        ends: { label: 'After that', canEmpty: true, below: true },
+        ends: {
+          label: 'After that',
+          canEmpty: true,
+          below: true,
+          size: 'longer',
+        },
         back: {
           label: 'Back to step',
           empty: 'only if it goes back',
+          size: 'longer',
           below: true,
         },
       },

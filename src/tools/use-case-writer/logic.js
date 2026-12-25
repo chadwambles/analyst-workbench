@@ -12,12 +12,12 @@ export const STATUS = {
   noText: 'Write every step',
   noDoer: 'Say who does it',
   screen: 'Leave the screen out',
-  noPaths: 'Add another path',
+  noPaths: 'Add a path',
   noWhen: 'Say what else can happen',
   noStep: 'Say at which step',
   noThen: 'Say what happens then',
   noEnd: 'Say where it goes',
-  noAfter: 'Say how it ends',
+  noAfter: 'Say what is true after',
   ready: 'Ready',
 };
 
@@ -70,13 +70,13 @@ const GAPS = [
     table: 'steps',
     when: ({ text, keep }) => !isFilled(keep) && screenWords(text) !== '',
     ask: ({ text }, number) =>
-      `Step ${number} says "${screenWords(text)}". What does it get done, whatever the screen looks like?`,
+      `Step ${number} says "${screenWords(text)}". What does this step get done, no matter what the screen looks like?`,
     part: 'text',
   },
   {
     status: STATUS.noPaths,
     when: ({ paths, only }) => paths.length === 0 && !isFilled(only),
-    ask: 'What else can happen along the way? Go through the steps and ask of each: what if not?',
+    ask: 'What else can happen along the way? Go through the steps and ask of each: what could happen instead?',
     action: 'Add a path',
     goTo: 'paths',
   },
@@ -91,14 +91,14 @@ const GAPS = [
     status: STATUS.noStep,
     table: 'paths',
     when: isEmpty('step'),
-    ask: ({ when }) => `At which step can "${short(when)}" happen?`,
+    ask: ({ when }) => `At which step does this happen: "${short(when)}"?`,
     part: 'step',
   },
   {
     status: STATUS.noThen,
     table: 'paths',
     when: isEmpty('then'),
-    ask: ({ when }) => `And then? What happens when "${short(when)}"?`,
+    ask: ({ when }) => `What happens after this: "${short(when)}"?`,
     part: 'then',
   },
   {
@@ -114,8 +114,8 @@ const GAPS = [
   {
     status: STATUS.noAfter,
     when: isEmpty('after'),
-    ask: 'What is true when it worked?',
-    action: 'Go to what is true after',
+    ask: 'What is true once it has worked?',
+    action: 'Go to "What is true after"',
     goTo: { part: 'after' },
   },
 ];
@@ -144,7 +144,7 @@ export const sheet = {
   items: 'use cases',
   untitled: 'Untitled use case',
   column: 'use case',
-  example: 'Send a present',
+  example: 'Send a gift',
   main: 'steps',
   fields: {
     who: { name: 'who', limit: 80 },
@@ -175,7 +175,7 @@ export const sheet = {
         ends: {
           name: 'after that',
           choices: {
-            back: 'Goes back to the main path',
+            back: 'Goes back to a step',
             end: 'It ends there',
           },
         },

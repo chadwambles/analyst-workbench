@@ -585,7 +585,7 @@ test.each([
       'after that',
       'back to step',
     ],
-    'Goes back to the main path,It ends there',
+    'Goes back to a step,It ends there',
   ],
 ])('%s has a template import can read', (tool, columns, kinds) => {
   const files = readTemplate(tool);

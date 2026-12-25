@@ -655,13 +655,13 @@ export const pageMeta = [
     path: '/tools/use-case-writer',
     title: titled('Use case writer'),
     description:
-      'Write a use case with its main path and what else can happen at each step. Flags steps with nobody who does them, and screen details.',
+      "Write a use case with its main path and what else can happen at each step. Flags screen details and steps that don't say who does them.",
   },
   {
     path: '/tools/use-case-writer/guide',
-    title: titled('What if the card is refused?'),
+    title: titled('What if the card is declined?'),
     description:
-      'A four-minute read on writing a use case: the way it goes when all goes well, and all the ways it can go otherwise.',
+      'A three-minute read on writing a use case: the way it goes when all goes well, and all the ways it can go otherwise.',
   },
   {
     path: '/tools/use-case-writer/sample',

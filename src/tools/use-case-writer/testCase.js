@@ -1,8 +1,8 @@
 import { createItem, newRow } from '../../lib/sheet/work.js';
 import { sheet } from './logic.js';
 
-export const REFUSED = {
-  when: 'The card is refused',
+export const DECLINED = {
+  when: 'The card is declined',
   step: 2,
   then: 'The shop asks for another card',
   ends: 'back',
@@ -17,14 +17,14 @@ const idOf = (number) => (number ? `s${number}` : '');
 // and p1, p2.
 export const caseOf = (
   fields = {},
-  steps = ['Chooses a present', 'Pays'],
-  paths = [REFUSED],
+  steps = ['Chooses a gift', 'Pays'],
+  paths = [DECLINED],
 ) => ({
   ...createItem(sheet, 'mine', '2027-05-20T09:00:00.000Z'),
   title: 'Mine',
   who: 'Customer',
-  goal: 'Send a present to a friend',
-  after: 'The present is paid for',
+  goal: 'Send a gift to a friend',
+  after: 'The gift is paid for',
   ...fields,
   steps: steps.map((step, index) =>
     newRow(sheet, 'steps', `s${index + 1}`, {
@@ -42,38 +42,38 @@ export const caseOf = (
 });
 
 // The use case under "Exports" in the spec.
-export const PRESENT = caseOf(
+export const GIFT = caseOf(
   {
-    title: 'Send a present',
-    after: 'The present is paid for, and the friend gets a message',
+    title: 'Send a gift',
+    after: 'The gift is paid for, and the friend gets a message',
   },
   [
-    'Chooses a present',
+    'Chooses a gift',
     "Gives the friend's address",
     'Pays',
     { text: 'Sends the friend a message', who: 'Shop' },
   ],
   [
-    { ...REFUSED, step: 3, back: 3 },
+    { ...DECLINED, step: 3, back: 3 },
     {
       when: "We don't deliver to that country",
       step: 2,
-      then: 'The shop says so, and keeps the present in the cart',
+      then: 'The shop says so, and keeps the gift in the cart',
       ends: 'end',
     },
   ],
 );
-export const PRESENT_TEXT = `## Send a present
+export const GIFT_TEXT = `## Send a gift
 
 - **Who:** Customer
-- **What they want:** Send a present to a friend
-- **What is true after:** The present is paid for, and the friend gets a message
+- **What they want:** Send a gift to a friend
+- **What is true after:** The gift is paid for, and the friend gets a message
 
 ### Steps
 
 | What happens | Who does it | Keep it because | Found |
 | --- | --- | --- | --- |
-| Chooses a present | Customer |  |  |
+| Chooses a gift | Customer |  |  |
 | Gives the friend's address | Customer |  |  |
 | Pays | Customer |  |  |
 | Sends the friend a message | Shop |  |  |
@@ -82,40 +82,40 @@ export const PRESENT_TEXT = `## Send a present
 
 | What else can happen | At step | What happens then | After that | Back to step |
 | --- | --- | --- | --- | --- |
-| The card is refused | 3. Pays | The shop asks for another card | Goes back to the main path | 3. Pays |
-| We don't deliver to that country | 2. Gives the friend's address | The shop says so, and keeps the present in the cart | It ends there |  |
+| The card is declined | 3. Pays | The shop asks for another card | Goes back to a step | 3. Pays |
+| We don't deliver to that country | 2. Gives the friend's address | The shop says so, and keeps the gift in the cart | It ends there |  |
 `;
 
 // The same use case as people read it, see R12.
-export const PRESENT_COPY = `# Send a present
+export const GIFT_COPY = `# Send a gift
 
 - **Who:** Customer
-- **What they want:** Send a present to a friend
-- **What is true after:** The present is paid for, and the friend gets a message
+- **What they want:** Send a gift to a friend
+- **What is true after:** The gift is paid for, and the friend gets a message
 
 ## Main path
 
-1. Customer: Chooses a present
+1. Customer: Chooses a gift
 2. Customer: Gives the friend's address
 3. Customer: Pays
 4. Shop: Sends the friend a message
 
 ## What else can happen
 
-- At step 3: The card is refused. The shop asks for another card. Back to step 3.
-- At step 2: We don't deliver to that country. The shop says so, and keeps the present in the cart. It ends there.`;
-export const PRESENT_PLAIN = `Send a present
+- At step 3: The card is declined. The shop asks for another card. Back to step 3.
+- At step 2: We don't deliver to that country. The shop says so, and keeps the gift in the cart. It ends there.`;
+export const GIFT_PLAIN = `Send a gift
 
 Who: Customer
-What they want: Send a present to a friend
-What is true after: The present is paid for, and the friend gets a message
+What they want: Send a gift to a friend
+What is true after: The gift is paid for, and the friend gets a message
 
 Main path
-1. Customer: Chooses a present
+1. Customer: Chooses a gift
 2. Customer: Gives the friend's address
 3. Customer: Pays
 4. Shop: Sends the friend a message
 
 What else can happen
-- At step 3: The card is refused. The shop asks for another card. Back to step 3.
-- At step 2: We don't deliver to that country. The shop says so, and keeps the present in the cart. It ends there.`;
+- At step 3: The card is declined. The shop asks for another card. Back to step 3.
+- At step 2: We don't deliver to that country. The shop says so, and keeps the gift in the cart. It ends there.`;

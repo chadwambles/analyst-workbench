@@ -49,7 +49,7 @@ Each link opens the tool with sample data in it.
 | [Dashboard planner](https://www.analystworkbench.app/tools/dashboard-planner/sample) | Helps you choose the charts for a dashboard, and finds ones nobody would act on, ones that ask the same thing and pages that are too full |
 | [Bug report writer](https://www.analystworkbench.app/tools/bug-report/sample) | Helps you write a bug report others can follow, and finds vague steps, two bugs in one, and private details that should not be in a ticket |
 | [Finding writer](https://www.analystworkbench.app/tools/finding-writer/sample) | Helps you write a finding with its facts, sources and limits, and flags "caused" without a test, claims that are too sure, and claims without a number |
-| [Use case writer](https://www.analystworkbench.app/tools/use-case-writer/sample) | Helps you write a use case step by step, with what else can happen, and flags steps with nobody who does them, screen details and paths that go nowhere |
+| [Use case writer](https://www.analystworkbench.app/tools/use-case-writer/sample) | Helps you write a use case step by step, with what else can happen, and flags steps that don't say who does them, screen details and paths that go nowhere |
 
 Every tool also has a short guide, a blank Excel template, import and export, and a skill to download for your own AI agent.
 

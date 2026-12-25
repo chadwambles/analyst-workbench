@@ -15,7 +15,7 @@ Writes how one person reaches one goal with a system: the main path in steps, an
 2. Say who wants what, what has to be true before, and what is true after.
 3. Write the main path in steps, each with who does it.
 4. Write what else can happen at a step, what happens then, and where it goes next.
-5. See steps with nobody who does them, screen details, other paths that go nowhere, and a main path without any.
+5. See steps that don't say who does them, screen details, other paths that go nowhere, and a main path without any.
 6. Keep something that was flagged, with a reason.
 7. Copy the finished use case.
 8. See at a glance which use cases are ready and what each unready one is missing.
@@ -79,12 +79,12 @@ Worked out in this order. The first rule that matches wins.
 | 4 | A step has no text | "Write every step" |
 | 5 | A step has nobody under "Who does it" | "Say who does it" |
 | 6 | A step has a screen detail in it (R8), and there is no reason to keep it | "Leave the screen out" |
-| 7 | There are no other paths, and there is no reason under "Why nothing else can happen" | "Add another path" |
+| 7 | There are no other paths, and there is no reason under "Why nothing else can happen" | "Add a path" |
 | 8 | An other path has nothing under "What else can happen" | "Say what else can happen" |
 | 9 | An other path has no step under "At step" | "Say at which step" |
 | 10 | An other path has nothing under "What happens then" | "Say what happens then" |
 | 11 | An other path has nothing under "After that", or it goes back and no step is chosen | "Say where it goes" |
-| 12 | There is nothing under "What is true after" | "Say how it ends" |
+| 12 | There is nothing under "What is true after" | "Say what is true after" |
 | 13 | Otherwise | "Ready" |
 
 Text that is only spaces counts as empty.
@@ -106,14 +106,14 @@ The editor shows one dark callout naming the single most important thing missing
 | Add a step | What happens first? | Add a step |
 | Write every step | Step 2 has no text. What happens? | Go to step 2 |
 | Say who does it | Who does step 2: a person, or the system? | Go to step 2 |
-| Leave the screen out | Step 2 says "button". What does it get done, whatever the screen looks like? | Go to step 2 |
-| Add another path | What else can happen along the way? Go through the steps and ask of each: what if not? | Add a path |
+| Leave the screen out | Step 2 says "button". What does this step get done, no matter what the screen looks like? | Go to step 2 |
+| Add a path | What else can happen along the way? Go through the steps and ask of each: what could happen instead? | Add a path |
 | Say what else can happen | Path 2 doesn't say what else can happen. | Go to path 2 |
-| Say at which step | At which step can "The card is refused" happen? | Go to path 2 |
-| Say what happens then | And then? What happens when "The card is refused"? | Go to path 2 |
+| Say at which step | At which step does this happen: "The card is declined"? | Go to path 2 |
+| Say what happens then | What happens after this: "The card is declined"? | Go to path 2 |
 | Say where it goes | Where does path 2 go after that? Back to a step, or does it end there? | Go to path 2 |
 |  | Path 2 goes back. To which step? | Go to path 2 |
-| Say how it ends | What is true when it worked? | Go to what is true after |
+| Say what is true after | What is true once it has worked? | Go to "What is true after" |
 
 ### R4. Counts
 
@@ -139,28 +139,28 @@ Every change is saved within half a second. If saving fails, the tool says so in
 | Field | What it is for |
 |---|---|
 | Who | A role, such as "Customer" |
-| What they want | The goal, such as "Send a present to a friend" |
+| What they want | The goal, such as "Send a gift to a friend" |
 | What has to be true first | Optional, such as "The customer has an account" |
-| What is true after | Such as "The present is paid for, and the friend gets a message" |
+| What is true after | Such as "The gift is paid for, and the friend gets a message" |
 | Why nothing else can happen | Optional. For a use case without other paths |
 
 "Main path" is a table with "What happens", "Who does it" and "Keep it because". The first one says how it goes when all goes well. "Place" in front of a step puts it somewhere else in the path. The other paths stay with their steps.
 
 "What else can happen" is a table with:
 
-- "What else can happen", such as "The card is refused".
+- "What else can happen", such as "The card is declined".
 - "At step": a dropdown with the steps of the main path.
 - "What happens then", such as "The shop asks for another card".
-- "After that": "Goes back to the main path" or "It ends there".
-- "Back to step": a dropdown with the steps. It only counts with "Goes back to the main path", and shows "only if it goes back" as its empty choice.
+- "After that": "Goes back to a step" or "It ends there".
+- "Back to step": a dropdown with the steps. It only counts with "Goes back to a step", and shows "only if it goes back" as its empty choice.
 
 What else can happen is cut at 60 characters in a callout, with "..." behind it.
 
 ### R8. A screen detail
 
-A step has a screen detail in it when it has one of these, as whole words and in any letter case: click, clicks, clicked, double-click, button, buttons, dropdown, drop-down, checkbox, check box, radio button, menu, icon, tab, tabs, scroll, scrolls, scrolls down, hover, hovers, swipe, swipes, popup, pop-up, pops up, dialog, modal, text box, textbox, text field, input field, screen, page, link, left corner, right corner, top left, top right, top of the, bottom of the, blue, green, red, gray, types in, tap, taps, press, presses.
+A step has a screen detail in it when it has one of these, as whole words and in any letter case: click, clicks, clicked, clicking, double-click, button, buttons, dropdown, drop-down, checkbox, check box, radio button, menu, menus, icon, icons, tab, tabs, scroll, scrolls, scrolling, hover, hovers, swipe, swipes, popup, pop-up, pops up, dialog, modal, text box, textbox, text field, input field, screen, screens, page, pages, left corner, right corner, top left, top right, top of the, bottom of the, blue, green, red, gray, types in, tap, taps, tapping, press, presses, pressing.
 
-The callout names the first one in the text. "Chooses a present" and "Pays" are not screen details. A reason closes it, such as "The scanner has only this one button".
+The callout names the first one in the text. "Chooses a gift" and "Pays" are not screen details. A reason closes it, such as "The scanner has only this one button".
 
 Only the main path is looked at. The tool never writes a step for you.
 
@@ -177,7 +177,7 @@ A main path without other paths is flagged, because something can almost always 
 Under the two tables, "What was found" shows each step with a finding of R8, in the order of the table: its number, its text, and the line "Screen detail: "button". What does this step get done?"
 
 - With a reason, one more line says "Kept: " and the reason.
-- Then come the steps where nothing else can happen yet, in one line under the list: "Nothing else can happen at these steps yet: 1, 3 and 4." It is a question and no finding, and doesn't count. With one step it says "at this step yet: 3". It is left out when each step has a path, when there are no other paths at all, or when there is one step.
+- Then come the steps where nothing else can happen yet, in one line under the list: "You haven't said what else can happen at these steps: 1, 3 and 4." It is a question and no finding, and doesn't count. With one step it says "at this step: 3". A path counts when it says what else can happen, and a step without text is not listed. The line is left out when each step has a path, when there are no other paths at all, or when there is one step.
 - When nothing is found, it says "No screen details found." and then that line.
 - While no step has text, the part is not shown.
 - Under it, always: "This check looks for certain words. It isn't AI. It can miss things, and it can be wrong. If a finding is wrong, write why under "Keep it because"."
@@ -187,11 +187,11 @@ Under the two tables, "What was found" shows each step with a finding of R8, in 
 When a step has text, "The use case" shows it as people will read it:
 
 1. The title, then "Who", "What they want", "What has to be true first" and "What is true after", each on its own line.
-2. "Main path": the steps as a numbered list, such as "Customer: Chooses a present". Without somebody who does it, only the text.
-3. "What else can happen": a point for each other path, such as "At step 3: The card is refused. The shop asks for another card. Back to step 3." The last part can also be "It ends there."
+2. "Main path": the steps as a numbered list, such as "Customer: Chooses a gift". Without somebody who does it, only the text.
+3. "What else can happen": a point for each other path, such as "At step 3: The card is declined. The shop asks for another card. Back to step 3." The last part can also be "It ends there."
 
 - The numbers are those of the table. A step without text says "No text yet", so that the numbers stay right.
-- What is empty is left out. Without a step it starts with what else can happen. A path that doesn't say what else can happen is left out. So is "Why nothing else can happen", unless there are no other paths. Then the third part says "Nothing: " and the reason.
+- What is empty is left out. Without a step it starts with what else can happen. A path that doesn't say what else can happen is left out. So is "Why nothing else can happen", unless there are no other paths. Then the third part says "Nothing." and the reason.
 - What else can happen and what happens then each get a "." at the end when they have no ".", "?" or "!".
 - "Copy use case" copies it as Markdown. "Copy as plain text" copies it without marks.
 
@@ -218,7 +218,7 @@ Under the tables, "Add several at once" opens a box that takes a list or cells c
 - Rows with the same "use case number" belong together. Without that column, neighboring rows with the same title become one use case.
 - The CSV has a row for each step, and then one for each other path. "row" says which: "step 1" or "path 2". Without that column, a row with something under "what happens" is a step, and one with something under "what else can happen" is a path.
 - "at step" and "back to step" have the number and the text of a step, such as "3. Pays". The number alone is enough. One that is not a step of this use case is a problem.
-- "after that" is Goes back to the main path or It ends there in any letter case, or also back and end. Empty is not chosen yet. Anything else is a problem, and the message says what it can be.
+- "after that" is Goes back to a step or It ends there in any letter case, or also back and end. Empty is not chosen yet. Anything else is a problem, and the message says what it can be.
 - The parts above the tables are on each row of the use case in the CSV. They can't differ from row to row.
 - Text a spreadsheet could run as a formula, or would change, has an apostrophe in front in the CSV. Import takes it off again, and keeps one the visitor typed.
 - Pasted text: a heading starts a new use case. Code block marks around the text are ignored. Text that is not part of a use case is named, and never put in a field.
@@ -259,17 +259,17 @@ Under the tables, "Add several at once" opens a box that takes a list or cells c
 "Copy as Markdown" is for keeping the work, and can be imported. "Copy use case" is for the readers.
 
 ```
-## Send a present
+## Send a gift
 
 - **Who:** Customer
-- **What they want:** Send a present to a friend
-- **What is true after:** The present is paid for, and the friend gets a message
+- **What they want:** Send a gift to a friend
+- **What is true after:** The gift is paid for, and the friend gets a message
 
 ### Steps
 
 | What happens | Who does it | Keep it because | Found |
 | --- | --- | --- | --- |
-| Chooses a present | Customer |  |  |
+| Chooses a gift | Customer |  |  |
 | Gives the friend's address | Customer |  |  |
 | Pays | Customer |  |  |
 | Sends the friend a message | Shop |  |  |
@@ -278,8 +278,8 @@ Under the tables, "Add several at once" opens a box that takes a list or cells c
 
 | What else can happen | At step | What happens then | After that | Back to step |
 | --- | --- | --- | --- | --- |
-| The card is refused | 3. Pays | The shop asks for another card | Goes back to the main path | 3. Pays |
-| We don't deliver to that country | 2. Gives the friend's address | The shop says so, and keeps the present in the cart | It ends there |  |
+| The card is declined | 3. Pays | The shop asks for another card | Goes back to a step | 3. Pays |
+| We don't deliver to that country | 2. Gives the friend's address | The shop says so, and keeps the gift in the cart | It ends there |  |
 ```
 
 An unfinished use case exports too. Fields without text are left out. Empty cells stay empty. An empty one says "No steps yet."
@@ -288,7 +288,7 @@ An unfinished use case exports too. Fields without text are left out. Empty cell
 
 Three columns as in `DESIGN.md`: tool list, "Your use cases" with a New use case button, and the editor.
 
-- **Empty state:** "How does it go, and what else can happen?", then "Write how one person gets one thing done, step by step. Then go back over the steps and write what else can happen. The tool flags steps with nobody who does them, screen details, and paths that go nowhere.", with "Start your first use case", "See it with sample use cases", "Import use cases" and "Restore backup".
+- **Empty state:** "How does someone get it done, and what else can happen?", then "Write how one person gets one thing done, step by step. Then go back over the steps and write what else can happen. The tool flags steps that don't say who does them, screen details, and paths that go nowhere.", with "Start your first use case", "See it with sample use cases", "Import use cases" and "Restore backup".
 - **Editor:** title and exports, the callout when something is missing, "About this use case" with its fields, "Main path" with "Add a step", "What else can happen" with "Add a path", each with "Add several at once", then "What was found", then "The use case", then "Duplicate use case", "Delete use case" and the agent instructions.
 - **Under 700px:** the list is the first screen. Opening a use case shows the editor with a back button. The phone's own back button also returns to the list, and going back again leaves the tool. A refresh keeps the use case open, and a new visit starts at the list.
 
@@ -312,12 +312,12 @@ Three columns as in `DESIGN.md`: tool list, "Your use cases" with a New use case
 - **AC-11 (refuses)** Given nobody under "Who", then the status is "Say who it is for". Given somebody and nothing under "What they want", then it is "Name the goal".
 - **AC-12 (refuses)** Given a step without text, then the status is "Write every step" and the callout goes to it. Given text and nobody who does it, then it is "Say who does it".
 - **AC-13 (refuses)** Given "Clicks the blue button", then the status is "Leave the screen out" and the callout names "Clicks".
-- **AC-14 (edge)** Given "Chooses a present", then it has no screen detail. Given "Reads the homepage", then it has none either, because only whole words count.
+- **AC-14 (edge)** Given "Chooses a gift", then it has no screen detail. Given "Reads the homepage", then it has none either, because only whole words count.
 - **AC-15 (allows)** Given a screen detail, when I give a reason under "Keep it because", then it no longer counts, and it still shows with the reason.
 
 ### What else can happen
 
-- **AC-16 (refuses)** Given a finished main path and no other paths, then the status is "Add another path", and the callout adds one.
+- **AC-16 (refuses)** Given a finished main path and no other paths, then the status is "Add a path", and the callout adds one.
 - **AC-17 (allows)** Given no other paths and a reason under "Why nothing else can happen", then the status is "Ready".
 - **AC-18 (refuses)** Given a path without a step, then the status is "Say at which step". Given a step and nothing that happens then, then it is "Say what happens then".
 - **AC-19 (refuses)** Given a path that goes back and no step to go back to, then the status is "Say where it goes". Given "It ends there", then it is not.
@@ -403,4 +403,4 @@ Chosen without the product owner, as the simplest option that fits `PRODUCT.md`.
 | Are screen words always wrong? | No. A reason closes them |
 | Must every step have something else that can happen? | No. The tool only lists the steps without one |
 | Is "What has to be true first" required? | No. Often nothing has to be |
-| Why "Who", and not "Actor"? | Plain words. An actor is a role or a system, and the guide says so |
+| Why "Who", and not "Actor"? | Plain words. The guide says that some people call this the actor |

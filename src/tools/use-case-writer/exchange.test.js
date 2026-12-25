@@ -4,7 +4,7 @@ import { addSeveral, fromCsv, fromText } from '../../lib/sheet/in.js';
 import { csvColumns, csvRows, toMarkdown } from '../../lib/sheet/out.js';
 import { withRowNumbers } from '../../lib/sheet/random.js';
 import { sheet } from './logic.js';
-import { caseOf, PRESENT, PRESENT_TEXT, REFUSED } from './testCase.js';
+import { caseOf, GIFT, GIFT_TEXT, DECLINED } from './testCase.js';
 
 const csv = (...cases) =>
   toCsv(csvColumns(sheet), csvRows(sheet, { cases, selectedId: null }));
@@ -25,7 +25,7 @@ const NOTHING = { who: '', goal: '', after: '' };
 
 const odd = caseOf(
   {
-    title: PRESENT.title,
+    title: GIFT.title,
     who: '=1+1',
     goal: '+3; or "more"',
     before: "'quoted",
@@ -41,9 +41,9 @@ const odd = caseOf(
     '2',
   ],
   [
-    { ...REFUSED, when: '=1+1', step: 1, then: '-5', back: 2 },
-    { ...REFUSED, when: 'Same', step: 4, then: 'Same', back: 3 },
-    { ...REFUSED, when: 'Same', step: 5, then: '+3 | x', back: 6 },
+    { ...DECLINED, when: '=1+1', step: 1, then: '-5', back: 2 },
+    { ...DECLINED, when: 'Same', step: 4, then: 'Same', back: 3 },
+    { ...DECLINED, when: 'Same', step: 5, then: '+3 | x', back: 6 },
   ],
 );
 const unfinished = caseOf(
@@ -59,16 +59,16 @@ const empty = caseOf({ ...NOTHING, title: 'Empty' }, [], []);
 describe('CSV', () => {
   test('AC-32: a row for each step, then each other path, and one for an empty use case', () => {
     const shared =
-      'Send a present,Customer,Send a present to a friend,,"The present is paid for, and the friend gets a message",';
-    expect(csv(PRESENT, empty).split('\r\n')).toEqual([
+      'Send a gift,Customer,Send a gift to a friend,,"The gift is paid for, and the friend gets a message",';
+    expect(csv(GIFT, empty).split('\r\n')).toEqual([
       '\uFEFFuse case,who,what they want,what has to be true first,what is true after,why nothing else can happen,row,what happens,who does it,keep it because,what else can happen,at step,what happens then,after that,back to step,found,missing,use case number',
-      `${shared},step 1,Chooses a present,Customer,,,,,,,,,1`,
+      `${shared},step 1,Chooses a gift,Customer,,,,,,,,,1`,
       `${shared},step 2,Gives the friend's address,Customer,,,,,,,,,1`,
       `${shared},step 3,Pays,Customer,,,,,,,,,1`,
       `${shared},step 4,Sends the friend a message,Shop,,,,,,,,,1`,
       // The apostrophe keeps Excel from reading a number.
-      `${shared},path 1,,,,The card is refused,'3. Pays,The shop asks for another card,Goes back to the main path,'3. Pays,,,1`,
-      `${shared},path 2,,,,We don't deliver to that country,'2. Gives the friend's address,"The shop says so, and keeps the present in the cart",It ends there,,,,1`,
+      `${shared},path 1,,,,The card is declined,'3. Pays,The shop asks for another card,Goes back to a step,'3. Pays,,,1`,
+      `${shared},path 2,,,,We don't deliver to that country,'2. Gives the friend's address,"The shop says so, and keeps the gift in the cart",It ends there,,,,1`,
       'Empty,,,,,,,,,,,,,,,,Say who it is for,2',
       '',
     ]);
@@ -83,7 +83,7 @@ describe('CSV', () => {
   });
 
   test('AC-36: what goes out comes back, also with the same title', () => {
-    const cases = [PRESENT, odd, unfinished, empty];
+    const cases = [GIFT, odd, unfinished, empty];
     const { found, unused, unnamed } = fromCsv(sheet, csv(...cases));
     expect(found.map(({ value }) => value && partsOf(value))).toEqual(
       cases.map(partsOf),
@@ -105,8 +105,8 @@ describe('CSV', () => {
     ).found[0];
 
   test.each([
-    ['2', 'Goes back to the main path', '1'],
-    ['2. Pays', 'GOES BACK to the main path', '1. Chooses'],
+    ['2', 'Goes back to a step', '1'],
+    ['2. Pays', 'GOES BACK to a step', '1. Chooses'],
     ['2', 'Back', '1'],
   ])('R15: at "%s", "%s" to "%s" is read', (at, after, back) => {
     const { value } = withPath(at, after, back);
@@ -138,7 +138,7 @@ describe('CSV', () => {
     [
       'after that',
       ['1', 'Loops', '1'],
-      ['"Loops"', '"Goes back to the main path"', '"It ends there"'],
+      ['"Loops"', '"Goes back to a step"', '"It ends there"'],
     ],
   ])('R15: "%s" that is not known is named', (_, cells, words) => {
     const { problem, value } = withPath(...cells);
@@ -212,11 +212,11 @@ describe('CSV', () => {
 
 describe('Markdown', () => {
   test('AC-31, AC-37: is the layout of the spec, and comes back', () => {
-    expect(toMarkdown(sheet, PRESENT)).toBe(PRESENT_TEXT);
-    const { found } = fromText(sheet, PRESENT_TEXT);
+    expect(toMarkdown(sheet, GIFT)).toBe(GIFT_TEXT);
+    const { found } = fromText(sheet, GIFT_TEXT);
     expect(found).toHaveLength(1);
     expect(found[0].status).toBe('Ready');
-    expect(partsOf(found[0].value)).toEqual(partsOf(PRESENT));
+    expect(partsOf(found[0].value)).toEqual(partsOf(GIFT));
   });
 
   test('an empty use case says so, and comes back', () => {
@@ -236,7 +236,7 @@ describe('Markdown', () => {
   });
 
   test('AC-44: a note after the tables is named, and in no field', () => {
-    const { found } = fromText(sheet, `${PRESENT_TEXT}\nAsk them on Monday.\n`);
+    const { found } = fromText(sheet, `${GIFT_TEXT}\nAsk them on Monday.\n`);
     expect(found).toHaveLength(1);
     expect(found[0].problem).toContain('"Ask them on Monday."');
     expect(found[0].value).toBeUndefined();

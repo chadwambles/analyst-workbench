@@ -2,16 +2,16 @@
   "cases": [
     {
       "id": "sample-1",
-      "title": "Send a present",
+      "title": "Send a gift",
       "who": "Customer",
-      "goal": "Send a present to a friend",
+      "goal": "Send a gift to a friend",
       "before": "",
-      "after": "The present is paid for, and the friend gets a message",
+      "after": "The gift is paid for, and the friend gets a message",
       "only": "",
       "steps": [
         {
           "id": "sample-1-steps-1",
-          "text": "Chooses a present",
+          "text": "Chooses a gift",
           "who": "Customer",
           "keep": ""
         },
@@ -37,7 +37,7 @@
       "paths": [
         {
           "id": "sample-1-paths-1",
-          "when": "The card is refused",
+          "when": "The card is declined",
           "step": "sample-1-steps-3",
           "then": "The shop asks for another card",
           "ends": "back",
@@ -47,15 +47,15 @@
           "id": "sample-1-paths-2",
           "when": "We don't deliver to that country",
           "step": "sample-1-steps-2",
-          "then": "The shop says so, and keeps the present in the cart",
+          "then": "The shop says so, and keeps the gift in the cart",
           "ends": "end",
           "back": ""
         },
         {
           "id": "sample-1-paths-3",
-          "when": "The present is sold out",
+          "when": "The gift is sold out",
           "step": "sample-1-steps-1",
-          "then": "The shop shows something like it",
+          "then": "The shop suggests something similar",
           "ends": "back",
           "back": "sample-1-steps-1"
         }
@@ -95,7 +95,7 @@
           "id": "sample-2-paths-1",
           "when": "No bike is left",
           "step": "sample-2-steps-1",
-          "then": "The system names the closest station that has one",
+          "then": "The system shows the closest station that has one",
           "ends": "end",
           "back": ""
         },
@@ -112,11 +112,11 @@
     },
     {
       "id": "sample-3",
-      "title": "Scan a parcel",
+      "title": "Scan a package",
       "who": "Driver",
-      "goal": "Hand over a parcel",
+      "goal": "Hand over a package",
       "before": "",
-      "after": "The parcel is delivered, and the time is saved",
+      "after": "The package is delivered, and the time is saved",
       "only": "",
       "steps": [
         {
@@ -128,12 +128,12 @@
         {
           "id": "sample-3-steps-2",
           "text": "Saves the time",
-          "who": "Parcel system",
+          "who": "Package system",
           "keep": ""
         },
         {
           "id": "sample-3-steps-3",
-          "text": "Hands over the parcel",
+          "text": "Hands over the package",
           "who": "Driver",
           "keep": ""
         }
@@ -143,7 +143,7 @@
           "id": "sample-3-paths-1",
           "when": "Nobody is home",
           "step": "sample-3-steps-3",
-          "then": "The driver takes the parcel to a neighbor",
+          "then": "The driver takes the package to a neighbor",
           "ends": "end",
           "back": ""
         }
@@ -152,7 +152,7 @@
     },
     {
       "id": "sample-4",
-      "title": "Read the opening hours",
+      "title": "Check the opening hours",
       "who": "Visitor",
       "goal": "Know when the pool is open",
       "before": "",
@@ -361,7 +361,7 @@
       "paths": [
         {
           "id": "sample-10-paths-1",
-          "when": "The number does not exist",
+          "when": "The ticket number doesn't exist",
           "step": "sample-10-steps-1",
           "then": "",
           "ends": "",
@@ -483,7 +483,7 @@
     },
     {
       "id": "sample-15",
-      "title": "Give money",
+      "title": "Make a donation",
       "who": "Donor",
       "goal": "",
       "before": "",
