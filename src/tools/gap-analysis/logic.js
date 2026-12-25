@@ -64,7 +64,7 @@ const GAPS = [
     'wanted',
     (row) => isOpen(row) && sameText(row.now, row.wanted),
     (name) =>
-      `${name} works the same now as it should. What is different? If nothing is, choose "There is no gap".`,
+      `${name} has the same text for now and for should. What's the difference? If there isn't one, choose "There is no gap".`,
   ),
   noText(
     STATUS.noGap,
@@ -87,19 +87,19 @@ const GAPS = [
   noText(
     STATUS.noFix,
     'fix',
-    (name) => `What closes the gap in ${name}?`,
+    (name) => `What will close the gap in ${name}?`,
     closes,
   ),
   noText(
     STATUS.noOwner,
     'owner',
-    (name) => `Who makes sure that the gap in ${name} gets closed?`,
+    (name) => `Who will make sure the gap in ${name} gets closed?`,
     closes,
   ),
   noText(
     STATUS.noReason,
     'reason',
-    (name) => `Why do you leave the gap in ${name}?`,
+    (name) => `Why are you leaving the gap in ${name}?`,
     ({ plan }) => plan === 'leave',
   ),
 ];

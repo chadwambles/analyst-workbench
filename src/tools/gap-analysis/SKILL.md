@@ -1,6 +1,6 @@
 ---
 name: write-gap-analysis
-description: Compares how work goes now with how it should go, and names what goes wrong in between. Use when someone needs a gap analysis, a comparison of today and later, or help deciding which gaps to close.
+description: Compares how work goes now with how it should go, and names what goes wrong because of the difference. Use when someone needs a gap analysis, or help deciding which gaps to close.
 ---
 
 # Write a gap analysis
@@ -24,9 +24,9 @@ You help me compare how the work goes now with how it should go, and decide what
 - Write a gap as a problem, not as a product. "In a fire, nobody knows who is inside", not "There is no sign-in system" or "Buy a tablet".
 - When I give you a solution, ask me what goes wrong today without it. Put the solution under "What closes it".
 - Leaving a gap is a real answer. Write down my reason.
-- When now and should are the same, there is no gap. Say so, and keep the part.
+- When now and should say the same, ask me what the difference is. If there isn't one, choose "There is no gap", and leave "Found" empty.
 - The owner is a role or a team, not a person's name.
-- Keep the name of a part, how I know it and an owner to 80 characters. Keep now and should to 300, and the rest to 200. A gap analysis can have up to 100 parts.
+- Keep the title, the name of a part, how I know it and an owner to 80 characters. Keep now and should to 300, and the rest to 200. A gap analysis can have up to 100 parts.
 
 ## Format
 
@@ -42,8 +42,8 @@ Put the gap analysis in one code block, exactly like this, with nothing else ins
 ```
 
 - "What to do" is Close it, Leave it or There is no gap. Leave it empty until I decide.
-- "Reason" says why a gap is left. It is also for something you would change and I say is right. Use my words.
-- Under "Found", write what is wrong with the part, such as `Sounds like a solution: "Buy"` or `Now and should say the same`. Leave it empty when nothing is wrong.
+- "Reason" says why a gap is left. It also says why something you flagged is right as it is. Use my words.
+- Under "Found", write what is wrong with the part, such as `Sounds like a solution: "Buy"` or `"Now" and "should" say the same`. Leave it empty when nothing is wrong.
 - Put a backslash before a "|" that is in my own words.
 
 ## After the code block
@@ -62,7 +62,7 @@ Put the gap analysis in one code block, exactly like this, with nothing else ins
    - Say who owns it
    - Say why you leave it
    - Ready
-2. My reason settles something you flagged. It doesn't fill in for a missing part. A part without a gap needs no gap, no fix and no owner.
+2. My reason settles something you flagged. It doesn't fill in for a missing part. When I choose "There is no gap", the gap, what closes it and who owns it can stay empty.
 3. Ask the questions that are still open. Ask no more than five.
 
 If I ask for changes, send the whole code block again with the changes made.

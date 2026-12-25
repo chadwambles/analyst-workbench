@@ -68,7 +68,7 @@ const tool = toolFor(sheet, {
     ],
     lines: [
       'Nothing in it,,,,,,,,,,,,Add a part,1',
-      `Shop,1,Signing in,Visitors sign a book,The visitors should sign a book.,"Two mornings, at the desk",Buy a booking app,Close it,,'007,,"Now and should say the same; Sounds like a solution: ""Buy""",Say how it works now,2`,
+      `Shop,1,Signing in,Visitors sign a book,The visitors should sign a book.,"Two mornings, at the desk",Buy a booking app,Close it,,'007,,"""Now"" and ""should"" say the same; Sounds like a solution: ""Buy""",Say how it works now,2`,
       'Shop,2,Badges,,,,,,,,,,Say how it works now,2',
     ],
   },
@@ -100,7 +100,7 @@ const tool = toolFor(sheet, {
     'Copy as plain text',
   ],
   heading: 'How does it work now, and how should it?',
-  text: 'Take the work one part at a time. Write what happens now and what should happen, then name what goes wrong in between. The tool flags a "now" that nobody has checked, a gap that is really a solution, and a gap without an owner.',
+  text: 'Take the work one part at a time. Write what happens now and what should happen, then name what goes wrong because of the difference. The tool flags a "now" with no source, a gap that\'s really a solution, and a gap with no owner.',
   samples: 15,
 });
 const { check } = tool;
@@ -138,10 +138,10 @@ test('AC-9: a pasted row that does not fit is named, and nothing is added', ({
 test('AC-10: a gap analysis with 100 parts is full, and says so', ({ page }) =>
   check.full(page));
 
-const NOT_AI = `This check compares words. It isn't AI. It can miss things, and it can be wrong. If something is flagged that is right, write why under "Reason".`;
+const NOT_AI = `This check compares words. It isn't AI. It can miss things, and it can be wrong. If it flags something that's right as it is, write why under "Reason".`;
 const NOTHING =
-  'Nothing was flagged. Show the "now" column to someone who does the work.';
-const SAME_LINE = 'Now and should say the same. What is different?';
+  'Nothing was flagged. Now show "How it works now" to someone who does the work, and ask if it\'s right.';
+const SAME_LINE = '"Now" and "should" say the same. What\'s the difference?';
 const solution = (words) =>
   `Sounds like a solution: "${words}". What goes wrong today without it?`;
 const REASON = 'The fire service asked for it';
@@ -266,7 +266,7 @@ test('AC-14: now and should that say the same are flagged', async ({
   await startParts(page, SIGN, { ...BADGE, ...SAME, reason: '' });
   await expectCallout(
     page,
-    '"Badges" works the same now as it should. What is different? If nothing is, choose "There is no gap".',
+    '"Badges" has the same text for now and for should. What\'s the difference? If there isn\'t one, choose "There is no gap".',
   );
   await expectStatus(page, 'Find the difference');
   await press(page, 'Go to part 2');
@@ -345,14 +345,14 @@ test('AC-20: a gap to close needs what closes it, and then an owner', async ({
   page,
 }) => {
   await startParts(page, { ...SIGN, fix: '', owner: '' });
-  await expectCallout(page, 'What closes the gap in "Signing in"?');
+  await expectCallout(page, 'What will close the gap in "Signing in"?');
   await expectStatus(page, 'Say what closes it');
   await press(page, 'Go to part 1');
   await expect(tool.cell(page, 1, 'What closes it')).toBeFocused();
   await type(page, 1, 'What closes it', SIGN.fix);
   await expectCallout(
     page,
-    'Who makes sure that the gap in "Signing in" gets closed?',
+    'Who will make sure the gap in "Signing in" gets closed?',
   );
   await expectStatus(page, 'Say who owns it');
   await press(page, 'Go to part 1');
@@ -363,7 +363,7 @@ test('AC-20: a gap to close needs what closes it, and then an owner', async ({
 
 test('AC-21: a gap can stay with a reason', async ({ page }) => {
   await startParts(page, SIGN, { ...BADGE, reason: '' });
-  await expectCallout(page, 'Why do you leave the gap in "Badges"?');
+  await expectCallout(page, 'Why are you leaving the gap in "Badges"?');
   await expectStatus(page, 'Say why you leave it');
   await press(page, 'Go to part 2');
   await expect(tool.cell(page, 2, 'Reason')).toBeFocused();
@@ -380,10 +380,10 @@ test('AC-22, AC-23: a finding has its line, and with a reason it still shows but
   await startParts(page, BADGE, both, {
     ...SIGN,
     area: 'Mail',
-    gap: 'The mail room needs more boxes',
+    gap: 'The mail room needs a booking app',
   });
   await expectCounts(page, ['3 parts', '2 to close', '2 to change']);
-  const mail = [3, 'Mail', solution('needs more')];
+  const mail = [3, 'Mail', solution('needs a booking app')];
   await expectFound(page, [
     [2, 'Signing in', SAME_LINE, solution('Buy')],
     mail,

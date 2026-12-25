@@ -97,13 +97,13 @@ The editor shows one dark callout naming the single most important thing missing
 | Say how it works now | How does "Signing in" work now? | Go to part 2 |
 | Say how you know | How do you know that "Signing in" works like this now? Did you see it, or did someone tell you? | Go to part 2 |
 | Say how it should work | How should "Signing in" work? | Go to part 2 |
-| Find the difference | "Signing in" works the same now as it should. What is different? If nothing is, choose "There is no gap". | Go to part 2 |
+| Find the difference | "Signing in" has the same text for now and for should. What's the difference? If there isn't one, choose "There is no gap". | Go to part 2 |
 | Name the gap | What goes wrong with "Signing in" because of the difference? | Go to part 2 |
 | Name the problem | The gap in "Signing in" sounds like a solution: "Buy". What goes wrong today without it? | Go to part 2 |
 | Decide what to do | Will you close the gap in "Signing in", or leave it? | Go to part 2 |
-| Say what closes it | What closes the gap in "Signing in"? | Go to part 2 |
-| Say who owns it | Who makes sure that the gap in "Signing in" gets closed? | Go to part 2 |
-| Say why you leave it | Why do you leave the gap in "Signing in"? | Go to part 2 |
+| Say what closes it | What will close the gap in "Signing in"? | Go to part 2 |
+| Say who owns it | Who will make sure the gap in "Signing in" gets closed? | Go to part 2 |
+| Say why you leave it | Why are you leaving the gap in "Signing in"? | Go to part 2 |
 
 ### R4. Counts
 
@@ -142,7 +142,7 @@ With "Leave it" or "There is no gap", "What closes it" and "Who owns it" are not
 
 ### R8. Now and should say the same
 
-The two say the same when their words that matter are the same. To compare them, the tool takes off letter case, punctuation, accents and double spaces, and leaves out these words: a, an, the, is, are, be, will, should, must, now, today, still, always, then. The order counts. When nothing is left after that, the whole text is compared.
+The two say the same when their words that matter are the same. To compare them, the tool takes off letter case, punctuation, accents and double spaces, and leaves out these words: a, an, the, is, are, be, will, should, must, now, today, still, then. The order counts. When nothing is left after that, the whole text is compared.
 
 "There is no gap" closes it. So does a reason.
 
@@ -151,8 +151,8 @@ The two say the same when their words that matter are the same. To compare them,
 "The gap" is only a solution when one of these is true, in any letter case and as whole words:
 
 1. It starts with one of these, also after "we", "they", "to", "please" or "need to": buy, build, install, implement, introduce, develop, create, add, hire, replace, automate, set up, roll out, switch to, move to, upgrade, migrate.
-2. It has "need a", "need an", "need new", "need more", "needs a", "needs an", "needs new", "needs more", "need to buy", "need to build", "should buy", "should build", "should have a" or "should have an".
-3. It says that a product is missing: no, without, without a, without an, there is no, have no, has no, don't have a, don't have an, doesn't have a, doesn't have an, lack a, lacks a, lack of a, lack of an or missing, and then, right after it or with one or two words between, one of: app, application, system, tool, software, platform, dashboard, database, portal, chatbot, AI, CRM, ERP, module, integration, API, also with an "s". "No one" does not count.
+2. It has "need to buy", "needs to buy", "need to build", "needs to build", "should buy" or "should build".
+3. It asks for a product: no, without, without a, without an, there is no, have no, has no, don't have a, don't have an, doesn't have a, doesn't have an, lack a, lacks a, lack of a, lack of an, missing, need, need a, need an, need new, need more, needs, needs a, needs an, needs new, needs more, should have a or should have an, and then, right after it or with one or two words between, one of: app, application, system, tool, software, platform, dashboard, database, portal, chatbot, AI, CRM, ERP, module, integration, API, also with an "s". Not when one, from, in, on, at or for comes right after the first words, as in "missing from the system".
 
 The callout names the words of 1 or 2, or the whole of 3, such as "no booking app". "Two people book the same room" is a problem. The tool never writes a gap for you. A reason closes it. With "There is no gap", nothing is flagged.
 
@@ -166,13 +166,13 @@ Under the table, "What was found" shows each part with a finding of R8 or R9, in
 
 | Kind | Line |
 |---|---|
-| The same | "Now and should say the same. What is different?" |
+| The same | ""Now" and "should" say the same. What's the difference?" |
 | A solution | "Sounds like a solution: "Buy". What goes wrong today without it?" |
 
 - With a reason, one more line says "Kept: " and the reason.
-- When nothing is found, it says "Nothing was flagged. Show the "now" column to someone who does the work."
+- When nothing is found, it says "Nothing was flagged. Now show "How it works now" to someone who does the work, and ask if it's right."
 - While no part has a name, the part is not shown.
-- Under it, always: "This check compares words. It isn't AI. It can miss things, and it can be wrong. If something is flagged that is right, write why under "Reason"."
+- Under it, always: "This check compares words. It isn't AI. It can miss things, and it can be wrong. If it flags something that's right as it is, write why under "Reason"."
 
 ### R12. The summary
 
@@ -262,7 +262,7 @@ An unfinished gap analysis exports too. Empty cells stay empty. An empty one say
 
 Three columns as in `DESIGN.md`: tool list, "Your gap analyses" with a New gap analysis button, and the editor.
 
-- **Empty state:** "How does it work now, and how should it?", then "Take the work one part at a time. Write what happens now and what should happen, then name what goes wrong in between. The tool flags a "now" that nobody has checked, a gap that is really a solution, and a gap without an owner.", with "Start your first gap analysis", "See it with sample gap analyses", "Import gap analyses" and "Restore backup".
+- **Empty state:** "How does it work now, and how should it?", then "Take the work one part at a time. Write what happens now and what should happen, then name what goes wrong because of the difference. The tool flags a "now" with no source, a gap that's really a solution, and a gap with no owner.", with "Start your first gap analysis", "See it with sample gap analyses", "Import gap analyses" and "Restore backup".
 - **Editor:** title and exports, the callout when something is missing, the table of parts with "Add a part" and "Add several at once", then "What was found", then "The summary", then "Duplicate gap analysis", "Delete gap analysis" and the agent instructions.
 - **Under 700px:** the list is the first screen. Opening a gap analysis shows the editor with a back button. The phone's own back button also returns to the list, and going back again leaves the tool. A refresh keeps the gap analysis open, and a new visit starts at the list.
 

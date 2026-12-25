@@ -19,9 +19,7 @@ describe('R8: now and should say the same', () => {
   });
 
   test.each(
-    'a an the is are be will should must now today still always then'.split(
-      ' ',
-    ),
+    'a an the is are be will should must now today still then'.split(' '),
   )('"%s" is left out, in any letter case', (word) => {
     expect(sameText('Visitors sign books', `Visitors ${word} sign books`)).toBe(
       true,
@@ -34,14 +32,13 @@ describe('R8: now and should say the same', () => {
     ).toBe(true);
   });
 
-  test.each('can not never was have this yesterday them island'.split(' '))(
-    '"%s" counts',
-    (word) => {
-      expect(
-        sameText('Visitors sign books', `Visitors ${word} sign books`),
-      ).toBe(false);
-    },
-  );
+  test.each(
+    'always can not never was have this yesterday them island'.split(' '),
+  )('"%s" counts', (word) => {
+    expect(sameText('Visitors sign books', `Visitors ${word} sign books`)).toBe(
+      false,
+    );
+  });
 
   test.each([
     ['Visitors sign a book', 'Visitors sign a list'],
@@ -90,20 +87,12 @@ describe('R9: a gap that is only a solution', () => {
   );
 
   test.each([
-    'need a',
-    'need an',
-    'need new',
-    'need more',
-    'needs a',
-    'needs an',
-    'needs new',
-    'needs more',
     'need to buy',
+    'needs to buy',
     'need to build',
+    'needs to build',
     'should buy',
     'should build',
-    'should have a',
-    'should have an',
   ])('"%s" is found anywhere', (words) => {
     expect(solutionWords(`The guards ${words} list`)).toBe(words);
     const loud = words.toUpperCase();
@@ -128,6 +117,18 @@ describe('R9: a gap that is only a solution', () => {
     'lack of a',
     'lack of an',
     'missing',
+    'need',
+    'need a',
+    'need an',
+    'need new',
+    'need more',
+    'needs',
+    'needs a',
+    'needs an',
+    'needs new',
+    'needs more',
+    'should have a',
+    'should have an',
   ])('"%s" with a product behind it is found', (words) => {
     expect(solutionWords(`At the desk ${words} booking app`)).toMatch(
       new RegExp(`^(${words}|no) booking app$`),
@@ -178,6 +179,9 @@ describe('R9: a gap that is only a solution', () => {
     'We set the date twice',
     'We move boxes all day',
     'The desk needs time',
+    'Customers need a second visit to finish',
+    'Guards need more than ten minutes to find a name',
+    'Six orders a day are missing from the system',
     'They needed a list last year',
     'The desk should have the list',
     'Visitors have no badge',
@@ -204,7 +208,7 @@ describe('R11: the lines of what was found', () => {
   };
   const SAME = { wanted: 'The visitors should sign a book.' };
   const BUY = { gap: 'Buy a booking app' };
-  const SAME_LINE = 'Now and should say the same. What is different?';
+  const SAME_LINE = '"Now" and "should" say the same. What\'s the difference?';
   const BUY_LINE =
     'Sounds like a solution: "Buy". What goes wrong today without it?';
   const REASON = { reason: 'The fire service asked for it' };

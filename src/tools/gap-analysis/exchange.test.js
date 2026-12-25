@@ -46,7 +46,7 @@ const SAME = {
 };
 const flagged = analysisOf('Shop', [
   { area: 'Desk', ...SAME, source: 'Ann', gap: 'Buy a booking app' },
-  { area: 'Door', gap: 'We need a list', reason: 'Ann says so' },
+  { area: 'Door', gap: 'We need an app', reason: 'Ann says so' },
   { area: 'Hall', ...SAME, source: 'Ann', plan: 'none' },
 ]);
 const odd = analysisOf('Shop', [
@@ -64,8 +64,8 @@ describe('CSV', () => {
       `\uFEFF${HEADER}`,
       'Visitors at the front desk,1,Signing in,Visitors write their name in a book,The guard can see who is inside,Two mornings at the desk,"In a fire, nobody knows who is inside",Close it,"Visitors sign in on a tablet, and the guard has the list",Front desk,,,,1',
       "Visitors at the front desk,2,Badges,Visitors have no badge,Everyone can see who is a visitor,Two mornings at the desk,Staff can't tell visitors from new people,Leave it,,,Someone always walks with a visitor,,,1",
-      'Shop,1,Desk,Visitors sign a book,The visitors should sign a book.,Ann,Buy a booking app,,,,,"Now and should say the same; Sounds like a solution: ""Buy""",Say how it works now,2',
-      'Shop,2,Door,,,,We need a list,,,,Ann says so,"Sounds like a solution: ""need a""",Say how it works now,2',
+      'Shop,1,Desk,Visitors sign a book,The visitors should sign a book.,Ann,Buy a booking app,,,,,"""Now"" and ""should"" say the same; Sounds like a solution: ""Buy""",Say how it works now,2',
+      'Shop,2,Door,,,,We need an app,,,,Ann says so,"Sounds like a solution: ""need an app""",Say how it works now,2',
       'Shop,3,Hall,Visitors sign a book,The visitors should sign a book.,Ann,,There is no gap,,,,,Say how it works now,2',
       'Empty,,,,,,,,,,,,Add a part,3',
       '',
@@ -211,8 +211,8 @@ describe('Markdown', () => {
 
   test('says what was found, also with a reason', () => {
     expect(toMarkdown(sheet, flagged).split('\n').slice(4, 7)).toEqual([
-      '| Desk | Visitors sign a book | The visitors should sign a book. | Ann | Buy a booking app |  |  |  |  | Now and should say the same; Sounds like a solution: "Buy" |',
-      '| Door |  |  |  | We need a list |  |  |  | Ann says so | Sounds like a solution: "need a" |',
+      '| Desk | Visitors sign a book | The visitors should sign a book. | Ann | Buy a booking app |  |  |  |  | "Now" and "should" say the same; Sounds like a solution: "Buy" |',
+      '| Door |  |  |  | We need an app |  |  |  | Ann says so | Sounds like a solution: "need an app" |',
       '| Hall | Visitors sign a book | The visitors should sign a book. | Ann |  | There is no gap |  |  |  |  |',
     ]);
   });

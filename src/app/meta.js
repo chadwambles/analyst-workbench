@@ -673,7 +673,7 @@ export const pageMeta = [
     path: '/tools/gap-analysis',
     title: titled('Gap analysis'),
     description:
-      'Compare how work goes now with how it should go. Flags a gap that is really a solution, a "now" nobody has checked, and a gap without an owner.',
+      'Compare how work goes now with how it should go. Flags a gap that is really a solution, a "now" with no source, and a gap with no owner.',
   },
   {
     path: '/tools/gap-analysis/guide',

@@ -4,21 +4,21 @@ A team wants a booking app for meeting rooms. Someone asks what goes wrong today
 
 An app won't fix that. A sign on the door might.
 
-"We need an app" is an answer. A gap is the question that comes before it.
+"We need an app" is a solution. A gap is the problem that comes before it.
 
 ## Go and look
 
-Start with how the work goes now. Not how it goes on paper, and not how you think it goes. Stand at the desk for a morning. Count the line. Ask the person who does it.
+Start with how the work gets done now, not how it looks on paper or how you think it goes. Stand at the desk for a morning. Count the line. Ask the person who does the work.
 
 Then write down how you know. "Two mornings at the desk" is worth more than "everybody knows". If someone told you, say that. It's a source too.
 
-## Say what it should be like
+## Say how it should work
 
-Write what people can do when it is right: "The guard can see who is inside." Leave out the tablet and the system. You can choose those later, and there may be a cheaper way.
+Write what people can do when it works: "The guard can see who is inside." Leave out the tablet and the system. You can choose those later, and there may be a cheaper way.
 
 ## Name what goes wrong
 
-The gap is not that the two are different. It is what goes wrong because of it.
+The gap isn't the difference itself. It's what goes wrong because of the difference.
 
 - **Not a gap:** "There is no sign-in system."
 - **A gap:** "In a fire, nobody knows who is inside."
@@ -29,13 +29,13 @@ Now people can see why it matters, and whether it is worth fixing.
 
 Every gap gets one of three answers.
 
-- **Close it.** Say what closes it, and who makes sure that it happens. A gap that everyone owns stays open.
-- **Leave it.** That is a real answer. "Visitors have no badge" may be fine when someone always walks with them. Write down why, so nobody brings it up again next year.
+- **Close it.** Say what closes it, and who will make sure it happens. A gap that everyone owns never gets closed.
+- **Leave it.** That's a real answer too. "Staff can't tell visitors from new people" may be fine when someone always walks with the visitor. Write down why, so nobody brings it up again next year.
 - **There is no gap.** Good to know, and it shows that someone looked.
 
 ## When the tool is wrong
 
-The tool looks for words such as "buy" and "no system". Sometimes a missing product really is the problem, such as when the law asks for one. Write that under "Reason", and it no longer counts.
+The tool looks for words such as "buy" and "no system". Sometimes a missing product really is the problem, such as when the law asks for one. Write that under "Reason", and the tool stops asking about it.
 
 ## Keeping your work
 

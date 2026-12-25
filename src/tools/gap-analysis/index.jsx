@@ -13,10 +13,10 @@ function Found({ item }) {
     <FoundBox
       name="Parts with something found"
       nothing={
-        'Nothing was flagged. Show the "now" column to someone who does the work.'
+        'Nothing was flagged. Now show "How it works now" to someone who does the work, and ask if it\'s right.'
       }
       note={
-        'This check compares words. It isn\'t AI. It can miss things, and it can be wrong. If something is flagged that is right, write why under "Reason".'
+        'This check compares words. It isn\'t AI. It can miss things, and it can be wrong. If it flags something that\'s right as it is, write why under "Reason".'
       }
       rows={item.parts.map((part) => ({
         id: part.id,
@@ -58,7 +58,7 @@ const VIEW = {
     'Paste text from "Copy as Markdown", or from an AI agent that used the instructions.',
   empty: {
     heading: 'How does it work now, and how should it?',
-    text: 'Take the work one part at a time. Write what happens now and what should happen, then name what goes wrong in between. The tool flags a "now" that nobody has checked, a gap that is really a solution, and a gap without an owner.',
+    text: 'Take the work one part at a time. Write what happens now and what should happen, then name what goes wrong because of the difference. The tool flags a "now" with no source, a gap that\'s really a solution, and a gap with no owner.',
   },
   skill: {
     text: skill,
@@ -115,7 +115,7 @@ const VIEW = {
         },
         reason: {
           label: 'Reason',
-          prompt: 'for a gap you leave, or something that is right as it is',
+          prompt: 'why you leave it, or why a flag is wrong',
           below: true,
         },
       },

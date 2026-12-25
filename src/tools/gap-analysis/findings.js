@@ -3,7 +3,7 @@ import { isFilled } from '../../lib/sheet/work.js';
 import { oneOf, tidy, whole } from '../../lib/words.js';
 
 const SMALL = new Set(
-  'a an the is are be will should must now today still always then'.split(' '),
+  'a an the is are be will should must now today still then'.split(' '),
 );
 
 // The words that matter, or all of them when there are none.
@@ -30,17 +30,17 @@ const START = new RegExp(
 );
 const NEED = whole(
   list(
-    'need a, need an, need new, need more, needs a, needs an, needs new, needs more, need to buy, need to build, should buy, should build, should have a, should have an',
+    'need to buy, needs to buy, need to build, needs to build, should buy, should build',
   ),
 );
 const PRODUCT = list(
   'app, application, system, tool, software, platform, dashboard, database, portal, chatbot, AI, CRM, ERP, module, integration, API',
 );
 const NONE = list(
-  "no, without, without a, without an, there is no, have no, has no, don't have a, don't have an, doesn't have a, doesn't have an, lack a, lacks a, lack of a, lack of an, missing",
+  "no, without, without a, without an, there is no, have no, has no, don't have a, don't have an, doesn't have a, doesn't have an, lack a, lacks a, lack of a, lack of an, missing, need, need a, need an, need new, need more, needs, needs a, needs an, needs new, needs more, should have a, should have an",
 );
 const MISSING = whole(
-  `(?:${NONE})(?!\\sone\\b)(?:\\s[\\p{L}\\p{N}'-]+){0,2}?\\s(?:${PRODUCT})s?`,
+  `(?:${NONE})(?!\\s(?:one|from|in|on|at|for)\\b)(?:\\s[\\p{L}\\p{N}'-]+){0,2}?\\s(?:${PRODUCT})s?`,
 );
 
 // The words that make a gap only a solution, as they were typed, or ''.
@@ -64,12 +64,12 @@ const allOf = ({ now, wanted, gap, plan }) =>
       ].filter(({ words }) => words !== '');
 
 const LINES = {
-  same: () => 'Now and should say the same. What is different?',
+  same: () => '"Now" and "should" say the same. What\'s the difference?',
   solution: (words) =>
     `Sounds like a solution: "${words}". What goes wrong today without it?`,
 };
 const SHORT = {
-  same: () => 'Now and should say the same',
+  same: () => '"Now" and "should" say the same',
   solution: (words) => `Sounds like a solution: "${words}"`,
 };
 

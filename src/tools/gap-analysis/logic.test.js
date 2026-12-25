@@ -140,7 +140,7 @@ describe('R1 and R3: the status and the callout', () => {
       'AC-14',
       { now: SAME.now, wanted: SAME.wanted },
       'Find the difference',
-      '"Signing in" works the same now as it should. What is different? If nothing is, choose "There is no gap".',
+      '"Signing in" has the same text for now and for should. What\'s the difference? If there isn\'t one, choose "There is no gap".',
       'wanted',
     ],
     [
@@ -168,21 +168,21 @@ describe('R1 and R3: the status and the callout', () => {
       'AC-20',
       { fix: '' },
       'Say what closes it',
-      'What closes the gap in "Signing in"?',
+      'What will close the gap in "Signing in"?',
       'fix',
     ],
     [
       'AC-20',
       { owner: '' },
       'Say who owns it',
-      'Who makes sure that the gap in "Signing in" gets closed?',
+      'Who will make sure the gap in "Signing in" gets closed?',
       'owner',
     ],
     [
       'AC-21',
       { plan: 'leave' },
       'Say why you leave it',
-      'Why do you leave the gap in "Signing in"?',
+      'Why are you leaving the gap in "Signing in"?',
       'reason',
     ],
   ])('%s: with %j it is "%s"', (_, parts, status, message, part) => {
