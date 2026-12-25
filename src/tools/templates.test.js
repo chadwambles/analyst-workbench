@@ -196,6 +196,26 @@ test.each([
     ['list', 'requirement', 'reference', 'why it can stay'],
     null,
   ],
+  [
+    'decision-table',
+    [
+      'rule',
+      'condition 1',
+      'answers 1',
+      'condition 2',
+      'answers 2',
+      'condition 3',
+      'answers 3',
+      'condition 4',
+      'answers 4',
+      'outcome',
+      'when 1',
+      'when 2',
+      'when 3',
+      'when 4',
+    ],
+    null,
+  ],
 ])('%s has a template import can read', (tool, columns, kinds) => {
   const files = readTemplate(tool);
   const words = [

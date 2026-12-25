@@ -66,6 +66,13 @@ export const tools = [
       'Paste requirements and see the words two people would read differently',
     available: true,
   },
+  {
+    id: 'decision-table',
+    name: 'Decision table',
+    description:
+      'List what a rule depends on, and find the combination nobody decided',
+    available: true,
+  },
 ];
 
 export function toolPath(tool) {

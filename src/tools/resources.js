@@ -8,6 +8,7 @@ import testCases from './test-case-generator/resources.js';
 import matrices from './traceability-matrix/resources.js';
 import storyWriter from './user-story-writer/resources.js';
 import requirementChecker from './requirement-checker/resources.js';
+import decisionTable from './decision-table/resources.js';
 
 // The guide and template of every available tool, in the order of the
 // registry. The Guides and Templates pages list what is here.
@@ -22,4 +23,5 @@ export const resources = [
   cards,
   readouts,
   requirementChecker,
+  decisionTable,
 ];

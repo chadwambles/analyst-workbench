@@ -136,6 +136,9 @@ const tooMany = (sheet, table, number) => {
     : null;
 };
 
+// A tool can put right what was read, such as a word that means "nothing here".
+const settled = ({ settle }, item) => (settle ? settle(item) : item);
+
 // title and texts of the fields, and rows: { [table]: [{ texts, where }] }, where
 // where is where it was in the file, in words. Returns what ImportPanel shows.
 function toFound(sheet, { title: typed, fields, rows, problem }) {
@@ -183,6 +186,7 @@ function toFound(sheet, { title: typed, fields, rows, problem }) {
     if (linked.problem) return sayNo(linked.problem);
     item = { ...item, [table]: linked.rows };
   }
+  item = settled(sheet, item);
   const status = sheet.status(item);
   const words = tablesOf(sheet).map(([table, names]) =>
     count(names, item[table].length),
@@ -499,7 +503,7 @@ export function addSeveral(sheet, item, table, text, makeId) {
   if (linked.problem)
     return { problem: `${linked.problem} Nothing was added.` };
   return {
-    item: addRows(item, table, linked.rows),
+    item: settled(sheet, addRows(item, table, linked.rows)),
     ids: added.map(({ id }) => id),
     message: `Added ${count(names, added.length)}.`,
   };

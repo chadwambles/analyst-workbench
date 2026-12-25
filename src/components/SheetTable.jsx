@@ -14,9 +14,11 @@ const inWords = (index, name) => {
 // The columns for ChecksTable: what the sheet holds, with how it looks.
 function columnsFor(sheet, item, table, view) {
   const { parts } = sheet.tables[table];
-  const columns = Object.entries(parts).map(([part, shape]) => {
-    const { choices, rowOf, limit, start } = shape;
-    const { empty = 'Choose', ...looks } = view.columns[part];
+  const shown =
+    typeof view.columns === 'function' ? view.columns(item) : view.columns;
+  const columns = Object.entries(shown).map(([part, look]) => {
+    const { choices, rowOf, limit, start } = parts[part];
+    const { empty = 'Choose', ...looks } = look;
     const column = { part, limit, ...looks };
     if (choices) {
       // Without a first value it says "Choose", which goes out of sight after
@@ -48,7 +50,8 @@ function columnsFor(sheet, item, table, view) {
 }
 
 // One table of an item. view: { heading, hints, columns: { [part]: how it looks,
-// see ChecksTable }, wide, pasteHint, inOrder, full }. pasted: the text in the box
+// see ChecksTable }, in the order they show, or a function that gets the item and
+// returns that, wide, pasteHint, inOrder, full }. pasted: the text in the box
 // for adding several, or undefined while it is closed.
 export default function SheetTable({
   sheet,
@@ -103,7 +106,7 @@ export default function SheetTable({
         </p>
       ))}
       <ChecksTable
-        wide={view.wide}
+        wide={typeof view.wide === 'function' ? view.wide(item) : view.wide}
         name={view.heading}
         item={names.item}
         checks={places.placed}

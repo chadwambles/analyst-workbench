@@ -198,6 +198,24 @@ export const pageMeta = [
       'Try the requirement checker with 12 sample lists already in it. Change anything you like. Nothing is uploaded.',
   },
   {
+    path: '/tools/decision-table',
+    title: titled('Decision table'),
+    description:
+      'List the conditions and outcomes of a business rule and see every combination, its gaps and the rows that disagree. Free, and your work stays in your browser.',
+  },
+  {
+    path: '/tools/decision-table/guide',
+    title: titled('The case nobody decided'),
+    description:
+      'A four-minute read on finding the case that a business rule leaves open.',
+  },
+  {
+    path: '/tools/decision-table/sample',
+    title: titled('Decision table with sample rules'),
+    description:
+      'Try the decision table with 13 sample rules already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
     path: '/guides',
     title: titled('Guides'),
     description:

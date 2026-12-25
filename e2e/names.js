@@ -62,6 +62,12 @@ const ALL = [
     'requirements template',
     'requirements-template.xlsx',
   ],
+  [
+    'Decision table',
+    'The case nobody decided',
+    'decision table template',
+    'decision-table-template.xlsx',
+  ],
 ];
 
 export const NAMES = ALL.map(([name]) => name);

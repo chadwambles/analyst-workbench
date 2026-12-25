@@ -66,6 +66,11 @@
   width: 144px;
 }
 
+/* As wide as a column of text. */
+.table .even {
+  width: auto;
+}
+
 /* For short text, such as a reference. */
 .table .narrow {
   width: 112px;

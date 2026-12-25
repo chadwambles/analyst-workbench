@@ -338,3 +338,20 @@ test('a backup is read only when it is one of this tool', () => {
     expect(readBackup(plans, text)).toBeNull();
   }
 });
+
+test('a tool can put right what was read or pasted', () => {
+  const shouting = {
+    ...plans,
+    settle: (item) => ({
+      ...item,
+      rooms: item.rooms.map((row) => ({
+        ...row,
+        name: row.name.toUpperCase(),
+      })),
+    }),
+  };
+  const { value } = only(fromCsv(shouting, 'plan,name\nMove,Attic'));
+  expect(value.rooms[0].name).toBe('ATTIC');
+  const { item } = addSeveral(shouting, value, 'rooms', 'Hall', () => 'n1');
+  expect(item.rooms.map(({ name }) => name)).toEqual(['ATTIC', 'HALL']);
+});

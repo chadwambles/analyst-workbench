@@ -1,0 +1,484 @@
+{
+  "rules": [
+    {
+      "id": "sample-1",
+      "title": "Shipping price",
+      "condition1": "Member",
+      "answers1": "Yes, No",
+      "condition2": "Order",
+      "answers2": "Under 50 dollars, 50 dollars or more",
+      "condition3": "Delivery",
+      "answers3": "Standard, Next day",
+      "condition4": "",
+      "answers4": "",
+      "rows": [
+        {
+          "id": "sample-1-1",
+          "outcome": "Free",
+          "when1": "Yes",
+          "when2": "",
+          "when3": "Standard",
+          "when4": ""
+        },
+        {
+          "id": "sample-1-2",
+          "outcome": "5 dollars",
+          "when1": "No",
+          "when2": "Under 50 dollars",
+          "when3": "Standard",
+          "when4": ""
+        },
+        {
+          "id": "sample-1-3",
+          "outcome": "Free",
+          "when1": "No",
+          "when2": "50 dollars or more",
+          "when3": "Standard",
+          "when4": ""
+        },
+        {
+          "id": "sample-1-4",
+          "outcome": "4 dollars",
+          "when1": "Yes",
+          "when2": "",
+          "when3": "Next day",
+          "when4": ""
+        },
+        {
+          "id": "sample-1-5",
+          "outcome": "12 dollars",
+          "when1": "No",
+          "when2": "Under 50 dollars",
+          "when3": "Next day",
+          "when4": ""
+        },
+        {
+          "id": "sample-1-6",
+          "outcome": "8 dollars",
+          "when1": "No",
+          "when2": "50 dollars or more",
+          "when3": "Next day",
+          "when4": ""
+        }
+      ],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-2",
+      "title": "Library fine",
+      "condition1": "Days late",
+      "answers1": "0, 1 to 7, More than 7",
+      "condition2": "Member is",
+      "answers2": "Under 18, 18 or older",
+      "condition3": "",
+      "answers3": "",
+      "condition4": "",
+      "answers4": "",
+      "rows": [
+        {
+          "id": "sample-2-1",
+          "outcome": "Nothing to pay",
+          "when1": "0",
+          "when2": "",
+          "when3": "",
+          "when4": ""
+        },
+        {
+          "id": "sample-2-2",
+          "outcome": "1 dollar",
+          "when1": "1 to 7",
+          "when2": "18 or older",
+          "when3": "",
+          "when4": ""
+        },
+        {
+          "id": "sample-2-3",
+          "outcome": "3 dollars, and no new loans",
+          "when1": "More than 7",
+          "when2": "",
+          "when3": "",
+          "when4": ""
+        }
+      ],
+      "updatedAt": "2027-03-27T09:00:00.000Z"
+    },
+    {
+      "id": "sample-3",
+      "title": "Returns at the shop",
+      "condition1": "Receipt",
+      "answers1": "Yes, No",
+      "condition2": "Bought",
+      "answers2": "Up to 30 days ago, Longer ago",
+      "condition3": "Used",
+      "answers3": "Yes, No",
+      "condition4": "",
+      "answers4": "",
+      "rows": [
+        {
+          "id": "sample-3-1",
+          "outcome": "Money back",
+          "when1": "Yes",
+          "when2": "Up to 30 days ago",
+          "when3": "No",
+          "when4": ""
+        },
+        {
+          "id": "sample-3-2",
+          "outcome": "Store credit",
+          "when1": "No",
+          "when2": "",
+          "when3": "No",
+          "when4": ""
+        },
+        {
+          "id": "sample-3-3",
+          "outcome": "Refuse",
+          "when1": "",
+          "when2": "",
+          "when3": "Yes",
+          "when4": ""
+        },
+        {
+          "id": "sample-3-4",
+          "outcome": "Refuse",
+          "when1": "",
+          "when2": "Longer ago",
+          "when3": "",
+          "when4": ""
+        },
+        {
+          "id": "sample-3-5",
+          "outcome": "Store credit",
+          "when1": "Yes",
+          "when2": "Longer ago",
+          "when3": "No",
+          "when4": ""
+        }
+      ],
+      "updatedAt": "2027-03-26T09:00:00.000Z"
+    },
+    {
+      "id": "sample-4",
+      "title": "Class booking",
+      "condition1": "Member",
+      "answers1": "Yes, No",
+      "condition2": "Places left",
+      "answers2": "Yes, No",
+      "condition3": "",
+      "answers3": "",
+      "condition4": "",
+      "answers4": "",
+      "rows": [
+        {
+          "id": "sample-4-1",
+          "outcome": "Book the class",
+          "when1": "Yes",
+          "when2": "Yes",
+          "when3": "",
+          "when4": ""
+        },
+        {
+          "id": "sample-4-2",
+          "outcome": "Offer the waiting list",
+          "when1": "Yes",
+          "when2": "No",
+          "when3": "",
+          "when4": ""
+        },
+        {
+          "id": "sample-4-3",
+          "outcome": "Offer a day pass",
+          "when1": "No",
+          "when2": "Yes",
+          "when3": "",
+          "when4": ""
+        },
+        {
+          "id": "sample-4-4",
+          "outcome": "Refuse, and show other classes",
+          "when1": "No",
+          "when2": "No",
+          "when3": "",
+          "when4": ""
+        }
+      ],
+      "updatedAt": "2027-03-25T09:00:00.000Z"
+    },
+    {
+      "id": "sample-5",
+      "title": "Parking permit",
+      "condition1": "Lives in the zone",
+      "answers1": "Yes, No",
+      "condition2": "Cars at the address",
+      "answers2": "None yet, One, Two or more",
+      "condition3": "",
+      "answers3": "",
+      "condition4": "",
+      "answers4": "",
+      "rows": [
+        {
+          "id": "sample-5-1",
+          "outcome": "Grant",
+          "when1": "Yes",
+          "when2": "None yet",
+          "when3": "",
+          "when4": ""
+        },
+        {
+          "id": "sample-5-2",
+          "outcome": "",
+          "when1": "Yes",
+          "when2": "One",
+          "when3": "",
+          "when4": ""
+        },
+        {
+          "id": "sample-5-3",
+          "outcome": "Refuse",
+          "when1": "Yes",
+          "when2": "Two or more",
+          "when3": "",
+          "when4": ""
+        },
+        {
+          "id": "sample-5-4",
+          "outcome": "Refuse",
+          "when1": "No",
+          "when2": "",
+          "when3": "",
+          "when4": ""
+        }
+      ],
+      "updatedAt": "2027-03-24T09:00:00.000Z"
+    },
+    {
+      "id": "sample-6",
+      "title": "Travel expense",
+      "condition1": "Amount",
+      "answers1": "Up to 200 dollars, More than 200 dollars",
+      "condition2": "Has a receipt",
+      "answers2": "Yes, No",
+      "condition3": "Was planned",
+      "answers3": "Yes, No",
+      "condition4": "",
+      "answers4": "",
+      "rows": [
+        {
+          "id": "sample-6-1",
+          "outcome": "Pay at once",
+          "when1": "Up to 200 dollars",
+          "when2": "Yes",
+          "when3": "",
+          "when4": ""
+        },
+        {
+          "id": "sample-6-2",
+          "outcome": "Ask the team lead",
+          "when1": "More than 200 dollars",
+          "when2": "Yes",
+          "when3": "Yes",
+          "when4": ""
+        },
+        {
+          "id": "sample-6-3",
+          "outcome": "Ask the department head",
+          "when1": "More than 200 dollars",
+          "when2": "Yes",
+          "when3": "No",
+          "when4": ""
+        },
+        {
+          "id": "sample-6-4",
+          "outcome": "Send back",
+          "when1": "",
+          "when2": "No",
+          "when3": "",
+          "when4": ""
+        }
+      ],
+      "updatedAt": "2027-03-23T09:00:00.000Z"
+    },
+    {
+      "id": "sample-7",
+      "title": "Museum ticket",
+      "condition1": "Age",
+      "answers1": "Under 6, 6 to 17, 18 or older",
+      "condition2": "Resident",
+      "answers2": "Yes, No",
+      "condition3": "",
+      "answers3": "",
+      "condition4": "",
+      "answers4": "",
+      "rows": [
+        {
+          "id": "sample-7-1",
+          "outcome": "Free",
+          "when1": "Under 6",
+          "when2": "",
+          "when3": "",
+          "when4": ""
+        },
+        {
+          "id": "sample-7-2",
+          "outcome": "Free",
+          "when1": "6 to 17",
+          "when2": "Yes",
+          "when3": "",
+          "when4": ""
+        },
+        {
+          "id": "sample-7-3",
+          "outcome": "6 dollars",
+          "when1": "6 to 17",
+          "when2": "No",
+          "when3": "",
+          "when4": ""
+        },
+        {
+          "id": "sample-7-4",
+          "outcome": "12 dollars",
+          "when1": "Adult",
+          "when2": "",
+          "when3": "",
+          "when4": ""
+        }
+      ],
+      "updatedAt": "2027-03-22T09:00:00.000Z"
+    },
+    {
+      "id": "sample-8",
+      "title": "Clinic reminder",
+      "condition1": "Has an email address",
+      "answers1": "Yes, No",
+      "condition2": "Has a phone number",
+      "answers2": "Yes",
+      "condition3": "",
+      "answers3": "",
+      "condition4": "",
+      "answers4": "",
+      "rows": [
+        {
+          "id": "sample-8-1",
+          "outcome": "Send an email",
+          "when1": "Yes",
+          "when2": "",
+          "when3": "",
+          "when4": ""
+        }
+      ],
+      "updatedAt": "2027-03-21T09:00:00.000Z"
+    },
+    {
+      "id": "sample-9",
+      "title": "Bakery discount",
+      "condition1": "Time",
+      "answers1": "Before 17:00, 17:00 or later",
+      "condition2": "Bread is from",
+      "answers2": "Today, Yesterday, Yesterday",
+      "condition3": "",
+      "answers3": "",
+      "condition4": "",
+      "answers4": "",
+      "rows": [],
+      "updatedAt": "2027-03-20T09:00:00.000Z"
+    },
+    {
+      "id": "sample-10",
+      "title": "Laptop request",
+      "condition1": "Contract",
+      "answers1": "Fixed, Temporary",
+      "condition2": "Old laptop",
+      "answers2": "Under 4 years, 4 years or older, None",
+      "condition3": "",
+      "answers3": "",
+      "condition4": "",
+      "answers4": "",
+      "rows": [],
+      "updatedAt": "2027-03-19T09:00:00.000Z"
+    },
+    {
+      "id": "sample-11",
+      "title": "Insurance claim",
+      "condition1": "Damage",
+      "answers1": "Water, Fire, Theft, Storm, Glass, Other",
+      "condition2": "Amount",
+      "answers2": "Up to 500, 501 to 2000, 2001 to 10000, More than 10000",
+      "condition3": "Police report",
+      "answers3": "Yes, No, Not needed",
+      "condition4": "Earlier claims",
+      "answers4": "None, One, Two, Three or more",
+      "rows": [],
+      "updatedAt": "2027-03-18T09:00:00.000Z"
+    },
+    {
+      "id": "sample-12",
+      "title": "Festival entry",
+      "condition1": "",
+      "answers1": "",
+      "condition2": "",
+      "answers2": "",
+      "condition3": "",
+      "answers3": "",
+      "condition4": "",
+      "answers4": "",
+      "rows": [],
+      "updatedAt": "2027-03-17T09:00:00.000Z"
+    },
+    {
+      "id": "sample-13",
+      "title": "Help desk urgency",
+      "condition1": "People affected",
+      "answers1": "One; A team; Everyone",
+      "condition2": "Can still work",
+      "answers2": "Yes; No",
+      "condition3": "",
+      "answers3": "",
+      "condition4": "",
+      "answers4": "",
+      "rows": [
+        {
+          "id": "sample-13-1",
+          "outcome": "This week",
+          "when1": "One",
+          "when2": "Yes",
+          "when3": "",
+          "when4": ""
+        },
+        {
+          "id": "sample-13-2",
+          "outcome": "Today",
+          "when1": "One",
+          "when2": "No",
+          "when3": "",
+          "when4": ""
+        },
+        {
+          "id": "sample-13-3",
+          "outcome": "Today",
+          "when1": "A team",
+          "when2": "Yes",
+          "when3": "",
+          "when4": ""
+        },
+        {
+          "id": "sample-13-4",
+          "outcome": "Within 1 hour",
+          "when1": "A team",
+          "when2": "No",
+          "when3": "",
+          "when4": ""
+        },
+        {
+          "id": "sample-13-5",
+          "outcome": "Within 1 hour",
+          "when1": "Everyone",
+          "when2": "",
+          "when3": "",
+          "when4": ""
+        }
+      ],
+      "updatedAt": "2027-03-16T09:00:00.000Z"
+    }
+  ],
+  "selectedId": null
+}

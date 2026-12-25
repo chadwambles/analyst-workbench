@@ -27,5 +27,6 @@ test('every tool is listed, in its place, and available', () => {
     '/tools/kpi-cards',
     '/tools/readout-builder',
     '/tools/requirement-checker',
+    '/tools/decision-table',
   ]);
 });

@@ -140,3 +140,18 @@ describe('a backup', () => {
     expect(out.restoreQuestion(plans, here, inBackup)).toBe(words);
   });
 });
+
+test('a table of the tool itself is Markdown, with every sign as typed', () => {
+  const rows = [
+    ['*x*', ' 1  2 '],
+    ['', 'y'],
+  ];
+  expect(out.toMarkdownTable(['Name', 'A|B'], rows)).toBe(
+    [
+      '| Name | A\\|B |',
+      '| --- | --- |',
+      '| \\*x\\* | 1  2 |',
+      '|  | y |',
+    ].join('\n'),
+  );
+});

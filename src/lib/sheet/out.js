@@ -121,6 +121,16 @@ export const keepSpaces = (text) =>
 
 const tableLine = (cells) => `| ${cells.join(' | ')} |`;
 
+// A table of the tool's own, such as one it worked out.
+export const toMarkdownTable = (names, rows) =>
+  [
+    names.map(keepSpaces),
+    names.map(() => '---'),
+    ...rows.map((row) => row.map(keepSpaces)),
+  ]
+    .map(tableLine)
+    .join('\n');
+
 function tableText(sheet, item, table) {
   const { items, parts } = sheet.tables[table];
   const worked = workedRows(sheet, table);
@@ -128,18 +138,13 @@ function tableText(sheet, item, table) {
     ...Object.values(parts).map(({ name }) => name),
     ...worked.map(([name]) => name),
   ];
-  const lines = [
-    tableLine(names.map(toLabel)),
-    tableLine(names.map(() => '---')),
-    ...item[table].map((row) =>
-      tableLine(
-        [
-          ...named(sheet, item, parts, row).map(([, words]) => words),
-          ...worked.map(([, work]) => work(item, row)),
-        ].map(keepSpaces),
-      ),
-    ),
-  ].join('\n');
+  const lines = toMarkdownTable(
+    names.map(toLabel),
+    item[table].map((row) => [
+      ...named(sheet, item, parts, row).map(([, words]) => words),
+      ...worked.map(([, work]) => work(item, row)),
+    ]),
+  );
   return tables(sheet).length > 1 ? `### ${toLabel(items)}\n\n${lines}` : lines;
 }
 

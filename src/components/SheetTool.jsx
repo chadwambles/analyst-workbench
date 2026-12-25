@@ -45,13 +45,14 @@ const countWords = ({ item, items }, number) =>
 //   empty: { heading, text }
 //   skill: { text, task, item }, see AgentInstructions
 //   nextStep(item): { message, action, goTo } or null. goTo is 'title', the name
-//     of a table to add a row to, { part } for a field, or { row, part }
+//     of a table to add a row to, { add: table, parts } for a row that starts with
+//     those parts, { part } for a field, or { row, part }
 //   counts(item): [{ id, count, words }]
 //   parts: { [part]: ... }, see SheetFields
 //   layout: what the editor shows, in order. Each is { rows, heading, hint } for
 //     fields, { table, ... } for a table, see SheetTable, or { Show } for a part
-//     of the tool's own. It gets item, change(change), copy(text, what) and
-//     download(name, content, type).
+//     of the tool's own. It gets item, change(change), addRows(table, [parts]),
+//     copy(text, what) and download(name, content, type).
 // }
 export default function SheetTool({
   toolId,
@@ -149,8 +150,8 @@ export default function SheetTool({
   const changeField = (part, value) =>
     edit((own) => sheets.changeField(sheet, own, part, value));
 
-  function handleAddRow(table) {
-    const row = sheets.newRow(sheet, table, newId());
+  function handleAddRow(table, parts) {
+    const row = sheets.newRow(sheet, table, newId(), parts);
     edit((own) => sheets.addRows(own, table, [row]));
     setNewRowId(row.id);
   }
@@ -164,6 +165,7 @@ export default function SheetTool({
       return title.select();
     }
     if (typeof goTo === 'string') return handleAddRow(goTo);
+    if (goTo.add) return handleAddRow(goTo.add, goTo.parts);
     const { row = item.id, part } = goTo;
     editorRef.current.querySelector(`[data-field-id="${row}-${part}"]`).focus();
   }
@@ -171,6 +173,22 @@ export default function SheetTool({
   function handleMoveRow(table, id, place) {
     edit((own) => sheets.moveRow(own, table, id, place));
     if (undoable?.addedIds?.includes(id)) setUndoable(null);
+  }
+
+  // Adds rows that the tool worked out, as many as fit. all: [{ [part]: value }].
+  function handleAddWorked(table, all) {
+    const { limit, item: row, items: rows } = sheet.tables[table];
+    const added = all
+      .slice(0, limit - item[table].length)
+      .map((parts) => sheets.newRow(sheet, table, newId(), parts));
+    edit((own) => sheets.addRows(own, table, added));
+    setUndoable({
+      id: newId(),
+      message: `Added ${countWords({ item: row, items: rows }, added.length)}.`,
+      itemId: item.id,
+      table,
+      addedIds: added.map(({ id }) => id),
+    });
   }
 
   // Returns a problem in words, or null.
@@ -477,6 +495,7 @@ export default function SheetTool({
           key={index}
           item={item}
           change={edit}
+          addRows={handleAddWorked}
           copy={handleCopy}
           download={handleDownload}
         />
