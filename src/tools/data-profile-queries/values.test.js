@@ -31,7 +31,7 @@ describe('R3. A name', () => {
     ['a..b', 'the name has an empty part.'],
     ['""', 'the name has an empty part.'],
     ['"a"b', 'the name has text right after a quote.'],
-    ['a.b.c.d', 'the name has 4 parts. The most is 3.'],
+    ['a.b.c.d', 'the name has 4 parts. The limit is 3.'],
   ])('%j is refused', (text, problem) => {
     expect(readName(text, 3)).toEqual({ problem });
   });
@@ -182,14 +182,14 @@ describe('R6. "Found in"', () => {
       '"Found in" needs a table and a column, such as customers.id.',
     ],
     ['customers.', 'the name in "Found in" has an empty part.'],
-    ['a.b.c.d.id', 'the name in "Found in" has 5 parts. The most is 4.'],
+    ['a.b.c.d.id', 'the name in "Found in" has 5 parts. The limit is 4.'],
   ])('%j is refused', (text, problem) => {
     expect(found(text)).toEqual({ problem });
   });
 
   test('MySQL has one part less, and Other has none', () => {
     expect(found('shop.customers.id', 'mysql').table).toHaveLength(2);
-    expect(found('a.b.c.id', 'mysql').problem).toContain('The most is 3.');
+    expect(found('a.b.c.id', 'mysql').problem).toContain('The limit is 3.');
     expect(found('a.id', 'mysql', 'other').problem).toContain('type Other');
   });
 });

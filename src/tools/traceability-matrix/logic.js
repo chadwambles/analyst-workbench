@@ -313,7 +313,7 @@ export function addSeveral(matrix, kind, text, makeId, held = []) {
     ]) {
       if (row[part].length > LIMITS[part]) {
         return sayNo(
-          `${name} is ${row[part].length} characters. The most is ${LIMITS[part]}.`,
+          `${name} is ${row[part].length} characters. The limit is ${LIMITS[part]}.`,
         );
       }
     }

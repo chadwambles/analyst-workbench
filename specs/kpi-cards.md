@@ -102,7 +102,7 @@ The title is the name of the measure. New cards are added at the top of the list
 | A number | "What is counted or added up?" | Not asked | Orders sent back |
 | A share, in % | "Which part?" | "Out of what?" | Orders delivered on the promised day, out of all orders delivered |
 | An average | "What is added up?" | "Divided by what?" | Minutes on the phone, divided by calls answered |
-| Another way | "How is it worked out?" | Not asked | The middle value of all waiting times |
+| Another way | "How is it worked out?" | Not asked | The middle value of all wait times |
 
 - Lines under the fields say: "If nothing is left out, write Nothing." under What is left out, "Write a role, not a name." under Owner, and "If you can't think of anything, ask someone who does the work." under What could get worse.
 - Once "One number for each" is chosen, a line under the baseline and the target says "The number for one month", or whichever it is. That way a month is not compared with a year.
@@ -116,7 +116,7 @@ The title is the name of the measure. New cards are added at the top of the list
 
 - The baseline and the target can be 0, or below 0, such as a loss. They can have up to two decimals after a period, and go from -1000000000 to 1000000000. A share goes from 0 to 100. A minus sign can be in front, and ".5" is the same as 0.5.
 - For a share, one % at the end is fine. It is taken off when the visitor leaves the field, because the tool shows it anyway.
-- Anything else stays as typed, is a gap, and is named under the field and in the callout: "Type numbers without commas, such as 1000 or 1.5.", "Use two decimals at most.", "Numbers can go up to 1000000000. Try a larger unit, such as million dollars.", "Numbers can go down to -1000000000. Try a larger unit, such as million dollars.", "A share goes from 0 to 100.", "Type the number only. The unit has a field of its own." or `"lots" is not a number.`
+- Anything else stays as typed, is a gap, and is named under the field and in the callout: "Type numbers without commas, such as 1000 or 1.5.", "Use up to two decimal places.", "Numbers can go up to 1000000000. Try a larger unit, such as million dollars.", "Numbers can go down to -1000000000. Try a larger unit, such as million dollars.", "A share goes from 0 to 100.", "Type the number only. The unit has its own field." or `"lots" is not a number.`
 - The message under the field appears when the visitor leaves it. The status and the counts follow every letter.
 - A baseline that nobody has measured stays empty. The card then says "Measure the baseline", and it can still be exported and shared.
 - A target equal to the baseline is allowed. It means the measure should stay where it is.
@@ -141,14 +141,14 @@ The editor shows one dark callout naming the single most important thing missing
 | Status | Example | Button |
 |---|---|---|
 | Name the measure | "What do you want to measure?" | "Name it" |
-| Say how it is worked out | "What kind of measure is it?", "Out of what? A share needs the whole it is part of.", "What unit is it in?" or "Both parts are the same, so the answer is always 100%. Out of what is it a share?" | "Go to the calculation" |
+| Say how it is worked out | "What kind of measure is it?", "Out of what? A share needs the whole it is part of.", "What unit is it in?" or "Both parts are the same, so the answer is always 100%. What is it a share of?" | "Go to the calculation" |
 | Say what is left out | "What doesn't count? Two people who leave out different things get different numbers." | "Go to what is left out" |
 | Say where it comes from | "Which system or report holds these numbers?" or "Is there one number for each day, week or month?" | "Go to the source" |
 | Fix a number | "Baseline: type numbers without commas, such as 1000 or 1.5." | "Go to the number" |
 | Measure the baseline | "Where does it stand today? Without that, nobody can tell if the target is hard or easy." or "When is the baseline from?" | "Go to the baseline" |
 | Set the target | "Is higher or lower better?", "Which number do you want to reach?" or "By when?" | "Go to the target" |
 | Check the target | "Higher is better, but the target of 75% is below the baseline of 82%. Which one is wrong?" | "Go to the target" |
-| Say who owns it | "Which role answers for this number?" | "Go to the owner" |
+| Say who owns it | "Which role is responsible for this number?" | "Go to the owner" |
 | Ask what could get worse | "If people only chase this number, what could get worse? Say how you would notice." | "Go to what could get worse" |
 
 If several fields of one status are missing, the callout names the first one, in the order of R3. For an average with two equal parts it says that the answer is always 1, and asks what it is divided by.
@@ -223,7 +223,7 @@ Every change is saved within half a second. If saving fails, the tool says so in
 - The text is the same for everyone and never includes the visitor's work. The site does not call any AI service.
 - The format in `SKILL.md` is the "Copy as Markdown" layout, so what the agent writes can be pasted into Import. If one changes, the other changes with it.
 - The agent never invents a baseline, a target, a date, a source or an owner. If my notes don't say, it leaves the line out and asks.
-- It does not take a number from general knowledge, such as what is usual in a trade, and present it as mine.
+- It does not take a number from general knowledge, such as what is typical in an industry, and present it as mine.
 - What it suggests for what is left out and what could get worse, and anything it worked out from the wording, goes under "Please confirm", after the cards. It is not part of the format.
 - It writes roles instead of names, and starts by asking for notes without names and private details, because what is pasted into an AI chat leaves the visitor's device. The guide says the same.
 

@@ -4,7 +4,7 @@ import { counts, interviewStatus, nextStep, sheet, STATUS } from './logic.js';
 import { CLINIC, interviewOf } from './testInterview.js';
 
 const ALL = [
-  'Say who you talk to',
+  'Say who you will talk to',
   'Say what you need to learn',
   'Name every goal',
   'Add a question',
@@ -43,7 +43,7 @@ test('the sheet has the names and limits of the spec', () => {
     column: 'interview',
     ready: 'Ready',
     main: 'questions',
-    fields: { who: { name: 'who you talk to', limit: 200 } },
+    fields: { who: { name: 'who you will talk to', limit: 200 } },
     tables: {
       goals: {
         item: 'goal',
@@ -85,7 +85,7 @@ describe('R1 and R3: the status and the callout', () => {
       interviewOf([CALLS], [ASK], { who: '' }),
       ALL[0],
       {
-        message: 'Who do you talk to, and what do they do all day?',
+        message: 'Who will you talk to, and what do they do all day?',
         action: 'Go to who',
         goTo: { part: 'who' },
       },
@@ -95,7 +95,7 @@ describe('R1 and R3: the status and the callout', () => {
       interviewOf([CALLS], [ASK], { who: '   ' }),
       ALL[0],
       {
-        message: 'Who do you talk to, and what do they do all day?',
+        message: 'Who will you talk to, and what do they do all day?',
         action: 'Go to who',
         goTo: { part: 'who' },
       },
@@ -183,7 +183,7 @@ describe('R1 and R3: the status and the callout', () => {
       ALL[8],
       {
         message:
-          'Question 2 asks with "would you" what somebody would do. They don\'t know that either. When did it last happen, and what did they do then?',
+          'Question 2 uses "would you" to ask what someone would do. They don\'t know either. When did it last happen, and what did they do?',
         ...goToQuestion(2),
       },
     ],
@@ -193,7 +193,7 @@ describe('R1 and R3: the status and the callout', () => {
       ALL[9],
       {
         message:
-          'What do you learn from question 2? Choose a goal, or leave it out.',
+          'What will you learn from question 2? Choose a goal, or leave it out.',
         ...goToQuestion(2, 'goal'),
       },
     ],
@@ -268,7 +268,7 @@ describe('R1 and R3: the status and the callout', () => {
     expect(
       messageOf(interviewOf([CALLS], [ASK, ['What about?'], ['And then?']])),
     ).toBe(
-      'What do you learn from question 2? Choose a goal, or leave it out.',
+      'What will you learn from question 2? Choose a goal, or leave it out.',
     );
     expect(messageOf(interviewOf([CALLS, WRONG, 'Who helps'], [ASK]))).toBe(
       'No question is for "What goes wrong". How will you find out?',

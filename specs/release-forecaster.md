@@ -15,7 +15,7 @@ Turns what a team finished each week, and how much is left, into dates. The tool
 2. Type or paste how much was finished in each week.
 3. Say how much is left, and when the next week starts.
 4. See four dates, from an even chance to nearly sure.
-5. See how likely a date is that somebody has asked for.
+5. See how likely a date is that someone has asked for.
 6. See at a glance which forecasts are ready and what each unready one is missing.
 7. Export one forecast or all of them.
 8. Import forecasts from a CSV file or pasted text.
@@ -70,7 +70,7 @@ Worked out in this order. The first rule that matches wins.
 
 Text that is only spaces counts as empty.
 
-Within "Fix a period", the first period with the problem counts. "Add 1 more" when one is missing. Without any period, the callout says "What was finished in each of the last weeks? 5 of them make a forecast."
+Within "Fix a period", the first period with the problem counts. "Add 1 more" when one is missing. Without any period, the callout says "What was finished in each of the last few weeks? You need 5 for a forecast."
 
 ### R2. Title
 
@@ -89,7 +89,7 @@ The editor shows one dark callout naming the single most important thing missing
 |  | "May" is not a date. Write it like 2027-05-03. | Go to the start |
 | Fix a period | How much was finished in period 2? Write 0 if it was nothing. | Go to period 2 |
 |  | Period 2 has "ten". Write it like 10 or 7.5. | Go to period 2 |
-| Add more history | 3 periods say too little. Add 2 more, and there is a forecast. | Add a period |
+| Add more history | 3 periods are not enough. Add 2 more to get a forecast. | Add a period |
 | Nothing was finished | Nothing was finished in any period, so no date can be worked out. | Go to period 1 |
 | Fix the date | "June" is not a date. Write it like 2027-06-30. | Go to the date |
 |  | 2027-04-01 is before the next period starts. | Go to the date |
@@ -119,24 +119,24 @@ Every change is saved within half a second. If saving fails, the tool says so in
 | How much is left | A number of stories, points or tasks, counted the same way as what was finished |
 | How long is a period? | "1 week", "2 weeks", "3 weeks" or "4 weeks". A new forecast has "1 week" |
 | The next one starts on | The first day of the next period, as year, month and day: 2027-05-03 |
-| Asked for | Optional. A date that somebody asked for, written the same way |
+| Asked for | Optional. A date that someone asked for, written the same way |
 
 - A number is 0 or more, with at most two digits after a period, and at most 99999.99. "1,5" and "1 000" are not numbers.
 - A date has to exist. 2027-02-30 is not a date. Spaces around a number or a date don't matter.
 - A problem with a field shows under it once the visitor leaves the field, in the words of the callout.
-- The hint under "How much is left" says: "Work that is added later makes every date later. Count what you already expect."
+- The hint under "How much is left" says: "Work that gets added pushes every date back. Count what you already expect."
 
 ### R8. History
 
 One row for each period: "When", which is optional, and "Finished". The order makes no difference.
 
 - A period in which nothing was finished is written as 0, and counts.
-- Between 5 and 9 periods, the forecast says: "This is little history. With 10 periods or more the dates are safer to use."
+- Between 5 and 9 periods, the forecast says: "That is not much history. With 10 or more periods, the dates are safer to use."
 - A pasted list with one column goes under "Finished". With two columns, the first one is "When".
 
 ### R9. The runs
 
-The tool plays the future 10,000 times. In each run, it draws one of the periods from the history at random, takes off what was finished in it, and goes on until nothing is left. The number of periods it took is the result of that run. Every period has the same chance, each time.
+The tool plays out the future 10,000 times. In each run, it draws one of the periods from the history at random, takes off what was finished in it, and goes on until nothing is left. The number of periods it took is the result of that run. Every period has the same chance, each time.
 
 - The random numbers come from a fixed start that depends only on what is left and on the finished numbers. So the same forecast always gives the same dates, also on another computer.
 - A run stops after 260 periods.
@@ -150,18 +150,17 @@ The tool plays the future 10,000 times. In each run, it draws one of the periods
 |---|---|
 | 50 percent, an even chance | The smallest number of periods in which at least half of the runs were done |
 | 70 percent | The same, for 70 of each 100 runs |
-| 85 percent, a date to promise | The same, for 85 of each 100 runs |
-| 95 percent, nearly sure | The same, for 95 of each 100 runs |
+| 85 percent, a date you can promise | The same, for 85 of each 100 runs |
+| 95 percent, almost certain | The same, for 95 of each 100 runs |
 
-- Columns: "At least this sure", "Done by" and "Periods". "Done by" is the last day of that period, such as "30 May 2027".
-- Under it: "Only whole periods count, so a date can be surer than its row says."
-- The tool never shows one date alone. When all four dates are the same, a line says: "All four dates are the same, because little is left or your periods hardly differ. Real life differs more."
+- Columns: "At least this sure", "Done by" and "Periods". "Done by" is the last day of that period, such as "May 30, 2027".
+- The tool never shows one date alone. When all four dates are the same, a line says: "All four dates are the same, because there is little left or your periods are almost the same. Real life varies more."
 - "Copy table" copies the table as Markdown.
-- Under it: "Drawn 10,000 times from your own history. It only holds if the next periods look like the last ones."
+- Under it: "Based on 10,000 random draws from your own history. Only full periods count, so a date can be more certain than its row says. It only holds if the next periods look like the last ones."
 
 ### R11. A date that was asked for
 
-With a date under "Asked for", a line says how likely it is: "Done by 30 June 2027: 62 percent, or 6,214 of 10,000 runs."
+With a date under "Asked for", a line says how likely it is: "Done by June 30, 2027: 62 percent, or 6,214 of 10,000 runs."
 
 - Only whole periods count. A period that ends after the date is not done by then.
 - The number is rounded down. Below 1 it says "less than 1 percent", and above 99 "more than 99 percent" when not all runs made it. When all runs made it, it also says "more than 99 percent", because nothing is certain.
@@ -224,22 +223,22 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 | Download backup | All forecasts | The saved JSON, as a file |
 | Restore backup | All forecasts | Reads a backup file. Asks before replacing existing work |
 
-"50 percent" and "85 percent" are the dates from R10, such as "30 May 2027", or empty without a forecast. "missing" is the status of the forecast, or empty when it is Ready.
+"50 percent" and "85 percent" are the dates from R10, such as "May 30, 2027", or empty without a forecast. "missing" is the status of the forecast, or empty when it is Ready.
 
 ```
-## Web shop, first release
+## Online store, first release
 
 - **Left:** 40
 - **Length:** 1 week
 - **Start:** 2027-05-03
 - **Asked for:** 2027-06-30
-- **50 percent:** 13 June 2027
-- **85 percent:** 20 June 2027
+- **50 percent:** June 13, 2027
+- **85 percent:** June 20, 2027
 
 | When | Finished |
 | --- | --- |
-| 29 March | 6 |
-| 5 April | 9 |
+| March 29 | 6 |
+| April 5 | 9 |
 ```
 
 An unfinished forecast exports too. Fields without text are left out. (The dates above are only there to show the layout.) An empty one says "No periods yet."
@@ -248,7 +247,7 @@ An unfinished forecast exports too. Fields without text are left out. (The dates
 
 Three columns as in `DESIGN.md`: tool list, "Your forecasts" with a New forecast button, and the editor.
 
-- **Empty state:** "Give a range, not a date", then "Type what the team finished each week and how much is left. The tool plays the future 10,000 times, and shows how sure each date is.", with "Start your first forecast", "See it with sample forecasts", "Import forecasts" and "Restore backup".
+- **Empty state:** "Give a range, not a date", then "Type what the team finished each week and how much is left. The tool plays out the future 10,000 times, and shows how sure each date is.", with "Start your first forecast", "See it with sample forecasts", "Import forecasts" and "Restore backup".
 - **Editor:** title and exports, the callout when something is missing, the four fields under "What is left", the periods under "History" with "Add a period" and "Add several at once", then "Forecast", then "Duplicate forecast", "Delete forecast" and the agent instructions.
 - **Under 700px:** the list is the first screen. Opening a forecast shows the editor with a back button. The phone's own back button also returns to the list, and going back again leaves the tool. A refresh keeps the forecast open, and a new visit starts at the list.
 

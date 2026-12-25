@@ -103,7 +103,7 @@ describe('Pasted rows', () => {
     ['a\tText\tmaybe', 'Line 1: "maybe" is not Key, Required or Optional.'],
     ['a\n\nA', 'Line 3: A is already in the list.'],
     ['a\t\t\t\t\t\tx', 'Line 1: There are more than six cells.'],
-    ['x'.repeat(129), 'Line 1: The name is 129 characters. The most is 128.'],
+    ['x'.repeat(129), 'Line 1: The name is 129 characters. The limit is 128.'],
   ])('%j adds nothing', (text, reason) => {
     expect(add(text)).toEqual({ problem: `${reason} Nothing was added.` });
   });
@@ -115,7 +115,7 @@ describe('Pasted rows', () => {
     );
     const many = Array.from({ length: 200 }, (_, i) => `c${i}`).join('\n');
     expect(add(many, table).problem).toBe(
-      'That would make 201 columns. The most is 200. Nothing was added.',
+      'That would make 201 columns. The limit is 200. Nothing was added.',
     );
     expect(add(many).ids).toHaveLength(200);
     expect(add(' \n').problem).toBe('There is nothing to add yet.');
@@ -315,7 +315,7 @@ describe('Pasted cells, at their edges', () => {
     const full = 'x'.repeat(limit);
     expect(add(`${start}${full}`).table.columns[0][part]).toBe(full);
     expect(add(`${start}${full}x`).problem).toBe(
-      `Line 1: ${words} is ${limit + 1} characters. The most is ${limit}. Nothing was added.`,
+      `Line 1: ${words} is ${limit + 1} characters. The limit is ${limit}. Nothing was added.`,
     );
   });
 
@@ -364,7 +364,7 @@ describe('What a statement says it did', () => {
     expect(paste(200).table.name).toHaveLength(200);
     expect(paste(201)).toEqual({
       problem:
-        'The name of the table is 201 characters. The most is 200. Nothing was added.',
+        'The name of the table is 201 characters. The limit is 200. Nothing was added.',
     });
   });
 });

@@ -15,7 +15,7 @@ export default function Stories({ item: story, copy }) {
           Copy stories
         </Button>
       }
-      note="Build them in this order. After each one, somebody can do something new."
+      note="Build them in this order. After each one, someone can do something new."
     >
       <ol className={styles.list}>
         {stories.map(({ number, text }) => (

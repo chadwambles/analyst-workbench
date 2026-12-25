@@ -137,7 +137,7 @@ describe('CSV', () => {
     expect(read(limit).problem).toBeUndefined();
     expect(read(limit + 1)).toEqual({
       title: 'Shipping',
-      problem: `${name} is ${limit + 1} characters. The most is ${limit}.`,
+      problem: `${name} is ${limit + 1} characters. The limit is ${limit}.`,
     });
   });
 
@@ -148,7 +148,7 @@ describe('CSV', () => {
     expect(read(200).value.rows).toHaveLength(200);
     expect(read(201)).toEqual({
       title: 'Shipping',
-      problem: 'There are 201 rows. The most is 200.',
+      problem: 'There are 201 rows. The limit is 200.',
     });
   });
 });

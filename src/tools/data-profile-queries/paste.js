@@ -74,7 +74,7 @@ export function addSeveral(table, text, makeId) {
   }
   if (fromStatement && read.name.length > NAME_LIMIT) {
     return sayNo(
-      `The name of the table is ${read.name.length} characters. The most is ${NAME_LIMIT}.`,
+      `The name of the table is ${read.name.length} characters. The limit is ${NAME_LIMIT}.`,
     );
   }
 
@@ -94,7 +94,7 @@ export function addSeveral(table, text, makeId) {
     for (const { part, words } of CELLS) {
       if (column[part].length > LIMITS[part]) {
         return sayNo(
-          `Line ${line}: ${words} is ${column[part].length} characters. The most is ${LIMITS[part]}.`,
+          `Line ${line}: ${words} is ${column[part].length} characters. The limit is ${LIMITS[part]}.`,
         );
       }
     }
@@ -108,7 +108,7 @@ export function addSeveral(table, text, makeId) {
   const total = table.columns.length + added.length;
   if (total > COLUMN_LIMIT) {
     return sayNo(
-      `That would make ${total} columns. The most is ${COLUMN_LIMIT}.`,
+      `That would make ${total} columns. The limit is ${COLUMN_LIMIT}.`,
     );
   }
 

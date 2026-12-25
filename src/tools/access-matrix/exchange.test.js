@@ -136,7 +136,7 @@ describe('CSV', () => {
     expect(read(limit).value.rows[0][column]).toBe('x'.repeat(limit));
     expect(read(limit + 1)).toEqual({
       title: 'Invoices',
-      problem: `Row 2: ${name} is ${limit + 1} characters. The most is ${limit}.`,
+      problem: `Row 2: ${name} is ${limit + 1} characters. The limit is ${limit}.`,
     });
   });
 
@@ -147,7 +147,7 @@ describe('CSV', () => {
     expect(read(200).value.rows).toHaveLength(200);
     expect(read(201)).toEqual({
       title: 'Invoices',
-      problem: 'There are 201 rows. The most is 200.',
+      problem: 'There are 201 rows. The limit is 200.',
     });
   });
 });
@@ -221,7 +221,7 @@ describe('R12: adding several at once', () => {
     [
       'a thing that is too long',
       `Boss\t${'x'.repeat(61)}`,
-      '"Thing" is 61 characters. The most is 60.',
+      '"Thing" is 61 characters. The limit is 60.',
     ],
   ])('AC-9: %s is named, and nothing is added', (_, line, problem) => {
     const result = add(`Guest\tOrder\n${line}\n`);

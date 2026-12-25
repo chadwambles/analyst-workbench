@@ -7,7 +7,7 @@ Written while the product owner was away. What was decided without them is under
 
 ## Purpose
 
-Shows which requirements nobody could test, with the words that cause it. The tool's point of view: a requirement is ready only when it says who does what, holds one need, has a number where one is needed, and uses no word that two people would measure differently. It points and asks. It never rewrites for you.
+Shows which requirements nobody could test, with the words that cause it. The tool's point of view: a requirement is ready only when it says who does what, has one need, has a number where one is needed, and uses no word that two people would measure differently. It points and asks. It never rewrites for you.
 
 ## What the visitor can do
 
@@ -61,7 +61,7 @@ Worked out in this order. The first rule that matches wins.
 | 4 | A requirement has an open finding of "Two needs" | "Split two needs" |
 | 5 | A requirement has an open finding of "No number" | "Add a number" |
 | 6 | A requirement has an open finding of "Vague" | "Replace vague words" |
-| 7 | Two requirements have the same text, apart from letter case and spaces | "Take out the one that is there twice" |
+| 7 | Two requirements have the same text, apart from letter case and spaces | "Remove the duplicate" |
 | 8 | Otherwise | "Ready" |
 
 Text that is only spaces counts as empty.
@@ -81,10 +81,10 @@ The editor shows one dark callout naming the single most important thing missing
 | Add a requirement | What does it have to do? | Add a requirement |
 | Write every requirement | Requirement 2 is empty. What does it have to do? | Go to requirement 2 |
 | Say who does it | Requirement 2 does not say who does it. Who, or which system? | Go to requirement 2 |
-| Split two needs | Requirement 2 holds two needs. If only one of them works, is it done? | Go to requirement 2 |
+| Split two needs | Requirement 2 has two needs. If only one of them works, is it done? | Go to requirement 2 |
 | Add a number | Requirement 2 says "within" without a number. How much? | Go to requirement 2 |
 | Replace vague words | Requirement 2 says "fast". How would you measure it? | Go to requirement 2 |
-| Take out the one that is there twice | Requirements 1 and 4 say the same. Which one stays? | Go to requirement 4 |
+| Remove the duplicate | Requirements 1 and 4 say the same. Which one stays? | Go to requirement 4 |
 
 ### R4. Counts
 
@@ -139,9 +139,9 @@ A requirement has no actor when one of these is true. The first that matches win
 
 A requirement has two needs when one of these is true. Each place is a finding.
 
-- It has a second duty word. The second and later ones are marked: "The shop must send a receipt and must save the order".
+- It has a second duty word. The second and later ones are marked: "The store must send a receipt and must save the order".
 - It has "and/or". That is marked.
-- After the first duty word comes "and" or "or" (also "and then", "and also"), directly followed by one of these verbs: add, allow, approve, archive, block, calculate, cancel, change, check, close, compare, confirm, copy, create, delete, display, download, edit, email, export, hide, import, keep, let, list, lock, log, make, notify, open, pay, print, read, receive, record, refuse, reject, remove, save, search, see, select, send, show, sort, stop, store, submit, tell, track, update, upload, view, warn, write. Both words are marked: "The shop must pack and send the order".
+- After the first duty word comes "and" or "or" (also "and then", "and also"), directly followed by one of these verbs: add, allow, approve, archive, block, calculate, cancel, change, check, close, compare, confirm, copy, create, delete, display, download, edit, email, export, hide, import, keep, let, list, lock, log, make, notify, open, pay, print, read, receive, record, refuse, reject, remove, save, search, see, select, send, show, sort, stop, store, submit, tell, track, update, upload, view, warn, write. Both words are marked: "The store must pack and send the order".
 
 ### R10. No number
 
@@ -182,13 +182,13 @@ Under the table, "What was found" shows each requirement that has a finding, in 
 | Kind | Line |
 |---|---|
 | No actor | "No actor. Who does it, or which system?" |
-| Two needs | "Two needs: "and send". Give each a requirement of its own." |
+| Two needs | "Two needs: "and send". Give each one its own requirement." |
 | No number | "No number: "within". How much, or how long?" |
 | Vague | "Vague: "fast". How would you measure it?" |
 
 - With a reason, one more line says "Stays: " and the reason.
 - Marked words are bold and underlined, so that they don't depend on color.
-- When nothing is found, it says "Nothing was found. Ask someone who has to test it how they would."
+- When nothing is found, it says "Nothing was found. Ask the person who has to test it how they would do that."
 - When there is no text yet, the part is not shown.
 - Under it, always: "This is a list of words and rules, not AI. It can miss things, and it can be wrong. When it is, say why the requirement can stay."
 
@@ -253,12 +253,12 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 "found" has every finding of that requirement, such as `Two needs: "and send"; Vague: "fast"`, with "; " between them. "No actor" has no words after it. "missing" is the status of the list, or empty when it is Ready.
 
 ```
-## Web shop, first release
+## Online store, first release
 
 | Requirement | Reference | Why it can stay | Found |
 | --- | --- | --- | --- |
-| The shop must show the total within 2 seconds | REQ-1 |  |  |
-| The shop must store personal data securely | REQ-2 | The security team has a standard for this | Vague: "securely" |
+| The store must show the total within 2 seconds | REQ-1 |  |  |
+| The store must keep personal data securely | REQ-2 | The security team has a standard for this | Vague: "securely" |
 ```
 
 An unfinished list exports too. Empty cells stay empty. An empty one says "No requirements yet."
@@ -267,7 +267,7 @@ An unfinished list exports too. Empty cells stay empty. An empty one says "No re
 
 Three columns as in `DESIGN.md`: tool list, "Your lists" with a New list button, and the editor.
 
-- **Empty state:** "Find the requirements nobody can test", then "Paste your requirements and see the words that two people would read differently. It points and asks. You decide.", with "Start your first list", "See it with sample lists", "Import lists" and "Restore backup".
+- **Empty state:** "Find the requirements nobody can test", then "Paste your requirements and see the words that two people would read differently. It flags and asks. You decide.", with "Start your first list", "See it with sample lists", "Import lists" and "Restore backup".
 - **Editor:** title and exports, the callout when something is missing, the table of requirements with "Add a requirement" and "Add several at once", then "What was found", then "Duplicate list", "Delete list" and the agent instructions.
 - **Under 700px:** the list is the first screen. Opening a list shows the editor with a back button. The phone's own back button also returns to the list, and going back again leaves the tool. A refresh keeps the list open, and a new visit starts at the list.
 
@@ -288,7 +288,7 @@ Three columns as in `DESIGN.md`: tool list, "Your lists" with a New list button,
 
 ### No actor
 
-- **AC-11 (allows)** Given "The shop must send a receipt", then it has no finding.
+- **AC-11 (allows)** Given "The store must send a receipt", then it has no finding.
 - **AC-12 (refuses)** Given "Password reset by email", then it has no actor.
 - **AC-13 (refuses)** Given "It must close after 1 hour" and "If the card is refused, it must stop", then both have no actor and "it" is marked.
 - **AC-14 (refuses)** Given "The total must be shown", then it has no actor and "must be shown" is marked.
@@ -296,19 +296,19 @@ Three columns as in `DESIGN.md`: tool list, "Your lists" with a New list button,
 
 ### Two needs
 
-- **AC-16 (refuses)** Given "The shop must pack and send the order", then it has two needs and "and send" is marked.
-- **AC-17 (refuses)** Given "The shop must send a receipt. It must save the order", then the second "must" is marked.
-- **AC-18 (edge)** Given "The shop must show the name and the price", then it does not have two needs. Given "and/or", then it does.
+- **AC-16 (refuses)** Given "The store must pack and send the order", then it has two needs and "and send" is marked.
+- **AC-17 (refuses)** Given "The store must send a receipt. It must save the order", then the second "must" is marked.
+- **AC-18 (edge)** Given "The store must show the name and the price", then it does not have two needs. Given "and/or", then it does.
 
 ### No number
 
-- **AC-19 (refuses)** Given "The shop must answer within the time agreed", then "within" is found. Given "within 2 seconds", "within two seconds" or "within a day", then it is not.
+- **AC-19 (refuses)** Given "The store must answer within the time agreed", then "within" is found. Given "within 2 seconds", "within two seconds" or "within a day", then it is not.
 - **AC-20 (edge)** Given "at least" in one sentence and a number only in the next, then it is found. Given "keep the list up to date", then it is not.
 
 ### Vague
 
-- **AC-21 (refuses)** Given "The shop must be fast", then "fast" is found, and the callout asks how you would measure it.
-- **AC-22 (edge)** Given "The shop must deliver breakfast", then nothing is found, because only whole words count. Given "FAST", then it is found.
+- **AC-21 (refuses)** Given "The store must be fast", then "fast" is found, and the callout asks how you would measure it.
+- **AC-22 (edge)** Given "The store must deliver breakfast", then nothing is found, because only whole words count. Given "FAST", then it is found.
 - **AC-23 (edge)** Given "as soon as possible", then it is one finding, and "soon" is not found again.
 
 ### A reason to stay, and the status
@@ -316,7 +316,7 @@ Three columns as in `DESIGN.md`: tool list, "Your lists" with a New list button,
 - **AC-24 (allows)** Given a requirement with findings, when I give a reason, then its findings no longer count, and they still show with the reason.
 - **AC-25 (refuses)** Given a reason of only spaces, then the findings still count.
 - **AC-26 (refuses)** Given requirements with every kind of finding, then the status names them in the order of R1 as I close them one by one.
-- **AC-27 (refuses)** Given two requirements that differ only in letter case and spaces, then the status is "Take out the one that is there twice".
+- **AC-27 (refuses)** Given two requirements that differ only in letter case and spaces, then the status is "Remove the duplicate".
 - **AC-28 (allows)** Given requirements without an open finding, then the status is "Ready", no callout is shown, and the bottom bar shows "0 to change".
 
 ### What was found
@@ -394,6 +394,6 @@ Chosen without the product owner, as the simplest option that fits `PRODUCT.md`.
 | Which finding comes first? | No actor, two needs, no number, vague. A requirement without an actor has to change most |
 | Must references be unique? | No. The traceability matrix checks that |
 | How many requirements in a list? | 200 |
-| What if a rule is wrong, such as "The shop will need to send" (two duty words) or "show the name and email" ("email" is also a verb)? | It is a finding. The visitor says why it can stay. More rules would make it harder to see why something was found |
+| What if a rule is wrong, such as "The store will need to send" (two duty words) or "show the name and email" ("email" is also a verb)? | It is a finding. The visitor says why it can stay. More rules would make it harder to see why something was found |
 | Does "by noon" count as an actor, as in "must be shown by noon"? | Yes. The rule only looks for "by" |
 | Does a reason on a requirement without findings count as "kept"? | No. There is nothing to keep |

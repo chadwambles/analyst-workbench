@@ -75,7 +75,7 @@
         {
           "id": "sample-1-s1",
           "reference": "S1",
-          "text": "Book a class from the timetable",
+          "text": "Book a class from the schedule",
           "links": "R1, R11"
         },
         {
@@ -173,7 +173,7 @@
         {
           "id": "sample-1-t9",
           "reference": "T9",
-          "text": "The timetable opens in two seconds on a slow phone",
+          "text": "The schedule opens in two seconds on a slow phone",
           "links": "R8"
         },
         {
@@ -311,7 +311,7 @@
     },
     {
       "id": "sample-4",
-      "title": "Shop returns",
+      "title": "Store returns",
       "requirements": [
         {
           "id": "sample-4-r1",
@@ -582,7 +582,7 @@
         {
           "id": "sample-8-r1",
           "reference": "R1",
-          "text": "Customers can see where a parcel is",
+          "text": "Customers can see where a package is",
           "leftOut": ""
         },
         {
@@ -602,7 +602,7 @@
         {
           "id": "sample-8-s1",
           "reference": "S1",
-          "text": "See my parcel on a map",
+          "text": "See my package on a map",
           "links": "R1"
         },
         {

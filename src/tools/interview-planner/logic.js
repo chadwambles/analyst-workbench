@@ -4,7 +4,7 @@ import { isFilled, isSameText } from '../../lib/sheet/work.js';
 import { leadingWords, wouldWords, problemOf } from './ask.js';
 
 export const STATUS = {
-  noWho: 'Say who you talk to',
+  noWho: 'Say who you will talk to',
   noGoals: 'Say what you need to learn',
   emptyGoal: 'Name every goal',
   noQuestions: 'Add a question',
@@ -29,7 +29,7 @@ const WORDS = {
   two: (number) =>
     `Question ${number} asks two things. People answer only one of them. Which one comes first?`,
   would: (number, { text }) =>
-    `Question ${number} asks with "${wouldWords(text)}" what somebody would do. They don't know that either. When did it last happen, and what did they do then?`,
+    `Question ${number} uses "${wouldWords(text)}" to ask what someone would do. They don't know either. When did it last happen, and what did they do?`,
 };
 
 const inRow = (status, rows, index, word, message, part = 'text') => ({
@@ -77,7 +77,7 @@ function notLinked({ goals, questions }) {
       questions,
       index,
       'question',
-      `What do you learn from question ${index + 1}? Choose a goal, or leave it out.`,
+      `What will you learn from question ${index + 1}? Choose a goal, or leave it out.`,
       'goal',
     );
   }
@@ -99,7 +99,7 @@ function firstGap(interview) {
   if (!isFilled(who)) {
     return {
       status: STATUS.noWho,
-      message: 'Who do you talk to, and what do they do all day?',
+      message: 'Who will you talk to, and what do they do all day?',
       action: 'Go to who',
       goTo: { part: 'who' },
     };
@@ -184,7 +184,7 @@ export const sheet = {
   column: 'interview',
   example: 'Front desk of the clinic',
   main: 'questions',
-  fields: { who: { name: 'who you talk to', limit: 200 } },
+  fields: { who: { name: 'who you will talk to', limit: 200 } },
   tables: {
     goals: {
       item: 'goal',

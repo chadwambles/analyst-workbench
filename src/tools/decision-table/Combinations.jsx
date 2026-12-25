@@ -29,7 +29,7 @@ export default function Combinations({ item, copy, addRows }) {
           </Button>
         </>
       }
-      note="The tool can't see if an outcome is right. Ask the person who owns the rule."
+      note="The tool can't tell if an outcome is right. Ask the person who owns the rule."
     >
       <ResultTable
         name="Every combination"

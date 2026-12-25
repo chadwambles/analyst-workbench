@@ -450,7 +450,7 @@ test('R7: the kinds are in order, wherever they stand in the text', () => {
 test('R13: the line of each kind', () => {
   expect(findingsOf(EVERY).map(lineOf)).toEqual([
     'No actor. Who does it, or which system?',
-    'Two needs: "and send". Give each a requirement of its own.',
+    'Two needs: "and send". Give each one its own requirement.',
     'No number: "within". How much, or how long?',
     'Vague: "fast". How would you measure it?',
   ]);

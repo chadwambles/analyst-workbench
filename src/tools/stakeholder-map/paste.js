@@ -44,7 +44,7 @@ export function addSeveral(map, text, makeId) {
       if (problem) return sayNo(problem);
       if (value.length > LIMITS[part]) {
         return sayNo(
-          `${PART_NAMES[part]} is ${value.length} characters. The most is ${LIMITS[part]}.`,
+          `${PART_NAMES[part]} is ${value.length} characters. The limit is ${LIMITS[part]}.`,
         );
       }
       person[part] = part === 'name' && isNoName(value) ? '' : value;
@@ -55,7 +55,7 @@ export function addSeveral(map, text, makeId) {
   const total = map.people.length + added.length;
   if (total > PEOPLE_LIMIT) {
     return {
-      problem: `That would make ${total} people. The most is ${PEOPLE_LIMIT}. Nothing was added.`,
+      problem: `That would make ${total} people. The limit is ${PEOPLE_LIMIT}. Nothing was added.`,
     };
   }
   return {

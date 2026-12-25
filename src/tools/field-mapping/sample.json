@@ -2,11 +2,11 @@
   "mappings": [
     {
       "id": "sample-1",
-      "title": "Customers to the new shop",
+      "title": "Customers to the new store",
       "olds": [
         {
           "id": "sample-1-olds-1",
-          "name": "Customer no",
+          "name": "Customer number",
           "limit": "8",
           "codes": "",
           "why": ""
@@ -62,10 +62,10 @@
         },
         {
           "id": "sample-1-olds-9",
-          "name": "Remarks",
+          "name": "Notes",
           "limit": "200",
           "codes": "",
-          "why": "Read by the front desk first. What matters goes on a list"
+          "why": "The front desk reads them first. Anything important goes on a list"
         },
         {
           "id": "sample-1-olds-10",
@@ -119,7 +119,7 @@
           "limit": "2",
           "codes": "",
           "from": "",
-          "rule": "Always NL"
+          "rule": "Always US"
         },
         {
           "id": "sample-1-news-6",
@@ -235,7 +235,7 @@
     },
     {
       "id": "sample-3",
-      "title": "Webshop orders to the warehouse",
+      "title": "Online orders to the warehouse",
       "olds": [
         {
           "id": "sample-3-olds-1",
@@ -319,7 +319,7 @@
         },
         {
           "id": "sample-4-olds-2",
-          "name": "Born on",
+          "name": "Birthday",
           "limit": "",
           "codes": "",
           "why": ""
@@ -360,12 +360,12 @@
         },
         {
           "id": "sample-4-news-3",
-          "name": "Mobile",
+          "name": "Cell phone",
           "required": "yes",
           "limit": "20",
           "codes": "",
           "from": "sample-4-olds-3",
-          "rule": "Only numbers that start with 06"
+          "rule": "Only cell phone numbers"
         },
         {
           "id": "sample-4-news-4",
@@ -531,7 +531,7 @@
       "olds": [
         {
           "id": "sample-7-olds-1",
-          "name": "Staff no",
+          "name": "Staff number",
           "limit": "6",
           "codes": "",
           "why": ""
@@ -570,7 +570,7 @@
         },
         {
           "id": "sample-7-news-2",
-          "name": "Hours a week",
+          "name": "Hours per week",
           "required": "yes",
           "limit": "",
           "codes": "",
@@ -593,7 +593,7 @@
         },
         {
           "id": "sample-8-olds-2",
-          "name": "Plate",
+          "name": "License plate",
           "limit": "8",
           "codes": "",
           "why": ""
@@ -611,7 +611,7 @@
         },
         {
           "id": "sample-8-news-2",
-          "name": "Plate",
+          "name": "License plate",
           "required": "yes",
           "limit": "8",
           "codes": "",
@@ -710,7 +710,7 @@
       "olds": [
         {
           "id": "sample-11-olds-1",
-          "name": "Pupil",
+          "name": "Student",
           "limit": "80",
           "codes": "",
           "why": ""
@@ -742,16 +742,16 @@
         },
         {
           "id": "sample-11-news-2",
-          "name": "Mark",
+          "name": "Score",
           "required": "yes",
           "limit": "1",
-          "codes": "A, B, C, D, E",
+          "codes": "A, B, C, D, F",
           "from": "sample-11-olds-2",
-          "rule": "1 becomes E, 2 becomes D, 3 becomes C, 4 becomes B and 5 becomes A"
+          "rule": "1 becomes F, 2 becomes D, 3 becomes C, 4 becomes B and 5 becomes A"
         },
         {
           "id": "sample-11-news-3",
-          "name": "Given by",
+          "name": "Teacher",
           "required": "yes",
           "limit": "80",
           "codes": "",

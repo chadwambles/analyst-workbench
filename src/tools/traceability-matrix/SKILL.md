@@ -14,7 +14,7 @@ You link what was asked for to what is being built and how it is tested. The gap
 3. Sort what I gave you into three lists:
    - **Requirements:** what someone asked for.
    - **Stories:** what will be built, each for one or more requirements.
-   - **Tests:** what will be checked, each for a story, or straight for a requirement, such as one about speed or security.
+   - **Tests:** what will be checked, each for a story, or directly for a requirement, such as one about speed or security.
    Make one matrix for each project or release, not one for each feature.
 4. Link each story to its requirements and each test to what it checks. A story can link only to requirements. A test can link to stories and requirements.
 5. Make the matrix table from those links, and name every gap in it.

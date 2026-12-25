@@ -18,7 +18,7 @@ export const KINDS = {
   noActor: { name: 'No actor', ask: 'Who does it, or which system?' },
   twoNeeds: {
     name: 'Two needs',
-    ask: 'Give each a requirement of its own.',
+    ask: 'Give each one its own requirement.',
   },
   noNumber: { name: 'No number', ask: 'How much, or how long?' },
   vague: { name: 'Vague', ask: 'How would you measure it?' },

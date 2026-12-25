@@ -21,15 +21,15 @@ const toWatch = (number, part) => ({
 });
 
 const noPercent = (text) =>
-  `"${text}" is no percentage. Write it like 10 or 2.5.`;
+  `"${text}" isn't a percentage. Write it like 10 or 2.5.`;
 const noPeople = (text) =>
-  `"${text}" is no number of people. Write it like 500 or 1500.`;
-const noDays = (text) => `"${text}" is no number of days. Write it like 28.`;
+  `"${text}" isn't a number of people. Write it like 500 or 1500.`;
+const noDays = (text) => `"${text}" isn't a number of days. Write it like 28.`;
 const outside = (number) =>
-  `${number} percent can't be compared. It has to be more than 0 and less than 100.`;
-const NO_CHANGE = 'A change of 0 is no change.';
+  `${number} percent won't work. It has to be more than 0 and less than 100.`;
+const NO_CHANGE = "A change of 0 isn't a change.";
 const DO_IT =
-  'You do the same, whatever comes out. Do it now, or change what you will do.';
+  'You would do the same thing no matter what. Do it now, or change what you will do.';
 
 test('the sheet has the names, limits and order of the spec', () => {
   expect(sheet).toMatchObject({
@@ -40,7 +40,7 @@ test('the sheet has the names, limits and order of the spec', () => {
     column: 'plan',
     ready: 'Ready',
     fields: {
-      idea: { name: 'what you try', limit: 200 },
+      idea: { name: 'what to test', limit: 200 },
       count: { name: 'what you count', limit: 200 },
       now: { name: 'now', limit: 10 },
       way: {
@@ -93,17 +93,17 @@ test('the sheet has the names, limits and order of the spec', () => {
 test('the statuses have the words of the spec', () => {
   expect(Object.values(STATUS).sort()).toEqual(
     [
-      'Say what you try',
+      'Say what to test',
       'Say what you count',
       'Fix a number',
       'Say where you are now',
-      'Say what is worth it',
+      'Say what change is worth it',
       'Say how many people come',
       'Say how long you can wait',
       'It would never finish',
       'Say what you will do',
-      "Then don't test",
-      'Say when you stop',
+      'Skip the test',
+      'Say when to stop',
       'Ready',
     ].sort(),
   );
@@ -120,9 +120,9 @@ describe('R1 and R3: what is empty', () => {
   const rows = [
     [
       'idea',
-      'Say what you try',
+      'Say what to test',
       'What will one group see that the other does not?',
-      goTo('Go to what you try', 'idea'),
+      goTo('Go to what to test', 'idea'),
     ],
     [
       'count',
@@ -133,12 +133,12 @@ describe('R1 and R3: what is empty', () => {
     [
       'now',
       'Say where you are now',
-      'How many of 100 people do it now?',
+      'How many people out of 100 do it now?',
       toNow,
     ],
     [
       'change',
-      'Say what is worth it',
+      'Say what change is worth it',
       'What is the smallest change that you would act on?',
       toChange,
     ],
@@ -313,10 +313,10 @@ describe('R1, R3 and R7: a number that is not right', () => {
 
 describe('R1, R3 and R10: when it would never finish', () => {
   const never = (needs, wait, rest) =>
-    `This needs ${needs} days, and you can wait ${wait}. ${rest}`;
+    `This takes ${needs} days, but you can only wait ${wait}. ${rest}`;
   const only = (change) =>
-    `In that time you only see a change of ${change} or more.`;
-  const WEEK = 'A test takes at least a whole week.';
+    `In that time, you can only see a change of ${change} or more.`;
+  const WEEK = 'A test takes at least one full week.';
   const NONE = 'No change is large enough to see in that time.';
 
   test.each([
@@ -405,7 +405,7 @@ describe('R1, R3 and R11: what you will do', () => {
   ])('%s is the same', (_, better, same) => {
     expectStep(
       make({ better, same, worse: same }),
-      "Then don't test",
+      'Skip the test',
       DO_IT,
       toResult('same'),
     );
@@ -462,7 +462,7 @@ describe('R1, R3 and R12: numbers to watch', () => {
       toWatch(1, 'stop'),
     ],
   ])('%s', (_, watches, message, target) => {
-    expectStep(make({}, watches), 'Say when you stop', message, target);
+    expectStep(make({}, watches), 'Say when to stop', message, target);
   });
 
   test.each([
@@ -545,17 +545,17 @@ test('the first status that fits wins, whatever comes after it', () => {
   }
   seen.push(planStatus(make(parts)));
   expect(seen).toEqual([
-    'Say what you try',
+    'Say what to test',
     'Say what you count',
     'Fix a number',
     'Say where you are now',
-    'Say what is worth it',
+    'Say what change is worth it',
     'Say how many people come',
     'Say how long you can wait',
     'It would never finish',
     'Say what you will do',
-    "Then don't test",
-    'Say when you stop',
+    'Skip the test',
+    'Say when to stop',
     'Ready',
   ]);
 });
@@ -568,7 +568,7 @@ test('a new plan goes up, and is 80 percent sure', () => {
     power: '80',
     watches: [],
   });
-  expect(planStatus(plan)).toBe('Say what you try');
+  expect(planStatus(plan)).toBe('Say what to test');
 });
 
 describe('R4: the counts', () => {
@@ -635,6 +635,6 @@ test('the largest and the smallest numbers, and one more', () => {
   expect(problem('now', '12.555 %')).toBe(
     '"12.555 %" has too many digits. Use two after the period, such as 2.55.',
   );
-  expect(problem('now', 'about 2.555')).toContain('is no percentage');
-  expect(problem('now', '2.555 or so')).toContain('is no percentage');
+  expect(problem('now', 'about 2.555')).toContain("isn't a percentage");
+  expect(problem('now', '2.555 or so')).toContain("isn't a percentage");
 });

@@ -7,7 +7,7 @@ import { sheet } from './logic.js';
 import { EXAMPLE_WATCH, make, makeEmpty } from './testPlan.js';
 
 const HEADER =
-  'plan,what you try,what you count,now,it should go,change,how sure,people a day,days you can wait,if better,if no difference,if worse,row,number to watch,stop when,in each group,days it takes,missing,plan number';
+  'plan,what to test,what you count,now,it should go,change,how sure,people a day,days you can wait,if better,if no difference,if worse,row,number to watch,stop when,in each group,days it takes,missing,plan number';
 const csv = (...plans) =>
   toCsv(csvColumns(sheet), csvRows(sheet, { plans, selectedId: null }));
 // What is in a plan, without what an import makes new.
@@ -35,7 +35,7 @@ const odd = make(
   },
   [
     ['@home', '-5'],
-    ['29 March', '007'],
+    ['March 29', '007'],
     ['Same', 'Same'],
     ['Same', 'Same'],
     ['y'.repeat(80), 'z'.repeat(200)],
@@ -50,15 +50,15 @@ describe('CSV', () => {
     const texts =
       'Shorter order form,An order form without the phone number,Visitors who finish their order,10,Up,2,80 percent';
     const results =
-      'Everybody gets the short form,"We keep the long form, and look at the delivery costs","We keep the long form, and ask five people why"';
+      'Everyone gets the short form,"We keep the long form, and look at the delivery costs","We keep the long form, and ask five people why"';
     const never = '3841,154,It would never finish,2';
     expect(csv(ready, two, make(), makeEmpty()).split('\r\n')).toEqual([
       `\uFEFF${HEADER}`,
-      `${texts},600,28,${results},1,Failed deliveries,More than 3 of 100 orders,3841,14,,1`,
-      `${texts},50,28,${results},1,Failed deliveries,More than 3 of 100 orders,${never}`,
+      `${texts},600,28,${results},1,Failed deliveries,More than 3 out of 100 orders,3841,14,,1`,
+      `${texts},50,28,${results},1,Failed deliveries,More than 3 out of 100 orders,${never}`,
       `${texts},50,28,${results},2,Returns,,${never}`,
       `${texts},600,28,${results},,,,3841,14,,3`,
-      'Untitled plan,,,,Up,,80 percent,,,,,,,,,,,Say what you try,4',
+      'Untitled plan,,,,Up,,80 percent,,,,,,,,,,,Say what to test,4',
       '',
     ]);
   });
@@ -84,7 +84,7 @@ describe('CSV', () => {
       'Ready',
       'Fix a number',
       'Ready',
-      'Say what you try',
+      'Say what to test',
       'Ready',
     ]);
     expect(unused).toEqual([]);
@@ -135,7 +135,7 @@ describe('CSV', () => {
   ])('R15: a mistake in "%s" is taken over', (column, typed, parts) => {
     const { found } = fromCsv(
       sheet,
-      `plan,what you try,what you count,${column}\nShop,A form,Orders,${typed}\n`,
+      `plan,what to test,what you count,${column}\nShop,A form,Orders,${typed}\n`,
     );
     expect(found[0]).toMatchObject({ status: 'Fix a number', value: parts });
   });
@@ -150,7 +150,7 @@ describe('CSV', () => {
     expect(found[0]).toMatchObject({
       title: 'Shop',
       detail: '1 number to watch.',
-      status: 'Say what you try',
+      status: 'Say what to test',
     });
   });
 
@@ -166,7 +166,7 @@ describe('CSV', () => {
   });
 
   test.each([
-    ['what you try', '"What you try"', 200],
+    ['what to test', '"What to test"', 200],
     ['what you count', '"What you count"', 200],
     ['now', '"Now"', 10],
     ['change', '"Change"', 10],
@@ -181,7 +181,7 @@ describe('CSV', () => {
     expect(read(column, 'x'.repeat(limit)).problem).toBeUndefined();
     expect(read(column, 'x'.repeat(limit + 1))).toEqual({
       title: 'Shop',
-      problem: `${name} is ${limit + 1} characters. The most is ${limit}.`,
+      problem: `${name} is ${limit + 1} characters. The limit is ${limit}.`,
     });
   });
 
@@ -192,7 +192,7 @@ describe('CSV', () => {
     expect(many(20).value.watches).toHaveLength(20);
     expect(many(21)).toEqual({
       title: 'Shop',
-      problem: 'There are 21 numbers to watch. The most is 20.',
+      problem: 'There are 21 numbers to watch. The limit is 20.',
     });
   });
 });
@@ -201,7 +201,7 @@ describe('Markdown', () => {
   test('AC-33, AC-39: is the layout of the spec, and comes back', () => {
     const text = `## Shorter order form
 
-- **What you try:** An order form without the phone number
+- **What to test:** An order form without the phone number
 - **What you count:** Visitors who finish their order
 - **Now:** 10
 - **It should go:** Up
@@ -209,7 +209,7 @@ describe('Markdown', () => {
 - **How sure:** 80 percent
 - **People a day:** 600
 - **Days you can wait:** 28
-- **If better:** Everybody gets the short form
+- **If better:** Everyone gets the short form
 - **If no difference:** We keep the long form, and look at the delivery costs
 - **If worse:** We keep the long form, and ask five people why
 - **In each group:** 3841
@@ -217,7 +217,7 @@ describe('Markdown', () => {
 
 | Number to watch | Stop when |
 | --- | --- |
-| Failed deliveries | More than 3 of 100 orders |
+| Failed deliveries | More than 3 out of 100 orders |
 `;
     expect(toMarkdown(sheet, ready)).toBe(text);
     const { found } = fromText(sheet, text);
@@ -233,12 +233,12 @@ describe('Markdown', () => {
     );
     expect(toMarkdown(sheet, plan)).toBe(`## Shorter order form
 
-- **What you try:** An order form without the phone number
+- **What to test:** An order form without the phone number
 - **It should go:** Up
 - **Change:** 2
 - **How sure:** 80 percent
 - **Days you can wait:** 28
-- **If better:** Everybody gets the short form
+- **If better:** Everyone gets the short form
 
 | Number to watch | Stop when |
 | --- | --- |
@@ -311,12 +311,12 @@ describe('R13: adding several at once', () => {
     [
       'a name that is too long',
       `Returns\t8\n${'x'.repeat(81)}\t9`,
-      'Line 2: "Number to watch" is 81 characters. The most is 80. Nothing was added.',
+      'Line 2: "Number to watch" is 81 characters. The limit is 80. Nothing was added.',
     ],
     [
       'a "Stop when" that is too long',
       `Returns\t${'x'.repeat(201)}`,
-      'Line 1: "Stop when" is 201 characters. The most is 200. Nothing was added.',
+      'Line 1: "Stop when" is 201 characters. The limit is 200. Nothing was added.',
     ],
     [
       'a third cell',
@@ -333,7 +333,7 @@ describe('R13: adding several at once', () => {
     expect(add('Returns\n'.repeat(19)).item.watches).toHaveLength(20);
     expect(add('Returns\n'.repeat(20))).toEqual({
       problem:
-        'That would make 21 numbers to watch. The most is 20. Nothing was added.',
+        'That would make 21 numbers to watch. The limit is 20. Nothing was added.',
     });
   });
 });

@@ -7,14 +7,14 @@ Written while the product owner was away. What was decided without them is under
 
 ## Purpose
 
-Turns what you need to learn into questions for a stakeholder. The tool's point of view: a question that gives the answer away, asks two things or asks what somebody would do gives you a polite answer, and not a true one. And a question that belongs to nothing you need to learn costs time for nothing.
+Turns what you need to learn into questions for a stakeholder. The tool's point of view: a question that gives the answer away, asks two things or asks what someone would do gives you a polite answer, and not a true one. And a question that belongs to nothing you need to learn costs time for nothing.
 
 ## What the visitor can do
 
 1. Create, rename, duplicate and delete interviews.
 2. Write what you need to learn, before the first question.
 3. Write questions, and say what each one is for.
-4. See questions that lead, that ask two things, and that ask what somebody would do.
+4. See questions that lead, that ask two things, and that ask what someone would do.
 5. See what you need to learn and have no question for, and copy the questions for the conversation.
 6. See at a glance which interviews are ready and what each unready one is missing.
 7. Export one interview or all of them.
@@ -63,7 +63,7 @@ Worked out in this order. The first rule that matches wins.
 
 | Order | Condition | Status shown |
 |---|---|---|
-| 1 | "Who you talk to" is empty | "Say who you talk to" |
+| 1 | "Who you will talk to" is empty | "Say who you will talk to" |
 | 2 | There are no goals | "Say what you need to learn" |
 | 3 | A goal has no text | "Name every goal" |
 | 4 | There are no questions | "Add a question" |
@@ -71,8 +71,8 @@ Worked out in this order. The first rule that matches wins.
 | 6 | Two goals, or two questions, have the same text | "Say it once" |
 | 7 | A question gives the answer away (R9), and has no "Keep it because" | "Don't give the answer away" |
 | 8 | A question asks two things (R10), and has no "Keep it because" | "Split the question" |
-| 9 | A question asks what somebody would do (R11), and has no "Keep it because" | "Ask what they did" |
-| 10 | A question is for no goal | "Say what it is for" |
+| 9 | A question asks what someone would do (R11), and has no "Keep it because" | "Ask what they did" |
+| 10 | A question has no goal | "Say what it is for" |
 | 11 | A goal has no question | "Ask about every goal" |
 | 12 | Otherwise | "Ready" |
 
@@ -90,7 +90,7 @@ The editor shows one dark callout naming the single most important thing missing
 
 | Status | Message | Button |
 |---|---|---|
-| Say who you talk to | Who do you talk to, and what do they do all day? | Go to who |
+| Say who you will talk to | Who will you talk to, and what do they do all day? | Go to who |
 | Say what you need to learn | What do you want to know when you walk out of the room? | Add a goal |
 | Name every goal | Goal 2 has no text. What do you need to learn? | Go to goal 2 |
 | Add a question | What will you ask first? Something they did last week is a good start. | Add a question |
@@ -99,13 +99,13 @@ The editor shows one dark callout naming the single most important thing missing
 |  | Questions 1 and 3 are the same. What is the difference? | Go to question 3 |
 | Don't give the answer away | Question 2 gives the answer away with "don't you". How would you ask it if you didn't know? | Go to question 2 |
 | Split the question | Question 2 asks two things. People answer only one of them. Which one comes first? | Go to question 2 |
-| Ask what they did | Question 2 asks with "would you" what somebody would do. They don't know that either. When did it last happen, and what did they do then? | Go to question 2 |
-| Say what it is for | What do you learn from question 2? Choose a goal, or leave it out. | Go to question 2 |
+| Ask what they did | Question 2 uses "would you" to ask what someone would do. They don't know either. When did it last happen, and what did they do? | Go to question 2 |
+| Say what it is for | What will you learn from question 2? Choose a goal, or leave it out. | Go to question 2 |
 | Ask about every goal | No question is for "What goes wrong". How will you find out? | Add a question |
 
 ### R4. Counts
 
-The bottom bar shows, for the open interview: the number of goals, of questions, and of questions to look at, such as "3 goals", "8 questions" and "2 to look at". To look at are the questions that lead, ask two things or ask what somebody would do, without a "Keep it because", each counted once. One is written as "1 goal", "1 question" and "1 to look at".
+The bottom bar shows, for the open interview: the number of goals, of questions, and of questions to look at, such as "3 goals", "8 questions" and "2 to look at". To look at are the questions that lead, ask two things or ask what someone would do, without a "Keep it because", each counted once. One is written as "1 goal", "1 question" and "1 to look at".
 
 ### R5. Deleting
 
@@ -122,7 +122,7 @@ Every change is saved within half a second. If saving fails, the tool says so in
 
 ### R7. The interview
 
-"Who you talk to" is one line, such as "The person at the front desk, on a busy Monday".
+"Who you will talk to" is one line, such as "The person at the front desk, on a busy Monday".
 
 Each goal is one line under "What you need to learn", such as "What goes wrong on a busy day". Deleting a goal empties "For" in its questions. Undo puts it back.
 
@@ -133,7 +133,7 @@ A question has a place, "Question", "For" and "Keep it because".
 - The place is the order to ask in. Choosing another place moves the question.
 - "For" is a dropdown with the goals, such as "1. What goes wrong". A new question has "Choose". One goal can have many questions, and a question has one goal.
 - "Keep it because" is optional. It is for a question that the tool got wrong, or that is asked that way on purpose. It closes R9, R10 and R11 for that question.
-- Under the heading it says: "Questions to look at are found with a list of words, not with AI. It can miss one, or be wrong. Then say why you keep it."
+- Under the heading it says: "The tool flags questions with a list of words, not with AI. It can miss one or be wrong. If it is wrong, say why you are keeping the question."
 
 ### R9. Giving the answer away
 
@@ -156,13 +156,13 @@ These words also count without the apostrophe, as in "isnt it", and "right" or "
 A question asks two things when one of these is true.
 
 - It has more than one "?", with a letter or digit in between.
-- It has "and", "or" or "but", then maybe "if so", with or without commas, and then what, why, how, when, where, who or which. Or one of do, does, did, is, are, was, were, can, could, will, would, have, has and should, with somebody or something after it: I, you, he, she, it, we, they, this, that, there, the, a, an, your, their, his, her, our, my, people, somebody, someone, anybody or anyone. At the start of the question it doesn't count, as in "And who fixes it?" Neither does "and when" after "between", or "or when" after another "when", "when to stop and when to go on", "who gets it and who doesn't", or "Tell me about it, and what happened then". An "&" is the same as "and".
+- It has "and", "or" or "but", then maybe "if so", with or without commas, and then what, why, how, when, where, who or which. Or one of do, does, did, is, are, was, were, can, could, will, would, have, has and should, with someone or something after it: I, you, he, she, it, we, they, this, that, there, the, a, an, your, their, his, her, our, my, people, somebody, someone, anybody or anyone. At the start of the question it doesn't count, as in "And who fixes it?" Neither does "and when" after "between", or "or when" after another "when", "when to stop and when to go on", "who gets it and who doesn't", or "Tell me about it, and what happened then". An "&" is the same as "and".
 
 So "What happens, and who fixes it?" asks two things, and "How do you copy and paste them?" and "What is allowed but is never done?" ask one.
 
-### R11. What somebody would do
+### R11. What someone would do
 
-A question asks what somebody would do when it has one of these, as whole words and in any letter case.
+A question asks what someone would do when it has one of these, as whole words and in any letter case.
 
 - "would you", "you would" or "you'd". Not after "did" with a person and think, expect, hope or say, and not after "thought", "expected", "hoped", "said" or "told you", which are about what happened. Not when the next word, or the one after "please", is tell, show, describe, explain, walk, mind, draw or say, because "Would you show me?" only asks politely. The same goes for give and share with "me", "us", "an example" or "your screen". "You'd" doesn't count when it means "you had", as in "you'd sent it". "Would you say" is for R9.
 - "will you", "you will" or "you'll", and then use, buy, pay, need, want, like, try or switch.
@@ -181,11 +181,11 @@ A question that fits more than one of R9, R10 and R11 gets the status that comes
 When there is a goal with text, "What each question is for" is a table with a row for each of those goals, in order: "What you need to learn" and "Questions".
 
 - "Questions" has the numbers of the questions, such as "1, 4, 5", or "None yet" as a warning.
-- Under it, when there are such questions, it says which ones are for nothing: "For nothing yet: 2, 6."
+- Under it, when there are such questions, it says which ones are for nothing: "Not for a goal yet: 2, 6."
 
 ### R13. The questions to take along
 
-When there is a question with text, "To take along" shows the questions as a numbered list in order, under the line "Questions for" and who you talk to. Without that it is the title of the interview.
+When there is a question with text, "To take with you" shows the questions as a numbered list in order, under the line "Questions for" and who you will talk to. Without that it is the title of the interview.
 
 - The numbers are 1, 2, 3, also when a question without text is left out.
 - "Copy questions" copies the line, an empty line and the list. It is plain text, for a message or a print. Goals and reasons are left out, because the paper can be read across a table.
@@ -243,7 +243,7 @@ Under the tables, "Add several at once" opens a box that takes a list or cells c
 | Export | Scope | Format |
 |---|---|---|
 | Copy as Markdown | Open interview | The layout below |
-| Download CSV | All interviews | `interviews.csv`. One row for each goal, then one for each question, and one for an interview without any. Columns: interview, who you talk to, row, goal, question, for, keep it because, missing, interview number |
+| Download CSV | All interviews | `interviews.csv`. One row for each goal, then one for each question, and one for an interview without any. Columns: interview, who you will talk to, row, goal, question, for, keep it because, missing, interview number |
 | Download backup | All interviews | The saved JSON, as a file |
 | Restore backup | All interviews | Reads a backup file. Asks before replacing existing work |
 
@@ -252,7 +252,7 @@ Under the tables, "Add several at once" opens a box that takes a list or cells c
 ```
 ## Front desk of the clinic
 
-- **Who you talk to:** The person at the front desk, on a busy Monday
+- **Who you will talk to:** The person at the front desk, on a busy Monday
 
 ### Goals
 
@@ -276,8 +276,8 @@ An unfinished interview exports too. Fields without text are left out. An empty 
 
 Three columns as in `DESIGN.md`: tool list, "Your interviews" with a New interview button, and the editor.
 
-- **Empty state:** "What do you need to learn?", then "Write that first, and then the questions. The tool finds questions that give the answer away, that ask two things, and that ask what somebody would do.", with "Start your first interview", "See it with sample interviews", "Import interviews" and "Restore backup".
-- **Editor:** title and exports, the callout when something is missing, "Who you talk to", the goals with "Add a goal" and "Add several at once", the questions with "Add a question" and "Add several at once", then "What each question is for", then "To take along", then "Duplicate interview", "Delete interview" and the agent instructions.
+- **Empty state:** "What do you need to learn?", then "Write that first, and then the questions. The tool finds questions that give the answer away, that ask two things, and that ask what someone would do.", with "Start your first interview", "See it with sample interviews", "Import interviews" and "Restore backup".
+- **Editor:** title and exports, the callout when something is missing, "Who you will talk to", the goals with "Add a goal" and "Add several at once", the questions with "Add a question" and "Add several at once", then "What each question is for", then "To take with you", then "Duplicate interview", "Delete interview" and the agent instructions.
 - **Under 700px:** the list is the first screen. Opening an interview shows the editor with a back button. The phone's own back button also returns to the list, and going back again leaves the tool. A refresh keeps the interview open, and a new visit starts at the list.
 
 ## Acceptance criteria
@@ -297,7 +297,7 @@ Three columns as in `DESIGN.md`: tool list, "Your interviews" with a New intervi
 
 ### Goals
 
-- **AC-11 (refuses)** Given nothing under "Who you talk to", then the status is "Say who you talk to" and the callout goes to it.
+- **AC-11 (refuses)** Given nothing under "Who you will talk to", then the status is "Say who you will talk to" and the callout goes to it.
 - **AC-12 (refuses)** Given an interview without goals, then the status is "Say what you need to learn" and the callout adds one.
 - **AC-13 (refuses)** Given a goal without a question, then the status is "Ask about every goal", and the callout adds a question that is for that goal.
 - **AC-14 (allows)** Given a goal with questions, when I delete it, then "For" is empty in those questions, and Undo brings back both.
@@ -323,9 +323,9 @@ Three columns as in `DESIGN.md`: tool list, "Your interviews" with a New intervi
 ### What each question is for
 
 - **AC-27 (allows)** Given two goals and three questions, then the table shows the numbers of the questions for each goal, and "None yet" for one without.
-- **AC-28 (edge)** Given a question for no goal, then a line says "For nothing yet:" with its number.
+- **AC-28 (edge)** Given a question for no goal, then a line says "Not for a goal yet:" with its number.
 
-### To take along
+### To take with you
 
 - **AC-29 (allows)** Given two questions, when I choose "Copy questions", then the clipboard holds who I talk to and both questions as a numbered list, without the goals.
 - **AC-30 (edge)** Given a question without text between two others, then it is left out and the numbers stay 1 and 2.
@@ -363,7 +363,7 @@ Three columns as in `DESIGN.md`: tool list, "Your interviews" with a New intervi
 - **AC-50 (allows)** Given the row is closed, when I open it and choose "Copy instructions", then the clipboard holds the text of `SKILL.md` without its settings block, and a confirmation appears. That is the only difference with the downloaded skill.
 - **AC-51 (refuses)** Given I have work saved, when I copy the instructions or download the skill, then none of my text is in either.
 - **AC-52 (edge)** Given the example inside `SKILL.md`, when it goes through the import code, then it gives one Ready interview with no errors.
-- **AC-53 (refuses)** Given `SKILL.md`, then it says to ask what I need to learn before writing a question, never to ask what somebody would do, and to link every question to a goal, and to ask for notes without names.
+- **AC-53 (refuses)** Given `SKILL.md`, then it says to ask what I need to learn before writing a question, never to ask what someone would do, and to link every question to a goal, and to ask for notes without names.
 - **AC-54 (refuses)** Given the clipboard is blocked by the browser, when I choose "Copy instructions", then a message says so and the text is selected for copying by hand.
 - **AC-55 (allows)** Given the row is open, when I choose "Download skill", then I get `plan-interview.zip`, which holds only `plan-interview/SKILL.md`, with a name and a description that agents accept.
 

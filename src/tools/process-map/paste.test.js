@@ -91,10 +91,10 @@ test('R6. one line that cannot be used names it and adds nothing', () => {
   );
   expect(add('One\nTwo\tx\tlater').problem).toContain('Line 2: "later" is not');
   expect(add('x'.repeat(121)).problem).toBe(
-    'Line 1: The step is 121 characters. The most is 120. Nothing was added.',
+    'Line 1: The step is 121 characters. The limit is 120. Nothing was added.',
   );
   expect(add(`One\t${'x'.repeat(61)}`).problem).toBe(
-    'Line 1: "Who does it" is 61 characters. The most is 60. Nothing was added.',
+    'Line 1: "Who does it" is 61 characters. The limit is 60. Nothing was added.',
   );
   expect(add('a\t\t\t\textra').problem).toBe(
     'Line 1: There are more than 4 cells. Nothing was added.',
@@ -106,6 +106,6 @@ test('R6. there are 60 steps at most', () => {
   const lines = (count) => Array(count).fill('Do it').join('\n');
   expect(add(lines(59)).map.steps).toHaveLength(60);
   expect(add(lines(60)).problem).toBe(
-    'That would make 61 steps. The most is 60. Nothing was added.',
+    'That would make 61 steps. The limit is 60. Nothing was added.',
   );
 });

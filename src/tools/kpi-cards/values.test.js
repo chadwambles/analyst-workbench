@@ -27,10 +27,10 @@ test('R4: numbers that cannot be used, and why', () => {
   const commas = 'Type numbers without commas, such as 1000 or 1.5.';
   expect(problem('number', '1,200')).toBe(commas);
   expect(problem('number', '0,5')).toBe(commas);
-  expect(problem('number', '1.234')).toBe('Use two decimals at most.');
+  expect(problem('number', '1.234')).toBe('Use up to two decimal places.');
   expect(problem('number', '1000000000.01')).toMatch(/go up to 1000000000\. /);
   expect(problem('number', '-1000000001')).toMatch(/go down to -1000000000\. /);
-  const unit = 'Type the number only. The unit has a field of its own.';
+  const unit = 'Type the number only. The unit has its own field.';
   for (const text of [
     '12 orders',
     '12%',
@@ -53,11 +53,11 @@ test.each([
   ['about $12', '"about $12" is not a number.'],
   ['-1,200', 'Type numbers without commas, such as 1000 or 1.5.'],
   ['12,500.75', 'Type numbers without commas, such as 1000 or 1.5.'],
-  ['1,200€', 'Type the number only. The unit has a field of its own.'],
-  ['$1,200', 'Type the number only. The unit has a field of its own.'],
-  ['-12 orders', 'Type the number only. The unit has a field of its own.'],
-  ['$ 12', 'Type the number only. The unit has a field of its own.'],
-  ['$-12', 'Type the number only. The unit has a field of its own.'],
+  ['1,200€', 'Type the number only. The unit has its own field.'],
+  ['$1,200', 'Type the number only. The unit has its own field.'],
+  ['-12 orders', 'Type the number only. The unit has its own field.'],
+  ['$ 12', 'Type the number only. The unit has its own field.'],
+  ['$-12', 'Type the number only. The unit has its own field.'],
 ])('R4: what is wrong with %j', (text, words) => {
   expect(problem('number', text)).toBe(words);
 });

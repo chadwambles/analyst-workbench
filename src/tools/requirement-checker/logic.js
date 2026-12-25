@@ -10,7 +10,7 @@ export const STATUS = {
   twoNeeds: 'Split two needs',
   noNumber: 'Add a number',
   vague: 'Replace vague words',
-  twice: 'Take out the one that is there twice',
+  twice: 'Remove the duplicate',
   ready: 'Ready',
 };
 
@@ -48,7 +48,7 @@ const MESSAGES = {
   empty: (name) => `${name} is empty. What does it have to do?`,
   noActor: (name) => `${name} does not say who does it. Who, or which system?`,
   twoNeeds: (name) =>
-    `${name} holds two needs. If only one of them works, is it done?`,
+    `${name} has two needs. If only one of them works, is it done?`,
   noNumber: (name, { words }) =>
     `${name} says "${words}" without a number. How much?`,
   vague: (name, { words }) =>
@@ -100,7 +100,7 @@ export const sheet = {
   items: 'lists',
   untitled: 'Untitled list',
   column: 'list',
-  example: 'Web shop, first release',
+  example: 'Online store, first release',
   fields: {},
   tables: {
     requirements: {

@@ -107,7 +107,7 @@ describe('R1 and R10. The status and what the callout says', () => {
     [
       rankingOf('rice', [A, B], { reachUnit: ' ' }),
       'Say what reach counts',
-      'Reach counts what, and over how long?',
+      'What does reach count, and over how long?',
       'Go to reach',
       'r1-reachUnit',
     ],

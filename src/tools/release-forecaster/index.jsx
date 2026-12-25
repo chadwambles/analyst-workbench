@@ -16,7 +16,7 @@ const VIEW = {
     'Paste text from "Copy as Markdown", or from an AI agent that used the instructions.',
   empty: {
     heading: 'Give a range, not a date',
-    text: 'Type what the team finished each week and how much is left. The tool plays the future 10,000 times, and shows how sure each date is.',
+    text: 'Type what the team finished each week and how much is left. The tool plays out the future 10,000 times, and shows how sure each date is.',
   },
   skill: {
     text: skill,
@@ -29,7 +29,7 @@ const VIEW = {
     typed('left', {
       label: 'How much is left',
       prompt: 'such as 40',
-      hint: 'Work that is added later makes every date later. Count what you already expect.',
+      hint: 'Work that gets added pushes every date back. Count what you already expect.',
     }),
     ['period', { label: 'How long is a period?' }],
     typed('start', {
@@ -39,7 +39,7 @@ const VIEW = {
     typed('target', {
       label: 'Asked for',
       prompt: 'optional, such as 2027-06-30',
-      hint: 'A date that somebody asked for.',
+      hint: 'A date that someone asked for.',
     }),
   ]),
   layout: [
@@ -60,7 +60,7 @@ const VIEW = {
       pasteHint:
         'A list of numbers, one for each period. Or two columns: when, and what was finished.',
       columns: {
-        when: { label: 'When', prompt: 'optional, such as 5 April' },
+        when: { label: 'When', prompt: 'optional, such as April 5' },
         done: { label: 'Finished', prompt: 'such as 8' },
       },
     },

@@ -298,7 +298,11 @@ test.each([
   [{ better: '' }, 'Is higher or lower better?', 'Go to the target'],
   [{ target: '' }, 'Which number do you want to reach?', 'Go to the target'],
   [{ targetBy: '' }, 'By when?', 'Go to the target'],
-  [{ owner: '' }, 'Which role answers for this number?', 'Go to the owner'],
+  [
+    { owner: '' },
+    'Which role is responsible for this number?',
+    'Go to the owner',
+  ],
   [
     { watch: '' },
     'If people only chase this number, what could get worse? Say how you would notice.',
@@ -483,18 +487,18 @@ test('AC-89: the samples are saved work, and show everything', () => {
   // Roles and teams only. Someone new here has to be one too.
   const owners = sample.cards.map(({ owner }) => owner).filter(Boolean);
   expect([...new Set(owners)].sort()).toEqual([
-    'Caretaker',
+    'Building manager',
     'Delivery manager',
     'Head baker',
     'Kitchen team',
     'Library desk',
-    'Member service',
+    'Member services',
     'Museum office',
+    'Online store manager',
     'Service desk',
+    'Shop lead',
     'Volunteer coordinator',
     'Waste team',
-    'Web shop manager',
-    'Workshop lead',
   ]);
 });
 

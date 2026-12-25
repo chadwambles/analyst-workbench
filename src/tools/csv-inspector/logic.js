@@ -25,7 +25,7 @@ function firstGap(inspection) {
   if (columns.length === 0) {
     return {
       status: STATUS.noFile,
-      message: 'Which file do you want to look into? It stays on this device.',
+      message: 'Which file do you want to check? It stays on this device.',
       action: OPEN,
       goTo: { press: OPEN },
     };
@@ -34,7 +34,7 @@ function firstGap(inspection) {
     return {
       status: STATUS.noOne,
       message:
-        'What is one row in this file: an order, a line of an order, or something else?',
+        'What is one row in this file: an order, one line of an order, or something else?',
       action: 'Go to one row',
       goTo: { part: 'one' },
     };
@@ -107,7 +107,7 @@ export const sheet = {
   items: 'inspections',
   untitled: 'Untitled inspection',
   column: 'inspection',
-  example: 'Orders of May',
+  example: 'May orders',
   fields: {
     file: { name: 'file', limit: 100 },
     size: { name: 'rows in it', limit: 10, isNumber: true },

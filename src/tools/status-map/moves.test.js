@@ -237,7 +237,7 @@ describe('AC-25: the table as Markdown', () => {
 
   test('has the three columns, and a row for each status', () => {
     expect(lines(ORDER)).toEqual([
-      '| From | May go to | Must be refused |',
+      '| From | Can go to | Must be refused |',
       '| --- | --- | --- |',
       '| Draft | Sent, Canceled | Paid |',
       '| Sent | Paid, Canceled | Draft |',

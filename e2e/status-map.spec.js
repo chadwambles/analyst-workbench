@@ -39,7 +39,7 @@ const GOOD = `## Order
 
 const tool = toolFor(sheet, {
   id: 'status-map',
-  titleLabel: 'What it is a map of',
+  titleLabel: 'What you are mapping',
   status: 'Add a status',
   statuses: [
     'Add a status',
@@ -80,7 +80,7 @@ const tool = toolFor(sheet, {
   skill: 'map-statuses',
   mustSay: [
     'Never invent a status or a move.',
-    'Ask me who may make each move that my notes leave open.',
+    'Ask me who can make each move that my notes leave open.',
     'List what must be refused.',
   ],
   example: { title: 'Library book', detail: '4 statuses, 5 moves.' },
@@ -95,7 +95,7 @@ const tool = toolFor(sheet, {
     ...[1, 2, 3, 4].flatMap((row) => [
       `From, move ${row}`,
       `To, move ${row}`,
-      `Who may do it, move ${row}`,
+      `Who can do it, move ${row}`,
       `When, move ${row}`,
       `Delete move ${row}`,
     ]),
@@ -277,7 +277,7 @@ test('AC-13: a map needs a start and an end', async ({ page }) => {
   await expectChosen(page, 'Kind, status 1', 'In between');
   await choose(page, 'Kind, status 1', 'Start');
 
-  await expectCallout(page, 'In which status is it finished?');
+  await expectCallout(page, 'Which status means it is finished?');
   await expectStatus(page, 'Choose where it ends');
   await pressCallout(page, 'Go to the last status');
   await expect(choice(page, 'Kind, status 3')).toBeFocused();
@@ -325,7 +325,7 @@ test('AC-15: a move that goes nowhere, leaves an end or is there twice is named'
   await choose(page, 'To, move 3', '2. Sent');
   await expectCallout(
     page,
-    'Moves 1 and 3 are the same. Is one of them meant to be another?',
+    'Moves 1 and 3 are the same. Is one of them meant to be something else?',
   );
   await expectStatus(page, 'Fix a move');
 
@@ -336,7 +336,7 @@ test('AC-15: a move that goes nowhere, leaves an end or is there twice is named'
 
 test('AC-16: two people may make the same move', async ({ page }) => {
   await startMap(page, [DRAFT, PAID], [1, 2, 'Customer'], [1, 2, 'Shop owner']);
-  await expect(field(page, 'Who may do it, move 2')).toHaveValue('Shop owner');
+  await expect(field(page, 'Who can do it, move 2')).toHaveValue('Shop owner');
   await expect(callout(page)).toHaveCount(0);
   await expectCounts(page, ['2 statuses', '2 moves', '1 move to refuse']);
   await expectDrawn(page, { boxes: 2, dots: 1, arrows: 1 });
@@ -381,22 +381,22 @@ test('AC-19: two statuses that only lead to each other never reach an end', asyn
   );
   await expectCallout(
     page,
-    'From "On hold" you never reach an end. What is the way out?',
+    'You can never reach an end from "On hold". What is the way out?',
   );
   await expectStatus(page, 'Find a way out');
   await pressCallout(page, 'Add a move');
   await expectChosen(page, 'From, move 5', '3. On hold');
   await choose(page, 'To, move 5', '2. Paid');
-  await type(page, 'Who may do it, move 5', 'Shop owner');
+  await type(page, 'Who can do it, move 5', 'Shop owner');
   await expect(callout(page)).toHaveCount(0);
 });
 
 test('AC-20: a move that nobody may make is named', async ({ page }) => {
   await startMap(page, [DRAFT, 'Sent', PAID], [1, 2, '  '], [2, 3]);
-  await expectCallout(page, 'Who may move it from "Draft" to "Sent"?');
+  await expectCallout(page, 'Who can move it from "Draft" to "Sent"?');
   await expectStatus(page, 'Say who');
   await pressCallout(page, 'Go to move 1');
-  await expect(field(page, 'Who may do it, move 1')).toBeFocused();
+  await expect(field(page, 'Who can do it, move 1')).toBeFocused();
 });
 
 test('AC-21: with nothing missing the map is ready, without a callout', async ({
@@ -404,7 +404,7 @@ test('AC-21: with nothing missing the map is ready, without a callout', async ({
 }) => {
   await startMap(page, [DRAFT, 'Sent', PAID], [1, 2, ''], [2, 3]);
   await expect(callout(page)).toBeVisible();
-  await type(page, 'Who may do it, move 1', 'Customer');
+  await type(page, 'Who can do it, move 1', 'Customer');
   await expect(callout(page)).toHaveCount(0);
   await expectStatus(page, 'Ready');
   await expect(callout(page)).toHaveCount(0);
@@ -463,7 +463,7 @@ test('AC-23: a move without a "to" is not drawn, and the rest is', async ({
   await expectCallout(page, 'Move 2 leaves "Sent". Where does it go?');
   await expectStatus(page, 'Finish the moves');
   await expectRefusals(page, [
-    ['From', 'May go to', 'Must be refused'],
+    ['From', 'Can go to', 'Must be refused'],
     ['Draft', 'Sent', 'Paid'],
     ['Sent', 'Nothing yet', 'Draft, Paid'],
     ['Paid', 'Nothing, it is an end', 'Draft, Sent'],
@@ -494,7 +494,7 @@ test('AC-24: the table says where each status may go, and what must be refused',
     [2, 4],
   );
   const lines = [
-    ['From', 'May go to', 'Must be refused'],
+    ['From', 'Can go to', 'Must be refused'],
     ['Draft', 'Sent, Canceled', 'Paid'],
     ['Sent', 'Paid, Canceled', 'Draft'],
     ['Paid', 'Nothing, it is an end', 'Draft, Sent, Canceled'],
@@ -522,7 +522,7 @@ test('AC-25: the moves to refuse are copied as Markdown', async ({ page }) => {
   await startMap(page, [DRAFT, 'Sent | seen', PAID], [1, 2], [1, 3], [2, 3]);
   const text = await copied(page, 'Copy table');
   expect(text.trimEnd().split('\n')).toEqual([
-    '| From | May go to | Must be refused |',
+    '| From | Can go to | Must be refused |',
     '| --- | --- | --- |',
     '| Draft | Sent \\| seen, Paid | Nothing |',
     '| Sent \\| seen | Paid | Draft |',
@@ -622,7 +622,7 @@ test('AC-27: the largest map is drawn within a second, and fits the page', async
   // 30 x 29 - 100 = 770
   await expectCounts(page, ['30 statuses', '100 moves', '770 moves to refuse']);
   await expect(
-    page.getByText('This is full: 100 moves is the most.', { exact: true }),
+    page.getByText('This is full. The limit is 100 moves.', { exact: true }),
   ).toBeVisible();
   expect(await extraWidth(page)).toBeLessThanOrEqual(0);
 

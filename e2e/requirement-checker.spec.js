@@ -14,12 +14,12 @@ import { expect, test } from './test.js';
 // Every criterion in specs/requirement-checker.md has a test here. What works the
 // same in every tool of this kind is checked by sheet.js.
 
-const GOOD = `## Web shop, first release
+const GOOD = `## Online store, first release
 
 | Requirement | Reference | Why it can stay | Found |
 | --- | --- | --- | --- |
-| The shop must show the total within 2 seconds | REQ-1 |  |  |
-| The shop must store personal data securely | REQ-2 | The security team has a standard for this | Vague: "securely" |
+| The store must show the total within 2 seconds | REQ-1 |  |  |
+| The store must keep personal data securely | REQ-2 | The security team has a standard for this | Vague: "securely" |
 `;
 
 const tool = toolFor(sheet, {
@@ -33,13 +33,13 @@ const tool = toolFor(sheet, {
     'Split two needs',
     'Add a number',
     'Replace vague words',
-    'Take out the one that is there twice',
+    'Remove the duplicate',
     'Ready',
   ],
   table: 'requirements',
   label: 'Requirement',
   other: { part: 'ref', value: 'REQ-9' },
-  good: { title: 'Web shop, first release', text: GOOD },
+  good: { title: 'Online store, first release', text: GOOD },
   csv: {
     name: 'requirements.csv',
     header:
@@ -79,7 +79,7 @@ const tool = toolFor(sheet, {
     'Add several at once',
   ],
   heading: 'Find the requirements nobody can test',
-  text: 'Paste your requirements and see the words that two people would read differently. It points and asks. You decide.',
+  text: 'Paste your requirements and see the words that two people would read differently. It flags and asks. You decide.',
   samples: 12,
 });
 const { check } = tool;
@@ -118,13 +118,13 @@ test('AC-10: a list with 200 requirements is full, and says so', ({ page }) =>
 
 const NO_ACTOR = 'No actor. Who does it, or which system?';
 const twoNeeds = (words) =>
-  `Two needs: "${words}". Give each a requirement of its own.`;
+  `Two needs: "${words}". Give each one its own requirement.`;
 const noNumber = (words) => `No number: "${words}". How much, or how long?`;
 const vague = (words) => `Vague: "${words}". How would you measure it?`;
 const NOT_AI =
   'This is a list of words and rules, not AI. It can miss things, and it can be wrong. When it is, say why the requirement can stay.';
 const NOTHING =
-  'Nothing was found. Ask someone who has to test it how they would.';
+  'Nothing was found. Ask the person who has to test it how they would do that.';
 const REASON = 'The law uses this word';
 
 const whatWasFound = (page) =>
@@ -364,7 +364,7 @@ test('AC-26, AC-27, AC-28: the callout names one thing at a time, until the list
     [
       3,
       'Split two needs',
-      'Requirement 3 holds two needs. If only one of them works, is it done?',
+      'Requirement 3 has two needs. If only one of them works, is it done?',
     ],
     [
       2,
@@ -386,7 +386,7 @@ test('AC-26, AC-27, AC-28: the callout names one thing at a time, until the list
   }
 
   const twice = 'Requirements 5 and 6 say the same. Which one stays?';
-  await expectStatus('Take out the one that is there twice');
+  await expectStatus('Remove the duplicate');
   await expectCallout(page, twice);
   await reason(page, 6).fill(REASON);
   await reason(page, 6).press('Tab');

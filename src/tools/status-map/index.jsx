@@ -6,7 +6,7 @@ import Refusals from './Refusals.jsx';
 
 const VIEW = {
   name: 'Status map',
-  titleLabel: 'What it is a map of',
+  titleLabel: 'What you are mapping',
   csvName: 'status-maps.csv',
   pasteHint:
     'Paste text from "Copy as Markdown", or from an AI agent that used the instructions.',
@@ -32,14 +32,14 @@ const VIEW = {
     {
       table: 'moves',
       heading: 'Moves',
-      hints: ['Every move that is not here must be refused.'],
+      hints: ["Every move that isn't listed here must be refused."],
       wide: 'less',
       pasteHint:
-        'From, to, who may do it and when. A status by its name or its number.',
+        'From, to, who can do it and when. A status by its name or its number.',
       columns: {
         from: { label: 'From' },
         to: { label: 'To' },
-        who: { label: 'Who may do it', prompt: 'which role?' },
+        who: { label: 'Who can do it', prompt: 'which role?' },
         when: { label: 'When', prompt: 'optional' },
       },
     },

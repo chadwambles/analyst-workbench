@@ -11,7 +11,7 @@ import {
 } from './logic.js';
 
 const CHECK_FIELDS = [
-  ['setup', 'Set up', 'what is true before?'],
+  ['setup', 'Set up', 'what has to be true first?'],
   ['steps', 'Steps', 'what do they do?'],
   ['expected', 'Expected result', 'what should happen?'],
 ];

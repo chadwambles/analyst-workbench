@@ -157,7 +157,7 @@ describe('R1 and R3: the status and the callout', () => {
       ruleOf({ condition1: 'Member', answers1: 'Yes, No, Yes' }),
       'Say it once',
       {
-        message: '"Member" has the answer "Yes" twice.',
+        message: '"Member" lists the answer "Yes" twice.',
         action: 'Go to the answers',
         goTo: { part: 'answers1' },
       },
@@ -176,7 +176,7 @@ describe('R1 and R3: the status and the callout', () => {
       'Split the rule',
       {
         message:
-          'There are 240 combinations, and 200 is the most. Which condition can have a rule of its own?',
+          'There are 240 combinations, and the limit is 200. Which condition could be its own rule?',
         action: 'Go to condition 1',
         goTo: { part: 'condition1' },
       },
@@ -204,7 +204,7 @@ describe('R1 and R3: the status and the callout', () => {
       ruleOf(BOTH, row('Free', 'Yes'), row('Ask', 'Maybe')),
       'Fix a row',
       {
-        message: 'Row 2 has "Maybe", which is not an answer of "Member" now.',
+        message: 'Row 2 has "Maybe", which is not an answer for "Member".',
         ...goToRow(2, 'when1'),
       },
     ],
@@ -334,7 +334,7 @@ describe('R1 and R3: the status and the callout', () => {
     expect(
       nextStep(ruleOf(MEMBER, row('A'), row('B', 'Maybe'), row('C', 'Never')))
         .message,
-    ).toBe('Row 2 has "Maybe", which is not an answer of "Member" now.');
+    ).toBe('Row 2 has "Maybe", which is not an answer for "Member".');
     expect(nextStep(ruleOf(MEMBER, row('A'), row(''), row(''))).message).toBe(
       'Row 2 has no outcome. What happens then?',
     );

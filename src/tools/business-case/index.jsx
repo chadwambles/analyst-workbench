@@ -11,7 +11,7 @@ const VIEW = {
     'Paste text from "Copy as Markdown", or from an AI agent that used the instructions.',
   empty: {
     heading: 'What does doing nothing cost?',
-    text: 'Put a low, a likely and a high number on what a plan costs and brings. The tool shows when it pays back, and which guess changes the answer most.',
+    text: 'Give a low, a likely and a high number for what a plan costs and what it brings in. The tool shows when it pays back, and which guess changes the answer most.',
   },
   skill: {
     text: skill,
@@ -50,8 +50,8 @@ const VIEW = {
       table: 'amounts',
       heading: 'Amounts',
       hints: [
-        'All in the same currency. Low and high are what you would be surprised to go under or over.',
-        'Write each saving once: as a benefit, or as a cost of doing nothing that ends. What you pay each month counts from the month it works. If you pay it sooner, add that part as a cost once.',
+        'Use one currency. Low and high are the numbers you would be surprised to go below or above.',
+        'List each saving once: as a benefit, or as a cost of doing nothing that goes away. What you pay each month counts from the month it works. If you start paying sooner, add that part as a one-time cost.',
       ],
       wide: true,
       pasteHint:

@@ -588,26 +588,25 @@ test('AC-108: the samples are saved work, and show everything', () => {
   );
   expect([...new Set(everyone)].sort()).toEqual([
     'Bookkeeper',
-    'Canteen desk',
-    'Caretaker',
+    'Building manager',
+    'Cafeteria desk',
     'City engineer',
     'Customer',
+    'Front counter',
     'Front desk',
     'Garden team',
     'Head baker',
     'Housekeeping',
     'Library desk',
     'Mechanic',
-    'Member service',
+    'Member services',
     'Neighborhood team',
     'Park team',
     'Parts buyer',
-    'Reception',
     'Service desk',
-    'Shop counter',
+    'Shop helper',
     'Shop manager',
     'Volunteers',
-    'Workshop helper',
   ]);
   // One goes back to an earlier step, and one is long, with many lanes.
   const goesBack = ({ steps }) =>

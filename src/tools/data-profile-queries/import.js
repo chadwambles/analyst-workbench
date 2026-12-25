@@ -66,7 +66,7 @@ function toFound({ heading, name, database, columns, problem }) {
   const title = oneLine(heading) || UNTITLED;
   const tooMany =
     columns.length > COLUMN_LIMIT
-      ? `It has ${columns.length} columns. The most is ${COLUMN_LIMIT}.`
+      ? `It has ${columns.length} columns. The limit is ${COLUMN_LIMIT}.`
       : null;
   const firstProblem = problem ?? tooMany ?? findTooLong(title, name, columns);
   if (firstProblem) return { title, problem: firstProblem };
@@ -105,7 +105,7 @@ function readChoices(typeText, neededText, database, where) {
   // lost.
   if (inside && !/^\s*(\d+(\s*,\s*-?\d+)?|max)\s*$/i.test(inside)) {
     return {
-      problem: `${where} has more than a type: ${quote(typeText.trim())}. Put what is allowed, and "Key" or "Required", in a place of its own.`,
+      problem: `${where} has more than a type: ${quote(typeText.trim())}. Put what is allowed, and "Key" or "Required", in its own column.`,
     };
   }
   const type = isFilled(typeText) ? readType(typeText, database) : 'text';
@@ -277,7 +277,7 @@ function columnFromPoint(typed, database) {
     const part = partOf(label[1]);
     if (part in parts) {
       return {
-        problem: `"${LABELS[part]}:" is there more than once. Put a backslash before the colon of one that is part of the text: ${quote(point)}`,
+        problem: `"${LABELS[part]}:" appears more than once. Put a backslash before the colon of one that is part of the text: ${quote(point)}`,
       };
     }
     const text = rest.slice(

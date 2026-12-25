@@ -187,9 +187,9 @@ Every change is saved within half a second. If saving fails, the tool says so in
 - A number means the step with that step number in the same map. The step number column is optional. Without it, a number is the step's place in the map.
 - A step that says "(no name yet)" is one without a name. A row where the step and everything about it are empty is a map with no steps.
 - Text a spreadsheet could run as a formula, or change, such as a date or the words "true" and "false" on their own, has an apostrophe in front in the CSV. Import takes it off again, and keeps one the visitor typed.
-- Pasted text: each heading starts a map. A line under it can say why nothing can go wrong, and each numbered line after that is a step. The steps are numbered 1, 2, 3 and on. Code block marks around the text are ignored. Any other text under a heading is named, never put into a field.
+- Pasted text: each heading starts a map. A line under it can say why nothing can go wrong, and each numbered line after that is a step. The steps are numbered 1, 2, 3 and so on. Code block marks around the text are ignored. Any other text under a heading is named, never put into a field.
 - Text over the length limits in "Data" is never cut without saying so. That map is listed as not imported, with the part that is too long.
-- A map with any problem is left out as a whole, with the reason. Problems are a "next" or "if no" that is not one of the words above, a number that no step or more than one step has, a step that goes to itself, a map with only some of its step numbers, pasted steps that are not numbered 1, 2, 3 and on, text after the last column, more than 60 steps, and rows with the same map number that differ in title or in "why nothing can go wrong". The others can still be added.
+- A map with any problem is left out as a whole, with the reason. Problems are a "next" or "if no" that is not one of the words above, a number that no step or more than one step has, a step that goes to itself, a map with only some of its step numbers, pasted steps that are not numbered 1, 2, 3 and so on, text after the last column, more than 60 steps, and rows with the same map number that differ in title or in "why nothing can go wrong". The others can still be added.
 - Imported maps get new ids, go to the end of the list in file order, and the first one opens.
 - "Undo" removes the whole import for 8 seconds. Undo goes away as soon as one of the imported maps is changed, so typed work is never lost.
 - Files over 1 MB are refused.
@@ -211,9 +211,9 @@ Every change is saved within half a second. If saving fails, the tool says so in
 - The zip holds one folder, `map-processes/`, with `SKILL.md` inside. The folder name matches `name` in the file.
 - The text is the same for everyone and never includes the visitor's work. The site does not call any AI service.
 - The format in `SKILL.md` is the "Copy as Markdown" layout, so what the agent writes can be pasted into Import. If one changes, the other changes with it.
-- The agent never invents a step, who does it, or what happens after a no. If my notes don't say, it leaves it out and asks. In the format, a missing "If no" is left out and a missing "Next" says "(not chosen yet)".
+- The agent never invents a step, who does it, or what happens when the answer is no. If my notes don't say, it leaves it out and asks. In the format, a missing "If no" is left out and a missing "Next" says "(not chosen yet)".
 - Anything it worked out from the wording, such as who does a step, goes under "Please confirm".
-- It maps what happens now, as I described it, and not how it should be. If my notes have both, it asks which one to map.
+- It maps what happens now, as I described it, not how it should be. If my notes have both, it asks which one to map.
 - It always asks where the process can go another way, if my notes have only the case where all goes well.
 - It writes roles instead of names, and starts by asking for notes without names and private details, because what is pasted into an AI chat leaves the visitor's device. The guide says the same.
 

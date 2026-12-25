@@ -263,7 +263,7 @@ export function nextStep(readout) {
       return goTo(
         'noProblemReason',
         'Go to the reason',
-        'Nothing here is a problem. What would you not like to be asked about? If there is really nothing, say why.',
+        'Nothing here is a problem. What do you hope nobody asks about? If there is really nothing, say why.',
       );
     case 'oneEmpty':
       return goToFact(

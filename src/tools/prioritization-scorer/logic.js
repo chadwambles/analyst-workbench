@@ -324,7 +324,7 @@ export function nextStep(ranking) {
       return goTo(
         'Go to reach',
         `${ranking.id}-reachUnit`,
-        'Reach counts what, and over how long?',
+        'What does reach count, and over how long?',
       );
     case 'noSmallest': {
       const score = withoutSmallest(ranking);

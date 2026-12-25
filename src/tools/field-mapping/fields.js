@@ -150,7 +150,7 @@ export function whatMoves(mapping) {
         what:
           field.rule.trim() ||
           (source && !open && !isBadLength(source) && !isBadLength(field)
-            ? 'Copied as it is'
+            ? 'Copied as is'
             : ''),
         todo: open ? TO_DECIDE[open.kind](open) : '',
       };
@@ -176,7 +176,7 @@ export const HEADINGS = [
   'New field',
   'Comes from',
   'What happens',
-  'To decide',
+  'Still to decide',
 ];
 
 // What "Copy table" copies.

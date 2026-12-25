@@ -130,15 +130,15 @@ describe('CSV', () => {
     ],
     [
       `${'x'.repeat(81)},r,positive,x,1`,
-      'The title is 81 characters. The most is 80.',
+      'The title is 81 characters. The limit is 80.',
     ],
     [
       `A,${'x'.repeat(241)},positive,x,1`,
-      'The rule is 241 characters. The most is 240.',
+      'The rule is 241 characters. The limit is 240.',
     ],
     [
       `A,r,positive,x,1\nA,r,positive,${'x'.repeat(121)},1`,
-      'The test data in case 2 is 121 characters. The most is 120.',
+      'The test data in case 2 is 121 characters. The limit is 120.',
     ],
   ])('leaves out a set with a problem: %.30s', (rows, words) => {
     const read = setsFromCsv(

@@ -14,7 +14,9 @@ export default function Links({ item: interview }) {
     <ResultBox
       heading={NAME}
       note={
-        loose.length > 0 ? `For nothing yet: ${loose.join(', ')}.` : undefined
+        loose.length > 0
+          ? `Not for a goal yet: ${loose.join(', ')}.`
+          : undefined
       }
     >
       <ResultTable

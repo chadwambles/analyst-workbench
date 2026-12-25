@@ -205,7 +205,7 @@
       "renamed": true,
       "who": "online shopper",
       "what": "to change the address after ordering",
-      "why": "my parcel does not go to my old home",
+      "why": "my package does not go to my old home",
       "checks": [
         {
           "id": "sample-check-7-1",
@@ -253,7 +253,7 @@
         {
           "id": "sample-check-9-1",
           "kind": "allow",
-          "given": "an appointment tomorrow at 09:00",
+          "given": "an appointment tomorrow at 9:00 AM",
           "when": "the reminder runs at noon today",
           "then": "the patient gets one message"
         },

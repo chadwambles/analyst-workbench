@@ -11,7 +11,7 @@ const VIEW = {
     'Paste text from "Copy as Markdown", or from an AI agent that used the instructions.',
   empty: {
     heading: 'Where does each field go?',
-    text: 'List the old and the new fields, and say what comes from what. The tool finds required fields without a source, text that will be cut, codes without a match, and old fields nobody decided on.',
+    text: 'List the old and the new fields, and say what comes from what. The tool finds required fields with no source, text that will be cut off, codes with no match, and old fields nobody decided on.',
   },
   skill: { text: skill, task: 'map fields', item: 'a field mapping' },
   nextStep,
@@ -21,7 +21,7 @@ const VIEW = {
       table: 'olds',
       heading: 'Old fields',
       hints: [
-        'What is there now. A length and codes are optional. A length is a whole number of characters, without commas.',
+        'The fields you have now. Length and codes are optional. A length is a whole number of characters, without commas.',
       ],
       pasteHint:
         'The old field, its length, its codes and why it stays behind. Only the name is needed.',
@@ -35,19 +35,19 @@ const VIEW = {
     {
       table: 'news',
       heading: 'New fields',
-      hints: ['What the new system wants to know, and where it comes from.'],
+      hints: ['What the new system needs, and where it comes from.'],
       wide: 'less',
       pasteHint:
         'The new field, Yes or No for required, its length, its codes, the old field it comes from and the rule.',
       columns: {
-        name: { label: 'New field', prompt: 'such as Mobile' },
+        name: { label: 'New field', prompt: 'such as Cell phone' },
         required: { label: 'Required' },
         limit: { label: 'Length', prompt: 'optional' },
         codes: { label: 'Codes', prompt: 'optional' },
         from: { label: 'Comes from' },
         rule: {
           label: 'Rule',
-          prompt: 'what happens on the way?',
+          prompt: 'what changes along the way?',
           below: true,
         },
       },

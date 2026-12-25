@@ -6,7 +6,7 @@ import { sheet } from './logic.js';
 // q1, q2 and c1, c2. parts: other fields, such as one.
 export const inspectionOf = (questions = [], columns = [], parts = {}) => ({
   ...createItem(sheet, 'inspection', '2027-05-20T09:00:00.000Z'),
-  title: 'Orders of May',
+  title: 'May orders',
   questions: questions.map(
     ([about = '', found = '', ask = '', answer = ''], index) =>
       newRow(sheet, 'questions', `q${index + 1}`, {
@@ -49,7 +49,7 @@ export const openedWith = (questions, parts = {}) =>
 
 export const PRICE = [
   'Price',
-  '3 of 340 values are no number, such as "abc" in row 12.',
+  '3 of 340 values aren\'t numbers, such as "abc" in row 12.',
   'What should they be?',
 ];
 

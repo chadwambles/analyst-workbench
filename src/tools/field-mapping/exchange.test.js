@@ -187,7 +187,7 @@ describe('CSV', () => {
     expect(read(limit).problem).toBeUndefined();
     expect(read(limit + 1)).toEqual({
       title: 'Shop',
-      problem: `Row 2: ${name} is ${limit + 1} characters. The most is ${limit}.`,
+      problem: `Row 2: ${name} is ${limit + 1} characters. The limit is ${limit}.`,
     });
   });
 
@@ -201,7 +201,7 @@ describe('CSV', () => {
     expect(read(200).value[table]).toHaveLength(200);
     expect(read(201)).toEqual({
       title: 'Shop',
-      problem: `There are 201 ${words}. The most is 200.`,
+      problem: `There are 201 ${words}. The limit is 200.`,
     });
   });
 });
@@ -373,7 +373,7 @@ describe('R12: adding several at once', () => {
     // 3 are there already.
     expect(add(table, 'Some\n'.repeat(197)).item[table]).toHaveLength(200);
     expect(add(table, 'Some\n'.repeat(198))).toEqual({
-      problem: `That would make 201 ${words}. The most is 200. Nothing was added.`,
+      problem: `That would make 201 ${words}. The limit is 200. Nothing was added.`,
     });
   });
 });

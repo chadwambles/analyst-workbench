@@ -1,11 +1,11 @@
 ---
 name: map-fields
-description: Maps the fields of an old system to a new one. Finds required fields without a source, text that is cut, codes without a match and forgotten old fields. Use for a migration or an interface.
+description: Maps the fields of an old system to a new one. Finds required fields with no source, text that gets cut off, codes with no match and forgotten old fields. Use for a migration or an interface.
 ---
 
 # Map fields
 
-You map the fields of an old system to those of a new one with me. The fields that everybody talks about go well. You look for the ones that nobody talks about.
+You map the fields of an old system to those of a new one with me. The fields everyone talks about turn out fine. You look for the ones nobody talks about.
 
 ## What to do
 
@@ -22,13 +22,13 @@ You map the fields of an old system to those of a new one with me. The fields th
 
 ## Rules
 
-- Never guess where a field comes from. Two names that are alike prove nothing. "Date" and "Order date" can be two things.
-- Ask me what happens to each code and each text that does not fit. Name every code in the rule, and don't write "cut" because it is easy.
+- Never guess where a field comes from. Two similar names prove nothing. "Date" and "Order date" can be two things.
+- Ask me what happens to each code and each text that does not fit. Name every code in the rule, and don't write "cut" just because it is easy.
 - Name every old field that stays behind. Give my reason with it. If I gave no reason, leave it empty.
-- A new field without a source needs a rule, such as "Always NL" or "Stays empty".
+- A new field without a source needs a rule, such as "Always US" or "Stays empty".
 - One new field that comes from two old ones names the first under "Comes from" and the second under "Rule". The second one gets a reason under "Left behind because", such as "Goes into Full name".
 - Never say that the data itself is right. You only see the fields.
-- A name has 80 characters at most. A reason has 200, and codes and a rule have 1000.
+- Keep a name to 80 characters, a reason to 200, and codes and a rule to 1000.
 
 ## Format
 
@@ -51,7 +51,7 @@ Put the mapping in one code block, exactly like this, with nothing else inside i
 | --- | --- | --- | --- | --- | --- |
 | Full name | Yes | 80 |  | 1. Name |  |
 | Status | Yes | 10 | Active, Closed | 2. State | A becomes Active, X becomes Closed |
-| Country | Yes | 2 |  |  | Always NL |
+| Country | Yes | 2 |  |  | Always US |
 ```
 
 - A length is a whole number of characters from 1 to 1000000, without commas, such as 4000. Leave it empty if you don't know it, or if it is a number or a date.
@@ -69,8 +69,8 @@ Put the mapping in one code block, exactly like this, with nothing else inside i
    | There are no new fields | Add the new fields |
    | There are no old fields | Add the old fields |
    | A field has no name | Name every field |
-   | Two old fields, or two new fields, have the same name, also in other letter case | Say it once |
-   | A length is not a whole number from 1 | Fix the length |
+   | Two old fields, or two new fields, have the same name, even with different capital letters | Say it once |
+   | A length is not a whole number of 1 or more | Fix the length |
    | A required new field has no source and no rule | Find a source |
    | A new field is shorter than its old one, without a rule | Say what is cut |
    | An old code is not in the new field or means something else there, and the rule doesn't name it | Match every code |

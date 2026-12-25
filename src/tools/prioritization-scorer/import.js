@@ -71,7 +71,7 @@ function toFound({ heading, problem, options, ...parts }) {
   const { title } = read;
   const tooMany =
     options.length > OPTION_LIMIT
-      ? `It has ${options.length} options. The most is ${OPTION_LIMIT}.`
+      ? `It has ${options.length} options. The limit is ${OPTION_LIMIT}.`
       : null;
   const firstProblem = problem ?? tooMany ?? findTooLong(read);
   if (firstProblem) return { title, problem: firstProblem };
@@ -236,7 +236,7 @@ function readLabels(line, labels) {
     );
     if (seen.has(part)) {
       return {
-        problem: `"${label}:" is there more than once. Put a backslash before the colon of one that is part of the text: ${quote(line)}`,
+        problem: `"${label}:" appears more than once. Put a backslash before the colon of one that is part of the text: ${quote(line)}`,
       };
     }
     seen.add(part);

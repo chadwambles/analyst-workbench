@@ -9,7 +9,7 @@ export default function ToAsk({ item: inspection, copy }) {
   if (lines.length === 0) return null;
   return (
     <ResultBox
-      heading="To ask the owner"
+      heading="Questions for the owner"
       actions={
         <Button
           variant="quiet"

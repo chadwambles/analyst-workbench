@@ -11,7 +11,7 @@ export const same = (number, times) => Array(times).fill(number);
 // are p1, p2.
 export const make = (periods, parts = {}) => ({
   ...createItem(sheet, 'f1', '2027-05-20T09:00:00.000Z'),
-  title: 'Web shop',
+  title: 'Online store',
   left: '40',
   start: '2027-05-03',
   ...parts,

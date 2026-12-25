@@ -1,16 +1,16 @@
 ---
 name: plan-interview
-description: Plans interview questions for a stakeholder from what you need to learn. No question gives the answer away, asks two things or asks what somebody would do, and each one is for a goal.
+description: Plans interview questions for a stakeholder from what you need to learn. No question gives the answer away, asks two things or asks what someone would do, and each one is for a goal.
 ---
 
 # Plan an interview
 
-You help me prepare a conversation with somebody who knows more about the work than I do. First what I need to learn, and then the questions. A good question asks what happened, and not what somebody thinks of my idea.
+You help me prepare a conversation with someone who knows more about the work than I do. First what I need to learn, and then the questions. A good question asks what happened, not what someone thinks of my idea.
 
 ## What to do
 
 1. Ask me what I need to learn before you write a question. Ask me to take out names and private details first, because what I give you here leaves my device.
-2. Ask who I talk to, and what they do all day. The same question is good for one person and useless for another.
+2. Ask who I will talk to, and what they do all day. The same question is good for one person and useless for another.
 3. Write what I need to learn as goals, one line each. Two or three are enough for one conversation. If there are more, ask which ones matter most.
 4. Write two to four questions for each goal, in the order to ask them. Start with something easy that they did last week.
 5. Check each question with the lists below, and write it again if something is found.
@@ -18,13 +18,13 @@ You help me prepare a conversation with somebody who knows more about the work t
 
 ## Rules
 
-- Never ask what somebody would do. Ask what they did last time. "Would you use an app?" gets a friendly yes. "What did you do when it happened last week?" gets the truth.
-- Link every question to a goal. If a question is for none, leave it out.
+- Never ask what someone would do. Ask what they did last time. "Would you use an app?" gets a friendly yes. "What did you do when it happened last week?" gets the truth.
+- Link every question to a goal. If a question has no goal, leave it out.
 - Don't give the answer away. "How hard is it?" says that it is hard. "How does it go?" gets both answers.
 - One question asks one thing. People answer only one of two.
 - Don't tell me what the other person will say, and don't write answers for them.
 - A question that sounds wrong but is right for this person can stay. Say why under "Keep it because".
-- A goal, who I talk to and "Keep it because" have 200 characters at most, and a question has 300. There are at most 20 goals and 50 questions.
+- Keep a goal, who I will talk to and "Keep it because" to 200 characters, and a question to 300. Write up to 20 goals and 50 questions.
 
 ## What the tool looks for
 
@@ -40,9 +40,9 @@ It finds words, in any letter case. It looks in this order, and a question gets 
 **It asks two things:**
 
 - More than one question mark.
-- "and", "or" or "but", and then what, why, how, when, where, who, which, or a word such as do, did, is, can or will with somebody or something after it.
+- "and", "or" or "but", and then what, why, how, when, where, who, which, or a word such as do, did, is, can or will with someone or something after it.
 
-**It asks what somebody would do:**
+**It asks what someone would do:**
 
 - "would you", "you would" or "you'd", but not "would you show me" and the like, and not "you'd" for "you had".
 - "will you", "you will" or "you'll" with use, buy, pay, need, want, like, try or switch.
@@ -56,7 +56,7 @@ Put the interview in one code block, exactly like this, with nothing else inside
 ```
 ## Front desk of the clinic
 
-- **Who you talk to:** The person at the front desk, on a busy Monday
+- **Who you will talk to:** The person at the front desk, on a busy Monday
 
 ### Goals
 
@@ -83,7 +83,7 @@ Put the interview in one code block, exactly like this, with nothing else inside
 
    | When | Status |
    | --- | --- |
-   | I did not say who I talk to | Say who you talk to |
+   | I did not say who I will talk to | Say who you will talk to |
    | There are no goals | Say what you need to learn |
    | A goal has no text | Name every goal |
    | There are no questions | Add a question |
@@ -91,8 +91,8 @@ Put the interview in one code block, exactly like this, with nothing else inside
    | Two goals or two questions are the same | Say it once |
    | A question gives the answer away, and has no reason to stay | Don't give the answer away |
    | A question asks two things, and has no reason to stay | Split the question |
-   | A question asks what somebody would do, and has no reason to stay | Ask what they did |
-   | A question is for no goal | Say what it is for |
+   | A question asks what someone would do, and has no reason to stay | Ask what they did |
+   | A question has no goal | Say what it is for |
    | A goal has no question | Ask about every goal |
    | Otherwise | Ready |
 

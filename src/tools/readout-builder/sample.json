@@ -3,11 +3,11 @@
     {
       "id": "sample-1",
       "title": "Online returns pilot",
-      "asOf": "14 May 2027",
+      "asOf": "May 14, 2027",
       "bottomLine": "Online returns work in three of five stores",
       "need": "decision",
-      "needWhat": "Choose if we open in all five stores or in three",
-      "needBy": "20 May",
+      "needWhat": "Decide whether we open in all five stores or in three",
+      "needBy": "May 20",
       "noProblemReason": "",
       "oneVersionReason": "",
       "facts": [
@@ -33,7 +33,7 @@
           "kind": "know",
           "goesTo": "team",
           "sponsor": "",
-          "team": "Order labels before 28 May"
+          "team": "Order labels before May 28"
         }
       ],
       "updatedAt": "2027-05-22T09:00:00.000Z"
@@ -41,11 +41,11 @@
     {
       "id": "sample-2",
       "title": "Longer evenings at the library",
-      "asOf": "30 April 2027",
+      "asOf": "April 30, 2027",
       "bottomLine": "Late Tuesdays work, and late Fridays do not",
       "need": "",
-      "needWhat": "Choose if we stop opening late on Fridays",
-      "needBy": "10 May",
+      "needWhat": "Decide whether we stop opening late on Fridays",
+      "needBy": "May 10",
       "noProblemReason": "",
       "oneVersionReason": "",
       "facts": [
@@ -79,7 +79,7 @@
     {
       "id": "sample-3",
       "title": "Moving to the new warehouse",
-      "asOf": "21 May 2027",
+      "asOf": "May 21, 2027",
       "bottomLine": "The move is on time, and one shelf in ten still has no label",
       "need": "nothing",
       "needWhat": "",
@@ -100,20 +100,20 @@
           "text": "All 32 staff have had the safety training",
           "kind": "good",
           "goesTo": "both",
-          "sponsor": "The safety check on 1 June can go ahead",
-          "team": "Wear the new shoes from Monday"
+          "sponsor": "The safety check on June 1 can go ahead",
+          "team": "Wear the new safety shoes starting Monday"
         },
         {
           "id": "sample-3-3",
           "text": "The old warehouse is empty",
           "kind": "good",
           "goesTo": "both",
-          "sponsor": "The rent stops on 30 June, a month early",
+          "sponsor": "The rent stops on June 30, a month early",
           "team": "Bring back your old keys"
         },
         {
           "id": "sample-3-4",
-          "text": "Two forklifts are at the garage until Monday",
+          "text": "Two forklifts are in the repair shop until Monday",
           "kind": "problem",
           "goesTo": "both",
           "sponsor": "Large deliveries wait until Tuesday",
@@ -121,11 +121,11 @@
         },
         {
           "id": "sample-3-5",
-          "text": "The new gate opens at six and not at seven",
+          "text": "The new gate opens at six, not seven",
           "kind": "know",
           "goesTo": "team",
           "sponsor": "",
-          "team": "Change the start time in the rota"
+          "team": "Change the start time in the schedule"
         },
         {
           "id": "sample-3-6",
@@ -137,15 +137,15 @@
         },
         {
           "id": "sample-3-7",
-          "text": "The canteen is not ready",
+          "text": "The cafeteria is not ready",
           "kind": "problem",
           "goesTo": "both",
-          "sponsor": "We pay for lunch until the canteen opens, at 400 dollars a week",
+          "sponsor": "We pay for lunch until the cafeteria opens, at 400 dollars a week",
           "team": "Use the room next to the gate for now"
         },
         {
           "id": "sample-3-8",
-          "text": "The insurance for the new building started on 1 May",
+          "text": "The insurance for the new building started on May 1",
           "kind": "know",
           "goesTo": "sponsor",
           "sponsor": "Both buildings are covered during the move",
@@ -161,7 +161,7 @@
         },
         {
           "id": "sample-3-10",
-          "text": "The power goes off on 6 June between six and eight",
+          "text": "The power goes off on June 6 between six and eight",
           "kind": "know",
           "goesTo": "both",
           "sponsor": "No orders leave before nine that day",
@@ -181,7 +181,7 @@
     {
       "id": "sample-4",
       "title": "Summer menu in the school kitchens",
-      "asOf": "19 May 2027",
+      "asOf": "May 19, 2027",
       "bottomLine": "Children like the new menu, and it costs what we planned",
       "need": "nothing",
       "needWhat": "",
@@ -203,14 +203,14 @@
           "kind": "know",
           "goesTo": "both",
           "sponsor": "The costs are what we planned",
-          "team": "Keep to the weights in the recipe"
+          "team": "Stick to the weights in the recipe"
         },
         {
           "id": "sample-4-3",
-          "text": "The menu changes back on 1 September",
+          "text": "The menu changes back on September 1",
           "kind": "know",
           "goesTo": "both",
-          "sponsor": "The contract for fruit ends on 31 August",
+          "sponsor": "The contract for fruit ends on August 31",
           "team": "Finish the frozen fruit in August"
         }
       ],
@@ -219,11 +219,11 @@
     {
       "id": "sample-5",
       "title": "Audit of the travel expenses",
-      "asOf": "12 May 2027",
+      "asOf": "May 12, 2027",
       "bottomLine": "Most claims are right, and the rules need one clearer line",
       "need": "decision",
       "needWhat": "Approve the new line about taxi rides",
-      "needBy": "31 May",
+      "needBy": "May 31",
       "noProblemReason": "",
       "oneVersionReason": "The audit office asked us not to talk about the two claims until it is done.",
       "facts": [
@@ -256,8 +256,8 @@
     },
     {
       "id": "sample-6",
-      "title": "Repair days at the bike workshop",
-      "asOf": "15 May 2027",
+      "title": "Repair days at the bike shop",
+      "asOf": "May 15, 2027",
       "bottomLine": "",
       "need": "nothing",
       "needWhat": "",
@@ -291,7 +291,7 @@
       "bottomLine": "People find the opening hours now, but not the tickets",
       "need": "help",
       "needWhat": "Ask the ticket company for a test account",
-      "needBy": "25 May",
+      "needBy": "May 25",
       "noProblemReason": "",
       "oneVersionReason": "",
       "facts": [
@@ -317,28 +317,28 @@
     {
       "id": "sample-8",
       "title": "Recycling in the north district",
-      "asOf": "6 May 2027",
+      "asOf": "May 6, 2027",
       "bottomLine": "More gets recycled, and one truck in eight is turned away",
       "need": "decision",
-      "needWhat": "Choose if we pay for clearer bins",
-      "needBy": "1 June",
+      "needWhat": "Decide whether we pay for clearer bins",
+      "needBy": "June 1",
       "noProblemReason": "",
       "oneVersionReason": "",
       "facts": [
         {
           "id": "sample-8-1",
-          "text": "One truck in eight is turned away because of wrong waste",
+          "text": "One truck in eight is turned away because of the wrong trash",
           "kind": "problem",
           "goesTo": "both",
-          "sponsor": "Each wrong load costs 220 dollars extra",
+          "sponsor": "Each rejected load costs 220 dollars extra",
           "team": ""
         },
         {
           "id": "sample-8-2",
-          "text": "Recycled waste went from 41% to 48%",
+          "text": "Recycling went from 41% to 48%",
           "kind": "good",
           "goesTo": "both",
-          "sponsor": "We are two points from the goal of the city",
+          "sponsor": "We are two points from the city's goal",
           "team": "Thank the four streets that did best"
         }
       ],
@@ -347,7 +347,7 @@
     {
       "id": "sample-9",
       "title": "Volunteers for the food bank",
-      "asOf": "18 May 2027",
+      "asOf": "May 18, 2027",
       "bottomLine": "",
       "need": "nothing",
       "needWhat": "",
@@ -387,7 +387,7 @@
       "facts": [
         {
           "id": "sample-10-1",
-          "text": "Every third new member stops within three months",
+          "text": "One in three new members quits within three months",
           "kind": "problem",
           "goesTo": "team",
           "sponsor": "",
@@ -395,7 +395,7 @@
         },
         {
           "id": "sample-10-2",
-          "text": "The membership list has 40 people twice",
+          "text": "The membership list has 40 people on it twice",
           "kind": "problem",
           "goesTo": "team",
           "sponsor": "",
@@ -407,7 +407,7 @@
     {
       "id": "sample-11",
       "title": "Energy use in the town hall",
-      "asOf": "3 May 2027",
+      "asOf": "May 3, 2027",
       "bottomLine": "Electricity use is down since January",
       "need": "nothing",
       "needWhat": "",
@@ -421,7 +421,7 @@
           "kind": "good",
           "goesTo": "both",
           "sponsor": "We save about 700 dollars a month",
-          "team": "Keep the heating at 20 degrees"
+          "team": "Leave the thermostat where it is"
         },
         {
           "id": "sample-11-2",
@@ -436,7 +436,7 @@
     },
     {
       "id": "sample-12",
-      "title": "Waiting times at the clinic",
+      "title": "Wait times at the clinic",
       "asOf": "",
       "bottomLine": "",
       "need": "",

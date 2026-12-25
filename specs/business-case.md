@@ -97,21 +97,21 @@ The editor shows one dark callout naming the single most important thing missing
 | Add an amount | What will it cost? | Add an amount |
 | Name every amount | Amount 2 has no name. What is it for? | Go to amount 2 |
 | Add a cost | Nothing costs money yet. What will it cost? | Add an amount |
-| Add a benefit | What does it bring, or what does doing nothing cost? | Add an amount |
-| Fix a number | How many months until it works? Write 0 if it works at once. | Go to the months |
-|  | "soon" is no number of months. Write it like 6. | Go to the months |
-|  | It works after 36 months, and you look 3 years ahead. Nothing would come back. | Go to the months |
+| Add a benefit | What does it bring in, or what does doing nothing cost? | Add an amount |
+| Fix a number | How many months until it works? Write 0 if it works right away. | Go to the months |
+|  | "soon" isn't a number of months. Write it like 6. | Go to the months |
+|  | It works after 36 months, but you only look 3 years ahead. You would get nothing back. | Go to the months |
 |  | "License" has no low number. What is the least it could be? | Go to amount 2 |
 |  | "License" has no likely number. What do you expect? | Go to amount 2 |
 |  | "License" has no high number. What is the most it could be? | Go to amount 2 |
-|  | "18,00" is no amount. Write it like 1500 or 12.50. | Go to amount 2 |
+|  | "18,00" isn't an amount. Write it like 1500 or 12.50. | Go to amount 2 |
 | | "1000000000" is too large. Leave out three zeros in every amount. | Go to amount 2 |
-| | "12.555" has too many digits. Use two after the period, such as 12.50. | Go to amount 2 |
-| Put them in order | In "License" the low number is more than the likely one. | Go to amount 2 |
-|  | In "License" the likely number is more than the high one. | Go to amount 2 |
+| | "12.555" has too many digits. Use up to two after the decimal point, such as 12.50. | Go to amount 2 |
+| Put them in order | In "License", the low number is higher than the likely one. | Go to amount 2 |
+|  | In "License", the likely number is higher than the high one. | Go to amount 2 |
 | Give a range | Every amount is exact. Which one are you least sure of? | Go to amount 1 |
-| Say where it comes from | Where does "License" come from? A guess is fine, if you say whose. | Go to amount 2 |
-| It does not pay back | In the likely case it does not pay back in 3 years. Is there another reason to do it? | Go to the reason |
+| Say where it comes from | Where does "License" come from? A guess is fine, as long as you say whose it is. | Go to amount 2 |
+| It does not pay back | In the likely case, it doesn't pay back in 3 years. Is there another reason to do it? | Go to the reason |
 
 ### R4. Counts
 
@@ -149,8 +149,8 @@ Each amount has "Amount", "Kind", "When", "Low", "Likely", "High" and "Source".
 - "Kind" is "Cost", "Benefit" or "Cost of doing nothing". A new row has "Cost". The last one is what you pay as long as nobody does anything, such as a fine or an old contract.
 - "When" is "Once", "Each month" or "Each year". A new row has "Once".
 - A number is 0 or more, with at most two digits after a period, and at most 999999999.99. Commas can stand between groups of three, such as 18,000 and 1,250,000. "18,00" is no number. An amount stays as it was typed, also in every export. Spaces around it don't matter.
-- "Source" is where the numbers come from, such as "Quote of 3 May" or "Guess of the front desk".
-- The hint under the heading says: "All in the same currency. Low and high are what you would be surprised to go under or over."
+- "Source" is where the numbers come from, such as "Quote from May 3" or "The front desk's guess".
+- The hint under the heading says: "Use one currency. Low and high are the numbers you would be surprised to go below or above."
 
 ### R9. Working it out
 
@@ -168,7 +168,7 @@ Months are numbered from 1 to the last one looked ahead. "It works" from the mon
 - **If you do it** is all benefits, less all costs, less the cost of doing nothing until it works.
 - **If you do nothing** is only the cost of doing nothing, below zero.
 - **Difference** is the first less the second.
-- **It pays back** after the first month from which the difference so far is zero or more, and stays so until the end. When that is so from the start, it is "At once". When it is never so, it is "Not in 3 years".
+- **It pays back** after the first month from which the difference so far is zero or more, and stays so until the end. When that is so from the start, it is "Right away". When it is never so, it is "Not in 3 years".
 - Money later counts the same as money now. Taxes are left out.
 
 ### R10. The result
@@ -189,7 +189,7 @@ When every number is right and in order, "Does it pay back?" is a table with thr
 
 ### R11. Which guess matters most
 
-Under it, "Which guess matters most?" lists the amounts whose low and high differ, with the one that changes the likely difference most on top, and at most 5: "Amount", "If it is low", "If it is high" and "Between them". The first two are the difference when only that amount changes and all others stay likely. "Between them" is how far they are apart.
+Under it, "Which guess matters most?" lists the amounts whose low and high differ, with the one that changes the likely difference most on top, and at most 5: "Amount", "If it is low", "If it is high" and "Difference". The first two are the difference when only that amount changes and all others stay likely. "Difference" is how far they are apart.
 
 - A guess decides when its low and its high make the difference go from below zero to zero or more, or back. With one of them a line says: "\"New customers\" alone decides if this pays back. Look into that one first." With more it says: "Each of these can decide if this pays back: \"Building it\", \"New customers\". Look into those first.", also for one that is not in the table. With none it says: "Look into \"New customers\" first. It changes the answer most."
 - Two amounts that change it as much stay in the order of the case.
@@ -269,10 +269,10 @@ The three differences are whole numbers without commas, or empty when they can't
 
 | Amount | Kind | When | Low | Likely | High | Source |
 | --- | --- | --- | --- | --- | --- | --- |
-| Building it | Cost | Once | 14000 | 18000 | 26000 | Quote of 3 May |
+| Building it | Cost | Once | 14000 | 18000 | 26000 | Quote from May 3 |
 | License | Cost | Each month | 150 | 150 | 200 | Price list |
 | Hours at the front desk | Benefit | Each month | 700 | 1100 | 1500 | Counted for two weeks in April |
-| Phone contract | Cost of doing nothing | Each month | 300 | 400 | 500 | Invoice of March |
+| Phone contract | Cost of doing nothing | Each month | 300 | 400 | 500 | March invoice |
 ```
 
 An unfinished case exports too. Fields without text are left out. An empty one says "No amounts yet."
@@ -281,7 +281,7 @@ An unfinished case exports too. Fields without text are left out. An empty one s
 
 Three columns as in `DESIGN.md`: tool list, "Your cases" with a New case button, and the editor.
 
-- **Empty state:** "What does doing nothing cost?", then "Put a low, a likely and a high number on what a plan costs and brings. The tool shows when it pays back, and which guess changes the answer most.", with "Start your first case", "See it with sample cases", "Import cases" and "Restore backup".
+- **Empty state:** "What does doing nothing cost?", then "Give a low, a likely and a high number for what a plan costs and what it brings in. The tool shows when it pays back, and which guess changes the answer most.", with "Start your first case", "See it with sample cases", "Import cases" and "Restore backup".
 - **Editor:** title and exports, the callout when something is missing, the fields under "The plan", the amounts with "Add an amount" and "Add several at once", then "Does it pay back?", "Which guess matters most?" and "Another reason to do it", then "Duplicate case", "Delete case" and the agent instructions.
 - **Under 700px:** the list is the first screen. Opening a case shows the editor with a back button. The phone's own back button also returns to the list, and going back again leaves the tool. A refresh keeps the case open, and a new visit starts at the list.
 

@@ -36,7 +36,7 @@ export function addSeveral(readout, text, makeId) {
       const { length } = parts[part];
       if (length > limit) {
         return sayNo(
-          `${PART_NAMES[part]} is ${length} characters. The most is ${limit}.`,
+          `${PART_NAMES[part]} is ${length} characters. The limit is ${limit}.`,
         );
       }
     }
@@ -52,7 +52,7 @@ export function addSeveral(readout, text, makeId) {
   const total = readout.facts.length + added.length;
   if (total > FACT_LIMIT) {
     return {
-      problem: `That would make ${total} facts. The most is ${FACT_LIMIT}. Nothing was added.`,
+      problem: `That would make ${total} facts. The limit is ${FACT_LIMIT}. Nothing was added.`,
     };
   }
   return {

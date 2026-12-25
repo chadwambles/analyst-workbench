@@ -64,7 +64,7 @@ function twice({ name }, index, rows, Word) {
 const badLength = (field) =>
   isBadLength(field)
     ? {
-        message: `"${field.limit.trim()}" is no length. How many characters fit in "${field.name.trim()}"?`,
+        message: `"${field.limit.trim()}" isn't a length. How many characters fit in "${field.name.trim()}"?`,
         part: 'limit',
       }
     : null;
@@ -76,11 +76,11 @@ const ASKS = {
     'from',
   ],
   cut: ({ name }, { from, to }) => [
-    `"${name}" goes from ${from} to ${to} characters. What happens to a longer one?`,
+    `"${name}" goes from ${from} to ${to} characters. What happens to longer ones?`,
     'rule',
   ],
   codes: (_, { codes }, source) => [
-    `"${source}" has the code "${codes[0]}", and the new field doesn't know it. What does it become?`,
+    `"${source}" has the code "${codes[0]}", but the new field doesn't have it. What does it become?`,
     'rule',
   ],
   meaning: (_, { code, was, is }, source) => [
@@ -114,7 +114,7 @@ function firstOpen(mapping) {
     ? null
     : {
         status: STATUS.old,
-        message: `Nobody decided on "${olds[index].name.trim()}". Does it move, or stay behind?`,
+        message: `Nobody has decided on "${olds[index].name.trim()}". Does it move, or stay behind?`,
         ...goToRow(olds, index, 'old', 'why'),
       };
 }
@@ -123,7 +123,7 @@ function firstGap(mapping) {
   if (mapping.news.length === 0) {
     return {
       status: STATUS.noNews,
-      message: 'What does the new system want to know?',
+      message: 'What does the new system need?',
       action: 'Add a new field',
       goTo: 'news',
     };
@@ -131,7 +131,7 @@ function firstGap(mapping) {
   if (mapping.olds.length === 0) {
     return {
       status: STATUS.noOlds,
-      message: 'What is there now?',
+      message: 'What fields do you have now?',
       action: 'Add an old field',
       goTo: 'olds',
     };

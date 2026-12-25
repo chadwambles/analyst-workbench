@@ -77,11 +77,11 @@
     },
     {
       "id": "sample-5",
-      "title": "Parcels up to 20 kg can",
+      "title": "Packages up to 20 kg can",
       "renamed": false,
-      "rule": "Parcels up to 20 kg can be sent by standard delivery",
+      "rule": "Packages up to 20 kg can be sent by standard delivery",
       "check": {
-        "setup": "a parcel with a full address",
+        "setup": "a package with a full address",
         "steps": "the sender chooses standard delivery",
         "expected": "a label is printed",
         "limitName": "weight in kg",
@@ -90,7 +90,7 @@
         "step": "0.1"
       },
       "drafted": {
-        "setup": "a parcel with a full address",
+        "setup": "a package with a full address",
         "steps": "the sender chooses standard delivery",
         "expected": "a label is printed",
         "limitName": "weight in kg",
@@ -102,7 +102,7 @@
         {
           "id": "sample-5-case-1",
           "kind": "positive",
-          "setup": "a parcel with a full address",
+          "setup": "a package with a full address",
           "steps": "the sender chooses standard delivery",
           "data": "",
           "expected": "a label is printed"
@@ -118,7 +118,7 @@
         {
           "id": "sample-5-case-3",
           "kind": "boundary",
-          "setup": "a parcel with a full address",
+          "setup": "a package with a full address",
           "steps": "the sender chooses standard delivery",
           "data": "weight in kg: 20",
           "expected": "a label is printed"
@@ -126,7 +126,7 @@
         {
           "id": "sample-5-case-4",
           "kind": "boundary",
-          "setup": "a parcel with a full address",
+          "setup": "a package with a full address",
           "steps": "the sender chooses standard delivery",
           "data": "weight in kg: 20.1",
           "expected": ""
@@ -172,7 +172,7 @@
           "setup": "a visitor at the second floor door",
           "steps": "they hold up their pass for today",
           "data": "",
-          "expected": "the door stays shut and reception is told"
+          "expected": "the door stays shut and the front desk is told"
         }
       ],
       "updatedAt": "2026-11-22T09:00:00.000Z"
@@ -212,10 +212,10 @@
         {
           "id": "sample-2-case-2",
           "kind": "negative",
-          "setup": "a code that ran out yesterday",
+          "setup": "a code that expired yesterday",
           "steps": "the customer applies the code",
           "data": "",
-          "expected": "the total stays the same and a message says the code has ended"
+          "expected": "the total stays the same and a message says the code has expired"
         },
         {
           "id": "sample-2-case-3",

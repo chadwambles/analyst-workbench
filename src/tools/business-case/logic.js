@@ -47,8 +47,8 @@ export function problemOf(plan) {
   if (!isFilled(months) || readMonths(plan) !== null) return '';
   const digits = months.trim();
   return /^\d+$/.test(digits) && Number(digits) >= monthsAhead(plan)
-    ? `It works after ${Number(digits)} months, and you look ${yearsWords(years)} ahead. Nothing would come back.`
-    : `"${digits}" is no number of months. Write it like 6.`;
+    ? `It works after ${Number(digits)} months, but you only look ${yearsWords(years)} ahead. You would get nothing back.`
+    : `"${digits}" isn't a number of months. Write it like 6.`;
 }
 
 const MISSING = {
@@ -63,15 +63,15 @@ function noAmount(text) {
     return `"${text}" is too large. Leave out three zeros in every amount.`;
   }
   return /^\d+\.\d{3,}$/.test(digits)
-    ? `"${text}" has too many digits. Use two after the period, such as 12.50.`
-    : `"${text}" is no amount. Write it like 1500 or 12.50.`;
+    ? `"${text}" has too many digits. Use up to two after the decimal point, such as 12.50.`
+    : `"${text}" isn't an amount. Write it like 1500 or 12.50.`;
 }
 
 function badNumber(plan) {
   const { amounts, months } = plan;
   const problem = isFilled(months)
     ? problemOf(plan)
-    : 'How many months until it works? Write 0 if it works at once.';
+    : 'How many months until it works? Write 0 if it works right away.';
   if (problem) {
     return inField(STATUS.badNumber, 'months', problem, 'Go to the months');
   }
@@ -102,13 +102,13 @@ function badOrder({ amounts }) {
         index,
         STATUS.badOrder,
         part,
-        `In "${amount.name.trim()}" the ${words}.`,
+        `In "${amount.name.trim()}", the ${words}.`,
       );
     if (low > likely) {
-      return say('low', 'low number is more than the likely one');
+      return say('low', 'low number is higher than the likely one');
     }
     if (likely > high) {
-      return say('likely', 'likely number is more than the high one');
+      return say('likely', 'likely number is higher than the high one');
     }
   }
   return null;
@@ -161,7 +161,7 @@ function firstGap(plan) {
   if (amounts.every(({ kind }) => kind === 'cost')) {
     return add(
       STATUS.noGain,
-      'What does it bring, or what does doing nothing cost?',
+      'What does it bring in, or what does doing nothing cost?',
       'gain',
     );
   }
@@ -183,7 +183,7 @@ function firstGap(plan) {
       noSource,
       STATUS.noSource,
       'source',
-      `Where does "${amounts[noSource].name.trim()}" come from? A guess is fine, if you say whose.`,
+      `Where does "${amounts[noSource].name.trim()}" come from? A guess is fine, as long as you say whose it is.`,
     );
   }
   const [, likely] = resultOf(plan);
@@ -191,7 +191,7 @@ function firstGap(plan) {
     return inField(
       STATUS.neverPays,
       'reason',
-      `In the likely case it does not pay back in ${yearsWords(years)}. Is there another reason to do it?`,
+      `In the likely case, it doesn't pay back in ${yearsWords(years)}. Is there another reason to do it?`,
       'Go to the reason',
     );
   }

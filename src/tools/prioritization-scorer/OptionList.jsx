@@ -119,7 +119,7 @@ export default function OptionList({
         newId={newId}
         full={
           isFull(ranking) &&
-          `A ranking has ${OPTION_LIMIT} options at most, and this one is full.`
+          `This ranking is full. The limit is ${OPTION_LIMIT} options.`
         }
         onAdd={onAdd}
         onChange={onChange}

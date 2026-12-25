@@ -369,7 +369,7 @@ describe('every kind and moment, against a list of every month', () => {
 });
 
 test.each([
-  [0, '3', 'At once'],
+  [0, '3', 'Right away'],
   [1, '3', '1 month'],
   [2, '3', '2 months'],
   [14, '3', '14 months'],
@@ -556,8 +556,8 @@ describe('AC-24: the table as Markdown', () => {
   test('has no minus in front of 0', () => {
     const plan = make([amount('cost', 'once', [0, 0, 0.4])], { years: '1' });
     expect(linesOf(plan).slice(3)).toEqual([
-      '| Likely | 0 | 0 | 0 | At once |',
-      '| Best | 0 | 0 | 0 | At once |',
+      '| Likely | 0 | 0 | 0 | Right away |',
+      '| Best | 0 | 0 | 0 | Right away |',
     ]);
     expect(linesOf(plan)[2]).toMatch(/^\| Worst \| 0 \| 0 \| 0 \|/);
   });

@@ -27,7 +27,7 @@ describe('R4. Numbers that are typed', () => {
     ['1/2', '"1/2" is not a number.'],
     ['.', '"." is not a number.'],
     ['-', '"-" is not a number.'],
-    ['1.234', 'Use two decimals at most.'],
+    ['1.234', 'Use up to two decimal places.'],
     ['1000000000.01', 'Numbers can go up to 1000000000.'],
     ['1000000001', 'Numbers can go up to 1000000000.'],
     ['-1', "Reach can't be less than 0."],

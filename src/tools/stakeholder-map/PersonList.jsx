@@ -136,7 +136,7 @@ export default function PersonList({
         newId={newId}
         full={
           isFull(map) &&
-          `A map has ${PEOPLE_LIMIT} people at most, and this one is full.`
+          `This map is full. The limit is ${PEOPLE_LIMIT} people.`
         }
         onAdd={onAdd}
         onChange={onChange}

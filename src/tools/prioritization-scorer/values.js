@@ -95,7 +95,7 @@ export function readNumber(part, text) {
     return { problem: `${name} has to be more than 0.` };
   }
   if (minus && !isZero) return { problem: `${name} can't be less than 0.` };
-  if (decimals.length > 2) return { problem: 'Use two decimals at most.' };
+  if (decimals.length > 2) return { problem: 'Use up to two decimal places.' };
   const hundredths = Number(whole || 0) * 100 + Number(decimals.padEnd(2, '0'));
   if (hundredths > MOST * 100) {
     return { problem: `Numbers can go up to ${MOST}.` };

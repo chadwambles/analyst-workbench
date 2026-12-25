@@ -563,7 +563,7 @@ export function limitProblem(check, ticked = hasLimit(check)) {
   ) {
     return {
       field: 'lowest',
-      message: 'The lowest is more than the highest.',
+      message: 'The lowest is higher than the highest.',
     };
   }
   const isLong = ({ value }) => dataFor(check, value).length > DATA_LIMIT;

@@ -17,7 +17,7 @@ It is for a test that compares two groups of the same size, and counts how many 
 2. Say what is tested, what is counted, and how many people do it now.
 3. Say the smallest change worth acting on, how many people come, and how long the wait may be.
 4. See how many people and days the test needs, and what other changes would need.
-5. Write down what happens for each result, before anybody has seen one.
+5. Write down what happens for each result, before anyone has seen one.
 6. See at a glance which plans are ready and what each unready one is missing.
 7. Export one plan or all of them.
 8. Import plans from a CSV file or pasted text.
@@ -68,22 +68,22 @@ Worked out in this order. The first rule that matches wins.
 
 | Order | Condition | Status shown |
 |---|---|---|
-| 1 | "What you try" is empty | "Say what you try" |
+| 1 | "What to test" is empty | "Say what to test" |
 | 2 | "What you count" is empty | "Say what you count" |
 | 3 | A number is filled in, but is not right (R7) | "Fix a number" |
 | 4 | "Now" is empty | "Say where you are now" |
-| 5 | "Smallest change worth acting on" is empty | "Say what is worth it" |
+| 5 | "Smallest change worth acting on" is empty | "Say what change is worth it" |
 | 6 | "People a day" is empty | "Say how many people come" |
-| 7 | "Most days you can wait" is empty | "Say how long you can wait" |
+| 7 | "Days you can wait" is empty | "Say how long you can wait" |
 | 8 | The test needs more days than that (R8) | "It would never finish" |
 | 9 | One of the three results has nothing to do | "Say what you will do" |
-| 10 | All three results say the same | "Then don't test" |
-| 11 | A number to watch has no name, or no "Stop when" | "Say when you stop" |
+| 10 | All three results say the same | "Skip the test" |
+| 11 | A number to watch has no name, or no "Stop when" | "Say when to stop" |
 | 12 | Otherwise | "Ready" |
 
 Text that is only spaces counts as empty.
 
-Within "Fix a number" the order is: now, the change, the people, the days. Within "Say what you will do" it is: better, no clear difference, worse. "Then don't test" goes to "If there is no clear difference". Two texts are the same apart from letter case, spaces and a period at the end.
+Within "Fix a number" the order is: now, the change, the people, the days. Within "Say what you will do" it is: better, no clear difference, worse. "Skip the test" goes to "If there is no clear difference". Two texts are the same apart from letter case, spaces and a period at the end.
 
 ### R2. Title
 
@@ -95,30 +95,30 @@ The editor shows one dark callout naming the single most important thing missing
 
 | Status | Message | Button |
 |---|---|---|
-| Say what you try | What will one group see that the other does not? | Go to what you try |
+| Say what to test | What will one group see that the other does not? | Go to what to test |
 | Say what you count | What will people do when it works? Choose one thing. | Go to what you count |
-| Fix a number | "about 10" is no percentage. Write it like 10 or 2.5. | Go to now |
-|  | 0 percent can't be compared. It has to be more than 0 and less than 100. | Go to now |
-|  | "a lot" is no percentage. Write it like 10 or 2.5. | Go to the change |
-|  | A change of 0 is no change. | Go to the change |
+| Fix a number | "about 10" isn't a percentage. Write it like 10 or 2.5. | Go to now |
+|  | 0 percent won't work. It has to be more than 0 and less than 100. | Go to now |
+|  | "a lot" isn't a percentage. Write it like 10 or 2.5. | Go to the change |
+|  | A change of 0 isn't a change. | Go to the change |
 |  | From 95 it can't go up by 10. It has to stay under 100. | Go to the change |
 |  | From 5 it can't go down by 10. It has to stay above 0. | Go to the change |
-|  | "many" is no number of people. Write it like 500 or 1500. | Go to the people |
+|  | "many" isn't a number of people. Write it like 500 or 1500. | Go to the people |
 |  | That is more than 100,000,000 people a day. | Go to the people |
-|  | "a month" is no number of days. Write it like 28. | Go to the days |
+|  | "a month" isn't a number of days. Write it like 28. | Go to the days |
 |  | That is more than 1,000 days. Nobody waits that long. | Go to the days |
-| Say where you are now | How many of 100 people do it now? | Go to now |
-| Say what is worth it | What is the smallest change that you would act on? | Go to the change |
+| Say where you are now | How many people out of 100 do it now? | Go to now |
+| Say what change is worth it | What is the smallest change that you would act on? | Go to the change |
 | Say how many people come | How many people a day can be in the test? | Go to the people |
 | Say how long you can wait | How many days can you wait for an answer? | Go to the days |
-| It would never finish | This needs 154 days, and you can wait 28. In that time you only see a change of 5 or more. | Go to the change |
-|  | This needs 154 days, and you can wait 5. A test takes at least a whole week. | Go to the days |
-|  | This needs 7,686 days, and you can wait 7. No change is large enough to see in that time. | Go to the people |
+| It would never finish | This takes 154 days, but you can only wait 28. In that time, you can only see a change of 5 or more. | Go to the change |
+|  | This takes 154 days, but you can only wait 5. A test takes at least one full week. | Go to the days |
+|  | This takes 7,686 days, but you can only wait 7. No change is large enough to see in that time. | Go to the people |
 | Say what you will do | What will you do if it is better? | Go to that result |
 |  | What will you do if there is no clear difference? | Go to that result |
 |  | What will you do if it is worse? | Go to that result |
-| Then don't test | You do the same, whatever comes out. Do it now, or change what you will do. | Go to that result |
-| Say when you stop | Number to watch 1 has no name. What must not get worse? | Go to number to watch 1 |
+| Skip the test | You would do the same thing no matter what. Do it now, or change what you will do. | Go to that result |
+| Say when to stop | Number to watch 1 has no name. What must not get worse? | Go to number to watch 1 |
 |  | When is "Returns" so bad that you stop? | Go to number to watch 1 |
 
 ### R4. Counts
@@ -142,17 +142,17 @@ Every change is saved within half a second. If saving fails, the tool says so in
 
 | Field | Meaning |
 |---|---|
-| Now | How many of 100 people do it now. More than 0 and less than 100 |
+| Now | How many people out of 100 do it now. More than 0 and less than 100 |
 | It should go | "Up" or "Down". A new plan has "Up" |
 | Smallest change worth acting on | In points: from 10 to 12 percent is a change of 2. More than 0, and the result has to stay above 0 and under 100 |
-| How sure to see it | "80 percent" or "90 percent": the chance that the test finds that change when it is really there. A new plan has "80 percent" |
-| People a day | New people who can be in the test on one day, both groups together. Somebody who comes back counts once. A whole number from 1 to 100,000,000 |
-| Most days you can wait | A whole number from 1 to 1,000 |
+| How sure you want to be | "80 percent" or "90 percent": the chance that the test finds that change when it is really there. A new plan has "80 percent" |
+| People a day | New people who can be in the test on one day, both groups together. Someone who comes back counts once. A whole number from 1 to 100,000,000 |
+| Days you can wait | A whole number from 1 to 1,000 |
 
 - A percentage is written with digits, and at most two after a period, such as 2.5. "2,5" is no percentage. One "%" or "percent" at the end is fine, and so are spaces around it. With more digits it says: "2.555" has too many digits. Use two after the period, such as 2.55.
 - A whole number has no comma: 1500, and not 1,500.
 - A problem with a field shows under it once the visitor leaves the field, in the words of the callout.
-- The hint under the change says: "In points. From 10 to 12 percent is 2."
+- The hint under the change says: "In percentage points. From 10 to 12 percent is 2."
 
 ### R8. How many people
 
@@ -180,28 +180,28 @@ When the numbers are right, "What it takes" is a table with a row for the change
 - The others are half the change, twice the change and three times the change, as long as the result stays above 0 and under 100. They are rounded to two digits after the period.
 - The chosen one has ", yours" after it.
 - When the days are more than the visitor can wait, "Days" says "154, too long", as a warning.
-- Under it: "Two groups of the same size. Whole weeks, so that every day of the week counts the same. 5 percent chance of a difference that is not there."
-- When the test needs more than 56 days, a line says: "In more than 8 weeks many people come back on another device and see both. Trust it less."
+- Under it: "Two groups of the same size. Full weeks, so that every day of the week counts the same. There is a 5 percent chance of seeing a difference that isn't there."
+- When the test needs more than 56 days, a line says: "Over more than 8 weeks, many people come back on another device and see both versions. Trust the result less."
 - When the chosen change needs fewer than 30 people in each group, a line says: "These are very few people. With fewer than 30 in each group, one person more or less can change the result."
 - "Copy table" copies it as Markdown.
 
 ### R10. When it would never finish
 
-When the days are more than "Most days you can wait", the callout names the smallest change that can be seen in time. It is worked out in the same direction, in steps of 0.1 point, and is the smallest one whose days fit. When 0.1 fits already, or no step of 0.1 does, it is worked out in steps of 0.01.
+When the days are more than "Days you can wait", the callout names the smallest change that can be seen in time. It is worked out in the same direction, in steps of 0.1 point, and is the smallest one whose days fit. When 0.1 fits already, or no step of 0.1 does, it is worked out in steps of 0.01.
 
 - When less than a week can be waited, it says that a test takes at least a whole week.
 - When no change fits, it says so.
 
 ### R11. What you will do
 
-Three fields: "If it is better", "If there is no clear difference" and "If it is worse". The hint says: "Write it down now. After the result, everybody finds a reason for what they wanted."
+Three fields: "If it is better", "If there is no clear difference" and "If it is worse". The hint says: "Write it down now. Once the result is in, everyone finds a reason for what they already wanted."
 
-- "No clear difference" is the result that most tests have, so it can't be left out.
+- "No clear difference" is how most tests end, so it can't be left out.
 - Better means a change in the direction that was chosen.
 
 ### R12. Numbers to watch
 
-Each one has "Number to watch" and "Stop when", such as "Returns" and "More than 8 of 100 orders". None is needed. The hint says: "What could get worse while the other number gets better?"
+Each one has "Number to watch" and "Stop when", such as "Returns" and "More than 8 out of 100 orders". None is needed. The hint says: "What could get worse while the other number gets better?"
 
 ### R13. Adding several at once
 
@@ -257,7 +257,7 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 | Export | Scope | Format |
 |---|---|---|
 | Copy as Markdown | Open plan | The layout below |
-| Download CSV | All plans | `test-plans.csv`. One row for each number to watch, and one for a plan without any. Columns: plan, what you try, what you count, now, it should go, change, how sure, people a day, days you can wait, if better, if no difference, if worse, row, number to watch, stop when, in each group, days it takes, missing, plan number |
+| Download CSV | All plans | `test-plans.csv`. One row for each number to watch, and one for a plan without any. Columns: plan, what to test, what you count, now, it should go, change, how sure, people a day, days you can wait, if better, if no difference, if worse, row, number to watch, stop when, in each group, days it takes, missing, plan number |
 | Download backup | All plans | The saved JSON, as a file |
 | Restore backup | All plans | Reads a backup file. Asks before replacing existing work |
 
@@ -266,7 +266,7 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 ```
 ## Shorter order form
 
-- **What you try:** An order form without the phone number
+- **What to test:** An order form without the phone number
 - **What you count:** Visitors who finish their order
 - **Now:** 10
 - **It should go:** Up
@@ -274,7 +274,7 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 - **How sure:** 80 percent
 - **People a day:** 600
 - **Days you can wait:** 28
-- **If better:** Everybody gets the short form
+- **If better:** Everyone gets the short form
 - **If no difference:** We keep the long form, and look at the delivery costs
 - **If worse:** We keep the long form, and ask five people why
 - **In each group:** 3841
@@ -282,7 +282,7 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 
 | Number to watch | Stop when |
 | --- | --- |
-| Failed deliveries | More than 3 of 100 orders |
+| Failed deliveries | More than 3 out of 100 orders |
 ```
 
 An unfinished plan exports too. Fields without text are left out. An empty one says "No numbers to watch yet."
@@ -291,7 +291,7 @@ An unfinished plan exports too. Fields without text are left out. An empty one s
 
 Three columns as in `DESIGN.md`: tool list, "Your plans" with a New plan button, and the editor.
 
-- **Empty state:** "Is this test worth it?", then "Say what you want to try, and the smallest change you would act on. The tool works out how many people and days it takes, and says so when it would never finish.", with "Start your first plan", "See it with sample plans", "Import plans" and "Restore backup".
+- **Empty state:** "Is this test worth it?", then "Say what you want to try, and the smallest change you would act on. The tool works out how many people and days it takes, and tells you if it would never finish.", with "Start your first plan", "See it with sample plans", "Import plans" and "Restore backup".
 - **Editor:** title and exports, the callout when something is missing, the fields under "The test", those under "The numbers", then "What it takes", the fields under "What you will do", the numbers to watch with "Add a number to watch" and "Add several at once", then "Duplicate plan", "Delete plan" and the agent instructions.
 - **Under 700px:** the list is the first screen. Opening a plan shows the editor with a back button. The phone's own back button also returns to the list, and going back again leaves the tool. A refresh keeps the plan open, and a new visit starts at the list.
 
@@ -336,8 +336,8 @@ Three columns as in `DESIGN.md`: tool list, "Your plans" with a New plan button,
 ### What you will do
 
 - **AC-25 (refuses)** Given nothing under "If there is no clear difference", then the status is "Say what you will do" and the callout goes there.
-- **AC-26 (refuses)** Given the same text for all three results, then the status is "Then don't test".
-- **AC-27 (refuses)** Given a number to watch without "Stop when", then the status is "Say when you stop".
+- **AC-26 (refuses)** Given the same text for all three results, then the status is "Skip the test".
+- **AC-27 (refuses)** Given a number to watch without "Stop when", then the status is "Say when to stop".
 - **AC-28 (allows)** Given everything is filled in and the test fits, then the status is "Ready" and no callout shows.
 
 ### Saving
@@ -409,6 +409,6 @@ Chosen without the product owner, as the simplest option that fits `PRODUCT.md`.
 | How sure? | 80 percent, or 90 for a decision that is hard to undo. The chance of a difference that is not there is 5 percent, and can't be changed |
 | Why whole weeks? | People on a Monday differ from people on a Sunday |
 | When is a test too long? | When the visitor says so. Above 8 weeks there is also a warning |
-| What if every result leads to the same? | Then the status is "Then don't test". When only "worse" differs, the test can be worth it, to see that nothing gets worse |
+| What if every result leads to the same? | Then the status is "Skip the test". When only "worse" differs, the test can be worth it, to see that nothing gets worse |
 | Must there be a number to watch? | No. But one that is there needs a point to stop at |
 | Does it say if a test has a winner? | No. The plan is about before the test |

@@ -22,7 +22,7 @@ export default function Forecast({ item: forecast, copy }) {
           Copy table
         </Button>
       }
-      note={`Drawn ${count(RUNS)} times from your own history. Only whole periods count, so a date can be surer than its row says. It only holds if the next periods look like the last ones.`}
+      note={`Based on ${count(RUNS)} random draws from your own history. Only full periods count, so a date can be more certain than its row says. It only holds if the next periods look like the last ones.`}
     >
       <ResultTable
         name="Forecast"
@@ -38,14 +38,14 @@ export default function Forecast({ item: forecast, copy }) {
       )}
       {isSame && (
         <p>
-          All four dates are the same, because little is left or your periods
-          hardly differ. Real life differs more.
+          All four dates are the same, because there is little left or your
+          periods are almost the same. Real life varies more.
         </p>
       )}
       {isLittle && (
         <p>
-          This is little history. With 10 periods or more the dates are safer to
-          use.
+          That is not much history. With 10 or more periods, the dates are safer
+          to use.
         </p>
       )}
     </ResultBox>

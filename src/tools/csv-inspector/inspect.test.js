@@ -35,7 +35,7 @@ const DAY_OR_MONTH = 'Does the day or the month come first?';
 const MADE_UP = 'What do they mean?';
 const IS_RIGHT = 'Is that right?';
 const ARE_SAME = 'Are they the same?';
-const ONLY_ONCE = 'Should each one be there only once?';
+const ONLY_ONCE = 'Should each one appear only once?';
 const ADDED_TWICE = 'Are they real, or were they added twice?';
 
 test('the limits are those of the spec', () => {
@@ -140,7 +140,7 @@ describe('R7: how a file is read', () => {
     expect(asked(text)).toEqual([
       [
         'Price',
-        '1 of 5 values is no number, such as "abc" in row 3.',
+        '1 of 5 values isn\'t a number, such as "abc" in row 3.',
         SHOULD_BE,
       ],
     ]);
@@ -153,7 +153,7 @@ describe('R7: how a file is read', () => {
     expect(asked(text)).toEqual([
       [
         'Price',
-        '1 of 5 values is no number, such as "abc" in row 5.',
+        '1 of 5 values isn\'t a number, such as "abc" in row 5.',
         SHOULD_BE,
       ],
     ]);
@@ -358,7 +358,7 @@ describe('R9: the whole file', () => {
     ],
   ])('more cells than headings: %s', (_, text, found) => {
     expect(asked(text)).toEqual([
-      [WHOLE, found, 'Does a text with a comma miss its quotes?'],
+      [WHOLE, found, 'Is a value with a comma missing its quotes?'],
     ]);
   });
 
@@ -402,7 +402,7 @@ describe('R9: the whole file', () => {
       ),
     ).toEqual([
       [WHOLE, 'What are the columns called?'],
-      [WHOLE, 'Does a text with a comma miss its quotes?'],
+      [WHOLE, 'Is a value with a comma missing its quotes?'],
       [WHOLE, ADDED_TWICE],
     ]);
   });
@@ -500,32 +500,32 @@ describe('R9: other kinds in a column', () => {
     [
       'one is no number',
       ['1', '2', 'abc', '3', '4'],
-      '1 of 5 values is no number, such as "abc" in row 4.',
+      '1 of 5 values isn\'t a number, such as "abc" in row 4.',
     ],
     [
       'two are no number, and the first is the example',
       ['1', '2', '3', '4', 'yes', '5', '6', '7', 'abc', '8'],
-      '2 of 10 values are no number, such as "yes" in row 6.',
+      '2 of 10 values aren\'t numbers, such as "yes" in row 6.',
     ],
     [
       'one is no date',
       ['2027-05-03', '2027-02-30', '2027-05-04', '2027-05-05', '2027-05-06'],
-      '1 of 5 values is no date, such as "2027-02-30" in row 3.',
+      '1 of 5 values isn\'t a date, such as "2027-02-30" in row 3.',
     ],
     [
       'two are no date',
       [...times(8, (i) => `2027-05-0${i + 1}`), '12', 'soon'],
-      '2 of 10 values are no date, such as "12" in row 10.',
+      '2 of 10 values aren\'t dates, such as "12" in row 10.',
     ],
     [
       'one is no yes or no',
       ['yes', 'no', 'Yes', 'NO', 'maybe'],
-      '1 of 5 values is no yes or no, such as "maybe" in row 6.',
+      '1 of 5 values isn\'t yes or no, such as "maybe" in row 6.',
     ],
     [
       'two are no yes or no',
       ['yes', 'no', 'y', 'n', 'true', 'false', 'yes', 'no', 'maybe', '1'],
-      '2 of 10 values are no yes or no, such as "maybe" in row 10.',
+      '2 of 10 values aren\'t yes or no, such as "maybe" in row 10.',
     ],
   ])('%s', (_, values, found) => {
     expect(askedOf(values)).toEqual([['Price', found, SHOULD_BE]]);
@@ -542,7 +542,7 @@ describe('R9: other kinds in a column', () => {
       ],
       [
         'Price',
-        '1 of 5 values is no number, such as "abc" in row 8.',
+        '1 of 5 values isn\'t a number, such as "abc" in row 8.',
         SHOULD_BE,
       ],
     ]);
@@ -554,14 +554,14 @@ describe('R9: other kinds in a column', () => {
     expect(askedOf(values(80))).toEqual([
       [
         'Price',
-        '20 of 100 values are no number, such as "abc" in row 82.',
+        '20 of 100 values aren\'t numbers, such as "abc" in row 82.',
         SHOULD_BE,
       ],
     ]);
     expect(askedOf(values(79))).toEqual([
       [
         'Price',
-        'Different kinds are mixed: 79 numbers and 21 texts.',
+        'Different kinds of values are mixed: 79 numbers and 21 texts.',
         WHICH_KIND,
       ],
     ]);
@@ -586,7 +586,7 @@ describe('R9: other kinds in a column', () => {
     ],
   ])('mixed: %s', (_, values, kinds) => {
     expect(askedOf(values)).toEqual([
-      ['Price', `Different kinds are mixed: ${kinds}.`, WHICH_KIND],
+      ['Price', `Different kinds of values are mixed: ${kinds}.`, WHICH_KIND],
     ]);
   });
 
@@ -597,18 +597,18 @@ describe('R9: other kinds in a column', () => {
   test('an example of 40 characters is whole, and a longer one is cut', () => {
     const found = (example) => askedOf(['1', '2', '3', '4', example])[0][1];
     expect(found('x'.repeat(40))).toBe(
-      `1 of 5 values is no number, such as "${'x'.repeat(40)}" in row 6.`,
+      `1 of 5 values isn't a number, such as "${'x'.repeat(40)}" in row 6.`,
     );
     // The spec does not say if the "\u2026" is one of the 40.
     expect(found('x'.repeat(41))).toMatch(
-      /^1 of 5 values is no number, such as "x{39,40}\u2026" in row 6\.$/,
+      /^1 of 5 values isn't a number, such as "x{39,40}\u2026" in row 6\.$/,
     );
     expect(found('\u{1F680}'.repeat(50)).isWellFormed()).toBe(true);
   });
 
   test('a line break in an example is a space', () => {
     expect(askedOf(['1', '2', '3', '4', 'one\ntwo'])[0][1]).toBe(
-      '1 of 5 values is no number, such as "one two" in row 6.',
+      '1 of 5 values isn\'t a number, such as "one two" in row 6.',
     );
   });
 });
@@ -620,7 +620,7 @@ describe('R9: dates', () => {
     ).toEqual([
       [
         'Price',
-        'Some dates have the day first and some the month, such as 25/3/2027 in row 3 and 3/25/2027 in row 5.',
+        'Some dates put the day first and others the month, such as 25/3/2027 in row 3 and 3/25/2027 in row 5.',
         'Which one is right?',
       ],
     ]);
@@ -726,7 +726,7 @@ describe('R9: numbers far from the others', () => {
     expect(askedOf([...upTo(18), '99999', 'abc'])).toEqual([
       [
         'Price',
-        '1 of 20 values is no number, such as "abc" in row 21.',
+        '1 of 20 values isn\'t a number, such as "abc" in row 21.',
         SHOULD_BE,
       ],
     ]);
@@ -749,7 +749,7 @@ describe('R9: texts that are nearly the same', () => {
     expect(askedOf(values)).toEqual([
       [
         'Price',
-        `Some texts differ only in capitals or spaces, such as ${both}.`,
+        `Some values differ only in capital letters or spaces, such as ${both}.`,
         ARE_SAME,
       ],
     ]);
@@ -768,7 +768,7 @@ describe('R9: texts that are nearly the same', () => {
     expect(askedOf(values(1000))).toEqual([
       [
         'Price',
-        'Some texts differ only in capitals or spaces, such as "Paid" and "paid".',
+        'Some values differ only in capital letters or spaces, such as "Paid" and "paid".',
         ARE_SAME,
       ],
     ]);
@@ -781,7 +781,7 @@ describe('R9: nearly every value is there once', () => {
   const ids = (number, again, make = (id) => `${id}`) =>
     times(number, (i) => make(1001 + (again[i] ?? i)));
   const once = (words) => [
-    ['Price', `Nearly every value is there once, but ${words}.`, ONLY_ONCE],
+    ['Price', `Nearly every value appears once, but ${words}.`, ONLY_ONCE],
   ];
 
   test.each([
@@ -791,14 +791,14 @@ describe('R9: nearly every value is there once', () => {
   ])('one of the %s comes back', (_, make, first) => {
     // 40 values, of which 38 are there once. 38 / 40 = 95 percent.
     expect(askedOf(ids(40, { 17: 0 }, make))).toEqual(
-      once(`1 comes back, such as "${first}" in rows 2 and 19`),
+      once(`1 repeats, such as "${first}" in rows 2 and 19`),
     );
   });
 
   test('three come back, and the first in the file is the example', () => {
     // 120 values, of which 114 are there once. 114 / 120 = 95 percent.
     expect(askedOf(ids(120, { 17: 0, 50: 1, 60: 2 }))).toEqual(
-      once('3 come back, such as "1001" in rows 2 and 19'),
+      once('3 repeat, such as "1001" in rows 2 and 19'),
     );
   });
 
@@ -850,7 +850,7 @@ test('AC-19: each odd thing is a question, with its row', () => {
     ],
     [
       'Amount',
-      '1 of 26 values is no number, such as "abc" in row 8.',
+      '1 of 26 values isn\'t a number, such as "abc" in row 8.',
       SHOULD_BE,
     ],
     [
@@ -936,7 +936,7 @@ describe('files that are not neat', () => {
   test('a quote without an end is named', () => {
     expect(foundIn('Name,Price\nAnna,1\n"Bob,2\nCem,3\n')).toContainEqual([
       'The whole file',
-      'A double quote in row 3 is never closed, so all that comes after it is in one cell.',
+      'A double quote in row 3 is never closed, so everything after it is in one cell.',
     ]);
     expect(foundIn('Name,Price\nAnna,1\n"Bob",2\n')).toEqual([]);
   });
@@ -1056,7 +1056,7 @@ describe('files as people really have them', () => {
   test('a price that is no number is asked about', () => {
     const text = file('price', '$5', '$6.50', '$7', '$8', 'abc');
     expect(found(text)).toEqual([
-      '1 of 5 values is no number, such as "abc" in row 6.',
+      '1 of 5 values isn\'t a number, such as "abc" in row 6.',
     ]);
   });
 
@@ -1132,7 +1132,7 @@ describe('small things in what is said and read', () => {
     expect(questions[0]).toEqual({
       about: 'The whole file',
       found:
-        'A double quote in row 3 is never closed, so all that comes after it is in one cell.',
+        'A double quote in row 3 is never closed, so everything after it is in one cell.',
       ask: 'Where should it end?',
     });
   });

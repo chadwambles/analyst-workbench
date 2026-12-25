@@ -6,11 +6,11 @@ A ranked list looks like an answer. Then someone asks why their idea is number s
 
 A gym wants to improve its app. "Fix the login that times out" is first, and the owner's favorite, "Dark mode", is number eight. The owner asks why.
 
-"Because of the score" starts an argument. "Because 4200 members had to log in twice last quarter, and two have asked for dark mode" ends one. Or it starts a better one: the owner may know something about those two members that you don't. Either way, you are now talking about facts and not about the list.
+"Because of the score" starts an argument. "Because 4200 members had to log in twice last quarter, and two have asked for dark mode" ends one. Or it starts a better one: the owner may know something about those two members that you don't. Either way, you are now talking about facts, not about the list.
 
 ## Write where the score comes from
 
-"It is important" is not a reason. It says the score again in other words. A reason says where the number comes from:
+"It is important" is not a reason. It repeats the score in other words. A reason says where the number comes from:
 
 - **Counted:** "3000 members missed a booking last quarter"
 - **Asked:** "In 40 of 200 survey answers"
@@ -31,11 +31,11 @@ You can try another method on the same list. The scores you gave for the first o
 
 Sometimes you look at the order and think: that can't be right. Don't change a score to fix it. Look for the reason first.
 
-- **A score is wrong.** You find out that the reach was for a year and not for a quarter. Change it, and write down why.
-- **Something is not in the scores.** The law asks for it, or another option has to come first. Say that beside the list. A score can't hold it.
+- **A score is wrong.** You find out that the reach was for a year, not a quarter. Change it, and write down why.
+- **Something is not in the scores.** The law requires it, or another option has to come first. Say that beside the list. A score can't hold it.
 - **The list is right and you are surprised.** That is what the list is for.
 
-Options with almost the same score are a tie. The gap between 640 and 655 comes from your guesses, so decide by talking about it.
+Options with almost the same score are a tie. The gap between 640 and 655 comes from your guesses, so talk it over and decide.
 
 "Ready" means every option has its scores and a reason. It doesn't mean the scores are true.
 
@@ -47,7 +47,7 @@ To send rankings to someone who uses the tool, use "Download CSV". It holds all 
 
 To show the order in a spreadsheet, use "Copy ranked list" and paste it. The scores are numbers, so you can sort them.
 
-Excel changes some text when it opens a CSV file, such as "mar2" to a date. The tool protects text like that with an apostrophe in front, and import takes it off again. Leave it there.
+Excel changes some text when it opens a CSV file. For example, "mar2" becomes a date. The tool protects text like that with an apostrophe in front, and import takes it off again. Leave the apostrophe there.
 
 ## How to add a skill
 

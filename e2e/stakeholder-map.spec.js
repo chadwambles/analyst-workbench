@@ -108,7 +108,7 @@ const addButton = (page) =>
 
 async function paste(page, text) {
   await press(page, 'Add several at once');
-  const box = field(page, 'Paste people, one on each line');
+  const box = field(page, 'Paste people, one per line');
   await expect(box).toBeFocused();
   await box.fill(text);
   await press(page, 'Add these people');
@@ -192,7 +192,7 @@ test('AC-8: a full map refuses a paste, and says why', async ({ page }) => {
   await expect(table(page).locator('tbody tr')).toHaveCount(200);
   const box = await paste(page, 'One more');
   await expect(alert(page)).toHaveText(
-    'That would make 201 people. The most is 200. Nothing was added.',
+    'That would make 201 people. The limit is 200. Nothing was added.',
   );
   await expect(box).toHaveValue('One more');
   await expect(table(page).locator('tbody tr')).toHaveCount(200);
@@ -202,7 +202,7 @@ test('AC-9: a full map takes no new person, and says why', async ({ page }) => {
   await paste(page, crowd(200));
   await expect(addButton(page)).toBeDisabled();
   await expect(
-    page.getByText('A map has 200 people at most, and this one is full.'),
+    page.getByText('This map is full. The limit is 200 people.'),
   ).toBeVisible();
   await press(page, 'Delete person 200');
   await expect(undo(page)).toBeVisible();
@@ -1197,7 +1197,7 @@ test('AC-60: a file that cannot be used says why and adds nothing', async ({
     'The file has no "person" column. Nothing was added.',
   );
   await chooseCsv(page, 'x'.repeat(1024 * 1024 + 1));
-  await expect(alert(page)).toContainText('over 1 MB');
+  await expect(alert(page)).toContainText('over the limit of 1 MB');
   await pasteText(page, 'just some words');
   await expect(alert(page)).toContainText('No maps were found.');
   await press(page, 'Cancel');
@@ -1227,10 +1227,10 @@ test('AC-61, AC-62, AC-63, AC-64: one with a problem is named, and the good one 
   await expect(cannotAdd(page).getByRole('listitem')).toHaveText([
     'TitleRows 2 and 3 have the same map number, but "map" is different.',
     'ReasonRows 4 and 5 have the same map number, but "why nobody to keep informed" is different.',
-    `${long}The title is 81 characters. The most is 80.`,
+    `${long}The title is 81 characters. The limit is 80.`,
     'WordsRow 7: "Medium" is not an interest. It can be High or Low.',
     'CommaRow 8 has text after its last column. Put quotes around a text with a comma in it.',
-    'CrowdIt has 201 people. The most is 200.',
+    'CrowdIt has 201 people. The limit is 200.',
   ]);
   await expect(importPanel(page)).toContainText(
     'This column was not used: owner.',
@@ -1301,7 +1301,7 @@ test('AC-69: Undo of an import goes away once an imported map is changed', async
     () => pick(page, 'Interest', 1).selectOption('High'),
     async () => {
       await press(page, 'Add several at once');
-      await field(page, 'Paste people, one on each line').fill('typed');
+      await field(page, 'Paste people, one per line').fill('typed');
     },
   ]) {
     await importThree();
@@ -1508,7 +1508,7 @@ test('AC-78: Tab reaches everything in the editor, in order, with a full ring', 
       ]),
       'Add a person',
       'Add several at once',
-      'Paste people, one on each line',
+      'Paste people, one per line',
       'Add these people',
       'Cancel',
       'Clear the result',

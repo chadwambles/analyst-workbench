@@ -129,7 +129,7 @@ const tool = toolFor(sheet, {
     'What moves, scrolls',
   ],
   heading: 'Where does each field go?',
-  text: 'List the old and the new fields, and say what comes from what. The tool finds required fields without a source, text that will be cut, codes without a match, and old fields nobody decided on.',
+  text: 'List the old and the new fields, and say what comes from what. The tool finds required fields with no source, text that will be cut off, codes with no match, and old fields nobody decided on.',
   samples: 13,
 });
 const { check } = tool;
@@ -216,7 +216,7 @@ const expectMoves = (page, lines) =>
         ),
     )
     .toEqual([
-      ['New field', 'Comes from', 'What happens', 'To decide'],
+      ['New field', 'Comes from', 'What happens', 'Still to decide'],
       ...lines,
     ]);
 
@@ -252,7 +252,7 @@ test('AC-12: an old field that nothing uses needs a reason', async ({
   await startMapping(page, ['Name', 'Remarks'], [NAME]);
   await expectCallout(
     page,
-    'Nobody decided on "Remarks". Does it move, or stay behind?',
+    'Nobody has decided on "Remarks". Does it move, or stay behind?',
   );
   await expectStatus(page, 'Decide every old field');
   await pressCallout(page, 'Go to old field 2');
@@ -293,7 +293,7 @@ test('AC-14: a length that is no whole number from 1 is named', async ({
     await type(page, 'Length, old field 1', wrong);
     await expectCallout(
       page,
-      `"${wrong}" is no length. How many characters fit in "Phone"?`,
+      `"${wrong}" isn't a length. How many characters fit in "Phone"?`,
     );
     await expectStatus(page, 'Fix the length');
     await pressCallout(page, 'Go to old field 1');
@@ -305,7 +305,7 @@ test('AC-14: a length that is no whole number from 1 is named', async ({
   await type(page, 'Length, new field 1', 'abc');
   await expectCallout(
     page,
-    '"abc" is no length. How many characters fit in "Full name"?',
+    '"abc" isn\'t a length. How many characters fit in "Full name"?',
   );
   await pressCallout(page, 'Go to new field 1');
   await expect(field(page, 'Length, new field 1')).toBeFocused();
@@ -366,7 +366,7 @@ test('AC-18: text that is cut needs a rule, or a longer field', async ({
     [{ name: 'Street', from: 'o1', limit: '40' }],
   );
   const message =
-    '"Street" goes from 60 to 40 characters. What happens to a longer one?';
+    '"Street" goes from 60 to 40 characters. What happens to longer ones?';
   await expectCallout(page, message);
   await expectStatus(page, 'Say what is cut');
   await pressCallout(page, 'Go to new field 1');
@@ -390,7 +390,7 @@ test('AC-19: a code without a match has to be named in the rule', async ({
   );
   await expectCallout(
     page,
-    '"Status" has the code "X", and the new field doesn\'t know it. What does it become?',
+    '"Status" has the code "X", but the new field doesn\'t have it. What does it become?',
   );
   await expectStatus(page, 'Match every code');
   await pressCallout(page, 'Go to new field 1');
@@ -407,7 +407,7 @@ test('AC-20: "a" and "A" are two codes', async ({ page }) => {
   );
   await expectCallout(
     page,
-    '"Status" has the code "a", and the new field doesn\'t know it. What does it become?',
+    '"Status" has the code "a", but the new field doesn\'t have it. What does it become?',
   );
   await expectStatus(page, 'Match every code');
   await type(page, 'Codes, new field 1', 'a');
@@ -485,7 +485,7 @@ test('AC-23: the table says where each field comes from, and what is to decide',
   await choose(page, 'Required, new field 1', 'Yes');
   await choose(page, 'Comes from, new field 1', '1. Name');
   await expectMoves(page, [
-    ['Full name, required', 'Name', 'Copied as it is', ''],
+    ['Full name, required', 'Name', 'Copied as is', ''],
     ...others,
   ]);
 });
@@ -535,9 +535,9 @@ test('AC-25: the table is copied as Markdown', async ({ page }) => {
   ).toBeVisible();
   const text = await copied(page, 'Copy table');
   expect(text.trimEnd().split('\n')).toEqual([
-    '| New field | Comes from | What happens | To decide |',
+    '| New field | Comes from | What happens | Still to decide |',
     '| --- | --- | --- | --- |',
-    '| Full name, required | Name \\| first | Copied as it is |  |',
+    '| Full name, required | Name \\| first | Copied as is |  |',
     '| Address | Street |  | Cut from 60 to 40 |',
     '| Country | Nothing | Always NL |  |',
   ]);

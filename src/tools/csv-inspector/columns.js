@@ -194,9 +194,9 @@ function comeBack({ values, numbers }, kind, all) {
 }
 
 const NOT_ONE = {
-  number: 'no number',
-  date: 'no date',
-  yesno: 'no yes or no',
+  number: ["isn't a number", "aren't numbers"],
+  date: ["isn't a date", "aren't dates"],
+  yesno: ["isn't yes or no", "aren't yes or no"],
 };
 const NAMES = {
   number: ['number', 'numbers'],
@@ -221,7 +221,7 @@ function kindFindings(column, kind, all) {
     );
     return [
       [
-        `Different kinds are mixed: ${listWords(parts)}.`,
+        `Different kinds of values are mixed: ${listWords(parts)}.`,
         'Which kind should it be?',
       ],
     ];
@@ -233,7 +233,7 @@ function kindFindings(column, kind, all) {
     .reduce((a, b) => (b.row < a.row ? b : a));
   return [
     [
-      `${count(others)} of ${count(all)} values ${are(others)} ${NOT_ONE[kind]}, such as ${quoted(other.text)} in row ${count(other.row)}.`,
+      `${count(others)} of ${count(all)} values ${NOT_ONE[kind][others === 1 ? 0 : 1]}, such as ${quoted(other.text)} in row ${count(other.row)}.`,
       'What should they be?',
     ],
   ];
@@ -244,7 +244,7 @@ function dateFindings({ dates }) {
   const { first, odd, firstOdd } = dates;
   if (isBoth(dates)) {
     found.push([
-      `Some dates have the day first and some the month, such as ${example(first.day.text)} in row ${count(first.day.row)} and ${example(first.month.text)} in row ${count(first.month.row)}.`,
+      `Some dates put the day first and others the month, such as ${example(first.day.text)} in row ${count(first.day.row)} and ${example(first.month.text)} in row ${count(first.month.row)}.`,
       'Which one is right?',
     ]);
   }
@@ -332,7 +332,7 @@ function textFindings({ values }) {
   return alike
     ? [
         [
-          `Some texts differ only in capitals or spaces, such as ${quoted(alike[0])} and ${quoted(alike[1])}.`,
+          `Some values differ only in capital letters or spaces, such as ${quoted(alike[0])} and ${quoted(alike[1])}.`,
           'Are they the same?',
         ],
       ]
@@ -345,8 +345,8 @@ function onceFindings(column, kind, all) {
   const [[text, { row, second }]] = back;
   return [
     [
-      `Nearly every value is there once, but ${count(back.length)} ${back.length === 1 ? 'comes' : 'come'} back, such as ${quoted(text)} in rows ${count(row)} and ${count(second)}.`,
-      'Should each one be there only once?',
+      `Nearly every value appears once, but ${count(back.length)} ${back.length === 1 ? 'repeats' : 'repeat'}, such as ${quoted(text)} in rows ${count(row)} and ${count(second)}.`,
+      'Should each one appear only once?',
     ],
   ];
 }

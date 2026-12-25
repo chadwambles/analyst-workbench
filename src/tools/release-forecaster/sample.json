@@ -2,7 +2,7 @@
   "forecasts": [
     {
       "id": "sample-1",
-      "title": "Web shop, first release",
+      "title": "Online store, first release",
       "left": "40",
       "period": "week",
       "start": "2027-05-03",
@@ -10,52 +10,52 @@
       "periods": [
         {
           "id": "sample-1-1",
-          "when": "1 February",
+          "when": "February 1",
           "done": "6"
         },
         {
           "id": "sample-1-2",
-          "when": "8 February",
+          "when": "February 8",
           "done": "9"
         },
         {
           "id": "sample-1-3",
-          "when": "15 February",
+          "when": "February 15",
           "done": "4"
         },
         {
           "id": "sample-1-4",
-          "when": "22 February",
+          "when": "February 22",
           "done": "7"
         },
         {
           "id": "sample-1-5",
-          "when": "1 March",
+          "when": "March 1",
           "done": "8"
         },
         {
           "id": "sample-1-6",
-          "when": "8 March",
+          "when": "March 8",
           "done": "5"
         },
         {
           "id": "sample-1-7",
-          "when": "15 March",
+          "when": "March 15",
           "done": "7"
         },
         {
           "id": "sample-1-8",
-          "when": "22 March",
+          "when": "March 22",
           "done": "10"
         },
         {
           "id": "sample-1-9",
-          "when": "29 March",
+          "when": "March 29",
           "done": "6"
         },
         {
           "id": "sample-1-10",
-          "when": "5 April",
+          "when": "April 5",
           "done": "8"
         }
       ],
@@ -122,57 +122,57 @@
       "periods": [
         {
           "id": "sample-3-1",
-          "when": "1 February",
+          "when": "February 1",
           "done": "8"
         },
         {
           "id": "sample-3-2",
-          "when": "8 February",
+          "when": "February 8",
           "done": "12"
         },
         {
           "id": "sample-3-3",
-          "when": "15 February",
+          "when": "February 15",
           "done": "0"
         },
         {
           "id": "sample-3-4",
-          "when": "22 February",
+          "when": "February 22",
           "done": "9"
         },
         {
           "id": "sample-3-5",
-          "when": "1 March",
+          "when": "March 1",
           "done": "11"
         },
         {
           "id": "sample-3-6",
-          "when": "8 March",
+          "when": "March 8",
           "done": "14"
         },
         {
           "id": "sample-3-7",
-          "when": "15 March",
+          "when": "March 15",
           "done": "7"
         },
         {
           "id": "sample-3-8",
-          "when": "22 March",
+          "when": "March 22",
           "done": "10"
         },
         {
           "id": "sample-3-9",
-          "when": "29 March",
+          "when": "March 29",
           "done": "3"
         },
         {
           "id": "sample-3-10",
-          "when": "5 April",
+          "when": "April 5",
           "done": "12"
         },
         {
           "id": "sample-3-11",
-          "when": "12 April",
+          "when": "April 12",
           "done": "9"
         }
       ],
@@ -224,17 +224,17 @@
       "periods": [
         {
           "id": "sample-5-1",
-          "when": "1 February",
+          "when": "February 1",
           "done": "4"
         },
         {
           "id": "sample-5-2",
-          "when": "8 February",
+          "when": "February 8",
           "done": "6"
         },
         {
           "id": "sample-5-3",
-          "when": "15 February",
+          "when": "February 15",
           "done": "5"
         }
       ],
@@ -250,32 +250,32 @@
       "periods": [
         {
           "id": "sample-6-1",
-          "when": "1 February",
+          "when": "February 1",
           "done": "3"
         },
         {
           "id": "sample-6-2",
-          "when": "8 February",
+          "when": "February 8",
           "done": "5"
         },
         {
           "id": "sample-6-3",
-          "when": "15 February",
+          "when": "February 15",
           "done": "five"
         },
         {
           "id": "sample-6-4",
-          "when": "22 February",
+          "when": "February 22",
           "done": "4"
         },
         {
           "id": "sample-6-5",
-          "when": "1 March",
+          "when": "March 1",
           "done": "6"
         },
         {
           "id": "sample-6-6",
-          "when": "8 March",
+          "when": "March 8",
           "done": "2"
         }
       ],

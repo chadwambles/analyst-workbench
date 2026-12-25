@@ -9,7 +9,7 @@ Nobody had said that this could happen. Nobody had said that it could not.
 A status map is about one thing: an order, a request, a ticket. It has two lists.
 
 - **Statuses:** the states the thing can be in, such as "Draft", "Sent" and "Paid".
-- **Moves:** how it gets from one to the next, and who may do that.
+- **Moves:** how it gets from one to the next, and who can do that.
 
 Everything that isn't in the second list must be refused. That is the part most people forget to write down, and it is usually the longest.
 
@@ -23,9 +23,9 @@ Four statuses have twelve possible moves. Four are allowed, so eight must be ref
 
 "Check the invoice" is something people do. "Checked" is what the invoice is after that. A map of statuses has only the second kind.
 
-If you find yourself writing verbs, you are making a process map. That is a good thing to have, but another one.
+If you find yourself writing verbs, you are making a process map. That is worth having too, but it is something else.
 
-Three questions help to find the statuses:
+Three questions help you find the statuses:
 
 - What would you see if you looked it up in the system right now?
 - Where can it wait for a day, or a month?
@@ -35,16 +35,16 @@ Three questions help to find the statuses:
 
 The tool looks for two kinds of holes.
 
-- **A dead end:** a status that is not an end, and has no way out. "On hold" is a well-known one. Everybody knows how a request gets there, and nobody knows how it gets back.
+- **A dead end:** a status that is not an end, and has no way out. "On hold" is a common one. Everyone knows how a request gets there, and nobody knows how it gets back.
 - **A lost status:** one that nothing leads to. Someone remembers it from the old system. Either a move is missing, or the status can go.
 
 There is a third, harder to see. Two statuses can lead to each other forever, such as "Sent back" and "Changed". Each has a move that leaves it, but you never reach an end.
 
-## Who may do it
+## Who can do it
 
-"It gets approved" is half a rule. Who may approve it? If the answer is "the system", write what the system looks at, under "When".
+"It gets approved" is half a rule. Who can approve it? If the answer is "the system", write what the system checks, under "When".
 
-Two people can make the same move under other conditions. Then write it twice, once for each. When one person can do it for two reasons, write it once, with both under "When".
+Two people can make the same move under different conditions. Then write it twice, once for each. When one person can do it for two reasons, write it once, with both under "When".
 
 ## How to use it
 
@@ -63,7 +63,7 @@ To move maps to another computer, use "Download backup", then "Restore backup" o
 
 To add maps to what is already there, use "Import maps". It takes the file from "Download CSV" or the text from "Copy as Markdown".
 
-Excel changes some text when it opens a CSV file, such as "1-2" to a date. The tool protects text like that with an apostrophe in front, and import takes it off again. Leave it there.
+Excel changes some text when it opens a CSV file. For example, "1-2" becomes a date. The tool protects text like that with an apostrophe in front, and import takes it off again. Leave the apostrophe there.
 
 If you use an AI agent, what you paste into the chat leaves your device. Take out names and private details first.
 

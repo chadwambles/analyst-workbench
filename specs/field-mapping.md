@@ -7,7 +7,7 @@ Written while the product owner was away. What was decided without them is under
 
 ## Purpose
 
-Maps the fields of an old system to those of a new one, for a migration or an interface. The tool's point of view: a mapping is ready only when every required field has a source, nothing is cut without somebody saying so, every code has a match, and every old field was decided on, also the ones that stay behind.
+Maps the fields of an old system to those of a new one, for a migration or an interface. The tool's point of view: a mapping is ready only when every required field has a source, nothing is cut without someone saying so, every code has a match, and every old field was decided on, also the ones that stay behind.
 
 It is not a second data profile tool. It doesn't look at data. It is about what was agreed for each field.
 
@@ -96,19 +96,19 @@ The editor shows one dark callout naming the single most important thing missing
 
 | Status | Message | Button |
 |---|---|---|
-| Add the new fields | What does the new system want to know? | Add a new field |
-| Add the old fields | What is there now? | Add an old field |
+| Add the new fields | What does the new system need? | Add a new field |
+| Add the old fields | What fields do you have now? | Add an old field |
 | Name every field | Old field 2 has no name. What is it called there? | Go to old field 2 |
 |  | New field 2 has no name. What is it called there? | Go to new field 2 |
 | Say it once | Old fields 1 and 3 are both called "Phone". What is the difference? | Go to old field 3 |
 |  | New fields 1 and 3 are both called "Phone". What is the difference? | Go to new field 3 |
-| Fix the length | "abc" is no length. How many characters fit in "Phone"? | Go to old field 1 |
+| Fix the length | "abc" isn't a length. How many characters fit in "Phone"? | Go to old field 1 |
 | Find a source | "Email" is required, and nothing fills it. Where does it come from? | Go to new field 2 |
-| Say what is cut | "Street" goes from 60 to 40 characters. What happens to a longer one? | Go to new field 3 |
-| Match every code | "Status" has the code "X", and the new field doesn't know it. What does it become? | Go to new field 4 |
+| Say what is cut | "Street" goes from 60 to 40 characters. What happens to longer ones? | Go to new field 3 |
+| Match every code | "Status" has the code "X", but the new field doesn't have it. What does it become? | Go to new field 4 |
 |  | "1" is "Active" in "Status", and "Closed" in the new field. What does it become? | Go to new field 4 |
 | Decide every new field | Nothing fills "Fax". Should it stay empty? | Go to new field 5 |
-| Decide every old field | Nobody decided on "Remarks". Does it move, or stay behind? | Go to old field 6 |
+| Decide every old field | Nobody has decided on "Notes". Does it move, or stay behind? | Go to old field 6 |
 
 ### R4. Counts
 
@@ -142,7 +142,7 @@ Each new field has "New field", "Required", "Length", "Codes", "Comes from" and 
 
 - "Required" is a dropdown with "Yes" and "No". A new row has "No".
 - "Comes from" is a dropdown with the old fields, such as "2. Phone". A new row has "Choose". It can be emptied again.
-- "Rule" says what happens on the way, such as "Cut after 40 characters", "Always NL" or "Stays empty". A new field without a source needs one. A field that comes from two old fields names the second one here.
+- "Rule" says what happens on the way, such as "Cut after 40 characters", "Always US" or "Stays empty". A new field without a source needs one. A field that comes from two old fields names the second one here.
 - Deleting an old field empties "Comes from" in the new fields that used it. Undo puts it back.
 
 ### R9. Length
@@ -162,16 +162,16 @@ Codes are compared when both the old and the new field have codes.
 
 ### R11. What moves
 
-When there is a new field with a name, "What moves" is a table with a row for each new field with a name: "New field", "Comes from", "What happens" and "To decide".
+When there is a new field with a name, "What moves" is a table with a row for each new field with a name: "New field", "Comes from", "What happens" and "Still to decide".
 
 | Column | Holds |
 |---|---|
 | New field | Its name, with ", required" after it when it is |
 | Comes from | The name of the old field, or "Nothing" |
-| What happens | The rule, or "Copied as it is" for a field with a source and nothing to decide, or empty |
-| To decide | What R1 would ask about this field, the first that fits: "No source", "Cut from 60 to 40", "No match for X, Y", "1 means something else", "Nothing fills it", or empty |
+| What happens | The rule, or "Copied as is" for a field with a source and nothing to decide, or empty |
+| Still to decide | What R1 would ask about this field, the first that fits: "No source", "Cut from 60 to 40", "No match for X, Y", "1 means something else", "Nothing fills it", or empty |
 
-- Under it, when there are such fields, it says which old fields stay behind: "Stay behind: Fax, Remarks." Those are the ones that no new field uses, that no rule names, and that have a reason. A field that is named in a rule, such as the second source of a field, moves too.
+- Under it, when there are such fields, it says which old fields stay behind: "Stay behind: Fax, Notes." Those are the ones that no new field uses, that no rule names, and that have a reason. A field that is named in a rule, such as the second source of a field, moves too.
 - "Copy table" copies the table as Markdown.
 - A row with something to decide shows that cell as a warning.
 
@@ -252,7 +252,7 @@ Under the tables, "Add several at once" opens a box that takes a list or cells c
 | --- | --- | --- | --- | --- | --- |
 | Full name | Yes | 80 |  | 1. Name |  |
 | Status | Yes | 10 | Active, Closed | 2. State | A becomes Active, X becomes Closed |
-| Country | Yes | 2 |  |  | Always NL |
+| Country | Yes | 2 |  |  | Always US |
 ```
 
 An unfinished mapping exports too. Fields without text are left out. An empty one says "No new fields yet."
@@ -261,7 +261,7 @@ An unfinished mapping exports too. Fields without text are left out. An empty on
 
 Three columns as in `DESIGN.md`: tool list, "Your mappings" with a New mapping button, and the editor.
 
-- **Empty state:** "Where does each field go?", then "List the old and the new fields, and say what comes from what. The tool finds required fields without a source, text that will be cut, codes without a match, and old fields nobody decided on.", with "Start your first mapping", "See it with sample mappings", "Import mappings" and "Restore backup".
+- **Empty state:** "Where does each field go?", then "List the old and the new fields, and say what comes from what. The tool finds required fields with no source, text that will be cut off, codes with no match, and old fields nobody decided on.", with "Start your first mapping", "See it with sample mappings", "Import mappings" and "Restore backup".
 - **Editor:** title and exports, the callout when something is missing, the old fields with "Add an old field" and "Add several at once", the new fields with "Add a new field" and "Add several at once", then "What moves", then "Duplicate mapping", "Delete mapping" and the agent instructions.
 - **Under 700px:** the list is the first screen. Opening a mapping shows the editor with a back button. The phone's own back button also returns to the list, and going back again leaves the tool. A refresh keeps the mapping open, and a new visit starts at the list.
 
@@ -290,7 +290,7 @@ Three columns as in `DESIGN.md`: tool list, "Your mappings" with a New mapping b
 ### New fields
 
 - **AC-15 (allows)** Given two old fields, then "Comes from" offers both with their numbers, and "Choose" to empty it.
-- **AC-16 (refuses)** Given a required new field without a source and without a rule, then the status is "Find a source". Given the rule "Always NL", then it is not.
+- **AC-16 (refuses)** Given a required new field without a source and without a rule, then the status is "Find a source". Given the rule "Always US", then it is not.
 - **AC-17 (refuses)** Given a new field that is not required, without a source and without a rule, then the status is "Decide every new field".
 - **AC-18 (refuses)** Given an old field of 60 and a new one of 40, then the status is "Say what is cut". Given a rule, or a new length of 60, then it is not.
 - **AC-19 (refuses)** Given an old field with "A, X" and a new one with "A, B", then the status is "Match every code" and the callout names "X". Given the rule "X becomes B", then it is not.

@@ -1607,7 +1607,7 @@ test('AC-28: a file that cannot be used says why and adds nothing', async ({
     'The file has no "kind" column. Nothing was added.',
   );
   await chooseCsv(page, 'x'.repeat(1024 * 1024 + 1));
-  await expect(notice(page)).toContainText('over 1 MB');
+  await expect(notice(page)).toContainText('over the limit of 1 MB');
   await pasteStories(page, 'just some words');
   await expect(notice(page)).toContainText('No stories were found.');
   await press(page, 'Cancel');
@@ -1657,7 +1657,7 @@ test('AC-29: a story that is too long is named, and the good one is offered', as
   const long = 'x'.repeat(81);
   await chooseCsv(page, `story,kind,given\n${long},allow,a\nGood,allow,a\n`);
   await expect(cannotAdd(page).getByRole('listitem')).toHaveText([
-    `${long}The title is 81 characters. The most is 80.`,
+    `${long}The title is 81 characters. The limit is 80.`,
   ]);
   await expect(canAdd(page).getByRole('listitem')).toHaveCount(1);
   const overflow = await page.evaluate(

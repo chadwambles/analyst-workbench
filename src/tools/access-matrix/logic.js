@@ -19,7 +19,7 @@ export const STATUS = {
   open: 'Decide every action',
   unseen: 'Let them see it',
   ownWork: 'Check who approves',
-  noReason: 'Say why they may delete',
+  noReason: 'Say why they can delete',
   nobody: 'Find who can do it',
   ready: 'Ready',
 };
@@ -61,7 +61,7 @@ function nameGap(matrix) {
       message:
         part === 'role'
           ? `Row ${number} has no role. Who is it about?`
-          : `Row ${number} has no thing. What is it that they may see or change?`,
+          : `Row ${number} has no thing. What can they see or change?`,
       ...goToRow(matrix, row, part),
     };
   }
@@ -79,7 +79,7 @@ function nameGap(matrix) {
   return pair
     ? {
         status: STATUS.uncovered,
-        message: `What may ${quoted(pair.role)} do with ${quoted(pair.thing)}? Nobody has said.`,
+        message: `What can ${quoted(pair.role)} do with ${quoted(pair.thing)}? Nobody has said.`,
         action: 'Add this row',
         goTo: { add: 'rows', parts: pair },
       }
@@ -94,27 +94,27 @@ const CHECKS = [
   {
     status: STATUS.open,
     find: (row) => ACTIONS.find((action) => row[action] === ''),
-    ask: (role, thing, action) => `May ${role} ${action} ${thing}?`,
+    ask: (role, thing, action) => `Can ${role} ${action} ${thing}?`,
   },
   {
     status: STATUS.unseen,
     find: (row) =>
       !isYes(row.see) && ACTIONS.find((action) => isYes(row[action])),
     ask: (role, thing, action) =>
-      `${role} may ${action} ${thing}, but not see it. Is that right?`,
+      `${role} can ${action} ${thing}, but not see it. Is that right?`,
   },
   {
     status: STATUS.ownWork,
     find: (row) => isYes(row.approve) && !isFilled(row.why) && maker(row),
     part: 'why',
     ask: (role, thing, action) =>
-      `${role} may ${action} ${thing} and approve it too. Who checks their work?`,
+      `${role} can ${action} ${thing} and approve it too. Who checks their work?`,
   },
   {
     status: STATUS.noReason,
     find: (row) => isYes(row.delete) && !isFilled(row.why) && 'why',
     ask: (role, thing) =>
-      `Why may ${role} delete ${thing}? What if it is a mistake?`,
+      `Why can ${role} delete ${thing}? What if it is a mistake?`,
   },
 ];
 
@@ -143,7 +143,7 @@ function nobodyGap(matrix) {
     if (action) {
       return {
         status: STATUS.nobody,
-        message: `Nobody may ${action} ${quoted(thing)}. Who can, or does it never happen?`,
+        message: `Nobody can ${action} ${quoted(thing)}. Who should, or does it never happen?`,
         ...goToRow(matrix, rows[0], action),
       };
     }

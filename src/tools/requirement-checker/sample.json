@@ -2,41 +2,41 @@
   "lists": [
     {
       "id": "sample-1",
-      "title": "Web shop, first release",
+      "title": "Online store, first release",
       "requirements": [
         {
           "id": "sample-1-1",
-          "text": "The shop must show the total within 2 seconds",
+          "text": "The store must show the total within 2 seconds",
           "ref": "REQ-1",
           "keep": ""
         },
         {
           "id": "sample-1-2",
-          "text": "The shop must send a receipt by email within 5 minutes",
+          "text": "The store must send a receipt by email within 5 minutes",
           "ref": "REQ-2",
           "keep": ""
         },
         {
           "id": "sample-1-3",
-          "text": "The shop must accept up to 2 discount codes for each order",
+          "text": "The store must accept up to 2 discount codes for each order",
           "ref": "REQ-3",
           "keep": ""
         },
         {
           "id": "sample-1-4",
-          "text": "The shop must store personal data securely",
+          "text": "The store must keep personal data securely",
           "ref": "REQ-4",
           "keep": "The security team has a standard that says what this means"
         },
         {
           "id": "sample-1-5",
-          "text": "The shop must keep a basket for 30 days",
+          "text": "The store must keep a cart for 30 days",
           "ref": "REQ-5",
           "keep": ""
         },
         {
           "id": "sample-1-6",
-          "text": "The shop must refuse a card that is out of date",
+          "text": "The store must refuse a card that has expired",
           "ref": "REQ-6",
           "keep": ""
         },
@@ -48,7 +48,7 @@
         },
         {
           "id": "sample-1-8",
-          "text": "The shop must show the delivery day before a customer pays",
+          "text": "The store must show the delivery day before a customer pays",
           "ref": "REQ-8",
           "keep": ""
         }
@@ -79,7 +79,7 @@
         },
         {
           "id": "sample-2-4",
-          "text": "The app must show some books that a member may like",
+          "text": "The app must show some books that a member might like",
           "ref": "L-4",
           "keep": ""
         },
@@ -172,7 +172,7 @@
         },
         {
           "id": "sample-5-3",
-          "text": "It must close after 10 minutes without use",
+          "text": "It must close after 10 minutes of inactivity",
           "ref": "C-3",
           "keep": ""
         },
@@ -197,7 +197,7 @@
         },
         {
           "id": "sample-6-2",
-          "text": "The website must allow no more than the maximum of permits",
+          "text": "The website must allow no more than the maximum number of permits",
           "ref": "P-2",
           "keep": ""
         },
@@ -222,25 +222,25 @@
       "requirements": [
         {
           "id": "sample-7-1",
-          "text": "The till must print an order number on each receipt",
+          "text": "The register must print an order number on each receipt",
           "ref": "",
           "keep": ""
         },
         {
           "id": "sample-7-2",
-          "text": "The till must ask for a phone number when an order is over 50 dollars",
+          "text": "The register must ask for a phone number when an order is over 50 dollars",
           "ref": "",
           "keep": ""
         },
         {
           "id": "sample-7-3",
-          "text": "The till must print an order number on each receipt",
+          "text": "The register must print an order number on each receipt",
           "ref": "",
           "keep": ""
         },
         {
           "id": "sample-7-4",
-          "text": "The baker must see the orders for the next day at 16:00",
+          "text": "The baker must see the orders for the next day at 4 PM",
           "ref": "",
           "keep": ""
         }
@@ -284,7 +284,7 @@
       "requirements": [
         {
           "id": "sample-10-1",
-          "text": "The kitchen must know about an allergy before 9:00 on the same day",
+          "text": "The kitchen must know about an allergy before 9 AM on the same day",
           "ref": "S-1",
           "keep": ""
         },
@@ -296,7 +296,7 @@
         },
         {
           "id": "sample-10-3",
-          "text": "The website must let a parent cancel a lunch until 8:00",
+          "text": "The website must let a parent cancel a lunch until 8 AM",
           "ref": "S-3",
           "keep": ""
         }
@@ -340,7 +340,7 @@
       "requirements": [
         {
           "id": "sample-12-1",
-          "text": "The app must show the program without a network",
+          "text": "The app must show the program without an internet connection",
           "ref": "F-1",
           "keep": ""
         },

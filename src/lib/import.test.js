@@ -182,7 +182,7 @@ test('lengthProblem names the first part that is too long', () => {
   const part = (name, length) => ({ name, text: 'x'.repeat(length), limit: 5 });
   expect(lengthProblem([part('Name', 5), part('Note', 0)])).toBeNull();
   expect(lengthProblem([part('Name', 5), part('Note', 6)])).toBe(
-    'Note is 6 characters. The most is 5.',
+    'Note is 6 characters. The limit is 5.',
   );
 });
 

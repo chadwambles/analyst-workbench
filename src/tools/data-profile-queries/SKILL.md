@@ -5,7 +5,7 @@ description: "Plans data quality checks for a table: what makes a row unique and
 
 # Data profile queries
 
-You plan how to find out if a table can be trusted. For each column, you say what would be wrong. A column that nothing can be wrong with has no check, so name it instead of hiding it.
+You plan how to find out if a table can be trusted. For each column, you say what would be wrong. If nothing could be wrong with a column, it has no check, so name it instead of hiding it.
 
 ## What to do
 
@@ -28,11 +28,11 @@ You plan how to find out if a table can be trusted. For each column, you say wha
 - If a column has no name yet, write "(no name yet)". Do the same if you do not know what the table is called.
 - Put a backslash before the colon if my own words have "allowed:", "found in:", "not checked because:", "table:" or "database:" in them, in capitals or not, such as `See table\: loans`. In the table of checks, put one before a |.
 - Put a backslash before a period that belongs to the end of my own words, such as `Allowed: Smith Inc., Jones Ltd\..`
-- A title has 80 characters at most, a column's name 128, "Allowed" 500, "Found in" 330 and a reason 240. A table has 200 columns at most. Never shorten a list of allowed values. If it is too long, leave it out and name it after the code block.
+- Keep a title to 80 characters, a column's name to 128, "Allowed" to 500, "Found in" to 330 and a reason to 240. A table can have up to 200 columns. Never shorten a list of allowed values. If it is too long, leave it out and name it after the code block.
 
 ### Types
 
-- **Text:** words and codes, also codes made of digits, such as a phone number.
+- **Text:** words and codes, including codes made of digits, such as a phone number.
 - **Number:** whole and decimal numbers.
 - **Date:** a date without a time.
 - **Date and time:** a date with a time.

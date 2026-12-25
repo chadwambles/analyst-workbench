@@ -71,7 +71,7 @@ function saidTwice({ number, name, answers }, before) {
   return twice === undefined
     ? null
     : {
-        message: `"${name}" has the answer "${twice}" twice.`,
+        message: `"${name}" lists the answer "${twice}" twice.`,
         part: `answers${number}`,
       };
 }
@@ -102,7 +102,7 @@ export function conditionProblem(rule) {
     return {
       status: 'Split the rule',
       number,
-      message: `There are ${count} combinations, and ${MOST} is the most. Which condition can have a rule of its own?`,
+      message: `There are ${count} combinations, and the limit is ${MOST}. Which condition could be its own rule?`,
       part: `condition${number}`,
     };
   }

@@ -177,14 +177,14 @@ function fileFindings(headings, above, unclosed, long, twice) {
   found.push(...headingFindings(headings));
   if (unclosed) {
     found.push([
-      `A double quote in row ${count(unclosed)} is never closed, so all that comes after it is in one cell.`,
+      `A double quote in row ${count(unclosed)} is never closed, so everything after it is in one cell.`,
       'Where should it end?',
     ]);
   }
   if (long.times > 0) {
     found.push([
       `${rowsWord(long.times)} ${long.times === 1 ? 'has' : 'have'} more cells than there are headings, such as row ${count(long.row)}.`,
-      'Does a text with a comma miss its quotes?',
+      'Is a value with a comma missing its quotes?',
     ]);
   }
   if (twice.times > 0) {

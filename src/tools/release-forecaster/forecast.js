@@ -48,8 +48,8 @@ export const dateFor = (forecast, periods) =>
 export const CHANCES = [
   { percent: 50, words: '50 percent, an even chance' },
   { percent: 70, words: '70 percent' },
-  { percent: 85, words: '85 percent, a date to promise' },
-  { percent: 95, words: '95 percent, nearly sure' },
+  { percent: 85, words: '85 percent, a date you can promise' },
+  { percent: 95, words: '95 percent, almost certain' },
 ];
 
 export const LITTLE = 10;

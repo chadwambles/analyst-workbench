@@ -17,7 +17,7 @@ export const storyOf = (slices = [], parts = {}) => ({
 });
 
 export const CAKE = [
-  'order one cake and pay in the shop',
+  'order one cake and pay at the bakery',
   'path',
   'I can order at night',
 ];

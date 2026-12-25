@@ -12,11 +12,14 @@ export const EXAMPLE = {
   power: '80',
   people: '600',
   days: '28',
-  better: 'Everybody gets the short form',
+  better: 'Everyone gets the short form',
   same: 'We keep the long form, and look at the delivery costs',
   worse: 'We keep the long form, and ask five people why',
 };
-export const EXAMPLE_WATCH = ['Failed deliveries', 'More than 3 of 100 orders'];
+export const EXAMPLE_WATCH = [
+  'Failed deliveries',
+  'More than 3 out of 100 orders',
+];
 
 // A plan for the tests of this folder: the one of the spec without numbers to
 // watch, unless parts say otherwise. watches: [name, stop]. The ids are w1, w2.

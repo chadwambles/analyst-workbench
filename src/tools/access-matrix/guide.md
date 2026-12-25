@@ -1,4 +1,4 @@
-# Who may do what
+# Who can do what
 
 A new system goes live. On the first day, a clerk makes an invoice, opens it, and presses "Approve". It works.
 
@@ -6,7 +6,7 @@ Nobody wanted that. Nobody had written it down either, so the developer had to c
 
 ## What an access matrix is
 
-It is a list of roles and things. For each pair it answers five questions. May this role:
+It is a list of roles and things. For each pair it answers five questions. Can this role:
 
 - **See** it?
 - **Create** it?
@@ -14,45 +14,45 @@ It is a list of roles and things. For each pair it answers five questions. May t
 - **Approve** it?
 - **Delete** it?
 
-Each answer is "Yes", "No" or "N/A". "N/A" means that it never happens with this thing, for anybody. Nobody approves a log.
+Each answer is "Yes", "No" or "N/A". "N/A" means it never happens with this thing. Nobody approves a log.
 
 An empty cell means that nobody has decided. That is the most useful cell in the table, because it is a question you can ask today.
 
 ## An example
 
-A shop has clerks, managers and auditors. They work with invoices.
+A company has clerks, managers and auditors. They work with invoices.
 
-- A clerk may see, create and change an invoice.
-- A manager may see and approve it, and delete one that was never sent.
-- An auditor may only see it.
+- A clerk can see, create and change an invoice.
+- A manager can see and approve it, and delete one that was never sent.
+- An auditor can only see it.
 
 Now add suppliers. Three roles and two things make six rows. The three rows about suppliers are the ones that nobody had talked about.
 
 ## A role is not a person
 
-"Kim approves the invoices" is true until Kim is on vacation. Write what Kim is when doing that: "Manager".
+"Kim approves the invoices" is true until Kim is on vacation. Write the role Kim has when doing that: "Manager".
 
-One person can have two roles. Then look at both rows together. A clerk who is also a manager can approve their own work, even though neither row says so.
+One person can have two roles. If so, look at both rows together. A clerk who is also a manager can approve their own work, even though neither row says so.
 
 ## Approving your own work
 
 When the same role can create something and approve it, the approval checks nothing. The tool asks about that.
 
-Sometimes it is right. In a bakery with one owner, nobody else is there. Then write that under "Why", so the next person knows that it was a choice.
+Sometimes it is right. In a bakery with one owner, there is nobody else. Write that under "Why", so the next person knows it was a choice.
 
 ## Deleting
 
-Delete is the only one of the five that can't be taken back. So the tool asks for a reason each time. Good reasons are small: "Only a draft of their own" or "Only one that was never sent".
+Delete is the only one of the five that can't be undone. So the tool asks for a reason each time. Good reasons are narrow: "Only their own drafts" or "Only if it was never sent".
 
-If you can't think of a reason, the answer is often "No", with a status such as "Canceled" in its place.
+If you can't think of a reason, the answer is often "No", with a status such as "Canceled" instead.
 
 ## Something nobody can do
 
-A permit has to be approved, and every role has "No". That happens when each person thinks that somebody else does it. Find who, or say "N/A" if it never happens.
+A permit has to be approved, and every role has "No". That happens when everyone thinks someone else does it. Find who, or say "N/A" if it never happens.
 
 ## How to use it
 
-Look at "The whole matrix" with the person who owns the data. Go through it one thing at a time, and read each cell out loud as a sentence: "A clerk may not delete a supplier."
+Go over "The whole matrix" with the person who owns the data. Take it one thing at a time, and read each cell out loud as a sentence: "A clerk can't delete a supplier."
 
 Then give the table to whoever tests. Each "No" is a test too: try it, and it must be refused.
 
@@ -66,7 +66,7 @@ To move matrices to another computer, use "Download backup", then "Restore backu
 
 To add matrices to what is already there, use "Import matrices". It takes the file from "Download CSV" or the text from "Copy as Markdown".
 
-Excel changes some text when it opens a CSV file, such as "1-2" to a date. The tool protects text like that with an apostrophe in front, and import takes it off again. Leave it there.
+Excel changes some text when it opens a CSV file. For example, "1-2" becomes a date. The tool protects text like that with an apostrophe in front, and import takes it off again. Leave the apostrophe there.
 
 If you use an AI agent, what you paste into the chat leaves your device. Take out names and private details first.
 

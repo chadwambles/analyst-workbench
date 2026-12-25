@@ -219,7 +219,7 @@ function rowFromPoint(point) {
   );
   if (labels.length > 1) {
     return {
-      problem: `"${own}:" is there more than once. Put a backslash before the colon of one that is part of the text: ${quote(point)}`,
+      problem: `"${own}:" appears more than once. Put a backslash before the colon of one that is part of the text: ${quote(point)}`,
     };
   }
   if (other) {

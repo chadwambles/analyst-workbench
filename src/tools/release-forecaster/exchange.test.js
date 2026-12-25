@@ -20,13 +20,13 @@ const partsOf = (forecast) => ({
 
 const ready = make(
   WEEKS.map((done, index) => [`Week ${index + 1}`, done]),
-  { title: 'Web shop, first release', target: '2027-06-30' },
+  { title: 'Online store, first release', target: '2027-06-30' },
 );
 const odd = make(
   [
     ['=SUM(A1), "all"', '=1+1'],
     ['Caf\u00e9 \u{1F680} | x', '-5'],
-    ['29 March', '1,5'],
+    ['March 29', '1,5'],
     ['007', '7.50'],
     ["'quoted", 'ten'],
     ['x'.repeat(40), 'y'.repeat(10)],
@@ -36,7 +36,7 @@ const odd = make(
   ],
   { left: 'about 40', start: 'May', target: '+3', period: 'three' },
 );
-const empty = { ...createItem(sheet, 'f2', ''), title: 'Web shop' };
+const empty = { ...createItem(sheet, 'f2', ''), title: 'Online store' };
 
 describe('CSV', () => {
   test('AC-32: a row for each period, and one for a forecast without any', () => {
@@ -55,7 +55,7 @@ describe('CSV', () => {
       `\uFEFF${HEADER}`,
       "Shop,40,2 weeks,'2027-05-03,'2027-06-30,1,Week 1,7.5,,,Fix a period,1",
       `Shop,40,2 weeks,'2027-05-03,'2027-06-30,2,"May, first",,,,Fix a period,1`,
-      'Web shop,,1 week,,,,,,,,Say how much is left,2',
+      'Online store,,1 week,,,,,,,,Say how much is left,2',
       '',
     ]);
   });
@@ -71,7 +71,7 @@ describe('CSV', () => {
       // a spreadsheet would change, so both are fine.
       expect(line).toMatch(
         new RegExp(
-          `^Web shop,10,1 week,'2027-05-10,,${index + 1},Week ${index + 1},10,'?16 May 2027,'?16 May 2027,,1$`,
+          `^Online store,10,1 week,'2027-05-10,,${index + 1},Week ${index + 1},10,"'?May 16, 2027","'?May 16, 2027",,1$`,
         ),
       );
     }
@@ -160,7 +160,7 @@ describe('CSV', () => {
   test('R14: what the tool works out is skipped, and worked out again', () => {
     const { found, unused } = fromCsv(
       sheet,
-      'MISSING,85 percent,Finished,Forecast,50 Percent\nReady,1 May 2027,7,Shop,1 May 2027\n',
+      'MISSING,85 percent,Finished,Forecast,50 Percent\nReady,"May 1, 2027",7,Shop,"May 1, 2027"\n',
     );
     expect(unused).toEqual([]);
     expect(found[0]).toMatchObject({
@@ -195,7 +195,7 @@ describe('CSV', () => {
     expect(read(limit).problem).toBeUndefined();
     expect(read(limit + 1)).toEqual({
       title: 'Shop',
-      problem: `${name} is ${limit + 1} characters. The most is ${limit}.`,
+      problem: `${name} is ${limit + 1} characters. The limit is ${limit}.`,
     });
   });
 
@@ -206,21 +206,21 @@ describe('CSV', () => {
     expect(read(100).value.periods).toHaveLength(100);
     expect(read(101)).toEqual({
       title: 'Shop',
-      problem: 'There are 101 periods. The most is 100.',
+      problem: 'There are 101 periods. The limit is 100.',
     });
   });
 });
 
 describe('Markdown', () => {
   test('AC-31, AC-37: is the layout of the spec, and comes back', () => {
-    const text = `## Web shop, first release
+    const text = `## Online store, first release
 
 - **Left:** 40
 - **Length:** 1 week
 - **Start:** 2027-05-03
 - **Asked for:** 2027-06-30
-- **50 percent:** 13 June 2027
-- **85 percent:** 20 June 2027
+- **50 percent:** June 13, 2027
+- **85 percent:** June 20, 2027
 
 | When | Finished |
 | --- | --- |
@@ -235,10 +235,10 @@ ${WEEKS.map((done, index) => `| Week ${index + 1} | ${done} |`).join('\n')}
 
   test('without a forecast there are no dates, and empty fields are left out', () => {
     const forecast = make([
-      ['29 March', 6],
-      ['5 April', 9],
+      ['March 29', 6],
+      ['April 5', 9],
     ]);
-    expect(toMarkdown(sheet, forecast)).toBe(`## Web shop
+    expect(toMarkdown(sheet, forecast)).toBe(`## Online store
 
 - **Left:** 40
 - **Length:** 1 week
@@ -246,8 +246,8 @@ ${WEEKS.map((done, index) => `| Week ${index + 1} | ${done} |`).join('\n')}
 
 | When | Finished |
 | --- | --- |
-| 29 March | 6 |
-| 5 April | 9 |
+| March 29 | 6 |
+| April 5 | 9 |
 `);
   });
 
@@ -303,11 +303,11 @@ describe('R8 and R12: adding several at once', () => {
   });
 
   test('with two columns, the first one is "When"', () => {
-    expect(added('Week 2\t9\n- Week 3\t4\n29 March\t0\n')).toEqual([
+    expect(added('Week 2\t9\n- Week 3\t4\nMarch 29\t0\n')).toEqual([
       ['Week 1', '6'],
       ['Week 2', '9'],
       ['Week 3', '4'],
-      ['29 March', '0'],
+      ['March 29', '0'],
     ]);
   });
 
@@ -315,12 +315,12 @@ describe('R8 and R12: adding several at once', () => {
     [
       'a number that is too long',
       '9\n12345678901\n',
-      'Line 2: "Finished" is 11 characters. The most is 10. Nothing was added.',
+      'Line 2: "Finished" is 11 characters. The limit is 10. Nothing was added.',
     ],
     [
       'a name that is too long',
       `Week 2\t9\n${'x'.repeat(41)}\t4\n`,
-      'Line 2: "When" is 41 characters. The most is 40. Nothing was added.',
+      'Line 2: "When" is 41 characters. The limit is 40. Nothing was added.',
     ],
     [
       'a third cell',
@@ -337,7 +337,7 @@ describe('R8 and R12: adding several at once', () => {
     expect(add('7\n'.repeat(99)).item.periods).toHaveLength(100);
     expect(add('7\n'.repeat(100))).toEqual({
       problem:
-        'That would make 101 periods. The most is 100. Nothing was added.',
+        'That would make 101 periods. The limit is 100. Nothing was added.',
     });
   });
 });

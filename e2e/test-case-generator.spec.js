@@ -221,7 +221,7 @@ for (const [name, limit, label, words] of [
     'AC-9: a lowest above the highest',
     { lowest: '5', highest: '1' },
     'Lowest allowed',
-    'The lowest is more than the highest.',
+    'The lowest is higher than the highest.',
   ],
   [
     'AC-10: a limit in words',
@@ -260,7 +260,7 @@ test('AC-9, AC-10: Enter in a limit field drafts too, with the same refusals', a
   await fillCheck(page, { lowest: '5', highest: '1' });
   await field(page, 'Lowest allowed').press('Enter');
   await expect(page.getByRole('alert')).toHaveText(
-    'The lowest is more than the highest.',
+    'The lowest is higher than the highest.',
   );
   await field(page, 'Lowest allowed').fill('five');
   await field(page, 'Lowest allowed').press('Enter');
@@ -1287,7 +1287,7 @@ test('AC-36: a file that cannot be used says why and adds nothing', async ({
   await chooseCsv(page, 'story,kind,given\nOne,allow,a\n');
   await expect(notice(page)).toContainText('no "test set" column');
   await chooseCsv(page, 'x'.repeat(1024 * 1024 + 1));
-  await expect(notice(page)).toContainText('over 1 MB');
+  await expect(notice(page)).toContainText('over the limit of 1 MB');
   await pasteSets(page, 'just some words');
   await expect(notice(page)).toContainText('No test sets were found.');
   await press(page, 'Cancel');
@@ -1313,7 +1313,7 @@ test('AC-37: a set that is too long is named, and the good one is offered', asyn
   const long = 'x'.repeat(81);
   await chooseCsv(page, `test set,kind\n${long},positive\nGood,positive\n`);
   await expect(cannotAdd(page).getByRole('listitem')).toHaveText([
-    `${long}The title is 81 characters. The most is 80.`,
+    `${long}The title is 81 characters. The limit is 80.`,
   ]);
   await expect(canAdd(page).getByRole('listitem')).toHaveCount(1);
   const overflow = await page.evaluate(

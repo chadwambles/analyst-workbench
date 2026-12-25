@@ -157,7 +157,7 @@ describe('CSV', () => {
     expect(read(limit).problem).toBeUndefined();
     expect(read(limit + 1)).toEqual({
       title: 'May',
-      problem: `${name} is ${limit + 1} characters. The most is ${limit}.`,
+      problem: `${name} is ${limit + 1} characters. The limit is ${limit}.`,
     });
   });
 
@@ -171,14 +171,14 @@ describe('CSV', () => {
     expect(read(most).value[table]).toHaveLength(most);
     expect(read(most + 1)).toEqual({
       title: 'May',
-      problem: `There are ${most + 1} ${table}. The most is ${most}.`,
+      problem: `There are ${most + 1} ${table}. The limit is ${most}.`,
     });
   });
 });
 
 describe('Markdown', () => {
   test('AC-31, AC-37: is the layout of the spec, and comes back', () => {
-    const text = `## Orders of May
+    const text = `## May orders
 
 - **File:** orders.csv
 - **Rows in it:** 340
@@ -188,7 +188,7 @@ describe('Markdown', () => {
 
 | About | Found | Question | Answer |
 | --- | --- | --- | --- |
-| Price | 3 of 340 values are no number, such as "abc" in row 12. | What should they be? | They are gifts, so 0 |
+| Price | 3 of 340 values aren't numbers, such as "abc" in row 12. | What should they be? | They are gifts, so 0 |
 
 ### Columns
 
@@ -210,12 +210,12 @@ describe('Markdown', () => {
   test('fields without text are left out', () => {
     expect(
       toMarkdown(sheet, inspectionOf([], [], { one: 'one order', size: ' ' })),
-    ).toBe('## Orders of May\n\n- **One row is:** one order\n');
+    ).toBe('## May orders\n\n- **One row is:** one order\n');
   });
 
   test('an empty one says so, and comes back', () => {
     const text = toMarkdown(sheet, empty);
-    expect(text).toBe('## Orders of May\n\nNo questions yet.\n');
+    expect(text).toBe('## May orders\n\nNo questions yet.\n');
     const { found } = fromText(sheet, text);
     expect(partsOf(found[0].value)).toEqual(partsOf(empty));
   });
@@ -283,7 +283,7 @@ describe('R13: adding several at once', () => {
     [
       'one that is too long',
       `Price\n${'x'.repeat(81)}\n`,
-      'Line 2: "About" is 81 characters. The most is 80. Nothing was added.',
+      'Line 2: "About" is 81 characters. The limit is 80. Nothing was added.',
     ],
     [
       'a fifth cell',
@@ -300,7 +300,7 @@ describe('R13: adding several at once', () => {
     expect(add('Price\n'.repeat(199)).item.questions).toHaveLength(200);
     expect(add('Price\n'.repeat(200))).toEqual({
       problem:
-        'That would make 201 questions. The most is 200. Nothing was added.',
+        'That would make 201 questions. The limit is 200. Nothing was added.',
     });
   });
 });

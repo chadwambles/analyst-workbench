@@ -96,8 +96,8 @@ function historyGap({ periods }) {
       status: STATUS.little,
       message:
         count === 0
-          ? `What was finished in each of the last weeks? ${LEAST_HISTORY} of them make a forecast.`
-          : `${count} ${count === 1 ? 'period says' : 'periods say'} too little. Add ${LEAST_HISTORY - count} more, and there is a forecast.`,
+          ? `What was finished in each of the last few weeks? You need ${LEAST_HISTORY} for a forecast.`
+          : `${count} ${count === 1 ? 'period is' : 'periods are'} not enough. Add ${LEAST_HISTORY - count} more to get a forecast.`,
       action: 'Add a period',
       goTo: { add: 'periods', parts: {} },
     };
@@ -179,7 +179,7 @@ export const sheet = {
   items: 'forecasts',
   untitled: 'Untitled forecast',
   column: 'forecast',
-  example: 'Web shop, first release',
+  example: 'Online store, first release',
   fields: {
     // With room for spaces around it.
     left: { name: 'left', limit: 20, isNumber: true },

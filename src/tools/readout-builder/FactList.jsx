@@ -119,7 +119,7 @@ export default function FactList({
         newId={newId}
         full={
           isFull(readout) &&
-          `A readout holds ${FACT_LIMIT} facts at most. Split it into two readouts.`
+          `This readout is full. The limit is ${FACT_LIMIT} facts. Split it into two readouts.`
         }
         onAdd={onAdd}
         onChange={(id, part, value) =>

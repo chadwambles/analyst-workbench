@@ -6,7 +6,7 @@ import styles from './ImportPanel.module.css';
 import Notice from './Notice.jsx';
 import Panel from './Panel.jsx';
 
-const TOO_LARGE = 'That is over 1 MB, which is the most. Nothing was added.';
+const TOO_LARGE = 'That is over the limit of 1 MB. Nothing was added.';
 
 // Adds work from a CSV file or pasted text, after a preview.
 //

@@ -127,9 +127,9 @@ test('the statuses have the words of the spec', () => {
 const ASK_WANT = 'What do you want to do? One line is enough.';
 const ASK_NOTHING = 'What happens if nobody does anything?';
 const ASK_MONTHS =
-  'How many months until it works? Write 0 if it works at once.';
+  'How many months until it works? Write 0 if it works right away.';
 const ASK_REASON =
-  'In the likely case it does not pay back in 3 years. Is there another reason to do it?';
+  "In the likely case, it doesn't pay back in 3 years. Is there another reason to do it?";
 
 describe('R1 and R3: the status and the callout', () => {
   test.each([
@@ -204,7 +204,7 @@ describe('R1 and R3: the status and the callout', () => {
       make([BUILDING, LICENSE]),
       'Add a benefit',
       {
-        message: 'What does it bring, or what does doing nothing cost?',
+        message: 'What does it bring in, or what does doing nothing cost?',
         ...addAmount('gain'),
       },
     ],
@@ -225,7 +225,7 @@ describe('R1 and R3: the status and the callout', () => {
       make([BUILDING, HOURS], { months: 'soon' }),
       'Fix a number',
       {
-        message: '"soon" is no number of months. Write it like 6.',
+        message: '"soon" isn\'t a number of months. Write it like 6.',
         ...goToMonths,
       },
     ],
@@ -234,7 +234,7 @@ describe('R1 and R3: the status and the callout', () => {
       make([BUILDING, HOURS], { months: '4.5' }),
       'Fix a number',
       {
-        message: '"4.5" is no number of months. Write it like 6.',
+        message: '"4.5" isn\'t a number of months. Write it like 6.',
         ...goToMonths,
       },
     ],
@@ -244,7 +244,7 @@ describe('R1 and R3: the status and the callout', () => {
       'Fix a number',
       {
         message:
-          'It works after 36 months, and you look 3 years ahead. Nothing would come back.',
+          'It works after 36 months, but you only look 3 years ahead. You would get nothing back.',
         ...goToMonths,
       },
     ],
@@ -254,7 +254,7 @@ describe('R1 and R3: the status and the callout', () => {
       'Fix a number',
       {
         message:
-          'It works after 12 months, and you look 1 year ahead. Nothing would come back.',
+          'It works after 12 months, but you only look 1 year ahead. You would get nothing back.',
         ...goToMonths,
       },
     ],
@@ -263,7 +263,7 @@ describe('R1 and R3: the status and the callout', () => {
       make([{ ...BUILDING, low: '' }, HOURS], { months: 'soon' }),
       'Fix a number',
       {
-        message: '"soon" is no number of months. Write it like 6.',
+        message: '"soon" isn\'t a number of months. Write it like 6.',
         ...goToMonths,
       },
     ],
@@ -299,7 +299,7 @@ describe('R1 and R3: the status and the callout', () => {
       make([HOURS, { ...LICENSE, [part]: '18,00' }]),
       'Fix a number',
       {
-        message: '"18,00" is no amount. Write it like 1500 or 12.50.',
+        message: '"18,00" isn\'t an amount. Write it like 1500 or 12.50.',
         ...goToAmount(2, part),
       },
     ]),
@@ -308,7 +308,7 @@ describe('R1 and R3: the status and the callout', () => {
       make([HOURS, { ...LICENSE, high: 'ten' }, { ...BUILDING, low: '' }]),
       'Fix a number',
       {
-        message: '"ten" is no amount. Write it like 1500 or 12.50.',
+        message: '"ten" isn\'t an amount. Write it like 1500 or 12.50.',
         ...goToAmount(2, 'high'),
       },
     ],
@@ -317,7 +317,7 @@ describe('R1 and R3: the status and the callout', () => {
       make([HOURS, { ...LICENSE, low: 'ten', likely: '', high: '' }]),
       'Fix a number',
       {
-        message: '"ten" is no amount. Write it like 1500 or 12.50.',
+        message: '"ten" isn\'t an amount. Write it like 1500 or 12.50.',
         ...goToAmount(2, 'low'),
       },
     ],
@@ -327,7 +327,7 @@ describe('R1 and R3: the status and the callout', () => {
       'Say where it comes from',
       {
         message:
-          'Where does "License" come from? A guess is fine, if you say whose.',
+          'Where does "License" come from? A guess is fine, as long as you say whose it is.',
         ...goToAmount(2, 'source'),
       },
     ],
@@ -337,7 +337,7 @@ describe('R1 and R3: the status and the callout', () => {
       'Say where it comes from',
       {
         message:
-          'Where does "License" come from? A guess is fine, if you say whose.',
+          'Where does "License" come from? A guess is fine, as long as you say whose it is.',
         ...goToAmount(2, 'source'),
       },
     ],
@@ -376,28 +376,28 @@ describe('R1 and R3: the status and the callout', () => {
       'AC-15: low above likely',
       [HOURS, { ...LICENSE, low: '21' }],
       'Put them in order',
-      'In "License" the low number is more than the likely one.',
+      'In "License", the low number is higher than the likely one.',
       2,
     ],
     [
       'likely above high',
       [HOURS, { ...LICENSE, high: '19.99' }],
       'Put them in order',
-      'In "License" the likely number is more than the high one.',
+      'In "License", the likely number is higher than the high one.',
       2,
     ],
     [
       'both, where the low one comes first',
       [HOURS, amount('cost', 'once', [3, 2, 1])],
       'Put them in order',
-      'In "License" the low number is more than the likely one.',
+      'In "License", the low number is higher than the likely one.',
       2,
     ],
     [
       'the first of two amounts out of order',
       [HOURS, { ...LICENSE, high: '1' }, { ...BUILDING, low: '9999' }],
       'Put them in order',
-      'In "License" the likely number is more than the high one.',
+      'In "License", the likely number is higher than the high one.',
       2,
     ],
     [
@@ -548,28 +548,28 @@ describe('AC-12 and R7: the words under the months', () => {
   const under = (months, years = '3') => problemOf(make([], { months, years }));
 
   test.each([
-    ['soon', '3', '"soon" is no number of months. Write it like 6.'],
-    ['-1', '3', '"-1" is no number of months. Write it like 6.'],
-    ['=1+1', '3', '"=1+1" is no number of months. Write it like 6.'],
+    ['soon', '3', '"soon" isn\'t a number of months. Write it like 6.'],
+    ['-1', '3', '"-1" isn\'t a number of months. Write it like 6.'],
+    ['=1+1', '3', '"=1+1" isn\'t a number of months. Write it like 6.'],
     [
       '36',
       '3',
-      'It works after 36 months, and you look 3 years ahead. Nothing would come back.',
+      'It works after 36 months, but you only look 3 years ahead. You would get nothing back.',
     ],
     [
       '24',
       '2',
-      'It works after 24 months, and you look 2 years ahead. Nothing would come back.',
+      'It works after 24 months, but you only look 2 years ahead. You would get nothing back.',
     ],
     [
       '60',
       '5',
-      'It works after 60 months, and you look 5 years ahead. Nothing would come back.',
+      'It works after 60 months, but you only look 5 years ahead. You would get nothing back.',
     ],
     [
       '13',
       '1',
-      'It works after 13 months, and you look 1 year ahead. Nothing would come back.',
+      'It works after 13 months, but you only look 1 year ahead. You would get nothing back.',
     ],
   ])('under "%s" with %s ahead', (months, years, words) => {
     expect(under(months, years)).toBe(words);
@@ -641,6 +641,6 @@ test('an amount with too many digits is called too large', () => {
     '"1000000000" is too large. Leave out three zeros in every amount.',
   );
   expect(step('1000000000.555')).toBe(
-    '"1000000000.555" has too many digits. Use two after the period, such as 12.50.',
+    '"1000000000.555" has too many digits. Use up to two after the decimal point, such as 12.50.',
   );
 });

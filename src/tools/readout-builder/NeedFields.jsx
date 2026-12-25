@@ -37,7 +37,7 @@ export default function NeedFields({ readout, onChange }) {
             'needWhat',
             'What exactly?',
             need === 'decision'
-              ? 'such as choose if we open in all five stores or in three'
+              ? 'such as decide whether we open in all five stores or in three'
               : 'such as find two people to test on Friday',
             "The team's version says this too.",
           )}
@@ -45,8 +45,8 @@ export default function NeedFields({ readout, onChange }) {
             {text(
               'needBy',
               'By when?',
-              'such as 20 May',
-              "Finishes the words 'needed by', such as '20 May' or 'the end of the month'.",
+              'such as May 20',
+              "Finishes the words 'needed by', such as 'May 20' or 'the end of the month'.",
             )}
           </div>
         </>
@@ -58,7 +58,7 @@ export default function NeedFields({ readout, onChange }) {
         'If they read only one sentence, which one? Both versions start with it.',
       )}
       <div className={styles.half}>
-        {text('asOf', 'As of', 'such as 14 May 2027')}
+        {text('asOf', 'As of', 'such as May 14, 2027')}
       </div>
     </section>
   );

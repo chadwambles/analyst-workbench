@@ -14,7 +14,7 @@ Then a member asks how to pay a fee. Nobody built it. The time went into a dark 
 - **Story:** what will be built. It is for at least one requirement.
 - **Test:** what will be checked. It checks a story.
 
-Some requirements have no story, such as "Pages load in two seconds". Link the test straight to the requirement.
+Some requirements have no story, such as "Pages load in two seconds". Link the test directly to the requirement.
 
 ## How to read the gaps
 
@@ -26,7 +26,7 @@ Don't add a link just to make a gap go away. A gap is a question for someone, an
 
 ## Leaving something out on purpose
 
-A requirement can wait. Write why under "Left out because", such as "Moved to release 2, agreed on 4 May". It stays in the matrix, so nobody has to ask about it twice.
+A requirement can wait. Write why under "Left out because", such as "Moved to release 2, agreed on May 4". It stays in the matrix, so nobody has to ask about it twice.
 
 ## When a matrix is ready
 
@@ -38,7 +38,7 @@ To move matrices to another computer, use "Download backup", then "Restore backu
 
 To send matrices to someone who uses the tool, use "Download CSV". It holds all your matrices. To send only one, use "Copy as Markdown". They choose "Import matrices", which adds what you sent to what they have.
 
-Excel changes some text when it opens a CSV file, such as "007" to 7. The tool protects references like 1.10 and DEC-1 with an apostrophe in front, and import takes it off again. Leave it there.
+Excel changes some text when it opens a CSV file. For example, "007" becomes 7. The tool protects references like 1.10 and DEC-1 with an apostrophe in front, and import takes it off again. Leave the apostrophe there.
 
 ## How to add a skill
 

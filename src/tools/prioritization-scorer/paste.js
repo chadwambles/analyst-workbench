@@ -36,7 +36,7 @@ export function addSeveral(ranking, text, makeId) {
       if (problem) return sayNo(problem);
       if (value.length > LIMITS[part]) {
         return sayNo(
-          `${wordsOf(part)} is ${value.length} characters. The most is ${LIMITS[part]}.`,
+          `${wordsOf(part)} is ${value.length} characters. The limit is ${LIMITS[part]}.`,
         );
       }
       option[part] = value;
@@ -47,7 +47,7 @@ export function addSeveral(ranking, text, makeId) {
   const total = ranking.options.length + added.length;
   if (total > OPTION_LIMIT) {
     return {
-      problem: `That would make ${total} options. The most is ${OPTION_LIMIT}. Nothing was added.`,
+      problem: `That would make ${total} options. The limit is ${OPTION_LIMIT}. Nothing was added.`,
     };
   }
   return {

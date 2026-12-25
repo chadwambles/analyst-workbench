@@ -7,7 +7,7 @@ Written while the product owner was away. What was decided without them is under
 
 ## Purpose
 
-Lists the statuses one thing can have, such as an order or a request, and the moves allowed between them, and draws them. The tool's point of view: a map is ready only when everything that starts can reach an end, and somebody may make every move. A move that isn't on the map must be refused, so it lists those too.
+Lists the statuses one thing can have, such as an order or a request, and the moves allowed between them, and draws them. The tool's point of view: a map is ready only when everything that starts can reach an end, and someone can make every move. A move that isn't on the map must be refused, so it lists those too.
 
 ## What the visitor can do
 
@@ -96,18 +96,18 @@ The editor shows one dark callout naming the single most important thing missing
 | Name every status | Status 2 has no name. What do people call it? | Go to status 2 |
 | Say it once | Statuses 1 and 3 are both called "Draft". What is the difference? | Go to status 3 |
 | Choose where it starts | Which status does a new one get? | Go to status 1 |
-| Choose where it ends | In which status is it finished? | Go to the last status |
+| Choose where it ends | Which status means it is finished? | Go to the last status |
 | Add a move | What can happen after "Draft"? | Add a move |
 | Finish the moves | Move 2 has no status to leave. | Go to move 2 |
 |  | Move 2 leaves "Draft". Where does it go? | Go to move 2 |
 | Fix a move | Move 2 goes from "Draft" to "Draft". Where should it go? | Go to move 2 |
 |  | "Paid" is an end, but move 2 leaves it. Is it really the end? | Go to move 2 |
-|  | Moves 1 and 3 are the same. Is one of them meant to be another? | Go to move 3 |
+|  | Moves 1 and 3 are the same. Is one of them meant to be something else? | Go to move 3 |
 | Reach every status | Nothing leads to "Paid". How does it get there? | Add a move |
-|  | From a start you never reach "Checked". How does it get there? | Add a move |
+|  | You can never reach "Checked" from a start. How does it get there? | Add a move |
 | Find a way out | "On hold" is a dead end. What can happen after it? | Add a move |
-|  | From "On hold" you never reach an end. What is the way out? | Add a move |
-| Say who | Who may move it from "Draft" to "Sent"? | Go to move 1 |
+|  | You can never reach an end from "On hold". What is the way out? | Add a move |
+| Say who | Who can move it from "Draft" to "Sent"? | Go to move 1 |
 
 ### R4. Counts
 
@@ -128,7 +128,7 @@ Every change is saved within half a second. If saving fails, the tool says so in
 
 ### R7. Statuses and moves
 
-There are two tables. "Statuses" has "Status" and "Kind". "Moves" has "From", "To", "Who may do it" and "When".
+There are two tables. "Statuses" has "Status" and "Kind". "Moves" has "From", "To", "Who can do it" and "When".
 
 - "From" and "To" are dropdowns with every status and its number, such as "1. Draft".
 - "When" is optional. It holds what must be true first, such as "The total is over 0".
@@ -160,7 +160,7 @@ Under the diagram, "What to refuse" has a row for each status with a name, in th
 | Column | What it holds |
 |---|---|
 | From | The name of the status |
-| May go to | The statuses that a move leads to, in the order of the list, or "Nothing, it is an end", or "Nothing yet" for one that is not an end |
+| Can go to | The statuses that a move leads to, in the order of the list, or "Nothing, it is an end", or "Nothing yet" for one that is not an end |
 | Must be refused | Every other status, in the order of the list, or "Nothing" |
 
 - A move to the same status is in neither column.
@@ -176,7 +176,7 @@ Between the moves and "What to refuse", the diagram draws the statuses as boxes 
 - A start has a filled dot above it with an arrow. An end has a double border.
 - A move to the next status in the list is a straight arrow down. Others run beside the boxes: on the right when they go down the list, and on the left when they go up.
 - Arrows to the same status share a line. Two moves with the same "from" and "to" are one arrow.
-- "Who may do it" is not in the diagram, because the words would cover the arrows. The table has it.
+- "Who can do it" is not in the diagram, because the words would cover the arrows. The table has it.
 - It shows once a status has a name. A status without one shows as "Status 2". A move without a "from" or a "to", or to the same status, is not drawn.
 - It has a name for screen readers that says the tables hold the same in words. It scrolls in its own box when it is wider than the screen.
 - "Download picture" downloads it as a PNG file with the title of the map on top. The name of the file comes from the title, as in the process map.
@@ -259,9 +259,9 @@ Under the tables, "Add several at once" opens a box that takes a list or cells c
 
 | From | To | Who | When |
 | --- | --- | --- | --- |
-| 1. Draft | 2. Sent | Customer | The basket has something in it |
+| 1. Draft | 2. Sent | Customer | The cart has something in it |
 | 1. Draft | 4. Canceled | Customer |  |
-| 2. Sent | 3. Paid | Payment service | The full amount came in |
+| 2. Sent | 3. Paid | Payment service | The full amount was paid |
 | 2. Sent | 4. Canceled | Shop owner |  |
 ```
 
@@ -305,7 +305,7 @@ Three columns as in `DESIGN.md`: tool list, "Your maps" with a New map button, a
 - **AC-18 (refuses)** Given a status that is not an end and has no move out, then the status is "Find a way out", the callout calls it a dead end, and its button adds a move that leaves it.
 - **AC-19 (edge)** Given two statuses that only lead to each other, then the callout says that you never reach an end from there.
 - **AC-20 (refuses)** Given a move with nobody who may make it, then the status is "Say who".
-- **AC-21 (allows)** Given a map where everything can be reached, has a way out and has somebody for each move, then the status is "Ready" and no callout shows.
+- **AC-21 (allows)** Given a map where everything can be reached, has a way out and has someone for each move, then the status is "Ready" and no callout shows.
 
 ### The diagram and the moves to refuse
 
@@ -389,4 +389,4 @@ Chosen without the product owner, as the simplest option that fits `PRODUCT.md`.
 | What is the number of moves to refuse while the table is not there yet? | 0 |
 | Are statuses without a name in "What to refuse"? | No. The callout asks for their name first |
 | Does a new move take the focus, also one from the callout? | Yes, at the first thing it still needs |
-| What if somebody types the wrong number with the right name, such as "2. Draft" for status 1? | The name counts, because rows can have been moved since |
+| What if someone types the wrong number with the right name, such as "2. Draft" for status 1? | The name counts, because rows can have been moved since |

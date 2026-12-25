@@ -9,8 +9,8 @@ export default function TakeAlong({ item: interview, copy }) {
   if (questions.length === 0) return null;
   return (
     <ResultBox
-      heading="To take along"
-      note="Without what you need to learn. The other person can read across the table."
+      heading="To take with you"
+      note="Your goals are left out, because the other person can read across the table."
       actions={
         <Button
           variant="quiet"

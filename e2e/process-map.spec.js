@@ -112,7 +112,7 @@ const addButton = (page) =>
 
 async function paste(page, text) {
   await press(page, 'Add several at once');
-  const box = field(page, 'Paste steps, one on each line');
+  const box = field(page, 'Paste steps, one per line');
   await expect(box).toBeFocused();
   await box.fill(text);
   await press(page, 'Add these steps');
@@ -271,7 +271,7 @@ test('AC-16: a full map refuses a paste, and says why', async ({ page }) => {
   await expect(table(page).locator('tbody tr')).toHaveCount(60);
   const box = await paste(page, 'One more');
   await expect(alert(page)).toHaveText(
-    'That would make 61 steps. The most is 60. Nothing was added.',
+    'That would make 61 steps. The limit is 60. Nothing was added.',
   );
   await expect(box).toHaveValue('One more');
   await expect(table(page).locator('tbody tr')).toHaveCount(60);
@@ -284,7 +284,7 @@ test('AC-17, AC-63: a full map takes no new step, and one deleted from it has no
   await expect(addButton(page)).toBeDisabled();
   await expect(
     page.getByText(
-      'A map has 60 steps at most, and this one is full. Split the process into two maps.',
+      'This map is full. The limit is 60 steps. Split the process into two maps.',
     ),
   ).toBeVisible();
   await press(page, 'Delete step 60');
@@ -1633,7 +1633,7 @@ test('AC-89: a file that cannot be used says why and adds nothing', async ({
     'The file has no "step" column. Nothing was added.',
   );
   await chooseCsv(page, 'x'.repeat(1024 * 1024 + 1));
-  await expect(alert(page)).toContainText('over 1 MB');
+  await expect(alert(page)).toContainText('over the limit of 1 MB');
   await pasteText(page, 'just some words');
   await expect(alert(page)).toContainText('No maps were found.');
   await press(page, 'Cancel');
@@ -1668,13 +1668,13 @@ test('AC-84, AC-85, AC-90, AC-91, AC-92: one with a problem is named, and the go
   await expect(cannotAdd(page).getByRole('listitem')).toHaveText([
     'TitleRows 2 and 3 have the same map number, but "map" is different.',
     'ReasonRows 4 and 5 have the same map number, but "why nothing can go wrong" is different.',
-    `${long}The title is 81 characters. The most is 80.`,
+    `${long}The title is 81 characters. The limit is 80.`,
     'WordsRow 7: "Later" is not somewhere to go. It can be "The next step", "The end" or the number of a step, such as 4.',
     'NowhereRow 8: There is no step 7 to go to.',
     'TwoRow 9: It goes to step 2, but 2 have that number.',
     'ItselfRow 12: It goes to itself.',
     'CommaRow 13 has text after its last column. Put quotes around a text with a comma in it.',
-    'LongIt has 61 steps. The most is 60.',
+    'LongIt has 61 steps. The limit is 60.',
   ]);
   await expect(importPanel(page)).toContainText(
     'This column was not used: owner.',
@@ -1691,7 +1691,7 @@ test('AC-86: steps with a number missing are refused', async ({ page }) => {
   await openImport(page);
   await pasteText(page, '## Orders\n1. **A.**\n2. **B.**\n4. **C.**');
   await expect(cannotAdd(page).getByRole('listitem')).toHaveText([
-    'OrdersThe steps have to be numbered 1, 2, 3 and on. Step 4 is where step 3 should be.',
+    'OrdersThe steps have to be numbered 1, 2, 3 and so on. Step 4 is where step 3 should be.',
   ]);
   await expect(canAdd(page)).toHaveCount(0);
 });
@@ -1754,7 +1754,7 @@ test('AC-97: Undo of an import goes away once an imported map is changed', async
     () => pick(page, YES, 1).selectOption('The end'),
     async () => {
       await press(page, 'Add several at once');
-      await field(page, 'Paste steps, one on each line').fill('typed');
+      await field(page, 'Paste steps, one per line').fill('typed');
     },
   ]) {
     await importThree();
@@ -1859,9 +1859,9 @@ test('AC-100, AC-101: the instructions pasted into Import give one map, and hold
   await openAgent(page);
   const words = await copied(page, 'Copy instructions');
   for (const rule of [
-    'Never invent a step, who does it, or what happens after a no.',
+    'Never invent a step, who does it, or what happens when the answer is no.',
     'Use roles or teams instead of names',
-    'Map what happens now, as I described it, and not how it should be.',
+    'Map what happens now, as I described it, not how it should be.',
     'Where can this go another way, and what happens then?',
     'Ask me to take out names and private details first',
   ]) {
@@ -1950,7 +1950,7 @@ test('AC-106: Tab reaches everything in the editor, in order, with a full ring',
       ]),
       'Add a step',
       'Add several at once',
-      'Paste steps, one on each line',
+      'Paste steps, one per line',
       'Add these steps',
       'Cancel',
       next,
@@ -2142,7 +2142,7 @@ test('the guide opens from the counts at its top, and the work is kept', async (
   await expect(page).toHaveURL(`${TOOL}/guide`);
   const title = heading(
     page,
-    'Half of the process is what happens when it goes wrong',
+    'Half the process is what happens when it goes wrong',
   );
   await expect(title).toBeFocused();
   await expect(title).toBeInViewport();

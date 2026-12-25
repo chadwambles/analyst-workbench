@@ -17,7 +17,7 @@
           "low": "14000",
           "likely": "18000",
           "high": "26000",
-          "source": "Quote of 3 May"
+          "source": "Quote from May 3"
         },
         {
           "id": "sample-1-2",
@@ -27,7 +27,7 @@
           "low": "1200",
           "likely": "2000",
           "high": "3500",
-          "source": "Guess of the front desk"
+          "source": "The front desk's guess"
         },
         {
           "id": "sample-1-3",
@@ -57,7 +57,7 @@
           "low": "0",
           "likely": "250",
           "high": "600",
-          "source": "Guess of the clinic manager"
+          "source": "The clinic manager's guess"
         },
         {
           "id": "sample-1-6",
@@ -67,16 +67,16 @@
           "low": "300",
           "likely": "400",
           "high": "500",
-          "source": "Invoice of March"
+          "source": "March invoice"
         }
       ],
       "updatedAt": "2027-03-28T09:00:00.000Z"
     },
     {
       "id": "sample-2",
-      "title": "Parcel lockers at the station",
-      "what": "Customers pick up parcels day and night",
-      "nothing": "We keep the shop open until nine",
+      "title": "Package lockers at the station",
+      "what": "Customers pick up packages day and night",
+      "nothing": "We keep the store open until nine",
       "years": "5",
       "months": "6",
       "reason": "",
@@ -93,7 +93,7 @@
         },
         {
           "id": "sample-2-2",
-          "name": "Rent of the spot",
+          "name": "Rent for the space",
           "kind": "cost",
           "when": "year",
           "low": "3600",
@@ -119,7 +119,7 @@
           "low": "900",
           "likely": "1150",
           "high": "1300",
-          "source": "Payroll of last year"
+          "source": "Last year's payroll"
         },
         {
           "id": "sample-2-5",
@@ -129,7 +129,7 @@
           "low": "0",
           "likely": "300",
           "high": "900",
-          "source": "Guess of the shop manager"
+          "source": "The store manager's guess"
         }
       ],
       "updatedAt": "2027-03-27T09:00:00.000Z"
@@ -137,7 +137,7 @@
     {
       "id": "sample-3",
       "title": "New gym software",
-      "what": "Members change their contract themselves",
+      "what": "Members update their own contracts",
       "nothing": "We type 60 changes a month",
       "years": "2",
       "months": "3",
@@ -180,10 +180,10 @@
       "id": "sample-4",
       "title": "Rules for storing patient files",
       "what": "Files are deleted after 15 years",
-      "nothing": "We break the law from January on",
+      "nothing": "We break the law starting in January",
       "years": "3",
       "months": "5",
-      "reason": "The law asks for it, and patients can trust us",
+      "reason": "The law requires it, and patients can trust us",
       "amounts": [
         {
           "id": "sample-4-1",
@@ -193,7 +193,7 @@
           "low": "8000",
           "likely": "11000",
           "high": "15000",
-          "source": "Guess of the IT team"
+          "source": "The IT team's guess"
         },
         {
           "id": "sample-4-2",
@@ -203,7 +203,7 @@
           "low": "20",
           "likely": "35",
           "high": "50",
-          "source": "Invoice of the data center"
+          "source": "Data center invoice"
         }
       ],
       "updatedAt": "2027-03-25T09:00:00.000Z"
@@ -212,7 +212,7 @@
       "id": "sample-5",
       "title": "Second oven",
       "what": "Bake two kinds of bread at once",
-      "nothing": "We say no to 20 orders a week",
+      "nothing": "We turn down 20 orders a week",
       "years": "3",
       "months": "1",
       "reason": "",
@@ -245,7 +245,7 @@
           "low": "60",
           "likely": "80",
           "high": "110",
-          "source": "Meter of the old oven"
+          "source": "Meter on the old oven"
         }
       ],
       "updatedAt": "2027-03-24T09:00:00.000Z"
@@ -286,7 +286,7 @@
       "id": "sample-7",
       "title": "Bike rental by app",
       "what": "Unlock a bike with a phone",
-      "nothing": "Rental stays by key",
+      "nothing": "People still rent with a key",
       "years": "3",
       "months": "8",
       "reason": "",
@@ -309,14 +309,14 @@
           "low": "400",
           "likely": "1500",
           "high": "2600",
-          "source": "Guess of the owner"
+          "source": "The owner's guess"
         }
       ],
       "updatedAt": "2027-03-22T09:00:00.000Z"
     },
     {
       "id": "sample-8",
-      "title": "Water meters that report by themselves",
+      "title": "Smart water meters",
       "what": "Nobody has to read a meter",
       "nothing": "Two people read 9,000 meters a year",
       "years": "5",
@@ -331,11 +331,11 @@
           "low": "180000",
           "likely": "210000",
           "high": "1 000",
-          "source": "Tender"
+          "source": "Bid"
         },
         {
           "id": "sample-8-2",
-          "name": "Reading rounds",
+          "name": "Meter reading trips",
           "kind": "nothing",
           "when": "year",
           "low": "52000",
@@ -394,7 +394,7 @@
       "id": "sample-11",
       "title": "School lunches",
       "what": "Parents pay online",
-      "nothing": "Children bring cash",
+      "nothing": "Kids bring cash",
       "years": "3",
       "months": "2",
       "reason": "",
@@ -425,7 +425,7 @@
     },
     {
       "id": "sample-13",
-      "title": "Tennis club canteen",
+      "title": "Tennis club snack bar",
       "what": "",
       "nothing": "",
       "years": "3",

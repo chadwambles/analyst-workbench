@@ -6,7 +6,7 @@ import { expect, test } from './test.js';
 // Every criterion in specs/csv-inspector.md has a test here. What works the same
 // in every tool of this kind is checked by sheet.js.
 
-const GOOD = `## Orders of May
+const GOOD = `## May orders
 
 - **File:** orders.csv
 - **Rows in it:** 340
@@ -16,7 +16,7 @@ const GOOD = `## Orders of May
 
 | About | Found | Question | Answer |
 | --- | --- | --- | --- |
-| Price | 3 of 340 values are no number, such as "abc" in row 12. | What should they be? | They are gifts, so 0 |
+| Price | 3 of 340 values aren't numbers, such as "abc" in row 12. | What should they be? | They are gifts, so 0 |
 
 ### Columns
 
@@ -40,7 +40,7 @@ const tool = toolFor(sheet, {
   table: 'questions',
   label: 'About',
   other: { part: 'ask', value: 'Is that right?' },
-  good: { title: 'Orders of May', text: GOOD },
+  good: { title: 'May orders', text: GOOD },
   csv: {
     name: 'inspections.csv',
     header:
@@ -65,11 +65,11 @@ const tool = toolFor(sheet, {
   },
   skill: 'inspect-csv',
   mustSay: [
-    'Never repair a value.',
-    'Say in which row each odd thing is.',
+    'Never fix a value.',
+    'Say which row each odd thing is in.',
     'Never guess what an empty cell means.',
   ],
-  example: { title: 'Orders of May', detail: '3 questions, 4 columns.' },
+  example: { title: 'May orders', detail: '3 questions, 4 columns.' },
   stops: [
     'One row is',
     ...['About', 'Found', 'Question', 'Answer', 'Delete'].map((name) =>
@@ -79,8 +79,8 @@ const tool = toolFor(sheet, {
     'Add several at once, questions',
     'What is in it, scrolls',
   ],
-  heading: 'What is odd in this file?',
-  text: 'Open a CSV and see blanks, duplicates, mixed kinds, odd dates and numbers that stand out. The tool turns each one into a question for the owner of the data. The file never leaves your browser.',
+  heading: 'What looks odd in this file?',
+  text: 'Open a CSV and see blanks, duplicates, mixed types, odd dates and numbers that stand out. The tool turns each one into a question for the owner of the data. The file never leaves your browser.',
   samples: 13,
 });
 const { check } = tool;
@@ -129,7 +129,7 @@ async function startNew(page) {
 const region = (page, name) => page.getByRole('region', { name, exact: true });
 const theFile = (page) => region(page, 'The file');
 const inside = (page) => region(page, 'What is in it');
-const toAsk = (page) => region(page, 'To ask the owner');
+const toAsk = (page) => region(page, 'Questions for the owner');
 const openButton = (page) =>
   theFile(page).getByRole('button', { name: 'Open a CSV file', exact: true });
 // The input is hidden, so it is found by its place.
@@ -263,7 +263,7 @@ test('R1: the callout opens a file too', async ({ page }) => {
   await startNew(page);
   await expectCallout(
     page,
-    'Which file do you want to look into? It stays on this device.',
+    'Which file do you want to check? It stays on this device.',
   );
   const [chooser] = await Promise.all([
     page.waitForEvent('filechooser'),
@@ -544,7 +544,7 @@ test('AC-19: each odd thing is a question, with its row', async ({ page }) => {
     ],
     [
       'Amount',
-      '1 of 26 values is no number, such as "abc" in row 8.',
+      '1 of 26 values isn\'t a number, such as "abc" in row 8.',
       'What should they be?',
       '',
     ],
@@ -585,7 +585,7 @@ test('AC-21: semicolons, decimal commas and Windows accents are read', async ({
 }) => {
   const text = 'Caf\u00e9;Prijs\r\nZo\u00eb;12,50\r\nzo\u00eb;2,5\r\n';
   const same =
-    'Some texts differ only in capitals or spaces, such as "Zo\u00eb" and "zo\u00eb".';
+    'Some values differ only in capital letters or spaces, such as "Zoë" and "zoë".';
   // As older versions of Excel save it, and as "Unicode text".
   for (const content of [
     Buffer.from(text, 'latin1'),
@@ -673,14 +673,14 @@ test('AC-24: the open questions are listed, and copied with numbers', async ({
   await startOpened(page, [
     {
       about: 'Price',
-      found: '3 of 340 values are no number, such as "abc" in row 12.',
+      found: '3 of 340 values aren\'t numbers, such as "abc" in row 12.',
       ask: 'What should they be?',
     },
     ANSWERED,
     { ask: 'Is it all there?' },
   ]);
   const lines = [
-    'Price: 3 of 340 values are no number, such as "abc" in row 12. What should they be?',
+    'Price: 3 of 340 values aren\'t numbers, such as "abc" in row 12. What should they be?',
     'Is it all there?',
   ];
   for (const line of lines) {
@@ -711,13 +711,13 @@ test('AC-25: with every question answered it is ready', async ({ page }) => {
 test('AC-26: without "One row is" the callout goes to it', async ({ page }) => {
   await startOpened(page, [ANSWERED], { one: '' });
   await expect(
-    page.getByText('Without it, nobody can say if a row is there twice.', {
+    page.getByText('Without it, nobody can tell if a row is a duplicate.', {
       exact: true,
     }),
   ).toBeVisible();
   await expectCallout(
     page,
-    'What is one row in this file: an order, a line of an order, or something else?',
+    'What is one row in this file: an order, one line of an order, or something else?',
   );
   await expectStatus(page, 'Mine', 'Say what one row is');
   await pressCallout(page, 'Go to one row');

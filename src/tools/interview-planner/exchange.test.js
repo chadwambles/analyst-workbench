@@ -7,7 +7,7 @@ import { sheet } from './logic.js';
 import { CLINIC, interviewOf, WHO } from './testInterview.js';
 
 const HEADER =
-  'interview,who you talk to,row,goal,question,for,keep it because,missing,interview number';
+  'interview,who you will talk to,row,goal,question,for,keep it because,missing,interview number';
 const csv = (...interviews) =>
   toCsv(csvColumns(sheet), csvRows(sheet, { interviews, selectedId: null }));
 // What is in an interview, without the ids and the time, which an import makes
@@ -58,7 +58,7 @@ describe('CSV', () => {
       `Front desk of the clinic,"${WHO}",question 1,,What was the last call you took about?,1. What makes people call,,,1`,
       `Front desk of the clinic,"${WHO}",question 2,,Tell me about the last time the line was too long. What happened?,2. What goes wrong on a busy day,,,1`,
       `Front desk of the clinic,"${WHO}",question 3,,"Which calls could have been a message, and why?",1. What makes people call,The second part only asks for an example,,1`,
-      'Empty,,,,,,,Say who you talk to,2',
+      'Empty,,,,,,,Say who you will talk to,2',
       `Front desk of the clinic,"${WHO}",goal 1,Who helps,,,,Add a question,3`,
       '',
     ]);
@@ -74,7 +74,7 @@ describe('CSV', () => {
       'Ready',
       'Say what it is for',
       'Ready',
-      'Say who you talk to',
+      'Say who you will talk to',
       'Name every goal',
       'Name every goal',
     ]);
@@ -128,14 +128,14 @@ describe('CSV', () => {
     expect(found[0]).toMatchObject({
       title: 'Shop',
       detail: '0 goals, 1 question.',
-      status: 'Say who you talk to',
+      status: 'Say who you will talk to',
     });
   });
 
   test('R16: a row without a goal or a question has neither', () => {
     const { found } = fromCsv(
       sheet,
-      'interview,who you talk to,goal,question\nShop,The baker,,\n',
+      'interview,who you will talk to,goal,question\nShop,The baker,,\n',
     );
     expect(found[0]).toMatchObject({
       status: 'Say what you need to learn',
@@ -144,7 +144,7 @@ describe('CSV', () => {
   });
 
   test.each([
-    ['who you talk to', '"Who you talk to"', 200],
+    ['who you will talk to', '"Who you will talk to"', 200],
     ['goal', 'Row 2: "Goal"', 200],
     ['question', 'Row 2: "Question"', 300],
     ['keep it because', 'Row 2: "Keep it because"', 200],
@@ -155,7 +155,7 @@ describe('CSV', () => {
     expect(read(limit).problem).toBeUndefined();
     expect(read(limit + 1)).toEqual({
       title: 'Shop',
-      problem: `${name} is ${limit + 1} characters. The most is ${limit}.`,
+      problem: `${name} is ${limit + 1} characters. The limit is ${limit}.`,
     });
   });
 
@@ -169,7 +169,7 @@ describe('CSV', () => {
     expect(read(limit).value[table]).toHaveLength(limit);
     expect(read(limit + 1)).toEqual({
       title: 'Shop',
-      problem: `There are ${limit + 1} ${table}. The most is ${limit}.`,
+      problem: `There are ${limit + 1} ${table}. The limit is ${limit}.`,
     });
   });
 });
@@ -178,7 +178,7 @@ describe('Markdown', () => {
   test('AC-35, AC-41: is the layout of the spec, and comes back', () => {
     const text = `## Front desk of the clinic
 
-- **Who you talk to:** The person at the front desk, on a busy Monday
+- **Who you will talk to:** The person at the front desk, on a busy Monday
 
 ### Goals
 
@@ -276,13 +276,13 @@ describe('R14: adding several at once', () => {
       'a goal that is too long',
       'goals',
       `Good\n${'x'.repeat(201)}`,
-      'Line 2: "Goal" is 201 characters. The most is 200. Nothing was added.',
+      'Line 2: "Goal" is 201 characters. The limit is 200. Nothing was added.',
     ],
     [
       'a question that is too long',
       'questions',
       `Good\n${'x'.repeat(301)}`,
-      'Line 2: "Question" is 301 characters. The most is 300. Nothing was added.',
+      'Line 2: "Question" is 301 characters. The limit is 300. Nothing was added.',
     ],
     [
       'a goal that is not there',
@@ -308,7 +308,7 @@ describe('R14: adding several at once', () => {
   ])('AC-10: the most %s fit, and one more does not', (table, more, limit) => {
     expect(add(table, 'Some\n'.repeat(more)).item[table]).toHaveLength(limit);
     expect(add(table, 'Some\n'.repeat(more + 1))).toEqual({
-      problem: `That would make ${limit + 1} ${table}. The most is ${limit}. Nothing was added.`,
+      problem: `That would make ${limit + 1} ${table}. The limit is ${limit}. Nothing was added.`,
     });
   });
 });

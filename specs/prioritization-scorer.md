@@ -107,7 +107,7 @@ New rankings are added at the top of the list, titled "Untitled ranking", and ke
 
 - Score = reach x impact x confidence / effort.
 - "Reach counts" is a field above the options, such as "customers per quarter". It is one field for the whole list, because reach can only be compared if every option counts the same thing over the same time.
-- Numbers can have up to two decimals after a period, and go up to 1000000000. Anything else stays as typed, gives no score, and is named: "Type numbers without commas, such as 1000 or 1.5.", "Effort has to be more than 0.", "Reach can't be less than 0.", "Use two decimals at most.", "Numbers can go up to 1000000000." or `"lots" is not a number.`
+- Numbers can have up to two decimals after a period, and go up to 1000000000. Anything else stays as typed, gives no score, and is named: "Type numbers without commas, such as 1000 or 1.5.", "Effort has to be more than 0.", "Reach can't be less than 0.", "Use up to two decimal places.", "Numbers can go up to 1000000000." or `"lots" is not a number.`
 
 ### R5. WSJF
 
@@ -156,7 +156,7 @@ For RICE and WSJF, a table under the options, worked out from the scores. It can
 - A line above the table then gives the total of each group, such as "Must 55%, Should 25%, Could 20%." It is not shown if every option is in "Won't this time".
 - Percentages are rounded to whole ones. The total of the Musts is rounded up when it is over 60%, wherever it is shown, so it never says 60% when it is more.
 - The Musts can take 60% of the effort. Exactly 60% is allowed. This leaves something to give up if the work takes longer than expected.
-- Some lists really are mostly Musts, such as work the law asks for. Over 60%, a "Why more than 60%" field appears above the options. With a reason in it, the limit no longer keeps the ranking from being Ready. The reason is kept if the share drops again, but the field is then hidden.
+- Some lists really are mostly Musts, such as work the law requires. Over 60%, a "Why more than 60%" field appears above the options. With a reason in it, the limit no longer keeps the ranking from being Ready. The reason is kept if the share drops again, but the field is then hidden.
 
 ### R8. Reasons
 
@@ -183,7 +183,7 @@ The editor shows one dark callout naming the single most important thing missing
 | Add another option | "One option is not a choice yet. What else could you do?" | "Add an option" |
 | Fix a number | "Dark mode: effort has to be more than 0." | "Go to the number" |
 | Score every option | "Dark mode has no effort yet." | "Go to Dark mode" |
-| Say what reach counts | "Reach counts what, and over how long?" | "Go to reach" |
+| Say what reach counts | "What does reach count, and over how long?" | "Go to reach" |
 | Start each score at 1 | "Nothing has a 1 for urgency. Which option can wait longest?" | "Go to urgency" |
 | Everything is left out | "Every option is left out this time. Which one will you do?" | "Go to the first option" |
 | Too many Musts | "The Musts take 72% of the effort. If time runs short, which could you do without? If none, say why." | "Go to the reason" |

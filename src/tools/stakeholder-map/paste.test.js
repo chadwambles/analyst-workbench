@@ -51,10 +51,10 @@ test('R5. one line that cannot be used names the line and adds nothing', () => {
       'Line 2: "Medium" is not an influence. It can be High or Low. Nothing was added.',
   });
   expect(add(`One\nTwo\nx${'x'.repeat(120)}`).problem).toBe(
-    'Line 3: The name is 121 characters. The most is 120. Nothing was added.',
+    'Line 3: The name is 121 characters. The limit is 120. Nothing was added.',
   );
   expect(add(`One\t\t\t${'x'.repeat(241)}`).problem).toBe(
-    'Line 1: The belief is 241 characters. The most is 240. Nothing was added.',
+    'Line 1: The belief is 241 characters. The limit is 240. Nothing was added.',
   );
   expect(add('a\t\t\t\t\t\t\textra').problem).toBe(
     'Line 1: There are more than 7 cells. Nothing was added.',
@@ -66,7 +66,7 @@ test('R5. there are 200 people at most', () => {
   const lines = (count) => Array(count).fill('Someone').join('\n');
   expect(add(lines(199)).map.people).toHaveLength(200);
   expect(add(lines(200)).problem).toBe(
-    'That would make 201 people. The most is 200. Nothing was added.',
+    'That would make 201 people. The limit is 200. Nothing was added.',
   );
 });
 

@@ -37,7 +37,7 @@ const tool = toolFor(sheet, {
     'Decide every action',
     'Let them see it',
     'Check who approves',
-    'Say why they may delete',
+    'Say why they can delete',
     'Find who can do it',
     'Ready',
   ],
@@ -70,7 +70,7 @@ const tool = toolFor(sheet, {
     'Ask me about each role and thing that my notes leave open.',
     'Say who can approve their own work.',
   ],
-  example: { title: 'Holiday planner', detail: '4 rows.' },
+  example: { title: 'Time off planner', detail: '4 rows.' },
   stops: [
     ...[1, 2].flatMap((row) => [
       `Role, row ${row}`,
@@ -84,7 +84,7 @@ const tool = toolFor(sheet, {
     'Copy table',
     'The whole matrix, scrolls',
   ],
-  heading: 'Who may do what?',
+  heading: 'Who can do what?',
   text: 'List each role and each thing, and say who can see, create, change, approve and delete it. The tool finds what nobody decided, and who approves their own work.',
   samples: 13,
 });
@@ -219,10 +219,7 @@ test('AC-12: a row without a role or a thing is named, and the callout goes to i
 
   await type(page, 'Role, row 2', 'Manager');
   await type(page, 'Thing, row 2', '');
-  await expectCallout(
-    page,
-    'Row 2 has no thing. What is it that they may see or change?',
-  );
+  await expectCallout(page, 'Row 2 has no thing. What can they see or change?');
   await expectStatus(page, 'Name the role and the thing');
   await pressCallout(page, 'Go to row 2');
   await expect(field(page, 'Thing, row 2')).toBeFocused();
@@ -248,12 +245,12 @@ test('AC-13: a role and a thing that are there twice are named with both rows', 
 
 test('AC-14: an action without an answer is asked about', async ({ page }) => {
   await startMatrix(page, rowOf('Clerk', 'Invoice', 'Y--??'));
-  await expectCallout(page, 'May "Clerk" approve "Invoice"?');
+  await expectCallout(page, 'Can "Clerk" approve "Invoice"?');
   await expectStatus(page, 'Decide every action');
   await pressCallout(page, 'Go to row 1');
   await expect(choice(page, 'Approve, row 1')).toBeFocused();
   await choose(page, 'Approve, row 1', 'N/A');
-  await expectCallout(page, 'May "Clerk" delete "Invoice"?');
+  await expectCallout(page, 'Can "Clerk" delete "Invoice"?');
   await choose(page, 'Delete, row 1', 'N/A');
   await expect(callout(page)).toHaveCount(0);
 });
@@ -290,7 +287,7 @@ test('AC-16: a role and a thing without a row are named, and the callout adds th
   );
   await expectCallout(
     page,
-    'What may "Guest" do with "Invoice"? Nobody has said.',
+    'What can "Guest" do with "Invoice"? Nobody has said.',
   );
   await expectStatus(page, 'Cover every role');
   await pressCallout(page, 'Add this row');
@@ -299,7 +296,7 @@ test('AC-16: a role and a thing without a row are named, and the callout adds th
   await expectNoAnswers(page, 4);
   // Ready for its answers, so not in the role that is filled in.
   await expect(choice(page, 'See, row 4')).toBeFocused();
-  await expectCallout(page, 'May "Guest" see "Invoice"?');
+  await expectCallout(page, 'Can "Guest" see "Invoice"?');
 });
 
 test('AC-17: the missing rows are added at once, and Undo takes them away', async ({
@@ -339,7 +336,7 @@ test('AC-18: a role that can change what it does not see is named', async ({
   await startMatrix(page, rowOf('Clerk', 'Invoice', 'N-Y--'));
   await expectCallout(
     page,
-    '"Clerk" may change "Invoice", but not see it. Is that right?',
+    '"Clerk" can change "Invoice", but not see it. Is that right?',
   );
   await expectStatus(page, 'Let them see it');
   await pressCallout(page, 'Go to row 1');
@@ -354,7 +351,7 @@ test('AC-19: a role that approves its own work needs a reason', async ({
 }) => {
   await startMatrix(page, rowOf('Clerk', 'Invoice', 'YY-Y-'));
   const message =
-    '"Clerk" may create "Invoice" and approve it too. Who checks their work?';
+    '"Clerk" can create "Invoice" and approve it too. Who checks their work?';
   await expectCallout(page, message);
   await expectStatus(page, 'Check who approves');
   await pressCallout(page, 'Go to row 1');
@@ -369,9 +366,9 @@ test('AC-19: a role that approves its own work needs a reason', async ({
 
 test('AC-20: a role that can delete needs a reason', async ({ page }) => {
   await startMatrix(page, rowOf('Clerk', 'Invoice', 'Y---Y'));
-  const message = 'Why may "Clerk" delete "Invoice"? What if it is a mistake?';
+  const message = 'Why can "Clerk" delete "Invoice"? What if it is a mistake?';
   await expectCallout(page, message);
-  await expectStatus(page, 'Say why they may delete');
+  await expectStatus(page, 'Say why they can delete');
   await pressCallout(page, 'Go to row 1');
   await expect(field(page, 'Why, row 1')).toBeFocused();
   await type(page, 'Why, row 1', '   ');
@@ -389,7 +386,7 @@ test('AC-21: an action nobody can do is named', async ({ page }) => {
   );
   await expectCallout(
     page,
-    'Nobody may approve "Invoice". Who can, or does it never happen?',
+    'Nobody can approve "Invoice". Who should, or does it never happen?',
   );
   await expectStatus(page, 'Find who can do it');
   await pressCallout(page, 'Go to row 1');
@@ -456,7 +453,7 @@ test('AC-24: the matrix has a column for each role and a row for each thing', as
   ]);
   await expect(
     wholeMatrix(page).getByText(
-      "The tool can't see if an answer is right. Ask the person who owns the data.",
+      "The tool can't tell if an answer is right. Ask the person who owns the data.",
       { exact: true },
     ),
   ).toBeVisible();
@@ -665,7 +662,7 @@ test('"No more can be added" goes away once it is no longer true', async ({
     ...rows.slice(0, 199),
     rowOf('Role 1', 'Bill', '-----'),
   );
-  const notice = page.getByText('No more can be added. 200 rows is the most.');
+  const notice = page.getByText('No more can be added. The limit is 200 rows.');
   await page.getByRole('button', { name: 'Add this row', exact: true }).click();
   await expect(notice).toBeVisible();
   await page

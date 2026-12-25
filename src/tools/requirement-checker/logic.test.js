@@ -94,7 +94,7 @@ describe('R1 and R3: the status and the callout', () => {
       'Split two needs',
       {
         message:
-          'Requirement 2 holds two needs. If only one of them works, is it done?',
+          'Requirement 2 has two needs. If only one of them works, is it done?',
         ...goTo(2),
       },
     ],
@@ -116,7 +116,7 @@ describe('R1 and R3: the status and the callout', () => {
     ],
     [
       [GOOD, 'The till must close at 6', 'The shop must open at 6', GOOD],
-      'Take out the one that is there twice',
+      'Remove the duplicate',
       {
         message: 'Requirements 1 and 4 say the same. Which one stays?',
         ...goTo(4),
@@ -141,7 +141,7 @@ describe('R1 and R3: the status and the callout', () => {
       'Split two needs',
       'Add a number',
       'Replace vague words',
-      'Take out the one that is there twice',
+      'Remove the duplicate',
       'Ready',
     ]);
   });
@@ -176,13 +176,11 @@ describe('R1 and R3: the status and the callout', () => {
     '  The shop  must close at 6 ',
     'The shop must\nclose at 6',
   ])('AC-27: %j is the same text', (text) => {
-    expect(statusOf(GOOD, text)).toBe('Take out the one that is there twice');
+    expect(statusOf(GOOD, text)).toBe('Remove the duplicate');
   });
 
   test('AC-27: a reason does not make the same text fine', () => {
-    expect(statusOf(kept(GOOD), kept(GOOD))).toBe(
-      'Take out the one that is there twice',
-    );
+    expect(statusOf(kept(GOOD), kept(GOOD))).toBe('Remove the duplicate');
   });
 
   test('AC-28: other texts with the same reference are ready', () => {

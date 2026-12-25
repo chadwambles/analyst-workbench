@@ -121,7 +121,7 @@ describe('R1 and R3: the status and the callout', () => {
       mapOf([DRAFT, SENT, HOLD], [[1, 2]]),
       'Choose where it ends',
       {
-        message: 'In which status is it finished?',
+        message: 'Which status means it is finished?',
         action: 'Go to the last status',
         goTo: { row: 's3', part: 'kind' },
       },
@@ -222,7 +222,7 @@ describe('R1 and R3: the status and the callout', () => {
       'Fix a move',
       {
         message:
-          'Moves 1 and 3 are the same. Is one of them meant to be another?',
+          'Moves 1 and 3 are the same. Is one of them meant to be something else?',
         ...goToMove(3, expect.any(String)),
       },
     ],
@@ -263,7 +263,8 @@ describe('R1 and R3: the status and the callout', () => {
       ),
       'Find a way out',
       {
-        message: 'From "On hold" you never reach an end. What is the way out?',
+        message:
+          'You can never reach an end from "On hold". What is the way out?',
         ...addMove({ from: 's3' }),
       },
     ],
@@ -278,7 +279,7 @@ describe('R1 and R3: the status and the callout', () => {
       ),
       'Say who',
       {
-        message: 'Who may move it from "Draft" to "Sent"?',
+        message: 'Who can move it from "Draft" to "Sent"?',
         ...goToMove(1, 'who'),
       },
     ],
@@ -287,7 +288,7 @@ describe('R1 and R3: the status and the callout', () => {
       mapOf([DRAFT, PAID], [[1, 2, '  ']]),
       'Say who',
       {
-        message: 'Who may move it from "Draft" to "Paid"?',
+        message: 'Who can move it from "Draft" to "Paid"?',
         ...goToMove(1, 'who'),
       },
     ],
@@ -388,7 +389,7 @@ describe('R1 and R3: the status and the callout', () => {
           ],
         ),
       ),
-    ).toBe('Who may move it from "Sent" to "Paid"?');
+    ).toBe('Who can move it from "Sent" to "Paid"?');
   });
 
   test('a map with one status that is a start still needs an end', () => {
@@ -414,7 +415,7 @@ describe('R8: moves to fix', () => {
         [1, 2],
         [1, 1],
       ],
-      'Moves 1 and 2 are the same. Is one of them meant to be another?',
+      'Moves 1 and 2 are the same. Is one of them meant to be something else?',
     ],
     [
       'going nowhere comes before leaving an end',
@@ -533,7 +534,8 @@ test('a status that nothing leads to comes before one that waits for it', () => 
     goTo: { add: 'moves', parts: { to: 's3' } },
   });
   expect(lost([1, 4], [3, 2], [2, 3], [2, 4])).toMatchObject({
-    message: 'From a start you never reach "Approved". How does it get there?',
+    message:
+      'You can never reach "Approved" from a start. How does it get there?',
     goTo: { add: 'moves', parts: { to: 's2' } },
   });
 });

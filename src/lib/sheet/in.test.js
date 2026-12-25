@@ -78,7 +78,7 @@ describe('a CSV', () => {
     ],
     [
       `A,room 1,${'x'.repeat(31)},,,,,`,
-      '"Name" is 31 characters. The most is 30.',
+      '"Name" is 31 characters. The limit is 30.',
     ],
     [
       'A,room 1,Attic,2,,,,,extra',
@@ -124,8 +124,8 @@ describe('a CSV', () => {
     const long = 'x'.repeat(81);
     const { found } = fromCsv(plans, `plan,owner\n${long},\nB,${long}\nC,\n`);
     expect(found.map(({ problem }) => problem)).toEqual([
-      'The title is 81 characters. The most is 80.',
-      '"Owner" is 81 characters. The most is 20.',
+      'The title is 81 characters. The limit is 80.',
+      '"Owner" is 81 characters. The limit is 20.',
       undefined,
     ]);
   });
@@ -134,7 +134,7 @@ describe('a CSV', () => {
     const file = (count) => `note,text\n${'A,x\n'.repeat(count)}`;
     expect(only(fromCsv(notes, file(5))).value.lines).toHaveLength(5);
     expect(only(fromCsv(notes, file(6))).problem).toBe(
-      'There are 6 lines. The most is 5.',
+      'There are 6 lines. The limit is 5.',
     );
   });
 
@@ -238,14 +238,14 @@ Size: big
       '- **Owner:** Shop\n\nBut ask first.',
       'This is not part of a plan: "But ask first."',
     ],
-    ['- **Owner:** A\n- **Owner:** B', '"Owner" is there more than once.'],
+    ['- **Owner:** A\n- **Owner:** B', '"Owner" appears more than once.'],
     [
       '| Name | Color |\n|---|---|\n| A | b |',
       '"Color" is not a column of the rooms.',
     ],
     [
       '| Name | Name |\n|---|---|\n| A | b |',
-      'A column is there more than once.',
+      'A column appears more than once.',
     ],
     [
       '| Name |\n|---|\n| A | b |',
@@ -330,12 +330,12 @@ describe('adding several', () => {
     [
       'rooms',
       `a\n${'x'.repeat(31)}`,
-      'Line 2: "Name" is 31 characters. The most is 30. Nothing was added.',
+      'Line 2: "Name" is 31 characters. The limit is 30. Nothing was added.',
     ],
     [
       'rooms',
       'a\nb\nc\nd\ne\nf',
-      'That would make 7 rooms. The most is 6. Nothing was added.',
+      'That would make 7 rooms. The limit is 6. Nothing was added.',
     ],
   ])('to the %s, %j is refused', (table, text, problem) => {
     expect(add(table, text)).toEqual({ problem });

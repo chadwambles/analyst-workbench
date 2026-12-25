@@ -377,7 +377,7 @@ export function toolFor(sheet, t) {
       const many = Array.from({ length: limit }, (_, i) => `Row ${i + 1}`);
       await start(page, [{ title: 'Mine', rows: many }]);
       const words = page.getByText(
-        `This is full: ${limit} ${rows} is the most.`,
+        `This is full. The limit is ${limit} ${rows}.`,
       );
       await expect(words).toBeVisible();
       await expect(addRow(page)).toBeDisabled();
@@ -618,7 +618,7 @@ export function toolFor(sheet, t) {
         `There are no ${items} in the file. Nothing was added.`,
       );
       await chooseCsv(page, 'x'.repeat(1024 * 1024 + 1));
-      await expect(alert(page)).toContainText('over 1 MB');
+      await expect(alert(page)).toContainText('over the limit of 1 MB');
       await pasteText(page, 'just a note');
       await expect(alert(page)).toContainText(`No ${items} were found.`);
       expect(await savedText(page)).not.toContain('One');
@@ -631,7 +631,7 @@ export function toolFor(sheet, t) {
       await chooseCsv(page, `${column}\nGood\n${long}\n`);
       await expect(canAdd(page)).toHaveText([/^Good/]);
       await expect(cannotAdd(page)).toHaveText([
-        `${long}The title is 81 characters. The most is 80.`,
+        `${long}The title is 81 characters. The limit is 80.`,
       ]);
       await expect(
         page.getByRole('button', { name: `Add 1 ${item}`, exact: true }),

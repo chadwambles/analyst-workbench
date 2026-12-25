@@ -13,7 +13,7 @@ const GOOD = `## Order online
 
 | Slice | Cut by | What it gives | For | Why it can stay | As a story |
 | --- | --- | --- | --- | --- | --- |
-| order one cake and pay in the shop | Path | I can order at night |  |  | As a customer, I want to order one cake and pay in the shop, so that I can order at night. |
+| order one cake and pay at the bakery | Path | I can order at night |  |  | As a customer, I want to order one cake and pay at the bakery, so that I can order at night. |
 | pay by card | Step | I don't need cash |  |  | As a customer, I want to pay by card, so that I don't need cash. |
 `;
 
@@ -61,7 +61,7 @@ const tool = toolFor(sheet, {
   skill: 'split-story',
   mustSay: [
     'Never give me a slice that is only a layer.',
-    'Say what each slice gives when it is the only one that is there.',
+    'Say what each slice gives if it is the only one I build.',
     'Ask me which slice comes first.',
   ],
   example: { title: 'Book a repair', detail: '4 slices.' },
@@ -84,7 +84,7 @@ const tool = toolFor(sheet, {
     'Copy stories',
   ],
   heading: 'Cut a story that is too big',
-  text: 'Write the big story, then cut it into slices that each do something for somebody. The tool turns away slices that are only a layer, such as "build the database".',
+  text: 'Write the big story, then cut it into slices that each do something for someone. The tool turns away slices that are only a layer, such as "build the database".',
   samples: 13,
 });
 const { check } = tool;
@@ -122,13 +122,13 @@ test('AC-10: a story with 30 slices is full, and says so', ({ page }) =>
   check.full(page));
 
 const CAKE = {
-  text: 'order one cake and pay in the shop',
+  text: 'order one cake and pay at the bakery',
   by: 'path',
   gives: 'I can order at night',
 };
 const CARD = { text: 'pay by card', by: 'step', gives: "I don't need cash" };
 const CAKE_STORY =
-  'As a customer, I want to order one cake and pay in the shop, so that I can order at night.';
+  'As a customer, I want to order one cake and pay at the bakery, so that I can order at night.';
 const CARD_STORY =
   "As a customer, I want to pay by card, so that I don't need cash.";
 
@@ -167,14 +167,14 @@ const expectCounts = (page, words) =>
     page.getByRole('list', { name: 'Counts' }).getByRole('listitem'),
   ).toHaveText(words);
 const layer = (number, text) =>
-  `Slice ${number}, "${text}", is a layer. Nobody can do anything with it yet. What could somebody do first?`;
+  `Slice ${number}, "${text}", is a layer. Nobody can do anything with it yet. What could someone do first?`;
 
 const QUESTIONS = [
   ['Path', 'What is the simplest way through, when nothing goes wrong?'],
   ['Rule', 'Which rule can wait, or be done by hand at first?'],
   ['Data', 'Which kind of thing comes first, and which kinds can wait?'],
-  ['Role', 'For whom is it worth the most?'],
-  ['Step', 'Which step helps already, when the others stay as they are?'],
+  ['Role', 'Who is it worth the most to?'],
+  ['Step', 'Which step already helps if the others stay as they are?'],
 ];
 // found: for each way, the numbers of its slices, or "None yet". The spec
 // doesn't say what is between two numbers.
@@ -242,7 +242,7 @@ test('AC-12: without slices, the callout adds one', async ({ page }) => {
   await startStory(page, []);
   await expectCallout(
     page,
-    'What is the smallest part that already helps somebody?',
+    'What is the smallest part that would already help someone?',
   );
   await expectStatus(page, 'Add a slice');
   await pressCallout(page, 'Add a slice');
@@ -250,7 +250,7 @@ test('AC-12: without slices, the callout adds one', async ({ page }) => {
   await expect(field(page, 'Slice, slice 2')).toHaveCount(0);
   await expectCallout(
     page,
-    'Slice 1 has no text. What can somebody do with it?',
+    'Slice 1 has no text. What can someone do with it?',
   );
   await expectStatus(page, 'Name every slice');
 });
@@ -359,7 +359,7 @@ test('AC-16: a slice has to say what it gives, and how it was cut', async ({
   await startStory(page, [CAKE, { text: 'pay by card', gives: '  ' }]);
   await expectCallout(
     page,
-    'What does somebody get from slice 2, when it is the only one that is there?',
+    'What does someone get from slice 2 if it is the only one you build?',
   );
   await expectStatus(page, 'Say what each one gives');
   await pressCallout(page, 'Go to slice 2');

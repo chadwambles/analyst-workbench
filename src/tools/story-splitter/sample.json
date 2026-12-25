@@ -5,11 +5,11 @@
       "title": "Order a cake online",
       "who": "customer",
       "what": "order a cake online",
-      "why": "I don't have to call the shop",
+      "why": "I don't have to call the bakery",
       "slices": [
         {
           "id": "sample-1-1",
-          "text": "order one birthday cake and pay in the shop",
+          "text": "order one birthday cake and pay at the bakery",
           "by": "path",
           "gives": "I can order at night",
           "who": "",
@@ -19,7 +19,7 @@
           "id": "sample-1-2",
           "text": "choose the day to pick it up",
           "by": "step",
-          "gives": "I know that it is ready when I come",
+          "gives": "I know it is ready when I get there",
           "who": "",
           "keep": ""
         },
@@ -57,7 +57,7 @@
         },
         {
           "id": "sample-1-7",
-          "text": "add screens in both shops that show the orders",
+          "text": "add screens in both bakeries that show the orders",
           "by": "step",
           "gives": "I see the next cake without asking",
           "who": "baker",
@@ -75,7 +75,7 @@
       "slices": [
         {
           "id": "sample-2-1",
-          "text": "report a leaking tap and get called back",
+          "text": "report a leaky faucet and get a call back",
           "by": "path",
           "gives": "I can report it at night",
           "who": "",
@@ -83,7 +83,7 @@
         },
         {
           "id": "sample-2-2",
-          "text": "choose a day from the free ones",
+          "text": "choose one of the open days",
           "by": "step",
           "gives": "I can plan to be home",
           "who": "",
@@ -117,9 +117,9 @@
         },
         {
           "id": "sample-3-2",
-          "text": "claim up to 50 dollars without a check",
+          "text": "claim up to 50 dollars without a review",
           "by": "rule",
-          "gives": "I have small amounts back the same week",
+          "gives": "I get small amounts back the same week",
           "who": "",
           "keep": ""
         }
@@ -253,7 +253,7 @@
       "title": "Gym classes",
       "who": "member",
       "what": "join a class",
-      "why": "I don't come for nothing",
+      "why": "I don't show up for nothing",
       "slices": [
         {
           "id": "sample-9-1",
@@ -279,7 +279,7 @@
       "title": "Museum tour",
       "who": "visitor",
       "what": "follow a tour on my phone",
-      "why": "I can start when I like",
+      "why": "I can start whenever I like",
       "slices": [],
       "updatedAt": "2027-03-19T09:00:00.000Z"
     },
@@ -309,7 +309,7 @@
         },
         {
           "id": "sample-12-2",
-          "text": "send back a part of an order",
+          "text": "send back part of an order",
           "by": "data",
           "gives": "I can keep what fits",
           "who": "",
@@ -317,7 +317,7 @@
         },
         {
           "id": "sample-12-3",
-          "text": "get the money back before it arrives",
+          "text": "get a refund before it arrives",
           "by": "rule",
           "gives": "I can buy the right size today",
           "who": "",
@@ -327,7 +327,7 @@
           "id": "sample-12-4",
           "text": "see which returns are on their way",
           "by": "role",
-          "gives": "I can plan the people in the warehouse",
+          "gives": "I can schedule the warehouse staff",
           "who": "warehouse manager",
           "keep": ""
         }

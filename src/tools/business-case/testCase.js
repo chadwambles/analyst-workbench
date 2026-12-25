@@ -38,7 +38,7 @@ export const clinic = () =>
     [
       amount('cost', 'once', [14000, 18000, 26000], {
         name: 'Building it',
-        source: 'Quote of 3 May',
+        source: 'Quote from May 3',
       }),
       amount('cost', 'month', [150, 150, 200]),
       amount('gain', 'month', [700, 1100, 1500], {
@@ -47,7 +47,7 @@ export const clinic = () =>
       }),
       amount('nothing', 'month', [300, 400, 500], {
         name: 'Phone contract',
-        source: 'Invoice of March',
+        source: 'March invoice',
       }),
     ],
     {

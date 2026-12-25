@@ -104,7 +104,7 @@ export default function FindTool({ tools, floating = false }) {
             {isOpen &&
               (matches.length > 0
                 ? found
-                : 'No tool matches. Try another word, such as story.')}
+                : 'No tools match. Try another word, such as story.')}
           </p>
         )}
       </div>

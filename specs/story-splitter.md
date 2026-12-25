@@ -7,7 +7,7 @@ Written while the product owner was away. What was decided without them is under
 
 ## Purpose
 
-Cuts a story that is too big into smaller ones that each do something for somebody. The tool's point of view: a slice goes through everything from the screen to the data, however thin it is. "Build the database" is a layer. It gives nobody anything on its own, so it is not accepted as a story without a reason.
+Cuts a story that is too big into smaller ones that each do something for someone. The tool's point of view: a slice goes through everything from the screen to the data, however thin it is. "Build the database" is a layer. It gives nobody anything on its own, so it is not accepted as a story without a reason.
 
 ## What the visitor can do
 
@@ -88,11 +88,11 @@ The editor shows one dark callout naming the single most important thing missing
 | Finish the story | Who is this story for? | Go to who |
 |  | What do they want to do? | Go to what |
 |  | Why do they want it? A slice can only be judged by that. | Go to why |
-| Add a slice | What is the smallest part that already helps somebody? | Add a slice |
-| Name every slice | Slice 2 has no text. What can somebody do with it? | Go to slice 2 |
+| Add a slice | What is the smallest part that would already help someone? | Add a slice |
+| Name every slice | Slice 2 has no text. What can someone do with it? | Go to slice 2 |
 | Say it once | Slices 1 and 3 are the same. What is the difference? | Go to slice 3 |
-| Cut it another way | Slice 1, "build the database", is a layer. Nobody can do anything with it yet. What could somebody do first? | Go to slice 1 |
-| Say what each one gives | What does somebody get from slice 2, when it is the only one that is there? | Go to slice 2 |
+| Cut it another way | Slice 1, "build the database", is a layer. Nobody can do anything with it yet. What could someone do first? | Go to slice 1 |
+| Say what each one gives | What does someone get from slice 2 if it is the only one you build? | Go to slice 2 |
 | Say how you cut it | How did you cut slice 2: by path, rule, data, role or step? | Go to slice 2 |
 | Cut it again | One slice is not a split. What did you leave out of it? That is the next one. | Add a slice |
 
@@ -119,10 +119,10 @@ The story has three fields: "Who", "What" and "Why". They are the big story, "As
 
 A slice has a place, "Slice", "Cut by", "What it gives", "For" and "Why it can stay".
 
-- "Slice" is what somebody can do with it, such as "pay by card". It is read after "I want to".
+- "Slice" is what someone can do with it, such as "pay by card". It is read after "I want to".
 - "Cut by" is a dropdown with "Path", "Rule", "Data", "Role" and "Step". A new slice has "Choose".
-- "What it gives" is what somebody gets when this is the only slice that is there. It is read after "so that".
-- "For" is optional. It is who the slice is for when that is somebody else than "Who", such as the baker in a story of a customer. On a wide screen it is on a second line of the row, and on a narrow one it comes after "What it gives".
+- "What it gives" is what someone gets when this is the only slice that is there. It is read after "so that".
+- "For" is optional. It is who the slice is for when that is someone other than "Who", such as the baker in a story of a customer. On a wide screen it is on a second line of the row, and on a narrow one it comes after "What it gives".
 - "Why it can stay" is optional, and next to "For". It is the reason to keep a slice that is a layer, such as "The list is wrong, customers do test their own server". With a reason, the slice counts as a story everywhere: in the status, in "As stories" and in every export. A slice that is not a layer doesn't need one, and a reason there changes nothing.
 - The place is the order to build in. Choosing another place moves the slice.
 
@@ -135,8 +135,8 @@ Under the slices, "Five ways to cut" is a table with a row for each way: its nam
 | Path | What is the simplest way through, when nothing goes wrong? |
 | Rule | Which rule can wait, or be done by hand at first? |
 | Data | Which kind of thing comes first, and which kinds can wait? |
-| Role | For whom is it worth the most? |
-| Step | Which step helps already, when the others stay as they are? |
+| Role | Who is it worth the most to? |
+| Step | Which step already helps if the others stay as they are? |
 
 A way without a slice says "None yet". The table always shows, also for a new story. Not every way has to be used.
 
@@ -205,7 +205,7 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 | Button | Line under it | What it does |
 |---|---|---|
 | Copy instructions | "Use it once. Paste it into any AI chat." | Copies the text without the settings block at the top of the file |
-| Download skill | "Keep it. Add it to an agent that supports skills, and it is there whenever you ask for a big story to be split." | Downloads `split-story.zip` |
+| Download skill | "Keep it. Add it to an agent that supports skills, and it is there whenever you ask for a big story to split." | Downloads `split-story.zip` |
 
 - Both come from one file, `src/tools/story-splitter/SKILL.md`. The settings block is the part between the two `---` lines.
 - The zip holds one folder, `split-story/`, with `SKILL.md` inside. The folder name matches `name` in the file.
@@ -232,7 +232,7 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 
 | Slice | Cut by | What it gives | For | Why it can stay | As a story |
 | --- | --- | --- | --- | --- | --- |
-| order one cake and pay in the shop | Path | I can order at night |  |  | As a customer, I want to order one cake and pay in the shop, so that I can order at night. |
+| order one cake and pay at the bakery | Path | I can order at night |  |  | As a customer, I want to order one cake and pay at the bakery, so that I can order at night. |
 | pay by card | Step | I don't need cash |  |  | As a customer, I want to pay by card, so that I don't need cash. |
 ```
 
@@ -242,7 +242,7 @@ An unfinished story exports too. Fields without text are left out. An empty one 
 
 Three columns as in `DESIGN.md`: tool list, "Your stories" with a New story button, and the editor.
 
-- **Empty state:** "Cut a story that is too big", then "Write the big story, then cut it into slices that each do something for somebody. The tool turns away slices that are only a layer, such as "build the database".", with "Start your first story", "See it with sample stories", "Import stories" and "Restore backup".
+- **Empty state:** "Cut a story that is too big", then "Write the big story, then cut it into slices that each do something for someone. The tool turns away slices that are only a layer, such as "build the database".", with "Start your first story", "See it with sample stories", "Import stories" and "Restore backup".
 - **Editor:** title and exports, the callout when something is missing, the three fields under "The big story", the slices with "Add a slice" and "Add several at once", then "Five ways to cut", then "As stories", then "Duplicate story", "Delete story" and the agent instructions.
 - **Under 700px:** the list is the first screen. Opening a story shows the editor with a back button. The phone's own back button also returns to the list, and going back again leaves the tool. A refresh keeps the story open, and a new visit starts at the list.
 
@@ -358,5 +358,5 @@ Chosen without the product owner, as the simplest option that fits `PRODUCT.md`.
 | Is the order of the slices the order to build? | Yes. The first one is the one to start with |
 | Can slices be sent to the user story writer? | No. Tools don't pass work to each other. "Copy stories" and the CSV can be used anywhere |
 | How big may a slice be? | The tool doesn't ask. That is for the team |
-| What if a slice is for somebody else? | "For" on that slice. Cutting by role often gives such a slice |
+| What if a slice is for someone else? | "For" on that slice. Cutting by role often gives such a slice |
 | Does a layer show as a story? | Not without a reason to stay. It is left out of "As stories" and has no story in the exports, until it has one or is written in another way |

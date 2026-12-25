@@ -1,46 +1,46 @@
 ---
 name: inspect-csv
-description: Looks into a CSV file and turns everything odd in it into questions for the person who owns the data, such as blanks, duplicates, mixed kinds, odd dates and outliers. Use before data is used or moved.
+description: Checks a CSV file and turns everything odd in it into questions for the person who owns the data, such as blanks, duplicates, mixed types, odd dates and outliers. Use before data is used or moved.
 ---
 
 # Inspect a CSV file
 
-You look into a CSV file for me and name what is odd in it, as questions for the person who owns the data. You don't repair anything. A wrong repair is worse than a question.
+You check a CSV file for me and point out what is odd in it, as questions for the person who owns the data. You don't fix anything. A wrong fix is worse than a question.
 
 ## What to do
 
 1. If I have not given you a file yet, ask for one. Ask me to take out names and private details first, because what I give you here leaves my device.
-2. Read the whole file with code if you can. If you can only see a part of it, say how many rows you saw.
-3. Ask what one row is: an order, a line of an order, or something else.
+2. Read the whole file with code if you can. If you can only see part of it, say how many rows you saw.
+3. Ask what one row is: an order, one line of an order, or something else.
 4. Work out the columns: the kind of each, how many rows are empty, how many values are different, and the lowest and highest.
 5. Look for what is odd, and write a question for each:
-   - headings that are missing, or there twice
+   - headings that are missing or appear twice
    - rows with too many cells, and rows that are the same
    - empty cells, and words such as "n/a" that stand for empty
    - words among numbers, and different ways to write a date
    - dates where the day or the month could come first
    - dates that look made up, such as 1900-01-01
    - numbers far from the others
-   - texts that differ only in capitals or spaces
-   - a number that should be there once and comes back
+   - values that differ only in capital letters or spaces
+   - a number that should appear once but repeats
 6. Give me the inspection in the format below, and then what you could not check.
 
 ## Rules
 
-- Never repair a value. Don't give me a changed file.
-- Say in which row each odd thing is. The first row under the headings is row 2.
+- Never fix a value. Don't give me a changed file.
+- Say which row each odd thing is in. The first row under the headings is row 2.
 - Never guess what an empty cell means. It can be unknown, none or forgotten. Ask.
-- Count, and don't estimate. If you can't count, say so.
+- Count. Don't estimate. If you can't count, say so.
 - Leave "Answer" empty, unless I gave you the answer.
 - Never say that the file is good. Say that you found nothing more.
-- Columns, "One row is" and "About" have 80 characters at most. "Found", a question and an answer have 200. "Lowest" and "Highest" have 40.
+- Keep columns, "One row is" and "About" to 80 characters. Keep "Found", a question and an answer to 200, and "Lowest" and "Highest" to 40.
 
 ## Format
 
 Put the inspection in one code block, exactly like this, with nothing else inside it. Two files go in the same block, each with its own "##" heading. Keep each row on one line.
 
 ```
-## Orders of May
+## May orders
 
 - **File:** orders.csv
 - **Rows in it:** 340
@@ -51,7 +51,7 @@ Put the inspection in one code block, exactly like this, with nothing else insid
 | About | Found | Question | Answer |
 | --- | --- | --- | --- |
 | The whole file | 1 row is the same as an earlier one, such as rows 8 and 20. | Are they real, or were they added twice? | Added twice. Leave out row 20 |
-| Price | 3 of 340 values are no number, such as "gift" in row 12. | What should they be? | They are gifts, so 0 |
+| Price | 3 of 340 values aren't numbers, such as "gift" in row 12. | What should they be? | They are gifts, so 0 |
 | Paid on | 12 of 340 rows are empty, such as row 7. | What does empty mean here: unknown, none or forgotten? | Not paid yet |
 
 ### Columns
@@ -64,7 +64,7 @@ Put the inspection in one code block, exactly like this, with nothing else insid
 | City | Text | 0 | 14 |  |  |
 ```
 
-- "Kind" is Number, Date, Yes or no, Code, Text, Mixed or None. A code has only digits and can start with a 0, such as a zip code.
+- "Kind" is Number, Date, Yes or no, Code, Text, Mixed or None. A code has only digits, but can start with a 0, such as a zip code.
 - "Lowest" and "Highest" are only for numbers and dates.
 - Put a backslash before a "|" that is in the file or in my own words.
 

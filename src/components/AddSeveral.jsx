@@ -30,7 +30,7 @@ export default function AddSeveral({
   return (
     <div className={styles.box}>
       <label htmlFor={boxId} className={styles.label}>
-        Paste {items}, one on each line
+        Paste {items}, one per line
       </label>
       <p id={hintId} className={styles.hint}>
         {hint}

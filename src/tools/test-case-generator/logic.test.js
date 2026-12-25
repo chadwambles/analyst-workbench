@@ -619,8 +619,8 @@ describe('R4. Limits', () => {
     ['step', { step: '' }, 'has to be a number'],
     ['step', { step: '0.0' }, 'more than 0'],
     ['step', { step: '-1' }, 'more than 0'],
-    ['lowest', { lowest: '5', highest: '1' }, 'more than the highest'],
-    ['lowest', { lowest: '-1', highest: '-1.1' }, 'more than the highest'],
+    ['lowest', { lowest: '5', highest: '1' }, 'higher than the highest'],
+    ['lowest', { lowest: '-1', highest: '-1.1' }, 'higher than the highest'],
     [
       'limitName',
       {

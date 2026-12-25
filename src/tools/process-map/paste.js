@@ -47,7 +47,7 @@ export function addSeveral(map, text, makeId) {
       if (typed.length > LIMITS[part]) {
         return sayNo(
           index,
-          `${PART_NAMES[part]} is ${typed.length} characters. The most is ${LIMITS[part]}.`,
+          `${PART_NAMES[part]} is ${typed.length} characters. The limit is ${LIMITS[part]}.`,
         );
       }
     }
@@ -64,7 +64,7 @@ export function addSeveral(map, text, makeId) {
   const total = map.steps.length + added.length;
   if (total > STEP_LIMIT) {
     return {
-      problem: `That would make ${total} steps. The most is ${STEP_LIMIT}. Nothing was added.`,
+      problem: `That would make ${total} steps. The limit is ${STEP_LIMIT}. Nothing was added.`,
     };
   }
   const { links, problem, index } = linkSteps(added, 'line');

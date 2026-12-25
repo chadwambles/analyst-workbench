@@ -11,7 +11,7 @@ const VIEW = {
   pasteHint:
     'Paste text from "Copy as Markdown", or from an AI agent that used the instructions.',
   empty: {
-    heading: 'Who may do what?',
+    heading: 'Who can do what?',
     text: 'List each role and each thing, and say who can see, create, change, approve and delete it. The tool finds what nobody decided, and who approves their own work.',
   },
   skill: {
@@ -26,7 +26,7 @@ const VIEW = {
       table: 'rows',
       heading: 'Rows',
       hints: [
-        'One row for each role and each thing. "N/A" means that nobody ever does it, such as approving a log.',
+        'One row for each role and each thing. "N/A" means nobody ever does it, such as approving a log.',
       ],
       wide: true,
       pasteHint:

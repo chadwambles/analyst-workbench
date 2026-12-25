@@ -35,7 +35,7 @@ const CHECKS = [
     find: ({ text }) => !isFilled(text),
     part: 'text',
     ask: (number) =>
-      `Slice ${number} has no text. What can somebody do with it?`,
+      `Slice ${number} has no text. What can someone do with it?`,
   },
   {
     status: STATUS.twice,
@@ -49,14 +49,14 @@ const CHECKS = [
     find: isOnlyLayer,
     part: 'text',
     ask: (number, { text }) =>
-      `Slice ${number}, "${text.trim()}", is a layer. Nobody can do anything with it yet. What could somebody do first?`,
+      `Slice ${number}, "${text.trim()}", is a layer. Nobody can do anything with it yet. What could someone do first?`,
   },
   {
     status: STATUS.noGain,
     find: ({ gives }) => !isFilled(gives),
     part: 'gives',
     ask: (number) =>
-      `What does somebody get from slice ${number}, when it is the only one that is there?`,
+      `What does someone get from slice ${number} if it is the only one you build?`,
   },
   {
     status: STATUS.noWay,
@@ -85,7 +85,7 @@ function firstGap(story) {
   if (slices.length === 0) {
     return {
       status: STATUS.none,
-      ...addSlice('What is the smallest part that already helps somebody?'),
+      ...addSlice('What is the smallest part that would already help someone?'),
     };
   }
   for (const { status, find, part, ask } of CHECKS) {

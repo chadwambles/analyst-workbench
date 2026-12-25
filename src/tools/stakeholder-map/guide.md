@@ -4,13 +4,13 @@ Every project has a sentence like this: "Finance will never agree." Nobody asked
 
 ## An example
 
-A swimming pool wants to open an hour earlier. The manager is sure that the lifeguards will be against it, so the plan has a bonus for early shifts. Then someone asks the lifeguards. They like early shifts. What they can't do is open alone, because the rules ask for two people at the pool.
+A public pool wants to open an hour earlier. The manager is sure that the lifeguards will be against it, so the plan has a bonus for early shifts. Then someone asks the lifeguards. They like early shifts. What they can't do is open alone, because the rules require two people at the pool.
 
 The belief was wrong, and the real problem was not on any list. Asking took ten minutes.
 
 ## Who to list
 
-List everyone who can stop the work, and everyone who has to live with it. Write a role or a group, such as "Lifeguards" or "Swimming clubs". Split a group when its people want different things: early swimmers and school classes are not one group.
+List everyone who can stop the work, and everyone who has to live with it. Write a role or a group, such as "Lifeguards" or "Swim clubs". Split a group when its people want different things: early swimmers and school classes are not one group.
 
 ## Influence and interest
 
@@ -51,7 +51,7 @@ If the group is empty, the tool asks why. Sometimes the answer is that there rea
 These are notes about real people, and notes get passed on. Write nothing that you would not say to them. Leave out their character, their health and their private life.
 
 - **"Copy the map"** has the groups and the people, without what you believe. It is for your own team. It still says who has little influence, so don't send it to the people on it.
-- **"Copy as Markdown", "Download CSV" and "Download backup"** hold everything, also what you believe.
+- **"Copy as Markdown", "Download CSV" and "Download backup"** hold everything, including what you believe.
 - **An AI agent:** what you paste into an AI chat leaves your device. Take out names and private details first.
 
 ## Moving your work
@@ -60,7 +60,7 @@ To move maps to another computer, use "Download backup", then "Restore backup" o
 
 To send maps to someone in your team who uses the tool, use "Download CSV" for all of them, or "Copy as Markdown" for one. They choose "Import maps", which adds what you sent to what they have.
 
-Excel changes some text when it opens a CSV file, such as "mar2" to a date. The tool protects text like that with an apostrophe in front, and import takes it off again. Leave it there.
+Excel changes some text when it opens a CSV file. For example, "mar2" becomes a date. The tool protects text like that with an apostrophe in front, and import takes it off again. Leave the apostrophe there.
 
 ## How to add a skill
 

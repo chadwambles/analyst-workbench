@@ -24,7 +24,7 @@
           "change": "no",
           "approve": "yes",
           "delete": "yes",
-          "why": "Only one that was never sent"
+          "why": "Only if it was never sent"
         },
         {
           "id": "sample-1-3",
@@ -57,7 +57,7 @@
           "change": "no",
           "approve": "yes",
           "delete": "yes",
-          "why": "Only one without invoices"
+          "why": "Only if it has no invoices"
         },
         {
           "id": "sample-1-6",
@@ -159,7 +159,7 @@
           "change": "yes",
           "approve": "no",
           "delete": "yes",
-          "why": "Only a draft of their own"
+          "why": "Only their own drafts"
         },
         {
           "id": "sample-3-2",
@@ -239,7 +239,7 @@
     },
     {
       "id": "sample-5",
-      "title": "Online shop",
+      "title": "Online store",
       "rows": [
         {
           "id": "sample-5-1",

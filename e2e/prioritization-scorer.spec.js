@@ -138,7 +138,7 @@ const addButton = (page) =>
 
 async function paste(page, text) {
   await press(page, 'Add several at once');
-  const box = field(page, 'Paste options, one on each line');
+  const box = field(page, 'Paste options, one per line');
   await expect(box).toBeFocused();
   await box.fill(text);
   await press(page, 'Add these options');
@@ -292,7 +292,7 @@ test('AC-12: a full ranking refuses a paste, and says why', async ({
   await expect(table(page).locator('tbody tr')).toHaveCount(200);
   const box = await paste(page, 'One more');
   await expect(alert(page)).toHaveText(
-    'That would make 201 options. The most is 200. Nothing was added.',
+    'That would make 201 options. The limit is 200. Nothing was added.',
   );
   await expect(box).toHaveValue('One more');
   await expect(table(page).locator('tbody tr')).toHaveCount(200);
@@ -307,7 +307,7 @@ test('AC-13: a full ranking takes no new option, and says why', async ({
   );
   await expect(addButton(page)).toBeDisabled();
   await expect(
-    page.getByText('A ranking has 200 options at most, and this one is full.'),
+    page.getByText('This ranking is full. The limit is 200 options.'),
   ).toBeVisible();
   await press(page, 'Delete option 200');
   await expect(undo(page)).toBeVisible();
@@ -503,7 +503,7 @@ test('AC-25: only a number in range gives a score', async ({ page }) => {
   for (const [text, message] of [
     ['lots', 'A: "lots" is not a number.'],
     ['-1', 'A: effort has to be more than 0.'],
-    ['1.234', 'A: use two decimals at most.'],
+    ['1.234', 'A: use up to two decimal places.'],
     ['1000000001', 'A: numbers can go up to 1000000000.'],
   ]) {
     await effort.fill(text);
@@ -590,7 +590,11 @@ test('AC-31: RICE needs to know what reach counts', async ({ page }) => {
     ['B', 1, 1, '50%', 1, WHY],
   ];
   await start(page, 'RICE', rows, '');
-  await follow(page, 'Reach counts what, and over how long?', 'Go to reach');
+  await follow(
+    page,
+    'What does reach count, and over how long?',
+    'Go to reach',
+  );
   await expect(reachCounts(page)).toBeFocused();
   await expectStatus(page, 'Say what reach counts');
 });
@@ -1345,7 +1349,7 @@ test('AC-64: a file that cannot be used says why and adds nothing', async ({
     'The file has no "method" column. Nothing was added.',
   );
   await chooseCsv(page, 'x'.repeat(1024 * 1024 + 1));
-  await expect(alert(page)).toContainText('over 1 MB');
+  await expect(alert(page)).toContainText('over the limit of 1 MB');
   await pasteText(page, 'just some words');
   await expect(alert(page)).toContainText('No rankings were found.');
   await press(page, 'Cancel');
@@ -1373,7 +1377,7 @@ test('AC-65, AC-66, AC-67: one with a problem is named, and the good one is offe
   await expect(cannotAdd(page).getByRole('listitem')).toHaveText([
     'TitleRows 2 and 3 have the same ranking number, but "ranking" is different.',
     'MethodRows 4 and 5 have the same ranking number, but "method" is different.',
-    `${long}The title is 81 characters. The most is 80.`,
+    `${long}The title is 81 characters. The limit is 80.`,
     'SizeRow 7: "4" is not a job size. It can be 1, 2, 3, 5, 8, 13 or 20.',
   ]);
   await expect(importPanel(page)).toContainText(
@@ -1429,7 +1433,7 @@ test('AC-71: Undo of an import goes away once an imported ranking is changed', a
     () => pick(page, 'Impact', 1).selectOption('2 High'),
     async () => {
       await press(page, 'Add several at once');
-      await field(page, 'Paste options, one on each line').fill('typed');
+      await field(page, 'Paste options, one per line').fill('typed');
     },
   ]) {
     await importThree();
@@ -1641,7 +1645,7 @@ test('AC-79: Tab reaches everything in the editor, in order, with a full ring', 
         ]),
         'Add an option',
         'Add several at once',
-        'Paste options, one on each line',
+        'Paste options, one per line',
         'Add these options',
         'Cancel',
         next,

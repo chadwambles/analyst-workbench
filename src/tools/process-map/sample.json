@@ -8,7 +8,7 @@
         {
           "id": "sample-1-s1",
           "name": "Write down the cake, the date and the name",
-          "who": "Shop counter",
+          "who": "Front counter",
           "next": "next",
           "ifNo": ""
         },
@@ -22,7 +22,7 @@
         {
           "id": "sample-1-s3",
           "name": "Offer another date",
-          "who": "Shop counter",
+          "who": "Front counter",
           "next": "next",
           "ifNo": ""
         },
@@ -35,22 +35,22 @@
         },
         {
           "id": "sample-1-s5",
-          "name": "Tell them which bakery nearby could help",
-          "who": "Shop counter",
+          "name": "Suggest another bakery nearby",
+          "who": "Front counter",
           "next": "end",
           "ifNo": ""
         },
         {
           "id": "sample-1-s6",
           "name": "Has the customer paid a deposit?",
-          "who": "Shop counter",
+          "who": "Front counter",
           "next": "sample-1-s8",
           "ifNo": "sample-1-s7"
         },
         {
           "id": "sample-1-s7",
           "name": "Ask for the deposit",
-          "who": "Shop counter",
+          "who": "Front counter",
           "next": "sample-1-s6",
           "ifNo": ""
         },
@@ -64,14 +64,14 @@
         {
           "id": "sample-1-s9",
           "name": "Does it match the order?",
-          "who": "Shop counter",
+          "who": "Front counter",
           "next": "next",
           "ifNo": "sample-1-s8"
         },
         {
           "id": "sample-1-s10",
           "name": "Hand over the cake and take the rest of the payment",
-          "who": "Shop counter",
+          "who": "Front counter",
           "next": "end",
           "ifNo": ""
         }
@@ -184,13 +184,13 @@
         {
           "id": "sample-2-s15",
           "name": "Clean the bike",
-          "who": "Workshop helper",
+          "who": "Shop helper",
           "next": "next",
           "ifNo": ""
         },
         {
           "id": "sample-2-s16",
-          "name": "Write the bill",
+          "name": "Write up the bill",
           "who": "Front desk",
           "next": "next",
           "ifNo": ""
@@ -222,26 +222,26 @@
     {
       "id": "sample-3",
       "title": "Posting the weekly menu",
-      "noQuestionReason": "The kitchen has checked the menu, and a late one harms nobody",
+      "noQuestionReason": "The kitchen has checked the menu, and a late one does no harm",
       "steps": [
         {
           "id": "sample-3-s1",
           "name": "Get the new menu from the kitchen",
-          "who": "Canteen desk",
+          "who": "Cafeteria desk",
           "next": "next",
           "ifNo": ""
         },
         {
           "id": "sample-3-s2",
           "name": "Take down the old one",
-          "who": "Caretaker",
+          "who": "Building manager",
           "next": "next",
           "ifNo": ""
         },
         {
           "id": "sample-3-s3",
           "name": "Put the new one on the board",
-          "who": "Caretaker",
+          "who": "Building manager",
           "next": "end",
           "ifNo": ""
         }
@@ -283,8 +283,8 @@
         },
         {
           "id": "sample-4-s5",
-          "name": "Tell the member that the card is there",
-          "who": "Member service",
+          "name": "Tell the member that the card is ready",
+          "who": "Member services",
           "next": "end",
           "ifNo": ""
         }
@@ -293,20 +293,20 @@
     },
     {
       "id": "sample-5",
-      "title": "Booking a swimming lesson",
+      "title": "Booking a swim lesson",
       "noQuestionReason": "",
       "steps": [
         {
           "id": "sample-5-s1",
           "name": "Write down the age and the level",
-          "who": "Reception",
+          "who": "Front desk",
           "next": "next",
           "ifNo": ""
         },
         {
           "id": "sample-5-s2",
-          "name": "Is there a place in a group?",
-          "who": "Reception",
+          "name": "Is there a spot in a group?",
+          "who": "Front desk",
           "next": "sample-5-s4",
           "ifNo": "sample-5-s3"
         },
@@ -320,7 +320,7 @@
         {
           "id": "sample-5-s4",
           "name": "Send the first date",
-          "who": "Reception",
+          "who": "Front desk",
           "next": "end",
           "ifNo": ""
         }
@@ -527,7 +527,7 @@
         },
         {
           "id": "sample-10-s4",
-          "name": "Take it to the paper bin",
+          "name": "Put it in the recycling bin",
           "who": "Volunteers",
           "next": "end",
           "ifNo": ""

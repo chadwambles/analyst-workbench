@@ -40,7 +40,7 @@ const ALL = [
   ],
   [
     'Process map',
-    'Half of the process is what happens when it goes wrong',
+    'Half the process is what happens when it goes wrong',
     'process map template',
     'process-map-template.xlsx',
   ],
@@ -76,7 +76,7 @@ const ALL = [
   ],
   [
     'Access matrix',
-    'Who may do what',
+    'Who can do what',
     'access matrix template',
     'access-matrix-template.xlsx',
   ],
@@ -94,7 +94,7 @@ const ALL = [
   ],
   [
     'CSV inspector',
-    'Ask before you repair',
+    'Ask before you fix it',
     'data question template',
     'data-question-template.xlsx',
   ],

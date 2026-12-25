@@ -303,7 +303,7 @@ test.each([
     'experiment-planner',
     [
       'plan',
-      'what you try',
+      'what to test',
       'what you count',
       'now',
       'it should go',
@@ -342,7 +342,7 @@ test.each([
     'interview-planner',
     [
       'interview',
-      'who you talk to',
+      'who you will talk to',
       'goal',
       'question',
       'for',

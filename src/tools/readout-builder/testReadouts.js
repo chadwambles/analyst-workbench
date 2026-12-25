@@ -12,11 +12,11 @@ export const factsOf = (...lines) =>
 export const readoutOf = (parts = {}) => ({
   ...createReadout('r1', 'then'),
   title: 'Online returns pilot',
-  asOf: '14 May 2027',
+  asOf: 'May 14, 2027',
   bottomLine: 'Online returns work in three of five stores',
   need: 'decision',
-  needWhat: 'Choose if we open in all five stores or in three',
-  needBy: '20 May',
+  needWhat: 'Decide whether we open in all five stores or in three',
+  needBy: 'May 20',
   facts: factsOf(
     "Two of five stores can't scan the new labels | problem | both | Returns in two stores take a week longer to pay back | Test the scanner update in one store first",
     'Refunds in the other three stores take two days, down from nine | good | both | Fewer customers call about their money | Keep the new steps as they are',

@@ -25,7 +25,7 @@ function optionsFor({ number, answers: all }, row) {
   if (own.trim() === '' || same === own) return options;
   // Typed in other letters in a file that was imported.
   if (same) return options.map((one) => (one[0] === same ? [own, same] : one));
-  return [...options, [own, `Not an answer now: ${own}`]];
+  return [...options, [own, `Not an answer: ${own}`]];
 }
 
 const rowColumns = (rule) => ({
@@ -80,7 +80,7 @@ const VIEW = {
         [
           `answers${number}`,
           {
-            label: `Answers of condition ${number}`,
+            label: `Answers for condition ${number}`,
             prompt: answers ? `such as ${answers}` : 'optional',
             isShown,
           },
@@ -91,13 +91,13 @@ const VIEW = {
   layout: [
     {
       heading: 'Conditions',
-      hint: 'What does the outcome depend on? Put a comma between the answers, or a semicolon when an answer has a comma in it.',
+      hint: 'What does the outcome depend on? Separate the answers with commas, or with semicolons if an answer has a comma in it.',
       rows: NUMBERS.map((number) => [`condition${number}`, `answers${number}`]),
     },
     {
       table: 'rows',
       heading: 'Rows',
-      hints: ['"Any" covers every answer of that condition.'],
+      hints: ['"Any" covers every answer for that condition.'],
       wide: (rule) => shownConditions(rule).length > 2 && 'less',
       pasteHint:
         'The outcome first, then an answer for each condition in order. Leave a cell empty for "Any".',

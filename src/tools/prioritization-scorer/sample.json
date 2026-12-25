@@ -240,7 +240,7 @@
           "size": "13",
           "group": "",
           "work": "",
-          "why": "The old one is switched off on 30 June"
+          "why": "The old one shuts down on June 30"
         },
         {
           "id": "sample-2-o5",
@@ -565,7 +565,7 @@
           "size": "1",
           "group": "",
           "work": "",
-          "why": "Parents ask for it before each vacation"
+          "why": "Parents ask for it before each school break"
         }
       ],
       "updatedAt": "2026-12-23T09:00:00.000Z"
@@ -605,7 +605,7 @@
           "size": "",
           "group": "",
           "work": "",
-          "why": "Reception wants to plan its evenings"
+          "why": "The front desk wants to plan its evenings"
         },
         {
           "id": "sample-7-o3",
@@ -624,7 +624,7 @@
         },
         {
           "id": "sample-7-o4",
-          "name": "Pay city tax online",
+          "name": "Pay hotel tax online",
           "reach": "2200",
           "impact": "0.25",
           "confidence": "100",
@@ -719,7 +719,7 @@
       "options": [
         {
           "id": "sample-9-o1",
-          "name": "Second water tap",
+          "name": "Second faucet",
           "reach": "",
           "impact": "",
           "confidence": "",
@@ -730,7 +730,7 @@
           "size": "",
           "group": "wont",
           "work": "4",
-          "why": "The city digs up the street first"
+          "why": "The city is digging up the street first"
         },
         {
           "id": "sample-9-o2",
@@ -804,7 +804,7 @@
         },
         {
           "id": "sample-10-o3",
-          "name": "Day tickets",
+          "name": "Single-day tickets",
           "reach": "2500",
           "impact": "1",
           "confidence": "50",

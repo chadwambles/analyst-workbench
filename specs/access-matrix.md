@@ -7,7 +7,7 @@ Written while the product owner was away. What was decided without them is under
 
 ## Purpose
 
-Sets who can see, create, change, approve and delete each thing in a system. The tool's point of view: a matrix is ready only when every role has an answer for every thing, nobody approves their own work without a reason, and every action has somebody who can do it. An empty cell is a question that a developer will answer for you.
+Sets who can see, create, change, approve and delete each thing in a system. The tool's point of view: a matrix is ready only when every role has an answer for every thing, nobody approves their own work without a reason, and every action has someone who can do it. An empty cell is a question that a developer will answer for you.
 
 ## What the visitor can do
 
@@ -68,7 +68,7 @@ Worked out in this order. The first rule that matches wins.
 | 5 | An action has no answer | "Decide every action" |
 | 6 | A role can create, change, approve or delete a thing that it can't see | "Let them see it" |
 | 7 | A role can approve a thing that it can create or change, and there is no reason (R9) | "Check who approves" |
-| 8 | A role can delete a thing, and there is no reason | "Say why they may delete" |
+| 8 | A role can delete a thing, and there is no reason | "Say why they can delete" |
 | 9 | Nobody can do an action with a thing, and it is not "N/A" either (R10) | "Find who can do it" |
 | 10 | Otherwise | "Ready" |
 
@@ -88,14 +88,14 @@ The editor shows one dark callout naming the single most important thing missing
 |---|---|---|
 | Add a row | Who uses it, and what is in it? | Add a row |
 | Name the role and the thing | Row 2 has no role. Who is it about? | Go to row 2 |
-|  | Row 2 has no thing. What is it that they may see or change? | Go to row 2 |
+|  | Row 2 has no thing. What can they see or change? | Go to row 2 |
 | Say it once | Rows 1 and 3 are both about "Clerk" and "Invoice". Which one is right? | Go to row 3 |
-| Cover every role | What may "Guest" do with "Invoice"? Nobody has said. | Add this row |
-| Decide every action | May "Clerk" delete "Invoice"? | Go to row 1 |
-| Let them see it | "Clerk" may change "Invoice", but not see it. Is that right? | Go to row 1 |
-| Check who approves | "Clerk" may create "Invoice" and approve it too. Who checks their work? | Go to row 1 |
-| Say why they may delete | Why may "Clerk" delete "Invoice"? What if it is a mistake? | Go to row 1 |
-| Find who can do it | Nobody may approve "Invoice". Who can, or does it never happen? | Go to row 1 |
+| Cover every role | What can "Guest" do with "Invoice"? Nobody has said. | Add this row |
+| Decide every action | Can "Clerk" delete "Invoice"? | Go to row 1 |
+| Let them see it | "Clerk" can change "Invoice", but not see it. Is that right? | Go to row 1 |
+| Check who approves | "Clerk" can create "Invoice" and approve it too. Who checks their work? | Go to row 1 |
+| Say why they can delete | Why can "Clerk" delete "Invoice"? What if it is a mistake? | Go to row 1 |
+| Find who can do it | Nobody can approve "Invoice". Who should, or does it never happen? | Go to row 1 |
 
 ### R4. Counts
 
@@ -119,7 +119,7 @@ Every change is saved within half a second. If saving fails, the tool says so in
 Each row has "Role", "Thing", the five actions "See", "Create", "Change", "Approve" and "Delete", and "Why".
 
 - An action is a dropdown with "Yes", "No" and "N/A". A new row has no answers, and shows "?" for each.
-- "N/A" means that this never happens with that thing, for anybody. A setting is never approved, and a log is never changed.
+- "N/A" means that this never happens with that thing, for anyone. A setting is never approved, and a log is never changed.
 - An answer can be taken back to "?".
 - "Why" is optional. It is asked for in two cases (R1).
 - On a screen without room for all columns, "Why" is on a second line of the row.
@@ -154,7 +154,7 @@ Under the rows, "The whole matrix" is a table with a row for each thing and a co
 - It shows once a row has a role and a thing. Rows without one of the two are left out. When two rows are about the same role and thing, the first one counts.
 - "Copy table" copies it as a Markdown table.
 - With more than 1,000 cells, such as 40 roles and 30 things, it says "40 roles and 30 things are too many to show in one table. Can you put some of them together?" and there is nothing to copy. The rows, the callout and the exports work as always.
-- Under it: "The tool can't see if an answer is right. Ask the person who owns the data."
+- Under it: "The tool can't tell if an answer is right. Ask the person who owns the data."
 
 ### R12. Adding several at once
 
@@ -175,10 +175,10 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 - It takes a CSV file with the columns from "Download CSV", or pasted text in the "Copy as Markdown" layout. It does not take another tool's files.
 - Import only ever adds. It never changes or replaces a matrix already there. "Restore backup" stays separate, because it replaces everything.
 - A preview comes first: each matrix found, its status, and anything that cannot be imported with the reason. Nothing is saved until the visitor presses "Add 3 matrices" (the real number).
-- CSV: column names may be in any order and any letter case. Required column: matrix. Ignored, because the tool works them out: missing.
+- CSV: column names can be in any order and any letter case. Required column: matrix. Ignored, because the tool works them out: missing.
 - Rows with the same "matrix number" belong together. Without that column, neighboring rows with the same title become one matrix.
 - Rows without a role, a thing, an answer or a reason give a matrix without rows.
-- An action may be Yes, No or N/A in any letter case, or also y, n, NA and "not applicable". An empty one, or "?", has no answer.
+- An action can be Yes, No or N/A in any letter case, or also y, n, NA and "not applicable". An empty one, or "?", has no answer.
 - Text a spreadsheet could run as a formula, or would change, has an apostrophe in front in the CSV. Import takes it off again, and keeps one the visitor typed.
 - Pasted text: a heading starts a new matrix. Code block marks around the text are ignored. Text that is not part of a matrix is named, and never put in a field.
 - Text over the length limits in "Data" is never cut without saying so. That matrix is listed as not imported, with the part that is too long. So is one with more rows than fit.
@@ -221,7 +221,7 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 | Role | Thing | See | Create | Change | Approve | Delete | Why |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Clerk | Invoice | Yes | Yes | Yes | No | No |  |
-| Manager | Invoice | Yes | No | No | Yes | Yes | Only one that was never sent |
+| Manager | Invoice | Yes | No | No | Yes | Yes | Only if it was never sent |
 ```
 
 An unfinished matrix exports too. Empty cells stay empty. An empty one says "No rows yet."
@@ -230,7 +230,7 @@ An unfinished matrix exports too. Empty cells stay empty. An empty one says "No 
 
 Three columns as in `DESIGN.md`: tool list, "Your matrices" with a New matrix button, and the editor.
 
-- **Empty state:** "Who may do what?", then "List each role and each thing, and say who can see, create, change, approve and delete it. The tool finds what nobody decided, and who approves their own work.", with "Start your first matrix", "See it with sample matrices", "Import matrices" and "Restore backup".
+- **Empty state:** "Who can do what?", then "List each role and each thing, and say who can see, create, change, approve and delete it. The tool finds what nobody decided, and who approves their own work.", with "Start your first matrix", "See it with sample matrices", "Import matrices" and "Restore backup".
 - **Editor:** title and exports, the callout when something is missing, the rows with "Add a row" and "Add several at once", then "The whole matrix", then "Duplicate matrix", "Delete matrix" and the agent instructions.
 - **Under 700px:** the list is the first screen. Opening a matrix shows the editor with a back button. The phone's own back button also returns to the list, and going back again leaves the tool. A refresh keeps the matrix open, and a new visit starts at the list.
 
@@ -263,7 +263,7 @@ Three columns as in `DESIGN.md`: tool list, "Your matrices" with a New matrix bu
 - **AC-17 (allows)** Given role and thing pairs without a row, when I choose "Add the missing rows", then all of them are added, and Undo takes them away.
 - **AC-18 (refuses)** Given a role that can change a thing but not see it, then the status is "Let them see it".
 - **AC-19 (refuses)** Given a role that can create and approve the same thing without a reason, then the status is "Check who approves". Given a reason, then it is not.
-- **AC-20 (refuses)** Given a role that can delete without a reason, then the status is "Say why they may delete". Given a reason, then it is not.
+- **AC-20 (refuses)** Given a role that can delete without a reason, then the status is "Say why they can delete". Given a reason, then it is not.
 - **AC-21 (refuses)** Given a thing that nobody can approve, then the status is "Find who can do it".
 - **AC-22 (edge)** Given a thing with "N/A" for approve in one row and "No" in the others, then nobody has to be found.
 - **AC-23 (allows)** Given a matrix where all of this is right, then the status is "Ready", no callout shows, and the bottom bar shows "0 not decided".
@@ -340,12 +340,12 @@ Chosen without the product owner, as the simplest option that fits `PRODUCT.md`.
 |---|---|
 | Which actions? | The five in the plan: see, create, change, approve and delete. More make the table too wide to read |
 | Is "only their own" an answer of its own? | No. It goes under "Why". Yes and No keep the matrix easy to check |
-| What about an action that never happens, such as approving a log? | "N/A". Without it, the tool would ask for somebody who does not exist |
+| What about an action that never happens, such as approving a log? | "N/A". Without it, the tool would ask for someone who does not exist |
 | Does every role need a row for every thing? | Yes. What nobody wrote down is what goes wrong. "Add the missing rows" does the typing |
 | Is approving your own work refused? | No. A reason closes it, because in a small team it can be right |
 | Do all deletes need a reason? | Yes. It is the one action that can't be taken back |
 | Why is there one list with roles and things, and no list of roles? | It is quicker to fill in and to paste from a spreadsheet |
-| Can somebody change a thing when "See" is "N/A" for them? | No. They have to see it, the same as with "No" |
+| Can someone change a thing when "See" is "N/A" for them? | No. They have to see it, the same as with "No" |
 | What does "None" mean in an imported cell? | "N/A". It is the word the tool saves |
 | What if a matrix with 200 rows still misses one? | "Add this row" says that no more can be added. Such a matrix needs to be two |
 | Where does the focus go in a row that the callout added? | To "See", the first answer it still needs |

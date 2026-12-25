@@ -139,7 +139,7 @@ export default function StepList({
         newId={newId}
         full={
           isFull(map) &&
-          `A map has ${STEP_LIMIT} steps at most, and this one is full. Split the process into two maps.`
+          `This map is full. The limit is ${STEP_LIMIT} steps. Split the process into two maps.`
         }
         onAdd={onAdd}
         onChange={(id, part, value) => {

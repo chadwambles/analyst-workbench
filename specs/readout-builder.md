@@ -123,14 +123,14 @@ Under the facts, because they are easier to write once the facts are there.
 | Field | What the visitor gives |
 |---|---|
 | What you need from the sponsor | A decision, Help with something or Nothing right now |
-| What exactly? | Such as "Choose if we open in all five stores or in three". Only for a decision or help |
-| By when? | Such as "20 May". Only for a decision or help |
+| What exactly? | Such as "Decide whether we open in all five stores or in three". Only for a decision or help |
+| By when? | Such as "May 20". Only for a decision or help |
 | Bottom line | The one sentence both should remember |
-| As of | When the facts were true, such as "14 May 2027" |
+| As of | When the facts were true, such as "May 14, 2027" |
 
 - The first field starts empty and says "Choose". It can be changed but not emptied again.
 - Changing it to "Nothing right now" hides the two fields under it and keeps what was typed.
-- The line under Bottom line says "If they read only one sentence, which one? Both versions start with it." The line under "What exactly?" says "The team's version says this too." The line under "By when?" says "Finishes the words 'needed by', such as '20 May' or 'the end of the month'."
+- The line under Bottom line says "If they read only one sentence, which one? Both versions start with it." The line under "What exactly?" says "The team's version says this too." The line under "By when?" says "Finishes the words 'needed by', such as 'May 20' or 'the end of the month'."
 - Both versions have the same bottom line. That is what keeps them one story.
 
 ### R6. The two versions
@@ -139,8 +139,8 @@ Shown under the fields, and filled in from them as the visitor types. Nothing is
 
 | Part | For the sponsor | For the team |
 |---|---|---|
-| Top | Title, "As of 14 May 2027", then "Bottom line:" | The same |
-| What is needed | Next: "Decision needed by 20 May: Choose if we open in all five stores or in three." or "Help needed by ...". For nothing: "Nothing needed from you right now." | At the end: "We asked the sponsor for a decision by 20 May: ..." or "We asked the sponsor for help by ...". For nothing it is left out |
+| Top | Title, "As of May 14, 2027", then "Bottom line:" | The same |
+| What is needed | Next: "Decision needed by May 20: Decide whether we open in all five stores or in three." or "Help needed by ...". For nothing: "Nothing needed from you right now." | At the end: "We asked the sponsor for a decision by May 20: ..." or "We asked the sponsor for help by ...". For nothing it is left out |
 | Facts | What it means first, then the fact | The fact first, then what it means |
 
 - The facts are under the headings "Problems", "Going well" and "Worth knowing", in that order in both versions. Under a heading they keep the order of the table. A heading without facts is left out. Facts without a kind come last, under "No kind yet".
@@ -151,17 +151,17 @@ Shown under the fields, and filled in from them as the visitor types. Nothing is
 - On screen, what is missing is named, such as "Bottom line: Not given yet", "What it means for you: Not given yet" or "Fact: Not given yet". In the copied text it is left out, together with its label.
 - In the copied text, a title that is still "Untitled readout" is left out. So is a fact without words, together with its meaning, and a heading with nothing left under it. Facts without a kind are under "Other facts" there.
 - Until a need is chosen, the sponsor's version says "Not given yet" for it on screen, and the team's version has no line for it.
-- If "By when?" is empty, "by ..." is left out of the line. If "What exactly?" is empty, the line on screen ends in "Not given yet", and the copied text has no such line. A "by" at the start of the date and a period at its end are left out of the line, so it never says "by By 20 May".
+- If "By when?" is empty, "by ..." is left out of the line. If "What exactly?" is empty, the line on screen ends in "Not given yet", and the copied text has no such line. A "by" at the start of the date and a period at its end are left out of the line, so it never says "by By May 20".
 
 An example, as copied for the sponsor:
 
 ```
 Online returns pilot
-As of 14 May 2027
+As of May 14, 2027
 
 Bottom line: Online returns work in three of five stores.
 
-Decision needed by 20 May: Choose if we open in all five stores or in three.
+Decision needed by May 20: Decide whether we open in all five stores or in three.
 
 Problems
 - Returns in two stores take a week longer to pay back. Two of five stores can't scan the new labels.
@@ -174,7 +174,7 @@ The same readout, as copied for the team:
 
 ```
 Online returns pilot
-As of 14 May 2027
+As of May 14, 2027
 
 Bottom line: Online returns work in three of five stores.
 
@@ -184,7 +184,7 @@ Problems
 Going well
 - Refunds in the other three stores take two days, down from nine. Keep the new steps as they are.
 
-We asked the sponsor for a decision by 20 May: Choose if we open in all five stores or in three.
+We asked the sponsor for a decision by May 20: Decide whether we open in all five stores or in three.
 ```
 
 ### R7. Copying a version
@@ -214,7 +214,7 @@ The editor shows one dark callout naming the single most important thing missing
 | Name the readout | "What is this readout about?" | "Name it" |
 | No facts yet | "What do you know now that they should know too?" | "Add a fact" |
 | Finish the facts | "Fact 3 has no words yet." or "Is fact 3 a problem, going well, or only worth knowing?" | "Go to fact 3" |
-| Ask what is going wrong | "Nothing here is a problem. What would you not like to be asked about? If there is really nothing, say why." | "Go to the reason" |
+| Ask what is going wrong | "Nothing here is a problem. What do you hope nobody asks about? If there is really nothing, say why." | "Go to the reason" |
 | Give both some facts | "The sponsor gets no facts. Which one matters to them?" or the same for the team | "Go to fact 1" |
 | Tell both about the problem | "Only the team hears about fact 2, and it is a problem. Tell the sponsor too, or say why not." or the other way around | "Go to fact 2" |
 | Say what it means | "What does fact 2 mean for the sponsor? Think of money, dates, customers or risk.", "What does the team do with fact 2?" or "Fact 2 says the same to both. What does the team do with it?" | "Go to fact 2" |
@@ -395,7 +395,7 @@ In these criteria, everything earlier in R1 is in order, unless the criterion sa
 - **AC-48 (edge)** Given "Nothing right now", then the sponsor's version says so and the team's version says nothing about it, also when a decision was typed before.
 - **AC-49 (allows)** Given help with a date, then the sponsor's version says "Help needed by" and the team's says that help was asked for.
 - **AC-50 (edge)** Given a decision without a date, then neither version says "by". Given one without its words, then the copied texts have no line for it.
-- **AC-51 (edge)** Given "By 20 May." as the date, then both versions say "by 20 May:".
+- **AC-51 (edge)** Given "By May 20." as the date, then both versions say "by May 20:".
 - **AC-52 (edge)** Given a fact that ends with a period, one that ends with a question mark and one without either, then each ends with one mark.
 - **AC-53 (edge)** Given a fact without a kind or a meaning, then it is under "No kind yet", and what is missing says "Not given yet".
 - **AC-54 (allows)** Given both versions, when I change a fact, then both follow without another click.
@@ -428,7 +428,7 @@ In these criteria, everything earlier in R1 is in order, unless the criterion sa
 ### Import (step 11.9)
 
 - **AC-74 (allows)** Given a CSV downloaded from this tool, when I import it into an empty tool, then every readout matches the original, including hidden parts, both reasons, commas, quotes, text that starts with "=", and two facts with the same words.
-- **AC-75 (edge)** Given "As of" is "14 May", "By when?" is "5/20" and a fact is "007", when I download CSV, save it in Excel and import it, then they are unchanged.
+- **AC-75 (edge)** Given "As of" is "May 14", "By when?" is "5/20" and a fact is "007", when I download CSV, save it in Excel and import it, then they are unchanged.
 - **AC-76 (edge)** Given a readout without facts, and one with a fact without words between two others, when I export them as CSV or Markdown and import that, then both come back the same.
 - **AC-77 (allows)** Given text made by "Copy as Markdown", when I paste it into Import, then the preview shows that readout, and adding it gives the same parts and facts in the same order.
 - **AC-78 (edge)** Given a fact that contains "Kind:" and ends with a period, when I copy the readout as Markdown and import it, then it comes back unchanged.

@@ -151,8 +151,8 @@ describe('a CSV', () => {
       '"Needed from the sponsor": "Money" is not what you need. It can be "A decision", "Help with something" or "Nothing right now".',
       'Rows 5 and 6 have the same readout number, but "readout" is different.',
       'Rows 7 and 8 have the same readout number, but "bottom line" is different.',
-      'Row 9: The fact is 241 characters. The most is 240.',
-      'It has 31 facts. The most is 30.',
+      'Row 9: The fact is 241 characters. The limit is 240.',
+      'It has 31 facts. The limit is 30.',
       'Row 41 has text after its last column. Put quotes around a text with a comma in it.',
       'Rows 42 and 43 have the same title, but "bottom line" is different.',
     ]);
@@ -185,10 +185,13 @@ BY WHEN: Friday
       /not part of a readout: "Just guesses/,
     ],
     ['## A\n- a bullet', /not part of a readout: "- a bullet"/],
-    ['## A\n- **As of:** x\n- As of: y\n1. **B.**', /^"As of:" is there more/],
+    ['## A\n- **As of:** x\n- As of: y\n1. **B.**', /^"As of:" appears more/],
     ['## A\n1. B', /^This is not a fact in the right form: "1\. B"/],
     ['## A\n1. **B.** note Kind: Problem.', /^Fact 1 has text before "Kind:"/],
-    ['## A\n1. **B.** Kind: Problem. Kind: Problem.', /^Fact 1: "Kind:" is/],
+    [
+      '## A\n1. **B.** Kind: Problem. Kind: Problem.',
+      /^Fact 1: "Kind:" appears/,
+    ],
     ['## A\n1. **B.** For the team: ask what kind: any.', /middle of a sent/],
     ['## A', /^There is nothing to import under this heading\.$/],
   ])('%s is refused', (text, problem) => {
@@ -279,15 +282,15 @@ describe('what the preview says', () => {
 
   const long = 'x'.repeat(241);
   test.each([
-    [`${'x'.repeat(81)},A,,,`, 'The title is 81 characters. The most is 80.'],
-    [`One,A,${long},,`, '"Bottom line" is 241 characters. The most is 240.'],
+    [`${'x'.repeat(81)},A,,,`, 'The title is 81 characters. The limit is 80.'],
+    [`One,A,${long},,`, '"Bottom line" is 241 characters. The limit is 240.'],
     [
       `One,A,,${'x'.repeat(61)},`,
-      '"By when" is 61 characters. The most is 60.',
+      '"By when" is 61 characters. The limit is 60.',
     ],
     [
       `One,A,,,${long}`,
-      'Row 2: "What it means for the team" is 241 characters. The most is 240.',
+      'Row 2: "What it means for the team" is 241 characters. The limit is 240.',
     ],
   ])('%#. which text is too long', (line, problem) => {
     const names = 'readout,fact,bottom line,by when,for the team';

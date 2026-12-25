@@ -117,7 +117,7 @@ const addButton = (page) =>
 
 async function paste(page, text) {
   await press(page, 'Add several at once');
-  const box = field(page, 'Paste facts, one on each line');
+  const box = field(page, 'Paste facts, one per line');
   await expect(box).toBeFocused();
   await box.fill(text);
   await press(page, 'Add these facts');
@@ -252,14 +252,14 @@ test('AC-13: 30 facts are the most', async ({ page }) => {
   await expect(addButton(page)).toBeDisabled();
   await expect(
     page.getByText(
-      'A readout holds 30 facts at most. Split it into two readouts.',
+      'This readout is full. The limit is 30 facts. Split it into two readouts.',
     ),
   ).toBeVisible();
   // So that the message with Undo is not over the box.
   await cell(page, FACT, 1).fill('Fact zero');
   const box = await paste(page, 'One more');
   await expect(alert(page)).toHaveText(
-    'That would make 31 facts. The most is 30. Nothing was added.',
+    'That would make 31 facts. The limit is 30. Nothing was added.',
   );
   await expect(box).toHaveValue('One more');
   await expect(rows(page)).toHaveCount(30);
@@ -337,20 +337,20 @@ test('AC-16, AC-17, AC-18: a decision or help asks what and by when', async ({
     );
   }
   await expect(field(page, BY)).toHaveAccessibleDescription(
-    "Finishes the words 'needed by', such as '20 May' or 'the end of the month'.",
+    "Finishes the words 'needed by', such as 'May 20' or 'the end of the month'.",
   );
 });
 
 test('AC-19: what I typed about a decision comes back', async ({ page }) => {
   await need(page).selectOption('A decision');
   await field(page, WHAT).fill('Choose a store');
-  await field(page, BY).fill('20 May');
+  await field(page, BY).fill('May 20');
   await need(page).selectOption('Nothing right now');
   await expect(field(page, WHAT)).toHaveCount(0);
   await expect(field(page, BY)).toHaveCount(0);
   await need(page).selectOption('A decision');
   await expect(field(page, WHAT)).toHaveValue('Choose a store');
-  await expect(field(page, BY)).toHaveValue('20 May');
+  await expect(field(page, BY)).toHaveValue('May 20');
 });
 
 test('AC-20: without a problem it asks why, and keeps the answer', async ({
@@ -420,9 +420,9 @@ async function around(page) {
   await rename(page, 'Returns pilot');
   await need(page).selectOption('A decision');
   await field(page, WHAT).fill('Choose three or five stores');
-  await field(page, BY).fill('20 May');
+  await field(page, BY).fill('May 20');
   await field(page, LINE).fill('Returns work in three stores');
-  await field(page, DATE).fill('14 May 2027');
+  await field(page, DATE).fill('May 14, 2027');
 }
 
 // The status with these facts, and where the callout goes.
@@ -473,7 +473,7 @@ test('AC-27: no problem and no reason', async ({ page }) => {
   await expectMissing(page, [GOOD], {
     words: 'Ask what is going wrong',
     message:
-      'Nothing here is a problem. What would you not like to be asked about? If there is really nothing, say why.',
+      'Nothing here is a problem. What do you hope nobody asks about? If there is really nothing, say why.',
     action: 'Go to the reason',
     goes: noProblem(page),
   });
@@ -646,11 +646,11 @@ test('AC-40, AC-55: both versions are copied as plain text, and counted', async 
   const forSponsor = await copyFor(page, 'sponsor');
   const forTeam = await copyFor(page, 'team');
   expect(forSponsor).toBe(`Returns pilot
-As of 14 May 2027
+As of May 14, 2027
 
 Bottom line: Returns work in three stores.
 
-Decision needed by 20 May: Choose three or five stores.
+Decision needed by May 20: Choose three or five stores.
 
 Problems
 - Refunds are late. Labels fail.
@@ -658,7 +658,7 @@ Problems
 Going well
 - Fewer calls. Refunds are fast.`);
   expect(forTeam).toBe(`Returns pilot
-As of 14 May 2027
+As of May 14, 2027
 
 Bottom line: Returns work in three stores.
 
@@ -668,7 +668,7 @@ Problems
 Going well
 - Refunds are fast. Keep the steps.
 
-We asked the sponsor for a decision by 20 May: Choose three or five stores.`);
+We asked the sponsor for a decision by May 20: Choose three or five stores.`);
   const words = (text) =>
     text.split(/\s+/).filter((word) => word !== '-').length;
   await expect(counts(page).nth(2)).toHaveText(
@@ -687,7 +687,7 @@ test('AC-41, AC-42, AC-54: both versions tell the same, each in its own order', 
   for (const reader of ['sponsor', 'team']) {
     for (const words of [
       'Returns pilot',
-      'As of 14 May 2027',
+      'As of May 14, 2027',
       'Bottom line: Returns work in three stores.',
     ]) {
       await expect(version(page, reader)).toContainText(words);
@@ -785,20 +785,20 @@ test('AC-47, AC-48, AC-49, AC-51: what is needed is on top for the sponsor and l
 }) => {
   await around(page);
   await start(page, PROBLEM);
-  const decision = 'Decision needed by 20 May: Choose three or five stores.';
+  const decision = 'Decision needed by May 20: Choose three or five stores.';
   const asked =
-    'We asked the sponsor for a decision by 20 May: Choose three or five stores.';
+    'We asked the sponsor for a decision by May 20: Choose three or five stores.';
   expect(await isAbove(page, 'sponsor', decision, 'Problems')).toBe(true);
   expect(await isAbove(page, 'team', 'Problems', asked)).toBe(true);
-  await field(page, BY).fill('By 20 May.');
+  await field(page, BY).fill('By May 20.');
   await expect(version(page, 'sponsor')).toContainText(decision);
   await expect(version(page, 'team')).toContainText(asked);
   await need(page).selectOption('Help with something');
   await expect(version(page, 'sponsor')).toContainText(
-    'Help needed by 20 May: Choose three or five stores.',
+    'Help needed by May 20: Choose three or five stores.',
   );
   await expect(version(page, 'team')).toContainText(
-    'We asked the sponsor for help by 20 May: Choose three or five stores.',
+    'We asked the sponsor for help by May 20: Choose three or five stores.',
   );
   await need(page).selectOption('Nothing right now');
   await expect(version(page, 'sponsor')).toContainText(
@@ -943,7 +943,7 @@ test('AC-61: a refresh keeps the work and the open readout', async ({
   await expect(titleField(page)).toHaveValue('Returns pilot');
   await expect(oneSided(page)).toHaveValue('It is fixed today');
   await expect(field(page, WHAT)).toHaveValue('Choose three or five stores');
-  await expect(field(page, DATE)).toHaveValue('14 May 2027');
+  await expect(field(page, DATE)).toHaveValue('May 14, 2027');
   const [mine] = JSON.parse(before).readouts;
   expect(JSON.parse(await savedText(page)).readouts[1]).toEqual(mine);
   await showList(page);
@@ -1176,11 +1176,11 @@ test('AC-68: a ready readout is copied as Markdown with both meanings', async ({
   ).toBeVisible();
   expect(await copied(page, 'Copy as Markdown')).toBe(`## Returns pilot
 
-- **As of:** 14 May 2027
+- **As of:** May 14, 2027
 - **Bottom line:** Returns work in three stores
 - **Needed from the sponsor:** A decision
 - **What exactly:** Choose three or five stores
-- **By when:** 20 May
+- **By when:** May 20
 
 1. **Labels fail.** Kind: Problem. Who gets it: Both. For the sponsor: Refunds are late. For the team: Test the update.
 2. **Refunds are fast.** Kind: Going well. Who gets it: Both. For the sponsor: Fewer calls. For the team: Keep the steps.
@@ -1223,8 +1223,7 @@ test('AC-70: the CSV has a row for each fact of every readout', async ({
   expect(heads).toBe(
     '\uFEFFreadout,fact,kind,who gets it,for the sponsor,for the team,as of,bottom line,needed from the sponsor,what exactly,by when,why there is no problem,why only one hears about a problem,missing,readout number',
   );
-  const rest =
-    "'14 May 2027,Returns work in three stores,A decision,Choose three or five stores,'20 May,,,,2";
+  const rest = `"'May 14, 2027",Returns work in three stores,A decision,Choose three or five stores,'May 20,,,,2`;
   expect(all).toEqual([
     'Untitled readout,,,,,,,,,,,,,Name the readout,1',
     `Returns pilot,Labels fail,Problem,Both,Refunds are late,Test the update,${rest}`,
@@ -1490,9 +1489,9 @@ test('AC-82, AC-83, AC-84, AC-88, AC-89, AC-93: one with a problem is named, and
     'TitleRows 3 and 4 have the same readout number, but "readout" is different.',
     'LineRows 5 and 6 have the same readout number, but "bottom line" is different.',
     'PlainRows 7 and 8 have the same title, but "bottom line" is different.',
-    `${long}The title is 81 characters. The most is 80.`,
+    `${long}The title is 81 characters. The limit is 80.`,
     'CommaRow 10 has text after its last column. Put quotes around a text with a comma in it.',
-    'LongIt has 31 facts. The most is 30.',
+    'LongIt has 31 facts. The limit is 30.',
   ]);
   await expect(importPanel(page)).toContainText(
     'This column was not used: owner.',
@@ -1563,7 +1562,7 @@ test('AC-87, AC-92, AC-93: what cannot be used says why and adds nothing', async
     'The file has no "fact" column. Nothing was added.',
   );
   await chooseCsv(page, 'x'.repeat(1024 * 1024 + 1));
-  await expect(alert(page)).toContainText('over 1 MB');
+  await expect(alert(page)).toContainText('over the limit of 1 MB');
   for (const text of versions) {
     await pasteText(page, 'just some words');
     await expect(alert(page)).toContainText('No readouts were found.');
@@ -1624,7 +1623,7 @@ These are guesses.
   );
   await expect(cannotAdd(page).getByRole('listitem')).toHaveText([
     'OneThis is not part of a readout: "These are guesses."',
-    'Two"Bottom line:" is there more than once.',
+    'Two"Bottom line:" appears more than once.',
   ]);
   await press(page, 'Add 1 readout');
   await expect(titleField(page)).toHaveValue('Three');
@@ -1649,7 +1648,7 @@ test('AC-96: Undo of an import goes away once an imported readout is changed', a
     () => need(page).selectOption('A decision'),
     async () => {
       await press(page, 'Add several at once');
-      await field(page, 'Paste facts, one on each line').fill('typed');
+      await field(page, 'Paste facts, one per line').fill('typed');
     },
   ]) {
     await importThree();
@@ -1857,7 +1856,7 @@ test('AC-105: Tab reaches everything in the editor, in order, with a full ring',
       ]),
       'Add a fact',
       'Add several at once',
-      'Paste facts, one on each line',
+      'Paste facts, one per line',
       'Add these facts',
       'Cancel',
       'What you need from the sponsor',

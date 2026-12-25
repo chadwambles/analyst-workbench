@@ -35,7 +35,7 @@ export const KINDS = {
     words: 'Another way',
     also: ['other'],
     what: 'How is it worked out?',
-    prompt: 'such as the middle value of all waiting times',
+    prompt: 'such as the middle value of all wait times',
   },
 };
 
@@ -110,12 +110,12 @@ export function readNumber(kind, text) {
     return {
       problem:
         hasUnit && kind !== 'share'
-          ? 'Type the number only. The unit has a field of its own.'
+          ? 'Type the number only. The unit has its own field.'
           : notNumber(text),
     };
   }
   const [, minus, whole, decimals = ''] = match;
-  if (decimals.length > 2) return { problem: 'Use two decimals at most.' };
+  if (decimals.length > 2) return { problem: 'Use up to two decimal places.' };
   const size = Number(whole || 0) * 100 + Number(decimals.padEnd(2, '0'));
   const hundredths = minus && size ? -size : size;
   if (kind === 'share' && (hundredths < 0 || hundredths > 100 * 100)) {

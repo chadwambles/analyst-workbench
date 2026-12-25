@@ -38,7 +38,7 @@ test.each([
   ['A\nB\tRisk', /^Line 2: "Risk" is not a kind\. .* Nothing was added\.$/],
   ['\nA\t\tEveryone', /^Line 2: "Everyone" is not who gets it\./],
   ['A\t\t\t\t\tmore', /^Line 1: There are more than 5 cells\./],
-  ['x'.repeat(241), /^Line 1: The fact is 241 characters\. The most is 240\./],
+  ['x'.repeat(241), /^Line 1: The fact is 241 characters\. The limit is 240\./],
   [`A\t\t\t\t${'x'.repeat(241)}`, /What it means for the team/],
   [' \n', /^There is nothing to add yet\.$/],
 ])('%# is refused as a whole', (text, problem) => {
@@ -53,7 +53,7 @@ test('no more than 30 facts', () => {
   );
   expect(add('A', full).readout.facts).toHaveLength(FACT_LIMIT);
   expect(add('A\nB', full).problem).toBe(
-    'That would make 31 facts. The most is 30. Nothing was added.',
+    'That would make 31 facts. The limit is 30. Nothing was added.',
   );
 });
 

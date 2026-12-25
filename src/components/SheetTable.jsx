@@ -118,7 +118,7 @@ export default function SheetTable({
         newId={newId}
         full={
           isFull(sheet, item, table) &&
-          `This is full: ${names.limit} ${names.items} is the most.`
+          `This is full. The limit is ${names.limit} ${names.items}.`
         }
         onAdd={onAdd}
         onChange={(id, part, value) =>

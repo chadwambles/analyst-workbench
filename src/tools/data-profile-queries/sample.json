@@ -685,7 +685,7 @@
           "name": "channel",
           "type": "text",
           "needed": "required",
-          "allowed": "email, phone, shop",
+          "allowed": "email, phone, store",
           "foundIn": "",
           "notChecked": ""
         },
@@ -714,7 +714,7 @@
           "needed": "optional",
           "allowed": "",
           "foundIn": "",
-          "notChecked": "Customers write what they like"
+          "notChecked": "Customers write whatever they like"
         }
       ],
       "updatedAt": "2026-11-20T09:00:00.000Z"

@@ -49,7 +49,7 @@ To move tables to another computer, use "Download backup", then "Restore backup"
 
 To send tables to someone who uses the tool, use "Download CSV". It holds all your tables. To send only one, use "Copy as Markdown". They choose "Import tables", which adds what you sent to what they have.
 
-Excel changes some text when it opens a CSV file, such as "mar2" to a date. The tool protects text like that with an apostrophe in front, and import takes it off again. Leave it there.
+Excel changes some text when it opens a CSV file. For example, "mar2" becomes a date. The tool protects text like that with an apostrophe in front, and import takes it off again. Leave the apostrophe there.
 
 ## How to add a skill
 

@@ -12,14 +12,14 @@ const VIEW = {
     'Paste text from "Copy as Markdown", or from an AI agent that used the instructions.',
   empty: {
     heading: 'What do you need to learn?',
-    text: 'Write that first, and then the questions. The tool finds questions that give the answer away, that ask two things, and that ask what somebody would do.',
+    text: 'Write that first, and then the questions. The tool finds questions that give the answer away, that ask two things, and that ask what someone would do.',
   },
   skill: { text: skill, task: 'plan interviews', item: 'interview questions' },
   nextStep,
   counts,
   parts: {
     who: {
-      label: 'Who you talk to',
+      label: 'Who you will talk to',
       prompt: 'such as the person at the front desk, on a busy Monday',
     },
   },
@@ -30,7 +30,7 @@ const VIEW = {
       heading: 'What you need to learn',
       hints: ['What do you want to know when you walk out of the room?'],
       wide: 'one',
-      pasteHint: 'One goal on each line.',
+      pasteHint: 'One goal per line.',
       columns: {
         text: { label: 'Goal', prompt: 'such as what goes wrong' },
       },
@@ -39,7 +39,7 @@ const VIEW = {
       table: 'questions',
       heading: 'Questions',
       hints: [
-        'Questions to look at are found with a list of words, not with AI. It can miss one, or be wrong. Then say why you keep it.',
+        'The tool flags questions with a list of words, not with AI. It can miss one or be wrong. If it is wrong, say why you are keeping the question.',
       ],
       inOrder: true,
       wide: 'less',

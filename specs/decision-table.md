@@ -97,10 +97,10 @@ The editor shows one dark callout naming the single most important thing missing
 |  | "Member" has more than 10 answers. Which ones have the same outcome? | Go to the answers |
 |  | An answer of "Member" is over 60 characters. Can you say it shorter? | Go to the answers |
 | Say it once | Two conditions are called "Member". What is the difference? | Go to condition 2 |
-|  | "Member" has the answer "Yes" twice. | Go to the answers |
-| Split the rule | There are 240 combinations, and 200 is the most. Which condition can have a rule of its own? | Go to condition 1 |
+|  | "Member" lists the answer "Yes" twice. | Go to the answers |
+| Split the rule | There are 240 combinations, and the limit is 200. Which condition could be its own rule? | Go to condition 1 |
 | Add a row | When Member is Yes and Order is Under 50, what happens? | Add this combination |
-| Fix a row | Row 2 has "Maybe", which is not an answer of "Member" now. | Go to row 2 |
+| Fix a row | Row 2 has "Maybe", which is not an answer for "Member". | Go to row 2 |
 |  | Row 2 has "Yes" for condition 3, which has no name or answers. | Go to row 2 |
 | Write every outcome | Row 2 has no outcome. What happens then? | Go to row 2 |
 | Rows disagree | Rows 1 and 3 disagree when Member is Yes and Order is Under 50. Which one is right? | Go to row 3 |
@@ -125,7 +125,7 @@ Every change is saved within half a second. If saving fails, the tool says so in
 
 ### R7. Conditions and their answers
 
-There are four pairs of fields: "Condition 1" and "Answers of condition 1", and so on. The first two pairs always show. The third shows when the second is in use, and the fourth when the third is. A pair that is in use always shows. A pair that somebody is typing in stays until they go to another field under "Conditions".
+There are four pairs of fields: "Condition 1" and "Answers for condition 1", and so on. The first two pairs always show. The third shows when the second is in use, and the fourth when the third is. A pair that is in use always shows. A pair that someone is typing in stays until they go to another field under "Conditions".
 
 - Answers are separated by commas: "Yes, No". When there is a semicolon in the field, only semicolons separate them, so that an answer can hold a comma: "Under 1,000; 1,000 or more".
 - Spaces around an answer are left out. Empty ones are skipped.
@@ -149,7 +149,7 @@ The callout names the first combination with two outcomes, and the first two row
 Each row has a dropdown for each condition in use, with its name on top, and the outcome. The dropdown offers "Any" and the answers of the condition.
 
 - Rows show the conditions first and the outcome last.
-- A row can hold an answer that has been changed or taken out since. The dropdown shows it with "Not an answer now:" in front of it, so nothing is lost.
+- A row can hold an answer that has been changed or taken out since. The dropdown shows it with "Not an answer:" in front of it, so nothing is lost.
 - When a row has an answer for a condition that is not in use, its column shows too, called "Condition 3".
 - A new row from "Add a row" has "Any" everywhere. One from the callout has the answers of the combination it names.
 
@@ -167,7 +167,7 @@ Under the rows, "Every combination" is a table with a column for each condition,
 - "Add the missing ones" adds a row for each combination without an outcome, with its answers and no outcome. It is there while something is missing. It adds only as many as the 200 rows allow, and Undo takes them away.
 - A combination that has a row without an outcome is not added again.
 - "Copy table" copies it as a Markdown table, for a ticket or a document.
-- Under it: "The tool can't see if an outcome is right. Ask the person who owns the rule."
+- Under it: "The tool can't tell if an outcome is right. Ask the person who owns the rule."
 
 ### R12. Adding several at once
 
@@ -280,7 +280,7 @@ Three columns as in `DESIGN.md`: tool list, "Your rules" with a New rule button,
 ### Rows and outcomes
 
 - **AC-16 (allows)** Given two conditions with two answers each, when I choose the button in the callout, then a row is added with the answers of the first combination without an outcome, ready for its outcome.
-- **AC-17 (allows)** Given a row with "Any" for a condition, then it covers every answer of that condition.
+- **AC-17 (allows)** Given a row with "Any" for a condition, then it covers every answer for that condition.
 - **AC-18 (refuses)** Given a combination without an outcome, then the status is "Cover every combination" and the callout names it.
 - **AC-19 (refuses)** Given two rows that cover the same combination with different outcomes, then the status is "Rows disagree" and the callout names both rows and the combination.
 - **AC-20 (edge)** Given two rows with the same outcome for a combination, then they do not disagree.

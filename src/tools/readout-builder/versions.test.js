@@ -8,11 +8,11 @@ const copy = (parts, reader = 'sponsor') =>
 
 test('both versions of one readout, as the spec shows them', () => {
   expect(copy()).toBe(`Online returns pilot
-As of 14 May 2027
+As of May 14, 2027
 
 Bottom line: Online returns work in three of five stores.
 
-Decision needed by 20 May: Choose if we open in all five stores or in three.
+Decision needed by May 20: Decide whether we open in all five stores or in three.
 
 Problems
 - Returns in two stores take a week longer to pay back. Two of five stores can't scan the new labels.
@@ -20,7 +20,7 @@ Problems
 Going well
 - Fewer customers call about their money. Refunds in the other three stores take two days, down from nine.`);
   expect(copy({}, 'team')).toBe(`Online returns pilot
-As of 14 May 2027
+As of May 14, 2027
 
 Bottom line: Online returns work in three of five stores.
 
@@ -30,7 +30,7 @@ Problems
 Going well
 - Refunds in the other three stores take two days, down from nine. Keep the new steps as they are.
 
-We asked the sponsor for a decision by 20 May: Choose if we open in all five stores or in three.`);
+We asked the sponsor for a decision by May 20: Decide whether we open in all five stores or in three.`);
 });
 
 describe('what is needed', () => {
@@ -76,7 +76,7 @@ test('on screen, a need says what is still missing', () => {
   });
   expect(need({ need: '' }, 'team')).toBeNull();
   expect(need({ needWhat: '' }, 'team')).toEqual({
-    lead: 'We asked the sponsor for a decision by 20 May',
+    lead: 'We asked the sponsor for a decision by May 20',
     words: '',
   });
 });
@@ -179,7 +179,9 @@ test.each([
   ['approx. 20 May', 'approx. 20 May'],
   ['bylaw day', 'bylaw day'],
 ])('the date "%s" is said as "by %s"', (needBy, words) => {
-  expect(copy({ needBy })).toContain(`\nDecision needed by ${words}: Choose`);
+  expect(copy({ needBy })).toContain(
+    `\nDecision needed by ${words}: Decide whether`,
+  );
 });
 
 test('on screen, each part of a fact has a name, also when it is empty', () => {

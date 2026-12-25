@@ -18,7 +18,7 @@ import { expect, test } from './test.js';
 const WHO = 'The person at the front desk, on a busy Monday';
 const GOOD = `## Front desk of the clinic
 
-- **Who you talk to:** ${WHO}
+- **Who you will talk to:** ${WHO}
 
 ### Goals
 
@@ -43,9 +43,9 @@ const goalsOf = (all) =>
 const tool = toolFor(sheet, {
   id: 'interview-planner',
   titleLabel: 'Name of the interview',
-  status: 'Say who you talk to',
+  status: 'Say who you will talk to',
   statuses: [
-    'Say who you talk to',
+    'Say who you will talk to',
     'Say what you need to learn',
     'Name every goal',
     'Add a question',
@@ -65,7 +65,7 @@ const tool = toolFor(sheet, {
   csv: {
     name: 'interviews.csv',
     header:
-      'interview,who you talk to,row,goal,question,for,keep it because,missing,interview number',
+      'interview,who you will talk to,row,goal,question,for,keep it because,missing,interview number',
     items: [
       {
         title: 'Clinic',
@@ -78,7 +78,7 @@ const tool = toolFor(sheet, {
       },
     ],
     lines: [
-      'Nothing in it,,,,,,,Say who you talk to,1',
+      'Nothing in it,,,,,,,Say who you will talk to,1',
       'Clinic,"The nurse, at night",goal 1,What goes wrong,,,,Say what it is for,2',
       // The apostrophe keeps Excel from reading a number.
       'Clinic,"The nurse, at night",question 1,,What happened last night?,\'1. What goes wrong,,Say what it is for,2',
@@ -88,7 +88,7 @@ const tool = toolFor(sheet, {
   skill: 'plan-interview',
   mustSay: [
     'Ask me what I need to learn before you write a question.',
-    'Never ask what somebody would do. Ask what they did last time.',
+    'Never ask what someone would do. Ask what they did last time.',
     'Link every question to a goal.',
   ],
   // The example under "Exports" in the spec.
@@ -97,7 +97,7 @@ const tool = toolFor(sheet, {
     detail: '2 goals, 3 questions.',
   },
   stops: [
-    'Who you talk to',
+    'Who you will talk to',
     ...[1, 2].flatMap((goal) => [`Goal, goal ${goal}`, `Delete goal ${goal}`]),
     'Add a goal',
     'Add several at once, goals',
@@ -114,7 +114,7 @@ const tool = toolFor(sheet, {
     'Copy questions',
   ],
   heading: 'What do you need to learn?',
-  text: 'Write that first, and then the questions. The tool finds questions that give the answer away, that ask two things, and that ask what somebody would do.',
+  text: 'Write that first, and then the questions. The tool finds questions that give the answer away, that ask two things, and that ask what someone would do.',
   samples: 13,
 });
 const { check } = tool;
@@ -156,7 +156,7 @@ const CALLS = 'What makes people call';
 const WRONG = 'What goes wrong';
 const ASK = { text: 'Who called last?', goal: 'g1' };
 const LOOK =
-  'Questions to look at are found with a list of words, not with AI. It can miss one, or be wrong. Then say why you keep it.';
+  'The tool flags questions with a list of words, not with AI. It can miss one or be wrong. If it is wrong, say why you are keeping the question.';
 
 // The interview called "Mine". goals: [text]. rows: [text or parts], where goal is
 // 'g1' or 'g2'.
@@ -212,7 +212,7 @@ const expectWhatFor = (page, lines) =>
     .toEqual([['What you need to learn', 'Questions'], ...lines]);
 
 const takeAlong = (page) =>
-  page.getByRole('region', { name: 'To take along', exact: true });
+  page.getByRole('region', { name: 'To take with you', exact: true });
 // The list as [[number, question]]. The number can be text or the list's own.
 const expectTakeAlong = (page, questions) =>
   expect
@@ -233,11 +233,14 @@ test('AC-11: without somebody to talk to, the callout goes to it', async ({
   page,
 }) => {
   await startInterview(page, [CALLS], [ASK], '   ');
-  await expectCallout(page, 'Who do you talk to, and what do they do all day?');
-  await expectStatus(page, 'Say who you talk to');
+  await expectCallout(
+    page,
+    'Who will you talk to, and what do they do all day?',
+  );
+  await expectStatus(page, 'Say who you will talk to');
   await pressCallout(page, 'Go to who');
-  await expect(field(page, 'Who you talk to')).toBeFocused();
-  await type(page, 'Who you talk to', WHO);
+  await expect(field(page, 'Who you will talk to')).toBeFocused();
+  await type(page, 'Who you will talk to', WHO);
   await expectReady(page);
 });
 
@@ -306,7 +309,7 @@ test('AC-15: a question has to be for a goal', async ({ page }) => {
   await startInterview(page, [CALLS], [ASK, 'What happened then?']);
   await expectCallout(
     page,
-    'What do you learn from question 2? Choose a goal, or leave it out.',
+    'What will you learn from question 2? Choose a goal, or leave it out.',
   );
   await expectStatus(page, 'Say what it is for');
   await pressCallout(page, 'Go to question 2');
@@ -435,7 +438,7 @@ const leadsWith = (words) =>
 const TWO =
   'Question 1 asks two things. People answer only one of them. Which one comes first?';
 const asksWould = (words) =>
-  `Question 1 asks with "${words}" what somebody would do. They don't know that either. When did it last happen, and what did they do then?`;
+  `Question 1 uses "${words}" to ask what someone would do. They don't know either. When did it last happen, and what did they do?`;
 
 test('AC-21: a tail, "how hard" and "do you agree" give the answer away', ({
   page,
@@ -537,7 +540,7 @@ test('AC-27: the table shows the questions for each goal', async ({ page }) => {
     [CALLS, '1, 3'],
     [WRONG, '2'],
   ]);
-  await expect(whatFor(page)).not.toContainText('For nothing yet');
+  await expect(whatFor(page)).not.toContainText('Not for a goal yet');
 });
 
 test('AC-27: only goals with text are in the table', async ({ page }) => {
@@ -555,12 +558,12 @@ test('AC-28: a line says which questions are for nothing', async ({ page }) => {
     [ASK, 'What about?', { ...ASK, text: 'Why?' }, 'And then?'],
   );
   const line = (text) => whatFor(page).getByText(text, { exact: true });
-  await expect(line('For nothing yet: 2, 4.')).toBeVisible();
+  await expect(line('Not for a goal yet: 2, 4.')).toBeVisible();
   await chooseFor(page, 2, '1. What makes people call');
-  await expect(line('For nothing yet: 4.')).toBeVisible();
+  await expect(line('Not for a goal yet: 4.')).toBeVisible();
   await chooseFor(page, 4, '1. What makes people call');
   await expectWhatFor(page, [[CALLS, '1, 2, 3, 4']]);
-  await expect(whatFor(page)).not.toContainText('For nothing yet');
+  await expect(whatFor(page)).not.toContainText('Not for a goal yet');
 });
 
 test('AC-29: the questions are copied without the goals', async ({ page }) => {
@@ -580,7 +583,7 @@ test('AC-29: the questions are copied without the goals', async ({ page }) => {
     '2. How hard was it?',
   ]);
   // Without somebody to talk to, it has the title.
-  await type(page, 'Who you talk to', '');
+  await type(page, 'Who you will talk to', '');
   await expect(takeAlong(page)).toContainText('Questions for Mine');
 });
 

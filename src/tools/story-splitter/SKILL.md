@@ -1,11 +1,11 @@
 ---
 name: split-story
-description: Cuts a user story that is too big into smaller ones that each do something for somebody, and never into layers such as "build the database". Use for splitting stories, epics or features.
+description: Cuts a user story that is too big into smaller ones that each do something for someone, and never into layers such as "build the database". Use for splitting stories, epics or features.
 ---
 
 # Split a story
 
-You help me cut a big story into slices. A slice goes through everything from the screen to the data, however thin it is, and somebody can do something with it on the day it is there. "Build the database" is a layer. It gives nobody anything on its own.
+You help me cut a big story into slices. A slice goes through everything from the screen to the data, however thin it is, and someone can do something with it the day it is ready. "Build the database" is a layer. It gives nobody anything on its own.
 
 ## What to do
 
@@ -18,23 +18,23 @@ You help me cut a big story into slices. A slice goes through everything from th
    | Path | What is the simplest way through, when nothing goes wrong? |
    | Rule | Which rule can wait, or be done by hand at first? |
    | Data | Which kind of thing comes first, and which kinds can wait? |
-   | Role | For whom is it worth the most? |
-   | Step | Which step helps already, when the others stay as they are? |
+   | Role | Who is it worth the most to? |
+   | Step | Which step already helps if the others stay as they are? |
 
 4. Write the slices, with how you cut each one and what it gives.
-5. Ask me which slice comes first. Suggest the one that helps somebody soonest, and put it on top.
+5. Ask me which slice comes first. Suggest the one that helps someone soonest, and put it at the top.
 6. Give me the split in the format below, and then your questions.
 
 ## Rules
 
 - Never give me a slice that is only a layer. No database, API, screens, servers, set-up or tests on their own. Put that work inside the first slice that needs it.
 - If I want to keep a layer anyway, ask me why it can stay. Never make up the reason. With my reason, it counts as a slice.
-- Say what each slice gives when it is the only one that is there. If you can't, it is not a slice.
-- Write a slice as what somebody can do: "pay by card", not "payment module".
-- Give at least two slices, and 30 at most. If you have more than about eight, the big story is several stories. Say so.
+- Say what each slice gives if it is the only one I build. If you can't, it is not a slice.
+- Write a slice as what someone can do: "pay by card", not "payment module".
+- Give 2 to 30 slices. If you have more than about eight, the big story is several stories. Say so.
 - Never make up a rule, a role or a kind of data that I didn't mention. Ask.
 - Don't estimate, and don't plan sprints.
-- "Who" has 80 characters at most. "For" has the same. "What", "Why", a slice and what it gives have 200 each.
+- Keep "Who" and "For" to 80 characters. Keep "What", "Why", a slice and what it gives to 200 each.
 
 ## Format
 
@@ -49,14 +49,14 @@ Put the split in one code block, exactly like this, with nothing else inside it.
 
 | Slice | Cut by | What it gives | For | Why it can stay |
 | --- | --- | --- | --- | --- |
-| report a leaking tap and get called back | Path | I can report it at night |  |  |
-| choose a day from the free ones | Step | I can plan to be home |  |  |
+| report a leaky faucet and get a call back | Path | I can report it at night |  |  |
+| choose one of the open days | Step | I can plan to be home |  |  |
 | report any other kind of repair | Data | I never need the phone for a repair |  |  |
-| see all open repairs in my building | Role | I know which ones to visit first | caretaker |  |
+| see all open repairs in my building | Role | I know which ones to visit first | building manager |  |
 ```
 
 - "Cut by" is Path, Rule, Data, Role or Step.
-- "For" is who the slice is for, only when that is somebody else than "Who". Leave it empty otherwise.
+- "For" is who the slice is for, only if that is someone other than "Who". Leave it empty otherwise.
 - "Why it can stay" is my reason to keep a slice that is only a layer, in 240 characters or fewer. Leave it empty otherwise.
 - Put a backslash before a "|" that is in my own words.
 

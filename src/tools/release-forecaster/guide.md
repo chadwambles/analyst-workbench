@@ -8,11 +8,11 @@ There is a better answer: "Probably by mid June, and almost surely by mid July."
 
 A team finished 6 stories last week, 9 the week before and 4 before that. On average that is a little over 6. With 40 left, the average says a little over six weeks.
 
-But an average is a date you miss about half the time. It is as if you tell everybody to meet at a place that you reach in time every other day.
+But an average is a date you miss about half the time. It is like telling everyone to meet at a time you only make every other day.
 
 ## How the forecast works
 
-The tool plays the future with your own past. It does this:
+The tool plays out the future with your own past. It does this:
 
 1. It draws one of your past weeks at random, say the one with 9.
 2. It takes 9 off what is left.
@@ -25,14 +25,14 @@ You don't estimate how long the work takes. You count what was finished, and the
 ## Which date to give
 
 - **50 percent** is an even chance. Use it to know where you stand, not to promise.
-- **85 percent** is a date to promise. If the coming weeks are like the past ones, you miss it at most one time in seven.
+- **85 percent** is a date you can promise. If the coming weeks are like the past ones, you miss it at most one time in seven.
 - **95 percent** is for when missing it costs a lot, such as a printed date or a law.
 
-Only whole weeks count, so a date can be surer than its row says.
+Only full weeks count, so a date can be more certain than its row says.
 
-Give two of them together. "Half a chance by June 13, and we would promise June 27." People ask what lies between the two. That is the talk you want.
+Give two of them together. "It's 50-50 by June 13, and we would promise June 27." People will ask about the gap between the two. That is the conversation you want.
 
-## A date that somebody asked for
+## A date that someone asked for
 
 Fill it in under "Asked for", and the tool says how likely it is. "31 percent" says more than "that will be tight".
 
@@ -44,18 +44,18 @@ Count what was finished, and never what was planned or started. Stories work, an
 
 A week in which nothing was finished counts as 0. Leave it in. Weeks like that come back.
 
-Five weeks is the least the tool works with. Ten is better. With so few, you will miss dates more often than the numbers say.
+The tool needs at least five weeks. Ten is better. With so few, you will miss dates more often than the numbers say.
 
 ## When it is wrong
 
-The forecast believes that the next weeks look like the last ones. It is wrong when:
+The forecast assumes that the next weeks will look like the last ones. It is wrong when:
 
-- somebody leaves or joins the team
-- the work that is left is of another kind
+- someone leaves or joins the team
+- the work that is left is a different kind
 - new work keeps coming in
-- bad weeks come one after the other, because the tool draws each week on its own
+- bad weeks come in a row, because the tool draws each week on its own
 
-For the last one, count what you expect to be added. Then look again every week. A forecast is a photo, not a contract.
+If new work keeps coming in, count what you expect to be added. Then look again every week. A forecast is a snapshot, not a contract.
 
 ## Keeping your work
 
@@ -67,7 +67,7 @@ To move forecasts to another computer, use "Download backup", then "Restore back
 
 To add forecasts to what is already there, use "Import forecasts". It takes the file from "Download CSV" or the text from "Copy as Markdown".
 
-Excel changes some text when it opens a CSV file, such as "1-2" to a date. The tool protects text like that with an apostrophe in front, and import takes it off again. Leave it there.
+Excel changes some text when it opens a CSV file. For example, "1-2" becomes a date. The tool protects text like that with an apostrophe in front, and import takes it off again. Leave the apostrophe there.
 
 If you use an AI agent, what you paste into the chat leaves your device. Take out names and private details first.
 

@@ -53,7 +53,7 @@ function toFound({ heading, problem, steps, noQuestionReason }) {
   const title = oneLine(heading) || UNTITLED;
   const tooMany =
     steps.length > STEP_LIMIT
-      ? `It has ${steps.length} steps. The most is ${STEP_LIMIT}.`
+      ? `It has ${steps.length} steps. The limit is ${STEP_LIMIT}.`
       : null;
   const firstProblem =
     problem ?? tooMany ?? findTooLong({ title, noQuestionReason, steps });
@@ -229,7 +229,7 @@ function readLabels(line) {
     }
     if (seen[part]) {
       return {
-        problem: `"${label}:" is there more than once. Put a backslash before the colon of one that is part of the text: ${quote(line)}`,
+        problem: `"${label}:" appears more than once. Put a backslash before the colon of one that is part of the text: ${quote(line)}`,
       };
     }
     seen[part] = label;
@@ -286,7 +286,7 @@ function mapFromSection({ heading, paragraphs, points }) {
     found.find((one) => one.problem)?.problem ??
     (odd === -1
       ? undefined
-      : `The steps have to be numbered 1, 2, 3 and on. Step ${steps[odd].number} is where step ${odd + 1} should be.`);
+      : `The steps have to be numbered 1, 2, 3 and so on. Step ${steps[odd].number} is where step ${odd + 1} should be.`);
   return toFound({
     heading: toPlainText(heading),
     noQuestionReason: plainPart(reason),

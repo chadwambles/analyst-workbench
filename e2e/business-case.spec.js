@@ -19,10 +19,10 @@ const GOOD = `## Online booking for the clinic
 
 | Amount | Kind | When | Low | Likely | High | Source |
 | --- | --- | --- | --- | --- | --- | --- |
-| Building it | Cost | Once | 14000 | 18000 | 26000 | Quote of 3 May |
+| Building it | Cost | Once | 14000 | 18000 | 26000 | Quote from May 3 |
 | License | Cost | Each month | 150 | 150 | 200 | Price list |
 | Hours at the front desk | Benefit | Each month | 700 | 1100 | 1500 | Counted for two weeks in April |
-| Phone contract | Cost of doing nothing | Each month | 300 | 400 | 500 | Invoice of March |
+| Phone contract | Cost of doing nothing | Each month | 300 | 400 | 500 | March invoice |
 `;
 
 // The spec doesn't say which case the skill has as its example, so its title and
@@ -59,7 +59,7 @@ const tool = toolFor(sheet, {
   ],
   table: 'amounts',
   label: 'Amount',
-  other: { part: 'source', value: 'Quote of 3 May' },
+  other: { part: 'source', value: 'Quote from May 3' },
   good: { title: 'Online booking for the clinic', text: GOOD },
   csv: {
     name: 'business-cases.csv',
@@ -130,7 +130,7 @@ const tool = toolFor(sheet, {
     'Another reason to do it',
   ],
   heading: 'What does doing nothing cost?',
-  text: 'Put a low, a likely and a high number on what a plan costs and brings. The tool shows when it pays back, and which guess changes the answer most.',
+  text: 'Give a low, a likely and a high number for what a plan costs and what it brings in. The tool shows when it pays back, and which guess changes the answer most.',
   samples: 14,
 });
 const { check } = tool;
@@ -254,7 +254,7 @@ const expectResult = (page, rows) =>
   ]);
 const expectGuesses = (page, rows) =>
   expectTable(guesses(page), [
-    ['Amount', 'If it is low', 'If it is high', 'Between them'],
+    ['Amount', 'If it is low', 'If it is high', 'Difference'],
     ...rows,
   ]);
 const expectWords = (inside, words) =>
@@ -288,7 +288,7 @@ test('AC-11: a case says what it is for, and what doing nothing means', async ({
 test('AC-12: a mistake in the months shows under the field once I leave it', async ({
   page,
 }) => {
-  const problem = '"soon" is no number of months. Write it like 6.';
+  const problem = '"soon" isn\'t a number of months. Write it like 6.';
   const months = field(page, 'Months until it works');
   await startCase(page, [BUILDING, HOURS]);
   await months.fill('soon');
@@ -320,7 +320,7 @@ test('AC-13: it has to work before the time I look ahead is over', async ({
   page,
 }) => {
   const problem =
-    'It works after 12 months, and you look 1 year ahead. Nothing would come back.';
+    'It works after 12 months, but you only look 1 year ahead. You would get nothing back.';
   await startCase(page, [BUILDING, HOURS], { reason: 'The law asks for it' });
   await type(page, 'Months until it works', '12');
   await expectCallout(page, problem);
@@ -357,7 +357,7 @@ test('AC-14: a number that is missing is named, and the callout goes to it', asy
   await type(page, 'Likely, amount 2', '18,00');
   await expectCallout(
     page,
-    '"18,00" is no amount. Write it like 1500 or 12.50.',
+    '"18,00" isn\'t an amount. Write it like 1500 or 12.50.',
   );
   await expectStatus(page, 'Fix a number');
   await pressCallout(page, 'Go to amount 2');
@@ -377,7 +377,7 @@ test('AC-58: commas between groups of three count, and stay as typed', async ({
   ]);
   await expectCallout(
     page,
-    '"18,00" is no amount. Write it like 1500 or 12.50.',
+    '"18,00" isn\'t an amount. Write it like 1500 or 12.50.',
   );
   await expectStatus(page, 'Fix a number');
   await expectNoResult(page);
@@ -397,7 +397,7 @@ test('AC-15: a low number above the likely one is out of order', async ({
   await startCase(page, [HOURS, { ...LICENSE, low: '2.01' }]);
   await expectCallout(
     page,
-    'In "License" the low number is more than the likely one.',
+    'In "License", the low number is higher than the likely one.',
   );
   await expectStatus(page, 'Put them in order');
   await expectNoResult(page);
@@ -413,7 +413,7 @@ test('AC-15: a low number above the likely one is out of order', async ({
   await type(page, 'High, amount 2', '1');
   await expectCallout(
     page,
-    'In "License" the likely number is more than the high one.',
+    'In "License", the likely number is higher than the high one.',
   );
   await expectStatus(page, 'Put them in order');
 });
@@ -445,7 +445,7 @@ test('AC-17: every amount says where it comes from', async ({ page }) => {
   await startCase(page, [HOURS, { ...LICENSE, source: '' }]);
   await expectCallout(
     page,
-    'Where does "License" come from? A guess is fine, if you say whose.',
+    'Where does "License" come from? A guess is fine, as long as you say whose it is.',
   );
   await expectStatus(page, 'Say where it comes from');
   await pressCallout(page, 'Go to amount 2');
@@ -468,7 +468,7 @@ test('AC-18: a case with only costs asks for a benefit, and adds one', async ({
   await startCase(page, [BUILDING]);
   await expectCallout(
     page,
-    'What does it bring, or what does doing nothing cost?',
+    'What does it bring in, or what does doing nothing cost?',
   );
   await expectStatus(page, 'Add a benefit');
   await expect(payback(page)).toBeVisible();
@@ -587,7 +587,7 @@ test('AC-23: a plan that does not pay back needs another reason', async ({
   ]);
   await expectCallout(
     page,
-    'In the likely case it does not pay back in 3 years. Is there another reason to do it?',
+    "In the likely case, it doesn't pay back in 3 years. Is there another reason to do it?",
   );
   await expectStatus(page, 'It does not pay back');
   await pressCallout(page, 'Go to the reason');
@@ -611,7 +611,7 @@ test('AC-24: the result is copied as a Markdown table', async ({ page }) => {
     '| --- | --- | --- | --- | --- |',
     '| Worst | -2,800 | 0 | -2,800 | Not in 1 year |',
     '| Likely | -800 | 0 | -800 | Not in 1 year |',
-    '| Best | 1,200 | 0 | 1,200 | At once |',
+    '| Best | 1,200 | 0 | 1,200 | Right away |',
   ]);
 });
 

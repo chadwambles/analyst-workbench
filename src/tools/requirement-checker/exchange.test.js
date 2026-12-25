@@ -90,7 +90,7 @@ describe('CSV', () => {
     expect(read(limit).problem).toBeUndefined();
     expect(read(limit + 1)).toEqual({
       title: 'Shop',
-      problem: `Row 2: "${name}" is ${limit + 1} characters. The most is ${limit}.`,
+      problem: `Row 2: "${name}" is ${limit + 1} characters. The limit is ${limit}.`,
     });
   });
 
@@ -101,27 +101,27 @@ describe('CSV', () => {
     expect(read(200).value.requirements).toHaveLength(200);
     expect(read(201)).toEqual({
       title: 'Shop',
-      problem: 'There are 201 requirements. The most is 200.',
+      problem: 'There are 201 requirements. The limit is 200.',
     });
   });
 });
 
 describe('Markdown', () => {
   test('AC-41: is the layout of the spec, with what was found', () => {
-    const list = listOf('Web shop, first release', [
-      { text: 'The shop must show the total within 2 seconds', ref: 'REQ-1' },
+    const list = listOf('Online store, first release', [
+      { text: 'The store must show the total within 2 seconds', ref: 'REQ-1' },
       {
-        text: 'The shop must store personal data securely',
+        text: 'The store must keep personal data securely',
         ref: 'REQ-2',
         keep: 'The security team has a standard for this',
       },
     ]);
-    const text = `## Web shop, first release
+    const text = `## Online store, first release
 
 | Requirement | Reference | Why it can stay | Found |
 | --- | --- | --- | --- |
-| The shop must show the total within 2 seconds | REQ-1 |  |  |
-| The shop must store personal data securely | REQ-2 | The security team has a standard for this | Vague: "securely" |
+| The store must show the total within 2 seconds | REQ-1 |  |  |
+| The store must keep personal data securely | REQ-2 | The security team has a standard for this | Vague: "securely" |
 `;
     expect(toMarkdown(sheet, list)).toBe(text);
     const { found } = fromText(sheet, text);

@@ -21,7 +21,10 @@ export default function Found({ item }) {
       note="This is a list of words and rules, not AI. It can miss things, and it can be wrong. When it is, say why the requirement can stay."
     >
       {found.length === 0 ? (
-        <p>Nothing was found. Ask someone who has to test it how they would.</p>
+        <p>
+          Nothing was found. Ask the person who has to test it how they would do
+          that.
+        </p>
       ) : (
         <ul
           className={styles.list}

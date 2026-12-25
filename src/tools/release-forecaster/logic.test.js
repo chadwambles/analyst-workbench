@@ -191,7 +191,7 @@ describe('R1 and R3: the status and the callout', () => {
       'Add more history',
       {
         message:
-          'What was finished in each of the last weeks? 5 of them make a forecast.',
+          'What was finished in each of the last few weeks? You need 5 for a forecast.',
         ...addPeriod,
       },
     ],
@@ -200,8 +200,7 @@ describe('R1 and R3: the status and the callout', () => {
       make([6, 7, 8]),
       'Add more history',
       {
-        message:
-          '3 periods say too little. Add 2 more, and there is a forecast.',
+        message: '3 periods are not enough. Add 2 more to get a forecast.',
         ...addPeriod,
       },
     ],
@@ -210,8 +209,7 @@ describe('R1 and R3: the status and the callout', () => {
       make([6, 7, 8, 9]),
       'Add more history',
       {
-        message:
-          '4 periods say too little. Add 1 more, and there is a forecast.',
+        message: '4 periods are not enough. Add 1 more to get a forecast.',
         ...addPeriod,
       },
     ],
@@ -257,10 +255,9 @@ describe('R1 and R3: the status and the callout', () => {
   test('1 period needs 4 more', () => {
     const forecast = make([6]);
     expect(sheet.status(forecast)).toBe('Add more history');
-    // The spec has no words for one, so "say" and "says" are both fine.
     expect(nextStep(forecast)).toEqual({
       message: expect.stringMatching(
-        /^1 period says? too little\. Add 4 more, and there is a forecast\.$/,
+        /^1 period is not enough\. Add 4 more to get a forecast\.$/,
       ),
       ...addPeriod,
     });
@@ -273,7 +270,7 @@ describe('R1 and R3: the status and the callout', () => {
     ['one period that is not 0', make([0, 0, 0, 0, 7])],
     ['spaces around what was typed', make(WEEKS, { left: ' 40 ' })],
     ['spaces around the start', make(WEEKS, { start: ' 2027-05-03 ' })],
-    ['a start on 29 February', make(WEEKS, { start: '2028-02-29' })],
+    ['a start on February 29', make(WEEKS, { start: '2028-02-29' })],
     ['a date of only spaces', make(WEEKS, { target: '   ' })],
     ['a date on the start itself', make(WEEKS, { target: '2027-05-03' })],
     ['a date long after it', make(WEEKS, { target: '2099-12-31' })],
@@ -302,7 +299,7 @@ describe('R1 and R3: the status and the callout', () => {
   });
 
   test.each([
-    ['a start of 29 February in another year', { start: '2027-02-29' }],
+    ['a start of February 29 in another year', { start: '2027-02-29' }],
     ['a date with other words', { start: '3/5/2027' }],
   ])('is not Ready with %s', (_, parts) => {
     expect(sheet.status(make(WEEKS, parts))).toBe('Say when it starts');

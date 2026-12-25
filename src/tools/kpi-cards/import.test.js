@@ -89,10 +89,10 @@ test('what cannot be read is said, and never put in a field', () => {
     '"more" is not a way to be better. It can be "Higher" or "Lower".',
   ]);
   expect(problems('## A\n- Change: Up 5\n- Change: Up 6')).toEqual([
-    '"Change" is there more than once.',
+    '"Change" appears more than once.',
   ]);
   expect(problems(`## A\n- Owner: ${'x'.repeat(61)}`)).toEqual([
-    '"Owner" is 61 characters. The most is 60.',
+    '"Owner" is 61 characters. The limit is 60.',
   ]);
 });
 
@@ -118,7 +118,7 @@ test('says which row and which words, for a choice that is not one', () => {
     `Row 2: "${'x'.repeat(60)}..." is not`,
   );
   expect(problems(`measure\n${'x'.repeat(81)}\n`)).toEqual([
-    'The title is 81 characters. The most is 80.',
+    'The title is 81 characters. The limit is 80.',
   ]);
 });
 
@@ -131,7 +131,7 @@ test('a file without a name for each measure is refused', () => {
 test('"Out of" and "Divided by" are the same part', () => {
   const read = cardsFromText('## A\n- Out of: calls\n- Divided by: days');
   expect(read.found[0].problem).toBe(
-    '"Out of" and "Divided by" are the same part, and it is there more than once.',
+    '"Out of" and "Divided by" are the same part, and it appears more than once.',
   );
 });
 
@@ -174,7 +174,7 @@ const skill = readFileSync(
 test('AC-81: the example in SKILL.md is ready, with no errors', () => {
   const { found } = cardsFromText(skill);
   expect(found).toMatchObject([
-    { title: 'Waiting time on the library phone', status: 'Ready' },
+    { title: 'Wait time on the library phone', status: 'Ready' },
   ]);
   // It is written the way "Copy as Markdown" writes it.
   expect(skill).toContain(toMarkdown(found[0].value));
@@ -197,9 +197,9 @@ test('what SKILL.md says about words, limits and the change is what the tool doe
   expect(LIMITS).toMatchObject({ outOf: what, leftOut: what, watch: what });
   expect(LIMITS).toMatchObject({ baselineFrom: owner, targetBy: owner });
   expect(skill).toContain(
-    `The title has ${TITLE_LIMIT} characters at most. "What is measured", "Out of", "Divided by", "Left out" and "What could get worse" have ${what}, "Source" ${source}, "Baseline from", "Reach it by" and "Owner" ${owner}, and "Unit" ${unit}.`,
+    `Keep the title to ${TITLE_LIMIT} characters. Keep "What is measured", "Out of", "Divided by", "Left out" and "What could get worse" to ${what}, "Source" to ${source}, "Baseline from", "Reach it by" and "Owner" to ${owner}, and "Unit" to ${unit}.`,
   );
-  const [, least, most] = skill.match(/lies between (-\d+) and (\d+)\./);
+  const [, least, most] = skill.match(/is between (-\d+) and (\d+)\./);
   const problem = (number) => readNumber('number', number).problem;
   for (const number of [least, most, '1.25']) {
     expect(problem(number)).toBeUndefined();

@@ -170,7 +170,7 @@ describe('R1 and R3: what is wrong with the conditions', () => {
       [ORDER, ['Member', 'Yes, No, Yes']],
       TWICE,
       2,
-      '"Member" has the answer "Yes" twice.',
+      '"Member" lists the answer "Yes" twice.',
       'answers2',
     ],
     [
@@ -183,7 +183,7 @@ describe('R1 and R3: what is wrong with the conditions', () => {
       ],
       'Split the rule',
       1,
-      'There are 240 combinations, and 200 is the most. Which condition can have a rule of its own?',
+      'There are 240 combinations, and the limit is 200. Which condition could be its own rule?',
       'condition1',
     ],
   ])('%s', (_, conditions, status, number, message, part) => {
@@ -262,7 +262,7 @@ describe('R1 and R3: what is wrong with the conditions', () => {
     // 10 x 10 x 10 x 10 = 10000
     const four = ['One', 'Two', 'Three', 'Four'].map((name) => [name, TEN]);
     expect(conditionProblem(ruleOf(four)).message).toMatch(
-      /^There are 10,?000 combinations, and 200 is the most\./,
+      /^There are 10,?000 combinations, and the limit is 200\./,
     );
   });
 });

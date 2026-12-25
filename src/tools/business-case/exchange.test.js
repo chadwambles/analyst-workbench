@@ -28,7 +28,7 @@ const odd = make(
     }),
     amount('gain', 'month', ['-5', 'ten', '007'], {
       name: 'Caf\u00e9 \u{1F680} | x',
-      source: '29 March',
+      source: 'March 29',
     }),
     amount('nothing', 'year', ['', '', ''], { name: '@home', source: '-' }),
     amount('nothing', 'once', ['9'.repeat(15), '0', '0.10'], {
@@ -85,7 +85,7 @@ describe('CSV', () => {
   test.each([
     // 36 x 100 = 3600
     ['never', 5000, '-1400,-1400,-1400,Not in 3 years,,1'],
-    ['at once', 0, '3600,3600,3600,At once,,1'],
+    ['at once', 0, '3600,3600,3600,Right away,,1'],
     ['a number missing', '', ',,,,Fix a number,1'],
   ])('the last columns with %s', (_, once, end) => {
     const plan = make(
@@ -224,7 +224,7 @@ describe('CSV', () => {
   test('R14: what the tool works out is skipped, and worked out again', () => {
     const { found, unused } = fromCsv(
       sheet,
-      'MISSING,Pays back after,Best Difference,Likely difference,worst difference,Amount,Case\nReady,At once,9,9,9,License,Shop\n',
+      'MISSING,Pays back after,Best Difference,Likely difference,worst difference,Amount,Case\nReady,Right away,9,9,9,License,Shop\n',
     );
     expect(unused).toEqual([]);
     expect(found).toMatchObject([
@@ -280,7 +280,7 @@ describe('CSV', () => {
     expect(read(limit).problem).toBeUndefined();
     expect(read(limit + 1)).toEqual({
       title: 'Shop',
-      problem: `${name} is ${limit + 1} characters. The most is ${limit}.`,
+      problem: `${name} is ${limit + 1} characters. The limit is ${limit}.`,
     });
   });
 
@@ -291,7 +291,7 @@ describe('CSV', () => {
     expect(read(50).value.amounts).toHaveLength(50);
     expect(read(51)).toEqual({
       title: 'Shop',
-      problem: 'There are 51 amounts. The most is 50.',
+      problem: 'There are 51 amounts. The limit is 50.',
     });
   });
 });
@@ -311,10 +311,10 @@ describe('Markdown', () => {
 
 | Amount | Kind | When | Low | Likely | High | Source |
 | --- | --- | --- | --- | --- | --- | --- |
-| Building it | Cost | Once | 14000 | 18000 | 26000 | Quote of 3 May |
+| Building it | Cost | Once | 14000 | 18000 | 26000 | Quote from May 3 |
 | License | Cost | Each month | 150 | 150 | 200 | Price list |
 | Hours at the front desk | Benefit | Each month | 700 | 1100 | 1500 | Counted for two weeks in April |
-| Phone contract | Cost of doing nothing | Each month | 300 | 400 | 500 | Invoice of March |
+| Phone contract | Cost of doing nothing | Each month | 300 | 400 | 500 | March invoice |
 `;
     expect(toMarkdown(sheet, clinic())).toBe(text);
     const { found } = fromText(sheet, text);
@@ -445,12 +445,12 @@ describe('R12: adding several at once', () => {
     [
       'a name that is too long',
       `${ROW}\n${'x'.repeat(81)}`,
-      'Line 2: "Amount" is 81 characters. The most is 80. Nothing was added.',
+      'Line 2: "Amount" is 81 characters. The limit is 80. Nothing was added.',
     ],
     [
       'a number that is too long',
       `${ROW}\nSales\tBenefit\tOnce\t${'1'.repeat(16)}`,
-      'Line 2: "Low" is 16 characters. The most is 15. Nothing was added.',
+      'Line 2: "Low" is 16 characters. The limit is 15. Nothing was added.',
     ],
     [
       'a kind that is not there',
@@ -471,7 +471,8 @@ describe('R12: adding several at once', () => {
     // 1 is there already.
     expect(add('More\n'.repeat(49)).item.amounts).toHaveLength(50);
     expect(add('More\n'.repeat(50))).toEqual({
-      problem: 'That would make 51 amounts. The most is 50. Nothing was added.',
+      problem:
+        'That would make 51 amounts. The limit is 50. Nothing was added.',
     });
   });
 });

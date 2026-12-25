@@ -15,14 +15,14 @@ import { expect, test } from './test.js';
 // same in every tool of this kind is checked by sheet.js.
 
 const WEEKS = [6, 9, 4, 7, 8, 5, 7, 10, 6, 8];
-const GOOD = `## Web shop, first release
+const GOOD = `## Online store, first release
 
 - **Left:** 40
 - **Length:** 1 week
 - **Start:** 2027-05-03
 - **Asked for:** 2027-06-30
-- **50 percent:** 13 June 2027
-- **85 percent:** 20 June 2027
+- **50 percent:** June 13, 2027
+- **85 percent:** June 20, 2027
 
 | When | Finished |
 | --- | --- |
@@ -46,7 +46,7 @@ const tool = toolFor(sheet, {
   table: 'periods',
   label: 'When',
   other: { part: 'done', value: '7' },
-  good: { title: 'Web shop, first release', text: GOOD },
+  good: { title: 'Online store, first release', text: GOOD },
   csv: {
     name: 'forecasts.csv',
     header:
@@ -88,7 +88,7 @@ const tool = toolFor(sheet, {
     'Forecast, scrolls',
   ],
   heading: 'Give a range, not a date',
-  text: 'Type what the team finished each week and how much is left. The tool plays the future 10,000 times, and shows how sure each date is.',
+  text: 'Type what the team finished each week and how much is left. The tool plays out the future 10,000 times, and shows how sure each date is.',
   samples: 13,
 });
 const { check } = tool;
@@ -181,7 +181,7 @@ const expectDates = (page, dates, periods) =>
 const shown = (page, words) => page.getByText(words).filter({ visible: true });
 // Four times the same.
 const four = (one) => [one, one, one, one];
-const ANY_DATE = /\b\d{1,2} (May|June|July|August) 20\d\d\b/;
+const ANY_DATE = /\b(May|June|July|August) \d{1,2}, 20\d\d\b/;
 async function expectNoForecast(page) {
   await expect(field(page, 'How much is left')).toBeVisible();
   await expect(forecastTable(page)).toHaveCount(0);
@@ -189,9 +189,9 @@ async function expectNoForecast(page) {
 }
 
 const LITTLE =
-  'This is little history. With 10 periods or more the dates are safer to use.';
+  'That is not much history. With 10 or more periods, the dates are safer to use.';
 const ALL_SAME =
-  'All four dates are the same, because little is left or your periods hardly differ. Real life differs more.';
+  'All four dates are the same, because there is little left or your periods are almost the same. Real life varies more.';
 
 test('AC-11: what is left has to be a number that is not 0', async ({
   page,
@@ -316,7 +316,7 @@ test('AC-15: 4 periods are too few, and 5 make a forecast', async ({
   await startForecast(page, [6, 9, 4, 7]);
   await expectCallout(
     page,
-    '4 periods say too little. Add 1 more, and there is a forecast.',
+    '4 periods are not enough. Add 1 more to get a forecast.',
   );
   await expectStatus(page, 'Add more history');
   await expectNoForecast(page);
@@ -366,13 +366,13 @@ test('AC-18: four dates, each with how sure it is', async ({ page }) => {
   expect(rows.map(([sure]) => sure)).toEqual([
     '50 percent, an even chance',
     '70 percent',
-    '85 percent, a date to promise',
-    '95 percent, nearly sure',
+    '85 percent, a date you can promise',
+    '95 percent, almost certain',
   ]);
   // The exact chances are 12 percent for 5 weeks, 72 for 6 and 98 for 7. For 70
   // percent, both 6 and 7 can come out of 10,000 fair runs.
-  const six = ['13 June 2027', '6'];
-  const seven = ['20 June 2027', '7'];
+  const six = ['June 13, 2027', '6'];
+  const seven = ['June 20, 2027', '7'];
   const [even, seventy, promise, sure] = rows.map((row) => row.slice(1));
   expect([even, promise, sure]).toEqual([six, seven, seven]);
   expect([six, seven]).toContainEqual(seventy);
@@ -380,7 +380,7 @@ test('AC-18: four dates, each with how sure it is', async ({ page }) => {
   await expect(
     inForecast(
       page,
-      'Drawn 10,000 times from your own history. Only whole periods count, so a date can be surer than its row says. It only holds if the next periods look like the last ones.',
+      'Based on 10,000 random draws from your own history. Only full periods count, so a date can be more certain than its row says. It only holds if the next periods look like the last ones.',
     ),
   ).toBeVisible();
   await expect(shown(page, LITTLE)).toHaveCount(0);
@@ -392,7 +392,7 @@ test('AC-19: the dates are the same after a refresh and in a copy', async ({
 }) => {
   // The number of runs would show it if they were drawn again.
   await startForecast(page, WEEKS, { target: '2027-06-13' });
-  const line = page.getByText(/^Done by 13 June 2027: /);
+  const line = page.getByText(/^Done by June 13, 2027: /);
   const read = async () => {
     await expect(forecastTable(page)).toBeVisible();
     return [await readTable(page), await line.textContent()];
@@ -412,7 +412,7 @@ test('AC-20: weeks that do not differ give the same date four times, and say why
 }) => {
   await startForecast(page, TENS, { left: '10', start: '2027-05-10' });
   // 10 May + 7 - 1 days
-  await expectDates(page, four('16 May 2027'), four(1));
+  await expectDates(page, four('May 16, 2027'), four(1));
   await expect(inForecast(page, ALL_SAME)).toBeVisible();
 });
 
@@ -423,11 +423,11 @@ test('AC-21: a longer period makes each date that much later', async ({
   const length = choice(page, 'How long is a period?');
   await expect(length.locator('option:checked')).toHaveText('1 week');
   // Two periods from 3 May: 14, 28, 42 and 56 days, less one.
-  await expectDates(page, four('16 May 2027'), four(2));
+  await expectDates(page, four('May 16, 2027'), four(2));
   for (const [label, date] of [
-    ['2 weeks', '30 May 2027'],
-    ['3 weeks', '13 June 2027'],
-    ['4 weeks', '27 June 2027'],
+    ['2 weeks', 'May 30, 2027'],
+    ['3 weeks', 'June 13, 2027'],
+    ['4 weeks', 'June 27, 2027'],
   ]) {
     await length.selectOption({ label });
     await expectDates(page, four(date), four(2));
@@ -450,7 +450,7 @@ test('AC-22: work that takes more than 260 periods has no date', async ({
   await type(page, 'How much is left', '260');
   await expect(callout(page)).toHaveCount(0);
   // 260 x 7 - 1 = 1,819 days after 3 May 2027
-  await expectDates(page, four('25 April 2032'), four(260));
+  await expectDates(page, four('April 25, 2032'), four(260));
 });
 
 test('AC-23: the four dates are copied as a Markdown table', async ({
@@ -462,10 +462,10 @@ test('AC-23: the four dates are copied as a Markdown table', async ({
   expect(text.trimEnd().split('\n')).toEqual([
     '| At least this sure | Done by | Periods |',
     '| --- | --- | --- |',
-    '| 50 percent, an even chance | 16 May 2027 | 1 |',
-    '| 70 percent | 16 May 2027 | 1 |',
-    '| 85 percent, a date to promise | 16 May 2027 | 1 |',
-    '| 95 percent, nearly sure | 16 May 2027 | 1 |',
+    '| 50 percent, an even chance | May 16, 2027 | 1 |',
+    '| 70 percent | May 16, 2027 | 1 |',
+    '| 85 percent, a date you can promise | May 16, 2027 | 1 |',
+    '| 95 percent, almost certain | May 16, 2027 | 1 |',
   ]);
 });
 
@@ -480,7 +480,7 @@ test('AC-24: a date that was asked for says how likely it is', async ({
 
   await type(page, 'Asked for', '2027-06-13');
   await expect(line).toHaveText(
-    /^Done by 13 June 2027: \d\d percent, or \d,\d{3} of 10,000 runs\.$/,
+    /^Done by June 13, 2027: \d\d percent, or \d,\d{3} of 10,000 runs\.$/,
   );
   const [percent, runs] = (await line.textContent())
     .match(/(\d\d) percent, or (\d,\d{3})/)
@@ -493,7 +493,7 @@ test('AC-24: a date that was asked for says how likely it is', async ({
   // One day less is only five whole weeks: 12 percent, within 198 runs.
   await type(page, 'Asked for', '2027-06-12');
   await expect(line).toHaveText(
-    /^Done by 12 June 2027: 1[0-4] percent, or 1,\d{3} of 10,000 runs\.$/,
+    /^Done by June 12, 2027: 1[0-4] percent, or 1,\d{3} of 10,000 runs\.$/,
   );
   await expect(callout(page)).toHaveCount(0);
 });
@@ -507,11 +507,11 @@ test('AC-25: a date is never said to be impossible or certain', async ({
     start: '2027-05-10',
     target: '2027-05-15',
   });
-  const line = page.getByText(/^Done by \d/);
-  await expect(line).toContainText('Done by 15 May 2027: less than 1 percent');
+  const line = page.getByText(/^Done by [A-Z]/);
+  await expect(line).toContainText('Done by May 15, 2027: less than 1 percent');
   for (const [target, date] of [
-    ['2027-05-16', '16 May 2027'],
-    ['2028-06-30', '30 June 2028'],
+    ['2027-05-16', 'May 16, 2027'],
+    ['2028-06-30', 'June 30, 2028'],
   ]) {
     await type(page, 'Asked for', target);
     await expect(line).toContainText(`Done by ${date}: more than 99 percent`);

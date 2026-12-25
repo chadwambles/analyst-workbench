@@ -28,7 +28,7 @@ Each link opens the tool with sample data in it.
 | [Status map](https://www.analystworkbench.app/tools/status-map/sample) | Draws the statuses a thing can have, and lists the moves to refuse |
 | [Access matrix](https://www.analystworkbench.app/tools/access-matrix/sample) | Sets who can see, create, change, approve and delete each thing |
 | [Release forecaster](https://www.analystworkbench.app/tools/release-forecaster/sample) | Turns what a team finished each week into a range of dates |
-| [Story splitter](https://www.analystworkbench.app/tools/story-splitter/sample) | Cuts a story that is too big into slices that each do something for somebody |
+| [Story splitter](https://www.analystworkbench.app/tools/story-splitter/sample) | Cuts a story that is too big into slices that each do something useful for someone |
 | [CSV inspector](https://www.analystworkbench.app/tools/csv-inspector/sample) | Opens a CSV file and makes a question of everything odd in it |
 | [Field mapping](https://www.analystworkbench.app/tools/field-mapping/sample) | Maps old fields to new ones, and finds what is cut, missing or forgotten |
 | [Experiment planner](https://www.analystworkbench.app/tools/experiment-planner/sample) | Works out how many people and days a test takes, and what each result will change |
@@ -46,7 +46,7 @@ I'm Chad Wambles, and I was the product owner. The code was written with [Claude
 3. **Tests for the criteria.** The rules are plain functions with logic tests. Browser tests use the site the way a visitor does, at three screen widths, and are named after the criteria they cover.
 4. **A second look.** From the second tool on, a separate review agent read the changes to each tool before they were saved. There is also a done checklist, in [`CLAUDE.md`](CLAUDE.md).
 
-The last full run before this page was written, on 24 December 2026:
+The last full run before this page was written, on December 24, 2026:
 
 | Tests | Passed | Failed | Skipped |
 |---|---|---|---|

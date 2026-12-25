@@ -79,7 +79,7 @@ export default function MethodFields({
           label="Why more than 60%"
           hint="Musts should leave room to give something up. If yours can't, say why."
           fieldId={`${ranking.id}-mustReason`}
-          prompt="such as the law asks for all of it"
+          prompt="such as the law requires all of it"
           value={ranking.mustReason}
           limit={MUST_REASON_LIMIT}
           onChange={onMustReason}

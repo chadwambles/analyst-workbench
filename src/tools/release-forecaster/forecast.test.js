@@ -18,10 +18,10 @@ describe('R10: the dates', () => {
     );
     // 3 May + 7 x 7 - 1 days = 20 June
     expect(rows).toEqual([
-      { percent: 50, periods: 7, date: '20 June 2027' },
-      { percent: 70, periods: 8, date: '27 June 2027' },
-      { percent: 85, periods: 9, date: '4 July 2027' },
-      { percent: 95, periods: 11, date: '18 July 2027' },
+      { percent: 50, periods: 7, date: 'June 20, 2027' },
+      { percent: 70, periods: 8, date: 'June 27, 2027' },
+      { percent: 85, periods: 9, date: 'July 4, 2027' },
+      { percent: 95, periods: 11, date: 'July 18, 2027' },
     ]);
     expect(isSame).toBe(false);
     expect(target).toBeNull();
@@ -33,7 +33,7 @@ describe('R10: the dates', () => {
       [50, 70, 85, 95].map((percent) => ({
         percent,
         periods: 1,
-        date: '9 May 2027',
+        date: 'May 9, 2027',
       })),
     );
     expect(isSame).toBe(true);
@@ -41,10 +41,10 @@ describe('R10: the dates', () => {
 
   test.each([
     // 20 left takes 2 periods: 2 x 7, 14, 21 or 28 days, less one.
-    ['week', '16 May 2027'],
-    ['two', '30 May 2027'],
-    ['three', '13 June 2027'],
-    ['four', '27 June 2027'],
+    ['week', 'May 16, 2027'],
+    ['two', 'May 30, 2027'],
+    ['three', 'June 13, 2027'],
+    ['four', 'June 27, 2027'],
   ])('AC-21: with a period of "%s" are that much later', (period, date) => {
     const forecast = make(same(10, 5), { left: '20', period });
     expect(datesOf(forecast)).toEqual(same(date, 4));
@@ -52,10 +52,10 @@ describe('R10: the dates', () => {
   });
 
   test.each([
-    ['over 29 February', '2028-02-28', '5 March 2028'],
-    ['over a February without it', '2027-02-24', '2 March 2027'],
-    ['over the end of a year', '2027-12-30', '5 January 2028'],
-    ['over a change of the clock', '2027-03-25', '31 March 2027'],
+    ['over February 29', '2028-02-28', 'March 5, 2028'],
+    ['over a February without it', '2027-02-24', 'March 2, 2027'],
+    ['over the end of a year', '2027-12-30', 'January 5, 2028'],
+    ['over a change of the clock', '2027-03-25', 'March 31, 2027'],
   ])('are right %s', (_, start, date) => {
     const forecast = make(same(10, 5), { left: '10', start });
     expect(datesOf(forecast)).toEqual(same(date, 4));
@@ -65,7 +65,7 @@ describe('R10: the dates', () => {
     const forecast = make(same(1, 5), { left: '260' });
     expect(periodsOf(forecast)).toEqual(same(260, 4));
     // 260 x 7 - 1 = 1,819 days. 3 May 2032 is 5 x 365 + 2 = 1,827 days away.
-    expect(datesOf(forecast)).toEqual(same('25 April 2032', 4));
+    expect(datesOf(forecast)).toEqual(same('April 25, 2032', 4));
   });
 
   test.each([
@@ -147,11 +147,11 @@ describe('R11: a date that was asked for', () => {
 
   test.each([
     // The sixth week ends on 3 May + 42 - 1 days = 13 June.
-    ['the last day of week 6', '2027-06-13', '13 June 2027', 6],
-    ['the day before it', '2027-06-12', '12 June 2027', 5],
-    ['the day after it', '2027-06-14', '14 June 2027', 6],
-    ['the day before week 7 ends', '2027-06-19', '19 June 2027', 6],
-    ['the last day of week 7', '2027-06-20', '20 June 2027', 7],
+    ['the last day of week 6', '2027-06-13', 'June 13, 2027', 6],
+    ['the day before it', '2027-06-12', 'June 12, 2027', 5],
+    ['the day after it', '2027-06-14', 'June 14, 2027', 6],
+    ['the day before week 7 ends', '2027-06-19', 'June 19, 2027', 6],
+    ['the last day of week 7', '2027-06-20', 'June 20, 2027', 7],
   ])('AC-24: only whole periods count: %s', (_, target, date, weeks) => {
     expect(askedFor(target)).toMatchObject({
       date,
@@ -238,10 +238,10 @@ test('AC-23: the table is copied as Markdown', () => {
   expect(toTable(forecast).trimEnd().split('\n')).toEqual([
     '| At least this sure | Done by | Periods |',
     '| --- | --- | --- |',
-    '| 50 percent, an even chance | 20 June 2027 | 7 |',
-    '| 70 percent | 27 June 2027 | 8 |',
-    '| 85 percent, a date to promise | 4 July 2027 | 9 |',
-    '| 95 percent, nearly sure | 18 July 2027 | 11 |',
+    '| 50 percent, an even chance | June 20, 2027 | 7 |',
+    '| 70 percent | June 27, 2027 | 8 |',
+    '| 85 percent, a date you can promise | July 4, 2027 | 9 |',
+    '| 95 percent, almost certain | July 18, 2027 | 11 |',
   ]);
 });
 

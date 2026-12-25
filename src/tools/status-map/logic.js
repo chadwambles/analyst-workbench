@@ -84,7 +84,7 @@ function statusGap(map) {
   if (!statuses.some(isEnd)) {
     return {
       status: STATUS.noEnd,
-      message: 'In which status is it finished?',
+      message: 'Which status means it is finished?',
       ...goToStatus(map, statuses.length - 1, 'kind'),
       action: 'Go to the last status',
     };
@@ -122,7 +122,7 @@ function wrongMove(map) {
       'from',
     ],
     twice: [
-      `Moves ${first + 1} and ${number} are the same. Is one of them meant to be another?`,
+      `Moves ${first + 1} and ${number} are the same. Is one of them meant to be something else?`,
       'from',
     ],
   }[why];
@@ -143,7 +143,7 @@ function lostStatus(map) {
       status: STATUS.unreached,
       message: alone
         ? `Nothing leads to ${name}. How does it get there?`
-        : `From a start you never reach ${name}. How does it get there?`,
+        : `You can never reach ${name} from a start. How does it get there?`,
       ...addMove({ to: unreached.id }),
     };
   }
@@ -154,7 +154,7 @@ function lostStatus(map) {
   return {
     status: STATUS.noWayOut,
     message: pairsOf(map).some(({ from }) => from === stuck.id)
-      ? `From ${name} you never reach an end. What is the way out?`
+      ? `You can never reach an end from ${name}. What is the way out?`
       : `${name} is a dead end. What can happen after it?`,
     ...addMove({ from: stuck.id }),
   };
@@ -176,7 +176,7 @@ function moveGap(map) {
   const { from, to } = map.moves[index];
   return {
     status: STATUS.nobody,
-    message: `Who may move it from ${nameOf(map, from)} to ${nameOf(map, to)}?`,
+    message: `Who can move it from ${nameOf(map, from)} to ${nameOf(map, to)}?`,
     ...goToMove(map, index, 'who'),
   };
 }

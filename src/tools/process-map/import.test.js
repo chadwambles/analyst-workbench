@@ -219,25 +219,25 @@ describe('A CSV file', () => {
     ],
     [
       `map,step\n${'x'.repeat(81)},A\n`,
-      'The title is 81 characters. The most is 80.',
+      'The title is 81 characters. The limit is 80.',
     ],
     [
       `map,step\nx,${'A'.repeat(121)}\n`,
-      'Row 2: The step is 121 characters. The most is 120.',
+      'Row 2: The step is 121 characters. The limit is 120.',
     ],
     [
       `map,step,who does it\nx,A,${'A'.repeat(61)}\n`,
-      'Row 2: "Who does it" is 61 characters. The most is 60.',
+      'Row 2: "Who does it" is 61 characters. The limit is 60.',
     ],
     [
       `map,step,why nothing can go wrong\nx,A,${'A'.repeat(241)}\n`,
-      '"Why nothing can go wrong" is 241 characters. The most is 240.',
+      '"Why nothing can go wrong" is 241 characters. The limit is 240.',
     ],
     [
       'map,step\nx,a,b\n',
       'Row 2 has text after its last column. Put quotes around a text with a comma in it.',
     ],
-    [`map,step\n${'x,A\n'.repeat(61)}`, 'It has 61 steps. The most is 60.'],
+    [`map,step\n${'x,A\n'.repeat(61)}`, 'It has 61 steps. The limit is 60.'],
     [
       'map number,map,step\n1,A,x\n1,B,y\n',
       'Rows 2 and 3 have the same map number, but "map" is different.',
@@ -312,11 +312,11 @@ describe('Pasted text', () => {
     [['1. Pay'], 'This is not a step in the right form: "1. Pay"'],
     [
       ['1. **A.**', '2. **B.**', '4. **C.**'],
-      'The steps have to be numbered 1, 2, 3 and on. Step 4 is where step 3 should be.',
+      'The steps have to be numbered 1, 2, 3 and so on. Step 4 is where step 3 should be.',
     ],
     [
       ['1. **A.** Who: x. Who: y.'],
-      'Step 1: "Who:" is there more than once. Put a backslash before the colon of one that is part of the text: "Who: x. Who: y."',
+      'Step 1: "Who:" appears more than once. Put a backslash before the colon of one that is part of the text: "Who: x. Who: y."',
     ],
     [
       ['1. **A.** Next: The end. If yes: The end.'],

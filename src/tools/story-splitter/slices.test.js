@@ -88,7 +88,7 @@ describe('R9: what a layer is', () => {
     'add a page to my album',
     'see the status of the server',
     // Words for making, for things that people want
-    'order one cake and pay in the shop',
+    'order one cake and pay at the bakery',
     'pay by card',
     'add a colleague to my trip',
     'create an invoice for one customer',
@@ -162,12 +162,8 @@ const QUESTIONS = [
     'Data',
     'Which kind of thing comes first, and which kinds can wait?',
   ],
-  ['role', 'Role', 'For whom is it worth the most?'],
-  [
-    'step',
-    'Step',
-    'Which step helps already, when the others stay as they are?',
-  ],
+  ['role', 'Role', 'Who is it worth the most to?'],
+  ['step', 'Step', 'Which step already helps if the others stay as they are?'],
 ];
 
 describe('R8: five ways to cut', () => {
@@ -313,7 +309,7 @@ describe('R10: as stories', () => {
     expect(storiesOf(story)).toEqual([
       {
         number: 1,
-        text: 'As a customer, I want to order one cake and pay in the shop, so that I can order at night.',
+        text: 'As a customer, I want to order one cake and pay at the bakery, so that I can order at night.',
       },
       {
         number: 3,
@@ -321,7 +317,7 @@ describe('R10: as stories', () => {
       },
     ]);
     expect(toList(story).trimEnd().split('\n')).toEqual([
-      '1. As a customer, I want to order one cake and pay in the shop, so that I can order at night.',
+      '1. As a customer, I want to order one cake and pay at the bakery, so that I can order at night.',
       "3. As a customer, I want to pay by card, so that I don't need cash.",
     ]);
   });
@@ -335,7 +331,7 @@ describe('R10: as stories', () => {
 
   test('AC-24: the copy is a numbered list', () => {
     expect(toList(ONLINE).trimEnd()).toBe(
-      '1. As a customer, I want to order one cake and pay in the shop, so that I can order at night.\n' +
+      '1. As a customer, I want to order one cake and pay at the bakery, so that I can order at night.\n' +
         "2. As a customer, I want to pay by card, so that I don't need cash.",
     );
   });

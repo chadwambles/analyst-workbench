@@ -142,7 +142,7 @@ async function add(page, name, parts = {}) {
 
 async function paste(page, text) {
   await press(page, 'Add several at once');
-  const box = field(page, 'Paste columns, one on each line');
+  const box = field(page, 'Paste columns, one per line');
   await expect(box).toBeFocused();
   await box.fill(text);
   await press(page, 'Add these columns');
@@ -292,7 +292,7 @@ test('a full table takes no more columns, and says why', async ({ page }) => {
   const button = page.getByRole('button', { name: 'Add a column' });
   await expect(button).toBeDisabled();
   await expect(
-    page.getByText(/^A table has 200 columns at most/),
+    page.getByText(/^This table is full\. The limit is 200 columns\./),
   ).toBeVisible();
   await press(page, 'Delete column 200');
   await expect(button).toBeEnabled();
@@ -1362,7 +1362,7 @@ test('AC-59: a file that cannot be used says why and adds nothing', async ({
     'The file has no "type" column. Nothing was added.',
   );
   await chooseCsv(page, 'x'.repeat(1024 * 1024 + 1));
-  await expect(alert(page)).toContainText('over 1 MB');
+  await expect(alert(page)).toContainText('over the limit of 1 MB');
   await pasteText(page, 'just some words');
   await expect(alert(page)).toContainText('No tables were found.');
   await press(page, 'Cancel');
@@ -1380,7 +1380,7 @@ test('AC-60, AC-61: one with a problem is named, and the good one is offered', a
   );
   await expect(cannotAdd(page).getByRole('listitem')).toHaveText([
     'TwoRows 2 and 3 have the same table number, but "database" is different.',
-    `${long}The title is 81 characters. The most is 80.`,
+    `${long}The title is 81 characters. The limit is 80.`,
   ]);
   await expect(importPanel(page)).toContainText(
     'This column was not used: owner.',
@@ -1631,7 +1631,7 @@ test('AC-73: Tab reaches everything in the editor, in order, with a full ring', 
       ...columnStops(2),
       'Add a column',
       'Add several at once',
-      'Paste columns, one on each line',
+      'Paste columns, one per line',
       'Add these columns',
       'Cancel',
       'Go to total',

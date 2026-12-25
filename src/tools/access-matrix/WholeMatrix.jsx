@@ -39,7 +39,7 @@ export default function WholeMatrix({ item: matrix, copy, addRows }) {
           )}
         </>
       }
-      note="The tool can't see if an answer is right. Ask the person who owns the data."
+      note="The tool can't tell if an answer is right. Ask the person who owns the data."
     >
       {isLarge ? (
         <p>

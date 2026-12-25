@@ -54,7 +54,7 @@ function wrongAnswer(rule) {
         return {
           index,
           number,
-          message: `${says}, which is not an answer of "${condition.name}" now.`,
+          message: `${says}, which is not an answer for "${condition.name}".`,
         };
       }
     }

@@ -100,7 +100,7 @@ export default function ColumnList({
         newId={newId}
         full={
           isFull(table) &&
-          `A table has ${COLUMN_LIMIT} columns at most, and this one is full.`
+          `This table is full. The limit is ${COLUMN_LIMIT} columns.`
         }
         onAdd={onAdd}
         onChange={onChange}

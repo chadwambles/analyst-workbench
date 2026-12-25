@@ -1,4 +1,4 @@
-# Half of the process is what happens when it goes wrong
+# Half the process is what happens when it goes wrong
 
 Ask how something works, and people tell you about a good day. The order comes in, it gets packed, it goes out. Nobody mentions the order with the wrong address, because everyone knows what to do with it. Everyone except you.
 
@@ -6,13 +6,13 @@ Ask how something works, and people tell you about a good day. The order comes i
 
 A museum lends paintings to schools. The office describes it in four steps: a school asks, the office checks the calendar, the driver brings the painting, and the school sends it back.
 
-Then someone asks: "And if the painting is already lent out?" It turns out that the office calls the school, the school picks another one, and the calendar is checked again. That happens with every third request. It takes more time than all the other steps, and it was not on the map.
+Then someone asks: "What if the painting is already on loan?" It turns out that the office calls the school, the school picks another one, and the calendar is checked again. That happens with one in three requests. It takes more time than all the other steps, and it was not on the map.
 
 ## Writing steps
 
 Start each step with a verb, and put one thing in it: "Pack the order", not "Packing and sending". Leave out how it is done. "Check the address" is a step. Which screen to open is not.
 
-Then write who does it, as a role or a team and not as a name. Each one gets a lane in the diagram. Write it the same way each time, or one team gets two lanes.
+Then write who does it, as a role or a team, not as a name. Each one gets a lane in the diagram. Write it the same way each time, or one team gets two lanes.
 
 A list of steps is already a map: each one goes to the next. You only choose something else where the work goes back or skips ahead.
 
@@ -23,7 +23,7 @@ End a step with a question mark, and it becomes a question with two ways out.
 - **Hard to follow:** "What is the state of the order?" There is no telling how many answers it has.
 - **Easy to follow:** "Is the order complete?" It is yes or no, and each has a place to go.
 
-For each question, ask the people who do the work what happens after a no. If the answer is "that never happens", ask when it last did.
+For each question, ask the people who do the work what happens when the answer is no. If the answer is "that never happens", ask when it last did.
 
 If there really is nothing that can go another way, the tool asks you to write why.
 
@@ -64,7 +64,7 @@ To move maps to another computer, use "Download backup", then "Restore backup" o
 
 To send maps to someone who uses the tool, use "Download CSV" for all of them, or "Copy as Markdown" for one. They choose "Import maps", which adds what you sent to what they have. A picture can't be imported.
 
-Excel changes some text when it opens a CSV file, such as "mar2" to a date. The tool protects text like that with an apostrophe in front, and import takes it off again. Leave it there.
+Excel changes some text when it opens a CSV file. For example, "mar2" becomes a date. The tool protects text like that with an apostrophe in front, and import takes it off again. Leave the apostrophe there.
 
 If you use an AI agent, what you paste into the chat leaves your device. Take out names and private details first.
 

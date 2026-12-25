@@ -6,7 +6,7 @@
       "statuses": [
         {
           "id": "sample-1-statuses-1",
-          "name": "Basket",
+          "name": "Cart",
           "kind": "start"
         },
         {
@@ -26,7 +26,7 @@
         },
         {
           "id": "sample-1-statuses-5",
-          "name": "On its way",
+          "name": "Shipped",
           "kind": "middle"
         },
         {
@@ -46,14 +46,14 @@
           "from": "sample-1-statuses-1",
           "to": "sample-1-statuses-2",
           "who": "Customer",
-          "when": "The basket has something in it"
+          "when": "The cart has something in it"
         },
         {
           "id": "sample-1-moves-2",
           "from": "sample-1-statuses-2",
           "to": "sample-1-statuses-3",
           "who": "Payment service",
-          "when": "The full amount came in"
+          "when": "The full amount was paid"
         },
         {
           "id": "sample-1-moves-3",
@@ -74,7 +74,7 @@
           "from": "sample-1-statuses-3",
           "to": "sample-1-statuses-7",
           "who": "Customer service",
-          "when": "The money is paid back"
+          "when": "The money is refunded"
         },
         {
           "id": "sample-1-moves-6",
@@ -88,7 +88,7 @@
           "from": "sample-1-statuses-5",
           "to": "sample-1-statuses-6",
           "who": "Carrier",
-          "when": "Somebody signed for it"
+          "when": "Someone signed for it"
         },
         {
           "id": "sample-1-moves-8",
@@ -106,7 +106,7 @@
       "statuses": [
         {
           "id": "sample-2-statuses-1",
-          "name": "Asked",
+          "name": "Requested",
           "kind": "start"
         },
         {
@@ -225,7 +225,7 @@
         },
         {
           "id": "sample-4-statuses-2",
-          "name": "Handed in",
+          "name": "Submitted",
           "kind": "middle"
         },
         {
@@ -333,7 +333,7 @@
           "from": "sample-5-statuses-3",
           "to": "sample-5-statuses-2",
           "who": "Customer",
-          "when": "An answer came in"
+          "when": "The customer replied"
         },
         {
           "id": "sample-5-moves-4",
@@ -383,7 +383,7 @@
           "from": "sample-6-statuses-1",
           "to": "sample-6-statuses-2",
           "who": "Front desk",
-          "when": "All drawings are there"
+          "when": "All the drawings are in"
         },
         {
           "id": "sample-6-moves-2",
@@ -413,7 +413,7 @@
         },
         {
           "id": "sample-7-statuses-2",
-          "name": "Met",
+          "name": "Interviewed",
           "kind": "middle"
         },
         {
@@ -423,7 +423,7 @@
         },
         {
           "id": "sample-7-statuses-4",
-          "name": "Stopped",
+          "name": "Left",
           "kind": "end"
         }
       ],
@@ -644,7 +644,7 @@
     },
     {
       "id": "sample-14",
-      "title": "Parcel locker",
+      "title": "Package locker",
       "statuses": [],
       "moves": [],
       "updatedAt": "2027-03-15T09:00:00.000Z"

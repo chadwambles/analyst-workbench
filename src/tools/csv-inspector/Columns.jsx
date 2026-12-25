@@ -19,7 +19,7 @@ export default function Columns({ item: { file, size, columns } }) {
     <ResultBox
       heading={NAME}
       hint={about}
-      note="Only this and the questions are saved, and not the file."
+      note="Only this table and the questions are saved, not the file."
     >
       <ResultTable
         name={NAME}

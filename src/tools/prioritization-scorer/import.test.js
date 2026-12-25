@@ -185,19 +185,19 @@ describe('A CSV file', () => {
     ],
     [
       { ...good, ranking: 'x'.repeat(81) },
-      'The title is 81 characters. The most is 80.',
+      'The title is 81 characters. The limit is 80.',
     ],
     [
       { ...good, option: 'x'.repeat(121) },
-      `The name of "${'x'.repeat(60)}..." is 121 characters. The most is 120.`,
+      `The name of "${'x'.repeat(60)}..." is 121 characters. The limit is 120.`,
     ],
     [
       { ...good, option: '', 'moscow effort': '1'.repeat(21) },
-      'The effort of row 2 is 21 characters. The most is 20.',
+      'The effort of row 2 is 21 characters. The limit is 20.',
     ],
     [
       { ...good, 'reach counts': 'x'.repeat(61) },
-      '"Reach counts" is 61 characters. The most is 60.',
+      '"Reach counts" is 61 characters. The limit is 60.',
     ],
     [
       { ...good, why: 'a,b' },
@@ -217,7 +217,7 @@ describe('A CSV file', () => {
   test('leaves out more than 200 options, and rows that disagree', () => {
     const many = 'Ideas,RICE,A\n'.repeat(201);
     expect(problems(rankingsFromCsv(`ranking,method,option\n${many}`))).toEqual(
-      ['It has 201 options. The most is 200.'],
+      ['It has 201 options. The limit is 200.'],
     );
     const names = 'ranking number,ranking,method,option,reach counts\n';
     expect(
@@ -300,7 +300,7 @@ describe('Pasted text', () => {
     ],
     [
       lines('Method: RICE.', '**A.** Reach: 3. Reach: 2.'),
-      '"Reach:" is there more than once. Put a backslash before the colon of one that is part of the text: "Reach: 3. Reach: 2."',
+      '"Reach:" appears more than once. Put a backslash before the colon of one that is part of the text: "Reach: 3. Reach: 2."',
     ],
     [
       lines('Method: RICE.', '**A.** A good idea. Reach: 3.'),
@@ -386,7 +386,7 @@ test('what SKILL.md says about the other methods is what import reads', () => {
   );
   expect(grouped).toMatchObject({
     method: 'moscow',
-    mustReason: 'The law asks for it',
+    mustReason: 'The law requires it',
     options: [{ name: 'Dark mode', group: 'could', work: '5' }],
   });
   expect(toMarkdown(grouped)).toContain(line('\\| Group'));
@@ -505,7 +505,9 @@ describe('The rows of a CSV file', () => {
     [`A,RICE,x,,${'y'.repeat(241)}`, '"Why more than 60%" is 241'],
   ])('%#. says which text is too long', (line, words) => {
     const result = read('ranking,method,option,why,why more than 60%', line);
-    expect(problems(result)).toEqual([`${words} characters. The most is 240.`]);
+    expect(problems(result)).toEqual([
+      `${words} characters. The limit is 240.`,
+    ]);
   });
 
   test('a method that is not one is shown without its spaces', () => {
@@ -545,7 +547,7 @@ describe('Lines of pasted text', () => {
     ],
     [
       '**A.** Reach: 3. Reach: 2.',
-      '"Reach:" is there more than once. Put a backslash before the colon of one that is part of the text: "Reach: 3. Reach: 2."',
+      '"Reach:" appears more than once. Put a backslash before the colon of one that is part of the text: "Reach: 3. Reach: 2."',
     ],
     [
       '**A.** A good idea. Reach: 3.',
@@ -553,7 +555,7 @@ describe('Lines of pasted text', () => {
     ],
     [
       `**(no name yet).** Why: ${'x'.repeat(241)}.`,
-      'The reason of an option without a name is 241 characters. The most is 240.',
+      'The reason of an option without a name is 241 characters. The limit is 240.',
     ],
   ])('%s is left out with the reason', (point, problem) => {
     expect(problems(read(`- ${point}`))).toEqual([problem]);
@@ -562,7 +564,7 @@ describe('Lines of pasted text', () => {
   test.each([
     [
       'Method: RICE. Method: WSJF.',
-      '"Method:" is there more than once. Put a backslash before the colon of one that is part of the text: "Method: RICE. Method: WSJF."',
+      '"Method:" appears more than once. Put a backslash before the colon of one that is part of the text: "Method: RICE. Method: WSJF."',
     ],
     ['My notes.  Method: RICE.', 'This is not part of a ranking: "My notes."'],
   ])('the first line %s is left out', (head, problem) => {

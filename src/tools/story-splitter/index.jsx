@@ -12,12 +12,12 @@ const VIEW = {
     'Paste text from "Copy as Markdown", or from an AI agent that used the instructions.',
   empty: {
     heading: 'Cut a story that is too big',
-    text: 'Write the big story, then cut it into slices that each do something for somebody. The tool turns away slices that are only a layer, such as "build the database".',
+    text: 'Write the big story, then cut it into slices that each do something for someone. The tool turns away slices that are only a layer, such as "build the database".',
   },
   skill: {
     text: skill,
     task: 'split stories',
-    item: 'a big story to be split',
+    item: 'a big story to split',
   },
   nextStep,
   counts,
@@ -32,20 +32,20 @@ const VIEW = {
       table: 'slices',
       heading: 'Slices',
       hints: [
-        'What is the smallest part that already helps somebody? Put the one to build first on top.',
+        'What is the smallest part that would already help someone? Put the one to build first at the top.',
         'The tool finds layers with a list of words, not with AI. It can miss one or be wrong. To keep a slice anyway, say why it can stay.',
       ],
       inOrder: true,
       wide: 'less',
       pasteHint:
-        'The slice, how you cut it (path, rule, data, role or step), what it gives, who it is for when that is somebody else, and why it can stay. Only the first one is needed.',
+        'The slice, how you cut it (path, rule, data, role or step), what it gives, who it is for if that is someone else, and why it can stay. Only the first one is needed.',
       columns: {
         text: { label: 'Slice', prompt: 'such as pay by card' },
         by: { label: 'Cut by', empty: 'Choose' },
         gives: { label: 'What it gives', prompt: "such as I don't need cash" },
         who: {
           label: 'For',
-          prompt: 'only when it is somebody else',
+          prompt: 'only if it is someone else',
           below: true,
         },
         keep: {

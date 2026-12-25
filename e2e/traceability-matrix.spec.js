@@ -120,7 +120,7 @@ async function changeReference(page, row, text) {
 async function paste(page, items, text) {
   await press(page, `Add several at once, ${items}`);
   const box = page.getByRole('textbox', {
-    name: `Paste ${items}, one on each line`,
+    name: `Paste ${items}, one per line`,
   });
   await expect(box).toBeFocused();
   await box.fill(text);
@@ -1176,7 +1176,7 @@ test('AC-48: a file that cannot be used says why and adds nothing', async ({
   await chooseCsv(page, 'story,kind,given\nOne,allow,a\n');
   await expect(alert(page)).toContainText('no "matrix" or "text" column');
   await chooseCsv(page, 'x'.repeat(1024 * 1024 + 1));
-  await expect(alert(page)).toContainText('over 1 MB');
+  await expect(alert(page)).toContainText('over the limit of 1 MB');
   await pasteText(page, 'just some words');
   await expect(alert(page)).toContainText('No matrices were found.');
   await press(page, 'Cancel');
@@ -1194,7 +1194,7 @@ test('AC-49, AC-50: one with a problem is named, and the good one is offered', a
   );
   await expect(cannotAdd(page).getByRole('listitem')).toHaveText([
     'Twicer1 is used twice.',
-    `${long}The title is 81 characters. The most is 80.`,
+    `${long}The title is 81 characters. The limit is 80.`,
   ]);
   await expect(canAdd(page).getByRole('listitem')).toHaveCount(1);
   await expect(importPanel(page)).toContainText(
@@ -1442,7 +1442,7 @@ test('AC-60: Tab reaches everything in the editor, in order, with a full ring', 
       'Download CSV',
       ...rowStops('requirement', 2),
       ...rowStops('story', 1),
-      'Paste stories, one on each line',
+      'Paste stories, one per line',
       'Add these stories',
       'Cancel',
       ...rowStops('test', 1),

@@ -77,12 +77,12 @@ describe('R9. Adding several at once', () => {
     [
       'rice',
       'x'.repeat(121),
-      'Line 1: The name is 121 characters. The most is 120. Nothing was added.',
+      'Line 1: The name is 121 characters. The limit is 120. Nothing was added.',
     ],
     [
       'rice',
       `One\t${'1'.repeat(21)}`,
-      'Line 1: The reach is 21 characters. The most is 20. Nothing was added.',
+      'Line 1: The reach is 21 characters. The limit is 20. Nothing was added.',
     ],
     ['rice', ' \n\t', 'There is nothing to add yet.'],
   ])('%s refuses %j', (method, text, problem) => {
@@ -93,7 +93,7 @@ describe('R9. Adding several at once', () => {
     const options = Array.from({ length: 199 }, (_, i) => newOption(`o${i}`));
     expect(add('rice', 'One', options).ids).toHaveLength(1);
     expect(add('rice', 'One\nTwo', options).problem).toBe(
-      'That would make 201 options. The most is 200. Nothing was added.',
+      'That would make 201 options. The limit is 200. Nothing was added.',
     );
   });
 });
@@ -106,7 +106,7 @@ describe('R9. At the limits of a paste', () => {
       [name, 'must', '1', why],
     ]);
     expect(add('moscow', `One\tmust\t1\t${why}y`).problem).toBe(
-      'Line 1: The reason is 241 characters. The most is 240. Nothing was added.',
+      'Line 1: The reason is 241 characters. The limit is 240. Nothing was added.',
     );
   });
 

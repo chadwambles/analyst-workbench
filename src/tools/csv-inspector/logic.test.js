@@ -16,13 +16,13 @@ const goToQuestion = (number, part) => ({
   goTo: { row: `q${number}`, part },
 });
 const OPEN_A_FILE = {
-  message: 'Which file do you want to look into? It stays on this device.',
+  message: 'Which file do you want to check? It stays on this device.',
   action: 'Open a CSV file',
   goTo: { press: 'Open a CSV file' },
 };
 const SAY_ONE = {
   message:
-    'What is one row in this file: an order, a line of an order, or something else?',
+    'What is one row in this file: an order, one line of an order, or something else?',
   action: 'Go to one row',
   goTo: { part: 'one' },
 };
@@ -308,7 +308,7 @@ describe('R7: what a file gives an inspection', () => {
   });
 
   test('a title that I gave it stays', () => {
-    expect(open(inspectionOf()).item.title).toBe('Orders of May');
+    expect(open(inspectionOf()).item.title).toBe('May orders');
   });
 
   test('a very long name of a file fits in what is saved', () => {
@@ -348,7 +348,7 @@ describe('R7: what a file gives an inspection', () => {
 
 describe('R11: to ask the owner', () => {
   const LINE =
-    'Price: 3 of 340 values are no number, such as "abc" in row 12. What should they be?';
+    'Price: 3 of 340 values aren\'t numbers, such as "abc" in row 12. What should they be?';
 
   test.each([
     ['every part', [PRICE], [LINE]],
@@ -403,7 +403,7 @@ describe('R11: to ask the owner', () => {
 
   test('without a file it has the title', () => {
     expect(linesOf(inspectionOf([OPEN]))).toEqual([
-      'Questions about Orders of May',
+      'Questions about May orders',
       '1. Price: Is 0 right?',
     ]);
   });

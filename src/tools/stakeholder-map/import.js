@@ -52,7 +52,7 @@ function toFound({ heading, problem, people, nobodyReason }) {
   const title = oneLine(heading) || UNTITLED;
   const tooMany =
     people.length > PEOPLE_LIMIT
-      ? `It has ${people.length} people. The most is ${PEOPLE_LIMIT}.`
+      ? `It has ${people.length} people. The limit is ${PEOPLE_LIMIT}.`
       : null;
   const firstProblem =
     problem ?? tooMany ?? findTooLong({ title, nobodyReason, people });
@@ -196,7 +196,7 @@ function readLabels(line) {
     );
     if (seen.has(part)) {
       return {
-        problem: `"${label}:" is there more than once. Put a backslash before the colon of one that is part of the text: ${quote(line)}`,
+        problem: `"${label}:" appears more than once. Put a backslash before the colon of one that is part of the text: ${quote(line)}`,
       };
     }
     seen.add(part);

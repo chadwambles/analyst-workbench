@@ -63,7 +63,7 @@ function toFound({ heading, problem, shared, facts }) {
   const sayNo = (words) => ({ title, problem: words });
   if (problem) return sayNo(problem);
   if (facts.length > FACT_LIMIT) {
-    return sayNo(`It has ${facts.length} facts. The most is ${FACT_LIMIT}.`);
+    return sayNo(`It has ${facts.length} facts. The limit is ${FACT_LIMIT}.`);
   }
   const parts = mapValues(shared, oneLine);
   const lines = facts.map((fact) => mapValues(fact, oneLine));
@@ -221,7 +221,7 @@ function readLabels(line) {
     );
     if (seen.has(part)) {
       return {
-        problem: `"${toLabel(name)}:" is there more than once. Put a backslash before the colon of one that is part of the text: ${quote(line)}`,
+        problem: `"${toLabel(name)}:" appears more than once. Put a backslash before the colon of one that is part of the text: ${quote(line)}`,
       };
     }
     seen.add(part);
@@ -282,7 +282,7 @@ function readoutFromSection({ heading, paragraphs, points }) {
       ([, words]) => words === match[1].toLowerCase(),
     );
     if (seen.has(part)) {
-      problem ??= `"${toLabel(name)}:" is there more than once.`;
+      problem ??= `"${toLabel(name)}:" appears more than once.`;
     }
     seen.add(part);
     shared[part] = toPlainText(match[2]);

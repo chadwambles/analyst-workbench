@@ -7,7 +7,7 @@ import { expect, test } from './test.js';
 
 const GOOD = `## Shorter order form
 
-- **What you try:** An order form without the phone number
+- **What to test:** An order form without the phone number
 - **What you count:** Visitors who finish their order
 - **Now:** 10
 - **It should go:** Up
@@ -15,7 +15,7 @@ const GOOD = `## Shorter order form
 - **How sure:** 80 percent
 - **People a day:** 600
 - **Days you can wait:** 28
-- **If better:** Everybody gets the short form
+- **If better:** Everyone gets the short form
 - **If no difference:** We keep the long form, and look at the delivery costs
 - **If worse:** We keep the long form, and ask five people why
 - **In each group:** 3841
@@ -23,25 +23,25 @@ const GOOD = `## Shorter order form
 
 | Number to watch | Stop when |
 | --- | --- |
-| Failed deliveries | More than 3 of 100 orders |
+| Failed deliveries | More than 3 out of 100 orders |
 `;
 
 const tool = toolFor(sheet, {
   id: 'experiment-planner',
   titleLabel: 'Name of the plan',
-  status: 'Say what you try',
+  status: 'Say what to test',
   statuses: [
-    'Say what you try',
+    'Say what to test',
     'Say what you count',
     'Fix a number',
     'Say where you are now',
-    'Say what is worth it',
+    'Say what change is worth it',
     'Say how many people come',
     'Say how long you can wait',
     'It would never finish',
     'Say what you will do',
-    "Then don't test",
-    'Say when you stop',
+    'Skip the test',
+    'Say when to stop',
     'Ready',
   ],
   table: 'watches',
@@ -51,7 +51,7 @@ const tool = toolFor(sheet, {
   csv: {
     name: 'test-plans.csv',
     header:
-      'plan,what you try,what you count,now,it should go,change,how sure,people a day,days you can wait,if better,if no difference,if worse,row,number to watch,stop when,in each group,days it takes,missing,plan number',
+      'plan,what to test,what you count,now,it should go,change,how sure,people a day,days you can wait,if better,if no difference,if worse,row,number to watch,stop when,in each group,days it takes,missing,plan number',
     items: [
       {
         title: 'Shop',
@@ -65,7 +65,7 @@ const tool = toolFor(sheet, {
       },
     ],
     lines: [
-      'Nothing in it,,,,Up,,80 percent,,,,,,,,,,,Say what you try,1',
+      'Nothing in it,,,,Up,,80 percent,,,,,,,,,,,Say what to test,1',
       'Shop,"A form, shorter",Orders,10,Up,2,80 percent,50,28,,,,1,"Returns, all",\'=1+1,3841,154,It would never finish,2',
       'Shop,"A form, shorter",Orders,10,Up,2,80 percent,50,28,,,,2,\'007,,3841,154,It would never finish,2',
     ],
@@ -78,14 +78,14 @@ const tool = toolFor(sheet, {
   ],
   example: { title: 'Shorter order form', detail: '1 number to watch.' },
   stops: [
-    'What you try',
+    'What to test',
     'What you count',
     'Now',
     'It should go',
     'Smallest change worth acting on',
-    'How sure to see it',
+    'How sure you want to be',
     'People a day',
-    'Most days you can wait',
+    'Days you can wait',
     'Copy table',
     'What it takes, scrolls',
     'If it is better',
@@ -98,7 +98,7 @@ const tool = toolFor(sheet, {
     'Add several at once',
   ],
   heading: 'Is this test worth it?',
-  text: 'Say what you want to try, and the smallest change you would act on. The tool works out how many people and days it takes, and says so when it would never finish.',
+  text: 'Say what you want to try, and the smallest change you would act on. The tool works out how many people and days it takes, and tells you if it would never finish.',
   samples: 13,
 });
 const { check } = tool;
@@ -149,7 +149,7 @@ const startPlan = (page, parts = {}) =>
       change: '2',
       people: '600',
       days: '28',
-      better: 'Everybody gets the short form',
+      better: 'Everyone gets the short form',
       same: 'We keep the long form',
       worse: 'We ask five people why',
       ...parts,
@@ -159,7 +159,7 @@ const startPlan = (page, parts = {}) =>
 const NOW = 'Now';
 const CHANGE = 'Smallest change worth acting on';
 const PEOPLE = 'People a day';
-const DAYS = 'Most days you can wait';
+const DAYS = 'Days you can wait';
 
 const type = async (page, name, text) => {
   await field(page, name).fill(text);
@@ -213,7 +213,7 @@ const expectCounts = (page, words) =>
   ).toHaveText(words);
 
 const LONG =
-  'In more than 8 weeks many people come back on another device and see both. Trust it less.';
+  'Over more than 8 weeks, many people come back on another device and see both versions. Trust the result less.';
 
 test('AC-11: now has to be a percentage between 0 and 100', async ({
   page,
@@ -221,14 +221,11 @@ test('AC-11: now has to be a percentage between 0 and 100', async ({
   await startPlan(page);
   await expectReady(page);
   for (const [typed, message] of [
-    ['about 10', '"about 10" is no percentage. Write it like 10 or 2.5.'],
-    [
-      '0',
-      "0 percent can't be compared. It has to be more than 0 and less than 100.",
-    ],
+    ['about 10', '"about 10" isn\'t a percentage. Write it like 10 or 2.5.'],
+    ['0', "0 percent won't work. It has to be more than 0 and less than 100."],
     [
       '100',
-      "100 percent can't be compared. It has to be more than 0 and less than 100.",
+      "100 percent won't work. It has to be more than 0 and less than 100.",
     ],
   ]) {
     await type(page, NOW, typed);
@@ -277,16 +274,16 @@ test('AC-14: a mistake shows under its field once I leave it', async ({
     [
       NOW,
       'about 10',
-      '"about 10" is no percentage. Write it like 10 or 2.5.',
+      '"about 10" isn\'t a percentage. Write it like 10 or 2.5.',
       '10',
     ],
     [
       CHANGE,
       'a lot',
-      '"a lot" is no percentage. Write it like 10 or 2.5.',
+      '"a lot" isn\'t a percentage. Write it like 10 or 2.5.',
       '2',
     ],
-    [CHANGE, '0', 'A change of 0 is no change.', '2'],
+    [CHANGE, '0', "A change of 0 isn't a change.", '2'],
     [
       CHANGE,
       '95',
@@ -296,13 +293,13 @@ test('AC-14: a mistake shows under its field once I leave it', async ({
     [
       PEOPLE,
       'many',
-      '"many" is no number of people. Write it like 500 or 1500.',
+      '"many" isn\'t a number of people. Write it like 500 or 1500.',
       '600',
     ],
     [
       DAYS,
       'a month',
-      '"a month" is no number of days. Write it like 28.',
+      '"a month" isn\'t a number of days. Write it like 28.',
       '28',
     ],
   ]) {
@@ -326,7 +323,9 @@ test('AC-14: a mistake shows under its field once I leave it', async ({
     await expect(alert(page)).toHaveCount(0);
   }
   await expect(
-    page.getByText('In points. From 10 to 12 percent is 2.', { exact: true }),
+    page.getByText('In percentage points. From 10 to 12 percent is 2.', {
+      exact: true,
+    }),
   ).toBeVisible();
 });
 
@@ -334,7 +333,7 @@ test('AC-15: from 50 to 75 and 90 percent sure takes 77 in each group', async ({
   page,
 }) => {
   await startPlan(page, { now: '50', change: '25' });
-  await choice(page, 'How sure to see it').selectOption({
+  await choice(page, 'How sure you want to be').selectOption({
     label: '90 percent',
   });
   // 50 + 50 = 100, so twice the change is left out.
@@ -351,7 +350,7 @@ test('AC-16: from 30 down to 15 and 80 percent sure takes 121 in each group', as
   await startPlan(page, { now: '30', change: '15' });
   await choice(page, 'It should go').selectOption({ label: 'Down' });
   await expect(
-    choice(page, 'How sure to see it').locator('option:checked'),
+    choice(page, 'How sure you want to be').locator('option:checked'),
   ).toHaveText('80 percent');
   // 30 - 30 = 0, so twice the change is left out.
   await expectRows(page, [
@@ -374,7 +373,7 @@ test('AC-17: from 10 to 12 takes 3,841 in each group and 14 days', async ({
   await expectCounts(page, ['3,841 in each group', '14 days', '0 to watch']);
   await expect(
     result(page).getByText(
-      'Two groups of the same size. Whole weeks, so that every day of the week counts the same. 5 percent chance of a difference that is not there.',
+      "Two groups of the same size. Full weeks, so that every day of the week counts the same. There is a 5 percent chance of seeing a difference that isn't there.",
     ),
   ).toBeVisible();
 });
@@ -441,7 +440,7 @@ test('AC-21: a test that takes too long names the change that fits', async ({
   await startPlan(page, { people: '50' });
   await expectCallout(
     page,
-    'This needs 154 days, and you can wait 28. In that time you only see a change of 5 or more.',
+    'This takes 154 days, but you can only wait 28. In that time, you can only see a change of 5 or more.',
   );
   await expectStatus(page, 'It would never finish');
   await expect(
@@ -456,7 +455,7 @@ test('AC-22: the change that the callout names does fit', async ({ page }) => {
   await type(page, CHANGE, '4.9');
   await expectCallout(
     page,
-    'This needs 35 days, and you can wait 28. In that time you only see a change of 5 or more.',
+    'This takes 35 days, but you can only wait 28. In that time, you can only see a change of 5 or more.',
   );
   // 686 x 2 / 50 = 27.4 days, so 28
   await type(page, CHANGE, '5');
@@ -467,7 +466,7 @@ test('AC-23: a test takes at least a whole week', async ({ page }) => {
   await startPlan(page, { people: '50', days: '5' });
   await expectCallout(
     page,
-    'This needs 154 days, and you can wait 5. A test takes at least a whole week.',
+    'This takes 154 days, but you can only wait 5. A test takes at least one full week.',
   );
   await expectStatus(page, 'It would never finish');
   await expectGoTo(page, 'Go to the days', DAYS);
@@ -479,7 +478,7 @@ test('AC-24: with 1 person a day no change is large enough', async ({
   await startPlan(page, { people: '1', days: '7' });
   await expectCallout(
     page,
-    'This needs 7,686 days, and you can wait 7. No change is large enough to see in that time.',
+    'This takes 7,686 days, but you can only wait 7. No change is large enough to see in that time.',
   );
   await expectStatus(page, 'It would never finish');
   await expectGoTo(page, 'Go to the people', PEOPLE);
@@ -507,16 +506,16 @@ test('AC-26: the same for every result needs no test', async ({ page }) => {
   await startPlan(page);
   const name = 'If there is no clear difference';
   for (const same of [
-    'Everybody gets the short form',
-    'everybody gets  the SHORT form.',
+    'Everyone gets the short form',
+    'everyone gets  the SHORT form.',
   ]) {
     await type(page, 'If it is worse', same);
     await type(page, name, same);
     await expectCallout(
       page,
-      'You do the same, whatever comes out. Do it now, or change what you will do.',
+      'You would do the same thing no matter what. Do it now, or change what you will do.',
     );
-    await expectStatus(page, "Then don't test");
+    await expectStatus(page, 'Skip the test');
     await expectGoTo(page, 'Go to that result', name);
   }
   await type(page, name, 'We keep the long form');
@@ -530,7 +529,7 @@ test('AC-27: a number to watch needs a name and a point to stop', async ({
   const name = 'Number to watch, number to watch 1';
   const stop = 'Stop when, number to watch 1';
   await expectCallout(page, 'When is "Returns" so bad that you stop?');
-  await expectStatus(page, 'Say when you stop');
+  await expectStatus(page, 'Say when to stop');
   await expectGoTo(page, 'Go to number to watch 1', stop);
   await type(page, stop, 'More than 8 of 100 orders');
   await expectReady(page);
@@ -540,7 +539,7 @@ test('AC-27: a number to watch needs a name and a point to stop', async ({
     page,
     'Number to watch 1 has no name. What must not get worse?',
   );
-  await expectStatus(page, 'Say when you stop');
+  await expectStatus(page, 'Say when to stop');
   await expectGoTo(page, 'Go to number to watch 1', name);
 });
 
@@ -551,8 +550,8 @@ test('AC-28: the callout leads through a new plan until it is ready', async ({
   for (const [message, action, name, text] of [
     [
       'What will one group see that the other does not?',
-      'Go to what you try',
-      'What you try',
+      'Go to what to test',
+      'What to test',
       'A form without the phone number',
     ],
     [
@@ -561,7 +560,7 @@ test('AC-28: the callout leads through a new plan until it is ready', async ({
       'What you count',
       'Visitors who finish their order',
     ],
-    ['How many of 100 people do it now?', 'Go to now', NOW, '10'],
+    ['How many people out of 100 do it now?', 'Go to now', NOW, '10'],
     [
       'What is the smallest change that you would act on?',
       'Go to the change',

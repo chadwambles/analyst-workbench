@@ -141,8 +141,8 @@ function cardFromSection({ heading, paragraphs, points }) {
     if (part in texts) {
       problem ??=
         part === 'outOf'
-          ? `"${LABELS.outOf}" and "${DIVIDED_BY}" are the same part, and it is there more than once.`
-          : `"${LABELS[part] ?? CHANGE_LABEL}" is there more than once.`;
+          ? `"${LABELS.outOf}" and "${DIVIDED_BY}" are the same part, and it appears more than once.`
+          : `"${LABELS[part] ?? CHANGE_LABEL}" appears more than once.`;
     }
     texts[part] = toPlainText(text);
   }

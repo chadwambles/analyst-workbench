@@ -74,11 +74,11 @@ const tool = toolFor(sheet, {
   example: { title: 'Library fine', detail: '4 rows.' },
   stops: [
     'Condition 1',
-    'Answers of condition 1',
+    'Answers for condition 1',
     'Condition 2',
-    'Answers of condition 2',
+    'Answers for condition 2',
     'Condition 3',
-    'Answers of condition 3',
+    'Answers for condition 3',
     ...[1, 2, 3].flatMap((row) => [
       `Member, row ${row}`,
       `Order, row ${row}`,
@@ -182,7 +182,7 @@ test('AC-11: the third and fourth condition show when they are needed', async ({
     for (const number of [1, 2, 3, 4]) {
       const count = numbers.includes(number) ? 1 : 0;
       await expect(field(page, `Condition ${number}`)).toHaveCount(count);
-      await expect(field(page, `Answers of condition ${number}`)).toHaveCount(
+      await expect(field(page, `Answers for condition ${number}`)).toHaveCount(
         count,
       );
     }
@@ -193,12 +193,12 @@ test('AC-11: the third and fourth condition show when they are needed', async ({
   await type(page, 'Condition 2', 'Order');
   await expectShown([1, 2, 3]);
   // Answers are enough.
-  await type(page, 'Answers of condition 3', 'Yes, No');
+  await type(page, 'Answers for condition 3', 'Yes, No');
   await expectShown([1, 2, 3, 4]);
 
   // One that is in use stays, also when the one before it is emptied.
   await type(page, 'Condition 4', 'Day');
-  await type(page, 'Answers of condition 3', '');
+  await type(page, 'Answers for condition 3', '');
   await type(page, 'Condition 2', '');
   await expectShown([1, 2, 4]);
   await expect(field(page, 'Condition 4')).toHaveValue('Day');
@@ -218,16 +218,16 @@ test('AC-12, AC-13: a condition needs two answers, and nothing is there twice', 
   await expect(everyCombination(page)).toHaveCount(0);
   await expectStatus(page, 'Finish the conditions');
   await press(page, 'Go to the answers');
-  await expect(field(page, 'Answers of condition 1')).toBeFocused();
+  await expect(field(page, 'Answers for condition 1')).toBeFocused();
 
-  await type(page, 'Answers of condition 1', 'Yes, No, Yes');
-  await expectCallout(page, '"Member" has the answer "Yes" twice.');
+  await type(page, 'Answers for condition 1', 'Yes, No, Yes');
+  await expectCallout(page, '"Member" lists the answer "Yes" twice.');
   await expectStatus(page, 'Say it once');
   await press(page, 'Go to the answers');
-  await expect(field(page, 'Answers of condition 1')).toBeFocused();
+  await expect(field(page, 'Answers for condition 1')).toBeFocused();
 
-  await type(page, 'Answers of condition 1', 'Yes, No');
-  await type(page, 'Answers of condition 2', 'Gold, Silver');
+  await type(page, 'Answers for condition 1', 'Yes, No');
+  await type(page, 'Answers for condition 2', 'Gold, Silver');
   await type(page, 'Condition 2', 'Member');
   await expectCallout(
     page,
@@ -289,10 +289,10 @@ test('AC-15: 200 combinations all show, and more than that is too many', async (
   await expect(lines.last()).toContainText('No outcome yet');
 
   // 10 x 10 x 3 = 300
-  await type(page, 'Answers of condition 3', 'Yes, No, Maybe');
+  await type(page, 'Answers for condition 3', 'Yes, No, Maybe');
   await expectCallout(
     page,
-    'There are 300 combinations, and 200 is the most. Which condition can have a rule of its own?',
+    'There are 300 combinations, and the limit is 200. Which condition could be its own rule?',
   );
   await expect(everyCombination(page)).toHaveCount(0);
   await expectCounts(page, ['3 conditions']);
@@ -365,7 +365,7 @@ test('AC-17, AC-24: the table has every combination in order, and "Any" covers e
   await expectTable(page, lines);
   await expect(
     everyCombination(page).getByText(
-      "The tool can't see if an outcome is right. Ask the person who owns the rule.",
+      "The tool can't tell if an outcome is right. Ask the person who owns the rule.",
       { exact: true },
     ),
   ).toBeVisible();
@@ -435,11 +435,11 @@ test('AC-21: a row keeps an answer that is taken out, and says so', async ({
     },
   ]);
   await expect(callout(page)).toHaveCount(0);
-  await type(page, 'Answers of condition 1', 'Yes, No');
-  await expectChosen(page, 'Member, row 2', 'Not an answer now: Maybe');
+  await type(page, 'Answers for condition 1', 'Yes, No');
+  await expectChosen(page, 'Member, row 2', 'Not an answer: Maybe');
   await expectCallout(
     page,
-    'Row 2 has "Maybe", which is not an answer of "Member" now.',
+    'Row 2 has "Maybe", which is not an answer for "Member".',
   );
   await expectStatus(page, 'Fix a row');
   await expect
@@ -452,9 +452,9 @@ test('AC-21: a row keeps an answer that is taken out, and says so', async ({
 
   // The same when the whole condition is emptied.
   await type(page, 'Condition 1', '');
-  await type(page, 'Answers of condition 1', '');
+  await type(page, 'Answers for condition 1', '');
   await type(page, 'Condition 2', 'Order');
-  await type(page, 'Answers of condition 2', 'Low, High');
+  await type(page, 'Answers for condition 2', 'Low, High');
   await expectCallout(
     page,
     'Row 2 has "No" for condition 1, which has no name or answers.',
@@ -692,7 +692,7 @@ test('an answer that was there twice leaves nothing behind', async ({
       rows: ['Free'],
     },
   ]);
-  const answers = field(page, 'Answers of condition 1');
+  const answers = field(page, 'Answers for condition 1');
   await answers.focus();
   await page.keyboard.press('Home');
   for (let at = 0; at < 3; at += 1) await page.keyboard.press('ArrowRight');

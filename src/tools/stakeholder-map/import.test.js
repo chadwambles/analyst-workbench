@@ -160,23 +160,23 @@ describe('A CSV file', () => {
     ],
     [
       { ...good, map: 'x'.repeat(81) },
-      'The title is 81 characters. The most is 80.',
+      'The title is 81 characters. The limit is 80.',
     ],
     [
       { ...good, person: 'x'.repeat(121) },
-      `The name of "${'x'.repeat(60)}..." is 121 characters. The most is 120.`,
+      `The name of "${'x'.repeat(60)}..." is 121 characters. The limit is 120.`,
     ],
     [
       { ...good, person: '', belief: 'x'.repeat(241) },
-      'The belief of row 2 is 241 characters. The most is 240.',
+      'The belief of row 2 is 241 characters. The limit is 240.',
     ],
     [
       { ...good, found: 'x'.repeat(241) },
-      'What was found of "A" is 241 characters. The most is 240.',
+      'What was found of "A" is 241 characters. The limit is 240.',
     ],
     [
       { ...good, 'why nobody to keep informed': 'x'.repeat(241) },
-      '"Why nobody to keep informed" is 241 characters. The most is 240.',
+      '"Why nobody to keep informed" is 241 characters. The limit is 240.',
     ],
     [
       { ...good, belief: 'a,b' },
@@ -189,7 +189,7 @@ describe('A CSV file', () => {
   test('leaves out more than 200 people, and rows that disagree', () => {
     expect(
       problems(mapsFromCsv(`map,person\n${'Rota,A\n'.repeat(201)}`)),
-    ).toEqual(['It has 201 people. The most is 200.']);
+    ).toEqual(['It has 201 people. The limit is 200.']);
     expect(
       problems(
         mapsFromCsv(
@@ -251,7 +251,7 @@ describe('Pasted text', () => {
     ],
     [
       '**A.** Test: x. Test: y.',
-      '"Test:" is there more than once. Put a backslash before the colon of one that is part of the text: "Test: x. Test: y."',
+      '"Test:" appears more than once. Put a backslash before the colon of one that is part of the text: "Test: x. Test: y."',
     ],
     [
       '**A.** They worry. Influence: Low.',
@@ -415,7 +415,7 @@ describe('The rows of a CSV file', () => {
     const name = 'x'.repeat(60);
     const line = `A,${name},${'y'.repeat(241)}`;
     expect(problems(read('map,person,belief', line))).toEqual([
-      `The belief of "${name}" is 241 characters. The most is 240.`,
+      `The belief of "${name}" is 241 characters. The limit is 240.`,
     ]);
   });
 });
@@ -432,11 +432,11 @@ describe('Lines of pasted text', () => {
     ],
     [
       `- **(no name yet).** Belief: ${'x'.repeat(241)}.`,
-      'The belief of a person without a name is 241 characters. The most is 240.',
+      'The belief of a person without a name is 241 characters. The limit is 240.',
     ],
     [
       '- **A.** Test: x. Test: y.',
-      '"Test:" is there more than once. Put a backslash before the colon of one that is part of the text: "Test: x. Test: y."',
+      '"Test:" appears more than once. Put a backslash before the colon of one that is part of the text: "Test: x. Test: y."',
     ],
     [
       '- **A.** They worry. Influence: Low.',

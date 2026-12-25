@@ -69,7 +69,7 @@ export function readName(text, most) {
       problem:
         most === 1
           ? 'a column name with a period in it needs quotes around it.'
-          : `the name has ${parts.length} parts. The most is ${most}.`,
+          : `the name has ${parts.length} parts. The limit is ${most}.`,
     };
   }
   return { parts };

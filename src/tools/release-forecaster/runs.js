@@ -31,7 +31,7 @@ const MONTHS =
 
 export function dayWords(days) {
   const date = new Date(days * DAY);
-  return `${date.getUTCDate()} ${MONTHS[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
+  return `${MONTHS[date.getUTCMonth()]} ${date.getUTCDate()}, ${date.getUTCFullYear()}`;
 }
 
 // The same text always gives the same start (FNV-1a).

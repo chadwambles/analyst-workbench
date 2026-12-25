@@ -134,7 +134,7 @@ function linkRows(sheet, table, rows, rowsOf, where) {
 const tooMany = (sheet, table, number) => {
   const { limit, items } = sheet.tables[table];
   return number > limit
-    ? `There are ${number} ${items}. The most is ${limit}.`
+    ? `There are ${number} ${items}. The limit is ${limit}.`
     : null;
 };
 
@@ -371,7 +371,7 @@ function readHeader(sheet, cells, underHeading) {
   }
   const parts = best.places.filter(Boolean);
   return new Set(parts).size < parts.length
-    ? { problem: 'A column is there more than once.' }
+    ? { problem: 'A column appears more than once.' }
     : best;
 }
 
@@ -432,7 +432,7 @@ function itemFromLines(sheet, heading, lines) {
         isPart = true;
         const part = partOf.get(lower(match[1]));
         if (part && part in fields) {
-          problem ??= `"${toLabel(sheet.fields[part].name)}" is there more than once.`;
+          problem ??= `"${toLabel(sheet.fields[part].name)}" appears more than once.`;
         }
         if (part) fields[part] = toPlainText(match[2] ?? '');
       } else if (isSameText(line, noRows(sheet))) isPart = true;
@@ -579,7 +579,7 @@ export function addSeveral(sheet, item, table, text, makeId) {
   const total = item[table].length + added.length;
   if (total > names.limit) {
     return {
-      problem: `That would make ${total} ${names.items}. The most is ${names.limit}. Nothing was added.`,
+      problem: `That would make ${total} ${names.items}. The limit is ${names.limit}. Nothing was added.`,
     };
   }
   const linked = linkRows(

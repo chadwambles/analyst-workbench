@@ -104,11 +104,11 @@
     },
     {
       "id": "sample-3",
-      "title": "Returns at the shop",
+      "title": "Store returns",
       "condition1": "Receipt",
       "answers1": "Yes, No",
       "condition2": "Bought",
-      "answers2": "Up to 30 days ago, Longer ago",
+      "answers2": "Up to 30 days ago, More than 30 days ago",
       "condition3": "Used",
       "answers3": "Yes, No",
       "condition4": "",
@@ -116,7 +116,7 @@
       "rows": [
         {
           "id": "sample-3-1",
-          "outcome": "Money back",
+          "outcome": "Full refund",
           "when1": "Yes",
           "when2": "Up to 30 days ago",
           "when3": "No",
@@ -142,7 +142,7 @@
           "id": "sample-3-4",
           "outcome": "Refuse",
           "when1": "",
-          "when2": "Longer ago",
+          "when2": "More than 30 days ago",
           "when3": "",
           "when4": ""
         },
@@ -150,7 +150,7 @@
           "id": "sample-3-5",
           "outcome": "Store credit",
           "when1": "Yes",
-          "when2": "Longer ago",
+          "when2": "More than 30 days ago",
           "when3": "No",
           "when4": ""
         }
@@ -162,7 +162,7 @@
       "title": "Class booking",
       "condition1": "Member",
       "answers1": "Yes, No",
-      "condition2": "Places left",
+      "condition2": "Spots left",
       "answers2": "Yes, No",
       "condition3": "",
       "answers3": "",
@@ -218,7 +218,7 @@
       "rows": [
         {
           "id": "sample-5-1",
-          "outcome": "Grant",
+          "outcome": "Approve",
           "when1": "Yes",
           "when2": "None yet",
           "when3": "",
@@ -258,14 +258,14 @@
       "answers1": "Up to 200 dollars, More than 200 dollars",
       "condition2": "Has a receipt",
       "answers2": "Yes, No",
-      "condition3": "Was planned",
+      "condition3": "Was planned ahead",
       "answers3": "Yes, No",
       "condition4": "",
       "answers4": "",
       "rows": [
         {
           "id": "sample-6-1",
-          "outcome": "Pay at once",
+          "outcome": "Pay right away",
           "when1": "Up to 200 dollars",
           "when2": "Yes",
           "when3": "",
@@ -372,7 +372,7 @@
       "id": "sample-9",
       "title": "Bakery discount",
       "condition1": "Time",
-      "answers1": "Before 17:00, 17:00 or later",
+      "answers1": "Before 5 PM, 5 PM or later",
       "condition2": "Bread is from",
       "answers2": "Today, Yesterday, Yesterday",
       "condition3": "",
@@ -386,7 +386,7 @@
       "id": "sample-10",
       "title": "Laptop request",
       "condition1": "Contract",
-      "answers1": "Fixed, Temporary",
+      "answers1": "Permanent, Temporary",
       "condition2": "Old laptop",
       "answers2": "Under 4 years, 4 years or older, None",
       "condition3": "",

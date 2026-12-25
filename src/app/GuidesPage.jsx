@@ -12,7 +12,8 @@ export default function GuidesPage() {
         <div className={styles.page}>
           <h1 id="guides">Guides</h1>
           <p>
-            Short reads on doing the work well. Each takes four minutes at most.
+            Short reads on doing the work well. None takes more than four
+            minutes.
           </p>
           <ul className={styles.list} aria-labelledby="guides">
             {resources.map(({ toolId, toolName, guide }) => (

@@ -163,7 +163,7 @@ export function groupRows(rows, { numberColumn, sharedColumns }) {
 export function lengthProblem(parts) {
   const long = parts.find(({ text, limit }) => text.length > limit);
   return long
-    ? `${long.name} is ${long.text.length} characters. The most is ${long.limit}.`
+    ? `${long.name} is ${long.text.length} characters. The limit is ${long.limit}.`
     : null;
 }
 

@@ -133,17 +133,17 @@ describe('A CSV', () => {
     [
       'AC-60: a long title',
       `${'x'.repeat(81)},a,,x,Text,,1`,
-      'The title is 81 characters. The most is 80.',
+      'The title is 81 characters. The limit is 80.',
     ],
     [
       'a long name of a column',
       `A,a,,${'x'.repeat(129)},Text,,1`,
-      `The name of "${'x'.repeat(60)}..." is 129 characters. The most is 128.`,
+      `The name of "${'x'.repeat(60)}..." is 129 characters. The limit is 128.`,
     ],
     [
       'too many columns',
       Array.from({ length: 201 }, (_, i) => `A,a,,c${i},Text,,1`).join('\n'),
-      'It has 201 columns. The most is 200.',
+      'It has 201 columns. The limit is 200.',
     ],
   ])('%s is left out, with the reason', (_, rows, problem) => {
     const { found } = tablesFromCsv(`${HEAD}\n${rows}\nGood,g,,x,Text,,2\n`);
@@ -282,7 +282,7 @@ describe('Pasted text', () => {
     ['## A\n\n- **x.** Text. Key. Big.', 'more than a type and "needed"'],
     [
       '## A\n\n- **x.** Text. Allowed: a. Allowed: b.',
-      '"Allowed:" is there more than once.',
+      '"Allowed:" appears more than once.',
     ],
   ])('%j is left out, with the reason', (text, problem) => {
     expect(tablesFromText(text).found[0].problem).toContain(problem);
@@ -413,7 +413,7 @@ describe('What the preview of a CSV says, exactly', () => {
     const name = 'x'.repeat(200);
     expect(read(`A,${name},,x,Text,`)[0].value.name).toBe(name);
     expect(read(`A,${name}x,,x,Text,`)[0].problem).toBe(
-      'The name in the database is 201 characters. The most is 200.',
+      'The name in the database is 201 characters. The limit is 200.',
     );
   });
 
@@ -427,7 +427,7 @@ describe('What the preview of a CSV says, exactly', () => {
         .problem;
     expect(problem(limit)).toBeUndefined();
     expect(problem(limit + 1)).toBe(
-      `${words} of row 2 is ${limit + 1} characters. The most is ${limit}.`,
+      `${words} of row 2 is ${limit + 1} characters. The limit is ${limit}.`,
     );
   });
 });

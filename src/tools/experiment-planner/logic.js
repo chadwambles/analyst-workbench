@@ -13,17 +13,17 @@ import {
 } from './sample.js';
 
 export const STATUS = {
-  noIdea: 'Say what you try',
+  noIdea: 'Say what to test',
   noCount: 'Say what you count',
   badNumber: 'Fix a number',
   noNow: 'Say where you are now',
-  noChange: 'Say what is worth it',
+  noChange: 'Say what change is worth it',
   noPeople: 'Say how many people come',
   noDays: 'Say how long you can wait',
   never: 'It would never finish',
   noResult: 'Say what you will do',
-  noUse: "Then don't test",
-  noStop: 'Say when you stop',
+  noUse: 'Skip the test',
+  noStop: 'Say when to stop',
   ready: 'Ready',
 };
 
@@ -32,7 +32,7 @@ const count = (number) => number.toLocaleString('en-US');
 const noPercent = (text) =>
   /^\d+\.\d{3,}\s*%?$/.test(text.trim())
     ? `"${text.trim()}" has too many digits. Use two after the period, such as 2.55.`
-    : `"${text.trim()}" is no percentage. Write it like 10 or 2.5.`;
+    : `"${text.trim()}" isn't a percentage. Write it like 10 or 2.5.`;
 
 const PROBLEMS = {
   now({ now }) {
@@ -42,14 +42,14 @@ const PROBLEMS = {
     }
     return canBe(number)
       ? ''
-      : `${number} percent can't be compared. It has to be more than 0 and less than 100.`;
+      : `${number} percent won't work. It has to be more than 0 and less than 100.`;
   },
   change({ now, way, change }) {
     const number = readPercent(change);
     if (number === null) {
       return noPercent(change);
     }
-    if (number === 0) return 'A change of 0 is no change.';
+    if (number === 0) return "A change of 0 isn't a change.";
     const from = readPercent(now);
     if (!canBe(from) || canBe(becomesWith(from, way, number))) return '';
     return way === 'down'
@@ -62,7 +62,7 @@ const PROBLEMS = {
       return 'That is more than 100,000,000 people a day.';
     return number >= 1 && number <= MOST_PEOPLE
       ? ''
-      : `"${people.trim()}" is no number of people. Write it like 500 or 1500.`;
+      : `"${people.trim()}" isn't a number of people. Write it like 500 or 1500.`;
   },
   days({ days }) {
     const number = readWhole(days);
@@ -70,7 +70,7 @@ const PROBLEMS = {
       return 'That is more than 1,000 days. Nobody waits that long.';
     return number >= 1 && number <= MOST_DAYS
       ? ''
-      : `"${days.trim()}" is no number of days. Write it like 28.`;
+      : `"${days.trim()}" isn't a number of days. Write it like 28.`;
   },
 };
 
@@ -93,7 +93,7 @@ const asksFor = (status, part, message, action = GO_TO[part]) => ({
   action,
 });
 const EMPTY = [
-  asksFor(STATUS.noNow, 'now', 'How many of 100 people do it now?'),
+  asksFor(STATUS.noNow, 'now', 'How many people out of 100 do it now?'),
   asksFor(
     STATUS.noChange,
     'change',
@@ -124,14 +124,17 @@ const field = ({ status, part, message, action }) => ({
 function neverFinishes(plan) {
   const { days, most } = whatItTakes(plan);
   if (days <= most) return null;
-  const start = `This needs ${count(days)} days, and you can wait ${count(most)}.`;
+  const start = `This takes ${count(days)} days, but you can only wait ${count(most)}.`;
   const say = (part, words) =>
     field(asksFor(STATUS.never, part, `${start} ${words}`));
-  if (most < 7) return say('days', 'A test takes at least a whole week.');
+  if (most < 7) return say('days', 'A test takes at least one full week.');
   const change = smallestInTime(plan);
   return change === null
     ? say('people', 'No change is large enough to see in that time.')
-    : say('change', `In that time you only see a change of ${change} or more.`);
+    : say(
+        'change',
+        `In that time, you can only see a change of ${change} or more.`,
+      );
 }
 
 const deed = (text) => plain(text).replace(/\s*\.+$/, '');
@@ -159,7 +162,7 @@ function firstGap(plan) {
         STATUS.noIdea,
         'idea',
         'What will one group see that the other does not?',
-        'Go to what you try',
+        'Go to what to test',
       ),
     );
   }
@@ -190,7 +193,7 @@ function firstGap(plan) {
       asksFor(
         STATUS.noUse,
         'same',
-        'You do the same, whatever comes out. Do it now, or change what you will do.',
+        'You would do the same thing no matter what. Do it now, or change what you will do.',
         'Go to that result',
       ),
     );
@@ -242,7 +245,7 @@ export const sheet = {
   column: 'plan',
   example: 'Shorter order form',
   fields: {
-    idea: { name: 'what you try', limit: 200 },
+    idea: { name: 'what to test', limit: 200 },
     count: { name: 'what you count', limit: 200 },
     now: { name: 'now', limit: 10, isNumber: true },
     way: {

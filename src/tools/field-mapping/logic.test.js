@@ -99,7 +99,7 @@ describe('R1 and R3: the status and the callout', () => {
       mappingOf(),
       'Add the new fields',
       {
-        message: 'What does the new system want to know?',
+        message: 'What does the new system need?',
         action: 'Add a new field',
         goTo: 'news',
       },
@@ -109,7 +109,7 @@ describe('R1 and R3: the status and the callout', () => {
       mappingOf([NAME]),
       'Add the new fields',
       {
-        message: 'What does the new system want to know?',
+        message: 'What does the new system need?',
         action: 'Add a new field',
         goTo: 'news',
       },
@@ -119,7 +119,7 @@ describe('R1 and R3: the status and the callout', () => {
       mappingOf([], [['Full name']]),
       'Add the old fields',
       {
-        message: 'What is there now?',
+        message: 'What fields do you have now?',
         action: 'Add an old field',
         goTo: 'olds',
       },
@@ -167,7 +167,7 @@ describe('R1 and R3: the status and the callout', () => {
       mappingOf([['Phone', { limit: 'abc' }]], [['Tel', { from: 1 }]]),
       'Fix the length',
       {
-        message: '"abc" is no length. How many characters fit in "Phone"?',
+        message: '"abc" isn\'t a length. How many characters fit in "Phone"?',
         ...goToOld(1, 'limit'),
       },
     ],
@@ -176,7 +176,7 @@ describe('R1 and R3: the status and the callout', () => {
       mappingOf([NAME], [FULL_NAME, ['Phone', { limit: '1.5' }]]),
       'Fix the length',
       {
-        message: '"1.5" is no length. How many characters fit in "Phone"?',
+        message: '"1.5" isn\'t a length. How many characters fit in "Phone"?',
         ...goToNew(2, 'limit'),
       },
     ],
@@ -199,7 +199,7 @@ describe('R1 and R3: the status and the callout', () => {
       'Say what is cut',
       {
         message:
-          '"Street" goes from 60 to 40 characters. What happens to a longer one?',
+          '"Street" goes from 60 to 40 characters. What happens to longer ones?',
         ...goToNew(2, 'rule'),
       },
     ],
@@ -212,7 +212,7 @@ describe('R1 and R3: the status and the callout', () => {
       'Match every code',
       {
         message:
-          '"Status" has the code "X", and the new field doesn\'t know it. What does it become?',
+          '"Status" has the code "X", but the new field doesn\'t have it. What does it become?',
         ...goToNew(2, 'rule'),
       },
     ],
@@ -231,7 +231,8 @@ describe('R1 and R3: the status and the callout', () => {
       mappingOf([NAME, ['Remarks']], [FULL_NAME]),
       'Decide every old field',
       {
-        message: 'Nobody decided on "Remarks". Does it move, or stay behind?',
+        message:
+          'Nobody has decided on "Remarks". Does it move, or stay behind?',
         ...goToOld(2, 'why'),
       },
     ],
@@ -306,7 +307,7 @@ describe('R1 and R3: the status and the callout', () => {
           [['Full name', { limit: '1.5' }]],
         ),
       ),
-    ).toBe('"0" is no length. How many characters fit in "Fax"?');
+    ).toBe('"0" isn\'t a length. How many characters fit in "Fax"?');
     expect(
       messageOf(
         mappingOf(
@@ -325,7 +326,7 @@ describe('R1 and R3: the status and the callout', () => {
       'Nothing fills "Fax". Should it stay empty?',
     );
     expect(messageOf(mappingOf([NAME, ['Fax'], ['Tel']], [FULL_NAME]))).toBe(
-      'Nobody decided on "Fax". Does it move, or stay behind?',
+      'Nobody has decided on "Fax". Does it move, or stay behind?',
     );
   });
 });
@@ -403,11 +404,11 @@ describe('R7: a length', () => {
   ])('AC-14: "%s" is not', (limit) => {
     expect(mappingStatus(withOld(limit))).toBe('Fix the length');
     expect(messageOf(withOld(limit))).toBe(
-      `"${limit}" is no length. How many characters fit in "Tel"?`,
+      `"${limit}" isn't a length. How many characters fit in "Tel"?`,
     );
     expect(mappingStatus(withNew(limit))).toBe('Fix the length');
     expect(messageOf(withNew(limit))).toBe(
-      `"${limit}" is no length. How many characters fit in "Phone"?`,
+      `"${limit}" isn't a length. How many characters fit in "Phone"?`,
     );
   });
 });

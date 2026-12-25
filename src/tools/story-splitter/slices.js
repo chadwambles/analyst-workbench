@@ -19,11 +19,11 @@ export const WAYS = [
     name: 'Data',
     question: 'Which kind of thing comes first, and which kinds can wait?',
   },
-  { id: 'role', name: 'Role', question: 'For whom is it worth the most?' },
+  { id: 'role', name: 'Role', question: 'Who is it worth the most to?' },
   {
     id: 'step',
     name: 'Step',
-    question: 'Which step helps already, when the others stay as they are?',
+    question: 'Which step already helps if the others stay as they are?',
   },
 ];
 

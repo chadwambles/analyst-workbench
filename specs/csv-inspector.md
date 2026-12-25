@@ -7,7 +7,7 @@ Written while the product owner was away. What was decided without them is under
 
 ## Purpose
 
-Opens a CSV file and names what is odd in it, as questions for the person who owns the data. The tool's point of view: a file is not ready to use when the tool finds nothing more, but when somebody who knows the data has answered. It never repairs anything, because a wrong repair is worse than a question.
+Opens a CSV file and names what is odd in it, as questions for the person who owns the data. The tool's point of view: a file is not ready to use when the tool finds nothing more, but when someone who knows the data has answered. It never repairs anything, because a wrong repair is worse than a question.
 
 It is not a second data profile tool. That one writes SQL for a table in a database. This one looks into a file.
 
@@ -95,8 +95,8 @@ The editor shows one dark callout naming the single most important thing missing
 
 | Status | Message | Button |
 |---|---|---|
-| Open a file | Which file do you want to look into? It stays on this device. | Open a CSV file |
-| Say what one row is | What is one row in this file: an order, a line of an order, or something else? | Go to one row |
+| Open a file | Which file do you want to check? It stays on this device. | Open a CSV file |
+| Say what one row is | What is one row in this file: an order, one line of an order, or something else? | Go to one row |
 | Write every question | Question 2 has no text. What do you want to know? | Go to question 2 |
 | Ask the owner | Question 2 has no answer yet. Who knows this data? | Go to question 2 |
 
@@ -180,8 +180,8 @@ Each finding becomes a question with "About", "Found" and "Question". First come
 |---|---|---|---|
 | The whole file | Rows above the headings (R7) | 1 row above the headings was left out, such as "Sales report". | Does it say something about the data? |
 | The whole file | A heading is a date, or half of the headings or more are numbers | The first row looks like data, such as "1001". | What are the columns called? |
-| The whole file | A double quote without an end | A double quote in row 4 is never closed, so all that comes after it is in one cell. | Where should it end? |
-| The whole file | Rows with a value past the last column | 3 rows have more cells than there are headings, such as row 7. | Does a text with a comma miss its quotes? |
+| The whole file | A double quote without an end | A double quote in row 4 is never closed, so everything after it is in one cell. | Where should it end? |
+| The whole file | Rows with a value past the last column | 3 rows have more cells than there are headings, such as row 7. | Is a value with a comma missing its quotes? |
 | The whole file | Rows that are the same as an earlier one in every cell | 4 rows are the same as an earlier one, such as rows 8 and 20. | Are they real, or were they added twice? |
 | The column | It has no heading | It has no heading. | What is in it? |
 | The column | Another column has the same heading, apart from letter case and spaces around it. Said once, at the first one | Columns 2 and 5 have the same heading. | What is the difference? |
@@ -190,17 +190,17 @@ Each finding becomes a question with "About", "Found" and "Question". First come
 | The column | Rows with a word for empty | 5 of 340 rows say "n/a" or something like it, such as row 9. | Is that the same as empty? |
 | The column | Letters that were read in the wrong way, such as "BjÃ¶rn" | 2 values have damaged letters, such as "BjÃ¶rn" in row 2. | Can the file be sent again, saved as UTF-8? |
 | The column | Cells with "#REF!" or another mistake of a formula | 2 cells have a formula that went wrong, such as "#REF!" in row 3. | What should be there? |
-| The column | Kind is Number, Date or Yes or no, and some values are something else | 3 of 340 values are no number, such as "abc" in row 12. | What should they be? |
-| The column | Kind is Mixed | Different kinds are mixed: 120 numbers, 40 dates and 30 texts. | Which kind should it be? |
-| The column | Kind is Date, some have the day first and some the month | Some dates have the day first and some the month, such as 25/3/2027 in row 5 and 3/25/2027 in row 9. | Which one is right? |
+| The column | Kind is Number, Date or Yes or no, and some values are something else | 3 of 340 values aren't numbers, such as "abc" in row 12. | What should they be? |
+| The column | Kind is Mixed | Different kinds of values are mixed: 120 numbers, 40 dates and 30 texts. | Which kind should it be? |
+| The column | Kind is Date, some have the day first and some the month | Some dates put the day first and others the month, such as 25/3/2027 in row 5 and 3/25/2027 in row 9. | Which one is right? |
 | The column | Kind is Date, and no date shows whether the day or the month comes first | 3/4/2027 in row 5 can be March 4 or April 3. | Does the day or the month come first? |
 | The column | Kind is Date, with dates before 1900 or after 2100, or 1900-01-01 or 1970-01-01 | 2 dates look made up, such as 9999-12-31 in row 8. | What do they mean? |
 | The column | Kind is Number, with numbers far from the others (below) | 2 of 340 numbers are far from the others, such as 99999 in row 8. | Is that right? |
-| The column | Kind is Text, with at most 1,000 different values, and some differ only in letter case or spaces | Some texts differ only in capitals or spaces, such as "Paid" and "paid". | Are they the same? |
-| The column | Nearly every value is there once (below) | Nearly every value is there once, but 3 come back, such as "1001" in rows 2 and 19. | Should each one be there only once? |
+| The column | Kind is Text, with at most 1,000 different values, and some differ only in letter case or spaces | Some values differ only in capital letters or spaces, such as "Paid" and "paid". | Are they the same? |
+| The column | Nearly every value is there once (below) | Nearly every value appears once, but 3 repeat, such as "1001" in rows 2 and 19. | Should each one appear only once? |
 
-- The example is always the first one in the file. One is written as "1 row has more cells", "1 row is the same", "1 of 340 rows is empty", "1 of 340 rows says", "1 of 340 values is no number", "1 date looks made up", "1 of 340 numbers is far from the others" and "1 comes back". For a column of dates it is "no date", and for Yes or no "no yes or no".
-- "rows" counts the rows of the file, "values" those that are not empty and no word for empty, and "numbers" the numbers. Kinds that are not there are left out of "Different kinds are mixed", and one is written as "1 number", "1 date", "1 yes or no" and "1 text". More than one is "2 yes or no".
+- The example is always the first one in the file. One is written as "1 row has more cells", "1 row is the same", "1 of 340 rows is empty", "1 of 340 rows says", "1 of 340 values isn't a number", "1 date looks made up", "1 of 340 numbers is far from the others" and "1 repeats". For a column of dates it is "isn't a date" or "aren't dates", and for Yes or no "isn't yes or no" or "aren't yes or no".
+- "rows" counts the rows of the file, "values" those that are not empty and no word for empty, and "numbers" the numbers. Kinds that are not there are left out of "Different kinds of values are mixed", and one is written as "1 number", "1 date", "1 yes or no" and "1 text". More than one is "2 yes or no".
 - Numbers from 1,000 are written with a comma, such as 1,340. An example over 40 characters is cut and ends in "…". A line break in it is a space.
 - **Day or month first:** a date such as 25/3/2027 shows that the day is first, and 3/25/2027 that the month is. 3/3/2027 shows nothing, and asks nothing. A date that starts with the year is always clear, and doesn't count here.
 - **Far from the others:** with at least 20 numbers in order, a quarter of them is below Q1 and a quarter above Q3. Q1 is the number at place (n - 1) x 0.25, counted from 0 and rounded down, and Q3 at (n - 1) x 0.75, rounded up. A number is far when it is more than 3 times (Q3 - Q1) under Q1 or above Q3. When Q1 and Q3 are the same, nothing is far. When more than 1 in 100 numbers are far, and more than 3, that is how the numbers are, and nothing is asked.
@@ -213,16 +213,16 @@ Each question has "About", "Found", "Question" and "Answer". All four can be cha
 - A question that doesn't matter can be deleted, or answered with why.
 - On a screen without room for all columns, the table scrolls sideways, as in the other tools.
 
-### R11. To ask the owner
+### R11. Questions for the owner
 
-When a question has text and no answer, "To ask the owner" lists those questions in order, each as one line: "Price: 3 of 340 values are no number, such as "abc" in row 12. What should they be?"
+When a question has text and no answer, "Questions for the owner" lists those questions in order, each as one line: "Price: 3 of 340 values aren't numbers, such as "abc" in row 12. What should they be?"
 
 - A part that is empty is left out, with its colon.
 - "Copy questions" copies them as a numbered list, under the line "Questions about orders.csv". Without a file it is the title of the inspection. The numbers are 1, 2, 3. It is plain text, for an email: a column called unit_price is copied as it is.
 
 ### R12. One row
 
-"One row is" is a field, with the hint "Without it, nobody can say if a row is there twice."
+"One row is" is a field, with the hint "Without it, nobody can tell if a row is a duplicate."
 
 ### R13. Adding several at once
 
@@ -266,7 +266,7 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 | Button | Line under it | What it does |
 |---|---|---|
 | Copy instructions | "Use it once. Paste it into any AI chat." | Copies the text without the settings block at the top of the file |
-| Download skill | "Keep it. Add it to an agent that supports skills, and it is there whenever you ask for a file to be checked." | Downloads `inspect-csv.zip` |
+| Download skill | "Keep it. Add it to an agent that supports skills, and it is there whenever you ask for a file to check." | Downloads `inspect-csv.zip` |
 
 - Both come from one file, `src/tools/csv-inspector/SKILL.md`. The settings block is the part between the two `---` lines.
 - The zip holds one folder, `inspect-csv/`, with `SKILL.md` inside. The folder name matches `name` in the file.
@@ -285,7 +285,7 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 "missing" is the status of the inspection, or empty when it is Ready. "row" is such as "question 1" and "column 1".
 
 ```
-## Orders of May
+## May orders
 
 - **File:** orders.csv
 - **Rows in it:** 340
@@ -295,7 +295,7 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 
 | About | Found | Question | Answer |
 | --- | --- | --- | --- |
-| Price | 3 of 340 values are no number, such as "abc" in row 12. | What should they be? | They are gifts, so 0 |
+| Price | 3 of 340 values aren't numbers, such as "abc" in row 12. | What should they be? | They are gifts, so 0 |
 
 ### Columns
 
@@ -311,8 +311,8 @@ An unfinished inspection exports too. Fields without text are left out. An empty
 
 Three columns as in `DESIGN.md`: tool list, "Your inspections" with a New inspection button, and the editor.
 
-- **Empty state:** "What is odd in this file?", then "Open a CSV and see blanks, duplicates, mixed kinds, odd dates and numbers that stand out. The tool turns each one into a question for the owner of the data. The file never leaves your browser.", with "Start your first inspection", "See it with sample inspections", "Import inspections" and "Restore backup".
-- **Editor:** title and exports, the callout when something is missing, "The file" with "Open a CSV file" as long as there are no columns, "One row is", the questions with "Add a question" and "Add several at once", then "To ask the owner", then "What is in it", then "Duplicate inspection", "Delete inspection" and the agent instructions.
+- **Empty state:** "What looks odd in this file?", then "Open a CSV and see blanks, duplicates, mixed types, odd dates and numbers that stand out. The tool turns each one into a question for the owner of the data. The file never leaves your browser.", with "Start your first inspection", "See it with sample inspections", "Import inspections" and "Restore backup".
+- **Editor:** title and exports, the callout when something is missing, "The file" with "Open a CSV file" as long as there are no columns, "One row is", the questions with "Add a question" and "Add several at once", then "Questions for the owner", then "What is in it", then "Duplicate inspection", "Delete inspection" and the agent instructions.
 - **Under 700px:** the list is the first screen. Opening an inspection shows the editor with a back button. The phone's own back button also returns to the list, and going back again leaves the tool. A refresh keeps the inspection open, and a new visit starts at the list.
 
 ## Acceptance criteria
@@ -351,8 +351,8 @@ Three columns as in `DESIGN.md`: tool list, "Your inspections" with a New inspec
 ### Questions
 
 - **AC-23 (refuses)** Given a question without text, then the status is "Write every question". Given one without an answer, then it is "Ask the owner" and the callout goes to its answer.
-- **AC-24 (allows)** Given two open questions and one with an answer, then "To ask the owner" shows the two, and "Copy questions" puts them on the clipboard as a numbered list.
-- **AC-25 (allows)** Given every question has an answer, then the status is "Ready", no callout shows, and "To ask the owner" is gone.
+- **AC-24 (allows)** Given two open questions and one with an answer, then "Questions for the owner" shows the two, and "Copy questions" puts them on the clipboard as a numbered list.
+- **AC-25 (allows)** Given every question has an answer, then the status is "Ready", no callout shows, and "Questions for the owner" is gone.
 - **AC-26 (refuses)** Given "One row is" is empty, then the status is "Say what one row is" and the callout goes to it.
 
 ### Saving
@@ -388,7 +388,7 @@ Three columns as in `DESIGN.md`: tool list, "Your inspections" with a New inspec
 - **AC-46 (allows)** Given the row is closed, when I open it and choose "Copy instructions", then the clipboard holds the text of `SKILL.md` without its settings block, and a confirmation appears. That is the only difference with the downloaded skill.
 - **AC-47 (refuses)** Given I have work saved, when I copy the instructions or download the skill, then none of my text is in either.
 - **AC-48 (edge)** Given the example inside `SKILL.md`, when it goes through the import code, then it gives one Ready inspection with no errors.
-- **AC-49 (refuses)** Given `SKILL.md`, then it says never to repair a value, to say in which row each odd thing is, and never to guess what an empty cell means, and to ask for notes without names.
+- **AC-49 (refuses)** Given `SKILL.md`, then it says never to fix a value, to say in which row each odd thing is, and never to guess what an empty cell means, and to ask for notes without names.
 - **AC-50 (refuses)** Given the clipboard is blocked by the browser, when I choose "Copy instructions", then a message says so and the text is selected for copying by hand.
 - **AC-51 (allows)** Given the row is open, when I choose "Download skill", then I get `inspect-csv.zip`, which holds only `inspect-csv/SKILL.md`, with a name and a description that agents accept.
 

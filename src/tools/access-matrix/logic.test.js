@@ -66,7 +66,7 @@ test('the statuses have the words of the spec', () => {
       'Decide every action',
       'Let them see it',
       'Check who approves',
-      'Say why they may delete',
+      'Say why they can delete',
       'Find who can do it',
       'Ready',
     ].sort(),
@@ -105,7 +105,7 @@ describe('R1 and R3: the status and the callout', () => {
       ],
       'Name the role and the thing',
       {
-        message: 'Row 2 has no thing. What is it that they may see or change?',
+        message: 'Row 2 has no thing. What can they see or change?',
         ...goToRow(2, 'thing'),
       },
     ],
@@ -132,7 +132,7 @@ describe('R1 and R3: the status and the callout', () => {
       [['Clerk', '   ', 'YYYYY', 'Two people']],
       'Name the role and the thing',
       {
-        message: 'Row 1 has no thing. What is it that they may see or change?',
+        message: 'Row 1 has no thing. What can they see or change?',
         ...goToRow(1, 'thing'),
       },
     ],
@@ -159,7 +159,7 @@ describe('R1 and R3: the status and the callout', () => {
       ],
       'Cover every role',
       {
-        message: 'What may "Guest" do with "Invoice"? Nobody has said.',
+        message: 'What can "Guest" do with "Invoice"? Nobody has said.',
         ...addThis('Guest', 'Invoice'),
       },
     ],
@@ -168,7 +168,7 @@ describe('R1 and R3: the status and the callout', () => {
       [['Clerk', 'Invoice', 'YYYN?']],
       'Decide every action',
       {
-        message: 'May "Clerk" delete "Invoice"?',
+        message: 'Can "Clerk" delete "Invoice"?',
         ...goToRow(1, 'delete'),
       },
     ],
@@ -177,7 +177,7 @@ describe('R1 and R3: the status and the callout', () => {
       [['Clerk', 'Invoice', 'NNYNN']],
       'Let them see it',
       {
-        message: '"Clerk" may change "Invoice", but not see it. Is that right?',
+        message: '"Clerk" can change "Invoice", but not see it. Is that right?',
         ...goToRow(1, someCell),
       },
     ],
@@ -187,16 +187,16 @@ describe('R1 and R3: the status and the callout', () => {
       'Check who approves',
       {
         message:
-          '"Clerk" may create "Invoice" and approve it too. Who checks their work?',
+          '"Clerk" can create "Invoice" and approve it too. Who checks their work?',
         ...goToRow(1, 'why'),
       },
     ],
     [
       'AC-20: a role that can delete',
       [['Clerk', 'Invoice', 'YNNNY']],
-      'Say why they may delete',
+      'Say why they can delete',
       {
-        message: 'Why may "Clerk" delete "Invoice"? What if it is a mistake?',
+        message: 'Why can "Clerk" delete "Invoice"? What if it is a mistake?',
         ...goToRow(1, 'why'),
       },
     ],
@@ -206,7 +206,7 @@ describe('R1 and R3: the status and the callout', () => {
       'Find who can do it',
       {
         message:
-          'Nobody may approve "Invoice". Who can, or does it never happen?',
+          'Nobody can approve "Invoice". Who should, or does it never happen?',
         ...goToRow(1, 'approve'),
       },
     ],
@@ -254,7 +254,7 @@ describe('R1 and R3: the status and the callout', () => {
       'Decide every action',
       'Let them see it',
       'Check who approves',
-      'Say why they may delete',
+      'Say why they can delete',
       'Find who can do it',
       'Ready',
     ]);
@@ -268,7 +268,7 @@ describe('R1 and R3: the status and the callout', () => {
         ['Guest', ''],
         ['', 'Invoice'],
       ],
-      'Row 2 has no thing. What is it that they may see or change?',
+      'Row 2 has no thing. What can they see or change?',
     ],
     [
       'no answer, also when a later row misses an earlier action',
@@ -276,7 +276,7 @@ describe('R1 and R3: the status and the callout', () => {
         ['Clerk', 'Invoice', 'YYYN?'],
         ['Guest', 'Invoice', '?YYNN'],
       ],
-      'May "Clerk" delete "Invoice"?',
+      'Can "Clerk" delete "Invoice"?',
     ],
     [
       'not seen, also when a later row has an earlier action',
@@ -284,7 +284,7 @@ describe('R1 and R3: the status and the callout', () => {
         ['Clerk', 'Invoice', 'NNNNY'],
         ['Guest', 'Invoice', 'NYNNN'],
       ],
-      '"Clerk" may delete "Invoice", but not see it. Is that right?',
+      '"Clerk" can delete "Invoice", but not see it. Is that right?',
     ],
     [
       'approving their own work',
@@ -293,7 +293,7 @@ describe('R1 and R3: the status and the callout', () => {
         ['Clerk', 'Invoice', 'YNYYN'],
         ['Guest', 'Invoice', 'YYNYN'],
       ],
-      '"Clerk" may change "Invoice" and approve it too. Who checks their work?',
+      '"Clerk" can change "Invoice" and approve it too. Who checks their work?',
     ],
     [
       'deleting',
@@ -302,7 +302,7 @@ describe('R1 and R3: the status and the callout', () => {
         ['Guest', 'Invoice', 'YNNNY'],
         ['Boss', 'Invoice', 'YNNYY'],
       ],
-      'Why may "Guest" delete "Invoice"? What if it is a mistake?',
+      'Why can "Guest" delete "Invoice"? What if it is a mistake?',
     ],
   ])('the first row with the problem is named: %s', (_, rows, message) => {
     expect(messageOf(rows)).toBe(message);
@@ -355,7 +355,7 @@ describe('R8: every role and every thing', () => {
       ['Boss', 'Log'],
     ];
     expect(nextStep(matrixOf(rows))).toEqual({
-      message: 'What may "Clerk" do with "Order"? Nobody has said.',
+      message: 'What can "Clerk" do with "Order"? Nobody has said.',
       ...addThis('Clerk', 'Order'),
     });
   });
@@ -381,7 +381,7 @@ describe('AC-14: every action needs an answer', () => {
   ])('%s is asked for in its turn', (action, answers) => {
     const matrix = matrixOf([['Clerk', 'Invoice', answers]]);
     expect(nextStep(matrix)).toEqual({
-      message: `May "Clerk" ${action} "Invoice"?`,
+      message: `Can "Clerk" ${action} "Invoice"?`,
       ...goToRow(1, action),
     });
   });
@@ -402,7 +402,7 @@ describe('AC-18: they have to see it', () => {
     const matrix = matrixOf([['Clerk', 'Invoice', answers, 'A reason']]);
     expect(sheet.status(matrix)).toBe('Let them see it');
     expect(nextStep(matrix).message).toBe(
-      `"Clerk" may ${action} "Invoice", but not see it. Is that right?`,
+      `"Clerk" can ${action} "Invoice", but not see it. Is that right?`,
     );
   });
 
@@ -424,7 +424,7 @@ describe('AC-19 and R9: approving your own work', () => {
     const matrix = matrixOf([['Clerk', 'Invoice', answers]]);
     expect(sheet.status(matrix)).toBe('Check who approves');
     expect(nextStep(matrix).message).toBe(
-      `"Clerk" may ${action} "Invoice" and approve it too. Who checks their work?`,
+      `"Clerk" can ${action} "Invoice" and approve it too. Who checks their work?`,
     );
   });
 
@@ -457,7 +457,7 @@ describe('AC-19 and R9: approving your own work', () => {
 
 test.each([
   ['a reason closes it', 'Drafts only', 'Ready'],
-  ['only spaces are no reason', '   ', 'Say why they may delete'],
+  ['only spaces are no reason', '   ', 'Say why they can delete'],
 ])('AC-20: deleting, %s', (_, why, status) => {
   const matrix = matrixOf([['Clerk', 'Invoice', 'YYY-Y', why]]);
   expect(sheet.status(matrix)).toBe(status);
@@ -472,7 +472,7 @@ describe('AC-21, AC-22 and R10: an action nobody can do', () => {
       const matrix = matrixOf([['Clerk', 'Invoice', answers.join('')]]);
       expect(sheet.status(matrix)).toBe('Find who can do it');
       expect(nextStep(matrix)).toEqual({
-        message: `Nobody may ${action} "Invoice". Who can, or does it never happen?`,
+        message: `Nobody can ${action} "Invoice". Who should, or does it never happen?`,
         ...goToRow(1, action),
       });
     },
@@ -498,7 +498,7 @@ describe('AC-21, AC-22 and R10: an action nobody can do', () => {
       ['Clerk', 'Order', 'N----'],
     ];
     expect(messageOf(rows)).toBe(
-      'Nobody may delete "Invoice". Who can, or does it never happen?',
+      'Nobody can delete "Invoice". Who should, or does it never happen?',
     );
   });
 
@@ -511,7 +511,7 @@ describe('AC-21, AC-22 and R10: an action nobody can do', () => {
     ]);
     expect(nextStep(matrix)).toEqual({
       message:
-        'Nobody may approve "Invoice". Who can, or does it never happen?',
+        'Nobody can approve "Invoice". Who should, or does it never happen?',
       ...goToRow(2, 'approve'),
     });
   });
@@ -575,6 +575,6 @@ describe('R4: the counts', () => {
 
 test('a name with spaces around it is named without them', () => {
   expect(nextStep(matrixOf([[' Clerk ', ' Invoice ']])).message).toBe(
-    'May "Clerk" see "Invoice"?',
+    'Can "Clerk" see "Invoice"?',
   );
 });

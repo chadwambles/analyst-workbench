@@ -216,9 +216,9 @@ test('AC-13: a number that cannot be used stays, and says why', async ({
   const LARGER = 'Try a larger unit, such as million dollars.';
   for (const [text, problem] of [
     ['1,200', 'Type numbers without commas, such as 1000 or 1.5.'],
-    ['1.234', 'Use two decimals at most.'],
+    ['1.234', 'Use up to two decimal places.'],
     ['lots', '"lots" is not a number.'],
-    ['12 orders', 'Type the number only. The unit has a field of its own.'],
+    ['12 orders', 'Type the number only. The unit has its own field.'],
     ['1000000001', `Numbers can go up to 1000000000. ${LARGER}`],
     ['-1000000001', `Numbers can go down to -1000000000. ${LARGER}`],
   ]) {
@@ -462,7 +462,7 @@ test('AC-30, AC-31, AC-32, AC-33: the owner, what could get worse, then Ready', 
   await expectStatus(page, 'Say who owns it');
   await follow(
     page,
-    'Which role answers for this number?',
+    'Which role is responsible for this number?',
     'Go to the owner',
     field(page, 'Owner'),
   );
@@ -1249,7 +1249,7 @@ test('AC-68, AC-72: one with a problem is named, and the good one is offered', a
   ]);
   await expect(cannotAdd(page).getByRole('listitem')).toHaveText([
     'BadRow 3: "ratio" is not a kind of measure. It can be "A number", "A share, in %", "An average" or "Another way".',
-    `${'x'.repeat(81)}The title is 81 characters. The most is 80.`,
+    `${'x'.repeat(81)}The title is 81 characters. The limit is 80.`,
   ]);
   await expect(
     page.getByRole('button', { name: 'Add 1 card', exact: true }),
@@ -1311,7 +1311,7 @@ test('AC-71: a file that cannot be used says why and adds nothing', async ({
     'There are no cards in the file. Nothing was added.',
   );
   await chooseCsv(page, 'x'.repeat(1024 * 1024 + 1));
-  await expect(alert(page)).toContainText('over 1 MB');
+  await expect(alert(page)).toContainText('over the limit of 1 MB');
   await pasteText(page, 'just a note');
   await expect(alert(page)).toContainText('No cards were found.');
   expect(await savedText(page)).not.toContain('One');
@@ -1376,8 +1376,8 @@ test('AC-75, AC-76: a note or a label that is there twice is named', async ({
   );
   await expect(cannotAdd(page).getByRole('listitem')).toHaveText([
     'With a noteThis is not part of a card: "Ask them on Monday."',
-    'Twice"Owner" is there more than once.',
-    'Both"Out of" and "Divided by" are the same part, and it is there more than once.',
+    'Twice"Owner" appears more than once.',
+    'Both"Out of" and "Divided by" are the same part, and it appears more than once.',
   ]);
   await expect(canAdd(page).getByRole('listitem')).toHaveCount(1);
 });
@@ -1501,13 +1501,11 @@ test('AC-81: the instructions pasted into Import give one ready card', async ({
   await press(page, 'Import cards');
   await pasteText(page, words);
   await expect(canAdd(page).getByRole('listitem')).toHaveText([
-    'Waiting time on the library phoneAn average. Ready',
+    'Wait time on the library phoneAn average. Ready',
   ]);
   await expect(cannotAdd(page)).toHaveCount(0);
   await press(page, 'Add 1 card');
-  await expect(titleField(page)).toHaveValue(
-    'Waiting time on the library phone',
-  );
+  await expect(titleField(page)).toHaveValue('Wait time on the library phone');
   await expect(field(page, 'Baseline')).toHaveValue('6.5');
   await expect(callout(page)).toHaveCount(0);
 });
@@ -1515,7 +1513,7 @@ test('AC-81: the instructions pasted into Import give one ready card', async ({
 const RULES = [
   'Use roles or teams instead of names',
   'Never invent a baseline, a target, a date, a source or an owner.',
-  'Never take a number from general knowledge, such as what is usual in a trade, and present it as mine.',
+  'Never take a number from general knowledge, such as what is typical in an industry, and present it as mine.',
   'Suggest it under "Please confirm".',
   'Ask me to take out names and private details first',
 ];

@@ -9,7 +9,7 @@ const field = (page) => page.getByRole('textbox', { name: 'Find a tool' });
 const matches = (page) =>
   page.getByRole('list', { name: 'Matching tools' }).getByRole('link');
 const none = (page) =>
-  page.getByText('No tool matches. Try another word, such as story.');
+  page.getByText('No tools match. Try another word, such as story.');
 const inMenu = (page) => page.viewportSize().width < 1100;
 const menuButton = (page) => page.getByRole('button', { name: 'Tools' });
 

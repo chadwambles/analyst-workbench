@@ -109,11 +109,11 @@
     {
       "id": "sample-3",
       "title": "Members who left the gym",
-      "who": "Somebody who ended their contract last month",
+      "who": "Someone who canceled last month",
       "goals": [
         {
           "id": "sample-3-goals-1",
-          "text": "When they started to come less"
+          "text": "When they started coming less often"
         },
         {
           "id": "sample-3-goals-2",
@@ -145,7 +145,7 @@
     {
       "id": "sample-4",
       "title": "Teachers about the report",
-      "who": "A teacher of the last year",
+      "who": "A teacher of the graduating class",
       "goals": [
         {
           "id": "sample-4-goals-1",
@@ -240,7 +240,7 @@
     },
     {
       "id": "sample-7",
-      "title": "Supplier of the lockers",
+      "title": "Locker supplier",
       "who": "The person who plans the repairs",
       "goals": [
         {
@@ -323,7 +323,7 @@
     {
       "id": "sample-10",
       "title": "Parking permits",
-      "who": "Somebody who waited more than two weeks",
+      "who": "Someone who waited more than two weeks",
       "goals": [
         {
           "id": "sample-10-goals-1",

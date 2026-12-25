@@ -2,7 +2,7 @@
   "inspections": [
     {
       "id": "sample-1",
-      "title": "Orders of May",
+      "title": "May orders",
       "file": "orders.csv",
       "size": "340",
       "one": "one order",
@@ -17,14 +17,14 @@
         {
           "id": "sample-1-questions-2",
           "about": "Order",
-          "found": "Nearly every value is there once, but 1 comes back, such as \"1007\" in rows 8 and 20.",
-          "ask": "Should each one be there only once?",
+          "found": "Nearly every value appears once, but 1 repeats, such as \"1007\" in rows 8 and 20.",
+          "ask": "Should each one appear only once?",
           "answer": "Yes. Row 20 is the one that was sent twice"
         },
         {
           "id": "sample-1-questions-3",
           "about": "Price",
-          "found": "1 of 340 values is no number, such as \"gift\" in row 12.",
+          "found": "1 of 340 values isn't a number, such as \"gift\" in row 12.",
           "ask": "What should they be?",
           "answer": "It is a gift, so 0"
         },
@@ -45,7 +45,7 @@
         {
           "id": "sample-1-questions-6",
           "about": "Status",
-          "found": "Some texts differ only in capitals or spaces, such as \"Paid\" and \"paid\".",
+          "found": "Some values differ only in capital letters or spaces, such as \"Paid\" and \"paid\".",
           "ask": "Are they the same?",
           "answer": "Yes, the same"
         }
@@ -116,7 +116,7 @@
         {
           "id": "sample-2-questions-2",
           "about": "City",
-          "found": "Some texts differ only in capitals or spaces, such as \"Utrecht\" and \"utrecht\".",
+          "found": "Some values differ only in capital letters or spaces, such as \"Boston\" and \"boston\".",
           "ask": "Are they the same?",
           "answer": ""
         }
@@ -173,7 +173,7 @@
           "about": "Read on",
           "found": "7 dates look made up, such as 1900-01-01 in row 11.",
           "ask": "What do they mean?",
-          "answer": "It was read by phone, and nobody noted the day"
+          "answer": "It was read over the phone, and nobody wrote down the day"
         }
       ],
       "columns": [
@@ -238,7 +238,7 @@
     },
     {
       "id": "sample-5",
-      "title": "Course sign-ups",
+      "title": "Class sign-ups",
       "file": "signups.csv",
       "size": "45",
       "one": "",
@@ -261,7 +261,7 @@
       "columns": [
         {
           "id": "sample-5-columns-1",
-          "name": "Name of course",
+          "name": "Class name",
           "kind": "text",
           "empty": "0",
           "different": "3",
@@ -291,7 +291,7 @@
     },
     {
       "id": "sample-6",
-      "title": "Stock count",
+      "title": "Inventory count",
       "file": "stock.csv",
       "size": "80",
       "one": "one product on one shelf",
@@ -306,7 +306,7 @@
         {
           "id": "sample-6-questions-2",
           "about": "Pieces",
-          "found": "1 of 80 values is no number, such as \"12 pcs\" in row 14.",
+          "found": "1 of 80 values isn't a number, such as \"12 pcs\" in row 14.",
           "ask": "What should they be?",
           "answer": "12"
         },
@@ -414,7 +414,7 @@
         {
           "id": "sample-8-questions-1",
           "about": "Day",
-          "found": "Some dates have the day first and some the month, such as 14/6/2027 in row 3 and 6/13/2027 in row 2.",
+          "found": "Some dates put the day first and others the month, such as 14/6/2027 in row 3 and 6/13/2027 in row 2.",
           "ask": "Which one is right?",
           "answer": ""
         }
@@ -460,13 +460,13 @@
         {
           "id": "sample-9-questions-1",
           "about": "Age",
-          "found": "Different kinds are mixed: 26 numbers and 14 texts.",
+          "found": "Different kinds of values are mixed: 26 numbers and 14 texts.",
           "ask": "Which kind should it be?",
           "answer": ""
         },
         {
           "id": "sample-9-questions-2",
-          "about": "Remarks",
+          "about": "Notes",
           "found": "Every row is empty.",
           "ask": "Is it still used?",
           "answer": ""
@@ -502,7 +502,7 @@
         },
         {
           "id": "sample-9-columns-4",
-          "name": "Remarks",
+          "name": "Notes",
           "kind": "none",
           "empty": "40",
           "different": "0",
@@ -523,7 +523,7 @@
           "id": "sample-10-questions-1",
           "about": "The whole file",
           "found": "2 rows have more cells than there are headings, such as row 6.",
-          "ask": "Does a text with a comma miss its quotes?",
+          "ask": "Is a value with a comma missing its quotes?",
           "answer": "Yes, those are two things in one box"
         }
       ],
@@ -588,10 +588,10 @@
     },
     {
       "id": "sample-12",
-      "title": "Parcel weights",
-      "file": "parcels.csv",
+      "title": "Package weights",
+      "file": "packages.csv",
       "size": "90",
-      "one": "one parcel",
+      "one": "one package",
       "questions": [
         {
           "id": "sample-12-questions-1",
@@ -604,7 +604,7 @@
       "columns": [
         {
           "id": "sample-12-columns-1",
-          "name": "Parcel",
+          "name": "Package",
           "kind": "number",
           "empty": "0",
           "different": "90",

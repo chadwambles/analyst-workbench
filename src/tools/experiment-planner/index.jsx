@@ -16,7 +16,7 @@ const VIEW = {
     'Paste text from "Copy as Markdown", or from an AI agent that used the instructions.',
   empty: {
     heading: 'Is this test worth it?',
-    text: 'Say what you want to try, and the smallest change you would act on. The tool works out how many people and days it takes, and says so when it would never finish.',
+    text: 'Say what you want to try, and the smallest change you would act on. The tool works out how many people and days it takes, and tells you if it would never finish.',
   },
   skill: {
     text: skill,
@@ -29,9 +29,9 @@ const VIEW = {
     [
       'idea',
       {
-        label: 'What you try',
+        label: 'What to test',
         prompt: 'such as an order form without the phone number',
-        hint: 'One group sees it, and the other sees what is there now.',
+        hint: 'One group sees it. The other sees what you have now.',
       },
     ],
     [
@@ -39,42 +39,42 @@ const VIEW = {
       {
         label: 'What you count',
         prompt: 'such as visitors who finish their order',
-        hint: 'How many people do one thing. Choose it now, and not after the test.',
+        hint: 'Count the people who do one thing. Choose it now, not after the test.',
       },
     ],
     typed('now', {
       label: 'Now',
       prompt: 'such as 10',
-      hint: 'How many of 100 people do it now.',
+      hint: 'How many people out of 100 do it now.',
     }),
     ['way', { label: 'It should go' }],
     typed('change', {
       label: 'Smallest change worth acting on',
       prompt: 'such as 2',
-      hint: 'In points. From 10 to 12 percent is 2.',
+      hint: 'In percentage points. From 10 to 12 percent is 2.',
     }),
     [
       'power',
       {
-        label: 'How sure to see it',
-        hint: 'The chance that the test finds a change that is really there.',
+        label: 'How sure you want to be',
+        hint: 'The chance that the test catches a change that is really there.',
       },
     ],
     typed('people', {
       label: 'People a day',
       prompt: 'such as 500',
-      hint: 'New people, both groups together. Who comes back counts once.',
+      hint: 'New people, both groups together. Count each person once, even if they come back.',
     }),
-    typed('days', { label: 'Most days you can wait', prompt: 'such as 28' }),
+    typed('days', { label: 'Days you can wait', prompt: 'such as 28' }),
     [
       'better',
-      { label: 'If it is better', prompt: 'such as everybody gets it' },
+      { label: 'If it is better', prompt: 'such as everyone gets it' },
     ],
     [
       'same',
       {
         label: 'If there is no clear difference',
-        prompt: 'the result that most tests have',
+        prompt: 'how most tests end',
       },
     ],
     [
@@ -95,7 +95,7 @@ const VIEW = {
     { Show: Takes },
     {
       heading: 'What you will do',
-      hint: 'Write it down now. After the result, everybody finds a reason for what they wanted.',
+      hint: 'Write it down now. Once the result is in, everyone finds a reason for what they already wanted.',
       rows: [['better'], ['same'], ['worse']],
     },
     {
@@ -106,7 +106,7 @@ const VIEW = {
       pasteHint: 'The number first, then when you stop.',
       columns: {
         name: { label: 'Number to watch', prompt: 'such as returns' },
-        stop: { label: 'Stop when', prompt: 'such as more than 8 of 100' },
+        stop: { label: 'Stop when', prompt: 'such as more than 8 out of 100' },
       },
     },
   ],

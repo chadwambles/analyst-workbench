@@ -242,7 +242,7 @@ const ASK_SECOND_PART = {
 };
 const SAME_PARTS = {
   share:
-    'Both parts are the same, so the answer is always 100%. Out of what is it a share?',
+    'Both parts are the same, so the answer is always 100%. What is it a share of?',
   average:
     'Both parts are the same, so the answer is always 1. What is it divided by?',
 };
@@ -309,7 +309,10 @@ export function nextStep(card) {
     case 'wrongTarget':
       return step(askAboutTarget(card), 'Go to the target');
     case 'noOwner':
-      return step('Which role answers for this number?', 'Go to the owner');
+      return step(
+        'Which role is responsible for this number?',
+        'Go to the owner',
+      );
     default:
       return step(
         'If people only chase this number, what could get worse? Say how you would notice.',

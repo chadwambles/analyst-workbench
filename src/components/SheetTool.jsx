@@ -175,7 +175,7 @@ export default function SheetTool({
   function handleAddRow(table, parts) {
     const { limit, items: rows } = sheet.tables[table];
     if (sheets.isFull(sheet, item, table)) {
-      const message = `No more can be added. ${limit} ${rows} is the most.`;
+      const message = `No more can be added. The limit is ${limit} ${rows}.`;
       return setAsk({ id: newId(), message, about: item });
     }
     const row = sheets.newRow(sheet, table, newId(), parts);

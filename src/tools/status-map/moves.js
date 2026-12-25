@@ -87,7 +87,7 @@ export function refusals(map) {
   });
 }
 
-export const COLUMNS = ['From', 'May go to', 'Must be refused'];
+export const COLUMNS = ['From', 'Can go to', 'Must be refused'];
 
 export const refusalRows = (map) =>
   refusals(map).map(({ from, may, refuse, isEnd: isLast }) => [

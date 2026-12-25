@@ -129,11 +129,11 @@ export const pageMeta = [
     path: '/tools/process-map',
     title: titled('Process map'),
     description:
-      'List the steps and who does them, and get a swimlane diagram that asks what happens after a no. No account, nothing uploaded.',
+      'List the steps and who does them, and get a swimlane diagram that asks what happens when the answer is no. No account, nothing uploaded.',
   },
   {
     path: '/tools/process-map/guide',
-    title: titled('Half of the process is what happens when it goes wrong'),
+    title: titled('Half the process is what happens when it goes wrong'),
     description:
       'A three-minute read on writing steps, asking yes or no questions, and looking at the handoffs first.',
   },
@@ -241,9 +241,9 @@ export const pageMeta = [
   },
   {
     path: '/tools/access-matrix/guide',
-    title: titled('Who may do what'),
+    title: titled('Who can do what'),
     description:
-      'A four-minute read on roles, rights, and why nobody should approve their own work.',
+      'A four-minute read on roles, permissions, and why nobody should approve their own work.',
   },
   {
     path: '/tools/access-matrix/sample',
@@ -261,7 +261,7 @@ export const pageMeta = [
     path: '/tools/release-forecaster/guide',
     title: titled('When will it be done?'),
     description:
-      'A four-minute read on why one date is always wrong, and what to say in its place.',
+      'A four-minute read on why one date is always wrong, and what to say instead.',
   },
   {
     path: '/tools/release-forecaster/sample',
@@ -273,7 +273,7 @@ export const pageMeta = [
     path: '/tools/story-splitter',
     title: titled('Story splitter'),
     description:
-      'Cut a user story that is too big into slices that each do something for somebody, and never into layers. Free, and your work stays in your browser.',
+      'Cut a user story that is too big into slices that each do something useful for someone, not into layers. Free, and your work stays in your browser.',
   },
   {
     path: '/tools/story-splitter/guide',
@@ -291,13 +291,13 @@ export const pageMeta = [
     path: '/tools/csv-inspector',
     title: titled('CSV inspector'),
     description:
-      'Open a CSV file and get a question for everything odd in it: blanks, duplicates, mixed kinds and outliers. Free, and the file never leaves your browser.',
+      'Open a CSV file and get a question for everything odd in it: blanks, duplicates, mixed types and outliers. Free, and the file never leaves your browser.',
   },
   {
     path: '/tools/csv-inspector/guide',
-    title: titled('Ask before you repair'),
+    title: titled('Ask before you fix it'),
     description:
-      'A four-minute read on what to look for in a CSV file, and why to ask the owner before you repair it.',
+      'A four-minute read on what to look for in a CSV file, and why to ask the owner before you fix it.',
   },
   {
     path: '/tools/csv-inspector/sample',
@@ -309,19 +309,19 @@ export const pageMeta = [
     path: '/tools/field-mapping',
     title: titled('Field mapping'),
     description:
-      'Map the fields of an old system to a new one. Finds required fields without a source, text that is cut, and codes without a match. Free and private.',
+      'Map the fields of an old system to a new one. Finds required fields with no source, text that gets cut off, and codes with no match. Free and private.',
   },
   {
     path: '/tools/field-mapping/guide',
     title: titled('The field nobody talks about'),
     description:
-      'A four-minute read on what goes wrong when data moves to a new system, and the round through the old fields that finds it.',
+      'A four-minute read on what goes wrong when data moves to a new system, and the second pass that finds it.',
   },
   {
     path: '/tools/field-mapping/sample',
     title: titled('Field mapping with sample mappings'),
     description:
-      'Try the field mapping with 13 sample mappings already in it. Change anything you like. Nothing is uploaded.',
+      'Try field mapping with 13 sample mappings already in it. Change anything you like. Nothing is uploaded.',
   },
   {
     path: '/tools/experiment-planner',
@@ -351,19 +351,19 @@ export const pageMeta = [
     path: '/tools/business-case/guide',
     title: titled('One guess decides it'),
     description:
-      'A four-minute read on guessing in ranges, finding the one number that decides, and what doing nothing costs.',
+      'A four-minute read on guessing in ranges, finding the one number that decides it, and what doing nothing costs.',
   },
   {
     path: '/tools/business-case/sample',
     title: titled('Business case with sample cases'),
     description:
-      'Try the business case with 14 sample cases already in it. Change anything you like. Nothing is uploaded.',
+      'Try the business case tool with 14 sample cases already in it. Change anything you like. Nothing is uploaded.',
   },
   {
     path: '/tools/interview-planner',
     title: titled('Interview planner'),
     description:
-      'Plan questions for a stakeholder from what you need to learn. Finds leading questions, two in one, and "would you use it". Free and private.',
+      'Plan questions for a stakeholder from what you need to learn. Finds leading questions, two questions in one, and "would you use it". Free and private.',
   },
   {
     path: '/tools/interview-planner/guide',
@@ -381,7 +381,7 @@ export const pageMeta = [
     path: '/guides',
     title: titled('Guides'),
     description:
-      'Short reads on doing analyst work well. Each takes four minutes at most.',
+      'Short reads on doing analyst work well. None takes more than four minutes.',
   },
   {
     path: '/templates',

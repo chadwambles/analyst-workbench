@@ -12,7 +12,7 @@ export default function Takes({ item: plan, copy }) {
   return (
     <ResultBox
       heading={NAME}
-      note="Two groups of the same size. Whole weeks, so that every day of the week counts the same. 5 percent chance of a difference that is not there."
+      note="Two groups of the same size. Full weeks, so that every day of the week counts the same. There is a 5 percent chance of seeing a difference that isn't there."
       actions={
         <Button variant="quiet" onClick={() => copy(toTable(plan), 'table')}>
           Copy table
@@ -36,8 +36,8 @@ export default function Takes({ item: plan, copy }) {
       )}
       {worked.isLong && (
         <p>
-          In more than 8 weeks many people come back on another device and see
-          both. Trust it less.
+          Over more than 8 weeks, many people come back on another device and
+          see both versions. Trust the result less.
         </p>
       )}
     </ResultBox>

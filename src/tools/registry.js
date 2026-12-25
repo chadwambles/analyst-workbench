@@ -98,7 +98,7 @@ export const tools = [
     id: 'story-splitter',
     name: 'Story splitter',
     description:
-      'Cut a story that is too big into slices that each do something',
+      'Cut a story that is too big into slices that each do something useful',
     available: true,
   },
   {
@@ -111,7 +111,7 @@ export const tools = [
     id: 'field-mapping',
     name: 'Field mapping',
     description:
-      'Say where each field goes, and find what gets lost on the way',
+      'Say where each field goes, and find what gets lost along the way',
     available: true,
   },
   {
@@ -131,7 +131,7 @@ export const tools = [
     id: 'interview-planner',
     name: 'Interview planner',
     description:
-      'Turn what you need to learn into questions that get a true answer',
+      'Turn what you need to learn into questions that get an honest answer',
     available: true,
   },
 ];

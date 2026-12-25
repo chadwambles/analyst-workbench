@@ -17,11 +17,11 @@ const ASK_WHO = 'Who is this story for?';
 const ASK_WHAT = 'What do they want to do?';
 const ASK_WHY = 'Why do they want it? A slice can only be judged by that.';
 const layer = (number, text) =>
-  `Slice ${number}, "${text}", is a layer. Nobody can do anything with it yet. What could somebody do first?`;
+  `Slice ${number}, "${text}", is a layer. Nobody can do anything with it yet. What could someone do first?`;
 const noText = (number) =>
-  `Slice ${number} has no text. What can somebody do with it?`;
+  `Slice ${number} has no text. What can someone do with it?`;
 const noGain = (number) =>
-  `What does somebody get from slice ${number}, when it is the only one that is there?`;
+  `What does someone get from slice ${number} if it is the only one you build?`;
 const noWay = (number) =>
   `How did you cut slice ${number}: by path, rule, data, role or step?`;
 
@@ -129,7 +129,7 @@ describe('R1 and R3: the status and the callout', () => {
       storyOf([]),
       'Add a slice',
       {
-        message: 'What is the smallest part that already helps somebody?',
+        message: 'What is the smallest part that would already help someone?',
         ...addSlice,
       },
     ],

@@ -148,7 +148,7 @@ describe('R11: what moves', () => {
       'a source and nothing to decide',
       {},
       { from: 1 },
-      ['New', 'Old', 'Copied as it is', ''],
+      ['New', 'Old', 'Copied as is', ''],
     ],
     [
       'a source and a rule',
@@ -160,13 +160,13 @@ describe('R11: what moves', () => {
       'a rule of only spaces',
       {},
       { from: 1, rule: '  ' },
-      ['New', 'Old', 'Copied as it is', ''],
+      ['New', 'Old', 'Copied as is', ''],
     ],
     [
       'required, with a source',
       {},
       { from: 1, required: 'yes' },
-      ['New, required', 'Old', 'Copied as it is', ''],
+      ['New, required', 'Old', 'Copied as is', ''],
     ],
     [
       'required, with a rule and no source',
@@ -301,9 +301,9 @@ describe('R11: the table to copy', () => {
 
   test('AC-25: is Markdown', () => {
     expect(linesOf(CUSTOMERS)).toEqual([
-      '| New field | Comes from | What happens | To decide |',
+      '| New field | Comes from | What happens | Still to decide |',
       '| --- | --- | --- | --- |',
-      '| Full name, required | Name | Copied as it is |  |',
+      '| Full name, required | Name | Copied as is |  |',
       '| Status, required | State | A becomes Active, X becomes Closed |  |',
       '| Country, required | Nothing | Always NL |  |',
     ]);
@@ -438,7 +438,7 @@ test('each code is compared with the same code, and one rule is enough', () => {
     ],
   );
   expect(whatMoves(mapping)[0]).toMatchObject({
-    what: 'Copied as it is',
+    what: 'Copied as is',
     todo: '',
   });
   expect(stayBehind(mapping)).toEqual([]);

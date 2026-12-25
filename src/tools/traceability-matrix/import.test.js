@@ -135,19 +135,19 @@ describe('A CSV file', () => {
     ],
     [
       `story,S1,${'x'.repeat(241)},,,`,
-      'The text of S1 is 241 characters. The most is 240.',
+      'The text of S1 is 241 characters. The limit is 240.',
     ],
     [
       `story,S1,x,${'R'.repeat(241)},,`,
-      'The list of links of S1 is 241 characters. The most is 240.',
+      'The list of links of S1 is 241 characters. The limit is 240.',
     ],
     [
       `requirement,R1,x,,${'y'.repeat(241)},`,
-      'The "left out because" text of R1 is 241 characters. The most is 240.',
+      'The "left out because" text of R1 is 241 characters. The limit is 240.',
     ],
     [
       `story,${'S'.repeat(21)},x,,,`,
-      `The reference "${'S'.repeat(21)}" is 21 characters. The most is 20.`,
+      `The reference "${'S'.repeat(21)}" is 21 characters. The limit is 20.`,
     ],
     ['story,S1,x,,,\nBad,test,s1,y,,,', 's1 is used twice.'],
   ])('leaves out the whole matrix: %s', (line, problem) => {
@@ -164,7 +164,7 @@ describe('A CSV file', () => {
       `matrix,kind,text\nA,story,x\nA,story,${'x'.repeat(241)}\n,epic,x\n`,
     );
     expect(found).toMatchObject([
-      { problem: 'The text in row 3 is 241 characters. The most is 240.' },
+      { problem: 'The text in row 3 is 241 characters. The limit is 240.' },
       { title: 'Untitled matrix' },
     ]);
   });
@@ -183,7 +183,7 @@ describe('A CSV file', () => {
       `matrix,kind,text,matrix number\n${'x'.repeat(81)},story,a,1\nOne,story,a,2\nTwo,story,b,2\n`,
     );
     expect(found.map(({ problem }) => problem)).toEqual([
-      'The title is 81 characters. The most is 80.',
+      'The title is 81 characters. The limit is 80.',
       'Rows 3 and 4 have the same matrix number, but "matrix" is different.',
     ]);
   });
@@ -286,7 +286,7 @@ Please confirm the links.`);
     ['- **Story S1.** x\n- **Test S1.** x', 'S1 is used twice.'],
     [
       '- **Story S1.** x. For: R1. For: R2',
-      '"For:" is there more than once. Put a backslash before the colon of one that is part of the text: "**Story S1.** x. For: R1. For: R2"',
+      '"For:" appears more than once. Put a backslash before the colon of one that is part of the text: "**Story S1.** x. For: R1. For: R2"',
     ],
     [
       '- **Story S1: Book** For: R1',
@@ -436,11 +436,11 @@ describe('Small differences in pasted text', () => {
   test.each([
     [
       `- **Story.** ${'x'.repeat(241)}`,
-      'The text of a story without a reference is 241 characters. The most is 240.',
+      'The text of a story without a reference is 241 characters. The limit is 240.',
     ],
     [
       `- **Requirement R1.** x. Left out because: ${'no, '.repeat(61)}no`,
-      'The "left out because" text of R1 is 246 characters. The most is 240.',
+      'The "left out because" text of R1 is 246 characters. The limit is 240.',
     ],
   ])('%#. text that is too long is not made shorter', (line, problem) => {
     expect(wordsOf(read(line))).toEqual([problem]);

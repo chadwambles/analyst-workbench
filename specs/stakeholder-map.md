@@ -77,7 +77,7 @@ New maps are added at the top of the list, titled "Untitled map", and keep that 
 
 | Column | What the visitor gives |
 |---|---|
-| Person | A role or a group, such as "Head of reception" or "Night shift" |
+| Person | A role or a group, such as "Front desk manager" or "Night shift" |
 | Influence | High or Low. "Can they stop this, or make it happen?" |
 | Interest | High or Low. "How much do they care, or how much does it change for them?" |
 | What you believe | One belief about them, such as "The new system will slow the team down" |
@@ -132,7 +132,7 @@ The editor shows one dark callout naming the single most important thing missing
 | No people yet | "Who can stop this, and who has to live with it?" | "Add a person" |
 | Finish the people | "Person 3 has no name yet." | "Go to person 3" |
 | Add another person | "One person is not a map yet. Who else does this touch?" | "Add a person" |
-| Place every person | "Can Head of reception stop this, or make it happen?" or "How much does Head of reception care, or how much does it change for them?" | "Go to Head of reception" |
+| Place every person | "Can Front desk manager stop this, or make it happen?" or "How much does Front desk manager care, or how much does it change for them?" | "Go to Front desk manager" |
 | Ask who has no say | "Who has to live with this, but can't stop it? Add them. If there is nobody, say why." | "Go to the reason" |
 | Say what you believe | "What do you believe about Head of finance?" | "Go to Head of finance" |
 | Say how to test it | "What would show that you are wrong about Head of finance?" | "Go to Head of finance" |
@@ -217,7 +217,7 @@ Every change is saved within half a second. If saving fails, the tool says so in
 
 | Export | Scope | Format |
 |---|---|---|
-| Copy as Markdown | Open map | Title as a level two heading (`##`), then "Why nobody to keep informed:" if it is filled in, also when the field is hidden, then one line per person, such as "- **Head of reception.** Influence: High. Interest: High. Belief: The new system will slow the team down. Test: Watch two morning shifts. Result: Held up. Found: Check-in took four minutes longer.", then a table of Group and Person |
+| Copy as Markdown | Open map | Title as a level two heading (`##`), then "Why nobody to keep informed:" if it is filled in, also when the field is hidden, then one line per person, such as "- **Front desk manager.** Influence: High. Interest: High. Belief: The new system will slow the team down. Test: Watch two morning shifts. Result: Held up. Found: Check-in took four minutes longer.", then a table of Group and Person |
 | Copy the map | Open map | The table of groups to share: Group, Person and What to do. Without beliefs, tests or results |
 | Download CSV | All maps | One row per person. Columns: map, person, influence, interest, belief, test, result, found, why nobody to keep informed, group, missing, map number |
 | Download backup | All maps | The saved JSON, as a file |
@@ -377,7 +377,7 @@ Three columns as in `DESIGN.md`: tool list, "Your maps" with a New map button, a
 |---|---|
 | High and Low, or a scale such as 1 to 5? | High and Low. The four groups need no more than that. Someone in the middle is High if you would regret leaving them out. Decided 2026-12-23 |
 | One belief about each person, or several? | One: the one that would hurt most if it were wrong. It keeps this to one table and makes the visitor choose. Decided 2026-12-23 |
-| Who needs a belief before a map is Ready? | Everyone with high influence. For the others it is welcome, not needed. That includes "Keep informed", where the tool makes sure they are on the map at all. Decided 2026-12-23 |
+| Who needs a belief before a map is Ready? | Everyone with high influence. For the others it is optional. That includes "Keep informed", where the tool makes sure they are on the map at all. Decided 2026-12-23 |
 | Does an empty "Keep informed" stop a map from being Ready? | Yes, until the visitor says why. The people who can't stop a change are the ones most often forgotten. Decided 2026-12-23 |
 | What if a test settles nothing? | A fourth result, "Can't tell yet". Without it, people would have to claim an answer they don't have. Decided 2026-12-23 |
 | What happens to a result when the belief is changed? | It stays, and a message offers to clear it or keep it. Clearing it without asking could lose work, and saying nothing would leave a result on a belief that was never tested. Decided 2026-12-23 |

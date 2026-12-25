@@ -50,7 +50,7 @@ describe('CSV', () => {
       csv(ONLINE, { ...empty, title: 'Empty' }, open).split('\r\n'),
     ).toEqual([
       `\uFEFF${HEADER}`,
-      'Order online,customer,order online,I don\'t have to call,1,order one cake and pay in the shop,Path,I can order at night,,,"As a customer, I want to order one cake and pay in the shop, so that I can order at night.",,1',
+      'Order online,customer,order online,I don\'t have to call,1,order one cake and pay at the bakery,Path,I can order at night,,,"As a customer, I want to order one cake and pay at the bakery, so that I can order at night.",,1',
       "Order online,customer,order online,I don't have to call,2,pay by card,Step,I don't need cash,,,\"As a customer, I want to pay by card, so that I don't need cash.\",,1",
       'Empty,,,,,,,,,,,Finish the story,2',
       '"Shop, new",customer,order online,I don\'t have to call,1,pay,Step,,,,"As a customer, I want to pay, so that ...",Say what each one gives,3',
@@ -138,7 +138,7 @@ describe('CSV', () => {
     expect(read(limit).problem).toBeUndefined();
     expect(read(limit + 1)).toEqual({
       title: 'Shop',
-      problem: `${name} is ${limit + 1} characters. The most is ${limit}.`,
+      problem: `${name} is ${limit + 1} characters. The limit is ${limit}.`,
     });
   });
 
@@ -148,7 +148,7 @@ describe('CSV', () => {
     expect(read(30).value.slices).toHaveLength(30);
     expect(read(31)).toEqual({
       title: 'Shop',
-      problem: 'There are 31 slices. The most is 30.',
+      problem: 'There are 31 slices. The limit is 30.',
     });
   });
 });
@@ -163,7 +163,7 @@ describe('Markdown', () => {
 
 | Slice | Cut by | What it gives | For | Why it can stay | As a story |
 | --- | --- | --- | --- | --- | --- |
-| order one cake and pay in the shop | Path | I can order at night |  |  | As a customer, I want to order one cake and pay in the shop, so that I can order at night. |
+| order one cake and pay at the bakery | Path | I can order at night |  |  | As a customer, I want to order one cake and pay at the bakery, so that I can order at night. |
 | pay by card | Step | I don't need cash |  |  | As a customer, I want to pay by card, so that I don't need cash. |
 `;
     expect(toMarkdown(sheet, ONLINE)).toBe(text);
@@ -244,7 +244,7 @@ describe('R11: adding several at once', () => {
     [
       'a slice that is too long',
       `pay by phone\n${'x'.repeat(201)}\n`,
-      'Line 2: "Slice" is 201 characters. The most is 200. Nothing was added.',
+      'Line 2: "Slice" is 201 characters. The limit is 200. Nothing was added.',
     ],
     [
       'a way that is not known',
@@ -265,7 +265,7 @@ describe('R11: adding several at once', () => {
     // 1 is there already.
     expect(add('pay\n'.repeat(29)).item.slices).toHaveLength(30);
     expect(add('pay\n'.repeat(30))).toEqual({
-      problem: 'That would make 31 slices. The most is 30. Nothing was added.',
+      problem: 'That would make 31 slices. The limit is 30. Nothing was added.',
     });
   });
 });

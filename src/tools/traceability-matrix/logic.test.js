@@ -453,14 +453,14 @@ describe('R6. Adding rows', () => {
     ['R5\t"a\nb"\nR5\tTwo', 'Line 3: R5 is already used.'],
     ['R8, R9\tOne', "Line 1: A reference can't have a comma or semicolon."],
     ['a\tb\tc\td', 'Line 1: There are more than three cells.'],
-    ['x'.repeat(241), 'Line 1: The text is 241 characters. The most is 240.'],
+    ['x'.repeat(241), 'Line 1: The text is 241 characters. The limit is 240.'],
     [
       `${'x'.repeat(21)}\tOne`,
-      'Line 1: The reference is 21 characters. The most is 20.',
+      'Line 1: The reference is 21 characters. The limit is 20.',
     ],
     [
       `R8\tOne\t${'x'.repeat(241)}`,
-      'Line 1: The reason is 241 characters. The most is 240.',
+      'Line 1: The reason is 241 characters. The limit is 240.',
     ],
   ])('%j adds nothing and says why', (text, problem) => {
     expect(paste(make(['R1']), 'requirement', text)).toEqual({
@@ -806,7 +806,7 @@ describe('At the limits of a paste', () => {
     ]);
     expect(ids).toEqual(['new-1']);
     expect(paste('story', `S1\tx\t${'R'.repeat(241)}`).problem).toBe(
-      'Line 1: The list of links is 241 characters. The most is 240. Nothing was added.',
+      'Line 1: The list of links is 241 characters. The limit is 240. Nothing was added.',
     );
   });
 

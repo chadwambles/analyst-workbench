@@ -15,11 +15,11 @@ describe('Copy as Markdown', () => {
   test('the whole readout, with both meanings', () => {
     expect(toMarkdown(readoutOf())).toBe(`## Online returns pilot
 
-- **As of:** 14 May 2027
+- **As of:** May 14, 2027
 - **Bottom line:** Online returns work in three of five stores
 - **Needed from the sponsor:** A decision
-- **What exactly:** Choose if we open in all five stores or in three
-- **By when:** 20 May
+- **What exactly:** Decide whether we open in all five stores or in three
+- **By when:** May 20
 
 1. **Two of five stores can't scan the new labels.** Kind: Problem. Who gets it: Both. For the sponsor: Returns in two stores take a week longer to pay back. For the team: Test the scanner update in one store first.
 2. **Refunds in the other three stores take two days, down from nine.** Kind: Going well. Who gets it: Both. For the sponsor: Fewer customers call about their money. For the team: Keep the new steps as they are.
@@ -72,8 +72,7 @@ test('the CSV has a row for each fact, and one for a readout without any', () =>
   );
   const [heads, ...rows] = csv.replace('\uFEFF', '').split('\r\n');
   expect(heads).toBe(CSV_COLUMNS.map(({ label }) => label).join(','));
-  const around =
-    "'14 May 2027,Online returns work in three of five stores,A decision,Choose if we open in all five stores or in three,'20 May,,";
+  const around = `"'May 14, 2027",Online returns work in three of five stores,A decision,Decide whether we open in all five stores or in three,'May 20,,`;
   expect(rows[0]).toBe(
     `Online returns pilot,"A, ""b""",Problem,Team only,,T,${around},Finish the facts,1`,
   );

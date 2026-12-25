@@ -175,7 +175,7 @@ export const yearsWords = (years) =>
 
 export function paysWords(paysAfter, years) {
   if (paysAfter === null) return `Not in ${yearsWords(years)}`;
-  if (paysAfter === 0) return 'At once';
+  if (paysAfter === 0) return 'Right away';
   return `${paysAfter} ${paysAfter === 1 ? 'month' : 'months'}`;
 }
 
@@ -209,7 +209,7 @@ export const GUESS_COLUMNS = [
   'Amount',
   'If it is low',
   'If it is high',
-  'Between them',
+  'Difference',
 ];
 
 export const guessesInWords = (guesses) =>
