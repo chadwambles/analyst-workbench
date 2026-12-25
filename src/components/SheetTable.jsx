@@ -139,7 +139,7 @@ export default function SheetTable({
           aria-expanded={isOpen}
           aria-label={
             Object.keys(sheet.tables).length > 1
-              ? `Add several ${names.items} at once`
+              ? `Add several at once, ${names.items}`
               : undefined
           }
           onClick={openPaste}

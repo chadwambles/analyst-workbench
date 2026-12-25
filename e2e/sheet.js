@@ -97,7 +97,7 @@ export function toolFor(sheet, t) {
   const Import = `Import ${items}`;
   const several =
     Object.keys(sheet.tables).length > 1
-      ? `Add several ${rows} at once`
+      ? `Add several at once, ${rows}`
       : 'Add several at once';
 
   const list = (page) => page.getByRole('list', { name: `Your ${items}` });
