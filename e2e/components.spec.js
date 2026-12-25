@@ -18,7 +18,8 @@ test('buttons are tall enough for the screen', async ({ page }) => {
   expect(buttons).toHaveLength(18);
   for (const item of buttons) {
     const { height } = await item.boundingBox();
-    expect(height).toBeGreaterThanOrEqual(minimum);
+    // Firefox can measure 44 pixels as 43.99994.
+    expect(Number(height.toFixed(2))).toBeGreaterThanOrEqual(minimum);
   }
 });
 

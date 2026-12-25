@@ -21,7 +21,8 @@ test('every page has the footer, inside the screen', async ({ page }) => {
     const { x, width, height } = await footerLink(page).boundingBox();
     expect(x).toBeGreaterThanOrEqual(0);
     expect(x + width).toBeLessThanOrEqual(page.viewportSize().width);
-    expect(height).toBeGreaterThanOrEqual(
+    // Firefox can measure 44 pixels as 43.99994.
+    expect(Number(height.toFixed(2))).toBeGreaterThanOrEqual(
       page.viewportSize().width < 700 ? 44 : 36,
     );
   }
