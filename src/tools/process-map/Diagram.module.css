@@ -11,33 +11,3 @@
   font-size: 14px;
   font-weight: 600;
 }
-
-/* The diagram keeps its size and scrolls in here, so the page never does. */
-.scroll {
-  max-width: 100%;
-  overflow-x: auto;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-item);
-}
-
-.scroll svg {
-  display: block;
-}
-
-.text,
-.bold {
-  fill: var(--ink);
-  font-family: var(--font-body);
-  font-weight: 400;
-}
-
-.bold {
-  font-weight: 600;
-}
-
-.arrow {
-  fill: none;
-  stroke: var(--ink);
-  stroke-width: 1.5;
-  stroke-linejoin: round;
-}

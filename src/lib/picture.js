@@ -32,6 +32,10 @@ export function pictureName(title, fallback) {
 }
 
 function drawShape(context, { type, points, ...shape }) {
+  if (type === 'group') {
+    shape.shapes.forEach((one) => drawShape(context, one));
+    return;
+  }
   context.beginPath();
   if (type === 'text') {
     context.font = fontFor(shape.isBold, FONT_SIZE);
@@ -43,6 +47,8 @@ function drawShape(context, { type, points, ...shape }) {
   if (type === 'box') {
     const { x, y, width, height, radius } = shape;
     context.roundRect(x, y, width, height, radius);
+  } else if (type === 'dot') {
+    context.arc(shape.x, shape.y, shape.radius, 0, 2 * Math.PI);
   } else {
     points.forEach(([x, y]) => context.lineTo(x, y));
     if (type === 'shape') context.closePath();

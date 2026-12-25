@@ -12,7 +12,7 @@
 // A line belongs to the place it goes to, so two arrows share one only when they
 // go to the same place.
 
-import { wrap } from '../../lib/drawing.js';
+import { arrowShapes, numberTracks, wrap } from '../../lib/drawing.js';
 import { isFilled, isQuestion, listArrows, listLanes } from './flow.js';
 
 const LINE_HEIGHT = 19;
@@ -27,25 +27,6 @@ const TRACK = 12; // Between two lines that run side by side.
 const UNDER_BOX = 24; // From a box to the first line under it, for "Yes".
 const ABOVE_BOX = 20; // From the last line to the box, for the arrow's head.
 const EDGE = 16;
-export const HEAD = 7;
-
-// Gives each line that runs up or down a number, so that two that are side by
-// side never have the same one. lines: [{ top, bottom }].
-function numberTracks(lines) {
-  const taken = [];
-  const byLength = [...lines].sort(
-    (a, b) => a.bottom - a.top - (b.bottom - b.top),
-  );
-  for (const line of byLength) {
-    const isFree = (track) =>
-      track.every(({ top, bottom }) => line.top > bottom || line.bottom < top);
-    let number = taken.findIndex(isFree);
-    if (number === -1) number = taken.push([]) - 1;
-    taken[number].push(line);
-    line.track = number;
-  }
-  return taken.length;
-}
 
 // steps: the list of a map, with at least one step. measure(text, isBold) gives
 // the width of a text.
@@ -286,21 +267,7 @@ export function toShapes({ height, lanes, boxes, arrows }) {
       align: 'middle',
     })),
   ]);
-  for (const { points } of arrows) {
-    const [x, y] = points.at(-1);
-    shapes.push(
-      { type: 'line', points: [...points.slice(0, -1), [x, y - HEAD]] },
-      {
-        type: 'shape',
-        points: [
-          [x, y],
-          [x - HEAD * 0.7, y - HEAD * 1.3],
-          [x + HEAD * 0.7, y - HEAD * 1.3],
-        ],
-        fill: 'ink',
-      },
-    );
-  }
+  for (const { points } of arrows) shapes.push(...arrowShapes(points));
   for (const { kind, x, y, width, height: tall, lines } of boxes) {
     const isPill = kind === 'start' || kind === 'end';
     if (kind === 'question') {

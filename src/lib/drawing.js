@@ -4,9 +4,12 @@ import { useEffect, useState } from 'react';
 // shapes, from the back to the front, with the names of tokens as colors:
 //   { type: 'box', x, y, width, height, radius, fill, line }
 //   { type: 'shape', points: [[x, y]], fill, line }
-//   { type: 'line', points }
+//   { type: 'line', points, data }
+//   { type: 'dot', x, y, radius, fill, data }
+//   { type: 'group', shapes, data }
 //   { type: 'text', x, y, text, isBold, align }, where y is the line it stands on
 //     and align is start, middle or end
+// data: { [name]: value }, for data- attributes on the screen. Tests look for them.
 
 export const FONT_SIZE = 14;
 
@@ -39,6 +42,46 @@ export function wrap(text, width, measure) {
   }
   push();
   return lines;
+}
+
+// Gives each line that runs up or down a number, so that two that are side by
+// side never have the same one. lines: [{ top, bottom }].
+export function numberTracks(lines) {
+  const taken = [];
+  const byLength = [...lines].sort(
+    (a, b) => a.bottom - a.top - (b.bottom - b.top),
+  );
+  for (const line of byLength) {
+    const isFree = (track) =>
+      track.every(({ top, bottom }) => line.top > bottom || line.bottom < top);
+    let number = taken.findIndex(isFree);
+    if (number === -1) number = taken.push([]) - 1;
+    taken[number].push(line);
+    line.track = number;
+  }
+  return taken.length;
+}
+
+const HEAD = 7; // The size of an arrow's head.
+
+// A line with a head at its end. The last part runs down, or to a side.
+export function arrowShapes(points, data) {
+  const [x, y] = points.at(-1);
+  const [fromX, fromY] = points.at(-2);
+  // One step back along the line, and one across it.
+  const back = [Math.sign(fromX - x), Math.sign(fromY - y)];
+  const at = (along, across) => [
+    x + back[0] * along + back[1] * across,
+    y + back[1] * along + back[0] * across,
+  ];
+  return [
+    { type: 'line', points: [...points.slice(0, -1), at(HEAD, 0)], data },
+    {
+      type: 'shape',
+      points: [[x, y], at(HEAD * 1.3, HEAD * 0.7), at(HEAD * 1.3, -HEAD * 0.7)],
+      fill: 'ink',
+    },
+  ];
 }
 
 let context = null;

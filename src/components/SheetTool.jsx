@@ -52,7 +52,8 @@ const countWords = ({ item, items }, number) =>
 //   layout: what the editor shows, in order. Each is { rows, heading, hint } for
 //     fields, { table, ... } for a table, see SheetTable, or { Show } for a part
 //     of the tool's own. It gets item, change(change), addRows(table, [parts]),
-//     copy(text, what) and download(name, content, type).
+//     copy(text, what), download(name, content, type) and
+//     sayFailed(message).
 // }
 export default function SheetTool({
   toolId,
@@ -498,6 +499,7 @@ export default function SheetTool({
           addRows={handleAddWorked}
           copy={handleCopy}
           download={handleDownload}
+          sayFailed={sayFailed}
         />
       );
     }
