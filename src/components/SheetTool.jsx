@@ -143,7 +143,10 @@ export default function SheetTool({
       JSON.stringify(
         importedIds
           ? own
-          : own[table].filter(({ id }) => addedIds.includes(id)),
+          : [
+              own[table].filter(({ id }) => addedIds.includes(id)),
+              sheets.pointersTo(sheet, own, table, addedIds),
+            ],
       );
     if (chosen(change(item)) !== chosen(item)) setUndoable(null);
   }
@@ -520,9 +523,18 @@ export default function SheetTool({
         }}
         onAdd={() => handleAddRow(table)}
         onAddSeveral={(text) => handleAddSeveral(table, text)}
-        onChange={(id, name, value) =>
-          edit((own) => sheets.changeRow(sheet, own, table, id, name, value))
-        }
+        onChange={(id, name, value) => {
+          // One that is chosen again is not one to bring back.
+          setUndoable((toast) =>
+            toast?.held
+              ? {
+                  ...toast,
+                  held: sheets.withoutPointer(toast.held, table, id, name),
+                }
+              : toast,
+          );
+          edit((own) => sheets.changeRow(sheet, own, table, id, name, value));
+        }}
         onMove={(id, place) => handleMoveRow(table, id, place)}
         onDelete={(id) => handleDeleteRow(table, id)}
       />

@@ -2,6 +2,7 @@
 // backup, and rows to add to a table. See work.js for what a sheet is, and out.js
 // for the formats. Nothing is added here. An item with any problem is left out
 // as a whole.
+import { cutText } from '../cutText.js';
 import {
   groupRows,
   insideCodeBlocks,
@@ -33,7 +34,7 @@ import {
 } from './work.js';
 
 const quote = (text) =>
-  `"${text.length > 60 ? `${text.slice(0, 60)}...` : text}"`;
+  `"${text.length > 60 ? `${cutText(text, 60)}...` : text}"`;
 const oneLine = (text) => text.trim().replace(/\s*[\r\n]+\s*/g, ' ');
 const lower = (text) => text.trim().toLowerCase();
 const listWords = (words) => {
@@ -235,34 +236,59 @@ function tableOfRow(sheet, values) {
       };
 }
 
+// Text in a column that only another table has: a problem in words, or null.
+function strayCell(sheet, table, values) {
+  const namesOf = ({ parts }) => Object.values(parts).map(({ name }) => name);
+  const own = namesOf(sheet.tables[table]);
+  const stray = Object.values(sheet.tables)
+    .flatMap(namesOf)
+    .find((name) => !own.includes(name) && isFilled(values[name] ?? ''));
+  return stray
+    ? `${quote(values[stray])} is under "${toLabel(stray)}", which is not for a ${sheet.tables[table].item}.`
+    : null;
+}
+
 function itemFromRows(sheet, group) {
-  const [first] = group;
-  const read = (shapes, values) =>
+  const partsOf = (shapes, get) =>
     Object.fromEntries(
-      Object.entries(shapes).map(([part, { name }]) => [
-        part,
-        values[name] ?? '',
-      ]),
+      Object.entries(shapes).map(([part, { name }]) => [part, get(name)]),
     );
   const rows = {};
-  let problem = null;
+  // A comma without quotes moves the cells after it, so this comes first.
+  let problem = group.map(rowProblem).find(Boolean) ?? null;
+  // An empty cell means the same as the rows of the item that have it.
+  const readShared = (name) => {
+    const get = ({ values }) => oneLine(values[name] ?? '');
+    const filled = group.filter((row) => isFilled(get(row)));
+    const [first] = filled;
+    const other = filled.find((row) => get(row) !== get(first));
+    if (other) {
+      const link = isFilled(other.values[numberName(sheet)] ?? '')
+        ? numberName(sheet)
+        : 'title';
+      problem ??= `Rows ${first.number} and ${other.number} have the same ${link}, but "${name}" is different.`;
+    }
+    return first?.values[name] ?? '';
+  };
+  const title = readShared(sheet.column);
+  const fields = partsOf(sheet.fields, readShared);
   for (const row of group) {
     const where = `Row ${row.number}: `;
     const own = tableOfRow(sheet, row.values);
-    problem ??= rowProblem(row) ?? (own.problem && `${where}${own.problem}`);
+    const wrong =
+      own.problem ?? (own.table && strayCell(sheet, own.table, row.values));
+    if (wrong) problem ??= `${where}${wrong}`;
     if (!own.table) continue;
     rows[own.table] ??= [];
     rows[own.table].push({
       where,
-      texts: read(sheet.tables[own.table].parts, row.values),
+      texts: partsOf(
+        sheet.tables[own.table].parts,
+        (name) => row.values[name] ?? '',
+      ),
     });
   }
-  return toFound(sheet, {
-    title: first.values[sheet.column] ?? '',
-    fields: read(sheet.fields, first.values),
-    rows,
-    problem,
-  });
+  return toFound(sheet, { title, fields, rows, problem });
 }
 
 export function fromCsv(sheet, text) {
@@ -287,10 +313,7 @@ export function fromCsv(sheet, text) {
   }
   const groups = groupRows(table.rows, {
     numberColumn: numberName(sheet),
-    sharedColumns: [
-      sheet.column,
-      ...Object.values(sheet.fields).map(({ name }) => name),
-    ],
+    sharedColumns: [sheet.column],
   });
   return {
     found: groups.map((group) => itemFromRows(sheet, group)),
@@ -414,7 +437,8 @@ function itemFromLines(sheet, heading, lines) {
     } else header = null;
   }
   // Any other heading, with text under it or not.
-  if (!isPart) return null;
+  if (!isPart)
+    return { title: toPlainText(heading), problem: '', isOther: true };
   return toFound(sheet, {
     title: toPlainText(heading),
     fields,
@@ -446,15 +470,32 @@ export function fromText(sheet, text) {
   const found = sections.map(({ heading, lines }) =>
     itemFromLines(sheet, heading, lines),
   );
-  if (!found.some(Boolean)) {
+  if (found.every(({ isOther }) => isOther)) {
     return {
       problem: `No ${sheet.items} were found. Each one starts with a heading, such as "## ${sheet.example}". Nothing was added.`,
     };
   }
   return {
-    found: found.filter(Boolean),
-    leftOut: leftOut || found.includes(null),
+    found: found.map(({ isOther, ...one }) =>
+      isOther
+        ? {
+            title: one.title || sheet.untitled,
+            problem: `There is no ${sheet.item} under this heading, only the heading or other text.`,
+          }
+        : one,
+    ),
+    leftOut,
   };
+}
+
+// The cells of a line in a numbered list, without the number. Word puts a tab
+// after it.
+function withoutNumber(cells) {
+  if (cells.length > 1 && /^\s*\d{1,3}[.)]\s*$/.test(cells[0])) {
+    return cells.slice(1);
+  }
+  const [first, ...others] = cells;
+  return [first.replace(/^\s*\d{1,3}[.)]\s+/, ''), ...others];
 }
 
 // "Add several at once". Adds the pasted rows, all of them or none. Returns
@@ -468,7 +509,7 @@ export function addSeveral(sheet, item, table, text, makeId) {
     problem: `Line ${line}: ${problem} Nothing was added.`,
   });
   for (const { line, cells: typed } of readCells(text)) {
-    const cells = withoutMark(typed);
+    const cells = withoutNumber(withoutMark(typed));
     if (!cells.some(isFilled)) continue;
     if (cells.slice(parts.length).some(isFilled)) {
       return no(

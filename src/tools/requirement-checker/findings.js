@@ -36,9 +36,12 @@ const pattern = (source, flags = '') => new RegExp(source, `iu${flags}`);
 const duty = oneOf(DUTY);
 const DUTIES = pattern(duty, 'g');
 const LAST_WORD = pattern(
-  `([\\p{L}\\p{N}_'’-]+)(?:\\s+${oneOf(FILLERS)})*[\\s,]*$`,
+  `([\\p{L}\\p{N}_'’-]+)(?:\\s+${oneOf(FILLERS)})*[\\s,)"”]*$`,
 );
-const ONLY_FILLERS = pattern(`^\\s*(?:${oneOf(FILLERS)}[\\s,]*)*$`);
+// A mark in front of a line, such as "1." or "-", names nobody.
+const ONLY_FILLERS = pattern(
+  `^\\s*(?:(?:\\d{1,3}[.)]|[-*\u2022\u2013])\\s+)?["“(]*\\s*(?:${oneOf(FILLERS)}[\\s,]*)*$`,
+);
 const PRONOUN = pattern(`^${oneOf(PRONOUNS)}$`);
 const PASSIVE = pattern(
   `^${duty}(?:\\s+(?:not|${FILLERS.join('|')}))*\\s+be\\s+(\\p{L}+)`,
@@ -85,11 +88,19 @@ function noActorAt(text, duties) {
   return BY.test(text.slice(end)) ? null : [[start, end]];
 }
 
+// A period after one of these ends no sentence. "No." only does with a number.
+const SHORT = /(?:^|[\s(])(?:approx|ca|e\.g|i\.e|max|min)$/i;
+
+const endsShort = (text, stop) =>
+  text[stop] === '.' &&
+  (SHORT.test(text.slice(0, stop)) ||
+    (/\bno$/i.test(text.slice(0, stop)) && /^\.\s*\d/.test(text.slice(stop))));
+
 // The sentence around a place, as [start, end]. A period in 2.5 ends nothing.
 function sentenceAt(text, [start, end]) {
-  const stops = [...text.matchAll(/[.!?](?=\s|$)|\n/g)].map(
-    ({ index }) => index,
-  );
+  const stops = [...text.matchAll(/[.!?](?=\s|$)|\n/g)]
+    .map(({ index }) => index)
+    .filter((stop) => !endsShort(text, stop));
   return [
     (stops.findLast((stop) => stop < start) ?? -1) + 1,
     stops.find((stop) => stop >= end) ?? text.length,

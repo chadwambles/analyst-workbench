@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { cutText } from '../lib/cutText.js';
 import { PLACE, useRowPlaces } from '../lib/useRowPlaces.js';
 import { isFull } from '../lib/sheet/work.js';
 import AddSeveral from './AddSeveral.jsx';
@@ -8,7 +9,7 @@ import styles from './SheetTool.module.css';
 
 const inWords = (index, name) => {
   const words = `${index + 1}. ${name.trim()}`.trim();
-  return words.length > 60 ? `${words.slice(0, 60)}...` : words;
+  return words.length > 60 ? `${cutText(words, 60)}...` : words;
 };
 
 // The columns for ChecksTable: what the sheet holds, with how it looks.

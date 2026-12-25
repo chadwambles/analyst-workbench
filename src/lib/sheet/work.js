@@ -117,6 +117,14 @@ export function deleteRows(sheet, item, table, ids) {
   return next;
 }
 
+// The rows of any table that point to one of these: [{ name, part, id, to }].
+export const pointersTo = (sheet, item, table, ids) =>
+  partsWithRowOf(sheet, table).flatMap(({ name, part }) =>
+    item[name]
+      .filter((row) => ids.includes(row[part]))
+      .map((row) => ({ name, part, id: row.id, to: row[part] })),
+  );
+
 // What restoreRow needs to put a row back: the row, its place, and the rows that
 // point to it.
 export const holdRow = (sheet, item, table, id) => {
@@ -125,13 +133,17 @@ export const holdRow = (sheet, item, table, id) => {
     table,
     index,
     row: item[table][index],
-    pointers: partsWithRowOf(sheet, table).flatMap(({ name, part }) =>
-      item[name]
-        .filter((row) => row[part] === id)
-        .map((row) => ({ name, part, id: row.id })),
-    ),
+    pointers: pointersTo(sheet, item, table, [id]),
   };
 };
+
+// Without the pointer that the visitor chose again since, so that it stays.
+export const withoutPointer = (held, table, id, part) => ({
+  ...held,
+  pointers: held.pointers.filter(
+    (one) => one.name !== table || one.id !== id || one.part !== part,
+  ),
+});
 
 export const canRestoreRow = (sheet, item, { table, row }) =>
   !isFull(sheet, item, table) && !item[table].some(({ id }) => id === row.id);
