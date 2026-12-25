@@ -155,6 +155,13 @@ export const tools = [
       'Write risks people can act on, each with a cause, an effect and an owner',
     available: true,
   },
+  {
+    id: 'raci-checker',
+    name: 'RACI checker',
+    description:
+      'Say who does each task and who answers for it, and find the gaps and overlaps',
+    available: true,
+  },
 ];
 
 export function toolPath(tool) {

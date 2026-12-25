@@ -140,6 +140,12 @@ const ALL = [
     'risk log template',
     'risk-log-template.xlsx',
   ],
+  [
+    'RACI checker',
+    'Two people in charge is nobody in charge',
+    'RACI chart template',
+    'raci-chart-template.xlsx',
+  ],
 ];
 
 export const NAMES = ALL.map(([name]) => name);

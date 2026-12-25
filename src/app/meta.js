@@ -432,6 +432,24 @@ export const pageMeta = [
       'Try the risk log with 13 sample logs already in it. Change anything you like. Nothing is uploaded.',
   },
   {
+    path: '/tools/raci-checker',
+    title: titled('RACI checker'),
+    description:
+      'Say who does each task, who answers for it, who is asked and who is told. Finds tasks nobody answers for, and roles with too much on them. Free, no account.',
+  },
+  {
+    path: '/tools/raci-checker/guide',
+    title: titled('Two people in charge is nobody in charge'),
+    description:
+      'A four-minute read on RACI charts in plain words: who does it, who answers for it, who is asked first and who is told after.',
+  },
+  {
+    path: '/tools/raci-checker/sample',
+    title: titled('RACI checker with sample charts'),
+    description:
+      'Try the RACI checker with 13 sample charts already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
     path: '/guides',
     title: titled('Guides'),
     description:

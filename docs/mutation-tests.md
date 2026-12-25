@@ -222,3 +222,10 @@ Below is what no test notices, by tool, and why that is right. It names function
 - findings.js, spaces in a text: no test has two texts that differ only in the kind of space.
 - logic.js, two highs that differ in both chance and impact: the first one is chosen either way in the tests.
 - logic.js, the names of the counts: only React uses them.
+
+## RACI checker
+
+- chart.js and logic.js, spaces around a name: the tests type none. The browser shows them as one space.
+- chart.js, a chart without tasks or a role without a name: other rules ask about those first.
+- logic.js, what is there twice, in "to settle": most of it is also counted by another rule in the tests.
+- logic.js, the names of the counts: only React uses them.

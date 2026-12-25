@@ -1,0 +1,550 @@
+{
+  "charts": [
+    {
+      "id": "sample-1",
+      "title": "Yearly report",
+      "roles": [
+        {
+          "id": "sample-1-roles-1",
+          "name": "Manager",
+          "keep": ""
+        },
+        {
+          "id": "sample-1-roles-2",
+          "name": "Editor",
+          "keep": ""
+        },
+        {
+          "id": "sample-1-roles-3",
+          "name": "Designer",
+          "keep": ""
+        },
+        {
+          "id": "sample-1-roles-4",
+          "name": "Accountant",
+          "keep": ""
+        }
+      ],
+      "tasks": [
+        {
+          "id": "sample-1-tasks-1",
+          "text": "Collect the numbers",
+          "does": "Accountant",
+          "answers": "Manager",
+          "asked": "Editor",
+          "told": "Designer",
+          "keep": ""
+        },
+        {
+          "id": "sample-1-tasks-2",
+          "text": "Write the text",
+          "does": "Editor",
+          "answers": "Editor",
+          "asked": "Manager",
+          "told": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-1-tasks-3",
+          "text": "Check the numbers in the text",
+          "does": "Accountant",
+          "answers": "Accountant",
+          "asked": "",
+          "told": "Editor",
+          "keep": ""
+        },
+        {
+          "id": "sample-1-tasks-4",
+          "text": "Lay out the pages",
+          "does": "Designer",
+          "answers": "Editor",
+          "asked": "",
+          "told": "Manager",
+          "keep": ""
+        },
+        {
+          "id": "sample-1-tasks-5",
+          "text": "Send it to the printer",
+          "does": "Designer",
+          "answers": "Manager",
+          "asked": "",
+          "told": "Accountant",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-2",
+      "title": "Clinic phone line",
+      "roles": [
+        {
+          "id": "sample-2-roles-1",
+          "name": "Front desk lead",
+          "keep": ""
+        },
+        {
+          "id": "sample-2-roles-2",
+          "name": "Nurse",
+          "keep": ""
+        },
+        {
+          "id": "sample-2-roles-3",
+          "name": "IT support",
+          "keep": ""
+        }
+      ],
+      "tasks": [
+        {
+          "id": "sample-2-tasks-1",
+          "text": "Answer calls during the day",
+          "does": "Nurse",
+          "answers": "Front desk lead",
+          "asked": "",
+          "told": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-2-tasks-2",
+          "text": "Answer calls at night",
+          "does": "Nurse",
+          "answers": "",
+          "asked": "Front desk lead",
+          "told": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-2-tasks-3",
+          "text": "Fix the phones",
+          "does": "IT support",
+          "answers": "IT support",
+          "asked": "",
+          "told": "Front desk lead",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-27T09:00:00.000Z"
+    },
+    {
+      "id": "sample-3",
+      "title": "New oven at the bakery",
+      "roles": [
+        {
+          "id": "sample-3-roles-1",
+          "name": "Shop owner",
+          "keep": ""
+        },
+        {
+          "id": "sample-3-roles-2",
+          "name": "Head baker",
+          "keep": ""
+        },
+        {
+          "id": "sample-3-roles-3",
+          "name": "Electrician",
+          "keep": ""
+        }
+      ],
+      "tasks": [
+        {
+          "id": "sample-3-tasks-1",
+          "text": "Choose the oven",
+          "does": "Head baker",
+          "answers": "Shop owner, Head baker",
+          "asked": "Electrician",
+          "told": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-3-tasks-2",
+          "text": "Hook up the oven",
+          "does": "Electrician",
+          "answers": "Electrician",
+          "asked": "",
+          "told": "Shop owner",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-26T09:00:00.000Z"
+    },
+    {
+      "id": "sample-4",
+      "title": "School lunch menu",
+      "roles": [
+        {
+          "id": "sample-4-roles-1",
+          "name": "Kitchen manager",
+          "keep": ""
+        },
+        {
+          "id": "sample-4-roles-2",
+          "name": "Principal",
+          "keep": ""
+        },
+        {
+          "id": "sample-4-roles-3",
+          "name": "Supplier",
+          "keep": ""
+        }
+      ],
+      "tasks": [
+        {
+          "id": "sample-4-tasks-1",
+          "text": "Plan the week",
+          "does": "Kitchen manager",
+          "answers": "Kitchen manager",
+          "asked": "Principal",
+          "told": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-4-tasks-2",
+          "text": "Check for allergens",
+          "does": "",
+          "answers": "Kitchen manager",
+          "asked": "",
+          "told": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-4-tasks-3",
+          "text": "Deliver the food",
+          "does": "Supplier",
+          "answers": "Kitchen manager",
+          "asked": "",
+          "told": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-25T09:00:00.000Z"
+    },
+    {
+      "id": "sample-5",
+      "title": "Museum audio tour",
+      "roles": [
+        {
+          "id": "sample-5-roles-1",
+          "name": "Tour manager",
+          "keep": ""
+        },
+        {
+          "id": "sample-5-roles-2",
+          "name": "Writer",
+          "keep": ""
+        },
+        {
+          "id": "sample-5-roles-3",
+          "name": "Voice actor",
+          "keep": ""
+        },
+        {
+          "id": "sample-5-roles-4",
+          "name": "Legal advisor",
+          "keep": ""
+        }
+      ],
+      "tasks": [
+        {
+          "id": "sample-5-tasks-1",
+          "text": "Write the script for each stop",
+          "does": "Writer",
+          "answers": "Tour manager",
+          "asked": "",
+          "told": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-5-tasks-2",
+          "text": "Record them",
+          "does": "Voice actor",
+          "answers": "Tour manager",
+          "asked": "Writer",
+          "told": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-24T09:00:00.000Z"
+    },
+    {
+      "id": "sample-6",
+      "title": "Warehouse move",
+      "roles": [
+        {
+          "id": "sample-6-roles-1",
+          "name": "Operations lead",
+          "keep": ""
+        },
+        {
+          "id": "sample-6-roles-2",
+          "name": "Warehouse lead",
+          "keep": ""
+        },
+        {
+          "id": "sample-6-roles-3",
+          "name": "Driver",
+          "keep": ""
+        }
+      ],
+      "tasks": [
+        {
+          "id": "sample-6-tasks-1",
+          "text": "Make a list of everything",
+          "does": "Warehouse lead",
+          "answers": "Operations lead",
+          "asked": "",
+          "told": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-6-tasks-2",
+          "text": "Label the shelves",
+          "does": "Warehouse lead",
+          "answers": "Operations lead",
+          "asked": "",
+          "told": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-6-tasks-3",
+          "text": "Load the trucks",
+          "does": "Driver, Warehouse lead",
+          "answers": "Operations lead",
+          "asked": "",
+          "told": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-6-tasks-4",
+          "text": "Drive the trucks",
+          "does": "Driver",
+          "answers": "Operations lead",
+          "asked": "",
+          "told": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-6-tasks-5",
+          "text": "Count everything at the new place",
+          "does": "Warehouse lead",
+          "answers": "Operations lead",
+          "asked": "",
+          "told": "Driver",
+          "keep": ""
+        },
+        {
+          "id": "sample-6-tasks-6",
+          "text": "Cancel the old lease",
+          "does": "Operations lead",
+          "answers": "Operations lead",
+          "asked": "",
+          "told": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-23T09:00:00.000Z"
+    },
+    {
+      "id": "sample-7",
+      "title": "Summer reading program",
+      "roles": [
+        {
+          "id": "sample-7-roles-1",
+          "name": "Library director",
+          "keep": ""
+        },
+        {
+          "id": "sample-7-roles-2",
+          "name": "Coordinator",
+          "keep": ""
+        }
+      ],
+      "tasks": [
+        {
+          "id": "sample-7-tasks-1",
+          "text": "Order the reading logs",
+          "does": "Coordinator",
+          "answers": "Library director",
+          "asked": "",
+          "told": "Printer",
+          "keep": ""
+        },
+        {
+          "id": "sample-7-tasks-2",
+          "text": "Read to the children",
+          "does": "Volunteer",
+          "answers": "Coordinator",
+          "asked": "",
+          "told": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-22T09:00:00.000Z"
+    },
+    {
+      "id": "sample-8",
+      "title": "Payroll change",
+      "roles": [
+        {
+          "id": "sample-8-roles-1",
+          "name": "Payroll lead",
+          "keep": ""
+        },
+        {
+          "id": "sample-8-roles-2",
+          "name": "HR lead",
+          "keep": ""
+        },
+        {
+          "id": "sample-8-roles-3",
+          "name": "payroll lead",
+          "keep": ""
+        }
+      ],
+      "tasks": [
+        {
+          "id": "sample-8-tasks-1",
+          "text": "Run payroll for a test month",
+          "does": "Payroll lead",
+          "answers": "Payroll lead",
+          "asked": "HR lead",
+          "told": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-21T09:00:00.000Z"
+    },
+    {
+      "id": "sample-9",
+      "title": "Bike rental app",
+      "roles": [
+        {
+          "id": "sample-9-roles-1",
+          "name": "App lead",
+          "keep": ""
+        },
+        {
+          "id": "sample-9-roles-2",
+          "name": "",
+          "keep": ""
+        }
+      ],
+      "tasks": [
+        {
+          "id": "sample-9-tasks-1",
+          "text": "Test the lock",
+          "does": "App lead",
+          "answers": "App lead",
+          "asked": "",
+          "told": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-20T09:00:00.000Z"
+    },
+    {
+      "id": "sample-10",
+      "title": "Town website",
+      "roles": [
+        {
+          "id": "sample-10-roles-1",
+          "name": "Web manager",
+          "keep": ""
+        },
+        {
+          "id": "sample-10-roles-2",
+          "name": "Town clerk",
+          "keep": ""
+        }
+      ],
+      "tasks": [
+        {
+          "id": "sample-10-tasks-1",
+          "text": "Write the pages",
+          "does": "Town clerk",
+          "answers": "Web manager",
+          "asked": "",
+          "told": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-10-tasks-2",
+          "text": "",
+          "does": "Web manager",
+          "answers": "Web manager",
+          "asked": "",
+          "told": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-19T09:00:00.000Z"
+    },
+    {
+      "id": "sample-11",
+      "title": "Two signatures",
+      "roles": [
+        {
+          "id": "sample-11-roles-1",
+          "name": "Treasurer",
+          "keep": ""
+        },
+        {
+          "id": "sample-11-roles-2",
+          "name": "Chair",
+          "keep": ""
+        },
+        {
+          "id": "sample-11-roles-3",
+          "name": "Auditor",
+          "keep": "Joins in the fall"
+        }
+      ],
+      "tasks": [
+        {
+          "id": "sample-11-tasks-1",
+          "text": "Approve a payment",
+          "does": "Treasurer",
+          "answers": "Treasurer, Chair",
+          "asked": "",
+          "told": "",
+          "keep": "The bylaws require two signatures"
+        },
+        {
+          "id": "sample-11-tasks-2",
+          "text": "Pay the bill",
+          "does": "Treasurer",
+          "answers": "Treasurer",
+          "asked": "",
+          "told": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-18T09:00:00.000Z"
+    },
+    {
+      "id": "sample-12",
+      "title": "Farmers market",
+      "roles": [
+        {
+          "id": "sample-12-roles-1",
+          "name": "Market manager",
+          "keep": ""
+        },
+        {
+          "id": "sample-12-roles-2",
+          "name": "Farmer",
+          "keep": ""
+        }
+      ],
+      "tasks": [],
+      "updatedAt": "2027-03-17T09:00:00.000Z"
+    },
+    {
+      "id": "sample-13",
+      "title": "Company picnic",
+      "roles": [],
+      "tasks": [],
+      "updatedAt": "2027-03-16T09:00:00.000Z"
+    }
+  ],
+  "selectedId": null
+}
