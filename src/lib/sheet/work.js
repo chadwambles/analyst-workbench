@@ -8,6 +8,7 @@
 //   column: the name of the title in the CSV
 //   fields: { [part]: shape }, the parts there is one of
 //   tables: { [name]: { item, items, limit, parts: { [part]: shape } } }
+//   main: the table that an empty item says it has nothing in. Or the first
 //   status(item): in words. ready: the words for nothing missing
 //   partsToPaste(item, table, width): the parts for "Add several at once", in
 //     order, when that is not simply all of them. width: how many columns were pasted
@@ -18,7 +19,8 @@
 //   { name, choices, start }  one of { [value]: words }. start: the first value,
 //                             or nothing chosen yet. also: { [words]: value }
 //   { name, rowOf }           a row of another table of the item, by its id
-// name: the column in the CSV, and the label in Markdown.
+// name: the column in the CSV, and the label in Markdown. label: what the column is
+// called on the screen, when a pasted heading can be that too.
 //
 // Nothing here changes the work it is given. Functions that edit return a copy.
 

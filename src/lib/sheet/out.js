@@ -14,7 +14,7 @@ export const MISSING = 'missing';
 export const numberName = ({ item }) => `${item} number`;
 export const toLabel = (name) => name[0].toUpperCase() + name.slice(1);
 export const noRows = (sheet) =>
-  `No ${Object.values(sheet.tables)[0].items} yet.`;
+  `No ${(sheet.tables[sheet.main] ?? Object.values(sheet.tables)[0]).items} yet.`;
 
 const tables = (sheet) => Object.entries(sheet.tables);
 export const workedFields = ({ worked }) =>

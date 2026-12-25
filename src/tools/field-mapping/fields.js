@@ -1,6 +1,6 @@
 // The rules about fields, R7 to R11 in specs/field-mapping.md: what is cut, which
 // codes have no match, and what moves.
-import { toMarkdownText } from '../../lib/export.js';
+import { toMarkdownTable } from '../../lib/sheet/out.js';
 import { isFilled } from '../../lib/sheet/work.js';
 
 const LONGEST = 1000000;
@@ -118,14 +118,15 @@ export const HEADINGS = [
   'What happens',
   'To decide',
 ];
-const toLine = (cells) => `| ${cells.join(' | ')} |\n`;
 
 // What "Copy table" copies.
 export const toTable = (mapping) =>
-  [
-    toLine(HEADINGS),
-    toLine(HEADINGS.map(() => '---')),
-    ...whatMoves(mapping).map(({ name, from, what, todo }) =>
-      toLine([name, from, what, todo].map(toMarkdownText)),
-    ),
-  ].join('');
+  toMarkdownTable(
+    HEADINGS,
+    whatMoves(mapping).map(({ name, from, what, todo }) => [
+      name,
+      from,
+      what,
+      todo,
+    ]),
+  );

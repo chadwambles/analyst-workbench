@@ -518,11 +518,11 @@ function withoutNumber(cells) {
 // Whether a pasted line holds the headings of the table. One word can be anything.
 const isHeadings = (names, parts, cells) =>
   cells.filter(isFilled).length > 1 &&
-  cells.every((cell, index) =>
-    isFilled(cell)
-      ? parts[index] && isSameText(cell, names.parts[parts[index]].name)
-      : true,
-  );
+  cells.every((cell, index) => {
+    if (!isFilled(cell)) return true;
+    const { name, label = name } = names.parts[parts[index]] ?? {};
+    return name && (isSameText(cell, name) || isSameText(cell, label));
+  });
 
 // "Add several at once". Adds the pasted rows, all of them or none. Returns
 // { item, ids, message }, or { problem } in words. makeId gives a new id each time.

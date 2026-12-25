@@ -179,6 +179,7 @@ export const sheet = {
   column: 'mapping',
   example: 'Customers',
   fields: {},
+  main: 'news',
   tables: {
     olds: {
       item: 'old field',
@@ -186,8 +187,13 @@ export const sheet = {
       limit: 200,
       parts: {
         name: { name: 'old field', limit: 80 },
-        limit: { name: 'old length', limit: 10, isNumber: true },
-        codes: { name: 'old codes', limit: 200 },
+        limit: {
+          name: 'old length',
+          label: 'length',
+          limit: 10,
+          isNumber: true,
+        },
+        codes: { name: 'old codes', label: 'codes', limit: 200 },
         why: { name: 'left behind because', limit: 200 },
       },
     },
