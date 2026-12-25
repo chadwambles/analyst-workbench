@@ -333,7 +333,55 @@ In milestone 14, the site stops saying "nine". Work the number out from the regi
 
 ### Waiting list
 
-Decision record, data dictionary, root cause tree, go or no-go checklist, chart chooser.
+Decision record, root cause tree.
+
+## Milestones 25 to 35: eleven more tools
+
+One tool per milestone, in this order, built during the second night run. Each gets the same parts as every other tool: samples, guide, template, import, export, agent instructions and skill. They use the shared engine in `src/lib/sheet/` wherever it fits. The steps are the ones under "Steps of each tool" above. The specs are drafts until the product owner approves them.
+
+| Milestone | Tool id | Name | What it does | What it insists on |
+|---|---|---|---|---|
+| 25 | `data-dictionary` | Data dictionary | Define the terms and fields a team uses: meaning, where it comes from, an example, who owns it | Flags one term with two meanings, two terms with the same meaning, a definition that only repeats the term, a code with no meaning, and a term with no owner |
+| 26 | `go-no-go` | Go or no-go checklist | List the conditions for a launch, with evidence and an owner for each | Never says go while a must-have is open. "Done" with no evidence counts as open. A must-have can be waived only with a name and a reason, and the result says so. Asks for a way back if the launch goes wrong |
+| 27 | `risk-log` | Risk log | Write each risk as a cause, what could happen and what it would do, with chance, impact, trigger, owner and next step | Flags worries nobody can act on, a high risk with no next step, no trigger to watch for, and something that has already happened, which is an issue and not a risk |
+| 28 | `raci-checker` | RACI checker | Say who does each task, who answers for it, who is asked and who is told | Flags a task with nobody or two people answering for it, nobody doing it, one role that answers for nearly everything, and a role with nothing to do |
+| 29 | `story-map` | Story map | Lay out activities, the steps under them, and the stories under each step, cut into releases | Flags a first release that can't be used from start to finish, a step with no story, and a story with no release |
+| 30 | `outcome-roadmap` | Outcome roadmap | Now, next and later, with the result each item is meant to bring and how you will see it | Flags an item that is only a feature with no result, a result nobody can measure, and too much under "now". No dates under "later" |
+| 31 | `release-notes` | Release notes writer | Turn a list of changes into notes people can read: new, better, fixed, and what you need to do | Flags inside words such as ticket numbers and "refactored", a change that doesn't say who it affects, and a change that needs action but doesn't say what or by when |
+| 32 | `survey-checker` | Survey checker | Write survey questions and their answers, and see which ones will give bad data | Flags leading questions, two questions in one, uneven scales, number ranges that overlap or leave gaps, and a missing "other" or "doesn't apply" |
+| 33 | `join-checker` | Join checker | Say how two tables link and what one row is in each. See whether rows will multiply, disappear or stay the same, with SQL to prove it | Flags a join that repeats rows before a sum, a filter that turns a left join into an inner one, and keys that can be empty |
+| 34 | `metric-tree` | Metric tree | Break one number into the parts that drive it, and see it as a diagram | Flags parts that don't add up or multiply to the whole, a part nobody can influence, a branch with only one part, and a part with no source |
+| 35 | `chart-chooser` | Chart chooser | Say what you want to show and what your data is like, and get a chart type with the reason | Gives one first choice, not a list. Says what not to use and why. Warns about a cut axis, too many slices, two scales and color as the only signal |
+
+| Milestone | N.1 | N.2 | N.3 | N.4 | N.5 |
+|---|---|---|---|---|---|
+| 25 | | | | | |
+| 26 | | | | | |
+| 27 | | | | | |
+| 28 | | | | | |
+| 29 | | | | | |
+| 30 | | | | | |
+| 31 | | | | | |
+| 32 | | | | | |
+| 33 | | | | | |
+| 34 | | | | | |
+| 35 | | | | | |
+
+### Notes for the specs
+
+- **Shared word checks.** The survey checker needs the "leading" and "two in one" rules that the interview planner has. Move what both need into `src/lib/`. The tools still don't import from each other, and the interview planner's tests must still pass.
+- **Not a second copy of a tool that exists.**
+  - The data dictionary explains words and fields. The field mapping moves fields from one system to another. The data profile queries write quality checks.
+  - The join checker writes SQL for how two tables link, and never for one table on its own.
+  - The metric tree shows how numbers make up another number. KPI cards describe one number in full.
+  - The outcome roadmap orders results. The prioritization scorer ranks options by score.
+- **Join checker.** Test the SQL on a real PostgreSQL (`pglite` is already here), with small tables that multiply, lose and keep rows. Offer the same three databases as the data profile queries. Mark SQL Server and MySQL as not tried by hand.
+- **Metric tree.** Reuse the shared drawing code. Allow rounding differences, and say how much. At most four levels.
+- **Story map.** On a phone it is one list, grouped by activity. It never needs sideways scrolling of the page. Moving a story must work by keyboard and without dragging.
+- **Chart chooser.** Draw the example charts with the shared drawing code. No chart package. Name the published guidance the rules come from in the spec.
+- **Go or no-go.** The tool shows what is open. People decide. It says "Ready to decide" or "Not ready", and records the decision, who made it and when.
+- **Release notes.** It works from lists of words and says that it is not AI, like the requirement checker.
+- **Data dictionary.** At most 500 terms, and typing stays quick at that size.
 
 ## Decisions already made
 
