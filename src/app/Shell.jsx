@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router';
 import FindTool from '../components/FindTool.jsx';
 import ToolList from '../components/ToolList.jsx';
-import { tools as allTools } from '../tools/registry.js';
+import { toolPath, tools } from '../tools/registry.js';
 import Header from './Header.jsx';
 import { findMeta } from './meta.js';
 import { pages } from './pages.js';
@@ -11,8 +11,7 @@ import styles from './Shell.module.css';
 
 const MENU_ID = 'tool-menu';
 
-// children: a page that brings its own list of tools, instead of a route.
-export default function Shell({ tools = allTools, children }) {
+export default function Shell() {
   useWholeFocus();
   const { key, pathname } = useLocation();
   // Holds the visit the menu was opened on, so choosing a tool closes it.
@@ -26,20 +25,36 @@ export default function Shell({ tools = allTools, children }) {
     if (page) document.title = page.title;
   }, [pathname]);
 
-  // On a low screen the list scrolls in its own box, and the tool that is open
-  // can be under its edge.
+  // Its guide and its samples count as the tool too.
+  const current = tools.find((tool) =>
+    `${pathname}/`.startsWith(`${toolPath(tool)}/`),
+  );
+  // Only the groups that the visitor opened. Nothing is saved.
+  const [openGroups, setOpenGroups] = useState([]);
+  const toggleGroup = (id) =>
+    setOpenGroups((open) =>
+      open.includes(id) ? open.filter((one) => one !== id) : [...open, id],
+    );
+
+  // Keeps the open tool in view, when a page opens and when a group opens or
+  // closes. In the menu the page scrolls. Beside a page, the list does.
   const listRef = useRef(null);
   useEffect(() => {
-    const current = listRef.current.querySelector('[aria-current="page"]');
+    const open = listRef.current.querySelector(
+      '[aria-labelledby="tool-list-label"] [aria-current="page"]',
+    );
+    if (!open) return;
     const box = listRef.current.lastElementChild;
-    if (!current || box.scrollHeight <= box.clientHeight) return;
-    const [link, edge] = [current, box].map((element) =>
+    if (menuOpen) open.scrollIntoView({ block: 'nearest' });
+    const [link, edge] = [open, box].map((element) =>
       element.getBoundingClientRect(),
     );
-    if (link.top < edge.top || link.bottom > edge.bottom) {
-      box.scrollTop += link.bottom - edge.top - edge.height / 2;
-    }
-  }, [pathname]);
+    const RING = 8;
+    const below = link.bottom + RING - edge.bottom;
+    const above = edge.top + RING - link.top;
+    if (below > 0) box.scrollTop += below;
+    else if (above > 0) box.scrollTop -= above;
+  }, [pathname, openGroups, menuOpen]);
 
   useEffect(() => {
     if (!menuOpen) return undefined;
@@ -71,9 +86,15 @@ export default function Shell({ tools = allTools, children }) {
           <div className={styles.find}>
             <FindTool tools={tools} />
           </div>
-          <ToolList tools={tools} pages={pages} />
+          <ToolList
+            tools={tools}
+            current={current?.id}
+            opened={openGroups}
+            onToggle={toggleGroup}
+            pages={pages}
+          />
         </div>
-        {children ?? <Outlet />}
+        <Outlet />
       </div>
       <footer className={styles.footer}>
         <NavLink to="/about" className={styles.about}>

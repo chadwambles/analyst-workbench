@@ -9,6 +9,24 @@ const ALL = [
     'user-story-template.xlsx',
   ],
   [
+    'Requirement checker',
+    'Fast is not a requirement',
+    'requirements template',
+    'requirements-template.xlsx',
+  ],
+  [
+    'Story splitter',
+    'Cut the cake, not the layers',
+    'story splitting template',
+    'story-splitting-template.xlsx',
+  ],
+  [
+    'Story map',
+    "A list of stories doesn't show you what is missing",
+    'story map template',
+    'story-map-template.xlsx',
+  ],
+  [
     'Test case generator',
     'Why every limit needs a test on each side',
     'test case template',
@@ -21,46 +39,10 @@ const ALL = [
     'matrix-template.xlsx',
   ],
   [
-    'Data profile queries',
-    'Why every column needs a rule that can fail',
-    'columns template',
-    'columns-template.xlsx',
-  ],
-  [
-    'Prioritization scorer',
-    'Why every score needs a reason',
-    'ranking template',
-    'ranking-template.xlsx',
-  ],
-  [
-    'Stakeholder map',
-    'What you think about people is a guess',
-    'map template',
-    'map-template.xlsx',
-  ],
-  [
     'Process map',
     'Half the process is what happens when it goes wrong',
     'process map template',
     'process-map-template.xlsx',
-  ],
-  [
-    'KPI cards',
-    'A target can be met while things get worse',
-    'KPI card template',
-    'kpi-card-template.xlsx',
-  ],
-  [
-    'Readout builder',
-    'Two versions, one story',
-    'readout template',
-    'readout-template.xlsx',
-  ],
-  [
-    'Requirement checker',
-    'Fast is not a requirement',
-    'requirements template',
-    'requirements-template.xlsx',
   ],
   [
     'Decision table',
@@ -81,34 +63,16 @@ const ALL = [
     'access-matrix-template.xlsx',
   ],
   [
-    'Release forecaster',
-    'When will it be done?',
-    'release forecast template',
-    'release-forecast-template.xlsx',
+    'RACI checker',
+    'Two people in charge is nobody in charge',
+    'RACI chart template',
+    'raci-chart-template.xlsx',
   ],
   [
-    'Story splitter',
-    'Cut the cake, not the layers',
-    'story splitting template',
-    'story-splitting-template.xlsx',
-  ],
-  [
-    'CSV inspector',
-    'Ask before you fix it',
-    'data question template',
-    'data-question-template.xlsx',
-  ],
-  [
-    'Field mapping',
-    'The field nobody talks about',
-    'field mapping template',
-    'field-mapping-template.xlsx',
-  ],
-  [
-    'Experiment planner',
-    'Would the result change anything?',
-    'test plan template',
-    'test-plan-template.xlsx',
+    'Prioritization scorer',
+    'Why every score needs a reason',
+    'ranking template',
+    'ranking-template.xlsx',
   ],
   [
     'Business case',
@@ -117,22 +81,16 @@ const ALL = [
     'business-case-template.xlsx',
   ],
   [
-    'Interview planner',
-    'Would you use it?',
-    'interview template',
-    'interview-template.xlsx',
+    'Outcome roadmap',
+    'Nobody wants your feature. They want what it does for them',
+    'outcome roadmap template',
+    'outcome-roadmap-template.xlsx',
   ],
   [
-    'Data dictionary',
-    'Two people, one word, two numbers',
-    'data dictionary template',
-    'data-dictionary-template.xlsx',
-  ],
-  [
-    'Go or no-go checklist',
-    'Done, according to whom?',
-    'go or no-go checklist template',
-    'go-no-go-template.xlsx',
+    'Release forecaster',
+    'When will it be done?',
+    'release forecast template',
+    'release-forecast-template.xlsx',
   ],
   [
     'Risk log',
@@ -141,34 +99,34 @@ const ALL = [
     'risk-log-template.xlsx',
   ],
   [
-    'RACI checker',
-    'Two people in charge is nobody in charge',
-    'RACI chart template',
-    'raci-chart-template.xlsx',
+    'Go or no-go checklist',
+    'Done, according to whom?',
+    'go or no-go checklist template',
+    'go-no-go-template.xlsx',
   ],
   [
-    'Story map',
-    "A list of stories doesn't show you what is missing",
-    'story map template',
-    'story-map-template.xlsx',
+    'Data profile queries',
+    'Why every column needs a rule that can fail',
+    'columns template',
+    'columns-template.xlsx',
   ],
   [
-    'Outcome roadmap',
-    'Nobody wants your feature. They want what it does for them',
-    'outcome roadmap template',
-    'outcome-roadmap-template.xlsx',
+    'CSV inspector',
+    'Ask before you fix it',
+    'data question template',
+    'data-question-template.xlsx',
   ],
   [
-    'Release notes',
-    '"Various bug fixes and improvements" tells nobody anything',
-    'release notes template',
-    'release-notes-template.xlsx',
+    'Data dictionary',
+    'Two people, one word, two numbers',
+    'data dictionary template',
+    'data-dictionary-template.xlsx',
   ],
   [
-    'Survey checker',
-    '94 percent said the visit was great. We had asked "How great was your visit?"',
-    'survey template',
-    'survey-template.xlsx',
+    'Field mapping',
+    'The field nobody talks about',
+    'field mapping template',
+    'field-mapping-template.xlsx',
   ],
   [
     'Join checker',
@@ -177,10 +135,22 @@ const ALL = [
     'join-check-template.xlsx',
   ],
   [
+    'KPI cards',
+    'A target can be met while things get worse',
+    'KPI card template',
+    'kpi-card-template.xlsx',
+  ],
+  [
     'Metric tree',
     'Nobody can change "sales." They can change what drives it',
     'metric tree template',
     'metric-tree-template.xlsx',
+  ],
+  [
+    'Experiment planner',
+    'Would the result change anything?',
+    'test plan template',
+    'test-plan-template.xlsx',
   ],
   [
     'Chart chooser',
@@ -188,9 +158,54 @@ const ALL = [
     'chart plan template',
     'chart-plan-template.xlsx',
   ],
+  [
+    'Stakeholder map',
+    'What you think about people is a guess',
+    'map template',
+    'map-template.xlsx',
+  ],
+  [
+    'Interview planner',
+    'Would you use it?',
+    'interview template',
+    'interview-template.xlsx',
+  ],
+  [
+    'Survey checker',
+    '94 percent said the visit was great. We had asked "How great was your visit?"',
+    'survey template',
+    'survey-template.xlsx',
+  ],
+  [
+    'Readout builder',
+    'Two versions, one story',
+    'readout template',
+    'readout-template.xlsx',
+  ],
+  [
+    'Release notes',
+    '"Various bug fixes and improvements" tells nobody anything',
+    'release notes template',
+    'release-notes-template.xlsx',
+  ],
 ];
 
 export const NAMES = ALL.map(([name]) => name);
+
+// The headings, each with how many of the tools above are under it.
+let before = 0;
+export const GROUPS = [
+  ['Stories and tests', 6],
+  ['Rules and processes', 5],
+  ['Planning', 6],
+  ['Data', 5],
+  ['Measuring', 4],
+  ['People and updates', 5],
+].map(([name, count]) => {
+  const start = before;
+  before += count;
+  return { name, start, tools: NAMES.slice(start, before) };
+});
 
 // The name as it reads in the middle of a sentence.
 const inSentence = (name) => {

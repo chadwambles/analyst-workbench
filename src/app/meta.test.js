@@ -36,7 +36,7 @@ test.each(resources)("$toolId's guide has the same title", (resource) => {
 test('every address in App.jsx is a page in the list', () => {
   const routes = readFileSync('src/app/App.jsx', 'utf8')
     .split('\n')
-    .filter((line) => !/(Layout|Design|Components|ManyTools)Page/.test(line))
+    .filter((line) => !/(Layout|Design|Components)Page/.test(line))
     .flatMap((line) => line.match(/(?<=path=")\/[^"]*/g) ?? []);
   expect(routes.length).toBeGreaterThan(3);
   // App.jsx makes these three for each tool that is available.

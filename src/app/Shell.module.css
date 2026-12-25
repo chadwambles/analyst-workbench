@@ -69,8 +69,14 @@
     min-height: 100%;
   }
 
+  /* Stays beside a long page while it scrolls, and is never lower than the screen,
+     so the open tool is always in view. 84px is the header, the gap under it and
+     the padding of the page. */
   .tools > :last-child {
+    position: sticky;
+    top: 14px;
     min-height: 0;
+    max-height: calc(100dvh - 84px);
     overflow-y: auto;
     /* Room for a focus ring. */
     scroll-padding-block: var(--space-2);

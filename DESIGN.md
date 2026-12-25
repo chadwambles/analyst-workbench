@@ -79,14 +79,15 @@ Three columns on a desktop:
 | Tools      | Your items     | Editor                           |
 | (216px)    | (286px)        | (fills the rest)                 |
 |            |                |                                  |
-| flat list  | list + New     | title + export buttons           |
+| six groups | list + New     | title + export buttons           |
 |            |                | the work                         |
 | note       |                | counts along the bottom          |
 +------------+----------------+----------------------------------+
 ```
 
-- The tool list is flat. No groups, no phases, no numbering.
-- With more than nine tools the list stays flat. All names can be reached on a 768px tall screen and on a phone, by keyboard too. `/many-tools` shows it in previews.
+- The tools are under six headings, on the home page, in the tool list and on the Guides and Templates pages. The groups are in `src/tools/registry.js`. They are headings only. No phases, no numbering, no order to follow.
+- In the tool list, the group with the open tool is always expanded and can't be folded. The others open and close, and stay that way until the page loads again. Without an open tool they all start closed. On the pages nothing is folded away.
+- All names can be reached on a 768px tall screen and on a phone, by keyboard too. From 1100px up the tool list stays beside a long page while it scrolls, and is never taller than the screen, so the open tool stays in view.
 - A tool that has only one thing to edit drops the middle column.
 - Stack things with a flex column, not a grid. Safari takes three times as long for each grid inside a grid, and six deep froze the KPI cards for seconds.
 - The bottom bar of the editor always shows counts for the current item and one link to the guide.
@@ -122,7 +123,7 @@ Build each once in `src/components/` and reuse it.
 | `Header` | Product name (links home), the "Tools" menu button below 1100px, links to Guides and Templates (from 700px up, the current one on `--panel`), and the privacy line in `--allow-bg` and `--allow-ink`. Lives in `src/app/` |
 | `FindTool` | "Find a tool", a field on white with a `--line` border and `--radius-pill`, 240px wide in the header from 1100px up. Below that it is on top of the open "Tools" menu, as wide as the menu. While typing, the tools with every typed word in their name or description are listed under it on white with `--radius-item`: the name in weight 600 and the description in 13px `--ink-3`, those that match by name first. In the header the list lies over the page. In the menu it pushes the tools down. Enter opens the first match. Escape empties the field, and a second one closes the menu. Without a match it says "No tool matches. Try another word, such as story." |
 | Footer | One link under the columns on every page, "Made by Chad Wambles", to the About page. 13px in `--ink-3`, at least 36px tall, 44px under 700px. Lives in `src/app/Shell.jsx` |
-| `ToolList` | Left rail. Current tool is accent with white text. Hover is `--ground`. A tool that is not ready is plain text with "Coming soon" under it in `--ink-3`, 13px. Links are at least 36px tall, 44px under 700px. On a phone, Guides and Templates sit under the tools. On a screen that is too low for all tools, the list scrolls in its own box, with the current tool in view |
+| `ToolList` | Left rail. The heading of a group is 13px, weight 600, in `--ink-3`, and as tall as a link. It is a button with an arrow at the end: right while closed, down while open. The heading above the open tool is plain text without an arrow. Current tool is accent with white text. Hover is `--ground`. A tool that is not ready is plain text with "Coming soon" under it in `--ink-3`, 13px. Links are at least 36px tall, 44px under 700px. On a phone, Guides and Templates sit under the tools. On a screen that is too low for all tools, the list scrolls in its own box, with the current tool in view when a page opens and when a group opens or closes |
 | `SheetTool` | The whole screen of a tool whose items have fields and tables, for the tools from the tenth on. The tool gives it the words, the columns and its own parts. Title and exports on top, then the callout, the fields, the tables, the results, and "Duplicate" and "Delete" at the end |
 | `SheetTable`, `SheetFields` | The parts of `SheetTool`: a `ChecksTable` with "Add several at once" under a 16px heading, and fields in rows of one, two or three |
 | `ResultBox` | What a tool worked out from the visitor's work. A 16px heading with quiet buttons beside it, a box on `--panel-quiet` with a `--line` border and `--radius-item`, and a 13px line under it in `--ink-3` for what the visitor should know |
