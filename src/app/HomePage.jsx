@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import Panel from '../components/Panel.jsx';
-import { toolPath, tools } from '../tools/registry.js';
+import { inGroups, toolPath, tools } from '../tools/registry.js';
 import styles from './HomePage.module.css';
 
 export default function HomePage() {
@@ -25,24 +25,33 @@ export default function HomePage() {
       </Panel>
 
       <Panel>
-        <h2 id="home-tools">The {tools.length} tools</h2>
-        <ul className={styles.tools} aria-labelledby="home-tools">
-          {tools.map((tool) => (
-            <li key={tool.id} className={styles.tool}>
-              <h3 className={styles.name}>
-                {tool.available ? (
-                  <Link to={toolPath(tool)} className={styles.link}>
-                    {tool.name}
-                  </Link>
-                ) : (
-                  tool.name
-                )}
-              </h3>
-              <p>{tool.description}</p>
-              {!tool.available && <p className={styles.status}>Coming soon</p>}
-            </li>
-          ))}
-        </ul>
+        <h2>The {tools.length} tools</h2>
+        {inGroups(tools, ({ id }) => id).map(({ id, name, items }) => (
+          <section key={id} className={styles.group}>
+            <h3 id={`home-${id}`} className={styles.heading}>
+              {name}
+            </h3>
+            <ul className={styles.tools} aria-labelledby={`home-${id}`}>
+              {items.map((tool) => (
+                <li key={tool.id} className={styles.tool}>
+                  <h4 className={styles.name}>
+                    {tool.available ? (
+                      <Link to={toolPath(tool)} className={styles.link}>
+                        {tool.name}
+                      </Link>
+                    ) : (
+                      tool.name
+                    )}
+                  </h4>
+                  <p>{tool.description}</p>
+                  {!tool.available && (
+                    <p className={styles.status}>Coming soon</p>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
       </Panel>
     </main>
   );
