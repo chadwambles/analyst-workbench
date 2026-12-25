@@ -152,7 +152,8 @@ const VIEW = {
       heading: 'About this scorecard',
       rows: [
         ['product1', 'product2'],
-        ['product3', 'product4'],
+        ['product3'],
+        ['product4'],
         ['order'],
         ['late'],
         ['tie'],
