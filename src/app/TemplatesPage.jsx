@@ -4,6 +4,10 @@ import { toolPath } from '../tools/registry.js';
 import { resources } from '../tools/resources.js';
 import styles from './ListPage.module.css';
 
+// In the middle of a sentence. "KPI" and "RACI" keep their capitals.
+const inSentence = (name) =>
+  /^[A-Z][a-z]/.test(name) ? name[0].toLowerCase() + name.slice(1) : name;
+
 export default function TemplatesPage() {
   return (
     <main>
@@ -20,7 +24,7 @@ export default function TemplatesPage() {
                 </p>
                 <p className={styles.links}>
                   <a href={template.href} download={template.fileName}>
-                    Download the {template.name.toLowerCase()}
+                    Download the {inSentence(template.name)}
                   </a>
                   <Link to={toolPath({ id: toolId })}>Open the {toolName}</Link>
                 </p>

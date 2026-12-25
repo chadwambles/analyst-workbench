@@ -47,7 +47,7 @@ const ALL = [
   [
     'KPI cards',
     'A target can be met while things get worse',
-    'kpi card template',
+    'KPI card template',
     'kpi-card-template.xlsx',
   ],
   [
