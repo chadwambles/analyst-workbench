@@ -724,6 +724,24 @@ export const pageMeta = [
       'Try the vendor scorecard with 14 sample scorecards already in it. Change anything you like. Nothing is uploaded.',
   },
   {
+    path: '/tools/assumption-tester',
+    title: titled('Assumption tester'),
+    description:
+      "List what has to be true for an idea to work, and see what to test first. Flags guesses written as facts, and tests that can't fail.",
+  },
+  {
+    path: '/tools/assumption-tester/guide',
+    title: titled('Test the guess that scares you'),
+    description:
+      'A three-minute read on finding the guess that can sink your idea, and testing it before you build.',
+  },
+  {
+    path: '/tools/assumption-tester/sample',
+    title: titled('Assumption tester with sample ideas'),
+    description:
+      'Try the assumption tester with 14 sample ideas already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
     path: '/guides',
     title: titled('Guides'),
     description:

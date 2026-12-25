@@ -638,6 +638,21 @@ test.each([
     ],
     'Before any score,After some scores',
   ],
+  [
+    'assumption-tester',
+    [
+      'idea',
+      'what has to be true',
+      'how you know',
+      "if it's wrong",
+      'what you saw or heard',
+      'how to test it',
+      'stop if',
+      'how long it takes',
+      'keep it because',
+    ],
+    "We saw it happen,People told us,It's a guess",
+  ],
 ])('%s has a template import can read', (tool, columns, kinds) => {
   const files = readTemplate(tool);
   const words = [

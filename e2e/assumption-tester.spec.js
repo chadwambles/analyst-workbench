@@ -106,7 +106,7 @@ const tool = toolFor(sheet, {
   ],
   heading: 'What has to be true for this to work?',
   text: "List what your idea depends on, how you know it, and what happens if it's wrong. The tool shows which one to test first. It flags a guess written as a fact, a test that can't fail, and a test with no line that says when to stop.",
-  samples: 14,
+  samples: 15,
 });
 const { check } = tool;
 
@@ -143,7 +143,7 @@ test('AC-10: an idea with 50 assumptions is full, and says so', ({ page }) =>
   check.full(page));
 
 const NOT_AI =
-  'This check looks for certain words. It isn\'t AI. It can miss things, and it can be wrong. If it flags something that\'s right as it is, write why under "Keep it because".';
+  'This check looks for certain words. It isn\'t AI. It can miss things, and it can be wrong. If a finding is wrong, write why under "Keep it because".';
 const NOTHING =
   "Nothing was flagged. Ask someone who doesn't like the idea what's missing.";
 const ORDER =

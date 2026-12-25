@@ -135,6 +135,12 @@ const ALL = [
     'vendor-scorecard-template.xlsx',
   ],
   [
+    'Assumption tester',
+    'Test the guess that scares you',
+    'assumption template',
+    'assumption-template.xlsx',
+  ],
+  [
     'CSV inspector',
     'Ask before you fix it',
     'data question template',
@@ -245,7 +251,7 @@ let before = 0;
 export const GROUPS = [
   ['Stories and tests', 9],
   ['Rules and processes', 6],
-  ['Planning', 7],
+  ['Planning', 8],
   ['Data files', 3],
   ['SQL', 2],
   ['Measuring', 4],

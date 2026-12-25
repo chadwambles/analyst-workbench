@@ -158,7 +158,7 @@ A test can't fail when "How to test it" has one of these, in any letter case and
 - ask if they like, ask if they want, ask if they would, ask whether they like, ask whether they want, ask whether they would, ask people if, ask customers if, ask users if, ask them if, ask what they think, would they use, would you use, would they buy, would you buy, would they pay, would you pay
 - get feedback, gather feedback, collect feedback, see if people like, see if they like, see what people think, see what they think, see how it goes, see how people react, show them the idea, show people the idea, present the idea, pitch the idea
 
-It is also so when "Stop if" is one of these and nothing more, apart from punctuation: nothing, never, none, no, we don't stop, we won't stop, it can't fail, not applicable, n/a.
+It is also so when there is a test, and "Stop if" is one of these and nothing more, apart from punctuation: nothing, never, none, no, we don't stop, we won't stop, it can't fail, not applicable, n/a.
 
 The callout and "What was found" name the words. "Keep it because" closes it.
 
@@ -179,7 +179,7 @@ Under the table, "What was found" shows each assumption with a finding of R8, R1
 - With a reason, one more line says "Kept: " and the reason. One reason closes everything found in that assumption.
 - When nothing is found, it says "Nothing was flagged. Ask someone who doesn't like the idea what's missing."
 - While no assumption has text, the part is not shown.
-- Under it, always: "This check looks for certain words. It isn't AI. It can miss things, and it can be wrong. If it flags something that's right as it is, write why under "Keep it because"."
+- Under it, always: "This check looks for certain words. It isn't AI. It can miss things, and it can be wrong. If a finding is wrong, write why under "Keep it because"."
 
 ### R13. The order
 
@@ -209,7 +209,7 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 
 ### R16. Sample ideas
 
-- A "See it with sample ideas" button on the empty state opens `/tools/assumption-tester/sample`: the same tool with 14 invented ideas, some ready and some with something missing.
+- A "See it with sample ideas" button on the empty state opens `/tools/assumption-tester/sample`: the same tool with 15 invented ideas, some ready and some with something missing.
 - A line at the top of that page says "These are sample ideas. Change anything you like. Your own ideas are kept separately.", with a "Go to your own ideas" button.
 - The samples are saved under a key of their own. Nothing done there changes the visitor's ideas.
 - Changes to the samples are kept after a refresh. If every sample is deleted, "Bring back the sample ideas" puts them all back.
@@ -378,7 +378,7 @@ Three columns as in `DESIGN.md`: tool list, "Your ideas" with a New idea button,
 
 ### Sample ideas
 
-- **AC-57 (allows)** Given no ideas, when I choose "See it with sample ideas", then the tool opens with 14 sample ideas, some "Ready" and some not, and every status is there.
+- **AC-57 (allows)** Given no ideas, when I choose "See it with sample ideas", then the tool opens with 15 sample ideas, some "Ready" and some not, and every status is there.
 - **AC-58 (refuses)** Given I have ideas of my own, when I change or delete a sample, then my own ideas are unchanged, and "Go to your own ideas" shows them.
 
 ## Out of scope

@@ -1,0 +1,340 @@
+{
+  "ideas": [
+    {
+      "id": "sample-1",
+      "title": "Shift changes by phone",
+      "assumptions": [
+        {
+          "id": "sample-1-1",
+          "assumption": "Drivers check the app before a shift",
+          "basis": "guess",
+          "harm": "stop",
+          "evidence": "",
+          "test": "Send a fake schedule change at 6 a.m., and count who opens it",
+          "stop": "Fewer than 8 of 15 open it",
+          "length": "day",
+          "keep": ""
+        },
+        {
+          "id": "sample-1-2",
+          "assumption": "Drivers have a phone that runs the app",
+          "basis": "seen",
+          "harm": "stop",
+          "evidence": "15 of 15 showed theirs",
+          "test": "",
+          "stop": "",
+          "length": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-1-3",
+          "assumption": "Planners stop calling",
+          "basis": "told",
+          "harm": "change",
+          "evidence": "Two of three planners said so",
+          "test": "",
+          "stop": "",
+          "length": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-1-4",
+          "assumption": "The screen can be read in the sun",
+          "basis": "guess",
+          "harm": "small",
+          "evidence": "",
+          "test": "",
+          "stop": "",
+          "length": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-2",
+      "title": "Homework club at the library",
+      "assumptions": [
+        {
+          "id": "sample-2-1",
+          "assumption": "Kids come on a weekday",
+          "basis": "seen",
+          "harm": "stop",
+          "evidence": "14 kids came on a rainy Tuesday",
+          "test": "",
+          "stop": "",
+          "length": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-2-2",
+          "assumption": "We can use the big room",
+          "basis": "told",
+          "harm": "small",
+          "evidence": "The desk said it is free after four",
+          "test": "",
+          "stop": "",
+          "length": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-27T09:00:00.000Z"
+    },
+    {
+      "id": "sample-3",
+      "title": "Rent out power tools",
+      "assumptions": [
+        {
+          "id": "sample-3-1",
+          "assumption": "Neighbors rent a drill instead of buying one",
+          "basis": "guess",
+          "harm": "stop",
+          "evidence": "",
+          "test": "Put a sign with a price in the window, and count who asks",
+          "stop": "Fewer than 5 people ask in a week",
+          "length": "week",
+          "keep": ""
+        },
+        {
+          "id": "sample-3-2",
+          "assumption": "Everyone brings the tool back clean",
+          "basis": "guess",
+          "harm": "change",
+          "evidence": "",
+          "test": "",
+          "stop": "",
+          "length": "",
+          "keep": "That is what the rental form asks for"
+        }
+      ],
+      "updatedAt": "2027-03-26T09:00:00.000Z"
+    },
+    {
+      "id": "sample-4",
+      "title": "Solar panels on the school",
+      "assumptions": [
+        {
+          "id": "sample-4-1",
+          "assumption": "The roof can carry the panels",
+          "basis": "told",
+          "harm": "stop",
+          "evidence": "The builder thinks so",
+          "test": "Have an engineer measure the roof",
+          "stop": "It can carry less than 20 pounds per square foot",
+          "length": "longer",
+          "keep": "Only an engineer may say so, and the first date is in three weeks"
+        }
+      ],
+      "updatedAt": "2027-03-25T09:00:00.000Z"
+    },
+    {
+      "id": "sample-5",
+      "title": "Lunch by subscription",
+      "assumptions": [
+        {
+          "id": "sample-5-1",
+          "assumption": "Office workers pay for a month up front",
+          "basis": "guess",
+          "harm": "stop",
+          "evidence": "",
+          "test": "Sell ten monthly cards at the counter",
+          "stop": "Fewer than 4 are sold",
+          "length": "longer",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-24T09:00:00.000Z"
+    },
+    {
+      "id": "sample-6",
+      "title": "Quiet hours in the store",
+      "assumptions": [
+        {
+          "id": "sample-6-1",
+          "assumption": "People with headaches shop more in quiet hours",
+          "basis": "guess",
+          "harm": "stop",
+          "evidence": "",
+          "test": "Turn off the music on two mornings",
+          "stop": "Sales stay the same",
+          "length": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-23T09:00:00.000Z"
+    },
+    {
+      "id": "sample-7",
+      "title": "Online cooking class",
+      "assumptions": [
+        {
+          "id": "sample-7-1",
+          "assumption": "People finish a class of an hour",
+          "basis": "guess",
+          "harm": "stop",
+          "evidence": "",
+          "test": "Teach ten people live, and count who stays",
+          "stop": "",
+          "length": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-22T09:00:00.000Z"
+    },
+    {
+      "id": "sample-8",
+      "title": "Pet sitting app",
+      "assumptions": [
+        {
+          "id": "sample-8-1",
+          "assumption": "Owners trust a stranger with their pet",
+          "basis": "guess",
+          "harm": "stop",
+          "evidence": "",
+          "test": "Ask people if they would use it",
+          "stop": "Fewer than half say yes",
+          "length": "day",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-21T09:00:00.000Z"
+    },
+    {
+      "id": "sample-9",
+      "title": "Bike parking at the station",
+      "assumptions": [
+        {
+          "id": "sample-9-1",
+          "assumption": "Riders walk two more minutes for a safe spot",
+          "basis": "guess",
+          "harm": "stop",
+          "evidence": "",
+          "test": "",
+          "stop": "",
+          "length": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-9-2",
+          "assumption": "The city lets us use the lot",
+          "basis": "told",
+          "harm": "change",
+          "evidence": "Someone at city hall said yes",
+          "test": "",
+          "stop": "",
+          "length": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-20T09:00:00.000Z"
+    },
+    {
+      "id": "sample-10",
+      "title": "Paperless forms",
+      "assumptions": [
+        {
+          "id": "sample-10-1",
+          "assumption": "Visitors fill in a form on a tablet",
+          "basis": "guess",
+          "harm": "",
+          "evidence": "",
+          "test": "",
+          "stop": "",
+          "length": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-19T09:00:00.000Z"
+    },
+    {
+      "id": "sample-11",
+      "title": "Same-day repairs",
+      "assumptions": [
+        {
+          "id": "sample-11-1",
+          "assumption": "Of course customers want it the same day",
+          "basis": "guess",
+          "harm": "stop",
+          "evidence": "",
+          "test": "",
+          "stop": "",
+          "length": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-18T09:00:00.000Z"
+    },
+    {
+      "id": "sample-12",
+      "title": "A second coffee cart",
+      "assumptions": [
+        {
+          "id": "sample-12-1",
+          "assumption": "The first cart has a line every morning",
+          "basis": "seen",
+          "harm": "stop",
+          "evidence": "",
+          "test": "",
+          "stop": "",
+          "length": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-17T09:00:00.000Z"
+    },
+    {
+      "id": "sample-13",
+      "title": "Plant care reminders",
+      "assumptions": [
+        {
+          "id": "sample-13-1",
+          "assumption": "People forget to water their plants",
+          "basis": "guess",
+          "harm": "change",
+          "evidence": "",
+          "test": "",
+          "stop": "",
+          "length": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-13-2",
+          "assumption": "",
+          "basis": "",
+          "harm": "",
+          "evidence": "",
+          "test": "",
+          "stop": "",
+          "length": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-16T09:00:00.000Z"
+    },
+    {
+      "id": "sample-14",
+      "title": "Reuse old laptops",
+      "assumptions": [
+        {
+          "id": "sample-14-1",
+          "assumption": "Schools take laptops that are five years old",
+          "basis": "",
+          "harm": "",
+          "evidence": "",
+          "test": "",
+          "stop": "",
+          "length": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-15T09:00:00.000Z"
+    },
+    {
+      "id": "sample-15",
+      "title": "Something with the empty storefront",
+      "assumptions": [],
+      "updatedAt": "2027-03-14T09:00:00.000Z"
+    }
+  ],
+  "selectedId": null
+}

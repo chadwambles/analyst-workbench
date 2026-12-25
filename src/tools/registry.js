@@ -267,6 +267,13 @@ export const tools = [
       'Compare two to four products against what you need, with proof for every score',
     available: true,
   },
+  {
+    id: 'assumption-tester',
+    name: 'Assumption tester',
+    description:
+      'List what has to be true for an idea to work, and find out what to test first',
+    available: true,
+  },
 ];
 
 export function toolPath(tool) {
@@ -315,6 +322,7 @@ export const groups = [
       'risk-log',
       'go-no-go',
       'vendor-scorecard',
+      'assumption-tester',
     ],
   },
   {
