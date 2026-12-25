@@ -250,6 +250,11 @@ test.each([
     ],
     '1 week,2 weeks,3 weeks,4 weeks',
   ],
+  [
+    'story-splitter',
+    ['title', 'who', 'what', 'why', 'row', 'slice', 'cut by', 'what it gives'],
+    'Path,Rule,Data,Role,Step',
+  ],
 ])('%s has a template import can read', (tool, columns, kinds) => {
   const files = readTemplate(tool);
   const words = [

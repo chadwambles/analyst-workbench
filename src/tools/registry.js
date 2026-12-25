@@ -94,6 +94,13 @@ export const tools = [
       'Type what the team finished each week, and get a range of dates',
     available: true,
   },
+  {
+    id: 'story-splitter',
+    name: 'Story splitter',
+    description:
+      'Cut a story that is too big into slices that each do something',
+    available: true,
+  },
 ];
 
 export function toolPath(tool) {

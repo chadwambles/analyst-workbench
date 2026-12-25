@@ -270,6 +270,24 @@ export const pageMeta = [
       'Try the release forecaster with 13 sample forecasts already in it. Change anything you like. Nothing is uploaded.',
   },
   {
+    path: '/tools/story-splitter',
+    title: titled('Story splitter'),
+    description:
+      'Cut a user story that is too big into slices that each do something for somebody, and never into layers. Free, and your work stays in your browser.',
+  },
+  {
+    path: '/tools/story-splitter/guide',
+    title: titled('Cut the cake, not the layers'),
+    description:
+      'A four-minute read on five ways to cut a big story, and why "build the database" is not one of them.',
+  },
+  {
+    path: '/tools/story-splitter/sample',
+    title: titled('Story splitter with sample stories'),
+    description:
+      'Try the story splitter with 13 sample stories already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
     path: '/guides',
     title: titled('Guides'),
     description:

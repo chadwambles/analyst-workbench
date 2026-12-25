@@ -31,5 +31,6 @@ test('every tool is listed, in its place, and available', () => {
     '/tools/status-map',
     '/tools/access-matrix',
     '/tools/release-forecaster',
+    '/tools/story-splitter',
   ]);
 });

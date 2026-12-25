@@ -1,0 +1,288 @@
+{
+  "stories": [
+    {
+      "id": "sample-1",
+      "title": "Order a cake online",
+      "who": "customer",
+      "what": "order a cake online",
+      "why": "I don't have to call the shop",
+      "slices": [
+        {
+          "id": "sample-1-1",
+          "text": "order one birthday cake and pay in the shop",
+          "by": "path",
+          "gives": "I can order at night"
+        },
+        {
+          "id": "sample-1-2",
+          "text": "choose the day to pick it up",
+          "by": "step",
+          "gives": "I know that it is ready when I come"
+        },
+        {
+          "id": "sample-1-3",
+          "text": "pay by card",
+          "by": "step",
+          "gives": "I don't need cash"
+        },
+        {
+          "id": "sample-1-4",
+          "text": "order wedding cakes too",
+          "by": "data",
+          "gives": "I can plan my wedding from home"
+        },
+        {
+          "id": "sample-1-5",
+          "text": "use a discount code",
+          "by": "rule",
+          "gives": "I pay the price I was promised"
+        },
+        {
+          "id": "sample-1-6",
+          "text": "see all orders for tomorrow",
+          "by": "role",
+          "gives": "I know what to bake tonight"
+        }
+      ],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-2",
+      "title": "Book a repair",
+      "who": "tenant",
+      "what": "book a repair online",
+      "why": "I don't have to wait on the phone",
+      "slices": [
+        {
+          "id": "sample-2-1",
+          "text": "report a leaking tap and get called back",
+          "by": "path",
+          "gives": "I can report it at night"
+        },
+        {
+          "id": "sample-2-2",
+          "text": "choose a day from the free ones",
+          "by": "step",
+          "gives": "I can plan to be home"
+        },
+        {
+          "id": "sample-2-3",
+          "text": "report any other kind of repair",
+          "by": "data",
+          "gives": "I never need the phone for a repair"
+        }
+      ],
+      "updatedAt": "2027-03-27T09:00:00.000Z"
+    },
+    {
+      "id": "sample-3",
+      "title": "Claim expenses",
+      "who": "employee",
+      "what": "claim my expenses",
+      "why": "I get my money back",
+      "slices": [
+        {
+          "id": "sample-3-1",
+          "text": "send one receipt with an amount",
+          "by": "path",
+          "gives": "I am paid back without a paper form"
+        },
+        {
+          "id": "sample-3-2",
+          "text": "claim up to 50 dollars without a check",
+          "by": "rule",
+          "gives": "I have small amounts back the same week"
+        }
+      ],
+      "updatedAt": "2027-03-26T09:00:00.000Z"
+    },
+    {
+      "id": "sample-4",
+      "title": "Library loans",
+      "who": "member",
+      "what": "borrow books without a librarian",
+      "why": "I can come in the evening",
+      "slices": [
+        {
+          "id": "sample-4-1",
+          "text": "build the database",
+          "by": "step",
+          "gives": "the data is ready"
+        },
+        {
+          "id": "sample-4-2",
+          "text": "scan a book and take it home",
+          "by": "path",
+          "gives": "I can borrow after closing time"
+        }
+      ],
+      "updatedAt": "2027-03-25T09:00:00.000Z"
+    },
+    {
+      "id": "sample-5",
+      "title": "Vacation planning",
+      "who": "team lead",
+      "what": "see who is away",
+      "why": "I can plan the work",
+      "slices": [
+        {
+          "id": "sample-5-1",
+          "text": "see who is away this week",
+          "by": "path",
+          "gives": ""
+        },
+        {
+          "id": "sample-5-2",
+          "text": "see the whole year",
+          "by": "data",
+          "gives": "I can plan the summer"
+        }
+      ],
+      "updatedAt": "2027-03-24T09:00:00.000Z"
+    },
+    {
+      "id": "sample-6",
+      "title": "Patient reminders",
+      "who": "patient",
+      "what": "get a reminder",
+      "why": "I don't forget my appointment",
+      "slices": [
+        {
+          "id": "sample-6-1",
+          "text": "get a text message the day before",
+          "by": "path",
+          "gives": "I still remember it"
+        },
+        {
+          "id": "sample-6-2",
+          "text": "move the appointment from the message",
+          "by": "",
+          "gives": "I don't have to call when I can't come"
+        }
+      ],
+      "updatedAt": "2027-03-23T09:00:00.000Z"
+    },
+    {
+      "id": "sample-7",
+      "title": "Parking permit",
+      "who": "resident",
+      "what": "get a parking permit",
+      "why": "I don't have to visit the town hall",
+      "slices": [
+        {
+          "id": "sample-7-1",
+          "text": "ask for a permit for one car",
+          "by": "path",
+          "gives": "I can do it from home"
+        }
+      ],
+      "updatedAt": "2027-03-22T09:00:00.000Z"
+    },
+    {
+      "id": "sample-8",
+      "title": "School report",
+      "who": "parent",
+      "what": "read the school report online",
+      "why": "I see it on the day it is ready",
+      "slices": [
+        {
+          "id": "sample-8-1",
+          "text": "download the report",
+          "by": "path",
+          "gives": "I have it on the same day"
+        },
+        {
+          "id": "sample-8-2",
+          "text": "Download the report",
+          "by": "data",
+          "gives": "I can keep it"
+        }
+      ],
+      "updatedAt": "2027-03-21T09:00:00.000Z"
+    },
+    {
+      "id": "sample-9",
+      "title": "Gym classes",
+      "who": "member",
+      "what": "join a class",
+      "why": "I don't come for nothing",
+      "slices": [
+        {
+          "id": "sample-9-1",
+          "text": "see if a class is full",
+          "by": "step",
+          "gives": "I know it before I leave home"
+        },
+        {
+          "id": "sample-9-2",
+          "text": "",
+          "by": "",
+          "gives": ""
+        }
+      ],
+      "updatedAt": "2027-03-20T09:00:00.000Z"
+    },
+    {
+      "id": "sample-10",
+      "title": "Museum tour",
+      "who": "visitor",
+      "what": "follow a tour on my phone",
+      "why": "I can start when I like",
+      "slices": [],
+      "updatedAt": "2027-03-19T09:00:00.000Z"
+    },
+    {
+      "id": "sample-11",
+      "title": "Bike rental",
+      "who": "tourist",
+      "what": "rent a bike",
+      "why": "",
+      "slices": [],
+      "updatedAt": "2027-03-18T09:00:00.000Z"
+    },
+    {
+      "id": "sample-12",
+      "title": "Return an order",
+      "who": "customer",
+      "what": "send something back",
+      "why": "I get my money back",
+      "slices": [
+        {
+          "id": "sample-12-1",
+          "text": "print a label for a whole order",
+          "by": "path",
+          "gives": "I can send it back without calling"
+        },
+        {
+          "id": "sample-12-2",
+          "text": "send back a part of an order",
+          "by": "data",
+          "gives": "I can keep what fits"
+        },
+        {
+          "id": "sample-12-3",
+          "text": "get the money back before it arrives",
+          "by": "rule",
+          "gives": "I can buy the right size today"
+        },
+        {
+          "id": "sample-12-4",
+          "text": "see which returns are on their way",
+          "by": "role",
+          "gives": "I can plan the people in the warehouse"
+        }
+      ],
+      "updatedAt": "2027-03-17T09:00:00.000Z"
+    },
+    {
+      "id": "sample-13",
+      "title": "Whole new website",
+      "who": "",
+      "what": "",
+      "why": "",
+      "slices": [],
+      "updatedAt": "2027-03-16T09:00:00.000Z"
+    }
+  ],
+  "selectedId": null
+}

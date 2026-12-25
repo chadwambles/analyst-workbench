@@ -28,6 +28,7 @@ Each link opens the tool with sample data in it.
 | [Status map](https://www.analystworkbench.app/tools/status-map/sample) | Draws the statuses a thing can have, and lists the moves to refuse |
 | [Access matrix](https://www.analystworkbench.app/tools/access-matrix/sample) | Sets who can see, create, change, approve and delete each thing |
 | [Release forecaster](https://www.analystworkbench.app/tools/release-forecaster/sample) | Turns what a team finished each week into a range of dates |
+| [Story splitter](https://www.analystworkbench.app/tools/story-splitter/sample) | Cuts a story that is too big into slices that each do something for somebody |
 
 Every tool also has a short guide, a blank Excel template, import and export, and a skill to download for your own AI agent.
 

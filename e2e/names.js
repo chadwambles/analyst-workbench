@@ -86,6 +86,12 @@ const ALL = [
     'release forecast template',
     'release-forecast-template.xlsx',
   ],
+  [
+    'Story splitter',
+    'Cut the cake, not the layers',
+    'story splitting template',
+    'story-splitting-template.xlsx',
+  ],
 ];
 
 export const NAMES = ALL.map(([name]) => name);
