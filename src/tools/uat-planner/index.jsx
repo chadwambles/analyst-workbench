@@ -16,7 +16,11 @@ function Found({ item }) {
   return (
     <FoundBox
       name="Areas with something found"
-      nothing="Someone who will use it tests every area."
+      nothing={
+        item.areas.some(({ link }) => link === '')
+          ? "Nothing found so far. Some areas don't say who the tester is."
+          : 'Someone who will use it tests every area.'
+      }
       note=""
       rows={item.areas.map((area, index) => ({
         id: area.id,
@@ -35,7 +39,7 @@ function Time({ item }) {
   return (
     <ResultBox
       heading="The time"
-      note="Each test counts once. Leave time to test again after a fix. If a role stands for more than one person, give each person a row, such as Cashier 1 and Cashier 2."
+      note="This counts each test once. Leave extra time to test again after a fix. If several people share a role, give each one a row and a name of their own, such as Cashier 1 and Cashier 2."
     >
       <ResultTable
         name="The time"
@@ -45,7 +49,7 @@ function Time({ item }) {
           cells: [
             who,
             `${tests}`,
-            isTooMuch ? `${needed}. Too much` : needed,
+            isTooMuch ? `${needed}, too much` : needed,
             has,
           ],
           warnAt: isTooMuch ? 2 : null,
@@ -82,7 +86,7 @@ const VIEW = {
     'Paste text from "Copy as Markdown", or from an AI agent that used the instructions.',
   empty: {
     heading: 'Who will try it before everyone has to use it?',
-    text: "List what people need to be able to do, and who tests it, when and with which data. The tool adds up the time, and flags an area that no real user tests, a tester who helped build it, and a plan that doesn't fit in the days.",
+    text: 'Plan your user acceptance testing (UAT): what gets tested, by whom, when and with what data. The tool adds up the time. It flags areas no real user tests, testers who helped build it, and plans that need more time than you have.',
   },
   skill: {
     text: skill,
@@ -93,16 +97,15 @@ const VIEW = {
   counts,
   parts: {
     days: { label: 'Test days', prompt: 'such as 4' },
-    hours: { label: 'Hours a day', prompt: 'for one person, such as 2' },
+    hours: { label: 'Hours a day', prompt: 'such as 2, for each tester' },
     done: {
       label: 'When we are done',
-      prompt:
-        'such as Every test is done, and nothing is open that stops a sale',
+      prompt: 'such as Every test is done, and no open problem stops a sale',
     },
     signer: { label: 'Who signs off', prompt: 'such as Store manager' },
     tight: {
       label: 'Why it still fits',
-      prompt: 'optional, for a plan that is too full',
+      prompt: "optional, if the tool says there's too much",
     },
   },
   layout: [
@@ -114,15 +117,15 @@ const VIEW = {
       table: 'areas',
       heading: 'What gets tested',
       hints: [
-        'One row for each thing people do, and for each person who tests it. Use roles, not names.',
+        'Add a row for each thing people do. If two people test it, give each one a row. Use roles, not names.',
       ],
       wide: 'more',
       pasteHint:
-        'A list of areas, or cells copied from a spreadsheet, with the columns in this order: what gets tested, who tests it, who is that, when, test data, tests, minutes for one test, keep it because.',
+        'A list of areas, or cells copied from a spreadsheet, with the columns in this order: what gets tested, who tests it, who the tester is, when, test data, tests, minutes for one test, keep it because.',
       columns: {
         area: { label: 'What gets tested', prompt: 'such as Refund an order' },
         who: { label: 'Who tests it', prompt: 'such as Cashier' },
-        link: { label: 'Who is that', canEmpty: true, size: 'longer' },
+        link: { label: 'Who the tester is', canEmpty: true, size: 'longer' },
         day: { label: 'When', prompt: 'such as Day 2', below: true },
         data: {
           label: 'Test data',

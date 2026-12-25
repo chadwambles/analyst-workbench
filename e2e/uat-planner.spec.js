@@ -10,10 +10,10 @@ const GOOD = `## New checkout in the stores
 
 - **Test days:** 4
 - **Hours a day:** 2
-- **When we are done:** Every test is done, and nothing is open that stops a sale
+- **When we are done:** Every test is done, and no open problem stops a sale
 - **Who signs off:** Store manager
 
-| What gets tested | Who tests it | Who is that | When | Test data | Tests | Minutes for one test | Keep it because | Found |
+| What gets tested | Who tests it | Who the tester is | When | Test data | Tests | Minutes for one test | Keep it because | Found |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Sell with cash and card | Cashier | Will use it at work | Monday and Tuesday | A test card, and $100 in coins and bills | 20 | 10 |  |  |
 | Refund an order | Cashier | Will use it at work | Wednesday | Ten orders from last week | 12 | 15 |  |  |
@@ -49,7 +49,7 @@ const tool = toolFor(sheet, {
   csv: {
     name: 'test-plans.csv',
     header:
-      'test plan,test days,hours a day,when we are done,who signs off,why it still fits,row,what gets tested,who tests it,who is that,when,test data,tests,minutes for one test,keep it because,found,missing,test plan number',
+      'test plan,test days,hours a day,when we are done,who signs off,why it still fits,row,what gets tested,who tests it,who the tester is,when,test data,tests,minutes for one test,keep it because,found,missing,test plan number',
     items: [
       {
         title: 'Shop',
@@ -97,7 +97,7 @@ const tool = toolFor(sheet, {
     ...[1, 2, 3].flatMap((number) => [
       `What gets tested, area ${number}`,
       `Who tests it, area ${number}`,
-      `Who is that, area ${number}`,
+      `Who the tester is, area ${number}`,
       `When, area ${number}`,
       `Test data, area ${number}`,
       `Tests, area ${number}`,
@@ -112,7 +112,7 @@ const tool = toolFor(sheet, {
     'Copy as plain text',
   ],
   heading: 'Who will try it before everyone has to use it?',
-  text: "List what people need to be able to do, and who tests it, when and with which data. The tool adds up the time, and flags an area that no real user tests, a tester who helped build it, and a plan that doesn't fit in the days.",
+  text: 'Plan your user acceptance testing (UAT): what gets tested, by whom, when and with what data. The tool adds up the time. It flags areas no real user tests, testers who helped build it, and plans that need more time than you have.',
   samples: 19,
 });
 const { check } = tool;
@@ -151,10 +151,10 @@ test('AC-10: a test plan with 100 areas is full, and says so', ({ page }) =>
   check.full(page));
 
 const REASON = 'Nobody else has the key';
-const NO_USER = 'No one who will use it at work tests this.';
+const NO_USER = 'No one who will use it at work is testing this.';
 const ALL_REAL = 'Someone who will use it tests every area.';
 const TIME_NOTE =
-  'Each test counts once. Leave time to test again after a fix. If a role stands for more than one person, give each person a row, such as Cashier 1 and Cashier 2.';
+  'This counts each test once. Leave extra time to test again after a fix. If several people share a role, give each one a row and a name of their own, such as Cashier 1 and Cashier 2.';
 const TIME_HEADINGS = ['Tester', 'Tests', 'Time they need', 'Time they have'];
 const REFUND = {
   area: 'Refund an order',
@@ -201,7 +201,8 @@ async function settle(box, text) {
 }
 const type = (page, number, label, text) =>
   settle(tool.cell(page, number, label), text);
-const link = (page, number) => choice(page, `Who is that, area ${number}`);
+const link = (page, number) =>
+  choice(page, `Who the tester is, area ${number}`);
 const expectCallout = (page, message) =>
   expect(callout(page).getByText(message, { exact: true })).toBeVisible();
 const pressCallout = (page, name) =>
@@ -303,7 +304,7 @@ test('AC-14: an area that only someone else tests needs a real user', async ({
   await startAreas(page, [SELL, OTHER]);
   await expectCallout(
     page,
-    'Nobody who will use "Refund an order" at work tests it. Who can?',
+    'Nobody who will do "Refund an order" at work is testing it. Who can?',
   );
   await expectStatus(page, 'Find a real user');
   await pressCallout(page, 'Go to area 2');
@@ -410,9 +411,9 @@ test('AC-19: a tester with more to do than there is time for is named', async ({
   ]);
   await expectCallout(
     page,
-    '"Cashier" has 12 hours of tests, and 8 hours to do them. What can go, or who can help?',
+    '"Cashier" has 12 hours of tests, and 8 hours to do them. Cut some tests, add a tester or add days. If it does fit, say why under "Why it still fits".',
   );
-  await expectTimes(page, [['Cashier', '24', '12 hours. Too much', '8 hours']]);
+  await expectTimes(page, [['Cashier', '24', '12 hours, too much', '8 hours']]);
   await expectStatus(page, 'Make it fit');
   await pressCallout(page, 'Go to "Test days"');
   await expect(field(page, 'Test days')).toBeFocused();
@@ -432,10 +433,10 @@ test('AC-20: exactly enough time fits, and a minute more does not', async ({
   await type(page, 2, 'Minutes for one test', '16');
   await expectCallout(
     page,
-    '"Cashier" has 8.1 hours of tests, and 8 hours to do them. What can go, or who can help?',
+    '"Cashier" has 8.1 hours of tests, and 8 hours to do them. Cut some tests, add a tester or add days. If it does fit, say why under "Why it still fits".',
   );
   await expectTimes(page, [
-    ['Cashier', '32', '8.1 hours. Too much', '8 hours'],
+    ['Cashier', '32', '8.1 hours, too much', '8 hours'],
   ]);
   await expectStatus(page, 'Make it fit');
 });
@@ -449,7 +450,7 @@ test('AC-21: with a reason it can be too much, and still says so', async ({
   await settle(field(page, 'Why it still fits'), 'They stay late twice');
   await expectStatus(page, 'Say when you are done');
   // 48 x 15 = 720 minutes is 12 hours.
-  await expectTimes(page, [['Cashier', '48', '12 hours. Too much', '8 hours']]);
+  await expectTimes(page, [['Cashier', '48', '12 hours, too much', '8 hours']]);
 });
 
 test('AC-22: each tester has a row with their time', async ({ page }) => {
@@ -486,14 +487,17 @@ test('AC-23: it asks when you are done, and then who signs off', async ({
   await startAreas(page, [REFUND], { done: '  ', signer: '' });
   await expectCallout(
     page,
-    'When is it good enough to go live? Decide that before you start.',
+    'What has to be true before this can go live? Decide that before you start testing.',
   );
   await expectStatus(page, 'Say when you are done');
   await pressCallout(page, 'Go to "When we are done"');
   await expect(field(page, 'When we are done')).toBeFocused();
   await settle(field(page, 'When we are done'), 'Every test is done');
 
-  await expectCallout(page, 'Who says yes or no in the end?');
+  await expectCallout(
+    page,
+    'Who makes the final call to go live? Name one person or role.',
+  );
   await expectStatus(page, 'Say who signs off');
   await pressCallout(page, 'Go to "Who signs off"');
   await expect(field(page, 'Who signs off')).toBeFocused();
@@ -529,16 +533,26 @@ test('AC-25: the page says so when every area has a real user', async ({
   await link(page, 1).selectOption({ label: 'Will use it at work' });
   await expect(found.getByText(ALL_REAL, { exact: true })).toBeVisible();
   await expect(found).not.toContainText("It isn't AI");
+  await page.getByRole('button', { name: 'Add an area', exact: true }).click();
+  await expect(found.getByText(ALL_REAL, { exact: true })).toHaveCount(0);
+  await expect(
+    found.getByText(
+      "Nothing found so far. Some areas don't say who the tester is.",
+      { exact: true },
+    ),
+  ).toBeVisible();
+  await link(page, 2).selectOption({ label: 'Will use it at work' });
+  await expect(found.getByText(ALL_REAL, { exact: true })).toBeVisible();
   await type(page, 1, 'What gets tested', '  ');
   await expect(found).toHaveCount(0);
 });
 
 const REFUND_LINE =
-  'Tuesday morning: Refund an order. 12 tests of about 15 minutes. You need: Ten orders from last week.';
+  'Tuesday morning: Refund an order. 12 tests, about 15 minutes each. What you need: Ten orders from last week.';
 const SELL_LINE =
-  'Monday: Sell with cash and card. 20 tests of about 10 minutes. You need: A test card.';
+  'Monday: Sell with cash and card. 20 tests, about 10 minutes each. What you need: A test card.';
 const CLOSE_LINE =
-  'Thursday evening: Close the day. 2 tests of about 45 minutes. You need: A full day of test sales.';
+  'Thursday evening: Close the day. 2 tests, about 45 minutes each. What you need: A full day of test sales.';
 const thePlan = (page) => region(page, 'The plan');
 // The areas of the tester at this place, counted from 0.
 const areasOf = (page, tester) =>

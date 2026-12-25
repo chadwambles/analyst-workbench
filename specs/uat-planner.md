@@ -71,7 +71,7 @@ Worked out in this order. The first rule that matches wins.
 | 1 | There are no areas | "Add an area" |
 | 2 | An area has nothing under "What gets tested" | "Name every area" |
 | 3 | An area has nobody under "Who tests it" | "Say who tests it" |
-| 4 | An area has nothing chosen under "Who is that" | "Say who the tester is" |
+| 4 | An area has nothing chosen under "Who the tester is" | "Say who the tester is" |
 | 5 | The tester helped build it, and there is no reason to keep it | "Find another tester" |
 | 6 | No real user tests the area (R8), and there is no reason to keep it | "Find a real user" |
 | 7 | An area has nothing under "When" | "Say when" |
@@ -104,16 +104,16 @@ The editor shows one dark callout naming the single most important thing missing
 | Say who tests it | Who tests "Refund an order"? | Go to area 2 |
 | Say who the tester is | Will "Cashier" use this at work, or did they help build it? | Go to area 2 |
 | Find another tester | "Developer" helped build "Refund an order". Who else can test it? | Go to area 2 |
-| Find a real user | Nobody who will use "Refund an order" at work tests it. Who can? | Go to area 2 |
+| Find a real user | Nobody who will do "Refund an order" at work is testing it. Who can? | Go to area 2 |
 | Say when | When does "Cashier" test "Refund an order"? | Go to area 2 |
 | Say which data | What does "Cashier" need to test "Refund an order"? Think of accounts, orders and dates. | Go to area 2 |
 | Say how many tests | How many tests are there for "Refund an order"? Use a whole number from 1 to 500. | Go to area 2 |
 | Say how long a test takes | How many minutes does one test of "Refund an order" take? Use a whole number from 1 to 480. | Go to area 2 |
 | Say how many days | How many days do you have for testing? Use a whole number from 1 to 60. | Go to "Test days" |
 | Say how many hours | How many hours a day can one person test? Use a number from 0.5 to 12, such as 2. | Go to "Hours a day" |
-| Make it fit | "Cashier" has 12 hours of tests, and 8 hours to do them. What can go, or who can help? | Go to "Test days" |
-| Say when you are done | When is it good enough to go live? Decide that before you start. | Go to "When we are done" |
-| Say who signs off | Who says yes or no in the end? | Go to "Who signs off" |
+| Make it fit | "Cashier" has 12 hours of tests, and 8 hours to do them. Cut some tests, add a tester or add days. If it does fit, say why under "Why it still fits". | Go to "Test days" |
+| Say when you are done | What has to be true before this can go live? Decide that before you start testing. | Go to "When we are done" |
+| Say who signs off | Who makes the final call to go live? Name one person or role. | Go to "Who signs off" |
 
 ### R4. Counts
 
@@ -140,7 +140,7 @@ Every change is saved within half a second. If saving fails, the tool says so in
 |---|---|
 | Test days | How many days there are for testing. A whole number from 1 to 60 |
 | Hours a day | How long one person can test on one of those days. From 0.5 to 12, with at most one digit after the point |
-| When we are done | Such as "Every test is done, and nothing is open that stops a sale" |
+| When we are done | Such as "Every test is done, and no open problem stops a sale" |
 | Who signs off | One person or role, such as "Store manager" |
 | Why it still fits | Optional. For a plan that is too full |
 
@@ -150,7 +150,7 @@ Each area has:
 |---|---|
 | What gets tested | Something people do, such as "Refund an order" |
 | Who tests it | A role, such as "Cashier" |
-| Who is that | A dropdown with "Will use it at work", "Helped build it" and "Someone else". A new area has "Choose", and it can go back to that |
+| Who the tester is | A dropdown with "Will use it at work", "Helped build it" and "Someone else". A new area has "Choose", and it can go back to that |
 | When | Such as "Tuesday morning" or "Day 2". Any text |
 | Test data | Such as "Ten orders from last week, two of them paid in cash" |
 | Tests | How many there are |
@@ -161,12 +161,12 @@ In a callout, a name is cut at 60 characters, with "..." behind it. Spaces aroun
 
 ### R8. Who tests it
 
-Two things are flagged, and "Keep it because" closes both:
+An area is flagged when nobody who "Will use it at work" tests it, in that row or in another row with the same area. Names are the same apart from letter case and spaces. "Keep it because" closes it. There are two kinds:
 
 1. The tester "Helped build it". They know how it should work, so they don't see what goes wrong.
-2. The tester is "Someone else", and there is no other area with the same name that someone who "Will use it at work" tests. Names are the same apart from letter case and spaces.
+2. The tester is "Someone else".
 
-So a consultant can test an area when a cashier tests it too.
+So a consultant or a developer can test an area when a cashier tests it too.
 
 ### R9. The time
 
@@ -185,16 +185,16 @@ Under the table, "What was found" shows each area with a finding of R8, in the o
 | Kind | Line |
 |---|---|
 | Helped build it | "Developer helped build it. Who else can test it?" |
-| No real user | "No one who will use it at work tests this." |
+| No real user | "No one who will use it at work is testing this." |
 
 - With a reason, one more line says "Kept: " and the reason.
-- When nothing is found, it says "Someone who will use it tests every area."
-- While no area has a name, or no area has something chosen under "Who is that", the part is not shown.
+- When nothing is found, it says "Someone who will use it tests every area." While an area has nothing chosen under "Who the tester is", it says "Nothing found so far. Some areas don't say who the tester is."
+- While no area has a name, or no area has something chosen under "Who the tester is", the part is not shown.
 - There is no note about word lists under it, because this check goes by what is chosen.
 
 ### R11. The time for each tester
 
-When there is a tester with good numbers, "The time" shows a table with a row for each tester, in the order of the table: "Tester", "Tests", "Time they need" and "Time they have", such as "Cashier", "24", "12 hours", "8 hours". The time they have is empty while "Test days" or "Hours a day" is not good. A tester with too much has the word "Too much" next to the time they need. Under it: "Each test counts once. Leave time to test again after a fix. If a role stands for more than one person, give each person a row, such as Cashier 1 and Cashier 2."
+When there is a tester with good numbers, "The time" shows a table with a row for each tester, in the order of the table: "Tester", "Tests", "Time they need" and "Time they have", such as "Cashier", "24", "12 hours", "8 hours". The time they have is empty while "Test days" or "Hours a day" is not good. A tester with too much has the word "Too much" next to the time they need. Under it: "This counts each test once. Leave extra time to test again after a fix. If several people share a role, give each one a row and a name of their own, such as Cashier 1 and Cashier 2."
 
 One hour is "1 hour".
 
@@ -203,7 +203,7 @@ One hour is "1 hour".
 When an area has a name, "The plan" shows what to send:
 
 1. The title, then "When we are done" and "Who signs off", each on its own line.
-2. For each tester, in the order of the table, their name as a heading and a point for each area: "Tuesday morning: Refund an order. 12 tests of about 15 minutes. You need: Ten orders from last week."
+2. For each tester, in the order of the table, their name as a heading and a point for each area: "Tuesday morning: Refund an order. 12 tests, about 15 minutes each. What you need: Ten orders from last week."
 3. Areas without a tester come last, under "No tester yet".
 
 - What is empty, or not a good number, is left out. One test is "1 test", and one minute "1 minute". A text without a ".", "?" or "!" at the end gets a ".".
@@ -231,7 +231,7 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 - CSV: column names may be in any order and any letter case. Required column: test plan. Ignored, because the tool works them out: found, missing.
 - Rows with the same "test plan number" belong together. Without that column, neighboring rows with the same title become one test plan.
 - Rows without any text for an area give an empty test plan. One with a number under "row" is an empty area.
-- "who is that" is Will use it at work, Helped build it or Someone else in any letter case, or also user, built and other. Empty is not chosen yet. Anything else is a problem, and the message says what it can be.
+- "who the tester is" is Will use it at work, Helped build it or Someone else in any letter case, or also user, built and other. Empty is not chosen yet. Anything else is a problem, and the message says what it can be.
 - A number that is not good is imported as it is, and the tool then asks for it.
 - The parts above the areas are on each row of the test plan in the CSV. They can't differ from row to row.
 - Text a spreadsheet could run as a formula, or would change, has an apostrophe in front in the CSV. Import takes it off again, and keeps one the visitor typed.
@@ -264,7 +264,7 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 | Export | Scope | Format |
 |---|---|---|
 | Copy as Markdown | Open test plan | The layout below |
-| Download CSV | All test plans | `test-plans.csv`. One row for each area, and one for a test plan without any. Columns: test plan, test days, hours a day, when we are done, who signs off, why it still fits, row, what gets tested, who tests it, who is that, when, test data, tests, minutes for one test, keep it because, found, missing, test plan number |
+| Download CSV | All test plans | `test-plans.csv`. One row for each area, and one for a test plan without any. Columns: test plan, test days, hours a day, when we are done, who signs off, why it still fits, row, what gets tested, who tests it, who the tester is, when, test data, tests, minutes for one test, keep it because, found, missing, test plan number |
 | Download backup | All test plans | The saved JSON, as a file |
 | Restore backup | All test plans | Reads a backup file. Asks before replacing existing work |
 
@@ -277,10 +277,10 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 
 - **Test days:** 4
 - **Hours a day:** 2
-- **When we are done:** Every test is done, and nothing is open that stops a sale
+- **When we are done:** Every test is done, and no open problem stops a sale
 - **Who signs off:** Store manager
 
-| What gets tested | Who tests it | Who is that | When | Test data | Tests | Minutes for one test | Keep it because | Found |
+| What gets tested | Who tests it | Who the tester is | When | Test data | Tests | Minutes for one test | Keep it because | Found |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Sell with cash and card | Cashier | Will use it at work | Monday and Tuesday | A test card, and $100 in coins and bills | 20 | 10 |  |  |
 | Refund an order | Cashier | Will use it at work | Wednesday | Ten orders from last week | 12 | 15 |  |  |
@@ -293,7 +293,7 @@ An unfinished test plan exports too. Fields without text are left out. Empty cel
 
 Three columns as in `DESIGN.md`: tool list, "Your test plans" with a New test plan button, and the editor.
 
-- **Empty state:** "Who will try it before everyone has to use it?", then "List what people need to be able to do, and who tests it, when and with which data. The tool adds up the time, and flags an area that no real user tests, a tester who helped build it, and a plan that doesn't fit in the days.", with "Start your first test plan", "See it with sample test plans", "Import test plans" and "Restore backup".
+- **Empty state:** "Who will try it before everyone has to use it?", then "Plan your user acceptance testing (UAT): what gets tested, by whom, when and with what data. The tool adds up the time. It flags areas no real user tests, testers who helped build it, and plans that need more time than you have.", with "Start your first test plan", "See it with sample test plans", "Import test plans" and "Restore backup".
 - **Editor:** title and exports, the callout when something is missing, "About this test plan" with its fields, the table of areas with "Add an area" and "Add several at once", then "What was found", then "The time", then "The plan", then "Duplicate test plan", "Delete test plan" and the agent instructions.
 - **Under 700px:** the list is the first screen. Opening a test plan shows the editor with a back button. The phone's own back button also returns to the list, and going back again leaves the tool. A refresh keeps the test plan open, and a new visit starts at the list.
 

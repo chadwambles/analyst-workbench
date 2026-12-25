@@ -23,7 +23,7 @@ const partsOf = (plan) => ({
   areas: plan.areas.map((area) => ({ ...area, id: '' })),
 });
 const HEADER =
-  'test plan,test days,hours a day,when we are done,who signs off,why it still fits,row,what gets tested,who tests it,who is that,when,test data,tests,minutes for one test,keep it because,found,missing,test plan number';
+  'test plan,test days,hours a day,when we are done,who signs off,why it still fits,row,what gets tested,who tests it,who the tester is,when,test data,tests,minutes for one test,keep it because,found,missing,test plan number';
 
 // The example under "Exports" in the spec.
 const CHECKOUT = planOf(
@@ -60,7 +60,7 @@ const CHECKOUT = planOf(
   {
     days: '4',
     hours: '2',
-    done: 'Every test is done, and nothing is open that stops a sale',
+    done: 'Every test is done, and no open problem stops a sale',
     signer: 'Store manager',
   },
 );
@@ -94,7 +94,7 @@ const empty = planOf('Empty', []);
 describe('CSV', () => {
   test('AC-35: a row for each area, and one for a test plan without any', () => {
     const checkout =
-      'New checkout in the stores,4,2,"Every test is done, and nothing is open that stops a sale",Store manager,';
+      'New checkout in the stores,4,2,"Every test is done, and no open problem stops a sale",Store manager,';
     const shop = 'Shop,,2.5,,,"They stay late, twice"';
     expect(csv(CHECKOUT, flagged, empty).split('\r\n')).toEqual([
       `\uFEFF${HEADER}`,
@@ -160,22 +160,23 @@ describe('CSV', () => {
     ['Built', 'built'],
     ['OTHER', 'other'],
     ['', ''],
-  ])('R15: who is that, %j is read as "%s"', (typed, value) => {
+  ])('R15: who the tester is, %j is read as "%s"', (typed, value) => {
     const { found } = fromCsv(
       sheet,
-      `test plan,row,who is that\nShop,1,${typed}\n`,
+      `test plan,row,who the tester is\nShop,1,${typed}\n`,
     );
     expect(found[0].value.areas[0].link).toBe(value);
   });
 
   test('R15: another word is a problem, with what it can be', () => {
     expect(
-      fromCsv(sheet, 'test plan,who is that\nShop,user\nShop,users\n').found,
+      fromCsv(sheet, 'test plan,who the tester is\nShop,user\nShop,users\n')
+        .found,
     ).toEqual([
       {
         title: 'Shop',
         problem:
-          'Row 3: "users" is not known for "Who is that". It can be "Will use it at work", "Helped build it" or "Someone else".',
+          'Row 3: "users" is not known for "Who the tester is". It can be "Will use it at work", "Helped build it" or "Someone else".',
       },
     ]);
   });
@@ -183,7 +184,7 @@ describe('CSV', () => {
   test('R15: a number that is not good comes in as it is', () => {
     const { value, status } = fromCsv(
       sheet,
-      'test plan,test days,hours a day,what gets tested,who tests it,who is that,when,test data,tests,minutes for one test\nShop,0,13,Pay,Cashier,user,Monday,Cash,ten,481\n',
+      'test plan,test days,hours a day,what gets tested,who tests it,who the tester is,when,test data,tests,minutes for one test\nShop,0,13,Pay,Cashier,user,Monday,Cash,ten,481\n',
     ).found[0];
     expect(status).toBe('Say how many tests');
     expect(value).toMatchObject({
@@ -251,10 +252,10 @@ describe('Markdown', () => {
 
 - **Test days:** 4
 - **Hours a day:** 2
-- **When we are done:** Every test is done, and nothing is open that stops a sale
+- **When we are done:** Every test is done, and no open problem stops a sale
 - **Who signs off:** Store manager
 
-| What gets tested | Who tests it | Who is that | When | Test data | Tests | Minutes for one test | Keep it because | Found |
+| What gets tested | Who tests it | Who the tester is | When | Test data | Tests | Minutes for one test | Keep it because | Found |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Sell with cash and card | Cashier | Will use it at work | Monday and Tuesday | A test card, and $100 in coins and bills | 20 | 10 |  |  |
 | Refund an order | Cashier | Will use it at work | Wednesday | Ten orders from last week | 12 | 15 |  |  |
@@ -281,7 +282,7 @@ describe('Markdown', () => {
 - **Hours a day:** 2.5
 - **Why it still fits:** They stay late, twice
 
-| What gets tested | Who tests it | Who is that | When | Test data | Tests | Minutes for one test | Keep it because | Found |
+| What gets tested | Who tests it | Who the tester is | When | Test data | Tests | Minutes for one test | Keep it because | Found |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Refund an order | Developer | Helped build it |  |  |  |  | Only for the first day | Helped build it |
 | Close the day | Consultant | Someone else |  |  |  |  |  | No real user |
@@ -361,7 +362,7 @@ describe('R13: adding several at once', () => {
     [
       'another word for who that is',
       'Good\nPay\tCashier\tusers',
-      'Line 2: "users" is not known for "Who is that". It can be "Will use it at work", "Helped build it" or "Someone else". Nothing was added.',
+      'Line 2: "users" is not known for "Who the tester is". It can be "Will use it at work", "Helped build it" or "Someone else". Nothing was added.',
     ],
     [
       'a ninth cell',

@@ -68,14 +68,14 @@ const GAPS = [
   inArea(
     STATUS.builder,
     'who',
-    (area) => !isFilled(area.keep) && isBuilder(area),
+    (area, plan) => !isFilled(area.keep) && isBuilder(area, plan),
     (area, who) => `${who} helped build ${area}. Who else can test it?`,
   ),
   inArea(
     STATUS.noUser,
     'who',
     (area, plan) => !isFilled(area.keep) && hasNoUser(area, plan),
-    (area) => `Nobody who will use ${area} at work tests it. Who can?`,
+    (area) => `Nobody who will do ${area} at work is testing it. Who can?`,
   ),
   noText(STATUS.noDay, 'day', (area, who) => `When does ${who} test ${area}?`),
   noText(
@@ -118,7 +118,7 @@ const GAPS = [
     (plan) => !isFilled(plan.tight) && tooMuch(plan) !== undefined,
     (plan) => {
       const { who, needed, has } = tooMuch(plan);
-      return `${inQuotes(who)} has ${needed} of tests, and ${has} to do them. What can go, or who can help?`;
+      return `${inQuotes(who)} has ${needed} of tests, and ${has} to do them. Cut some tests, add a tester or add days. If it does fit, say why under "Why it still fits".`;
     },
     'Test days',
   ),
@@ -126,14 +126,14 @@ const GAPS = [
     STATUS.noDone,
     'done',
     ({ done }) => !isFilled(done),
-    'When is it good enough to go live? Decide that before you start.',
+    'What has to be true before this can go live? Decide that before you start testing.',
     'When we are done',
   ),
   inField(
     STATUS.noSigner,
     'signer',
     ({ signer }) => !isFilled(signer),
-    'Who says yes or no in the end?',
+    'Who makes the final call to go live? Name one person or role.',
     'Who signs off',
   ),
 ];
@@ -184,7 +184,7 @@ export const sheet = {
         area: { name: 'what gets tested', limit: 80 },
         who: { name: 'who tests it', limit: 80 },
         link: {
-          name: 'who is that',
+          name: 'who the tester is',
           choices: {
             user: 'Will use it at work',
             built: 'Helped build it',

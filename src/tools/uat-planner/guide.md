@@ -4,11 +4,11 @@ The new checkout works. The team tested it for two weeks. On the first morning, 
 
 Nobody on the team had ever stood behind a register.
 
-User acceptance testing, or UAT, is where the people who will use something try it first. It isn't the team's own testing done again.
+User acceptance testing, or UAT, is when the people who will use something try it before it goes live. It isn't the team's own testing done again.
 
 ## Start with what people do
 
-List what people need to be able to do: sell something, refund an order, close the day. Put the most important one first. If time runs out, you want to have done that one.
+List what people need to be able to do: sell something, refund an order, close the day. Put the most important one first. If time runs out, at least that one is done.
 
 ## Pick real users
 
@@ -22,15 +22,15 @@ Write roles, not names. The plan gets passed around.
 
 ## Do the math
 
-Twenty tests of ten minutes are more than three hours. Your cashier has two hours a day, and also has customers. The tool adds it up for each tester, and says when it doesn't fit.
+Twenty tests at ten minutes each take more than three hours. Your cashier has two hours a day for this, and customers the rest of the time. The tool adds it up for each tester, and says when it doesn't fit.
 
 Leave room. Some tests will fail, and then you test again.
 
 ## Decide when you are done
 
-Do it before you start, while nobody is in a hurry. "Every test is done, and nothing is open that stops a sale" is clear. "When it works" is not.
+Do it before you start, while nobody is in a hurry. "Every test is done, and no open problem stops a sale" is clear. "When it works" is not.
 
-Then name one person who says yes or no. When five people sign off, nobody does.
+Then name one person who says yes or no. When five people have to sign off, nobody really decides.
 
 ## When the tool is wrong
 

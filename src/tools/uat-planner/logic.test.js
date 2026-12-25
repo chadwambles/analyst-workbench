@@ -85,7 +85,7 @@ test('the sheet has the names and limits of the spec', () => {
           area: { name: 'what gets tested', limit: 80 },
           who: { name: 'who tests it', limit: 80 },
           link: {
-            name: 'who is that',
+            name: 'who the tester is',
             choices: {
               user: 'Will use it at work',
               built: 'Helped build it',
@@ -179,7 +179,7 @@ describe('R1 and R3: the status and the callout', () => {
       'AC-14',
       { link: 'other' },
       'Find a real user',
-      'Nobody who will use "Refund an order" at work tests it. Who can?',
+      'Nobody who will do "Refund an order" at work is testing it. Who can?',
       'who',
     ],
     [
@@ -241,7 +241,7 @@ describe('R1 and R3: the status and the callout', () => {
       'AC-23',
       { done: '  ' },
       'Say when you are done',
-      'When is it good enough to go live? Decide that before you start.',
+      'What has to be true before this can go live? Decide that before you start testing.',
       'Go to "When we are done"',
       'done',
     ],
@@ -249,7 +249,7 @@ describe('R1 and R3: the status and the callout', () => {
       'AC-23',
       { signer: '  ' },
       'Say who signs off',
-      'Who says yes or no in the end?',
+      'Who makes the final call to go live? Name one person or role.',
       'Go to "Who signs off"',
       'signer',
     ],
@@ -385,7 +385,7 @@ describe('R1: good numbers', () => {
 });
 
 describe('R8 and R10: who tests it', () => {
-  const NO_USER = 'No one who will use it at work tests this.';
+  const NO_USER = 'No one who will use it at work is testing this.';
   const built = (who) => `${who} helped build it. Who else can test it?`;
   const allLines = (...rows) => {
     const plan = planOf(rows);
@@ -414,11 +414,7 @@ describe('R8 and R10: who tests it', () => {
       [OTHER, BUILT],
       [[NO_USER], [built('Developer')]],
     ],
-    [
-      'who built it is flagged beside a real user too',
-      [REFUND, BUILT],
-      [[], [built('Developer')]],
-    ],
+    ['who built it is fine beside a real user', [REFUND, BUILT], [[], []]],
     [
       'AC-24: a reason leaves the line',
       [
@@ -471,7 +467,7 @@ describe('R9 and R11: the time', () => {
     expect(sheet.status(plan)).toBe('Make it fit');
     expect(nextStep(plan)).toEqual({
       message:
-        '"Cashier" has 12 hours of tests, and 8 hours to do them. What can go, or who can help?',
+        '"Cashier" has 12 hours of tests, and 8 hours to do them. Cut some tests, add a tester or add days. If it does fit, say why under "Why it still fits".',
       action: 'Go to "Test days"',
       goTo: { part: 'days' },
     });
@@ -595,7 +591,7 @@ describe('R9 and R11: the time', () => {
       hours: '1',
     });
     expect(nextStep(plan).message).toBe(
-      '"Buyer" has 1.5 hours of tests, and 1 hour to do them. What can go, or who can help?',
+      '"Buyer" has 1.5 hours of tests, and 1 hour to do them. Cut some tests, add a tester or add days. If it does fit, say why under "Why it still fits".',
     );
   });
 
@@ -694,16 +690,16 @@ describe('R12: the plan', () => {
 
 ## Cashier
 
-- Tuesday morning: Refund an order. 12 tests of about 15 minutes. You need: Ten orders from last week.
-- Monday and Tuesday: Sell with cash and card. 20 tests of about 10 minutes. You need: A test card.
+- Tuesday morning: Refund an order. 12 tests, about 15 minutes each. What you need: Ten orders from last week.
+- Monday and Tuesday: Sell with cash and card. 20 tests, about 10 minutes each. What you need: A test card.
 
 ## Shift lead
 
-- Thursday evening: Close the day. 2 tests of about 45 minutes. You need: A full day of test sales.
+- Thursday evening: Close the day. 2 tests, about 45 minutes each. What you need: A full day of test sales.
 
 ## No tester yet
 
-- Tuesday morning: Refund an order. 12 tests of about 15 minutes. You need: Ten orders from last week.
+- Tuesday morning: Refund an order. 12 tests, about 15 minutes each. What you need: Ten orders from last week.
 `);
   });
 
@@ -714,14 +710,14 @@ When we are done: Every test is done.
 Who signs off: Store manager
 
 Cashier
-- Tuesday morning: Refund an order. 12 tests of about 15 minutes. You need: Ten orders from last week.
-- Monday and Tuesday: Sell with cash and card. 20 tests of about 10 minutes. You need: A test card.
+- Tuesday morning: Refund an order. 12 tests, about 15 minutes each. What you need: Ten orders from last week.
+- Monday and Tuesday: Sell with cash and card. 20 tests, about 10 minutes each. What you need: A test card.
 
 Shift lead
-- Thursday evening: Close the day. 2 tests of about 45 minutes. You need: A full day of test sales.
+- Thursday evening: Close the day. 2 tests, about 45 minutes each. What you need: A full day of test sales.
 
 No tester yet
-- Tuesday morning: Refund an order. 12 tests of about 15 minutes. You need: Ten orders from last week.`);
+- Tuesday morning: Refund an order. 12 tests, about 15 minutes each. What you need: Ten orders from last week.`);
   });
 
   test('AC-27: an area with only a name is in it, without other words', () => {
@@ -739,31 +735,31 @@ No tester yet
   test.each([
     [
       { day: ' ' },
-      'Refund an order. 12 tests of about 15 minutes. You need: Ten orders from last week.',
+      'Refund an order. 12 tests, about 15 minutes each. What you need: Ten orders from last week.',
     ],
     [
       { data: ' ' },
-      'Tuesday morning: Refund an order. 12 tests of about 15 minutes.',
+      'Tuesday morning: Refund an order. 12 tests, about 15 minutes each.',
     ],
     [
       { minutes: '0' },
-      'Tuesday morning: Refund an order. 12 tests. You need: Ten orders from last week.',
+      'Tuesday morning: Refund an order. 12 tests. What you need: Ten orders from last week.',
     ],
     [
       { tests: 'ten', minutes: '' },
-      'Tuesday morning: Refund an order. You need: Ten orders from last week.',
+      'Tuesday morning: Refund an order. What you need: Ten orders from last week.',
     ],
     [
       { tests: '1', minutes: '1' },
-      'Tuesday morning: Refund an order. 1 test of about 1 minute. You need: Ten orders from last week.',
+      'Tuesday morning: Refund an order. 1 test, about 1 minute each. What you need: Ten orders from last week.',
     ],
     [
       { area: 'Can I pay?', data: 'Bring cash!' },
-      'Tuesday morning: Can I pay? 12 tests of about 15 minutes. You need: Bring cash!',
+      'Tuesday morning: Can I pay? 12 tests, about 15 minutes each. What you need: Bring cash!',
     ],
     [
       { area: 'Refund an order.', data: 'Ten orders.' },
-      'Tuesday morning: Refund an order. 12 tests of about 15 minutes. You need: Ten orders.',
+      'Tuesday morning: Refund an order. 12 tests, about 15 minutes each. What you need: Ten orders.',
     ],
   ])('AC-27: with %j the point fits', (parts, line) => {
     expect(planPlain(planOf([{ ...REFUND, ...parts }])).split('\n')).toContain(

@@ -9,16 +9,15 @@ const count = (number, word) => `${number} ${word}${number === 1 ? '' : 's'}`;
 function work(area) {
   const [tests, minutes] = [testsOf(area), minutesOf(area)];
   if (tests && minutes)
-    return `${count(tests, 'test')} of about ${count(minutes, 'minute')}.`;
-  if (tests) return `${count(tests, 'test')}.`;
-  return minutes ? `About ${count(minutes, 'minute')} for one test.` : '';
+    return `${count(tests, 'test')}, about ${count(minutes, 'minute')} each.`;
+  return tests ? `${count(tests, 'test')}.` : '';
 }
 
 const areaWords = (area) =>
   [
     `${isFilled(area.day) ? `${area.day.trim()}: ` : ''}${withEnd(area.area, '.')}`,
     work(area),
-    isFilled(area.data) && `You need: ${withEnd(area.data, '.')}`,
+    isFilled(area.data) && `What you need: ${withEnd(area.data, '.')}`,
   ]
     .filter(Boolean)
     .join(' ');
