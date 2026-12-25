@@ -255,8 +255,8 @@ Not a tool, so it has no spec. Visitors see only step 13.12, and any fix the new
 
 | # | Step | Done when |
 |---|---|---|
-| 13.1 | Stop hook. Claude Code cannot end a turn while `npm run check` fails. Written in Node so it works on Windows. It runs only when files under `src/`, `e2e/`, `scripts/` or a config file changed since the last pass, and it cannot loop forever: after three tries it gives way and says what still fails | A test broken on purpose sends Claude back to work. A turn with no code change ends at once |
-| 13.2 | Edit hook. ESLint and Prettier run on each file right after it is edited | A file saved with a lint error is reported in the same turn |
+| 13.1 ✅ | Stop hook. Claude Code cannot end a turn while `npm run check` fails. Written in Node so it works on Windows. It runs only when something the check reads changed since the last pass, and it cannot loop forever: after three tries it gives way and says what still fails | A test broken on purpose sends Claude back to work. A turn with no code change ends at once |
+| 13.2 ✅ | Edit hook. ESLint and Prettier run on each file right after it is edited | A file saved with a lint error is reported in the same turn |
 | 13.3 ✅ | Random input tests with `fast-check`, for all nine tools | For each tool, any work the tool can hold survives export and import, by CSV and by text. Any status can be worked out without an error. At least 200 random cases each. A failure prints the seed that repeats it |
 | 13.4 ✅ | Accessibility scan with axe on every page, at phone and desktop width, with the import panel open, with a message showing, and on an empty tool | No violations. Any accepted exception has a written reason |
 | 13.5 ✅ | Picture tests. Every tool's sample page and empty state at 1280 and 390px, compared with approved pictures. Run them in one place only (GitHub Actions on Linux), because fonts draw differently on Windows | Moving a button by 10px fails the test. New pictures are never approved without the product owner |
