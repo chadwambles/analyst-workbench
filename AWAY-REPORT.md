@@ -243,7 +243,11 @@ The dates were compared with exact chances for 18 forecasts, and with other time
 
 ## Milestone 19: story splitter
 
-Branch `milestone-19`. Its test numbers are in this file on the branches after it.
+Branch `milestone-19`. `npm run milestone` passed on commit a8fb272, with [this run at GitHub](https://github.com/chadwambles/analyst-workbench/actions/runs/51715691419).
+
+| Logic tests | Browser tests | Pictures | Criteria without a test |
+|---|---|---|---|
+| 3,918 passed, 0 failed, 2 skipped | 12,358 passed, 0 failed, 620 skipped | 62 passed, 0 failed, 0 skipped | none |
 
 Preview, already filled: https://analyst-workbench-git-milestone-19-chadwambles.vercel.app/tools/story-splitter/sample
 
