@@ -7,7 +7,7 @@ import {
   twoBugsWords,
   unclearWords,
 } from './findings.js';
-import { counts, nextStep, sheet, STATUS } from './logic.js';
+import { counts, hasPrivate, nextStep, sheet, STATUS } from './logic.js';
 import { reportMarkdown, reportPlain } from './report.js';
 
 const CART = 'Put one mug in the cart';
@@ -382,7 +382,7 @@ describe('R8: private details', () => {
   test.each([
     'Type your password',
     'The password field is grey',
-    'The password was blue42',
+    'The password was red',
     'The spin is slow',
     'The password is',
   ])('"%s" has none', (text) => {
@@ -826,4 +826,90 @@ describe('what the first review found', () => {
     expect(failedWords("It shows an error: 'Card refused'")).toBe('');
     expect(failedWords("It's an error, isn't it")).toBe('an error');
   });
+});
+
+describe('what the breaker found', () => {
+  test.each([
+    ['Type the password blue42', 'a password'],
+    ['Pass: blue42', 'a password'],
+    ['my password was blue42', 'a password'],
+    ['PIN 1234', 'a password'],
+    ['The password is cut off after 8 letters', ''],
+    ['The map pin is red', ''],
+    ['IMEI 490154203237518', ''],
+    ['The file logo@2x.png', ''],
+    ['Pay with 378282246310005', 'a card number'],
+  ])('R8: "%s" has "%s" in it', (text, kind) => {
+    expect(privateKind(text)).toBe(kind);
+  });
+
+  const reportOf = (text, keep = '') => ({
+    ...createItem(sheet, 'a', ''),
+    steps: [newRow(sheet, 'steps', 's1', { text, keep })],
+  });
+
+  test('R8: a text with two private details names both', () => {
+    const report = reportOf('Log in as sam@acme.com, password: blue42');
+    expect(nextStep(report).message).toBe(
+      'Step 1 has an email address and a password in it. Take it out before you send this to anyone.',
+    );
+    expect(rowsOf(report)[0].lines).toHaveLength(2);
+  });
+
+  test('R8: a private detail is not repeated, in a reason or as a word', () => {
+    const [row] = rowsOf(
+      reportOf('Log in as sam@acme.com', 'sam@acme.com is a test account'),
+    );
+    expect(row.keep).toBe('Text with a private detail');
+    expect(rowsOf(reportOf('password: whatever'))[0].lines).toEqual([
+      'Private detail: a password. Take it out before you send this.',
+    ]);
+    expect(failedWords('password: error')).toBe('');
+  });
+});
+
+describe('R14: the warning above the copy button', () => {
+  const report = (parts, texts = ['Open the page']) => ({
+    ...createItem(sheet, 'a', ''),
+    steps: texts.map((text, n) => newRow(sheet, 'steps', `s${n}`, { text })),
+    ...parts,
+  });
+
+  test.each([
+    ['nothing private', report({}), false],
+    ['no steps', report({}, []), false],
+    ['a field', report({ happened: 'Mail sam@acme.com' }), true],
+    ['one of two steps', report({}, ['Open', 'Mail sam@acme.com']), true],
+    [
+      'a field with a reason',
+      report({ happened: 'Mail sam@acme.com', reason: 'A test account' }),
+      true,
+    ],
+  ])('%s', (_, work, expected) => {
+    expect(hasPrivate(work)).toBe(expected);
+  });
+});
+
+test.each([
+  ['password: "wrong"', ''],
+  ['password: (blue42)', 'a password'],
+  ['password: ((wrong))', ''],
+  ['password: wrong-ish', 'a password'],
+  ['Card 4000000000000002', 'a card number'],
+  ['Card 4000000000000003', ''],
+  ['Card 6011000990139424', 'a card number'],
+  ['Order 12 of 34', ''],
+])('R8: the edges: "%s" has "%s"', (text, kind) => {
+  expect(privateKind(text)).toBe(kind);
+});
+
+test('R4: the counts have their words', () => {
+  expect(counts(createItem(sheet, 'a', '')).map(({ words }) => words)).toEqual([
+    'steps',
+    'to change',
+  ]);
+});
+
+test('R9: words on both sides of a private detail or a quote stay apart', () => {
+  expect(unclearWords('some"x"how')).toBe('');
 });

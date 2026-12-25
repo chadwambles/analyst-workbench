@@ -14,7 +14,7 @@ User story writer, test case generator, traceability matrix, data profile querie
 
 ## Built, waiting for the product owner (not live)
 
-Data request form (37), dashboard planner (38).
+Data request form (37), dashboard planner (38), bug report writer (39).
 
 ## Small things left. None loses work
 
@@ -24,8 +24,7 @@ Data request form (37), dashboard planner (38).
 - **Story splitter, interview planner:** some words are still flagged wrongly, and some bad questions pass. A reason closes them. With 50 questions, the callout can still offer "Add a question", which then says there is no room.
 - **Field mapping, interview planner:** a pasted number and text that don't match, such as "2. Phone", go by the text, without a message.
 - **CSV inspector:** no drag and drop. A UTF-16 file without its mark is refused. On a phone, leaving while a file is read lets it finish without saying so.
-- **Decision table:** in the first sample, the last letter of "50 dollars or more" is hidden under the arrow of its dropdown.
-- **Business case:** a result less than half a unit below zero shows as 0.
+- **Decision table, business case:** in the decision table's first sample, the last letter of "50 dollars or more" is hidden under the arrow of its dropdown. In the business case, a result less than half a unit below zero shows as 0.
 - **Join checker:** its SQL for SQL Server never ran on a real database. PostgreSQL has tests, and MySQL 8.0 was tried by hand.
 - **Data dictionary, risk log, RACI checker, chart chooser:** the first two can't be sorted. In the RACI checker, "Answers for 5 of the 5 tasks" counts only tasks where someone answers, which looks odd in a longer list. The chart chooser has no maps.
 - **Story map, metric tree:** on a phone, choosing a story can scroll the table sideways. In the metric tree, one reason also closes what is found about that part later.

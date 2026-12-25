@@ -145,11 +145,11 @@ A text has a private detail in it when it has one of these. It is looked for in 
 
 | Kind | What counts |
 |---|---|
-| an email address | Letters, an "@" and a domain with a dot and an ending of letters. Not when the domain is example.com, example.org or example.net, or ends in ".example", ".test" or ".invalid" |
-| a card number | 13 to 19 digits, also with single spaces or dashes between them, that pass the check that card numbers have (the Luhn check). Other digits can be behind it, such as the date it ends |
-| a password | "password", "passcode", "pwd" or "PIN", with or without "code" behind it, then "is", ":" or "=", and then a word. Not when it has no letters or digits, such as "****", or is one of: wrong, incorrect, correct, right, invalid, valid, empty, blank, missing, required, needed, too, not, never, always, still, accepted, refused, rejected, saved, hidden, visible, shown, reset, changed, expired, the, a, an, in, on, sent, gone, there, longer, shorter |
+| an email address | Letters, an "@" and a domain with a dot and an ending of letters. Not when the domain is example.com, example.org or example.net, or ends in ".example", ".test" or ".invalid", and not for a file such as "logo@2x.png" |
+| a card number | 13, 14, 15, 16 or 19 digits, also with single spaces or dashes between them, that start the way cards of that length do and pass the check that card numbers have (the Luhn check). Other digits can be behind it, such as the date it ends |
+| a password | One of these: (1) "password", "passcode", "pwd", "PIN", "pass" or "pw", with or without "code", "is" or "was" behind it, then ":" or "=", and then a word. Not when that word has no letters or digits, such as "****", or is one of: wrong, incorrect, correct, right, invalid, valid, empty, blank, missing, required, needed, too, not, never, always, still, accepted, refused, rejected, saved, hidden, visible, shown, reset, changed, expired, the, a, an, in, on, sent, gone, there, longer, shorter. (2) "password", "passcode", "pwd" or "PIN", with or without "code", "is" or "was", and then a word with a digit in it. "The password is cut off" has none |
 
-- The callout names the kind and never repeats the detail.
+- The callout names the kinds, such as "an email address and a password", and never repeats the detail. The other rules don't look at the detail, and a reason with a private detail in it shows as "Text with a private detail".
 - A reason closes it: "Keep it because" for a step, and "Why it can stay as it is" for the title and the fields. The page says that the check can miss some.
 
 ### R9. Saying only that it failed

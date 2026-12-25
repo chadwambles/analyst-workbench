@@ -7,6 +7,7 @@ import {
   FIELDS,
   foundWords,
   privateKind,
+  privateKinds,
   twoBugsWords,
   unclearWords,
 } from './findings.js';
@@ -35,7 +36,7 @@ export const hasPrivate = (report) =>
   report.steps.some(({ text }) => privateKind(text) !== '');
 
 const takeOut = (where, text) =>
-  `${where} has ${privateKind(text)} in it. Take it out before you send this to anyone.`;
+  `${where} has ${privateKinds(text).join(' and ')} in it. Take it out before you send this to anyone.`;
 
 const noField = (status, part, ask, action) => ({
   status,

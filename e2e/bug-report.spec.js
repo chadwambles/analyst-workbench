@@ -571,7 +571,7 @@ test('R8: a private detail in the name is flagged, and the button goes to it', a
     page,
     '"Name of the report" has a password in it. Take it out before you send this to anyone.',
   );
-  await press(page, 'Go to the name');
+  await press(page, 'Go to "Name of the report"');
   await expect(tool.title(page)).toBeFocused();
 });
 

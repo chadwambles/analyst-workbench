@@ -4,29 +4,32 @@ import { tidy, wordFinder } from '../../lib/words.js';
 
 const EMAIL =
   /[\p{L}\p{N}._%+-]+@([\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)*\.\p{L}{2,})(?![\p{L}\p{N}])/gu;
-const MADE_UP =
-  /^(?:.+\.)?example\.(?:com|org|net)$|\.(?:example|test|invalid)$/i;
-const hasEmail = (text) =>
-  [...text.matchAll(EMAIL)].some(([, domain]) => !MADE_UP.test(domain));
+// Made up on purpose, or a file such as logo@2x.png.
+const NO_MAILBOX =
+  /^(?:.+\.)?example\.(?:com|org|net)$|\.(?:example|test|invalid|png|jpe?g|gif|svg|webp)$/i;
+const emailsIn = (text) =>
+  [...text.matchAll(EMAIL)]
+    .filter(([, domain]) => !NO_MAILBOX.test(domain))
+    .map(([all]) => all);
 
+// How cards start, by their length. A phone has a number of 15 digits too.
+const CARD = /^(?:3[47]\d{13}|3[068]\d{12}|[2-6](?:\d{12}|\d{15}|\d{18}))$/;
 // The check that card numbers have (Luhn).
 const isCard = (digits) =>
+  CARD.test(digits) &&
   [...digits].reverse().reduce((sum, digit, index) => {
     const value = Number(digit) * (index % 2 ? 2 : 1);
     return sum + (value > 9 ? value - 9 : value);
   }, 0) %
     10 ===
-  0;
+    0;
 const NUMBERS = /(?<!\d)\d+(?:[ -]\d+)*(?!\d)/g;
 // Also with other digits behind it, such as the date it ends.
-const hasCard = (text) =>
-  (text.match(NUMBERS) ?? []).some((number) => {
+const cardsIn = (text) =>
+  (text.match(NUMBERS) ?? []).filter((number) => {
     const groups = number.split(/[ -]/);
     return groups.some((_, from) =>
-      groups.some((__, to) => {
-        const digits = groups.slice(from, to + 1).join('');
-        return digits.length >= 13 && digits.length <= 19 && isCard(digits);
-      }),
+      groups.some((__, to) => isCard(groups.slice(from, to + 1).join(''))),
     );
   });
 
@@ -35,25 +38,43 @@ const NOT_A_PASSWORD = new Set(
     ' ',
   ),
 );
+// "password: blue", but "password is" and "password" alone only before a word with
+// a digit in it. "The password is cut off" is a sentence.
 const PASSWORD =
-  /(?<![\p{L}\p{N}])(?:password|passcode|pwd|pin)(?: code)?(?![\p{L}\p{N}])\s*(?:is(?![\p{L}\p{N}])\s*:?|[:=])\s*(\S+)/giu;
-const hasPassword = (text) =>
-  [...text.matchAll(PASSWORD)].some(([, word]) => {
-    const bare = word.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
-    // Such as ****.
-    return bare !== '' && !NOT_A_PASSWORD.has(bare.toLowerCase());
-  });
+  /(?<![\p{L}\p{N}])(?:(?:password|passcode|pwd|pin|pass|pw)(?: code)?\s*(?:(?:is|was)\s*)?[:=]\s*(\S+)|(?:password|passcode|pwd|pin)(?: code)?\s+(?:(?:is|was)\s+)?(\S*\d\S*))/giu;
+const passwordsIn = (text) =>
+  [...text.matchAll(PASSWORD)]
+    .filter(([, afterMark = '', withDigit = '']) => {
+      const word = (afterMark || withDigit).replace(
+        /^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu,
+        '',
+      );
+      // Such as ****.
+      return word !== '' && !NOT_A_PASSWORD.has(word.toLowerCase());
+    })
+    .map(([all]) => all);
 
-export function privateKind(text) {
-  if (hasEmail(text)) return 'an email address';
-  if (hasCard(text)) return 'a card number';
-  return hasPassword(text) ? 'a password' : '';
-}
+const KINDS = [
+  { kind: 'an email address', find: emailsIn },
+  { kind: 'a card number', find: cardsIn },
+  { kind: 'a password', find: passwordsIn },
+];
+export const privateKinds = (text) =>
+  KINDS.filter(({ find }) => find(text).length > 0).map(({ kind }) => kind);
+export const privateKind = (text) => privateKinds(text)[0] ?? '';
+
+// A private detail is never repeated, not even as an unclear word.
+const withoutPrivate = (text) =>
+  KINDS.flatMap(({ find }) => find(text)).reduce(
+    (rest, detail) => rest.replaceAll(detail, ' '),
+    text,
+  );
 
 // Words in quotes are what the screen says.
 const QUOTED =
   /["\u201c][^"\u201c\u201d]*["\u201d]|(?<![\p{L}\p{N}])['\u2018][^'\u2018\u2019]*['\u2019](?![\p{L}\p{N}])/gu;
-const outsideQuotes = (find) => (text) => find(text.replace(QUOTED, ' '));
+const outsideQuotes = (find) => (text) =>
+  find(withoutPrivate(text).replace(QUOTED, ' '));
 
 const saysFailed = wordFinder([
   "doesn't work",
@@ -95,7 +116,7 @@ export function failedWords(text) {
   const words = tidy(text);
   const isShort = words.split(' ').length <= 10;
   const isPrecise = /\d/.test(words) || words.search(QUOTED) !== -1;
-  return isShort && !isPrecise ? saysFailed(words) : '';
+  return isShort && !isPrecise ? saysFailed(withoutPrivate(words)) : '';
 }
 
 export const twoBugsWords = outsideQuotes(
@@ -168,10 +189,10 @@ export const FIELDS = [
   { part: 'extra', label: 'Anything else' },
 ];
 
-const privateLine = (text) => {
-  const kind = privateKind(text);
-  return kind && `Private detail: ${kind}. Take it out before you send this.`;
-};
+const privateLines = (text) =>
+  privateKinds(text).map(
+    (kind) => `Private detail: ${kind}. Take it out before you send this.`,
+  );
 const inWords = (text) =>
   privateKind(text) ? 'Text with a private detail' : text;
 
@@ -186,7 +207,7 @@ export function rowsOf(report) {
       above: label,
       words: inWords(report[part]),
       lines: [
-        privateLine(report[part]),
+        ...privateLines(report[part]),
         ...(part === 'happened'
           ? [
               failed &&
@@ -196,7 +217,7 @@ export function rowsOf(report) {
             ]
           : []),
       ],
-      keep: reason,
+      keep: inWords(reason),
     })),
     ...steps.map(({ id, text, keep }, index) => {
       const unclear = unclearWords(text);
@@ -205,11 +226,11 @@ export function rowsOf(report) {
         number: index + 1,
         words: inWords(text),
         lines: [
-          privateLine(text),
+          ...privateLines(text),
           unclear &&
             `Someone else can't follow this: "${unclear}". What exactly did you do?`,
         ],
-        keep,
+        keep: inWords(keep),
       };
     }),
   ]
@@ -219,10 +240,9 @@ export function rowsOf(report) {
 
 // For the exports.
 export function foundWords({ text }) {
-  const kind = privateKind(text);
   const unclear = unclearWords(text);
   return [
-    kind && `Private detail: ${kind}`,
+    ...privateKinds(text).map((kind) => `Private detail: ${kind}`),
     unclear && `Not clear: "${unclear}"`,
   ]
     .filter(Boolean)
