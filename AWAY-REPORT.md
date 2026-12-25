@@ -227,6 +227,7 @@ Preview, already filled: https://analyst-workbench-git-milestone-18-chadwambles.
 - "29. March" lost its 29 when it was pasted, because it looked like a numbered list.
 - A pasted list with an empty first column put the numbers in the wrong column.
 - The words of a dropdown, such as "1 week", had an apostrophe in front in the CSV.
+- With this many tools, the list on the left was taller than a small laptop screen, and the whole page scrolled for it. The list scrolls in its own box now, with the open tool in view.
 
 The dates were compared with exact chances for 18 forecasts, and with other time zones, leap days and year ends. All were right.
 

@@ -10,7 +10,7 @@ const linkClass = ({ isActive }) =>
 // has no room for them.
 export default function ToolList({ tools, pages }) {
   return (
-    <Panel compact>
+    <Panel compact scrolls>
       <nav className={styles.nav} aria-labelledby="tool-list-label">
         <p id="tool-list-label" className={styles.label}>
           Tools
