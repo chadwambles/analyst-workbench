@@ -680,3 +680,28 @@ test('the focus goes on when the control that had it goes away', async ({
   await press(page, 'Add the missing ones');
   await expect(tool.cell(page, 2)).toBeFocused();
 });
+
+test('an answer that was there twice leaves nothing behind', async ({
+  page,
+}) => {
+  await tool.start(page, [
+    {
+      title: 'Mine',
+      condition1: 'Member',
+      answers1: 'Yes, Yes, No',
+      rows: ['Free'],
+    },
+  ]);
+  const answers = field(page, 'Answers of condition 1');
+  await answers.focus();
+  await page.keyboard.press('Home');
+  for (let at = 0; at < 3; at += 1) await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('Backspace');
+  await expect(answers).toHaveValue('Ye, Yes, No');
+  await expect(choice(page, 'Member, row 1').getByRole('option')).toHaveText([
+    'Any',
+    'Ye',
+    'Yes',
+    'No',
+  ]);
+});

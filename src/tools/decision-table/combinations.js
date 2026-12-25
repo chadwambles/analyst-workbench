@@ -171,7 +171,7 @@ export function missingRows(rule) {
         outcomes.length === 0 &&
         !rule.rows.some((row) => covers(row, conditions, answers)),
     )
-    .slice(0, ROW_LIMIT - rule.rows.length)
+    .slice(0, Math.max(0, ROW_LIMIT - rule.rows.length))
     .map(({ answers }) => rowFor(rule, answers));
 }
 

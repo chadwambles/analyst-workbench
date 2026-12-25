@@ -125,7 +125,7 @@ Every change is saved within half a second. If saving fails, the tool says so in
 
 ### R7. Conditions and their answers
 
-There are four pairs of fields: "Condition 1" and "Answers of condition 1", and so on. The first two pairs always show. The third shows when the second is in use, and the fourth when the third is. A pair that is in use always shows. A pair that somebody is typing in stays until they go to another field.
+There are four pairs of fields: "Condition 1" and "Answers of condition 1", and so on. The first two pairs always show. The third shows when the second is in use, and the fourth when the third is. A pair that is in use always shows. A pair that somebody is typing in stays until they go to another field under "Conditions".
 
 - Answers are separated by commas: "Yes, No". When there is a semicolon in the field, only semicolons separate them, so that an answer can hold a comma: "Under 1,000; 1,000 or more".
 - Spaces around an answer are left out. Empty ones are skipped.

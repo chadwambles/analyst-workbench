@@ -186,8 +186,9 @@ export default function SheetTool({
   function handleAddWorked(table, all) {
     const { limit, item: row, items: rows } = sheet.tables[table];
     const added = all
-      .slice(0, limit - item[table].length)
+      .slice(0, Math.max(0, limit - item[table].length))
       .map((parts) => sheets.newRow(sheet, table, newId(), parts));
+    if (added.length === 0) return;
     edit((own) => sheets.addRows(own, table, added));
     // The button may be gone now.
     setNewRowId(added[0].id);

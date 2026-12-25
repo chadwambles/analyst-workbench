@@ -388,6 +388,30 @@ test('a tool can put right what was read or pasted', () => {
   };
   const { value } = only(fromCsv(shouting, 'plan,name\nMove,Attic'));
   expect(value.rooms[0].name).toBe('ATTIC');
+  // What was there before a paste is the visitor's own, so it stays.
+  value.rooms[0].name = 'Attic';
   const { item } = addSeveral(shouting, value, 'rooms', 'Hall', () => 'n1');
-  expect(item.rooms.map(({ name }) => name)).toEqual(['ATTIC', 'HALL']);
+  expect(item.rooms.map(({ name }) => name)).toEqual(['Attic', 'HALL']);
+});
+
+test('a tool says which columns a paste has, by how many there are', () => {
+  const asked = [];
+  const sheet = {
+    ...plans,
+    partsToPaste: (item, table, width) => {
+      asked.push([item.title, table, width]);
+      return width === 1 ? ['seats'] : ['seats', 'name'];
+    },
+  };
+  const plan = createItem(sheet, 'p', '');
+  const paste = (text) => addSeveral(sheet, plan, 'rooms', text, () => 'n1');
+  expect(paste('4\t \n').item.rooms[0]).toMatchObject({ name: '', seats: '4' });
+  expect(paste('4\tHall').item.rooms[0]).toMatchObject({
+    name: 'Hall',
+    seats: '4',
+  });
+  expect(paste('4\tHall\tx').problem).toContain('more than 2 cells');
+  expect(paste(' ').problem).toBe('There is nothing to add yet.');
+  expect(asked.map(([, , width]) => width)).toEqual([1, 2, 3, 0]);
+  expect(asked[0].slice(0, 2)).toEqual([plan.title, 'rooms']);
 });
