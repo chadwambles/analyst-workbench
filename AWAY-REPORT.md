@@ -151,6 +151,27 @@ Preview, already filled: https://analyst-workbench-git-milestone-15-chadwambles.
 
 **Unfinished:** try the template in Excel and the skill in a real agent.
 
+## Milestone 16: status map
+
+Branch `milestone-16`. Its test numbers are in this file on the branches after it.
+
+Preview, already filled: https://analyst-workbench-git-milestone-16-chadwambles.vercel.app/tools/status-map/sample
+
+**What is new:** list the statuses a thing can have and the moves between them. The tool draws the diagram, finds dead ends and statuses nobody can reach, and lists every move that must be refused. The process map and the status map share the code that draws. The drawings and pictures of the process map came out the same, down to the byte.
+
+**Bugs found and fixed before this was finished** (none are on the live site)
+
+- The message with "Undo" could lie over the field that the callout or Tab went to. This was in the first nine tools too, and is fixed for all.
+- The callout said that nothing leads to a status when a move did, but from a status that can't be reached itself.
+- "Add a move" in the callout could add number 101.
+- The test of the downloaded picture would have passed without any name in it. It looks at a name now, and fails when names are left out.
+
+**Mutation scores:** status map 99.2, shared engine 93.9.
+
+**Decisions to confirm:** the spec `specs/status-map.md`, with its list at the end. New during the review: a second message for statuses that only lead to each other.
+
+**Unfinished:** at the very end of a page, the message with "Undo" can still cover the last button, because there is nothing left to scroll. Try the template in Excel and the skill in a real agent.
+
 ## Reference pictures waiting for approval
 
 They are in `e2e/pictures/`, taken at GitHub on Linux. From now on, a change in how a page looks fails the picture tests until somebody approves a new picture.
@@ -158,3 +179,4 @@ They are in `e2e/pictures/`, taken at GitHub on Linux. From now on, a change in 
 - Milestone 13: 36 pictures. For each of the nine tools, the sample page and the first screen, at 1280px and 390px. I looked at them on sheets: nothing cut off or overlapping.
 - Milestone 14: 4 new ones, for the requirement checker. 18 changed ones, all at 1280px, because the list of tools on the left has one more.
 - Milestone 15: 4 new ones, for the decision table. Those at 1280px of the other tools changed, because the list of tools has one more.
+- Milestone 16: 4 new ones, for the status map. Those at 1280px of the other tools changed, because the list of tools has one more.

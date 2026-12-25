@@ -104,6 +104,7 @@ The editor shows one dark callout naming the single most important thing missing
 |  | "Paid" is an end, but move 2 leaves it. Is it really the end? | Go to move 2 |
 |  | Moves 1 and 3 are the same. Is one of them meant to be another? | Go to move 3 |
 | Reach every status | Nothing leads to "Paid". How does it get there? | Add a move |
+|  | From a start you never reach "Checked". How does it get there? | Add a move |
 | Find a way out | "On hold" is a dead end. What can happen after it? | Add a move |
 |  | From "On hold" you never reach an end. What is the way out? | Add a move |
 | Say who | Who may move it from "Draft" to "Sent"? | Go to move 1 |
@@ -149,6 +150,7 @@ A status can be reached when it is a start, or when a move leads to it from one 
 A status has a way out when it is an end, or when a move leads from it to one that has a way out.
 
 - The callout names the first status in the list with the problem.
+- Of the statuses that can't be reached, the first one without any move to it comes first. When each has one, they only lead to each other, and the callout says that you never reach the first one from a start.
 - A status without any move out is "a dead end". One that has moves, but only in a circle, is one from which you never reach an end.
 
 ### R10. Moves to refuse

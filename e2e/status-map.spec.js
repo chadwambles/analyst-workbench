@@ -585,10 +585,10 @@ test('AC-26: the picture is named after the map, and says nothing about me', asy
     'Orders in out.png',
   );
   const bytes = await readFile(await file.path());
-  // The title on top, and the last status at the bottom.
+  // The title on top, and the name of the last status, inside its box.
   const { chunks, ink } = await readPicture(page, bytes, [
     [0, 0, 1, 0.15],
-    [0, 0.75, 1, 1],
+    [0.35, 0.79, 0.6, 0.86],
   ]);
   for (const dark of ink) expect(dark).toBeGreaterThan(100);
   // The image itself. Text would be in tEXt, iTXt, zTXt or eXIf.

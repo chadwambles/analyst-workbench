@@ -38,13 +38,13 @@ The tool looks for two kinds of holes.
 - **A dead end:** a status that is not an end, and has no way out. "On hold" is a well-known one. Everybody knows how a request gets there, and nobody knows how it gets back.
 - **A lost status:** one that nothing leads to. Someone remembers it from the old system. Either a move is missing, or the status can go.
 
-There is a third, harder to see. Two statuses can lead to each other forever, such as "Sent back" and "Changed". Each has a way out, but you never reach an end.
+There is a third, harder to see. Two statuses can lead to each other forever, such as "Sent back" and "Changed". Each has a move that leaves it, but you never reach an end.
 
 ## Who may do it
 
 "It gets approved" is half a rule. Who may approve it? If the answer is "the system", write what the system looks at, under "When".
 
-Two people can make the same move under other conditions. Then write it twice, once for each.
+Two people can make the same move under other conditions. Then write it twice, once for each. When one person can do it for two reasons, write it once, with both under "When".
 
 ## How to use it
 

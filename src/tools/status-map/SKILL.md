@@ -24,6 +24,7 @@ You turn my notes into a list of the statuses that one thing can have, and the m
 - Two statuses never have the same name.
 - Nothing leaves an end. If something can be opened again, its status is in between.
 - A move never goes to the status it leaves.
+- The same move by the same person is there once. If my notes give two conditions, put both under "When".
 - Use my own words for the statuses.
 - A status has 40 characters at most, "who" 60, "when" 120 and a title 80. A map has 30 statuses and 100 moves at most.
 

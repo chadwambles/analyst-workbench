@@ -169,5 +169,5 @@ Build each once in `src/components/` and reuse it.
 
 - Real `button`, `a`, `input` and `label` elements. Nothing clickable is a `div`.
 - Everything works by keyboard, with a visible focus ring (2px, 2px offset). The ring is `--highlight` on dark panels and `--accent` everywhere else. Mark a dark panel with `data-surface="dark"` to get the right ring.
-- What Tab reaches is fully in view, with its ring. `useWholeFocus` does this for Firefox and Safari.
+- What Tab reaches is fully in view, with its ring. `useWholeFocus` does this for Firefox and Safari. It also keeps it clear of a `Toast`, in every browser, and so does "Go to" in the callout.
 - Respect `prefers-reduced-motion`. Motion is limited to showing what just changed.
