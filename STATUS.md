@@ -14,9 +14,7 @@ Milestones 13 to 24 are built, on branch `milestone-24`: stronger testing and el
 
 ## Next
 
-A second night run adds milestones 25 to 35 from `PLAN.md`, each on its own branch, `milestone-25` and so on, from the one before. The steps that are done are ticked in `PLAN.md`. Its rules and results are in `AWAY-REPORT.md`. After it, the product owner reads the draft specs, approves the pictures in `e2e/pictures/`, tries the previews, and says when to merge.
-
-- 25, data dictionary: built, tested by `breaker`, `reviewer` and a proofreader
+A second night run adds milestones 25 to 35 from `PLAN.md`, each on its own branch, `milestone-25` and so on, from the one before. The steps that are done are ticked in `PLAN.md`. The branch with the highest number is the newest. Its rules and results are in `AWAY-REPORT.md`. After it, the product owner reads the draft specs, approves the pictures in `e2e/pictures/`, tries the previews, and says when to merge.
 
 ## Small things left. None loses work
 
