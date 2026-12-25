@@ -97,6 +97,20 @@ describe('CSV', () => {
     expect(line.replace('Give a range', '').endsWith(end)).toBe(true);
   });
 
+  test('AC-58: amounts with commas come back as they were typed', () => {
+    const typed = ['18,000', '20,000.50', '1,250,000'];
+    const plan = make([amount('cost', 'once', typed)]);
+    const [low, likely, high] = typed;
+    expect(fromCsv(sheet, csv(plan)).found[0].value.amounts[0]).toMatchObject({
+      low,
+      likely,
+      high,
+    });
+    expect(
+      fromText(sheet, toMarkdown(sheet, plan)).found[0].value.amounts[0],
+    ).toMatchObject({ low, likely, high });
+  });
+
   test('AC-37: what goes out comes back, also with the same title', () => {
     const cases = [clinic(), odd, make([]), empty, clinic()];
     const { found, unused, unnamed } = fromCsv(sheet, csv(...cases));

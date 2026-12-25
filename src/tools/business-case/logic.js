@@ -8,6 +8,7 @@ import {
   readAmount,
   readMonths,
   resultOf,
+  withoutCommas,
   yearsWords,
 } from './money.js';
 
@@ -56,12 +57,15 @@ const MISSING = {
   high: ['no high number', 'What is the most it could be?'],
 };
 
-const noAmount = (text) =>
-  /^\d{10,}(\.\d{1,2})?$/.test(text)
-    ? `"${text}" is too large. Leave out three zeros in every amount.`
-    : /^\d+\.\d{3,}$/.test(text)
-      ? `"${text}" has too many digits. Use two after the period, such as 12.50.`
-      : `"${text}" is no amount. Write it like 1500 or 12.50.`;
+function noAmount(text) {
+  const digits = withoutCommas(text);
+  if (/^\d{10,}(\.\d{1,2})?$/.test(digits)) {
+    return `"${text}" is too large. Leave out three zeros in every amount.`;
+  }
+  return /^\d+\.\d{3,}$/.test(digits)
+    ? `"${text}" has too many digits. Use two after the period, such as 12.50.`
+    : `"${text}" is no amount. Write it like 1500 or 12.50.`;
+}
 
 function badNumber(plan) {
   const { amounts, months } = plan;

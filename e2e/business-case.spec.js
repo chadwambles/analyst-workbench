@@ -354,10 +354,10 @@ test('AC-14: a number that is missing is named, and the callout goes to it', asy
   const likely = field(page, 'Likely, amount 2');
   await expect(likely).toBeFocused();
 
-  await type(page, 'Likely, amount 2', '1,500');
+  await type(page, 'Likely, amount 2', '18,00');
   await expectCallout(
     page,
-    '"1,500" is no amount. Write it like 1500 or 12.50.',
+    '"18,00" is no amount. Write it like 1500 or 12.50.',
   );
   await expectStatus(page, 'Fix a number');
   await pressCallout(page, 'Go to amount 2');
@@ -365,6 +365,30 @@ test('AC-14: a number that is missing is named, and the callout goes to it', asy
   await type(page, 'Likely, amount 2', '2.50');
   await expectReady(page);
   await expect(payback(page)).toBeVisible();
+});
+
+test('AC-58: commas between groups of three count, and stay as typed', async ({
+  page,
+}) => {
+  const likely = field(page, 'Likely, amount 1');
+  await startCase(page, [
+    { ...BUILDING, low: '18,000', likely: '18,00', high: '1,250,000' },
+    HOURS,
+  ]);
+  await expectCallout(
+    page,
+    '"18,00" is no amount. Write it like 1500 or 12.50.',
+  );
+  await expectStatus(page, 'Fix a number');
+  await expectNoResult(page);
+  await type(page, 'Likely, amount 1', '20,000');
+  await expect(likely).toHaveValue('20,000');
+  // 12 x 100, less the cost.
+  await expectResult(page, [
+    ['Worst', '-1,248,800', '0', '-1,248,800', 'Not in 1 year'],
+    ['Likely', '-18,800', '0', '-18,800', 'Not in 1 year'],
+    ['Best', '-16,800', '0', '-16,800', 'Not in 1 year'],
+  ]);
 });
 
 test('AC-15: a low number above the likely one is out of order', async ({

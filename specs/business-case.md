@@ -104,7 +104,7 @@ The editor shows one dark callout naming the single most important thing missing
 |  | "License" has no low number. What is the least it could be? | Go to amount 2 |
 |  | "License" has no likely number. What do you expect? | Go to amount 2 |
 |  | "License" has no high number. What is the most it could be? | Go to amount 2 |
-|  | "1,500" is no amount. Write it like 1500 or 12.50. | Go to amount 2 |
+|  | "18,00" is no amount. Write it like 1500 or 12.50. | Go to amount 2 |
 | | "1000000000" is too large. Leave out three zeros in every amount. | Go to amount 2 |
 | | "12.555" has too many digits. Use two after the period, such as 12.50. | Go to amount 2 |
 | Put them in order | In "License" the low number is more than the likely one. | Go to amount 2 |
@@ -148,7 +148,7 @@ Each amount has "Amount", "Kind", "When", "Low", "Likely", "High" and "Source".
 
 - "Kind" is "Cost", "Benefit" or "Cost of doing nothing". A new row has "Cost". The last one is what you pay as long as nobody does anything, such as a fine or an old contract.
 - "When" is "Once", "Each month" or "Each year". A new row has "Once".
-- A number is 0 or more, with at most two digits after a period, and at most 999999999.99. "1,500" is no number. Spaces around it don't matter.
+- A number is 0 or more, with at most two digits after a period, and at most 999999999.99. Commas can stand between groups of three, such as 18,000 and 1,250,000. "18,00" is no number. An amount stays as it was typed, also in every export. Spaces around it don't matter.
 - "Source" is where the numbers come from, such as "Quote of 3 May" or "Guess of the front desk".
 - The hint under the heading says: "All in the same currency. Low and high are what you would be surprised to go under or over."
 
@@ -309,6 +309,7 @@ Three columns as in `DESIGN.md`: tool list, "Your cases" with a New case button,
 ### Amounts
 
 - **AC-14 (refuses)** Given an amount without a likely number, then the status is "Fix a number" and the callout goes to that number.
+- **AC-58 (allows)** Given the amounts 18,000 and 1,250,000, then they count as 18000 and 1250000, and come back from a CSV as they were typed. Given 18,00, then the status is "Fix a number".
 - **AC-15 (refuses)** Given a low number above the likely one, then the status is "Put them in order".
 - **AC-16 (refuses)** Given amounts of which low and high are all the same, then the status is "Give a range".
 - **AC-17 (refuses)** Given an amount without a source, then the status is "Say where it comes from".
@@ -401,3 +402,4 @@ Chosen without the product owner, as the simplest option that fits `PRODUCT.md`.
 | Is a plan that does not pay back refused? | No. A law can be reason enough. The tool asks for that reason |
 | Which guess matters most? | The one that changes the likely difference most when only that one goes from low to high |
 | Is there a field for the currency? | No. The title or the plan can say it |
+| Can an amount have commas? | Yes, between groups of three, such as 18,000. "18,00" is refused, because it can mean 18 or 1800 |

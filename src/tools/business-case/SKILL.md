@@ -71,7 +71,7 @@ Put the case in one code block, exactly like this, with nothing else inside it. 
 ```
 
 - "Kind" is Cost, Benefit or Cost of doing nothing. "When" is Once, Each month or Each year.
-- Write amounts without commas and without a currency, such as 1500 or 12.50.
+- Write amounts without a currency, such as 18,000 or 12.50.
 - "Another reason" goes under "Months until it works" as "- **Another reason:** ...", if there is one.
 - Put a backslash before a "|" that is in my own words.
 

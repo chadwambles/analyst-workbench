@@ -295,11 +295,11 @@ describe('R1 and R3: the status and the callout', () => {
       },
     ],
     ...['low', 'likely', 'high'].map((part) => [
-      `"1,500" as the ${part} number`,
-      make([HOURS, { ...LICENSE, [part]: '1,500' }]),
+      `"18,00" as the ${part} number`,
+      make([HOURS, { ...LICENSE, [part]: '18,00' }]),
       'Fix a number',
       {
-        message: '"1,500" is no amount. Write it like 1500 or 12.50.',
+        message: '"18,00" is no amount. Write it like 1500 or 12.50.',
         ...goToAmount(2, part),
       },
     ]),

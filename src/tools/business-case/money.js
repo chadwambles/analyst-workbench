@@ -8,8 +8,15 @@ const MOST_SHOWN = 5;
 // Whole cents, so that adding up a hundred of them stays exact.
 const toCents = (number) => Math.round(number * 100);
 
+// Commas may only stand before each group of three: 18,000 and not 18,00.
+export const withoutCommas = (text) =>
+  /^[1-9]\d{0,2}(,\d{3})+(\.\d+)?$/.test(text)
+    ? text.replaceAll(',', '')
+    : text;
+
 export function readAmount(text) {
-  return /^\d{1,9}(\.\d{1,2})?$/.test(text.trim()) ? Number(text) : null;
+  const digits = withoutCommas(text.trim());
+  return /^\d{1,9}(\.\d{1,2})?$/.test(digits) ? Number(digits) : null;
 }
 
 export const monthsAhead = ({ years }) => Number(years) * 12;
