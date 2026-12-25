@@ -92,7 +92,11 @@ What is left, and why, is in `docs/mutation-tests.md`.
 
 ## Milestone 14: requirement checker, and the shared engine
 
-Branch `milestone-14`. Its test numbers are in this file on the branches after it.
+Branch `milestone-14`. `npm run milestone` passed on commit 9b5892b, with [this run at GitHub](https://github.com/chadwambles/analyst-workbench/actions/runs/51697655837).
+
+| Logic tests | Browser tests | Pictures | Criteria without a test |
+|---|---|---|---|
+| 2,848 passed, 0 failed, 2 skipped | 9,370 passed, 0 failed, 449 skipped | 42 passed, 0 failed, 0 skipped | none |
 
 Preview, already filled: https://analyst-workbench-git-milestone-14-chadwambles.vercel.app/tools/requirement-checker/sample
 
@@ -129,7 +133,11 @@ Preview, already filled: https://analyst-workbench-git-milestone-14-chadwambles.
 
 ## Milestone 15: decision table
 
-Branch `milestone-15`. Its test numbers are in this file on the branches after it.
+Branch `milestone-15`. `npm run milestone` passed on commit 091aeb3, with [this run at GitHub](https://github.com/chadwambles/analyst-workbench/actions/runs/51699445493).
+
+| Logic tests | Browser tests | Pictures | Criteria without a test |
+|---|---|---|---|
+| 2,982 passed, 0 failed, 2 skipped | 9,949 passed, 0 failed, 482 skipped | 46 passed, 0 failed, 0 skipped | none |
 
 Preview, already filled: https://analyst-workbench-git-milestone-15-chadwambles.vercel.app/tools/decision-table/sample
 
