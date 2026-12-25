@@ -9,9 +9,10 @@
   border-collapse: collapse;
 }
 
+/* Five steps fit beside the releases at 1280px. */
 .table th,
 .table td {
-  min-width: 168px;
+  min-width: 110px;
   max-width: 220px;
   padding: var(--space-2);
   border: 1px solid var(--line);
@@ -22,11 +23,11 @@
 
 /* The releases. */
 .table tr > :first-child {
-  min-width: 104px;
+  min-width: 84px;
 }
 
 .table thead tr:last-child > :first-child {
-  min-width: 168px;
+  min-width: 110px;
 }
 
 .table th,
@@ -95,6 +96,10 @@
 
 .story:hover {
   border-color: var(--accent);
+}
+
+.table .story {
+  padding: var(--space-2);
 }
 
 @media (max-width: 699.98px) {
