@@ -127,6 +127,13 @@ export const tools = [
     description: 'See when a plan pays back, and which guess decides it',
     available: true,
   },
+  {
+    id: 'interview-planner',
+    name: 'Interview planner',
+    description:
+      'Turn what you need to learn into questions that get a true answer',
+    available: true,
+  },
 ];
 
 export function toolPath(tool) {

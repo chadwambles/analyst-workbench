@@ -33,6 +33,7 @@ Each link opens the tool with sample data in it.
 | [Field mapping](https://www.analystworkbench.app/tools/field-mapping/sample) | Maps old fields to new ones, and finds what is cut, missing or forgotten |
 | [Experiment planner](https://www.analystworkbench.app/tools/experiment-planner/sample) | Works out how many people and days a test takes, and what each result will change |
 | [Business case](https://www.analystworkbench.app/tools/business-case/sample) | Puts low, likely and high numbers on a plan, and shows when it pays back |
+| [Interview planner](https://www.analystworkbench.app/tools/interview-planner/sample) | Turns what you need to learn into interview questions, and finds the ones that spoil the answer |
 
 Every tool also has a short guide, a blank Excel template, import and export, and a skill to download for your own AI agent.
 

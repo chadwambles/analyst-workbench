@@ -337,6 +337,18 @@ test.each([
     ],
     '1 year,2 years,3 years,5 years',
   ],
+  [
+    'interview-planner',
+    [
+      'interview',
+      'who you talk to',
+      'goal',
+      'question',
+      'for',
+      'keep it because',
+    ],
+    null,
+  ],
 ])('%s has a template import can read', (tool, columns, kinds) => {
   const files = readTemplate(tool);
   const words = [

@@ -360,6 +360,24 @@ export const pageMeta = [
       'Try the business case with 14 sample cases already in it. Change anything you like. Nothing is uploaded.',
   },
   {
+    path: '/tools/interview-planner',
+    title: titled('Interview planner'),
+    description:
+      'Plan questions for a stakeholder from what you need to learn. Finds leading questions, two in one, and "would you use it". Free and private.',
+  },
+  {
+    path: '/tools/interview-planner/guide',
+    title: titled('Would you use it?'),
+    description:
+      'A four-minute read on why people say yes to your idea, and how to ask about last week instead.',
+  },
+  {
+    path: '/tools/interview-planner/sample',
+    title: titled('Interview planner with sample interviews'),
+    description:
+      'Try the interview planner with 13 sample interviews already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
     path: '/guides',
     title: titled('Guides'),
     description:

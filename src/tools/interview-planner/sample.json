@@ -1,0 +1,383 @@
+{
+  "interviews": [
+    {
+      "id": "sample-1",
+      "title": "Front desk of the clinic",
+      "who": "The person at the front desk, on a busy Monday",
+      "goals": [
+        {
+          "id": "sample-1-goals-1",
+          "text": "What makes people call"
+        },
+        {
+          "id": "sample-1-goals-2",
+          "text": "What goes wrong on a busy day"
+        },
+        {
+          "id": "sample-1-goals-3",
+          "text": "What they already do to make it easier"
+        }
+      ],
+      "questions": [
+        {
+          "id": "sample-1-questions-1",
+          "text": "How did your morning start today?",
+          "goal": "sample-1-goals-2",
+          "why": ""
+        },
+        {
+          "id": "sample-1-questions-2",
+          "text": "What was the last call you took about?",
+          "goal": "sample-1-goals-1",
+          "why": ""
+        },
+        {
+          "id": "sample-1-questions-3",
+          "text": "Which calls came more than once this week?",
+          "goal": "sample-1-goals-1",
+          "why": ""
+        },
+        {
+          "id": "sample-1-questions-4",
+          "text": "Tell me about the last time the line was too long. What happened?",
+          "goal": "sample-1-goals-2",
+          "why": ""
+        },
+        {
+          "id": "sample-1-questions-5",
+          "text": "Who did you ask for help that day?",
+          "goal": "sample-1-goals-2",
+          "why": ""
+        },
+        {
+          "id": "sample-1-questions-6",
+          "text": "Can you show me the notes next to your screen?",
+          "goal": "sample-1-goals-3",
+          "why": ""
+        },
+        {
+          "id": "sample-1-questions-7",
+          "text": "Which calls could have been a message, and why?",
+          "goal": "sample-1-goals-1",
+          "why": "The second part only asks for an example"
+        }
+      ],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-2",
+      "title": "Bakers about the order list",
+      "who": "Two bakers who start at four in the morning",
+      "goals": [
+        {
+          "id": "sample-2-goals-1",
+          "text": "How they know what to bake"
+        },
+        {
+          "id": "sample-2-goals-2",
+          "text": "What happens when an order changes late"
+        }
+      ],
+      "questions": [
+        {
+          "id": "sample-2-questions-1",
+          "text": "What did you look at first this morning?",
+          "goal": "sample-2-goals-1",
+          "why": ""
+        },
+        {
+          "id": "sample-2-questions-2",
+          "text": "Where was the list yesterday?",
+          "goal": "sample-2-goals-1",
+          "why": ""
+        },
+        {
+          "id": "sample-2-questions-3",
+          "text": "When did an order last change after four?",
+          "goal": "sample-2-goals-2",
+          "why": ""
+        },
+        {
+          "id": "sample-2-questions-4",
+          "text": "What did you do then?",
+          "goal": "sample-2-goals-2",
+          "why": ""
+        }
+      ],
+      "updatedAt": "2027-03-27T09:00:00.000Z"
+    },
+    {
+      "id": "sample-3",
+      "title": "Members who left the gym",
+      "who": "Somebody who ended their contract last month",
+      "goals": [
+        {
+          "id": "sample-3-goals-1",
+          "text": "When they started to come less"
+        },
+        {
+          "id": "sample-3-goals-2",
+          "text": "What they do now"
+        }
+      ],
+      "questions": [
+        {
+          "id": "sample-3-questions-1",
+          "text": "When were you last there?",
+          "goal": "sample-3-goals-1",
+          "why": ""
+        },
+        {
+          "id": "sample-3-questions-2",
+          "text": "What did you do that week instead?",
+          "goal": "sample-3-goals-2",
+          "why": ""
+        },
+        {
+          "id": "sample-3-questions-3",
+          "text": "Isn't it hard to go every week?",
+          "goal": "sample-3-goals-1",
+          "why": ""
+        }
+      ],
+      "updatedAt": "2027-03-26T09:00:00.000Z"
+    },
+    {
+      "id": "sample-4",
+      "title": "Teachers about the report",
+      "who": "A teacher of the last year",
+      "goals": [
+        {
+          "id": "sample-4-goals-1",
+          "text": "How long it takes"
+        },
+        {
+          "id": "sample-4-goals-2",
+          "text": "Who reads it"
+        }
+      ],
+      "questions": [
+        {
+          "id": "sample-4-questions-1",
+          "text": "When did you write the last one, and how long did it take?",
+          "goal": "sample-4-goals-1",
+          "why": ""
+        },
+        {
+          "id": "sample-4-questions-2",
+          "text": "Which parent asked about it last?",
+          "goal": "sample-4-goals-2",
+          "why": ""
+        }
+      ],
+      "updatedAt": "2027-03-25T09:00:00.000Z"
+    },
+    {
+      "id": "sample-5",
+      "title": "Museum visitors",
+      "who": "Families who just came out",
+      "goals": [
+        {
+          "id": "sample-5-goals-1",
+          "text": "What they remember"
+        },
+        {
+          "id": "sample-5-goals-2",
+          "text": "What they missed"
+        }
+      ],
+      "questions": [
+        {
+          "id": "sample-5-questions-1",
+          "text": "What did you see last?",
+          "goal": "sample-5-goals-1",
+          "why": ""
+        },
+        {
+          "id": "sample-5-questions-2",
+          "text": "Would you use an app for the tour?",
+          "goal": "sample-5-goals-2",
+          "why": ""
+        }
+      ],
+      "updatedAt": "2027-03-24T09:00:00.000Z"
+    },
+    {
+      "id": "sample-6",
+      "title": "Library at night",
+      "who": "Students who come after eight",
+      "goals": [
+        {
+          "id": "sample-6-goals-1",
+          "text": "Why they come so late"
+        },
+        {
+          "id": "sample-6-goals-2",
+          "text": "What they do when it is full"
+        }
+      ],
+      "questions": [
+        {
+          "id": "sample-6-questions-1",
+          "text": "When were you here last?",
+          "goal": "sample-6-goals-1",
+          "why": ""
+        },
+        {
+          "id": "sample-6-questions-2",
+          "text": "Where did you go the last time it was full?",
+          "goal": "sample-6-goals-2",
+          "why": ""
+        },
+        {
+          "id": "sample-6-questions-3",
+          "text": "What do you study?",
+          "goal": "",
+          "why": ""
+        }
+      ],
+      "updatedAt": "2027-03-23T09:00:00.000Z"
+    },
+    {
+      "id": "sample-7",
+      "title": "Supplier of the lockers",
+      "who": "The person who plans the repairs",
+      "goals": [
+        {
+          "id": "sample-7-goals-1",
+          "text": "How a repair is planned"
+        },
+        {
+          "id": "sample-7-goals-2",
+          "text": "What they need from us"
+        }
+      ],
+      "questions": [
+        {
+          "id": "sample-7-questions-1",
+          "text": "How did you plan the last repair?",
+          "goal": "sample-7-goals-1",
+          "why": ""
+        },
+        {
+          "id": "sample-7-questions-2",
+          "text": "Who told you that it was broken?",
+          "goal": "sample-7-goals-1",
+          "why": ""
+        }
+      ],
+      "updatedAt": "2027-03-22T09:00:00.000Z"
+    },
+    {
+      "id": "sample-8",
+      "title": "Payroll",
+      "who": "The person who runs payroll each month",
+      "goals": [
+        {
+          "id": "sample-8-goals-1",
+          "text": "What they check by hand"
+        }
+      ],
+      "questions": [
+        {
+          "id": "sample-8-questions-1",
+          "text": "What did you check last month?",
+          "goal": "sample-8-goals-1",
+          "why": ""
+        },
+        {
+          "id": "sample-8-questions-2",
+          "text": "what did you check  last month?",
+          "goal": "sample-8-goals-1",
+          "why": ""
+        }
+      ],
+      "updatedAt": "2027-03-21T09:00:00.000Z"
+    },
+    {
+      "id": "sample-9",
+      "title": "Warehouse on Friday",
+      "who": "The first person of the evening shift",
+      "goals": [
+        {
+          "id": "sample-9-goals-1",
+          "text": "What is left from the day"
+        }
+      ],
+      "questions": [
+        {
+          "id": "sample-9-questions-1",
+          "text": "What was still there last Friday?",
+          "goal": "sample-9-goals-1",
+          "why": ""
+        },
+        {
+          "id": "sample-9-questions-2",
+          "text": "",
+          "goal": "sample-9-goals-1",
+          "why": ""
+        }
+      ],
+      "updatedAt": "2027-03-20T09:00:00.000Z"
+    },
+    {
+      "id": "sample-10",
+      "title": "Parking permits",
+      "who": "Somebody who waited more than two weeks",
+      "goals": [
+        {
+          "id": "sample-10-goals-1",
+          "text": "What they did while they waited"
+        }
+      ],
+      "questions": [],
+      "updatedAt": "2027-03-19T09:00:00.000Z"
+    },
+    {
+      "id": "sample-11",
+      "title": "Tennis club board",
+      "who": "Three people from the board",
+      "goals": [
+        {
+          "id": "sample-11-goals-1",
+          "text": "What they decide by themselves"
+        },
+        {
+          "id": "sample-11-goals-2",
+          "text": ""
+        }
+      ],
+      "questions": [
+        {
+          "id": "sample-11-questions-1",
+          "text": "What did you decide last month?",
+          "goal": "sample-11-goals-1",
+          "why": ""
+        }
+      ],
+      "updatedAt": "2027-03-18T09:00:00.000Z"
+    },
+    {
+      "id": "sample-12",
+      "title": "New owner of the shop",
+      "who": "The owner, in their first month",
+      "goals": [],
+      "questions": [],
+      "updatedAt": "2027-03-17T09:00:00.000Z"
+    },
+    {
+      "id": "sample-13",
+      "title": "Help desk",
+      "who": "",
+      "goals": [
+        {
+          "id": "sample-13-goals-1",
+          "text": "What people ask most"
+        }
+      ],
+      "questions": [],
+      "updatedAt": "2027-03-16T09:00:00.000Z"
+    }
+  ],
+  "selectedId": null
+}

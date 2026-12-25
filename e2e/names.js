@@ -116,6 +116,12 @@ const ALL = [
     'business case template',
     'business-case-template.xlsx',
   ],
+  [
+    'Interview planner',
+    'Would you use it?',
+    'interview template',
+    'interview-template.xlsx',
+  ],
 ];
 
 export const NAMES = ALL.map(([name]) => name);
