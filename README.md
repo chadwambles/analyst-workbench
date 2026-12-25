@@ -57,12 +57,12 @@ I'm Chad Wambles, and I was the product owner. The code was written with [Claude
 3. **Tests for the criteria.** The rules are plain functions with logic tests. Browser tests use the site the way a visitor does, at three screen widths, in Chromium, Firefox and WebKit, and are named after the criteria they cover.
 4. **A second look.** From the second tool on, a separate review agent read the changes to each tool before they were saved. There is also a done checklist, in [`CLAUDE.md`](CLAUDE.md).
 
-The last full run before this page was written, on December 24, 2026:
+The last full run before this page was written, on December 25, 2026:
 
 | Tests | Passed | Failed | Skipped |
 |---|---|---|---|
-| Logic tests | 1,597 | 0 | 0 |
-| Browser tests | 2,667 | 0 | 81 |
+| Logic tests | 8,637 | 0 | 2 |
+| Browser tests | 22,198 | 0 | 1,148 |
 
 A test is skipped at a screen width or in a browser it is not meant for. The whole suite runs again on every push. The badge at the top shows how the last run on `main` went.
 
