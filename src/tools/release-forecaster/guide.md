@@ -14,9 +14,9 @@ But an average is a date you miss about half the time. It is like telling everyo
 
 The tool plays out the future with your own past. It does this:
 
-1. It draws one of your past weeks at random, say the one with 9.
-2. It takes 9 off what is left.
-3. It draws again, until nothing is left, and counts the weeks.
+- First, it draws one of your past weeks at random, say the one with 9.
+- Then it takes 9 off what is left.
+- It draws again, until nothing is left, and counts the weeks.
 
 That is one run. It does 10,000 of them. In some, the good weeks come first. In others, the bad ones do. Then it looks at how many runs were done by each date.
 
