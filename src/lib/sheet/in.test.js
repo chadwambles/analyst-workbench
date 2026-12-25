@@ -29,6 +29,14 @@ describe('a CSV', () => {
     expect(found[0].value).toMatchObject({ owner: '', size: '', open: 'yes' });
   });
 
+  test('a choice can differ in letter case between the rows, and other text cannot', () => {
+    const { value } = only(fromCsv(plans, 'plan,open\nOne,YES\nOne,yes\n'));
+    expect(value.open).toBe('yes');
+    expect(only(fromCsv(plans, 'plan,owner\nOne,Kim\nOne,KIM\n')).problem).toBe(
+      'Rows 2 and 3 have the same title, but "owner" is different.',
+    );
+  });
+
   test('without the title column, or without rows, nothing is added', () => {
     expect(fromCsv(plans, 'owner\nShop').problem).toBe(
       'The file has no "plan" column. Nothing was added.',

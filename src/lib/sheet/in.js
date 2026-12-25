@@ -266,7 +266,12 @@ function itemFromRows(sheet, group) {
     const get = ({ values }) => oneLine(values[name] ?? '');
     const filled = group.filter((row) => isFilled(get(row)));
     const [first] = filled;
-    const other = filled.find((row) => get(row) !== get(first));
+    // A choice can be typed in any letter case.
+    const isChoice = Object.values(sheet.fields).some(
+      (part) => part.name === name && part.choices,
+    );
+    const same = (row) => (isChoice ? get(row).toLowerCase() : get(row));
+    const other = filled.find((row) => same(row) !== same(first));
     if (other) {
       const link = isFilled(other.values[numberName(sheet)] ?? '')
         ? numberName(sheet)

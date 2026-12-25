@@ -562,6 +562,24 @@ export const pageMeta = [
       'Try the metric tree with 16 sample trees already in it. Change anything you like. Nothing is uploaded.',
   },
   {
+    path: '/tools/chart-chooser',
+    title: titled('Chart chooser'),
+    description:
+      'Say what people should see and get one chart that shows it, with the reason. Warns about cut axes, crowded pies and two scales. Free, no account.',
+  },
+  {
+    path: '/tools/chart-chooser/guide',
+    title: titled('Nobody ever said "I wish this pie had more slices"'),
+    description:
+      'A four-minute read on choosing a chart: start with the message, learn six kinds of message, and avoid four ways to mislead people.',
+  },
+  {
+    path: '/tools/chart-chooser/sample',
+    title: titled('Chart chooser with sample charts'),
+    description:
+      'Try the chart chooser with 14 sample charts already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
     path: '/guides',
     title: titled('Guides'),
     description:

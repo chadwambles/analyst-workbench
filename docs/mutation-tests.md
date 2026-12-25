@@ -267,3 +267,9 @@ The rules for names in SQL moved to src/lib/sqlNames.js. The tests of the data p
 - numbers.js, very small and very large differences: the limits themselves are not in a test.
 - diagram.js, where long values wrap: a few pixels more or less make no difference in the tests.
 - logic.js, spaces around a name in the callout, and the names of the counts: only React uses them.
+
+## Chart chooser
+
+- needs.js, a chart with no columns: the message is the same either way.
+- logic.js, the names of the counts: only React uses them.
+- advice.js, the start of a chart's name: the names come from a fixed list.

@@ -1,0 +1,330 @@
+{
+  "charts": [
+    {
+      "id": "sample-1",
+      "title": "Sales for each region",
+      "say": "The north sells twice as much as any other region",
+      "show": "compare",
+      "own": "",
+      "zero": "yes",
+      "scales": "no",
+      "color": "no",
+      "keep": "",
+      "columns": [
+        {
+          "id": "sample-1-1",
+          "name": "Region",
+          "kind": "group",
+          "many": "6"
+        },
+        {
+          "id": "sample-1-2",
+          "name": "Sales",
+          "kind": "number",
+          "many": ""
+        }
+      ],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-2",
+      "title": "Library visits",
+      "say": "More people visit every month since the late opening hours",
+      "show": "time",
+      "own": "",
+      "zero": "no",
+      "scales": "no",
+      "color": "no",
+      "keep": "",
+      "columns": [
+        {
+          "id": "sample-2-1",
+          "name": "Month",
+          "kind": "date",
+          "many": "24"
+        },
+        {
+          "id": "sample-2-2",
+          "name": "Visits",
+          "kind": "number",
+          "many": ""
+        }
+      ],
+      "updatedAt": "2027-03-27T09:00:00.000Z"
+    },
+    {
+      "id": "sample-3",
+      "title": "Where the money goes",
+      "say": "Rent takes almost half of our budget",
+      "show": "parts",
+      "own": "pie",
+      "zero": "yes",
+      "scales": "no",
+      "color": "no",
+      "keep": "",
+      "columns": [
+        {
+          "id": "sample-3-1",
+          "name": "Kind of cost",
+          "kind": "group",
+          "many": "9"
+        },
+        {
+          "id": "sample-3-2",
+          "name": "Dollars",
+          "kind": "number",
+          "many": ""
+        }
+      ],
+      "updatedAt": "2027-03-26T09:00:00.000Z"
+    },
+    {
+      "id": "sample-4",
+      "title": "Calls and staff",
+      "say": "We need more people on Mondays",
+      "show": "time",
+      "own": "",
+      "zero": "yes",
+      "scales": "yes",
+      "color": "no",
+      "keep": "",
+      "columns": [
+        {
+          "id": "sample-4-1",
+          "name": "Day",
+          "kind": "date",
+          "many": "30"
+        },
+        {
+          "id": "sample-4-2",
+          "name": "Calls",
+          "kind": "number",
+          "many": ""
+        },
+        {
+          "id": "sample-4-3",
+          "name": "People at work",
+          "kind": "number",
+          "many": ""
+        }
+      ],
+      "updatedAt": "2027-03-25T09:00:00.000Z"
+    },
+    {
+      "id": "sample-5",
+      "title": "Customer survey",
+      "say": "Most people are happy with the new store",
+      "show": "compare",
+      "own": "three",
+      "zero": "yes",
+      "scales": "no",
+      "color": "no",
+      "keep": "The poster is already printed",
+      "columns": [
+        {
+          "id": "sample-5-1",
+          "name": "Answer",
+          "kind": "group",
+          "many": "5"
+        },
+        {
+          "id": "sample-5-2",
+          "name": "People",
+          "kind": "number",
+          "many": ""
+        }
+      ],
+      "updatedAt": "2027-03-24T09:00:00.000Z"
+    },
+    {
+      "id": "sample-6",
+      "title": "On-time deliveries",
+      "say": "Two of our five drivers miss the target",
+      "show": "target",
+      "own": "",
+      "zero": "no",
+      "scales": "no",
+      "color": "no",
+      "keep": "",
+      "columns": [
+        {
+          "id": "sample-6-1",
+          "name": "Driver",
+          "kind": "group",
+          "many": "5"
+        },
+        {
+          "id": "sample-6-2",
+          "name": "Percent on time",
+          "kind": "number",
+          "many": ""
+        }
+      ],
+      "updatedAt": "2027-03-23T09:00:00.000Z"
+    },
+    {
+      "id": "sample-7",
+      "title": "How long repairs take",
+      "say": "Most repairs take a day, and a few take weeks",
+      "show": "spread",
+      "own": "",
+      "zero": "yes",
+      "scales": "no",
+      "color": "no",
+      "keep": "",
+      "columns": [
+        {
+          "id": "sample-7-1",
+          "name": "Shop",
+          "kind": "group",
+          "many": "3"
+        },
+        {
+          "id": "sample-7-2",
+          "name": "Hours",
+          "kind": "number",
+          "many": ""
+        }
+      ],
+      "updatedAt": "2027-03-22T09:00:00.000Z"
+    },
+    {
+      "id": "sample-8",
+      "title": "Bus riders by route",
+      "say": "Route 7 lost riders, and the others grew",
+      "show": "time",
+      "own": "",
+      "zero": "yes",
+      "scales": "no",
+      "color": "yes",
+      "keep": "",
+      "columns": [
+        {
+          "id": "sample-8-1",
+          "name": "Month",
+          "kind": "date",
+          "many": "12"
+        },
+        {
+          "id": "sample-8-2",
+          "name": "Route",
+          "kind": "group",
+          "many": "8"
+        },
+        {
+          "id": "sample-8-3",
+          "name": "Riders",
+          "kind": "number",
+          "many": ""
+        }
+      ],
+      "updatedAt": "2027-03-21T09:00:00.000Z"
+    },
+    {
+      "id": "sample-9",
+      "title": "Coffee and rain",
+      "say": "We sell more coffee when it rains",
+      "show": "relate",
+      "own": "",
+      "zero": "yes",
+      "scales": "no",
+      "color": "no",
+      "keep": "",
+      "columns": [
+        {
+          "id": "sample-9-1",
+          "name": "Cups sold",
+          "kind": "number",
+          "many": ""
+        }
+      ],
+      "updatedAt": "2027-03-20T09:00:00.000Z"
+    },
+    {
+      "id": "sample-10",
+      "title": "School lunches",
+      "say": "Pizza day is the busiest day",
+      "show": "compare",
+      "own": "",
+      "zero": "yes",
+      "scales": "no",
+      "color": "no",
+      "keep": "",
+      "columns": [
+        {
+          "id": "sample-10-1",
+          "name": "Lunch",
+          "kind": "group",
+          "many": ""
+        },
+        {
+          "id": "sample-10-2",
+          "name": "Meals",
+          "kind": "number",
+          "many": ""
+        }
+      ],
+      "updatedAt": "2027-03-19T09:00:00.000Z"
+    },
+    {
+      "id": "sample-11",
+      "title": "Museum tickets",
+      "say": "Half of the visitors come with a group",
+      "show": "parts",
+      "own": "",
+      "zero": "yes",
+      "scales": "no",
+      "color": "no",
+      "keep": "",
+      "columns": [
+        {
+          "id": "sample-11-1",
+          "name": "Kind of ticket",
+          "kind": "",
+          "many": ""
+        }
+      ],
+      "updatedAt": "2027-03-18T09:00:00.000Z"
+    },
+    {
+      "id": "sample-12",
+      "title": "Gym check-ins",
+      "say": "Mornings are getting busier",
+      "show": "time",
+      "own": "",
+      "zero": "yes",
+      "scales": "no",
+      "color": "no",
+      "keep": "",
+      "columns": [],
+      "updatedAt": "2027-03-17T09:00:00.000Z"
+    },
+    {
+      "id": "sample-13",
+      "title": "Yearly report",
+      "say": "We grew in every city",
+      "show": "",
+      "own": "",
+      "zero": "yes",
+      "scales": "no",
+      "color": "no",
+      "keep": "",
+      "columns": [],
+      "updatedAt": "2027-03-16T09:00:00.000Z"
+    },
+    {
+      "id": "sample-14",
+      "title": "Garden center",
+      "say": "",
+      "show": "",
+      "own": "",
+      "zero": "yes",
+      "scales": "no",
+      "color": "no",
+      "keep": "",
+      "columns": [],
+      "updatedAt": "2027-03-15T09:00:00.000Z"
+    }
+  ],
+  "selectedId": null
+}

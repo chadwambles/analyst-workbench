@@ -204,6 +204,13 @@ export const tools = [
       'Break one number into the parts that make it up, and check that the math works',
     available: true,
   },
+  {
+    id: 'chart-chooser',
+    name: 'Chart chooser',
+    description:
+      'Get one chart that fits your message, with the reason and what not to use',
+    available: true,
+  },
 ];
 
 export function toolPath(tool) {

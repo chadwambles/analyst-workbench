@@ -42,9 +42,25 @@ function Shape({ type, points, x, y, width, height, radius, data, ...shape }) {
 const listShapes = (shapes) =>
   shapes.map((shape, index) => <Shape key={index} {...shape} />);
 
-// A drawing on the screen, in a box that scrolls. name: what the box is. label:
-// what it says to somebody who can't see it. shapes: see lib/drawing.js.
-export default function Drawing({ name, label, width, height, shapes }) {
+// The drawing by itself, for a small one that always fits. label: what it says to
+// somebody who can't see it. shapes: see lib/drawing.js.
+export function Picture({ label, width, height, shapes }) {
+  return (
+    <svg
+      role="img"
+      aria-label={label}
+      className={styles.picture}
+      width={width}
+      height={height}
+      viewBox={`0 0 ${width} ${height}`}
+    >
+      {listShapes(shapes)}
+    </svg>
+  );
+}
+
+// A drawing on the screen, in a box that scrolls. name: what the box is.
+export default function Drawing({ name, ...picture }) {
   return (
     // The keyboard has to reach the box to scroll it.
     <div
@@ -53,15 +69,7 @@ export default function Drawing({ name, label, width, height, shapes }) {
       aria-label={`${name}, scrolls`}
       tabIndex={0}
     >
-      <svg
-        role="img"
-        aria-label={label}
-        width={width}
-        height={height}
-        viewBox={`0 0 ${width} ${height}`}
-      >
-        {listShapes(shapes)}
-      </svg>
+      <Picture {...picture} />
     </div>
   );
 }

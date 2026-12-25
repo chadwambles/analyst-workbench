@@ -182,6 +182,12 @@ const ALL = [
     'metric tree template',
     'metric-tree-template.xlsx',
   ],
+  [
+    'Chart chooser',
+    'Nobody ever said "I wish this pie had more slices"',
+    'chart plan template',
+    'chart-plan-template.xlsx',
+  ],
 ];
 
 export const NAMES = ALL.map(([name]) => name);

@@ -494,6 +494,23 @@ test.each([
     ],
     'Add up,Multiply',
   ],
+  [
+    'chart-chooser',
+    [
+      'chart',
+      'what people should see',
+      'kind of message',
+      'chart you want to use',
+      'axis starts at zero',
+      'two scales',
+      'color alone',
+      'keep it because',
+      'column',
+      'kind',
+      'how many different',
+    ],
+    'Compare things,Change over time,Parts of a whole,How values are spread,How two numbers relate,A number against a target',
+  ],
 ])('%s has a template import can read', (tool, columns, kinds) => {
   const files = readTemplate(tool);
   const words = [

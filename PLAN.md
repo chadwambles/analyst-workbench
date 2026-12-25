@@ -365,7 +365,7 @@ One tool per milestone, in this order, built during the second night run. Each g
 | 32 | ✅ | ✅ | ✅ | ✅ | |
 | 33 | ✅ | ✅ | ✅ | ✅ | |
 | 34 | ✅ | ✅ | ✅ | ✅ | |
-| 35 | | | | | |
+| 35 | ✅ | ✅ | ✅ | ✅ | |
 
 ### Notes for the specs
 

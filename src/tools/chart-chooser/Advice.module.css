@@ -1,0 +1,67 @@
+.advice {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.choice {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+/* On paper of its own, so that the light bars stand out. */
+.example {
+  align-self: flex-start;
+  max-width: 100%;
+  overflow: hidden;
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-item);
+  background: var(--panel);
+}
+
+.example svg {
+  max-width: 100%;
+  height: auto;
+}
+
+.heading {
+  margin: var(--space-2) 0 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.avoid {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.avoid dt {
+  font-weight: 600;
+}
+
+.avoid dd {
+  margin: 0;
+}
+
+.open,
+.kept {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.open {
+  color: var(--warn-ink);
+}
+
+.kept {
+  color: var(--ink-3);
+}
+
+.reason {
+  overflow-wrap: anywhere;
+}
