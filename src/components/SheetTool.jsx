@@ -78,6 +78,7 @@ export default function SheetTool({
   const [createdId, setCreatedId] = useState(null);
   // The row just added, so its words are ready to type in.
   const [newRowId, setNewRowId] = useState(null);
+  const [newPart, setNewPart] = useState();
   const [importing, setImporting] = useState(false);
 
   // The last delete, paste or import, while it can be undone: { id, message,
@@ -162,6 +163,10 @@ export default function SheetTool({
     const row = sheets.newRow(sheet, table, newId(), parts);
     edit((own) => sheets.addRows(own, table, [row]));
     setNewRowId(row.id);
+    // What the callout has filled in is done.
+    setNewPart(
+      Object.keys(sheet.tables[table].parts).find((part) => !parts?.[part]),
+    );
   }
 
   // Goes to the field, or adds a row.
@@ -305,6 +310,7 @@ export default function SheetTool({
     clearFocusTargets();
     // Focus goes to the row that came back.
     setNewRowId(held?.row.id ?? null);
+    setNewPart(undefined);
     setUndoable(null);
     openEditor();
   }
@@ -519,6 +525,7 @@ export default function SheetTool({
         table={table}
         view={part}
         newId={newRowId}
+        newPart={newPart}
         pasted={pasted[box]}
         onPaste={(text) => {
           // Undo of an import would take the text with it.

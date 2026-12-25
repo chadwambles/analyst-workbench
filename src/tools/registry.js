@@ -80,6 +80,13 @@ export const tools = [
       'List the statuses a thing can have, and find the moves that must be refused',
     available: true,
   },
+  {
+    id: 'access-matrix',
+    name: 'Access matrix',
+    description:
+      'Set who can see, create, change, approve and delete each thing',
+    available: true,
+  },
 ];
 
 export function toolPath(tool) {

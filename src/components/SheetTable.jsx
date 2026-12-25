@@ -50,18 +50,10 @@ function columnsFor(sheet, item, table, view) {
   ];
 }
 
-// Where the work goes on in a new row: its text, or for a row that starts with
-// dropdowns the first part that has nothing yet.
-function focusIn(parts, rows, newId) {
-  const row = rows.find(({ id }) => id === newId);
-  const all = Object.keys(parts);
-  if (!parts[all[0]].rowOf) return all[0];
-  return all.find((part) => row?.[part] === '') ?? all[0];
-}
-
 // One table of an item. view: { heading, hints, columns: { [part]: how it looks,
 // see ChecksTable }, in the order they show, or a function that gets the item and
-// returns that, wide, pasteHint, inOrder, full }. pasted: the text in the box
+// returns that, wide, pasteHint, inOrder, full }. newPart: the part to go on
+// with in a new row, or its first. pasted: the text in the box
 // for adding several, or undefined while it is closed.
 export default function SheetTable({
   sheet,
@@ -69,6 +61,7 @@ export default function SheetTable({
   table,
   view,
   newId,
+  newPart,
   pasted,
   onPaste,
   onAdd,
@@ -121,7 +114,7 @@ export default function SheetTable({
         item={names.item}
         checks={places.placed}
         columns={columnsFor(sheet, item, table, view)}
-        focusPart={focusIn(names.parts, item[table], newId)}
+        focusPart={newPart ?? Object.keys(names.parts)[0]}
         newId={newId}
         full={
           isFull(sheet, item, table) &&

@@ -1,0 +1,546 @@
+{
+  "matrices": [
+    {
+      "id": "sample-1",
+      "title": "Invoices",
+      "rows": [
+        {
+          "id": "sample-1-1",
+          "role": "Clerk",
+          "thing": "Invoice",
+          "see": "yes",
+          "create": "yes",
+          "change": "yes",
+          "approve": "no",
+          "delete": "no",
+          "why": ""
+        },
+        {
+          "id": "sample-1-2",
+          "role": "Manager",
+          "thing": "Invoice",
+          "see": "yes",
+          "create": "no",
+          "change": "no",
+          "approve": "yes",
+          "delete": "yes",
+          "why": "Only one that was never sent"
+        },
+        {
+          "id": "sample-1-3",
+          "role": "Auditor",
+          "thing": "Invoice",
+          "see": "yes",
+          "create": "no",
+          "change": "no",
+          "approve": "no",
+          "delete": "no",
+          "why": ""
+        },
+        {
+          "id": "sample-1-4",
+          "role": "Clerk",
+          "thing": "Supplier",
+          "see": "yes",
+          "create": "yes",
+          "change": "yes",
+          "approve": "no",
+          "delete": "no",
+          "why": ""
+        },
+        {
+          "id": "sample-1-5",
+          "role": "Manager",
+          "thing": "Supplier",
+          "see": "yes",
+          "create": "no",
+          "change": "no",
+          "approve": "yes",
+          "delete": "yes",
+          "why": "Only one without invoices"
+        },
+        {
+          "id": "sample-1-6",
+          "role": "Auditor",
+          "thing": "Supplier",
+          "see": "yes",
+          "create": "no",
+          "change": "no",
+          "approve": "no",
+          "delete": "no",
+          "why": ""
+        }
+      ],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-2",
+      "title": "Clinic",
+      "rows": [
+        {
+          "id": "sample-2-1",
+          "role": "Front desk",
+          "thing": "Appointment",
+          "see": "yes",
+          "create": "yes",
+          "change": "yes",
+          "approve": "none",
+          "delete": "yes",
+          "why": "The patient calls to cancel"
+        },
+        {
+          "id": "sample-2-2",
+          "role": "Nurse",
+          "thing": "Appointment",
+          "see": "yes",
+          "create": "no",
+          "change": "yes",
+          "approve": "none",
+          "delete": "no",
+          "why": ""
+        },
+        {
+          "id": "sample-2-3",
+          "role": "Doctor",
+          "thing": "Appointment",
+          "see": "yes",
+          "create": "no",
+          "change": "no",
+          "approve": "none",
+          "delete": "no",
+          "why": ""
+        },
+        {
+          "id": "sample-2-4",
+          "role": "Front desk",
+          "thing": "Patient record",
+          "see": "no",
+          "create": "no",
+          "change": "no",
+          "approve": "none",
+          "delete": "no",
+          "why": ""
+        },
+        {
+          "id": "sample-2-5",
+          "role": "Nurse",
+          "thing": "Patient record",
+          "see": "yes",
+          "create": "yes",
+          "change": "yes",
+          "approve": "none",
+          "delete": "none",
+          "why": ""
+        },
+        {
+          "id": "sample-2-6",
+          "role": "Doctor",
+          "thing": "Patient record",
+          "see": "yes",
+          "create": "yes",
+          "change": "yes",
+          "approve": "none",
+          "delete": "none",
+          "why": ""
+        }
+      ],
+      "updatedAt": "2027-03-27T09:00:00.000Z"
+    },
+    {
+      "id": "sample-3",
+      "title": "Expense claims",
+      "rows": [
+        {
+          "id": "sample-3-1",
+          "role": "Employee",
+          "thing": "Claim",
+          "see": "yes",
+          "create": "yes",
+          "change": "yes",
+          "approve": "no",
+          "delete": "yes",
+          "why": "Only a draft of their own"
+        },
+        {
+          "id": "sample-3-2",
+          "role": "Team lead",
+          "thing": "Claim",
+          "see": "yes",
+          "create": "yes",
+          "change": "yes",
+          "approve": "yes",
+          "delete": "no",
+          "why": ""
+        },
+        {
+          "id": "sample-3-3",
+          "role": "Finance",
+          "thing": "Claim",
+          "see": "yes",
+          "create": "no",
+          "change": "no",
+          "approve": "yes",
+          "delete": "no",
+          "why": ""
+        }
+      ],
+      "updatedAt": "2027-03-26T09:00:00.000Z"
+    },
+    {
+      "id": "sample-4",
+      "title": "Library",
+      "rows": [
+        {
+          "id": "sample-4-1",
+          "role": "Member",
+          "thing": "Book",
+          "see": "yes",
+          "create": "no",
+          "change": "no",
+          "approve": "none",
+          "delete": "no",
+          "why": ""
+        },
+        {
+          "id": "sample-4-2",
+          "role": "Librarian",
+          "thing": "Book",
+          "see": "yes",
+          "create": "yes",
+          "change": "yes",
+          "approve": "none",
+          "delete": "yes",
+          "why": ""
+        },
+        {
+          "id": "sample-4-3",
+          "role": "Member",
+          "thing": "Loan",
+          "see": "yes",
+          "create": "yes",
+          "change": "no",
+          "approve": "none",
+          "delete": "no",
+          "why": ""
+        },
+        {
+          "id": "sample-4-4",
+          "role": "Librarian",
+          "thing": "Loan",
+          "see": "yes",
+          "create": "yes",
+          "change": "yes",
+          "approve": "none",
+          "delete": "no",
+          "why": ""
+        }
+      ],
+      "updatedAt": "2027-03-25T09:00:00.000Z"
+    },
+    {
+      "id": "sample-5",
+      "title": "Online shop",
+      "rows": [
+        {
+          "id": "sample-5-1",
+          "role": "Customer",
+          "thing": "Order",
+          "see": "yes",
+          "create": "yes",
+          "change": "no",
+          "approve": "none",
+          "delete": "no",
+          "why": ""
+        },
+        {
+          "id": "sample-5-2",
+          "role": "Support",
+          "thing": "Order",
+          "see": "yes",
+          "create": "no",
+          "change": "yes",
+          "approve": "none",
+          "delete": "no",
+          "why": ""
+        },
+        {
+          "id": "sample-5-3",
+          "role": "Customer",
+          "thing": "Return",
+          "see": "yes",
+          "create": "yes",
+          "change": "no",
+          "approve": "no",
+          "delete": "no",
+          "why": ""
+        },
+        {
+          "id": "sample-5-4",
+          "role": "Support",
+          "thing": "Return",
+          "see": "yes",
+          "create": "no",
+          "change": "yes",
+          "approve": "",
+          "delete": "no",
+          "why": ""
+        }
+      ],
+      "updatedAt": "2027-03-24T09:00:00.000Z"
+    },
+    {
+      "id": "sample-6",
+      "title": "Volunteer planning",
+      "rows": [
+        {
+          "id": "sample-6-1",
+          "role": "Coordinator",
+          "thing": "Shift",
+          "see": "yes",
+          "create": "yes",
+          "change": "yes",
+          "approve": "none",
+          "delete": "yes",
+          "why": "The event is canceled"
+        },
+        {
+          "id": "sample-6-2",
+          "role": "Volunteer",
+          "thing": "Shift",
+          "see": "yes",
+          "create": "no",
+          "change": "no",
+          "approve": "none",
+          "delete": "no",
+          "why": ""
+        },
+        {
+          "id": "sample-6-3",
+          "role": "Coordinator",
+          "thing": "Volunteer list",
+          "see": "yes",
+          "create": "yes",
+          "change": "yes",
+          "approve": "none",
+          "delete": "no",
+          "why": ""
+        }
+      ],
+      "updatedAt": "2027-03-23T09:00:00.000Z"
+    },
+    {
+      "id": "sample-7",
+      "title": "Payroll",
+      "rows": [
+        {
+          "id": "sample-7-1",
+          "role": "HR",
+          "thing": "Salary",
+          "see": "yes",
+          "create": "yes",
+          "change": "yes",
+          "approve": "no",
+          "delete": "no",
+          "why": ""
+        },
+        {
+          "id": "sample-7-2",
+          "role": "Manager",
+          "thing": "Salary",
+          "see": "no",
+          "create": "no",
+          "change": "no",
+          "approve": "yes",
+          "delete": "no",
+          "why": ""
+        },
+        {
+          "id": "sample-7-3",
+          "role": "Employee",
+          "thing": "Salary",
+          "see": "yes",
+          "create": "no",
+          "change": "no",
+          "approve": "no",
+          "delete": "no",
+          "why": ""
+        }
+      ],
+      "updatedAt": "2027-03-22T09:00:00.000Z"
+    },
+    {
+      "id": "sample-8",
+      "title": "Building permits",
+      "rows": [
+        {
+          "id": "sample-8-1",
+          "role": "Applicant",
+          "thing": "Permit",
+          "see": "yes",
+          "create": "yes",
+          "change": "yes",
+          "approve": "no",
+          "delete": "no",
+          "why": ""
+        },
+        {
+          "id": "sample-8-2",
+          "role": "Inspector",
+          "thing": "Permit",
+          "see": "yes",
+          "create": "no",
+          "change": "no",
+          "approve": "no",
+          "delete": "no",
+          "why": ""
+        },
+        {
+          "id": "sample-8-3",
+          "role": "Mayor",
+          "thing": "Permit",
+          "see": "yes",
+          "create": "no",
+          "change": "no",
+          "approve": "no",
+          "delete": "no",
+          "why": ""
+        }
+      ],
+      "updatedAt": "2027-03-21T09:00:00.000Z"
+    },
+    {
+      "id": "sample-9",
+      "title": "School grades",
+      "rows": [
+        {
+          "id": "sample-9-1",
+          "role": "Teacher",
+          "thing": "Grade",
+          "see": "yes",
+          "create": "yes",
+          "change": "yes",
+          "approve": "none",
+          "delete": "no",
+          "why": ""
+        },
+        {
+          "id": "sample-9-2",
+          "role": "Student",
+          "thing": "Grade",
+          "see": "yes",
+          "create": "no",
+          "change": "no",
+          "approve": "none",
+          "delete": "no",
+          "why": ""
+        },
+        {
+          "id": "sample-9-3",
+          "role": "teacher",
+          "thing": "grade",
+          "see": "yes",
+          "create": "no",
+          "change": "yes",
+          "approve": "none",
+          "delete": "no",
+          "why": ""
+        }
+      ],
+      "updatedAt": "2027-03-20T09:00:00.000Z"
+    },
+    {
+      "id": "sample-10",
+      "title": "Help desk",
+      "rows": [
+        {
+          "id": "sample-10-1",
+          "role": "Agent",
+          "thing": "Ticket",
+          "see": "yes",
+          "create": "yes",
+          "change": "yes",
+          "approve": "no",
+          "delete": "no",
+          "why": ""
+        },
+        {
+          "id": "sample-10-2",
+          "role": "",
+          "thing": "Ticket",
+          "see": "yes",
+          "create": "no",
+          "change": "no",
+          "approve": "no",
+          "delete": "no",
+          "why": ""
+        }
+      ],
+      "updatedAt": "2027-03-19T09:00:00.000Z"
+    },
+    {
+      "id": "sample-11",
+      "title": "Warehouse",
+      "rows": [
+        {
+          "id": "sample-11-1",
+          "role": "Picker",
+          "thing": "Stock",
+          "see": "",
+          "create": "",
+          "change": "",
+          "approve": "",
+          "delete": "",
+          "why": ""
+        },
+        {
+          "id": "sample-11-2",
+          "role": "Planner",
+          "thing": "Stock",
+          "see": "",
+          "create": "",
+          "change": "",
+          "approve": "",
+          "delete": "",
+          "why": ""
+        }
+      ],
+      "updatedAt": "2027-03-18T09:00:00.000Z"
+    },
+    {
+      "id": "sample-12",
+      "title": "Small bakery",
+      "rows": [
+        {
+          "id": "sample-12-1",
+          "role": "Owner",
+          "thing": "Price",
+          "see": "yes",
+          "create": "yes",
+          "change": "yes",
+          "approve": "yes",
+          "delete": "yes",
+          "why": "The owner works alone"
+        },
+        {
+          "id": "sample-12-2",
+          "role": "Baker",
+          "thing": "Price",
+          "see": "yes",
+          "create": "no",
+          "change": "no",
+          "approve": "no",
+          "delete": "no",
+          "why": ""
+        }
+      ],
+      "updatedAt": "2027-03-17T09:00:00.000Z"
+    },
+    {
+      "id": "sample-13",
+      "title": "Parking passes",
+      "rows": [],
+      "updatedAt": "2027-03-16T09:00:00.000Z"
+    }
+  ],
+  "selectedId": null
+}

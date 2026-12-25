@@ -74,6 +74,12 @@ const ALL = [
     'status map template',
     'status-map-template.xlsx',
   ],
+  [
+    'Access matrix',
+    'Who may do what',
+    'access matrix template',
+    'access-matrix-template.xlsx',
+  ],
 ];
 
 export const NAMES = ALL.map(([name]) => name);

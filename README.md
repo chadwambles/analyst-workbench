@@ -26,6 +26,7 @@ Each link opens the tool with sample data in it.
 | [Requirement checker](https://www.analystworkbench.app/tools/requirement-checker/sample) | Finds the requirements nobody can test, and asks what is missing |
 | [Decision table](https://www.analystworkbench.app/tools/decision-table/sample) | Shows every combination of a business rule, and the ones nobody decided |
 | [Status map](https://www.analystworkbench.app/tools/status-map/sample) | Draws the statuses a thing can have, and lists the moves to refuse |
+| [Access matrix](https://www.analystworkbench.app/tools/access-matrix/sample) | Sets who can see, create, change, approve and delete each thing |
 
 Every tool also has a short guide, a blank Excel template, import and export, and a skill to download for your own AI agent.
 

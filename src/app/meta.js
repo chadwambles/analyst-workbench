@@ -234,6 +234,24 @@ export const pageMeta = [
       'Try the status map with 14 sample maps already in it. Change anything you like. Nothing is uploaded.',
   },
   {
+    path: '/tools/access-matrix',
+    title: titled('Access matrix'),
+    description:
+      'Set who can see, create, change, approve and delete each thing in a system. Find what nobody decided. Free, and your work stays in your browser.',
+  },
+  {
+    path: '/tools/access-matrix/guide',
+    title: titled('Who may do what'),
+    description:
+      'A four-minute read on roles, rights, and why nobody should approve their own work.',
+  },
+  {
+    path: '/tools/access-matrix/sample',
+    title: titled('Access matrix with sample matrices'),
+    description:
+      'Try the access matrix with 13 sample matrices already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
     path: '/guides',
     title: titled('Guides'),
     description:
