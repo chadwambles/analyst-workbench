@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import Button from '../../components/Button.jsx';
 import FileButton from '../../components/FileButton.jsx';
 import ResultBox from '../../components/ResultBox.jsx';
@@ -37,14 +38,20 @@ function Reader({ item, change, goTo, sayFailed }) {
   }, [isReading, wasStopped]);
 
   function finish(name, result) {
-    setRows(null);
-    if (result.problem) return sayFailed(result.problem);
+    if (result.problem) {
+      setRows(null);
+      return sayFailed(result.problem);
+    }
     // The visitor may have gone on with something else meanwhile.
     const isHere =
       document.activeElement === document.body ||
       boxRef.current.contains(document.activeElement);
     const { message } = withFindings(latest.current, name, result, newId);
-    change((own) => withFindings(own, name, result, newId).item);
+    // At once, or the button of a file that was read quickly takes the focus.
+    flushSync(() => {
+      setRows(null);
+      change((own) => withFindings(own, name, result, newId).item);
+    });
     if (isHere) goTo({ part: 'one' });
     if (message) sayFailed(message);
   }
@@ -89,11 +96,12 @@ function Reader({ item, change, goTo, sayFailed }) {
         heading="The file"
         hint="Any CSV file up to 10 MB and 100,000 rows. It is read on this device and never sent anywhere."
         actions={
-          isReading ? (
-            <Button variant="quiet" onClick={stop}>
-              Stop
-            </Button>
-          ) : (
+          <>
+            {isReading && (
+              <Button variant="quiet" onClick={stop}>
+                Stop
+              </Button>
+            )}
             <FileButton
               variant="quiet"
               accept=".csv,.tsv,.txt,text/csv,text/plain"
@@ -102,7 +110,7 @@ function Reader({ item, change, goTo, sayFailed }) {
             >
               {OPEN}
             </FileButton>
-          )
+          </>
         }
       >
         <p>

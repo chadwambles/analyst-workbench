@@ -15,7 +15,14 @@ export const MOST_ROWS = 100000;
 export const MOST_COLUMNS = 100;
 // The page gets a turn after about this many cells.
 const STEP = 5000;
-const SEPARATORS = [',', ';', '\t', '|'];
+// When two give as many, the comma is the one that is in a text as well.
+const SEPARATORS = ['\t', ';', '|', ','];
+// This many rows tell how the file is made.
+const FIRST = 10;
+
+// The start of a PDF, a web page or JSON.
+const OTHER_FILE =
+  /^\uFEFF?\s*(?:%PDF|<!doctype|<html|<\?xml|\{\s*"|\[\s*[[{])/i;
 
 export const PROBLEMS = {
   large: 'This file is over 10 MB. Nothing was read.',
@@ -37,8 +44,11 @@ function* rowsOf(text, separator) {
     let isOpen = true;
     while (isOpen) {
       let cell = '';
-      if (text[at] === '"') {
-        at += 1;
+      // Some programs write a space between the comma and the quote.
+      let quote = at;
+      while (text[quote] === ' ') quote += 1;
+      if (text[quote] === '"') {
+        at = quote + 1;
         for (;;) {
           const end = text.indexOf('"', at);
           if (end === -1) {
@@ -75,20 +85,49 @@ function* rowsOf(text, separator) {
   }
 }
 
-// The separator that gives the first row the most cells.
-function separatorOf(text) {
-  const start = text.lastIndexOf('\n', Math.max(0, text.search(/\S/))) + 1;
-  const first = text.slice(start);
-  const cellsWith = (separator) => {
-    const { cells } = rowsOf(first, separator).next().value ?? { cells: [] };
-    return cells.length;
+const isFilled = (cell) => cell.trim() !== '';
+
+// How many cells the first rows have with a separator: the one in the middle, and
+// the most. A title, or a comma in a text, would count too much with the most alone.
+function cellsWith(text, separator) {
+  const counts = [];
+  for (const { cells } of rowsOf(text, separator)) {
+    if (cells.some(isFilled)) counts.push(cells.length);
+    if (counts.length === FIRST) break;
+  }
+  counts.sort((a, b) => a - b);
+  return {
+    separator,
+    middle: counts[Math.floor(counts.length / 2)],
+    most: counts.at(-1),
   };
-  return SEPARATORS.map((one) => [one, cellsWith(one)]).reduce((a, b) =>
-    b[1] > a[1] ? b : a,
-  )[0];
 }
 
-const isFilled = (cell) => cell.trim() !== '';
+const separatorOf = (text) =>
+  SEPARATORS.map((one) => cellsWith(text, one)).reduce((best, one) =>
+    one.middle > best.middle ||
+    (one.middle === best.middle && one.most > best.most)
+      ? one
+      : best,
+  ).separator;
+
+// How many rows are above the headings, such as a title: those with one filled
+// cell, when most of the first rows have more.
+function rowsAbove(text, separator) {
+  const filled = [];
+  let above = 0;
+  for (const { cells } of rowsOf(text, separator)) {
+    const times = cells.filter(isFilled).length;
+    if (times > 0) filled.push(times);
+    if (filled.length === FIRST) break;
+  }
+  const middle = filled.toSorted((a, b) => a - b)[
+    Math.floor(filled.length / 2)
+  ];
+  while (middle > 1 && filled[above] === 1) above += 1;
+  return above;
+}
+
 const plain = (text) => text.trim().toLowerCase();
 const rowsWord = (number) =>
   `${count(number)} ${number === 1 ? 'row' : 'rows'}`;
@@ -127,8 +166,15 @@ function nameFindings(headings, index) {
   ];
 }
 
-function fileFindings(headings, unclosed, long, twice) {
-  const found = headingFindings(headings);
+function fileFindings(headings, above, unclosed, long, twice) {
+  const found = [];
+  if (above.times > 0) {
+    found.push([
+      `${rowsWord(above.times)} above the headings ${above.times === 1 ? 'was' : 'were'} left out, such as "${example(above.text)}".`,
+      'Does it say something about the data?',
+    ]);
+  }
+  found.push(...headingFindings(headings));
   if (unclosed) {
     found.push([
       `A double quote in row ${count(unclosed)} is never closed, so all that comes after it is in one cell.`,
@@ -155,10 +201,18 @@ const are = (number) => (number === 1 ? 'is' : 'are');
 // Returns { problem } or { rows, columns, questions }. Yields how many rows were
 // read, every now and then.
 export function* inspectInSteps(file) {
-  if (file.includes('\0')) return { problem: PROBLEMS.notText };
-  const text = file.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
-  const lines = rowsOf(text, separatorOf(text));
-  let number = 0;
+  if (file.includes('\0') || OTHER_FILE.test(file.slice(0, 500))) {
+    return { problem: PROBLEMS.notText };
+  }
+  const whole = file.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+  // Excel writes and reads this line, to say what stands between the cells.
+  const [said = '', named] = /^sep=(.)\n/i.exec(whole) ?? [];
+  const text = whole.slice(said.length);
+  const separator = named ?? separatorOf(text);
+  const above = { times: 0 };
+  const title = rowsAbove(text, separator);
+  const lines = rowsOf(text, separator);
+  let number = said ? 1 : 0;
   let rows = 0;
   let unclosed = 0;
   let work = 0;
@@ -177,6 +231,11 @@ export function* inspectInSteps(file) {
     if (isUnclosed) unclosed = number;
     if (!cells.some(isFilled)) continue;
     if (columns.length === 0) {
+      if (above.times < title) {
+        above.times += 1;
+        above.text ??= cells.find(isFilled);
+        continue;
+      }
       headings = cells;
       if (headings.filter(isFilled).length > MOST_COLUMNS) {
         return { problem: PROBLEMS.columns };
@@ -194,16 +253,16 @@ export function* inspectInSteps(file) {
       addCell(column, cells[index] ?? '', number);
     }
     // An empty cell at the end is the same as none.
-    const whole = JSON.stringify(
+    const row = JSON.stringify(
       cells
         .slice(0, cells.findLastIndex(isFilled) + 1)
         .map((cell) => cell.trim()),
     );
-    if (known.has(whole)) {
+    if (known.has(row)) {
       twice.times += 1;
-      twice.earlier ??= known.get(whole);
+      twice.earlier ??= known.get(row);
       twice.row ??= number;
-    } else known.set(whole, number);
+    } else known.set(row, number);
   }
   // Empty cells at the end of the headings, with nothing under them.
   let width = headings.length;
@@ -218,7 +277,7 @@ export function* inspectInSteps(file) {
   if (rows === 0) return { problem: PROBLEMS.noRows };
 
   const used = headings.slice(0, width);
-  const questions = fileFindings(used, unclosed, long, twice).map(
+  const questions = fileFindings(used, above, unclosed, long, twice).map(
     ([found, ask]) => ({
       about: 'The whole file',
       found,

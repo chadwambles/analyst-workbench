@@ -77,9 +77,9 @@ describe('R8: numbers', () => {
     '1,234,56',
     '1.2.3',
     '+5',
-    '5%',
-    '\u20ac5',
-    '$5',
+    '5%%',
+    '$',
+    '%5',
     '12 kg',
     '1e5',
     '0x10',
@@ -173,9 +173,10 @@ describe('R8 and R9: dates', () => {
     '13/13/2027',
     '0/5/2027',
     '32/1/2027',
-    '3 May 2027',
-    'May 3, 2027',
-    '3/5/27',
+    '3 Maj 2027',
+    '31 Apr 2027',
+    'May 2027',
+    '3.5.27',
     '2027-05',
     '2027-05-03 or later',
     'on 2027-05-03',
@@ -220,5 +221,43 @@ describe('R8: yes or no, and text', () => {
 
   test('1 and 0 are numbers', () => {
     expect([kindOf('1'), kindOf('0')]).toEqual(['number', 'number']);
+  });
+});
+
+describe('numbers and dates as people write them', () => {
+  test.each([
+    ['$5', 5],
+    ['\u20ac 1.234,56', 1234.56],
+    ['$99,999.00', 99999],
+    ['-$5', -5],
+    ['$-5', -5],
+    ['5%', 5],
+    ['12,5 %', 12.5],
+    ['12 \u20ac', 12],
+    ['($1,200.50)', -1200.5],
+    ['(5)', -5],
+    ['1.234.567', 1234567],
+  ])('"%s" is the number %s', (text, number) => {
+    expect(readValue(text)).toMatchObject({ kind: 'number', number });
+  });
+
+  test('12.000 is twelve, and can be twelve thousand', () => {
+    expect(readValue('12.000')).toMatchObject({ number: 12, other: 12000 });
+    expect(readValue('0.125').other).toBeUndefined();
+    expect(readValue('12.00').other).toBeUndefined();
+  });
+
+  test.each([
+    ['3 May 2027', 2027, 5, 3, 'named'],
+    ['3-May-27', 2027, 5, 3, 'named'],
+    ['May 3, 2027', 2027, 5, 3, 'named'],
+    ['September 30 1999', 1999, 9, 30, 'named'],
+    ['1 dec 69', 2069, 12, 1, 'named'],
+    ['1 Dec 70', 1970, 12, 1, 'named'],
+    ['25/3/27', 2027, 3, 25, 'day'],
+    ['3/25/99', 1999, 3, 25, 'month'],
+    ['1/3/27', 2027, 1, 3, 'unclear'],
+  ])('"%s" is a date', (text, year, month, day, order) => {
+    expect(readValue(text)).toEqual({ kind: 'date', order, year, month, day });
   });
 });
