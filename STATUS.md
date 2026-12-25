@@ -15,13 +15,13 @@ User story writer, test case generator, traceability matrix, data profile querie
 The product owner is away, and milestones 13 to 24 are being built in order, each on its own branch from the one before. Nothing goes to `main`. The rules for this run and what each milestone gave are in `AWAY-REPORT.md`.
 
 - Milestone 13, stronger testing: `npm run milestone` passed on branch `milestone-13`. Two steps are blocked, see below.
-- Milestones 14 to 20: requirement checker, decision table, status map, access matrix, release forecaster, story splitter and CSV inspector. Each is built on its own branch, such as `milestone-20`.
+- Milestones 14 to 21: requirement checker, decision table, status map, access matrix, release forecaster, story splitter, CSV inspector and field mapping. Each is built on its own branch, such as `milestone-21`.
 
 All of it waits for the product owner to approve and merge, in order.
 
 ## Next
 
-Milestone 21, the field mapping, on branch `milestone-21`.
+Milestone 22, the experiment planner, on branch `milestone-22`.
 
 ## Blockers
 

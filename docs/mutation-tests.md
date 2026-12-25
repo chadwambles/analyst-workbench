@@ -175,3 +175,10 @@ Below is what no test notices, by tool, and why that is right. It names function
 - inspect.js, when the page gets a turn: a little sooner or later is as good. A test checks that it does get one.
 - inspect.js, reading more than the first 500 characters to see if it is another kind of file: the pattern only looks at the start.
 - logic.js and values.js, spaces around a text: a field shows it the same way, or they were taken off before.
+
+## Field mapping
+
+- fields.js and logic.js, spaces around a name, a length or a code: they are taken off again when they are read or shown.
+- fields.js, isInCodeRule, the order of the longer codes and what takes their place (4 changes): only codes that are inside each other three deep could tell, and those give the same answer in the tests.
+- fields.js, isCut, an old field without a length: nothing is shorter than nothing.
+- logic.js, counts, the ids: only used to tell the counts apart on screen.

@@ -298,6 +298,34 @@ Preview, already filled: https://analyst-workbench-git-milestone-20-chadwambles.
 
 **Unfinished:** a file in the older coding UTF-16 without its mark is refused. On a phone, leaving while a file is read lets it finish, and the list doesn't say so. A file can't be dropped on the page. Try a real export of yours, the template in Excel and the skill in a real agent.
 
+## Milestone 21: Field mapping
+
+Branch `milestone-21`. Its test numbers are in this file on the branches after it.
+
+Preview, already filled: https://analyst-workbench-git-milestone-21-chadwambles.vercel.app/tools/field-mapping/sample
+
+**What is new:** put the fields of an old system next to those of a new one, and say for each new field where it comes from. The tool finds what goes wrong in a migration: a required field that nothing fills, text that is cut, a code that the new system doesn't know, and an old field that nobody decided on.
+
+**Bugs found and fixed before this was finished**
+
+- The same code with another meaning counted as fine, such as 1 for "Active" in the old system and "Closed" in the new one. That would have changed every customer in silence. The tool asks about it now.
+- "A+ becomes 10" also closed the code "A".
+- A field that goes into another one together with a second field was listed under "Stay behind".
+- "Copied as it is" was shown for a field with a length that was wrong.
+- An old length of 10 with codes of one letter asked a question that made no sense.
+- A rule and a list of codes hold 1,000 characters now. With 200, the codes of 14 countries didn't fit.
+- An accent that is stored in two ways counted as two different names or codes.
+- Import said "a old field".
+- With a large table inside, the whole page could move sideways on a phone.
+
+**A test changed, with a reason:** when a code has no match and the field is also shorter, the question is about the code now. Three tests with the old limit of 200 characters changed with it.
+
+**Mutation scores:** field mapping 94.2, shared engine as in milestone 20.
+
+**Decisions to confirm:** the spec `specs/field-mapping.md`, with its list at the end.
+
+**Unfinished:** with 200 fields on each side, typing gets slow in Safari's engine, up to 0.4 seconds for a letter. With 30 it is quick. "2. Phone" in a pasted list takes field 2, also when that one has another name. Try the template in Excel and the skill in a real agent.
+
 ## Reference pictures waiting for approval
 
 They are in `e2e/pictures/`, taken at GitHub on Linux. From now on, a change in how a page looks fails the picture tests until somebody approves a new picture.
@@ -310,3 +338,4 @@ They are in `e2e/pictures/`, taken at GitHub on Linux. From now on, a change in 
 - Milestone 18: 4 new ones, for the release forecaster. Those at 1280px of the other tools changed, because the list of tools has one more.
 - Milestone 19: 4 new ones, for the story splitter. Those at 1280px of the other tools changed, because the list of tools has one more.
 - Milestone 20: 4 new ones, for the CSV inspector. Those at 1280px of the other tools changed, because the list of tools has one more.
+- Milestone 21: 4 new ones, for the Field mapping. Those at 1280px of the other tools changed, because the list of tools has one more.
