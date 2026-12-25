@@ -172,7 +172,11 @@ export const resultInWords = (result, { years }) =>
 
 // What "Copy table" copies.
 export const toTable = (plan) =>
-  toMarkdownTable(COLUMNS, resultInWords(resultOf(plan), plan));
+  // Only numbers and words of our own, so a minus starts no list.
+  toMarkdownTable(COLUMNS, resultInWords(resultOf(plan), plan)).replaceAll(
+    '\\-',
+    '-',
+  );
 
 export const GUESS_COLUMNS = [
   'Amount',

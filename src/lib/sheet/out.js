@@ -158,14 +158,20 @@ const isUntouched = ({ fields }, item) =>
     ([part, { start = '' }]) => item[part].trim() === start,
   );
 
+// What the tool worked out. -400 is a number there, and never starts a list.
+const ownWords = (words) => keepSpaces(words).replace(/^\\(?=-\d)/, '');
+
 // One item, for the clipboard, also when it is not ready.
 export function toMarkdown(sheet, item) {
   const fields = [
-    ...named(sheet, item, sheet.fields, item),
-    ...workedFields(sheet).map(([name, work]) => [name, work(item)]),
+    ...named(sheet, item, sheet.fields, item).map(([name, words]) => [
+      name,
+      keepSpaces(words),
+    ]),
+    ...workedFields(sheet).map(([name, work]) => [name, ownWords(work(item))]),
   ]
     .filter(([, words]) => isFilled(words))
-    .map(([name, words]) => `- **${toLabel(name)}:** ${keepSpaces(words)}`);
+    .map(([name, words]) => `- **${toLabel(name)}:** ${words}`);
   const filled = Object.keys(sheet.tables).filter(
     (table) => item[table].length > 0,
   );
