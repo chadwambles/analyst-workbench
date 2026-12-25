@@ -344,7 +344,11 @@ Preview, already filled: https://analyst-workbench-git-milestone-21-chadwambles.
 
 ## Milestone 22: Experiment planner
 
-Branch `milestone-22`. Its test numbers are in this file on the branches after it.
+Branch `milestone-22`. `npm run milestone` passed on commit 0b074d8, with [this run at GitHub](https://github.com/chadwambles/analyst-workbench/actions/runs/51726527717).
+
+| Logic tests | Browser tests | Pictures | Criteria without a test |
+|---|---|---|---|
+| 5,012 passed, 0 failed, 2 skipped | 14,176 passed, 0 failed, 719 skipped | 74 passed, 0 failed, 0 skipped | none |
 
 Preview, already filled: https://analyst-workbench-git-milestone-22-chadwambles.vercel.app/tools/experiment-planner/sample
 
