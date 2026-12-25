@@ -257,15 +257,14 @@ export const groups = [
     ],
   },
   {
-    id: 'data',
-    name: 'Data',
-    tools: [
-      'data-profile-queries',
-      'csv-inspector',
-      'data-dictionary',
-      'field-mapping',
-      'join-checker',
-    ],
+    id: 'files',
+    name: 'Data files',
+    tools: ['csv-inspector', 'data-dictionary', 'field-mapping'],
+  },
+  {
+    id: 'sql',
+    name: 'SQL',
+    tools: ['data-profile-queries', 'join-checker'],
   },
   {
     id: 'measuring',

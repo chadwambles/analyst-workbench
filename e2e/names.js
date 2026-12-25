@@ -105,12 +105,6 @@ const ALL = [
     'go-no-go-template.xlsx',
   ],
   [
-    'Data profile queries',
-    'Why every column needs a rule that can fail',
-    'columns template',
-    'columns-template.xlsx',
-  ],
-  [
     'CSV inspector',
     'Ask before you fix it',
     'data question template',
@@ -127,6 +121,12 @@ const ALL = [
     'The field nobody talks about',
     'field mapping template',
     'field-mapping-template.xlsx',
+  ],
+  [
+    'Data profile queries',
+    'Why every column needs a rule that can fail',
+    'columns template',
+    'columns-template.xlsx',
   ],
   [
     'Join checker',
@@ -198,7 +198,8 @@ export const GROUPS = [
   ['Stories and tests', 6],
   ['Rules and processes', 5],
   ['Planning', 6],
-  ['Data', 5],
+  ['Data files', 3],
+  ['SQL', 2],
   ['Measuring', 4],
   ['People and updates', 5],
 ].map(([name, count]) => {

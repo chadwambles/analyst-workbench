@@ -50,16 +50,8 @@ test('the groups and their tools are in the order of the plan', () => {
         'go-no-go',
       ],
     ],
-    [
-      'Data',
-      [
-        'data-profile-queries',
-        'csv-inspector',
-        'data-dictionary',
-        'field-mapping',
-        'join-checker',
-      ],
-    ],
+    ['Data files', ['csv-inspector', 'data-dictionary', 'field-mapping']],
+    ['SQL', ['data-profile-queries', 'join-checker']],
     [
       'Measuring',
       ['kpi-cards', 'metric-tree', 'experiment-planner', 'chart-chooser'],

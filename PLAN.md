@@ -524,7 +524,7 @@ One tool per milestone, in this order, built while the product owner is away. Ea
 | Decision | Choice |
 |---|---|
 | Name | Analyst Workbench |
-| Structure | Separate tools under six headings. The headings only help to find a tool. No phases, no shared project |
+| Structure | Separate tools under seven headings. The headings only help to find a tool. No phases, no shared project |
 | Import | Every tool imports the CSV and text it exports. Import only ever adds and never replaces |
 | AI agents | Every tool has instructions to copy and a skill to download. No AI on the site |
 | Saving | Browser only. No accounts |

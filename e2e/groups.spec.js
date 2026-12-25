@@ -74,7 +74,7 @@ test('without an open tool every group starts closed', async ({ page }) => {
 test('a group opens and closes by mouse, Enter and Space', async ({ page }) => {
   await page.goto('/tools/risk-log');
   await showList(page);
-  const data = heading(page, 'Data');
+  const data = heading(page, 'SQL');
   const presses = [
     () => data.click(),
     () => data.press('Enter'),
@@ -82,10 +82,10 @@ test('a group opens and closes by mouse, Enter and Space', async ({ page }) => {
   ];
   for (const press of presses) {
     await press();
-    await isOpen(page, 'Data', true);
+    await isOpen(page, 'SQL', true);
     await expect(link(page, 'Join checker')).toBeVisible();
     await press();
-    await isOpen(page, 'Data', false);
+    await isOpen(page, 'SQL', false);
     await expect(link(page, 'Join checker')).toBeHidden();
   }
   await expect(data).toBeFocused();
@@ -116,10 +116,16 @@ async function expectGroupInView(page, { name, tools: own }, open) {
   }
 }
 
+// Room for every heading and the longest group, and for little more: 40px each,
+// and the header and the edges.
+const LOW =
+  150 +
+  40 * (GROUPS.length + Math.max(...GROUPS.map((group) => group.tools.length)));
+
 test('the group I open or close stays in view, however many are open', async ({
   page,
 }) => {
-  if (!inMenu(page)) await page.setViewportSize({ width: 1280, height: 600 });
+  if (!inMenu(page)) await page.setViewportSize({ width: 1280, height: LOW });
   for (const [tool, others] of [
     ['User story writer', GROUPS.slice(1)],
     ['Release notes', GROUPS.slice(0, -1).reverse()],
@@ -266,7 +272,7 @@ test('groups stay as I left them until the page loads again', async ({
 }) => {
   await page.goto('/tools/risk-log');
   await showList(page);
-  await heading(page, 'Data').click();
+  await heading(page, 'SQL').click();
   await heading(page, 'Measuring').click();
   await link(page, 'Join checker').click();
   await expect(page).toHaveURL('/tools/join-checker');

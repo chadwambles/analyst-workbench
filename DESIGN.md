@@ -79,13 +79,13 @@ Three columns on a desktop:
 | Tools      | Your items     | Editor                           |
 | (216px)    | (286px)        | (fills the rest)                 |
 |            |                |                                  |
-| six groups | list + New     | title + export buttons           |
+| headings   | list + New     | title + export buttons           |
 |            |                | the work                         |
 | note       |                | counts along the bottom          |
 +------------+----------------+----------------------------------+
 ```
 
-- The tools are under six headings, on the home page, in the tool list and on the Guides and Templates pages. The groups are in `src/tools/registry.js`. They are headings only. No phases, no numbering, no order to follow.
+- The tools are under seven headings, on the home page, in the tool list and on the Guides and Templates pages. The groups are in `src/tools/registry.js`. They are headings only. No phases, no numbering, no order to follow.
 - In the tool list, the group with the open tool is always expanded and can't be folded. The others open and close, and stay that way until the page loads again. Without an open tool they all start closed. On the pages nothing is folded away.
 - All names can be reached on a 768px tall screen and on a phone, by keyboard too. From 1100px up the tool list stays beside a long page while it scrolls, and is never taller than the screen, so the open tool stays in view.
 - A tool that has only one thing to edit drops the middle column.
