@@ -73,6 +73,8 @@ describe('CSV', () => {
     ['not applicable', 'none'],
     ['', ''],
     ['  ', ''],
+    ['?', ''],
+    ['na', 'none'],
   ])('R14: "%s" is read as "%s" for every action', (typed, value) => {
     const cells = Array(5).fill(typed).join(',');
     const { found } = fromCsv(
@@ -225,6 +227,38 @@ describe('R12: adding several at once', () => {
     const result = add(`Guest\tOrder\n${line}\n`);
     expect(result).toEqual({
       problem: `Line 2: ${problem} Nothing was added.`,
+    });
+  });
+});
+
+describe('R12: a pasted line with the headings', () => {
+  const paste = (text) =>
+    addSeveral(sheet, matrixOf([]), 'rows', text, () => crypto.randomUUID());
+
+  test.each([
+    ['two columns', 'Role\tThing\n'],
+    ['all columns', 'role\tTHING\tSee\tCreate\tChange\tApprove\tDelete\tWhy\n'],
+  ])('is left out, with %s', (_, headings) => {
+    const { item, message } = paste(`${headings}Clerk\tInvoice`);
+    expect(item.rows.map(({ role }) => role)).toEqual(['Clerk']);
+    expect(message).toBe(
+      'Added 1 row. The line with the headings was left out.',
+    );
+  });
+
+  test.each([
+    ['only one word is a heading', 'Role\nClerk', ['Role', 'Clerk']],
+    ['it is not all headings', 'Role\tInvoice', ['Role']],
+    ['it comes later', 'Clerk\tInvoice\nRole\tThing', ['Clerk', 'Role']],
+  ])('is a row when %s', (_, text, roles) => {
+    const { item, message } = paste(text);
+    expect(item.rows.map(({ role }) => role)).toEqual(roles);
+    expect(message).not.toContain('headings');
+  });
+
+  test('alone is nothing to add', () => {
+    expect(paste('Role\tThing')).toEqual({
+      problem: 'There is nothing to add yet.',
     });
   });
 });

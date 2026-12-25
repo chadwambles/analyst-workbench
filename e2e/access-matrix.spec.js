@@ -325,6 +325,7 @@ test('AC-17: the missing rows are added at once, and Undo takes them away', asyn
     await expect(field(page, `Thing, row ${number}`)).toHaveValue(thing);
     await expectNoAnswers(page, number);
   }
+  await expect(choice(page, 'See, row 4')).toBeFocused();
   await expect(field(page, 'Role, row 7')).toHaveCount(0);
   await undo(page).click();
   await expect(field(page, 'Role, row 4')).toHaveCount(0);
@@ -634,3 +635,41 @@ test('AC-56: the samples show every status', ({ page }) => check.samples(page));
 
 test('AC-57: changing a sample leaves my own matrices alone', ({ page }) =>
   check.ownApart(page));
+
+test('a matrix that is too large to read is not drawn, and typing stays quick', async ({
+  page,
+}) => {
+  const rows = Array.from({ length: 40 }, (_, i) =>
+    rowOf(`Role ${i + 1}`, `Thing ${i + 1}`, 'YYYNN'),
+  );
+  await startMatrix(page, ...rows);
+  await expect(wholeMatrix(page)).toContainText(
+    '40 roles and 40 things are too many to show in one table.',
+  );
+  await expect(matrixTable(page)).toHaveCount(0);
+  await expect(
+    wholeMatrix(page).getByRole('button', { name: 'Copy table', exact: true }),
+  ).toHaveCount(0);
+  await field(page, 'Why, row 1').fill('Asked');
+  await expect(field(page, 'Why, row 1')).toHaveValue('Asked');
+});
+
+test('"No more can be added" goes away once it is no longer true', async ({
+  page,
+}) => {
+  const rows = Array.from({ length: 200 }, (_, i) =>
+    rowOf(`Role ${i + 1}`, 'Order', 'YYYNN'),
+  );
+  await startMatrix(
+    page,
+    ...rows.slice(0, 199),
+    rowOf('Role 1', 'Bill', '-----'),
+  );
+  const notice = page.getByText('No more can be added. 200 rows is the most.');
+  await page.getByRole('button', { name: 'Add this row', exact: true }).click();
+  await expect(notice).toBeVisible();
+  await page
+    .getByRole('button', { name: 'Delete row 200', exact: true })
+    .click();
+  await expect(notice).toHaveCount(0);
+});

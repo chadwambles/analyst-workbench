@@ -146,3 +146,8 @@ Below is what no test notices, by tool, and why that is right. It names function
 - diagram.js, layOut, "or equal" for where a move goes: a move to its own status is not drawn.
 - diagram.js, layOut, a name with spaces around it: wrapping the text takes them off too.
 - diagram.js, the line beside the boxes, another word than "in": it only changes how far a line is thought to run, by less than the height of a box.
+
+## Access matrix
+
+- logic.js, quoted, a name with spaces around it: the names in a message come from the matrix, which takes the spaces off, except in a row about a single role. There the page shows no difference, because a browser leaves out such spaces.
+- logic.js, twice, the part that the callout goes to: the first part of a row is where it goes without one.
