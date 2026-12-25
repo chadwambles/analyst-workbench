@@ -50,7 +50,7 @@ const VIEW = {
           label: 'Question',
           prompt: 'such as when did it last happen?',
         },
-        goal: { label: 'For', size: 'even' },
+        goal: { label: 'For', size: 'line' },
         why: {
           label: 'Keep it because',
           prompt: 'only when you ask it that way on purpose',

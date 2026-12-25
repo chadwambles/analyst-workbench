@@ -1,7 +1,7 @@
 // The rules from specs/interview-planner.md. ask.js looks at the questions.
 // src/lib/sheet/ holds, saves, exports and imports the interviews.
 import { isFilled, isSameText } from '../../lib/sheet/work.js';
-import { leadingWords, problemOf } from './ask.js';
+import { leadingWords, wouldWords, problemOf } from './ask.js';
 
 export const STATUS = {
   noWho: 'Say who you talk to',
@@ -28,8 +28,8 @@ const WORDS = {
     `Question ${number} gives the answer away with "${leadingWords(text)}". How would you ask it if you didn't know?`,
   two: (number) =>
     `Question ${number} asks two things. People answer only one of them. Which one comes first?`,
-  would: (number) =>
-    `Question ${number} asks what somebody would do. They don't know that either. When did it last happen, and what did they do then?`,
+  would: (number, { text }) =>
+    `Question ${number} asks with "${wouldWords(text)}" what somebody would do. They don't know that either. When did it last happen, and what did they do then?`,
 };
 
 const inRow = (status, rows, index, word, message, part = 'text') => ({

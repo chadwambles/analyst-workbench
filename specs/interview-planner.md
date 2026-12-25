@@ -99,7 +99,7 @@ The editor shows one dark callout naming the single most important thing missing
 |  | Questions 1 and 3 are the same. What is the difference? | Go to question 3 |
 | Don't give the answer away | Question 2 gives the answer away with "don't you". How would you ask it if you didn't know? | Go to question 2 |
 | Split the question | Question 2 asks two things. People answer only one of them. Which one comes first? | Go to question 2 |
-| Ask what they did | Question 2 asks what somebody would do. They don't know that either. When did it last happen, and what did they do then? | Go to question 2 |
+| Ask what they did | Question 2 asks with "would you" what somebody would do. They don't know that either. When did it last happen, and what did they do then? | Go to question 2 |
 | Say what it is for | What do you learn from question 2? Choose a goal, or leave it out. | Go to question 2 |
 | Ask about every goal | No question is for "What goes wrong". How will you find out? | Add a question |
 
@@ -147,7 +147,7 @@ A question gives the answer away when it has one of these. Letter case doesn't c
 | Anywhere, as whole words | "do you agree" (not after a word such as "how", as in "How do you agree on a date?"), "would you agree", "of course", "obviously", "surely", "as you know", "everybody knows", "everyone knows" |
 | Anywhere, as whole words | "how" and then "annoying", "bad", "better", "difficult", "easy", "faster", "frustrating", "good", "great", "hard", "helpful", "important", "much better", "much easier", "much faster", "slow", "terrible" or "useful". Not when "or" comes after it, as in "how easy or hard" |
 
-A sentence starts at the start of the question and after ".", "!" or "?". A tail is one of do, does, did, is, are, was, were, will, would, can, could, should, have or has, with or without "n't" (and "won't" and "can't"), and then I, you, he, she, it, we, they, this, that or there.
+These words also count without the apostrophe, as in "isnt it", and "right" or "correct" also as a question of its own: "It is slow. Right?" A sentence starts at the start of the question and after ".", "!" or "?", also in quotes or brackets, and after "and", "but", "so" or "well". A tail is one of do, does, did, is, are, was, were, will, would, can, could, should, have or has, with or without "n't" (and "won't" and "can't"), and then I, you, he, she, it, we, they, this, that or there.
 
 "How hard is it?" tells people that it is hard. "How does it go?" doesn't.
 
@@ -156,7 +156,7 @@ A sentence starts at the start of the question and after ".", "!" or "?". A tail
 A question asks two things when one of these is true.
 
 - It has more than one "?", with a letter or digit in between.
-- It has "and", "or" or "but", then maybe "if so", with or without commas, and then what, why, how, when, where, who or which. Or one of do, does, did, is, are, was, were, can, could, will, would, have, has and should, with somebody or something after it: I, you, he, she, it, we, they, this, that, there, the, a, an, your, their, his, her, our, my, people, somebody, someone, anybody or anyone. At the start of the question it doesn't count, as in "And who fixes it?" Neither does "and when" after "between", or "or when" after another "when".
+- It has "and", "or" or "but", then maybe "if so", with or without commas, and then what, why, how, when, where, who or which. Or one of do, does, did, is, are, was, were, can, could, will, would, have, has and should, with somebody or something after it: I, you, he, she, it, we, they, this, that, there, the, a, an, your, their, his, her, our, my, people, somebody, someone, anybody or anyone. At the start of the question it doesn't count, as in "And who fixes it?" Neither does "and when" after "between", or "or when" after another "when", "when to stop and when to go on", "who gets it and who doesn't", or "Tell me about it, and what happened then". An "&" is the same as "and".
 
 So "What happens, and who fixes it?" asks two things, and "How do you copy and paste them?" and "What is allowed but is never done?" ask one.
 
@@ -164,14 +164,15 @@ So "What happens, and who fixes it?" asks two things, and "How do you copy and p
 
 A question asks what somebody would do when it has one of these, as whole words and in any letter case.
 
-- "would you", "you would" or "you'd". Not after "did you think", "did you expect" or "did you hope", which is about what happened. Not when the next word, or the one after "please", is tell, show, describe, explain, walk, mind, draw or say, because "Would you show me?" only asks politely. The same goes for give and share with "me", "us", "an example" or "your screen". "You'd" doesn't count when it means "you had", as in "you'd sent it". "Would you say" is for R9.
+- "would you", "you would" or "you'd". Not after "did" with a person and think, expect, hope or say, and not after "thought", "expected", "hoped", "said" or "told you", which are about what happened. Not when the next word, or the one after "please", is tell, show, describe, explain, walk, mind, draw or say, because "Would you show me?" only asks politely. The same goes for give and share with "me", "us", "an example" or "your screen". "You'd" doesn't count when it means "you had", as in "you'd sent it". "Would you say" is for R9.
 - "will you", "you will" or "you'll", and then use, buy, pay, need, want, like, try or switch.
 - "would people", "would they", "would customers", "would users" or "would your".
 - "would this", "would that", "would it", "would anyone", "would anybody", "would somebody" or "would someone", and then help, use, buy, pay, want, like, or "be" with better, easier, good, great, helpful, nice or useful.
+- "would a", "would an" or "would the", and then a word and "help". And "could you see yourself".
 - "if we" (not after a word such as "find out" or "know") and then add, added, build, built, had, made, make, offer or offered.
 - "if there was" or "if there were", at the start of a sentence or after "what".
 
-"If you could change one thing, what would you change?" is fine: it is a way to hear a wish, and nobody takes it for a promise. The question has to start with "If you could", and "would you" has to come after "what" or "which" and before ask, change, choose, do, fix, keep, pick, remove, start or take. "If you could order online, would you use it?" is not fine.
+"If you could change one thing, what would you change?" is fine: it is a way to hear a wish, and nobody takes it for a promise. The question has to start with "If you could" or "If you had", and "would you" has to come after "what" or "which" and before ask, change, choose, do, fix, keep, pick, remove, start or take. "If you could order online, would you use it?" is not fine.
 
 A question that fits more than one of R9, R10 and R11 gets the status that comes first.
 
@@ -211,7 +212,7 @@ Under the tables, "Add several at once" opens a box that takes a list or cells c
 - CSV: column names may be in any order and any letter case. Required column: interview. Ignored, because the tool works them out: missing.
 - Rows with the same "interview number" belong together. Without that column, neighboring rows with the same title become one interview.
 - Rows without a goal or a question give an interview without them.
-- "For" is the number, or the number and the text of a goal, such as "1. What goes wrong", or only its text when one goal has it. Otherwise the interview is not imported, and the message names the row.
+- "For" is the number, or the number and the text of a goal, such as "1. What goes wrong", or only its text when one goal has it. When the number and the text don't fit together, the text counts. Otherwise the interview is not imported, and the message names the row.
 - Text a spreadsheet could run as a formula, or would change, has an apostrophe in front in the CSV. Import takes it off again, and keeps one the visitor typed.
 - Pasted text: a heading starts a new interview. Code block marks around the text are ignored. Text that is not part of an interview is named, and never put in a field.
 - Text over the length limits in "Data" is never cut without saying so. That interview is listed as not imported, with the part that is too long. So is one with more questions than fit.

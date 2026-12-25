@@ -86,6 +86,11 @@
   width: 178px;
 }
 
+/* For a dropdown with whole sentences, next to one column of text. */
+.table .line {
+  width: 212px;
+}
+
 /* For an amount of money. */
 .table .amount {
   width: 68px;

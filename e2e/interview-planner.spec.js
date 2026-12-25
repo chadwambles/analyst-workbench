@@ -434,8 +434,8 @@ const leadsWith = (words) =>
   `Question 1 gives the answer away with "${words}". How would you ask it if you didn't know?`;
 const TWO =
   'Question 1 asks two things. People answer only one of them. Which one comes first?';
-const WOULD =
-  "Question 1 asks what somebody would do. They don't know that either. When did it last happen, and what did they do then?";
+const asksWould = (words) =>
+  `Question 1 asks with "${words}" what somebody would do. They don't know that either. When did it last happen, and what did they do then?`;
 
 test('AC-21: a tail, "how hard" and "do you agree" give the answer away', ({
   page,
@@ -456,8 +456,8 @@ test('AC-23: a question asks what they did, not what they would do', ({
   page,
 }) =>
   expectFound(page, 'Ask what they did', [
-    ['Would you use an app for this?', WOULD],
-    ['How much would people pay?', WOULD],
+    ['Would you use an app for this?', asksWould('would you')],
+    ['How much would people pay?', asksWould('would people')],
   ]));
 
 test('AC-24: a question that only sounds like it is fine', async ({ page }) => {
@@ -484,7 +484,7 @@ test('AC-25: a question with a reason to keep it is left alone', async ({
   for (const [text, message] of [
     ['How hard is it?', leadsWith('how hard')],
     ['What happens? Who fixes it?', TWO],
-    ['Would you use an app for this?', WOULD],
+    ['Would you use an app for this?', asksWould('would you')],
   ]) {
     await type(page, 'Question, question 1', text);
     await expectCallout(page, message);

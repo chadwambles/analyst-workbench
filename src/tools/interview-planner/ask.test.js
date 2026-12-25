@@ -560,6 +560,12 @@ describe('good questions that an earlier list turned away', () => {
     'How long is it between the call and when somebody comes?',
     'What happens when it is busy or when somebody is ill?',
     'What would it cost?',
+    'Tell me about the last return you handled, and what happened then.',
+    "How did you decide who gets a refund and who doesn't?",
+    'How do you know when to stop and when to go on?',
+    'What did the letter say you would get?',
+    'What had you hoped you would get?',
+    'If you had a magic wand, what would you change?',
   ])('%s', (text) => {
     expect(problem(text)).toBeNull();
   });
@@ -586,6 +592,19 @@ describe('good questions that an earlier list turned away', () => {
     ['Would anyone use it?', 'would'],
     ['Would it be useful to see it?', 'would'],
     ['When did it start and when did it stop?', 'two'],
+    ['What do you do & how long does it take?', 'two'],
+    ['When to stop and what to do?', 'two'],
+    ['Who did it and who does it now?', 'two'],
+    ['What was wrong, and what happened then?', 'two'],
+    ['It is slow, right ?', 'leading'],
+    ['It is slow. Right?', 'leading'],
+    ['Dont you hate it?', 'leading'],
+    ['It is slow, isnt it?', 'leading'],
+    ["So, isn't it slow?", 'leading'],
+    ['"Isn\'t it slow?"', 'leading'],
+    ['Would a button help?', 'would'],
+    ['Could you see yourself using this?', 'would'],
+    ['If you had an app, would you use it?', 'would'],
     ['When did it start or when did you see it?', 'two'],
     ['Where is it and when do they come?', 'two'],
   ])('%s is still found', (text, kind) => {

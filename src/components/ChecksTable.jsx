@@ -19,7 +19,7 @@ import pillStyles from './Pill.module.css';
 // below: true for a column that moves to a second line of the row when a wide
 // screen has no room for all of them. The last ones, so that the order stays.
 // size: of a dropdown, 'number' for a short one, 'long' for whole sentences, or
-// 'even' for as much room as a column of text gets.
+// 'line' for a dropdown with whole sentences, 'even' for as much room as a column of text gets.
 // prompt is text, or a function that gets the row and returns it. narrow: for
 // short text. onLeave: true for a cell that changes only when the visitor leaves it.
 // lineBreak: what a pasted line break turns into.

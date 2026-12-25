@@ -183,7 +183,7 @@ describe('R1 and R3: the status and the callout', () => {
       ALL[8],
       {
         message:
-          "Question 2 asks what somebody would do. They don't know that either. When did it last happen, and what did they do then?",
+          'Question 2 asks with "would you" what somebody would do. They don\'t know that either. When did it last happen, and what did they do then?',
         ...goToQuestion(2),
       },
     ],
