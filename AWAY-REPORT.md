@@ -20,6 +20,8 @@ Branch `milestone-13`. Finished, except for the two hooks under "Unfinished".
 
 Preview: https://analyst-workbench-git-milestone-13-chadwambles.vercel.app (sign in to Vercel first)
 
+**`npm run milestone` passed** on 24 December 2026, commit `eb2626b`: 2,232 logic tests and 8,836 browser tests passed, 0 failed. 416 browser tests were skipped, because they are for another width or browser. 38 picture tests passed. No criterion is without a test. It took three tries: each time a few tests failed in Safari's engine only, all three about a field and its ring being in view.
+
 **Bugs found and fixed**
 
 In Safari's engine (WebKit):
@@ -47,7 +49,7 @@ In every browser:
 | User story writer | 92.5 | 98.9 |
 | Test case generator | 90.1 | 98.1 |
 | Traceability matrix | 90.9 | 98.6 |
-| Data profile queries | 88.0 | 97.4 |
+| Data profile queries | 88.0 | 97.6 |
 | Prioritization scorer | 89.6 | 98.4 |
 | Stakeholder map | 91.8 | 99.0 |
 | Process map | 85.0 | 98.9 |
@@ -88,8 +90,71 @@ What is left, and why, is in `docs/mutation-tests.md`.
 - Try a dropdown on a real iPhone. Its own list may show "Choose" in gray after a choice.
 - The three pages only previews have (design, components, layout) are not in the accessibility scan.
 
+## Milestone 14: requirement checker, and the shared engine
+
+Branch `milestone-14`. Its test numbers are in this file on the branches after it.
+
+Preview, already filled: https://analyst-workbench-git-milestone-14-chadwambles.vercel.app/tools/requirement-checker/sample
+
+**What is new**
+
+- Requirement checker: paste requirements, and see the words nobody can test, two needs in one sentence, a missing actor and a missing number. It works from a written list of words, and the page says that it is not AI.
+- `src/lib/sheet/` and `SheetTool`: one engine and one screen for tools that are fields and tables. Milestones 15 to 24 use it, so saving, undo, import and export work the same in each. The first nine tools don't use it and were not changed.
+- The site no longer says "nine". The number comes from the list of tools.
+
+**Bugs found and fixed before this was finished** (none of these are on the live site)
+
+- A pasted numbered list kept its numbers.
+- A heading without a list was left out of an import without a word.
+- "approx." and "e.g." ended a sentence.
+- Rows of one list with different titles were put together. They are refused now, with both row numbers.
+- Text in the wrong column was dropped. It is refused by name now.
+- Undo of a paste could take away a row that something else used by then.
+- A new row that starts with a dropdown did not get the focus.
+
+**Mutation scores:** shared engine 92.9, requirement checker 93.3. The first nine are as in milestone 13. What is left, and why, is in `docs/mutation-tests.md`.
+
+**Decisions to confirm**
+
+- Everything under "Decisions to confirm" in `specs/requirement-checker.md`, and the spec itself.
+- A double click on "New list" or "Duplicate" makes two, as in the first nine tools.
+- A CSV whose last heading is empty gives two messages about it, as in the first nine tools.
+
+**Suggested changes to `CLAUDE.md`** (not made): `src/lib/sheet/` in the file layout, and step 4 of "Adding a tool", because `App.jsx` and the meta tests find a tool's pages by themselves.
+
+**Unfinished**
+
+- `PRODUCT.md` still says "Nine tools", and so does the spec of the readout builder (AC-111). Both are yours to change.
+- By hand: fill in the template in Excel, save it as CSV and import it. Try the skill in a real agent.
+
+## Milestone 15: decision table
+
+Branch `milestone-15`. Its test numbers are in this file on the branches after it.
+
+Preview, already filled: https://analyst-workbench-git-milestone-15-chadwambles.vercel.app/tools/decision-table/sample
+
+**What is new:** list what a rule depends on, and see every combination. The tool names the ones without an outcome, and two rows that disagree. `ResultTable` is a new shared part: a table that a tool worked out.
+
+**Bugs found and fixed before this was finished** (none are on the live site)
+
+- Pasted answers could go to a condition that was not on the screen.
+- The field for a third condition went away while its name was being typed again, and what was typed next was lost.
+- A paste could quietly change an answer in a row that was already there.
+- Fixing an answer that was there twice could leave an old choice in the dropdowns.
+- Long names without a space ran over each other above the rows.
+- The focus was lost after "Add the missing ones", and when a dropdown took its own column away.
+- An answer that is gone was cut off, so that it looked normal. "Not an answer now" comes first now.
+
+**Mutation scores:** decision table 99 or more, shared engine 93.9.
+
+**Decisions to confirm:** the spec `specs/decision-table.md`, with its list at the end.
+
+**Unfinished:** try the template in Excel and the skill in a real agent.
+
 ## Reference pictures waiting for approval
 
 They are in `e2e/pictures/`, taken at GitHub on Linux. From now on, a change in how a page looks fails the picture tests until somebody approves a new picture.
 
 - Milestone 13: 36 pictures. For each of the nine tools, the sample page and the first screen, at 1280px and 390px. I looked at them on sheets: nothing cut off or overlapping.
+- Milestone 14: 4 new ones, for the requirement checker. 18 changed ones, all at 1280px, because the list of tools on the left has one more.
+- Milestone 15: 4 new ones, for the decision table. Those at 1280px of the other tools changed, because the list of tools has one more.
