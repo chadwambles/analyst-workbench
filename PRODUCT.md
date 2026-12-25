@@ -94,6 +94,7 @@ With the same parts as the others. They are built one at a time, which makes 54 
 | 36 | Use case writer | Write how someone gets one thing done, step by step, and what else can happen at each step |
 | 37 | Gap analysis | Put how it works now next to how it should work, name what goes wrong in between, and close it or leave it |
 | 38 | UAT planner | Plan user acceptance testing: who tests what, when, with which data, whether it fits in the days, and who signs off |
+| 39 | Vendor scorecard | Compare two to four products against what you need, with proof for every score, and see the ties and the must-haves that are missing |
 
 ## Not in these tools
 

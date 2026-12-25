@@ -622,6 +622,22 @@ test.each([
     ],
     'Will use it at work,Helped build it,Someone else',
   ],
+  [
+    'vendor-scorecard',
+    [
+      'scorecard',
+      'product 1',
+      'product 2',
+      'when did you decide what matters',
+      'need',
+      'how much it matters',
+      'score 1',
+      'proof 1',
+      'score 2',
+      'proof 2',
+    ],
+    'Before any score,After some scores',
+  ],
 ])('%s has a template import can read', (tool, columns, kinds) => {
   const files = readTemplate(tool);
   const words = [

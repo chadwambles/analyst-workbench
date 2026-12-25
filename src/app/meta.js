@@ -706,6 +706,24 @@ export const pageMeta = [
       'Try the UAT planner with 19 sample test plans already in it. Change anything you like. Nothing is uploaded.',
   },
   {
+    path: '/tools/vendor-scorecard',
+    title: titled('Vendor scorecard'),
+    description:
+      'Compare two to four products against what you need, with proof for each score. Shows missing must-haves, and totals too close to call.',
+  },
+  {
+    path: '/tools/vendor-scorecard/guide',
+    title: titled('Decide what you need before the demo'),
+    description:
+      'A three-minute read on comparing products by what you need, with proof, and without fooling yourself.',
+  },
+  {
+    path: '/tools/vendor-scorecard/sample',
+    title: titled('Vendor scorecard with sample scorecards'),
+    description:
+      'Try the vendor scorecard with 14 sample scorecards already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
     path: '/guides',
     title: titled('Guides'),
     description:

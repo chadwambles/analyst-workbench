@@ -55,5 +55,6 @@ test('every tool is listed, in its place, and available', () => {
     '/tools/use-case-writer',
     '/tools/gap-analysis',
     '/tools/uat-planner',
+    '/tools/vendor-scorecard',
   ]);
 });

@@ -52,6 +52,7 @@ test('the groups and their tools are in the order of the plan', () => {
         'release-forecaster',
         'risk-log',
         'go-no-go',
+        'vendor-scorecard',
       ],
     ],
     ['Data files', ['csv-inspector', 'data-dictionary', 'field-mapping']],

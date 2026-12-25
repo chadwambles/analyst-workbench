@@ -129,6 +129,12 @@ const ALL = [
     'go-no-go-template.xlsx',
   ],
   [
+    'Vendor scorecard',
+    'Decide what you need before the demo',
+    'vendor scorecard template',
+    'vendor-scorecard-template.xlsx',
+  ],
+  [
     'CSV inspector',
     'Ask before you fix it',
     'data question template',
@@ -239,7 +245,7 @@ let before = 0;
 export const GROUPS = [
   ['Stories and tests', 9],
   ['Rules and processes', 6],
-  ['Planning', 6],
+  ['Planning', 7],
   ['Data files', 3],
   ['SQL', 2],
   ['Measuring', 4],

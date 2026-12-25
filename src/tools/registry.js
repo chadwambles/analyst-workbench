@@ -260,6 +260,13 @@ export const tools = [
       'Plan user acceptance testing: who tests what, when, with which data, and who signs off',
     available: true,
   },
+  {
+    id: 'vendor-scorecard',
+    name: 'Vendor scorecard',
+    description:
+      'Compare two to four products against what you need, with proof for every score',
+    available: true,
+  },
 ];
 
 export function toolPath(tool) {
@@ -307,6 +314,7 @@ export const groups = [
       'release-forecaster',
       'risk-log',
       'go-no-go',
+      'vendor-scorecard',
     ],
   },
   {
