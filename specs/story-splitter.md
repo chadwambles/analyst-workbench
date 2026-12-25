@@ -39,7 +39,8 @@ Saved under the key `aw:story-splitter:v1`.
           "id": "string, unique within the story",
           "text": "string, up to 200 characters",
           "by": "empty, path, rule, data, role or step",
-          "gives": "string, up to 200 characters"
+          "gives": "string, up to 200 characters",
+          "who": "string, up to 80 characters"
         }
       ],
       "updatedAt": "ISO date and time"
@@ -115,11 +116,12 @@ Every change is saved within half a second. If saving fails, the tool says so in
 
 The story has three fields: "Who", "What" and "Why". They are the big story, "As a customer, I want to order online, so that I don't have to call".
 
-A slice has a place, "Slice", "Cut by" and "What it gives".
+A slice has a place, "Slice", "Cut by", "What it gives" and "For".
 
 - "Slice" is what somebody can do with it, such as "pay by card". It is read after "I want to".
 - "Cut by" is a dropdown with "Path", "Rule", "Data", "Role" and "Step". A new slice has "Choose".
 - "What it gives" is what somebody gets when this is the only slice that is there. It is read after "so that".
+- "For" is optional. It is who the slice is for when that is somebody else than "Who", such as the baker in a story of a customer. On a screen without room for all columns, it is on a second line of the row.
 - The place is the order to build in. Choosing another place moves the slice.
 
 ### R8. Five ways to cut
@@ -138,25 +140,25 @@ A way without a slice says "None yet". The table always shows, also for a new st
 
 ### R9. What a layer is
 
-A slice is a layer when its text, after a "to" in front, does one of these:
+A slice is a layer when its text, after "to" or "I want to" in front, does one of these:
 
-- It starts with a word for making, and has a word for a part of a system further on.
+- It starts with a word for making, and has a word for a part of a system further on, without "to", "in", "on", "into", "from", "of", "with" or "for" between them. So "add a customer to the database" is no layer.
 - It starts with a word for a part of a system, with or without "the", "a", "an" or "new" in front.
-- It starts with "refactor", "deploy", "write tests" or "write unit tests".
+- It starts with "refactor", with "write tests" or "write unit tests" without "for my" after it, or with "deploy" without "a" or "an" after it.
 
 | Words | List |
 |---|---|
-| For making | add, build, code, configure, connect, create, define, design, develop, implement, install, integrate, make, migrate, model, prepare, program, redesign, set up, setup, test, update, upgrade, write |
+| For making | add, build, code, configure, connect, create, define, deploy, design, develop, implement, install, integrate, make, migrate, model, prepare, program, redesign, set up, setup, test, update, upgrade, write |
 | For a part of a system | API, architecture, back end, back-end, backend, code base, data model, database, databases, endpoint, endpoints, framework, front end, front-end, frontend, infrastructure, middleware, schema, screens, server, servers, UI, user interface, UX, wireframes |
 
-Whole words count, in any letter case. The lists leave out words that people who are not developers use too, such as "table", "page", "service", "environment", "pipeline" and "component". So the tool can miss a layer, and a slice that is wrongly called a layer has to be said in another way. Above the slices it says: "Layers are found with a list of words, not with AI. It can miss one."
+Whole words count, in any letter case. A "framework agreement" is no framework. The lists leave out words that people who are not developers use too, such as "table", "page", "service", "environment", "pipeline" and "component". So the tool can miss a layer, and a slice that is wrongly called a layer has to be said in another way. Above the slices it says: "Layers are found with a list of words, not with AI. It can miss one."
 
 ### R10. As stories
 
-When there is a slice with text, "As stories" shows each slice as a sentence, in order: "1. As a customer, I want to pay by card, so that I don't need cash."
+When there is a slice with text, "As stories" shows each slice as a sentence, in order, for "For" when it is filled in and for "Who" otherwise: "1. As a customer, I want to pay by card, so that I don't need cash."
 
-- "As an" comes before a word that starts with a, e, i, o, u or "hour". "As a" comes before "user", "unit", "union", "university" and "European". When "Who" starts with "a", "an" or "the", that word is used, in small letters.
-- A "to" in front of the slice, "so that" in front of what it gives and a period at the end are not written twice.
+- "As an" comes before a word that starts with a, e, i, o, u or "hour". "As a" comes before words that sound like "you" or "won", such as "user", "unique", "utility", "European" and "one-time". When "Who" starts with "a", "an" or "the", that word is used, in small letters.
+- "As a" in front of "Who", "to" or "I want to" in front of the slice, "so that" in front of what it gives and a period at the end are not written twice.
 - A part that is missing is shown as "...". A slice without text, or that is a layer, is left out, and "as a story" is empty for it in the exports. The first letter of a slice is made small, unless the next one is a capital too. "!" and "?" at the end stay, without a period. And the numbers are the places of the slices.
 - "Copy stories" copies the list as Markdown.
 
@@ -213,7 +215,7 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 | Export | Scope | Format |
 |---|---|---|
 | Copy as Markdown | Open story | The layout below |
-| Download CSV | All stories | `split-stories.csv`. One row for each slice, and one for a story without any. Columns: title, who, what, why, row, slice, cut by, what it gives, as a story, missing, story number |
+| Download CSV | All stories | `split-stories.csv`. One row for each slice, and one for a story without any. Columns: title, who, what, why, row, slice, cut by, what it gives, for, as a story, missing, story number |
 | Download backup | All stories | The saved JSON, as a file |
 | Restore backup | All stories | Reads a backup file. Asks before replacing existing work |
 
@@ -226,10 +228,10 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 - **What:** order online
 - **Why:** I don't have to call
 
-| Slice | Cut by | What it gives | As a story |
-| --- | --- | --- | --- |
-| order one cake and pay in the shop | Path | I can order at night | As a customer, I want to order one cake and pay in the shop, so that I can order at night. |
-| pay by card | Step | I don't need cash | As a customer, I want to pay by card, so that I don't need cash. |
+| Slice | Cut by | What it gives | For | As a story |
+| --- | --- | --- | --- | --- |
+| order one cake and pay in the shop | Path | I can order at night |  | As a customer, I want to order one cake and pay in the shop, so that I can order at night. |
+| pay by card | Step | I don't need cash |  | As a customer, I want to pay by card, so that I don't need cash. |
 ```
 
 An unfinished story exports too. Fields without text are left out. An empty one says "No slices yet."
@@ -352,3 +354,5 @@ Chosen without the product owner, as the simplest option that fits `PRODUCT.md`.
 | Is the order of the slices the order to build? | Yes. The first one is the one to start with |
 | Can slices be sent to the user story writer? | No. Tools don't pass work to each other. "Copy stories" and the CSV can be used anywhere |
 | How big may a slice be? | The tool doesn't ask. That is for the team |
+| What if a slice is for somebody else? | "For" on that slice. Cutting by role often gives such a slice |
+| Does a layer show as a story? | No. It is left out of "As stories" and has no story in the exports, until it is written in another way |

@@ -1,6 +1,7 @@
 import Button from '../../components/Button.jsx';
 import ResultBox from '../../components/ResultBox.jsx';
 import { storiesOf, toList } from './slices.js';
+import styles from './Stories.module.css';
 
 // R10. Each slice as a story of its own.
 export default function Stories({ item: story, copy }) {
@@ -16,7 +17,7 @@ export default function Stories({ item: story, copy }) {
       }
       note="Build them in this order. After each one, somebody can do something new."
     >
-      <ol>
+      <ol className={styles.list}>
         {stories.map(({ number, text }) => (
           <li key={number} value={number}>
             {text}

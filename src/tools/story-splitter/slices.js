@@ -45,6 +45,7 @@ const MAKING = oneOf([
   'connect',
   'create',
   'define',
+  'deploy',
   'design',
   'develop',
   'implement',
@@ -70,7 +71,7 @@ const PART = oneOf([
   'data model',
   'databases?',
   'endpoints?',
-  'framework',
+  'framework(?! agreement)',
   'front[ -]?end',
   'infrastructure',
   'middleware',
@@ -87,13 +88,19 @@ const BEFORE = '(?<![\\p{L}\\p{N}-])';
 const AFTER = '(?![\\p{L}\\p{N}-])';
 
 const LAYER = [
-  `^${MAKING}${AFTER}.*${BEFORE}${PART}${AFTER}`,
+  // What is made comes right after it. In "add a customer to the database" that is
+  // the customer.
+  `^${MAKING}${AFTER}(?:(?!${BEFORE}(?:to|in|on|from|of|with|into|for)${AFTER}).)*${BEFORE}${PART}${AFTER}`,
   `^(?:(?:the|a|an|new) )*${PART}${AFTER}`,
-  `^(?:refactor|deploy|write (?:unit )?tests)${AFTER}`,
+  `^(?:refactor|deploy(?! an? )|write (?:unit )?tests(?! for my ))${AFTER}`,
 ].map((pattern) => new RegExp(pattern, 'iu'));
 
 const withoutTo = (text) =>
-  text.trim().replace(/\s+/g, ' ').replace(/^to /i, '');
+  text
+    .trim()
+    .replace(/\s+/g, ' ')
+    .replace(/^i want to /i, '')
+    .replace(/^to /i, '');
 
 // R9.
 export const isLayer = (text) =>
@@ -109,22 +116,23 @@ const smallFirst = (text) =>
     ? text[0].toLowerCase() + text.slice(1)
     : text;
 
-const AN = /^(?:hour|(?!user|unit|union|univers|euro)[aeiou])/i;
+// By how it sounds: a user, a unique visitor and a one-time buyer.
+const AN = /^(?:hour|(?!us[eu]|uni(?![mn])|uti|eu|one\b|once)[aeiou])/i;
 
 function nameWho(who) {
-  const name = withoutPeriod(who.trim());
+  const name = withoutPeriod(who.trim()).replace(/^as (?=(?:an?|the) )/i, '');
   if (name === '') return '...';
   const own = /^(?:an?|the) /i;
   if (own.test(name)) return name.replace(own, (word) => word.toLowerCase());
   return `${AN.test(name) ? 'an' : 'a'} ${name}`;
 }
 
-// R10. The slice as a sentence.
-export function asStory({ who }, { text, gives }) {
+// R10. The slice as a sentence, for its own person or for that of the story.
+export function asStory(story, { text, gives, who }) {
   const what = smallFirst(withoutPeriod(withoutTo(text))) || '...';
   const why = withoutPeriod(gives.trim().replace(/^so that\s+/i, '')) || '...';
   const end = /(?:\.\.\.|[!?])$/.test(why) ? '' : '.';
-  return `As ${nameWho(who)}, I want to ${what}, so that ${why}${end}`;
+  return `As ${nameWho(isFilled(who) ? who : story.who)}, I want to ${what}, so that ${why}${end}`;
 }
 
 export const storiesOf = (story) =>

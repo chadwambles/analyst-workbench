@@ -19,7 +19,7 @@ Take "As a customer, I want to order a cake online".
 - **By path.** What is the simplest way through, when nothing goes wrong? Order one cake, and pay in the shop.
 - **By rule.** Which rule can wait, or be done by hand at first? No discount codes yet.
 - **By data.** Which kind of thing comes first? Only the birthday cakes. The wedding cakes still go by phone.
-- **By role.** For whom is it worth the most? Customers first. The baker reads the orders in an email.
+- **By role.** For whom is it worth the most? Customers first. The baker reads the orders in an email. Later the baker gets a slice too: say so under "For".
 - **By step.** Which step helps already, when the others stay as they are? See the cakes and prices online, and still call to order.
 
 You don't need all five. One or two usually give enough slices.

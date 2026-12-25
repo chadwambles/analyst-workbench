@@ -11,10 +11,10 @@ const GOOD = `## Order online
 - **What:** order online
 - **Why:** I don't have to call
 
-| Slice | Cut by | What it gives | As a story |
-| --- | --- | --- | --- |
-| order one cake and pay in the shop | Path | I can order at night | As a customer, I want to order one cake and pay in the shop, so that I can order at night. |
-| pay by card | Step | I don't need cash | As a customer, I want to pay by card, so that I don't need cash. |
+| Slice | Cut by | What it gives | For | As a story |
+| --- | --- | --- | --- | --- |
+| order one cake and pay in the shop | Path | I can order at night |  | As a customer, I want to order one cake and pay in the shop, so that I can order at night. |
+| pay by card | Step | I don't need cash |  | As a customer, I want to pay by card, so that I don't need cash. |
 `;
 
 const tool = toolFor(sheet, {
@@ -39,7 +39,7 @@ const tool = toolFor(sheet, {
   csv: {
     name: 'split-stories.csv',
     header:
-      'title,who,what,why,row,slice,cut by,what it gives,as a story,missing,story number',
+      'title,who,what,why,row,slice,cut by,what it gives,for,as a story,missing,story number',
     items: [
       {
         title: 'Shop',
@@ -53,9 +53,9 @@ const tool = toolFor(sheet, {
       },
     ],
     lines: [
-      'Nothing in it,,,,,,,,,Finish the story,1',
-      'Shop,customer,"buy, online",I save time,1,pay by card,Step,I don\'t need cash,"As a customer, I want to pay by card, so that I don\'t need cash.",Say what each one gives,2',
-      'Shop,customer,"buy, online",I save time,2,\'=1+1,,,"As a customer, I want to =1+1, so that ...",Say what each one gives,2',
+      'Nothing in it,,,,,,,,,,Finish the story,1',
+      'Shop,customer,"buy, online",I save time,1,pay by card,Step,I don\'t need cash,,"As a customer, I want to pay by card, so that I don\'t need cash.",Say what each one gives,2',
+      'Shop,customer,"buy, online",I save time,2,\'=1+1,,,,"As a customer, I want to =1+1, so that ...",Say what each one gives,2',
     ],
   },
   skill: 'split-story',
@@ -74,6 +74,7 @@ const tool = toolFor(sheet, {
       `Slice, slice ${slice}`,
       `Cut by, slice ${slice}`,
       `What it gives, slice ${slice}`,
+      `For, slice ${slice}`,
       `Delete slice ${slice}`,
     ]),
     'Add a slice',

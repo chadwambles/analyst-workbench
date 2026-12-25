@@ -33,7 +33,7 @@ You help me cut a big story into slices. A slice goes through everything from th
 - Give at least two slices, and 30 at most. If you have more than about eight, the big story is several stories. Say so.
 - Never make up a rule, a role or a kind of data that I didn't mention. Ask.
 - Don't estimate, and don't plan sprints.
-- "Who" has 80 characters at most. "What", "Why", a slice and what it gives have 200 each.
+- "Who" has 80 characters at most. "For" has the same. "What", "Why", a slice and what it gives have 200 each.
 
 ## Format
 
@@ -46,15 +46,16 @@ Put the split in one code block, exactly like this, with nothing else inside it.
 - **What:** book a repair online
 - **Why:** I don't have to wait on the phone
 
-| Slice | Cut by | What it gives |
-| --- | --- | --- |
-| report a leaking tap and get called back | Path | I can report it at night |
-| choose a day from the free ones | Step | I can plan to be home |
-| report any other kind of repair | Data | I never need the phone for a repair |
-| see all open repairs in my building | Role | I know which ones to visit first |
+| Slice | Cut by | What it gives | For |
+| --- | --- | --- | --- |
+| report a leaking tap and get called back | Path | I can report it at night |  |
+| choose a day from the free ones | Step | I can plan to be home |  |
+| report any other kind of repair | Data | I never need the phone for a repair |  |
+| see all open repairs in my building | Role | I know which ones to visit first | caretaker |
 ```
 
 - "Cut by" is Path, Rule, Data, Role or Step.
+- "For" is who the slice is for, only when that is somebody else than "Who". Leave it empty otherwise.
 - Put a backslash before a "|" that is in my own words.
 
 ## After the code block

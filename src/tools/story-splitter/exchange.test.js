@@ -6,7 +6,7 @@ import { sheet } from './logic.js';
 import { CARD, ONLINE, storyOf } from './testStory.js';
 
 const HEADER =
-  'title,who,what,why,row,slice,cut by,what it gives,as a story,missing,story number';
+  'title,who,what,why,row,slice,cut by,what it gives,for,as a story,missing,story number';
 const csv = (...stories) =>
   toCsv(csvColumns(sheet), csvRows(sheet, { stories, selectedId: null }));
 // What is in a story, without what an import makes new.
@@ -41,10 +41,10 @@ describe('CSV', () => {
       csv(ONLINE, { ...empty, title: 'Empty' }, open).split('\r\n'),
     ).toEqual([
       `\uFEFF${HEADER}`,
-      'Order online,customer,order online,I don\'t have to call,1,order one cake and pay in the shop,Path,I can order at night,"As a customer, I want to order one cake and pay in the shop, so that I can order at night.",,1',
-      "Order online,customer,order online,I don't have to call,2,pay by card,Step,I don't need cash,\"As a customer, I want to pay by card, so that I don't need cash.\",,1",
-      'Empty,,,,,,,,,Finish the story,2',
-      '"Shop, new",customer,order online,I don\'t have to call,1,pay,Step,,"As a customer, I want to pay, so that ...",Say what each one gives,3',
+      'Order online,customer,order online,I don\'t have to call,1,order one cake and pay in the shop,Path,I can order at night,,"As a customer, I want to order one cake and pay in the shop, so that I can order at night.",,1',
+      "Order online,customer,order online,I don't have to call,2,pay by card,Step,I don't need cash,,\"As a customer, I want to pay by card, so that I don't need cash.\",,1",
+      'Empty,,,,,,,,,,Finish the story,2',
+      '"Shop, new",customer,order online,I don\'t have to call,1,pay,Step,,,"As a customer, I want to pay, so that ...",Say what each one gives,3',
       '',
     ]);
   });
@@ -121,6 +121,7 @@ describe('CSV', () => {
     ['why', '"Why"', 200],
     ['slice', 'Row 2: "Slice"', 200],
     ['what it gives', 'Row 2: "What it gives"', 200],
+    ['for', 'Row 2: "For"', 80],
   ])('"%s" has a limit, and is never cut', (column, name, limit) => {
     const read = (length) =>
       fromCsv(sheet, `title,${column}\nShop,${'x'.repeat(length)}\n`).found[0];
@@ -150,10 +151,10 @@ describe('Markdown', () => {
 - **What:** order online
 - **Why:** I don't have to call
 
-| Slice | Cut by | What it gives | As a story |
-| --- | --- | --- | --- |
-| order one cake and pay in the shop | Path | I can order at night | As a customer, I want to order one cake and pay in the shop, so that I can order at night. |
-| pay by card | Step | I don't need cash | As a customer, I want to pay by card, so that I don't need cash. |
+| Slice | Cut by | What it gives | For | As a story |
+| --- | --- | --- | --- | --- |
+| order one cake and pay in the shop | Path | I can order at night |  | As a customer, I want to order one cake and pay in the shop, so that I can order at night. |
+| pay by card | Step | I don't need cash |  | As a customer, I want to pay by card, so that I don't need cash. |
 `;
     expect(toMarkdown(sheet, ONLINE)).toBe(text);
     const { found } = fromText(sheet, text);
@@ -240,9 +241,9 @@ describe('R11: adding several at once', () => {
       'Line 2: "Size" is not known for "Cut by". It can be "Path", "Rule", "Data", "Role" or "Step". Nothing was added.',
     ],
     [
-      'a fourth cell',
-      'pay by phone\tstep\tIt is quick\tgood\n',
-      'Line 1: There are more than 3 cells. Nothing was added.',
+      'a fifth cell',
+      'pay by phone\tstep\tIt is quick\tbaker\tgood\n',
+      'Line 1: There are more than 4 cells. Nothing was added.',
     ],
     ['nothing in it', ' \n\n', 'There is nothing to add yet.'],
   ])('AC-9: %s is named, and nothing is added', (_, text, problem) => {
@@ -256,4 +257,14 @@ describe('R11: adding several at once', () => {
       problem: 'That would make 31 slices. The most is 30. Nothing was added.',
     });
   });
+});
+
+test('a layer is no story in the exports', () => {
+  const layer = storyOf([['build the database', 'step', 'the data is ready']]);
+  expect(csv(layer)).toContain(
+    '1,build the database,Step,the data is ready,,,Cut it another way,1',
+  );
+  expect(toMarkdown(sheet, layer)).toContain(
+    '| build the database | Step | the data is ready |  |  |',
+  );
 });

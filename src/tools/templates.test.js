@@ -252,7 +252,17 @@ test.each([
   ],
   [
     'story-splitter',
-    ['title', 'who', 'what', 'why', 'row', 'slice', 'cut by', 'what it gives'],
+    [
+      'title',
+      'who',
+      'what',
+      'why',
+      'row',
+      'slice',
+      'cut by',
+      'what it gives',
+      'for',
+    ],
     'Path,Rule,Data,Role,Step',
   ],
 ])('%s has a template import can read', (tool, columns, kinds) => {

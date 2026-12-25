@@ -350,3 +350,85 @@ test('nothing changes the story it is given', () => {
   toList(story);
   expect(story).toEqual(before);
 });
+
+describe('R9: what is done with a part of a system is no layer', () => {
+  test.each([
+    'add a customer to the database',
+    'update my details in the database',
+    'connect my phone to the server',
+    'make a backup of my database',
+    'create a framework agreement with a supplier',
+    'write tests for my class',
+    'deploy a nurse to another ward',
+  ])('"%s" is a slice', (text) => {
+    expect(isLayer(text)).toBe(false);
+  });
+
+  test.each([
+    'setup the database',
+    'Set up a new server',
+    'I want to build the database',
+    'deploy the app',
+    'deploy a server',
+    'write tests',
+    'write unit tests for the total',
+    'refactor',
+  ])('"%s" is a layer', (text) => {
+    expect(isLayer(text)).toBe(true);
+  });
+});
+
+describe('R10: what people type', () => {
+  const story = (slice, parts) => {
+    const one = storyOf([slice], parts);
+    return asStory(one, one.slices[0]);
+  };
+
+  test.each([
+    ['Pay by card', 'pay by card'],
+    ['PDF files by mail', 'PDF files by mail'],
+    ['I want to pay by card', 'pay by card'],
+  ])('"%s" reads as "%s"', (typed, words) => {
+    expect(story([typed, 'step', "I don't need cash"])).toBe(
+      `As a customer, I want to ${words}, so that I don't need cash.`,
+    );
+  });
+
+  test.each(['it is safe!', 'I know: is it open?'])(
+    '"%s" gets no period',
+    (gives) => {
+      expect(story(['pay', 'step', gives])).toBe(
+        `As a customer, I want to pay, so that ${gives}`,
+      );
+    },
+  );
+
+  test.each([
+    ['As a customer', 'As a customer'],
+    ['as an owner', 'As an owner'],
+    ['utility customer', 'As a utility customer'],
+    ['unique visitor', 'As a unique visitor'],
+    ['one-time buyer', 'As a one-time buyer'],
+    ['usual buyer', 'As a usual buyer'],
+    ['usher', 'As an usher'],
+  ])('who: "%s"', (who, words) => {
+    expect(story(['pay', 'step', 'x'], { who })).toBe(
+      `${words}, I want to pay, so that x.`,
+    );
+  });
+
+  test('a slice for somebody else names them', () => {
+    expect(
+      story(['see all orders', 'role', 'I know what to bake', ' baker ']),
+    ).toBe(
+      'As a baker, I want to see all orders, so that I know what to bake.',
+    );
+    expect(story(['pay', 'step', 'x', '  '])).toContain('As a customer');
+  });
+
+  test('a layer is left out, and the others keep their numbers', () => {
+    const story = storyOf([CAKE, ['build the database', 'step', 'x'], CARD]);
+    expect(storiesOf(story).map(({ number }) => number)).toEqual([1, 3]);
+    expect(toList(story)).not.toContain('database');
+  });
+});

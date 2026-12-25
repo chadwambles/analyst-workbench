@@ -167,6 +167,7 @@ export const sheet = {
           choices: Object.fromEntries(WAYS.map(({ id, name }) => [id, name])),
         },
         gives: { name: 'what it gives', limit: 200 },
+        who: { name: 'for', limit: 80 },
       },
     },
   },

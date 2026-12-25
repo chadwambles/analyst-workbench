@@ -36,12 +36,18 @@ const VIEW = {
         'Layers are found with a list of words, not with AI. It can miss one.',
       ],
       inOrder: true,
+      wide: 'less',
       pasteHint:
-        'The slice, how you cut it (path, rule, data, role or step), and what it gives. Only the first one is needed.',
+        'The slice, how you cut it (path, rule, data, role or step), what it gives, and who it is for when that is somebody else. Only the first one is needed.',
       columns: {
         text: { label: 'Slice', prompt: 'such as pay by card' },
         by: { label: 'Cut by', empty: 'Choose' },
         gives: { label: 'What it gives', prompt: "such as I don't need cash" },
+        who: {
+          label: 'For',
+          prompt: 'only when it is somebody else',
+          below: true,
+        },
       },
     },
     { Show: Ways },

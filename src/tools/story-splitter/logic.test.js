@@ -56,6 +56,7 @@ test('the sheet has the names and limits of the spec', () => {
             },
           },
           gives: { name: 'what it gives', limit: 200 },
+          who: { name: 'for', limit: 80 },
         },
       },
     },
@@ -64,7 +65,7 @@ test('the sheet has the names and limits of the spec', () => {
   expect(Object.keys(sheet.fields)).toEqual(['who', 'what', 'why']);
   expect(Object.keys(sheet.tables)).toEqual(['slices']);
   const { parts } = sheet.tables.slices;
-  expect(Object.keys(parts)).toEqual(['text', 'by', 'gives']);
+  expect(Object.keys(parts)).toEqual(['text', 'by', 'gives', 'who']);
   expect(Object.values(parts.by.choices)).toEqual([
     'Path',
     'Rule',
