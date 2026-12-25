@@ -40,7 +40,7 @@ const ALL = [
   ],
   [
     'Bug report writer',
-    '"It doesn\'t work" is where it starts',
+    '"It doesn\'t work" is only the start',
     'bug report template',
     'bug-report-template.xlsx',
   ],

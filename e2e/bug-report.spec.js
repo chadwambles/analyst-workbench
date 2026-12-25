@@ -92,7 +92,7 @@ const tool = toolFor(sheet, {
     'Copy report',
     'Copy as plain text',
   ],
-  heading: 'Can someone else see the same thing?',
+  heading: 'Can someone else see the same bug?',
   text: 'Write what you did, what you expected and what happened. The tool flags "it doesn\'t work", steps nobody could follow, two bugs in one, and private details that should not be in a ticket.',
   samples: 14,
 });
@@ -131,18 +131,18 @@ test('AC-10: a report with 50 steps is full, and says so', ({ page }) =>
   check.full(page));
 
 const NOT_AI =
-  "This check looks for certain words. It isn't AI. It can miss things, private details too, and it can be wrong. If a finding is wrong, write why beside it.";
+  'This check looks for certain words. It isn\'t AI. It can miss things, including private details, and it can be wrong. If a finding is wrong, write why under "Keep it because" for a step, or under "Why it can stay as it is" for the rest.';
 const NOTHING =
-  'No problems found. Follow your own steps once more, from the start.';
+  'Nothing flagged in what you wrote. Follow your own steps once more, from the start.';
 const WARNING =
-  'There is a private detail in this report. Take it out before you send it.';
+  'There may be a private detail in this report. Check it before you send it.';
 const REASON = 'It happens with any product';
 const HIDDEN = 'Text with a private detail';
 const CART = 'Put one mug in the cart';
 const ORDER = 'Press "Place order"';
 const USUAL = 'Log in as usual';
 const NOT_CLEAR =
-  'Nobody else can do this: "as usual". What exactly did you do?';
+  'Someone else can\'t follow this: "as usual". What exactly did you do?';
 const WHITE = 'The page stays white, and the order is not in my list';
 const DONE = {
   happened: WHITE,
@@ -240,7 +240,7 @@ test('AC-15: what happened has to be said', async ({ page }) => {
   await startReport(page, { happened: '' });
   await expectCallout(page, 'What did you see?');
   await expectStatus(page, 'Say what happened');
-  await press(page, 'Go to what happened');
+  await press(page, 'Go to "What happened"');
   await expect(field(page, 'What happened')).toBeFocused();
   await settle(field(page, 'What happened'), WHITE);
   await expectReady(page);
@@ -255,7 +255,7 @@ test('AC-16: "The button doesn\'t work" says only that it failed', async ({
     /"doesn't work" can mean many things\. What did you see on the screen\?/i,
   );
   await expectStatus(page, 'Say what you saw');
-  await press(page, 'Go to what happened');
+  await press(page, 'Go to "What happened"');
   await expect(field(page, 'What happened')).toBeFocused();
 });
 
@@ -274,10 +274,10 @@ test('AC-18: "also" sounds like two bugs', async ({ page }) => {
   });
   await expectCallout(
     page,
-    '"What happened" says "also". If these are two bugs, write a report for each.',
+    '"What happened" says "also". If that is another bug, write a report for each.',
   );
   await expectStatus(page, 'Split the report');
-  await press(page, 'Go to what happened');
+  await press(page, 'Go to "What happened"');
   await expect(field(page, 'What happened')).toBeFocused();
 });
 
@@ -292,7 +292,7 @@ test('AC-19: with a reason what happened can stay, and still shows', async ({
     [
       'What happened',
       happened,
-      'Sounds like two bugs: "also". One report for each is easier to fix.',
+      'This may be two bugs: "also". If it is, write a report for each.',
       `Kept: ${REASON}`,
     ],
   ]);
@@ -306,7 +306,7 @@ test('AC-20: what you expected has to be said, and be something else', async ({
   const expected = field(page, 'What you expected');
   await expectCallout(page, 'What did you expect to see?');
   await expectStatus(page, 'Say what you expected');
-  await press(page, 'Go to what you expected');
+  await press(page, 'Go to "What you expected"');
   await expect(expected).toBeFocused();
   await settle(expected, WHITE.toUpperCase());
   await expectCallout(
@@ -314,7 +314,7 @@ test('AC-20: what you expected has to be said, and be something else', async ({
     'What you expected is the same as what happened. What should have been different?',
   );
   await expectStatus(page, 'Say what you expected');
-  await press(page, 'Go to what you expected');
+  await press(page, 'Go to "What you expected"');
   await expect(expected).toBeFocused();
   await settle(expected, DONE.expected);
   await expectReady(page);
@@ -324,25 +324,25 @@ test('AC-21: where, which version and how often are asked for in that order', as
   page,
 }) => {
   await startReport(page, { place: '', version: '', often: '' });
-  await expectCallout(page, 'On which page or screen did it happen?');
+  await expectCallout(page, 'Which page or screen were you on?');
   await expectStatus(page, 'Say where');
-  await press(page, 'Go to where');
+  await press(page, 'Go to "Where"');
   await expect(field(page, 'Where')).toBeFocused();
   await settle(field(page, 'Where'), DONE.place);
 
   await expectCallout(
     page,
-    'Which version was it, and on which device or browser?',
+    'Which version were you using, and on which device or browser?',
   );
   await expectStatus(page, 'Say which version');
-  await press(page, 'Go to the version');
+  await press(page, 'Go to "Version and device"');
   await expect(field(page, 'Version and device')).toBeFocused();
   await settle(field(page, 'Version and device'), DONE.version);
 
   const often = choice(page, 'How often');
   await expectCallout(page, 'Does it happen every time?');
   await expectStatus(page, 'Say how often');
-  await press(page, 'Go to how often');
+  await press(page, 'Go to "How often"');
   await expect(often).toBeFocused();
   await expect(often.locator('option')).toHaveText([
     'Choose',
@@ -405,7 +405,8 @@ test('AC-24: a password in a step is flagged, and the report warns', async ({
   await press(page, 'Go to step 2');
   await expect(tool.cell(page, 2)).toBeFocused();
   await type(page, 2, 'Keep it because', 'It is a made-up one');
-  await expect(page.getByText(WARNING, { exact: true })).toHaveCount(0);
+  // One reason can stand beside several texts, so this stays.
+  await expect(page.getByText(WARNING, { exact: true })).toBeVisible();
   await expectReady(page);
 });
 
@@ -551,7 +552,7 @@ test('R7: there is a hint above the fields and one above the steps', async ({
     page
       .getByRole('region', { name: 'About this bug', exact: true })
       .getByText(
-        'Leave out passwords, and names and email addresses of real people. Everyone who can open the ticket will see them.',
+        "Leave out passwords, and real people's names and email addresses. Everyone who can open the ticket will see them.",
       ),
   ).toBeVisible();
   await expect(

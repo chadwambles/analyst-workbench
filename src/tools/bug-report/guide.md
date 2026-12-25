@@ -1,26 +1,26 @@
-# "It doesn't work" is where it starts
+# "It doesn't work" is only the start
 
 A message comes in on Friday afternoon: "The checkout doesn't work. Please fix!!" The developer opens the checkout, buys a mug, and it works. They write back: "Works for me." On Monday three people are annoyed, and the bug is still there.
 
-The message was true. It just didn't tell anyone how to see what you saw.
+The message was true. It just didn't tell anyone how to see the same thing.
 
 ## Say what you did
 
 Write each thing you did on its own line, in order. Start somewhere anyone can get to, such as the home page.
 
-1. Put one mug in the cart
-2. Choose "Pay later"
-3. Press "Place order"
+- Put one mug in the cart
+- Choose "Pay later"
+- Press "Place order"
 
 Now the developer can do the same. Their first try was different: they paid by card.
 
 "Log in as usual" is not a step. Nobody else knows what is usual for you. Words such as "somehow", "something" and "play around" have the same problem, so the tool points them out.
 
-Then do your own steps once more, from the start. Half of the time you will find one you forgot.
+Then do your own steps once more, from the start. Half the time, you'll find one you forgot.
 
 ## Say what you saw
 
-Write what was on the screen, in its own words. "The page shows "Error 500", and the order is not in my list" gives someone a place to look. "I get an error" doesn't.
+Write what was on the screen, in its own words. "The page shows 'Error 500', and the order is not in my list" gives someone a place to look. "I get an error" doesn't.
 
 ## Say what you expected
 
@@ -28,7 +28,7 @@ This is the part people skip, because it seems obvious. It often isn't. Maybe th
 
 ## One bug at a time
 
-"The map is wrong, and the search is also empty" are two bugs. One may be fixed today and the other in June. In one report, neither can be closed. Write two.
+"The map is wrong, and the search is also empty" is two bugs. One may be fixed today and the other in June. If they share a report, nobody can close it until both are fixed. Write two.
 
 ## Where, which version, how often
 
@@ -48,8 +48,8 @@ The tool looks for words. It doesn't understand your work. If it flags something
 
 ## Keeping your work
 
-- **"Copy report"** gives you the finished report as Markdown, which most ticket systems can read. **"Copy as plain text"** gives you the same without marks.
-- **"Copy as Markdown"** gives you the whole report you're looking at, for a document or a ticket.
+- **"Copy report"** gives you the finished report as Markdown, which most ticket systems can read. **"Copy as plain text"** gives you the same report without the Markdown symbols.
+- **"Copy as Markdown"** gives you everything you filled in for this report, to keep or to import again.
 - **"Download CSV"** gives you every report, for a spreadsheet, with what was found in each step.
 
 To move reports to another computer, use "Download backup", then "Restore backup" on the other one. It keeps everything exactly as it is, and it replaces the reports already there.

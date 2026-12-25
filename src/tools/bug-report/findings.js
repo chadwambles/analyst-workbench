@@ -2,7 +2,8 @@
 // specs/bug-report.md.
 import { tidy, wordFinder } from '../../lib/words.js';
 
-const EMAIL = /[\p{L}\p{N}._%+-]+@([\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+)/gu;
+const EMAIL =
+  /[\p{L}\p{N}._%+-]+@([\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)*\.\p{L}{2,})(?![\p{L}\p{N}])/gu;
 const MADE_UP =
   /^(?:.+\.)?example\.(?:com|org|net)$|\.(?:example|test|invalid)$/i;
 const hasEmail = (text) =>
@@ -16,11 +17,18 @@ const isCard = (digits) =>
   }, 0) %
     10 ===
   0;
-const LONG_NUMBER = /(?<!\d)\d(?:[ -]?\d){12,18}(?!\d)/g;
+const NUMBERS = /(?<!\d)\d+(?:[ -]\d+)*(?!\d)/g;
+// Also with other digits behind it, such as the date it ends.
 const hasCard = (text) =>
-  (text.match(LONG_NUMBER) ?? []).some((number) =>
-    isCard(number.replace(/\D/g, '')),
-  );
+  (text.match(NUMBERS) ?? []).some((number) => {
+    const groups = number.split(/[ -]/);
+    return groups.some((_, from) =>
+      groups.some((__, to) => {
+        const digits = groups.slice(from, to + 1).join('');
+        return digits.length >= 13 && digits.length <= 19 && isCard(digits);
+      }),
+    );
+  });
 
 const NOT_A_PASSWORD = new Set(
   'wrong incorrect correct right invalid valid empty blank missing required needed too not never always still accepted refused rejected saved hidden visible shown reset changed expired the a an in on sent gone there longer shorter'.split(
@@ -32,7 +40,8 @@ const PASSWORD =
 const hasPassword = (text) =>
   [...text.matchAll(PASSWORD)].some(([, word]) => {
     const bare = word.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
-    return !NOT_A_PASSWORD.has(bare.toLowerCase());
+    // Such as ****.
+    return bare !== '' && !NOT_A_PASSWORD.has(bare.toLowerCase());
   });
 
 export function privateKind(text) {
@@ -40,6 +49,11 @@ export function privateKind(text) {
   if (hasCard(text)) return 'a card number';
   return hasPassword(text) ? 'a password' : '';
 }
+
+// Words in quotes are what the screen says.
+const QUOTED =
+  /["\u201c][^"\u201c\u201d]*["\u201d]|(?<![\p{L}\p{N}])['\u2018][^'\u2018\u2019]*['\u2019](?![\p{L}\p{N}])/gu;
+const outsideQuotes = (find) => (text) => find(text.replace(QUOTED, ' '));
 
 const saysFailed = wordFinder([
   "doesn't work",
@@ -80,73 +94,78 @@ const saysFailed = wordFinder([
 export function failedWords(text) {
   const words = tidy(text);
   const isShort = words.split(' ').length <= 10;
-  return isShort && !/\d|["\u201c\u201d]/.test(words) ? saysFailed(words) : '';
+  const isPrecise = /\d/.test(words) || words.search(QUOTED) !== -1;
+  return isShort && !isPrecise ? saysFailed(words) : '';
 }
 
-export const twoBugsWords = wordFinder([
-  'also',
-  'another bug',
-  'another problem',
-  'another issue',
-  'another thing',
-  'second problem',
-  'second bug',
-  'second issue',
-  'by the way',
-  'besides that',
-  'in addition',
-  'on top of that',
-  "while you're at it",
-  'unrelated',
-  'separately',
-  'two bugs',
-  'two problems',
-  'two issues',
-]);
+export const twoBugsWords = outsideQuotes(
+  wordFinder([
+    'also',
+    'another bug',
+    'another problem',
+    'another issue',
+    'another thing',
+    'second problem',
+    'second bug',
+    'second issue',
+    'by the way',
+    'besides that',
+    'in addition',
+    'on top of that',
+    "while you're at it",
+    'unrelated',
+    'separately',
+    'two bugs',
+    'two problems',
+    'two issues',
+  ]),
+);
 
-export const unclearWords = wordFinder([
-  'as usual',
-  'as normal',
-  'as always',
-  'the usual',
-  'like normal',
-  'normally',
-  'somehow',
-  'something',
-  'some stuff',
-  'stuff',
-  'etc',
-  'and so on',
-  'and so forth',
-  'play around',
-  'click around',
-  'clicked around',
-  'mess around',
-  'try a few things',
-  'tried a few things',
-  'do some things',
-  'did some things',
-  'a few times',
-  'whatever',
-  'random',
-  'randomly',
-  'use the app',
-  'use the site',
-  'use it',
-  'used the app',
-  'used the site',
-  'the normal way',
-  'you know',
-]);
+export const unclearWords = outsideQuotes(
+  wordFinder([
+    'as usual',
+    'as normal',
+    'as always',
+    'the usual',
+    'like normal',
+    'normally',
+    'somehow',
+    'something',
+    'some stuff',
+    'stuff',
+    'etc',
+    'and so on',
+    'and so forth',
+    'play around',
+    'click around',
+    'clicked around',
+    'mess around',
+    'try a few things',
+    'tried a few things',
+    'do some things',
+    'did some things',
+    'a few times',
+    'whatever',
+    'random',
+    'randomly',
+    'use the app',
+    'use the site',
+    'use it',
+    'used the app',
+    'used the site',
+    'the normal way',
+    'you know',
+  ]),
+);
 
-// Every text above the steps, with its name in the callout.
+// Every text above the steps.
 export const FIELDS = [
-  { part: 'title', label: 'Name of the report', name: 'the name' },
-  { part: 'happened', label: 'What happened', name: 'what happened' },
-  { part: 'expected', label: 'What you expected', name: 'what you expected' },
-  { part: 'place', label: 'Where', name: 'where' },
-  { part: 'version', label: 'Version and device', name: 'the version' },
-  { part: 'extra', label: 'Anything else', name: 'anything else' },
+  { part: 'title', label: 'Name of the report' },
+  { part: 'happened', label: 'What happened' },
+  { part: 'expected', label: 'What you expected' },
+  { part: 'place', label: 'Where' },
+  { part: 'version', label: 'Version and device' },
+  { part: 'extra', label: 'Anything else' },
 ];
 
 const privateLine = (text) => {
@@ -173,7 +192,7 @@ export function rowsOf(report) {
               failed &&
                 `Says only that it failed: "${failed}". What did you see?`,
               two &&
-                `Sounds like two bugs: "${two}". One report for each is easier to fix.`,
+                `This may be two bugs: "${two}". If it is, write a report for each.`,
             ]
           : []),
       ],
@@ -188,7 +207,7 @@ export function rowsOf(report) {
         lines: [
           privateLine(text),
           unclear &&
-            `Nobody else can do this: "${unclear}". What exactly did you do?`,
+            `Someone else can't follow this: "${unclear}". What exactly did you do?`,
         ],
         keep,
       };

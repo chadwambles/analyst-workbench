@@ -90,7 +90,7 @@
     {
       "id": "sample-4",
       "title": "Sign-in page loops",
-      "happened": "The sign-in page comes back after I choose \"Continue\". It does so for pat.miller@mailbox.com",
+      "happened": "The sign-in page comes back after I choose \"Continue\". My password is Blue-Kite-42",
       "expected": "I see my account",
       "place": "Sign-in page",
       "version": "Website, Chrome",
@@ -220,7 +220,7 @@
     {
       "id": "sample-9",
       "title": "Empty invoice",
-      "happened": "The PDF has a logo and no lines",
+      "happened": "The PDF has a logo but no items",
       "expected": "The PDF lists the three things I bought",
       "place": "",
       "version": "Website, Safari on Mac",
@@ -230,7 +230,7 @@
       "steps": [
         {
           "id": "sample-9-1",
-          "text": "Open the order of May 3",
+          "text": "Open the order from May 3",
           "keep": ""
         },
         {

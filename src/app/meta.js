@@ -623,7 +623,7 @@ export const pageMeta = [
   },
   {
     path: '/tools/bug-report/guide',
-    title: titled('"It doesn\'t work" is where it starts'),
+    title: titled('"It doesn\'t work" is only the start'),
     description:
       'A four-minute read on writing a bug report that someone can act on, without a single "it doesn\'t work".',
   },

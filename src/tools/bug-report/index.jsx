@@ -15,11 +15,14 @@ function Found({ item }) {
   return (
     <ResultBox
       heading="What was found"
-      note="This check looks for certain words. It isn't AI. It can miss things, private details too, and it can be wrong. If a finding is wrong, write why beside it."
+      note={
+        'This check looks for certain words. It isn\'t AI. It can miss things, including private details, and it can be wrong. If a finding is wrong, write why under "Keep it because" for a step, or under "Why it can stay as it is" for the rest.'
+      }
     >
       {rows.length === 0 ? (
         <p>
-          No problems found. Follow your own steps once more, from the start.
+          Nothing flagged in what you wrote. Follow your own steps once more,
+          from the start.
         </p>
       ) : (
         <FoundList name="Things found in this report" rows={rows} />
@@ -41,7 +44,7 @@ function Report({ item, copy }) {
       copy={copy}
       hint={
         hasPrivate(item) &&
-        'There is a private detail in this report. Take it out before you send it.'
+        'There may be a private detail in this report. Check it before you send it.'
       }
     >
       <Button variant="quiet" onClick={() => copy(reportPlain(item), 'report')}>
@@ -58,7 +61,7 @@ const VIEW = {
   pasteHint:
     'Paste text from "Copy as Markdown", or from an AI agent that used the instructions.',
   empty: {
-    heading: 'Can someone else see the same thing?',
+    heading: 'Can someone else see the same bug?',
     text: 'Write what you did, what you expected and what happened. The tool flags "it doesn\'t work", steps nobody could follow, two bugs in one, and private details that should not be in a ticket.',
   },
   skill: {
@@ -87,13 +90,13 @@ const VIEW = {
     extra: { label: 'Anything else', prompt: 'optional' },
     reason: {
       label: 'Why it can stay as it is',
-      prompt: 'optional, for something found in the fields above',
+      prompt: 'optional, if something above was flagged but is right',
     },
   },
   layout: [
     {
       heading: 'About this bug',
-      hint: 'Leave out passwords, and names and email addresses of real people. Everyone who can open the ticket will see them.',
+      hint: "Leave out passwords, and real people's names and email addresses. Everyone who can open the ticket will see them.",
       rows: [
         ['happened'],
         ['expected'],

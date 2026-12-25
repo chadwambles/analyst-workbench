@@ -90,19 +90,19 @@ The editor shows one dark callout naming the single most important thing missing
 
 | Status | Message | Button |
 |---|---|---|
-| Take out private details | "What happened" has an email address in it. Take it out before you send this to anyone. | Go to what happened |
+| Take out private details | "What happened" has an email address in it. Take it out before you send this to anyone. | Go to "What happened" |
 |  | Step 2 has a password in it. Take it out before you send this to anyone. | Go to step 2 |
 | Add a step | What did you do first? | Add a step |
 | Write every step | Step 2 has no text. What did you do? | Go to step 2 |
-| Say what happened | What did you see? | Go to what happened |
-| Say what you saw | "Doesn't work" can mean many things. What did you see on the screen? | Go to what happened |
-| Split the report | "What happened" says "also". If these are two bugs, write a report for each. | Go to what happened |
-| Say what you expected | What did you expect to see? | Go to what you expected |
-|  | What you expected is the same as what happened. What should have been different? | Go to what you expected |
+| Say what happened | What did you see? | Go to "What happened" |
+| Say what you saw | "Doesn't work" can mean many things. What did you see on the screen? | Go to "What happened" |
+| Split the report | "What happened" says "also". If that is another bug, write a report for each. | Go to "What happened" |
+| Say what you expected | What did you expect to see? | Go to "What you expected" |
+|  | What you expected is the same as what happened. What should have been different? | Go to "What you expected" |
 | Make every step clear | Step 2 says "as usual". What exactly did you do? | Go to step 2 |
-| Say where | On which page or screen did it happen? | Go to where |
-| Say which version | Which version was it, and on which device or browser? | Go to the version |
-| Say how often | Does it happen every time? | Go to how often |
+| Say where | Which page or screen were you on? | Go to "Where" |
+| Say which version | Which version were you using, and on which device or browser? | Go to "Version and device" |
+| Say how often | Does it happen every time? | Go to "How often" |
 
 ### R4. Counts
 
@@ -137,7 +137,7 @@ Above the steps is "About this bug":
 
 Each step has "Step" and "Keep it because".
 
-A hint above the steps says: "Write each thing you did on its own row, so that someone who has never seen this page can do the same." A hint above the fields says: "Leave out passwords, and names and email addresses of real people. Everyone who can open the ticket will see them."
+A hint above the steps says: "Write each thing you did on its own row, so that someone who has never seen this page can do the same." A hint above the fields says: "Leave out passwords, and real people's names and email addresses. Everyone who can open the ticket will see them."
 
 ### R8. Private details
 
@@ -145,9 +145,9 @@ A text has a private detail in it when it has one of these. It is looked for in 
 
 | Kind | What counts |
 |---|---|
-| an email address | Letters, an "@" and a domain with a dot. Not when the domain is example.com, example.org or example.net, or ends in ".example", ".test" or ".invalid" |
-| a card number | 13 to 19 digits, also with single spaces or dashes between them, that pass the check that card numbers have (the Luhn check) |
-| a password | "password", "passcode", "pwd" or "PIN", then "is", ":" or "=", and then a word. Not when that word is one of: wrong, incorrect, correct, right, invalid, valid, empty, blank, missing, required, needed, too, not, never, always, still, accepted, refused, rejected, saved, hidden, visible, shown, reset, changed, expired, the, a, an, in, on, sent, gone, there, longer, shorter |
+| an email address | Letters, an "@" and a domain with a dot and an ending of letters. Not when the domain is example.com, example.org or example.net, or ends in ".example", ".test" or ".invalid" |
+| a card number | 13 to 19 digits, also with single spaces or dashes between them, that pass the check that card numbers have (the Luhn check). Other digits can be behind it, such as the date it ends |
+| a password | "password", "passcode", "pwd" or "PIN", with or without "code" behind it, then "is", ":" or "=", and then a word. Not when it has no letters or digits, such as "****", or is one of: wrong, incorrect, correct, right, invalid, valid, empty, blank, missing, required, needed, too, not, never, always, still, accepted, refused, rejected, saved, hidden, visible, shown, reset, changed, expired, the, a, an, in, on, sent, gone, there, longer, shorter |
 
 - The callout names the kind and never repeats the detail.
 - A reason closes it: "Keep it because" for a step, and "Why it can stay as it is" for the title and the fields. The page says that the check can miss some.
@@ -158,7 +158,7 @@ A text has a private detail in it when it has one of these. It is looked for in 
 
 - It has ten words or fewer.
 - It has one of these: doesn't work, does not work, didn't work, did not work, not working, isn't working, is not working, stopped working, won't work, will not work, is broken, broken, it broke, it fails, it failed, fails, failed, it crashed, crashes, crashed, is wrong, goes wrong, went wrong, an error, error, errors, an issue, a problem, is buggy, a bug, bug, nothing works.
-- It has no digit, and no text in quotes.
+- It has no digit, and no text in quotes, single or double.
 
 So "The button doesn't work" and "I get an error" are flagged. "It shows "Error 500"" is not, and neither is a longer text. The callout names the first one in the text.
 
@@ -166,7 +166,7 @@ So "The button doesn't work" and "I get an error" are flagged. "It shows "Error 
 
 "What happened" sounds like two bugs when it has one of these, as whole words and in any letter case: also, another bug, another problem, another issue, another thing, second problem, second bug, second issue, by the way, besides that, in addition, on top of that, while you're at it, unrelated, separately, two bugs, two problems, two issues.
 
-Two sentences are fine. "It shows an error. The order is gone." is one bug.
+Words in quotes don't count here or in R11, because they are what the screen says. Two sentences are fine. "It shows an error. The order is gone." is one bug.
 
 ### R11. A step nobody could follow
 
@@ -186,14 +186,14 @@ Under the steps, "What was found" shows what was found by R8 to R11: first the t
 |---|---|
 | Private detail | "Private detail: an email address. Take it out before you send this." |
 | Only that it failed | "Says only that it failed: "doesn't work". What did you see?" |
-| Two bugs | "Sounds like two bugs: "also". One report for each is easier to fix." |
-| Not clear | "Nobody else can do this: "as usual". What exactly did you do?" |
+| Two bugs | "This may be two bugs: "also". If it is, write a report for each." |
+| Not clear | "Someone else can't follow this: "as usual". What exactly did you do?" |
 
 - A text with a private detail is not repeated here. In its place it says "Text with a private detail".
 - With a reason, one more line says "Kept: " and the reason.
-- When nothing is found, it says "No problems found. Follow your own steps once more, from the start."
+- When nothing is found, it says "Nothing flagged in what you wrote. Follow your own steps once more, from the start."
 - While there is no step with text and nothing under "What happened", the part is not shown.
-- Under it, always: "This check looks for certain words. It isn't AI. It can miss things, private details too, and it can be wrong. If a finding is wrong, write why beside it."
+- Under it, always: "This check looks for certain words. It isn't AI. It can miss things, including private details, and it can be wrong. If a finding is wrong, write why under "Keep it because" for a step, or under "Why it can stay as it is" for the rest."
 
 ### R14. The report to send
 
@@ -201,7 +201,7 @@ When a step has text or there is something under "What happened", "The report" s
 
 - What is empty is left out, also its name. Reasons are not in it.
 - "Copy report" copies it as Markdown, because most ticket systems read that. "Copy as plain text" copies it without marks.
-- While a private detail is open (R8), a line above it says: "There is a private detail in this report. Take it out before you send it." The buttons still work.
+- While a private detail is found (R8), a line above it says: "There may be a private detail in this report. Check it before you send it." It stays with a reason too, because one reason can stand beside several texts. The buttons still work.
 
 ### R15. Adding several at once
 
@@ -287,7 +287,7 @@ An unfinished report exports too. Fields without text are left out. Empty cells 
 
 Three columns as in `DESIGN.md`: tool list, "Your reports" with a New report button, and the editor.
 
-- **Empty state:** "Can someone else see the same thing?", then "Write what you did, what you expected and what happened. The tool flags "it doesn't work", steps nobody could follow, two bugs in one, and private details that should not be in a ticket.", with "Start your first report", "See it with sample reports", "Import reports" and "Restore backup".
+- **Empty state:** "Can someone else see the same bug?", then "Write what you did, what you expected and what happened. The tool flags "it doesn't work", steps nobody could follow, two bugs in one, and private details that should not be in a ticket.", with "Start your first report", "See it with sample reports", "Import reports" and "Restore backup".
 - **Editor:** title and exports, the callout when something is missing, "About this bug" with its fields, the table of steps with "Add a step" and "Add several at once", then "What was found", then "The report", then "Duplicate report", "Delete report" and the agent instructions.
 - **Under 700px:** the list is the first screen. Opening a report shows the editor with a back button. The phone's own back button also returns to the list, and going back again leaves the tool. A refresh keeps the report open, and a new visit starts at the list.
 

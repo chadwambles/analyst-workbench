@@ -45,7 +45,7 @@ The tool looks for words. It doesn't understand your work. If it flags a questio
 ## Keeping your work
 
 - **"Copy request"** gives you the finished request, for an email or a ticket.
-- **"Copy as Markdown"** gives you the whole request you're looking at, for a document or a ticket.
+- **"Copy as Markdown"** gives you everything you filled in for this request, to keep or to import again.
 - **"Download CSV"** gives you every request, for a spreadsheet, with what was found in each question.
 
 To move requests to another computer, use "Download backup", then "Restore backup" on the other one. It keeps everything exactly as it is, and it replaces the requests already there.

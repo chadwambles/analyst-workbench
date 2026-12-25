@@ -146,7 +146,7 @@ describe('R1 and R3: the status and the callout', () => {
       { happened: ' ' },
       'Say what happened',
       'What did you see?',
-      'Go to what happened',
+      'Go to "What happened"',
       'happened',
     ],
     [
@@ -155,15 +155,15 @@ describe('R1 and R3: the status and the callout', () => {
       { happened: "Doesn't work" },
       'Say what you saw',
       '"Doesn\'t work" can mean many things. What did you see on the screen?',
-      'Go to what happened',
+      'Go to "What happened"',
       'happened',
     ],
     [
       'AC-18',
       { happened: 'The page is blank for a minute. The logo is also gone.' },
       'Split the report',
-      '"What happened" says "also". If these are two bugs, write a report for each.',
-      'Go to what happened',
+      '"What happened" says "also". If that is another bug, write a report for each.',
+      'Go to "What happened"',
       'happened',
     ],
     [
@@ -171,7 +171,7 @@ describe('R1 and R3: the status and the callout', () => {
       { expected: ' ' },
       'Say what you expected',
       'What did you expect to see?',
-      'Go to what you expected',
+      'Go to "What you expected"',
       'expected',
     ],
     [
@@ -179,23 +179,23 @@ describe('R1 and R3: the status and the callout', () => {
       { happened: 'The page stays white', expected: ' the PAGE  stays white ' },
       'Say what you expected',
       'What you expected is the same as what happened. What should have been different?',
-      'Go to what you expected',
+      'Go to "What you expected"',
       'expected',
     ],
     [
       'AC-21',
       { place: ' ' },
       'Say where',
-      'On which page or screen did it happen?',
-      'Go to where',
+      'Which page or screen were you on?',
+      'Go to "Where"',
       'place',
     ],
     [
       'AC-21',
       { version: ' ' },
       'Say which version',
-      'Which version was it, and on which device or browser?',
-      'Go to the version',
+      'Which version were you using, and on which device or browser?',
+      'Go to "Version and device"',
       'version',
     ],
     [
@@ -203,7 +203,7 @@ describe('R1 and R3: the status and the callout', () => {
       { often: '' },
       'Say how often',
       'Does it happen every time?',
-      'Go to how often',
+      'Go to "How often"',
       'often',
     ],
     [
@@ -211,7 +211,7 @@ describe('R1 and R3: the status and the callout', () => {
       { happened: MAIL },
       'Take out private details',
       '"What happened" has an email address in it. Take it out before you send this to anyone.',
-      'Go to what happened',
+      'Go to "What happened"',
       'happened',
     ],
   ])('%s: with %j it is "%s"', (_, parts, status, message, action, part) => {
@@ -226,7 +226,7 @@ describe('R1 and R3: the status and the callout', () => {
     expect(nextStep(report)).toEqual({
       message:
         '"Name of the report" has a password in it. Take it out before you send this to anyone.',
-      action: 'Go to the name',
+      action: 'Go to "Name of the report"',
       goTo: 'title',
     });
   });
@@ -663,7 +663,9 @@ describe('R13: what was found', () => {
       [
         2,
         USUAL,
-        ['Nobody else can do this: "as usual". What exactly did you do?'],
+        [
+          'Someone else can\'t follow this: "as usual". What exactly did you do?',
+        ],
         '',
       ],
       [3, HIDDEN, [privateLine('a card number')], 'A test'],
@@ -677,7 +679,7 @@ describe('R13: what was found', () => {
         "It also doesn't work",
         [
           'Says only that it failed: "doesn\'t work". What did you see?',
-          'Sounds like two bugs: "also". One report for each is easier to fix.',
+          'This may be two bugs: "also". If it is, write a report for each.',
         ],
         '',
       ],
@@ -688,7 +690,7 @@ describe('R13: what was found', () => {
         HIDDEN,
         [
           privateLine('a password'),
-          'Nobody else can do this: "as usual". What exactly did you do?',
+          'Someone else can\'t follow this: "as usual". What exactly did you do?',
         ],
         '',
       ],
@@ -799,5 +801,29 @@ Anything else: It worked last week`);
     expect(reportPlain(typed).trimEnd()).toBe(
       'Use *it*\n\nSteps\n1. # <b> `x`\n\nWhere: a_b',
     );
+  });
+});
+
+describe('what the first review found', () => {
+  test.each([
+    ['Pay with 4242 4242 4242 4242 12/28', 'a card number'],
+    ['Pay with 4242 4242 4242 4242 123', 'a card number'],
+    ['Pay with 4242-4242-4242-4242', 'a card number'],
+    ['Pay with 4242 4242 4242 4241 12/28', ''],
+    ['The PIN code is 4821', 'a password'],
+    ['Type the password: ****', ''],
+    ['Install react@18.2.0', ''],
+  ])('R8: "%s" has "%s" in it', (text, kind) => {
+    expect(privateKind(text)).toBe(kind);
+  });
+
+  test('R9 to R11: words in quotes are what the screen says', () => {
+    expect(unclearWords('Wait for "Something went wrong"')).toBe('');
+    expect(unclearWords("Press 'Random article'")).toBe('');
+    expect(unclearWords("Don't stop, it's random")).toBe('random');
+    expect(unclearWords('Press "OK" somehow, then "Go"')).toBe('somehow');
+    expect(twoBugsWords('It says "See also"')).toBe('');
+    expect(failedWords("It shows an error: 'Card refused'")).toBe('');
+    expect(failedWords("It's an error, isn't it")).toBe('an error');
   });
 });

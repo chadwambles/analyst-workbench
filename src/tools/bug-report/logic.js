@@ -29,12 +29,10 @@ export const STATUS = {
 const privateField = (report) =>
   FIELDS.find(({ part }) => privateKind(report[part]) !== '');
 
-// R14. Whether something in it still has to come out before it is sent.
+// R14. Also with a reason: one reason can stand beside several texts.
 export const hasPrivate = (report) =>
-  (!isFilled(report.reason) && privateField(report) !== undefined) ||
-  report.steps.some(
-    ({ text, keep }) => !isFilled(keep) && privateKind(text) !== '',
-  );
+  privateField(report) !== undefined ||
+  report.steps.some(({ text }) => privateKind(text) !== '');
 
 const takeOut = (where, text) =>
   `${where} has ${privateKind(text)} in it. Take it out before you send this to anyone.`;
@@ -57,7 +55,7 @@ const GAPS = [
       const { part, label } = privateField(report);
       return takeOut(`"${label}"`, report[part]);
     },
-    action: (report) => `Go to ${privateField(report).name}`,
+    action: (report) => `Go to "${privateField(report).label}"`,
     goTo: (report) => {
       const { part } = privateField(report);
       return part === 'title' ? 'title' : { part };
@@ -88,7 +86,7 @@ const GAPS = [
     STATUS.noHappened,
     'happened',
     'What did you see?',
-    'Go to what happened',
+    'Go to "What happened"',
   ),
   {
     status: STATUS.onlyFailed,
@@ -98,7 +96,7 @@ const GAPS = [
       const words = failedWords(happened);
       return `"${words[0].toUpperCase()}${words.slice(1)}" can mean many things. What did you see on the screen?`;
     },
-    action: 'Go to what happened',
+    action: 'Go to "What happened"',
     goTo: { part: 'happened' },
   },
   {
@@ -106,21 +104,21 @@ const GAPS = [
     when: ({ happened, reason }) =>
       !isFilled(reason) && twoBugsWords(happened) !== '',
     ask: ({ happened }) =>
-      `"What happened" says "${twoBugsWords(happened)}". If these are two bugs, write a report for each.`,
-    action: 'Go to what happened',
+      `"What happened" says "${twoBugsWords(happened)}". If that is another bug, write a report for each.`,
+    action: 'Go to "What happened"',
     goTo: { part: 'happened' },
   },
   noField(
     STATUS.noExpected,
     'expected',
     'What did you expect to see?',
-    'Go to what you expected',
+    'Go to "What you expected"',
   ),
   {
     status: STATUS.noExpected,
     when: ({ happened, expected }) => isSameText(happened, expected),
     ask: 'What you expected is the same as what happened. What should have been different?',
-    action: 'Go to what you expected',
+    action: 'Go to "What you expected"',
     goTo: { part: 'expected' },
   },
   {
@@ -134,20 +132,20 @@ const GAPS = [
   noField(
     STATUS.noPlace,
     'place',
-    'On which page or screen did it happen?',
-    'Go to where',
+    'Which page or screen were you on?',
+    'Go to "Where"',
   ),
   noField(
     STATUS.noVersion,
     'version',
-    'Which version was it, and on which device or browser?',
-    'Go to the version',
+    'Which version were you using, and on which device or browser?',
+    'Go to "Version and device"',
   ),
   noField(
     STATUS.noOften,
     'often',
     'Does it happen every time?',
-    'Go to how often',
+    'Go to "How often"',
   ),
 ];
 

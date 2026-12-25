@@ -41,7 +41,7 @@ The tool compares words. It doesn't understand your work. If it flags a chart th
 ## Keeping your work
 
 - **"Copy plan"** gives you the charts for each reader and where the numbers come from, for the people who build it.
-- **"Copy as Markdown"** gives you the whole dashboard you're looking at, for a document or a ticket.
+- **"Copy as Markdown"** gives you everything you filled in for this dashboard, to keep or to import again.
 - **"Download CSV"** gives you every dashboard, for a spreadsheet, with what was found in each chart.
 
 To move dashboards to another computer, use "Download backup", then "Restore backup" on the other one. It keeps everything exactly as it is, and it replaces the dashboards already there.
