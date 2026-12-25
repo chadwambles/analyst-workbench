@@ -391,6 +391,38 @@ Preview, already filled: https://analyst-workbench-git-milestone-23-chadwambles.
 - A plan that ends less than half a unit below zero shows 0 and says that it doesn't pay back.
 - Try the template in Excel and the skill in a real agent.
 
+## Milestone 24: Interview planner
+
+Branch `milestone-24`. Its test numbers are in this file on the branches after it.
+
+Preview, already filled: https://analyst-workbench-git-milestone-24-chadwambles.vercel.app/tools/interview-planner/sample
+
+**What is new:** write down what you need to learn, and then the questions for a stakeholder. The tool finds three kinds of questions that get a polite answer: one that gives the answer away, two in one, and "would you use it". It shows which question is for what, and gives you a list to take along without your goals.
+
+**Bugs found and fixed before this was finished**
+
+- Letters with an accent did not count as letters, so half of a word could be found.
+- Many good questions were turned away: "How easy or hard was it?", "What did you do when you saw you'd sent it?", "How do you agree on a date?", "Tell me about the last one, and what happened then", and about fifteen more. Each has a test now.
+- Bad ones passed: "If you could order online, would you use it?", "Would this help you?", "It is slow, right ?" with a space, "isnt it" without an apostrophe, and "So, isn't it slow?"
+- The callout did not say which words asked for a promise. It names them now.
+- On a phone, the table of goals was wider than the screen though it has one column.
+- At 1280 pixels a long goal left almost no room for the question next to it.
+- The list on the screen did not have the first line that "Copy questions" copies.
+- A message shared by the newer tools said "a interview".
+
+**A test changed, with a reason:** those of words that no longer count anywhere, such as "clearly" and "would you say", and of "and is" without somebody after it. The spec changed with them. The shared browser test says "an" before a vowel. The test with 20 tools looks for the last tool in the list. Before, it looked for an invented one, and there are 20 real ones now.
+
+**Mutation scores:** interview planner 96, shared engine as in milestone 21.
+
+**Decisions to confirm:** the spec `specs/interview-planner.md`, with its list at the end. The most important one is that the questions are found with lists of words, so the tool can miss one or be wrong. Then somebody says why they keep the question.
+
+**Unfinished**
+
+- Some still pass: "You hate it right?" without a comma, "What do you do, how long does it take?" and "and roughly how long". Some good ones are still found, such as "How often would you get that call last month?"
+- With 50 questions and a goal without one, the callout offers "Add a question", which then says that there is no room.
+- When "For" has a number and a text that don't fit together in a pasted list or a file, the text counts.
+- Try the template in Excel and the skill in a real agent.
+
 ## Reference pictures waiting for approval
 
 They are in `e2e/pictures/`, taken at GitHub on Linux. From now on, a change in how a page looks fails the picture tests until somebody approves a new picture.
@@ -406,3 +438,6 @@ They are in `e2e/pictures/`, taken at GitHub on Linux. From now on, a change in 
 - Milestone 21: 4 new ones, for the Field mapping. Those at 1280px of the other tools changed, because the list of tools has one more.
 - Milestone 22: 4 new ones, for the Experiment planner. Those at 1280px of the other tools changed, because the list of tools has one more.
 - Milestone 23: 4 new ones, for the Business case. Those at 1280px of the other tools changed, because the list of tools has one more.
+- Milestone 24: 4 new ones, for the Interview planner. Those at 1280px of the other tools changed, because the list of tools has one more.
+
+I looked at all of them on sheets before they were added.

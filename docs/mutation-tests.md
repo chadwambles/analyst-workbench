@@ -197,3 +197,9 @@ Below is what no test notices, by tool, and why that is right. It names function
 - money.js, a difference of exactly 0: a guess that ends at 0 does not decide whether it pays back in the tests.
 - logic.js, "too large" and "too many digits": which of two messages somebody gets for a number that is refused either way.
 - logic.js, the names of the columns that a message is about: the browser tests look at the callout, not at the name.
+
+## Interview planner
+
+- ask.js and logic.js, spaces around a text: they are taken off again when it is read or shown.
+- ask.js, asksTwo, what is left in the place of words that were taken out: no question in the tests depends on it.
+- logic.js, the names of the counts: only React uses them, to keep the counts apart.

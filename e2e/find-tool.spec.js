@@ -138,6 +138,6 @@ test('all of 20 tools can be found, seen and reached by keyboard', async ({
     await expect(links.nth(index)).toBeInViewport({ ratio: 1 });
     await page.keyboard.press('Tab');
   }
-  await field(page).fill('invented tool 20');
+  await field(page).fill(await links.last().textContent());
   await expect(matches(page)).toHaveCount(1);
 });
