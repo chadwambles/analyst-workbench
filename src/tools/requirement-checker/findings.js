@@ -36,9 +36,12 @@ const pattern = (source, flags = '') => new RegExp(source, `iu${flags}`);
 const duty = oneOf(DUTY);
 const DUTIES = pattern(duty, 'g');
 const LAST_WORD = pattern(
-  `([\\p{L}\\p{N}_'’-]+)(?:\\s+${oneOf(FILLERS)})*[\\s,]*$`,
+  `([\\p{L}\\p{N}_'’-]+)(?:\\s+${oneOf(FILLERS)})*[\\s,)"”]*$`,
 );
-const ONLY_FILLERS = pattern(`^\\s*(?:${oneOf(FILLERS)}[\\s,]*)*$`);
+// A mark in front of a line, such as "1." or "-", names nobody.
+const ONLY_FILLERS = pattern(
+  `^\\s*(?:(?:\\d{1,3}[.)]|[-*\u2022\u2013])\\s+)?["“(]*\\s*(?:${oneOf(FILLERS)}[\\s,]*)*$`,
+);
 const PRONOUN = pattern(`^${oneOf(PRONOUNS)}$`);
 const PASSIVE = pattern(
   `^${duty}(?:\\s+(?:not|${FILLERS.join('|')}))*\\s+be\\s+(\\p{L}+)`,

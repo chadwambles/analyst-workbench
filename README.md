@@ -2,13 +2,13 @@
 
 [![Checks](https://github.com/chadwambles/analyst-workbench/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/chadwambles/analyst-workbench/actions/workflows/checks.yml)
 
-Nine free tools for business analysts, data analysts and product owners, at **[www.analystworkbench.app](https://www.analystworkbench.app)**.
+Free tools for business analysts, data analysts and product owners, at **[www.analystworkbench.app](https://www.analystworkbench.app)**.
 
 Each tool does one job, such as writing a user story or mapping stakeholders. It points out what is missing, and gives you something to paste into your real work. There is no account, and your work stays on your device.
 
 ![The stakeholder map with sample data: a list of maps, and a table of people with their influence, their interest and what you believe about them](docs/screenshot.png)
 
-## The nine tools
+## The tools
 
 Each link opens the tool with sample data in it.
 
@@ -31,7 +31,7 @@ Every tool also has a short guide, a blank Excel template, import and export, an
 
 I'm Chad Wambles, and I was the product owner. The code was written with [Claude Code](https://claude.com/claude-code), one approved plan at a time.
 
-1. **A spec for each tool.** The nine specs in [`specs/`](specs) hold the rules, the wording and 714 acceptance criteria. Each criterion says whether it allows something, refuses something or covers an edge case. I approved each spec before its tool was built. Parts that came later, such as import, were added to the spec too.
+1. **A spec for each tool.** The specs in [`specs/`](specs) hold the rules, the wording and the acceptance criteria, 714 of them for the first nine tools. Each criterion says whether it allows something, refuses something or covers an edge case. I approved each of those nine before its tool was built. Parts that came later, such as import, were added to the spec too.
 2. **A plan with a "Done when" for each step.** See [`PLAN.md`](PLAN.md).
 3. **Tests for the criteria.** The rules are plain functions with logic tests. Browser tests use the site the way a visitor does, at three screen widths, and are named after the criteria they cover.
 4. **A second look.** From the second tool on, a separate review agent read the changes to each tool before they were saved. There is also a done checklist, in [`CLAUDE.md`](CLAUDE.md).

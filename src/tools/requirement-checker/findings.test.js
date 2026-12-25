@@ -532,3 +532,18 @@ describe('the pieces of a text, with what was found marked', () => {
     }
   });
 });
+
+test.each([
+  ['1. Must close at 6', []],
+  ['- Must close at 6', []],
+  ['"Must close at 6"', []],
+  ['(It) must close at 6', [[1, 3]]],
+  ['"It" must close at 6', [[1, 3]]],
+])('AC-15: %s has no actor', (text, places) => {
+  expect(findingsOf(text)).toMatchObject([{ kind: 'noActor', places }]);
+});
+
+test.each(['12 people must agree', 'Level 1. The shop must close at 6'])(
+  '%s has an actor',
+  (text) => expect(found(text)).toEqual(NOTHING),
+);

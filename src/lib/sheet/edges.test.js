@@ -239,3 +239,86 @@ describe('work', () => {
     );
   });
 });
+
+describe('rows of one item that do not agree', () => {
+  test.each([
+    [
+      'plan,name,plan number\nA,x,1\nB,y,1',
+      'Rows 2 and 3 have the same plan number, but "plan" is different.',
+    ],
+    [
+      'plan,owner,name\nA,Shop,x\nA,,y\nA,Bank,z',
+      'Rows 2 and 4 have the same title, but "owner" is different.',
+    ],
+  ])('%j is refused', (text, problem) => {
+    expect(fromCsv(plans, text).found).toMatchObject([{ problem }]);
+  });
+
+  test('an empty cell means the same as the others', () => {
+    const { found } = fromCsv(
+      plans,
+      'plan,owner,size,name\nA,,big,x\nA,Shop,,y\n A ,Shop ,big,z',
+    );
+    expect(found).toHaveLength(1);
+    expect(found[0].value).toMatchObject({ owner: 'Shop', size: 'big' });
+    expect(found[0].value.rooms).toHaveLength(3);
+  });
+
+  test('text under a column of the other table is not lost silently', () => {
+    const file = (row) => `plan,row,name,what moves\n${row}`;
+    expect(first(fromCsv(plans, file('A,move 1,Attic,Desk'))).problem).toBe(
+      'Row 2: "Attic" is under "Name", which is not for a move.',
+    );
+    expect(first(fromCsv(plans, file('A,room 1,Attic,Desk'))).problem).toBe(
+      'Row 2: "Desk" is under "What moves", which is not for a room.',
+    );
+  });
+
+  test('half an emoji is never in a message', () => {
+    const text = `${'x'.repeat(59)}\u{1F600}y`;
+    expect(first(fromCsv(plans, `plan,size\nA,${text}`)).problem).toContain(
+      `"${'x'.repeat(59)}..."`,
+    );
+  });
+});
+
+describe('what points to a row', () => {
+  const plan = {
+    ...work.createItem(plans, 'a', ''),
+    rooms: [
+      work.newRow(plans, 'rooms', 'r1'),
+      work.newRow(plans, 'rooms', 'r2'),
+    ],
+    moves: [work.newRow(plans, 'moves', 'm1', { from: 'r1', to: 'r1' })],
+  };
+
+  test('is found, with the row it points to', () => {
+    expect(work.pointersTo(plans, plan, 'rooms', ['r1', 'r2'])).toEqual([
+      { name: 'moves', part: 'from', id: 'm1', to: 'r1' },
+      { name: 'moves', part: 'to', id: 'm1', to: 'r1' },
+    ]);
+    expect(work.pointersTo(plans, plan, 'rooms', ['r2'])).toEqual([]);
+    expect(work.pointersTo(plans, plan, 'moves', ['m1'])).toEqual([]);
+  });
+
+  test('one that was emptied again on purpose stays empty after Undo', () => {
+    const held = work.withoutPointer(
+      work.holdRow(plans, plan, 'rooms', 'r1'),
+      'moves',
+      'm1',
+      'from',
+    );
+    const next = work.deleteRows(plans, plan, 'rooms', ['r1']);
+    expect(work.restoreRow(plans, next, held).moves[0]).toMatchObject({
+      from: '',
+      to: 'r1',
+    });
+    for (const other of [
+      ['rooms', 'm1', 'from'],
+      ['moves', 'm2', 'from'],
+      ['moves', 'm1', 'done'],
+    ]) {
+      expect(work.withoutPointer(held, ...other)).toEqual(held);
+    }
+  });
+});
