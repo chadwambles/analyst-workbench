@@ -21,10 +21,12 @@ export default function Found({ item: { terms } }) {
   return (
     <ResultBox
       heading="What was found"
-      note="The tool compares words. It isn't AI, and it doesn't know what your terms mean. If it is wrong, say why you are keeping the term as it is."
+      note={`The tool compares words. It isn't AI, and it doesn't know what your terms mean. If a finding is wrong, write why under "Keep it because".`}
     >
       {rows.length === 0 ? (
-        <p>Nothing was found. Ask someone new on the team to read it.</p>
+        <p>
+          No problems found. Ask someone new on the team to read the dictionary.
+        </p>
       ) : (
         <FoundList name="Terms with something found" rows={rows} />
       )}

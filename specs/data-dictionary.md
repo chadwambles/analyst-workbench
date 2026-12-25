@@ -7,7 +7,7 @@ Written while the product owner was away. What was decided without them is under
 
 ## Purpose
 
-Defines the words and fields a team uses, so that two people mean the same thing. The tool's point of view: a term is ready only when it has one meaning, a meaning that says more than the term itself, words for each of its codes, and an owner who can settle an argument about it.
+Defines the words and fields a team uses, so that two people mean the same thing. The tool's point of view: a term is ready only when it has one meaning, a meaning that says more than the term itself, an explanation for each of its codes, and an owner who can settle an argument about it.
 
 ## What the visitor can do
 
@@ -62,10 +62,10 @@ Worked out in this order. The first rule that matches wins.
 |---|---|---|
 | 1 | There are no terms | "Add a term" |
 | 2 | A term has no name | "Name every term" |
-| 3 | A term has no meaning | "Say what it means" |
-| 4 | A term is in the list twice with the same meaning (R8) | "Remove the duplicate" |
+| 3 | A term has no meaning | "Give every term a meaning" |
+| 4 | A term is in the list twice with the same meaning (R8), and there is no reason to keep it | "Remove the duplicate" |
 | 5 | A term is in the list twice with another meaning (R8), and there is no reason to keep it | "Settle on one meaning" |
-| 6 | A meaning only repeats the term (R9), and there is no reason to keep it | "Say more than the term" |
+| 6 | A meaning only repeats the term (R9), and there is no reason to keep it | "Don't just repeat the term" |
 | 7 | Two terms have the same meaning (R10), and there is no reason to keep both | "Settle on one term" |
 | 8 | A code has no meaning (R11), and there is no reason to keep it | "Explain every code" |
 | 9 | A term has no owner | "Give every term an owner" |
@@ -87,10 +87,10 @@ The editor shows one dark callout naming the single most important thing missing
 |---|---|---|
 | Add a term | Which word do people keep asking about? | Add a term |
 | Name every term | Term 2 has no name. What is the word? | Go to term 2 |
-| Say what it means | What does "Active customer" mean? | Go to term 2 |
+| Give every term a meaning | What does "Active customer" mean? | Go to term 2 |
 | Remove the duplicate | "Active customer" is in the list twice, as terms 2 and 5, with the same meaning. Which one stays? | Go to term 5 |
 | Settle on one meaning | "Active customer" means two things, in terms 2 and 5. Which one is right? | Go to term 5 |
-| Say more than the term | The meaning of "Order date" only repeats the term. What would someone new get wrong? | Go to term 2 |
+| Don't just repeat the term | The meaning of "Order date" only repeats the term. What would someone new get wrong? | Go to term 2 |
 | Settle on one term | "Client" and "Customer" mean the same thing. Which word will you use? | Go to term 5 |
 | Explain every code | What does the code "X" mean in "Status"? | Go to term 2 |
 | Give every term an owner | Who decides what "Active customer" means? | Go to term 2 |
@@ -132,7 +132,7 @@ Terms are the same when they have the same letters, apart from letter case and s
 
 - Each term is compared with every term above it that has the same name. If one of those has the same meaning (R10), it is a duplicate. Otherwise it has two meanings.
 - The callout names the first term above it with that meaning, or, for two meanings, the first one with that name.
-- A duplicate can't be kept with a reason. There is nothing to lose: delete one of them.
+- Most duplicates can go. One can stay with a reason, such as "Status" in two tables, each with its own codes.
 - Two meanings can be right, such as when Sales and Finance each have their own. "Keep it because" closes it.
 
 ### R9. A meaning that repeats the term
@@ -146,7 +146,7 @@ A meaning repeats the term when, without the small words, every word in it is in
 
 ### R10. Two terms with the same meaning
 
-Meanings are the same when they have the same words in the same order, apart from letter case, spaces, punctuation around a word, and "a", "an" and "the". "The person who pays." and "a person who pays" are the same. "< 5" and "> 5" are not, and neither are "1.5" and "15".
+Meanings are the same when they have the same words in the same order, apart from letter case, spaces, punctuation around a word, and "a", "an" and "the". "The person who pays." and "a person who pays" are the same. "< 5" and "> 5" are not, and neither are "5" and "5%", or "group A" and "group".
 
 Terms that already have the finding "Two meanings", or that are a duplicate, are not compared here. With more than two terms that mean the same, each names the first.
 
@@ -174,13 +174,13 @@ Under the table, "What was found" shows each term with a finding, in the order o
 | Two meanings | "Two meanings: term 2 says something else. Which one is right?" |
 | Repeats the term | "Repeats the term. What would someone new get wrong?" |
 | Same meaning | "Same meaning as "Customer", term 2. Which word will you use?" |
-| No meaning for a code | "No meaning for the code "X"." or, for more, "No meaning for the codes "X", "Y"." |
+| No meaning for a code | "No meaning for the code "X". What does it stand for?" or, for more, "No meaning for the codes "X", "Y". What do they stand for?" |
 | Duplicate | "The same as term 2. Which one stays?" |
 
-- With a reason, one more line says "Kept: " and the reason. A duplicate stays open, with or without one.
-- When nothing is found, it says "Nothing was found. Ask someone new on the team to read it."
+- With a reason, one more line says "Kept: " and the reason.
+- When nothing is found, it says "No problems found. Ask someone new on the team to read the dictionary."
 - While no term has both a name and a meaning, the part is not shown.
-- Under it, always: "The tool compares words. It isn't AI, and it doesn't know what your terms mean. If it is wrong, say why you are keeping the term as it is."
+- Under it, always: "The tool compares words. It isn't AI, and it doesn't know what your terms mean. If a finding is wrong, write why under \"Keep it because\"."
 
 It never suggests a meaning.
 
@@ -258,7 +258,7 @@ An unfinished dictionary exports too. Empty cells stay empty. An empty one says 
 
 Three columns as in `DESIGN.md`: tool list, "Your dictionaries" with a New dictionary button, and the editor.
 
-- **Empty state:** "What do your words mean?", then "Write down each term and what it means. The tool flags a term with two meanings, two terms with the same meaning, and a meaning that says nothing new.", with "Start your first dictionary", "See it with sample dictionaries", "Import dictionaries" and "Restore backup".
+- **Empty state:** "What do your team's words mean?", then "Write down each term or field your team uses and what it means. The tool flags a term with two meanings, two terms with the same meaning, and a meaning that only repeats the term.", with "Start your first dictionary", "See it with sample dictionaries", "Import dictionaries" and "Restore backup".
 - **Editor:** title and exports, the callout when something is missing, the table of terms with "Add a term" and "Add several at once", then "What was found", then "Duplicate dictionary", "Delete dictionary" and the agent instructions.
 - **Under 700px:** the list is the first screen. Opening a dictionary shows the editor with a back button. The phone's own back button also returns to the list, and going back again leaves the tool. A refresh keeps the dictionary open, and a new visit starts at the list.
 
@@ -279,19 +279,19 @@ Three columns as in `DESIGN.md`: tool list, "Your dictionaries" with a New dicti
 
 ### Terms
 
-- **AC-11 (refuses)** Given a term without a name, then the status is "Name every term". Given a name and no meaning, then it is "Say what it means".
+- **AC-11 (refuses)** Given a term without a name, then the status is "Name every term". Given a name and no meaning, then it is "Give every term a meaning".
 - **AC-12 (refuses)** Given a term with a name and a meaning and no owner, then the status is "Give every term an owner". An example, codes and where it comes from are never asked for.
 
 ### Two meanings, and the same meaning
 
 - **AC-13 (refuses)** Given "Active customer" twice with different meanings, then the status is "Settle on one meaning", and the callout names both numbers and goes to the lower one.
 - **AC-14 (edge)** Given "active  customer" and "Active customer", then they are the same term. Given "Customer" and "Customers", then they are not.
-- **AC-15 (refuses)** Given the same term twice with the same meaning, then the status is "Remove the duplicate", also with a reason under "Keep it because".
+- **AC-15 (refuses)** Given the same term twice with the same meaning, then the status is "Remove the duplicate". Given a reason under "Keep it because", then it is not.
 - **AC-16 (refuses)** Given "Client" and "Customer" with the same meaning, apart from letter case, a period and "the", then the status is "Settle on one term" and the callout names both.
 
 ### A meaning that says nothing new
 
-- **AC-17 (refuses)** Given "Order date" with "The date of the order", then the status is "Say more than the term". Given "The day the customer paid", then it is not.
+- **AC-17 (refuses)** Given "Order date" with "The date of the order", then the status is "Don't just repeat the term". Given "The day the customer paid", then it is not.
 - **AC-18 (edge)** Given "customer_id" with "The ID of the customer", then it repeats the term.
 
 ### Codes
@@ -382,7 +382,7 @@ Chosen without the product owner, as the simplest option that fits `PRODUCT.md`.
 | What is a row? | One term or field. A field is a term too, so there is one kind of row |
 | Which parts must be filled in? | The name, the meaning and the owner. An example, codes and where it comes from help, but many terms have none |
 | Can a flagged term stay? | Yes, with a reason under "Keep it because". One reason closes everything found about that term, as in the requirement checker |
-| Can the same term with the same meaning stay twice? | No. One of the two adds nothing |
+| Can the same term with the same meaning stay twice? | Yes, with a reason. Two tables can each have a "Status" with its own codes |
 | When two terms clash, which one is flagged? | The lower one. That is where the reason goes |
 | Are "Customer" and "Customers" the same term? | No. Saying so would be wrong for words such as "Good" and "Goods" |
 | How are codes written? | In one cell, as "A = Active, X = Closed", the same way as in the field mapping. A semicolon between them allows commas in a meaning |

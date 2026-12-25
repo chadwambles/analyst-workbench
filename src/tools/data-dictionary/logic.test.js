@@ -84,7 +84,7 @@ describe('R1 and R3: the status and the callout', () => {
       part: 'term',
     },
     {
-      status: 'Say what it means',
+      status: 'Give every term a meaning',
       rows: [INVOICE, { ...ACTIVE, meaning: '' }],
       message: 'What does "Active customer" mean?',
       number: 2,
@@ -105,7 +105,7 @@ describe('R1 and R3: the status and the callout', () => {
       number: 5,
     },
     {
-      status: 'Say more than the term',
+      status: "Don't just repeat the term",
       rows: [INVOICE, REPEATS],
       message:
         'The meaning of "Order date" only repeats the term. What would someone new get wrong?',
@@ -172,10 +172,10 @@ describe('R1 and R3: the status and the callout', () => {
     }
     expect(statuses).toEqual([
       'Name every term',
-      'Say what it means',
+      'Give every term a meaning',
       'Remove the duplicate',
       'Settle on one meaning',
-      'Say more than the term',
+      "Don't just repeat the term",
       'Settle on one term',
       'Explain every code',
       'Give every term an owner',
@@ -191,7 +191,7 @@ describe('R1 and R3: the status and the callout', () => {
 
   test.each([
     ['term', 'Name every term'],
-    ['meaning', 'Say what it means'],
+    ['meaning', 'Give every term a meaning'],
     ['owner', 'Give every term an owner'],
   ])('AC-11, AC-12: only spaces as the %s is empty', (part, status) => {
     expect(statusOf({ ...ACTIVE, [part]: '   ' })).toBe(status);
@@ -208,7 +208,7 @@ describe('R1 and R3: the status and the callout', () => {
 describe('R12: a reason to keep it', () => {
   test.each([
     ['Settle on one meaning', TWO_MEANINGS],
-    ['Say more than the term', REPEATS],
+    ["Don't just repeat the term", REPEATS],
     ['Settle on one term', SAME_MEANING],
     ['Explain every code', NO_CODE],
   ])('AC-21, AC-22: it closes "%s", and only spaces do not', (status, row) => {
@@ -229,9 +229,9 @@ describe('R12: a reason to keep it', () => {
     ).toBe('Ready');
   });
 
-  test('AC-15: a duplicate stays one', () => {
+  test('AC-15: a duplicate can stay with a reason, such as one in two tables', () => {
     expect(statusOf(ACTIVE, ACTIVE)).toBe('Remove the duplicate');
-    expect(statusOf(kept(ACTIVE), kept(ACTIVE))).toBe('Remove the duplicate');
+    expect(statusOf(ACTIVE, kept(ACTIVE))).toBe('Ready');
   });
 
   test('a term that is kept is passed over', () => {
@@ -247,7 +247,7 @@ describe('R12: a reason to keep it', () => {
 
   test.each([
     ['term', 'Name every term'],
-    ['meaning', 'Say what it means'],
+    ['meaning', 'Give every term a meaning'],
     ['owner', 'Give every term an owner'],
   ])('it does not stand in for the %s', (part, status) => {
     expect(statusOf(kept({ ...ACTIVE, [part]: '' }))).toBe(status);

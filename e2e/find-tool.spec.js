@@ -4,6 +4,8 @@ import { expect, test } from './test.js';
 
 // More than one tool has this word, and new ones may have it too.
 const maps = findTools(tools, 'map').length;
+// The page with many tools has the real ones, and at least 20.
+const many = Math.max(20, tools.length);
 
 const field = (page) => page.getByRole('textbox', { name: 'Find a tool' });
 const matches = (page) =>
@@ -120,7 +122,7 @@ test('the matches over the page go away when I go elsewhere', async ({
   await expect(matches(page)).toHaveCount(0);
 });
 
-test('all of 20 tools can be found, seen and reached by keyboard', async ({
+test('all of many tools can be found, seen and reached by keyboard', async ({
   page,
 }) => {
   await page.setViewportSize({ ...page.viewportSize(), height: 768 });
@@ -128,12 +130,12 @@ test('all of 20 tools can be found, seen and reached by keyboard', async ({
   const links = page
     .getByRole('navigation', { name: 'Tools', exact: true })
     .getByRole('link');
-  await expect(links).toHaveCount(20);
+  await expect(links).toHaveCount(many);
   expect(await extraWidth(page)).toBeLessThanOrEqual(0);
   await field(page).fill('tool');
   await field(page).press('Escape');
   await links.first().focus();
-  for (let index = 0; index < 20; index += 1) {
+  for (let index = 0; index < many; index += 1) {
     await expect(links.nth(index)).toBeFocused();
     await expect(links.nth(index)).toBeInViewport({ ratio: 1 });
     await page.keyboard.press('Tab');

@@ -8,7 +8,7 @@ A team writes this in its glossary:
 
 **"Order date: the date of the order."**
 
-It fills the cell, and it answers nothing. A new analyst still has to ask. Is it the day the customer pressed the button, the day they paid, or the day the warehouse saw it? Around midnight, and around the end of the month, those are different days with different totals.
+It fills the cell, but it answers nothing. A new analyst still has to ask. Is it the day the customer placed the order, the day they paid, or the day the warehouse got it? Around midnight, and around the end of the month, those are different days with different totals.
 
 Here is the same term, with a meaning that does some work:
 
@@ -18,7 +18,7 @@ Now two people can count the same orders and get the same number.
 
 ## One word, two meanings
 
-When a word means two things, someone will compare the two numbers one day and lose an afternoon.
+When a word means two things, one day someone will compare the two numbers and lose an afternoon.
 
 You can settle on one meaning. You can also give the second one a name of its own, such as "Paying customer". Both work. What doesn't work is leaving both in the list and hoping that people notice.
 
@@ -34,15 +34,15 @@ A field with the values N, S and X makes sense to the person who built it. Write
 
 ## Someone has to decide
 
-A meaning without an owner lasts until the first argument. The owner is the one who gets to say what the word means, and who hears about it when that has to change.
+A meaning without an owner lasts until the first argument. The owner is the one who gets to say what the word means, and the one you go to when the meaning has to change.
 
 Write down a role, such as "Head of sales". People change jobs.
 
 ## When the tool is wrong
 
-The tool compares words. It doesn't know your business. Sometimes "Region: the region" is all there is to say, because everyone knows the four of them. Finance and Sales may even need two meanings, because the law gives one of them its own.
+The tool compares words. It doesn't know your business. Sometimes "Region: the region" is all there is to say, because there are only four and everyone knows them. Finance and Sales may even need two meanings, because the law defines the word one way for Finance.
 
-Then write why under "Keep it because". The finding still shows, with your reason next to it, but it no longer counts.
+Then write why under "Keep it because". The finding still shows, with your reason under it, but it no longer keeps the dictionary from being "Ready".
 
 ## What "Ready" means
 

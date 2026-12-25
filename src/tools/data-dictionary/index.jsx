@@ -10,8 +10,8 @@ const VIEW = {
   pasteHint:
     'Paste text from "Copy as Markdown", or from an AI agent that used the instructions.',
   empty: {
-    heading: 'What do your words mean?',
-    text: 'Write down each term and what it means. The tool flags a term with two meanings, two terms with the same meaning, and a meaning that says nothing new.',
+    heading: "What do your team's words mean?",
+    text: 'Write down each term or field your team uses and what it means. The tool flags a term with two meanings, two terms with the same meaning, and a meaning that only repeats the term.',
   },
   skill: {
     text: skill,
@@ -25,12 +25,12 @@ const VIEW = {
       table: 'terms',
       heading: 'Terms',
       hints: [
-        'A term is a word or a field that people could read differently. Every term needs a meaning and an owner.',
-        'Codes are for a field with short values, such as "A = Active, X = Closed". Put semicolons between them when a meaning has a comma in it.',
+        'A term is a word or a field that people could understand in different ways. Every term needs a meaning and an owner.',
+        'Use codes when a field holds short values that stand for something, such as "A = Active, X = Closed". Put semicolons between them when a meaning has a comma in it.',
       ],
       wide: 'more',
       pasteHint:
-        'Copy cells from a spreadsheet: the term, its meaning, its owner, an example, its codes and where it comes from. A list of terms works too.',
+        'Copy cells from a spreadsheet, with the columns in this order: term, meaning, owner, example, codes, comes from. A list of terms works too.',
       columns: {
         term: { label: 'Term', prompt: 'such as Active customer' },
         meaning: {

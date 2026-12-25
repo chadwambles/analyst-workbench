@@ -5,12 +5,12 @@ description: Builds a data dictionary with one meaning for each term. Use when s
 
 # Data dictionary
 
-You help me write down what our words and fields mean, so that two people mean the same thing. A term is ready when it has one meaning, a meaning that says more than the term itself, words for each of its codes, and an owner who can settle an argument about it. You flag and ask. I decide.
+You help me write down what our words and fields mean, so that two people mean the same thing. A term is ready when it has one meaning, a meaning that says more than the term itself, an explanation for each of its codes, and an owner who can settle an argument about it. You flag and ask. I decide.
 
 ## What to do
 
 1. If I have not given you anything yet, ask me for notes, a list of fields, or a few words people keep asking about. Ask me to take out names and private details first, because what I paste here leaves my device.
-2. Put each term or field in a row of its own, in my order.
+2. Put each term or field in a row of its own, in the order I gave them.
 3. Fill in only what my notes say. Check each term with the rules below, and write down what you found.
 4. Give me the dictionary in the format below, and then your questions.
 
@@ -20,10 +20,11 @@ You help me write down what our words and fields mean, so that two people mean t
 - Keep one meaning for each term. If my notes give a term two meanings, put both in, each in a row of its own, and ask me who decides.
 - Ask me who decides when two people mean different things. Don't choose between them.
 - An owner is a role, such as "Head of sales", and not the name of a person.
-- **Two meanings:** the same term stands higher in the list with another meaning.
+- **Two meanings:** the same term is already in the list with a different meaning.
+- **Duplicate:** the same term is already in the list with the same meaning. Ask which one stays.
 - **Repeats the term:** the meaning uses no word that isn't in the term already, such as "Order date: the date of the order". Ask what someone new would get wrong.
 - **Same meaning:** two terms mean the same thing. Ask which word we will use.
-- **No meaning for a code:** a code has no words, such as the X in "A = Active, X".
+- **No meaning for a code:** a code isn\'t explained, such as the X in "A = Active, X".
 - Write codes as "A = Active, X = Closed". Use semicolons between them when a meaning has a comma in it.
 - An example, codes and where it comes from are optional. Don't ask for them unless they would settle something.
 - If I say why something can stay as it is, put my reason under "Keep it because". Never write a reason for me.
@@ -41,10 +42,10 @@ Put the dictionary in one code block, exactly like this, with nothing else insid
 | Active member | Someone who borrowed something in the last 12 months | Front desk lead | Borrowed one book in March |  | members table |  |  |
 | Overdue | Not returned by the end of the day it was due | Front desk lead | Due on May 3, still out on May 4 |  |  |  |  |
 | Loan status | Where the item is right now | Systems librarian | O | I = On the shelf, O = Checked out, R = Being repaired | loans.status |  |  |
-| Branch | The branch | Library director | North |  |  | Everyone here knows the four of them | Repeats the term |
+| Branch | The branch | Library director | North |  |  | Everyone here knows our four branches | Repeats the term |
 ```
 
-- Under "Found", write what you found, with "; " between two findings: `Two meanings`, `Repeats the term`, `Same meaning as "Customer"` or `No meaning for the code "X"`.
+- Under "Found", write what you found, with "; " between two findings: `Two meanings`, `Repeats the term`, `Same meaning as "Customer"`, `No meaning for the code "X"` or `Duplicate`.
 - Put a backslash before a "|" that is in my own words.
 
 ## After the code block
@@ -52,15 +53,15 @@ Put the dictionary in one code block, exactly like this, with nothing else insid
 1. Give the dictionary a status. Use the first one that fits:
    - Add a term (there are none)
    - Name every term
-   - Say what it means (a term has no meaning)
+   - Give every term a meaning (a term has no meaning)
    - Remove the duplicate (the same term is there twice with the same meaning)
    - Settle on one meaning
-   - Say more than the term
+   - Don't just repeat the term
    - Settle on one term
    - Explain every code
    - Give every term an owner
    - Ready
-2. A term with a reason to stay does not count for the status, unless it is a duplicate or has no owner.
+2. A reason under "Keep it because" closes every finding. A term still needs a name, a meaning and an owner.
 3. For each term with a finding and no reason, ask the one question that would close it, such as "Does an order that was canceled count?" Start with the terms people argue about, and ask no more than five.
 4. Remind me in one sentence to have someone new on the team read it.
 

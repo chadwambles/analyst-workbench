@@ -19,7 +19,7 @@
           "term": "Order date",
           "meaning": "The day the customer paid, in store time",
           "owner": "Finance lead",
-          "example": "Paid at 11:50 p.m. on May 3, so May 3",
+          "example": "Paid at 11:50 p.m. on May 3, so it counts as May 3",
           "codes": "",
           "source": "orders.paid_at",
           "keep": ""
@@ -52,7 +52,7 @@
           "example": "North",
           "codes": "",
           "source": "customers.region",
-          "keep": "Everyone here knows the four of them"
+          "keep": "Everyone here knows our four regions"
         },
         {
           "id": "sample-1-6",
@@ -148,7 +148,7 @@
         {
           "id": "sample-4-1",
           "term": "Visit",
-          "meaning": "A patient who was seen by a doctor or a nurse",
+          "meaning": "A time when a patient was seen by a doctor or a nurse",
           "owner": "Clinic manager",
           "example": "",
           "codes": "",
@@ -168,7 +168,7 @@
         {
           "id": "sample-4-3",
           "term": "Appointment",
-          "meaning": "A patient who was seen by a doctor or a nurse.",
+          "meaning": "A time when a patient was seen by a doctor or a nurse.",
           "owner": "Clinic manager",
           "example": "",
           "codes": "",
@@ -215,7 +215,7 @@
           "meaning": "What kind of contract the person has",
           "owner": "HR lead",
           "example": "F",
-          "codes": "F = Full time, P = Part time, Z",
+          "codes": "F = Full-time, P = Part-time, Z",
           "source": "employees.type",
           "keep": ""
         },
@@ -239,7 +239,7 @@
         {
           "id": "sample-7-1",
           "term": "Member",
-          "meaning": "Someone with a contract that is paid through today",
+          "meaning": "Someone whose membership is paid through today",
           "owner": "Front desk lead",
           "example": "",
           "codes": "",
@@ -259,7 +259,7 @@
         {
           "id": "sample-7-3",
           "term": "Member",
-          "meaning": "Someone with a contract that is paid through today",
+          "meaning": "Someone whose membership is paid through today",
           "owner": "Front desk lead",
           "example": "",
           "codes": "",
@@ -285,7 +285,7 @@
         },
         {
           "id": "sample-8-2",
-          "term": "Decision day",
+          "term": "Decision date",
           "meaning": "The day the letter is mailed",
           "owner": "",
           "example": "",
@@ -352,7 +352,7 @@
     },
     {
       "id": "sample-11",
-      "title": "Finance and law",
+      "title": "Sales and tax rules",
       "terms": [
         {
           "id": "sample-11-1",
@@ -404,7 +404,7 @@
         {
           "id": "sample-12-2",
           "term": "Reopened",
-          "meaning": "Closed, and then the customer wrote again within 14 days",
+          "meaning": "A closed ticket the customer replied to within 14 days",
           "owner": "Help desk lead",
           "example": "",
           "codes": "",
@@ -417,7 +417,7 @@
           "meaning": "How long the customer can wait",
           "owner": "Help desk lead",
           "example": "1",
-          "codes": "1 = Can't work at all, today; 2 = Can work, this week; 3 = A question, no rush",
+          "codes": "1 = Can't work at all, fix today; 2 = Can still work, fix this week; 3 = A question, no rush",
           "source": "tickets.priority",
           "keep": ""
         }

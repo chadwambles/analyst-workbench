@@ -381,7 +381,7 @@ export const pageMeta = [
     path: '/tools/data-dictionary',
     title: titled('Data dictionary'),
     description:
-      'Define the terms and fields your team uses. Finds a term with two meanings, two terms with the same one, and codes nobody explained. Free and private.',
+      'Define the terms and fields your team uses. Finds a term with two meanings, two terms with the same meaning, and codes nobody explained. Free and private.',
   },
   {
     path: '/tools/data-dictionary/guide',

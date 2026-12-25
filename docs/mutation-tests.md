@@ -203,3 +203,10 @@ Below is what no test notices, by tool, and why that is right. It names function
 - ask.js and logic.js, spaces around a text: they are taken off again when it is read or shown.
 - ask.js, asksTwo, what is left in the place of words that were taken out: no question in the tests depends on it.
 - logic.js, the names of the counts: only React uses them, to keep the counts apart.
+
+## Data dictionary
+
+- findings.js, spaces and quotes that are taken off twice: another line takes off what the first one leaves.
+- findings.js, the results that are kept while the terms are the same: without that it is only slower. The browser test for typing with 500 terms covers it.
+- findings.js, a meaning with nothing but articles: no pair in the tests has one.
+- logic.js, spaces around a term in the callout, and the names of the counts, which only React uses.

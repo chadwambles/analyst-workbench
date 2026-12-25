@@ -22,10 +22,10 @@ const tool = toolFor(sheet, {
   statuses: [
     'Add a term',
     'Name every term',
-    'Say what it means',
+    'Give every term a meaning',
     'Remove the duplicate',
     'Settle on one meaning',
-    'Say more than the term',
+    "Don't just repeat the term",
     'Settle on one term',
     'Explain every code',
     'Give every term an owner',
@@ -93,8 +93,8 @@ const tool = toolFor(sheet, {
     'Add a term',
     'Add several at once',
   ],
-  heading: 'What do your words mean?',
-  text: 'Write down each term and what it means. The tool flags a term with two meanings, two terms with the same meaning, and a meaning that says nothing new.',
+  heading: "What do your team's words mean?",
+  text: 'Write down each term or field your team uses and what it means. The tool flags a term with two meanings, two terms with the same meaning, and a meaning that only repeats the term.',
   samples: 13,
 });
 const { check } = tool;
@@ -149,9 +149,10 @@ const ORDER_DATE = {
 };
 const REASON = 'Finance has its own meaning, by law';
 const REPEATS = 'Repeats the term. What would someone new get wrong?';
-const NOTHING = 'Nothing was found. Ask someone new on the team to read it.';
+const NOTHING =
+  'No problems found. Ask someone new on the team to read the dictionary.';
 const NOT_AI =
-  "The tool compares words. It isn't AI, and it doesn't know what your terms mean. If it is wrong, say why you are keeping the term as it is.";
+  'The tool compares words. It isn\'t AI, and it doesn\'t know what your terms mean. If a finding is wrong, write why under "Keep it because".';
 
 const whatWasFound = (page) =>
   page.getByRole('region', { name: 'What was found', exact: true });
@@ -208,7 +209,11 @@ async function expectFound(page, all) {
 test('AC-11: a term needs a name and a meaning', async ({ page }) => {
   await expectStatuses(page, [
     ['No name', [INVOICE, { ...ACTIVE, term: '  ' }], 'Name every term'],
-    ['No meaning', [INVOICE, { ...ACTIVE, meaning: ' ' }], 'Say what it means'],
+    [
+      'No meaning',
+      [INVOICE, { ...ACTIVE, meaning: ' ' }],
+      'Give every term a meaning',
+    ],
   ]);
   await expectCallout(page, 'Term 2 has no name. What is the word?', 2);
   await tool.open(page, 'No meaning');
@@ -280,7 +285,9 @@ test('AC-14: letter case and spaces make no other term, and an "s" does', async 
   ]);
 });
 
-test('AC-15: a duplicate has to go, also with a reason', async ({ page }) => {
+test('AC-15: a duplicate has to go, or stay with a reason', async ({
+  page,
+}) => {
   await expectStatuses(page, [
     ['Mine', [INVOICE, ACTIVE, ACTIVE], 'Remove the duplicate'],
   ]);
@@ -294,7 +301,8 @@ test('AC-15: a duplicate has to go, also with a reason', async ({ page }) => {
   ).toBeVisible();
   await keep(page, 3).fill(REASON);
   await keep(page, 3).press('Tab');
-  await tool.expectSaved(page, REASON);
+  await expect(callout(page)).toHaveCount(0);
+  await keep(page, 3).fill('');
   await expectCallout(page, message, 3);
   await press(page, 'Delete term 3');
   await expect(callout(page)).toHaveCount(0);
@@ -329,7 +337,7 @@ test('AC-17, AC-18: a meaning that only repeats the term is found', async ({
   page,
 }) => {
   await expectStatuses(page, [
-    ['Repeats', [ORDER_DATE], 'Say more than the term'],
+    ['Repeats', [ORDER_DATE], "Don't just repeat the term"],
     [
       'Says more',
       [{ ...ORDER_DATE, meaning: 'The day the customer paid' }],
@@ -338,7 +346,7 @@ test('AC-17, AC-18: a meaning that only repeats the term is found', async ({
     [
       'Field',
       [{ term: 'customer_id', meaning: 'The ID of the customer', owner }],
-      'Say more than the term',
+      "Don't just repeat the term",
     ],
   ]);
   await expectCallout(
@@ -359,14 +367,18 @@ test('AC-19, AC-20: a code without a meaning is found', async ({ page }) => {
   ]);
   await expectCallout(page, 'What does the code "X" mean in "Status"?', 1);
   await expectFound(page, [
-    { number: 1, name: 'Status', lines: ['No meaning for the code "X".'] },
+    {
+      number: 1,
+      name: 'Status',
+      lines: ['No meaning for the code "X". What does it stand for?'],
+    },
   ]);
   await tool.cell(page, 1, 'Codes').fill('X, Y');
   await expectFound(page, [
     {
       number: 1,
       name: 'Status',
-      lines: ['No meaning for the codes "X", "Y".'],
+      lines: ['No meaning for the codes "X", "Y". What do they stand for?'],
     },
   ]);
 });
@@ -413,7 +425,7 @@ test('AC-24, AC-26: each term shows with a line for each finding, and no meaning
     {
       number: 2,
       name: 'Order date',
-      lines: [REPEATS, 'No meaning for the code "X".'],
+      lines: [REPEATS, 'No meaning for the code "X". What does it stand for?'],
     },
     {
       number: 4,

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { newRow } from '../../lib/sheet/work.js';
-import { findingsOf, lineOf } from './findings.js';
+import { findingsOf, foundWords, lineOf } from './findings.js';
 import { sheet } from './logic.js';
 
 // Each row is [term, meaning, codes].
@@ -301,11 +301,11 @@ describe('R13: the lines', () => {
     ],
     [
       [['Status', 'How far along it is', 'A = Active, X']],
-      'No meaning for the code "X".',
+      'No meaning for the code "X". What does it stand for?',
     ],
     [
       [['Status', 'How far along it is', 'X, A = Active, Y']],
-      'No meaning for the codes "X", "Y".',
+      'No meaning for the codes "X", "Y". What do they stand for?',
     ],
     [
       [
@@ -319,5 +319,50 @@ describe('R13: the lines', () => {
     const terms = termsOf(...rows);
     const found = findingsOf(terms).at(-1);
     expect(found.map((one) => lineOf(one, terms))).toEqual([line]);
+  });
+});
+
+describe('small differences in the words', () => {
+  test.each([
+    ['5%', '5'],
+    ['Colder than -5 degrees', 'Colder than 5 degrees'],
+    ['Customers in group A', 'Customers in the group'],
+    ['Paid in one go', 'Paid inone go'],
+    ['.5 mm', '5 mm'],
+  ])('R10: "%s" and "%s" are not the same meaning', (first, second) => {
+    expect(kindsOf(['One', first], ['Two', second])).toEqual([[], []]);
+  });
+
+  test.each([
+    ['The  person who\npays.', 'person who pays'],
+    ["The 'right' person", 'right person'],
+    ['Paid by The customer', 'PAID BY AN CUSTOMER...'],
+  ])('R10: %j and %j are', (first, second) => {
+    expect(kindsOf(['One', first], ['Two', second])).toEqual([
+      [],
+      ['sameMeaning'],
+    ]);
+  });
+
+  test("R9: 'orders' in quotes, and O'Brien's order", () => {
+    expect(kindsOf(['Order', "The 'orders'"])).toEqual([['repeats']]);
+    expect(kindsOf(["O'Brien order", "OBrien's order"])).toEqual([[]]);
+  });
+
+  test('the first term is named without the spaces around it', () => {
+    const terms = termsOf([' Client ', PAYS], ['Customer', PAYS]);
+    const [, [finding]] = findingsOf(terms);
+    expect(lineOf(finding, terms)).toContain('"Client"');
+    expect(foundWords(terms, 1)).toBe('Same meaning as "Client"');
+  });
+
+  test('codes without a word in front, and more than one', () => {
+    const terms = termsOf(['Status', PAYS, 'X; = Active ;Y=y']);
+    expect(findingsOf(terms)[0][0].codes).toEqual(['X', '= Active', 'Y']);
+    expect(foundWords(terms, 0)).toBe(
+      'No meaning for the codes "X", "= Active", "Y"',
+    );
+    const one = termsOf(['Status', PAYS, 'X']);
+    expect(foundWords(one, 0)).toBe('No meaning for the code "X"');
   });
 });

@@ -31,14 +31,20 @@ function repeats(term, meaning) {
 }
 
 // R10. Two meanings with the same one are the same. "< 5" and "> 5" are not, and
-// neither are "1.5" and "15".
-const EDGES = /^[\p{P}]+|[\p{P}]+$/gu;
+// neither are "1.5" and "15", ".5" and "5", or "5" and "5%".
+const EDGES =
+  /^(?:[,;:!?"'()\u2018\u201c\u201d\u2026]|\.(?!\p{N}))+|[.,;:!?"'()\u2018\u201c\u201d\u2026]+$/gu;
+// "Group A" keeps its A.
+const isArticle = (word, index) =>
+  ARTICLES.has(word.toLowerCase()) && !(word === 'A' && index > 0);
 const meaningKey = (meaning) =>
-  plain(straight(meaning))
-    .split(' ')
+  straight(meaning)
+    .split(/\s+/)
     .map((word) => word.replace(EDGES, ''))
-    .filter((word) => word !== '' && !ARTICLES.has(word))
-    .join(' ') || plain(meaning);
+    .filter(Boolean)
+    .filter((word, index) => !isArticle(word, index))
+    .join(' ')
+    .toLowerCase() || plain(meaning);
 
 // R11. The codes that nobody explained.
 export function codesWithoutMeaning(codes) {
@@ -103,7 +109,9 @@ const LINES = {
   sameMeaning: ({ other }, terms) =>
     `Same meaning as "${terms[other].term.trim()}", term ${other + 1}. Which word will you use?`,
   noCode: ({ codes }) =>
-    `No meaning for the ${codes.length === 1 ? 'code' : 'codes'} ${quoted(codes)}.`,
+    codes.length === 1
+      ? `No meaning for the code ${quoted(codes)}. What does it stand for?`
+      : `No meaning for the codes ${quoted(codes)}. What do they stand for?`,
   duplicate: ({ other }) => `The same as term ${other + 1}. Which one stays?`,
 };
 

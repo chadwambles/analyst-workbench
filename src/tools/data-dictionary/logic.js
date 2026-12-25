@@ -6,21 +6,20 @@ import { findingsOf, foundWords } from './findings.js';
 export const STATUS = {
   none: 'Add a term',
   noName: 'Name every term',
-  noMeaning: 'Say what it means',
+  noMeaning: 'Give every term a meaning',
   duplicate: 'Remove the duplicate',
   twoMeanings: 'Settle on one meaning',
-  repeats: 'Say more than the term',
+  repeats: "Don't just repeat the term",
   sameMeaning: 'Settle on one term',
   noCode: 'Explain every code',
   noOwner: 'Give every term an owner',
   ready: 'Ready',
 };
 
-// R12. A reason closes all findings of a term, except that it is there twice.
-const isOpen = ({ kind }, { keep }) => kind === 'duplicate' || !isFilled(keep);
+// R12. A reason closes all findings of a term.
 export const openFindings = ({ terms }) =>
   findingsOf(terms).map((all, index) =>
-    all.filter((one) => isOpen(one, terms[index])),
+    isFilled(terms[index].keep) ? [] : all,
   );
 
 const IN_ORDER = [
