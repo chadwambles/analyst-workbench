@@ -4,7 +4,7 @@ import template from './template.xlsx?url&inline';
 
 export default {
   toolId: 'experiment-planner',
-  toolName: 'Experiment planner', // As it reads in the middle of a sentence.
+  toolName: 'experiment planner', // As it reads in the middle of a sentence.
   guide,
   template: {
     name: 'Test plan template',

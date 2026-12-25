@@ -43,6 +43,13 @@ export const newColumn = () => ({
   numbers: [],
   digits: 0,
   zeros: 0,
+  // Whether a number shows that a comma or a period starts the decimals.
+  comma: false,
+  period: false,
+  // How often "y" or "n" is there.
+  letters: 0,
+  damaged: { times: 0 },
+  mistakes: { times: 0 },
   dates: { all: [], odd: 0, firstOdd: null, first: {} },
 });
 
@@ -62,6 +69,17 @@ function addDate(dates, date, row, text) {
   }
 }
 
+// Letters that were read in the wrong way, such as "BjÃ¶rn".
+const DAMAGED = /\uFFFD|[\u00C2\u00C3][\u0080-\u00BF]|\u00E2\u20AC/;
+// What a spreadsheet shows when a formula goes wrong.
+const MISTAKE = /^#(?:REF!|VALUE!|NAME\?|DIV\/0!|NUM!|NULL!|SPILL!|#+)$/i;
+
+function noteFirst(found, row, text) {
+  found.times += 1;
+  found.row ??= row;
+  found.text ??= text;
+}
+
 export function addCell(column, cell, row) {
   const value = readValue(cell);
   const { kind } = value;
@@ -73,13 +91,19 @@ export function addCell(column, cell, row) {
   const text = cell.trim();
   column.counts[kind] += 1;
   column.first[kind] ??= { row, text };
+  if (DAMAGED.test(text)) noteFirst(column.damaged, row, text);
+  if (MISTAKE.test(text)) noteFirst(column.mistakes, row, text);
+  if (value.isLetter) column.letters += 1;
   const known = column.values.get(text);
   if (known) {
     known.times += 1;
     known.second ??= row;
   } else column.values.set(text, { times: 1, row, kind });
   if (kind === 'number') {
-    column.numbers.push({ number: value.number, text, row });
+    const { number, other, comma, period } = value;
+    column.numbers.push({ number, other, text, row });
+    column.comma ||= Boolean(comma);
+    column.period ||= Boolean(period);
     if (value.isDigits) column.digits += 1;
     if (value.hasZero) column.zeros += 1;
   }
@@ -123,9 +147,11 @@ function farNumbers(numbers) {
   ];
   const reach = 3 * (high - low);
   if (reach === 0) return [];
-  return numbers.filter(
+  const far = numbers.filter(
     ({ number }) => number < low - reach || number > high + reach,
   );
+  // Many far ones are how these numbers are, such as what people earn.
+  return far.length <= Math.max(3, numbers.length / 100) ? far : [];
 }
 
 // The first two texts that differ only in letter case or spaces.
@@ -141,11 +167,28 @@ function alikeTexts(values) {
   return null;
 }
 
+// Whether the numbers name things, such as orders, and don't count them. They
+// follow each other, or are long and all of one length.
+function areNames(numbers) {
+  if (!numbers.every(({ text }) => /^\d+$/.test(text))) return false;
+  const all = numbers.map(({ number }) => number);
+  const [low, high] = [
+    all.reduce((a, b) => Math.min(a, b)),
+    all.reduce((a, b) => Math.max(a, b)),
+  ];
+  const [{ text }] = numbers;
+  return (
+    high - low <= 10 * all.length ||
+    (text.length >= 5 &&
+      numbers.every((one) => one.text.length === text.length))
+  );
+}
+
 // The values that come back in a column where nearly every one is there once.
-function comeBack(values, all) {
-  if (all < FEWEST) return [];
+function comeBack({ values, numbers }, kind, all) {
+  if (all < FEWEST || (kind === 'number' && !areNames(numbers))) return [];
   const own = [...values].filter(([, { kind }]) => kind !== 'none');
-  if (own.some(([text]) => /[\s.,]/.test(text))) return [];
+  if (own.some(([text]) => /\s/.test(text))) return [];
   const back = own.filter(([, { times }]) => times > 1);
   return (own.length - back.length) * 100 >= all * 95 ? back : [];
 }
@@ -233,6 +276,37 @@ function numberFindings({ numbers }) {
       ];
 }
 
+function brokenFindings({ damaged, mistakes }) {
+  const found = [];
+  if (damaged.times > 0) {
+    found.push([
+      `${count(damaged.times)} ${damaged.times === 1 ? 'value has' : 'values have'} damaged letters, such as ${quoted(damaged.text)} in row ${count(damaged.row)}.`,
+      'Can the file be sent again, saved as UTF-8?',
+    ]);
+  }
+  if (mistakes.times > 0) {
+    found.push([
+      `${count(mistakes.times)} ${mistakes.times === 1 ? 'cell has' : 'cells have'} a formula that went wrong, such as ${quoted(mistakes.text)} in row ${count(mistakes.row)}.`,
+      'What should be there?',
+    ]);
+  }
+  return found;
+}
+
+// In a list with N, E, S and W, the N is no "no".
+function settleLetters(column) {
+  const { counts, letters } = column;
+  if (letters === 0 || counts.text * 4 <= counts.yesno) return;
+  counts.yesno -= letters;
+  counts.text += letters;
+}
+
+// With 950,00 in the same column, 12.000 is twelve thousand.
+function settlePeriods(column) {
+  if (!column.comma || column.period) return;
+  for (const one of column.numbers) one.number = one.other ?? one.number;
+}
+
 function emptyFindings({ empty, counts, first }, all, rows) {
   if (all === 0 && counts.none === 0) {
     return [['Every row is empty.', 'Is it still used?']];
@@ -265,8 +339,8 @@ function textFindings({ values }) {
     : [];
 }
 
-function onceFindings({ values }, all) {
-  const back = comeBack(values, all);
+function onceFindings(column, kind, all) {
+  const back = comeBack(column, kind, all);
   if (back.length === 0) return [];
   const [[text, { row, second }]] = back;
   return [
@@ -280,6 +354,8 @@ function onceFindings({ values }, all) {
 // The column in words, and what is odd in it as [found, ask]. rows: how many the
 // file has.
 export function closeColumn(column, rows) {
+  settleLetters(column);
+  settlePeriods(column);
   const { counts, dates, empty, numbers, values } = column;
   const kind = kindOf(column);
   const all = KINDS.reduce((total, one) => total + counts[one], 0);
@@ -303,12 +379,13 @@ export function closeColumn(column, rows) {
     },
     found: [
       ...emptyFindings(column, all, rows),
+      ...brokenFindings(column),
       ...kindFindings(column, kind, all),
       ...(kind === 'date' ? dateFindings(column) : []),
       ...(kind === 'number' ? numberFindings(column) : []),
       ...(kind === 'text' ? textFindings(column) : []),
       ...(['number', 'code', 'text'].includes(kind)
-        ? onceFindings(column, all)
+        ? onceFindings(column, kind, all)
         : []),
     ],
   };

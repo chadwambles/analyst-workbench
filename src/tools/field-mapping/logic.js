@@ -51,7 +51,8 @@ const noName = ({ name }, index, _, Word) =>
       };
 
 function twice({ name }, index, rows, Word) {
-  const first = rows.findIndex((row) => plain(row.name) === plain(name));
+  const own = plain(name);
+  const first = rows.findIndex((row) => plain(row.name) === own);
   return first === index
     ? null
     : {
@@ -82,6 +83,10 @@ const ASKS = {
     `"${source}" has the code "${codes[0]}", and the new field doesn't know it. What does it become?`,
     'rule',
   ],
+  meaning: (_, { code, was, is }, source) => [
+    `"${code}" is "${was}" in "${source}", and "${is}" in the new field. What does it become?`,
+    'rule',
+  ],
   nothing: ({ name }) => [
     `Nothing fills "${name}". Should it stay empty?`,
     'rule',
@@ -91,14 +96,14 @@ const ASKS = {
 function firstOpen(mapping) {
   const { news, olds } = mapping;
   const points = news.map((field) => openPoint(mapping, field));
-  for (const kind of ['source', 'cut', 'codes', 'nothing']) {
+  for (const kind of ['source', 'cut', 'codes', 'meaning', 'nothing']) {
     const index = points.findIndex((point) => point?.kind === kind);
     if (index !== -1) {
       const field = { name: news[index].name.trim() };
       const source = sourceOf(mapping, news[index])?.name.trim();
       const [message, part] = ASKS[kind](field, points[index], source);
       return {
-        status: STATUS[kind],
+        status: STATUS[kind === 'meaning' ? 'codes' : kind],
         message,
         ...goToRow(news, index, 'new', part),
       };
@@ -192,7 +197,7 @@ export const sheet = {
           limit: 10,
           isNumber: true,
         },
-        codes: { name: 'old codes', label: 'codes', limit: 200 },
+        codes: { name: 'old codes', label: 'codes', limit: 1000 },
         why: { name: 'left behind because', limit: 200 },
       },
     },
@@ -209,9 +214,9 @@ export const sheet = {
           also: { y: 'yes', n: 'no' },
         },
         limit: { name: 'length', limit: 10, isNumber: true },
-        codes: { name: 'codes', limit: 200 },
+        codes: { name: 'codes', limit: 1000 },
         from: { name: 'comes from', rowOf: 'olds' },
-        rule: { name: 'rule', limit: 200 },
+        rule: { name: 'rule', limit: 1000 },
       },
     },
   },
