@@ -261,3 +261,9 @@ describe('numbers and dates as people write them', () => {
     expect(readValue(text)).toEqual({ kind: 'date', order, year, month, day });
   });
 });
+
+test('brackets around a number that is below zero already', () => {
+  expect(readValue('(-5)')).toMatchObject({ number: -5 });
+  expect(readValue('x (5)').kind).toBe('text');
+  expect(readValue('(5) x').kind).toBe('text');
+});

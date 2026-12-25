@@ -164,3 +164,14 @@ Below is what no test notices, by tool, and why that is right. It names function
 ## Story splitter
 
 - logic.js, the callout about a layer, spaces around its text: the callout shows it the same way.
+
+## CSV inspector
+
+- columns.js and inspect.js, "less than" into "or equal" where two values are the same: the first one is kept either way, or they show the same words.
+- columns.js, closeColumn, the check on the kind before a question about it: the list it looks at is empty for the other kinds.
+- columns.js, quoted and the key of a value, one space for more or capitals for small letters: both sides are changed in the same way.
+- inspect.js, rowsOf and cellsWith, an end that is looked for one place further: there is nothing there.
+- inspect.js, the lists and results that a step starts with: filled in before they are read.
+- inspect.js, when the page gets a turn: a little sooner or later is as good. A test checks that it does get one.
+- inspect.js, reading more than the first 500 characters to see if it is another kind of file: the pattern only looks at the start.
+- logic.js and values.js, spaces around a text: a field shows it the same way, or they were taken off before.
