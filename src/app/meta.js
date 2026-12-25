@@ -742,6 +742,24 @@ export const pageMeta = [
       'Try the assumption tester with 16 sample ideas already in it. Change anything you like. Nothing is uploaded.',
   },
   {
+    path: '/tools/capacity-planner',
+    title: titled('Capacity planner'),
+    description:
+      'Work out how much your team can take on, after days off, meetings and surprises. Flags a plan that is too full, and work only one person can do.',
+  },
+  {
+    path: '/tools/capacity-planner/guide',
+    title: titled('Ten workdays are not ten days of work'),
+    description:
+      'A three-minute read on planning how much a team can take on, with room for sick days, questions and surprises.',
+  },
+  {
+    path: '/tools/capacity-planner/sample',
+    title: titled('Capacity planner with sample capacity plans'),
+    description:
+      'Try the capacity planner with 21 sample capacity plans already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
     path: '/guides',
     title: titled('Guides'),
     description:

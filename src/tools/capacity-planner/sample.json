@@ -1,0 +1,772 @@
+{
+  "plans": [
+    {
+      "id": "sample-1",
+      "title": "Two weeks in June",
+      "days": "10",
+      "hours": "8",
+      "spare": "20",
+      "low": "",
+      "tight": "",
+      "alone": "",
+      "people": [
+        {
+          "id": "sample-1-people-1",
+          "who": "Developer 1",
+          "off": "0",
+          "meetings": "5",
+          "duties": ""
+        },
+        {
+          "id": "sample-1-people-2",
+          "who": "Developer 2",
+          "off": "2",
+          "meetings": "5",
+          "duties": "3"
+        },
+        {
+          "id": "sample-1-people-3",
+          "who": "Tester",
+          "off": "1",
+          "meetings": "4",
+          "duties": "4"
+        }
+      ],
+      "tasks": [
+        {
+          "id": "sample-1-tasks-1",
+          "task": "Refund screen",
+          "size": "6",
+          "person": "sample-1-people-1",
+          "backup": "yes"
+        },
+        {
+          "id": "sample-1-tasks-2",
+          "task": "New receipt",
+          "size": "4",
+          "person": "sample-1-people-2",
+          "backup": "yes"
+        },
+        {
+          "id": "sample-1-tasks-3",
+          "task": "Test the refunds",
+          "size": "3",
+          "person": "sample-1-people-3",
+          "backup": "no"
+        },
+        {
+          "id": "sample-1-tasks-4",
+          "task": "Clean up old orders",
+          "size": "2",
+          "person": "",
+          "backup": ""
+        }
+      ],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-2",
+      "title": "Museum summer program",
+      "days": "20",
+      "hours": "7.5",
+      "spare": "25",
+      "low": "",
+      "tight": "",
+      "alone": "",
+      "people": [
+        {
+          "id": "sample-2-people-1",
+          "who": "Guide",
+          "off": "5",
+          "meetings": "3",
+          "duties": "6"
+        },
+        {
+          "id": "sample-2-people-2",
+          "who": "Program lead",
+          "off": "0",
+          "meetings": "8",
+          "duties": "10"
+        },
+        {
+          "id": "sample-2-people-3",
+          "who": "Front desk clerk",
+          "off": "3",
+          "meetings": "1",
+          "duties": "20"
+        }
+      ],
+      "tasks": [
+        {
+          "id": "sample-2-tasks-1",
+          "task": "Plan the kids' tour",
+          "size": "5",
+          "person": "sample-2-people-1",
+          "backup": "yes"
+        },
+        {
+          "id": "sample-2-tasks-2",
+          "task": "Order the craft supplies",
+          "size": "1.5",
+          "person": "sample-2-people-3",
+          "backup": "yes"
+        },
+        {
+          "id": "sample-2-tasks-3",
+          "task": "Write the flyer",
+          "size": "2",
+          "person": "sample-2-people-2",
+          "backup": "yes"
+        },
+        {
+          "id": "sample-2-tasks-4",
+          "task": "Try the tour with one class",
+          "size": "1",
+          "person": "",
+          "backup": ""
+        }
+      ],
+      "updatedAt": "2027-03-27T09:00:00.000Z"
+    },
+    {
+      "id": "sample-3",
+      "title": "Bakery moves to a new oven",
+      "days": "5",
+      "hours": "8",
+      "spare": "10",
+      "low": "",
+      "tight": "",
+      "alone": "",
+      "people": [
+        {
+          "id": "sample-3-people-1",
+          "who": "Baker",
+          "off": "0",
+          "meetings": "1",
+          "duties": ""
+        },
+        {
+          "id": "sample-3-people-2",
+          "who": "Baker's helper",
+          "off": "1",
+          "meetings": "1",
+          "duties": ""
+        }
+      ],
+      "tasks": [
+        {
+          "id": "sample-3-tasks-1",
+          "task": "Learn the new oven",
+          "size": "2",
+          "person": "sample-3-people-1",
+          "backup": "yes"
+        },
+        {
+          "id": "sample-3-tasks-2",
+          "task": "Test the five best sellers",
+          "size": "3",
+          "person": "",
+          "backup": ""
+        }
+      ],
+      "updatedAt": "2027-03-26T09:00:00.000Z"
+    },
+    {
+      "id": "sample-4",
+      "title": "Launch week for the shop",
+      "days": "5",
+      "hours": "8",
+      "spare": "5",
+      "low": "Everyone keeps the week after it free",
+      "tight": "",
+      "alone": "",
+      "people": [
+        {
+          "id": "sample-4-people-1",
+          "who": "Shop manager",
+          "off": "0",
+          "meetings": "2",
+          "duties": ""
+        },
+        {
+          "id": "sample-4-people-2",
+          "who": "Web designer",
+          "off": "0",
+          "meetings": "2",
+          "duties": ""
+        }
+      ],
+      "tasks": [
+        {
+          "id": "sample-4-tasks-1",
+          "task": "Take the last photos",
+          "size": "1.5",
+          "person": "sample-4-people-2",
+          "backup": "yes"
+        },
+        {
+          "id": "sample-4-tasks-2",
+          "task": "Answer the first customers",
+          "size": "3",
+          "person": "",
+          "backup": ""
+        }
+      ],
+      "updatedAt": "2027-03-25T09:00:00.000Z"
+    },
+    {
+      "id": "sample-5",
+      "title": "Move 40 desks",
+      "days": "3",
+      "hours": "8",
+      "spare": "15",
+      "low": "",
+      "tight": "Two more movers come on the last day",
+      "alone": "",
+      "people": [
+        {
+          "id": "sample-5-people-1",
+          "who": "Office manager",
+          "off": "0",
+          "meetings": "2",
+          "duties": ""
+        },
+        {
+          "id": "sample-5-people-2",
+          "who": "Mover 1",
+          "off": "0",
+          "meetings": "0",
+          "duties": ""
+        },
+        {
+          "id": "sample-5-people-3",
+          "who": "Mover 2",
+          "off": "0",
+          "meetings": "0",
+          "duties": ""
+        }
+      ],
+      "tasks": [
+        {
+          "id": "sample-5-tasks-1",
+          "task": "Move the desks",
+          "size": "7",
+          "person": "",
+          "backup": ""
+        },
+        {
+          "id": "sample-5-tasks-2",
+          "task": "Label the boxes",
+          "size": "1",
+          "person": "sample-5-people-1",
+          "backup": "yes"
+        }
+      ],
+      "updatedAt": "2027-03-24T09:00:00.000Z"
+    },
+    {
+      "id": "sample-6",
+      "title": "Payroll changes",
+      "days": "10",
+      "hours": "8",
+      "spare": "20",
+      "low": "",
+      "tight": "",
+      "alone": "The accountant learns it in July",
+      "people": [
+        {
+          "id": "sample-6-people-1",
+          "who": "Payroll clerk",
+          "off": "0",
+          "meetings": "4",
+          "duties": "6"
+        },
+        {
+          "id": "sample-6-people-2",
+          "who": "Accountant",
+          "off": "2",
+          "meetings": "6",
+          "duties": "10"
+        }
+      ],
+      "tasks": [
+        {
+          "id": "sample-6-tasks-1",
+          "task": "Set up the new tax rates",
+          "size": "3",
+          "person": "sample-6-people-1",
+          "backup": "no"
+        },
+        {
+          "id": "sample-6-tasks-2",
+          "task": "Check ten paychecks",
+          "size": "1",
+          "person": "sample-6-people-2",
+          "backup": "yes"
+        }
+      ],
+      "updatedAt": "2027-03-23T09:00:00.000Z"
+    },
+    {
+      "id": "sample-7",
+      "title": "School website refresh",
+      "days": "10",
+      "hours": "8",
+      "spare": "20",
+      "low": "",
+      "tight": "",
+      "alone": "",
+      "people": [
+        {
+          "id": "sample-7-people-1",
+          "who": "Editor",
+          "off": "1",
+          "meetings": "4",
+          "duties": "5"
+        },
+        {
+          "id": "sample-7-people-2",
+          "who": "Designer",
+          "off": "0",
+          "meetings": "4",
+          "duties": ""
+        }
+      ],
+      "tasks": [
+        {
+          "id": "sample-7-tasks-1",
+          "task": "Rewrite the sign-up pages",
+          "size": "6",
+          "person": "sample-7-people-1",
+          "backup": "yes"
+        },
+        {
+          "id": "sample-7-tasks-2",
+          "task": "New colors for the calendar",
+          "size": "3",
+          "person": "sample-7-people-2",
+          "backup": "yes"
+        }
+      ],
+      "updatedAt": "2027-03-22T09:00:00.000Z"
+    },
+    {
+      "id": "sample-8",
+      "title": "Fall catalog",
+      "days": "15",
+      "hours": "8",
+      "spare": "20",
+      "low": "",
+      "tight": "",
+      "alone": "",
+      "people": [
+        {
+          "id": "sample-8-people-1",
+          "who": "Writer",
+          "off": "2",
+          "meetings": "4",
+          "duties": ""
+        },
+        {
+          "id": "sample-8-people-2",
+          "who": "Photographer",
+          "off": "5",
+          "meetings": "1",
+          "duties": ""
+        }
+      ],
+      "tasks": [
+        {
+          "id": "sample-8-tasks-1",
+          "task": "Take 60 photos",
+          "size": "6",
+          "person": "sample-8-people-2",
+          "backup": "no"
+        },
+        {
+          "id": "sample-8-tasks-2",
+          "task": "Write 20 pages",
+          "size": "5",
+          "person": "sample-8-people-1",
+          "backup": "yes"
+        }
+      ],
+      "updatedAt": "2027-03-21T09:00:00.000Z"
+    },
+    {
+      "id": "sample-9",
+      "title": "New phone menu",
+      "days": "10",
+      "hours": "8",
+      "spare": "20",
+      "low": "",
+      "tight": "",
+      "alone": "",
+      "people": [
+        {
+          "id": "sample-9-people-1",
+          "who": "Call center lead",
+          "off": "1",
+          "meetings": "6",
+          "duties": "10"
+        },
+        {
+          "id": "sample-9-people-2",
+          "who": "Phone engineer",
+          "off": "0",
+          "meetings": "3",
+          "duties": ""
+        }
+      ],
+      "tasks": [
+        {
+          "id": "sample-9-tasks-1",
+          "task": "Record the new messages",
+          "size": "2",
+          "person": "sample-9-people-1",
+          "backup": ""
+        },
+        {
+          "id": "sample-9-tasks-2",
+          "task": "Switch the numbers",
+          "size": "1",
+          "person": "sample-9-people-2",
+          "backup": "yes"
+        }
+      ],
+      "updatedAt": "2027-03-20T09:00:00.000Z"
+    },
+    {
+      "id": "sample-10",
+      "title": "Clean up the customer list",
+      "days": "10",
+      "hours": "8",
+      "spare": "20",
+      "low": "",
+      "tight": "",
+      "alone": "",
+      "people": [
+        {
+          "id": "sample-10-people-1",
+          "who": "Data analyst",
+          "off": "0",
+          "meetings": "5",
+          "duties": "4"
+        }
+      ],
+      "tasks": [
+        {
+          "id": "sample-10-tasks-1",
+          "task": "Find the doubles",
+          "size": "2",
+          "person": "sample-10-people-1",
+          "backup": "yes"
+        },
+        {
+          "id": "sample-10-tasks-2",
+          "task": "Call the ones without an address",
+          "size": "",
+          "person": "",
+          "backup": ""
+        }
+      ],
+      "updatedAt": "2027-03-19T09:00:00.000Z"
+    },
+    {
+      "id": "sample-11",
+      "title": "Garden center opens early",
+      "days": "10",
+      "hours": "9",
+      "spare": "20",
+      "low": "",
+      "tight": "",
+      "alone": "",
+      "people": [
+        {
+          "id": "sample-11-people-1",
+          "who": "Gardener",
+          "off": "0",
+          "meetings": "1",
+          "duties": ""
+        },
+        {
+          "id": "sample-11-people-2",
+          "who": "Cashier",
+          "off": "2",
+          "meetings": "1",
+          "duties": ""
+        }
+      ],
+      "tasks": [
+        {
+          "id": "sample-11-tasks-1",
+          "task": "Fill the outside shelves",
+          "size": "4",
+          "person": "",
+          "backup": ""
+        },
+        {
+          "id": "sample-11-tasks-2",
+          "task": "",
+          "size": "",
+          "person": "",
+          "backup": ""
+        }
+      ],
+      "updatedAt": "2027-03-18T09:00:00.000Z"
+    },
+    {
+      "id": "sample-12",
+      "title": "Volunteer weekend",
+      "days": "2",
+      "hours": "6",
+      "spare": "20",
+      "low": "",
+      "tight": "",
+      "alone": "",
+      "people": [
+        {
+          "id": "sample-12-people-1",
+          "who": "Coordinator",
+          "off": "0",
+          "meetings": "2",
+          "duties": ""
+        },
+        {
+          "id": "sample-12-people-2",
+          "who": "Volunteer",
+          "off": "0",
+          "meetings": "0",
+          "duties": ""
+        }
+      ],
+      "tasks": [],
+      "updatedAt": "2027-03-17T09:00:00.000Z"
+    },
+    {
+      "id": "sample-13",
+      "title": "Holiday rush",
+      "days": "20",
+      "hours": "8",
+      "spare": "5",
+      "low": "",
+      "tight": "",
+      "alone": "",
+      "people": [
+        {
+          "id": "sample-13-people-1",
+          "who": "Packer",
+          "off": "1",
+          "meetings": "1",
+          "duties": ""
+        },
+        {
+          "id": "sample-13-people-2",
+          "who": "Driver",
+          "off": "2",
+          "meetings": "1",
+          "duties": ""
+        }
+      ],
+      "tasks": [
+        {
+          "id": "sample-13-tasks-1",
+          "task": "Pack the gift boxes",
+          "size": "15",
+          "person": "",
+          "backup": ""
+        }
+      ],
+      "updatedAt": "2027-03-16T09:00:00.000Z"
+    },
+    {
+      "id": "sample-14",
+      "title": "Help desk in August",
+      "days": "10",
+      "hours": "8",
+      "spare": "20",
+      "low": "",
+      "tight": "",
+      "alone": "",
+      "people": [
+        {
+          "id": "sample-14-people-1",
+          "who": "Help desk agent 1",
+          "off": "0",
+          "meetings": "2",
+          "duties": "20"
+        },
+        {
+          "id": "sample-14-people-2",
+          "who": "Help desk agent 2",
+          "off": "10",
+          "meetings": "2",
+          "duties": "20"
+        }
+      ],
+      "tasks": [
+        {
+          "id": "sample-14-tasks-1",
+          "task": "Write ten help pages",
+          "size": "2",
+          "person": "",
+          "backup": ""
+        }
+      ],
+      "updatedAt": "2027-03-15T09:00:00.000Z"
+    },
+    {
+      "id": "sample-15",
+      "title": "Kitchen inspection",
+      "days": "5",
+      "hours": "8",
+      "spare": "20",
+      "low": "",
+      "tight": "",
+      "alone": "",
+      "people": [
+        {
+          "id": "sample-15-people-1",
+          "who": "Cook",
+          "off": "0",
+          "meetings": "",
+          "duties": ""
+        },
+        {
+          "id": "sample-15-people-2",
+          "who": "Dishwasher",
+          "off": "1",
+          "meetings": "0",
+          "duties": ""
+        }
+      ],
+      "tasks": [
+        {
+          "id": "sample-15-tasks-1",
+          "task": "Deep clean the fridges",
+          "size": "1",
+          "person": "",
+          "backup": ""
+        }
+      ],
+      "updatedAt": "2027-03-14T09:00:00.000Z"
+    },
+    {
+      "id": "sample-16",
+      "title": "Library move",
+      "days": "15",
+      "hours": "8",
+      "spare": "20",
+      "low": "",
+      "tight": "",
+      "alone": "",
+      "people": [
+        {
+          "id": "sample-16-people-1",
+          "who": "Librarian",
+          "off": "0",
+          "meetings": "3",
+          "duties": ""
+        },
+        {
+          "id": "sample-16-people-2",
+          "who": "Student helper",
+          "off": "",
+          "meetings": "",
+          "duties": ""
+        }
+      ],
+      "tasks": [
+        {
+          "id": "sample-16-tasks-1",
+          "task": "Pack the children's books",
+          "size": "3",
+          "person": "",
+          "backup": ""
+        }
+      ],
+      "updatedAt": "2027-03-13T09:00:00.000Z"
+    },
+    {
+      "id": "sample-17",
+      "title": "Trade show booth",
+      "days": "10",
+      "hours": "8",
+      "spare": "20",
+      "low": "",
+      "tight": "",
+      "alone": "",
+      "people": [
+        {
+          "id": "sample-17-people-1",
+          "who": "Event planner",
+          "off": "0",
+          "meetings": "4",
+          "duties": ""
+        },
+        {
+          "id": "sample-17-people-2",
+          "who": "",
+          "off": "",
+          "meetings": "",
+          "duties": ""
+        }
+      ],
+      "tasks": [],
+      "updatedAt": "2027-03-12T09:00:00.000Z"
+    },
+    {
+      "id": "sample-18",
+      "title": "Spring sale",
+      "days": "10",
+      "hours": "8",
+      "spare": "20",
+      "low": "",
+      "tight": "",
+      "alone": "",
+      "people": [],
+      "tasks": [],
+      "updatedAt": "2027-03-11T09:00:00.000Z"
+    },
+    {
+      "id": "sample-19",
+      "title": "New hire training",
+      "days": "10",
+      "hours": "8",
+      "spare": "",
+      "low": "",
+      "tight": "",
+      "alone": "",
+      "people": [],
+      "tasks": [],
+      "updatedAt": "2027-03-10T09:00:00.000Z"
+    },
+    {
+      "id": "sample-20",
+      "title": "Winter schedule",
+      "days": "10",
+      "hours": "",
+      "spare": "",
+      "low": "",
+      "tight": "",
+      "alone": "",
+      "people": [],
+      "tasks": [],
+      "updatedAt": "2027-03-09T09:00:00.000Z"
+    },
+    {
+      "id": "sample-21",
+      "title": "Something with the new year",
+      "days": "",
+      "hours": "",
+      "spare": "",
+      "low": "",
+      "tight": "",
+      "alone": "",
+      "people": [],
+      "tasks": [],
+      "updatedAt": "2027-03-08T09:00:00.000Z"
+    }
+  ],
+  "selectedId": null
+}

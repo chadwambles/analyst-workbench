@@ -226,7 +226,7 @@ Under the tables, "Add several at once" opens a box that takes a list or cells c
 
 ### R14. Sample capacity plans
 
-- A "See it with sample capacity plans" button on the empty state opens `/tools/capacity-planner/sample`: the same tool with 18 invented capacity plans, some ready and some with something missing.
+- A "See it with sample capacity plans" button on the empty state opens `/tools/capacity-planner/sample`: the same tool with 21 invented capacity plans, some ready and some with something missing.
 - A line at the top of that page says "These are sample capacity plans. Change anything you like. Your own capacity plans are kept separately.", with a "Go to your own capacity plans" button.
 - The samples are saved under a key of their own. Nothing done there changes the visitor's capacity plans.
 - Changes to the samples are kept after a refresh. If every sample is deleted, "Bring back the sample capacity plans" puts them all back.
@@ -412,7 +412,7 @@ Three columns as in `DESIGN.md`: tool list, "Your capacity plans" with a New cap
 
 ### Sample capacity plans
 
-- **AC-60 (allows)** Given no capacity plans, when I choose "See it with sample capacity plans", then the tool opens with 18 sample capacity plans, some "Ready" and some not, and every status is there.
+- **AC-60 (allows)** Given no capacity plans, when I choose "See it with sample capacity plans", then the tool opens with 21 sample capacity plans, some "Ready" and some not, and every status is there.
 - **AC-61 (refuses)** Given I have capacity plans of my own, when I change or delete a sample, then my own capacity plans are unchanged, and "Go to your own capacity plans" shows them.
 
 ## Out of scope

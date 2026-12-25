@@ -653,6 +653,25 @@ test.each([
     ],
     "We saw it happen,People told us,It's a guess,It turned out wrong",
   ],
+  [
+    'capacity-planner',
+    [
+      'capacity plan',
+      'workdays',
+      'hours in a workday',
+      'room for surprises',
+      'row',
+      'who',
+      'days off',
+      'meetings',
+      'other duties',
+      'task',
+      'size in days',
+      'who does it',
+      'can someone else do it',
+    ],
+    'Yes,No, only this person',
+  ],
 ])('%s has a template import can read', (tool, columns, kinds) => {
   const files = readTemplate(tool);
   const words = [

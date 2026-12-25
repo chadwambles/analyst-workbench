@@ -96,6 +96,7 @@ With the same parts as the others. They are built one at a time, which makes 54 
 | 38 | UAT planner | Plan user acceptance testing: who tests what, when, with which data, whether it fits in the days, and who signs off |
 | 39 | Vendor scorecard | Compare two to four products against what you need, with proof for every score, and see the ties and the must-haves that are missing |
 | 40 | Assumption tester | List what has to be true for an idea to work, find out what to test first, and plan a test that can fail |
+| 41 | Capacity planner | Work out how much a team can take on, after days off, meetings and other duties, and see who everything depends on |
 
 ## Not in these tools
 

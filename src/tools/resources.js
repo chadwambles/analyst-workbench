@@ -38,6 +38,7 @@ import gapAnalysis from './gap-analysis/resources.js';
 import uatPlanner from './uat-planner/resources.js';
 import vendorScorecard from './vendor-scorecard/resources.js';
 import assumptionTester from './assumption-tester/resources.js';
+import capacityPlanner from './capacity-planner/resources.js';
 
 // The guide and template of every available tool, in the order of the
 // registry. The Guides and Templates pages list what is here.
@@ -82,4 +83,5 @@ export const resources = [
   uatPlanner,
   vendorScorecard,
   assumptionTester,
+  capacityPlanner,
 ];

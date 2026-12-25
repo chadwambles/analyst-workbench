@@ -107,7 +107,7 @@ const tool = toolFor(sheet, {
   ],
   heading: 'How much can the team really take on?',
   text: 'List who is on the team, with days off, meetings and other duties. The tool shows how many days are left for work, step by step. Then list the tasks. It flags a plan that is too full, too little room for surprises, and work that only one person can do.',
-  samples: 18,
+  samples: 21,
 });
 const { check } = tool;
 

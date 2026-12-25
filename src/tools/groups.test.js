@@ -54,6 +54,7 @@ test('the groups and their tools are in the order of the plan', () => {
         'go-no-go',
         'vendor-scorecard',
         'assumption-tester',
+        'capacity-planner',
       ],
     ],
     ['Data files', ['csv-inspector', 'data-dictionary', 'field-mapping']],

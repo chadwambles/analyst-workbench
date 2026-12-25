@@ -274,6 +274,13 @@ export const tools = [
       'List what has to be true for an idea to work, and find out what to test first',
     available: true,
   },
+  {
+    id: 'capacity-planner',
+    name: 'Capacity planner',
+    description:
+      'See how much your team can really take on, after days off, meetings and surprises',
+    available: true,
+  },
 ];
 
 export function toolPath(tool) {
@@ -323,6 +330,7 @@ export const groups = [
       'go-no-go',
       'vendor-scorecard',
       'assumption-tester',
+      'capacity-planner',
     ],
   },
   {

@@ -57,5 +57,6 @@ test('every tool is listed, in its place, and available', () => {
     '/tools/uat-planner',
     '/tools/vendor-scorecard',
     '/tools/assumption-tester',
+    '/tools/capacity-planner',
   ]);
 });
