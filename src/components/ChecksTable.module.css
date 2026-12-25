@@ -23,6 +23,11 @@
   table-layout: fixed;
 }
 
+/* For two columns or so, so that a phone shows all of a cell. */
+.table.few {
+  min-width: 480px;
+}
+
 .table.snug {
   min-width: 770px;
 }

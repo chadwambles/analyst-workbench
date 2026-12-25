@@ -73,6 +73,13 @@ export const tools = [
       'List what a rule depends on, and find the combination nobody decided',
     available: true,
   },
+  {
+    id: 'status-map',
+    name: 'Status map',
+    description:
+      'List the statuses a thing can have, and find the moves that must be refused',
+    available: true,
+  },
 ];
 
 export function toolPath(tool) {

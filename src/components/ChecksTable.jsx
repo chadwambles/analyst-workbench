@@ -25,7 +25,8 @@ import pillStyles from './Pill.module.css';
 // lineBreak: what a pasted line break turns into.
 // exact: see GrowingField. wide: 'less' for a table with short columns and dropdowns,
 // true for one with more columns than most, or
-// 'more' for one with four or more of text beside its dropdowns.
+// 'more' for one with four or more of text beside its dropdowns. 'few' for one with
+// two columns or so.
 // full: why no more rows can be added, or nothing.
 // newId: a row just added, so a cell of it is ready to type in: the first one,
 // or the one for focusPart.
@@ -92,7 +93,7 @@ export default function ChecksTable({
           onPointerLeave={release}
         >
           <table
-            className={`${styles.table} ${wide === true || wide === 'more' ? styles.wide : ''} ${wide === 'more' ? styles.wider : ''} ${wide === 'less' ? styles.snug : ''} ${hasBelow ? styles.twoLines : ''}`}
+            className={`${styles.table} ${wide === true || wide === 'more' ? styles.wide : ''} ${wide === 'more' ? styles.wider : ''} ${wide === 'less' ? styles.snug : ''} ${wide === 'few' ? styles.few : ''} ${hasBelow ? styles.twoLines : ''}`}
             role="table"
             aria-label={name}
             data-fields

@@ -68,6 +68,12 @@ const ALL = [
     'decision table template',
     'decision-table-template.xlsx',
   ],
+  [
+    'Status map',
+    'What must be refused',
+    'status map template',
+    'status-map-template.xlsx',
+  ],
 ];
 
 export const NAMES = ALL.map(([name]) => name);

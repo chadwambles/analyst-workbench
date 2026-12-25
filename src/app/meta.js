@@ -216,6 +216,24 @@ export const pageMeta = [
       'Try the decision table with 13 sample rules already in it. Change anything you like. Nothing is uploaded.',
   },
   {
+    path: '/tools/status-map',
+    title: titled('Status map'),
+    description:
+      'List the statuses of an order and the moves between them. See a diagram, the dead ends and every move to refuse. Free, and your work stays in your browser.',
+  },
+  {
+    path: '/tools/status-map/guide',
+    title: titled('What must be refused'),
+    description:
+      'A four-minute read on statuses, dead ends and the moves nobody thought to refuse.',
+  },
+  {
+    path: '/tools/status-map/sample',
+    title: titled('Status map with sample maps'),
+    description:
+      'Try the status map with 14 sample maps already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
     path: '/guides',
     title: titled('Guides'),
     description:

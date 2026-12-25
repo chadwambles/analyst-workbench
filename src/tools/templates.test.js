@@ -216,6 +216,11 @@ test.each([
     ],
     null,
   ],
+  [
+    'status-map',
+    ['map', 'row', 'status', 'kind', 'from', 'to', 'who', 'when'],
+    'Start,In between,End',
+  ],
 ])('%s has a template import can read', (tool, columns, kinds) => {
   const files = readTemplate(tool);
   const words = [

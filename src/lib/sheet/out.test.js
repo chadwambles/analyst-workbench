@@ -101,7 +101,7 @@ describe('Markdown', () => {
 
 | What moves | From | To | Done |
 | --- | --- | --- | --- |
-| Chairs | 2\\. | 1\\. Attic | No |
+| Chairs | 2. | 1. Attic | No |
 `,
     );
   });

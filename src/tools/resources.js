@@ -9,6 +9,7 @@ import matrices from './traceability-matrix/resources.js';
 import storyWriter from './user-story-writer/resources.js';
 import requirementChecker from './requirement-checker/resources.js';
 import decisionTable from './decision-table/resources.js';
+import statusMap from './status-map/resources.js';
 
 // The guide and template of every available tool, in the order of the
 // registry. The Guides and Templates pages list what is here.
@@ -24,4 +25,5 @@ export const resources = [
   readouts,
   requirementChecker,
   decisionTable,
+  statusMap,
 ];

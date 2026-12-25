@@ -121,12 +121,15 @@ export const keepSpaces = (text) =>
 
 const tableLine = (cells) => `| ${cells.join(' | ')} |`;
 
+// In a cell "1." starts no list.
+const inCell = (text) => keepSpaces(text).replace(/^(\d+)\\(?=[.)])/, '$1');
+
 // A table of the tool's own, such as one it worked out.
 export const toMarkdownTable = (names, rows) =>
   [
-    names.map(keepSpaces),
+    names.map(inCell),
     names.map(() => '---'),
-    ...rows.map((row) => row.map(keepSpaces)),
+    ...rows.map((row) => row.map(inCell)),
   ]
     .map(tableLine)
     .join('\n');

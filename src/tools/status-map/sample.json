@@ -1,0 +1,654 @@
+{
+  "maps": [
+    {
+      "id": "sample-1",
+      "title": "Online order",
+      "statuses": [
+        {
+          "id": "sample-1-statuses-1",
+          "name": "Basket",
+          "kind": "start"
+        },
+        {
+          "id": "sample-1-statuses-2",
+          "name": "Ordered",
+          "kind": "middle"
+        },
+        {
+          "id": "sample-1-statuses-3",
+          "name": "Paid",
+          "kind": "middle"
+        },
+        {
+          "id": "sample-1-statuses-4",
+          "name": "Packed",
+          "kind": "middle"
+        },
+        {
+          "id": "sample-1-statuses-5",
+          "name": "On its way",
+          "kind": "middle"
+        },
+        {
+          "id": "sample-1-statuses-6",
+          "name": "Delivered",
+          "kind": "end"
+        },
+        {
+          "id": "sample-1-statuses-7",
+          "name": "Canceled",
+          "kind": "end"
+        }
+      ],
+      "moves": [
+        {
+          "id": "sample-1-moves-1",
+          "from": "sample-1-statuses-1",
+          "to": "sample-1-statuses-2",
+          "who": "Customer",
+          "when": "The basket has something in it"
+        },
+        {
+          "id": "sample-1-moves-2",
+          "from": "sample-1-statuses-2",
+          "to": "sample-1-statuses-3",
+          "who": "Payment service",
+          "when": "The full amount came in"
+        },
+        {
+          "id": "sample-1-moves-3",
+          "from": "sample-1-statuses-2",
+          "to": "sample-1-statuses-7",
+          "who": "Customer",
+          "when": ""
+        },
+        {
+          "id": "sample-1-moves-4",
+          "from": "sample-1-statuses-3",
+          "to": "sample-1-statuses-4",
+          "who": "Warehouse",
+          "when": ""
+        },
+        {
+          "id": "sample-1-moves-5",
+          "from": "sample-1-statuses-3",
+          "to": "sample-1-statuses-7",
+          "who": "Customer service",
+          "when": "The money is paid back"
+        },
+        {
+          "id": "sample-1-moves-6",
+          "from": "sample-1-statuses-4",
+          "to": "sample-1-statuses-5",
+          "who": "Carrier",
+          "when": ""
+        },
+        {
+          "id": "sample-1-moves-7",
+          "from": "sample-1-statuses-5",
+          "to": "sample-1-statuses-6",
+          "who": "Carrier",
+          "when": "Somebody signed for it"
+        },
+        {
+          "id": "sample-1-moves-8",
+          "from": "sample-1-statuses-5",
+          "to": "sample-1-statuses-4",
+          "who": "Carrier",
+          "when": "Nobody was home three times"
+        }
+      ],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-2",
+      "title": "Vacation request",
+      "statuses": [
+        {
+          "id": "sample-2-statuses-1",
+          "name": "Asked",
+          "kind": "start"
+        },
+        {
+          "id": "sample-2-statuses-2",
+          "name": "Approved",
+          "kind": "end"
+        },
+        {
+          "id": "sample-2-statuses-3",
+          "name": "Refused",
+          "kind": "end"
+        },
+        {
+          "id": "sample-2-statuses-4",
+          "name": "On hold",
+          "kind": "middle"
+        }
+      ],
+      "moves": [
+        {
+          "id": "sample-2-moves-1",
+          "from": "sample-2-statuses-1",
+          "to": "sample-2-statuses-2",
+          "who": "Team lead",
+          "when": ""
+        },
+        {
+          "id": "sample-2-moves-2",
+          "from": "sample-2-statuses-1",
+          "to": "sample-2-statuses-3",
+          "who": "Team lead",
+          "when": "With a reason"
+        },
+        {
+          "id": "sample-2-moves-3",
+          "from": "sample-2-statuses-1",
+          "to": "sample-2-statuses-4",
+          "who": "Team lead",
+          "when": "The schedule is not ready"
+        }
+      ],
+      "updatedAt": "2027-03-27T09:00:00.000Z"
+    },
+    {
+      "id": "sample-3",
+      "title": "Library book",
+      "statuses": [
+        {
+          "id": "sample-3-statuses-1",
+          "name": "On the shelf",
+          "kind": "start"
+        },
+        {
+          "id": "sample-3-statuses-2",
+          "name": "On loan",
+          "kind": "middle"
+        },
+        {
+          "id": "sample-3-statuses-3",
+          "name": "In repair",
+          "kind": "middle"
+        },
+        {
+          "id": "sample-3-statuses-4",
+          "name": "Removed",
+          "kind": "end"
+        }
+      ],
+      "moves": [
+        {
+          "id": "sample-3-moves-1",
+          "from": "sample-3-statuses-1",
+          "to": "sample-3-statuses-2",
+          "who": "Member",
+          "when": "The member has fewer than 10 books"
+        },
+        {
+          "id": "sample-3-moves-2",
+          "from": "sample-3-statuses-2",
+          "to": "sample-3-statuses-1",
+          "who": "Librarian",
+          "when": ""
+        },
+        {
+          "id": "sample-3-moves-3",
+          "from": "sample-3-statuses-2",
+          "to": "sample-3-statuses-3",
+          "who": "Librarian",
+          "when": "The book came back damaged"
+        },
+        {
+          "id": "sample-3-moves-4",
+          "from": "sample-3-statuses-3",
+          "to": "sample-3-statuses-1",
+          "who": "Librarian",
+          "when": ""
+        },
+        {
+          "id": "sample-3-moves-5",
+          "from": "sample-3-statuses-3",
+          "to": "sample-3-statuses-4",
+          "who": "Head librarian",
+          "when": "A repair costs more than a new book"
+        }
+      ],
+      "updatedAt": "2027-03-26T09:00:00.000Z"
+    },
+    {
+      "id": "sample-4",
+      "title": "Expense claim",
+      "statuses": [
+        {
+          "id": "sample-4-statuses-1",
+          "name": "Draft",
+          "kind": "start"
+        },
+        {
+          "id": "sample-4-statuses-2",
+          "name": "Handed in",
+          "kind": "middle"
+        },
+        {
+          "id": "sample-4-statuses-3",
+          "name": "Sent back",
+          "kind": "middle"
+        },
+        {
+          "id": "sample-4-statuses-4",
+          "name": "Changed",
+          "kind": "middle"
+        },
+        {
+          "id": "sample-4-statuses-5",
+          "name": "Paid",
+          "kind": "end"
+        }
+      ],
+      "moves": [
+        {
+          "id": "sample-4-moves-1",
+          "from": "sample-4-statuses-1",
+          "to": "sample-4-statuses-2",
+          "who": "Employee",
+          "when": ""
+        },
+        {
+          "id": "sample-4-moves-2",
+          "from": "sample-4-statuses-2",
+          "to": "sample-4-statuses-5",
+          "who": "Finance",
+          "when": "There is a receipt"
+        },
+        {
+          "id": "sample-4-moves-3",
+          "from": "sample-4-statuses-2",
+          "to": "sample-4-statuses-3",
+          "who": "Finance",
+          "when": ""
+        },
+        {
+          "id": "sample-4-moves-4",
+          "from": "sample-4-statuses-3",
+          "to": "sample-4-statuses-4",
+          "who": "Employee",
+          "when": ""
+        },
+        {
+          "id": "sample-4-moves-5",
+          "from": "sample-4-statuses-4",
+          "to": "sample-4-statuses-3",
+          "who": "Finance",
+          "when": ""
+        }
+      ],
+      "updatedAt": "2027-03-25T09:00:00.000Z"
+    },
+    {
+      "id": "sample-5",
+      "title": "Support ticket",
+      "statuses": [
+        {
+          "id": "sample-5-statuses-1",
+          "name": "New",
+          "kind": "start"
+        },
+        {
+          "id": "sample-5-statuses-2",
+          "name": "In progress",
+          "kind": "middle"
+        },
+        {
+          "id": "sample-5-statuses-3",
+          "name": "Waiting for the customer",
+          "kind": "middle"
+        },
+        {
+          "id": "sample-5-statuses-4",
+          "name": "Escalated",
+          "kind": "middle"
+        },
+        {
+          "id": "sample-5-statuses-5",
+          "name": "Closed",
+          "kind": "end"
+        }
+      ],
+      "moves": [
+        {
+          "id": "sample-5-moves-1",
+          "from": "sample-5-statuses-1",
+          "to": "sample-5-statuses-2",
+          "who": "Help desk",
+          "when": ""
+        },
+        {
+          "id": "sample-5-moves-2",
+          "from": "sample-5-statuses-2",
+          "to": "sample-5-statuses-3",
+          "who": "Help desk",
+          "when": ""
+        },
+        {
+          "id": "sample-5-moves-3",
+          "from": "sample-5-statuses-3",
+          "to": "sample-5-statuses-2",
+          "who": "Customer",
+          "when": "An answer came in"
+        },
+        {
+          "id": "sample-5-moves-4",
+          "from": "sample-5-statuses-2",
+          "to": "sample-5-statuses-5",
+          "who": "Help desk",
+          "when": ""
+        },
+        {
+          "id": "sample-5-moves-5",
+          "from": "sample-5-statuses-4",
+          "to": "sample-5-statuses-2",
+          "who": "Specialist",
+          "when": ""
+        }
+      ],
+      "updatedAt": "2027-03-24T09:00:00.000Z"
+    },
+    {
+      "id": "sample-6",
+      "title": "Building permit",
+      "statuses": [
+        {
+          "id": "sample-6-statuses-1",
+          "name": "Received",
+          "kind": "start"
+        },
+        {
+          "id": "sample-6-statuses-2",
+          "name": "Complete",
+          "kind": "middle"
+        },
+        {
+          "id": "sample-6-statuses-3",
+          "name": "Granted",
+          "kind": "end"
+        },
+        {
+          "id": "sample-6-statuses-4",
+          "name": "Denied",
+          "kind": "end"
+        }
+      ],
+      "moves": [
+        {
+          "id": "sample-6-moves-1",
+          "from": "sample-6-statuses-1",
+          "to": "sample-6-statuses-2",
+          "who": "Front desk",
+          "when": "All drawings are there"
+        },
+        {
+          "id": "sample-6-moves-2",
+          "from": "sample-6-statuses-2",
+          "to": "sample-6-statuses-3",
+          "who": "Inspector",
+          "when": ""
+        },
+        {
+          "id": "sample-6-moves-3",
+          "from": "sample-6-statuses-2",
+          "to": "sample-6-statuses-4",
+          "who": "",
+          "when": ""
+        }
+      ],
+      "updatedAt": "2027-03-23T09:00:00.000Z"
+    },
+    {
+      "id": "sample-7",
+      "title": "Volunteer sign-up",
+      "statuses": [
+        {
+          "id": "sample-7-statuses-1",
+          "name": "Signed up",
+          "kind": "start"
+        },
+        {
+          "id": "sample-7-statuses-2",
+          "name": "Met",
+          "kind": "middle"
+        },
+        {
+          "id": "sample-7-statuses-3",
+          "name": "Active",
+          "kind": "middle"
+        },
+        {
+          "id": "sample-7-statuses-4",
+          "name": "Stopped",
+          "kind": "end"
+        }
+      ],
+      "moves": [
+        {
+          "id": "sample-7-moves-1",
+          "from": "sample-7-statuses-1",
+          "to": "sample-7-statuses-2",
+          "who": "Coordinator",
+          "when": ""
+        },
+        {
+          "id": "sample-7-moves-2",
+          "from": "sample-7-statuses-2",
+          "to": "sample-7-statuses-3",
+          "who": "Coordinator",
+          "when": ""
+        },
+        {
+          "id": "sample-7-moves-3",
+          "from": "sample-7-statuses-3",
+          "to": "sample-7-statuses-4",
+          "who": "Volunteer",
+          "when": ""
+        },
+        {
+          "id": "sample-7-moves-4",
+          "from": "sample-7-statuses-4",
+          "to": "sample-7-statuses-3",
+          "who": "Volunteer",
+          "when": ""
+        }
+      ],
+      "updatedAt": "2027-03-22T09:00:00.000Z"
+    },
+    {
+      "id": "sample-8",
+      "title": "Job opening",
+      "statuses": [
+        {
+          "id": "sample-8-statuses-1",
+          "name": "Draft",
+          "kind": "start"
+        },
+        {
+          "id": "sample-8-statuses-2",
+          "name": "Open",
+          "kind": "middle"
+        },
+        {
+          "id": "sample-8-statuses-3",
+          "name": "Closed",
+          "kind": "end"
+        }
+      ],
+      "moves": [
+        {
+          "id": "sample-8-moves-1",
+          "from": "sample-8-statuses-1",
+          "to": "sample-8-statuses-2",
+          "who": "Recruiter",
+          "when": ""
+        },
+        {
+          "id": "sample-8-moves-2",
+          "from": "sample-8-statuses-2",
+          "to": "",
+          "who": "Recruiter",
+          "when": ""
+        }
+      ],
+      "updatedAt": "2027-03-21T09:00:00.000Z"
+    },
+    {
+      "id": "sample-9",
+      "title": "Gym membership",
+      "statuses": [
+        {
+          "id": "sample-9-statuses-1",
+          "name": "Trial",
+          "kind": "start"
+        },
+        {
+          "id": "sample-9-statuses-2",
+          "name": "Member",
+          "kind": "middle"
+        },
+        {
+          "id": "sample-9-statuses-3",
+          "name": "Paused",
+          "kind": "middle"
+        },
+        {
+          "id": "sample-9-statuses-4",
+          "name": "Ended",
+          "kind": "end"
+        }
+      ],
+      "moves": [],
+      "updatedAt": "2027-03-20T09:00:00.000Z"
+    },
+    {
+      "id": "sample-10",
+      "title": "Equipment loan",
+      "statuses": [
+        {
+          "id": "sample-10-statuses-1",
+          "name": "Reserved",
+          "kind": "start"
+        },
+        {
+          "id": "sample-10-statuses-2",
+          "name": "Picked up",
+          "kind": "middle"
+        },
+        {
+          "id": "sample-10-statuses-3",
+          "name": "Returned",
+          "kind": "middle"
+        }
+      ],
+      "moves": [
+        {
+          "id": "sample-10-moves-1",
+          "from": "sample-10-statuses-1",
+          "to": "sample-10-statuses-2",
+          "who": "Desk",
+          "when": ""
+        },
+        {
+          "id": "sample-10-moves-2",
+          "from": "sample-10-statuses-2",
+          "to": "sample-10-statuses-3",
+          "who": "Desk",
+          "when": ""
+        }
+      ],
+      "updatedAt": "2027-03-19T09:00:00.000Z"
+    },
+    {
+      "id": "sample-11",
+      "title": "Article",
+      "statuses": [
+        {
+          "id": "sample-11-statuses-1",
+          "name": "Idea",
+          "kind": "middle"
+        },
+        {
+          "id": "sample-11-statuses-2",
+          "name": "Written",
+          "kind": "middle"
+        },
+        {
+          "id": "sample-11-statuses-3",
+          "name": "Edited",
+          "kind": "middle"
+        },
+        {
+          "id": "sample-11-statuses-4",
+          "name": "Published",
+          "kind": "end"
+        }
+      ],
+      "moves": [],
+      "updatedAt": "2027-03-18T09:00:00.000Z"
+    },
+    {
+      "id": "sample-12",
+      "title": "Course sign-up",
+      "statuses": [
+        {
+          "id": "sample-12-statuses-1",
+          "name": "Signed up",
+          "kind": "start"
+        },
+        {
+          "id": "sample-12-statuses-2",
+          "name": "Waiting list",
+          "kind": "middle"
+        },
+        {
+          "id": "sample-12-statuses-3",
+          "name": "Signed up",
+          "kind": "middle"
+        },
+        {
+          "id": "sample-12-statuses-4",
+          "name": "Done",
+          "kind": "end"
+        }
+      ],
+      "moves": [],
+      "updatedAt": "2027-03-17T09:00:00.000Z"
+    },
+    {
+      "id": "sample-13",
+      "title": "Water meter",
+      "statuses": [
+        {
+          "id": "sample-13-statuses-1",
+          "name": "In use",
+          "kind": "start"
+        },
+        {
+          "id": "sample-13-statuses-2",
+          "name": "",
+          "kind": "middle"
+        },
+        {
+          "id": "sample-13-statuses-3",
+          "name": "Replaced",
+          "kind": "end"
+        }
+      ],
+      "moves": [],
+      "updatedAt": "2027-03-16T09:00:00.000Z"
+    },
+    {
+      "id": "sample-14",
+      "title": "Parcel locker",
+      "statuses": [],
+      "moves": [],
+      "updatedAt": "2027-03-15T09:00:00.000Z"
+    }
+  ],
+  "selectedId": null
+}
