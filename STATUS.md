@@ -4,17 +4,13 @@ Updated 25 December 2026. Updated in the last commit of every milestone.
 
 Analyst Workbench: free, browser-only tools for business analysts, data analysts and product owners. No account, and work stays on the device. Live at https://www.analystworkbench.app
 
-## Live tools (9)
+## Live tools (31)
 
-User story writer, test case generator, traceability matrix, data profile queries, prioritization scorer, stakeholder map, process map, KPI cards, readout builder.
+User story writer, test case generator, traceability matrix, data profile queries, prioritization scorer, stakeholder map, process map, KPI cards, readout builder, requirement checker, decision table, status map, access matrix, release forecaster, story splitter, CSV inspector, field mapping, experiment planner, business case, interview planner, data dictionary, go or no-go checklist, risk log, RACI checker, story map, outcome roadmap, release notes, survey checker, join checker, metric tree, chart chooser.
 
 ## Current milestone
 
-Milestones 13 to 35 are built: stronger testing and 22 more tools, which makes 31. Nothing is merged. Each milestone has its own branch, `milestone-24` to `milestone-35`, and each one contains the one before it, so `milestone-35` has everything. The product owner approved the specs up to milestone 24. The eleven specs of milestones 25 to 35 are drafts.
-
-## Next
-
-`npm run milestone` passed for every one of them, on 25 December 2026. The product owner reads the five decisions at the top of `AWAY-REPORT.md`, tries the previews, reads the draft specs, approves the pictures in `e2e/pictures/`, and says when to merge. The rules for the away run end there. After that, `CLAUDE.md` counts again.
+None. Milestones 13 to 35 are finished: stronger testing and 22 more tools. The product owner approved every spec and the pictures in `e2e/pictures/`, and had `milestone-35` merged on 25 December 2026. The next tool needs a spec from `specs/_template.md` and a milestone in `PLAN.md`.
 
 ## Small things left. None loses work
 
@@ -26,11 +22,14 @@ Milestones 13 to 35 are built: stronger testing and 22 more tools, which makes 3
 - **Decision table:** in the first sample, the last letter of "50 dollars or more" is hidden under the arrow of its dropdown.
 - **Business case:** a result less than half a unit below zero shows as 0.
 - **`/add-tool`:** it still makes the older kind of starter files, without `src/lib/sheet/`, and its last step names code that is gone. Update it before the next tool.
-- **Join checker:** its SQL ran on PostgreSQL only, not on SQL Server or MySQL. For the other new tools, see "Unfinished" in `AWAY-REPORT.md`.
+- **Join checker:** its SQL for SQL Server never ran on a real database. PostgreSQL has tests, and MySQL 8.0 was tried by hand.
+- **Data dictionary, risk log, RACI checker, chart chooser:** the first two can't be sorted. In the RACI checker, "Answers for 5 of the 5 tasks" counts only tasks where someone answers, which looks odd in a longer list. The chart chooser has no maps.
+- **Story map, metric tree:** on a phone, choosing a story can scroll the table sideways. In the metric tree, one reason also closes what is found about that part later.
 - **Testing:** the four preview-only pages are not in the accessibility scan.
 
 ## Open decisions
 
+- 31 tools in one long list. Groups, such as "Stories", "Data" and "Planning", would help
 - A license for the public repo
 - When Facilitator App, Persona Validator, ReviewLens and Chronos join the site
 
