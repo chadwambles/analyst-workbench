@@ -318,7 +318,8 @@ describe('what points to a row', () => {
       ['moves', 'm2', 'from'],
       ['moves', 'm1', 'done'],
     ]) {
-      expect(work.withoutPointer(held, ...other)).toEqual(held);
+      const all = work.holdRow(plans, plan, 'rooms', 'r1');
+      expect(work.withoutPointer(all, ...other)).toEqual(all);
     }
   });
 });
@@ -348,5 +349,37 @@ test('the number of a row in the first column of a paste is not a mark', () => {
     ['r2', 'Desk'],
     ['r1', 'Chair'],
     ['r1', 'Lamp'],
+  ]);
+});
+
+test('row 12 is found by its number, and by its number and name', () => {
+  const big = {
+    ...plans,
+    tables: {
+      ...plans.tables,
+      rooms: { ...plans.tables.rooms, limit: 20 },
+    },
+  };
+  const names = Array.from({ length: 12 }, (_, i) => `A,room,Same,${i},,`);
+  const { value } = first(
+    fromCsv(
+      big,
+      `plan,row,name,seats,from,to\n${names.join('\n')}\nA,move,,,12,12.   same`,
+    ),
+  );
+  const { id } = value.rooms[11];
+  expect(value.moves[0]).toMatchObject({ from: id, to: id });
+});
+
+test('marks of two digits, and more spaces after them, are taken off', () => {
+  const plan = work.createItem(plans, 'p', '');
+  const text = '12.   Attic\n13)\tHall\nA 1.\t2\n1.5\t3\n\t4';
+  const { item } = addSeveral(plans, plan, 'rooms', text, () => 'n');
+  expect(item.rooms.map(({ name, seats }) => [name, seats])).toEqual([
+    ['Attic', ''],
+    ['Hall', ''],
+    ['A 1.', '2'],
+    ['1.5', '3'],
+    ['', '4'],
   ]);
 });
