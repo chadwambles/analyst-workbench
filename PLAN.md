@@ -404,6 +404,121 @@ Not a tool, so it has no spec. The 31 tools get six headings, on the home page, 
 | 36.4 ✅ | The Guides and Templates pages | Every guide and template is under the heading of its tool |
 | 36.5 ✅ | `breaker`, `reviewer`, new pictures and `STATUS.md` | `npm run milestone` passes. The product owner approves the pictures |
 
+## Milestones 37 to 59: twenty-three more tools
+
+One tool per milestone, in this order, built while the product owner is away. Each gets the same parts as every other tool: samples, guide, template, import, export, agent instructions and skill. The steps are the ones under "Steps of each tool" above. The site has 50 tools after milestone 55, and 54 after milestone 59. The specs are drafts until the product owner approves them.
+
+| Milestone | Tool id | Name | What it does | What it insists on |
+|---|---|---|---|---|
+| 37 | `data-request` | Data request form | Write down what someone wants to know before anyone pulls data: the question, the decision it is for, who decides, by when, and what they already have | Flags a request for data with no question behind it, "all the data" or "just in case", no decision, no date, and two questions in one |
+| 38 | `dashboard-planner` | Dashboard planner | List the charts for a dashboard. Each has a question, who asks it, how often, and what they do when the number moves | Flags a chart nobody would act on, two charts with the same question, a chart with no source, and too many charts on one page |
+| 39 | `bug-report` | Bug report writer | Write what you did, what you expected and what happened, so someone else can see the same thing | Flags steps nobody could follow, "it doesn't work", no expected result, two bugs in one, and no place or version |
+| 40 | `finding-writer` | Finding writer | Turn a result into a claim, its evidence, its limits and what to do about it | Flags "caused" when the data only shows that two things happened together, a claim with no number, no limits, and a "so what" that is missing |
+| 41 | `use-case-writer` | Use case writer | Write the main path of a use case in steps, then what else can happen at each step | Flags a main path with no other paths, a path that never ends or rejoins, a step with no actor, and a screen detail where the goal should be |
+| 42 | `gap-analysis` | Gap analysis | Put how it works now next to how it should work, and name the gap and what closes it | Flags a "now" with no source, a gap that is only a solution, a gap nobody owns, and "now" and "wanted" that say the same |
+| 43 | `uat-planner` | UAT planner | Plan who tests what, when, with which data, and who signs off | Flags an area no real user will test, a tester who built it, no sign-off, no exit rule, and more tests than the time allows |
+| 44 | `vendor-scorecard` | Vendor scorecard | List what you need, then score each product against it, with proof for every score | Flags a score with no proof, a must-have that fails, weights set after the scores, and two totals too close to call. A failed must-have can't be made up for with points |
+| 45 | `assumption-tester` | Assumption tester | List what has to be true for an idea to work, how sure you are and how bad it is if you are wrong. See which one to test first, and how | Flags a guess with no evidence written as a fact, a test that can't fail, no line that says when to stop, and a costly test when a cheap one would do |
+| 46 | `capacity-planner` | Capacity planner | Work out how much a team can take on in the next period, from days off, meetings and other duties | Never plans people at 100 percent. Flags one person everything depends on, no room for surprises, and more planned than there is time for |
+| 47 | `backlog-health` | Backlog health check | Paste your backlog, or open its CSV, and see which items need attention | Flags items that are old, vague, duplicated or far too big, that have no reason, or that have been in progress too long. Suggests closing an item, and never does it for you |
+| 48 | `test-result-reader` | Test result reader | Enter the counts of an A/B test and see the difference, its range, and what you can and can't say | Never says "proven". Flags groups that are not the size they should be, a test stopped early, too few people, and a winner picked from many numbers |
+| 49 | `category-cleaner` | Category cleaner | Paste a column or open a CSV, and group the spellings of the same thing. Get the lookup table and the SQL | Suggests groups and never merges by itself. Flags a value in no group, and two groups with the same name |
+| 50 | `file-comparer` | File comparer | Open two CSV files and see which rows were added, removed and changed, column by column | Asks which columns make a row unique. Flags a key that appears twice, and columns that are in only one file. The files never leave the browser |
+| 51 | `csv-masker` | CSV masker | Open a CSV and hide names, emails and IDs before you share it. Get a masked copy | Says "masked" and never "anonymous". Warns about columns that still point to one person, alone or together, and about free text |
+| 52 | `test-data-maker` | Test data maker | List your columns and get made-up rows as CSV or SQL, with awkward ones mixed in | Always offers the awkward rows: empty, longest, accents, quotes, limits. Never uses real people, and email addresses can't reach anyone |
+| 53 | `table-diagram` | Table diagram | List tables, columns and keys, and get the diagram | Flags a table with no key, a link to a table that isn't there, a many-to-many link with no table between, and a table linked to nothing |
+| 54 | `window-function-builder` | Window function builder | Say what you want: a running total, a rank, the row before, a moving average or a share of the total. Get the SQL and a small example of what it returns | Asks how to order, what to restart for, and what to do with ties. Flags an order that leaves ties to chance |
+| 55 | `query-checker` | Query checker | Paste a query and see the common traps, each with the line it is on, why it matters and what to check | Works from written rules, not AI, and never runs the query. Any finding can be kept with a reason. "Nothing found" never means "correct" |
+| 56 | `definition-of-done` | Definition of done | Build the checklist that every piece of work has to pass | Flags an item nobody could check, such as "good quality", an item with no one to check it, a list too long to use, and an item that belongs to one story only |
+| 57 | `scope-line` | Scope line | Say what is in, what is out and what is undecided, with a reason and who agreed | Flags something left out that nobody was told about, an undecided item with no date, the same thing both in and out, and an "in" list with nothing under "out" |
+| 58 | `quality-requirements` | Quality requirements | Go through speed, uptime, security, access, privacy and the rest, and write what is needed for each, or why it isn't | Flags a need with no number, no way to measure it, a number nobody asked for, such as 100 percent uptime, and a topic nobody looked at |
+| 59 | `data-lineage` | Data lineage map | Show where a report's numbers come from, step by step, as a diagram | Flags a step with no owner, a file someone updates by hand, a source nobody can name, a loop, and one step that every report depends on |
+
+| Milestone | N.1 | N.2 | N.3 | N.4 | N.5 |
+|---|---|---|---|---|---|
+| 37 | | | | | |
+| 38 | | | | | |
+| 39 | | | | | |
+| 40 | | | | | |
+| 41 | | | | | |
+| 42 | | | | | |
+| 43 | | | | | |
+| 44 | | | | | |
+| 45 | | | | | |
+| 46 | | | | | |
+| 47 | | | | | |
+| 48 | | | | | |
+| 49 | | | | | |
+| 50 | | | | | |
+| 51 | | | | | |
+| 52 | | | | | |
+| 53 | | | | | |
+| 54 | | | | | |
+| 55 | | | | | |
+| 56 | | | | | |
+| 57 | | | | | |
+| 58 | | | | | |
+| 59 | | | | | |
+
+### Before milestone 37
+
+- Update `/add-tool` to make the newer kind of starter files with `src/lib/sheet/`, as `STATUS.md` says.
+- Replace the heading "Data" from milestone 36 with two:
+  - **Data files:** CSV inspector, data dictionary, field mapping
+  - **SQL:** data profile queries, join checker
+- As each tool is finished, add it to its heading:
+  - **Stories and tests:** use case writer, UAT planner, bug report writer, backlog health check, definition of done, quality requirements
+  - **Rules and processes:** gap analysis
+  - **Planning:** capacity planner, vendor scorecard, assumption tester, scope line
+  - **Data files:** category cleaner, file comparer, CSV masker, test data maker, data lineage map
+  - **SQL:** table diagram, window function builder, query checker
+  - **Measuring:** test result reader
+  - **People and updates:** data request form, dashboard planner, finding writer
+
+### Notes for the specs
+
+- **Reading files.** The category cleaner, file comparer, CSV masker and backlog health check need the file reading that the CSV inspector has. Move it to `src/lib/` once, with the same limits: 10 MB and 100,000 rows for each file. The CSV inspector's tests must still pass unchanged. The page never freezes, and reading can be stopped.
+- **Rows are never saved.** For the category cleaner, file comparer and CSV masker, only the settings and the findings are kept in the browser. Say so on the page.
+- **Data request form.** Reuse the shared "two in one" word check.
+- **Dashboard planner.** It is about which charts and why. The chart chooser picks the type of chart, and KPI cards define a number. Don't repeat either.
+- **Test result reader.**
+  - Two groups, counting how many people did one thing, as in the experiment planner.
+  - Show the difference in points with a 95 percent range. Name the method in the spec, and check it against published values and R's documentation. Use one method for the range and the verdict, so they never disagree.
+  - Check the size of the groups against the planned split.
+  - Ask for the planned number of people, and whether anyone looked early.
+  - Say when there are too few people for the method.
+- **Category cleaner.** Suggest groups by letter case, spaces, punctuation, accents and small typing mistakes. "NY" and "New York" can't be found that way, so make it quick to group them by hand. Put quotes in values into the SQL safely. Test the SQL on `pglite`.
+- **File comparer.** By default "1.0" and "1" are different, and so are "Paid" and "paid". The visitor can turn either off. Offer the changes as a CSV. Protect it against formulas, the way the other exports are.
+- **CSV masker.** This one can hurt people if it is wrong, so be strict:
+  - Replace a value with a made-up one, such as "Person 1", the same way each time it appears. Never build it from the real value, such as a hash, because that can be guessed.
+  - Every column needs a choice: keep, mask, remove or make less exact, such as only the year. No copy can be made while a column has none.
+  - Suggest columns that look like names, emails, phone numbers, addresses, IDs, card numbers or birth dates. Say that the list can miss some.
+  - Count how many rows are the only one with their mix of the kept columns, and show it before the download.
+  - The table that links real and made-up values is never saved. It can be downloaded only by a separate button, with a warning.
+  - Real values never appear in the inspection text, the exports, the backup or a message that is saved.
+  - `breaker` tries to find a real value in every output and in the browser's storage.
+- **Window function builder.** The example rows shown on the page must be what `pglite` returns for the same query. Cover ties, empty values and the default frame, which surprises people. Offer the same three databases as the join checker. Say on the page that SQL Server and MySQL were not tried.
+- **Query checker.**
+  - Skip comments and text in quotes, so words inside them are never flagged.
+  - Start with these: `NOT IN` with a list that can hold NULL, `= NULL`, `BETWEEN` on a date and time, dividing without a guard, whole-number division, a left join undone by `WHERE`, a comma join with no link, `SELECT *`, `DISTINCT` that may hide repeated rows, `UNION` where `UNION ALL` may be meant, `LIMIT` with no order, `OR` mixed with `AND` and no brackets, and `UPDATE` or `DELETE` with no `WHERE`.
+  - Every rule gets at least three queries it must flag and three it must leave alone.
+  - Point to the join checker's topic in words, without a link that hands work over.
+- **Bug report writer.** The user story writer says what should be built, and this says what went wrong. Warn against pasting passwords or personal data.
+- **Use case writer.** The process map shows who does what across teams. This is one person reaching one goal with a system. No diagram.
+- **Gap analysis.** The field mapping compares fields. This compares ways of working. A gap can be closed by deciding to leave it, with a reason.
+- **UAT planner.** The test case generator writes the cases. This plans the people, days and sign-off, and doesn't repeat the cases.
+- **Capacity planner.** Write roles, not names. The release forecaster looks at past output, and this looks at the coming period. Show the sum step by step, so anyone can check it.
+- **Finding writer.** The readout builder shapes many facts for two audiences. This makes one claim hold up. Allow "caused" when the visitor says it came from a controlled test.
+- **Test data maker.** Use made-up name lists in the code, the reserved domains `example.com` and `example.org`, and phone numbers from 555-0100 to 555-0199. The same settings and seed always give the same rows. Limit it to 10,000 rows. Test the SQL on `pglite`.
+- **Table diagram.** Reuse the shared drawing code. Set a limit that still reads well, such as 30 tables. Test maps of the full size for lines that run over boxes.
+- **Vendor scorecard.** The prioritization scorer ranks your own options by value. This compares products to buy, with proof. Never include real product names in the samples.
+- **Assumption tester.** The stakeholder map holds beliefs about people, and the experiment planner works out one A/B test. This picks which guess to test first, and the cheapest way.
+- **Backlog health check.** Reads a CSV with any column names, and asks which column is which. Suggest them from the headings of common tools. Keep item titles in the browser only. Reuse the requirement checker's word list by moving it to `src/lib/`. The limits for "old" and "too big" can be changed.
+- **Definition of done.** The go or no-go checklist is for one launch. This list is for every piece of work.
+- **Scope line.** "Out" can say "later". No dates or order, because the outcome roadmap does that.
+- **Quality requirements.** The requirement checker looks at wording. This looks for topics nobody has thought about. Write the topics in plain words, and name the published model they come from in the spec.
+- **Data lineage map.** Reuse the shared drawing code. The table diagram shows how tables link, and this shows how numbers travel. Use the same size limit as the table diagram.
+
 ## Decisions already made
 
 | Decision | Choice |

@@ -10,7 +10,7 @@ User story writer, test case generator, traceability matrix, data profile querie
 
 ## Current milestone
 
-None. Milestones 13 to 36 are finished: stronger testing, 22 more tools, and the 31 tools under six headings. The product owner approved every spec and the pictures in `e2e/pictures/`, and had `milestone-35` and `milestone-36` merged on 25 December 2026. The next tool needs a spec from `specs/_template.md` and a milestone in `PLAN.md`.
+37 to 59, twenty-three more tools, one at a time on `milestone-37` and up. Each branch starts from the one before. The product owner is away: `AWAY-REPORT.md` has the rules of this run at its end, and what is done. `PLAN.md` shows which steps are ticked. Now: the part "Before milestone 37", on `milestone-37`. Milestones 13 to 36 are finished and on the live site.
 
 ## Small things left. None loses work
 
