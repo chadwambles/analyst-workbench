@@ -1,4 +1,9 @@
+import { findTools } from '../src/lib/findTools.js';
+import { tools } from '../src/tools/registry.js';
 import { expect, test } from './test.js';
+
+// More than one tool has this word, and new ones may have it too.
+const maps = findTools(tools, 'map').length;
 
 const field = (page) => page.getByRole('textbox', { name: 'Find a tool' });
 const matches = (page) =>
@@ -79,7 +84,7 @@ test('Escape empties the field, and a second one closes the menu', async ({
 }) => {
   await start(page);
   await field(page).fill('map');
-  await expect(matches(page)).toHaveCount(2);
+  await expect(matches(page)).toHaveCount(maps);
   await page.keyboard.press('Tab');
   await expect(matches(page).first()).toBeFocused();
   await page.keyboard.press('Escape');
@@ -99,13 +104,14 @@ test('the matches over the page go away when I go elsewhere', async ({
   test.skip(inMenu(page), 'In the menu they are not over the page');
   await start(page);
   await field(page).fill('map');
-  await expect(matches(page)).toHaveCount(2);
+  await expect(matches(page)).toHaveCount(maps);
   await page
     .getByText('Your work stays on this device', { exact: true })
     .click();
   await expect(matches(page)).toHaveCount(0);
   await field(page).fill('map');
-  for (let index = 0; index < 3; index += 1) await page.keyboard.press('Tab');
+  for (let index = 0; index < maps + 1; index += 1)
+    await page.keyboard.press('Tab');
   await expect(page.getByRole('link', { name: 'Guides' })).toBeFocused();
   await expect(matches(page)).toHaveCount(0);
 });
