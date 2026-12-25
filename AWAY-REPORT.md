@@ -356,6 +356,37 @@ The numbers were checked against published ones: the manual of R (77 in each gro
 
 **Unfinished:** a number pasted with seven or more spaces in front is cut without a word. Try the template in Excel and the skill in a real agent.
 
+## Milestone 23: Business case
+
+Branch `milestone-23`. Its test numbers are in this file on the branches after it.
+
+Preview, already filled: https://analyst-workbench-git-milestone-23-chadwambles.vercel.app/tools/business-case/sample
+
+**What is new:** put a low, likely and high number on what a plan costs, what it brings and what it costs to do nothing. The tool shows the worst, likely and best case, when the plan pays back, and which guess matters most. It asks where each number comes from.
+
+**Bugs found and fixed before this was finished**
+
+- A saving could be counted twice: as a benefit, and as a cost of doing nothing that ends. The tool now says to write it once.
+- Costs for each month start when the plan works. Nothing said where to put what is paid sooner. It does now.
+- Half amounts were rounded down below zero and up above it, so the same plan could show two numbers.
+- A plan that doesn't pay back got the advice to look at the largest guess, also when that guess could not change anything. It names one that can now, or says that there is none.
+- "Each month" was cut off in its dropdown.
+- A number with too many digits was called "no number".
+- In a pasted table, a negative worked-out number had a backslash in front. This is fixed in the part that every newer tool shares.
+- In every tool, a new item had its name filled in with the cursor behind it. The name is selected now, so that typing replaces it.
+
+**A test changed, with a reason:** those that expected "no number" for a number that is too large or has too many digits. The shared test of a new item also checks that its name is selected.
+
+**Mutation scores:** business case 93.7, shared engine as in milestone 21.
+
+**Decisions to confirm:** the spec `specs/business-case.md`, with its list at the end. The most important ones are that the worst case takes every cost high and every benefit low at once, and that money later counts the same as money now.
+
+**Unfinished**
+
+- "18,000" with a comma is refused, with a message that says how to write it. In half of the world that comma means something else.
+- A plan that ends less than half a unit below zero shows 0 and says that it doesn't pay back.
+- Try the template in Excel and the skill in a real agent.
+
 ## Reference pictures waiting for approval
 
 They are in `e2e/pictures/`, taken at GitHub on Linux. From now on, a change in how a page looks fails the picture tests until somebody approves a new picture.
@@ -370,3 +401,4 @@ They are in `e2e/pictures/`, taken at GitHub on Linux. From now on, a change in 
 - Milestone 20: 4 new ones, for the CSV inspector. Those at 1280px of the other tools changed, because the list of tools has one more.
 - Milestone 21: 4 new ones, for the Field mapping. Those at 1280px of the other tools changed, because the list of tools has one more.
 - Milestone 22: 4 new ones, for the Experiment planner. Those at 1280px of the other tools changed, because the list of tools has one more.
+- Milestone 23: 4 new ones, for the Business case. Those at 1280px of the other tools changed, because the list of tools has one more.

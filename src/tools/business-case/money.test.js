@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import {
+  guessesInWords,
   guessesOf,
   paysWords,
   readAmount,
@@ -592,4 +593,14 @@ describe('what the first readers of this code found', () => {
       resultOf(plan1([amount(kind, 'once', 10.5)]))[1].difference;
     expect([likely('cost'), likely('gain')]).toEqual([-11, 11]);
   });
+});
+
+test('the table of guesses, also with an amount without a name', () => {
+  const plan = make([
+    amount('cost', 'once', [1000, 2000, 3000], { name: ' ' }),
+    amount('gain', 'once', 5000),
+  ]);
+  expect(guessesInWords(guessesOf(plan))).toEqual([
+    ['No name yet', '4,000', '2,000', '2,000'],
+  ]);
 });

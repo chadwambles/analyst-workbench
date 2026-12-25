@@ -190,3 +190,10 @@ Below is what no test notices, by tool, and why that is right. It names function
 - sample.js, whatItTakes, a change that is there twice: half of 0.01 is the only one, and the test for it finds the same row.
 - sample.js, FEW, exactly 30 in each group: no change of two digits gives exactly 30 in the tests.
 - logic.js, deed, one period or more at the end: "Stop..." is the same as "Stop" either way in the tests.
+
+## Business case
+
+- money.js and logic.js, spaces around a number or a name: they are taken off again when it is read or shown.
+- money.js, a difference of exactly 0: a guess that ends at 0 does not decide whether it pays back in the tests.
+- logic.js, "too large" and "too many digits": which of two messages somebody gets for a number that is refused either way.
+- logic.js, the names of the columns that a message is about: the browser tests look at the callout, not at the name.
