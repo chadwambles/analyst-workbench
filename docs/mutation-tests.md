@@ -151,3 +151,11 @@ Below is what no test notices, by tool, and why that is right. It names function
 
 - logic.js, quoted, a name with spaces around it: the names in a message come from the matrix, which takes the spaces off, except in a row about a single role. There the page shows no difference, because a browser leaves out such spaces.
 - logic.js, twice, the part that the callout goes to: the first part of a row is where it goes without one.
+
+## Release forecaster
+
+- forecast.js, the runs that are kept (6 changes): without them the same dates come out, only slower.
+- forecast.js, dayWords, readNumber and the like, spaces around a number: they are taken off again when it is read.
+- runs.js, seedFrom and randomFrom (9 changes): another way to draw is as good, as long as the same forecast gives the same dates. The tests compare the shares with exact chances, and other draws come as close.
+- runs.js, readDate, a longer text with a date in it: it is no date for the browser either.
+- The time limit, and the tests in other time zones, are left out of these runs only. The changes are counted while the code runs, which makes it slow, and they run where the time zone can't be set.

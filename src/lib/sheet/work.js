@@ -14,6 +14,7 @@
 // }
 // shape: one of
 //   { name, limit }           text on one line. isNumber: Excel may see a number
+//                             canStartWithNumber: "29. March" is no numbered list
 //   { name, choices, start }  one of { [value]: words }. start: the first value,
 //                             or nothing chosen yet. also: { [words]: value }
 //   { name, rowOf }           a row of another table of the item, by its id

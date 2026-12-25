@@ -413,6 +413,9 @@ test('a tool says which columns a paste has, by how many there are', () => {
   expect(paste('4\tHall\tx').problem).toContain('more than 2 cells');
   expect(paste(' ').problem).toBe('There is nothing to add yet.');
   expect(asked.map(([, , width]) => width)).toEqual([1, 2, 3, 1]);
+  // The longest line counts.
+  paste('4\n4\tHall\n4');
+  expect(asked.at(-1)[2]).toBe(2);
   expect(asked[0].slice(0, 2)).toEqual([plan.title, 'rooms']);
 });
 
@@ -461,5 +464,48 @@ describe('a pasted line with the headings', () => {
 
   test('alone is nothing to add', () => {
     expect(paste('Name\tSeats').problem).toBe('There is nothing to add yet.');
+  });
+});
+
+describe('numbers in front, in a column whose text can start with one', () => {
+  const { rooms } = plans.tables;
+  const { name } = rooms.parts;
+  const dated = {
+    ...plans,
+    tables: {
+      ...plans.tables,
+      rooms: {
+        ...rooms,
+        parts: { ...rooms.parts, name: { ...name, canStartWithNumber: true } },
+      },
+    },
+  };
+  const names = (sheet, text) =>
+    addSeveral(
+      sheet,
+      createItem(sheet, 'p', ''),
+      'rooms',
+      text,
+      () => 'n1',
+    ).item.rooms.map(({ name: own }) => own);
+
+  test.each([
+    ['1. Hall\n1. Attic', ['Hall', 'Attic']],
+    ['1. Hall\t4\n2. Attic\t2', ['Hall', 'Attic']],
+    ['7.\tHall\n 12) \tAttic', ['Hall', 'Attic']],
+    ['7.\tHall\n5. Attic\t2', ['7.', '5. Attic']],
+    ['No 7.\tHall', ['No 7.']],
+    ['5. Hall\t4', ['5. Hall']],
+    ['1. Hall\t4', ['1. Hall']],
+    ['1. Hall\t4\n3. Attic\t2', ['1. Hall', '3. Attic']],
+    ['2. Hall\t4\n3. Attic\t2', ['2. Hall', '3. Attic']],
+    ['1. Hall\t4\nAttic\t2', ['1. Hall', 'Attic']],
+    ['1.5 Hall\t4\n2.5 Attic\t2', ['1.5 Hall', '2.5 Attic']],
+  ])('%j', (text, expected) => {
+    expect(names(dated, text)).toEqual(expected);
+  });
+
+  test('always go in another column', () => {
+    expect(names(plans, '5. Hall\t4')).toEqual(['Hall']);
   });
 });

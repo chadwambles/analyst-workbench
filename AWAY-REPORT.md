@@ -203,6 +203,31 @@ Preview, already filled: https://analyst-workbench-git-milestone-17-chadwambles.
 
 **Unfinished:** a double click on "Add this row" in the callout adds the next missing row too. Try the template in Excel and the skill in a real agent.
 
+## Milestone 18: release forecaster
+
+Branch `milestone-18`. Its test numbers are in this file on the branches after it.
+
+Preview, already filled: https://analyst-workbench-git-milestone-18-chadwambles.vercel.app/tools/release-forecaster/sample
+
+**What is new:** type what the team finished in each period and how much is left. The tool plays the future 10,000 times from that history, and gives four dates with how sure each one is. It never gives one date alone. The same history always gives the same dates.
+
+**Bugs found and fixed before this was finished**
+
+- The table said "50 percent" for a date that was really 72 percent sure. Only whole periods count, so a date can be surer than its row says. The heading says "At least this sure" now, with a line that explains it.
+- "Your periods hardly differ" was shown when little was left, also when they differed a lot.
+- The skill let an agent write percentages without working them out. It leaves them to the tool now, unless it really ran the numbers.
+- "29. March" lost its 29 when it was pasted, because it looked like a numbered list.
+- A pasted list with an empty first column put the numbers in the wrong column.
+- The words of a dropdown, such as "1 week", had an apostrophe in front in the CSV.
+
+The dates were compared with exact chances for 18 forecasts, and with other time zones, leap days and year ends. All were right.
+
+**Mutation scores:** release forecaster 92.3, shared engine 93. Two kinds of tests are left out of the mutation runs only, because they can't work there: one time limit, and three time zones. They run in the normal tests.
+
+**Decisions to confirm:** the spec `specs/release-forecaster.md`, with its list at the end.
+
+**Unfinished:** with 100 forecasts of 50 periods each, the page takes two to three seconds to open. Typing stays quick. Try the template in Excel, above all its dates, and the skill in a real agent.
+
 ## Reference pictures waiting for approval
 
 They are in `e2e/pictures/`, taken at GitHub on Linux. From now on, a change in how a page looks fails the picture tests until somebody approves a new picture.
@@ -212,3 +237,4 @@ They are in `e2e/pictures/`, taken at GitHub on Linux. From now on, a change in 
 - Milestone 15: 4 new ones, for the decision table. Those at 1280px of the other tools changed, because the list of tools has one more.
 - Milestone 16: 4 new ones, for the status map. Those at 1280px of the other tools changed, because the list of tools has one more.
 - Milestone 17: 4 new ones, for the access matrix. Those at 1280px of the other tools changed, because the list of tools has one more.
+- Milestone 18: 4 new ones, for the release forecaster. Those at 1280px of the other tools changed, because the list of tools has one more.

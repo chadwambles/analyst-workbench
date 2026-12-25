@@ -168,7 +168,7 @@ With a date under "Asked for", a line says how likely it is: "Done by 30 June 20
 
 ### R12. Adding several at once
 
-Under the table, "Add several at once" opens a box that takes a list or cells copied from a spreadsheet, one row on a line, in the order of the columns. Marks in front, such as "-" or "1.", are taken off. All rows are added, or none. The message names the first line with a problem. Undo takes them away again.
+Under the table, "Add several at once" opens a box that takes a list or cells copied from a spreadsheet, one row on a line, in the order of the columns. Marks in front, such as "-" or "1.", are taken off. In two columns, a number in front of "When" stays, such as in "29. March", unless the lines are numbered 1, 2, 3. A first line with only the headings of the columns, at least two, is left out, and the message says so. All rows are added, or none. The message names the first line with a problem. Undo takes them away again.
 
 ### R13. Sample forecasts
 
@@ -366,3 +366,6 @@ Chosen without the product owner, as the simplest option that fits `PRODUCT.md`.
 | How is a date typed? | As 2027-05-03, the same everywhere. A date such as 3/5 means another day in another country |
 | What about work that is added later? | The visitor counts it in. A second number for growth would need a guess that few people can make |
 | Is a date that was asked for a reason not to be Ready? | No. The tool says how likely it is. What to do about it is a conversation |
+| What if the work has 100 or more forecasts with long histories? | The page takes a second or two to open. Typing stays quick |
+| May a date be surer than its row says? | Yes, because only whole periods count. The heading says "At least this sure", and a line under the table says why |
+| What does "When" start with? | Any text, also a number such as "29. March". It is only a label |
