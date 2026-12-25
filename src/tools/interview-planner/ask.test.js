@@ -549,6 +549,17 @@ describe('good questions that an earlier list turned away', () => {
     'What did you think you would find?',
     'Would you please show me?',
     'If you could change one thing, what would you change?',
+    'If you could keep one part, which one would you keep?',
+    "What did you do when you saw you'd sent the wrong file?",
+    "Which form did you say you'd filled in?",
+    'How did you find out if we had it in stock?',
+    'How do you agree on a delivery date with the supplier?',
+    "Don't worry about names. What happened?",
+    'Would you share your screen?',
+    'Would you give us an example?',
+    'How long is it between the call and when somebody comes?',
+    'What happens when it is busy or when somebody is ill?',
+    'What would it cost?',
   ])('%s', (text) => {
     expect(problem(text)).toBeNull();
   });
@@ -563,6 +574,20 @@ describe('good questions that an earlier list turned away', () => {
     ['What if there was an app?', 'would'],
     ['Hello. If there were an app?', 'would'],
     ['Do you think you would use it?', 'would'],
+    ['If you could order online, would you use it?', 'would'],
+    ['If you could order online, what would you pay?', 'would'],
+    ["You'd use it?", 'would'],
+    ['What happens if we had one?', 'would'],
+    ['Do you agree with the date?', 'leading'],
+    ["Don't worrying calls come in?", 'leading'],
+    ['Would you share your location with the app?', 'would'],
+    ['Would you give up your spreadsheet for this?', 'would'],
+    ['Would this help you?', 'would'],
+    ['Would anyone use it?', 'would'],
+    ['Would it be useful to see it?', 'would'],
+    ['When did it start and when did it stop?', 'two'],
+    ['When did it start or when did you see it?', 'two'],
+    ['Where is it and when do they come?', 'two'],
   ])('%s is still found', (text, kind) => {
     expect(problem(text)).toBe(kind);
   });

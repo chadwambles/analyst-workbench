@@ -42,7 +42,7 @@ It finds these questions with lists of words, not with AI. It can miss one, and 
 
 ## Keeping your work
 
-- **"Copy questions"** gives you only the questions, to print or to send to yourself.
+- **"Copy questions"** gives you the questions without the goals, to print or to send to yourself. The first line says who you talk to, so write that the way they may read it.
 - **"Copy as Markdown"** gives you the whole interview with the goals, for a document. Import can read it.
 - **"Download CSV"** has every interview, for a spreadsheet.
 

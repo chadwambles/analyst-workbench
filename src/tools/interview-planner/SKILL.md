@@ -44,10 +44,10 @@ It finds words, in any letter case. It looks in this order, and a question gets 
 
 **It asks what somebody would do:**
 
-- "would you", "you would" or "you'd", but not "would you show me" and the like.
+- "would you", "you would" or "you'd", but not "would you show me" and the like, and not "you'd" for "you had".
 - "will you", "you will" or "you'll" with use, buy, pay, need, want, like, try or switch.
-- "would people", "would they", "would customers", "would users" or "would your".
-- "if we" with add, build, had, make or offer, also in the past, and a sentence that starts with "if there was" or "if there were". "If you could change one thing" is fine.
+- "would people", "would they", "would customers", "would users" or "would your". Also "would this", "would it" or "would anyone" with help, use, buy, pay, want, like or "be useful".
+- "if we" with add, build, had, make or offer, also in the past, and "if there was" or "if there were" at the start of a sentence or after "what". "If you could change one thing" is fine.
 
 ## Format
 

@@ -53,7 +53,7 @@ const VIEW = {
         goal: { label: 'For', size: 'even' },
         why: {
           label: 'Keep it because',
-          prompt: 'only when the tool is wrong',
+          prompt: 'only when you ask it that way on purpose',
           below: true,
         },
       },

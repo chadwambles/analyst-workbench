@@ -19,13 +19,17 @@ const anyOf = (words) =>
 const START = '(?:^|[.!?]\\s*)';
 
 const LEADING = [
-  find(`${START}(${TURNED} (?:${LETTER}|')+)`),
+  // "Don't worry about names." is kind, and asks nothing.
+  find(
+    `${START}(${TURNED} (?!(?:worry|forget|hesitate|mind|be)(?!${LETTER}))(?:${LETTER}|')+)`,
+  ),
   find(
     `,\\s*(right|correct|yes|no|ok|agreed|(?:${TURNED}|${AUXILIARY}) ${PEOPLE})(?:[?!.]|\\s*$)`,
   ),
   find(`${START}(would you say)(?!${LETTER})`),
   anyOf([
-    'do you agree',
+    // "How do you agree on a date?" is about their work.
+    '(?<!(?:how|when|where|who|what|which|why) )do you agree',
     'would you agree',
     'of course',
     'obviously',
@@ -39,17 +43,28 @@ const LEADING = [
   ]),
 ];
 
-const POLITE = 'tell|show|describe|explain|walk|give|mind|share|draw|say';
+const POLITE =
+  '(?:tell|show|describe|explain|walk|mind|draw|say|(?:give|share) (?:me|us|an example|your screen))';
+// "When you saw you'd sent it" is "you had".
+const DONE =
+  '(?:\\p{L}+ed|been|bought|broken|built|chosen|come|done|forgotten|found|given|gone|got|gotten|had|heard|just|kept|left|lost|made|met|paid|put|read|seen|sent|sold|spent|taken|thought|told|written)';
+// "Did you find out if we had it?" is about what happened.
+const ASKED = '(?:out|know|knew|check|checked|ask|asked|see|saw|sure)';
 const WOULD = [
   // "Did you think you would find it?" is about what happened.
   anyOf([
-    `(?<!did you (?:think|expect|hope) )(?:would you|you would|you'd)(?! (?:please )?(?:${POLITE})(?!${LETTER}))`,
+    `(?<!did you (?:think|expect|hope) )(?:would you|you would|you'd(?! ${DONE}(?!${LETTER})))(?! (?:please )?${POLITE}(?!${LETTER}))`,
   ]),
   anyOf([
     "(?:will you|you will|you'll) (?:use|buy|pay|need|want|like|try|switch)",
   ]),
   anyOf(['would (?:people|they|customers|users|your)']),
-  anyOf(['if we (?:add|added|build|built|had|made|make|offer|offered)']),
+  anyOf([
+    'would (?:this|that|it|anyone|anybody|somebody|someone) (?:help|use|buy|pay|want|like|be (?:better|easier|good|great|helpful|nice|useful))',
+  ]),
+  anyOf([
+    `(?<!${ASKED} )if we (?:add|added|build|built|had|made|make|offer|offered)`,
+  ]),
   // "Which form tells you if there was a mistake?" is about something else.
   find(`(?:${START}|what )(if there (?:was|were))(?!${LETTER})`),
 ];
@@ -72,12 +87,20 @@ function firstWords(patterns, text) {
 }
 
 export const leadingWords = (text) => firstWords(LEADING, text);
+const WISH =
+  /^if you could .*(?:what|which|which \w+) would you (?:ask|change|choose|do|fix|keep|pick|remove|start|take)/;
 // "If you could change one thing, what would you change?" is a way to hear a wish.
 export const wouldWords = (text) =>
-  toRead(text).startsWith('if you could ') ? '' : firstWords(WOULD, text);
+  WISH.test(toRead(text)) ? '' : firstWords(WOULD, text);
+
+// "Between the call and when somebody comes", and "when it is busy or when it rains".
+const ONE_WHEN = find(
+  `(?:(?<=between [^.!?]*) and|(?<=(?:${LETTER}|,) when [^.!?]*) or) when(?!${LETTER})`,
+);
 
 export const asksTwo = (text) =>
-  /\?.*[\p{L}\p{N}].*\?/u.test(toRead(text)) || TWO.test(toRead(text));
+  /\?.*[\p{L}\p{N}].*\?/u.test(toRead(text)) ||
+  TWO.test(toRead(text).replace(ONE_WHEN, ''));
 
 // Which kind of question to look at: 'leading', 'two', 'would' or null.
 export function problemOf({ text, why }) {
