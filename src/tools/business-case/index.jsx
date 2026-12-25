@@ -53,7 +53,7 @@ const VIEW = {
         'Use one currency. Low and high are the numbers you would be surprised to go below or above.',
         'List each saving once: as a benefit, or as a cost of doing nothing that goes away. What you pay each month counts from the month it works. If you start paying sooner, add that part as a one-time cost.',
       ],
-      wide: true,
+      wide: 'more',
       pasteHint:
         'Copy cells from a spreadsheet: the amount, its kind, when, low, likely, high and the source. A list of names works too.',
       columns: {
