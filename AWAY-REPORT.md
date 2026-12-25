@@ -37,6 +37,32 @@ None yet.
 - One line in `CLAUDE.md` is out of date: it says that the starter files of `/add-tool` "are still of the older kind, with an `import.js`". They no longer are. I didn't change it, because that file is yours.
 - One browser test has another setup: the test that keeps an opened group in view uses a taller window now. Seven headings no longer fit in the old one. What it checks is the same.
 
+### 38. Dashboard planner: passed
+
+**Preview:** https://analyst-workbench-git-milestone-38-chadwambles.vercel.app/tools/dashboard-planner/sample
+
+**Tests:** `npm run milestone` passed for commit `7bbb4a4` ([run on GitHub](https://github.com/chadwambles/analyst-workbench/actions/runs/51859594730)). Logic tests: 9,250 passed, 0 failed, 2 skipped. Browser tests: 23,638 passed, 0 failed, 1,238 skipped. Pictures: 134 passed, 0 failed, 0 skipped. Criteria without a test: none.
+
+**Mutation score:** 94.2 percent. The floor is 91.
+
+**Bugs found and fixed**
+
+- The numbers of the charts in the plan belonged to nothing. The list of sources now names the question of each chart.
+- A chart limit over 99 was silently cut.
+- Actions such as "and emails the supplier" were flagged as "nobody does anything with it".
+- One of the samples could not be imported back.
+- Two tests of the Guides page still expected an older title of this tool's guide. That was a mistake in the tests, and it made the first full run fail.
+
+**Decisions to confirm**
+
+- The limit is 8 charts, and you can change it with a reason. It is a rule of thumb, and the page says so.
+- A chart that nobody acts on is flagged. "Keep it because" closes it.
+- The tool says which charts to make and why. It sends people to the chart chooser, in words, for the type of chart.
+
+**Unfinished**
+
+- Pressing "Duplicate" twice quickly can press "Add a chart" instead. All tools on the shared engine have this.
+
 ## Rules of this run
 
 The product owner gave these on 25 December 2026. For this run they replace the rules in `CLAUDE.md` about waiting.
