@@ -175,3 +175,11 @@ Below is what no test notices, by tool, and why that is right. It names function
 - inspect.js, when the page gets a turn: a little sooner or later is as good. A test checks that it does get one.
 - inspect.js, reading more than the first 500 characters to see if it is another kind of file: the pattern only looks at the start.
 - logic.js and values.js, spaces around a text: a field shows it the same way, or they were taken off before.
+
+## Experiment planner
+
+- logic.js and sample.js, spaces around a number or a name: they are taken off again when it is read or shown.
+- sample.js, roundUp and round, the very small number: only there for numbers that a computer can't hold exactly. No plan in the tests lands on one.
+- sample.js, whatItTakes, a change that is there twice: half of 0.01 is the only one, and the test for it finds the same row.
+- sample.js, FEW, exactly 30 in each group: no change of two digits gives exactly 30 in the tests.
+- logic.js, deed, one period or more at the end: "Stop..." is the same as "Stop" either way in the tests.

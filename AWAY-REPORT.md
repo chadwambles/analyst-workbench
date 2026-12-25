@@ -298,6 +298,35 @@ Preview, already filled: https://analyst-workbench-git-milestone-20-chadwambles.
 
 **Unfinished:** a file in the older coding UTF-16 without its mark is refused. On a phone, leaving while a file is read lets it finish, and the list doesn't say so. A file can't be dropped on the page. Try a real export of yours, the template in Excel and the skill in a real agent.
 
+## Milestone 22: Experiment planner
+
+Branch `milestone-22`. Its test numbers are in this file on the branches after it.
+
+Preview, already filled: https://analyst-workbench-git-milestone-22-chadwambles.vercel.app/tools/experiment-planner/sample
+
+**What is new:** plan a test with two groups before it starts. Say what you count, the smallest change you would act on and how many people come. The tool works out how many people and days it takes, says so when it would never finish, and asks what you will do for each result. When you would do the same whatever comes out, it says "Then don't test".
+
+The numbers were checked against published ones: the manual of R (77 in each group) and a page of UCLA (121), and by hand for about 700 plans.
+
+**Bugs found and fixed before this was finished**
+
+- "No change is large enough to see in that time" was wrong when a change smaller than 0.1 fits. That happens close to 0 and 100 percent.
+- "Then don't test" came when only "better" and "no difference" led to the same. A test that has to show that nothing gets worse can be worth it, so all three have to be the same now.
+- With very few people in each group the plan was "Ready" without a word. The tool warns under 30 now.
+- The hint for "People a day" let people fill in visits. Somebody who comes back counts once.
+- "How sure to see it" was never explained. It has a hint now, and a part in the guide.
+- The guide advised to count something that happens more often. That can need more people, so it says something else now.
+- One sample had a result that comes a month later, and planned only the days in which people join.
+- "2.555 is no percentage" was not true. It says now that there are too many digits.
+
+**A test changed, with a reason:** the four that expected "Then don't test" for two results that are the same.
+
+**Mutation scores:** experiment planner 92.8, shared engine as in milestone 21.
+
+**Decisions to confirm:** the spec `specs/experiment-planner.md`, with its list at the end. The most important one is when to say "Then don't test".
+
+**Unfinished:** a number pasted with seven or more spaces in front is cut without a word. Try the template in Excel and the skill in a real agent.
+
 ## Reference pictures waiting for approval
 
 They are in `e2e/pictures/`, taken at GitHub on Linux. From now on, a change in how a page looks fails the picture tests until somebody approves a new picture.
@@ -310,3 +339,4 @@ They are in `e2e/pictures/`, taken at GitHub on Linux. From now on, a change in 
 - Milestone 18: 4 new ones, for the release forecaster. Those at 1280px of the other tools changed, because the list of tools has one more.
 - Milestone 19: 4 new ones, for the story splitter. Those at 1280px of the other tools changed, because the list of tools has one more.
 - Milestone 20: 4 new ones, for the CSV inspector. Those at 1280px of the other tools changed, because the list of tools has one more.
+- Milestone 22: 4 new ones, for the Experiment planner. Those at 1280px of the other tools changed, because the list of tools has one more.

@@ -395,3 +395,9 @@ describe('what the first users found', () => {
     expect(readPercent(text)).toBe(10);
   });
 });
+
+test('a day is enough to read, and more than 1,000 days are not', () => {
+  expect(whatItTakes(make({ days: '1' })).most).toBe(1);
+  expect(whatItTakes(make({ days: '1000' })).most).toBe(1000);
+  expect(whatItTakes(make({ days: '1001' }))).toBeNull();
+});
