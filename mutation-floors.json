@@ -26,7 +26,8 @@
   "raci-checker": 93,
   "story-map": 95,
   "outcome-roadmap": 95,
-  "release-notes": 90,
+  "release-notes": 95,
   "survey-checker": 92,
-  "join-checker": 92
+  "join-checker": 92,
+  "metric-tree": 94
 }

@@ -544,6 +544,24 @@ export const pageMeta = [
       'Try the join checker with 14 sample joins already in it. Change anything you like. Nothing is uploaded.',
   },
   {
+    path: '/tools/metric-tree',
+    title: titled('Metric tree'),
+    description:
+      'Break one number into the parts that drive it. Checks the math, draws the tree, and finds missing parts and sources. Free, no account.',
+  },
+  {
+    path: '/tools/metric-tree/guide',
+    title: titled('Nobody can change "sales." They can change what drives it'),
+    description:
+      'A four-minute read on metric trees: parts that add up or multiply, math that has to work, and parts your team can change.',
+  },
+  {
+    path: '/tools/metric-tree/sample',
+    title: titled('Metric tree with sample trees'),
+    description:
+      'Try the metric tree with 16 sample trees already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
     path: '/guides',
     title: titled('Guides'),
     description:

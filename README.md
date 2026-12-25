@@ -43,6 +43,7 @@ Each link opens the tool with sample data in it.
 | [Release notes](https://www.analystworkbench.app/tools/release-notes/sample) | Flags words only the team knows and ticket numbers, and puts what people need to do at the top |
 | [Survey checker](https://www.analystworkbench.app/tools/survey-checker/sample) | Flags questions that give the answer away or ask two things, uneven scales, ranges that overlap, and a missing "other" |
 | [Join checker](https://www.analystworkbench.app/tools/join-checker/sample) | Says which rows repeat or disappear, flags totals that count twice and filters that undo a left join, and writes the SQL to prove it |
+| [Metric tree](https://www.analystworkbench.app/tools/metric-tree/sample) | Breaks one number into the parts that make it up, checks the math, and draws the tree |
 
 Every tool also has a short guide, a blank Excel template, import and export, and a skill to download for your own AI agent.
 

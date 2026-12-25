@@ -176,6 +176,12 @@ const ALL = [
     'join check template',
     'join-check-template.xlsx',
   ],
+  [
+    'Metric tree',
+    'Nobody can change "sales." They can change what drives it',
+    'metric tree template',
+    'metric-tree-template.xlsx',
+  ],
 ];
 
 export const NAMES = ALL.map(([name]) => name);

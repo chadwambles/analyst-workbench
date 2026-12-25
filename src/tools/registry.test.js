@@ -46,5 +46,6 @@ test('every tool is listed, in its place, and available', () => {
     '/tools/release-notes',
     '/tools/survey-checker',
     '/tools/join-checker',
+    '/tools/metric-tree',
   ]);
 });

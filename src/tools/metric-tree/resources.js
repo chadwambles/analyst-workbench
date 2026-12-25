@@ -1,0 +1,15 @@
+import guide from './guide.md?raw';
+// Inline, because Vercel gives a separate file its own name on download.
+import template from './template.xlsx?url&inline';
+
+export default {
+  toolId: 'metric-tree',
+  toolName: 'metric tree', // As it reads in the middle of a sentence.
+  guide,
+  template: {
+    name: 'Metric tree template',
+    format: 'Excel file',
+    href: template,
+    fileName: 'metric-tree-template.xlsx',
+  },
+};

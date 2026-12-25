@@ -197,6 +197,13 @@ export const tools = [
       'See which rows a join repeats or drops before you trust the total',
     available: true,
   },
+  {
+    id: 'metric-tree',
+    name: 'Metric tree',
+    description:
+      'Break one number into the parts that make it up, and check that the math works',
+    available: true,
+  },
 ];
 
 export function toolPath(tool) {

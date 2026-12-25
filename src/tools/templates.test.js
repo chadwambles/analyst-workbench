@@ -480,6 +480,20 @@ test.each([
     ],
     'PostgreSQL,SQL Server,MySQL',
   ],
+  [
+    'metric-tree',
+    [
+      'tree',
+      'part',
+      'part of',
+      'value',
+      'its parts',
+      'source',
+      'can you change it',
+      'keep it because',
+    ],
+    'Add up,Multiply',
+  ],
 ])('%s has a template import can read', (tool, columns, kinds) => {
   const files = readTemplate(tool);
   const words = [

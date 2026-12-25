@@ -1,0 +1,888 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the drawing of long names, and a part without one has not changed 1`] = `
+{
+  "height": 287,
+  "shapes": [
+    {
+      "data": {
+        "under": "p2 p4",
+      },
+      "points": [
+        [
+          404,
+          99,
+        ],
+        [
+          442,
+          99,
+        ],
+        [
+          442,
+          54.5,
+        ],
+        [
+          464,
+          54.5,
+        ],
+      ],
+      "type": "line",
+    },
+    {
+      "data": {
+        "under": "p2 p5",
+      },
+      "points": [
+        [
+          404,
+          99,
+        ],
+        [
+          442,
+          99,
+        ],
+        [
+          442,
+          143.5,
+        ],
+        [
+          464,
+          143.5,
+        ],
+      ],
+      "type": "line",
+    },
+    {
+      "data": {
+        "under": "p3 p6",
+      },
+      "points": [
+        [
+          404,
+          232.5,
+        ],
+        [
+          442,
+          232.5,
+        ],
+        [
+          442,
+          232.5,
+        ],
+        [
+          464,
+          232.5,
+        ],
+      ],
+      "type": "line",
+    },
+    {
+      "data": {
+        "under": "p1 p2",
+      },
+      "points": [
+        [
+          180,
+          165.75,
+        ],
+        [
+          218,
+          165.75,
+        ],
+        [
+          218,
+          99,
+        ],
+        [
+          240,
+          99,
+        ],
+      ],
+      "type": "line",
+    },
+    {
+      "data": {
+        "under": "p1 p3",
+      },
+      "points": [
+        [
+          180,
+          165.75,
+        ],
+        [
+          218,
+          165.75,
+        ],
+        [
+          218,
+          232.5,
+        ],
+        [
+          240,
+          232.5,
+        ],
+      ],
+      "type": "line",
+    },
+    {
+      "data": {
+        "part": "p1",
+      },
+      "shapes": [
+        {
+          "fill": "panel",
+          "height": 58,
+          "line": "ink",
+          "radius": 8,
+          "type": "box",
+          "width": 164,
+          "x": 16,
+          "y": 136.75,
+        },
+        {
+          "align": "start",
+          "isBold": true,
+          "text": "Orders per week",
+          "type": "text",
+          "x": 26,
+          "y": 160.75,
+        },
+        {
+          "align": "start",
+          "isBold": false,
+          "text": "1,000",
+          "type": "text",
+          "x": 26,
+          "y": 179.75,
+        },
+      ],
+      "type": "group",
+    },
+    {
+      "data": {
+        "part": "p2",
+      },
+      "shapes": [
+        {
+          "fill": "panel",
+          "height": 153,
+          "line": "ink",
+          "radius": 8,
+          "type": "box",
+          "width": 164,
+          "x": 240,
+          "y": 22.5,
+        },
+        {
+          "align": "start",
+          "isBold": true,
+          "text": "word word word",
+          "type": "text",
+          "x": 250,
+          "y": 46.5,
+        },
+        {
+          "align": "start",
+          "isBold": true,
+          "text": "word word word",
+          "type": "text",
+          "x": 250,
+          "y": 65.5,
+        },
+        {
+          "align": "start",
+          "isBold": true,
+          "text": "word word word",
+          "type": "text",
+          "x": 250,
+          "y": 84.5,
+        },
+        {
+          "align": "start",
+          "isBold": true,
+          "text": "word word word",
+          "type": "text",
+          "x": 250,
+          "y": 103.5,
+        },
+        {
+          "align": "start",
+          "isBold": true,
+          "text": "word word word",
+          "type": "text",
+          "x": 250,
+          "y": 122.5,
+        },
+        {
+          "align": "start",
+          "isBold": true,
+          "text": "word",
+          "type": "text",
+          "x": 250,
+          "y": 141.5,
+        },
+        {
+          "align": "start",
+          "isBold": false,
+          "text": "40,000",
+          "type": "text",
+          "x": 250,
+          "y": 160.5,
+        },
+      ],
+      "type": "group",
+    },
+    {
+      "data": {
+        "part": "p4",
+      },
+      "shapes": [
+        {
+          "fill": "refuse-bg",
+          "height": 77,
+          "line": "ink",
+          "radius": 8,
+          "type": "box",
+          "width": 164,
+          "x": 464,
+          "y": 16,
+        },
+        {
+          "align": "start",
+          "isBold": true,
+          "text": "! Visits from",
+          "type": "text",
+          "x": 474,
+          "y": 40,
+        },
+        {
+          "align": "start",
+          "isBold": true,
+          "text": "search",
+          "type": "text",
+          "x": 474,
+          "y": 59,
+        },
+        {
+          "align": "start",
+          "isBold": false,
+          "text": "?",
+          "type": "text",
+          "x": 474,
+          "y": 78,
+        },
+      ],
+      "type": "group",
+    },
+    {
+      "data": {
+        "part": "p5",
+      },
+      "shapes": [
+        {
+          "fill": "panel",
+          "height": 77,
+          "line": "ink",
+          "radius": 8,
+          "type": "box",
+          "width": 164,
+          "x": 464,
+          "y": 105,
+        },
+        {
+          "align": "start",
+          "isBold": true,
+          "text": "Visits from the",
+          "type": "text",
+          "x": 474,
+          "y": 129,
+        },
+        {
+          "align": "start",
+          "isBold": true,
+          "text": "newsletter",
+          "type": "text",
+          "x": 474,
+          "y": 148,
+        },
+        {
+          "align": "start",
+          "isBold": false,
+          "text": "15,000",
+          "type": "text",
+          "x": 474,
+          "y": 167,
+        },
+      ],
+      "type": "group",
+    },
+    {
+      "data": {
+        "part": "p3",
+      },
+      "shapes": [
+        {
+          "fill": "refuse-bg",
+          "height": 77,
+          "line": "ink",
+          "radius": 8,
+          "type": "box",
+          "width": 164,
+          "x": 240,
+          "y": 194,
+        },
+        {
+          "align": "start",
+          "isBold": true,
+          "text": "! Share of visits",
+          "type": "text",
+          "x": 250,
+          "y": 218,
+        },
+        {
+          "align": "start",
+          "isBold": true,
+          "text": "with an order",
+          "type": "text",
+          "x": 250,
+          "y": 237,
+        },
+        {
+          "align": "start",
+          "isBold": false,
+          "text": "2.5%",
+          "type": "text",
+          "x": 250,
+          "y": 256,
+        },
+      ],
+      "type": "group",
+    },
+    {
+      "data": {
+        "part": "p6",
+      },
+      "shapes": [
+        {
+          "fill": "refuse-bg",
+          "height": 58,
+          "line": "ink",
+          "radius": 8,
+          "type": "box",
+          "width": 164,
+          "x": 464,
+          "y": 203.5,
+        },
+        {
+          "align": "start",
+          "isBold": true,
+          "text": "! Part 6",
+          "type": "text",
+          "x": 474,
+          "y": 227.5,
+        },
+        {
+          "align": "start",
+          "isBold": false,
+          "text": "?",
+          "type": "text",
+          "x": 474,
+          "y": 246.5,
+        },
+      ],
+      "type": "group",
+    },
+    {
+      "fill": "panel",
+      "line": "ink",
+      "radius": 10,
+      "type": "dot",
+      "x": 420,
+      "y": 99,
+    },
+    {
+      "align": "middle",
+      "isBold": true,
+      "text": "+",
+      "type": "text",
+      "x": 420,
+      "y": 104,
+    },
+    {
+      "fill": "panel",
+      "line": "ink",
+      "radius": 10,
+      "type": "dot",
+      "x": 196,
+      "y": 165.75,
+    },
+    {
+      "align": "middle",
+      "isBold": true,
+      "text": "×",
+      "type": "text",
+      "x": 196,
+      "y": 170.75,
+    },
+  ],
+  "width": 644,
+}
+`;
+
+exports[`the drawing of the tree in the spec has not changed 1`] = `
+{
+  "height": 268,
+  "shapes": [
+    {
+      "data": {
+        "under": "p2 p4",
+      },
+      "points": [
+        [
+          404,
+          84.75,
+        ],
+        [
+          442,
+          84.75,
+        ],
+        [
+          442,
+          45,
+        ],
+        [
+          464,
+          45,
+        ],
+      ],
+      "type": "line",
+    },
+    {
+      "data": {
+        "under": "p2 p5",
+      },
+      "points": [
+        [
+          404,
+          84.75,
+        ],
+        [
+          442,
+          84.75,
+        ],
+        [
+          442,
+          124.5,
+        ],
+        [
+          464,
+          124.5,
+        ],
+      ],
+      "type": "line",
+    },
+    {
+      "data": {
+        "under": "p1 p2",
+      },
+      "points": [
+        [
+          180,
+          149.125,
+        ],
+        [
+          218,
+          149.125,
+        ],
+        [
+          218,
+          84.75,
+        ],
+        [
+          240,
+          84.75,
+        ],
+      ],
+      "type": "line",
+    },
+    {
+      "data": {
+        "under": "p1 p3",
+      },
+      "points": [
+        [
+          180,
+          149.125,
+        ],
+        [
+          218,
+          149.125,
+        ],
+        [
+          218,
+          213.5,
+        ],
+        [
+          240,
+          213.5,
+        ],
+      ],
+      "type": "line",
+    },
+    {
+      "data": {
+        "part": "p1",
+      },
+      "shapes": [
+        {
+          "fill": "panel",
+          "height": 58,
+          "line": "ink",
+          "radius": 8,
+          "type": "box",
+          "width": 164,
+          "x": 16,
+          "y": 120.125,
+        },
+        {
+          "align": "start",
+          "isBold": true,
+          "text": "Orders per week",
+          "type": "text",
+          "x": 26,
+          "y": 144.125,
+        },
+        {
+          "align": "start",
+          "isBold": false,
+          "text": "1,000",
+          "type": "text",
+          "x": 26,
+          "y": 163.125,
+        },
+      ],
+      "type": "group",
+    },
+    {
+      "data": {
+        "part": "p2",
+      },
+      "shapes": [
+        {
+          "fill": "panel",
+          "height": 58,
+          "line": "ink",
+          "radius": 8,
+          "type": "box",
+          "width": 164,
+          "x": 240,
+          "y": 55.75,
+        },
+        {
+          "align": "start",
+          "isBold": true,
+          "text": "Visits per week",
+          "type": "text",
+          "x": 250,
+          "y": 79.75,
+        },
+        {
+          "align": "start",
+          "isBold": false,
+          "text": "40,000",
+          "type": "text",
+          "x": 250,
+          "y": 98.75,
+        },
+      ],
+      "type": "group",
+    },
+    {
+      "data": {
+        "part": "p4",
+      },
+      "shapes": [
+        {
+          "fill": "panel",
+          "height": 58,
+          "line": "ink",
+          "radius": 8,
+          "type": "box",
+          "width": 164,
+          "x": 464,
+          "y": 16,
+        },
+        {
+          "align": "start",
+          "isBold": true,
+          "text": "Visits from search",
+          "type": "text",
+          "x": 474,
+          "y": 40,
+        },
+        {
+          "align": "start",
+          "isBold": false,
+          "text": "25,000",
+          "type": "text",
+          "x": 474,
+          "y": 59,
+        },
+      ],
+      "type": "group",
+    },
+    {
+      "data": {
+        "part": "p5",
+      },
+      "shapes": [
+        {
+          "fill": "panel",
+          "height": 77,
+          "line": "ink",
+          "radius": 8,
+          "type": "box",
+          "width": 164,
+          "x": 464,
+          "y": 86,
+        },
+        {
+          "align": "start",
+          "isBold": true,
+          "text": "Visits from the",
+          "type": "text",
+          "x": 474,
+          "y": 110,
+        },
+        {
+          "align": "start",
+          "isBold": true,
+          "text": "newsletter",
+          "type": "text",
+          "x": 474,
+          "y": 129,
+        },
+        {
+          "align": "start",
+          "isBold": false,
+          "text": "15,000",
+          "type": "text",
+          "x": 474,
+          "y": 148,
+        },
+      ],
+      "type": "group",
+    },
+    {
+      "data": {
+        "part": "p3",
+      },
+      "shapes": [
+        {
+          "fill": "panel",
+          "height": 77,
+          "line": "ink",
+          "radius": 8,
+          "type": "box",
+          "width": 164,
+          "x": 240,
+          "y": 175,
+        },
+        {
+          "align": "start",
+          "isBold": true,
+          "text": "Share of visits",
+          "type": "text",
+          "x": 250,
+          "y": 199,
+        },
+        {
+          "align": "start",
+          "isBold": true,
+          "text": "with an order",
+          "type": "text",
+          "x": 250,
+          "y": 218,
+        },
+        {
+          "align": "start",
+          "isBold": false,
+          "text": "2.5%",
+          "type": "text",
+          "x": 250,
+          "y": 237,
+        },
+      ],
+      "type": "group",
+    },
+    {
+      "fill": "panel",
+      "line": "ink",
+      "radius": 10,
+      "type": "dot",
+      "x": 420,
+      "y": 84.75,
+    },
+    {
+      "align": "middle",
+      "isBold": true,
+      "text": "+",
+      "type": "text",
+      "x": 420,
+      "y": 89.75,
+    },
+    {
+      "fill": "panel",
+      "line": "ink",
+      "radius": 10,
+      "type": "dot",
+      "x": 196,
+      "y": 149.125,
+    },
+    {
+      "align": "middle",
+      "isBold": true,
+      "text": "×",
+      "type": "text",
+      "x": 196,
+      "y": 154.125,
+    },
+  ],
+  "width": 644,
+}
+`;
+
+exports[`the drawing of two trees has not changed 1`] = `
+{
+  "height": 184,
+  "shapes": [
+    {
+      "data": {
+        "under": "p1 p2",
+      },
+      "points": [
+        [
+          180,
+          45,
+        ],
+        [
+          218,
+          45,
+        ],
+        [
+          218,
+          45,
+        ],
+        [
+          240,
+          45,
+        ],
+      ],
+      "type": "line",
+    },
+    {
+      "data": {
+        "part": "p1",
+      },
+      "shapes": [
+        {
+          "fill": "refuse-bg",
+          "height": 58,
+          "line": "ink",
+          "radius": 8,
+          "type": "box",
+          "width": 164,
+          "x": 16,
+          "y": 16,
+        },
+        {
+          "align": "start",
+          "isBold": true,
+          "text": "! Sales",
+          "type": "text",
+          "x": 26,
+          "y": 40,
+        },
+        {
+          "align": "start",
+          "isBold": false,
+          "text": "1,000",
+          "type": "text",
+          "x": 26,
+          "y": 59,
+        },
+      ],
+      "type": "group",
+    },
+    {
+      "data": {
+        "part": "p2",
+      },
+      "shapes": [
+        {
+          "fill": "panel",
+          "height": 58,
+          "line": "ink",
+          "radius": 8,
+          "type": "box",
+          "width": 164,
+          "x": 240,
+          "y": 16,
+        },
+        {
+          "align": "start",
+          "isBold": true,
+          "text": "Visits",
+          "type": "text",
+          "x": 250,
+          "y": 40,
+        },
+        {
+          "align": "start",
+          "isBold": false,
+          "text": "400",
+          "type": "text",
+          "x": 250,
+          "y": 59,
+        },
+      ],
+      "type": "group",
+    },
+    {
+      "data": {
+        "part": "p3",
+      },
+      "shapes": [
+        {
+          "fill": "refuse-bg",
+          "height": 58,
+          "line": "ink",
+          "radius": 8,
+          "type": "box",
+          "width": 164,
+          "x": 16,
+          "y": 110,
+        },
+        {
+          "align": "start",
+          "isBold": true,
+          "text": "! Calls",
+          "type": "text",
+          "x": 26,
+          "y": 134,
+        },
+        {
+          "align": "start",
+          "isBold": false,
+          "text": "600",
+          "type": "text",
+          "x": 26,
+          "y": 153,
+        },
+      ],
+      "type": "group",
+    },
+  ],
+  "width": 420,
+}
+`;

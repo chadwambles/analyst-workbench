@@ -261,3 +261,9 @@ The word lists moved to src/lib/questionWords.js. src/tools/question-words.test.
 - logic.js, the names of the counts: only React uses them.
 
 The rules for names in SQL moved to src/lib/sqlNames.js. The tests of the data profile queries still check them.
+
+## Metric tree
+
+- numbers.js, very small and very large differences: the limits themselves are not in a test.
+- diagram.js, where long values wrap: a few pixels more or less make no difference in the tests.
+- logic.js, spaces around a name in the callout, and the names of the counts: only React uses them.
