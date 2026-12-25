@@ -289,6 +289,7 @@ Preview, already filled: https://analyst-workbench-git-milestone-20-chadwambles.
 - A double quote without an end swallowed the rest of the file in silence.
 - Rows with very many cells froze the page for a moment.
 - After a file that is read quickly, the keyboard was back at the top of the page.
+- In Safari a file could be read before "Reading row" and "Stop" were on the screen. The first full run found this.
 
 **A test changed, with a reason:** "Copy questions" was expected to protect signs for Markdown, so `unit_price` came out as `unit\_price` in an email. It copies plain text now. Twelve expectations about money and short dates being text changed with the rule.
 
