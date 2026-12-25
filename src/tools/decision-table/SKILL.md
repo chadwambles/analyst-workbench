@@ -34,17 +34,17 @@ Put the rule in one code block, exactly like this, with nothing else inside it. 
 ```
 ## Library fine
 
-- **Condition 1:** Book is late
-- **Answers 1:** No, 1 to 7 days, More than 7 days
-- **Condition 2:** Member is under 18
-- **Answers 2:** Yes, No
+- **Condition 1:** Days late
+- **Answers 1:** 0, 1 to 7, More than 7
+- **Condition 2:** Member
+- **Answers 2:** Under 18, 18 or older
 
 | Outcome | When 1 | When 2 | When 3 | When 4 | In words |
 | --- | --- | --- | --- | --- | --- |
-| Nothing to pay | No |  |  |  | Book is late is No, Member is under 18 is Any |
-| Nothing to pay | 1 to 7 days | Yes |  |  | Book is late is 1 to 7 days, Member is under 18 is Yes |
-| 1 dollar | 1 to 7 days | No |  |  | Book is late is 1 to 7 days, Member is under 18 is No |
-| 3 dollars, and no new loans | More than 7 days |  |  |  | Book is late is More than 7 days, Member is under 18 is Any |
+| Nothing to pay | 0 |  |  |  | Days late is 0, Member is Any |
+| Nothing to pay | 1 to 7 | Under 18 |  |  | Days late is 1 to 7, Member is Under 18 |
+| 1 dollar | 1 to 7 | 18 or older |  |  | Days late is 1 to 7, Member is 18 or older |
+| 3 dollars, and no new loans | More than 7 |  |  |  | Days late is More than 7, Member is Any |
 ```
 
 - "When 1" is the answer for condition 1, and so on. Leave out the lines for conditions you don't use, and keep all four "When" columns.

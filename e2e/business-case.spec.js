@@ -384,12 +384,25 @@ test('AC-58: commas between groups of three count, and stay as typed', async ({
   await type(page, 'Likely, amount 1', '20,000');
   await expect(likely).toHaveValue('20,000');
   // A large amount stays on one line, as high as a small one.
-  const heights = await Promise.all(
-    [likely, field(page, 'High, amount 1')].map((one) =>
-      one.evaluate((element) => element.clientHeight),
-    ),
-  );
-  expect(heights[1]).toBe(heights[0]);
+  const height = (one) => one.evaluate((element) => element.clientHeight);
+  const high = field(page, 'High, amount 1');
+  const low = await height(field(page, 'Low, amount 1'));
+  expect(await height(high)).toBe(low);
+  for (const large of ['2,400,000', '999,999,999.99', '12,500,000']) {
+    await high.fill(large);
+    expect(await height(high)).toBe(low);
+  }
+  // In the results too, also on a phone.
+  const inResults = page.getByRole('cell', { name: '-12,498,800' }).first();
+  await expect(inResults).toBeVisible();
+  expect(
+    await inResults.evaluate((cell) => {
+      const words = document.createRange();
+      words.selectNodeContents(cell);
+      return words.getClientRects().length;
+    }),
+  ).toBe(1);
+  await high.fill('1,250,000');
   // 12 x 100, less the cost.
   await expectResult(page, [
     ['Worst', '-1,248,800', '0', '-1,248,800', 'Not in 1 year'],

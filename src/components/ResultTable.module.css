@@ -30,6 +30,10 @@
   border-bottom: 0;
 }
 
+.table .number {
+  white-space: nowrap;
+}
+
 .table .warn {
   color: var(--warn-ink);
 }

@@ -60,9 +60,9 @@ const VIEW = {
         name: { label: 'Amount', prompt: 'such as License' },
         kind: { label: 'Kind', size: 'longer' },
         when: { label: 'When', size: 'short' },
-        low: { label: 'Low', prompt: '0', size: 'amount' },
-        likely: { label: 'Likely', prompt: '0', size: 'amount' },
-        high: { label: 'High', prompt: '0', size: 'amount' },
+        low: { label: 'Low', prompt: '0', size: 'amount', below: true },
+        likely: { label: 'Likely', prompt: '0', size: 'amount', below: true },
+        high: { label: 'High', prompt: '0', size: 'amount', below: true },
         source: {
           label: 'Source',
           prompt: 'who says so?',

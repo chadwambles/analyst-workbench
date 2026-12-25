@@ -3,6 +3,9 @@ import styles from './ResultTable.module.css';
 // A table that a tool worked out, to read and not to type in. It scrolls in its
 // own box. columns: the words on top. rows: [{ id, cells: [text], warnAt }], where
 // warnAt is the place of a cell that says what is missing, a list of them, or null.
+// A number stays on one line. Broken in two, it reads as a smaller one.
+const isNumber = (words) => /^-?\d[\d,.]*%?$/.test(words);
+
 export default function ResultTable({ name, columns, rows }) {
   return (
     // Nothing in here takes focus, so the box does, to scroll by keyboard.
@@ -28,9 +31,7 @@ export default function ResultTable({ name, columns, rows }) {
               {cells.map((words, index) => (
                 <td
                   key={index}
-                  className={
-                    [warnAt].flat().includes(index) ? styles.warn : undefined
-                  }
+                  className={`${[warnAt].flat().includes(index) ? styles.warn : ''} ${isNumber(words) ? styles.number : ''}`}
                 >
                   {words}
                 </td>

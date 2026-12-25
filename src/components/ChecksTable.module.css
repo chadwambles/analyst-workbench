@@ -91,23 +91,9 @@
   width: 212px;
 }
 
-/* For an amount of money. 1,250,000 fits on one line. */
+/* For an amount of money. The largest, 999,999,999.99, fits on one line. */
 .table .amount {
-  width: 72px;
-}
-
-.table th.amount {
-  padding-left: var(--space-1);
-}
-
-.table td.amount {
-  padding-right: 0;
-}
-
-/* The text of the field, and the copy of it that sets its height. */
-.table td.amount textarea,
-.table td.amount span:has(+ textarea) {
-  padding-inline: var(--space-1);
+  width: 128px;
 }
 
 /* As wide as a column of text. */

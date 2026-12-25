@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { toCsv } from '../../lib/export.js';
 import { fromCsv, fromText } from '../../lib/sheet/in.js';
@@ -189,3 +190,18 @@ describe('Markdown', () => {
     expect(partsOf(found[0].value)).toEqual(partsOf(odd));
   });
 });
+
+test.each(['sample.json', 'SKILL.md'])(
+  'no condition in %s has "is" or "are" of its own',
+  (name) => {
+    const file = readFileSync(new URL(name, import.meta.url), 'utf8');
+    const conditions = [
+      ...file.matchAll(/"condition\d": "(.+)"|\*\*Condition \d:\*\* (.+)/g),
+    ].map(([, inSample, inSkill]) => inSample ?? inSkill);
+    expect(conditions.length).toBeGreaterThan(1);
+    // The tool puts "is" between a condition and its answer.
+    expect(conditions.filter((words) => /\b(is|are)\b/i.test(words))).toEqual(
+      [],
+    );
+  },
+);
