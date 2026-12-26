@@ -48,5 +48,6 @@
   "csv-masker": 92,
   "test-data-maker": 86,
   "table-diagram": 90,
-  "window-function-builder": 91
+  "window-function-builder": 91,
+  "query-checker": 84
 }

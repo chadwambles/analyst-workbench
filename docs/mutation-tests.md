@@ -384,3 +384,10 @@ The rules for "what comes first" are in src/lib/sheet/gaps.js, and the word list
 - example.js, which made-up rows are shown and how many there are: other rows show the same thing.
 - found.js, logic.js and sql.js, spaces around a name: the shared text tools trim them too.
 - logic.js, the names of the counts: only React uses them.
+
+## Query checker
+
+- check.js, single words out of a list, such as FULL or ONLY: each list has tests, but not each word in it.
+- check.js and read.js, more than 200 parentheses inside each other: nobody writes that by hand, and the test only asks that it doesn't stop the page.
+- read.js, where a comment or a quote ends at the last letter: one step further finds nothing either.
+- logic.js, the names of the counts: only React uses them.
