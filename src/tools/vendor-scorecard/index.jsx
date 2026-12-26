@@ -164,7 +164,11 @@ const VIEW = {
       hints: [
         'Write all the needs first, and decide how much each one matters. Then score the products.',
       ],
-      wide: (card) => (shownProducts(card).length > 2 ? 'pairs' : 'more'),
+      wide: (card) => {
+        const { length } = shownProducts(card);
+        if (length === 0) return undefined;
+        return length > 2 ? 'pairs' : 'more';
+      },
       pasteHint:
         'A list of needs, or cells copied from a spreadsheet, with the columns in this order: need, how much it matters, and then a score and proof for each product in the table. Leave out the line with the headings.',
       columns: needColumns,
