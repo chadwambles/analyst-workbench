@@ -16,6 +16,7 @@ import {
   copied,
   extraWidth,
   field,
+  isPhone,
   pasteText,
   press,
   toolFor,
@@ -782,7 +783,12 @@ test('AC-11, AC-12: with a rank, the first press in "Table" keeps the cursor the
 test('AC-13: an empty number goes back to the usual one', async ({ page }) => {
   await startQuery(page, { want: 'average' });
   await field(page, 'Rows in the average').fill('');
-  await expectStatus(page, 'Say how many rows');
+  await expectCallout(
+    page,
+    'A moving average needs a whole number of rows from 2 to 1,000.',
+  );
+  // On a phone, going to the list leaves the field.
+  if (!isPhone(page)) await expectStatus(page, 'Say how many rows');
   await field(page, 'Table').click();
   await expect(field(page, 'Rows in the average')).toHaveValue('3');
   await expectReady(page);
