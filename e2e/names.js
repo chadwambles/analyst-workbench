@@ -334,7 +334,7 @@ export const GROUPS = [
   ['Stories and tests', 12],
   ['Rules and processes', 6],
   ['Planning', 10],
-  ['Data files', 6],
+  ['Data files', 7],
   ['SQL', 5],
   ['Measuring', 5],
   ['People and updates', 8],
