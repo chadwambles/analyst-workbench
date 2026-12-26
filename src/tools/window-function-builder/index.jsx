@@ -66,6 +66,7 @@ function Results({ item: query, copy }) {
       >
         <ResultTable
           name="An example"
+          isData
           columns={columns}
           rows={rows.map((cells, id) => ({
             id,

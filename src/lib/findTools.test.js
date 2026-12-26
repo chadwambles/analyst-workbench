@@ -12,7 +12,15 @@ test.each([
   ['STORY', ['User story writer', 'Story splitter', 'Story map']],
   [' user  writer ', ['User story writer']],
   ['writer user', ['User story writer']],
-  ['sql', ['Data profile queries', 'Category cleaner', 'Test data maker']],
+  [
+    'sql',
+    [
+      'Data profile queries',
+      'Category cleaner',
+      'Test data maker',
+      'Window function builder',
+    ],
+  ],
   ['zebra', []],
   ['story zebra', []],
   ['.*', []],
