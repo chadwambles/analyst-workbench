@@ -337,6 +337,7 @@ export const tools = [
     name: 'Window function builder',
     description:
       'Get the SQL for a running total, a rank or a share, with an example',
+    available: true,
   },
   {
     id: 'query-checker',
