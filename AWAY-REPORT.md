@@ -160,6 +160,37 @@ None yet.
 
 - "Add several at once" adds a line with headings as a row when the headings are in another order than on the page. All tools on the shared engine do this. Undo takes it out again.
 
+### 43. UAT planner: passed
+
+**Preview:** https://analyst-workbench-git-milestone-43-chadwambles.vercel.app/tools/uat-planner/sample
+
+**Tests:** `npm run milestone` passed for commit `dfe2b4e` ([run on GitHub](https://github.com/chadwambles/analyst-workbench/actions/runs/51885756185)). Logic tests: 10,564 passed, 0 failed, 2 skipped. Browser tests: 26,713 passed, 0 failed, 1,403 skipped. Pictures: 154 passed, 0 failed, 0 skipped. Criteria without a test: none.
+
+**Mutation score:** 95 percent. The floor is 92.
+
+**Bugs found and fixed**
+
+- The page said that a real user tests every area while one area had no tester yet.
+- 1.25 hours a day was refused, with a message that it already met.
+- A developer who tests beside a real user was flagged, although the area has its real user.
+- The time was rounded, so that 8 hours and 1 minute looked like 8.1 hours. It now shows hours and minutes.
+
+**Decisions to confirm**
+
+- An area is fine when at least one person who will use it at work tests it. Others can test it too.
+- Each test counts once. The tool doesn't add time for testing again after a fix, and says so on the page.
+- Two people with the same role need a name of their own, such as "Cashier 1" and "Cashier 2".
+- One reason under "Why it still fits" closes the time for all testers.
+- The template is called "UAT plan template", because the experiment planner already has a "Test plan template".
+
+**Unfinished**
+
+- Nothing.
+
+**Tests that changed**
+
+- Three tests of the groups of tools use a window height that follows from the number of tools. The first group has more tools now. What they check is the same.
+
 ## Rules of this run
 
 The product owner gave these on 25 December 2026. For this run they replace the rules in `CLAUDE.md` about waiting.
