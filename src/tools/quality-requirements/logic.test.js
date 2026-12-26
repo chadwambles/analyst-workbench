@@ -3,7 +3,7 @@ import { createItem, newRow } from '../../lib/sheet/work.js';
 import { findingOf } from './findings.js';
 import { counts, nextStep, sheet, STATUS } from './logic.js';
 import { pagePlain, pageText } from './page.js';
-import { missingTopics, QUESTIONS } from './topics.js';
+import { addWords, missingTopics, QUESTIONS } from './topics.js';
 
 // The ten topics of R8, in their order, as a sentence has them.
 const TOPICS = [
@@ -830,4 +830,21 @@ Not looked at yet
       expect(pagePlain(productOf(rows))).toBe('');
     }
   });
+});
+
+test('R8: the button counts the topics that are left', () => {
+  const all = missingTopics({ topics: [] });
+  expect(addWords(all)).toBe('Add the 10 topics');
+  expect(addWords(all.slice(1))).toBe('Add the other 9 topics');
+  expect(addWords(['recovery'])).toBe('Add recovery');
+});
+
+test('R3: "devices" is the only topic that is more than one thing', () => {
+  const messageOf = (topic) =>
+    nextStep({
+      ...createItem(sheet, 'q1', '2027-05-20T09:00:00.000Z'),
+      topics: [newRow(sheet, 'topics', 't1', { topic, needed: 'no' })],
+    }).message;
+  expect(messageOf('devices')).toMatch(/^Why don't devices matter here\?/);
+  expect(messageOf('uptime')).toMatch(/^Why doesn't uptime matter here\?/);
 });
