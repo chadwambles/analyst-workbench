@@ -24,6 +24,7 @@ import { expect, test } from './test.js';
 //     and "Duplicate". dark: those with the yellow ring
 //   heading, text: of the first screen. samples: how many
 //   csvName
+//   cell(page): where the rows are typed, when they are no table on the page
 // }
 
 export const isPhone = (page) => page.viewportSize().width < 700;
@@ -112,7 +113,7 @@ export function toolFor(sheet, t) {
     entries(page).locator('span:first-child').allTextContents();
   const title = (page) => field(page, t.titleLabel);
   const cell = (page, number, label = t.label) =>
-    field(page, `${label}, ${row} ${number}`);
+    t.cell?.(page) ?? field(page, `${label}, ${row} ${number}`);
   const addRow = (page) =>
     page
       .getByRole('button', {
