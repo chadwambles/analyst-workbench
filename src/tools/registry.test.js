@@ -70,5 +70,6 @@ test('every tool is listed, in its place, and available', () => {
     '/tools/table-diagram',
     '/tools/window-function-builder',
     '/tools/query-checker',
+    '/tools/definition-of-done',
   ]);
 });

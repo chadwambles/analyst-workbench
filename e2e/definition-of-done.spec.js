@@ -5,15 +5,14 @@ import { expect, test } from './test.js';
 // Every criterion in specs/definition-of-done.md has a test here. What works the same
 // in every tool of this kind is checked by sheet.js.
 
-// The example under "Exports" in the spec, apart from "Tried without a mouse". There
-// the spec leaves it empty, but "it works" is a word of R8, so it needs that.
+// The example under "Exports" in the spec.
 const GOOD = `## Web shop team
 
 | What has to be true | Who checks it | How you can tell | Keep it because | Found |
 | --- | --- | --- | --- | --- |
 | Someone else read the code | Reviewer | Approved in the pull request |  |  |
 | All tests pass | Developer | The build is green |  |  |
-| It works with the keyboard alone | Tester | Tried without a mouse |  |  |
+| It works with the keyboard alone | Tester |  |  |  |
 | The help page says what changed | Product owner |  |  |  |
 `;
 

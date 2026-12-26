@@ -63,6 +63,12 @@ const ALL = [
     'backlog-template.xlsx',
   ],
   [
+    'Definition of done',
+    'Done, except for one thing',
+    'definition of done template',
+    'definition-of-done-template.xlsx',
+  ],
+  [
     'Process map',
     'Half the process is what happens when it goes wrong',
     'process map template',
@@ -307,7 +313,7 @@ export const SOON = [{ name: 'CSV masker', after: 'File comparer' }];
 // The headings, each with how many of the tools above are under it.
 let before = 0;
 export const GROUPS = [
-  ['Stories and tests', 10],
+  ['Stories and tests', 11],
   ['Rules and processes', 6],
   ['Planning', 9],
   ['Data files', 6],

@@ -792,6 +792,18 @@ test.each([
     ['query', 'database', 'line', "why that's fine"],
     'PostgreSQL,SQL Server,MySQL',
   ],
+  [
+    'definition-of-done',
+    [
+      'checklist',
+      'what has to be true',
+      'who checks it',
+      'how you can tell',
+      'keep it because',
+      "why it's this long",
+    ],
+    null,
+  ],
 ])('%s has a template import can read', (tool, columns, kinds) => {
   const files = readTemplate(tool);
   const words = [

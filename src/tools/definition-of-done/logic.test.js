@@ -202,7 +202,6 @@ describe('R8: a check with a yes or no', () => {
     'fully documented',
     'clean code',
     'as expected',
-    'it works',
     'no bugs',
     'bug free',
     'bug-free',
@@ -218,6 +217,11 @@ describe('R8: a check with a yes or no', () => {
     expect(wordsIn(`Before a release: ${word}, always`)).toEqual([
       { id: 'vague', word },
     ]);
+  });
+
+  test('"It works" is only found when it is the whole check', () => {
+    expect(wordsIn('It works.')).toEqual([{ id: 'vague', word: 'It works' }]);
+    expect(wordsIn('It works with the keyboard alone')).toEqual([]);
   });
 
   test('AC-12: "The code is of good quality" is no yes or no', () => {

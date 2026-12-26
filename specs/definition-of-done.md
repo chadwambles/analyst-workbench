@@ -128,9 +128,10 @@ In a callout, what is in quotes is cut at 60 characters, with "..." behind it.
 A check is flagged when it has one of these, as whole words, in any letter case:
 
 - The words of R11 in specs/requirement-checker.md, such as "good", "clear", "enough" and "properly".
-- "well tested", "fully tested", "well documented", "fully documented", "clean code", "as expected", "it works", "no bugs", "bug free", "bug-free", "no issues", "no problems", "everyone is happy", "complete", "completely", "thorough", "thoroughly" and "best practices".
+- "good quality", "well tested", "fully tested", "well documented", "fully documented", "clean code", "as expected", "no bugs", "bug free", "bug-free", "no issues", "no problems", "everyone is happy", "complete", "completely", "thorough", "thoroughly" and "best practices".
+- "It works" or "Everything works", when that is the whole check.
 
-The first one in the text is named. Text under "How you can tell" settles it, unless that has such a word too. Then the word in that field is named. A reason under "Keep it because" also closes it.
+The first one in the text is named. When two start at the same place, the longest is named. Text under "How you can tell" settles it, unless that has such a word too. Then the word in that field is named. A reason under "Keep it because" also closes it. A word that is only under "How you can tell" is not flagged.
 
 ### R9. A check for one story
 

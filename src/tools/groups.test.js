@@ -31,6 +31,7 @@ test('the groups and their tools are in the order of the plan', () => {
         'use-case-writer',
         'uat-planner',
         'backlog-health',
+        'definition-of-done',
       ],
     ],
     [

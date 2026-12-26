@@ -345,6 +345,13 @@ export const tools = [
     description: 'Paste a query and see the common traps in it, line by line',
     available: true,
   },
+  {
+    id: 'definition-of-done',
+    name: 'Definition of done',
+    description:
+      'Build the checklist that every piece of work has to pass, with who checks what',
+    available: true,
+  },
 ];
 
 // The tools whose pages exist in previews only.
@@ -374,6 +381,7 @@ export const groups = [
       'use-case-writer',
       'uat-planner',
       'backlog-health',
+      'definition-of-done',
     ],
   },
   {

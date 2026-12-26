@@ -904,6 +904,24 @@ export const pageMeta = [
       'Try the query checker with 16 sample queries already in it. Change anything you like. Nothing is uploaded.',
   },
   {
+    path: '/tools/definition-of-done',
+    title: titled('Definition of done'),
+    description:
+      'Build a definition of done: the checklist every piece of work has to pass, and who checks it. Flags vague checks and long lists. No account.',
+  },
+  {
+    path: '/tools/definition-of-done/guide',
+    title: titled('Done, except for one thing'),
+    description:
+      'A two-minute read on writing a definition of done that a team really uses: yes or no, one person who looks, and ten checks at most.',
+  },
+  {
+    path: '/tools/definition-of-done/sample',
+    title: titled('Definition of done with sample checklists'),
+    description:
+      'Try the definition of done with 16 sample checklists already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
     path: '/guides',
     title: titled('Guides'),
     description:

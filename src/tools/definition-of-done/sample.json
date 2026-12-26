@@ -1,0 +1,482 @@
+{
+  "lists": [
+    {
+      "id": "sample-1",
+      "title": "Web shop team",
+      "long": "",
+      "checks": [
+        {
+          "id": "sample-1-1",
+          "check": "Someone else read the code",
+          "who": "Reviewer",
+          "tell": "Approved in the pull request",
+          "keep": ""
+        },
+        {
+          "id": "sample-1-2",
+          "check": "All tests pass",
+          "who": "Developer",
+          "tell": "The build is green",
+          "keep": ""
+        },
+        {
+          "id": "sample-1-3",
+          "check": "It works with the keyboard alone",
+          "who": "Tester",
+          "tell": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-1-4",
+          "check": "The help page says what changed",
+          "who": "Product owner",
+          "tell": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-2",
+      "title": "Monthly report",
+      "long": "",
+      "checks": [
+        {
+          "id": "sample-2-1",
+          "check": "The totals match the bank statement",
+          "who": "Bookkeeper",
+          "tell": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-2-2",
+          "check": "A second person opened the file",
+          "who": "Team lead",
+          "tell": "Their name is on the first page",
+          "keep": ""
+        },
+        {
+          "id": "sample-2-3",
+          "check": "Every chart has a source",
+          "who": "Analyst",
+          "tell": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-27T09:00:00.000Z"
+    },
+    {
+      "id": "sample-3",
+      "title": "Data team",
+      "long": "",
+      "checks": [
+        {
+          "id": "sample-3-1",
+          "check": "The query ran on last month too",
+          "who": "Analyst",
+          "tell": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-3-2",
+          "check": "The numbers are correct",
+          "who": "Second analyst",
+          "tell": "They match the finance report within 1 percent",
+          "keep": ""
+        },
+        {
+          "id": "sample-3-3",
+          "check": "The table is in the data dictionary",
+          "who": "Data owner",
+          "tell": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-26T09:00:00.000Z"
+    },
+    {
+      "id": "sample-4",
+      "title": "Medical forms",
+      "long": "The health department asks for all 11",
+      "checks": [
+        {
+          "id": "sample-4-1",
+          "check": "The form has a number",
+          "who": "Clerk",
+          "tell": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-4-2",
+          "check": "The old form is out of the system",
+          "who": "Clerk",
+          "tell": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-4-3",
+          "check": "A nurse filled one in",
+          "who": "Head nurse",
+          "tell": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-4-4",
+          "check": "A patient filled one in",
+          "who": "Head nurse",
+          "tell": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-4-5",
+          "check": "It prints on one page",
+          "who": "Clerk",
+          "tell": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-4-6",
+          "check": "It is in Spanish too",
+          "who": "Translator",
+          "tell": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-4-7",
+          "check": "The privacy text is on it",
+          "who": "Privacy officer",
+          "tell": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-4-8",
+          "check": "The doctor signed it",
+          "who": "Office manager",
+          "tell": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-4-9",
+          "check": "The front desk has 20 copies",
+          "who": "Office manager",
+          "tell": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-4-10",
+          "check": "The scanner reads it",
+          "who": "IT support",
+          "tell": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-4-11",
+          "check": "It is on the list of forms",
+          "who": "Clerk",
+          "tell": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-25T09:00:00.000Z"
+    },
+    {
+      "id": "sample-5",
+      "title": "Newsletter",
+      "long": "",
+      "checks": [
+        {
+          "id": "sample-5-1",
+          "check": "Every link opens",
+          "who": "Editor",
+          "tell": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-5-2",
+          "check": "The whole team read it",
+          "who": "the whole team",
+          "tell": "",
+          "keep": "We are three people, and we read it out loud together"
+        }
+      ],
+      "updatedAt": "2027-03-24T09:00:00.000Z"
+    },
+    {
+      "id": "sample-6",
+      "title": "Phone app team",
+      "long": "",
+      "checks": [
+        {
+          "id": "sample-6-1",
+          "check": "Someone else read the code",
+          "who": "Reviewer",
+          "tell": "Approved in the pull request",
+          "keep": ""
+        },
+        {
+          "id": "sample-6-2",
+          "check": "It is tested on five phones",
+          "who": "Tester",
+          "tell": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-6-3",
+          "check": "It is properly documented",
+          "who": "Developer",
+          "tell": "The readme has a line for each setting",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-23T09:00:00.000Z"
+    },
+    {
+      "id": "sample-7",
+      "title": "Help desk articles",
+      "long": "",
+      "checks": [
+        {
+          "id": "sample-7-1",
+          "check": "The article is well documented and easy to read",
+          "who": "Writer",
+          "tell": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-22T09:00:00.000Z"
+    },
+    {
+      "id": "sample-8",
+      "title": "Booking site",
+      "long": "",
+      "checks": [
+        {
+          "id": "sample-8-1",
+          "check": "All tests pass",
+          "who": "Developer",
+          "tell": "The build is green",
+          "keep": ""
+        },
+        {
+          "id": "sample-8-2",
+          "check": "SHOP-12 is live",
+          "who": "Tester",
+          "tell": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-21T09:00:00.000Z"
+    },
+    {
+      "id": "sample-9",
+      "title": "Checkout team",
+      "long": "",
+      "checks": [
+        {
+          "id": "sample-9-1",
+          "check": "Someone else read the code",
+          "who": "Reviewer",
+          "tell": "Approved in the pull request",
+          "keep": ""
+        },
+        {
+          "id": "sample-9-2",
+          "check": "The Pay button is green",
+          "who": "Designer",
+          "tell": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-20T09:00:00.000Z"
+    },
+    {
+      "id": "sample-10",
+      "title": "Translations",
+      "long": "",
+      "checks": [
+        {
+          "id": "sample-10-1",
+          "check": "A native speaker read it",
+          "who": "",
+          "tell": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-19T09:00:00.000Z"
+    },
+    {
+      "id": "sample-11",
+      "title": "Warehouse screens",
+      "long": "",
+      "checks": [
+        {
+          "id": "sample-11-1",
+          "check": "It fits on the old scanners",
+          "who": "Everyone",
+          "tell": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-18T09:00:00.000Z"
+    },
+    {
+      "id": "sample-12",
+      "title": "Payroll changes",
+      "long": "",
+      "checks": [
+        {
+          "id": "sample-12-1",
+          "check": "It ran on last month",
+          "who": "Developer",
+          "tell": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-12-2",
+          "check": "The totals are the same",
+          "who": "Payroll",
+          "tell": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-12-3",
+          "check": "Someone else read the code",
+          "who": "Developer",
+          "tell": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-12-4",
+          "check": "The old file is saved",
+          "who": "Payroll",
+          "tell": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-12-5",
+          "check": "HR has seen it",
+          "who": "Head of HR",
+          "tell": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-12-6",
+          "check": "The help page is new",
+          "who": "Writer",
+          "tell": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-12-7",
+          "check": "The start date is known",
+          "who": "Payroll",
+          "tell": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-12-8",
+          "check": "Two pay slips were printed",
+          "who": "Payroll",
+          "tell": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-12-9",
+          "check": "The bank file opens",
+          "who": "Payroll",
+          "tell": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-12-10",
+          "check": "The change is in the log",
+          "who": "Developer",
+          "tell": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-12-11",
+          "check": "The union was told",
+          "who": "Head of HR",
+          "tell": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-12-12",
+          "check": "Nobody was paid twice",
+          "who": "Payroll",
+          "tell": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-17T09:00:00.000Z"
+    },
+    {
+      "id": "sample-13",
+      "title": "Video lessons",
+      "long": "",
+      "checks": [
+        {
+          "id": "sample-13-1",
+          "check": "The sound is on both sides",
+          "who": "Editor",
+          "tell": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-13-2",
+          "check": "",
+          "who": "",
+          "tell": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-16T09:00:00.000Z"
+    },
+    {
+      "id": "sample-14",
+      "title": "Store signs",
+      "long": "",
+      "checks": [
+        {
+          "id": "sample-14-1",
+          "check": "The price is on it",
+          "who": "Store manager",
+          "tell": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-14-2",
+          "check": "Two people read the words",
+          "who": "Store manager",
+          "tell": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-15T09:00:00.000Z"
+    },
+    {
+      "id": "sample-15",
+      "title": "Test plans",
+      "long": "",
+      "checks": [
+        {
+          "id": "sample-15-1",
+          "check": "This story has three tests",
+          "who": "Tester",
+          "tell": "",
+          "keep": "We copy this list into each story, so here it means every one"
+        }
+      ],
+      "updatedAt": "2027-03-14T09:00:00.000Z"
+    },
+    {
+      "id": "sample-16",
+      "title": "New team, first meeting",
+      "long": "",
+      "checks": [],
+      "updatedAt": "2027-03-13T09:00:00.000Z"
+    }
+  ],
+  "selectedId": null
+}
