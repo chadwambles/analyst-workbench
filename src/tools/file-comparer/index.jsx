@@ -7,7 +7,7 @@ import { cutText } from '../../lib/cutText.js';
 import styles from './FileComparer.module.css';
 import Files from './Files.jsx';
 import { counts, nextStep, sheet, WHY_NOT } from './logic.js';
-import { linesOf, useOpened } from './opened.js';
+import { linesOf, memory } from './opened.js';
 import skill from './SKILL.md?raw';
 import { changesCsv, summaryOf, summaryPlain, summaryText } from './summary.js';
 
@@ -55,7 +55,7 @@ function cellsOf({ what, key, column, old, new: after }) {
 
 // R13.
 function Changes({ item, download }) {
-  const lines = linesOf(item, useOpened(item.id));
+  const lines = linesOf(item, memory.useKept(item.id));
   if (!lines) return null;
   if (lines.length === 0) {
     return (

@@ -12,13 +12,7 @@ import { choicesOf, compareInSteps, withCounts } from './compare.js';
 import styles from './FileComparer.module.css';
 import { fieldOf, SIDES, uniqueColumns, withFile, withWhere } from './files.js';
 import { STATUS } from './logic.js';
-import {
-  keepFile,
-  keepLines,
-  openedIn,
-  tablesOf,
-  useOpened,
-} from './opened.js';
+import { memory, tablesOf } from './opened.js';
 
 const PRIVATE =
   'The rows of your files are never saved. To see each change or compare again, open both files again.';
@@ -43,7 +37,7 @@ const partOf = (id, part) =>
 
 // R9.
 function Compare({ item, latest, sayFailed }) {
-  const opened = useOpened(item.id);
+  const opened = memory.useKept(item.id);
   const { letters, numbers, oldFile, newFile } = item;
   const about = useMemo(() => {
     const settings = { letters, numbers, oldFile, newFile };
@@ -79,7 +73,7 @@ function Compare({ item, latest, sayFailed }) {
     setIsBusy(false);
     if (result.problem) return sayFailed(result.problem);
     // Another file can have been opened meanwhile.
-    const now = tablesOf(latest.current.item, openedIn(item.id));
+    const now = tablesOf(latest.current.item, memory.get(item.id));
     if (now.old !== tables.old || now.new !== tables.new) return;
     const isHere =
       document.activeElement === document.body ||
@@ -89,7 +83,7 @@ function Compare({ item, latest, sayFailed }) {
     const next = withCounts(withWhere(own, tables), result);
     // The choices can be others by now. Then the counts are out of date at once.
     if (choicesOf(own) !== choicesOf(item)) next.settings = 'changed';
-    keepLines(item.id, result.lines, next.settings);
+    memory.keep(item.id, { lines: result.lines, code: next.settings });
     flushSync(() => change(() => next));
     if (isHere) partOf(item.id, 'summary')?.querySelector('button').focus();
   }
@@ -134,13 +128,17 @@ export default function Files(props) {
 
   function keep(side, name, table) {
     const { item: own, change, changeAll } = latest.current;
-    const tables = { ...tablesOf(own, openedIn(own.id)), [side]: table };
+    const tables = { ...tablesOf(own, memory.get(own.id)), [side]: table };
     const { problem, comparison } = withFile(own, side, name, tables, newId);
     if (problem) {
       sayFailed(problem);
       return;
     }
-    keepFile(own.id, side, comparison[fieldOf[side]], table);
+    // The changes were of the files before.
+    memory.keep(own.id, {
+      [side]: { line: comparison[fieldOf[side]], table },
+      lines: null,
+    });
     // Undo to a file with the same name and size can't be told from this one.
     if (comparison[fieldOf[side]] === own[fieldOf[side]]) {
       change(() => comparison);
@@ -171,7 +169,7 @@ export default function Files(props) {
               keep={(name, table) => keep(side, name, table)}
               onKept={(isHere, name, table) => {
                 // Not after a message about a file that doesn't fit.
-                const isKept = openedIn(item.id)[side]?.table === table;
+                const isKept = memory.get(item.id)[side]?.table === table;
                 if (isHere && isKept) {
                   partOf(item.id, fieldOf[side])
                     ?.querySelector('button')
