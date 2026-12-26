@@ -507,6 +507,44 @@ The page says that the check can miss things, and tells people to read the copy 
 - The limits of two number fields went up, so that numbers with commas fit.
 - Finding a tool with "sql" now also gives the test data maker, because it writes SQL.
 
+### 53. Table diagram: passed
+
+**Preview:** https://analyst-workbench-git-milestone-53-chadwambles.vercel.app/tools/table-diagram/sample
+
+**Tests:** `npm run milestone` passed for commit `8834e66` ([run on GitHub](https://github.com/chadwambles/analyst-workbench/actions/runs/51966235273)). Logic tests: 13,794 passed, 0 failed, 2 skipped. Browser tests: 33,463 passed, 0 failed, 1,718 skipped. Pictures: 190 passed, 0 failed, 0 skipped. Criteria without a test: none.
+
+**Mutation score:** 94.4 percent. The floor is 90.
+
+**Bugs found and fixed**
+
+- A table that other tables link to, but that isn't in the list, was a black box with unreadable text, also in the picture.
+- With exactly 30 tables, a typo in a link removed the whole diagram and said to split it. Now it asks about the missing table first.
+- Lines to different tables could run over each other.
+
+**Decisions to confirm**
+
+- Tables are listed by their columns, in one list, because that is how a database gives them.
+- An arrow goes to the table that a column links to. The sentences under the diagram say how many. The usual signs, such as a crow's foot, are only clear to people who know them.
+- The boxes can't be moved. The tool places them so that no arrow runs over a box.
+- At most 30 tables in a diagram.
+- A table without a key or a link can be kept with a reason.
+
+**Unfinished**
+
+- One reason at a table's first column answers both "no key" and "no link".
+- "shop.customers.id" is read as a table when other names in the list have a period too. The callout then offers to add it, and you can correct the name.
+- With hundreds of links the lines stay apart, but nobody can follow them.
+
+**Shared code**
+
+- Placing boxes and the lines between them. The data lineage map uses it too.
+- A question about a row can have its own button, and a new row can start with values.
+- The test of the table diagram presses "Go to column 31", because the button counts the rows of the list and not the tables.
+
+**About the full run**
+
+- The first one failed on 1 of 33,463 browser tests, in the status map. The site was right. The test pressed "Import maps" in the instant that the font changed, and hit the button next to it. The shared tests now wait for the fonts first.
+
 ## Rules of this run
 
 The product owner gave these on 25 December 2026. For this run they replace the rules in `CLAUDE.md` about waiting.
