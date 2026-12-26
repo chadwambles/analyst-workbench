@@ -323,7 +323,7 @@ export const SOON = [{ name: 'CSV masker', after: 'File comparer' }];
 // The headings, each with how many of the tools above are under it.
 let before = 0;
 export const GROUPS = [
-  ['Stories and tests', 11],
+  ['Stories and tests', 12],
   ['Rules and processes', 6],
   ['Planning', 10],
   ['Data files', 6],
