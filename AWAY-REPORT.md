@@ -545,6 +545,41 @@ The page says that the check can miss things, and tells people to read the copy 
 
 - The first one failed on 1 of 33,463 browser tests, in the status map. The site was right. The test pressed "Import maps" in the instant that the font changed, and hit the button next to it. The shared tests now wait for the fonts first.
 
+### 54. Window function builder: passed
+
+**Preview:** https://analyst-workbench-git-milestone-54-chadwambles.vercel.app/tools/window-function-builder/sample
+
+**Tests:** `npm run milestone` passed for commit `cabf3be` ([run on GitHub](https://github.com/chadwambles/analyst-workbench/actions/runs/51971713683)). Logic tests: 14,170 passed, 0 failed, 2 skipped. Browser tests: 34,114 passed, 0 failed, 1,751 skipped. Pictures: 194 passed, 0 failed, 0 skipped. Criteria without a test: none.
+
+**Mutation score:** 97.8 percent. The floor is 91.
+
+**Bugs found and fixed**
+
+- Typing in one of two fields that stand side by side could move the cursor out of it when the other one disappeared. This was in the shared code, so every tool gains from it.
+- An empty "Rows back" or "Rows in the average" gave SQL that no database takes. It goes back to its usual number when you leave the field.
+- Nothing was said when the column for the order was also the one for the groups. Then every row is a tie, and the numbers are chance.
+
+**Decisions to confirm**
+
+- One result for each query, because each has its own order and its own ties.
+- The tool asks for a second column in the order, because rows that are alike come back in any order. Leaving it to chance is fine, with a reason.
+- The example has made-up rows and is worked out in the browser. Tests run the same rows in a real PostgreSQL and compare. SQL Server and MySQL were not run.
+- A moving average counts rows and not days, and a line says so.
+
+**Unfinished**
+
+- The row after, the first or last value, and splitting rows into equal groups aren't there.
+
+**Shared code**
+
+- A row with two fields always keeps its shape, so that a field stays the same one while the other comes and goes.
+
+**Changed tests, and why**
+
+- The limits of the number fields and a few sentences changed after the reader and the review. The tests have the new words.
+- Finding a tool with "sql" now also gives this one.
+- The test of an empty number reads the message in the editor now. On a phone, going to the list leaves the field, and then the number is already back.
+
 ## Rules of this run
 
 The product owner gave these on 25 December 2026. For this run they replace the rules in `CLAUDE.md` about waiting.
