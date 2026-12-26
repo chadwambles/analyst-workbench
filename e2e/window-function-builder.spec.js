@@ -177,7 +177,7 @@ const expectCounts = (page, words) =>
 // The box of the SQL may have the same name as the part around it.
 const region = (page, name) =>
   page.getByRole('region', { name, exact: true }).first();
-const sqlBox = (page) => region(page, 'The SQL').getByRole('region');
+const sqlBox = (page) => region(page, 'The SQL');
 const example = (page) =>
   region(page, 'An example').getByRole('table', {
     name: 'An example',
@@ -527,7 +527,9 @@ test('AC-24, AC-25: names get the quotes of the database, with a line about what
     await expect(
       region(page, 'Good to know').getByRole('listitem').last(),
     ).toHaveText(
-      'We tested the SQL on PostgreSQL, but not on SQL Server or MySQL.',
+      database === 'PostgreSQL'
+        ? 'We tested this SQL on PostgreSQL.'
+        : new RegExp(`^We haven't tested this SQL on ${database}\\. Try it`),
     );
   }
 });
@@ -550,8 +552,8 @@ test('AC-27: with something missing there is no SQL and no example', async ({
     page.getByText(/\bSELECT\b/).filter({ visible: true }),
   ).toHaveCount(0);
   await expect(example(page)).toHaveCount(0);
-  await expect(page.getByText('Adds up amount')).toHaveCount(0);
-  await expect(page.getByText('We tested the SQL')).toHaveCount(0);
+  await expect(page.getByText('Adds up "amount"')).toHaveCount(0);
+  await expect(page.getByText('We tested this SQL')).toHaveCount(0);
   await type(page, 'Table', 'sales');
   await expectReady(page);
 });
@@ -562,7 +564,7 @@ test('AC-28: one sentence says what the query does', async ({ page }) => {
     inPart(
       page,
       'What it does',
-      'Adds up amount from the first row to this one, with the rows in order of ordered_on (lowest or oldest first), then order_id (lowest or oldest first). It starts again for each region and year.',
+      'Adds up "amount" from the first row to this one. The rows go by "ordered_on" (lowest or oldest first), then "order_id" (lowest or oldest first). It starts again for each "region" and "year".',
     ),
   ).toBeVisible();
   await choice(page, 'Which comes first, column 1').selectOption({
