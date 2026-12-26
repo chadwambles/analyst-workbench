@@ -542,6 +542,8 @@ for (const [name, words] of [
   test(`AC-30: a failed save says so and keeps the work: ${name}`, async ({
     page,
   }) => {
+    // Or the message comes while the button is pressed, and moves it away.
+    await expectSaved(page, 'Untitled matrix');
     await page.evaluate((error) => {
       const { setItem } = Storage.prototype;
       window.repair = () => {
