@@ -285,16 +285,16 @@ test('AC-12: text that is not SQL is named, and a reason closes it', async ({
 });
 
 for (const [sql, does] of [
-  ["UPDATE orders\nSET status = 'new'", 'changes'],
-  ['DELETE FROM carts', 'deletes'],
+  ["UPDATE orders\nSET status = 'new'", 'change'],
+  ['DELETE FROM carts', 'delete'],
 ]) {
-  test(`AC-13: a query that ${does} every row says to stop`, async ({
+  test(`AC-13: a query that can ${does} every row says to stop`, async ({
     page,
   }) => {
     await startQuery(page, sql);
     await expectCallout(
       page,
-      `Line 1 ${does} every row in the table, because there is no WHERE. Add one, or say why it's fine.`,
+      `Line 1 can ${does} every row in the table, because there is no WHERE. Add one, or say why it's fine.`,
     );
     await expectStatus(page, 'Stop before you run it');
     await box(page).fill(`${sql}\nWHERE id = 5`);

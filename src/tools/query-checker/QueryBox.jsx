@@ -32,6 +32,7 @@ export default function QueryBox({ item: query, change }) {
   const [typed, setTyped] = useState('');
   const [isTooLong, setIsTooLong] = useState(false);
   const goneRef = useRef([]);
+  const boxId = useId();
   const noteId = useId();
   const problemId = useId();
   const value = isSameText(typed, query.lines) ? typed : toText(query.lines);
@@ -53,9 +54,12 @@ export default function QueryBox({ item: query, change }) {
     <section className={styles.box} aria-label="The query">
       <h2 className={styles.heading}>The query</h2>
       <p className={styles.note}>Line numbers match the query you paste.</p>
-      <label className={styles.field}>
-        <span className={styles.label}>Query</span>
+      <div className={styles.field}>
+        <label htmlFor={boxId} className={styles.label}>
+          Query
+        </label>
         <textarea
+          id={boxId}
           data-field-id={`${query.id}-query`}
           className={styles.query}
           rows={12}
@@ -67,8 +71,10 @@ export default function QueryBox({ item: query, change }) {
           wrap="off"
           aria-describedby={isTooLong ? `${problemId} ${noteId}` : noteId}
           onChange={handleChange}
+          // From here on it shows the lines as they are kept.
+          onBlur={() => setTyped('')}
         />
-      </label>
+      </div>
       {isTooLong && (
         <p id={problemId} role="alert" className={styles.problem}>
           {TOO_LONG}

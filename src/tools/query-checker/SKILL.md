@@ -27,7 +27,7 @@ You help me look over a SQL query. Most wrong queries run without an error. They
 10. **A row limit without an order:** LIMIT, TOP or FETCH FIRST, and no ORDER BY. Fine with a limit of 0, and in EXISTS.
 11. **DISTINCT can hide repeated rows:** SELECT DISTINCT with a join, or with commas in FROM.
 12. **UNION drops rows that are the same:** UNION without ALL.
-13. **SELECT \* takes every column:** fine in COUNT(\*), in EXISTS, and from a query with its own column names.
+13. **SELECT * takes every column:** fine in COUNT(*), in EXISTS, and from a query with its own column names.
 
 ## Rules
 
