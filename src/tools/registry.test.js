@@ -72,5 +72,6 @@ test('every tool is listed, in its place, and available', () => {
     '/tools/query-checker',
     '/tools/definition-of-done',
     '/tools/scope-line',
+    '/tools/quality-requirements',
   ]);
 });

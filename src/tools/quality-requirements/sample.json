@@ -1,0 +1,994 @@
+{
+  "products": [
+    {
+      "id": "sample-1",
+      "title": "Library search",
+      "topics": [
+        {
+          "id": "sample-1-1",
+          "topic": "speed",
+          "needed": "yes",
+          "need": "The search shows results in 2 seconds",
+          "measure": "A test every week",
+          "who": "Head librarian",
+          "why": ""
+        },
+        {
+          "id": "sample-1-2",
+          "topic": "load",
+          "needed": "yes",
+          "need": "300 people search at the same time in exam week",
+          "measure": "A test with 300 made-up users",
+          "who": "Head librarian",
+          "why": ""
+        },
+        {
+          "id": "sample-1-3",
+          "topic": "uptime",
+          "needed": "yes",
+          "need": "Down for 4 hours a month at most, never on a weekday",
+          "measure": "The host's monthly report",
+          "who": "Head librarian",
+          "why": ""
+        },
+        {
+          "id": "sample-1-4",
+          "topic": "recovery",
+          "needed": "yes",
+          "need": "It runs again within 1 day, with last night's data",
+          "measure": "A practice run twice a year",
+          "who": "IT manager",
+          "why": ""
+        },
+        {
+          "id": "sample-1-5",
+          "topic": "security",
+          "needed": "yes",
+          "need": "Only staff can change a book",
+          "measure": "A tester tries it without staff rights",
+          "who": "IT manager",
+          "why": ""
+        },
+        {
+          "id": "sample-1-6",
+          "topic": "privacy",
+          "needed": "yes",
+          "need": "Search history is deleted after 30 days",
+          "measure": "A look in the database once a month",
+          "who": "Privacy officer",
+          "why": ""
+        },
+        {
+          "id": "sample-1-7",
+          "topic": "access",
+          "needed": "yes",
+          "need": "Every page works with only a keyboard",
+          "measure": "A tester goes through 10 pages",
+          "who": "Student council",
+          "why": ""
+        },
+        {
+          "id": "sample-1-8",
+          "topic": "ease",
+          "needed": "yes",
+          "need": "8 of 10 new students find a book in 3 minutes",
+          "measure": "A test with 10 students",
+          "who": "Head librarian",
+          "why": ""
+        },
+        {
+          "id": "sample-1-9",
+          "topic": "devices",
+          "needed": "yes",
+          "need": "Phones and laptops from the last 5 years",
+          "measure": "A test on 6 devices",
+          "who": "Student council",
+          "why": ""
+        },
+        {
+          "id": "sample-1-10",
+          "topic": "upkeep",
+          "needed": "no",
+          "need": "",
+          "measure": "",
+          "who": "",
+          "why": "The company we buy it from does that"
+        }
+      ],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-2",
+      "title": "Lunch order form",
+      "topics": [
+        {
+          "id": "sample-2-1",
+          "topic": "privacy",
+          "needed": "yes",
+          "need": "Allergies are deleted on September 1",
+          "measure": "The office manager checks the next day",
+          "who": "Office manager",
+          "why": ""
+        },
+        {
+          "id": "sample-2-2",
+          "topic": "devices",
+          "needed": "yes",
+          "need": "It works on the 3 kinds of phones we have",
+          "measure": "We try each one",
+          "who": "Office manager",
+          "why": ""
+        },
+        {
+          "id": "sample-2-3",
+          "topic": "speed",
+          "needed": "no",
+          "need": "",
+          "measure": "",
+          "who": "",
+          "why": "Eight people use it, for one summer"
+        },
+        {
+          "id": "sample-2-4",
+          "topic": "load",
+          "needed": "no",
+          "need": "",
+          "measure": "",
+          "who": "",
+          "why": "Eight people use it, for one summer"
+        },
+        {
+          "id": "sample-2-5",
+          "topic": "uptime",
+          "needed": "no",
+          "need": "",
+          "measure": "",
+          "who": "",
+          "why": "Eight people use it, for one summer"
+        },
+        {
+          "id": "sample-2-6",
+          "topic": "recovery",
+          "needed": "no",
+          "need": "",
+          "measure": "",
+          "who": "",
+          "why": "Eight people use it, for one summer"
+        },
+        {
+          "id": "sample-2-7",
+          "topic": "security",
+          "needed": "no",
+          "need": "",
+          "measure": "",
+          "who": "",
+          "why": "Eight people use it, for one summer"
+        },
+        {
+          "id": "sample-2-8",
+          "topic": "access",
+          "needed": "no",
+          "need": "",
+          "measure": "",
+          "who": "",
+          "why": "Eight people use it, for one summer"
+        },
+        {
+          "id": "sample-2-9",
+          "topic": "ease",
+          "needed": "no",
+          "need": "",
+          "measure": "",
+          "who": "",
+          "why": "Eight people use it, for one summer"
+        },
+        {
+          "id": "sample-2-10",
+          "topic": "upkeep",
+          "needed": "no",
+          "need": "",
+          "measure": "",
+          "who": "",
+          "why": "Eight people use it, for one summer"
+        }
+      ],
+      "updatedAt": "2027-03-27T09:00:00.000Z"
+    },
+    {
+      "id": "sample-3",
+      "title": "Emergency phone line",
+      "topics": [
+        {
+          "id": "sample-3-1",
+          "topic": "uptime",
+          "needed": "yes",
+          "need": "Callers get through 24/7",
+          "measure": "A test call every hour",
+          "who": "Head of the emergency room",
+          "why": "A missed call can cost a life"
+        },
+        {
+          "id": "sample-3-2",
+          "topic": "speed",
+          "needed": "yes",
+          "need": "Someone answers in 10 seconds",
+          "measure": "The weekly call report",
+          "who": "Head of the emergency room",
+          "why": ""
+        },
+        {
+          "id": "sample-3-3",
+          "topic": "security",
+          "needed": "yes",
+          "need": "Only nurses can listen to a call again",
+          "measure": "A tester tries it as someone else",
+          "who": "Privacy officer",
+          "why": ""
+        },
+        {
+          "id": "sample-3-4",
+          "topic": "load",
+          "needed": "no",
+          "need": "",
+          "measure": "",
+          "who": "",
+          "why": "The phone company takes care of it, see the contract"
+        },
+        {
+          "id": "sample-3-5",
+          "topic": "recovery",
+          "needed": "no",
+          "need": "",
+          "measure": "",
+          "who": "",
+          "why": "The phone company takes care of it, see the contract"
+        },
+        {
+          "id": "sample-3-6",
+          "topic": "privacy",
+          "needed": "no",
+          "need": "",
+          "measure": "",
+          "who": "",
+          "why": "The phone company takes care of it, see the contract"
+        },
+        {
+          "id": "sample-3-7",
+          "topic": "access",
+          "needed": "no",
+          "need": "",
+          "measure": "",
+          "who": "",
+          "why": "The phone company takes care of it, see the contract"
+        },
+        {
+          "id": "sample-3-8",
+          "topic": "ease",
+          "needed": "no",
+          "need": "",
+          "measure": "",
+          "who": "",
+          "why": "The phone company takes care of it, see the contract"
+        },
+        {
+          "id": "sample-3-9",
+          "topic": "devices",
+          "needed": "no",
+          "need": "",
+          "measure": "",
+          "who": "",
+          "why": "The phone company takes care of it, see the contract"
+        },
+        {
+          "id": "sample-3-10",
+          "topic": "upkeep",
+          "needed": "no",
+          "need": "",
+          "measure": "",
+          "who": "",
+          "why": "The phone company takes care of it, see the contract"
+        }
+      ],
+      "updatedAt": "2027-03-26T09:00:00.000Z"
+    },
+    {
+      "id": "sample-4",
+      "title": "Museum audio tour",
+      "topics": [
+        {
+          "id": "sample-4-1",
+          "topic": "ease",
+          "needed": "yes",
+          "need": "A visitor starts the tour without asking for help",
+          "measure": "We watch 20 visitors",
+          "who": "Head of tours",
+          "why": "We count the questions at the desk first, and pick a number in May"
+        },
+        {
+          "id": "sample-4-2",
+          "topic": "access",
+          "needed": "yes",
+          "need": "Every stop can be read as well as heard",
+          "measure": "A visitor who is deaf tries it",
+          "who": "Head of tours",
+          "why": ""
+        },
+        {
+          "id": "sample-4-3",
+          "topic": "load",
+          "needed": "yes",
+          "need": "80 players on the busiest day",
+          "measure": "We count them on a Saturday",
+          "who": "Front desk",
+          "why": ""
+        },
+        {
+          "id": "sample-4-4",
+          "topic": "speed",
+          "needed": "no",
+          "need": "",
+          "measure": "",
+          "who": "",
+          "why": "It runs on our own players, without a network"
+        },
+        {
+          "id": "sample-4-5",
+          "topic": "uptime",
+          "needed": "no",
+          "need": "",
+          "measure": "",
+          "who": "",
+          "why": "It runs on our own players, without a network"
+        },
+        {
+          "id": "sample-4-6",
+          "topic": "recovery",
+          "needed": "no",
+          "need": "",
+          "measure": "",
+          "who": "",
+          "why": "It runs on our own players, without a network"
+        },
+        {
+          "id": "sample-4-7",
+          "topic": "security",
+          "needed": "no",
+          "need": "",
+          "measure": "",
+          "who": "",
+          "why": "It runs on our own players, without a network"
+        },
+        {
+          "id": "sample-4-8",
+          "topic": "privacy",
+          "needed": "no",
+          "need": "",
+          "measure": "",
+          "who": "",
+          "why": "It runs on our own players, without a network"
+        },
+        {
+          "id": "sample-4-9",
+          "topic": "devices",
+          "needed": "no",
+          "need": "",
+          "measure": "",
+          "who": "",
+          "why": "It runs on our own players, without a network"
+        },
+        {
+          "id": "sample-4-10",
+          "topic": "upkeep",
+          "needed": "no",
+          "need": "",
+          "measure": "",
+          "who": "",
+          "why": "It runs on our own players, without a network"
+        }
+      ],
+      "updatedAt": "2027-03-25T09:00:00.000Z"
+    },
+    {
+      "id": "sample-5",
+      "title": "Gym booking",
+      "topics": [
+        {
+          "id": "sample-5-1",
+          "topic": "speed",
+          "needed": "yes",
+          "need": "The page opens fast",
+          "measure": "A test every month",
+          "who": "Gym manager",
+          "why": ""
+        },
+        {
+          "id": "sample-5-2",
+          "topic": "load",
+          "needed": "yes",
+          "need": "60 people book at 7 a.m. on Monday",
+          "measure": "A test with 60 made-up users",
+          "who": "Gym manager",
+          "why": ""
+        },
+        {
+          "id": "sample-5-3",
+          "topic": "recovery",
+          "needed": "no",
+          "need": "",
+          "measure": "",
+          "who": "",
+          "why": "We can call everyone who booked"
+        }
+      ],
+      "updatedAt": "2027-03-24T09:00:00.000Z"
+    },
+    {
+      "id": "sample-6",
+      "title": "Payroll portal",
+      "topics": [
+        {
+          "id": "sample-6-1",
+          "topic": "uptime",
+          "needed": "yes",
+          "need": "100 percent uptime",
+          "measure": "The report from the host",
+          "who": "Head of HR",
+          "why": ""
+        },
+        {
+          "id": "sample-6-2",
+          "topic": "security",
+          "needed": "yes",
+          "need": "Only managers see the pay of their team",
+          "measure": "A tester tries it as someone else",
+          "who": "Head of HR",
+          "why": ""
+        },
+        {
+          "id": "sample-6-3",
+          "topic": "recovery",
+          "needed": "yes",
+          "need": "No data loss",
+          "measure": "A practice run each spring",
+          "who": "Head of finance",
+          "why": "Pay is wrong when one entry is gone"
+        }
+      ],
+      "updatedAt": "2027-03-23T09:00:00.000Z"
+    },
+    {
+      "id": "sample-7",
+      "title": "School portal",
+      "topics": [
+        {
+          "id": "sample-7-1",
+          "topic": "speed",
+          "needed": "yes",
+          "need": "Grades show in 3 seconds",
+          "measure": "A test on the day grades come out",
+          "who": "Principal",
+          "why": ""
+        },
+        {
+          "id": "sample-7-2",
+          "topic": "uptime",
+          "needed": "",
+          "need": "",
+          "measure": "",
+          "who": "",
+          "why": ""
+        },
+        {
+          "id": "sample-7-3",
+          "topic": "ease",
+          "needed": "no",
+          "need": "",
+          "measure": "",
+          "who": "",
+          "why": "Every teacher gets a one-hour training"
+        }
+      ],
+      "updatedAt": "2027-03-22T09:00:00.000Z"
+    },
+    {
+      "id": "sample-8",
+      "title": "Parking app",
+      "topics": [
+        {
+          "id": "sample-8-1",
+          "topic": "load",
+          "needed": "no",
+          "need": "",
+          "measure": "",
+          "who": "",
+          "why": ""
+        },
+        {
+          "id": "sample-8-2",
+          "topic": "speed",
+          "needed": "yes",
+          "need": "Paying takes 30 seconds, from opening the app",
+          "measure": "We time 10 drivers",
+          "who": "City manager",
+          "why": ""
+        }
+      ],
+      "updatedAt": "2027-03-21T09:00:00.000Z"
+    },
+    {
+      "id": "sample-9",
+      "title": "Clinic check-in",
+      "topics": [
+        {
+          "id": "sample-9-1",
+          "topic": "access",
+          "needed": "yes",
+          "need": "",
+          "measure": "",
+          "who": "",
+          "why": ""
+        },
+        {
+          "id": "sample-9-2",
+          "topic": "privacy",
+          "needed": "yes",
+          "need": "Nobody in line can read the screen, from 6 feet away",
+          "measure": "We try it with two people",
+          "who": "Clinic manager",
+          "why": ""
+        },
+        {
+          "id": "sample-9-3",
+          "topic": "privacy",
+          "needed": "yes",
+          "need": "Answers are deleted after 90 days",
+          "measure": "A look in the database each quarter",
+          "who": "Privacy officer",
+          "why": ""
+        }
+      ],
+      "updatedAt": "2027-03-20T09:00:00.000Z"
+    },
+    {
+      "id": "sample-10",
+      "title": "Seed catalog",
+      "topics": [
+        {
+          "id": "sample-10-1",
+          "topic": "speed",
+          "needed": "yes",
+          "need": "A page with 40 photos opens in 4 seconds",
+          "measure": "",
+          "who": "Garden manager",
+          "why": ""
+        },
+        {
+          "id": "sample-10-2",
+          "topic": "security",
+          "needed": "no",
+          "need": "",
+          "measure": "",
+          "who": "",
+          "why": "There is nothing private in it"
+        }
+      ],
+      "updatedAt": "2027-03-19T09:00:00.000Z"
+    },
+    {
+      "id": "sample-11",
+      "title": "Ticket shop",
+      "topics": [
+        {
+          "id": "sample-11-1",
+          "topic": "load",
+          "needed": "yes",
+          "need": "5,000 people buy at the same time when a big show opens",
+          "measure": "A test with 5,000 made-up users",
+          "who": "",
+          "why": ""
+        },
+        {
+          "id": "sample-11-2",
+          "topic": "devices",
+          "needed": "yes",
+          "need": "Phones from the last 4 years",
+          "measure": "A test on 5 phones",
+          "who": "Marketing",
+          "why": ""
+        }
+      ],
+      "updatedAt": "2027-03-18T09:00:00.000Z"
+    },
+    {
+      "id": "sample-12",
+      "title": "Repair requests",
+      "topics": [
+        {
+          "id": "sample-12-1",
+          "topic": "",
+          "needed": "yes",
+          "need": "A request reaches the building manager in 5 minutes",
+          "measure": "We send one a week",
+          "who": "Building manager",
+          "why": ""
+        },
+        {
+          "id": "sample-12-2",
+          "topic": "devices",
+          "needed": "no",
+          "need": "",
+          "measure": "",
+          "who": "",
+          "why": "Everyone has the same work phone"
+        }
+      ],
+      "updatedAt": "2027-03-17T09:00:00.000Z"
+    },
+    {
+      "id": "sample-13",
+      "title": "Warehouse scanner",
+      "topics": [
+        {
+          "id": "sample-13-1",
+          "topic": "speed",
+          "needed": "yes",
+          "need": "A scan shows on the screen in 1 second",
+          "measure": "We time 50 scans",
+          "who": "Shift lead",
+          "why": ""
+        },
+        {
+          "id": "sample-13-2",
+          "topic": "load",
+          "needed": "yes",
+          "need": "40 scanners at the same time",
+          "measure": "A test on a quiet night",
+          "who": "Shift lead",
+          "why": ""
+        },
+        {
+          "id": "sample-13-3",
+          "topic": "uptime",
+          "needed": "yes",
+          "need": "It works every night from 10 p.m. to 6 a.m.",
+          "measure": "The log of each night",
+          "who": "Shift lead",
+          "why": ""
+        },
+        {
+          "id": "sample-13-4",
+          "topic": "security",
+          "needed": "yes",
+          "need": "A lost scanner can be blocked in 15 minutes",
+          "measure": "We block one as a test",
+          "who": "IT manager",
+          "why": ""
+        },
+        {
+          "id": "sample-13-5",
+          "topic": "privacy",
+          "needed": "no",
+          "need": "",
+          "measure": "",
+          "who": "",
+          "why": "It only knows boxes"
+        },
+        {
+          "id": "sample-13-6",
+          "topic": "access",
+          "needed": "yes",
+          "need": "Every sound also shows as a light",
+          "measure": "A shift with ear protection on",
+          "who": "Safety officer",
+          "why": ""
+        },
+        {
+          "id": "sample-13-7",
+          "topic": "ease",
+          "needed": "yes",
+          "need": "A new worker scans alone after 1 hour",
+          "measure": "We ask 5 new workers",
+          "who": "Shift lead",
+          "why": ""
+        },
+        {
+          "id": "sample-13-8",
+          "topic": "devices",
+          "needed": "yes",
+          "need": "It works in gloves, at 20 degrees",
+          "measure": "We try it in the freezer room",
+          "who": "Shift lead",
+          "why": ""
+        },
+        {
+          "id": "sample-13-9",
+          "topic": "upkeep",
+          "needed": "yes",
+          "need": "A broken scanner is replaced within 1 day",
+          "measure": "The date on each repair slip",
+          "who": "IT manager",
+          "why": ""
+        }
+      ],
+      "updatedAt": "2027-03-16T09:00:00.000Z"
+    },
+    {
+      "id": "sample-14",
+      "title": "Volunteer sign-up",
+      "topics": [
+        {
+          "id": "sample-14-1",
+          "topic": "access",
+          "needed": "yes",
+          "need": "All fields can be read by a screen reader",
+          "measure": "A volunteer who uses one tries it",
+          "who": "Coordinator",
+          "why": ""
+        },
+        {
+          "id": "sample-14-2",
+          "topic": "privacy",
+          "needed": "yes",
+          "need": "Phone numbers are deleted after 1 year",
+          "measure": "A reminder every January",
+          "who": "Coordinator",
+          "why": ""
+        },
+        {
+          "id": "sample-14-3",
+          "topic": "other",
+          "needed": "yes",
+          "need": "A teenager only signs up with a parent",
+          "measure": "We try it with a birthday in 2015",
+          "who": "Coordinator",
+          "why": ""
+        },
+        {
+          "id": "sample-14-4",
+          "topic": "speed",
+          "needed": "no",
+          "need": "",
+          "measure": "",
+          "who": "",
+          "why": "It runs on a form service we already pay for"
+        },
+        {
+          "id": "sample-14-5",
+          "topic": "load",
+          "needed": "no",
+          "need": "",
+          "measure": "",
+          "who": "",
+          "why": "It runs on a form service we already pay for"
+        },
+        {
+          "id": "sample-14-6",
+          "topic": "uptime",
+          "needed": "no",
+          "need": "",
+          "measure": "",
+          "who": "",
+          "why": "It runs on a form service we already pay for"
+        },
+        {
+          "id": "sample-14-7",
+          "topic": "recovery",
+          "needed": "no",
+          "need": "",
+          "measure": "",
+          "who": "",
+          "why": "It runs on a form service we already pay for"
+        },
+        {
+          "id": "sample-14-8",
+          "topic": "security",
+          "needed": "no",
+          "need": "",
+          "measure": "",
+          "who": "",
+          "why": "It runs on a form service we already pay for"
+        },
+        {
+          "id": "sample-14-9",
+          "topic": "ease",
+          "needed": "no",
+          "need": "",
+          "measure": "",
+          "who": "",
+          "why": "It runs on a form service we already pay for"
+        },
+        {
+          "id": "sample-14-10",
+          "topic": "devices",
+          "needed": "no",
+          "need": "",
+          "measure": "",
+          "who": "",
+          "why": "It runs on a form service we already pay for"
+        },
+        {
+          "id": "sample-14-11",
+          "topic": "upkeep",
+          "needed": "no",
+          "need": "",
+          "measure": "",
+          "who": "",
+          "why": "It runs on a form service we already pay for"
+        }
+      ],
+      "updatedAt": "2027-03-15T09:00:00.000Z"
+    },
+    {
+      "id": "sample-15",
+      "title": "Bus times",
+      "topics": [
+        {
+          "id": "sample-15-1",
+          "topic": "uptime",
+          "needed": "yes",
+          "need": "Times are never more than 1 minute old",
+          "measure": "A check at 5 stops",
+          "who": "Head of planning",
+          "why": ""
+        },
+        {
+          "id": "sample-15-2",
+          "topic": "access",
+          "needed": "yes",
+          "need": "Every stop can be found with a screen reader",
+          "measure": "A rider who is blind tries it",
+          "who": "Head of planning",
+          "why": ""
+        },
+        {
+          "id": "sample-15-3",
+          "topic": "speed",
+          "needed": "yes",
+          "need": "Times show instantly",
+          "measure": "A test at a busy stop",
+          "who": "Head of planning",
+          "why": ""
+        }
+      ],
+      "updatedAt": "2027-03-14T09:00:00.000Z"
+    },
+    {
+      "id": "sample-16",
+      "title": "Meeting room screens",
+      "topics": [
+        {
+          "id": "sample-16-1",
+          "topic": "uptime",
+          "needed": "yes",
+          "need": "A screen is fixed within 2 days",
+          "measure": "The date on each repair slip",
+          "who": "Office manager",
+          "why": ""
+        },
+        {
+          "id": "sample-16-2",
+          "topic": "ease",
+          "needed": "yes",
+          "need": "Everyone books a room in 1 minute",
+          "measure": "We time 5 people",
+          "who": "Office manager",
+          "why": ""
+        },
+        {
+          "id": "sample-16-3",
+          "topic": "speed",
+          "needed": "no",
+          "need": "",
+          "measure": "",
+          "who": "",
+          "why": "It is one screen at each door, for our own staff"
+        },
+        {
+          "id": "sample-16-4",
+          "topic": "load",
+          "needed": "no",
+          "need": "",
+          "measure": "",
+          "who": "",
+          "why": "It is one screen at each door, for our own staff"
+        },
+        {
+          "id": "sample-16-5",
+          "topic": "recovery",
+          "needed": "no",
+          "need": "",
+          "measure": "",
+          "who": "",
+          "why": "It is one screen at each door, for our own staff"
+        },
+        {
+          "id": "sample-16-6",
+          "topic": "security",
+          "needed": "no",
+          "need": "",
+          "measure": "",
+          "who": "",
+          "why": "It is one screen at each door, for our own staff"
+        },
+        {
+          "id": "sample-16-7",
+          "topic": "privacy",
+          "needed": "no",
+          "need": "",
+          "measure": "",
+          "who": "",
+          "why": "It is one screen at each door, for our own staff"
+        },
+        {
+          "id": "sample-16-8",
+          "topic": "access",
+          "needed": "no",
+          "need": "",
+          "measure": "",
+          "who": "",
+          "why": "It is one screen at each door, for our own staff"
+        },
+        {
+          "id": "sample-16-9",
+          "topic": "devices",
+          "needed": "no",
+          "need": "",
+          "measure": "",
+          "who": "",
+          "why": "It is one screen at each door, for our own staff"
+        },
+        {
+          "id": "sample-16-10",
+          "topic": "upkeep",
+          "needed": "no",
+          "need": "",
+          "measure": "",
+          "who": "",
+          "why": "It is one screen at each door, for our own staff"
+        }
+      ],
+      "updatedAt": "2027-03-13T09:00:00.000Z"
+    },
+    {
+      "id": "sample-17",
+      "title": "Tool rental",
+      "topics": [
+        {
+          "id": "sample-17-1",
+          "topic": "recovery",
+          "needed": "yes",
+          "need": "After a crash, the last 15 minutes may be lost",
+          "measure": "A practice run in January",
+          "who": "Store owner",
+          "why": ""
+        },
+        {
+          "id": "sample-17-2",
+          "topic": "security",
+          "needed": "yes",
+          "need": "After 5 wrong passwords, the account is locked for 10 minutes",
+          "measure": "A tester tries it",
+          "who": "Store owner",
+          "why": ""
+        },
+        {
+          "id": "sample-17-3",
+          "topic": "other",
+          "needed": "yes",
+          "need": "",
+          "measure": "",
+          "who": "Store owner",
+          "why": ""
+        }
+      ],
+      "updatedAt": "2027-03-12T09:00:00.000Z"
+    },
+    {
+      "id": "sample-18",
+      "title": "New website, first ideas",
+      "topics": [],
+      "updatedAt": "2027-03-11T09:00:00.000Z"
+    }
+  ],
+  "selectedId": null
+}

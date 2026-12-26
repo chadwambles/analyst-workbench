@@ -108,6 +108,7 @@ With the same parts as the others. They are built one at a time, which makes 54 
 | 50 | Query checker | Paste a query and see 13 common traps: the line, why it matters and what to check. Works from written rules, never runs the query, and never calls it correct |
 | 51 | Definition of done | Build the checklist that every piece of work has to pass, with who checks each thing. Flags a check you can't answer with yes or no, one for a single story, and a list too long to use |
 | 52 | Scope line | Say what is in, what is out and what is undecided, with a reason and who agreed. Flags what is out without anyone knowing, what is undecided without a date, and the same thing on both sides |
+| 53 | Quality requirements | Go through ten topics that people forget to ask for, such as speed, uptime and privacy. Flags a need with no number, a number that is very hard to reach, and a topic nobody has looked at |
 
 ## Not in these tools
 

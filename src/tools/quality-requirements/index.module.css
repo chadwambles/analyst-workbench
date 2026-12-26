@@ -1,0 +1,13 @@
+.topics {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.topics dt {
+  font-weight: 600;
+}
+
+.topics dd {
+  margin: 0;
+}

@@ -819,6 +819,19 @@ test.each([
     ],
     'In,Out,Out for now,Undecided',
   ],
+  [
+    'quality-requirements',
+    [
+      'product',
+      'topic',
+      'is it needed?',
+      'what is needed',
+      'how to measure it',
+      'who asked for it',
+      'reason',
+    ],
+    'Speed,Load,Uptime,Recovery,Security,Privacy,Access for everyone,Ease of use,Devices,Upkeep,Something else',
+  ],
 ])('%s has a template import can read', (tool, columns, kinds) => {
   const files = readTemplate(tool);
   const words = [

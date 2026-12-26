@@ -147,22 +147,22 @@ They are plain words for parts of the product quality model in ISO/IEC 25010, a 
 | Devices | Which phones, browsers and screen sizes does it have to work on? | Compatibility and flexibility |
 | Upkeep | How soon must a bug be fixed, and who does it after the project ends? | Maintainability |
 
-While "Go through the topics" has something to show, it stands above the table: each of the ten topics that is not in the table, with its question. "Add the 10 topics", or "Add the other 3 topics" when some are there, or "Add recovery" for one, adds a row for each, in the order above, with the topic chosen and the rest empty. The focus goes to "Is it needed?" of the first new one. When all ten are there, the part is gone. "Something else" is never asked for. For it, the callouts of statuses 3 and 5 ask "What does this product have to be good at?" and "Something else" is written as "this topic" in a sentence.
+While "Go through the topics" has something to show, it stands above the table: each of the ten topics that is not in the table, with its question. "Add the 10 topics", or "Add the other 3 topics" when some are there, or "Add recovery" for one, adds a row for each, in the order above, with the topic chosen and the rest empty. The focus goes to "Is it needed?" of the first new one. When all ten are there, the part is gone. When they don't all fit in the 40, the button is gone and a line says to delete a few rows first. "Something else" is never asked for. For it, the callouts of statuses 3 and 5 ask "What does this product have to be good at?" and "Something else" is written as "this topic" in a sentence.
 
 ### R9. A need with a number
 
-A need has a number when it has a digit, or one of these as a whole word, in any letter case: "zero", "one" to "twelve", "fifteen", "twenty", "thirty", "forty", "fifty", "sixty", "ninety", "hundred", "thousand", "million", "half", "once", "twice", "daily", "hourly", "weekly", "monthly", "every", "all", "no", "none", "never" and "only". The last six can be tested too: "Only managers see salaries" is clear without a digit.
+A need has a number when it has a digit, or one of these as a whole word, in any letter case: "zero", "one" to "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety", "hundred", "thousand", "million", "half", "once", "twice", "daily", "hourly", "weekly", "monthly", "every", "all", "no", "none", "never", "always" and "only". The last seven can be tested too: "Only managers see salaries" is clear without a digit.
 
 A reason closes it.
 
 ### R10. A number that is very hard to reach
 
-A need is flagged when it has one of these. The first one in the text is named, as it was typed:
+A need is flagged when it has one of these. This counts before R9. The first one in the text is named, as it was typed:
 
-1. "100", "100.0", "99.99" or more nines, with "percent" or "%" behind it.
+1. "100", "100.0", "99.99" or more nines, with "percent", "per cent" or "%" behind it.
 2. "zero downtime", "no downtime", "never down", "never be down", "never goes down", "always available", "always on", "always up", "24/7", "24x7" and "around the clock".
 3. "zero", "no" or "0" with "bugs", "errors", "defects" or "data loss" behind it.
-4. "instant", "instantly", "immediately", "real time" and "real-time".
+4. "instant", "instantly", "immediately", "real time", "real-time" and "realtime".
 
 This only counts for speed, load, uptime, recovery and "Something else". "100 percent of the pages work with a keyboard" is fine under "Access for everyone". A reason closes it.
 
@@ -184,12 +184,12 @@ When a topic has a need, or isn't needed and has a reason, "The requirements" sh
 3. "Not needed", with a point for each topic that isn't, and its reason: "Load: Only eight people use it."
 4. "Not looked at yet", with the topics of R8 that aren't in the table or have nothing chosen, such as "Recovery".
 
-- What is empty is left out, with the words in front of it. A text without a ".", "?" or "!" at the end gets a ".".
+- What is empty is left out, with the words in front of it. A topic that isn't needed and has no reason is only its name. A need without a topic isn't shown, and a line under it says how many there are. A text without a ".", "?" or "!" at the end gets a ".".
 - "Copy requirements" copies it as Markdown. "Copy as plain text" copies it without marks.
 
 ### R13. Adding several at once
 
-Under the table, "Add several at once" opens a box that takes a list or cells copied from a spreadsheet, one row on a line, in the order of the columns. Marks in front, such as "-" or "1.", are taken off. A first line with only the headings of the columns, at least two, is left out, and the message says so. All rows are added, or none. The message names the first line with a problem. Undo takes them away again.
+Under the table, "Add several at once" opens a box that takes a list or cells copied from a spreadsheet, one row on a line, in the order of the columns. Marks in front, such as "-", "- [ ]" or "1.", are taken off. A first line with only the headings of the columns, at least two, is left out, and the message says so. All rows are added, or none. The message names the first line with a problem. Undo takes them away again.
 
 ### R14. Sample products
 

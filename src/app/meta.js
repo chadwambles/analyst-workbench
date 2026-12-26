@@ -940,6 +940,24 @@ export const pageMeta = [
       'Try the scope line with 17 sample scopes already in it. Change anything you like. Nothing is uploaded.',
   },
   {
+    path: '/tools/quality-requirements',
+    title: titled('Quality requirements'),
+    description:
+      "Go through speed, uptime, security, privacy and six more topics. Write what is needed for each, or why it isn't. Flags a need with no number. No account.",
+  },
+  {
+    path: '/tools/quality-requirements/guide',
+    title: titled('Nobody asked for it, and everyone expects it'),
+    description:
+      'A two-minute read on quality requirements: ten topics that people forget to ask for, and how to put a number on them.',
+  },
+  {
+    path: '/tools/quality-requirements/sample',
+    title: titled('Quality requirements with sample products'),
+    description:
+      'Try the quality requirements tool with 18 sample products already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
     path: '/guides',
     title: titled('Guides'),
     description:

@@ -49,6 +49,7 @@ import windowFunctionBuilder from './window-function-builder/resources.js';
 import queryChecker from './query-checker/resources.js';
 import definitionOfDone from './definition-of-done/resources.js';
 import scopeLine from './scope-line/resources.js';
+import qualityRequirements from './quality-requirements/resources.js';
 
 // The guide and template of every available tool, in the order of the
 // registry. The Guides and Templates pages list what is here.
@@ -104,4 +105,5 @@ export const resources = [
   queryChecker,
   definitionOfDone,
   scopeLine,
+  qualityRequirements,
 ];

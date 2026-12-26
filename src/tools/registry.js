@@ -359,6 +359,13 @@ export const tools = [
       'Say what is in, what is out and what is undecided, with a reason and who agreed',
     available: true,
   },
+  {
+    id: 'quality-requirements',
+    name: 'Quality requirements',
+    description:
+      'Write what is needed for speed, uptime, privacy and other things nobody asked for',
+    available: true,
+  },
 ];
 
 // The tools whose pages exist in previews only.
@@ -389,6 +396,7 @@ export const groups = [
       'uat-planner',
       'backlog-health',
       'definition-of-done',
+      'quality-requirements',
     ],
   },
   {

@@ -67,6 +67,10 @@ const ALL = [
     'Done, except for one thing',
     'definition of done template',
     'definition-of-done-template.xlsx',
+    'Quality requirements',
+    'Nobody asked for it, and everyone expects it',
+    'quality requirements template',
+    'quality-requirements-template.xlsx',
   ],
   [
     'Process map',

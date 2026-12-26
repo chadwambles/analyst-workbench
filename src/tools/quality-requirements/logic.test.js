@@ -453,6 +453,7 @@ describe('R9: a need with a number', () => {
     ...['thirty', 'forty', 'fifty', 'sixty', 'ninety', 'hundred'],
     ...['thousand', 'million', 'half', 'once', 'twice', 'daily', 'hourly'],
     ...['weekly', 'monthly', 'every', 'all', 'no', 'none', 'never', 'only'],
+    ...['thirteen', 'seventy', 'eighty', 'always'],
     ...['TWO', 'Only', '2', '0', '-5', '1,5', 'B2B'],
   ])('AC-19: "%s" counts', (word) => {
     expect(found('speed', `It takes ${word} here`)).toBeNull();
@@ -522,6 +523,9 @@ describe('R10: a number that is very hard to reach', () => {
     ['It saves immediately', 'immediately'],
     ['Seen in real time', 'real time'],
     ['Real-time numbers', 'Real-time'],
+    ['Realtime numbers', 'Realtime'],
+    ['99.995% of the time', '99.995%'],
+    ['100 per cent', '100 per cent'],
   ])('AC-20: "%s" names "%s"', (need, word) => {
     expect(found('uptime', need)).toEqual({ id: 'hard', word });
     expect(statusOf([good('uptime', { need })])).toBe('Check the number');
@@ -678,6 +682,20 @@ describe('R12: the requirements', () => {
 - Devices: Not ours!
 - Upkeep: Not ours!
 `);
+  });
+
+  test('what is not filled in is left out, and the topic stays', () => {
+    const text = pagePlain(
+      productOf([
+        good('speed', { measure: '', who: '' }),
+        good('', { need: 'It has no topic yet, in 2 words' }),
+        { topic: 'load', needed: 'no' },
+      ]),
+    );
+    expect(text).toContain('- The page opens in 2 seconds.\n');
+    expect(text).toContain('Not needed\n- Load\n');
+    expect(text).not.toContain('It has no topic yet');
+    expect(pageText(productOf([{ topic: 'load', needed: 'no' }]))).toBe('');
   });
 
   test('AC-26: as plain text it has no marks', () => {
