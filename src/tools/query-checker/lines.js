@@ -73,12 +73,15 @@ export function withText(query, text, newId, gone = []) {
   };
 }
 
-const MOST_GONE = 100;
-
-// The lines whose reason went away with this change, and those from before. Whoever
-// moves a line takes it out first, and then puts it back somewhere else.
+// The lines whose reason went away with this change, or else those that went before and
+// are still away. Whoever moves a line takes it out first, and then puts it back
+// somewhere else. After that, or after another reason went, it is forgotten.
 export function goneFrom(query, next, gone) {
   const kept = new Map(next.lines.map(({ id, why }) => [id, why]));
   const lost = query.lines.filter(({ id, why }) => why && kept.get(id) !== why);
-  return [...lost, ...gone].slice(0, MOST_GONE);
+  if (lost.length > 0) return lost;
+  return gone.filter(
+    ({ text, why }) =>
+      !next.lines.some((line) => line.text === text && line.why === why),
+  );
 }

@@ -142,26 +142,36 @@ const GOES_ON =
   /^(?:UNION|ALL|EXCEPT|INTERSECT|DISTINCT|THEN|FOR|ON|DO|KEY|AS|OF|OR|BEFORE|AFTER|EXPLAIN|ANALYZE|GRANT)$/;
 // These are complete without a verb.
 const STARTS =
-  /^(?:SET|USE|GO|DECLARE|BEGIN|COMMIT|EXEC|EXECUTE|PRINT|IF|TRUNCATE|DROP)$/;
-// Statements that can hold others.
-const HOLDS_OTHERS = /^(?:MERGE|CREATE|ALTER)$/;
+  /^(?:SET|USE|GO|DECLARE|BEGIN|END|COMMIT|EXEC|EXECUTE|PRINT|IF|ELSE|WHILE|TRUNCATE|DROP|CREATE|ALTER)$/;
+const HOLDS_STEPS = /^(?:PROC|PROCEDURE|FUNCTION|TRIGGER)$/;
+
+// Whether a procedure starts here. The steps in it come behind AS.
+const isProcedure = (pieces) =>
+  pieces
+    .slice(0, 5)
+    .some(({ kind, text }) => kind === 'word' && HOLDS_STEPS.test(text));
 
 // In SQL Server many people leave out the ";". So a verb at the start of a line starts
 // a new statement, when the one before it had all it needs.
 function apart(pieces) {
-  if (HOLDS_OTHERS.test(pieces[0]?.text)) return [pieces];
+  // Its UPDATE and DELETE are for the rows that match.
+  if (pieces[0]?.text === 'MERGE') return [pieces];
+  const hasSteps = isProcedure(pieces);
   const lists = [[]];
   let isWhole = STARTS.test(pieces[0]?.text);
   pieces.forEach((piece, index) => {
     const before = pieces[index - 1];
     const isVerb = piece.kind === 'word' && VERBS.includes(piece.text);
+    const [{ text: first } = {}] = lists.at(-1);
     const goesOn =
       !before ||
-      before.line === piece.line ||
+      // IF @x = 1 DELETE ... is on one line.
+      (before.line === piece.line && !STARTS.test(first)) ||
       // SET NOCOUNT ON ends there.
       (before.kind === 'word' &&
         GOES_ON.test(before.text) &&
-        !(before.text === 'ON' && lists.at(-1)[0].text === 'SET')) ||
+        !(before.text === 'ON' && first === 'SET') &&
+        !(before.text === 'AS' && hasSteps)) ||
       before.kind === 'sign';
     if (isVerb && isWhole && !goesOn) {
       lists.push([]);

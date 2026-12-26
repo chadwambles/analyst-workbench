@@ -161,6 +161,29 @@ describe('R7: a line that goes away and comes back', () => {
     expect(whysOf(type(changed, START))).toEqual(['', '', 'Any ten will do']);
   });
 
+  test('a reason comes back once, and not for a new line with the same words', () => {
+    const back = type(type(start(), `${START}0`), START);
+    expect(back.gone).toEqual([]);
+    const more = type(back, `${START}\nUNION ALL\n${START}`);
+    expect(whysOf(more)).toEqual(['', '', 'Any ten will do', '', '', '', '']);
+  });
+
+  test('a reason that was taken out does not come back', () => {
+    const back = type(type(start(), `${START}0`), START);
+    const cleared = {
+      gone: back.gone,
+      query: {
+        ...back.query,
+        lines: back.query.lines.map((line) => ({ ...line, why: '' })),
+      },
+    };
+    expect(whysOf(type(type(cleared, `${START}0`), START))).toEqual([
+      '',
+      '',
+      '',
+    ]);
+  });
+
   test('everything out, and then back in', () => {
     const empty = type(start(), '');
     expect(whysOf(type(empty, START))).toEqual(['', '', 'Any ten will do']);

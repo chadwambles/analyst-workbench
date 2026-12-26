@@ -112,10 +112,10 @@ Every change is saved within half a second. If saving fails, the tool says so in
 - Lines stay as they are, empty ones too, so the numbers match the visitor's own program. A tab in front of a line becomes 4 spaces. Spaces behind a line are left out.
 - Empty lines before the first and after the last words stay as well.
 - Up to 500 lines of up to 5,000 characters. When more is pasted, nothing is cut without a word: the box keeps what was there, and a line says: "That's too long. The limit is 500 lines of 5,000 characters. Check one query at a time."
-- When the query changes, a reason stays with its line as long as that line has the same words, also when it moves up or down. A line that is taken out and put back, or changed and changed back, gets its reason back, until the page closes.
+- When the query changes, a reason stays with its line as long as that line has the same words, also when it moves up or down. A line that is taken out and put back, or changed and changed back, gets its reason back, until another reason goes away or the page closes. It comes back once.
 - "Database" has PostgreSQL, SQL Server and MySQL. A new query has PostgreSQL. It decides how quotes and comments are read, and whether whole numbers divide to a whole number.
 
-Several queries with ";" between them are each checked by themselves. Without it, a SELECT, INSERT, UPDATE or DELETE at the start of a line starts a new one, when the one before it is complete. Many people who use SQL Server leave the ";" out. Lines such as SET NOCOUNT ON, USE shop and GO stand by themselves.
+Several queries with ";" between them are each checked by themselves. Without it, a SELECT, INSERT, UPDATE or DELETE at the start of a line starts a new one, when the one before it is complete. Many people who use SQL Server leave the ";" out. Lines such as SET NOCOUNT ON, USE shop and GO stand by themselves. So do the steps in a procedure, and what comes after IF, BEGIN or CREATE TABLE. MERGE is left alone.
 
 ### R8. Reading it
 
@@ -139,10 +139,10 @@ Each has a short name, a line on why it matters, and a line on what to check.
 | 2 | NOT IN can return nothing | NOT IN with a query in the parentheses, or with NULL in the list | The inner query has IS NOT NULL, or the list has only values |
 | 3 | = NULL is never true | =, <> or != with NULL behind it | It gives a value, as after SET, in DECLARE or in ON DUPLICATE KEY UPDATE, or it names a column in SQL Server, as in SELECT total = NULL |
 | 4 | A date range can miss most of its last day | BETWEEN whose second value is a text or DATE with only a date, such as '2027-05-31' | The value in front is turned into a date with DATE(), CAST(... AS DATE), CONVERT(DATE, ...) or ::date, or the second value has a time |
-| 5 | A left join that acts like an inner join | A column of the table behind LEFT JOIN is used in WHERE, also with IN, LIKE or IS NOT NULL | It is in IS NULL, or in COALESCE, IFNULL, ISNULL or NVL, or an OR lets rows through that don't use that table, or that have IS NULL |
+| 5 | A left join that acts like an inner join | A column of the table behind LEFT JOIN is used in WHERE, also with IN, LIKE or IS NOT NULL | It is in IS NULL, or in COALESCE, IFNULL, ISNULL or NVL, or an OR lets rows through that don't use that table, or that have IS NULL, or it is IS DISTINCT FROM |
 | 6 | Tables with nothing linking them | FROM has tables with commas between them, and WHERE has fewer columns that equal another column than there are commas | There is such a comparison for each comma, or CROSS JOIN says it is on purpose, or what is behind the comma is a function or LATERAL |
 | 7 | AND goes before OR | AND and OR are at the same level in WHERE, HAVING, ON or WHEN, without parentheses | Brackets say what belongs together. The AND of BETWEEN doesn't count. Inside parentheses the same rule holds |
-| 8 | Dividing by zero | "/" with a column, a function or parentheses behind it | What is behind is NULLIF, a number that isn't 0, a sum of such numbers or a CASE, or the division is in a CASE |
+| 8 | Dividing by zero | "/" with a column, a function or parentheses behind it | What is behind is NULLIF, a number that isn't 0, a sum of such numbers or a CASE, or the division is in a CASE, IF or IIF |
 | 9 | Whole numbers lose their decimals | Both sides of "/" are whole numbers or COUNT, or a SUM of only whole numbers in a CASE, also in NULLIF. Not in MySQL, which keeps the decimals | One side has a period, such as 100.0, or is turned into a decimal |
 | 10 | A row limit without an order | LIMIT, TOP or FETCH FIRST in a query without ORDER BY | LIMIT 0 or TOP 0, or the query is in EXISTS |
 | 11 | DISTINCT can hide repeated rows | SELECT DISTINCT in a query with a JOIN, or with commas in FROM | There is one table, or it is COUNT(DISTINCT ...) or DISTINCT ON |

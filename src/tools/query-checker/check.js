@@ -17,6 +17,7 @@ const VERBS = ['SELECT', 'INSERT', 'UPDATE', 'DELETE', 'MERGE', 'REPLACE'];
 const CLAUSES = [
   'SELECT',
   'FROM',
+  'INTO',
   'WHERE',
   'GROUP',
   'HAVING',
@@ -157,7 +158,7 @@ function isShortRange(pieces, and, between) {
   const isDate =
     (isSign(name, '::') && isWord(piece, 'DATE')) ||
     (isGroup(piece) &&
-      (isWord(name, 'DATE', 'TO_DATE') ||
+      (isWord(name, 'DATE', 'TO_DATE', 'DATE_TRUNC', 'TRUNC') ||
         (isWord(name, 'CAST', 'TRY_CAST', 'CONVERT', 'TRY_CONVERT') &&
           isDateCast(piece.inside))));
   return !isDate;
@@ -356,10 +357,13 @@ function undoneBy(name, where) {
         ['word', 'name'].includes(piece.kind) &&
         piece.text.toUpperCase() === name &&
         isSign(side[index + 1], '.') &&
-        !isSign(side[index - 1], '.');
+        // In dbo.orders.status it is the one in the middle.
+        !isSign(side[index + 3], '.');
       if (isOurs) {
         const [is, empty] = side.slice(index + 3, index + 5);
-        if (!(isWord(is, 'IS') && isWord(empty, 'NULL'))) return piece;
+        if (!(isWord(is, 'IS') && isWord(empty, 'NULL', 'DISTINCT'))) {
+          return piece;
+        }
       }
       const isSafe = isQuery(piece) || isWord(side[index - 1], ...SAFE);
       const use = piece.inside && !isSafe && undoneBy(name, piece.inside);
@@ -405,6 +409,16 @@ const isNone = (piece) => {
   return number?.kind === 'number' && Number(number.text) === 0;
 };
 
+// NOT IN, and also NOT o.id IN. The place of the IN, or -1.
+function inBehind(pieces, at) {
+  let place = at + 1;
+  if (!isWord(pieces[place], 'IN')) {
+    while (isSign(pieces[place + 1], '.')) place += 2;
+    place += 1;
+  }
+  return isWord(pieces[place], 'IN') ? place : -1;
+}
+
 export function trapsIn(text, database) {
   const { statements, open, closed } = readQuery(text, database);
   const found = [];
@@ -415,8 +429,9 @@ export function trapsIn(text, database) {
     const ands = betweenAnds(pieces);
     pieces.forEach((piece, index) => {
       const next = pieces[index + 1];
-      if (isWord(piece, 'NOT') && isWord(next, 'IN')) {
-        const list = pieces[index + 2];
+      const inAt = isWord(piece, 'NOT') ? inBehind(pieces, index) : -1;
+      if (inAt !== -1) {
+        const list = pieces[inAt + 1];
         const { inside = [] } = list ?? {};
         const isSafe = listsIn(inside).some((all) =>
           all.some(
@@ -458,7 +473,11 @@ export function trapsIn(text, database) {
         isWord(piece.inside?.[0], 'UPDATE', 'DELETE')
       ) {
         checkQuery(piece.inside, isWord(pieces[index - 1], 'EXISTS'), isCase);
-      } else if (piece.inside) checkPieces(piece.inside, isCase);
+      } else if (piece.inside) {
+        // Whoever writes IF(...) there has thought of it too.
+        const isIf = isWord(pieces[index - 1], 'IF', 'IIF');
+        checkPieces(piece.inside, isCase || isIf);
+      }
     });
   }
 
@@ -491,13 +510,13 @@ export function trapsIn(text, database) {
       else on?.push(piece);
     });
     if (on) checkConditions(on);
-    if (!select) return;
-
     const tables = tablesIn(from);
     for (const { name } of tables.filter(({ isLeft }) => isLeft)) {
       const use = name && undoneBy(name, where);
       if (use) add('leftjoin', use);
     }
+    if (!select) return;
+
     const commas = byComma(from).slice(1);
     const loose = commas.filter(
       ([first, second]) =>
@@ -519,7 +538,8 @@ export function trapsIn(text, database) {
         limit && { line: lineOf(pieces, 'LIMIT'), number: limit[0] },
         fetch && { line: lineOf(pieces, 'FETCH'), number: fetch[1] },
       ].find(Boolean);
-      if (limited && !hasOrder && !isNone(limited.number)) {
+      const isAll = isWord(limited?.number, 'ALL');
+      if (limited && !hasOrder && !isAll && !isNone(limited.number)) {
         add('limit', limited);
       }
       const star = items.find(
@@ -543,9 +563,16 @@ export function trapsIn(text, database) {
 
   // A statement, or a query in brackets.
   function checkQuery(pieces, isExists = false, isCase = false) {
-    const start = isWord(pieces[0], 'WITH')
-      ? pieces.findIndex((piece) => isWord(piece, ...VERBS))
-      : 0;
+    // EXPLAIN ANALYZE does what it explains.
+    const isDone =
+      isWord(pieces[0], 'EXPLAIN') &&
+      listsIn(pieces.slice(0, 2))
+        .flat()
+        .some((one) => isWord(one, 'ANALYZE'));
+    const start =
+      isWord(pieces[0], 'WITH') || isDone
+        ? pieces.findIndex((piece) => isWord(piece, ...VERBS))
+        : 0;
     const verb = pieces[start];
     if (start !== 0) nameQueries(pieces);
     if (
