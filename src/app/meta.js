@@ -958,6 +958,24 @@ export const pageMeta = [
       'Try the quality requirements tool with 18 sample products already in it. Change anything you like. Nothing is uploaded.',
   },
   {
+    path: '/tools/data-lineage',
+    title: titled('Data lineage map'),
+    description:
+      'Draw where the numbers in a report come from. Finds steps nobody owns, files updated by hand and sources nobody can name. Save it as a picture. No account.',
+  },
+  {
+    path: '/tools/data-lineage/guide',
+    title: titled('Where does that number come from?'),
+    description:
+      'A two-minute read on data lineage: how to trace a report back to its sources, and which weak spots to look for on the way.',
+  },
+  {
+    path: '/tools/data-lineage/sample',
+    title: titled('Data lineage map with sample maps'),
+    description:
+      'Try the data lineage map with 20 sample maps already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
     path: '/guides',
     title: titled('Guides'),
     description:

@@ -366,6 +366,13 @@ export const tools = [
       'Write what is needed for speed, uptime, privacy and other things nobody asked for',
     available: true,
   },
+  {
+    id: 'data-lineage',
+    name: 'Data lineage map',
+    description:
+      'Draw where the numbers in a report come from, and find the weak spots',
+    available: true,
+  },
 ];
 
 // The tools whose pages exist in previews only.
@@ -438,6 +445,7 @@ export const groups = [
       'file-comparer',
       'csv-masker',
       'test-data-maker',
+      'data-lineage',
     ],
   },
   {

@@ -119,7 +119,7 @@ const tool = toolFor(sheet, {
     'Download picture',
     // The diagram can scroll, so the keyboard has to reach it.
     'Diagram, scrolls',
-    'Copy the list',
+    'Copy list',
     'Copy as plain text',
   ],
   heading: 'Where does that number come from?',
@@ -658,7 +658,7 @@ test('AC-28: without a weak spot, it says so', async ({ page }) => {
 test('AC-29: the list is copied in two ways', async ({ page }) => {
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
   await startSteps(page, CASH, WEEKLY);
-  const text = await copied(page, 'Copy the list');
+  const text = await copied(page, 'Copy list');
   expect(text).toMatch(/^#+ Weekly totals$/m);
   expect(text).toContain(`- ${WEEKLY_POINT}\n- ${CASH_POINT}`);
   // "Copied." can still be there from the first, so this waits for the text.

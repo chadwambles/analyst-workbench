@@ -99,6 +99,7 @@ The editor shows one dark callout naming the single most important thing missing
 | Add a report | Which report do all these numbers end up in? | Add a report |
 | Say where the numbers come from | What does "Sales by store" get its numbers from? If nobody knows, write "Unknown". | Go to step 2 |
 | Add the missing step | "Sales by store" gets its numbers from "Cash register", and that isn't in the table. Add it, or say why it's fine under "Keep it because". | Add "Cash register" |
+| Find the source, for a source | Nobody can say what the source "A file" is. Who uses it, or who would notice if it was gone? | Go to step 2 |
 | Find the source | Nobody can say where "Sales by store" gets its numbers from. Who built it, or who would notice if it stopped? | Go to step 2 |
 | Break the loop | "Sales by store" gets its numbers from itself, through "Store list". Which of them comes first? | Go to step 2 |
 | Say who owns it | Who do you call when "Sales by store" is wrong? | Go to step 2 |
@@ -158,7 +159,7 @@ Nobody can name a source when the name of a step that is a source, or a part of 
 A step is behind a report when the report gets its numbers from it, directly or through other steps.
 
 - **A loop** is there when a step is behind itself. The first step in the table that is in a loop is named, with the next one on the shortest way around. For a step that has its own name there, the callout says: ""Sales by store" gets its numbers from itself. Take its own name out." A reason at any step in the loop closes that loop.
-- **A step that every report depends on** is looked for when there are two or more reports, and only when no loop is open. A report doesn't count as such a step for itself, but it can be one for the others: then it is behind every other report. When there are more such steps, only the first one in the table is flagged. A reason at any of them closes it for all of them, because it is one weak spot.
+- **A step that every report depends on** is looked for when there are two or more reports, and only when no loop is open. With two reports, the callout says "Both reports depend on", and for a step that is a report itself "The other report depends on". A report doesn't count as such a step for itself, but it can be one for the others: then it is behind every other report. When there are more such steps, only the first one in the table is flagged. A reason at any of them closes it for all of them, because it is one weak spot.
 
 ### R11. The diagram
 
@@ -166,8 +167,9 @@ A step is behind a report when the report gets its numbers from it, directly or 
 
 - Sources are on the left. Each other box is one column to the right of the last thing it gets its numbers from. Steps in a loop are placed in the order of the table.
 - A box has the name in bold, and under it the owner, and "by hand" when that is so. Texts are cut at 30 characters, with "..." behind them.
-- A report has a thicker look: its box is filled. A name that isn't in the table has a box with "not in the table". One that nobody can name has a box with "nobody knows".
+- A report has a thicker look: its box is filled. A name that isn't in the table has a box with "not in the table". One that nobody can name has a box with "?" and "nobody knows", one for each step, because two of them may not be the same.
 - More than 30 boxes, those last two included, are not drawn. A line says how many there are.
+- When there are fewer than 31 steps, the button of "Make it smaller" goes to the last one.
 - "Download picture" saves it as a PNG. The box scrolls when it is wider than the page.
 - While no step has a name, the part is not shown.
 
@@ -187,7 +189,7 @@ Under the table, "What was found" shows each step with something flagged, in the
 - With a reason, one more line says "Kept: " and the reason.
 - When nothing is found, it says "No weak spots found."
 - Under it: "This only looks at what you filled in. It doesn't look at your files or systems."
-- While no step has a name, the part is not shown. No owner is a finding only when "What it is" is chosen, so that a new row isn't flagged right away.
+- While no step has a name, the part is not shown. A loop that is closed by a reason at another step has no line. No owner is a finding only when "What it is" is chosen, so that a new row isn't flagged right away.
 
 ### R13. What is behind each report
 
@@ -195,12 +197,13 @@ When a report has a name, "What is behind each report" shows a heading for each 
 
 - A name that isn't in the table is a point too: "Cash register. Not in the table."
 - The report itself is the first point.
+- What nobody can name is only said behind "Comes from", as it was typed. An owner that counts as empty is left out.
 - What is empty is left out. "Updated by itself" is not said. A text without a ".", "?" or "!" at the end gets a ".".
-- "Copy the list" copies it as Markdown. "Copy as plain text" copies it without marks. For people who can't see the diagram, this says the same.
+- "Copy list" copies it as Markdown. "Copy as plain text" copies it without marks. For people who can't see the diagram, this says the same.
 
 ### R14. Adding several at once
 
-Under the table, "Add several at once" opens a box that takes a list or cells copied from a spreadsheet, one row on a line, in the order of the columns. Marks in front, such as "-" or "1.", are taken off. A first line with only the headings of the columns, at least two, is left out, and the message says so. All rows are added, or none. The message names the first line with a problem. Undo takes them away again.
+Under the table, "Add several at once" opens a box that takes a list or cells copied from a spreadsheet, one row on a line, in the order of the columns. Marks in front, such as "-", "- [ ]" or "1.", are taken off. A first line with only the headings of the columns, at least two, is left out, and the message says so. All rows are added, or none. The message names the first line with a problem. Undo takes them away again.
 
 ### R15. Sample maps
 
@@ -258,7 +261,7 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 
 "found" has "Missing step", "Unknown source", "Loop", "No owner", "By hand" and "Every report depends on it", with "; " between them. "missing" is the status of the map, or empty when it is Ready.
 
-"Copy as Markdown" is for keeping the work, and can be imported. "Copy the list" is for people who want to know what is behind a report.
+"Copy as Markdown" is for keeping the work, and can be imported. "Copy list" is for people who want to know what is behind a report.
 
 ```
 ## Monthly sales report
@@ -325,7 +328,7 @@ Three columns as in `DESIGN.md`: tool list, "Your maps" with a New map button, a
 
 - **AC-27 (allows)** Given two reports, then each has a heading, with everything behind it, the nearest first, and nothing that isn't.
 - **AC-28 (allows)** Given weak spots, then "What was found" has a line of R12 for each. Given none, then it says so.
-- **AC-29 (allows)** Given the list, when I choose "Copy the list", then the clipboard holds it as Markdown, and "Copy as plain text" gives it without marks.
+- **AC-29 (allows)** Given the list, when I choose "Copy list", then the clipboard holds it as Markdown, and "Copy as plain text" gives it without marks.
 - **AC-30 (allows)** Given everything is filled in, then the status is "Ready", no callout shows, and the bottom bar shows "0 to change".
 
 ### Saving

@@ -832,6 +832,20 @@ test.each([
     ],
     'Speed,Load,Uptime,Recovery,Security,Privacy,Access for everyone,Ease of use,Devices,Upkeep,Something else',
   ],
+  [
+    'data-lineage',
+    [
+      'map',
+      'name',
+      'what it is',
+      'gets its numbers from',
+      'what happens here',
+      'who owns it',
+      "how it's updated",
+      'keep it because',
+    ],
+    'Source,In between,Report',
+  ],
 ])('%s has a template import can read', (tool, columns, kinds) => {
   const files = readTemplate(tool);
   const words = [

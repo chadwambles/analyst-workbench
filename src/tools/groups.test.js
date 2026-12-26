@@ -71,6 +71,7 @@ test('the groups and their tools are in the order of the plan', () => {
         'file-comparer',
         'csv-masker',
         'test-data-maker',
+        'data-lineage',
       ],
     ],
     [

@@ -208,6 +208,12 @@ const ALL = [
     'test-data-template.xlsx',
   ],
   [
+    'Data lineage map',
+    'Where does that number come from?',
+    'data lineage template',
+    'data-lineage-template.xlsx',
+  ],
+  [
     'Data profile queries',
     'Why every column needs a rule that can fail',
     'columns template',

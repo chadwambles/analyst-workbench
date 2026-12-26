@@ -102,11 +102,15 @@ function wayOf({ from, to, out, into }, places, tops) {
 }
 
 // boxes: [{ width, height }]. links: [{ from, to, out, into }], the numbers of two
-// (out and into are at least 10 apart, or the same, or two arrows can touch)
-// boxes, and how far from the top of its box an arrow leaves and comes in. Returns
+// boxes, and how far from the top of its box an arrow leaves and comes in. (These are
+// at least 10 apart, or the same, or two arrows can touch.) places: where each box
+// goes, see placeBoxes, for a drawing with an order of its own. Returns
 // { width, height, boxes: [{ x, y, width }], lines: [[x, y], ...] for each link }.
-export function layBoxes(boxes, links) {
-  const places = placeBoxes(boxes.length, links);
+export function layBoxes(
+  boxes,
+  links,
+  places = placeBoxes(boxes.length, links),
+) {
   const columns = mostOf(places.map(({ column }) => column + 1));
   const rows = mostOf(places.map(({ row }) => row + 1));
   const sizeOf = (count, part, size) =>
