@@ -30,8 +30,8 @@ export default function OpenFile({ item, change, goTo, sayFailed }) {
         change((own) => withFindings(own, name, result, newId).item);
       }}
       onKept={(isHere) => {
-        if (isHere) goTo({ part: 'one' });
         if (message.current) sayFailed(message.current);
+        else if (isHere) goTo({ part: 'one' });
       }}
     />
   );

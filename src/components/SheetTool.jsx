@@ -1,6 +1,7 @@
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { copyText, downloadFile, toCsv } from '../lib/export.js';
 import { newId } from '../lib/ids.js';
+import { isTyping } from '../lib/isTyping.js';
 import { showWhole } from '../lib/useWholeFocus.js';
 import { addSeveral, fromCsv, fromText, readBackup } from '../lib/sheet/in.js';
 import {
@@ -105,8 +106,9 @@ export default function SheetTool({
     setUndoable(keepOthers);
     setDone(keepOthers);
   }, []);
-  // An export that failed, or a backup to ask about: { id, message, backup,
-  // about }. about: the item it is true for, as it was then.
+  // An export that failed, or a backup to ask about: { id, message, isQuiet,
+  // backup, about }. isQuiet: it came while the visitor was typing. about: the
+  // item it is true for, as it was then.
   const [asked, setAsk] = useState(null);
   // What is in the boxes for adding several rows, by item and table. A box
   // without text here is closed.
@@ -356,7 +358,7 @@ export default function SheetTool({
   }
 
   const sayFailed = (message) =>
-    setAsk(message ? { id: newId(), message } : null);
+    setAsk(message ? { id: newId(), message, isQuiet: isTyping() } : null);
 
   // what: in a sentence, such as "list".
   async function handleCopy(text, what = one) {
@@ -445,7 +447,7 @@ export default function SheetTool({
         </Notice>
       )}
       {ask && !ask.backup && (
-        <Notice key={ask.id} takeFocus message={ask.message}>
+        <Notice key={ask.id} takeFocus={!ask.isQuiet} message={ask.message}>
           <Button variant="white" onClick={() => setAsk(null)}>
             Close
           </Button>

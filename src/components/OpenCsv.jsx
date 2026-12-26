@@ -4,6 +4,7 @@ import Button from './Button.jsx';
 import FileButton from './FileButton.jsx';
 import ResultBox from './ResultBox.jsx';
 import { inTurns } from '../lib/inTurns.js';
+import { isTyping } from '../lib/isTyping.js';
 import { MOST_BYTES, PROBLEMS } from '../lib/readCsv.js';
 
 // Opens a CSV file of the visitor and reads it in steps, with a "Stop" button. The
@@ -45,7 +46,8 @@ export default function OpenCsv({
   // The button that was pressed is gone, so the focus goes to the one instead.
   const isReading = rows !== null;
   useEffect(() => {
-    if (isReading || wasStopped) boxRef.current.querySelector('button').focus();
+    if (isTyping() || !(isReading || wasStopped)) return;
+    boxRef.current.querySelector('button').focus();
   }, [isReading, wasStopped]);
 
   function finish(name, result) {

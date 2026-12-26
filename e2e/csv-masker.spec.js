@@ -855,6 +855,63 @@ test('AC-27: the page can be used while it checks, and "Stop" ends it', async ({
   await expectNoCopy(page);
 });
 
+test('AC-27: a message when the check ends leaves the cursor where someone types', async ({
+  page,
+}) => {
+  await startReady(page);
+  // In one go, so that the check always ends after the change.
+  await page.evaluate(() => {
+    const find = (tag, name) =>
+      document.querySelector(`${tag}[aria-label="${name}"]`);
+    [...document.querySelectorAll('button')]
+      .findLast(({ textContent }) => textContent === 'Check the copy')
+      .click();
+    const use = find('select', 'What to do with it, column 1');
+    use.value = 'keep';
+    use.dispatchEvent(new Event('change', { bubbles: true }));
+    find('textarea', 'Why it can stay, column 1').focus();
+  });
+  await expect(page.getByRole('alert')).toHaveText(
+    'Something changed during the check. Check it again.',
+  );
+  await expect(field(page, 'Why it can stay, column 1')).toBeFocused();
+  await page.keyboard.type(REASON);
+  await expect(field(page, 'Why it can stay, column 1')).toHaveValue(REASON);
+});
+
+test('AC-27: a file that is read leaves the cursor where someone types', async ({
+  page,
+}) => {
+  const why = field(page, 'Why it can stay, column 1');
+  await startReady(page);
+  // Playwright takes the focus itself when it gives a file, so this does not use it.
+  await page.evaluate(() => {
+    const files = new DataTransfer();
+    files.items.add(new File(['last_name\nLee\n'], 'one.csv'));
+    const input = document.querySelector(
+      '[aria-label="The file"] input[type="file"]',
+    );
+    input.files = files.files;
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+    document
+      .querySelector('textarea[aria-label="Why it can stay, column 1"]')
+      .focus();
+  });
+  await expect(button(page, YES)).toBeVisible();
+  await expect(why).toBeFocused();
+  // In one go, so that the file always opens after the field has the cursor.
+  await page.evaluate((words) => {
+    [...document.querySelectorAll('button')]
+      .find(({ textContent }) => textContent === words)
+      .click();
+    document
+      .querySelector('textarea[aria-label="Why it can stay, column 1"]')
+      .focus();
+  }, YES);
+  await expect(theFile(page)).toContainText('1 row, 1 column.');
+  await expect(why).toBeFocused();
+});
+
 test('AC-28: a ready plan gives a copy with every row, in which a formula is safe', async ({
   page,
 }) => {

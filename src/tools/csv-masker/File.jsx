@@ -5,6 +5,7 @@ import OpenCsv from '../../components/OpenCsv.jsx';
 import ResultBox from '../../components/ResultBox.jsx';
 import { newId } from '../../lib/ids.js';
 import { inTurns } from '../../lib/inTurns.js';
+import { isTyping } from '../../lib/isTyping.js';
 import { tableInSteps } from '../../lib/readCsv.js';
 import { isFilled } from '../../lib/sheet/work.js';
 import styles from './CsvMasker.module.css';
@@ -25,7 +26,9 @@ const MOST_CELLS = 100;
 // R8. The first row can be a person, so it is only on the page until it is known.
 function IsThisTheHeadings({ raw, answer }) {
   const ref = useRef(null);
-  useEffect(() => ref.current.focus(), [raw]);
+  useEffect(() => {
+    if (!isTyping()) ref.current.focus();
+  }, [raw]);
   const more = raw.headings.length - MOST_CELLS;
   const isOnlyOne =
     raw.headings.length > 1 && raw.headings.filter(isFilled).length === 1;
@@ -112,11 +115,11 @@ function Noticed({ item, latest, sayFailed }) {
     }
     // The visitor may have gone on with something else meanwhile. Safari gives a
     // pressed button no focus, so this looks for a field.
-    const isTyping = document.activeElement.matches('input, textarea, select');
+    const goesOn = isTyping();
     const next = withCheck(own, result);
     memory.keep(item.id, { result, code: next.settings });
     flushSync(() => latest.current.change(() => next));
-    if (!isTyping) {
+    if (!goesOn) {
       document.querySelector(`[data-field-id="${item.id}-check"]`)?.focus();
     }
   }
@@ -221,6 +224,7 @@ function TheFile(props) {
       newId,
       kinds,
     );
+    const goesOn = isTyping();
     // The pressed button goes, so the focus goes to the one that opens a file.
     flushSync(() => {
       setRaw(null);
@@ -230,7 +234,7 @@ function TheFile(props) {
         latest.current.changeAll(() => plan, 'File opened.');
       }
     });
-    boxRef.current.querySelector('button').focus();
+    if (!goesOn) boxRef.current.querySelector('button').focus();
   }
 
   const isGone = isFilled(item.file) && !tableOf(item, opened);

@@ -374,6 +374,8 @@ test('AC-21: with 20 roles the callout says that no more can be added', async ({
   await startChart(page, chartOf(roles, [['A', 'Editor', 'Role 1']]));
   await pressCallout(page, 'Add "Editor"');
   await expect(alert(page)).toContainText('No more can be added.');
+  // It answers a press, so it is where the visitor goes on.
+  await expect(alert(page).locator('..')).toBeFocused();
   await expect(field(page, 'Role, role 20')).toHaveValue('Role 20');
   await expect(field(page, 'Role, role 21')).toHaveCount(0);
   await expect(

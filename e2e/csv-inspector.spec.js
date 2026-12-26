@@ -506,6 +506,7 @@ test('R7: only the first 200 questions are kept, and that is said', async ({
   await expect(
     page.getByText('Only the first 200 questions were kept.', { exact: true }),
   ).toBeVisible();
+  await expect(page.getByRole('alert').locator('..')).toBeFocused();
   await expect(tool.cell(page, 199)).toHaveValue('Mine 199');
   await expect(tool.cell(page, 200)).toHaveValue('Price');
   await expect(tool.cell(page, 201)).toHaveCount(0);

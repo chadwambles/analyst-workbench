@@ -6,6 +6,7 @@ import ResultBox from '../../components/ResultBox.jsx';
 import { looksLikeData } from '../../lib/columnNames.js';
 import { newId } from '../../lib/ids.js';
 import { inTurns } from '../../lib/inTurns.js';
+import { isTyping } from '../../lib/isTyping.js';
 import { tableInSteps } from '../../lib/readCsv.js';
 import { isFilled } from '../../lib/sheet/work.js';
 import { choicesOf, compareInSteps, withCounts } from './compare.js';
@@ -83,14 +84,14 @@ function Compare({ item, latest, sayFailed }) {
     if (now.old !== tables.old || now.new !== tables.new) return;
     // The visitor may have gone on with something else meanwhile. Safari gives a
     // pressed button no focus, so this looks for a field.
-    const isTyping = document.activeElement.matches('input, textarea, select');
+    const goesOn = isTyping();
     const { item: own, change } = latest.current;
     const next = withCounts(withSkipped(own, tables, newId), result);
     // The choices can be others by now. Then the counts are out of date at once.
     if (choicesOf(own) !== choicesOf(item)) next.settings = 'changed';
     memory.keep(item.id, { lines: result.lines, code: next.settings });
     flushSync(() => change(() => next));
-    if (!isTyping) partOf(item.id, 'summary')?.querySelector('button').focus();
+    if (!goesOn) partOf(item.id, 'summary')?.querySelector('button').focus();
   }
   function stop() {
     going.current = null;
