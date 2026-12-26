@@ -50,5 +50,6 @@
   "table-diagram": 90,
   "window-function-builder": 91,
   "query-checker": 84,
-  "definition-of-done": 89
+  "definition-of-done": 89,
+  "scope-line": 92
 }

@@ -397,3 +397,9 @@ The rules for "what comes first" are in src/lib/sheet/gaps.js, and the word list
 - findings.js, more than one sign at the end of a check: the words in front of it are found either way.
 - findings.js, spaces around a role: the shared text tools trim them too.
 - logic.js, the names of the counts: only React uses them.
+
+## Scope line
+
+- findings.js, more than one sign at the end of a name: the name is found either way.
+- logic.js, a side that isn't chosen yet: the tool asks for the side first.
+- logic.js, the names of the counts: only React uses them.
