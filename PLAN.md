@@ -455,7 +455,7 @@ One tool per milestone, in this order, built while the product owner is away. Ea
 | 53 | ✅ | ✅ | ✅ | ✅ | ✅ |
 | 54 | ✅ | ✅ | ✅ | ✅ | ✅ |
 | 55 | ✅ | ✅ | ✅ | ✅ | |
-| 56 | | | | | |
+| 56 | ✅ | ✅ | ✅ | ✅ | |
 | 57 | | | | | |
 | 58 | | | | | |
 | 59 | | | | | |

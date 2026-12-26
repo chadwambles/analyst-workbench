@@ -49,5 +49,6 @@
   "test-data-maker": 86,
   "table-diagram": 90,
   "window-function-builder": 91,
-  "query-checker": 84
+  "query-checker": 84,
+  "definition-of-done": 89
 }

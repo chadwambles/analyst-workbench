@@ -391,3 +391,9 @@ The rules for "what comes first" are in src/lib/sheet/gaps.js, and the word list
 - check.js and read.js, more than 200 parentheses inside each other: nobody writes that by hand, and the test only asks that it doesn't stop the page.
 - read.js, where a comment or a quote ends at the last letter: one step further finds nothing either.
 - logic.js, the names of the counts: only React uses them.
+
+## Definition of done
+
+- findings.js, more than one sign at the end of a check: the words in front of it are found either way.
+- findings.js, spaces around a role: the shared text tools trim them too.
+- logic.js, the names of the counts: only React uses them.
