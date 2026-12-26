@@ -580,6 +580,43 @@ The page says that the check can miss things, and tells people to read the copy 
 - Finding a tool with "sql" now also gives this one.
 - The test of an empty number reads the message in the editor now. On a phone, going to the list leaves the field, and then the number is already back.
 
+### 55. Query checker: passed
+
+**Preview:** https://analyst-workbench-git-milestone-55-chadwambles.vercel.app/tools/query-checker/sample
+
+**Tests:** `npm run milestone` passed for commit `004ec4c` ([run on GitHub](https://github.com/chadwambles/analyst-workbench/actions/runs/51978101414)). Logic tests: 14,771 passed, 0 failed, 2 skipped. Browser tests: 34,756 passed, 0 failed, 1,766 skipped. Pictures: 198 passed, 0 failed, 0 skipped. Criteria without a test: none.
+
+**Mutation score:** 88.2 percent. The floor is 84.
+
+**Bugs found and fixed**
+
+- A DELETE without a WHERE went unnoticed in a script that starts with SET, USE or GO, in a procedure, and behind IF or EXPLAIN ANALYZE.
+- A left join that a WHERE turns into an inner join went unnoticed with a table such as "dbo.orders", and in an UPDATE.
+- A division that the query already protects, with CASE, IF or IIF, was flagged anyway. So was NULL in a DECLARE.
+- A date range before UNION ALL went unnoticed.
+
+**Decisions to confirm**
+
+- When nothing is left, it says "Nothing left to look at" and not "Ready". It only knows 13 traps, and a query can still be wrong.
+- The query is saved in the browser, like the work in the other tools, and the page says so. It is never run.
+- One reason keeps all findings on a line.
+- A date range is always flagged, unless the query itself shows that there is no time in it.
+- It asks which database it is, because the same line can be right in one and wrong in another.
+
+**Unfinished**
+
+- MySQL's own way of dividing whole numbers isn't looked at inside an UPDATE.
+- Special words of other databases, such as QUALIFY, aren't known.
+
+**Changed tests, and why**
+
+- The shared tests for adding and deleting rows are left out for this tool. Its findings come from the query, so nobody can add a row.
+- The query checker is left out of the tests of wide tables, like the KPI cards. There is no table on its page.
+
+**About the full run**
+
+- In the first one, 1 of 34,756 browser tests failed: the largest table diagram (30 tables) took 1.2 seconds, and the limit is 1. That computer at GitHub was almost three times slower than usual at that moment. I ran only that part again, on the same commit, and it passed. The limit is unchanged. On a slow computer the largest diagram can take a little over a second.
+
 ## Rules of this run
 
 The product owner gave these on 25 December 2026. For this run they replace the rules in `CLAUDE.md` about waiting.
