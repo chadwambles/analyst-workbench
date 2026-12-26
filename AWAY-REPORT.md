@@ -312,6 +312,39 @@ Started 25 December 2026. Updated after every milestone. Nothing here is on the 
 
 - Reading a CSV file and the list of vague words moved to `src/lib/`. The tests of the CSV inspector and the requirement checker are unchanged and pass.
 
+### 48. Test result reader: passed
+
+**Preview:** https://analyst-workbench-git-milestone-48-chadwambles.vercel.app/tools/test-result-reader/sample
+
+**Tests:** `npm run milestone` passed for commit `faa4b41` ([run on GitHub](https://github.com/chadwambles/analyst-workbench/actions/runs/51908158515)). Logic tests: 11,963 passed, 0 failed, 2 skipped. Browser tests: 29,959 passed, 0 failed, 1,568 skipped. Pictures: 174 passed, 0 failed, 0 skipped. Criteria without a test: none.
+
+**Mutation score:** 93.3 percent. The floor is 91.
+
+**Bugs found and fixed**
+
+- "More people did it with the new version" could be false when the groups differed in size. It is about the share now.
+- After a test was stopped at a good moment, the result still said "unlikely to be only luck".
+- With very large groups, a range could read "a rise of 0.2 to 0.2 points".
+- A rounded range could contradict the line about the difference that matters to the visitor.
+- An unfinished test gave a clean result to copy. It now starts with "This isn't finished yet".
+- What you can't say looked like a list of true statements. Each is in quotes now.
+- A test with many more people than planned wasn't mentioned.
+
+**Decisions to confirm**
+
+- The range is worked out with a published method (Newcombe, 1998, method 10). The tests compare it with published values.
+- Only the main number gets a verdict. The others say "Maybe better. Test it again."
+- Fewer than 10 people who did it, or who didn't, is flagged. So is a test with under 95 percent of the planned people.
+- It works for people who did something or didn't. It doesn't work for averages.
+
+**Unfinished**
+
+- If the visitor empties "Planned for the new version", an exported copy comes back with 50, the usual split.
+
+**Shared code**
+
+- A negative number that a tool worked out is now `-0.1` in the table of "Copy as Markdown". It was `\-0.1`.
+
 ## Rules of this run
 
 The product owner gave these on 25 December 2026. For this run they replace the rules in `CLAUDE.md` about waiting.
