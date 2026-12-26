@@ -3,6 +3,7 @@ import { toCsv } from '../../lib/export.js';
 import { addSeveral, fromCsv, fromText } from '../../lib/sheet/in.js';
 import { csvColumns, csvRows, toMarkdown } from '../../lib/sheet/out.js';
 import { createItem } from '../../lib/sheet/work.js';
+import { withCode } from './compare.js';
 import { sheet } from './logic.js';
 import { comparisonOf, HEADER, ORDERS, ORDERS_TEXT } from './testComparison.js';
 
@@ -40,15 +41,19 @@ const odd = comparisonOf(
     { name: 'z'.repeat(200) },
   ],
 );
-const unfinished = comparisonOf({ title: 'Unfinished', newFile: '' }, [
-  'order_id',
-  { name: '', where: '' },
-]);
+// Counts without a code get one on the way in.
+const unfinished = withCode(
+  comparisonOf({ title: 'Unfinished', newFile: '' }, [
+    'order_id',
+    { name: '', where: '' },
+  ]),
+);
 
 describe('CSV', () => {
   test('AC-37: a row for each column, and one without any', () => {
     const shared =
-      '"Orders, May to June","orders-may.csv: 1,204 rows, 4 columns.","orders-june.csv: 1,213 rows, 5 columns.",Are different,Are the same,1201,40,12,3,0,,';
+      '"Orders, May to June","orders-may.csv: 1,204 rows, 4 columns.","orders-june.csv: 1,213 rows, 5 columns.",Are different,Are the same,1201,40,12,3,0,,' +
+      ORDERS.settings;
     expect(csv(ORDERS, empty).split('\r\n')).toEqual([
       `\uFEFF${HEADER}`,
       `${shared},1,order_id,Makes a row unique,,Both files,,,1`,

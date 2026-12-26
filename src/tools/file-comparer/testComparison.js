@@ -1,5 +1,6 @@
 import { finish, tableInSteps } from '../../lib/readCsv.js';
 import { createItem, newRow } from '../../lib/sheet/work.js';
+import { withCode } from './compare.js';
 import { sheet } from './logic.js';
 
 // For the tests of this folder and of e2e.
@@ -34,24 +35,26 @@ export const comparisonOf = (
 
 // The comparison under "Exports" in the spec. In Markdown the shared engine writes
 // a backslash before "_", so that it stays one.
-export const ORDERS = comparisonOf(
-  {
-    title: 'Orders, May to June',
-    oldFile: 'orders-may.csv: 1,204 rows, 4 columns.',
-    newFile: 'orders-june.csv: 1,213 rows, 5 columns.',
-    numbers: 'same',
-    both: '1201',
-    changed: '40',
-    added: '12',
-    removed: '3',
-  },
-  [
-    'order_id',
-    { name: 'status', changes: '38' },
-    { name: 'total', changes: '4' },
-    { name: 'updated_at', use: 'skip' },
-    { name: 'discount', why: 'New since June', where: 'new' },
-  ],
+export const ORDERS = withCode(
+  comparisonOf(
+    {
+      title: 'Orders, May to June',
+      oldFile: 'orders-may.csv: 1,204 rows, 4 columns.',
+      newFile: 'orders-june.csv: 1,213 rows, 5 columns.',
+      numbers: 'same',
+      both: '1201',
+      changed: '40',
+      added: '12',
+      removed: '3',
+    },
+    [
+      'order_id',
+      { name: 'status', changes: '38' },
+      { name: 'total', changes: '4' },
+      { name: 'updated_at', use: 'skip' },
+      { name: 'discount', why: 'New since June', where: 'new' },
+    ],
+  ),
 );
 export const ORDERS_TEXT = `## Orders, May to June
 
@@ -64,6 +67,7 @@ export const ORDERS_TEXT = `## Orders, May to June
 - **Rows added:** 12
 - **Rows removed:** 3
 - **Rows left out:** 0
+- **Settings:** ${ORDERS.settings}
 
 | Column | What to do with it | Why it's fine | Found in | Rows changed in it |
 | --- | --- | --- | --- | --- |

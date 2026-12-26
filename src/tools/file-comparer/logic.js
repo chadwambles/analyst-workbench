@@ -4,7 +4,7 @@
 import { countOf, fromGaps } from '../../lib/sheet/gaps.js';
 import { isFilled } from '../../lib/sheet/work.js';
 import { inQuotes } from '../../lib/words.js';
-import { isOutOfDate, keysOf, numberOf } from './compare.js';
+import { isOutOfDate, keysOf, numberOf, withCode } from './compare.js';
 import { shape } from './sheet.js';
 
 export const STATUS = {
@@ -25,16 +25,16 @@ const isSameName = (a, b) => a.name.trim() === b.name.trim();
 const firstLike = (rows, row) => rows.findIndex((one) => isSameName(one, row));
 
 const WHERE = {
-  old: "is only in the old file. Did someone remove it, or does it have another name in the new file? Say why it's fine, or leave it out.",
-  new: "is only in the new file. Did someone add it, or does it have another name in the old file? Say why it's fine, or leave it out.",
+  old: 'is only in the old file. Did someone remove it, or does it have another name in the new file? Say why it\'s fine, or choose "Leave out".',
+  new: 'is only in the new file. Did someone add it, or does it have another name in the old file? Say why it\'s fine, or choose "Leave out".',
   none: "is in neither file. Check the name, delete it, or say why it's fine.",
 };
 
-// "6 rows were not compared, because they have no key or share it with another row."
+// "6 rows weren't compared, because the value that makes a row unique is missing or used more than once."
 export const leftOutWords = (count) =>
   count === 1
-    ? '1 row was not compared, because it has no key or shares it with another row.'
-    : `${count.toLocaleString('en-US')} rows were not compared, because they have no key or share it with another row.`;
+    ? "1 row wasn't compared, because the value that makes a row unique is missing or used more than once."
+    : `${count.toLocaleString('en-US')} rows weren't compared, because the value that makes a row unique is missing or used more than once.`;
 
 // R1 and R3.
 const GAPS = [
@@ -79,13 +79,13 @@ const GAPS = [
     status: STATUS.noKey,
     table: 'columns',
     when: (row, index, rows, comparison) => keysOf(comparison).length === 0,
-    ask: 'How do you know that a row in one file is the same row in the other? Choose "Makes a row unique" for a column such as an order number. It can be more than one.',
+    ask: 'How can you tell that a row in one file is the same row in the other? Choose "Makes a row unique" for a column such as an order number. You can choose more than one.',
     part: 'use',
   },
   {
     status: STATUS.toCompare,
     when: isOutOfDate,
-    ask: 'Everything is set. What changed between the two?',
+    ask: 'Everything is set. Compare the files to see what changed.',
     action: STATUS.toCompare,
     goTo: { press: STATUS.toCompare },
   },
@@ -126,4 +126,9 @@ export const counts = ({ columns, changed, added, removed }) => [
   rowsWith('removed', removed, 'removed'),
 ];
 
-export const sheet = { ...shape, ready: STATUS.ready, status: rules.status };
+export const sheet = {
+  ...shape,
+  settle: withCode,
+  ready: STATUS.ready,
+  status: rules.status,
+};

@@ -14,6 +14,7 @@ import {
   field,
   press,
   toolFor,
+  undo,
 } from './sheet.js';
 import { expect, test } from './test.js';
 
@@ -81,14 +82,14 @@ const tool = toolFor(sheet, {
     ]),
     'Add a column',
     'Add several at once',
-    'Paid and paid',
-    '1.0 and 1',
+    '"Paid" and "paid"',
+    '"1.0" and "1"',
     'Why those rows can be left out',
     'Copy summary',
     'Copy as plain text',
   ],
   heading: 'What changed since last month?',
-  text: 'Open the old file and the new one, and say which column makes a row unique. The tool shows which rows were added, removed and changed, column by column. Your files stay on this device, and their rows are never saved.',
+  text: 'Open an old and a new CSV file, and say which column makes each row unique, such as an order number. The tool shows which rows were added, removed and changed, column by column. Your files stay on this device, and their rows are never saved.',
   samples: 15,
 });
 const { check } = tool;
@@ -131,7 +132,7 @@ const OLD = 'order_id,status,total\nA1,Open,10\nA2,Paid,20\nA3,Open,30\n';
 const NEW = 'order_id,status,total\nA1,Paid,10\nA2,Paid,25\nA4,Open,40\n';
 const REASON = 'We looked into it.';
 const PRIVATE =
-  'The rows of your files are never saved. Open both files again to see the changes themselves, or to compare again.';
+  'The rows of your files are never saved. To see each change or compare again, open both files again.';
 
 const region = (page, name) => page.getByRole('region', { name, exact: true });
 const summary = (page) => region(page, 'What changed');
@@ -222,7 +223,7 @@ const expectChanges = (page, rows) =>
           ),
         ),
     )
-    .toEqual([['What', 'Row', 'Column', 'Old', 'New'], ...rows]);
+    .toEqual([['Change', 'Row', 'Column', 'Old', 'New'], ...rows]);
 
 test('AC-11: both files fill the columns, and it names what is different in every row', async ({
   page,
@@ -246,7 +247,7 @@ test('AC-11: both files fill the columns, and it names what is different in ever
   await expect(
     exactly(
       page,
-      'Different in every row of both files: order_id. One of these may be what makes a row unique.',
+      'This column has a different value in every row: order_id. It may be what makes a row unique.',
     ),
   ).toBeVisible();
   for (const side of ['old', 'new']) {
@@ -268,7 +269,7 @@ test('R8: it says so when no column is different in every row', async ({
   await expect(
     exactly(
       page,
-      'No column is different in every row. You may need two or more together.',
+      'No single column has a different value in every row. You may need two or more columns together.',
     ),
   ).toBeVisible();
 });
@@ -411,7 +412,7 @@ test('AC-16: without a column that makes a row unique, nothing is compared', asy
   await openBoth(page);
   await expectCallout(
     page,
-    'How do you know that a row in one file is the same row in the other? Choose "Makes a row unique" for a column such as an order number. It can be more than one.',
+    'How can you tell that a row in one file is the same row in the other? Choose "Makes a row unique" for a column such as an order number. You can choose more than one.',
   );
   await expectStatus(page, 'Say what makes a row unique');
   await expectCounts(page, ['3 columns', '0 changed', '0 added', '0 removed']);
@@ -430,16 +431,17 @@ test('AC-17: added, removed and changed rows are counted, and each column', asyn
   await tool.start(page, [{ title: 'Mine' }]);
   await openBoth(page);
   await useFor(page, 1, 'Makes a row unique');
-  await expectCallout(page, 'Everything is set. What changed between the two?');
+  await expectCallout(
+    page,
+    'Everything is set. Compare the files to see what changed.',
+  );
   await expectStatus(page, 'Compare the files');
   await pressCallout(page, 'Compare the files');
   await expectCounts(page, ['3 columns', '2 changed', '1 added', '1 removed']);
   await expect(summary(page)).toContainText(
     '2 rows are in both files, and 2 of them changed. 1 row was added, and 1 was removed.',
   );
-  await expect(summary(page)).toContainText(
-    'A row is the same row when it has the same order_id.',
-  );
+  await expect(summary(page)).toContainText('Rows were matched by order_id.');
   await expect(summary(page).getByRole('listitem')).toHaveText([
     'status: 1 row',
     'total: 1 row',
@@ -459,7 +461,7 @@ test('AC-18: with two keys, a row is the same when both are', async ({
   );
   await expectCounts(page, ['3 columns', '1 changed', '1 added', '1 removed']);
   await expect(summary(page)).toContainText(
-    'A row is the same row when it has the same order and line.',
+    'Rows were matched by order and line.',
   );
   await expectChanges(page, [
     ['Changed', 'A, 1', 'qty', '5', '7'],
@@ -499,17 +501,17 @@ test('AC-20: letter case and "1.0" are changes, until I say they are not', async
     ['Changed', 'B', 'total', '1.0', '1'],
   ]);
   const same = { label: 'Are the same' };
-  await choice(page, 'Paid and paid').selectOption(same);
+  await choice(page, '"Paid" and "paid"').selectOption(same);
   await expect(summary(page)).toHaveCount(0);
   await compare(page);
   await expectChanges(page, [['Changed', 'B', 'total', '1.0', '1']]);
-  await choice(page, '1.0 and 1').selectOption(same);
+  await choice(page, '"1.0" and "1"').selectOption(same);
   await expect(summary(page)).toHaveCount(0);
   await compare(page);
   await expectCounts(page, ['3 columns', '0 changed', '0 added', '0 removed']);
   await expect(summary(page).getByRole('listitem')).toHaveText([
-    'Paid and paid count as the same.',
-    '1.0 and 1 count as the same.',
+    '"Paid" and "paid" count as the same.',
+    '"1.0" and "1" count as the same.',
   ]);
 });
 
@@ -524,7 +526,7 @@ test('AC-22: rows without a key, or that share it, need a reason', async ({
 }) => {
   // A is there twice in the old file and once in the new one, and one has no key.
   const line =
-    '4 rows were not compared, because they have no key or share it with another row.';
+    "4 rows weren't compared, because the value that makes a row unique is missing or used more than once.";
   await startCompared(
     page,
     'id,status\nA,Open\nA,Paid\n,Open\nB,Open\n',
@@ -538,7 +540,7 @@ test('AC-22: rows without a key, or that share it, need a reason', async ({
   await expectStatus(page, 'Look at the rows left out');
   await expect(theChanges(page).getByRole('row')).toHaveCount(5);
   await expect(
-    theChanges(page).getByRole('cell', { name: '(no key)', exact: true }),
+    theChanges(page).getByRole('cell', { name: '(no value)', exact: true }),
   ).toHaveCount(1);
   await expect(
     theChanges(page).getByRole('cell', { name: 'A', exact: true }),
@@ -583,13 +585,13 @@ test('AC-24: a column in one file needs a reason, or is left out', async ({
   );
   await expectCallout(
     page,
-    '"region" is only in the old file. Did someone remove it, or does it have another name in the new file? Say why it\'s fine, or leave it out.',
+    '"region" is only in the old file. Did someone remove it, or does it have another name in the new file? Say why it\'s fine, or choose "Leave out".',
   );
   await expectStatus(page, 'Look at a column');
   await type(page, "Why it's fine, column 2", REASON);
 
   const added =
-    '"discount" is only in the new file. Did someone add it, or does it have another name in the old file? Say why it\'s fine, or leave it out.';
+    '"discount" is only in the new file. Did someone add it, or does it have another name in the old file? Say why it\'s fine, or choose "Leave out".';
   await expectCallout(page, added);
   await pressCallout(page, 'Go to column 3');
   await expect(page.locator(':focus')).toHaveAttribute(
@@ -612,7 +614,10 @@ test('AC-25: after another choice, the files have to be compared again', async (
   await startCompared(page);
   await expectReady(page);
   await useFor(page, 3, 'Leave out');
-  await expectCallout(page, 'Everything is set. What changed between the two?');
+  await expectCallout(
+    page,
+    'Everything is set. Compare the files to see what changed.',
+  );
   await expect(summary(page)).toHaveCount(0);
   await expect(theChanges(page)).toHaveCount(0);
   await expectStatus(page, 'Compare the files');
@@ -887,3 +892,49 @@ test('AC-60: the samples show every status', ({ page }) => check.samples(page));
 
 test('AC-61: changing a sample leaves my own comparisons alone', ({ page }) =>
   check.ownApart(page));
+
+test('a file that was opened can be taken back', async ({ page }) => {
+  await startCompared(page);
+  await openFile(page, 'new', 'other,order_id\n1,A1\n');
+  await expectFile(page, 'new', '1 row, 2 columns');
+  await expectColumns(page, ['order_id', 'status', 'total', 'other']);
+  await undo(page).click();
+  await expectFile(page, 'new', '3 rows, 3 columns');
+  await expectColumns(page, ['order_id', 'status', 'total']);
+  await expectCounts(page, ['3 columns', '2 changed', '1 added', '1 removed']);
+  // The file that is here now is not the one of these counts.
+  await expect(theChanges(page)).toHaveCount(0);
+  await compareButton(page).click();
+  await expect(exactly(page, 'Open both files first.')).toBeVisible();
+});
+
+test('another file with the same name and size is compared, without Undo', async ({
+  page,
+}) => {
+  await startCompared(page);
+  await openFile(page, 'new', OLD);
+  await expect(summary(page)).toHaveCount(0);
+  await expect(undo(page)).toHaveCount(0);
+  await compare(page);
+  await expectCounts(page, ['3 columns', '0 changed', '0 added', '0 removed']);
+});
+
+test('a first row that looks like data is named', async ({ page }) => {
+  await tool.start(page, [{ title: 'Mine' }]);
+  await openFile(page, 'old', 'Ann,ann@example.com\nBo,bo@example.com\n');
+  await expect(alert(page)).toContainText(
+    'The first row of the old file looks like data, not like headings.',
+  );
+  await undo(page).click();
+  await expect(region(page, 'The old file')).toContainText('No file yet.');
+  await expect
+    .poll(() => page.evaluate(() => JSON.stringify({ ...localStorage })))
+    .not.toContain('ann@');
+});
+
+test('after comparing, the summary is next', async ({ page }) => {
+  await startCompared(page);
+  await expect(
+    page.getByRole('button', { name: 'Copy summary', exact: true }),
+  ).toBeFocused();
+});

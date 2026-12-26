@@ -1,5 +1,6 @@
 // R8 in specs/file-comparer.md: what an opened file adds to a comparison. opened:
 // { old, new }, each a table from lib/readCsv.js, or undefined.
+import { namesOf } from '../../lib/columnNames.js';
 import { cutText } from '../../lib/cutText.js';
 import { isFilled, newRow } from '../../lib/sheet/work.js';
 import { plainWith } from './same.js';
@@ -7,24 +8,7 @@ import { shape } from './sheet.js';
 
 export const SIDES = ['old', 'new'];
 export const fieldOf = { old: 'oldFile', new: 'newFile' };
-const NAME_LIMIT = shape.tables.columns.parts.name.limit;
 const MOST_NAMED = 5;
-
-// The names of the columns of a table. No two are the same.
-export function namesOf({ headings }) {
-  const names = new Set();
-  for (const [index, heading] of headings.entries()) {
-    const words = heading.trim().replace(/\s*[\r\n]+\s*/g, ' ');
-    const first = cutText(words || `Column ${index + 1}`, NAME_LIMIT);
-    let name = first;
-    for (let number = 2; names.has(name); number += 1) {
-      const behind = ` (${number})`;
-      name = cutText(first, NAME_LIMIT - behind.length) + behind;
-    }
-    names.add(name);
-  }
-  return [...names];
-}
 
 const many = (count, one) =>
   `${count.toLocaleString('en-US')} ${one}${count === 1 ? '' : 's'}`;
@@ -66,7 +50,7 @@ export function withFile(comparison, side, name, opened, makeId) {
   if (columns.length > shape.tables.columns.limit) {
     return {
       problem:
-        "These files have more than 200 columns together. Delete the ones you don't need first.",
+        "Together, these files have more than 200 columns. Delete the ones you don't need from the list, and open the file again.",
     };
   }
   return {

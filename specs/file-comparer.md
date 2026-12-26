@@ -61,7 +61,7 @@ Saved under the key `aw:file-comparer:v1`.
 }
 ```
 
-The rows of the files, and the values in them, are never saved. Only the names of the files and the columns, the settings and the counts are. "settings" is a short code of what was compared and how (R13), so that the page knows when the counts are out of date.
+The rows of the files, and the values in them, are never saved. Only the names of the files and the columns, the settings and the counts are. "settings" is a short code of what was compared and how (R11), so that the page knows when the counts are out of date.
 
 ## Rules
 
@@ -77,7 +77,7 @@ Worked out in this order. The first rule that matches wins.
 | 4 | A column has no name | "Name every column" |
 | 5 | A name is there twice. Letter case counts, spaces around it don't | "Remove a double column" |
 | 6 | No column has "Makes a row unique" | "Say what makes a row unique" |
-| 7 | There are no counts, or they are out of date (R13) | "Compare the files" |
+| 7 | There are no counts, or they are out of date (R11) | "Compare the files" |
 | 8 | Some rows couldn't be compared, and there is no reason under "Why those rows can be left out" | "Look at the rows left out" |
 | 9 | A column that isn't left out is not in both files, and has no reason under "Why it's fine" | "Look at a column" |
 | 10 | Otherwise | "Ready" |
@@ -101,12 +101,12 @@ The editor shows one dark callout naming the single most important thing missing
 | Add the columns | Which columns do the files have? Add them, or open both files. | Add a column |
 | Name every column | Column 3 has no name. Fill in its heading, or delete it. | Go to column 3 |
 | Remove a double column | Column 4, "city", is the same as column 2. Delete one of them. | Go to column 4 |
-| Say what makes a row unique | How do you know that a row in one file is the same row in the other? Choose "Makes a row unique" for a column such as an order number. It can be more than one. | Go to column 1 |
-| Compare the files | Everything is set. What changed between the two? | Compare the files |
-| Look at the rows left out | 6 rows were not compared, because they have no key or share it with another row. Choose another column that makes a row unique, or say why they can be left out. | Go to "Why those rows can be left out" |
-|  | 1 row was not compared, because it has no key or shares it with another row. Choose another column that makes a row unique, or say why it can be left out. | Go to "Why those rows can be left out" |
-| Look at a column | "discount" is only in the new file. Did someone add it, or does it have another name in the old file? Say why it's fine, or leave it out. | Go to column 5 |
-|  | "region" is only in the old file. Did someone remove it, or does it have another name in the new file? Say why it's fine, or leave it out. | Go to column 6 |
+| Say what makes a row unique | How can you tell that a row in one file is the same row in the other? Choose "Makes a row unique" for a column such as an order number. You can choose more than one. | Go to column 1 |
+| Compare the files | Everything is set. Compare the files to see what changed. | Compare the files |
+| Look at the rows left out | 6 rows weren't compared, because the value that makes a row unique is missing or used more than once. Choose another column that makes a row unique, or say why they can be left out. | Go to "Why those rows can be left out" |
+|  | 1 row wasn't compared, because the value that makes a row unique is missing or used more than once. Choose another column that makes a row unique, or say why it can be left out. | Go to "Why those rows can be left out" |
+| Look at a column | "discount" is only in the new file. Did someone add it, or does it have another name in the old file? Say why it's fine, or choose "Leave out". | Go to column 5 |
+|  | "region" is only in the old file. Did someone remove it, or does it have another name in the new file? Say why it's fine, or choose "Leave out". | Go to column 6 |
 |  | "town" is in neither file. Check the name, delete it, or say why it's fine. | Go to column 7 |
 
 ### R4. Counts
@@ -152,12 +152,13 @@ In a callout, a name is cut at 60 characters, with "..." behind it.
 
 - Any CSV file of up to 10 MB and 100,000 rows, read on the device, a bit at a time, with a "Stop" button. The messages for a file that can't be used are those of the category cleaner.
 - Then the part says "orders-may.csv: 1,204 rows, 8 columns." One is written as "1 row" and "1 column". The button changes to "Open another old file" or "Open another new file".
-- "Old file" and "New file" are saved with that same line. The rows are kept only while the page is open, for the comparison they were opened in. After a refresh, the part shows the saved line, and under the parts it says: "The rows of your files are never saved. Open both files again to see the changes themselves, or to compare again."
-- While both files are there, under them: "Different in every row of both files: order_id, email. One of these may be what makes a row unique." It names up to 5 columns that are in both files, where no cell is empty and no value is there twice in the same file, under the same settings as the comparison (R11). Without one: "No column is different in every row. You may need two or more together."
+- "Old file" and "New file" are saved with that same line. The rows are kept only while the page is open, for the comparison they were opened in. After a refresh, the part shows the saved line, and under the parts it says: "The rows of your files are never saved. To see each change or compare again, open both files again."
+- While both files are there, under them: "These columns have a different value in every row: order_id, email. One of them may be what makes a row unique." It names up to 5 columns that are in both files, where no cell is empty and no value is there twice in the same file, under the same settings as the comparison (R11). Without one: "No single column has a different value in every row. You may need two or more columns together."
 - Opening a file fills "The columns" with the headings it has that aren't there yet, at the end, with "Compare". What was chosen for the columns that are there stays. A column without a heading is called "Column 3". A second one with the same heading gets " (2)" behind it. Headings are cut at 200 characters.
 - Once both files are open, each column gets "both", "old", "new" or "none" for where it is. That is saved with the column.
-- A comparison holds 200 columns, as many as two files can have. If columns are left over because the table is full, nothing is added, and it says: "These files have more than 200 columns together. Delete the ones you don't need first."
-- Opening another file takes away the counts, because they are of the files before.
+- A comparison holds 200 columns, as many as two files can have. If columns are left over because the table is full, nothing is added, and it says: "Together, these files have more than 200 columns. Delete the ones you don't need from the list, and open the file again."
+- Opening another file takes away the counts, because they are of the files before. Undo takes back the file and its columns, unless the file before had the same name and size.
+- When a heading looks like an email address, a phone number or a date, the page says: "The first row of the old file looks like data, not like headings. Headings are saved, and rows never are. If this row has private values in it, press Undo, add a row with headings to the file, and open it again."
 
 ### R9. What is compared
 
@@ -184,7 +185,7 @@ After a comparison, these are saved:
 - how many keys are in both files, how many of those rows changed, how many rows were added and removed, and how many rows were left out
 - for each column with "Compare" that is in both files, in how many rows it changed. For the others it is empty.
 
-The counts are out of date when the settings code differs from the one that the settings give now, or when there is no number for the rows in both files. The settings are: the names of the key columns in their order, the names of the columns to compare (in any order), and the two choices under "What counts as a change". A comparison that came in without a code is not out of date.
+A code is saved with them, made of the settings and the count of each column. The counts are out of date when that code differs from the one that the settings give now, or when there is no number for the rows in both files. The settings are: the names of the key columns in their order, the names of the columns to compare (in any order), and the two choices under "What counts as a change". Counts that came in without a code get one, so they count until something changes.
 
 A change in a column that is left out, and a reason, change nothing in it.
 
@@ -195,27 +196,27 @@ When there are counts that aren't out of date, "What changed" shows, and "Copy s
 1. The title.
 2. "From: orders-may.csv: 1,204 rows, 8 columns." and "To: orders-june.csv: 1,213 rows, 8 columns."
 3. "1,201 rows are in both files, and 40 of them changed. 12 rows were added, and 3 were removed." One row is written as "1 row is in both files, and it changed." or "1 row is in both files, and it didn't change." Without any change: "1,201 rows are in both files, and none of them changed." The others are "1 row was added" and "No rows were added", "1 was removed" and "none were removed".
-4. "A row is the same row when it has the same order_id." With more: "the same order_id and line".
+4. "Rows were matched by order_id." With more: "the same order_id and line".
 5. "Columns that changed", with a point for each, the one with the most changes first: "status: 38 rows". Without any, this is left out.
 6. "Good to know", with a point for each of these that is true:
-   - "6 rows were not compared, because they have no key or share it with another row." With a reason: "Our reason: ..."
+   - "6 rows weren't compared, because the value that makes a row unique is missing or used more than once." With a reason: "Our reason: ..."
    - "discount is only in the new file." or "region is only in the old file." or "town is in neither file.", for each column that isn't left out. With its reason.
    - "These columns were left out: notes, updated_at."
-   - "Paid and paid count as the same." and "1.0 and 1 count as the same."
+   - ""Paid" and "paid" count as the same." and ""1.0" and "1" count as the same."
 
 The summary has the names of the files and the columns in it, and never a value from the files.
 
 ### R13. The changes
 
-While both files are open and the counts aren't out of date, "The changes" shows a table: "What", "Row", "Column", "Old" and "New".
+While both files are open and the counts aren't out of date, "The changes" shows a table: "Change", "Row", "Column", "Old" and "New".
 
-- "What" is "Changed", "Added", "Removed" or "Not compared". "Row" is the key, with ", " between its parts. A row that was not compared has "(no key)" or its shared key.
+- "Change" is "Changed", "Added", "Removed" or "Not compared". "Row" is the key, with ", " between its parts. A row that was not compared has "(no value)" or its shared key.
 - First the changed rows in the order of the old file, with one line for each changed column. Then the added, the removed and the rows that were not compared. Only a changed row has something under "Column", "Old" and "New".
 - An empty value is shown as "(empty)".
 - The first 100 lines are shown, and then "And 1,140 more. Download the changes to see them all."
 - Without any lines: "Nothing changed."
 
-"Download the changes" gives "changes.csv" with all lines: "what", then a column for each key column with its own name, then "column", "old value" and "new value". An empty value is an empty cell there. It protects against formulas, the way the other CSV files do. Next to it: "This file has values from your files in it. Check who you send it to."
+"Download the changes" gives "changes.csv" with all lines: "what", then a column for each key column with its own name, then "column", "old value" and "new value". An empty value is an empty cell there. It protects against formulas, the way the other CSV files do, and a value that Excel would change, such as 1.0 or 007, gets an apostrophe in front too. Next to it: "This file has values from your files in it. Check who you send it to."
 
 Without both files open, the table isn't there.
 
@@ -305,13 +306,13 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 | discount | Compare | New since June | Only the new file |  |
 ```
 
-An unfinished comparison exports too. Fields without text are left out. Empty cells stay empty. An empty one says "No columns yet."
+An unfinished comparison exports too. A line "Settings" with the code of R11 comes last, when there is one. Fields without text are left out. Empty cells stay empty. An empty one says "No columns yet."
 
 ## Screens
 
 Three columns as in `DESIGN.md`: tool list, "Your comparisons" with a New comparison button, and the editor.
 
-- **Empty state:** "What changed since last month?", then "Open the old file and the new one, and say which column makes a row unique. The tool shows which rows were added, removed and changed, column by column. Your files stay on this device, and their rows are never saved.", with "Start your first comparison", "See it with sample comparisons", "Import comparisons" and "Restore backup".
+- **Empty state:** "What changed since last month?", then "Open an old and a new CSV file, and say which column makes each row unique, such as an order number. The tool shows which rows were added, removed and changed, column by column. Your files stay on this device, and their rows are never saved.", with "Start your first comparison", "See it with sample comparisons", "Import comparisons" and "Restore backup".
 - **Editor:** title and exports, the callout when something is missing, "The files", "The columns" with "Add a column" and "Add several at once", "What counts as a change" with its fields, "What changed", "The changes", then "Duplicate comparison", "Delete comparison" and the agent instructions.
 - **Under 700px:** the list is the first screen. Opening a comparison shows the editor with a back button. The phone's own back button also returns to the list, and going back again leaves the tool. A refresh keeps the comparison open, and a new visit starts at the list.
 

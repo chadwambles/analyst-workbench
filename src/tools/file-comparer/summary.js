@@ -55,8 +55,8 @@ function goodToKnow(comparison) {
       .map((own) => `${nameIn(own)} ${WHERE[own.where]}${reasonIn(own.why)}`),
     skipped.length > 0 &&
       `${skipped.length === 1 ? 'This column was' : 'These columns were'} left out: ${skipped.join(', ')}.`,
-    letters === 'same' && 'Paid and paid count as the same.',
-    numbers === 'same' && '1.0 and 1 count as the same.',
+    letters === 'same' && '"Paid" and "paid" count as the same.',
+    numbers === 'same' && '"1.0" and "1" count as the same.',
   ].filter(Boolean);
 }
 
@@ -75,7 +75,7 @@ export function summaryOf(comparison) {
       { heading: 'To', text: comparison.newFile },
       { text: countsIn(comparison) },
       {
-        text: `A row is the same row when it has the same ${inList(keys)}.`,
+        text: `Rows were matched by ${inList(keys)}.`,
       },
       {
         heading: 'Columns that changed',
@@ -93,6 +93,9 @@ const written = (write) => (comparison) => {
 export const summaryPlain = written(toPlainResult);
 export const summaryText = written(toMarkdownResult);
 
+// Excel would show 1.0 as 1, and 1-2 as a date. A plain number such as 5 stays.
+const isChangedByExcel = (text) => String(Number(text)) !== text;
+
 // lines: from compare.js.
 export const changesCsv = (comparison, lines) =>
   toCsv(
@@ -101,10 +104,11 @@ export const changesCsv = (comparison, lines) =>
       ...keysOf(comparison).map((own, index) => ({
         key: index,
         label: nameIn(own),
+        isReference: isChangedByExcel,
       })),
       { key: 'column', label: 'column' },
-      { key: 'old', label: 'old value' },
-      { key: 'new', label: 'new value' },
+      { key: 'old', label: 'old value', isReference: isChangedByExcel },
+      { key: 'new', label: 'new value', isReference: isChangedByExcel },
     ],
     lines.map(({ key, ...line }) => ({ ...line, ...key })),
   );

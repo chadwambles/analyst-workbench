@@ -37,17 +37,17 @@ describe('R12: the summary', () => {
       'From: orders-may.csv: 1,204 rows, 4 columns.',
       'To: orders-june.csv: 1,213 rows, 5 columns.',
       '1,201 rows are in both files, and 40 of them changed. 12 rows were added, and 3 were removed.',
-      'A row is the same row when it has the same order_id.',
+      'Rows were matched by order_id.',
       'Columns that changed',
       '- status: 38 rows',
       '- total: 4 rows',
       'Good to know',
-      '- 6 rows were not compared, because they have no key or share it with another row. Our reason: Test orders.',
+      "- 6 rows weren't compared, because the value that makes a row unique is missing or used more than once. Our reason: Test orders.",
       '- region is only in the old file.',
       '- town is in neither file.',
       '- These columns were left out: notes, updated_at.',
-      '- Paid and paid count as the same.',
-      '- 1.0 and 1 count as the same.',
+      '- "Paid" and "paid" count as the same.',
+      '- "1.0" and "1" count as the same.',
     ]);
   });
 
@@ -95,7 +95,7 @@ describe('R12: the summary', () => {
 
   test('AC-18: names two key columns', () => {
     expect(plain({}, ['order_id', { name: 'line', use: 'key' }])).toContain(
-      'A row is the same row when it has the same order_id and line.',
+      'Rows were matched by order_id and line.',
     );
   });
 
@@ -106,7 +106,7 @@ describe('R12: the summary', () => {
     ]);
     expect(lines).toContain('- status: 1 row');
     expect(lines).toContainEqual(
-      expect.stringMatching(/^- 1 row was not compared, because it has no key/),
+      expect.stringMatching(/^- 1 row wasn't compared, because the value/),
     );
   });
 
@@ -116,7 +116,7 @@ describe('R12: the summary', () => {
       'From: old.csv: 3 rows, 2 columns.',
       'To: new.csv: 3 rows, 2 columns.',
       '3 rows are in both files, and none of them changed. No rows were added, and none were removed.',
-      'A row is the same row when it has the same order_id.',
+      'Rows were matched by order_id.',
     ]);
   });
 
@@ -193,4 +193,19 @@ describe('R13: the changes as a CSV', () => {
       ]);
     },
   );
+});
+
+test('R13: what Excel would change stays as it is, and a plain number too', () => {
+  const lines = [
+    { what: 'Changed', key: ['007'], column: 'a', old: '1.0', new: '1' },
+    { what: 'Changed', key: ['8'], column: 'a', old: '1-2', new: '-5' },
+  ];
+  expect(
+    changesCsv(comparisonOf({}, ['id', 'a']), lines).split('\r\n'),
+  ).toEqual([
+    '\uFEFFwhat,id,column,old value,new value',
+    "Changed,'007,a,'1.0,1",
+    "Changed,8,a,'1-2,-5",
+    '',
+  ]);
 });

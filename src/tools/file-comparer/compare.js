@@ -1,9 +1,10 @@
 // R9 and R11 in specs/file-comparer.md: comparing two files, and what is kept of it.
+import { namesOf } from '../../lib/columnNames.js';
 import { STEP } from '../../lib/readCsv.js';
 import { isFilled } from '../../lib/sheet/work.js';
+import { shortCode } from '../../lib/shortCode.js';
 import { typedNumber } from '../../lib/typedNumber.js';
 import { inQuotes } from '../../lib/words.js';
-import { namesOf } from './files.js';
 import { plainWith } from './same.js';
 
 // Text of a visitor, so an imported one can be anything. null: no number.
@@ -15,27 +16,32 @@ export const keysOf = ({ columns }) =>
 const namesWith = ({ columns }, use) =>
   columns.filter((own) => own.use === use).map(({ name }) => name.trim());
 
-// A short code of what is compared and how, so the page knows when the counts are
-// of something else. It starts with a letter, or a spreadsheet could take it for a
-// number.
-export function codeOf(comparison) {
-  const text = JSON.stringify([
-    namesWith(comparison, 'key'),
-    namesWith(comparison, 'compare').sort(),
-    comparison.letters,
-    comparison.numbers,
-  ]);
-  let one = 0xdeadbeef;
-  let two = 0x41c6ce57;
-  for (let at = 0; at < text.length; at += 1) {
-    const unit = text.charCodeAt(at);
-    one = Math.imul(one ^ unit, 2654435761);
-    two = Math.imul(two ^ unit, 1597334677);
-  }
-  return `c${(one >>> 0).toString(36)}${(two >>> 0).toString(36)}`;
-}
+const choicesIn = (comparison, compared) => [
+  namesWith(comparison, 'key'),
+  compared.sort(),
+  comparison.letters,
+  comparison.numbers,
+];
+// What is compared, and how.
+export const choicesOf = (comparison) =>
+  shortCode(choicesIn(comparison, namesWith(comparison, 'compare')));
+// The same with the count of each column, so that a count can't move to another one.
+const codeOf = (comparison) =>
+  shortCode(
+    choicesIn(
+      comparison,
+      comparison.columns
+        .filter(({ use }) => use === 'compare')
+        .map(({ name, changes }) => JSON.stringify([name.trim(), changes])),
+    ),
+  );
 
-// One that came in without a code is taken as it is.
+// Counts that came in without a code, such as from an agent, are taken as they are.
+export const withCode = (comparison) =>
+  comparison.settings === '' && numberOf(comparison.both) !== null
+    ? { ...comparison, settings: codeOf(comparison) }
+    : comparison;
+
 export const isOutOfDate = (comparison) =>
   numberOf(comparison.both) === null ||
   (comparison.settings !== '' && comparison.settings !== codeOf(comparison));
@@ -164,15 +170,15 @@ export function withCounts(comparison, { counts, changes }) {
     part,
     String(count),
   ]);
-  return {
+  return withCode({
     ...comparison,
     ...Object.fromEntries(texts),
-    settings: codeOf(comparison),
+    settings: '',
     columns: comparison.columns.map((column) => {
       const name = column.name.trim();
       const isCounted =
         column.use === 'compare' && Object.hasOwn(changes, name);
       return { ...column, changes: isCounted ? String(changes[name]) : '' };
     }),
-  };
+  });
 }

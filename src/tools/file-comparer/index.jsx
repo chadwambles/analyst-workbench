@@ -46,7 +46,7 @@ function cellsOf({ what, key, column, old, new: after }) {
   const valueOf = (text) => (isChanged ? short(text) || '(empty)' : '');
   return [
     what,
-    short(key.join(', ').replace(/^[, ]*$/, '')) || '(no key)',
+    short(key.join(', ').replace(/^[, ]*$/, '')) || '(no value)',
     column,
     valueOf(old),
     valueOf(after),
@@ -82,7 +82,7 @@ function Changes({ item, download }) {
     >
       <ResultTable
         name="The changes"
-        columns={['What', 'Row', 'Column', 'Old', 'New']}
+        columns={['Change', 'Row', 'Column', 'Old', 'New']}
         rows={lines
           .slice(0, MOST_SHOWN)
           .map((line, index) => ({ id: index, cells: cellsOf(line) }))}
@@ -105,7 +105,7 @@ const VIEW = {
     'This is for comparisons from this tool. For the files to compare, use "Open the old file" and "Open the new file". Paste text from "Copy as Markdown", or from an AI agent that used the instructions.',
   empty: {
     heading: 'What changed since last month?',
-    text: 'Open the old file and the new one, and say which column makes a row unique. The tool shows which rows were added, removed and changed, column by column. Your files stay on this device, and their rows are never saved.',
+    text: 'Open an old and a new CSV file, and say which column makes each row unique, such as an order number. The tool shows which rows were added, removed and changed, column by column. Your files stay on this device, and their rows are never saved.',
   },
   skill: {
     text: skill,
@@ -115,12 +115,12 @@ const VIEW = {
   nextStep,
   counts,
   parts: {
-    letters: { label: 'Paid and paid' },
-    numbers: { label: '1.0 and 1' },
+    letters: { label: '"Paid" and "paid"' },
+    numbers: { label: '"1.0" and "1"' },
     whyNot: {
       label: WHY_NOT,
       prompt: 'optional',
-      hint: 'For rows without a key, or that share it with another row.',
+      hint: "For rows that can't be compared, because the value that makes them unique is missing or used more than once.",
     },
   },
   layout: [
@@ -129,7 +129,7 @@ const VIEW = {
       table: 'columns',
       heading: 'The columns',
       hints: [
-        'Opening the files fills this in. Choose "Makes a row unique" for what tells one row from another, such as an order number.',
+        'Opening the files fills this in. Choose "Makes a row unique" for the column that tells one row from another, such as an order number.',
       ],
       pasteHint:
         "A list, or cells copied from a spreadsheet, with the columns in this order: column, what to do with it, why it's fine.",

@@ -2,13 +2,13 @@
 
 Two exports, one from May and one from June. The total went up by 2 percent. Everybody nods.
 
-But 40 orders have another status, 3 orders are gone, and one amount changed from 90 to 900. The total can't tell you that. It adds everything up and keeps quiet about the rest.
+But 38 orders have a different status, 3 orders are gone, and one amount changed from 90 to 900. The total can't tell you that. It adds everything up and keeps quiet about the rest.
 
 ## First, say what a row is
 
-To compare two files, you need to know which row in the one is the same row as in the other. "The first row and the first row" doesn't work. Someone sorts the file, and everything looks different.
+To compare two files, you need to know which row in one file matches which row in the other. Matching the first row to the first row doesn't work. Someone sorts the file, and everything looks different.
 
-So look for a column that is never the same twice: an order number, a member number, an invoice number. That's what makes a row unique. Sometimes it takes two, such as the order number and the line number.
+So look for a column where no value appears twice: an order number, a member number, an invoice number. That's what makes a row unique. Sometimes it takes two, such as the order number and the line number.
 
 A name is a bad choice. There are two people called Maria Lopez, and one of them got married.
 
@@ -20,15 +20,15 @@ Don't skip that count. A number that should be there once and is there twice is 
 
 ## Decide which differences are real
 
-"Paid" and "paid" are different for a computer. So are "1.0" and "1". Often that only means that someone changed a setting in the export.
+"Paid" and "paid" are different to a computer. So are "1.0" and "1". Often that only means that someone changed a setting in the export.
 
-Decide before you count. If you leave it, you'll report 1,200 changes, and 1,190 of them are a decimal point.
+Decide before you count. If you don't, you'll report 1,200 changes, and 1,190 of them will be a decimal point.
 
 The same goes for a column that is new each time, such as the date of the export. Leave it out.
 
 ## Look at the columns too
 
-A column that's in one file and not in the other has a story. Someone added it, removed it or gave it a new name. Find out which. A renamed column looks like nothing changed, because there was nothing to compare.
+A column that's in one file and not in the other has a story. Someone added it, removed it or gave it a new name. Find out which. If a column was renamed, its changes won't show up, because there was nothing to compare it with.
 
 ## Tell people what changed, not everything you saw
 

@@ -1,7 +1,8 @@
 import { describe, expect, test } from 'vitest';
 import { createItem } from '../../lib/sheet/work.js';
 import { isOutOfDate } from './compare.js';
-import { namesOf, uniqueColumns, withFile } from './files.js';
+import { namesOf } from '../../lib/columnNames.js';
+import { uniqueColumns, withFile } from './files.js';
 import { sheet } from './logic.js';
 import { comparisonOf, tableOf } from './testComparison.js';
 
@@ -152,7 +153,7 @@ describe('R8: opening a file', () => {
     ).toHaveLength(200);
     expect(open(own(101), 'old', wide('a', 100))).toEqual({
       problem:
-        "These files have more than 200 columns together. Delete the ones you don't need first.",
+        "Together, these files have more than 200 columns. Delete the ones you don't need from the list, and open the file again.",
     });
   });
 });

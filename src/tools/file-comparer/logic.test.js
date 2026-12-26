@@ -167,7 +167,7 @@ describe('R1 and R3: the status and the callout', () => {
       ],
       {
         message:
-          'How do you know that a row in one file is the same row in the other? Choose "Makes a row unique" for a column such as an order number. It can be more than one.',
+          'How can you tell that a row in one file is the same row in the other? Choose "Makes a row unique" for a column such as an order number. You can choose more than one.',
         ...inColumn(1),
       },
     ],
@@ -176,7 +176,7 @@ describe('R1 and R3: the status and the callout', () => {
       { both: '', notCompared: '6' },
       ['order_id', { name: 'town', where: 'none' }],
       {
-        message: 'Everything is set. What changed between the two?',
+        message: 'Everything is set. Compare the files to see what changed.',
         action: 'Compare the files',
       },
     ],
@@ -186,7 +186,7 @@ describe('R1 and R3: the status and the callout', () => {
       ['order_id', { name: 'town', where: 'none' }],
       {
         message:
-          '6 rows were not compared, because they have no key or share it with another row. Choose another column that makes a row unique, or say why they can be left out.',
+          "6 rows weren't compared, because the value that makes a row unique is missing or used more than once. Choose another column that makes a row unique, or say why they can be left out.",
         ...WHY_NOT,
       },
     ],
@@ -196,7 +196,7 @@ describe('R1 and R3: the status and the callout', () => {
       undefined,
       {
         message:
-          '1 row was not compared, because it has no key or shares it with another row. Choose another column that makes a row unique, or say why it can be left out.',
+          "1 row wasn't compared, because the value that makes a row unique is missing or used more than once. Choose another column that makes a row unique, or say why it can be left out.",
         ...WHY_NOT,
       },
     ],
@@ -206,7 +206,7 @@ describe('R1 and R3: the status and the callout', () => {
       ['order_id', 'b', { name: 'discount', where: 'new', why: ' ' }],
       {
         message:
-          '"discount" is only in the new file. Did someone add it, or does it have another name in the old file? Say why it\'s fine, or leave it out.',
+          '"discount" is only in the new file. Did someone add it, or does it have another name in the old file? Say why it\'s fine, or choose "Leave out".',
         ...inColumn(3),
       },
     ],
@@ -220,7 +220,7 @@ describe('R1 and R3: the status and the callout', () => {
       ],
       {
         message:
-          '"region" is only in the old file. Did someone remove it, or does it have another name in the new file? Say why it\'s fine, or leave it out.',
+          '"region" is only in the old file. Did someone remove it, or does it have another name in the new file? Say why it\'s fine, or choose "Leave out".',
         ...inColumn(2),
       },
     ],

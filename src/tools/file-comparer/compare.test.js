@@ -1,6 +1,12 @@
 import { describe, expect, test } from 'vitest';
 import { finish } from '../../lib/readCsv.js';
-import { compareInSteps, isOutOfDate, withCounts } from './compare.js';
+import {
+  choicesOf,
+  compareInSteps,
+  isOutOfDate,
+  withCode,
+  withCounts,
+} from './compare.js';
 import { withFile } from './files.js';
 import { sheet } from './logic.js';
 import { comparisonOf, tableOf } from './testComparison.js';
@@ -358,6 +364,44 @@ describe('R11: the counts in the comparison', () => {
     );
     expect(settings.length).toBeGreaterThan(0);
     expect(settings.length).toBeLessThanOrEqual(20);
+  });
+
+  test('AC-25: the counts stay with their columns', () => {
+    const two = {
+      ...withCounts(comparisonOf({}, ['id', 'a', 'b']), {
+        counts: { both: 9, changed: 5, added: 0, removed: 0, notCompared: 0 },
+        changes: { a: 5, b: 1 },
+      }),
+    };
+    const [id, a, b] = two.columns;
+    expect(isOutOfDate({ ...two, columns: [id, b, a] })).toBe(false);
+    // Deleted, and typed again without its count.
+    const again = { ...a, changes: '' };
+    expect(isOutOfDate({ ...two, columns: [id, b, again] })).toBe(true);
+    // The two names changed places, and the counts did not.
+    const swapped = [id, { ...a, name: 'b' }, { ...b, name: 'a' }];
+    expect(isOutOfDate({ ...two, columns: swapped })).toBe(true);
+    // The choices alone are the same in all of these.
+    expect(choicesOf({ ...two, columns: swapped })).toBe(choicesOf(two));
+  });
+
+  test('AC-25: counts that came in without a code get one', () => {
+    const typed = comparisonOf({}, ['id', { name: 'a', changes: '3' }]);
+    const next = sheet.settle(typed);
+    expect(next.settings).not.toBe('');
+    expect(isOutOfDate(next)).toBe(false);
+    const [id, a] = next.columns;
+    const other = [
+      { ...id, use: 'compare' },
+      { ...a, use: 'key' },
+    ];
+    expect(sheet.status({ ...next, columns: other })).toBe('Compare the files');
+    // Nothing to give a code to.
+    const empty = comparisonOf({ both: '' });
+    expect(withCode(empty)).toBe(empty);
+    // One that has a code keeps it.
+    const own = comparisonOf({ settings: 'x' });
+    expect(withCode(own)).toBe(own);
   });
 
   test('without a code only the counts matter', () => {

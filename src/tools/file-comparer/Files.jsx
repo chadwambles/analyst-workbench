@@ -3,11 +3,12 @@ import { flushSync } from 'react-dom';
 import Button from '../../components/Button.jsx';
 import OpenCsv from '../../components/OpenCsv.jsx';
 import ResultBox from '../../components/ResultBox.jsx';
+import { looksLikeData } from '../../lib/columnNames.js';
 import { newId } from '../../lib/ids.js';
 import { inTurns } from '../../lib/inTurns.js';
 import { tableInSteps } from '../../lib/readCsv.js';
 import { isFilled } from '../../lib/sheet/work.js';
-import { codeOf, compareInSteps, withCounts } from './compare.js';
+import { choicesOf, compareInSteps, withCounts } from './compare.js';
 import styles from './FileComparer.module.css';
 import { fieldOf, SIDES, uniqueColumns, withFile, withWhere } from './files.js';
 import { STATUS } from './logic.js';
@@ -20,7 +21,7 @@ import {
 } from './opened.js';
 
 const PRIVATE =
-  'The rows of your files are never saved. Open both files again to see the changes themselves, or to compare again.';
+  'The rows of your files are never saved. To see each change or compare again, open both files again.';
 
 function aboutFiles(item, tables) {
   if (!tables.old || !tables.new) {
@@ -29,9 +30,12 @@ function aboutFiles(item, tables) {
       : 'Open both files first.';
   }
   const names = uniqueColumns(item, tables);
+  if (names.length === 1) {
+    return `This column has a different value in every row: ${names[0]}. It may be what makes a row unique.`;
+  }
   return names.length === 0
-    ? 'No column is different in every row. You may need two or more together.'
-    : `Different in every row of both files: ${names.join(', ')}. One of these may be what makes a row unique.`;
+    ? 'No single column has a different value in every row. You may need two or more columns together.'
+    : `These columns have a different value in every row: ${names.join(', ')}. One of them may be what makes a row unique.`;
 }
 
 const partOf = (id, part) =>
@@ -81,15 +85,12 @@ function Compare({ item, latest, sayFailed }) {
       document.activeElement === document.body ||
       boxRef.current.contains(document.activeElement) ||
       document.activeElement.textContent === STATUS.toCompare;
-    // With the code of what was compared. The choices can be others by now.
-    const code = codeOf(item);
-    keepLines(item.id, result.lines, code);
-    flushSync(() =>
-      latest.current.change((own) => ({
-        ...withCounts(withWhere(own, tables), result),
-        settings: code,
-      })),
-    );
+    const { item: own, change } = latest.current;
+    const next = withCounts(withWhere(own, tables), result);
+    // The choices can be others by now. Then the counts are out of date at once.
+    if (choicesOf(own) !== choicesOf(item)) next.settings = 'changed';
+    keepLines(item.id, result.lines, next.settings);
+    flushSync(() => change(() => next));
     if (isHere) partOf(item.id, 'summary')?.querySelector('button').focus();
   }
   function stop() {
@@ -132,12 +133,23 @@ export default function Files(props) {
   });
 
   function keep(side, name, table) {
-    const { item: own, changeAll } = latest.current;
+    const { item: own, change, changeAll } = latest.current;
     const tables = { ...tablesOf(own, openedIn(own.id)), [side]: table };
     const { problem, comparison } = withFile(own, side, name, tables, newId);
-    if (problem) return sayFailed(problem);
+    if (problem) {
+      sayFailed(problem);
+      return;
+    }
     keepFile(own.id, side, comparison[fieldOf[side]], table);
-    changeAll(() => comparison, 'File opened.');
+    // Undo to a file with the same name and size can't be told from this one.
+    if (comparison[fieldOf[side]] === own[fieldOf[side]]) {
+      change(() => comparison);
+    } else changeAll(() => comparison, 'File opened.');
+    if (looksLikeData(table)) {
+      sayFailed(
+        `The first row of the ${side} file looks like data, not like headings. Headings are saved, and rows never are. If this row has private values in it, press Undo, add a row with headings to the file, and open it again.`,
+      );
+    }
   }
 
   return (
@@ -157,10 +169,15 @@ export default function Files(props) {
               readInSteps={tableInSteps}
               sayFailed={sayFailed}
               keep={(name, table) => keep(side, name, table)}
-              onKept={(isHere) =>
-                isHere &&
-                partOf(item.id, fieldOf[side])?.querySelector('button').focus()
-              }
+              onKept={(isHere, name, table) => {
+                // Not after a message about a file that doesn't fit.
+                const isKept = openedIn(item.id)[side]?.table === table;
+                if (isHere && isKept) {
+                  partOf(item.id, fieldOf[side])
+                    ?.querySelector('button')
+                    .focus();
+                }
+              }}
             />
           </div>
         );
