@@ -684,6 +684,43 @@ The page says that the check can miss things, and tells people to read the copy 
 - A test read the list of titles 80 milliseconds after a press, before a phone shows it. These tests in the nine oldest tools now wait for the list. What they expect is the same.
 - In the second, no test failed, but one of the 24 parts passed its limit of 45 minutes. There are 36 parts now, with the same tests.
 
+### 58. Quality requirements: passed
+
+**Preview:** https://analyst-workbench-git-milestone-58-chadwambles.vercel.app/tools/quality-requirements/sample
+
+**Tests:** `npm run milestone` passed for commit `d681513` ([run on GitHub](https://github.com/chadwambles/analyst-workbench/actions/runs/52019161411)). Logic tests: 15,452 passed, 0 failed, 2 skipped. Browser tests: 36,610 passed, 0 failed, 1,865 skipped. Pictures: 210 passed, 0 failed, 0 skipped. Criteria without a test: none.
+
+**Mutation score:** 98 percent. The floor is 94.
+
+**Bugs found and fixed**
+
+- "Zero-downtime" and "always-on" with a hyphen went unnoticed.
+- Good limits were called very hard to reach, such as "no downtime of more than 2 hours a month".
+- A topic that is needed, but has nothing written yet, was missing from the page to send. It's now under "Still to write".
+- A double click on "Delete" took a topic away and added another one. The list of topics that are left pushed its own button under the mouse. It's under the table now.
+- A need that starts with "Should" or "When" got a question mark.
+
+**Decisions to confirm**
+
+- Ten topics, in plain words, based on ISO/IEC 25010. Privacy is added.
+- "Not needed" with a reason is a finished answer.
+- Every need has a number, or a word that can be tested such as "only", or a reason.
+- From 99.99 percent on, it asks if someone really needs it. 99.9 percent is fine.
+- The topics are added with one press, and not by themselves.
+
+**Unfinished**
+
+- When you change a topic from "No" to "Yes", the old reason stays. It can then keep a need that would have been flagged. Clearing it would lose your text.
+
+**Changed tests, and why**
+
+- A topic that is needed and has no need used to be left out of the page to send. The tests now look for it under "Still to write".
+- The browser tests of the menu use a taller window on phones. The first group has twelve tools now. What they check is the same.
+
+**About the full run**
+
+- In the first one, 1 of 36,610 browser tests failed, in the status map. The site was right. The test pressed something in the instant that the font changed and everything moved a little. Every test now waits for that after it opens a page.
+
 ## Rules of this run
 
 The product owner gave these on 25 December 2026. For this run they replace the rules in `CLAUDE.md` about waiting.
