@@ -91,12 +91,13 @@ test('the browser refuses to send anything to another site', async ({
 });
 
 // In parts, so that each one is quick.
-for (const part of [0, 1, 2]) {
+const PARTS = 10;
+for (let part = 0; part < PARTS; part += 1) {
   const paths = pageMeta
     .map(({ path }) => path)
-    .filter((_, index) => index % 3 === part);
+    .filter((_, index) => index % PARTS === part);
 
-  test(`the browser refuses nothing of our own on ${paths.length} pages, part ${part + 1} of 3`, async ({
+  test(`the browser refuses nothing of our own on ${paths.length} pages, part ${part + 1} of ${PARTS}`, async ({
     page,
   }) => {
     const problems = [];
