@@ -474,3 +474,13 @@ test.each([
     words,
   );
 });
+
+test('too many columns to start again for are counted', () => {
+  const names = Array.from({ length: 5 + 1 }, (_, index) => `g${index}`);
+  const query = (list) => queryOf({ again: 'yes', restart: list.join(', ') });
+  expect(sheet.status(query(names))).toBe('Say when it starts again');
+  expect(nextStep(query(names)).message).toBe(
+    'Under "Start again for each" there are 6 columns. The limit is 5.',
+  );
+  expect(sheet.status(query(names.slice(1)))).toBe('Ready');
+});

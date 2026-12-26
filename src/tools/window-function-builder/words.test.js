@@ -254,3 +254,34 @@ describe('R14: good to know', () => {
     );
   });
 });
+
+test('the words fit one row, two rows, and three groups', () => {
+  expect(inWords(queryOf({ want: 'average', size: '2' }, DATE))).toBe(
+    `Averages "amount" over this row and the row before it${IN_ORDER}. It doesn't start again.`,
+  );
+  expect(inWords(queryOf({ want: 'average', size: '3' }, DATE))).toContain(
+    'over this row and the 2 rows before it.',
+  );
+  expect(
+    inWords(queryOf({ again: 'yes', restart: 'region, year, shop' }, DATE)),
+  ).toMatch(/ It starts again for each "region", "year" and "shop"\.$/);
+  expect(
+    goodToKnow(queryOf({ want: 'rank', top: '1', ties: 'same' }, DATE)),
+  ).toContain('With ties, you can get more than 1 row.');
+  // Only what is about the row before talks about a first row without one.
+  expect(goodToKnow(queryOf({}, DATE)).join(' ')).not.toContain('The first');
+});
+
+test('SQL Server and MySQL put empty values first, the other way around', () => {
+  for (const [database, words] of [
+    ['sqlserver', 'SQL Server'],
+    ['mysql', 'MySQL'],
+  ]) {
+    expect(goodToKnow(queryOf({ database }, DATE))).toContain(
+      `In ${words}, rows with an empty ordered_on come first.`,
+    );
+    expect(goodToKnow(queryOf({ database }, LATEST))).toContain(
+      `In ${words}, rows with an empty ordered_on come last.`,
+    );
+  }
+});
