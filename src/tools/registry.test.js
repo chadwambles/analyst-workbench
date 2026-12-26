@@ -69,5 +69,6 @@ test('every tool is listed, in its place, and available', () => {
     '/tools/test-data-maker',
     '/tools/table-diagram',
     '/tools/window-function-builder',
+    '/tools/query-checker',
   ]);
 });

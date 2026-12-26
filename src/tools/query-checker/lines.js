@@ -1,0 +1,73 @@
+// The query as text and as lines. Rule R7 in specs/query-checker.md.
+export const MOST_LINES = 500;
+export const MOST_LETTERS = 5000;
+const MOST_SPACES = 999;
+
+// [{ text, indent }], or null when it is too much. No text is no lines.
+export function toLines(text) {
+  if (text === '') return [];
+  const lines = text.split(/\r\n|\r|\n/).map((line) => {
+    const words = line.trim();
+    const spaces = line
+      .slice(0, line.length - line.trimStart().length)
+      .replaceAll('\t', '    ').length;
+    return {
+      text: words,
+      indent: words && spaces ? String(Math.min(spaces, MOST_SPACES)) : '',
+    };
+  });
+  return lines.length > MOST_LINES ||
+    lines.some((line) => line.text.length > MOST_LETTERS)
+    ? null
+    : lines;
+}
+
+const spacesOf = (indent) =>
+  /^\d{1,3}$/.test(indent.trim()) ? Number(indent) : 0;
+export const toText = (lines) =>
+  lines
+    .map(({ text, indent }) => ' '.repeat(spacesOf(indent)) + text)
+    .join('\n');
+
+// The query with this text, or null when it is too much. A line that stays keeps its
+// id and its reason: first those that are the same from the top and from the bottom,
+// then the ones in between with the same words, wherever they went.
+export function withText(query, text, newId) {
+  const lines = toLines(text);
+  if (!lines) return null;
+  const old = query.lines;
+  const isSame = (a, b) => a.text === b.text;
+  const least = Math.min(old.length, lines.length);
+  let top = 0;
+  while (top < least && isSame(old[top], lines[top])) top += 1;
+  let bottom = 0;
+  while (
+    bottom < least - top &&
+    isSame(old.at(-1 - bottom), lines.at(-1 - bottom))
+  ) {
+    bottom += 1;
+  }
+  const left = old.slice(top, old.length - bottom);
+  // One line that is being typed in keeps its id.
+  const isOneLine = left.length === 1 && lines.length - top - bottom === 1;
+  const keep = (line, before) => ({ ...before, ...line });
+  return {
+    ...query,
+    lines: lines.map((line, index) => {
+      if (index < top) return keep(line, old[index]);
+      if (index >= lines.length - bottom) {
+        return keep(line, old[old.length - (lines.length - index)]);
+      }
+      const place = left.findIndex((one) => one && isSame(one, line));
+      if (place !== -1) {
+        const [before] = left.splice(place, 1, null);
+        return keep(line, before);
+      }
+      return {
+        id: isOneLine ? left[0].id : newId(),
+        why: '',
+        ...line,
+      };
+    }),
+  };
+}

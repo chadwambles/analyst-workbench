@@ -787,6 +787,11 @@ test.each([
     ],
     'A running total,A rank,The row before,A moving average,A share of the total',
   ],
+  [
+    'query-checker',
+    ['query', 'database', 'line', "why that's fine"],
+    'PostgreSQL,SQL Server,MySQL',
+  ],
 ])('%s has a template import can read', (tool, columns, kinds) => {
   const files = readTemplate(tool);
   const words = [

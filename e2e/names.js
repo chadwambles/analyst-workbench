@@ -212,6 +212,10 @@ const ALL = [
     'The answer was different on Tuesday',
     'window function template',
     'window-function-template.xlsx',
+    'Query checker',
+    'It ran without an error',
+    'query check template',
+    'query-check-template.xlsx',
   ],
   [
     'KPI cards',

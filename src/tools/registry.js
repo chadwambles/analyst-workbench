@@ -337,6 +337,11 @@ export const tools = [
     name: 'Window function builder',
     description:
       'Get the SQL for a running total, a rank or a share, with an example',
+  },
+  {
+    id: 'query-checker',
+    name: 'Query checker',
+    description: 'Paste a query and see the common traps in it, line by line',
     available: true,
   },
 ];
@@ -418,6 +423,7 @@ export const groups = [
       'join-checker',
       'table-diagram',
       'window-function-builder',
+      'query-checker',
     ],
   },
   {

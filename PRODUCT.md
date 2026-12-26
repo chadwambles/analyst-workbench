@@ -105,6 +105,7 @@ With the same parts as the others. They are built one at a time, which makes 54 
 | 47 | Test data maker | List the columns and get up to 10,000 made-up rows, as CSV or SQL, with the awkward ones mixed in. Never uses real people, and no email address in it can reach anyone |
 | 48 | Table diagram | List the columns of your tables, with their keys and links, and get the diagram. Finds tables without a key, links that go nowhere and tables that link to nothing |
 | 49 | Window function builder | Say what you want in plain words: a running total, a rank, the row before, a moving average or a share. Get the SQL and an example. Asks about the order, when it starts again and ties |
+| 50 | Query checker | Paste a query and see 13 common traps: the line, why it matters and what to check. Works from written rules, never runs the query, and never calls it correct |
 
 ## Not in these tools
 

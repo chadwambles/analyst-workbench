@@ -886,6 +886,24 @@ export const pageMeta = [
       'Try the window function builder with 17 sample queries already in it. Change anything you like. Nothing is uploaded.',
   },
   {
+    path: '/tools/query-checker',
+    title: titled('Query checker'),
+    description:
+      'Paste a SQL query and see the common traps in it: the line, why it matters and what to check. It is never run. No account.',
+  },
+  {
+    path: '/tools/query-checker/guide',
+    title: titled('It ran without an error'),
+    description:
+      'A three-minute read on SQL that runs fine and gives the wrong number: empty values, last days, joins, and a habit that catches them.',
+  },
+  {
+    path: '/tools/query-checker/sample',
+    title: titled('Query checker with sample queries'),
+    description:
+      'Try the query checker with 16 sample queries already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
     path: '/guides',
     title: titled('Guides'),
     description:

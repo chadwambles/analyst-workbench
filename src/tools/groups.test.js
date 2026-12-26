@@ -77,6 +77,7 @@ test('the groups and their tools are in the order of the plan', () => {
         'join-checker',
         'table-diagram',
         'window-function-builder',
+        'query-checker',
       ],
     ],
     [
