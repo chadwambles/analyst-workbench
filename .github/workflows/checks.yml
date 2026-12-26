@@ -25,10 +25,10 @@ jobs:
       - run: npm ci
       - run: npm run check
 
-  # The browser tests take long, so 24 machines each run a part of them, in
+  # The browser tests take long, so 36 machines each run a part of them, in
   # Chromium, Firefox and WebKit.
   e2e:
-    name: Browser tests, part ${{ matrix.part }} of 24
+    name: Browser tests, part ${{ matrix.part }} of 36
     runs-on: ubuntu-latest
     # Downloading the browsers alone can take 18 on a slow day.
     timeout-minutes: 45
@@ -61,6 +61,18 @@ jobs:
             22,
             23,
             24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
           ]
     steps:
       - uses: actions/checkout@v7
@@ -78,7 +90,7 @@ jobs:
           done
           exit 1
       - run: npx playwright install --only-shell chromium firefox webkit
-      - run: npm run e2e -- --shard=${{ matrix.part }}/24
+      - run: npm run e2e -- --shard=${{ matrix.part }}/36
       # For npm run milestone.
       - uses: actions/upload-artifact@v7
         if: always()
