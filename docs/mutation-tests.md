@@ -371,3 +371,10 @@ The rules for "what comes first" are in src/lib/sheet/gaps.js, and the word list
 - rows.js, how often it tries again for a new value, and the shortcuts before that: the next try finds one too.
 - logic.js, the names of the counts: only React uses them.
 - logic.js and rows.js, spaces around a name: the shared text tools trim them too.
+
+## Table diagram
+
+- diagram.js, linkWords.js and tables.js, spaces around a name: the shared text tools trim them too.
+- diagram.js, small distances such as 16 or 20 where a box is measured: another number still gives a diagram that can be read.
+- tables.js, the order of the links: the lists that use them sort again.
+- logic.js, the names of the counts: only React uses them.
