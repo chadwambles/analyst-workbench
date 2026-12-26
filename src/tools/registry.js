@@ -281,6 +281,13 @@ export const tools = [
       'See how much your team can really take on, after days off, meetings and surprises',
     available: true,
   },
+  {
+    id: 'backlog-health',
+    name: 'Backlog health check',
+    description:
+      'Open your backlog and see which items are old, vague, duplicated or too big',
+    available: true,
+  },
 ];
 
 export function toolPath(tool) {
@@ -304,6 +311,7 @@ export const groups = [
       'bug-report',
       'use-case-writer',
       'uat-planner',
+      'backlog-health',
     ],
   },
   {

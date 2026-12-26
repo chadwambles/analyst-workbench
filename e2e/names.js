@@ -57,6 +57,12 @@ const ALL = [
     'uat-plan-template.xlsx',
   ],
   [
+    'Backlog health check',
+    'Nobody will miss item 214',
+    'backlog template',
+    'backlog-template.xlsx',
+  ],
+  [
     'Process map',
     'Half the process is what happens when it goes wrong',
     'process map template',
@@ -255,7 +261,7 @@ export const NAMES = ALL.map(([name]) => name);
 // The headings, each with how many of the tools above are under it.
 let before = 0;
 export const GROUPS = [
-  ['Stories and tests', 9],
+  ['Stories and tests', 10],
   ['Rules and processes', 6],
   ['Planning', 9],
   ['Data files', 3],

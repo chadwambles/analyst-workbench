@@ -760,6 +760,24 @@ export const pageMeta = [
       'Try the capacity planner with 21 sample capacity plans already in it. Change anything you like. Nothing is uploaded.',
   },
   {
+    path: '/tools/backlog-health',
+    title: titled('Backlog health check'),
+    description:
+      'Check a backlog for items that are old, vague, duplicated or too big, have no reason, or have been in progress too long. Your file stays on your device.',
+  },
+  {
+    path: '/tools/backlog-health/guide',
+    title: titled('Nobody will miss item 214'),
+    description:
+      'A three-minute read on cleaning up a backlog: what to close, what to split and what to ask.',
+  },
+  {
+    path: '/tools/backlog-health/sample',
+    title: titled('Backlog health check with sample backlogs'),
+    description:
+      'Try the backlog health check with 16 sample backlogs already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
     path: '/guides',
     title: titled('Guides'),
     description:

@@ -1,0 +1,506 @@
+{
+  "backlogs": [
+    {
+      "id": "sample-1",
+      "title": "Clinic website",
+      "on": "2027-06-01",
+      "old": "180",
+      "long": "14",
+      "big": "8",
+      "file": "",
+      "items": [
+        {
+          "id": "sample-1-1",
+          "title": "Move an appointment online",
+          "number": "WEB-12",
+          "size": "5",
+          "why": "Patients call to move it, and wait ten minutes",
+          "created": "2027-04-12",
+          "started": "2027-05-24",
+          "keep": ""
+        },
+        {
+          "id": "sample-1-2",
+          "title": "Text a reminder the day before",
+          "number": "WEB-15",
+          "size": "3",
+          "why": "One in ten patients forgets to come",
+          "created": "2027-05-03",
+          "started": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-1-3",
+          "title": "Print the directions to the clinic",
+          "number": "WEB-3",
+          "size": "1",
+          "why": "Older patients ask for them at the desk",
+          "created": "2026-08-10",
+          "started": "",
+          "keep": "The new building opens in July"
+        }
+      ],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-2",
+      "title": "Library app",
+      "on": "2027-06-01",
+      "old": "180",
+      "long": "14",
+      "big": "8",
+      "file": "",
+      "items": [
+        {
+          "id": "sample-2-1",
+          "title": "Renew a book by phone",
+          "number": "",
+          "size": "3",
+          "why": "Readers get fines while they are on vacation",
+          "created": "2027-02-11",
+          "started": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-2-2",
+          "title": "Show which branch has a copy",
+          "number": "",
+          "size": "5",
+          "why": "People drive to the wrong branch",
+          "created": "2027-03-02",
+          "started": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-2-3",
+          "title": "Scan a library card with the camera",
+          "number": "",
+          "size": "8",
+          "why": "Half of the readers leave the card at home",
+          "created": "2027-05-20",
+          "started": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-27T09:00:00.000Z"
+    },
+    {
+      "id": "sample-3",
+      "title": "Bakery orders",
+      "on": "",
+      "old": "180",
+      "long": "14",
+      "big": "8",
+      "file": "",
+      "items": [
+        {
+          "id": "sample-3-1",
+          "title": "Order a cake two days ahead",
+          "number": "",
+          "size": "3",
+          "why": "The kitchen needs a day to bake it",
+          "created": "",
+          "started": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-3-2",
+          "title": "Pay when you pick it up",
+          "number": "",
+          "size": "2",
+          "why": "Many customers don't want to pay online",
+          "created": "",
+          "started": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-26T09:00:00.000Z"
+    },
+    {
+      "id": "sample-4",
+      "title": "Parking permits",
+      "on": "2027-06-01",
+      "old": "180",
+      "long": "14",
+      "big": "8",
+      "file": "",
+      "items": [
+        {
+          "id": "sample-4-1",
+          "title": "Pay for a permit by card",
+          "number": "P-4",
+          "size": "3",
+          "why": "Residents have to come to city hall with cash",
+          "created": "2027-03-15",
+          "started": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-4-2",
+          "title": "Send the permit by mail",
+          "number": "P-7",
+          "size": "2",
+          "why": "People take a morning off to pick it up",
+          "created": "2027-04-01",
+          "started": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-4-3",
+          "title": "Pay for permits by card",
+          "number": "P-19",
+          "size": "3",
+          "why": "City hall wants to handle less cash",
+          "created": "2027-05-10",
+          "started": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-25T09:00:00.000Z"
+    },
+    {
+      "id": "sample-5",
+      "title": "Fitness classes",
+      "on": "2027-06-01",
+      "old": "180",
+      "long": "14",
+      "big": "8",
+      "file": "",
+      "items": [
+        {
+          "id": "sample-5-1",
+          "title": "Join the waiting list for a class",
+          "number": "",
+          "size": "3",
+          "why": "Full classes still have empty spots",
+          "created": "2027-04-06",
+          "started": "2027-04-17",
+          "keep": ""
+        },
+        {
+          "id": "sample-5-2",
+          "title": "Cancel up to two hours before",
+          "number": "",
+          "size": "2",
+          "why": "Trainers want to know who is coming",
+          "created": "2027-05-02",
+          "started": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-24T09:00:00.000Z"
+    },
+    {
+      "id": "sample-6",
+      "title": "Moving company",
+      "on": "2027-06-01",
+      "old": "180",
+      "long": "14",
+      "big": "8",
+      "file": "",
+      "items": [
+        {
+          "id": "sample-6-1",
+          "title": "Plan every truck, driver and box for a whole week",
+          "number": "",
+          "size": "21",
+          "why": "The planner spends Fridays on it",
+          "created": "2027-05-04",
+          "started": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-6-2",
+          "title": "Show the driver the next address",
+          "number": "",
+          "size": "2",
+          "why": "Drivers call the office for it",
+          "created": "2027-05-12",
+          "started": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-23T09:00:00.000Z"
+    },
+    {
+      "id": "sample-7",
+      "title": "Museum tickets",
+      "on": "2027-06-01",
+      "old": "180",
+      "long": "14",
+      "big": "8",
+      "file": "",
+      "items": [
+        {
+          "id": "sample-7-1",
+          "title": "Offer an audio tour in Latin",
+          "number": "M-9",
+          "size": "5",
+          "why": "A teacher asked for it once",
+          "created": "2025-11-20",
+          "started": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-7-2",
+          "title": "Sell a family ticket",
+          "number": "M-31",
+          "size": "3",
+          "why": "Families buy four tickets one by one",
+          "created": "2027-05-01",
+          "started": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-22T09:00:00.000Z"
+    },
+    {
+      "id": "sample-8",
+      "title": "School lunches",
+      "on": "2027-06-01",
+      "old": "180",
+      "long": "14",
+      "big": "8",
+      "file": "",
+      "items": [
+        {
+          "id": "sample-8-1",
+          "title": "Improve the weekly menu page",
+          "number": "",
+          "size": "3",
+          "why": "Parents call the kitchen",
+          "created": "2027-04-22",
+          "started": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-8-2",
+          "title": "Let a parent skip one day",
+          "number": "",
+          "size": "2",
+          "why": "Food gets thrown away",
+          "created": "2027-05-06",
+          "started": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-21T09:00:00.000Z"
+    },
+    {
+      "id": "sample-9",
+      "title": "Bike repair shop",
+      "on": "2027-06-01",
+      "old": "180",
+      "long": "14",
+      "big": "8",
+      "file": "",
+      "items": [
+        {
+          "id": "sample-9-1",
+          "title": "Text the customer when the bike is ready",
+          "number": "",
+          "size": "2",
+          "why": "",
+          "created": "2027-05-11",
+          "started": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-9-2",
+          "title": "Print a tag for each bike",
+          "number": "",
+          "size": "1",
+          "why": "Two bikes got mixed up in April",
+          "created": "2027-05-14",
+          "started": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-20T09:00:00.000Z"
+    },
+    {
+      "id": "sample-10",
+      "title": "Garden club",
+      "on": "2027-06-01",
+      "old": "180",
+      "long": "14",
+      "big": "8",
+      "file": "",
+      "items": [
+        {
+          "id": "sample-10-1",
+          "title": "Trade seeds with other members",
+          "number": "",
+          "size": "3",
+          "why": "Members throw away what they don't need",
+          "created": "last spring",
+          "started": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-19T09:00:00.000Z"
+    },
+    {
+      "id": "sample-11",
+      "title": "Pet store",
+      "on": "",
+      "old": "180",
+      "long": "14",
+      "big": "8",
+      "file": "",
+      "items": [
+        {
+          "id": "sample-11-1",
+          "title": "Order the same food every month",
+          "number": "",
+          "size": "3",
+          "why": "Customers run out and buy it elsewhere",
+          "created": "2027-03-08",
+          "started": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-18T09:00:00.000Z"
+    },
+    {
+      "id": "sample-12",
+      "title": "Car wash",
+      "on": "2027-06-01",
+      "old": "180",
+      "long": "14",
+      "big": "8",
+      "file": "",
+      "items": [
+        {
+          "id": "sample-12-1",
+          "title": "Buy a pass for ten washes",
+          "number": "",
+          "size": "3",
+          "why": "Regulars ask for a discount",
+          "created": "2027-05-03",
+          "started": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-12-2",
+          "title": "",
+          "number": "",
+          "size": "",
+          "why": "",
+          "created": "",
+          "started": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-17T09:00:00.000Z"
+    },
+    {
+      "id": "sample-13",
+      "title": "Ferry times",
+      "on": "2027-06-01",
+      "old": "soon",
+      "long": "14",
+      "big": "8",
+      "file": "",
+      "items": [
+        {
+          "id": "sample-13-1",
+          "title": "Show the next three ferries",
+          "number": "",
+          "size": "3",
+          "why": "Travelers miss the last one",
+          "created": "2027-05-03",
+          "started": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-16T09:00:00.000Z"
+    },
+    {
+      "id": "sample-14",
+      "title": "Food bank",
+      "on": "2027-06-01",
+      "old": "180",
+      "long": "14",
+      "big": "8",
+      "file": "",
+      "items": [
+        {
+          "id": "sample-14-1",
+          "title": "Payments",
+          "number": "F-2",
+          "size": "XL",
+          "why": "",
+          "created": "2026-01-10",
+          "started": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-14-2",
+          "title": "Make the pickup list better",
+          "number": "F-5",
+          "size": "3",
+          "why": "Volunteers print it twice",
+          "created": "2026-02-14",
+          "started": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-14-3",
+          "title": "Tell donors what is needed this week",
+          "number": "F-8",
+          "size": "2",
+          "why": "They bring pasta, and babies need diapers",
+          "created": "2027-05-18",
+          "started": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-14-4",
+          "title": "Remind volunteers of a shift",
+          "number": "F-11",
+          "size": "1",
+          "why": "",
+          "created": "2027-04-30",
+          "started": "2027-05-01",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-15T09:00:00.000Z"
+    },
+    {
+      "id": "sample-15",
+      "title": "Holiday rentals",
+      "on": "2027-06-01",
+      "old": "180",
+      "long": "14",
+      "big": "8",
+      "file": "Read from rentals.csv: 1 item. 14 finished ones were left out.",
+      "items": [
+        {
+          "id": "sample-15-1",
+          "title": "Leave the keys in a box with a code",
+          "number": "",
+          "size": "3",
+          "why": "Guests arrive after the office closes",
+          "created": "2027-05-09",
+          "started": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-14T09:00:00.000Z"
+    },
+    {
+      "id": "sample-16",
+      "title": "Something with the intranet",
+      "on": "",
+      "old": "180",
+      "long": "14",
+      "big": "8",
+      "file": "",
+      "items": [],
+      "updatedAt": "2027-03-13T09:00:00.000Z"
+    }
+  ],
+  "selectedId": null
+}

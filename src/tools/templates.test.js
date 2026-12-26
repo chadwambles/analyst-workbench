@@ -672,6 +672,21 @@ test.each([
     ],
     'Yes,No, only this person',
   ],
+  [
+    'backlog-health',
+    [
+      'backlog',
+      'checked on',
+      'title',
+      'number',
+      'size',
+      'why it matters',
+      'created',
+      'started',
+      'keep it because',
+    ],
+    null,
+  ],
 ])('%s has a template import can read', (tool, columns, kinds) => {
   const files = readTemplate(tool);
   const words = [

@@ -43,12 +43,13 @@ export default function Shell() {
     );
   }
 
-  // Showing a group can move the list, and then a tool is under the pointer. A
-  // quick second press in the same place is still for the heading, unless the
-  // visitor scrolled. Another heading may be meant, and does no harm.
+  // Showing a group can move the list, and then a tool, or the gap between two, is
+  // under the pointer. A quick second press in the same place is still for the
+  // heading, unless the visitor scrolled. Another heading may be meant, and does no
+  // harm.
   function catchSecondPress(event) {
     const last = lastPressRef.current;
-    if (!last || !event.target.closest('a')) return;
+    if (!last || event.target.closest('button')) return;
     const isSamePlace =
       Math.hypot(event.clientX - last.clientX, event.clientY - last.clientY) <
       8;
