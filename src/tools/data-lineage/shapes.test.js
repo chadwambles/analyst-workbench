@@ -176,7 +176,7 @@ describe('R12: what is found at a step', () => {
   test('a report that the others need', () => {
     // What is wrong with the source has a reason, so the report is asked about.
     const start = [
-      ['Cash', '', { ...SOURCE, way: 'hand', why: 'Two people check it' }],
+      ['Cash', '', { ...SOURCE, way: 'hand', keep: 'Two people check it' }],
       ['First', 'Cash', REPORT],
     ];
     const messageOf = (names) =>
