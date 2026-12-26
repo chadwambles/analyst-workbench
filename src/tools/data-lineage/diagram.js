@@ -12,7 +12,7 @@ const LINE_HEIGHT = 22;
 const HEAD_HEIGHT = 30;
 const PAD = 12;
 const CORNER = 8; // As --radius-chip.
-// How far from the top of a box its arrows are, and one that goes back to itself.
+// How far from the top of a box its arrows are, and those that go back in a loop.
 const AT = HEAD_HEIGHT / 2;
 const BACK_AT = AT + 11;
 
@@ -137,15 +137,17 @@ export function layOut(map, measure) {
       ),
     height: HEAD_HEIGHT + LINE_HEIGHT * box.lines.length + PAD / 2,
   }));
+  const places = placesOf(boxes.length, links);
+  const isBack = ({ from, to }) => places[from].column >= places[to].column;
   const { width, height, ...placed } = layBoxes(
     sized,
     links.map(({ from, to }) => ({
       from,
       to,
-      out: AT,
-      into: from === to ? BACK_AT : AT,
+      out: isBack({ from, to }) && from !== to ? BACK_AT : AT,
+      into: isBack({ from, to }) ? BACK_AT : AT,
     })),
-    placesOf(boxes.length, links),
+    places,
   );
   return {
     width,

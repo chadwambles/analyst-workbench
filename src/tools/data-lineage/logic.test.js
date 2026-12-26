@@ -1,7 +1,8 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { createItem, newRow } from '../../lib/sheet/work.js';
 import { behindPlain, behindText } from './behind.js';
-import { layOut } from './diagram.js';
+import { layOut, toShapes } from './diagram.js';
 import { flowOf, loopAt, neededByAll } from './flow.js';
 import { counts, nextStep, sheet, STATUS } from './logic.js';
 
@@ -545,7 +546,7 @@ describe('R8: names and links', () => {
     });
   });
 
-  test('AC-15: a name with commas is one link when it stands alone', () => {
+  test('AC-15: a name with commas is one link', () => {
     const fees = { ...CASH, name: 'Sales, returns and fees' };
     expect(flow([fees, report('A', 'sales, returns  and fees')])).toEqual({
       links: ['0>1'],
@@ -555,11 +556,17 @@ describe('R8: names and links', () => {
     expect(
       flow([fees, STORES, report('A', 'Store list, Sales, returns and fees')]),
     ).toEqual({
-      links: ['1>2'],
-      missing: [
-        { step: 2, name: 'Sales' },
-        { step: 2, name: 'returns and fees' },
-      ],
+      links: ['0>2', '1>2'],
+      missing: [],
+      unknown: [],
+    });
+    // The longest name wins, and what is left is a name too.
+    const sales = { ...CASH, name: 'Sales' };
+    expect(
+      flow([fees, sales, report('A', 'Sales, returns and fees, Sales, Old')]),
+    ).toEqual({
+      links: ['0>2', '1>2'],
+      missing: [{ step: 2, name: 'Old' }],
       unknown: [],
     });
   });
@@ -834,6 +841,30 @@ describe('R11: the diagram', () => {
     ]);
     expect(backward(drawing)).toEqual([]);
     expect(touching(drawing)).toEqual([]);
+  });
+
+  test('AC-25: in a loop, no arrow starts where another one ends', () => {
+    const drawing = draw([
+      step('A', 'B'),
+      step('B', 'A'),
+      step('C', 'C'),
+      report('R', 'A'),
+    ]);
+    const starts = drawing.lines.map(({ points }) => String(points[0]));
+    const ends = drawing.lines.map(({ points }) => String(points.at(-1)));
+    expect(starts.filter((point) => ends.includes(point))).toEqual([]);
+  });
+
+  test('every fill is a color of the site', () => {
+    const tokens = readFileSync('src/styles/tokens.css', 'utf8');
+    const { shapes } = {
+      shapes: toShapes(draw([CASH, step('A', 'Old, Unknown'), REPORT])),
+    };
+    const fills = shapes.flatMap(({ shapes: all = [] }) =>
+      all.flatMap(({ fill }) => fill ?? []),
+    );
+    expect(new Set(fills).size).toBe(3);
+    for (const fill of fills) expect(tokens).toContain(`--${fill}:`);
   });
 
   test('AC-25: a report above a loop is still on its right', () => {

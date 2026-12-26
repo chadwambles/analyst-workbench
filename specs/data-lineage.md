@@ -142,7 +142,7 @@ In a callout, a name is cut at 60 characters, with "..." behind it. One reason c
 
 ### R8. Names and links
 
-The names under "Gets its numbers from" are split at commas, and at ";". When the whole text is the name of a step, it is not split, so a name can have a comma in it when it stands alone. Two names are the same apart from letter case and extra spaces. A name that is there twice counts once. Empty parts between commas are left out.
+The names under "Gets its numbers from" are split at commas, and at ";". A name in the table can have commas of its own. The longest name that fits is taken first. Two names are the same apart from letter case and extra spaces. A name that is there twice counts once. Empty parts between commas are left out.
 
 A source can have something there too. Then it counts as a link, like any other.
 

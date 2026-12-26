@@ -42,9 +42,27 @@ export const isReport = ({ kind }) => kind === 'report';
 export const isUnknownSource = ({ kind, name }) =>
   kind === 'source' && isFilled(name) && isUnknown(name);
 
+// The parts between the commas. A name in the table can have commas of its own, so the
+// longest one that fits is taken.
+function split(from, places) {
+  const pieces = from.split(/([,;])/); // The marks stay in between.
+  const marksIn = (name) => name.split(/[,;]/).length - 1;
+  const most = 2 * Math.max(0, ...[...places.keys()].map(marksIn));
+  const parts = [];
+  let at = 0;
+  while (at < pieces.length) {
+    let last = Math.min(at + most, pieces.length - 1);
+    const text = () => pieces.slice(at, last + 1).join('');
+    while (last > at && !places.has(plain(text()))) last -= 1;
+    parts.push(text());
+    at = last + 2;
+  }
+  return parts;
+}
+
 // The names under "Gets its numbers from", each once.
 function namesIn(from, places) {
-  const all = places.has(plain(from)) ? [from] : from.split(/[,;]/);
+  const all = split(from, places);
   const names = new Map();
   for (const name of all.filter(isFilled)) {
     if (!names.has(plain(name))) names.set(plain(name), name.trim());
