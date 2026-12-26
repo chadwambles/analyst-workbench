@@ -67,5 +67,6 @@ test('every tool is listed, in its place, and available', () => {
     '/tools/file-comparer',
     '/tools/csv-masker',
     '/tools/test-data-maker',
+    '/tools/table-diagram',
   ]);
 });

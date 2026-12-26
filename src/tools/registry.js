@@ -325,6 +325,13 @@ export const tools = [
       'Get made-up rows to test with, awkward ones included, as CSV or SQL',
     available: true,
   },
+  {
+    id: 'table-diagram',
+    name: 'Table diagram',
+    description:
+      'Draw your tables and how they link, and find the links that go nowhere',
+    available: true,
+  },
 ];
 
 // The tools whose pages exist in previews only.
@@ -399,7 +406,7 @@ export const groups = [
   {
     id: 'sql',
     name: 'SQL',
-    tools: ['data-profile-queries', 'join-checker'],
+    tools: ['data-profile-queries', 'join-checker', 'table-diagram'],
   },
   {
     id: 'measuring',

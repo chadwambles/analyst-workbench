@@ -202,6 +202,12 @@ const ALL = [
     'join-check-template.xlsx',
   ],
   [
+    'Table diagram',
+    'Which table has the customer?',
+    'table diagram template',
+    'table-diagram-template.xlsx',
+  ],
+  [
     'KPI cards',
     'A target can be met while things get worse',
     'KPI card template',
@@ -293,7 +299,7 @@ export const GROUPS = [
   ['Rules and processes', 6],
   ['Planning', 9],
   ['Data files', 6],
-  ['SQL', 2],
+  ['SQL', 3],
   ['Measuring', 5],
   ['People and updates', 8],
 ].map(([name, count]) => {

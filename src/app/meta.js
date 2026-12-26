@@ -850,6 +850,24 @@ export const pageMeta = [
       'Try the test data maker with 15 sample data sets already in it. Change anything you like. Nothing is uploaded.',
   },
   {
+    path: '/tools/table-diagram',
+    title: titled('Table diagram'),
+    description:
+      'Draw a diagram of database tables from a list of columns. Finds tables without a key and links that go nowhere. Save it as a picture. No account.',
+  },
+  {
+    path: '/tools/table-diagram/guide',
+    title: titled('Which table has the customer?'),
+    description:
+      'A three-minute read on table diagrams: what a key is, how many rows belong to how many, and the table that people forget to put between.',
+  },
+  {
+    path: '/tools/table-diagram/sample',
+    title: titled('Table diagram with sample diagrams'),
+    description:
+      'Try the table diagram with 15 sample diagrams already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
     path: '/guides',
     title: titled('Guides'),
     description:

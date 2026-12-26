@@ -91,7 +91,7 @@ The editor shows one dark callout naming the single most important thing missing
 | Name every table | Column 3 has no table. Which one is it in? | Go to column 3 |
 | Name every column | Column 3 has no name. What is it called in "orders"? | Go to column 3 |
 | Remove a duplicate column | Column 5, "status" in "orders", is the same as column 3. Delete one of them. | Go to column 5 |
-| Make it smaller | There are 34 tables, and more than 30 are hard to read in one picture. Split them into two diagrams. | Go to the first column of the 31st table |
+| Make it smaller | There are 34 tables, and more than 30 are hard to read in one picture. Split them into two diagrams. | Go to column 95 |
 | Add the missing table | "customer_id" in "orders" links to "customers", and that table isn't in the list. Add it, or say why it's fine. | Add "customers" |
 | Check a link | "customer_id" in "orders" links to "id" in "customers", and that table has no such column. Check the name, or say why it's fine. | Go to column 2 |
 | Put a table between | "tag" in "products" links to "tags" many to many. A database needs a table between them, with a row for each pair. Add one, or say why it's fine. | Go to column 7 |
@@ -140,17 +140,20 @@ The text under "Links to" is read like this:
 2. Otherwise the part before the last period is the name of a table in the list, and the part behind it is a column.
 3. Otherwise the table isn't there. Its name is the part before the last period, or all of it when there is no period or when a table in the list has a period in its name.
 
-A link to its own table is a link too, such as "manager_id" in "employees". It doesn't count for "Link every table".
+A link to its own table is a link too, such as "manager_id" in "employees". It doesn't count for "Link every table". One to a table that isn't there does.
+
+With nothing before or after the last period, such as ".id" or "customers.", it is read as one name, or as a table with nothing behind it.
 
 ### R9. The diagram
 
 "Diagram" shows a box for each table, with its name on top and its columns under it, in their order, and "key" behind each key.
 
 - An arrow goes from a column to the table it links to. With "Many to many" it has a head at both ends.
-- A box shows up to 12 columns. Keys and links come first when there are more, and under them it says "and 8 more".
+- A box shows up to 12 columns. When there are more, keys and links come first, and under them it says "and 8 more".
 - A table that isn't in the list, with a link to it, has a box with only its name and "not in the list".
 - A name longer than 30 characters is cut there, with "..." behind it. A column or a link without a name isn't drawn.
 - No arrow runs over a box, and no two boxes touch.
+- Before there is a column with a table and a name, this part isn't there.
 - With more than 30 boxes there is no diagram, and it says: "More than 30 tables are hard to read in one picture. Split them into two diagrams." A table that isn't in the list counts too.
 - "Download picture" gives a PNG file with the title above the diagram, named after the title.
 - It scrolls in its own box when it is wider than the page. The page itself never does.
@@ -162,7 +165,7 @@ Under the diagram, "The links in words" has a point for each link, in the order 
 - Many to one: "Each row in orders has one row in customers, by customer_id. A row in customers can have many rows in orders."
 - One to one: "Each row in passports has one row in people, by person_id. A row in people has one row in passports at most."
 - Many to many: "A row in products can have many rows in tags, by tag. A row in tags can have many rows in products."
-- To its own table: "Each row in employees can point to another row in employees, by manager_id."
+- To its own table, whatever the kind: "Each row in employees can point to another row in employees, by manager_id."
 - With a column behind the table: "by customer_id" becomes "by customer_id and id", with the column of the other table last. When both have the same name, it is there once.
 
 "Copy the links" copies the title and these points, as Markdown. Without links, this part isn't there.

@@ -494,7 +494,7 @@ test('AC-21: with 31 tables there is a line instead of the diagram', async ({
   );
   await expect(
     callout(page).getByRole('button', {
-      name: 'Go to the first column of the 31st table',
+      name: 'Go to column 31',
       exact: true,
     }),
   ).toBeVisible();

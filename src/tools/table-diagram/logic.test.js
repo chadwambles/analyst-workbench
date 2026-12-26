@@ -5,7 +5,7 @@ import { diagramOf, KEY, SHOP } from './testDiagram.js';
 const statusOf = (columns) => sheet.status(diagramOf(columns));
 const messageOf = (columns) => nextStep(diagramOf(columns)).message;
 const wordsOf = (columns) =>
-  counts(diagramOf(columns)).map(({ words }) => words);
+  counts(diagramOf(columns)).map(({ count, words }) => `${count} ${words}`);
 // So many tables with only a key: t1, t2.
 const tables = (number) =>
   Array.from({ length: number }, (_, index) => [`t${index + 1}`, 'id', KEY]);
@@ -121,7 +121,7 @@ describe('R1 and R3: the status and the callout', () => {
       tables(34),
       'Make it smaller',
       'There are 34 tables, and more than 30 are hard to read in one picture. Split them into two diagrams.',
-      'Go to the first column of the 31st table',
+      'Go to column 31',
       { row: 'c31' },
     ],
     [
@@ -431,7 +431,9 @@ describe('AC-21: 30 tables', () => {
 
 describe('R4: the counts', () => {
   test('AC-11: the tables, the columns and the links', () => {
-    expect(counts(SHOP).map(({ count, words }) => [count, words])).toEqual([
+    expect(
+      counts(SHOP).map(({ count, words }) => [count, `${count} ${words}`]),
+    ).toEqual([
       [4, '4 tables'],
       [8, '8 columns'],
       [3, '3 links'],

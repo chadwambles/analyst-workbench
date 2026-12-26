@@ -578,7 +578,7 @@ export default function SheetTool({
           if (undoable?.importedIds?.includes(item.id)) setUndoable(null);
           setPasted((boxes) => ({ ...boxes, [box]: text }));
         }}
-        onAdd={() => handleAddRow(table)}
+        onAdd={() => handleAddRow(table, part.newRow?.(item))}
         onAddSeveral={(text) => handleAddSeveral(table, text)}
         onChange={(id, name, value) => {
           // One that is chosen again is not one to bring back.

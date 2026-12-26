@@ -759,6 +759,19 @@ test.each([
     ],
     'Counts up,First name,Last name,Full name,Email address,Phone number,Company,Street and number,City,ZIP code,Country,Whole number,Amount,Date,Date and time,Yes or no,One from a list,Sentence',
   ],
+  [
+    'table-diagram',
+    [
+      'diagram',
+      'table',
+      'column',
+      'key',
+      'links to',
+      'kind of link',
+      "why it's fine",
+    ],
+    'No,Key',
+  ],
 ])('%s has a template import can read', (tool, columns, kinds) => {
   const files = readTemplate(tool);
   const words = [

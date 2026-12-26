@@ -2,7 +2,8 @@
 // one that fits gives an item its status and its callout. See sheet in work.js.
 //
 // gap, about an item: { status, when(item), ask, action, goTo }
-// gap, about a row: { status, table, when(row, index, rows, item), ask, part }
+// gap, about a row: { status, table, when(row, index, rows, item), ask, part }, or
+// with an action and a goTo of its own instead of part
 //
 // ask: the message. action: the words on the button. goTo and part: where that
 // goes, see nextStep in SheetTool. Each is a value, or a function that gets the
@@ -47,8 +48,13 @@ export function fromGaps(gaps, { rowNames, ready }) {
       const number = index + 1;
       return {
         message: valueOf(gap.ask, row, number, item),
-        action: `Go to ${rowNames[gap.table]} ${number}`,
-        goTo: { row: row.id, part: valueOf(gap.part, row, number, item) },
+        action:
+          valueOf(gap.action, row, number, item) ??
+          `Go to ${rowNames[gap.table]} ${number}`,
+        goTo: valueOf(gap.goTo, row, number, item) ?? {
+          row: row.id,
+          part: valueOf(gap.part, row, number, item),
+        },
       };
     },
 

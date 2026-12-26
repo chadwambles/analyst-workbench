@@ -70,7 +70,7 @@ test('the groups and their tools are in the order of the plan', () => {
         'test-data-maker',
       ],
     ],
-    ['SQL', ['data-profile-queries', 'join-checker']],
+    ['SQL', ['data-profile-queries', 'join-checker', 'table-diagram']],
     [
       'Measuring',
       [

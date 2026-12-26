@@ -1,0 +1,1995 @@
+{
+  "diagrams": [
+    {
+      "id": "sample-1",
+      "title": "Web shop",
+      "columns": [
+        {
+          "id": "sample-1-1",
+          "table": "customers",
+          "name": "customer_id",
+          "key": "key",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-1-2",
+          "table": "customers",
+          "name": "email",
+          "key": "no",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-1-3",
+          "table": "customers",
+          "name": "joined_on",
+          "key": "no",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-1-4",
+          "table": "addresses",
+          "name": "address_id",
+          "key": "key",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-1-5",
+          "table": "addresses",
+          "name": "customer_id",
+          "key": "no",
+          "to": "customers",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-1-6",
+          "table": "addresses",
+          "name": "city",
+          "key": "no",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-1-7",
+          "table": "addresses",
+          "name": "zip",
+          "key": "no",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-1-8",
+          "table": "orders",
+          "name": "order_id",
+          "key": "key",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-1-9",
+          "table": "orders",
+          "name": "customer_id",
+          "key": "no",
+          "to": "customers",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-1-10",
+          "table": "orders",
+          "name": "address_id",
+          "key": "no",
+          "to": "addresses",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-1-11",
+          "table": "orders",
+          "name": "ordered_at",
+          "key": "no",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-1-12",
+          "table": "order_lines",
+          "name": "order_id",
+          "key": "key",
+          "to": "orders",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-1-13",
+          "table": "order_lines",
+          "name": "line",
+          "key": "key",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-1-14",
+          "table": "order_lines",
+          "name": "product_id",
+          "key": "no",
+          "to": "products",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-1-15",
+          "table": "order_lines",
+          "name": "quantity",
+          "key": "no",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-1-16",
+          "table": "order_lines",
+          "name": "price",
+          "key": "no",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-1-17",
+          "table": "products",
+          "name": "product_id",
+          "key": "key",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-1-18",
+          "table": "products",
+          "name": "name",
+          "key": "no",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-1-19",
+          "table": "products",
+          "name": "category_id",
+          "key": "no",
+          "to": "categories",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-1-20",
+          "table": "products",
+          "name": "price",
+          "key": "no",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-1-21",
+          "table": "categories",
+          "name": "category_id",
+          "key": "key",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-1-22",
+          "table": "categories",
+          "name": "name",
+          "key": "no",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-1-23",
+          "table": "categories",
+          "name": "parent_id",
+          "key": "no",
+          "to": "categories",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-1-24",
+          "table": "payments",
+          "name": "payment_id",
+          "key": "key",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-1-25",
+          "table": "payments",
+          "name": "order_id",
+          "key": "no",
+          "to": "orders",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-1-26",
+          "table": "payments",
+          "name": "paid_at",
+          "key": "no",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-1-27",
+          "table": "payments",
+          "name": "amount",
+          "key": "no",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-1-28",
+          "table": "reviews",
+          "name": "review_id",
+          "key": "key",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-1-29",
+          "table": "reviews",
+          "name": "product_id",
+          "key": "no",
+          "to": "products",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-1-30",
+          "table": "reviews",
+          "name": "customer_id",
+          "key": "no",
+          "to": "customers",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-1-31",
+          "table": "reviews",
+          "name": "stars",
+          "key": "no",
+          "to": "",
+          "link": "many",
+          "why": ""
+        }
+      ],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-2",
+      "title": "Bike rental",
+      "columns": [
+        {
+          "id": "sample-2-1",
+          "table": "bikes",
+          "name": "bike_id",
+          "key": "key",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-2-2",
+          "table": "bikes",
+          "name": "model_id",
+          "key": "no",
+          "to": "models",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-2-3",
+          "table": "bikes",
+          "name": "station_id",
+          "key": "no",
+          "to": "stations",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-2-4",
+          "table": "bikes",
+          "name": "status",
+          "key": "no",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-2-5",
+          "table": "models",
+          "name": "model_id",
+          "key": "key",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-2-6",
+          "table": "models",
+          "name": "name",
+          "key": "no",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-2-7",
+          "table": "models",
+          "name": "day_price",
+          "key": "no",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-2-8",
+          "table": "stations",
+          "name": "station_id",
+          "key": "key",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-2-9",
+          "table": "stations",
+          "name": "name",
+          "key": "no",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-2-10",
+          "table": "stations",
+          "name": "city",
+          "key": "no",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-2-11",
+          "table": "riders",
+          "name": "rider_id",
+          "key": "key",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-2-12",
+          "table": "riders",
+          "name": "full_name",
+          "key": "no",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-2-13",
+          "table": "riders",
+          "name": "phone",
+          "key": "no",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-2-14",
+          "table": "rentals",
+          "name": "rental_id",
+          "key": "key",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-2-15",
+          "table": "rentals",
+          "name": "bike_id",
+          "key": "no",
+          "to": "bikes",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-2-16",
+          "table": "rentals",
+          "name": "rider_id",
+          "key": "no",
+          "to": "riders",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-2-17",
+          "table": "rentals",
+          "name": "picked_up_at",
+          "key": "no",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-2-18",
+          "table": "rentals",
+          "name": "station_from",
+          "key": "no",
+          "to": "stations.station_id",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-2-19",
+          "table": "rentals",
+          "name": "station_to",
+          "key": "no",
+          "to": "stations.station_id",
+          "link": "many",
+          "why": ""
+        }
+      ],
+      "updatedAt": "2027-03-27T09:00:00.000Z"
+    },
+    {
+      "id": "sample-3",
+      "title": "Staff and teams",
+      "columns": [
+        {
+          "id": "sample-3-1",
+          "table": "employees",
+          "name": "employee_id",
+          "key": "key",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-3-2",
+          "table": "employees",
+          "name": "full_name",
+          "key": "no",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-3-3",
+          "table": "employees",
+          "name": "manager_id",
+          "key": "no",
+          "to": "employees",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-3-4",
+          "table": "employees",
+          "name": "team_id",
+          "key": "no",
+          "to": "teams",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-3-5",
+          "table": "employees",
+          "name": "hired_on",
+          "key": "no",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-3-6",
+          "table": "teams",
+          "name": "team_id",
+          "key": "key",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-3-7",
+          "table": "teams",
+          "name": "name",
+          "key": "no",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-3-8",
+          "table": "teams",
+          "name": "lead_id",
+          "key": "no",
+          "to": "employees.employee_id",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-3-9",
+          "table": "badges",
+          "name": "badge_number",
+          "key": "key",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-3-10",
+          "table": "badges",
+          "name": "employee_id",
+          "key": "no",
+          "to": "employees",
+          "link": "one",
+          "why": ""
+        },
+        {
+          "id": "sample-3-11",
+          "table": "badges",
+          "name": "valid_until",
+          "key": "no",
+          "to": "",
+          "link": "many",
+          "why": ""
+        }
+      ],
+      "updatedAt": "2027-03-26T09:00:00.000Z"
+    },
+    {
+      "id": "sample-4",
+      "title": "Course sign-ups",
+      "columns": [
+        {
+          "id": "sample-4-1",
+          "table": "courses",
+          "name": "course_id",
+          "key": "key",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-4-2",
+          "table": "courses",
+          "name": "title",
+          "key": "no",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-4-3",
+          "table": "courses",
+          "name": "teacher_id",
+          "key": "no",
+          "to": "teachers",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-4-4",
+          "table": "teachers",
+          "name": "teacher_id",
+          "key": "key",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-4-5",
+          "table": "teachers",
+          "name": "full_name",
+          "key": "no",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-4-6",
+          "table": "students",
+          "name": "student_id",
+          "key": "key",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-4-7",
+          "table": "students",
+          "name": "full_name",
+          "key": "no",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-4-8",
+          "table": "students",
+          "name": "email",
+          "key": "no",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-4-9",
+          "table": "signups",
+          "name": "student_id",
+          "key": "key",
+          "to": "students",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-4-10",
+          "table": "signups",
+          "name": "course_id",
+          "key": "key",
+          "to": "courses",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-4-11",
+          "table": "signups",
+          "name": "signed_up_on",
+          "key": "no",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-4-12",
+          "table": "rooms",
+          "name": "room_id",
+          "key": "key",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-4-13",
+          "table": "rooms",
+          "name": "name",
+          "key": "no",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-4-14",
+          "table": "rooms",
+          "name": "seats",
+          "key": "no",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-4-15",
+          "table": "lessons",
+          "name": "lesson_id",
+          "key": "key",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-4-16",
+          "table": "lessons",
+          "name": "course_id",
+          "key": "no",
+          "to": "courses",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-4-17",
+          "table": "lessons",
+          "name": "room_id",
+          "key": "no",
+          "to": "rooms",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-4-18",
+          "table": "lessons",
+          "name": "starts_at",
+          "key": "no",
+          "to": "",
+          "link": "many",
+          "why": ""
+        }
+      ],
+      "updatedAt": "2027-03-25T09:00:00.000Z"
+    },
+    {
+      "id": "sample-5",
+      "title": "Sales reports",
+      "columns": [
+        {
+          "id": "sample-5-1",
+          "table": "sales",
+          "name": "sale_id",
+          "key": "key",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-5-2",
+          "table": "sales",
+          "name": "date_key",
+          "key": "no",
+          "to": "dates",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-5-3",
+          "table": "sales",
+          "name": "store_key",
+          "key": "no",
+          "to": "stores",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-5-4",
+          "table": "sales",
+          "name": "item_key",
+          "key": "no",
+          "to": "items",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-5-5",
+          "table": "sales",
+          "name": "amount",
+          "key": "no",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-5-6",
+          "table": "dates",
+          "name": "date_key",
+          "key": "key",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-5-7",
+          "table": "dates",
+          "name": "month",
+          "key": "no",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-5-8",
+          "table": "dates",
+          "name": "year",
+          "key": "no",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-5-9",
+          "table": "stores",
+          "name": "store_key",
+          "key": "key",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-5-10",
+          "table": "stores",
+          "name": "city",
+          "key": "no",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-5-11",
+          "table": "stores",
+          "name": "region",
+          "key": "no",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-5-12",
+          "table": "items",
+          "name": "item_key",
+          "key": "key",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-5-13",
+          "table": "items",
+          "name": "name",
+          "key": "no",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-5-14",
+          "table": "items",
+          "name": "brand",
+          "key": "no",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-5-15",
+          "table": "settings",
+          "name": "name",
+          "key": "key",
+          "to": "",
+          "link": "many",
+          "why": "Only holds how the report looks"
+        },
+        {
+          "id": "sample-5-16",
+          "table": "settings",
+          "name": "value",
+          "key": "no",
+          "to": "",
+          "link": "many",
+          "why": ""
+        }
+      ],
+      "updatedAt": "2027-03-24T09:00:00.000Z"
+    },
+    {
+      "id": "sample-6",
+      "title": "Recipes",
+      "columns": [
+        {
+          "id": "sample-6-1",
+          "table": "recipes",
+          "name": "recipe_id",
+          "key": "key",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-6-2",
+          "table": "recipes",
+          "name": "title",
+          "key": "no",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-6-3",
+          "table": "recipes",
+          "name": "minutes",
+          "key": "no",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-6-4",
+          "table": "recipes",
+          "name": "ingredient",
+          "key": "no",
+          "to": "ingredients",
+          "link": "both",
+          "why": "It is one text field for now, with a table between them planned for May"
+        },
+        {
+          "id": "sample-6-5",
+          "table": "ingredients",
+          "name": "ingredient_id",
+          "key": "key",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-6-6",
+          "table": "ingredients",
+          "name": "name",
+          "key": "no",
+          "to": "",
+          "link": "many",
+          "why": ""
+        }
+      ],
+      "updatedAt": "2027-03-23T09:00:00.000Z"
+    },
+    {
+      "id": "sample-7",
+      "title": "One table for the survey",
+      "columns": [
+        {
+          "id": "sample-7-1",
+          "table": "answers",
+          "name": "answer_id",
+          "key": "key",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-7-2",
+          "table": "answers",
+          "name": "question",
+          "key": "no",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-7-3",
+          "table": "answers",
+          "name": "answer",
+          "key": "no",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-7-4",
+          "table": "answers",
+          "name": "answered_at",
+          "key": "no",
+          "to": "",
+          "link": "many",
+          "why": ""
+        }
+      ],
+      "updatedAt": "2027-03-22T09:00:00.000Z"
+    },
+    {
+      "id": "sample-8",
+      "title": "Clinic visits",
+      "columns": [
+        {
+          "id": "sample-8-1",
+          "table": "patients",
+          "name": "patient_id",
+          "key": "key",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-8-2",
+          "table": "patients",
+          "name": "born_on",
+          "key": "no",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-8-3",
+          "table": "visits",
+          "name": "visit_id",
+          "key": "key",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-8-4",
+          "table": "visits",
+          "name": "patient_id",
+          "key": "no",
+          "to": "patients",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-8-5",
+          "table": "visits",
+          "name": "doctor_id",
+          "key": "no",
+          "to": "doctors",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-8-6",
+          "table": "visits",
+          "name": "visited_at",
+          "key": "no",
+          "to": "",
+          "link": "many",
+          "why": ""
+        }
+      ],
+      "updatedAt": "2027-03-21T09:00:00.000Z"
+    },
+    {
+      "id": "sample-9",
+      "title": "Parking permits",
+      "columns": [
+        {
+          "id": "sample-9-1",
+          "table": "permits",
+          "name": "permit_id",
+          "key": "key",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-9-2",
+          "table": "permits",
+          "name": "car_id",
+          "key": "no",
+          "to": "cars.id",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-9-3",
+          "table": "permits",
+          "name": "valid_until",
+          "key": "no",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-9-4",
+          "table": "cars",
+          "name": "car_id",
+          "key": "key",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-9-5",
+          "table": "cars",
+          "name": "plate",
+          "key": "no",
+          "to": "",
+          "link": "many",
+          "why": ""
+        }
+      ],
+      "updatedAt": "2027-03-20T09:00:00.000Z"
+    },
+    {
+      "id": "sample-10",
+      "title": "Blog with tags",
+      "columns": [
+        {
+          "id": "sample-10-1",
+          "table": "posts",
+          "name": "post_id",
+          "key": "key",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-10-2",
+          "table": "posts",
+          "name": "title",
+          "key": "no",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-10-3",
+          "table": "posts",
+          "name": "tag",
+          "key": "no",
+          "to": "tags",
+          "link": "both",
+          "why": ""
+        },
+        {
+          "id": "sample-10-4",
+          "table": "tags",
+          "name": "tag_id",
+          "key": "key",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-10-5",
+          "table": "tags",
+          "name": "name",
+          "key": "no",
+          "to": "",
+          "link": "many",
+          "why": ""
+        }
+      ],
+      "updatedAt": "2027-03-19T09:00:00.000Z"
+    },
+    {
+      "id": "sample-11",
+      "title": "Website visits",
+      "columns": [
+        {
+          "id": "sample-11-1",
+          "table": "visitors",
+          "name": "visitor_id",
+          "key": "key",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-11-2",
+          "table": "visitors",
+          "name": "first_seen",
+          "key": "no",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-11-3",
+          "table": "page_views",
+          "name": "visitor_id",
+          "key": "no",
+          "to": "visitors",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-11-4",
+          "table": "page_views",
+          "name": "page",
+          "key": "no",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-11-5",
+          "table": "page_views",
+          "name": "seen_at",
+          "key": "no",
+          "to": "",
+          "link": "many",
+          "why": ""
+        }
+      ],
+      "updatedAt": "2027-03-18T09:00:00.000Z"
+    },
+    {
+      "id": "sample-12",
+      "title": "Warehouse",
+      "columns": [
+        {
+          "id": "sample-12-1",
+          "table": "shelves",
+          "name": "shelf_id",
+          "key": "key",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-12-2",
+          "table": "shelves",
+          "name": "aisle",
+          "key": "no",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-12-3",
+          "table": "boxes",
+          "name": "box_id",
+          "key": "key",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-12-4",
+          "table": "boxes",
+          "name": "shelf_id",
+          "key": "no",
+          "to": "shelves",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-12-5",
+          "table": "colors",
+          "name": "color_id",
+          "key": "key",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-12-6",
+          "table": "colors",
+          "name": "name",
+          "key": "no",
+          "to": "",
+          "link": "many",
+          "why": ""
+        }
+      ],
+      "updatedAt": "2027-03-17T09:00:00.000Z"
+    },
+    {
+      "id": "sample-13",
+      "title": "Gift cards",
+      "columns": [
+        {
+          "id": "sample-13-1",
+          "table": "cards",
+          "name": "card_id",
+          "key": "key",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-13-2",
+          "table": "cards",
+          "name": "balance",
+          "key": "no",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-13-3",
+          "table": "cards",
+          "name": "card_id",
+          "key": "no",
+          "to": "",
+          "link": "many",
+          "why": ""
+        }
+      ],
+      "updatedAt": "2027-03-16T09:00:00.000Z"
+    },
+    {
+      "id": "sample-14",
+      "title": "Event tickets",
+      "columns": [
+        {
+          "id": "sample-14-1",
+          "table": "events",
+          "name": "event_id",
+          "key": "key",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-14-2",
+          "table": "events",
+          "name": "name",
+          "key": "no",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-14-3",
+          "table": "events",
+          "name": "",
+          "key": "no",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-14-4",
+          "table": "tickets",
+          "name": "ticket_id",
+          "key": "key",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-14-5",
+          "table": "tickets",
+          "name": "event_id",
+          "key": "no",
+          "to": "events",
+          "link": "many",
+          "why": ""
+        }
+      ],
+      "updatedAt": "2027-03-15T09:00:00.000Z"
+    },
+    {
+      "id": "sample-15",
+      "title": "Loyalty points",
+      "columns": [
+        {
+          "id": "sample-15-1",
+          "table": "members",
+          "name": "member_id",
+          "key": "key",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-15-2",
+          "table": "members",
+          "name": "full_name",
+          "key": "no",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-15-3",
+          "table": "",
+          "name": "points",
+          "key": "no",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-15-4",
+          "table": "",
+          "name": "member_id",
+          "key": "no",
+          "to": "members",
+          "link": "many",
+          "why": ""
+        }
+      ],
+      "updatedAt": "2027-03-14T09:00:00.000Z"
+    },
+    {
+      "id": "sample-16",
+      "title": "All of the old accounting system",
+      "columns": [
+        {
+          "id": "sample-16-1",
+          "table": "accounts",
+          "name": "id",
+          "key": "key",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-16-2",
+          "table": "accounts",
+          "name": "year_id",
+          "key": "no",
+          "to": "years",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-16-3",
+          "table": "account_types",
+          "name": "id",
+          "key": "key",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-16-4",
+          "table": "account_types",
+          "name": "year_id",
+          "key": "no",
+          "to": "years",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-16-5",
+          "table": "invoices",
+          "name": "id",
+          "key": "key",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-16-6",
+          "table": "invoices",
+          "name": "year_id",
+          "key": "no",
+          "to": "years",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-16-7",
+          "table": "invoice_lines",
+          "name": "id",
+          "key": "key",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-16-8",
+          "table": "invoice_lines",
+          "name": "year_id",
+          "key": "no",
+          "to": "years",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-16-9",
+          "table": "payments",
+          "name": "id",
+          "key": "key",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-16-10",
+          "table": "payments",
+          "name": "year_id",
+          "key": "no",
+          "to": "years",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-16-11",
+          "table": "refunds",
+          "name": "id",
+          "key": "key",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-16-12",
+          "table": "refunds",
+          "name": "year_id",
+          "key": "no",
+          "to": "years",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-16-13",
+          "table": "customers",
+          "name": "id",
+          "key": "key",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-16-14",
+          "table": "customers",
+          "name": "year_id",
+          "key": "no",
+          "to": "years",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-16-15",
+          "table": "suppliers",
+          "name": "id",
+          "key": "key",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-16-16",
+          "table": "suppliers",
+          "name": "year_id",
+          "key": "no",
+          "to": "years",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-16-17",
+          "table": "purchases",
+          "name": "id",
+          "key": "key",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-16-18",
+          "table": "purchases",
+          "name": "year_id",
+          "key": "no",
+          "to": "years",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-16-19",
+          "table": "purchase_lines",
+          "name": "id",
+          "key": "key",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-16-20",
+          "table": "purchase_lines",
+          "name": "year_id",
+          "key": "no",
+          "to": "years",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-16-21",
+          "table": "taxes",
+          "name": "id",
+          "key": "key",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-16-22",
+          "table": "taxes",
+          "name": "year_id",
+          "key": "no",
+          "to": "years",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-16-23",
+          "table": "tax_rates",
+          "name": "id",
+          "key": "key",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-16-24",
+          "table": "tax_rates",
+          "name": "year_id",
+          "key": "no",
+          "to": "years",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-16-25",
+          "table": "currencies",
+          "name": "id",
+          "key": "key",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-16-26",
+          "table": "currencies",
+          "name": "year_id",
+          "key": "no",
+          "to": "years",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-16-27",
+          "table": "exchange_rates",
+          "name": "id",
+          "key": "key",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-16-28",
+          "table": "exchange_rates",
+          "name": "year_id",
+          "key": "no",
+          "to": "years",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-16-29",
+          "table": "banks",
+          "name": "id",
+          "key": "key",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-16-30",
+          "table": "banks",
+          "name": "year_id",
+          "key": "no",
+          "to": "years",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-16-31",
+          "table": "bank_accounts",
+          "name": "id",
+          "key": "key",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-16-32",
+          "table": "bank_accounts",
+          "name": "year_id",
+          "key": "no",
+          "to": "years",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-16-33",
+          "table": "statements",
+          "name": "id",
+          "key": "key",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-16-34",
+          "table": "statements",
+          "name": "year_id",
+          "key": "no",
+          "to": "years",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-16-35",
+          "table": "budgets",
+          "name": "id",
+          "key": "key",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-16-36",
+          "table": "budgets",
+          "name": "year_id",
+          "key": "no",
+          "to": "years",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-16-37",
+          "table": "budget_lines",
+          "name": "id",
+          "key": "key",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-16-38",
+          "table": "budget_lines",
+          "name": "year_id",
+          "key": "no",
+          "to": "years",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-16-39",
+          "table": "departments",
+          "name": "id",
+          "key": "key",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-16-40",
+          "table": "departments",
+          "name": "year_id",
+          "key": "no",
+          "to": "years",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-16-41",
+          "table": "projects",
+          "name": "id",
+          "key": "key",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-16-42",
+          "table": "projects",
+          "name": "year_id",
+          "key": "no",
+          "to": "years",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-16-43",
+          "table": "employees",
+          "name": "id",
+          "key": "key",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-16-44",
+          "table": "employees",
+          "name": "year_id",
+          "key": "no",
+          "to": "years",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-16-45",
+          "table": "expenses",
+          "name": "id",
+          "key": "key",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-16-46",
+          "table": "expenses",
+          "name": "year_id",
+          "key": "no",
+          "to": "years",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-16-47",
+          "table": "receipts",
+          "name": "id",
+          "key": "key",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-16-48",
+          "table": "receipts",
+          "name": "year_id",
+          "key": "no",
+          "to": "years",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-16-49",
+          "table": "journals",
+          "name": "id",
+          "key": "key",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-16-50",
+          "table": "journals",
+          "name": "year_id",
+          "key": "no",
+          "to": "years",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-16-51",
+          "table": "journal_lines",
+          "name": "id",
+          "key": "key",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-16-52",
+          "table": "journal_lines",
+          "name": "year_id",
+          "key": "no",
+          "to": "years",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-16-53",
+          "table": "periods",
+          "name": "id",
+          "key": "key",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-16-54",
+          "table": "periods",
+          "name": "year_id",
+          "key": "no",
+          "to": "years",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-16-55",
+          "table": "years",
+          "name": "id",
+          "key": "key",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-16-56",
+          "table": "years",
+          "name": "number",
+          "key": "no",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-16-57",
+          "table": "assets",
+          "name": "id",
+          "key": "key",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-16-58",
+          "table": "assets",
+          "name": "year_id",
+          "key": "no",
+          "to": "years",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-16-59",
+          "table": "repairs",
+          "name": "id",
+          "key": "key",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-16-60",
+          "table": "repairs",
+          "name": "year_id",
+          "key": "no",
+          "to": "years",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-16-61",
+          "table": "reminders",
+          "name": "id",
+          "key": "key",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-16-62",
+          "table": "reminders",
+          "name": "year_id",
+          "key": "no",
+          "to": "years",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-16-63",
+          "table": "letters",
+          "name": "id",
+          "key": "key",
+          "to": "",
+          "link": "many",
+          "why": ""
+        },
+        {
+          "id": "sample-16-64",
+          "table": "letters",
+          "name": "year_id",
+          "key": "no",
+          "to": "years",
+          "link": "many",
+          "why": ""
+        }
+      ],
+      "updatedAt": "2027-03-13T09:00:00.000Z"
+    },
+    {
+      "id": "sample-17",
+      "title": "Library",
+      "columns": [],
+      "updatedAt": "2027-03-12T09:00:00.000Z"
+    }
+  ],
+  "selectedId": null
+}
