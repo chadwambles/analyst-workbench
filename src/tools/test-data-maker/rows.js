@@ -15,6 +15,8 @@ const plain = (text) =>
   text
     .normalize('NFD')
     .toLowerCase()
+    .replace(/\u00f8/g, 'o')
+    .replace(/\u00df/g, 'ss')
     .replace(/[^a-z]/g, '');
 
 // The places of the columns whose words go into the email address: a full name, or a
@@ -60,7 +62,6 @@ function valuesFor(column, version) {
     return keep(at(index));
   }
   return {
-    isNew,
     keep,
     ordinary,
     isEmpty: (row) =>
@@ -101,20 +102,10 @@ export function rowsOf(item, most = Infinity) {
     .slice(0, awkward.length)
     .sort((a, b) => a - b);
   // These come first, so that no ordinary value is the same as one of them.
-  const at = new Map(
-    awkward.map((row, index) => {
-      const values = new Map(
-        [...row.values].filter(([place, text]) => {
-          if (columns[place].kind === 'count' || !makers[place].isNew(text)) {
-            return false;
-          }
-          makers[place].keep(text);
-          return true;
-        }),
-      );
-      return [places[index], { ...row, values }];
-    }),
-  );
+  const at = new Map(awkward.map((row, index) => [places[index], row]));
+  for (const { values } of awkward) {
+    values.forEach((text, place) => makers[place].keep(text));
+  }
 
   const named = nameFor(columns);
   const rows = Array.from({ length: Math.min(all, most) }, (_, row) => {
@@ -135,15 +126,13 @@ export function rowsOf(item, most = Infinity) {
   });
   return {
     rows,
-    awkward: [...at]
-      .filter(([, { values }]) => values.size > 0)
-      .map(([row, { id, words, watch, values }]) => ({
-        row: row + 1,
-        id,
-        words,
-        watch,
-        columns: [...values.keys()].map((place) => columns[place].name.trim()),
-      })),
+    awkward: [...at].map(([row, { id, words, watch, values }]) => ({
+      row: row + 1,
+      id,
+      words,
+      watch,
+      columns: [...values.keys()].map((place) => columns[place].name.trim()),
+    })),
   };
 }
 

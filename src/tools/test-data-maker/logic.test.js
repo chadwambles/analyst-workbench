@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { createItem, newRow } from '../../lib/sheet/work.js';
 import { counts, nextStep, sheet, STATUS } from './logic.js';
+import { rowsOf } from './rows.js';
 
 // columns: [[name, kind, other parts]]. Their ids are c1, c2.
 const dataOf = (columns, fields = {}) => ({
@@ -514,5 +515,89 @@ describe('names that a database cuts or refuses', () => {
   test('a number can be typed with its comma', () => {
     expect(sheet.fields.variant.limit).toBe('999,999'.length);
     expect(sheet.tables.columns.parts.most.limit).toBe('1,000'.length);
+  });
+});
+
+describe('where the callout goes, and what it says', () => {
+  test.each([
+    ['name', { most: '1001' }, 'most'],
+    ['name', { most: '0' }, 'most'],
+  ])('R9: a longest of a %s with %j goes to it', (name, parts, part) => {
+    expect(nextStep(dataOf([[name, 'city', parts]])).goTo).toEqual({
+      row: 'c1',
+      part,
+    });
+  });
+
+  test.each([
+    ['nothing', {}],
+    ['a lowest that is higher', { low: '2', high: '1' }],
+    ['a word', { low: 'one', high: '2' }],
+  ])('AC-12, AC-13: a number with %s goes to the lowest', (_, parts) => {
+    expect(nextStep(dataOf([['age', 'whole', parts]])).goTo).toEqual({
+      row: 'c1',
+      part: 'low',
+    });
+  });
+
+  test('AC-15: one value is not "1 values"', () => {
+    const one = { list: 'open', rule: 'unique' };
+    expect(nextStep(dataOf([['status', 'list', one]])).message).toBe(
+      '"status" is never the same twice, but it has only 1 value, and you asked for 20 rows. Allow more values, or ask for fewer rows.',
+    );
+  });
+
+  test('spaces around a name do not count for MySQL', () => {
+    const mysql = { database: 'mysql' };
+    const named = (length) => [[`  ${'a'.repeat(length)}  `, 'city']];
+    expect(statusOf(named(64), mysql)).toBe('Ready');
+    expect(nextStep(dataOf(named(65), mysql)).message).toBe(
+      'The name of column 1 has 65 characters. MySQL takes 64 at most.',
+    );
+  });
+
+  test.each([
+    ['2027-05-20T00', 'Set the limits'],
+    ['2027-05-201', 'Set the limits'],
+    [' 2027-05-20 ', 'Ready'],
+  ])('R9: with %j as the lowest date it says %s', (low, status) => {
+    const parts = { low, high: '2027-06-01' };
+    expect(statusOf([['day', 'date', parts]])).toBe(status);
+  });
+});
+
+describe('R4: the number of awkward rows', () => {
+  const awkwardIn = (kind, parts) => counts(dataOf([['a', kind, parts]]))[2];
+
+  test('a counter is never empty, whatever its rule', () => {
+    expect(awkwardIn('count', { rule: 'empty' }).count).toBe(0);
+  });
+
+  test.each([
+    // Lowest and highest. February 29 is one of them already.
+    ['2028-02-29', '2028-12-31', 'unique', 2],
+    ['2028-01-01', '2028-02-29', 'unique', 2],
+    // Lowest, highest and leap day.
+    ['2028-01-01', '2028-12-31', 'unique', 3],
+    ['2028-02-29', '2028-12-31', 'filled', 3],
+  ])('from %s to %s, %s, there are %i', (low, high, rule, number) => {
+    const found = awkwardIn('date', { low, high, rule });
+    expect(found.count).toBe(number);
+  });
+});
+
+describe('a value that would be there twice is in one awkward row', () => {
+  const only = { low: '7', high: '7', rule: 'unique' };
+
+  test('one possible value and one row is fine', () => {
+    expect(statusOf([['number', 'whole', only]], { rows: '1' })).toBe('Ready');
+    expect(counts(dataOf([['number', 'whole', only]]))[2].count).toBe(0);
+  });
+
+  test('the count is the number of rows that are made', () => {
+    const data = dataOf([['town', 'city', { most: '1', rule: 'unique' }]], {
+      rows: '3',
+    });
+    expect(counts(data)[2].count).toBe(rowsOf(data).awkward.length);
   });
 });

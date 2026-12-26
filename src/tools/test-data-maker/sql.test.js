@@ -320,3 +320,137 @@ describe('what a database can keep', () => {
     expect(made('sqlserver', wide(17))).toContain('NVARCHAR(1000)');
   });
 });
+
+describe('R13: every value and type is one that the database takes', () => {
+  const NUMBERS = [
+    ['id', 'count', { rule: 'empty' }],
+    ['age', 'whole', same('7')],
+    ['price', 'amount', same('1,000.5')],
+    ['day', 'date', same('2027-05-20')],
+    ['at', 'time', same('2027-05-20')],
+    ['paid', 'yesno'],
+  ];
+
+  test.each([
+    ['postgresql', 'TIMESTAMP', 'BOOLEAN'],
+    ['sqlserver', 'DATETIME2(0)', 'BIT'],
+    ['mysql', 'DATETIME', 'BOOLEAN'],
+  ])(
+    '%s has its own types, and a counter is never empty or twice',
+    (database, time, yesNo) => {
+      const sql = sqlOf(dataOf(NUMBERS, { database, script: 'table' }));
+      // 12 digits and 2 decimals are 14.
+      expect(sql).toContain(
+        [
+          'CREATE TABLE test_data (',
+          '  id BIGINT NOT NULL UNIQUE,',
+          '  age BIGINT NOT NULL,',
+          '  price DECIMAL(14, 2) NOT NULL,',
+          '  day DATE NOT NULL,',
+          `  at ${time} NOT NULL,`,
+          `  paid ${yesNo} NOT NULL`,
+          ')',
+        ].join('\n'),
+      );
+    },
+  );
+
+  test('a table in MySQL can keep every letter and emoji', () => {
+    const end = (database) =>
+      sqlOf(dataOf(NUMBERS, { database, script: 'table' }))
+        .split('\n')
+        .find((line) => line.startsWith(')'));
+    expect(end('mysql')).toBe(') CHARACTER SET utf8mb4;');
+    expect(end('postgresql')).toBe(');');
+    expect(end('sqlserver')).toBe(');');
+  });
+
+  test.each([
+    ['postgresql', "'O''Brien'", "'C:\\temp'"],
+    ['sqlserver', "N'O''Brien'", "N'C:\\temp'"],
+    ['mysql', "'O''Brien'", "'C:\\\\temp'"],
+  ])(
+    'AC-31: on %s only text and dates have quotes',
+    (database, name, folder) => {
+      const columns = [...FIXED.slice(0, 4), ['age', 'whole', same('7')]];
+      const sql = sqlOf(
+        dataOf(columns, { database, rows: '1', awkward: 'no' }),
+      );
+      expect(sql).toContain(
+        `VALUES\n  (${name}, ${folder}, 1000.50, '2027-05-20', 7);`,
+      );
+    },
+  );
+
+  test('AC-31: a date and time has no N in front on SQL Server', () => {
+    const at = { ...same('2027-05-20'), rule: 'filled' };
+    const sql = sqlOf(dataOf([['at', 'time', at]], { database: 'sqlserver' }));
+    expect(sql).toMatch(/^ {2}\('2027-05-20 \d\d:\d\d:\d\d'\)/m);
+    expect(sql).not.toContain("N'");
+  });
+
+  test('AC-31: on SQL Server yes is 1 and no is 0, in the same rows', () => {
+    const item = dataOf([['paid', 'yesno']], { database: 'sqlserver' });
+    const values = rowsOf(item).rows.map(([value]) => value);
+    expect(new Set(values).size).toBe(2);
+    expect(sqlOf(item).match(/(?<=^ {2}\().*(?=\))/gm)).toEqual(
+      values.map((value) => (value === 'true' ? '1' : '0')),
+    );
+  });
+
+  test.each([
+    ['postgresql', ' shop..orders ', '"shop..orders"'],
+    ['sqlserver', '.orders', '[.orders]'],
+    // MySQL has no third part.
+    ['mysql', 'a.shop.orders', '`a.shop.orders`'],
+  ])('on %s a table that is called %j is %s', (database, table, name) => {
+    const sql = sqlOf(dataOf([['paid', 'yesno']], { table, database }));
+    expect(sql).toContain(`INSERT INTO ${name} (paid)`);
+  });
+
+  test('spaces around the name of a column are not part of it', () => {
+    const sql = sqlOf(dataOf([[' paid ', 'yesno']], { script: 'table' }));
+    expect(sql).toContain('INSERT INTO test_data (paid) VALUES');
+    expect(sql).toContain('  paid BOOLEAN NOT NULL');
+  });
+});
+
+describe('R13: the size of a text in the table', () => {
+  const lineOf = (kind, parts, database = 'postgresql') =>
+    sqlOf(dataOf([['a', kind, parts]], { database, script: 'table' }))
+      .split('\n')
+      .find((line) => line.startsWith('  a '));
+
+  test('the longest choice of a list fits', () => {
+    const list = `open, ${'x'.repeat(150)}`;
+    const [, size] = /VARCHAR\((\d+)\)/.exec(lineOf('list', { list }));
+    expect(Number(size)).toBeGreaterThanOrEqual(150);
+  });
+
+  test('R7: what does not count for the kind is not used', () => {
+    const kept = { most: '3', list: `é, ${'x'.repeat(200)}` };
+    expect(lineOf('country', kept)).toBe(lineOf('country', {}));
+    const [, size] = /\((\d+)\)/.exec(lineOf('country', kept));
+    expect(Number(size)).toBeGreaterThanOrEqual("Côte d'Ivoire".length);
+    expect(lineOf('list', { most: '3', list: 'canceled' })).toBe(
+      lineOf('list', { list: 'canceled' }),
+    );
+    // Only the choices of a list can differ in an accent.
+    expect(lineOf('text', { list: 'é', rule: 'unique' }, 'mysql')).toContain(
+      ' UNIQUE',
+    );
+  });
+
+  test('numbers do not make a row too wide for MySQL', () => {
+    // 12 texts of 1,000 characters take 48,024 bytes of 65,535. 38 numbers of 8
+    // bytes still fit.
+    const columns = Array.from({ length: 50 }, (_, index) =>
+      index < 12
+        ? [`a${index}`, 'text', { most: '1000' }]
+        : [`a${index}`, 'whole', { low: '1', high: '9' }],
+    );
+    const sql = sqlOf(dataOf(columns, { database: 'mysql', script: 'table' }));
+    expect(times(sql, 'VARCHAR(1000)')).toBe(12);
+    expect(sql).not.toContain(' TEXT');
+  });
+});

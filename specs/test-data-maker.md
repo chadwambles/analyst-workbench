@@ -216,7 +216,7 @@ With "Mix them in", these rows are part of the rows. A row is only there when at
 | Row | What it has | For which columns | What to watch for |
 |---|---|---|---|
 | Empty | Nothing | "Can be empty" | Does it show something odd, such as "null"? |
-| Longest | Exactly as many characters as fit, with END at the end | Kinds with text | Is it cut off, or does it push other things off the screen? |
+| Longest | Exactly as many characters as fit, with END at the end when there are 10 or more | Kinds with text | Is it cut off, or does it push other things off the screen? |
 | Shortest | One letter. For an email address the shortest one | Kinds with text | Is it refused? |
 | Accents | "Zoë", "Muñoz-Sørensen" | Names, company, street, city, country and sentence | Do the letters still look right after you save them? |
 | Quotes and commas | O'Dell, "Al" and a comma | Names, company, street, city, email address and sentence | Does it break a file, a search or a page? |

@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { newRow } from '../../lib/sheet/work.js';
-import { valuesIn } from './kinds.js';
+import { poolOf, valuesIn } from './kinds.js';
 import { sheet } from './logic.js';
 
 test.each([
@@ -24,4 +24,58 @@ test.each([
 ])('R8: %s with %j has %i values', (kind, parts, number) => {
   const column = newRow(sheet, 'columns', 'c1', { name: 'a', kind, ...parts });
   expect(valuesIn(column)).toBe(number);
+});
+
+const columnOf = (kind, parts) =>
+  newRow(sheet, 'columns', 'c1', { name: 'a', kind, ...parts });
+const allOf = (kind, parts = {}) => {
+  const { size, at } = poolOf(columnOf(kind, parts));
+  return Array.from({ length: size }, (_, index) => at(index));
+};
+
+test.each(['email', 'phone', 'zip'])(
+  'R8: %s has as many different values as it says',
+  (kind) => {
+    const all = allOf(kind);
+    expect(new Set(all).size).toBe(all.length);
+  },
+);
+
+test('R8: both whole days count in a date and time', () => {
+  const { size, at } = poolOf(
+    columnOf('time', { low: '2027-05-20', high: '2027-05-21' }),
+  );
+  // Two days of 86,400 seconds.
+  expect(size).toBe(172_800);
+  expect(at(0)).toBe('2027-05-20 00:00:00');
+  expect(at(size - 1)).toBe('2027-05-21 23:59:59');
+});
+
+// The lists are kept for each "Longest", so these use numbers that no other test has.
+test('R8: a street has a house number from 1 up', () => {
+  for (const street of allOf('street', { most: '91' })) {
+    expect(street).toMatch(/^[1-9]\d* [A-Z]/);
+  }
+});
+
+test.each(['city', 'company', 'street', 'text'])(
+  'R10: %s has every value that fits, and none is cut',
+  (kind) => {
+    const all = allOf(kind);
+    const lengths = new Set(all.map((text) => text.length));
+    for (const most of lengths) {
+      expect(allOf(kind, { most: `${most}` })).toEqual(
+        all.filter((text) => text.length <= most),
+      );
+    }
+  },
+);
+
+test('R10: one that is cut has no space at the end', () => {
+  for (const kind of ['full', 'street', 'company', 'text']) {
+    for (const most of ['3', '4', '5', '6']) {
+      const all = allOf(kind, { most });
+      expect(all.filter((text) => text !== text.trim())).toEqual([]);
+    }
+  }
 });

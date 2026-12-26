@@ -692,3 +692,243 @@ describe('nobody real, and nobody to call', () => {
     );
   });
 });
+
+describe('AC-21: which name goes into the address', () => {
+  const PLAIN = { awkward: 'no', whyNone: 'x', rows: '200' };
+  const letters = (text) =>
+    text
+      .normalize('NFD')
+      .toLowerCase()
+      .replace(/[^a-z ]/g, '')
+      .split(' ');
+
+  test('a last name on its own is in the address', () => {
+    const columns = [
+      ['a', 'last'],
+      ['mail', 'email'],
+    ];
+    for (const [name, address] of rowsOf(dataOf(columns, PLAIN)).rows) {
+      expect(address).toContain(letters(name).join(''));
+    }
+  });
+
+  test.each([
+    [['full', 'full']],
+    [['full', 'first']],
+    [['full', 'last']],
+    [['full', 'first', 'last']],
+    [['first', 'first']],
+    [['last', 'last']],
+    [['first', 'first', 'last']],
+    [['first', 'last', 'last']],
+    [['full', 'email']],
+    [['first', 'last', 'email']],
+  ])('with %j and an address, nobody can say which, so none is', (kinds) => {
+    const columns = [...kinds, 'email'].map((kind, at) => [`c${at}`, kind]);
+    for (const row of rowsOf(dataOf(columns, PLAIN)).rows) {
+      const names = row.filter((_, at) => columns[at][1] !== 'email');
+      const address = row.at(-1);
+      expect(address).toMatch(/^[a-z]+\d+@example\.(com|org)$/);
+      for (const word of names.flatMap(letters)) {
+        // Any two letters can be in an address by chance.
+        if (word.length > 2) expect(address).not.toContain(word);
+      }
+    }
+  });
+
+  const NAMED = (parts) => [
+    ['a', 'first'],
+    ['b', 'last'],
+    ['mail', 'email', parts],
+  ];
+
+  test('an address with a name in it is never longer than "Longest"', () => {
+    for (const most of ['16', '20', '24', '30']) {
+      const { rows } = rowsOf(dataOf(NAMED({ most }), { rows: '500' }));
+      const long = rows.filter((row) => row[2].length > Number(most));
+      expect(long).toEqual([]);
+    }
+  });
+
+  test('AC-17: 10,000 addresses with a first name in them are never the same', () => {
+    const columns = [
+      ['a', 'first'],
+      ['mail', 'email', { rule: 'unique' }],
+    ];
+    const { rows } = rowsOf(dataOf(columns, { rows: '10000' }));
+    expect(new Set(rows.map((row) => row[1].toLowerCase())).size).toBe(10_000);
+  });
+
+  test('names with accents or from another alphabet still give a real address', () => {
+    for (const variant of VERSIONS) {
+      const { rows, awkward } = rowsOf(dataOf(NAMED({}), { variant }));
+      const rowOf = (id) => rows[awkward.find((one) => one.id === id).row - 1];
+      const isAddress = /^[a-z]+(\.[a-z]+)*\d+@example\.(com|org)$/;
+      expect(rowOf('accents')[2]).toMatch(isAddress);
+      expect(rowOf('accents')[2]).toMatch(/^zoe\.munoz/);
+      expect(rowOf('alphabet')[2]).toMatch(isAddress);
+    }
+  });
+});
+
+describe('R11: awkward values that are cut', () => {
+  const idsOf = (kind, parts) =>
+    rowsOf(dataOf([['a', kind, parts]])).awkward.map(({ id }) => id);
+
+  test.each([
+    ['accents', 'full', '10', 'Zoë Muñoz-'],
+    // Without the space that is left at the end.
+    ['accents', 'text', '4', 'Zoë'],
+    ['quotes', 'last', '6', "O'Dell"],
+    ['alphabet', 'first', '1', 'Ю'],
+    ['line', 'text', '13', 'One line.\nAnd'],
+  ])('%s in %s, up to %s, is %j', (id, kind, most, value) => {
+    expect(awkwardValue(id, kind, { most })).toBe(value);
+  });
+
+  test.each([
+    ['accents', 'street', '2'],
+    ['quotes', 'first', '1'],
+    ['line', 'text', '10'],
+    ['quotes', 'email', '20'],
+  ])(
+    '%s in %s, up to %s, has nothing left to show, so it has no row',
+    (id, kind, most) => {
+      expect(idsOf(kind, { most })).not.toContain(id);
+      expect(idsOf(kind, {})).toContain(id);
+    },
+  );
+
+  test('R7: a country does not use "Longest"', () => {
+    expect(awkwardValue('accents', 'country', { most: '3' })).toBe(
+      "Côte d'Ivoire",
+    );
+  });
+
+  test('one that would be there twice gets no second row', () => {
+    // The longest and the shortest are both one letter.
+    const parts = { most: '1', rule: 'unique' };
+    const { rows, awkward } = rowsOf(
+      dataOf([['a', 'city', parts]], { rows: '8' }),
+    );
+    expect(new Set(lower(rows.flat())).size).toBe(8);
+    const ids = awkward.map(({ id }) => id);
+    expect(ids).toContain('longest');
+    expect(ids).not.toContain('shortest');
+    for (const { columns } of awkward) expect(columns).toEqual(['a']);
+  });
+});
+
+describe('R11: the longest', () => {
+  test('AC-22: a short one is exactly as long as fits', () => {
+    for (const kind of ['full', 'text']) {
+      for (let most = 1; most <= 40; most += 1) {
+        const value = awkwardValue('longest', kind, { most: `${most}` });
+        expect(value).toHaveLength(most);
+        expect(value).toBe(value.trim());
+      }
+    }
+  });
+
+  test('ends with END from 10 characters on', () => {
+    for (const most of ['10', '11', '255', '1000']) {
+      expect(awkwardValue('longest', 'text', { most })).toMatch(/ END$/);
+      expect(awkwardValue('longest', 'full', { most })).toMatch(/ END$/);
+    }
+  });
+
+  test('is a sentence for a sentence, and not for a name', () => {
+    expect(awkwardValue('longest', 'text', {})).toMatch(/\bsentence\b/);
+    expect(awkwardValue('longest', 'full', {})).not.toMatch(/\bsentence\b/);
+  });
+
+  test('AC-18: an address of every length is one that a mail server takes', () => {
+    for (let most = 16; most <= 254; most += 1) {
+      const value = awkwardValue('longest', 'email', { most: `${most}` });
+      expect(value).toHaveLength(most);
+      const [name, host] = value.split('@');
+      expect(name).toMatch(/^[a-z]{1,64}$/);
+      expect(host).toMatch(/^([a-z]{1,63}\.)*example\.com$/);
+    }
+  });
+});
+
+test('two columns of the same kind have values of their own', () => {
+  const { rows } = rowsOf(
+    dataOf([
+      ['home', 'phone'],
+      ['work', 'phone'],
+    ]),
+  );
+  expect(rows.filter(([home, work]) => home === work).length).toBeLessThan(5);
+});
+
+test('choices that only differ in letter case are never both there', () => {
+  const parts = { list: 'a, A, b, B, c, C, d', rule: 'unique' };
+  for (let variant = 1; variant <= 50; variant += 1) {
+    const values = valuesOf('list', parts, {
+      variant: `${variant}`,
+      rows: '4',
+    });
+    expect(lower(values).sort()).toEqual(['a', 'b', 'c', 'd']);
+  }
+});
+
+test('spaces around the name of a column are not in the file or the list', () => {
+  const item = dataOf([[' city ', 'city']]);
+  expect(rowsCsv(item).replace(/^\uFEFF/, '')).toMatch(/^city\r\n/);
+  expect(rowsOf(item).awkward[0].columns).toEqual(['city']);
+});
+
+test('without rows there is no CSV', () => {
+  expect(rowsCsv(dataOf([]))).toBe('');
+  expect(rowsCsv(dataOf([['a', 'yesno']], { rows: '0' }))).toBe('');
+});
+
+test('R11: a ZIP code asks about its zero next to other columns too', () => {
+  const { awkward } = rowsOf(
+    dataOf([
+      ['age', 'whole', { low: '18', high: '120' }],
+      ['zip', 'zip'],
+    ]),
+  );
+  expect(awkward.find(({ id }) => id === 'lowest').watch).toBe(
+    'Is it refused? Did the zero at the start disappear?',
+  );
+});
+
+test('R9: spaces around a number with a minus do not count', () => {
+  const parts = { low: ' -5 ', high: ' -2 ' };
+  expect(awkwardValue('lowest', 'whole', parts)).toBe('-5');
+  expect(awkwardValue('highest', 'whole', parts)).toBe('-2');
+});
+
+test('R12: these settings always give these rows, on every device', () => {
+  const data = dataOf(
+    [
+      ['id', 'count'],
+      ['name', 'full'],
+      ['mail', 'email'],
+      ['day', 'date', { low: '2027-01-01', high: '2027-12-31' }],
+    ],
+    { awkward: 'no' },
+  );
+  const { rows } = rowsOf(data);
+  // Held as they are, so that nobody's test data changes by accident.
+  expect([rows[0], rows.at(-1)]).toMatchInlineSnapshot(`
+    [
+      [
+        "1",
+        "Gina Bramblelowe",
+        "gina.bramblelowe88@example.org",
+        "2027-09-13",
+      ],
+      [
+        "20",
+        "David Thistlebourne",
+        "david.thistlebourne12@example.org",
+        "2027-02-03",
+      ],
+    ]
+  `);
+});

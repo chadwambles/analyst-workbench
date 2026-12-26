@@ -10,7 +10,8 @@ import {
 } from './kinds.js';
 import { DAY, longestOf, rangeOf, WITH_TEXT } from './limits.js';
 
-// Exactly this long. It ends in END, so that anyone can see whether it was cut.
+// Exactly this long. It ends in END, so that anyone can see whether it was
+// cut. Under 10 characters there is no room for that.
 function longText(kind, length) {
   const words =
     kind === 'text'
@@ -186,10 +187,6 @@ export const ROWS = [
       if (column.kind !== 'date' && column.kind !== 'time') return null;
       const day = leapDay(column);
       if (day === null) return null;
-      // It has a row already, and this column can't have it twice.
-      const { low, high } = rangeOf(column);
-      if (column.rule === 'unique' && (day === low || day === high))
-        return null;
       return column.kind === 'date'
         ? dateText(day)
         : timeText(day * DAY_SECONDS + DAY_SECONDS / 2);
@@ -198,16 +195,26 @@ export const ROWS = [
 ];
 
 // The awkward rows that these columns have: [{ id, words, watch, values: Map }], with
-// the value by the place of the column.
-export const awkwardOf = (columns) =>
-  ROWS.map(({ value, watchZip, ...row }) => ({
+// the value by the place of the column. A column that is never the same twice has each
+// value in the first of these rows only.
+export function awkwardOf(columns) {
+  const seen = columns.map(({ rule }) =>
+    rule === 'unique' ? new Set() : null,
+  );
+  const isFirst = ([place, text]) => {
+    if (text === null) return false;
+    const key = text.toLowerCase();
+    if (seen[place]?.has(key)) return false;
+    seen[place]?.add(key);
+    return true;
+  };
+  return ROWS.map(({ value, watchZip, ...row }) => ({
     ...row,
     ...(watchZip && columns.some(({ kind }) => kind === 'zip')
       ? { watch: watchZip }
       : {}),
     values: new Map(
-      columns
-        .map((column, place) => [place, value(column)])
-        .filter(([, text]) => text !== null),
+      columns.map((column, place) => [place, value(column)]).filter(isFirst),
     ),
   })).filter(({ values }) => values.size > 0);
+}
