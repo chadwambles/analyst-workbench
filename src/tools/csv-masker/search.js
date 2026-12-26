@@ -59,9 +59,8 @@ const partsOf = (text) =>
     Object.hasOwn(SHORT, word) ? SHORT[word] : word,
   );
 
-// 0012345 is also 12345.
-const withoutZeros = (key) =>
-  /^\d+$/.test(key) ? key.replace(/^0+(?=\d{5})/, '') : key;
+// 0012345 is also 12345, and 0012345A is also 12345A.
+const withoutZeros = (key) => key.replace(/^0+(?=\d[\p{L}\d]{4})/u, '');
 // Two of these can be a whole name. In other scripts two are in too many words.
 const isShortName = (key) => /^\p{Script=Han}{2}$/u.test(key);
 const canTell = (key) =>
@@ -131,6 +130,11 @@ const partedIn = (text, found) =>
       (PERSONAL.includes(found) && parts.length > 1)
     );
   });
+// "Home 555-010-1234" has the number in it, and "Badge 4823917" too.
+const NUMBERS = {
+  phone: /\d(?:[\s().\-/\u2010-\u2013]{0,3}\d){6,}/g,
+  id: /\d{5,}/g,
+};
 // "ann.lee" of ann.lee@example.com is a name too.
 const nameIn = (email) => {
   const parts = partsOf(email.split('@')[0]);
@@ -166,6 +170,7 @@ function piecesOf(text, found) {
     ...names,
     ...partedIn(without, found),
     ...partedIn(text, found),
+    ...(text.match(NUMBERS[found] ?? /$^/) ?? []),
   ];
 }
 // "John Q. Smith" is also "John Smith".
@@ -238,15 +243,16 @@ export function showsOne(text, hidden) {
   }
   const all = partsOf(text);
   const whole = withoutInitials(all);
-  // Zeros or a country code in front make it longer than what is hidden.
+  // A country code in front makes it longer than what is hidden.
   const most = longest + 5;
   const isIn = (parts) =>
     parts.some((_, start) => {
       let key = '';
       for (let end = start; end < parts.length; end += 1) {
         key += parts[end];
-        if (key.length > most) return false;
-        if (keys.has(withoutZeros(key)) || ends.has(endOf(key))) return true;
+        const own = withoutZeros(key);
+        if (own.length > most) return false;
+        if (keys.has(own) || ends.has(endOf(key))) return true;
       }
       return false;
     });

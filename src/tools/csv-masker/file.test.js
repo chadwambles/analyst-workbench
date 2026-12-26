@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { createItem } from '../../lib/sheet/work.js';
 import { looksLikeData, withTable } from './file.js';
 import { sheet } from './logic.js';
+import { short } from './short.js';
 import { isOutOfDate } from './mask.js';
 import { checkedPlan, planOf, rawOf, tableOf } from './testPlan.js';
 
@@ -26,6 +27,19 @@ describe('R8: the first row', () => {
   test('a heading is cut at 200 characters', () => {
     const { names } = tableOf(`${'x'.repeat(200)},${'y'.repeat(201)}\n1,2\n`);
     expect(names).toEqual(['x'.repeat(200), 'y'.repeat(200)]);
+  });
+
+  test('one that is cut does not end with a space', () => {
+    expect(tableOf(`${'x'.repeat(199)} city\n1\n`).names).toEqual([
+      'x'.repeat(199),
+    ]);
+  });
+
+  test('on the page, a cell is cut after 200 characters', () => {
+    const whole = 'x'.repeat(200);
+    expect(short('Ann')).toBe('Ann');
+    expect(short(whole)).toBe(whole);
+    expect(short(`${whole}y`)).toBe(`${whole}...`);
   });
 
   test('AC-12: without headings, it is a row like the others', () => {
@@ -131,6 +145,19 @@ describe('R8: opening a file', () => {
       ['email', 'Test addresses'],
       ['email', ''],
       ['', ''],
+    ]);
+  });
+
+  test('spaces around a name do not count, and a column that is not in the file stays as it was', () => {
+    const plan = planOf({ settings: 'x' }, [
+      ' contact ',
+      { name: 'town', found: 'address', why: 'Public' },
+    ]);
+    const next = open(plan, 'contact\na@example.com\n').plan;
+    expect(next.settings).toBe('');
+    expect(partsOf(next, 'found', 'why')).toEqual([
+      ['email', ''],
+      ['address', 'Public'],
     ]);
   });
 

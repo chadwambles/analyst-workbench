@@ -354,3 +354,12 @@ The rules for "what comes first" are in src/lib/sheet/gaps.js, and the word list
 - compare.js and files.js, spaces around a text: the shared reading trims it too.
 - logic.js, the names of the counts: only React uses them.
 - same.js, capitals instead of small letters: both make two texts the same.
+
+## CSV masker
+
+- logic.js, the names of the counts: only React uses them.
+- logic.js and sheet.js, a column without a choice: the tool asks for the choice first.
+- look.js, a check digit below zero, and a date with nine digits: neither can happen.
+- look.js, mask.js and search.js, spaces, letter case and what is used for an empty text: the next step gives the same answer.
+- mask.js and note.js, when the page gets a turn: a little sooner or later is the same.
+- search.js, stopping early at a long text and short names of the lists: the same answer, only slower.

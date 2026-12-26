@@ -1,6 +1,13 @@
 import { describe, expect, test } from 'vitest';
 import { createItem, newRow } from '../../lib/sheet/work.js';
-import { counts, nextStep, sheet, STATUS, withSuggestions } from './logic.js';
+import {
+  counts,
+  hasSuggestions,
+  nextStep,
+  sheet,
+  STATUS,
+  withSuggestions,
+} from './logic.js';
 import { checkedPlan, ORDERS, planOf } from './testPlan.js';
 
 const ALL = [
@@ -143,6 +150,16 @@ describe('R1 and R3: the status and the callout', () => {
         message:
           'Column 4, "city", is the same as column 2. Delete one of them.',
         ...inColumn(4),
+      },
+    ],
+    [
+      'Remove a duplicate column',
+      {},
+      [' city ', 'city'],
+      {
+        message:
+          'Column 2, "city", is the same as column 1. Delete one of them.',
+        ...inColumn(2),
       },
     ],
     [
@@ -368,6 +385,10 @@ describe('R4: the counts', () => {
       ['3 columns', '2 without a choice', '0 stand out'],
     ],
     [
+      planOf({}, ['a', { name: 'b', use: '' }]),
+      ['2 columns', '1 without a choice', '0 stand out'],
+    ],
+    [
       createItem(sheet, 'a', 'now'),
       ['0 columns', '0 without a choice', '0 stand out'],
     ],
@@ -413,4 +434,12 @@ test('AC-14: the suggestions fill in only what was noticed and is empty', () => 
     })),
   }).toEqual(before);
   expect(plan).toEqual(before);
+});
+
+test.each([
+  ['one of them', ['city', { name: 'who', use: '', found: 'name' }], true],
+  ['none, all have a choice', [{ name: 'who', found: 'name' }], false],
+  ['none, nothing was noticed', [{ name: 'city', use: '' }], false],
+])('R9: there is something to suggest for %s', (_, columns, is) => {
+  expect(hasSuggestions(planOf({}, columns))).toBe(is);
 });

@@ -1,7 +1,15 @@
 import { describe, expect, test } from 'vitest';
 import { finish } from '../../lib/readCsv.js';
 import { sheet } from './logic.js';
-import { isOutOfDate, maskInSteps, noteProblem, withCheck } from './mask.js';
+import { linesOf } from './findings.js';
+import {
+  choicesOf,
+  isOutOfDate,
+  maskInSteps,
+  noteProblem,
+  withCheck,
+  wordOf,
+} from './mask.js';
 import { checkedPlan, maskText, ORDERS, planOf, tableOf } from './testPlan.js';
 
 const mask = (name, parts) => ({ name, use: 'mask', ...parts });
@@ -84,6 +92,21 @@ describe('R11: masking', () => {
       headings: [name],
       rows: [[`${'x'.repeat(40)} 1`]],
     });
+  });
+
+  test('the word has no space around it, also after the cut', () => {
+    const word = (name) => wordOf({ word: '', found: '', name });
+    expect(word(` ${'x'.repeat(40)}`)).toBe('x'.repeat(40));
+    expect(word(`${'x'.repeat(39)} city`)).toBe('x'.repeat(39));
+  });
+
+  test('letters that nobody can see and spaces around it do not count', () => {
+    const result = maskText('who\n" Ann "\nAn\u200Bn\n', [
+      mask('who', { word: 'Client' }),
+    ]);
+    expect(firstCells(result)).toEqual(['Client 1', 'Client 1']);
+    expect(result.links).toEqual([{ madeUp: 'Client 1', real: 'Ann' }]);
+    expect(result.check.unread).toEqual({});
   });
 
   test('an empty cell stays empty, and takes no number', () => {
@@ -296,6 +319,10 @@ describe('R12: the rows that stand out', () => {
     expect(checkOf('a,b\n"x, y",z\nx,"y, z"\n', ['a', 'b']).unique).toBe(2);
   });
 
+  test('also when there is only one row', () => {
+    expect(checkOf('who\nAnn\n', [mask('who')]).unique).toBe(0);
+  });
+
   test('all rows are the same when every column is masked', () => {
     expect(checkOf('who\nAnn\nBo\n', [mask('who')])).toMatchObject({
       unique: 0,
@@ -358,6 +385,15 @@ test('AC-27: a large file is checked a bit at a time', () => {
   expect(check.unique).toBe(0);
 });
 
+test('AC-27: the page gets a turn every few thousand cells', () => {
+  const text = `who,city\n${'Ann,x\n'.repeat(10000)}`;
+  const plan = planOf({}, [mask('who', { word: 'Client' }), 'city']);
+  const { length } = [...maskInSteps(plan, tableOf(text))];
+  // 20,000 cells, and a few turns before and after them.
+  expect(length).toBeGreaterThanOrEqual(8);
+  expect(length).toBeLessThan(20);
+});
+
 describe('R12: the check in the plan', () => {
   const COLUMNS = [
     mask('who', { word: 'Client', found: 'name', alone: '5', hidden: '5' }),
@@ -411,6 +447,8 @@ describe('R12: the check in the plan', () => {
     ['the title', { ...done, title: 'Other' }],
     ['a reason', edit('c2', { why: 'Because' })],
     ['the other reason', { ...done, whyUnique: 'Because' }],
+    ['a space around a name', edit('c2', { name: ' city ' })],
+    ['a space around a made-up name', edit('c1', { word: ' Client ' })],
   ])('AC-25: %s makes no difference', (_, item) => {
     expect(isOutOfDate(item)).toBe(false);
   });
@@ -446,6 +484,25 @@ describe('R12: the check in the plan', () => {
   ])('AC-25: with %s, the copy has to be checked again', (_, item) => {
     expect(isOutOfDate(item)).toBe(true);
     expect(sheet.status(item)).not.toBe('Ready');
+  });
+
+  test('a change during the check is a name, a choice or a made-up name', () => {
+    const own = choicesOf(done);
+    expect(choicesOf(edit('c2', { why: 'Because', name: ' city ' }))).toBe(own);
+    expect(choicesOf(edit('c1', { word: 'Client ' }))).toBe(own);
+    for (const parts of [
+      { name: 'place' },
+      { use: 'mask' },
+      { word: 'Town' },
+    ]) {
+      expect(choicesOf(edit('c2', parts))).not.toBe(own);
+    }
+  });
+
+  test('the counts are for a name with spaces around it too', () => {
+    const own = planOf({ file: '1 row, 1 column.' }, [' city ']);
+    const next = withCheck(own, finish(maskInSteps(own, tableOf('city\nx\n'))));
+    expect(next.columns[0]).toMatchObject({ alone: '1', hidden: '0' });
   });
 
   test('a comma in a name is not the end of it', () => {
@@ -509,6 +566,22 @@ describe('R12: more ways for a value to come through', () => {
     expect(rows).toBeUndefined();
   });
 
+  test('a made-up name that is not used can be a real one', () => {
+    const { problem } = maskText('who,city\nAnn Lee,x\n', [
+      mask('who'),
+      { name: 'city', word: 'Ann Lee' },
+    ]);
+    expect(problem).toBeUndefined();
+  });
+
+  test('a reason for a removed or masked column is not in the note', () => {
+    const { hiddenValues } = maskText('who\nAnn Lee\n', [mask('who')]);
+    for (const use of ['mask', 'remove']) {
+      const plan = planOf({}, [{ name: 'boss', use, why: 'Ann Lee said so' }]);
+      expect(noteProblem(plan, hiddenValues)).toBe('');
+    }
+  });
+
   test('a reason can not have a hidden value in it', () => {
     const columns = (why) => [mask('who'), { name: 'boss', why }];
     const { hiddenValues } = maskText('who,boss\nAnn Lee,x\n', columns(''));
@@ -566,5 +639,125 @@ describe('what the breaker found', () => {
       'city',
     ]);
     expect(check).toMatchObject({ unique: 2, alone: { city: 2 } });
+  });
+});
+
+describe('R12: the check in words', () => {
+  const lines = (fields, columns, names = []) =>
+    linesOf(planOf({ unique: '0', ...fields }, columns), names);
+  const kept = (...names) => names.map((name) => ({ name, alone: '0' }));
+  const NO_ROW =
+    'No row stands out. Every mix of kept values appears at least twice.';
+
+  test('there are none before the check, or after a change', () => {
+    expect(lines({ unique: '' }, ['city'])).toBeNull();
+    expect(lines({ settings: ORDERS.settings }, ['city'])).toBeNull();
+  });
+
+  test.each([
+    [
+      '312',
+      '1,204 rows, 4 columns.',
+      '312 of 1,204 rows have a mix of values that no other row has: city, birth_year, job.',
+    ],
+    [
+      '1',
+      '1,204 rows, 4 columns.',
+      '1 of 1,204 rows has a mix of values that no other row has: city, birth_year, job.',
+    ],
+    [
+      '1',
+      '1 row, 4 columns.',
+      '1 of 1 row has a mix of values that no other row has: city, birth_year, job.',
+    ],
+    // A plan without a file, such as from an agent.
+    [
+      '1312',
+      '',
+      '1,312 rows have a mix of values that no other row has: city, birth_year, job.',
+    ],
+    [
+      '1',
+      '',
+      '1 row has a mix of values that no other row has: city, birth_year, job.',
+    ],
+    ['0', '1,204 rows, 4 columns.', NO_ROW],
+  ])('AC-24: %s rows that stand out, of "%s"', (unique, file, line) => {
+    const columns = [...kept(' city ', 'birth_year'), mask('who')];
+    expect(lines({ unique, file }, [...columns, ...kept('job')])).toEqual([
+      line,
+    ]);
+  });
+
+  test('without a column that is shown', () => {
+    expect(lines({}, [mask('who'), { name: 'mail', use: 'remove' }])).toEqual([
+      'Every column is masked or removed, so no row stands out by its values.',
+    ]);
+  });
+
+  test('20 names are listed, and more are counted', () => {
+    const names = (many) => Array.from({ length: many }, (_, i) => `n${i + 1}`);
+    const [all] = lines({ unique: '2' }, kept(...names(20)));
+    expect(all).toMatch(/: n1, n2, .*, n19, n20\.$/);
+    const [some] = lines({ unique: '2' }, kept(...names(22)));
+    expect(some).toMatch(/: n1, n2, .*, n19, n20 and 2 more\.$/);
+  });
+
+  test('AC-23: the rows that still show a hidden value', () => {
+    expect(
+      lines({}, [
+        { name: ' notes ', alone: '0', hidden: '1400' },
+        { name: 'job', alone: '0', hidden: '1' },
+        { name: 'city', alone: '0', hidden: '0' },
+        mask('who', { hidden: '3' }),
+        { name: 'mail', use: 'remove', hidden: '3' },
+      ]),
+    ).toEqual([
+      NO_ROW,
+      'notes: 1,400 rows still show a value that you hide in another column.',
+      'job: 1 row still shows a value that you hide in another column.',
+    ]);
+  });
+
+  test('the rows with a value of their own', () => {
+    expect(
+      lines({}, [
+        { name: ' job ', alone: '14' },
+        { name: 'town', alone: '1' },
+        { name: 'city', alone: '0' },
+      ]),
+    ).toEqual([
+      NO_ROW,
+      'job: 14 rows have a value that no other row has.',
+      'town: 1 row has a value that no other row has.',
+    ]);
+  });
+
+  test('AC-22: the values that could not be read', () => {
+    expect(
+      lines({}, [
+        { name: ' birth_date ', use: 'year', alone: '0', unread: '1200' },
+        { name: 'age', use: 'tens', alone: '0', unread: '1' },
+        { name: 'zip', use: 'start', alone: '0', unread: '0' },
+        // Only a less exact choice has any.
+        { name: 'city', alone: '0', unread: '2' },
+        mask('who', { unread: '2' }),
+        { name: 'mail', use: 'remove', unread: '2' },
+      ]),
+    ).toEqual([
+      NO_ROW,
+      'In birth_date, 1,200 values couldn\'t be read, so the copy says "(hidden)" instead.',
+      'In age, 1 value couldn\'t be read, so the copy says "(hidden)" instead.',
+    ]);
+  });
+
+  test('the columns that are not in the file, as long as one is open', () => {
+    const columns = kept('city', ' town ', 'job');
+    expect(lines({}, columns, ['city'])).toEqual([
+      NO_ROW,
+      'Not in this file: town, job.',
+    ]);
+    expect(lines({}, columns, ['job', 'town', 'city'])).toEqual([NO_ROW]);
+    expect(lines({}, columns)).toEqual([NO_ROW]);
   });
 });

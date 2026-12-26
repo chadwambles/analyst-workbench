@@ -18,6 +18,7 @@ test.each([
   // The other dates tell which one is the month.
   ['month', ['3/4/2027', '25/3/2027'], ['2027-04', '2027-03']],
   ['month', ['3/4/2027', '3/25/2027'], ['2027-03', '2027-03']],
+  ['month', ['0987-05-03'], ['0987-05']],
   // Nothing tells.
   ['month', ['3/4/2027', '5/6/2027'], [null, null]],
   ['month', ['3/4/2027', '2027-05-03'], [null, '2027-05']],
@@ -39,6 +40,8 @@ test.each([
   // 12.000 is twelve, until another number has a decimal comma.
   ['tens', ['12.000'], ['10']],
   ['tens', ['12.000', '3,5'], ['12000', '0']],
+  // One with a decimal point as well, so nothing tells.
+  ['tens', ['12.000', '3,5', '1.5'], ['10', '0', '0']],
   ['tens', ['123456789012345'], ['123456789012340']],
   ['tens', ['1234567890123456'], [null]],
   [
@@ -51,6 +54,7 @@ test.each([
   ['thousands', ['1,234,567', '-1'], ['1234000', '-1000']],
 
   ['start', ['10115', '1234', '123', '12'], ['101', '123', null, null]],
+  ['start', [' 10115 ', ' 123 '], ['101', null]],
   ['start', ['', 'K\u00F6ln'], ['', 'K\u00F6l']],
   // The first of these three characters takes two places in the memory.
   ['start', ['\u{20BB7}\u91CE\u5BB6'], [null]],

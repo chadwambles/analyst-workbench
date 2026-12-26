@@ -2,6 +2,8 @@ import { describe, expect, test } from 'vitest';
 import { linksCsv, maskedCsv } from './copy.js';
 import { notePlain, noteText } from './note.js';
 import { checkedPlan, maskText, ORDERS, planOf } from './testPlan.js';
+import { hiddenIn } from './search.js';
+import { finish } from '../../lib/readCsv.js';
 
 // The lines with words in them, without the mark of a list.
 const linesOf = (text) =>
@@ -76,6 +78,87 @@ describe('R13: the note', () => {
         expect.stringMatching(/^age: round(ed)? down to 10s$/),
       ]),
     );
+  });
+
+  const doneIn = (columns, ...result) => {
+    const lines = linesOf(notePlain(planOf({}, columns), ...result));
+    return lines.slice(lines.indexOf('What was done') + 1);
+  };
+
+  test('each choice in words, with a reason only for what is still shown', () => {
+    const why = 'Our own list';
+    expect(
+      doneIn([
+        { name: ' city ', why },
+        { name: 'age', use: 'tens', why: 'Done!' },
+        { name: 'pay', use: 'hundreds' },
+        { name: 'sales', use: 'thousands' },
+        { name: 'who', use: 'mask', word: 'Client', why },
+        { name: 'mail', use: 'remove', why },
+      ]),
+    ).toEqual([
+      'city: kept. Our reason: Our own list.',
+      'age: rounded down to 10s. Our reason: Done!',
+      'pay: rounded down to 100s',
+      'sales: rounded down to 1,000s',
+      'who: made-up values, such as Client 1',
+      'mail: removed',
+    ]);
+  });
+
+  // The values that a masked column has, and what isn't in the file.
+  const resultWith = (values, notInFile = []) => ({
+    check: { notInFile },
+    hiddenValues: finish(
+      hiddenIn(
+        [{ use: 'mask', found: 'name' }],
+        () => values,
+        () => false,
+      ),
+    ),
+  });
+
+  test('a column that is not in the file is left out', () => {
+    expect(
+      doneIn(['city', ' town '], resultWith(['Ann Quux'], ['town'])),
+    ).toEqual(['city: kept']);
+  });
+
+  test('headings with a hidden value are only counted', () => {
+    const columns = [
+      'city',
+      { name: 'Ann Quux', use: 'remove' },
+      { name: 'Bob Zed', use: 'remove' },
+    ];
+    expect(doneIn(columns, resultWith(['Ann Quux']))).toEqual([
+      'city: kept',
+      'Bob Zed: removed',
+      '1 more column: removed',
+    ]);
+    expect(doneIn(columns, resultWith(['Ann Quux', 'Bob Zed']))).toEqual([
+      'city: kept',
+      '2 more columns: removed',
+    ]);
+  });
+
+  test.each([
+    [
+      1,
+      '1 row has a mix of kept values that no other row has. Our reason: All are staff.',
+    ],
+    [
+      1204,
+      '1,204 rows have a mix of kept values that no other row has. Our reason: All are staff.',
+    ],
+  ])('"Good to know" with %i that stand out', (unique, line) => {
+    const plan = checkedPlan({ whyUnique: 'All are staff' }, ['city'], {
+      unique,
+    });
+    expect(linesOf(notePlain(plan)).slice(-2)).toEqual(['Good to know', line]);
+  });
+
+  test('without any, nothing comes after what was done', () => {
+    expect(doneIn(['city'])).toEqual(['city: kept']);
   });
 
   test.each([

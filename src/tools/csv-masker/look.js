@@ -36,8 +36,11 @@ const hasPhone = (text) =>
       !isCard(number) &&
       // 1234567.8901 is a number.
       !/^\d+\.\d+$/.test(number) &&
-      // So is 2027-05-03 10:15.
-      !/^\d{4}-\d{1,2}-\d{1,2}\b/.test(number)
+      // 2027-05-03 10:15 is a date, and so is 5/3/2027 10:15.
+      !/^\d{4}-\d{1,2}-\d{1,2}\b/.test(number) &&
+      !/^(?:\d{4}([/.])\d{1,2}\1\d{1,2}|\d{1,2}([/.])\d{1,2}\2\d{4})\s\d{1,2}$/.test(
+        number,
+      )
     );
   });
 

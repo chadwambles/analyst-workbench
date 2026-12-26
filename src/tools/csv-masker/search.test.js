@@ -76,6 +76,38 @@ test.each([
   ['Søren Nygård', 'Soren Nygard', 'name'],
   ['Paweł Quux', 'Pawel Quux', 'name'],
   ['Đặng Quux', 'Dang Quux', 'name'],
+  // The first and the last day and month.
+  ['1984-12-31', 'December 31, 1984', 'birth'],
+  ['1984-01-01', 'January 1, 1984', 'birth'],
+  // A percent sign right after the last digit, and a dot between two words.
+  ['12345', '١٢٣٤٥٪', 'id'],
+  ['Ann Quux', 'Ann·Quux'],
+  // A Greek s has another shape at the end of a word, and not every program knows.
+  ['Νίκος Quux', 'νικοσ Quux'],
+  // Zeros in front.
+  ['00123', 'No. 00123', 'id'],
+  ['12345', '0000012345', 'id'],
+  ['12345', '00000012345', 'id'],
+  ['12345A', '0012345A', 'id'],
+  ['0012345A', 'badge 12345a', 'id'],
+  ['Home 555-010-1234', '555-010-1234', 'phone'],
+  ['Badge 4823917', 'gave 4823917 back', 'id'],
+  ['555 010 123', '+351555010123', 'phone'],
+  // Several values in a cell, of one word each.
+  ['Annabel; Robert', 'Ask Robert', 'name'],
+  ['quuxann / bobzed', 'bobzed', 'email'],
+  ['1800FLOWERS / 1800QUUXES', 'Call 1800quuxes', 'phone'],
+  ['482 3917 - red', 'see 4823917', ''],
+  ['AB778899 (old)', 'See AB778899', 'id'],
+  // Something in the middle of a name.
+  ['Ann (VIP) Quux', 'Ann Quux', 'name'],
+  ['Ann <VIP> Quux', 'Ann Quux', 'name'],
+  ['Ann(VIP)Quux', 'Quux, Ann', 'name'],
+  // A name of three words, with the last name in front or behind.
+  ['Ann Mae Quux', 'Quux, Ann Mae', 'name'],
+  ['Quux Ann Mae', 'Ann Mae Quux', 'name'],
+  ['ann.quux@corp.test', 'Quux, Ann', 'name'],
+  ['Guest Quux', 'Ask Guest Quux', 'name'],
 ])('"%s" is in "%s"', (hidden, kept, found) => {
   expect(isIn(hidden, kept, found)).toBe(true);
 });
@@ -99,6 +131,41 @@ test.each([
   ['TBD', 'tbd', 'name'],
   ['Please call, then wait', 'then wait', 'text'],
   ['sales@corp.test', 'Sales', 'email'],
+  ['Ann Quux, Manager', 'Manager', 'name'],
+  ['red/blue', 'blue', ''],
+  ['none', 'none', 'name'],
+  ['null', 'null', 'name'],
+  // A day or a month that isn't there is no date.
+  ['1984-00-05', '5/0/84', 'birth'],
+  ['1984-05-00', '5/0/84', 'birth'],
+  ['1984-05-32', '5/32/84', 'birth'],
+  ['1984-14-13', '13/14/84', 'birth'],
+  // One word of a name is not looked for by itself.
+  ['J. Quux', 'Quux', 'name'],
+  ['Ann Quux Jr.', 'Ann', 'name'],
+  ['Ann Quux', 'Plan B is fine', 'name'],
+  // An address with a number in it is not a name.
+  ['shop.12@corp.test', 'Shop 12', 'email'],
+  ['shop.1st@corp.test', 'Shop 1st', 'email'],
+  ['shop.no1@corp.test', 'Shop no1', 'email'],
+  // Zeros in the middle, and digits in front of what isn't a phone number.
+  ['1230045678', '12345678', 'id'],
+  ['1234567890', '99234567890', 'id'],
+  ['1234', '1234', 'phone'],
+  ['555-010-1234', 'X15550101234', 'phone'],
+  ['2 Reception desk', '2 Conception desk', 'phone'],
 ])('"%s" is not in "%s"', (hidden, kept, found) => {
   expect(isIn(hidden, kept, found)).toBe(false);
+});
+
+test('AC-27: the page gets a turn after every 5,000 values', () => {
+  const steps = (many) => [
+    ...hiddenIn(
+      [{ use: 'mask', found: 'name' }],
+      () => Array(many).fill('Ann Quux'),
+      () => false,
+    ),
+  ];
+  expect(steps(4999)).toHaveLength(0);
+  expect(steps(10000)).toHaveLength(2);
 });

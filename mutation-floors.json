@@ -44,5 +44,6 @@
   "backlog-health": 90,
   "test-result-reader": 91,
   "category-cleaner": 89,
-  "file-comparer": 94
+  "file-comparer": 94,
+  "csv-masker": 92
 }

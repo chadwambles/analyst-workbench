@@ -71,6 +71,10 @@ test('the note needs the check of this page, and has no hidden value in it', () 
   expect(whyNoNote(own, {})).toBe('');
 });
 
+test('the note waits for a plan that is ready, without a word about the copy', () => {
+  expect(whyNoNote(plan, opened)).toBe('');
+});
+
 test('a removed column with a hidden value as its heading is not named', () => {
   const file = tableFrom('who,Ann Lee,city\nAnn Lee,5,x\nBo Yang,6,x\n');
   const start = planOf({}, [
