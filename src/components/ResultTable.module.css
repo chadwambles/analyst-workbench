@@ -5,6 +5,11 @@
   overflow-x: auto;
 }
 
+.data {
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
 .table {
   width: 100%;
   border-collapse: collapse;

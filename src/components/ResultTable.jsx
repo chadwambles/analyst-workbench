@@ -3,16 +3,17 @@ import styles from './ResultTable.module.css';
 // A table that a tool worked out, to read and not to type in. It scrolls in its
 // own box. columns: the words on top. rows: [{ id, cells: [text], warnAt }], where
 // warnAt is the place of a cell that says what is missing, a list of them, or null.
-// keepDates: a date stays on one line, as a number always does.
+// isData: for rows of a file or a query. The box is never taller than the window,
+// and a date stays on one line, as a number always does.
 const isDate = (words) => /^\d{4}-\d\d-\d\d$/.test(words);
 // Broken in two, a number reads as a smaller one.
 const isNumber = (words) => /^-?\d[\d,.]*%?$/.test(words);
 
-export default function ResultTable({ name, columns, rows, keepDates }) {
+export default function ResultTable({ name, columns, rows, isData }) {
   return (
     // Nothing in here takes focus, so the box does, to scroll by keyboard.
     <div
-      className={styles.scroll}
+      className={`${styles.scroll} ${isData ? styles.data : ''}`}
       role="group"
       aria-label={`${name}, scrolls`}
       tabIndex={0}
@@ -33,7 +34,7 @@ export default function ResultTable({ name, columns, rows, keepDates }) {
               {cells.map((words, index) => (
                 <td
                   key={index}
-                  className={`${[warnAt].flat().includes(index) ? styles.warn : ''} ${isNumber(words) || (keepDates && isDate(words)) ? styles.number : ''}`}
+                  className={`${[warnAt].flat().includes(index) ? styles.warn : ''} ${isNumber(words) || (isData && isDate(words)) ? styles.number : ''}`}
                 >
                   {words}
                 </td>
