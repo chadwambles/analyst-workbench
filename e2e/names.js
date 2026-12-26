@@ -208,6 +208,12 @@ const ALL = [
     'table-diagram-template.xlsx',
   ],
   [
+    'Window function builder',
+    'The total was different on Tuesday',
+    'window function template',
+    'window-function-template.xlsx',
+  ],
+  [
     'KPI cards',
     'A target can be met while things get worse',
     'KPI card template',
@@ -299,7 +305,7 @@ export const GROUPS = [
   ['Rules and processes', 6],
   ['Planning', 9],
   ['Data files', 6],
-  ['SQL', 3],
+  ['SQL', 4],
   ['Measuring', 5],
   ['People and updates', 8],
 ].map(([name, count]) => {

@@ -45,6 +45,7 @@ import categoryCleaner from './category-cleaner/resources.js';
 import fileComparer from './file-comparer/resources.js';
 import testDataMaker from './test-data-maker/resources.js';
 import tableDiagram from './table-diagram/resources.js';
+import windowFunctionBuilder from './window-function-builder/resources.js';
 
 // The guide and template of every available tool, in the order of the
 // registry. The Guides and Templates pages list what is here.
@@ -96,4 +97,5 @@ export const resources = [
   fileComparer,
   testDataMaker,
   tableDiagram,
+  windowFunctionBuilder,
 ];

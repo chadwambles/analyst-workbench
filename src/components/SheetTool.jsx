@@ -53,8 +53,8 @@ const countWords = ({ item, items }, number) =>
 //   counts(item): [{ id, count, words }]
 //   parts: { [part]: ... }, see SheetFields
 //   layout: what the editor shows, in order. Each is { rows, heading, hint } for
-//     fields, { table, ... } for a table, see SheetTable, or { Show } for a part
-//     of the tool's own. It gets item, change(change), changeAll(change, message), for a
+//     fields, { table, ... } for a table, see SheetTable, which can have
+//     isShown(item), or { Show } for a part of the tool's own. It gets item, change(change), changeAll(change, message), for a
 //     change to many rows at once that Undo takes back whole, addRows(table, [parts]),
 //     copy(text, what), download(name, content, type),
 //     sayFailed(message), or with '' to take it away, and goTo(goTo), which goes
@@ -562,6 +562,7 @@ export default function SheetTool({
         />
       );
     }
+    if (part.isShown?.(item) === false) return null;
     const box = `${item.id}-${table}`;
     return (
       <SheetTable

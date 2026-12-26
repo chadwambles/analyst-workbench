@@ -772,6 +772,21 @@ test.each([
     ],
     'No,Key',
   ],
+  [
+    'window-function-builder',
+    [
+      'query',
+      'what you want',
+      'table',
+      'column with the number',
+      'start again',
+      'start again for each',
+      'ties',
+      'column',
+      'which comes first',
+    ],
+    'A running total,A rank,The row before,A moving average,A share of the total',
+  ],
 ])('%s has a template import can read', (tool, columns, kinds) => {
   const files = readTemplate(tool);
   const words = [

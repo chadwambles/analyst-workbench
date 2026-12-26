@@ -1,0 +1,427 @@
+{
+  "queries": [
+    {
+      "id": "sample-1",
+      "title": "Running total for each region",
+      "want": "total",
+      "table": "sales",
+      "value": "amount",
+      "back": "1",
+      "show": "value",
+      "size": "3",
+      "short": "there",
+      "top": "",
+      "again": "yes",
+      "restart": "region",
+      "ties": "never",
+      "after": "skip",
+      "why": "",
+      "database": "postgresql",
+      "order": [
+        {
+          "id": "sample-1-1",
+          "name": "ordered_on",
+          "way": "up"
+        },
+        {
+          "id": "sample-1-2",
+          "name": "order_id",
+          "way": "up"
+        }
+      ],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-2",
+      "title": "Top 3 products in each category",
+      "want": "rank",
+      "table": "product_sales",
+      "value": "",
+      "back": "1",
+      "show": "value",
+      "size": "3",
+      "short": "there",
+      "top": "3",
+      "again": "yes",
+      "restart": "category",
+      "ties": "same",
+      "after": "skip",
+      "why": "",
+      "database": "postgresql",
+      "order": [
+        {
+          "id": "sample-2-1",
+          "name": "units_sold",
+          "way": "down"
+        }
+      ],
+      "updatedAt": "2027-03-27T09:00:00.000Z"
+    },
+    {
+      "id": "sample-3",
+      "title": "Growth since last month",
+      "want": "before",
+      "table": "monthly_revenue",
+      "value": "revenue",
+      "back": "1",
+      "show": "change",
+      "size": "3",
+      "short": "there",
+      "top": "",
+      "again": "no",
+      "restart": "",
+      "ties": "never",
+      "after": "skip",
+      "why": "",
+      "database": "postgresql",
+      "order": [
+        {
+          "id": "sample-3-1",
+          "name": "month",
+          "way": "up"
+        }
+      ],
+      "updatedAt": "2027-03-26T09:00:00.000Z"
+    },
+    {
+      "id": "sample-4",
+      "title": "Average visits over 7 days",
+      "want": "average",
+      "table": "daily_visits",
+      "value": "visits",
+      "back": "1",
+      "show": "value",
+      "size": "7",
+      "short": "empty",
+      "top": "",
+      "again": "no",
+      "restart": "",
+      "ties": "never",
+      "after": "skip",
+      "why": "",
+      "database": "postgresql",
+      "order": [
+        {
+          "id": "sample-4-1",
+          "name": "day",
+          "way": "up"
+        }
+      ],
+      "updatedAt": "2027-03-25T09:00:00.000Z"
+    },
+    {
+      "id": "sample-5",
+      "title": "Each store's share of sales",
+      "want": "share",
+      "table": "store_sales",
+      "value": "sales",
+      "back": "1",
+      "show": "value",
+      "size": "3",
+      "short": "there",
+      "top": "",
+      "again": "yes",
+      "restart": "year",
+      "ties": "",
+      "after": "skip",
+      "why": "",
+      "database": "postgresql",
+      "order": [],
+      "updatedAt": "2027-03-24T09:00:00.000Z"
+    },
+    {
+      "id": "sample-6",
+      "title": "Any one address for each customer",
+      "want": "rank",
+      "table": "addresses",
+      "value": "",
+      "back": "1",
+      "show": "value",
+      "size": "3",
+      "short": "there",
+      "top": "1",
+      "again": "yes",
+      "restart": "customer_id",
+      "ties": "any",
+      "after": "skip",
+      "why": "Any recent address will do, and we only count how many are missing",
+      "database": "postgresql",
+      "order": [
+        {
+          "id": "sample-6-1",
+          "name": "last_used_on",
+          "way": "down"
+        }
+      ],
+      "updatedAt": "2027-03-23T09:00:00.000Z"
+    },
+    {
+      "id": "sample-7",
+      "title": "Standings of the sales contest",
+      "want": "rank",
+      "table": "contest",
+      "value": "",
+      "back": "1",
+      "show": "value",
+      "size": "3",
+      "short": "there",
+      "top": "",
+      "again": "no",
+      "restart": "",
+      "ties": "same",
+      "after": "next",
+      "why": "",
+      "database": "mysql",
+      "order": [
+        {
+          "id": "sample-7-1",
+          "name": "points",
+          "way": "down"
+        }
+      ],
+      "updatedAt": "2027-03-22T09:00:00.000Z"
+    },
+    {
+      "id": "sample-8",
+      "title": "Stock after each delivery",
+      "want": "total",
+      "table": "stock_moves",
+      "value": "quantity",
+      "back": "1",
+      "show": "value",
+      "size": "3",
+      "short": "there",
+      "top": "",
+      "again": "yes",
+      "restart": "product_id",
+      "ties": "any",
+      "after": "skip",
+      "why": "",
+      "database": "postgresql",
+      "order": [
+        {
+          "id": "sample-8-1",
+          "name": "moved_on",
+          "way": "up"
+        }
+      ],
+      "updatedAt": "2027-03-21T09:00:00.000Z"
+    },
+    {
+      "id": "sample-9",
+      "title": "Order number for each customer",
+      "want": "rank",
+      "table": "orders",
+      "value": "",
+      "back": "1",
+      "show": "value",
+      "size": "3",
+      "short": "there",
+      "top": "",
+      "again": "yes",
+      "restart": "customer_id",
+      "ties": "never",
+      "after": "skip",
+      "why": "",
+      "database": "postgresql",
+      "order": [
+        {
+          "id": "sample-9-1",
+          "name": "customer_id",
+          "way": "up"
+        },
+        {
+          "id": "sample-9-2",
+          "name": "ordered_at",
+          "way": "up"
+        }
+      ],
+      "updatedAt": "2027-03-20T09:00:00.000Z"
+    },
+    {
+      "id": "sample-10",
+      "title": "Average wait over the last calls",
+      "want": "average",
+      "table": "calls",
+      "value": "seconds_waited",
+      "back": "1",
+      "show": "value",
+      "size": "1",
+      "short": "there",
+      "top": "",
+      "again": "no",
+      "restart": "",
+      "ties": "never",
+      "after": "skip",
+      "why": "",
+      "database": "postgresql",
+      "order": [
+        {
+          "id": "sample-10-1",
+          "name": "called_at",
+          "way": "up"
+        }
+      ],
+      "updatedAt": "2027-03-19T09:00:00.000Z"
+    },
+    {
+      "id": "sample-11",
+      "title": "Days since the visit before",
+      "want": "before",
+      "table": "visits",
+      "value": "visit_day",
+      "back": "1",
+      "show": "value",
+      "size": "3",
+      "short": "there",
+      "top": "",
+      "again": "yes",
+      "restart": "patient_id",
+      "ties": "",
+      "after": "skip",
+      "why": "",
+      "database": "postgresql",
+      "order": [
+        {
+          "id": "sample-11-1",
+          "name": "visit_day",
+          "way": "up"
+        }
+      ],
+      "updatedAt": "2027-03-18T09:00:00.000Z"
+    },
+    {
+      "id": "sample-12",
+      "title": "Budget used so far",
+      "want": "total",
+      "table": "expenses",
+      "value": "cost",
+      "back": "1",
+      "show": "value",
+      "size": "3",
+      "short": "there",
+      "top": "",
+      "again": "",
+      "restart": "",
+      "ties": "",
+      "after": "skip",
+      "why": "",
+      "database": "postgresql",
+      "order": [
+        {
+          "id": "sample-12-1",
+          "name": "paid_on",
+          "way": "up"
+        }
+      ],
+      "updatedAt": "2027-03-17T09:00:00.000Z"
+    },
+    {
+      "id": "sample-13",
+      "title": "Ranking of the regions",
+      "want": "rank",
+      "table": "regions",
+      "value": "",
+      "back": "1",
+      "show": "value",
+      "size": "3",
+      "short": "there",
+      "top": "",
+      "again": "",
+      "restart": "",
+      "ties": "",
+      "after": "skip",
+      "why": "",
+      "database": "postgresql",
+      "order": [
+        {
+          "id": "sample-13-1",
+          "name": " ",
+          "way": "up"
+        }
+      ],
+      "updatedAt": "2027-03-16T09:00:00.000Z"
+    },
+    {
+      "id": "sample-14",
+      "title": "Total hours for each project",
+      "want": "total",
+      "table": "hours",
+      "value": "hours",
+      "back": "1",
+      "show": "value",
+      "size": "3",
+      "short": "there",
+      "top": "",
+      "again": "",
+      "restart": "",
+      "ties": "",
+      "after": "skip",
+      "why": "",
+      "database": "postgresql",
+      "order": [],
+      "updatedAt": "2027-03-15T09:00:00.000Z"
+    },
+    {
+      "id": "sample-15",
+      "title": "Share of the tickets",
+      "want": "share",
+      "table": "tickets",
+      "value": "",
+      "back": "1",
+      "show": "value",
+      "size": "3",
+      "short": "there",
+      "top": "",
+      "again": "",
+      "restart": "",
+      "ties": "",
+      "after": "skip",
+      "why": "",
+      "database": "postgresql",
+      "order": [],
+      "updatedAt": "2027-03-14T09:00:00.000Z"
+    },
+    {
+      "id": "sample-16",
+      "title": "Signups week by week",
+      "want": "total",
+      "table": "",
+      "value": "",
+      "back": "1",
+      "show": "value",
+      "size": "3",
+      "short": "there",
+      "top": "",
+      "again": "",
+      "restart": "",
+      "ties": "",
+      "after": "skip",
+      "why": "",
+      "database": "postgresql",
+      "order": [],
+      "updatedAt": "2027-03-13T09:00:00.000Z"
+    },
+    {
+      "id": "sample-17",
+      "title": "Late payments",
+      "want": "",
+      "table": "",
+      "value": "",
+      "back": "1",
+      "show": "value",
+      "size": "3",
+      "short": "there",
+      "top": "",
+      "again": "",
+      "restart": "",
+      "ties": "",
+      "after": "skip",
+      "why": "",
+      "database": "postgresql",
+      "order": [],
+      "updatedAt": "2027-03-12T09:00:00.000Z"
+    }
+  ],
+  "selectedId": null
+}

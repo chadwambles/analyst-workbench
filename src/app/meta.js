@@ -868,6 +868,24 @@ export const pageMeta = [
       'Try the table diagram with 17 sample diagrams already in it. Change anything you like. Nothing is uploaded.',
   },
   {
+    path: '/tools/window-function-builder',
+    title: titled('Window function builder'),
+    description:
+      'Build SQL for a running total, a rank, the row before, a moving average or a share of the total. See what it returns. No account.',
+  },
+  {
+    path: '/tools/window-function-builder/guide',
+    title: titled('The total was different on Tuesday'),
+    description:
+      'A three-minute read on running totals and ranks in SQL: the three questions to ask first, and why the same query can give two answers.',
+  },
+  {
+    path: '/tools/window-function-builder/sample',
+    title: titled('Window function builder with sample queries'),
+    description:
+      'Try the window function builder with 17 sample queries already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
     path: '/guides',
     title: titled('Guides'),
     description:

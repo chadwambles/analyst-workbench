@@ -332,6 +332,13 @@ export const tools = [
       'Draw your tables and how they link, and find the links that go nowhere',
     available: true,
   },
+  {
+    id: 'window-function-builder',
+    name: 'Window function builder',
+    description:
+      'Get the SQL for a running total, a rank or a share, with an example',
+    available: true,
+  },
 ];
 
 // The tools whose pages exist in previews only.
@@ -406,7 +413,12 @@ export const groups = [
   {
     id: 'sql',
     name: 'SQL',
-    tools: ['data-profile-queries', 'join-checker', 'table-diagram'],
+    tools: [
+      'data-profile-queries',
+      'join-checker',
+      'table-diagram',
+      'window-function-builder',
+    ],
   },
   {
     id: 'measuring',
