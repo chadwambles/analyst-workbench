@@ -617,6 +617,37 @@ The page says that the check can miss things, and tells people to read the copy 
 
 - In the first one, 1 of 34,756 browser tests failed: the largest table diagram (30 tables) took 1.2 seconds, and the limit is 1. That computer at GitHub was almost three times slower than usual at that moment. I ran only that part again, on the same commit, and it passed. The limit is unchanged. On a slow computer the largest diagram can take a little over a second.
 
+### 56. Definition of done: passed
+
+**Preview:** https://analyst-workbench-git-milestone-56-chadwambles.vercel.app/tools/definition-of-done/sample
+
+**Tests:** `npm run milestone` passed for commit `7a61131` ([run on GitHub](https://github.com/chadwambles/analyst-workbench/actions/runs/51986229473)). Logic tests: 14,982 passed, 0 failed, 2 skipped. Browser tests: 35,353 passed, 0 failed, 1,799 skipped. Pictures: 202 passed, 0 failed, 0 skipped. Criteria without a test: none.
+
+**Mutation score:** 93.7 percent. The floor is 89.
+
+**Bugs found and fixed**
+
+- A pasted task list kept its "[ ]" in the text. It comes off now, in every tool with "Add several at once".
+- Ordinary checks were flagged: "The keyboard reaches every button" as one story, "No open SEV-1 bugs" as a ticket, and "No issues in SonarQube" as vague.
+- "Everyone on the team" and "All developers" counted as one role.
+- "TBD" as an answer settled a vague check.
+
+**Decisions to confirm**
+
+- More than 10 checks asks for a reason. That's a rule of thumb, and the page says so.
+- Every check has one role that looks at it. "Everyone" doesn't count.
+- A check about one story or one ticket belongs in that story.
+- Vague words are found with a list of words, not with AI. A reason keeps a check.
+
+**Unfinished**
+
+- The reason for a long list stays on the page after you empty it, until you change something else, so that nothing moves under a press.
+
+**Changed tests, and why**
+
+- "It works" is only vague when it is the whole check. The draft spec contradicted itself about that.
+- "No bugs" and "no issues" only count at the end of a check, because "no issues in SonarQube" can be checked.
+
 ## Rules of this run
 
 The product owner gave these on 25 December 2026. For this run they replace the rules in `CLAUDE.md` about waiting.
