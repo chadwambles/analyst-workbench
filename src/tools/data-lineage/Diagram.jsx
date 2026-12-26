@@ -23,8 +23,8 @@ export default function Diagram({ item: map, download, sayFailed }) {
     return (
       <ResultBox heading={HEADING}>
         <p>
-          There are {count} boxes, and more than {MOST_BOXES} are hard to read
-          in one picture. Split the map in two.
+          This map has {count} boxes. More than {MOST_BOXES} is hard to read in
+          one picture. Split it into smaller maps.
         </p>
       </ResultBox>
     );

@@ -150,14 +150,3 @@ export function neededByAll(map) {
     reports.every((at) => at === step || behind.get(at).has(step)),
   );
 }
-
-// The one of those that is flagged: { step, isOpen }, or null. The one with a reason
-// goes first, because that closes it for all of them. Around an open loop, everything
-// depends on everything, so then it isn't looked for.
-export function weakSpotOf(map) {
-  const needed = neededByAll(map);
-  if (needed.length === 0) return null;
-  if (map.steps.some((_step, index) => openLoopAt(map, index))) return null;
-  const kept = needed.find((at) => isKept(map.steps[at]));
-  return { step: kept ?? needed[0], isOpen: kept === undefined };
-}

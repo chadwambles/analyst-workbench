@@ -961,7 +961,7 @@ export const pageMeta = [
     path: '/tools/data-lineage',
     title: titled('Data lineage map'),
     description:
-      'Draw where the numbers in a report come from. Finds steps nobody owns, files updated by hand and sources nobody can name. Save it as a picture. No account.',
+      'Map where the numbers in a report come from. Find steps nobody owns, files updated by hand and sources nobody can name. Save it as a picture. No account.',
   },
   {
     path: '/tools/data-lineage/guide',

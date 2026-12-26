@@ -29,7 +29,7 @@
           "name": "Sales by store",
           "kind": "step",
           "from": "Cash register, Store list",
-          "does": "Adds up the sales of each day",
+          "does": "Adds up each day's sales",
           "who": "Data team",
           "way": "auto",
           "keep": ""
@@ -96,7 +96,7 @@
           "name": "Weekly bed report",
           "kind": "report",
           "from": "Beds in use, Patient system",
-          "does": "Average of each ward",
+          "does": "Average for each ward",
           "who": "Hospital manager",
           "way": "auto",
           "keep": ""
@@ -264,7 +264,7 @@
           "name": "Use by floor",
           "kind": "step",
           "from": "Power meters, Unknown",
-          "does": "Splits the use over the floors",
+          "does": "Splits the energy use by floor",
           "who": "Building manager",
           "way": "auto",
           "keep": ""
@@ -1021,7 +1021,7 @@
           "does": "",
           "who": "Treasurer",
           "way": "auto",
-          "keep": "It was lost in a move. The totals from before 2020 stay as they are"
+          "keep": "The old spreadsheet was lost in a move. The totals from before 2020 stay as they are"
         },
         {
           "id": "sample-18-4",

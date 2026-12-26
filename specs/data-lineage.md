@@ -74,7 +74,7 @@ Worked out in this order. The first rule that matches wins.
 | 11 | A step has nobody under "Who owns it" (R9), and there is no reason to keep it | "Say who owns it" |
 | 12 | A step has nothing chosen under "How it's updated" | "Say how it's updated" |
 | 13 | A step is updated by hand, and there is no reason to keep it | "Check what is done by hand" |
-| 14 | Every report depends on one step (R10), and there is no reason to keep it | "Plan for the step they all need" |
+| 14 | Every report depends on one step (R10), and there is no reason to keep it | "Plan for the step every report needs" |
 | 15 | Otherwise | "Ready" |
 
 Text that is only spaces counts as empty.
@@ -91,21 +91,21 @@ The editor shows one dark callout naming the single most important thing missing
 
 | Status | Message | Button |
 |---|---|---|
-| Add a step | Which report do you want to trace? Add it first, and then what it gets its numbers from. | Add a step |
+| Add a step | Which report do you want to trace? Add it first, then add what it gets its numbers from. | Add a step |
 | Name every step | Step 2 has no name. What do people call it? | Go to step 2 |
-| Rename a duplicate step | Step 4 has the same name as step 2, "Store list". Give one of them another name, or delete it. | Go to step 4 |
-| Make it smaller | There are 34 boxes, and more than 30 are hard to read in one picture. Split the map in two, such as one for each report. | Go to step 31 |
+| Rename a duplicate step | Step 4 has the same name as step 2, "Store list". Rename one of them, or delete it. | Go to step 4 |
+| Make it smaller | This map has 34 boxes. More than 30 is hard to read in one picture. Split it into smaller maps, such as one for each report. | Go to step 31 |
 | Say what each step is | Is "Store list" where the numbers start, a report, or something in between? | Go to step 2 |
-| Add a report | Which report do all these numbers end up in? | Add a report |
+| Add a report | Which report do these numbers end up in? If it's already in the table, choose "Report" under "What it is". | Add a report |
 | Say where the numbers come from | What does "Sales by store" get its numbers from? If nobody knows, write "Unknown". | Go to step 2 |
-| Add the missing step | "Sales by store" gets its numbers from "Cash register", and that isn't in the table. Add it, or say why it's fine under "Keep it because". | Add "Cash register" |
-| Find the source, for a source | Nobody can say what the source "A file" is. Who uses it, or who would notice if it was gone? | Go to step 2 |
-| Find the source | Nobody can say where "Sales by store" gets its numbers from. Who built it, or who would notice if it stopped? | Go to step 2 |
-| Break the loop | "Sales by store" gets its numbers from itself, through "Store list". Which of them comes first? | Go to step 2 |
+| Add the missing step | "Sales by store" gets its numbers from "Cash register", but that isn't in the table. Add it, or say why it's fine under "Keep it because". | Add "Cash register" |
+| Find the source, for a source | Nobody can say what the source "A file" is. Who uses it, or who would notice if it were gone? If you can't find out, say why that's OK under "Keep it because". | Go to step 2 |
+| Find the source | Nobody can say where some of the numbers in "Sales by store" come from. Who built it, or who would notice if it stopped? If you can't find out, say why that's OK under "Keep it because". | Go to step 2 |
+| Break the loop | "Sales by store" and "Store list" get their numbers from each other. Which one comes first? Take the other one out of its "Gets its numbers from", or say why the loop is fine under "Keep it because". | Go to step 2 |
 | Say who owns it | Who do you call when "Sales by store" is wrong? | Go to step 2 |
 | Say how it's updated | Does "Store list" update by itself, or does someone do it by hand? | Go to step 2 |
-| Check what is done by hand | Someone updates "Store list" by hand. Who does it when they're on vacation, and who would notice a typo? Write the answer under "Keep it because", or let a computer do it. | Go to step 2 |
-| Plan for the step they all need | All 3 reports depend on "Data warehouse". What happens when it's down for a day? Write your plan under "Keep it because". | Go to step 2 |
+| Check what is done by hand | Someone updates "Store list" by hand. Who does it when they're on vacation, and who would notice a typo? Write the answer under "Keep it because", or find a way to automate it. | Go to step 2 |
+| Plan for the step every report needs | All 3 reports depend on "Data warehouse". What happens when it's down for a day? Write your plan under "Keep it because". | Go to step 2 |
 
 ### R4. Counts
 
@@ -133,7 +133,7 @@ Each row has:
 | Name | Such as "Sales by store" or "Cash register" |
 | What it is | A dropdown with "Source" (where numbers start), "In between" and "Report". A new step has "Choose" |
 | Gets its numbers from | The names of one or more other steps, with commas between them. Not needed for a source |
-| What happens here | Optional, such as "Adds up the sales of each day" |
+| What happens here | Optional, such as "Adds up each day's sales" |
 | Who owns it | A role or a team, such as "Finance" |
 | How it's updated | A dropdown with "By itself" and "By hand". A new step has "Choose" |
 | Keep it because | A reason, for something that was flagged |
@@ -159,13 +159,13 @@ Nobody can name a source when the name of a step that is a source, or a part of 
 A step is behind a report when the report gets its numbers from it, directly or through other steps.
 
 - **A loop** is there when a step is behind itself. The first step in the table that is in a loop is named, with the next one on the shortest way around. For a step that has its own name there, the callout says: ""Sales by store" gets its numbers from itself. Take its own name out." A reason at any step in the loop closes that loop.
-- **A step that every report depends on** is looked for when there are two or more reports, and only when no loop is open. With two reports, the callout says "Both reports depend on", and for a step that is a report itself "The other report depends on". A report doesn't count as such a step for itself, but it can be one for the others: then it is behind every other report. When there are more such steps, only the first one in the table is flagged. A reason at any of them closes it for all of them, because it is one weak spot.
+- **A step that every report depends on** is looked for when there are two or more reports, and only when no loop is open. With two reports, the callout says "Both reports depend on", and for a step that is a report itself "The other report depends on". A report doesn't count as such a step for itself, but it can be one for the others: then it is behind every other report. When there are more such steps, only the first one in the table is flagged. A reason at any of them closes it for all of them, because it is one weak spot. Steps with another finding, such as an update by hand, are only looked at when all of them have one, because their reason may be about that.
 
 ### R11. The diagram
 
 "The diagram" shows a box for each step with a name, with arrows from where the numbers come from to where they go.
 
-- Sources are on the left. Each other box is one column to the right of the last thing it gets its numbers from. Steps in a loop are placed in the order of the table.
+- Sources are on the left. Each other box is one column to the right of the last thing it gets its numbers from. In a loop, the first step in the table goes first, after everything that comes before the loop.
 - A box has the name in bold, and under it the owner, and "by hand" when that is so. Texts are cut at 30 characters, with "..." behind them.
 - A report has a thicker look: its box is filled. A name that isn't in the table has a box with "not in the table". One that nobody can name has a box with "?" and "nobody knows", one for each step, because two of them may not be the same.
 - More than 30 boxes, those last two included, are not drawn. A line says how many there are.
@@ -180,24 +180,24 @@ Under the table, "What was found" shows each step with something flagged, in the
 | Finding | Line |
 |---|---|
 | A missing name | ""Cash register" isn't in the table." |
-| A source nobody can name | "Nobody can say where its numbers come from." or, for a source, "Nobody can say what this source is." |
+| A source nobody can name | "Nobody can say where some of its numbers come from." or, for a source, "Nobody can say what this source is." |
 | A loop | "It gets its numbers from itself." |
 | No owner | "Nobody owns it." |
 | By hand | "Someone updates it by hand." |
 | Every report depends on it | "Every report depends on it." |
 
 - With a reason, one more line says "Kept: " and the reason.
-- When nothing is found, it says "No weak spots found."
+- When nothing is found, it says "No weak spots found so far."
 - Under it: "This only looks at what you filled in. It doesn't look at your files or systems."
 - While no step has a name, the part is not shown. A loop that is closed by a reason at another step has no line. No owner is a finding only when "What it is" is chosen, so that a new row isn't flagged right away.
 
-### R13. What is behind each report
+### R13. What's behind each report
 
-When a report has a name, "What is behind each report" shows a heading for each report, in the order of the table, with a point for everything behind it, the nearest first: "Sales by store. Adds up the sales of each day. Comes from: Cash register, Store list. Owner: Finance. Updated by hand."
+When a report has a name, "What's behind each report" shows a heading for each report, in the order of the table, with a point for everything behind it, the nearest first: "Sales by store. Adds up each day's sales. Gets its numbers from: Cash register, Store list. Owner: Finance. Updated by hand."
 
 - A name that isn't in the table is a point too: "Cash register. Not in the table."
 - The report itself is the first point.
-- What nobody can name is only said behind "Comes from", as it was typed. An owner that counts as empty is left out.
+- What nobody can name is only said behind "Gets its numbers from: ", as it was typed. An owner that counts as empty is left out.
 - What is empty is left out. "Updated by itself" is not said. A text without a ".", "?" or "!" at the end gets a ".".
 - "Copy list" copies it as Markdown. "Copy as plain text" copies it without marks. For people who can't see the diagram, this says the same.
 
@@ -270,7 +270,7 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Cash register | Source |  |  | Store managers | By itself |  |  |
 | Store list | Source |  | Says which region a store is in | Sales team | By hand | Two people check it on the first of the month | By hand |
-| Sales by store | In between | Cash register, Store list | Adds up the sales of each day | Data team | By itself |  |  |
+| Sales by store | In between | Cash register, Store list | Adds up each day's sales | Data team | By itself |  |  |
 | Monthly sales report | Report | Sales by store | One page for each region | Finance | By itself |  |  |
 ```
 
@@ -280,8 +280,8 @@ An unfinished map exports too. Empty cells stay empty. An empty one says "No ste
 
 Three columns as in `DESIGN.md`: tool list, "Your maps" with a New map button, and the editor.
 
-- **Empty state:** "Where does that number come from?", then "List your report, the steps behind it and the sources where the numbers start. The tool draws it as a diagram. It points out a step nobody owns, a file someone updates by hand, a source nobody can name, a loop, and one step that every report depends on.", with "Start your first map", "See it with sample maps", "Import maps" and "Restore backup".
-- **Editor:** title and exports, the callout when something is missing, the table of steps with "Add a step" and "Add several at once", then "The diagram", then "What was found", then "What is behind each report", then "Duplicate map", "Delete map" and the agent instructions.
+- **Empty state:** "Where does that number come from?", then "List a report, the steps behind it, and the sources where its numbers start. The tool draws a diagram and points out weak spots: steps nobody owns, files updated by hand, sources nobody can name, loops, and a step that every report depends on.", with "Start your first map", "See it with sample maps", "Import maps" and "Restore backup".
+- **Editor:** title and exports, the callout when something is missing, the table of steps with "Add a step" and "Add several at once", then "The diagram", then "What was found", then "What's behind each report", then "Duplicate map", "Delete map" and the agent instructions.
 - **Under 700px:** the list is the first screen. Opening a map shows the editor with a back button. The phone's own back button also returns to the list, and going back again leaves the tool. A refresh keeps the map open, and a new visit starts at the list.
 
 ## Acceptance criteria
@@ -313,7 +313,7 @@ Three columns as in `DESIGN.md`: tool list, "Your maps" with a New map button, a
 - **AC-17 (refuses)** Given two steps that get their numbers from each other, then the status is "Break the loop", and the callout names both. Given a step with its own name there, then the callout says to take it out.
 - **AC-18 (refuses)** Given nobody, "nobody" or "?" under "Who owns it", then the status is "Say who owns it".
 - **AC-19 (refuses)** Given nothing chosen under "How it's updated", then the status is "Say how it's updated". Given "By hand", then it is "Check what is done by hand".
-- **AC-20 (refuses)** Given two reports that both depend on one step, then the status is "Plan for the step they all need". Given one report, then nothing is flagged.
+- **AC-20 (refuses)** Given two reports that both depend on one step, then the status is "Plan for the step every report needs". Given one report, then nothing is flagged.
 - **AC-21 (allows)** Given a reason under "Keep it because", then what was flagged there no longer counts, and its lines stay with "Kept: ".
 - **AC-22 (edge)** Given two steps that both reports depend on, when one of them has a reason, then neither is asked about.
 
@@ -324,7 +324,7 @@ Three columns as in `DESIGN.md`: tool list, "Your maps" with a New map button, a
 - **AC-25 (edge)** Given a loop, then the diagram is still drawn. Given 31 boxes, then a line says how many there are, and the status is "Make it smaller".
 - **AC-26 (allows)** Given the diagram, when I choose "Download picture", then I get a PNG of it.
 
-### What is behind each report
+### What's behind each report
 
 - **AC-27 (allows)** Given two reports, then each has a heading, with everything behind it, the nearest first, and nothing that isn't.
 - **AC-28 (allows)** Given weak spots, then "What was found" has a line of R12 for each. Given none, then it says so.

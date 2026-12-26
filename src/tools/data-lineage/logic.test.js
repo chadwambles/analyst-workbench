@@ -23,7 +23,7 @@ const SALES = {
   name: 'Sales by store',
   kind: 'step',
   from: 'Cash register, Store list',
-  does: 'Adds up the sales of each day',
+  does: "Adds up each day's sales",
   who: 'Data team',
   way: 'auto',
 };
@@ -104,7 +104,7 @@ test('R1: these are all the statuses', () => {
       'Say who owns it',
       "Say how it's updated",
       'Check what is done by hand',
-      'Plan for the step they all need',
+      'Plan for the step every report needs',
       'Ready',
     ].sort(),
   );
@@ -115,7 +115,7 @@ describe('R1 and R3: the status and the callout', () => {
     expect(statusOf([])).toBe('Add a step');
     expect(nextStep(mapOf([]))).toEqual({
       message:
-        'Which report do you want to trace? Add it first, and then what it gets its numbers from.',
+        'Which report do you want to trace? Add it first, then add what it gets its numbers from.',
       action: 'Add a step',
       goTo: 'steps',
     });
@@ -140,7 +140,7 @@ describe('R1 and R3: the status and the callout', () => {
       'AC-11',
       { name: 'Store list' },
       'Rename a duplicate step',
-      'Step 3 has the same name as step 2, "Store list". Give one of them another name, or delete it.',
+      'Step 3 has the same name as step 2, "Store list". Rename one of them, or delete it.',
       'name',
     ],
     [
@@ -161,7 +161,7 @@ describe('R1 and R3: the status and the callout', () => {
       'AC-16',
       { from: 'Unknown' },
       'Find the source',
-      'Nobody can say where "Sales by store" gets its numbers from. Who built it, or who would notice if it stopped?',
+      'Nobody can say where some of the numbers in "Sales by store" come from. Who built it, or who would notice if it stopped? If you can\'t find out, say why that\'s OK under "Keep it because".',
       'from',
     ],
     [
@@ -189,7 +189,7 @@ describe('R1 and R3: the status and the callout', () => {
       'AC-19',
       { way: 'hand' },
       'Check what is done by hand',
-      'Someone updates "Sales by store" by hand. Who does it when they\'re on vacation, and who would notice a typo? Write the answer under "Keep it because", or let a computer do it.',
+      'Someone updates "Sales by store" by hand. Who does it when they\'re on vacation, and who would notice a typo? Write the answer under "Keep it because", or find a way to automate it.',
       'keep',
     ],
   ])('%s: with %j it is "%s"', (_, parts, status, message, part) => {
@@ -206,7 +206,8 @@ describe('R1 and R3: the status and the callout', () => {
     const map = mapOf([CASH, STORES]);
     expect(sheet.status(map)).toBe('Add a report');
     expect(nextStep(map)).toEqual({
-      message: 'Which report do all these numbers end up in?',
+      message:
+        'Which report do these numbers end up in? If it\'s already in the table, choose "Report" under "What it is".',
       action: 'Add a report',
       goTo: { add: 'steps', parts: { kind: 'report' } },
     });
@@ -217,7 +218,7 @@ describe('R1 and R3: the status and the callout', () => {
     expect(sheet.status(map)).toBe('Add the missing step');
     expect(nextStep(map)).toEqual({
       message:
-        '"Sales by store" gets its numbers from "Old list", and that isn\'t in the table. Add it, or say why it\'s fine under "Keep it because".',
+        '"Sales by store" gets its numbers from "Old list", but that isn\'t in the table. Add it, or say why it\'s fine under "Keep it because".',
       action: 'Add "Old list"',
       goTo: { add: 'steps', parts: { name: 'Old list' } },
     });
@@ -246,7 +247,7 @@ describe('R1 and R3: the status and the callout', () => {
     expect(sheet.status(map)).toBe('Break the loop');
     expect(nextStep(map)).toEqual({
       message:
-        '"Sales by store" gets its numbers from itself, through "Store list". Which of them comes first?',
+        '"Sales by store" and "Store list" get their numbers from each other. Which one comes first? Take the other one out of its "Gets its numbers from", or say why the loop is fine under "Keep it because".',
       action: 'Go to step 2',
       goTo: { row: 'a2', part: 'from' },
     });
@@ -260,7 +261,7 @@ describe('R1 and R3: the status and the callout', () => {
       report('B', 'Data warehouse'),
       report('C', 'data  WAREHOUSE'),
     ]);
-    expect(sheet.status(map)).toBe('Plan for the step they all need');
+    expect(sheet.status(map)).toBe('Plan for the step every report needs');
     expect(nextStep(map)).toEqual({
       message:
         'All 3 reports depend on "Data warehouse". What happens when it\'s down for a day? Write your plan under "Keep it because".',
@@ -277,7 +278,7 @@ describe('R1 and R3: the status and the callout', () => {
     expect(sheet.status(map)).toBe('Make it smaller');
     expect(nextStep(map)).toEqual({
       message:
-        'There are 34 boxes, and more than 30 are hard to read in one picture. Split the map in two, such as one for each report.',
+        'This map has 34 boxes. More than 30 is hard to read in one picture. Split it into smaller maps, such as one for each report.',
       action: 'Go to step 31',
       goTo: { row: 'a31', part: 'name' },
     });
@@ -289,7 +290,7 @@ describe('R1 and R3: the status and the callout', () => {
       const sources = names(29).map((name) => ({ ...CASH, name }));
       const map = mapOf([...sources, report('R', `s1, ${from}`)]);
       expect(sheet.status(map)).toBe('Make it smaller');
-      expect(nextStep(map).message).toMatch(/^There are 31 boxes, /);
+      expect(nextStep(map).message).toMatch(/^This map has 31 boxes\. /);
     },
   );
 
@@ -310,7 +311,7 @@ describe('R1 and R3: the status and the callout', () => {
       'Say who owns it',
       "Say how it's updated",
       'Check what is done by hand',
-      'Plan for the step they all need',
+      'Plan for the step every report needs',
     ]);
   });
 
@@ -421,16 +422,47 @@ describe('AC-21: a reason to keep it', () => {
     ]);
     expect(nextStep(map)).toMatchObject({
       message:
-        '"A" gets its numbers from itself, through "C". Which of them comes first?',
+        '"A" and "C" get their numbers from each other. Which one comes first? Take the other one out of its "Gets its numbers from", or say why the loop is fine under "Keep it because".',
       goTo: { row: 'a1', part: 'from' },
     });
+  });
+
+  test('a reason for an update by hand says nothing about the others', () => {
+    const rows = [
+      { ...STORES, way: 'hand', keep: REASON },
+      step('Data warehouse', 'Store list'),
+      report('A', 'Data warehouse'),
+      report('B', 'Data warehouse'),
+    ];
+    expect(nextStep(mapOf(rows)).goTo).toEqual({ row: 'a2', part: 'keep' });
+    rows[1].keep = REASON;
+    expect(statusOf(rows)).toBe('Ready');
+    // When it is the only one, there is one place for both reasons.
+    const only = [
+      { ...STORES, way: 'hand', keep: REASON },
+      report('A', 'Store list'),
+      report('B', 'Store list'),
+    ];
+    expect(statusOf(only)).toBe('Ready');
+  });
+
+  test('a loop of three names the first two', () => {
+    const map = mapOf([
+      step('A', 'B'),
+      step('B', 'C'),
+      step('C', 'A'),
+      report('R', 'A'),
+    ]);
+    expect(nextStep(map).message).toMatch(
+      /^"A" gets its numbers from itself, through "B" and others\. Which one/,
+    );
   });
 
   test.each([0, 1])('AC-22: at one that all need closes both: %i', (index) => {
     const both = [CASH, step('Sales', 'Cash register')];
     const reports = [report('A', 'Sales'), report('B', 'Sales')];
     expect(statusOf([...both, ...reports])).toBe(
-      'Plan for the step they all need',
+      'Plan for the step every report needs',
     );
     const kept = both.map((row, at) =>
       at === index ? { ...row, keep: REASON } : row,
@@ -804,6 +836,21 @@ describe('R11: the diagram', () => {
     expect(touching(drawing)).toEqual([]);
   });
 
+  test('AC-25: a report above a loop is still on its right', () => {
+    const drawing = draw([
+      report('R', 'A'),
+      step('A', 'B'),
+      step('B', 'A, Cash register'),
+      CASH,
+    ]);
+    expect(isBefore(boxOf(drawing, 'A'), boxOf(drawing, 'R'))).toBe(true);
+    expect(isBefore(boxOf(drawing, 'Cash register'), boxOf(drawing, 'A'))).toBe(
+      false,
+    );
+    // Only one arrow of the loop goes back.
+    expect(backward(drawing)).toHaveLength(1);
+  });
+
   test('a box is to the right of the last thing it gets its numbers from', () => {
     const drawing = draw([
       report('R', 'Cash register, B'),
@@ -898,8 +945,8 @@ describe('R13: what is behind each report', () => {
   test('AC-29: the example, with the nearest first', () => {
     const map = mapOf([CASH, { ...STORES, way: 'hand' }, SALES, REPORT]);
     const points = [
-      'Monthly sales report. One page for each region. Comes from: Sales by store. Owner: Finance.',
-      'Sales by store. Adds up the sales of each day. Comes from: Cash register, Store list. Owner: Data team.',
+      'Monthly sales report. One page for each region. Gets its numbers from: Sales by store. Owner: Finance.',
+      "Sales by store. Adds up each day's sales. Gets its numbers from: Cash register, Store list. Owner: Data team.",
       'Cash register. Owner: Store managers.',
       'Store list. Says which region a store is in. Owner: Sales team. Updated by hand.',
     ];
@@ -927,9 +974,9 @@ describe('R13: what is behind each report', () => {
       ]),
     );
     expect(pointsOf(text)).toEqual([
-      'Margin. Comes from: Costs.',
+      'Margin. Gets its numbers from: Costs.',
       'Costs.',
-      'Sales. Comes from: Prices.',
+      'Sales. Gets its numbers from: Prices.',
       'Prices.',
     ]);
     expect(text.match(/^#+ (Margin|Sales)$/gm)).toHaveLength(2);
@@ -944,28 +991,32 @@ describe('R13: what is behind each report', () => {
         bare('R', 'A, C', 'report'),
       ]),
     ).toEqual([
-      'R. Comes from: A, C.',
-      'A. Comes from: B.',
+      'R. Gets its numbers from: A, C.',
+      'A. Gets its numbers from: B.',
       'C.',
-      'B. Comes from: C.',
+      'B. Gets its numbers from: C.',
     ]);
   });
 
   test('AC-25: each step in a loop is there once', () => {
     expect(
       pointsFor([bare('A', 'B'), bare('B', 'A'), bare('R', 'A', 'report')]),
-    ).toEqual(['R. Comes from: A.', 'A. Comes from: B.', 'B. Comes from: A.']);
+    ).toEqual([
+      'R. Gets its numbers from: A.',
+      'A. Gets its numbers from: B.',
+      'B. Gets its numbers from: A.',
+    ]);
   });
 
   test('a report can be behind another one', () => {
     expect(
       pointsFor([bare('R', 'S', 'report'), bare('S', '', 'report')]),
-    ).toEqual(['R. Comes from: S.', 'S.', 'S.']);
+    ).toEqual(['R. Gets its numbers from: S.', 'S.', 'S.']);
   });
 
   test('a name that is not in the table is a point too', () => {
     expect(pointsFor([bare('R', 'Cash register', 'report')])).toEqual([
-      'R. Comes from: Cash register.',
+      'R. Gets its numbers from: Cash register.',
       'Cash register. Not in the table.',
     ]);
   });

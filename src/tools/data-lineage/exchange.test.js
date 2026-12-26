@@ -44,7 +44,7 @@ const MONTHLY = mapOf('Monthly sales report', [
     name: 'Sales by store',
     kind: 'step',
     from: 'Cash register, Store list',
-    does: 'Adds up the sales of each day',
+    does: "Adds up each day's sales",
     who: 'Data team',
     way: 'auto',
   },
@@ -112,12 +112,12 @@ describe('CSV', () => {
       `\uFEFF${HEADER}`,
       'Monthly sales report,1,Cash register,Source,,,Store managers,By itself,,,,1',
       'Monthly sales report,2,Store list,Source,,Says which region a store is in,Sales team,By hand,Two people check it on the first of the month,By hand,,1',
-      'Monthly sales report,3,Sales by store,In between,"Cash register, Store list",Adds up the sales of each day,Data team,By itself,,,,1',
+      'Monthly sales report,3,Sales by store,In between,"Cash register, Store list",Adds up each day\'s sales,Data team,By itself,,,,1',
       'Monthly sales report,4,Monthly sales report,Report,Sales by store,One page for each region,Finance,By itself,,,,1',
-      'Shop,1,Prices,Source,,,Sales,By itself,,Every report depends on it,Plan for the step they all need,2',
-      'Shop,2,Rates,Source,,,Sales,By itself,,,Plan for the step they all need,2',
-      'Shop,3,A,Report,"Prices, Rates",,Sales,By itself,,,Plan for the step they all need,2',
-      'Shop,4,B,Report,Rates; Prices,,Sales,By itself,,,Plan for the step they all need,2',
+      'Shop,1,Prices,Source,,,Sales,By itself,,Every report depends on it,Plan for the step every report needs,2',
+      'Shop,2,Rates,Source,,,Sales,By itself,,,Plan for the step every report needs,2',
+      'Shop,3,A,Report,"Prices, Rates",,Sales,By itself,,,Plan for the step every report needs,2',
+      'Shop,4,B,Report,Rates; Prices,,Sales,By itself,,,Plan for the step every report needs,2',
       'Shop,1,Prices,In between,Rates,,Sales,By itself,,Loop,Say what each step is,3',
       'Shop,2,Rates,In between,Prices,,Sales,By itself,,Loop,Say what each step is,3',
       'Shop,3,A,Report,Prices,,nobody,By hand,,No owner; By hand,Say what each step is,3',
@@ -133,7 +133,7 @@ describe('CSV', () => {
     const { found, unused, unnamed } = fromCsv(sheet, csv(...maps));
     expect(found.map(({ title, status }) => [title, status])).toEqual([
       ['Monthly sales report', 'Ready'],
-      ['Shop', 'Plan for the step they all need'],
+      ['Shop', 'Plan for the step every report needs'],
       ['Shop', 'Say what each step is'],
       ['Shop', 'Name every step'],
       ['Empty', 'Add a step'],
@@ -242,7 +242,7 @@ describe('Markdown', () => {
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Cash register | Source |  |  | Store managers | By itself |  |  |
 | Store list | Source |  | Says which region a store is in | Sales team | By hand | Two people check it on the first of the month | By hand |
-| Sales by store | In between | Cash register, Store list | Adds up the sales of each day | Data team | By itself |  |  |
+| Sales by store | In between | Cash register, Store list | Adds up each day's sales | Data team | By itself |  |  |
 | Monthly sales report | Report | Sales by store | One page for each region | Finance | By itself |  |  |
 `;
     expect(toMarkdown(sheet, MONTHLY)).toBe(text);

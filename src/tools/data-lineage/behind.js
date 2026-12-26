@@ -14,7 +14,8 @@ function pointOf(map, index) {
   return [
     withEnd(name, '.'),
     isFilled(does) && withEnd(does, '.'),
-    from.length > 0 && `Comes from: ${withEnd(from.join(', '), '.')}`,
+    from.length > 0 &&
+      `Gets its numbers from: ${withEnd(from.join(', '), '.')}`,
     hasOwner({ who }) && `Owner: ${withEnd(who, '.')}`,
     way === 'hand' && 'Updated by hand.',
   ]

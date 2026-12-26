@@ -20,7 +20,7 @@ const GOOD = `## Monthly sales report
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Cash register | Source |  |  | Store managers | By itself |  |  |
 | Store list | Source |  | Says which region a store is in | Sales team | By hand | Two people check it on the first of the month | By hand |
-| Sales by store | In between | Cash register, Store list | Adds up the sales of each day | Data team | By itself |  |  |
+| Sales by store | In between | Cash register, Store list | Adds up each day's sales | Data team | By itself |  |  |
 | Monthly sales report | Report | Sales by store | One page for each region | Finance | By itself |  |  |
 `;
 
@@ -42,7 +42,7 @@ const tool = toolFor(sheet, {
     'Say who owns it',
     "Say how it's updated",
     'Check what is done by hand',
-    'Plan for the step they all need',
+    'Plan for the step every report needs',
     'Ready',
   ],
   table: 'steps',
@@ -123,7 +123,7 @@ const tool = toolFor(sheet, {
     'Copy as plain text',
   ],
   heading: 'Where does that number come from?',
-  text: 'List your report, the steps behind it and the sources where the numbers start. The tool draws it as a diagram. It points out a step nobody owns, a file someone updates by hand, a source nobody can name, a loop, and one step that every report depends on.',
+  text: 'List a report, the steps behind it, and the sources where its numbers start. The tool draws a diagram and points out weak spots: steps nobody owns, files updated by hand, sources nobody can name, loops, and a step that every report depends on.',
   samples: 20,
 });
 const { check } = tool;
@@ -177,7 +177,7 @@ const SALES = {
   name: 'Sales by store',
   kind: 'step',
   from: 'Cash register, Store list',
-  does: 'Adds up the sales of each day',
+  does: "Adds up each day's sales",
   who: 'Data team',
   way: 'auto',
 };
@@ -199,7 +199,7 @@ const WEEKLY = {
 const REASON = 'Two people check it';
 const FROM = 'Gets its numbers from';
 const KEEP = 'Keep it because';
-const NOTHING = 'No weak spots found.';
+const NOTHING = 'No weak spots found so far.';
 const ONLY =
   "This only looks at what you filled in. It doesn't look at your files or systems.";
 
@@ -231,7 +231,7 @@ const expectCounts = (page, words) =>
   ).toHaveText(words);
 const region = (page, name) => page.getByRole('region', { name, exact: true });
 const found = (page) => region(page, 'What was found');
-const behind = (page) => region(page, 'What is behind each report');
+const behind = (page) => region(page, "What's behind each report");
 const diagram = (page) => region(page, 'The diagram');
 const picture = (page) =>
   diagram(page).getByRole('img', { name: 'Diagram of Mine.', exact: true });
@@ -258,7 +258,7 @@ test('AC-11: every step needs a name of its own', async ({ page }) => {
 
   await expectCallout(
     page,
-    'Step 2 has the same name as step 1, "Cash register". Give one of them another name, or delete it.',
+    'Step 2 has the same name as step 1, "Cash register". Rename one of them, or delete it.',
   );
   await expectStatus(page, 'Rename a duplicate step');
   await pressCallout(page, 'Go to step 2');
@@ -287,7 +287,10 @@ test('AC-12: it asks what a step is, and then for a report', async ({
   ]);
   await kind.selectOption({ label: 'Source' });
 
-  await expectCallout(page, 'Which report do all these numbers end up in?');
+  await expectCallout(
+    page,
+    'Which report do these numbers end up in? If it\'s already in the table, choose "Report" under "What it is".',
+  );
   await expectStatus(page, 'Add a report');
   await pressCallout(page, 'Add a report');
   await expect(tool.cell(page, 2)).toBeFocused();
@@ -311,7 +314,7 @@ test('AC-14: the button adds the step that is missing', async ({ page }) => {
   await startSteps(page, CASH, SALES, REPORT);
   await expectCallout(
     page,
-    '"Sales by store" gets its numbers from "Store list", and that isn\'t in the table. Add it, or say why it\'s fine under "Keep it because".',
+    '"Sales by store" gets its numbers from "Store list", but that isn\'t in the table. Add it, or say why it\'s fine under "Keep it because".',
   );
   await expectStatus(page, 'Add the missing step');
   await pressCallout(page, 'Add "Store list"');
@@ -330,7 +333,7 @@ test('AC-15: a name with commas is one link when it stands alone', async ({
   });
   await expectReady(page);
   await expect(behind(page).getByRole('listitem')).toHaveText([
-    'Weekly totals. Comes from: Sales, returns and fees. Owner: Store managers.',
+    'Weekly totals. Gets its numbers from: Sales, returns and fees. Owner: Store managers.',
     'Sales, returns and fees. Owner: Store managers.',
   ]);
   await type(page, 1, 'Name', 'Cash register');
@@ -345,11 +348,15 @@ test('AC-16: a source that nobody can name is asked for', async ({ page }) => {
     await type(page, 2, FROM, text);
     await expectCallout(
       page,
-      'Nobody can say where "Sales by store" gets its numbers from. Who built it, or who would notice if it stopped?',
+      'Nobody can say where some of the numbers in "Sales by store" come from. Who built it, or who would notice if it stopped? If you can\'t find out, say why that\'s OK under "Keep it because".',
     );
     await expectStatus(page, 'Find the source');
     await expectFound(page, [
-      [2, 'Sales by store', 'Nobody can say where its numbers come from.'],
+      [
+        2,
+        'Sales by store',
+        'Nobody can say where some of its numbers come from.',
+      ],
     ]);
     await expect(diagram(page)).not.toContainText('not in the table');
     await expect(behind(page)).not.toContainText('Not in the table');
@@ -370,7 +377,7 @@ test('AC-17: a loop is named, and so is a step with its own name', async ({
   );
   await expectCallout(
     page,
-    '"Sales by store" gets its numbers from itself, through "Store list". Which of them comes first?',
+    '"Sales by store" and "Store list" get their numbers from each other. Which one comes first? Take the other one out of its "Gets its numbers from", or say why the loop is fine under "Keep it because".',
   );
   await expectStatus(page, 'Break the loop');
   await pressCallout(page, 'Go to step 2');
@@ -421,7 +428,7 @@ test('AC-19: it asks how a step is updated, and about what is done by hand', asy
 
   await expectCallout(
     page,
-    'Someone updates "Store list" by hand. Who does it when they\'re on vacation, and who would notice a typo? Write the answer under "Keep it because", or let a computer do it.',
+    'Someone updates "Store list" by hand. Who does it when they\'re on vacation, and who would notice a typo? Write the answer under "Keep it because", or find a way to automate it.',
   );
   await expectStatus(page, 'Check what is done by hand');
   await pressCallout(page, 'Go to step 2');
@@ -434,7 +441,7 @@ test('AC-20: a step that every report needs is asked about', async ({
   page,
 }) => {
   await startSteps(page, STORES, CASH, SALES, REPORT, WEEKLY);
-  await expectStatus(page, 'Plan for the step they all need');
+  await expectStatus(page, 'Plan for the step every report needs');
   await expect(callout(page)).toContainText('"Cash register"');
   await expectFound(page, [
     [2, 'Cash register', 'Every report depends on it.'],
@@ -463,7 +470,7 @@ test('AC-21: a reason closes everything at a step, and the lines stay', async ({
       1,
       'Sales by store',
       '"Old list" isn\'t in the table.',
-      'Nobody can say where its numbers come from.',
+      'Nobody can say where some of its numbers come from.',
       'Nobody owns it.',
       'Someone updates it by hand.',
       `Kept: ${REASON}`,
@@ -476,12 +483,12 @@ test('AC-22: one reason is enough for all steps that every report needs', async 
 }) => {
   const weekly = { ...WEEKLY, from: 'Sales by store' };
   await startSteps(page, CASH, STORES, SALES, REPORT, weekly);
-  await expectStatus(page, 'Plan for the step they all need');
+  await expectStatus(page, 'Plan for the step every report needs');
   for (const number of [3, 1]) {
     await type(page, number, KEEP, REASON);
     await expectReady(page);
     await type(page, number, KEEP, ' ');
-    await expectStatus(page, 'Plan for the step they all need');
+    await expectStatus(page, 'Plan for the step every report needs');
   }
 });
 
@@ -534,7 +541,7 @@ test('AC-25: a loop is drawn, and 31 boxes are not', async ({ page }) => {
   );
   await expectCallout(
     page,
-    'There are 31 boxes, and more than 30 are hard to read in one picture. Split the map in two, such as one for each report.',
+    'This map has 31 boxes. More than 30 is hard to read in one picture. Split it into smaller maps, such as one for each report.',
   );
   await expect(
     callout(page).getByRole('button', { name: 'Go to step 31', exact: true }),
@@ -570,11 +577,11 @@ test('AC-26: the diagram is saved as a PNG', async ({ page }) => {
 
 const CASH_POINT = 'Cash register. Owner: Store managers.';
 const WEEKLY_POINT =
-  'Weekly totals. Comes from: Cash register. Owner: Store managers.';
+  'Weekly totals. Gets its numbers from: Cash register. Owner: Store managers.';
 const SALES_POINT =
-  'Sales by store. Adds up the sales of each day. Comes from: Cash register, Store list. Owner: Data team.';
+  "Sales by store. Adds up each day's sales. Gets its numbers from: Cash register, Store list. Owner: Data team.";
 const REPORT_POINT =
-  'Monthly sales report. One page for each region. Comes from: Sales by store. Owner: Finance.';
+  'Monthly sales report. One page for each region. Gets its numbers from: Sales by store. Owner: Finance.';
 const STORES_POINT =
   'Store list. Says which region a store is in. Owner: Sales team. Updated by hand.';
 
@@ -639,7 +646,7 @@ test('AC-28: every weak spot has a line', async ({ page }) => {
       2,
       'Sales by store',
       '"Old list" isn\'t in the table.',
-      'Nobody can say where its numbers come from.',
+      'Nobody can say where some of its numbers come from.',
       'Someone updates it by hand.',
     ],
     [3, 'Store list', 'It gets its numbers from itself.'],

@@ -12,8 +12,8 @@ import {
   isReport,
   isUnknownSource,
   loopAt,
+  neededByAll,
   openLoopAt,
-  weakSpotOf,
 } from './flow.js';
 
 export const STATUS = {
@@ -30,7 +30,7 @@ export const STATUS = {
   noOwner: 'Say who owns it',
   noWay: "Say how it's updated",
   hand: 'Check what is done by hand',
-  allNeedIt: 'Plan for the step they all need',
+  allNeedIt: 'Plan for the step every report needs',
   ready: 'Ready',
 };
 const MOST_NAME = 80;
@@ -39,6 +39,34 @@ const missingAt = (map, index) =>
   flowOf(map).missing.filter(({ step }) => step === index);
 const isUnknownAt = (map, index) =>
   flowOf(map).unknown.includes(index) || isUnknownSource(map.steps[index]);
+
+const spots = new WeakMap();
+
+// The step that every report depends on and is flagged: { step, isOpen }, or null. When
+// there are more, one reason is enough. But a reason for something else, such as an
+// update by hand, says nothing about the others, so a step without that goes first.
+// Around an open loop everything depends on everything, so then it isn't looked for.
+// The steps of a map never change by themselves, so each list is looked at once.
+function weakSpotOf(map) {
+  if (!spots.has(map.steps)) spots.set(map.steps, findWeakSpot(map));
+  return spots.get(map.steps);
+}
+function findWeakSpot(map) {
+  const { steps } = map;
+  const needed = neededByAll(map);
+  if (needed.length === 0) return null;
+  if (steps.some((_step, index) => openLoopAt(map, index))) return null;
+  const isElse = (at) =>
+    steps[at].way === 'hand' ||
+    !hasOwner(steps[at]) ||
+    isUnknownAt(map, at) ||
+    missingAt(map, at).length > 0 ||
+    loopAt(map, at) !== null;
+  const plainOnes = needed.filter((at) => !isElse(at));
+  const all = plainOnes.length > 0 ? plainOnes : needed;
+  const kept = all.find((at) => isKept(steps[at]));
+  return { step: kept ?? all[0], isOpen: kept === undefined };
+}
 
 // A gap about a row. ask gets its name in quotes, its number, the map and the row.
 const inRow = (status, part, when, ask, more) => ({
@@ -78,7 +106,7 @@ const rules = fromGaps(
     {
       status: STATUS.none,
       when: ({ steps }) => steps.length === 0,
-      ask: 'Which report do you want to trace? Add it first, and then what it gets its numbers from.',
+      ask: 'Which report do you want to trace? Add it first, then add what it gets its numbers from.',
       action: 'Add a step',
       goTo: 'steps',
     },
@@ -94,14 +122,14 @@ const rules = fromGaps(
       (step, index, { steps }) => earlierTwin(steps, index, 'name') !== -1,
       (name, number, { steps }) => {
         const twin = earlierTwin(steps, number - 1, 'name');
-        return `Step ${number} has the same name as step ${twin + 1}, ${inQuotes(steps[twin].name)}. Give one of them another name, or delete it.`;
+        return `Step ${number} has the same name as step ${twin + 1}, ${inQuotes(steps[twin].name)}. Rename one of them, or delete it.`;
       },
     ),
     {
       status: STATUS.tooMany,
       when: (map) => boxCount(map) > MOST_BOXES,
       ask: (map) =>
-        `There are ${boxCount(map)} boxes, and more than ${MOST_BOXES} are hard to read in one picture. Split the map in two, such as one for each report.`,
+        `This map has ${boxCount(map)} boxes. More than ${MOST_BOXES} is hard to read in one picture. Split it into smaller maps, such as one for each report.`,
       action: ({ steps }) =>
         `Go to step ${Math.min(steps.length, MOST_BOXES + 1)}`,
       goTo: ({ steps }) => ({
@@ -119,7 +147,7 @@ const rules = fromGaps(
     {
       status: STATUS.noReport,
       when: ({ steps }) => !steps.some(isReport),
-      ask: 'Which report do all these numbers end up in?',
+      ask: 'Which report do these numbers end up in? If it\'s already in the table, choose "Report" under "What it is".',
       action: 'Add a report',
       goTo: { add: 'steps', parts: { kind: 'report' } },
     },
@@ -137,7 +165,7 @@ const rules = fromGaps(
       'from',
       (step, index, map) => missingAt(map, index).length > 0,
       (name, number, map) =>
-        `${name} gets its numbers from ${inQuotes(missingAt(map, number - 1)[0].name)}, and that isn't in the table. Add it, or say why it's fine under "Keep it because".`,
+        `${name} gets its numbers from ${inQuotes(missingAt(map, number - 1)[0].name)}, but that isn't in the table. Add it, or say why it's fine under "Keep it because".`,
       {
         // One that is too long for a name has to be changed first.
         action: (step, number, map) => {
@@ -158,18 +186,24 @@ const rules = fromGaps(
       (step, index, map) => isUnknownAt(map, index),
       (name, number, map, step) =>
         isUnknownSource(step)
-          ? `Nobody can say what the source ${name} is. Who uses it, or who would notice if it was gone?`
-          : `Nobody can say where ${name} gets its numbers from. Who built it, or who would notice if it stopped?`,
+          ? `Nobody can say what the source ${name} is. Who uses it, or who would notice if it were gone? If you can't find out, say why that's OK under "Keep it because".`
+          : `Nobody can say where some of the numbers in ${name} come from. Who built it, or who would notice if it stopped? If you can't find out, say why that's OK under "Keep it because".`,
     ),
     inRow(
       STATUS.loop,
       'from',
       (step, index, map) => openLoopAt(map, index) !== null,
       (name, number, map) => {
-        const [, next] = openLoopAt(map, number - 1);
-        return next === undefined
-          ? `${name} gets its numbers from itself. Take its own name out.`
-          : `${name} gets its numbers from itself, through ${inQuotes(map.steps[next].name)}. Which of them comes first?`;
+        const [, next, third] = openLoopAt(map, number - 1);
+        if (next === undefined) {
+          return `${name} gets its numbers from itself. Take its own name out.`;
+        }
+        const other = inQuotes(map.steps[next].name);
+        const start =
+          third === undefined
+            ? `${name} and ${other} get their numbers from each other.`
+            : `${name} gets its numbers from itself, through ${other} and others.`;
+        return `${start} Which one comes first? Take the other one out of its "Gets its numbers from", or say why the loop is fine under "Keep it because".`;
       },
     ),
     unlessKept(
@@ -189,7 +223,7 @@ const rules = fromGaps(
       'keep',
       ({ way }) => way === 'hand',
       (name) =>
-        `Someone updates ${name} by hand. Who does it when they're on vacation, and who would notice a typo? Write the answer under "Keep it because", or let a computer do it.`,
+        `Someone updates ${name} by hand. Who does it when they're on vacation, and who would notice a typo? Write the answer under "Keep it because", or find a way to automate it.`,
     ),
     inRow(
       STATUS.allNeedIt,
@@ -229,7 +263,7 @@ export function findingsAt(map, index) {
       id: 'unknown',
       line: isUnknownSource(step)
         ? 'Nobody can say what this source is.'
-        : 'Nobody can say where its numbers come from.',
+        : 'Nobody can say where some of its numbers come from.',
     },
     isLoop && { id: 'loop', line: 'It gets its numbers from itself.' },
     step.kind !== '' &&

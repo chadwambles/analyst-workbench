@@ -370,7 +370,7 @@ export const tools = [
     id: 'data-lineage',
     name: 'Data lineage map',
     description:
-      'Draw where the numbers in a report come from, and find the weak spots',
+      'Map where the numbers in a report come from, and find the weak spots',
     available: true,
   },
 ];

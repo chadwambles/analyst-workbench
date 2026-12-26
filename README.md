@@ -67,6 +67,7 @@ Each link opens the tool with sample data in it.
 | [Scope line](https://www.analystworkbench.app/tools/scope-line/sample) | Says what is in, out and undecided in a project, and flags things that are out without anyone being told |
 | [Quality requirements](https://www.analystworkbench.app/tools/quality-requirements/sample) | Goes through ten topics that nobody asks for, such as speed and privacy, and flags a need with no number |
 | [Data lineage map](https://www.analystworkbench.app/tools/data-lineage/sample) | Draws where the numbers in a report come from, and finds steps that nobody owns or that someone updates by hand |
+| [Data lineage map](https://www.analystworkbench.app/tools/data-lineage/sample) | Maps where the numbers in a report come from, and finds steps that nobody owns or that someone updates by hand |
 
 Every tool also has a short guide, a blank Excel template, import and export, and a skill to download for your own AI agent.
 

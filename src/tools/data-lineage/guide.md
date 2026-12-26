@@ -2,7 +2,7 @@
 
 Two reports, one meeting, and two different totals for March. Everyone looks at you. "Which one is right?"
 
-You can't tell from the reports. You have to know what is behind them.
+You can't tell from the reports. You have to know what's behind them.
 
 ## Start at the report and walk back
 
@@ -10,7 +10,7 @@ Pick one report. Ask what it gets its numbers from. Then ask the same about that
 
 People call this data lineage. It's a family tree for a number.
 
-Don't try to map everything you have. One report is a good afternoon.
+Don't try to map everything you have. One report is a good afternoon's work.
 
 ## Ask the person who builds it
 
@@ -21,7 +21,7 @@ Documents tell you how it should work. The person who sends the report every Mon
 - **Nobody owns it.** When it's wrong, who do you call?
 - **Someone updates it by hand.** It works until they go on vacation, or type a 7 instead of a 1.
 - **Nobody knows where it comes from.** Write "Unknown". An honest gap is better than a guess.
-- **It goes in a circle.** Two files that fill each other can keep a mistake alive for years.
+- **It goes in a circle.** When two files feed each other, a mistake can stay alive for years.
 - **Everything depends on it.** If one step stops, every report stops.
 
 ## Not every weak spot needs fixing
@@ -30,11 +30,11 @@ A list that two people check on the first of the month is fine. Write that under
 
 ## Use it when something changes
 
-Someone wants to replace the old cash register system. Look at the arrows that leave from it. Those are the reports to test, and the people to tell.
+Someone wants to replace the old cash register system. Follow the arrows from it to the end. The reports you reach are the ones to test, and the owners along the way are the people to tell.
 
 ## When the tool is wrong
 
-It only knows what you type in. It doesn't look at your files or systems, so a map can say "Ready" and still miss a step. Show it to the people who own the steps, and ask what isn't there.
+It only knows what you type in. It doesn't look at your files or systems, so a map can say "Ready" and still be missing a step. Show it to the people who own the steps, and ask what's missing.
 
 ## Keeping your work
 

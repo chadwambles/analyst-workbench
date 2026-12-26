@@ -12,7 +12,7 @@ function Found({ item: map }) {
   return (
     <FoundBox
       name="Steps with something found"
-      nothing="No weak spots found."
+      nothing="No weak spots found so far."
       note="This only looks at what you filled in. It doesn't look at your files or systems."
       rows={map.steps.map((step, index) => ({
         id: step.id,
@@ -30,7 +30,7 @@ function Behind({ item: map, copy }) {
   if (!list) return null;
   return (
     <TextResult
-      heading="What is behind each report"
+      heading="What's behind each report"
       result={list}
       text={behindText(map)}
       what="list"
@@ -53,7 +53,7 @@ const VIEW = {
     'Paste text from "Copy as Markdown", or from an AI agent that used the instructions.',
   empty: {
     heading: 'Where does that number come from?',
-    text: 'List your report, the steps behind it and the sources where the numbers start. The tool draws it as a diagram. It points out a step nobody owns, a file someone updates by hand, a source nobody can name, a loop, and one step that every report depends on.',
+    text: 'List a report, the steps behind it, and the sources where its numbers start. The tool draws a diagram and points out weak spots: steps nobody owns, files updated by hand, sources nobody can name, loops, and a step that every report depends on.',
   },
   skill: {
     text: skill,

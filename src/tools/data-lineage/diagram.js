@@ -61,15 +61,30 @@ function boxesOf(map) {
 export const boxCount = (map) => boxesOf(map).boxes.length;
 
 // The column of each box: one to the right of the last thing it gets its numbers from.
-// In a loop, the first box in the table goes first.
+// Of a loop that nothing else has to come before, the first box in the table goes first.
 function columnsOf(count, links) {
   const columns = Array(count);
   const left = new Set(columns.keys());
   const before = (box) =>
     links.filter(({ from, to }) => to === box && from !== box);
+  // All that still has to come before it, itself too when it is in a loop.
+  const allBefore = (box) => {
+    const all = new Set();
+    const look = (one) => {
+      for (const { from } of before(one)) {
+        if (!left.has(from) || all.has(from)) continue;
+        all.add(from);
+        look(from);
+      }
+    };
+    look(box);
+    return all;
+  };
+  const isFirstLoop = (box) =>
+    [...allBefore(box)].every((one) => allBefore(one).has(box));
   while (left.size > 0) {
     const isNext = (box) => before(box).every(({ from }) => !left.has(from));
-    const box = [...left].find(isNext) ?? [...left][0];
+    const box = [...left].find(isNext) ?? [...left].find(isFirstLoop);
     const others = before(box)
       .filter(({ from }) => !left.has(from))
       .map(({ from }) => columns[from] + 1);
@@ -144,7 +159,7 @@ export function layOut(map, measure) {
   };
 }
 
-const FILL = { report: 'allow-bg', step: 'panel', lost: 'wash' };
+const FILL = { report: 'allow-bg', step: 'panel', lost: 'ground' };
 
 function boxShapes({ name, title, look, lines, x, y, width, height }) {
   const text = (words, down, isBold) => ({
