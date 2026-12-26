@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import { layOut } from './diagram.js';
+import { arrowShapes } from '../../lib/drawing.js';
+import { layOut, toShapes } from './diagram.js';
 import { diagramOf, KEY, SHOP } from './testDiagram.js';
 
 const measure = (text, isBold) => text.length * (isBold ? 8 : 7);
@@ -395,4 +396,89 @@ test('every color in the drawing is one of the tokens', async () => {
     .filter(Boolean);
   expect(colors.length).toBeGreaterThan(3);
   for (const color of colors) expect(tokens).toContain(`--${color}:`);
+});
+
+describe('R9: the shapes for the screen and the picture', () => {
+  const drawing = draw([
+    [' orders ', ' order_id ', KEY],
+    ['orders', 'customer_id', { to: 'customers', link: 'both' }],
+    ['orders', 'note'],
+    ['customers', 'customer_id', { ...KEY, to: 'countries' }],
+  ]);
+  const shapes = toShapes(drawing);
+
+  test('a box has its name on top, each column under it and "key" at the end', () => {
+    const { x, y, width, height, name } = drawing.boxes[0];
+    expect(width).toBe(7 * ('order_id'.length + 'key'.length) + 12 + 24);
+    expect(height).toBe(30 + 3 * 22 + 6);
+    const text = (words, more) => ({
+      type: 'text',
+      text: words,
+      x: x + 12,
+      isBold: false,
+      align: 'start',
+      ...more,
+    });
+    const boxes = shapes.filter(({ type }) => type === 'group');
+    expect(boxes[0]).toEqual({
+      type: 'group',
+      data: { table: name },
+      shapes: [
+        {
+          type: 'box',
+          x,
+          y,
+          width,
+          height,
+          radius: 8,
+          fill: 'panel',
+          line: 'ink',
+        },
+        text('orders', { y: y + 20, isBold: true }),
+        text('order_id', { y: y + 46 }),
+        text('key', { x: x + width - 12, y: y + 46, align: 'end' }),
+        text('customer_id', { y: y + 68 }),
+        text('note', { y: y + 90 }),
+      ],
+    });
+  });
+
+  test('a table that is not in the list says so, in another fill', () => {
+    const missing = drawing.boxes.at(-1);
+    const { shapes: inside } = shapes.at(-1);
+    expect(missing.height).toBe(30 + 22 + 6);
+    // Those above each other are as wide as the widest.
+    expect(missing.width).toBe(drawing.boxes[1].width);
+    expect(draw([['a', 'b', { to: 'gone' }]]).boxes[1].width).toBe(
+      7 * 'not in the list'.length + 24,
+    );
+    expect(inside[0]).toMatchObject({ fill: 'ground', line: 'ink' });
+    expect(inside.map(({ text }) => text).filter(Boolean)).toEqual([
+      'countries',
+      'not in the list',
+    ]);
+    expect(inside.at(-1)).toMatchObject({
+      x: missing.x + 12,
+      y: missing.y + 46,
+    });
+  });
+
+  test('a link has one head, and a link both ways has one at each end', () => {
+    const lines = shapes.filter(({ type }) => type !== 'group');
+    const [both, one] = drawing.lines;
+    const [to, from] = [
+      arrowShapes(both.points, {}),
+      arrowShapes([...both.points].reverse(), {}),
+    ];
+    const plainOf = (list) => list.map((shape) => ({ ...shape, data: null }));
+    const bare = plainOf(lines);
+    expect(lines).toHaveLength(5);
+    expect(bare[1]).toEqual(plainOf(from)[1]);
+    expect(bare[2]).toEqual(plainOf(to)[1]);
+    expect(bare.slice(3)).toEqual(plainOf(arrowShapes(one.points, {})));
+    // The line stops where the head at each end begins.
+    expect(bare[0].points.at(-1)).toEqual(plainOf(from)[0].points.at(-1));
+    expect(bare[0].points[0]).toEqual(plainOf(to)[0].points.at(-1));
+    expect(lines[0].data).toMatchObject({ from: both.from, to: both.to });
+  });
 });
