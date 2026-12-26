@@ -36,11 +36,11 @@ Saved under the key `aw:window-function-builder:v1`.
       "want": "empty, total, rank, before, average or share",
       "table": "string, up to 200 characters",
       "value": "string, up to 100 characters",
-      "back": "string, up to 4 characters",
+      "back": "string, up to 5 characters",
       "show": "value or change",
-      "size": "string, up to 4 characters",
+      "size": "string, up to 5 characters",
       "short": "there or empty",
-      "top": "string, up to 6 characters",
+      "top": "string, up to 7 characters",
       "again": "empty, no or yes",
       "restart": "string, up to 300 characters",
       "ties": "empty, never, same or any",
@@ -72,15 +72,15 @@ Worked out in this order. The first rule that matches wins.
 | Order | Condition | Status shown |
 |---|---|---|
 | 1 | Nothing is chosen under "What you want" | "Say what you want" |
-| 2 | The table has no name, or one that can't be read (R9) | "Name the table" |
+| 2 | The table has no name, or one that can't be read (R8) | "Name the table" |
 | 3 | The column with the number has no name, or one that can't be read. Not asked for a rank | "Say which number" |
 | 4 | There are no columns to order by. Not asked for a share | "Add a column" |
 | 5 | A column to order by has no name, has one that can't be read, or is there twice. Not asked for a share | "Name every column" |
 | 6 | It isn't said whether it starts again, or the columns to start again for are missing or can't be read | "Say when it starts again" |
-| 7 | It isn't said what happens to rows that are alike, or the answer doesn't fit (R11). Not asked for a share | "Say what to do with ties" |
-| 8 | A number of rows can't be used (R8) | "Say how many rows" |
-| 9 | Rows that are alike are left to chance (R12), and there is no reason | "Don't leave it to chance" |
-| 10 | The same column is under "Start again for each" and in the order (R12), and there is no reason | "Order by something else" |
+| 7 | It isn't said what happens to rows that are alike, or the answer doesn't fit (R10). Not asked for a share | "Say what to do with ties" |
+| 8 | A number of rows can't be used (R7) | "Say how many rows" |
+| 9 | Rows that are alike are left to chance (R11), and there is no reason | "Don't leave it to chance" |
+| 10 | The same column is under "Start again for each" and in the order (R11), and there is no reason | "Order by something else" |
 | 11 | Otherwise | "Ready" |
 
 Text that is only spaces counts as empty.
@@ -93,7 +93,7 @@ New queries are added at the top of the list, titled "Untitled query". A title c
 
 ### R3. The callout
 
-The editor shows one dark callout naming the single most important thing missing, in the order of R1, with a button that adds it or goes to it. When the query is Ready the callout is not shown.
+The editor shows one dark callout naming the single most important thing missing, in the order of R1, with a button that adds it or goes to it. When the status is "Ready" the callout is not shown.
 
 | Status | Message | Button |
 |---|---|---|
@@ -119,7 +119,7 @@ The editor shows one dark callout naming the single most important thing missing
 
 ### R4. Counts
 
-The bottom bar shows, for the open query: the number of columns in the order ("2 columns"), and how many findings of R12 are open ("1 to look at") and kept ("0 kept"). One is written as "1 column". A count of zero is still shown. For a share, the columns in the order don't count.
+The bottom bar shows, for the open query: the number of columns in the order ("2 columns"), and how many findings of R11 are open ("1 to look at") and kept ("0 kept"). One is written as "1 column". A count of zero is still shown. For a share, the columns in the order don't count.
 
 ### R5. Deleting
 
@@ -155,7 +155,7 @@ A number can have a comma in it, such as "1,000". For a rank, the order decides 
 
 Names of tables and columns are read as in the other SQL tools, with the shared code: up to 3 parts for a table (2 in MySQL), and one for a column. Quotes around a name are read, and written where the database needs them. When a name can't be read, the callout says why.
 
-"Start again for each" takes up to 5 columns with commas between them, such as "region, year". The same one twice counts once.
+"Start again for each" takes up to 5 columns with commas between them, such as "region, year". The same one twice counts once, also in another letter case, and so does an empty place between two commas. With more, the callout says: "Under "Start again for each" there are 6 columns. The limit is 5."
 
 ### R9. The order, and when it starts again
 
@@ -180,7 +180,7 @@ With "they get the same result", a rank has one more field, "After two in first 
 Two things are found. "Why that's fine" keeps both, with a reason. It shows once one of them is there, and the reason shows under "What was found".
 
 - **Chance:** the answer is "Yes, and either one can come first". The line says: "Rows that are alike can change places each time you run it."
-- **In both:** a column in the order is under "Start again for each" too, apart from letter case and quotes. The line says: "region is the same for every row in its group, so it can't decide the order."
+- **In both:** a column in the order is under "Start again for each" too, apart from letter case and quotes. Only the first such column counts. The line says: "region is the same for every row in its group, so it can't decide the order."
 
 While there is nothing, the part isn't there.
 
@@ -198,14 +198,15 @@ When the first eight statuses are settled, "What it does" says it in one sentenc
 
 - Then the order: ", with the rows in order of ordered_on (lowest or oldest first), then order_id (lowest or oldest first)".
 - Then: ". It starts again for each region and year." or ". It goes on over all rows." For a share: ". The total is that of its region and year." or ". The total is that of all rows."
-- With "Keep only the first": " Only places 1 to 3 stay."
+- Two rows in the average are "this row and the row before it". Three groups are "region, year and store". For the change over more rows: "Shows how much amount changed since 7 rows before".
+- With "Keep only the first": " Only places 1 to 3 stay." For the first one: " Only place 1 stays."
 
 ### R13. The SQL
 
 When the first eight statuses are settled, "The SQL" shows the query, with "Copy SQL".
 
 - It selects the columns to start again for, the columns of the order, the column with the number, and the result. A column that is there twice is selected once.
-- The result is called "running_total", "place", "row_before" ("change" for the change), "moving_average" or "share".
+- The result is called "running_total", "place", "row_before" ("change" for the change), "moving_average" or "share". When a column that is selected has that name already, "_result" goes behind it, such as "place_result".
 - **Running total:** SUM, row by row, or by value when rows that are alike get the same result.
 - **Rank:** ROW_NUMBER, RANK (a place is skipped) or DENSE_RANK. With "Keep only the first", it is a query around this one, because a result like this can't be used in WHERE.
 - **The row before:** LAG.
@@ -221,7 +222,7 @@ Under the SQL, "Good to know" has the lines that fit:
 
 - For all but a rank with "Keep only the first": "You can't use the result in WHERE in the same query. Put this query inside another one, and filter there."
 - With an order: "In PostgreSQL, rows with an empty ordered_on come last." PostgreSQL puts them last with the lowest first, and first with the highest first. SQL Server and MySQL do the opposite.
-- The row before: "The first row has nothing before it, so its result is empty." With groups: "The first row of each group". For more than one row back: "The first 7 rows".
+- The row before: "The first row has nothing before it, so its result is empty." With groups: "The first row of each group". For more than one row back: "The first 7 rows have nothing that far before them, so their result is empty."
 - A moving average: "It counts rows, not days. When a day has no row, the average reaches further back."
 - A rank that gives rows the same place, with "Keep only the first": "With ties, more than 3 rows can stay." With groups: "in a group" behind it.
 - A share: "Because of rounding, the shares may not add up to exactly 100."
@@ -260,8 +261,8 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 - A preview comes first: each query found, its status, and anything that cannot be imported with the reason. Nothing is saved until the visitor presses "Add 3 queries" (the real number).
 - CSV: column names may be in any order and any letter case. Required column: query. Ignored, because the tool works them out: found, missing.
 - Rows with the same "query number" belong together. Without that column, neighboring rows with the same title become one query.
-- "what you want" is one of the choices in R8, or also total, rank, before, average or share. Empty is not chosen yet.
-- "start again" is Yes or No, "ties" is one of the answers in R11 or also never, same or any, and "which comes first" is "Lowest or oldest first" or "Highest or newest first", or also asc or desc, up or down. Empty is what a new query has.
+- "what you want" is one of the choices in R7, or also total, rank, before, average or share. Empty is not chosen yet.
+- "start again" is Yes or No, "ties" is one of the answers in R10 or also never, same or any, and "which comes first" is "Lowest or oldest first" or "Highest or newest first", or also asc or desc, up or down. Empty is what a new query has.
 - The parts of the query are on each row of it in the CSV. They can't differ from row to row.
 - A query for a share can have no rows.
 - Text a spreadsheet could run as a formula, or would change, has an apostrophe in front in the CSV. Import takes it off again, and keeps one the visitor typed.
@@ -318,7 +319,7 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 | order_id | Lowest or oldest first |
 ```
 
-An unfinished query exports too. Fields without text are left out. So are the ones that don't show for this choice. An empty one says "No columns yet."
+An unfinished query exports too. The example is what an agent sends. A copy from the tool also has the fields that don't show for this choice, such as "Rows back", so that nothing gets lost. Fields without text are left out. An empty one says "No columns yet."
 
 ## Screens
 
