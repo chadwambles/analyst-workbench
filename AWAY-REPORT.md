@@ -112,6 +112,30 @@ None yet.
 - A second quick press on "Undo" presses what is under it. This is in all tools with the shared engine.
 - The bottom bar only counts the facts.
 
+### 41. Use case writer: passed
+
+**Preview:** https://analyst-workbench-git-milestone-41-chadwambles.vercel.app/tools/use-case-writer/sample
+
+**Tests:** `npm run milestone` passed for commit `3bac656` ([run on GitHub](https://github.com/chadwambles/analyst-workbench/actions/runs/51877348042)). Logic tests: 10,061 passed, 0 failed, 2 skipped. Browser tests: 25,492 passed, 0 failed, 1,337 skipped. Pictures: 146 passed, 0 failed, 0 skipped. Criteria without a test: none.
+
+**Mutation score:** 94.7 percent. The floor is 92.
+
+**Bugs found and fixed**
+
+- A CSV that was sorted in Excel changed the order of the steps, and where the other paths point, without a word.
+- "step 2" wasn't read as step 2 in an import.
+- A path without any text counted as covering a step.
+- "Sends a link to reset the password" was called a detail of a screen.
+- Steps couldn't be moved. They now have a "Place".
+
+**Decisions to confirm**
+
+- No diagram, as your notes say. The process map has that.
+
+**Unfinished**
+
+- Choosing "It ends there" after a step was chosen keeps that step in the CSV.
+
 ## Rules of this run
 
 The product owner gave these on 25 December 2026. For this run they replace the rules in `CLAUDE.md` about waiting.
