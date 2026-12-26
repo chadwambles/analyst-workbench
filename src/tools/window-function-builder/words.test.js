@@ -139,6 +139,12 @@ describe('R14: good to know', () => {
       LATEST,
       [where('running_total'), MORE, FIRST, TESTED],
     ],
+    [
+      'the highest first, in a column it starts again for',
+      { again: 'yes', restart: 'Ordered_on', why: 'One day in each group' },
+      LATEST,
+      [where('running_total'), MORE, LAST, TESTED],
+    ],
     ['a rank', { want: 'rank' }, DATE, [where('place'), MORE, LAST, TESTED]],
     [
       'the first 3',

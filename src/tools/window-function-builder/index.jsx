@@ -82,6 +82,9 @@ const isFor =
   ({ want }) =>
     wants.includes(want);
 
+const orUsual = (part) => (text) =>
+  isFilled(text) ? text : sheet.fields[part].start;
+
 const VIEW = {
   name: 'Window function builder',
   titleLabel: 'What the query is for',
@@ -107,11 +110,17 @@ const VIEW = {
       prompt: 'such as amount',
       isShown: ({ want }) => want !== 'rank',
     },
-    back: { label: LABELS.back, isShown: isFor('before') },
+    // An import reads an empty number as the usual one, so it is that here too.
+    back: {
+      label: LABELS.back,
+      settle: orUsual('back'),
+      isShown: isFor('before'),
+    },
     show: { label: 'What to show', isShown: isFor('before') },
     size: {
       label: LABELS.size,
       hint: 'This row and the ones before it.',
+      settle: orUsual('size'),
       isShown: isFor('average'),
     },
     short: {

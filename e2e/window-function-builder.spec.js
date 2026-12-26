@@ -763,3 +763,27 @@ test('AC-59: the samples show every status', ({ page }) => check.samples(page));
 
 test('AC-60: changing a sample leaves my own queries alone', ({ page }) =>
   check.ownApart(page));
+
+test('AC-11, AC-12: with a rank, the first press in "Table" keeps the cursor there', async ({
+  page,
+}) => {
+  await startQuery(page, { want: 'rank' });
+  await type(page, 'Keep only the first', '');
+  await type(page, 'Table', '');
+  await field(page, 'Keep only the first').click();
+  await expect(field(page, 'Column with the number')).toHaveCount(0);
+  await field(page, 'Table').click();
+  await page.keyboard.type('contest');
+  await expect(field(page, 'Table')).toHaveValue('contest');
+  await expect(field(page, 'Table')).toBeFocused();
+  await expect(field(page, 'Column with the number')).toHaveCount(0);
+});
+
+test('AC-13: an empty number goes back to the usual one', async ({ page }) => {
+  await startQuery(page, { want: 'average' });
+  await type(page, 'Rows in the average', '');
+  await expectStatus(page, 'Say how many rows');
+  await field(page, 'Table').click();
+  await expect(field(page, 'Rows in the average')).toHaveValue('3');
+  await expectReady(page);
+});

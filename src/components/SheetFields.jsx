@@ -7,7 +7,7 @@ import styles from './SheetTool.module.css';
 // hint, prompt, problem(item), settle(text), isShown(item) } }. A choice can have
 // empty, the words for nothing chosen, canEmpty to go back to that, and choices, for
 // longer words than the files have. A field that is being typed in stays, also when it
-// would not show any more. It goes at the first change
+// would not show any more, and a row of two stays a row. The field goes at the first change
 // after that, and not at once, because then a press would miss the button that moves.
 export default function SheetFields({ sheet, item, view, parts, onChange }) {
   // The field that had the focus last: { id, item }, with item as it was when the
@@ -52,15 +52,17 @@ export default function SheetFields({ sheet, item, view, parts, onChange }) {
     );
   };
   const rows = view.rows
-    .map((row) => {
-      const isLast =
-        [null, item].includes(last?.item) &&
-        row.some((part) => last.id === `${item.id}-${part}`);
-      return row.filter(
-        (part) => isLast || (parts[part].isShown?.(item) ?? true),
-      );
-    })
-    .filter((row) => row.length > 0);
+    .map((row) => ({
+      isPair: row.length > 1,
+      row: row.filter(
+        (part) =>
+          (last?.id === `${item.id}-${part}` &&
+            [null, item].includes(last.item)) ||
+          (parts[part].isShown?.(item) ?? true),
+      ),
+      key: row.join(),
+    }))
+    .filter(({ row }) => row.length > 0);
   if (rows.length === 0) return null;
   return (
     <section
@@ -74,9 +76,9 @@ export default function SheetFields({ sheet, item, view, parts, onChange }) {
     >
       <h2 className={styles.heading}>{view.heading}</h2>
       {view.hint && <p className={styles.hint}>{view.hint}</p>}
-      {rows.map((row) =>
-        row.length > 1 ? (
-          <div key={row.join()} className={styles.pair}>
+      {rows.map(({ row, isPair, key }) =>
+        isPair ? (
+          <div key={key} className={styles.pair}>
             {row.map(show)}
           </div>
         ) : (

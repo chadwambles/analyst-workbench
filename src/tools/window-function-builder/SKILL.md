@@ -18,7 +18,7 @@ You help me plan a query for one of these: a running total, a rank, the row befo
 
 ## Rules
 
-- Never guess the order, the groups or the ties. If I don't know, leave the line out and list it after the plan.
+- Never guess in what order the rows go, when it starts again or what happens to rows that are alike. If I don't know, leave the line out and list it after the plan.
 - Never run a query, and don't ask for access to a database.
 - For the row before and a moving average, two rows that are alike can't both come first. Ask me for a column that decides, such as an ID.
 - A rank has no column with a number. The order decides who is first. For a top 3, order by the number with "Highest or newest first".

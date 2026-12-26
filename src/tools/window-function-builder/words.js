@@ -2,7 +2,7 @@
 import { DATABASES } from '../../lib/sqlNames.js';
 import { inQuotes } from '../../lib/words.js';
 import { canWrite } from './logic.js';
-import { planOf, resultName } from './plan.js';
+import { isSameName, planOf, resultName } from './plan.js';
 import { WAYS } from './sheet.js';
 
 const inDigits = (number) => number.toLocaleString('en-US');
@@ -71,7 +71,10 @@ export function goodToKnow(query) {
   // A share comes out with the highest number first.
   const [{ name, way }] =
     want === 'share' ? [{ ...plan.value, way: 'down' }] : plan.order;
-  const isLast = (database === 'postgresql') === (way === 'up');
+  // What it starts again for comes first in the result, lowest first.
+  const isUp =
+    way === 'up' || groups.some((group) => isSameName(group, { name }));
+  const isLast = (database === 'postgresql') === isUp;
   return [
     !isTop &&
       `To filter on ${resultName(plan)}, put this query inside another one and use WHERE there. It doesn't work in the same query.`,

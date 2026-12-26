@@ -145,7 +145,7 @@ Every change is saved within half a second. If saving fails, the tool says so in
 | Column with the number | All but a rank | Such as "amount" |
 | How many rows back | The row before | A whole number from 1 to 1,000. A new one has 1 |
 | What to show | The row before | "The number in that row" or "How much it changed since" |
-| Rows in the average | A moving average | A whole number from 2 to 1,000, this row included. A new one has 3 |
+| Rows in the average | A moving average | A whole number from 2 to 1,000, this row included. A new one has 3. An empty one goes back to 3 when you leave the field, and "Rows back" to 1 |
 | When there aren't enough rows yet | A moving average | "Average what is there" or "Leave them empty" |
 | Keep only the first | A rank | Optional. A whole number from 1 to 100,000, such as 3 for the top 3 |
 
@@ -222,7 +222,7 @@ Under the SQL, "Good to know" has the lines that fit, in this order:
 
 - For all but a rank with "Keep only the first": "To filter on running_total, put this query inside another one and use WHERE there. It doesn't work in the same query."
 - "To see more columns, such as a name, add them after SELECT." With "Keep only the first": "after the second SELECT."
-- "In PostgreSQL, rows with an empty ordered_on come last." PostgreSQL puts them last with the lowest first, and first with the highest first. SQL Server and MySQL do the opposite. For a share, this is about the column with the number, highest first.
+- "In PostgreSQL, rows with an empty ordered_on come last." PostgreSQL puts them last with the lowest first, and first with the highest first. SQL Server and MySQL do the opposite. A column that it also starts again for counts as lowest first. For a share, this is about the column with the number, highest first.
 - The row before: "The first row has nothing before it, so its result is empty." With groups: "The first row of each group". For more than one row back: "The first 7 rows have nothing that far before them, so their result is empty."
 - The change: "This is for a column with numbers. The days between two dates need other SQL."
 - A moving average: "It counts rows, not days. If a day is missing, the average goes back further than you'd expect."
