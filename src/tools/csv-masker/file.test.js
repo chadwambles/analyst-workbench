@@ -145,7 +145,7 @@ describe('R8: opening a file', () => {
     expect(open(own(50), text).plan.columns).toHaveLength(100);
     expect(open(own(51), text)).toEqual({
       problem:
-        "This plan and this file have more than 100 columns together. Delete the ones that aren't in the file first.",
+        "Together, this plan and this file have more than 100 columns. First delete the columns in the plan that aren't in the file.",
     });
   });
 

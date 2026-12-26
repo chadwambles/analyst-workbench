@@ -83,3 +83,10 @@ test('a quote without an end is named, and nothing is read', () => {
   });
   expect(read('Title,Size\n5" pipe,3\n').rows).toHaveLength(1);
 });
+
+test('keepsTitle: a first row with one filled cell is the first row', () => {
+  const text = 'Ann Quux,\nBob Zed,York\nCy Moor,Bath\n';
+  const headingsOf = (options) => finish(tableInSteps(text, options)).headings;
+  expect(headingsOf()).toEqual(['Bob Zed', 'York']);
+  expect(headingsOf({ keepsTitle: true })).toEqual(['Ann Quux', '']);
+});

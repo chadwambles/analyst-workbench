@@ -182,6 +182,7 @@ const ALL = [
     'file comparison template',
     'file-comparison-template.xlsx',
   ],
+  // The CSV masker is "Coming soon", so it has no links.
   [
     'Data profile queries',
     'Why every column needs a rule that can fail',
@@ -276,6 +277,9 @@ const ALL = [
 
 export const NAMES = ALL.map(([name]) => name);
 
+// On the home page and in the left rail with "Coming soon", without a link.
+export const SOON = [{ name: 'CSV masker', after: 'File comparer' }];
+
 // The headings, each with how many of the tools above are under it.
 let before = 0;
 export const GROUPS = [
@@ -289,7 +293,14 @@ export const GROUPS = [
 ].map(([name, count]) => {
   const start = before;
   before += count;
-  return { name, start, tools: NAMES.slice(start, before) };
+  const own = NAMES.slice(start, before);
+  const soon = SOON.filter(({ after }) => own.includes(after));
+  // All that a heading shows, in order. tools: those that open.
+  const shown = own.flatMap((one) => [
+    one,
+    ...soon.filter(({ after }) => after === one).map((tool) => tool.name),
+  ]);
+  return { name, start, tools: own, shown };
 });
 
 // The name as it reads in the middle of a sentence.

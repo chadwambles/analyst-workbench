@@ -14,7 +14,7 @@ import { MOST_BYTES, PROBLEMS } from '../lib/readCsv.js';
 // yields how many rows were read, and returns { problem } or the result.
 // keep(name, result): puts it in the tool. onKept(isHere, name, result): after
 // that. isHere: the focus is still here, so it can go on to the next part.
-// opened: what to say about a file that was opened before.
+// opened: what to say about a file that was opened before. children: more in the box.
 export default function OpenCsv({
   heading = 'The file',
   hint,
@@ -24,6 +24,7 @@ export default function OpenCsv({
   onKept,
   sayFailed,
   opened,
+  children,
 }) {
   const [rows, setRows] = useState(null);
   // The file being read, so that a stopped one is not kept.
@@ -125,6 +126,7 @@ export default function OpenCsv({
             ? `Reading row ${rows.toLocaleString('en-US')}`
             : opened || 'No file yet.'}
         </p>
+        {children}
       </ResultBox>
     </div>
   );

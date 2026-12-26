@@ -1,0 +1,873 @@
+{
+  "plans": [
+    {
+      "id": "sample-1",
+      "title": "Orders for the agency",
+      "file": "1,204 rows, 6 columns.",
+      "unique": "1204",
+      "whyUnique": "Every order has its own number",
+      "settings": "cai6ecd1n4edop",
+      "columns": [
+        {
+          "id": "sample-1-1",
+          "name": "customer",
+          "use": "mask",
+          "word": "Client",
+          "why": "",
+          "found": "name",
+          "alone": "",
+          "hidden": "",
+          "unread": ""
+        },
+        {
+          "id": "sample-1-2",
+          "name": "email",
+          "use": "remove",
+          "word": "",
+          "why": "",
+          "found": "email",
+          "alone": "",
+          "hidden": "",
+          "unread": ""
+        },
+        {
+          "id": "sample-1-3",
+          "name": "birth_date",
+          "use": "year",
+          "word": "",
+          "why": "",
+          "found": "birth",
+          "alone": "3",
+          "hidden": "",
+          "unread": "12"
+        },
+        {
+          "id": "sample-1-4",
+          "name": "city",
+          "use": "keep",
+          "word": "",
+          "why": "",
+          "found": "",
+          "alone": "0",
+          "hidden": "0",
+          "unread": ""
+        },
+        {
+          "id": "sample-1-5",
+          "name": "order_id",
+          "use": "keep",
+          "word": "",
+          "why": "An old order number that nobody can look up",
+          "found": "id",
+          "alone": "1204",
+          "hidden": "0",
+          "unread": ""
+        },
+        {
+          "id": "sample-1-6",
+          "name": "notes",
+          "use": "remove",
+          "word": "",
+          "why": "",
+          "found": "text",
+          "alone": "",
+          "hidden": "",
+          "unread": ""
+        }
+      ],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-2",
+      "title": "Survey answers for the board",
+      "file": "318 rows, 5 columns.",
+      "unique": "9",
+      "whyUnique": "The board already sees these teams by name",
+      "settings": "c4m4z7lbvl9st",
+      "columns": [
+        {
+          "id": "sample-2-1",
+          "name": "name",
+          "use": "remove",
+          "word": "",
+          "why": "",
+          "found": "name",
+          "alone": "",
+          "hidden": "",
+          "unread": ""
+        },
+        {
+          "id": "sample-2-2",
+          "name": "department",
+          "use": "keep",
+          "word": "",
+          "why": "",
+          "found": "",
+          "alone": "0",
+          "hidden": "0",
+          "unread": ""
+        },
+        {
+          "id": "sample-2-3",
+          "name": "age",
+          "use": "tens",
+          "word": "",
+          "why": "",
+          "found": "",
+          "alone": "0",
+          "hidden": "",
+          "unread": "0"
+        },
+        {
+          "id": "sample-2-4",
+          "name": "score",
+          "use": "keep",
+          "word": "",
+          "why": "",
+          "found": "",
+          "alone": "0",
+          "hidden": "0",
+          "unread": ""
+        },
+        {
+          "id": "sample-2-5",
+          "name": "comment",
+          "use": "remove",
+          "word": "",
+          "why": "",
+          "found": "text",
+          "alone": "",
+          "hidden": "",
+          "unread": ""
+        }
+      ],
+      "updatedAt": "2027-03-27T09:00:00.000Z"
+    },
+    {
+      "id": "sample-3",
+      "title": "Support tickets for a new tool",
+      "file": "2,871 rows, 6 columns.",
+      "unique": "0",
+      "whyUnique": "",
+      "settings": "c1hosts39mgehr",
+      "columns": [
+        {
+          "id": "sample-3-1",
+          "name": "ticket_id",
+          "use": "mask",
+          "word": "Ticket",
+          "why": "",
+          "found": "id",
+          "alone": "",
+          "hidden": "",
+          "unread": ""
+        },
+        {
+          "id": "sample-3-2",
+          "name": "sender",
+          "use": "mask",
+          "word": "",
+          "why": "",
+          "found": "name",
+          "alone": "",
+          "hidden": "",
+          "unread": ""
+        },
+        {
+          "id": "sample-3-3",
+          "name": "receiver",
+          "use": "mask",
+          "word": "",
+          "why": "",
+          "found": "name",
+          "alone": "",
+          "hidden": "",
+          "unread": ""
+        },
+        {
+          "id": "sample-3-4",
+          "name": "subject",
+          "use": "remove",
+          "word": "",
+          "why": "",
+          "found": "text",
+          "alone": "",
+          "hidden": "",
+          "unread": ""
+        },
+        {
+          "id": "sample-3-5",
+          "name": "opened_on",
+          "use": "month",
+          "word": "",
+          "why": "",
+          "found": "",
+          "alone": "0",
+          "hidden": "",
+          "unread": "0"
+        },
+        {
+          "id": "sample-3-6",
+          "name": "priority",
+          "use": "keep",
+          "word": "",
+          "why": "",
+          "found": "",
+          "alone": "0",
+          "hidden": "0",
+          "unread": ""
+        }
+      ],
+      "updatedAt": "2027-03-26T09:00:00.000Z"
+    },
+    {
+      "id": "sample-4",
+      "title": "Gym visits for a class project",
+      "file": "9,410 rows, 5 columns.",
+      "unique": "27",
+      "whyUnique": "We left out the three smallest classes",
+      "settings": "c1bh1gz21t2p5la",
+      "columns": [
+        {
+          "id": "sample-4-1",
+          "name": "member_id",
+          "use": "mask",
+          "word": "Member",
+          "why": "",
+          "found": "id",
+          "alone": "",
+          "hidden": "",
+          "unread": ""
+        },
+        {
+          "id": "sample-4-2",
+          "name": "zip",
+          "use": "start",
+          "word": "",
+          "why": "",
+          "found": "address",
+          "alone": "0",
+          "hidden": "",
+          "unread": "4"
+        },
+        {
+          "id": "sample-4-3",
+          "name": "birth_year",
+          "use": "keep",
+          "word": "",
+          "why": "It is only a year",
+          "found": "birth",
+          "alone": "0",
+          "hidden": "0",
+          "unread": ""
+        },
+        {
+          "id": "sample-4-4",
+          "name": "visit_date",
+          "use": "month",
+          "word": "",
+          "why": "",
+          "found": "",
+          "alone": "0",
+          "hidden": "",
+          "unread": "0"
+        },
+        {
+          "id": "sample-4-5",
+          "name": "class",
+          "use": "keep",
+          "word": "",
+          "why": "",
+          "found": "",
+          "alone": "0",
+          "hidden": "0",
+          "unread": ""
+        }
+      ],
+      "updatedAt": "2027-03-25T09:00:00.000Z"
+    },
+    {
+      "id": "sample-5",
+      "title": "Donations by region",
+      "file": "640 rows, 4 columns.",
+      "unique": "0",
+      "whyUnique": "",
+      "settings": "c1bn8cii19v8dum",
+      "columns": [
+        {
+          "id": "sample-5-1",
+          "name": "donor",
+          "use": "mask",
+          "word": "",
+          "why": "",
+          "found": "name",
+          "alone": "",
+          "hidden": "",
+          "unread": ""
+        },
+        {
+          "id": "sample-5-2",
+          "name": "amount",
+          "use": "hundreds",
+          "word": "",
+          "why": "",
+          "found": "",
+          "alone": "0",
+          "hidden": "",
+          "unread": "0"
+        },
+        {
+          "id": "sample-5-3",
+          "name": "region",
+          "use": "keep",
+          "word": "",
+          "why": "",
+          "found": "",
+          "alone": "0",
+          "hidden": "0",
+          "unread": ""
+        },
+        {
+          "id": "sample-5-4",
+          "name": "phone",
+          "use": "remove",
+          "word": "",
+          "why": "",
+          "found": "phone",
+          "alone": "",
+          "hidden": "",
+          "unread": ""
+        }
+      ],
+      "updatedAt": "2027-03-24T09:00:00.000Z"
+    },
+    {
+      "id": "sample-6",
+      "title": "Clinic appointments",
+      "file": "88 rows, 5 columns.",
+      "unique": "74",
+      "whyUnique": "",
+      "settings": "c1piqrf9wwr5o1",
+      "columns": [
+        {
+          "id": "sample-6-1",
+          "name": "patient",
+          "use": "mask",
+          "word": "",
+          "why": "",
+          "found": "name",
+          "alone": "",
+          "hidden": "",
+          "unread": ""
+        },
+        {
+          "id": "sample-6-2",
+          "name": "time",
+          "use": "keep",
+          "word": "",
+          "why": "",
+          "found": "",
+          "alone": "61",
+          "hidden": "0",
+          "unread": ""
+        },
+        {
+          "id": "sample-6-3",
+          "name": "doctor",
+          "use": "mask",
+          "word": "Doctor",
+          "why": "",
+          "found": "name",
+          "alone": "",
+          "hidden": "",
+          "unread": ""
+        },
+        {
+          "id": "sample-6-4",
+          "name": "reason",
+          "use": "keep",
+          "word": "",
+          "why": "",
+          "found": "",
+          "alone": "19",
+          "hidden": "0",
+          "unread": ""
+        },
+        {
+          "id": "sample-6-5",
+          "name": "age",
+          "use": "tens",
+          "word": "",
+          "why": "",
+          "found": "",
+          "alone": "1",
+          "hidden": "",
+          "unread": "0"
+        }
+      ],
+      "updatedAt": "2027-03-23T09:00:00.000Z"
+    },
+    {
+      "id": "sample-7",
+      "title": "Meeting room bookings",
+      "file": "430 rows, 4 columns.",
+      "unique": "230",
+      "whyUnique": "",
+      "settings": "cv77wka1e1ukk2",
+      "columns": [
+        {
+          "id": "sample-7-1",
+          "name": "booked_by",
+          "use": "mask",
+          "word": "",
+          "why": "",
+          "found": "name",
+          "alone": "",
+          "hidden": "",
+          "unread": ""
+        },
+        {
+          "id": "sample-7-2",
+          "name": "room",
+          "use": "keep",
+          "word": "",
+          "why": "",
+          "found": "",
+          "alone": "0",
+          "hidden": "0",
+          "unread": ""
+        },
+        {
+          "id": "sample-7-3",
+          "name": "title",
+          "use": "keep",
+          "word": "",
+          "why": "",
+          "found": "",
+          "alone": "212",
+          "hidden": "14",
+          "unread": ""
+        },
+        {
+          "id": "sample-7-4",
+          "name": "start",
+          "use": "month",
+          "word": "",
+          "why": "",
+          "found": "",
+          "alone": "0",
+          "hidden": "",
+          "unread": "0"
+        }
+      ],
+      "updatedAt": "2027-03-22T09:00:00.000Z"
+    },
+    {
+      "id": "sample-8",
+      "title": "Library loans",
+      "file": "1,040 rows, 4 columns.",
+      "unique": "",
+      "whyUnique": "",
+      "settings": "",
+      "columns": [
+        {
+          "id": "sample-8-1",
+          "name": "reader",
+          "use": "mask",
+          "word": "Reader",
+          "why": "",
+          "found": "name",
+          "alone": "",
+          "hidden": "",
+          "unread": ""
+        },
+        {
+          "id": "sample-8-2",
+          "name": "book",
+          "use": "keep",
+          "word": "",
+          "why": "",
+          "found": "",
+          "alone": "",
+          "hidden": "",
+          "unread": ""
+        },
+        {
+          "id": "sample-8-3",
+          "name": "due_date",
+          "use": "month",
+          "word": "",
+          "why": "",
+          "found": "",
+          "alone": "",
+          "hidden": "",
+          "unread": ""
+        },
+        {
+          "id": "sample-8-4",
+          "name": "branch",
+          "use": "keep",
+          "word": "",
+          "why": "",
+          "found": "",
+          "alone": "",
+          "hidden": "",
+          "unread": ""
+        }
+      ],
+      "updatedAt": "2027-03-21T09:00:00.000Z"
+    },
+    {
+      "id": "sample-9",
+      "title": "Staff list for the seating plan",
+      "file": "212 rows, 5 columns.",
+      "unique": "",
+      "whyUnique": "",
+      "settings": "",
+      "columns": [
+        {
+          "id": "sample-9-1",
+          "name": "employee",
+          "use": "mask",
+          "word": "Colleague",
+          "why": "",
+          "found": "name",
+          "alone": "",
+          "hidden": "",
+          "unread": ""
+        },
+        {
+          "id": "sample-9-2",
+          "name": "email",
+          "use": "keep",
+          "word": "",
+          "why": "",
+          "found": "email",
+          "alone": "",
+          "hidden": "",
+          "unread": ""
+        },
+        {
+          "id": "sample-9-3",
+          "name": "team",
+          "use": "keep",
+          "word": "",
+          "why": "",
+          "found": "",
+          "alone": "",
+          "hidden": "",
+          "unread": ""
+        },
+        {
+          "id": "sample-9-4",
+          "name": "floor",
+          "use": "keep",
+          "word": "",
+          "why": "",
+          "found": "",
+          "alone": "",
+          "hidden": "",
+          "unread": ""
+        },
+        {
+          "id": "sample-9-5",
+          "name": "start_date",
+          "use": "year",
+          "word": "",
+          "why": "",
+          "found": "",
+          "alone": "",
+          "hidden": "",
+          "unread": ""
+        }
+      ],
+      "updatedAt": "2027-03-20T09:00:00.000Z"
+    },
+    {
+      "id": "sample-10",
+      "title": "Delivery addresses",
+      "file": "512 rows, 4 columns.",
+      "unique": "",
+      "whyUnique": "",
+      "settings": "",
+      "columns": [
+        {
+          "id": "sample-10-1",
+          "name": "street",
+          "use": "keep",
+          "word": "",
+          "why": "",
+          "found": "address",
+          "alone": "",
+          "hidden": "",
+          "unread": ""
+        },
+        {
+          "id": "sample-10-2",
+          "name": "city",
+          "use": "keep",
+          "word": "",
+          "why": "",
+          "found": "",
+          "alone": "",
+          "hidden": "",
+          "unread": ""
+        },
+        {
+          "id": "sample-10-3",
+          "name": "driver",
+          "use": "mask",
+          "word": "",
+          "why": "",
+          "found": "name",
+          "alone": "",
+          "hidden": "",
+          "unread": ""
+        },
+        {
+          "id": "sample-10-4",
+          "name": "parcels",
+          "use": "keep",
+          "word": "",
+          "why": "",
+          "found": "",
+          "alone": "",
+          "hidden": "",
+          "unread": ""
+        }
+      ],
+      "updatedAt": "2027-03-19T09:00:00.000Z"
+    },
+    {
+      "id": "sample-11",
+      "title": "Phone calls to the help desk",
+      "file": "3,120 rows, 5 columns.",
+      "unique": "",
+      "whyUnique": "",
+      "settings": "",
+      "columns": [
+        {
+          "id": "sample-11-1",
+          "name": "caller",
+          "use": "",
+          "word": "",
+          "why": "",
+          "found": "phone",
+          "alone": "",
+          "hidden": "",
+          "unread": ""
+        },
+        {
+          "id": "sample-11-2",
+          "name": "agent",
+          "use": "",
+          "word": "",
+          "why": "",
+          "found": "name",
+          "alone": "",
+          "hidden": "",
+          "unread": ""
+        },
+        {
+          "id": "sample-11-3",
+          "name": "minutes",
+          "use": "keep",
+          "word": "",
+          "why": "",
+          "found": "",
+          "alone": "",
+          "hidden": "",
+          "unread": ""
+        },
+        {
+          "id": "sample-11-4",
+          "name": "topic",
+          "use": "keep",
+          "word": "",
+          "why": "",
+          "found": "",
+          "alone": "",
+          "hidden": "",
+          "unread": ""
+        },
+        {
+          "id": "sample-11-5",
+          "name": "notes",
+          "use": "",
+          "word": "",
+          "why": "",
+          "found": "text",
+          "alone": "",
+          "hidden": "",
+          "unread": ""
+        }
+      ],
+      "updatedAt": "2027-03-18T09:00:00.000Z"
+    },
+    {
+      "id": "sample-12",
+      "title": "Bakery customers",
+      "file": "96 rows, 4 columns.",
+      "unique": "",
+      "whyUnique": "",
+      "settings": "",
+      "columns": [
+        {
+          "id": "sample-12-1",
+          "name": "first_name",
+          "use": "remove",
+          "word": "",
+          "why": "",
+          "found": "name",
+          "alone": "",
+          "hidden": "",
+          "unread": ""
+        },
+        {
+          "id": "sample-12-2",
+          "name": "favorite_bread",
+          "use": "",
+          "word": "",
+          "why": "",
+          "found": "",
+          "alone": "",
+          "hidden": "",
+          "unread": ""
+        },
+        {
+          "id": "sample-12-3",
+          "name": "town",
+          "use": "keep",
+          "word": "",
+          "why": "",
+          "found": "",
+          "alone": "",
+          "hidden": "",
+          "unread": ""
+        },
+        {
+          "id": "sample-12-4",
+          "name": "last_visit",
+          "use": "month",
+          "word": "",
+          "why": "",
+          "found": "",
+          "alone": "",
+          "hidden": "",
+          "unread": ""
+        }
+      ],
+      "updatedAt": "2027-03-17T09:00:00.000Z"
+    },
+    {
+      "id": "sample-13",
+      "title": "School trip sign-up",
+      "file": "74 rows, 4 columns.",
+      "unique": "",
+      "whyUnique": "",
+      "settings": "",
+      "columns": [
+        {
+          "id": "sample-13-1",
+          "name": "child",
+          "use": "remove",
+          "word": "",
+          "why": "",
+          "found": "name",
+          "alone": "",
+          "hidden": "",
+          "unread": ""
+        },
+        {
+          "id": "sample-13-2",
+          "name": "class",
+          "use": "keep",
+          "word": "",
+          "why": "",
+          "found": "",
+          "alone": "",
+          "hidden": "",
+          "unread": ""
+        },
+        {
+          "id": "sample-13-3",
+          "name": "allergies",
+          "use": "remove",
+          "word": "",
+          "why": "",
+          "found": "",
+          "alone": "",
+          "hidden": "",
+          "unread": ""
+        },
+        {
+          "id": "sample-13-4",
+          "name": "class",
+          "use": "keep",
+          "word": "",
+          "why": "",
+          "found": "",
+          "alone": "",
+          "hidden": "",
+          "unread": ""
+        }
+      ],
+      "updatedAt": "2027-03-16T09:00:00.000Z"
+    },
+    {
+      "id": "sample-14",
+      "title": "Repairs at the bike shop",
+      "file": "158 rows, 3 columns.",
+      "unique": "",
+      "whyUnique": "",
+      "settings": "",
+      "columns": [
+        {
+          "id": "sample-14-1",
+          "name": "owner",
+          "use": "mask",
+          "word": "",
+          "why": "",
+          "found": "name",
+          "alone": "",
+          "hidden": "",
+          "unread": ""
+        },
+        {
+          "id": "sample-14-2",
+          "name": "",
+          "use": "",
+          "word": "",
+          "why": "",
+          "found": "",
+          "alone": "",
+          "hidden": "",
+          "unread": ""
+        },
+        {
+          "id": "sample-14-3",
+          "name": "price",
+          "use": "tens",
+          "word": "",
+          "why": "",
+          "found": "",
+          "alone": "",
+          "hidden": "",
+          "unread": ""
+        }
+      ],
+      "updatedAt": "2027-03-15T09:00:00.000Z"
+    },
+    {
+      "id": "sample-15",
+      "title": "Members for the newsletter",
+      "file": "",
+      "unique": "",
+      "whyUnique": "",
+      "settings": "",
+      "columns": [],
+      "updatedAt": "2027-03-14T09:00:00.000Z"
+    }
+  ],
+  "selectedId": null
+}

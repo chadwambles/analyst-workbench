@@ -64,7 +64,7 @@ export const ORDERS = checkedPlan(
     'city',
     {
       name: 'order_id',
-      why: 'A number from the old shop, which nobody can look up',
+      why: 'An old order number that nobody can look up',
       found: 'id',
     },
     { name: 'notes', use: 'remove', found: 'text' },
@@ -82,7 +82,7 @@ export const ORDERS_TEXT = `## Orders for the agency
 | email | Remove |  |  | Email addresses |  |  |  |
 | birth\\_date | Only the year |  |  | Birth dates | 0 |  | 0 |
 | city | Keep |  |  |  | 0 | 0 |  |
-| order\\_id | Keep |  | A number from the old shop, which nobody can look up | IDs | 0 | 0 |  |
+| order\\_id | Keep |  | An old order number that nobody can look up | IDs | 0 | 0 |  |
 | notes | Remove |  |  | Text that people typed |  |  |  |
 `;
 export const HEADER =

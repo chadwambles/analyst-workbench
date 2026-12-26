@@ -10,7 +10,7 @@ const linesOf = (text) =>
     .filter((line) => line !== '')
     .map((line) => line.replace(/^- /, ''));
 const MASKED =
-  "This file is masked. That is not the same as anonymous: together with what someone already knows, a row can still point to a person. Don't try to find out who is in it.";
+  "This file is masked. That's not the same as anonymous. Someone who already knows a few facts could still work out who a row is about. Please don't try to find out who is in it.";
 
 describe('R13: the note', () => {
   test('AC-33: has everything in the order of the spec', () => {
@@ -25,7 +25,7 @@ describe('R13: the note', () => {
       'city: kept',
     ]);
     expect(lines[7]).toMatch(
-      /^order_id: kept\b.*Our reason: A number from the old shop, which nobody can look up/,
+      /^order_id: kept\b.*Our reason: An old order number that nobody can look up/,
     );
     expect(lines[8]).toBe('notes: removed');
   });

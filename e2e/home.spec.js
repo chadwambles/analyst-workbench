@@ -1,5 +1,5 @@
 import { expect, test } from './test.js';
-import { GROUPS, NAMES } from './names.js';
+import { GROUPS, NAMES, SOON } from './names.js';
 import { toolPath, tools } from '../src/tools/registry.js';
 
 const HEADING =
@@ -20,7 +20,9 @@ test('home page says what the site is and that work stays private', async ({
     main.getByText('Open one, do the work, and copy or download the result.'),
   ).toBeVisible();
   await expect(
-    main.getByText(`All ${NAMES.length} tools are ready to use.`),
+    main.getByText(
+      `${NAMES.length} tools are ready to use, and ${SOON.length} is coming soon.`,
+    ),
   ).toBeVisible();
 });
 
@@ -28,19 +30,23 @@ test('home page shows every tool under its heading', async ({ page }) => {
   await page.goto('/');
   const main = page.getByRole('main');
   await expect(main.getByRole('heading', { level: 2 })).toHaveText(
-    `The ${NAMES.length} tools`,
+    `The ${NAMES.length + SOON.length} tools`,
   );
   await expect(main.getByRole('heading', { level: 3 })).toHaveText(
     GROUPS.map(({ name }) => name),
   );
   const words = (name) =>
-    name + tools.find((tool) => tool.name === name).description;
+    name +
+    tools.find((tool) => tool.name === name).description +
+    (NAMES.includes(name) ? '' : 'Coming soon');
   for (const group of GROUPS) {
     await expect(grid(page, group.name).getByRole('listitem')).toHaveText(
-      group.tools.map(words),
+      group.shown.map(words),
     );
   }
-  await expect(main.getByRole('listitem')).toHaveCount(NAMES.length);
+  await expect(main.getByRole('listitem')).toHaveCount(
+    NAMES.length + SOON.length,
+  );
   await expect(main.getByRole('button')).toHaveCount(0);
 });
 

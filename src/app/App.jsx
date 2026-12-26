@@ -1,15 +1,20 @@
 import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router';
-import { toolPath, tools } from '../tools/registry.js';
+import { inPreviews, toolPath, tools } from '../tools/registry.js';
 import HomePage from './HomePage.jsx';
 import NotFoundPage from './NotFoundPage.jsx';
 import Shell from './Shell.jsx';
 
 // The page of every tool, its guide, and the tool with samples in it. A tool is
-// only shown once it is available in the registry.
+// only shown once it is available in the registry. SHOW_TEST_PAGES is set in
+// vite.config.js.
 const files = import.meta.glob('../tools/*/{index,Guide,Sample}.jsx');
 const toolRoutes = tools
-  .filter((tool) => tool.available)
+  .filter(
+    (tool) =>
+      tool.available ||
+      (import.meta.env.SHOW_TEST_PAGES && inPreviews.includes(tool)),
+  )
   .flatMap((tool) =>
     [
       ['index', ''],

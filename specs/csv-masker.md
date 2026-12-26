@@ -72,11 +72,11 @@ Worked out in this order. The first rule that matches wins.
 |---|---|---|
 | 1 | There are no columns | "Open a file" |
 | 2 | A column has no name | "Name every column" |
-| 3 | A name is there twice. Letter case counts, spaces around it don't | "Remove a double column" |
+| 3 | A name is there twice. Letter case counts, spaces around it don't | "Remove a duplicate column" |
 | 4 | A column has no choice | "Choose for every column" |
 | 5 | A column looks private, its choice still shows too much of it (R10), and there is no reason under "Why it can stay" | "Look at a column" |
 | 6 | There is something under "File", and the check was not done or is out of date (R12) | "Check the copy" |
-| 7 | A kept column has hidden values in it (R12). A reason doesn't help here | "Hide it in every column" |
+| 7 | A kept column has hidden values in it (R12). A reason doesn't help here | "Hide the value in every column" |
 | 8 | Some rows are the only one with their mix, and there is no reason under "Why these rows can be shared" | "Look at the rows that stand out" |
 | 9 | Otherwise | "Ready" |
 
@@ -96,15 +96,15 @@ The editor shows one dark callout naming the single most important thing missing
 |---|---|---|
 | Open a file | Which file do you want to share? Open it here. It stays on this device, and its rows are never saved. | Open a CSV file |
 | Name every column | Column 3 has no name. Fill in its heading, or delete it. | Go to column 3 |
-| Remove a double column | Column 4, "city", is the same as column 2. Delete one of them. | Go to column 4 |
-| Choose for every column | 3 columns have no choice yet. The first is "city". Would it help someone find out who a row is about? | Go to column 2 |
-|  | 1 column has no choice yet: "city". Would it help someone find out who a row is about? | Go to column 2 |
-| Look at a column | "email" looks like email addresses. Mask it, remove it, or say why it can stay. | Go to column 1 |
+| Remove a duplicate column | Column 4, "city", is the same as column 2. Delete one of them. | Go to column 4 |
+| Choose for every column | 3 columns still need a choice. The first is "city". Would it help someone find out who a row is about? If so, mask it, remove it or make it less exact. | Go to column 2 |
+|  | 1 column still needs a choice: "city". Would it help someone find out who a row is about? If so, mask it, remove it or make it less exact. | Go to column 2 |
+| Look at a column | "email" looks like it holds email addresses. Mask it, remove it, or say why it can stay. | Go to column 1 |
 | Check the copy | Every column has a choice. Now check what the copy still gives away. | Check the copy |
-| Hide it in every column | In "notes", 14 rows still show a value that you hide in another column. Mask or remove "notes" too. | Go to column 6 |
+| Hide the value in every column | In "notes", 14 rows still show a value that you hide in another column. Mask or remove "notes" too. | Go to column 6 |
 |  | In "notes", 1 row still shows a value that you hide in another column. Mask or remove "notes" too. | Go to column 6 |
-| Look at the rows that stand out | 312 rows are the only one with their mix of kept values. Someone who knows a few facts could find a person that way. Make a column less exact, or say why these rows can be shared. | Go to "Why these rows can be shared" |
-|  | 1 row is the only one with its mix of kept values. Someone who knows a few facts could find a person that way. Make a column less exact, or say why this row can be shared. | Go to "Why these rows can be shared" |
+| Look at the rows that stand out | 312 rows have a mix of kept values that no other row has. Someone who knows a few facts could find a person that way. Make a column less exact, or say why these rows can be shared. | Go to "Why these rows can be shared" |
+|  | 1 row has a mix of kept values that no other row has. Someone who knows a few facts could find a person that way. Make a column less exact, or say why this row can be shared. | Go to "Why these rows can be shared" |
 
 ### R4. Counts
 
@@ -156,12 +156,12 @@ In a callout, a name is cut at 60 characters, with "..." behind it.
 "The file" has a button, "Open a CSV file".
 
 - Any CSV file of up to 10 MB and 100,000 rows, read on the device, a bit at a time, with a "Stop" button. The messages for a file that can't be used are those of the category cleaner.
-- Then, before anything is saved, the page shows the first row and asks: "Is this the row with the headings? If it holds someone's details, choose "No", or they would be saved as headings." The buttons are "Yes, these are headings" and "No, there are no headings". With "No" the columns are called "Column 1", "Column 2" and so on, and the row is a row like the others.
-- When a cell in that row looks like an email address, a phone number, a date, or a number, the page adds: "This row looks like data, not like headings."
+- Then, before anything is saved, the page shows the first row and asks: "Are these the column headings? If this row holds someone's details, choose "No". Otherwise those details are saved as headings." The buttons are "Yes, these are headings" and "No, there are no headings". With "No" the columns are called "Column 1", "Column 2" and so on, and the row is a row like the others.
+- When a cell in that row looks like an email address, a phone number, a date, or a number, the page adds: "This row looks like data, not headings."
 - Then "The columns" gets every heading that isn't there yet, at the end, without a choice. What was chosen for the columns that are there stays. A column without a heading is called "Column 3". A second one with the same heading gets " (2)" behind it. Headings are cut at 200 characters.
 - The file part says "1,204 rows, 8 columns." One is written as "1 row" and "1 column". The button changes to "Open another file". Only that line is saved, never the name of the file.
 - Opening a file takes away the check and the reason under "Why these rows can be shared". A reason under "Why it can stay" goes when the tool now sees something else in that column.
-- A plan holds 100 columns. If they don't fit, nothing changes, and it says: "This plan and this file have more than 100 columns together. Delete the ones that aren't in the file first."
+- A plan holds 100 columns. If they don't fit, nothing changes, and it says: "Together, this plan and this file have more than 100 columns. First delete the columns in the plan that aren't in the file."
 - The rows are kept only while the page is open, for the plan they were opened in. After a refresh, the part says: "The rows of your file are never saved. Open it again to make a copy."
 - Under the button it says: "Your file is read on this device. Its rows and its name are never saved."
 
@@ -183,7 +183,7 @@ For each column the tool says what it looks like. The first of these that fits:
 
 A heading is read as words: "customerEmail", "customer_email" and "Customer email" are the same.
 
-"What we noticed" lists them, without any value: "email looks like email addresses." Behind text that people typed it says: "It can have names in it that nobody expects." Under the list: "This list can miss some. Look at every column yourself." Without any: "Nothing looks private, but this check can miss things. Look at every column yourself."
+"What we noticed" lists them, without any value: "email looks like it holds email addresses." Behind text that people typed it says: "It can have names in it that nobody expects." Under the list: "This list can miss some. Look at every column yourself." Without any: "Nothing looks private, but this check can miss things. Look at every column yourself."
 
 "Use the suggestions" gives each of these columns without a choice "Mask", a birth date "Only the year" and text that people typed "Remove". Undo takes it back whole. The other columns never get a choice from the tool.
 
@@ -199,7 +199,7 @@ For a column that looks private, "Mask" and "Remove" are always fine. So is "Onl
 - Two masked columns with the same word share their made-up values. So the person under "sender" is the same "Person 4" under "receiver".
 - An empty cell stays empty.
 - "Only the year" and "Only the year and month" read the dates that the CSV inspector reads, with a year of four digits. For 3/4/2027, the other dates in the column tell whether the month comes first. When they don't, the month isn't known. Rounding reads the numbers that the CSV inspector reads, of up to 15 digits, without the sign for money or percent, and always rounds down.
-- A value that can't be read that way, and one of 3 characters or fewer with "Only the first 3 characters", is never shown. The copy has "(hidden)" there, and the page counts them: "In birth_date, 12 values could not be read, so the copy has (hidden) there."
+- A value that can't be read that way, and one of 3 characters or fewer with "Only the first 3 characters", is never shown. The copy has "(hidden)" there, and the page counts them: "In birth_date, 12 values couldn't be read, so the copy says "(hidden)" instead."
 
 ### R12. The check
 
@@ -209,38 +209,48 @@ Every column in the file has to be in the plan. If not, it stops and says: ""ema
 
 Then these are counted and saved:
 
-1. For each column with "Keep": how many rows still show a value that is hidden elsewhere. That is a value of a column with "Mask", or of a column that looks private and has another choice than "Keep". It counts when it is the whole cell or whole words in it, in any letter case, and when it has a letter and at least 3 characters, or at least 5 digits. While there is one, no copy can be made. A reason doesn't help here.
+1. For each column that is not masked or removed, also a less exact one: how many rows still show a value that is hidden elsewhere. That is a value of a column with "Mask", or of a column that looks private and has another choice than "Keep". It counts when it is the whole cell or whole words in it, in any letter case, and when it has a letter and at least 3 characters, or at least 5 digits. What stands between the words doesn't count, so "555-010-1234" is also found as "(555) 010-1234", and "Ann Lee" as "Lee, Ann". A birth date is also found in another order, with two digits for the year, or with the month as an English word. Values such as "yes", "unknown", "unassigned" and "TBD", and dates that aren't birth dates, are not looked for.
+   - **Several values in a cell** are looked for one by one: "4823917 - Ann Lee", "Ann Lee (Bo Yang)", "Home: 555-010-1234, Work: 555-010-9999". One ordinary word on its own, such as "Manager", isn't.
+   - **Other spellings** are the same value: accents, letters such as "ø" and "ł", other digits, "Street" and "St", with or without a title or a middle initial, zeros in front, and a phone number with or without its country code. "ann.lee@example.com" is also "Ann Lee".
+
+   While there is one, no copy can be made. A reason doesn't help here.
 2. How many rows are the only one with their mix of values, in all columns that are kept or less exact, as they are in the copy. Masked columns don't count for this.
 3. For each of those columns: how many rows have a value that no other row has.
 4. For each column with a less exact choice: how many values could not be read.
 
 "What the copy still gives away" shows them, before any download:
 
-- "312 of 1,204 rows are the only one with their mix of: city, birth_year, job."  Without any: "No row stands out: each mix of kept values is there at least twice."
+- "312 of 1,204 rows have a mix of values that no other row has: city, birth_year, job."  Without any: "No row stands out. Every mix of kept values appears at least twice."
 - For each column with some: "job: 14 rows have a value that no other row has." One row is written as "1 row has a value that no other row has."
 - The lines about values that could not be read, and about columns that aren't in the file.
-- "This copy is masked. It can still point to a person, together with what someone already knows."
+- "This copy is masked, but it can still point to a person when someone combines it with what they already know."
+
+A heading or a made-up name with a hidden value in it would be in the copy. Then the check stops and says: "The heading "Ann Lee" has a value in it that you hide. Remove that column, or change its heading in the file and open it again." or "The made-up name for "customer" is also a value that you hide. Choose another word." With a hidden value in the title or in a reason there is no note, and the page says: "The name of this plan has a value in it that you hide. Give it another name." or "The reason for "city" has a value in it that you hide. Write it without that value."
+
+Under the list it says: "This check looks for whole values. If you hide "Ann Lee", it won't find "Ann" by itself." With the copy it says: "The check looks for the values you hide in the other columns too. It can miss a nickname, a number of fewer than 5 digits, or a date in another language. Read the copy before you share it."
+
+When a choice or the file changes while it checks, nothing is counted, and it says: "Something changed during the check. Check it again."
 
 The check is out of date when a name, a choice or a made-up name of a column has changed. A reason changes nothing in it.
 
 ### R13. The copy
 
-While the file is open and the status is Ready, "The masked copy" shows the first 5 rows of the copy as a table, and "Download the masked copy". It gives "masked.csv" with all rows, in their order. It protects against formulas, the way the other CSV files do. Otherwise it says what comes first: "Open the file again to make the copy." or "The copy comes when everything above is done."
+While the file is open and the status is Ready, "The masked copy" shows the first 5 rows of the copy as a table, and "Download the masked copy". It gives "masked.csv" with all rows, in their order. It protects against formulas, the way the other CSV files do. Otherwise it says what comes first: "Open the file again to make the copy.", "Press "Check the copy" once more to make the copy." when the plan is Ready from a check on another page, or "You can download the copy here when the plan is ready. The next step is at the top of the page."
 
 "Copy the note" copies a text to send along, as Markdown, and "Copy as plain text" without marks:
 
 1. The title.
-2. "This file is masked. That is not the same as anonymous: together with what someone already knows, a row can still point to a person. Don't try to find out who is in it."
-3. "What was done", with a point for each column: "email: made-up values, such as Email 1", "city: kept", "birth_date: only the year", "phone: removed". With a reason: "Our reason: ..."
+2. "This file is masked. That's not the same as anonymous. Someone who already knows a few facts could still work out who a row is about. Please don't try to find out who is in it."
+3. "What was done", with a point for each column: "email: made-up values, such as Email 1", "city: kept", "birth_date: only the year", "phone: removed". With a reason: "Our reason: ..." A column that isn't in the file is left out. One with a hidden value in its heading isn't named: "1 more column: removed".
 4. "Good to know": the lines about rows that stand out, with the reason.
 
-That is the only place where the word "anonymous" is used about a copy. The note shows as soon as the status is Ready, also without the file.
+That is the only place where the word "anonymous" is used about a copy. The note shows as soon as the status is Ready. For a plan with something under "File" it needs the check of this page too, because only that knows which values may not be in it. Until then it says: "The note comes with the copy."
 
 ### R14. The list of real values
 
 Under the copy is "The list of real values". It says: "This list says which made-up value stands for which real one. Anyone who has it can undo the masking. Don't send it, and keep it apart from the copy. It is not saved here."
 
-"I need this list" opens a second question: "Download a file with real names and other private values in it?", with "Download the real values" and "Cancel". The file is "real-values-do-not-share.csv" with "made-up value" and "real value". It protects against formulas.
+"Download this list" opens a second question: "Download a file with real names and other private values in it?", with "Download the real values" and "Cancel". The file is "real-values-do-not-share.csv" with "made-up value" and "real value". It protects against formulas.
 
 It is only there while the copy can be downloaded, and when a column is masked.
 
@@ -319,7 +329,7 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 | email | Remove |  |  | Email addresses |  |  |  |
 | birth_date | Only the year |  |  | Birth dates | 0 |  | 0 |
 | city | Keep |  |  |  | 0 | 0 |  |
-| order_id | Keep |  | A number from the old shop, which nobody can look up | IDs | 0 | 0 |  |
+| order_id | Keep |  | An old order number that nobody can look up | IDs | 0 | 0 |  |
 | notes | Remove |  |  | Text that people typed |  |  |  |
 ```
 
@@ -329,7 +339,7 @@ An unfinished masking plan exports too. Fields without text are left out. Empty 
 
 Three columns as in `DESIGN.md`: tool list, "Your masking plans" with a New masking plan button, and the editor.
 
-- **Empty state:** "Share the file, not the people in it", then "Open a CSV file and choose what happens with each column: keep it, mask it, remove it or make it less exact. You get a masked copy, and you see what it still gives away. Your file stays on this device, and its rows are never saved.", with "Start your first masking plan", "See it with sample masking plans", "Import masking plans" and "Restore backup".
+- **Empty state:** "Share the file, not the people in it", then "Start a plan, open a CSV file and choose what happens with each column: keep it, mask it, remove it or make it less exact. You get a masked copy, and you see what it still gives away. Your file stays on this device, and its rows are never saved.", with "Start your first masking plan", "See it with sample masking plans", "Import masking plans" and "Restore backup".
 - **Editor:** title and exports, the callout when something is missing, "The file", "What we noticed", "The columns" with "Add a column" and "Add several at once", "What the copy still gives away", "Before you share it" with its field, "The masked copy", "The note to send along", "The list of real values", then "Duplicate masking plan", "Delete masking plan" and the agent instructions.
 - **Under 700px:** the list is the first screen. Opening a masking plan shows the editor with a back button. The phone's own back button also returns to the list, and going back again leaves the tool. A refresh keeps the masking plan open, and a new visit starts at the list.
 
@@ -368,7 +378,7 @@ Three columns as in `DESIGN.md`: tool list, "Your masking plans" with a New mask
 
 ### Checking
 
-- **AC-23 (refuses)** Given a masked name that is also in a kept column, alone or in a sentence, when I check the copy, then the status is "Hide it in every column", and a reason doesn't help.
+- **AC-23 (refuses)** Given a masked name that is also in a kept column, alone or in a sentence, when I check the copy, then the status is "Hide the value in every column", and a reason doesn't help.
 - **AC-24 (refuses)** Given rows that are the only one with their mix of kept values, when I check the copy, then the page says how many before any download, and the status is "Look at the rows that stand out" until there is a reason.
 - **AC-25 (refuses)** Given a checked copy, when I change a choice, then the check is out of date and the download is gone.
 - **AC-26 (refuses)** Given I deleted a column of the file from the plan, when I check the copy, then it says which one, and no copy can be made.
@@ -448,6 +458,9 @@ Chosen without the product owner, as the simplest option that fits `PRODUCT.md`.
 
 | Question | Choice |
 |---|---|
+| Is it open to visitors? | No, it says "Coming soon". The breaker found real values in a copy, and the product owner's rule for that case is to wait. Most of what it found is fixed, and a check like this can never find every spelling. It works in previews |
+| Is every removed column looked for in the kept ones? | Only one that looks private. A removed column can have the same everyday words as a kept one, such as "open", and then no copy could be made |
+| Is a part of a hidden value found, such as "Ann"? | No. The page says so. Names of two letters are not found either, because they are in too many words |
 | What happens with a column that looks private and is kept? | It needs a reason. The tool can be wrong about what a column is, so a reason is enough |
 | What can't be skipped? | A choice for every column, the check before a copy, and a hidden value that is still in a kept column |
 | Can rows that stand out be shared? | Yes, with a reason. In many files every row is different, and only a person can say if that matters |

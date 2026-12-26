@@ -1,5 +1,6 @@
 // Every tool, in the order from PRODUCT.md. The pages show them in the groups below.
-// Set available to true to turn a tool into a link.
+// Set available to true to turn a tool into a link. One with inPreviews has its pages
+// in previews and in the browser tests, and is still "Coming soon" everywhere.
 export const tools = [
   {
     id: 'user-story-writer',
@@ -309,7 +310,20 @@ export const tools = [
       'See which rows were added, removed or changed between two CSV files',
     available: true,
   },
+  {
+    id: 'csv-masker',
+    name: 'CSV masker',
+    description:
+      'Hide names, emails and other private values before you share a CSV file',
+    available: false,
+    inPreviews: true,
+  },
 ];
+
+// The tools whose pages exist in previews only.
+export const inPreviews = tools.filter(
+  (tool) => !tool.available && tool.inPreviews,
+);
 
 export function toolPath(tool) {
   return `/tools/${tool.id}`;
@@ -371,6 +385,7 @@ export const groups = [
       'field-mapping',
       'category-cleaner',
       'file-comparer',
+      'csv-masker',
     ],
   },
   {
@@ -416,3 +431,6 @@ export const inGroups = (items, idOf) =>
       ),
     }))
     .filter((group) => group.items.length > 0);
+
+// Those that are open to visitors.
+export const readyTools = tools.filter(({ available }) => available);

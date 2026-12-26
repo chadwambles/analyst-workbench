@@ -101,6 +101,7 @@ With the same parts as the others. They are built one at a time, which makes 54 
 | 43 | Test result reader | Type the counts of an A/B test and see the difference, its range, and what you can and can't say. It never calls a result proven |
 | 44 | Category cleaner | Open a CSV file or paste a column, and group the spellings of the same thing. Suggests, and never groups by itself. Gives a lookup table and SQL |
 | 45 | File comparer | Open two CSV files and say what makes a row unique. Shows which rows were added, removed and changed, column by column. Never guesses which rows belong together |
+| 46 | CSV masker | Open a CSV file and choose for each column: keep, mask, remove or make less exact. Gives a masked copy, and shows what it still gives away. Never calls a masked file anonymous. Coming soon |
 
 ## Not in these tools
 

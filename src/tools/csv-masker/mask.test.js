@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { finish } from '../../lib/readCsv.js';
 import { sheet } from './logic.js';
-import { isOutOfDate, maskInSteps, withCheck } from './mask.js';
+import { isOutOfDate, maskInSteps, noteProblem, withCheck } from './mask.js';
 import { checkedPlan, maskText, ORDERS, planOf, tableOf } from './testPlan.js';
 
 const mask = (name, parts) => ({ name, use: 'mask', ...parts });
@@ -190,6 +190,11 @@ describe('R12: hidden values in a kept column', () => {
     ['123-45-6789', 'It is 123-45-6789'],
     ['(555) 010-1234', 'Call (555) 010-1234 now'],
     ['+15550101234', 'Call +15550101234'],
+    ['Ann Lee', 'From Lee, Ann'],
+    ['Lee, Ann', 'Ask Ann Lee'],
+    ['Ann Lee', 'mail annlee now'],
+    ['Ann Lee', 'A\u200Bnn Lee'],
+    ['5550101234', '(555) 010-1234'],
   ])('AC-23: "%s" is still in %j', (value, cell) => {
     expect(shown(value, cell)).toEqual({ other: 1 });
   });
@@ -197,7 +202,6 @@ describe('R12: hidden values in a kept column', () => {
   test.each([
     ['Ann Lee', 'Boston'],
     ['Ann Lee', 'Joann Leeds'],
-    ['Ann Lee', 'Lee Ann'],
     ['Ann', 'Anna'],
     ['Ann', 'Joann'],
     ['Jos', 'Ask Jos\u00E9'],
@@ -365,7 +369,9 @@ describe('R12: the check in the plan', () => {
   const result = finish(
     maskInSteps(
       plan,
-      tableOf('who,city,dob\nAnn,x,1990-01-02\nBo,x,soon\nCy,ann,1990-03-04\n'),
+      tableOf(
+        'who,city,dob\nAnn,x,1990-01-02\nBo,x,soon\nCy,ask ann,1990-03-04\n',
+      ),
     ),
   );
   const done = withCheck(plan, result);
@@ -394,7 +400,7 @@ describe('R12: the check in the plan', () => {
     ]);
     expect(isOutOfDate(plan)).toBe(true);
     expect(isOutOfDate(done)).toBe(false);
-    expect(sheet.status(done)).toBe('Hide it in every column');
+    expect(sheet.status(done)).toBe('Hide the value in every column');
   });
 
   test('AC-29: no value of the file is in it', () => {
@@ -456,5 +462,109 @@ describe('R12: the check in the plan', () => {
     expect(settings.length).toBeGreaterThan(0);
     expect(settings.length).toBeLessThanOrEqual(20);
     expect(checkedPlan({}, ['Zqann']).settings).not.toMatch(/zqann/i);
+  });
+});
+
+describe('R12: more ways for a value to come through', () => {
+  test.each([
+    '1984-05-03',
+    '5/3/1984',
+    '05/03/1984',
+    '3.5.1984',
+    'born 19840503',
+    'Born May 3, 1984',
+    '03-May-1984',
+    '3 may 1984',
+  ])('a birth date that is written as %s', (cell) => {
+    const { check } = maskText(`dob,other\n1984-05-03,"${cell}"\n`, [
+      { name: 'dob', use: 'year' },
+      'other',
+    ]);
+    expect(check.hidden).toEqual({ other: 1 });
+  });
+
+  test('another date, a yes and an empty word are in many columns', () => {
+    const { check } = maskText(
+      'a,b,c,x,y,z\n2027-05-03,yes,unknown,2027-05-03,yes,unknown\n',
+      [mask('a'), mask('b'), mask('c'), 'x', 'y', 'z'],
+    );
+    expect(check.hidden).toEqual({ x: 0, y: 0, z: 0 });
+  });
+
+  test('the start of one value can be another value', () => {
+    const { check } = maskText('who,street\nAnn,Annandale\n', [
+      mask('who'),
+      { name: 'street', use: 'start' },
+    ]);
+    expect(check.hidden).toEqual({ street: 1 });
+  });
+
+  test('a made-up name can not be one of the real ones', () => {
+    const { problem, rows } = maskText('who\nAnn Lee\n', [
+      mask('who', { word: 'ann lee' }),
+    ]);
+    expect(problem).toBe(
+      'The made-up name for "who" is also a value that you hide. Choose another word.',
+    );
+    expect(rows).toBeUndefined();
+  });
+
+  test('a reason can not have a hidden value in it', () => {
+    const columns = (why) => [mask('who'), { name: 'boss', why }];
+    const { hiddenValues } = maskText('who,boss\nAnn Lee,x\n', columns(''));
+    const problem = (why, whyUnique = '') =>
+      noteProblem(planOf({ whyUnique }, columns(why)), hiddenValues);
+    expect(problem('Only Ann Lee is in it')).toBe(
+      'The reason for "boss" has a value in it that you hide. Write it without that value.',
+    );
+    expect(problem('Fine', 'Ann Lee said so')).toBe(
+      'The reason for the rows that stand out has a value in it that you hide. Write it without that value.',
+    );
+    expect(problem('Fine', 'Fine')).toBe('');
+    expect(
+      noteProblem(
+        { ...planOf({}, columns('')), title: 'Orders of ann lee' },
+        hiddenValues,
+      ),
+    ).toBe(
+      'The name of this plan has a value in it that you hide. Give it another name.',
+    );
+  });
+
+  test('a heading can not have a hidden value in it', () => {
+    const columns = [mask('who'), 'ann lee'];
+    expect(maskText('who,ann lee\nAnn Lee,5\n', columns).problem).toBe(
+      'The heading "ann lee" has a value in it that you hide. Remove that column, or change its heading in the file and open it again.',
+    );
+    // Two files put together have their headings twice.
+    expect(
+      maskText('who,city\nwho,city\nAnn,x\n', [mask('who'), 'city']).problem,
+    ).toBeUndefined();
+  });
+
+  test('a column that was typed in again is looked at again', () => {
+    const plan = planOf({ file: '1 row, 1 column.' }, ['contact']);
+    const table = tableOf('contact\nann@example.com\n');
+    const next = withCheck(plan, finish(maskInSteps(plan, table)));
+    expect(next.columns[0].found).toBe('email');
+    expect(sheet.status(next)).toBe('Look at a column');
+  });
+});
+
+describe('what the breaker found', () => {
+  test('a number that is still whole after rounding down', () => {
+    const { check } = maskText('id,ref\n4512340,4512340\n4512350,4512357\n', [
+      mask('id'),
+      { name: 'ref', use: 'tens' },
+    ]);
+    expect(check.hidden).toEqual({ ref: 2 });
+  });
+
+  test('a space at the end is in the copy, so it makes a row stand out', () => {
+    const { check } = maskText('who,city\nAnn,Leeds \nBob,Leeds\n', [
+      mask('who'),
+      'city',
+    ]);
+    expect(check).toMatchObject({ unique: 2, alone: { city: 2 } });
   });
 });

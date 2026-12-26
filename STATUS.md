@@ -14,7 +14,7 @@ User story writer, test case generator, traceability matrix, data profile querie
 
 ## Built, waiting for the product owner (not live)
 
-Data request form (37), dashboard planner (38), bug report writer (39), finding writer (40), use case writer (41), gap analysis (42), UAT planner (43), vendor scorecard (44), assumption tester (45), capacity planner (46), backlog health check (47), test result reader (48), category cleaner (49), file comparer (50).
+Data request form (37), dashboard planner (38), bug report writer (39), finding writer (40), use case writer (41), gap analysis (42), UAT planner (43), vendor scorecard (44), assumption tester (45), capacity planner (46), backlog health check (47), test result reader (48), category cleaner (49), file comparer (50). The CSV masker (51) is built and tested, and stays "Coming soon": the breaker found hidden values that were still in a copy. What is fixed and what isn't is in `AWAY-REPORT.md`. It opens in previews.
 
 ## Small things left. None loses work
 

@@ -733,6 +733,18 @@ test.each([
     ],
     'Are different,Are the same',
   ],
+  [
+    'csv-masker',
+    [
+      'plan',
+      'column',
+      'what to do with it',
+      'made-up name',
+      'looks like',
+      'why it can stay',
+    ],
+    'Keep,Mask,Remove,Only the year,Only the year and month,Round down to 10s,Round down to 100s,Round down to 1,000s,Only the first 3 characters',
+  ],
 ])('%s has a template import can read', (tool, columns, kinds) => {
   const files = readTemplate(tool);
   const words = [

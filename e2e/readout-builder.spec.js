@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import { NAMES } from './names.js';
+import { NAMES, SOON } from './names.js';
 import { expect, test } from './test.js';
 import {
   expectPageEnd,
@@ -2173,16 +2173,21 @@ test('AC-110: the samples can all be brought back', async ({ page }) => {
   await expect(page.getByRole('main')).toBeFocused();
 });
 
-test('AC-111: every tool can be opened, and none is still to come', async ({
+// The CSV masker waits for the product owner, see specs/csv-masker.md.
+test('AC-111: every tool can be opened, apart from the ones that wait', async ({
   page,
 }) => {
   await page.goto('/');
   const main = page.getByRole('main');
-  await expect(main.getByRole('listitem')).toHaveCount(NAMES.length);
+  await expect(main.getByRole('listitem')).toHaveCount(
+    NAMES.length + SOON.length,
+  );
   await expect(main.getByRole('listitem').getByRole('link')).toHaveCount(
     NAMES.length,
   );
-  await expect(page.locator('body')).not.toContainText('Coming soon');
+  await expect(
+    main.getByRole('listitem').filter({ hasText: 'Coming soon' }),
+  ).toHaveText(SOON.map(({ name }) => new RegExp(`^${name}`)));
   await main.getByRole('link', { name: 'Readout builder' }).click();
   await expect(page).toHaveURL(TOOL);
   await expect(list(page)).toBeVisible();

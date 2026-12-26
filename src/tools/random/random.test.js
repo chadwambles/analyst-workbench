@@ -1,7 +1,7 @@
 import * as fc from 'fast-check';
 import { describe, expect, test } from 'vitest';
 import { toCsv } from '../../lib/export.js';
-import { tools } from '../registry.js';
+import { inPreviews, tools } from '../registry.js';
 import { always, flat, readBack, tidy, trimmed, words } from './work.js';
 
 const files = import.meta.glob('./*.work.js', { eager: true });
@@ -13,7 +13,7 @@ const all = Object.entries(files).map(([path, work]) => [
 test('every tool that is ready has random work', () => {
   expect(all.map(([id]) => id).sort()).toEqual(
     tools
-      .filter(({ available }) => available)
+      .filter((tool) => tool.available || inPreviews.includes(tool))
       .map(({ id }) => id)
       .sort(),
   );

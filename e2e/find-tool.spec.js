@@ -1,6 +1,6 @@
 import { findTools } from '../src/lib/findTools.js';
 import { tools } from '../src/tools/registry.js';
-import { GROUPS } from './names.js';
+import { GROUPS, NAMES } from './names.js';
 import { expect, test } from './test.js';
 
 // More than one tool has this word, and new ones may have it too.
@@ -131,7 +131,7 @@ test('all of many tools can be found, seen and reached by keyboard', async ({
     await list.getByRole('button', { name }).click();
   }
   const links = list.getByRole('link');
-  await expect(links).toHaveCount(tools.length);
+  await expect(links).toHaveCount(NAMES.length);
   expect(await extraWidth(page)).toBeLessThanOrEqual(0);
   await field(page).fill('tool');
   await field(page).press('Escape');

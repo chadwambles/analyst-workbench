@@ -1,0 +1,150 @@
+// R9 in specs/csv-masker.md: what a column looks like. It never says what is in it.
+import { isFilled } from '../../lib/sheet/work.js';
+import { readValue } from '../../lib/readValue.js';
+
+const EMAIL = /[^\s@<>"',;:()]+@[^\s@<>"',;:()]+\.[^\s@<>"',;:()]{2,}/;
+const SOCIAL = /(?<!\d)\d{3}-\d{2}-\d{4}(?!\d)/;
+const IP =
+  /(?<![\d.])(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)(?![\d.])/;
+const PHONE =
+  /(?<![\p{L}\d])(?:\+|\(\+?)?\d(?:[\s().\-/\u2010-\u2013]{0,3}\d){8,14}(?![\p{L}\d])/gu;
+const STREET =
+  /^\d+[a-z]?,? .*\b(?:st|street|ave|avenue|rd|road|blvd|boulevard|ln|lane|dr|drive|ct|court|pl|place|way|sq|square|hwy|highway|pkwy|parkway|ter|terrace|cir|circle)\b/i;
+
+// The check digit that all cards have.
+function isCard(text) {
+  const digits = text.replace(/[ -]/g, '');
+  if (!/^\d{13,19}$/.test(digits)) return false;
+  let sum = 0;
+  for (const [index, digit] of [...digits].reverse().entries()) {
+    const value = Number(digit) * (index % 2 === 0 ? 1 : 2);
+    sum += value > 9 ? value - 9 : value;
+  }
+  return sum % 10 === 0;
+}
+
+const isDate = (text) => readValue(text).kind === 'date';
+
+const hasPhone = (text) =>
+  (text.match(PHONE) ?? []).some((found) => {
+    const number = found.trim();
+    return (
+      /[^\d]/.test(number) &&
+      !isDate(number) &&
+      !SOCIAL.test(number) &&
+      !IP.test(number) &&
+      !isCard(number) &&
+      // 1234567.8901 is a number.
+      !/^\d+\.\d+$/.test(number) &&
+      // So is 2027-05-03 10:15.
+      !/^\d{4}-\d{1,2}-\d{1,2}\b/.test(number)
+    );
+  });
+
+// "customerEmail", "customer_email" and "Customer email" are the same words.
+const wordsOf = (heading) =>
+  ` ${heading
+    .replace(/(\p{Ll}|\d)(\p{Lu})/gu, '$1 $2')
+    .replace(/(\p{Lu})(\p{Lu}\p{Ll})/gu, '$1 $2')
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim()} `;
+const hasWord = (list) => {
+  const pattern = new RegExp(
+    ` (?:${list.trim().replace(/\s*\|\s*/g, '|')})(?= )`,
+  );
+  return (words) => pattern.test(words);
+};
+
+const IN_HEADING = {
+  email: hasWord('e ?mails? | mail | email ?address(?:es)?'),
+  card: hasWord(
+    '(?:credit|debit|bank|payment) ?cards? | card (?:number|no|nr) | cardnumber | cc | ccn | pan | cvv | cvc',
+  ),
+  phone: hasWord(
+    'phones? | phone ?(?:number|no) | telephone | tel | mobile | cell | cellphone | fax | whatsapp',
+  ),
+  id: hasWord(
+    'ids? | (?:member|employee|customer|client|patient|user|account|order|person|student|staff)id | uuid | guid | identifier | ssn | social security | social | ein | tin | itin | tax (?:number|no) | passport | licen[sc]e | visa | accounts? | acct | iban | swift | bic | routing | user ?name | user | login | handle | nickname | password | pin | token | badge | mrn | nhs | vat | ip | mac | device | vin | plate | (?:member|employee|customer|client|patient|staff|student|policy|case|claim|record|reference|ref|order|invoice|serial|tracking) (?:number|no|nr|code|key) | (?:member|employee|customer|client|patient|student)(?:number|no)',
+  ),
+  birth: hasWord(
+    'birth | births | birth ?da(?:y|te) | born | dob | bday | date of birth',
+  ),
+  address: hasWord(
+    'address(?:es)? | address ?(?:line)? ?\\d | street | addr | zip | zip ?code | post ?code | postal | postal ?code | apartment | apt | latitude | longitude | lat | lon | lng | gps | coordinates | geo | location',
+  ),
+  name: hasWord(
+    'names? | first ?name | last ?name | full ?name | middle ?name | surname | fname | lname | forename | customers? | clients? | patients? | employees? | staff | students? | teachers? | doctors? | nurses? | managers? | owners? | contacts? | members? | persons? | people | authors? | assignees? | assigned to | sales ?reps? | agents? | supervisors? | spouse | parents? | guardian | recipients? | senders? | receivers? | buyers? | sellers? | applicants? | candidates? | guests? | tenants? | drivers? | created by | updated by | modified by | approved by | signed by | reported by | reporter | requester | respondent | participants?',
+  ),
+  text: hasWord(
+    'notes? | comments? | remarks? | messages? | feedback | description | details | reasons? | explanation | free text | body | answers? | reviews? ',
+  ),
+};
+// The name of a thing, not of a person.
+const THING = hasWord(
+  'product | file | company | item | city | country | state | table | column | field | event | campaign | plan | store | shop | brand | project | category | department | team | region | branch | game | host | domain | server | app | page | class | course | school | sheet | type | status | count | number of | total | segment | tier | satisfaction | group | size | since | score',
+);
+
+const FIRST_NAMES = new Set(
+  `aaron abdul abigail adam adrian aisha alan albert alejandro alex alexander alexandra alexis ali alice alicia alison allison amanda amber amina amir amy ana andrea andreas andrew andy angel angela anita ann anna anne annie anthony antonio anya ashley barbara beatriz ben benjamin beth betty bill bob brandon brenda brian bruce bruno bryan camila carl carla carlos carmen carol caroline catherine cecilia chad charles charlotte cheryl chris christian christina christine christopher claire clara claudia cynthia dan daniel daniela danielle david dawn deborah debra denise dennis diana diane diego dmitri donald donna dorothy douglas dylan edward eduardo elena eli elias elizabeth ella ellen emily emma eric erica erik erin ethan eva evelyn fatima felix fernando fiona frances francesca francisco frank gabriel gabriela gary george gerald gloria grace greg gregory hana hannah harold harry hassan heather helen henry hugo ian ibrahim ines ingrid irene isaac isabel isabella ivan jack jackie jacob jacqueline james jamie jan jane janet janice jason javier jean jeff jeffrey jennifer jeremy jerry jesse jessica jesus jim joan joe joel johan john johnny jon jonas jonathan jordan jorge jose joseph joshua juan juana judith judy julia julian julie jun justin karen karin karl kate katherine kathleen kathryn katie keith kelly ken kenneth kevin kim kimberly kofi kumar kyle lars laura lauren laurie leah lee leila lena leo leon leonardo leslie liam lily linda lisa logan lorenzo louis louise lucas lucia lucy luis luka luke lydia madison magnus mai manuel marco marcus margaret maria marie marilyn mario marion mark marta martha martin mary mateo matt matthew maya megan mehmet mei melanie melissa mia michael michelle miguel mike mohamed mohammed monica muhammad nadia nancy naomi natalia natalie nathan nicholas nicole nina noah nora oliver olivia omar oscar pablo pamela patricia patrick paul paula pedro peter philip pierre priya rachel rahul raj ralph ramon raymond rebecca ricardo richard rita robert roberto robin rodrigo roger ronald rosa rose roy ruben russell ruth ryan sam samantha samir samuel sandra sara sarah scott sean sergio shannon sharon shirley sofia sonia sophia sophie stella stephanie stephen steve steven stuart susan sven sylvia tamara tanya tara ted teresa terry theresa thomas tim timothy tina todd tom tomas tony tracy tyler valentina valerie vanessa vera veronica victor victoria vincent virginia walter wayne wei wendy william yan yasmin yusuf yuki zachary zara zoe`.split(
+    /\s+/,
+  ),
+);
+// Also as "Lopez, Maria" and "Dr. Maria Lopez".
+function startsWithName(text) {
+  const words = text
+    .toLowerCase()
+    .replace(/^(?:mr|mrs|ms|miss|dr|prof)\.? /, '')
+    .split(/[\s.]+/);
+  if (words.length > 5) return false;
+  const first = /^[^,]+, ?/.test(text)
+    ? text.toLowerCase().split(/, ?/)[1]?.split(/\s/)[0]
+    : words[0];
+  return FIRST_NAMES.has(first?.match(/^["']?(\p{L}+)["',]?$/u)?.[1] ?? '');
+}
+
+const hasManyWords = (text) => text.trim().split(/\s+/).length >= 6;
+const isMeasured = (text) => {
+  const { kind } = readValue(text);
+  return (
+    kind === 'date' ||
+    kind === 'yesno' ||
+    (kind === 'number' && !/^\d+$/.test(text))
+  );
+};
+const FEWEST = 20;
+
+// name: the heading. values: the cells of the column. '' when nothing looks private.
+export function kindOf(name, values) {
+  const words = wordsOf(name);
+  const filled = values.filter(isFilled).map((text) => text.trim());
+  const share = (test) =>
+    filled.length === 0 ? 0 : filled.filter(test).length / filled.length;
+  const isName = IN_HEADING.name(words) && !THING(words);
+
+  if (IN_HEADING.email(words) || filled.some((text) => EMAIL.test(text))) {
+    return 'email';
+  }
+  if (IN_HEADING.card(words) || share(isCard) >= 0.5) return 'card';
+  if (IN_HEADING.phone(words) || filled.some(hasPhone)) return 'phone';
+  if (
+    IN_HEADING.id(words) ||
+    filled.some((text) => SOCIAL.test(text) || IP.test(text))
+  ) {
+    return 'id';
+  }
+  if (IN_HEADING.birth(words)) return 'birth';
+  if (IN_HEADING.address(words) || share((text) => STREET.test(text)) >= 0.3) {
+    return 'address';
+  }
+  if (isName || share(startsWithName) >= 0.3) return 'name';
+  if (IN_HEADING.text(words) || share(hasManyWords) >= 0.1) return 'text';
+  if (
+    filled.length >= FEWEST &&
+    new Set(filled.map((text) => text.toLowerCase())).size === filled.length &&
+    !filled.some(isMeasured)
+  ) {
+    return 'id';
+  }
+  return '';
+}

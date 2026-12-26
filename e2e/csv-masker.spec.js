@@ -27,11 +27,11 @@ const tool = toolFor(sheet, {
   statuses: [
     'Open a file',
     'Name every column',
-    'Remove a double column',
+    'Remove a duplicate column',
     'Choose for every column',
     'Look at a column',
     'Check the copy',
-    'Hide it in every column',
+    'Hide the value in every column',
     'Look at the rows that stand out',
     'Ready',
   ],
@@ -81,12 +81,11 @@ const tool = toolFor(sheet, {
     ]),
     'Add a column',
     'Add several at once',
+    // Without the file there is no note: only the check knows what it may not say.
     'Why these rows can be shared',
-    'Copy the note',
-    'Copy as plain text',
   ],
   heading: 'Share the file, not the people in it',
-  text: 'Open a CSV file and choose what happens with each column: keep it, mask it, remove it or make it less exact. You get a masked copy, and you see what it still gives away. Your file stays on this device, and its rows are never saved.',
+  text: 'Start a plan, open a CSV file and choose what happens with each column: keep it, mask it, remove it or make it less exact. You get a masked copy, and you see what it still gives away. Your file stays on this device, and its rows are never saved.',
   samples: 15,
 });
 const { check } = tool;
@@ -132,7 +131,7 @@ const DOWNLOAD = 'Download the masked copy';
 const REAL = 'Download the real values';
 const WHY_UNIQUE = 'Why these rows can be shared';
 const QUESTION =
-  'Is this the row with the headings? If it holds someone\'s details, choose "No", or they would be saved as headings.';
+  'Are these the column headings? If this row holds someone\'s details, choose "No". Otherwise those details are saved as headings.';
 const NOT_SAVED =
   'The rows of your file are never saved. Open it again to make a copy.';
 const OPEN_AGAIN = 'Open the file again to make the copy.';
@@ -177,7 +176,7 @@ const checkButton = (page) => button(page, 'Check the copy').last();
 async function checkCopy(page) {
   await checkButton(page).click();
   await expect(givesAway(page)).toContainText(
-    'This copy is masked. It can still point to a person, together with what someone already knows.',
+    'This copy is masked, but it can still point to a person when someone combines it with what they already know.',
   );
 }
 const type = async (page, name, text) => {
@@ -280,7 +279,7 @@ test('AC-11: nothing is saved until I say whether the first row holds the headin
   );
   await expect(exactly(page, QUESTION)).toBeVisible();
   await expect(
-    exactly(page, 'This row looks like data, not like headings.'),
+    exactly(page, 'This row looks like data, not headings.'),
   ).toBeVisible();
   await expect(theFile(page)).toContainText('zqann@example.com');
   await expect(theFile(page)).not.toContainText('zqbo@example.com');
@@ -307,7 +306,7 @@ test('R8: a row with headings gets no warning, and fills the columns', async ({
   await giveFile(page, 'city,,city\nBoston,x,y\n');
   await expect(exactly(page, QUESTION)).toBeVisible();
   await expect(
-    exactly(page, 'This row looks like data, not like headings.'),
+    exactly(page, 'This row looks like data, not headings.'),
   ).toHaveCount(0);
   await press(page, YES);
   await expect(theFile(page)).toContainText('1 row, 3 columns.');
@@ -348,14 +347,14 @@ test('AC-13: it names each column that looks private, and says it can miss some'
   await tool.start(page, [{ title: 'Mine' }]);
   await openFile(page, SECRET_FILE, '2 rows, 9 columns.');
   for (const words of [
-    'last_name looks like names.',
-    'contact looks like email addresses.',
-    'phone looks like phone numbers.',
-    'street looks like addresses.',
-    'member_id looks like IDs.',
-    'card looks like card numbers.',
-    'dob looks like birth dates.',
-    'notes looks like text that people typed.',
+    'last_name looks like it holds names.',
+    'contact looks like it holds email addresses.',
+    'phone looks like it holds phone numbers.',
+    'street looks like it holds addresses.',
+    'member_id looks like it holds IDs.',
+    'card looks like it holds card numbers.',
+    'dob looks like it holds birth dates.',
+    'notes looks like it holds text that people typed.',
     'It can have names in it that nobody expects.',
     'This list can miss some. Look at every column yourself.',
   ]) {
@@ -396,7 +395,7 @@ test('AC-14: the suggestions are only for what was noticed, and Undo takes them 
   ]);
   await expectCallout(
     page,
-    '1 column has no choice yet: "city". Would it help someone find out who a row is about?',
+    '1 column still needs a choice: "city". Would it help someone find out who a row is about? If so, mask it, remove it or make it less exact.',
   );
   await undo(page).click();
   await expectUses(page, ['', 'remove', '', '', '', '', '', '', '']);
@@ -443,7 +442,7 @@ test('R8: columns that do not fit change nothing', async ({ page }) => {
   await press(page, YES);
   await expect(
     page.getByText(
-      "This plan and this file have more than 100 columns together. Delete the ones that aren't in the file first.",
+      "Together, this plan and this file have more than 100 columns. First delete the columns in the plan that aren't in the file.",
     ),
   ).toBeVisible();
   expect(await tool.savedWork(page)).toEqual(before);
@@ -492,12 +491,12 @@ test('AC-17: one column without a choice, and there is no copy', async ({
   );
   await expectCallout(
     page,
-    '2 columns have no choice yet. The first is "city". Would it help someone find out who a row is about?',
+    '2 columns still need a choice. The first is "city". Would it help someone find out who a row is about? If so, mask it, remove it or make it less exact.',
   );
   await use(page, 1).selectOption({ label: 'Keep' });
   await expectCallout(
     page,
-    '1 column has no choice yet: "job". Would it help someone find out who a row is about?',
+    '1 column still needs a choice: "job". Would it help someone find out who a row is about? If so, mask it, remove it or make it less exact.',
   );
   await expectStatus(page, 'Choose for every column');
   await checkButton(page).click();
@@ -505,7 +504,7 @@ test('AC-17: one column without a choice, and there is no copy', async ({
     exactly(page, 'Choose what to do with every column first.'),
   ).toBeVisible();
   await expect(theCopy(page)).toContainText(
-    'The copy comes when everything above is done.',
+    'You can download the copy here when the plan is ready. The next step is at the top of the page.',
   );
   await expectNoCopy(page);
   await expectStatus(page, 'Choose for every column');
@@ -515,7 +514,7 @@ test('AC-18: a kept column that looks private needs a reason, "Mask" or "Remove"
   page,
 }) => {
   const message =
-    '"contact" looks like email addresses. Mask it, remove it, or say why it can stay.';
+    '"contact" looks like it holds email addresses. Mask it, remove it, or say why it can stay.';
   await tool.start(page, [{ title: 'Mine' }]);
   await openFile(page, 'contact\nann@example.com\n', '1 row, 1 column.');
   await use(page, 1).selectOption({ label: 'Keep' });
@@ -630,7 +629,7 @@ test('AC-22: a value that cannot be read is hidden, and counted', async ({
   await checkCopy(page);
   for (const name of ['due', 'amount', 'size']) {
     await expect(givesAway(page)).toContainText(
-      `In ${name}, 2 values could not be read, so the copy has (hidden) there.`,
+      `In ${name}, 2 values couldn't be read, so the copy says "(hidden)" instead.`,
     );
   }
   const hidden = Array(3).fill('(hidden)');
@@ -654,12 +653,12 @@ test('AC-23: a masked name that is still in a kept column stops the copy, also w
   const message =
     'In "city", 2 rows still show a value that you hide in another column. Mask or remove "city" too.';
   await expectCallout(page, message);
-  await expectStatus(page, 'Hide it in every column');
+  await expectStatus(page, 'Hide the value in every column');
   await expectNoCopy(page);
   await type(page, 'Why it can stay, column 2', REASON);
   await type(page, WHY_UNIQUE, REASON);
   await expectCallout(page, message);
-  await expectStatus(page, 'Hide it in every column');
+  await expectStatus(page, 'Hide the value in every column');
   await expectNoCopy(page);
   // The messages name the column, never the value.
   await expect(callout(page)).not.toContainText(/zq/i);
@@ -682,7 +681,7 @@ test('AC-24: rows that stand out are counted before the download, and need a rea
   await choose(page, ['Keep', 'Keep']);
   await checkCopy(page);
   for (const words of [
-    '2 of 5 rows are the only one with their mix of: city, job.',
+    '2 of 5 rows have a mix of values that no other row has: city, job.',
     'city: 1 row has a value that no other row has.',
     'job: 2 rows have a value that no other row has.',
   ]) {
@@ -692,7 +691,7 @@ test('AC-24: rows that stand out are counted before the download, and need a rea
   await expectCounts(page, ['2 columns', '0 without a choice', '2 stand out']);
   await expectCallout(
     page,
-    '2 rows are the only one with their mix of kept values. Someone who knows a few facts could find a person that way. Make a column less exact, or say why these rows can be shared.',
+    '2 rows have a mix of kept values that no other row has. Someone who knows a few facts could find a person that way. Make a column less exact, or say why these rows can be shared.',
   );
   await expectStatus(page, 'Look at the rows that stand out');
   await expectNoCopy(page);
@@ -721,7 +720,7 @@ test('AC-25: after another choice or name, the check is out of date and the copy
 }) => {
   await startReady(page);
   await expect(givesAway(page)).toContainText(
-    'No row stands out: each mix of kept values is there at least twice.',
+    'No row stands out. Every mix of kept values appears at least twice.',
   );
   const changes = [
     () => use(page, 2).selectOption({ label: 'Remove' }),
@@ -897,7 +896,7 @@ test('AC-29: no value and no file name is saved, exported, noted, logged or sent
   );
   await maskSecrets(page);
   await download(page, DOWNLOAD);
-  await press(page, 'I need this list');
+  await press(page, 'Download this list');
   await download(page, REAL);
 
   const markdown = await copied(page, 'Copy as Markdown');
@@ -1000,7 +999,7 @@ test('AC-32: the list of real values takes a second press, and is not saved', as
   );
   await expect(list).not.toContainText(/zq/i);
   await expect(button(page, REAL)).toHaveCount(0);
-  await press(page, 'I need this list');
+  await press(page, 'Download this list');
   const question = exactly(
     page,
     'Download a file with real names and other private values in it?',
@@ -1010,7 +1009,7 @@ test('AC-32: the list of real values takes a second press, and is not saved', as
   await expect(question).toHaveCount(0);
   await expect(button(page, REAL)).toHaveCount(0);
 
-  await press(page, 'I need this list');
+  await press(page, 'Download this list');
   const { name, text } = await download(page, REAL);
   expect(name).toBe('real-values-do-not-share.csv');
   expect(text.split('\r\n')).toEqual([
@@ -1023,11 +1022,11 @@ test('AC-32: the list of real values takes a second press, and is not saved', as
 
   // Without a copy there is no list, and without a masked column neither.
   await use(page, 1).selectOption({ label: 'Remove' });
-  await expect(button(page, 'I need this list')).toHaveCount(0);
+  await expect(button(page, 'Download this list')).toHaveCount(0);
   await expect(button(page, REAL)).toHaveCount(0);
   await checkCopy(page);
   await expectReady(page);
-  await expect(button(page, 'I need this list')).toHaveCount(0);
+  await expect(button(page, 'Download this list')).toHaveCount(0);
 });
 
 test('AC-33: the note says what was done, and that it is not anonymous, also without the file', async ({
@@ -1048,7 +1047,7 @@ test('AC-33: the note says what was done, and that it is not anonymous, also wit
   const text = await copied(page, 'Copy the note');
   expect(text).toMatch(/^#+ Mine\n/);
   for (const words of [
-    "This file is masked. That is not the same as anonymous: together with what someone already knows, a row can still point to a person. Don't try to find out who is in it.",
+    "This file is masked. That's not the same as anonymous. Someone who already knows a few facts could still work out who a row is about. Please don't try to find out who is in it.",
     'What was done',
     'email: made-up values, such as Email 1',
     'city: kept',

@@ -1,7 +1,13 @@
 import { Link } from 'react-router';
 import Panel from '../components/Panel.jsx';
-import { inGroups, toolPath, tools } from '../tools/registry.js';
+import { inGroups, readyTools, toolPath, tools } from '../tools/registry.js';
 import styles from './HomePage.module.css';
+
+function readyWords() {
+  const [ready, soon] = [readyTools.length, tools.length - readyTools.length];
+  if (soon === 0) return `All ${ready} tools are ready to use.`;
+  return `${ready} tools are ready to use, and ${soon} ${soon === 1 ? 'is' : 'are'} coming soon.`;
+}
 
 export default function HomePage() {
   return (
@@ -20,7 +26,7 @@ export default function HomePage() {
             Your work stays on this device. There is no account and nothing is
             uploaded.
           </p>
-          <p>All {tools.length} tools are ready to use.</p>
+          <p>{readyWords()}</p>
         </div>
       </Panel>
 

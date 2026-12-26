@@ -132,7 +132,7 @@ export function headerStops(page) {
     `${pathname}/`.startsWith(`${toolPath(tool)}/`),
   );
   const list = GROUPS.flatMap((group) =>
-    group.tools.includes(open?.name) ? group.tools : [group.name],
+    group.shown.includes(open?.name) ? group.tools : [group.name],
   );
   return ['Find a tool', 'Guides', 'Templates', ...list];
 }

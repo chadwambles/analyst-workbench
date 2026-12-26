@@ -54,7 +54,7 @@ describe('CSV', () => {
       `${shared},2,email,Remove,,,Email addresses,,,,,1`,
       `${shared},3,birth_date,Only the year,,,Birth dates,0,,0,,1`,
       `${shared},4,city,Keep,,,,0,0,,,1`,
-      `${shared},5,order_id,Keep,,"A number from the old shop, which nobody can look up",IDs,0,0,,,1`,
+      `${shared},5,order_id,Keep,,An old order number that nobody can look up,IDs,0,0,,,1`,
       `${shared},6,notes,Remove,,,Text that people typed,,,,,1`,
       `Empty${','.repeat(14)}Open a file,2`,
       '',

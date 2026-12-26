@@ -1,7 +1,7 @@
 // The title and description of every public page. The build also writes them
 // into a file for each page, because sites that preview links don't run it.
 
-import { tools } from '../tools/registry.js';
+import { readyTools } from '../tools/registry.js';
 
 export const SITE = 'Analyst Workbench';
 export const ADDRESS = 'https://www.analystworkbench.app';
@@ -846,7 +846,7 @@ export const pageMeta = [
   {
     path: '/about',
     title: titled('About'),
-    description: `${tools.length} free tools for analysts and product owners, made by Chad Wambles. Your work stays on your device.`,
+    description: `${readyTools.length} free tools for analysts and product owners, made by Chad Wambles. Your work stays on your device.`,
   },
 ];
 

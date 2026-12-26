@@ -145,10 +145,14 @@ export function openCsv(file) {
 // The table in a file, for a tool that needs its rows: { problem }, or { headings,
 // rows: [{ number, cells }] }. Every row has a cell for each heading. Rows without
 // anything in them are left out. Yields how many rows were read, now and then.
-export function* tableInSteps(file) {
+//
+// keepsTitle: the first row with something in it is the first one, also when only one
+// cell is filled. For a tool that asks the visitor about that row.
+export function* tableInSteps(file, { keepsTitle = false } = {}) {
   const opened = openCsv(file);
   if (opened.problem) return opened;
-  const { text, separator, title, first } = opened;
+  const { text, separator, first } = opened;
+  const title = keepsTitle ? 0 : opened.title;
   let number = first;
   let above = 0;
   let work = 0;

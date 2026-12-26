@@ -6,11 +6,11 @@ import { checkedPlan, ORDERS, planOf } from './testPlan.js';
 const ALL = [
   'Open a file',
   'Name every column',
-  'Remove a double column',
+  'Remove a duplicate column',
   'Choose for every column',
   'Look at a column',
   'Check the copy',
-  'Hide it in every column',
+  'Hide the value in every column',
   'Look at the rows that stand out',
   'Ready',
 ];
@@ -136,7 +136,7 @@ describe('R1 and R3: the status and the callout', () => {
       },
     ],
     [
-      'Remove a double column',
+      'Remove a duplicate column',
       {},
       [{ name: 'job', use: '' }, 'city', 'City', ' city '],
       {
@@ -156,7 +156,7 @@ describe('R1 and R3: the status and the callout', () => {
       ],
       {
         message:
-          '3 columns have no choice yet. The first is "city". Would it help someone find out who a row is about?',
+          '3 columns still need a choice. The first is "city". Would it help someone find out who a row is about? If so, mask it, remove it or make it less exact.',
         ...inColumn(2),
       },
     ],
@@ -166,7 +166,7 @@ describe('R1 and R3: the status and the callout', () => {
       ['job', { name: 'city', use: '', why: 'A reason is no choice' }],
       {
         message:
-          '1 column has no choice yet: "city". Would it help someone find out who a row is about?',
+          '1 column still needs a choice: "city". Would it help someone find out who a row is about? If so, mask it, remove it or make it less exact.',
         ...inColumn(2),
       },
     ],
@@ -179,7 +179,7 @@ describe('R1 and R3: the status and the callout', () => {
       ],
       {
         message:
-          '"email" looks like email addresses. Mask it, remove it, or say why it can stay.',
+          '"email" looks like it holds email addresses. Mask it, remove it, or say why it can stay.',
         ...inColumn(1),
       },
     ],
@@ -194,7 +194,7 @@ describe('R1 and R3: the status and the callout', () => {
       },
     ],
     [
-      'Hide it in every column',
+      'Hide the value in every column',
       { unique: '3' },
       [
         { name: 'email', use: 'mask', hidden: '4' },
@@ -209,7 +209,7 @@ describe('R1 and R3: the status and the callout', () => {
       },
     ],
     [
-      'Hide it in every column',
+      'Hide the value in every column',
       { whyUnique: 'It is fine' },
       [{ name: 'notes', hidden: '1', why: 'It is fine' }],
       {
@@ -224,7 +224,7 @@ describe('R1 and R3: the status and the callout', () => {
       ['city'],
       {
         message:
-          '312 rows are the only one with their mix of kept values. Someone who knows a few facts could find a person that way. Make a column less exact, or say why these rows can be shared.',
+          '312 rows have a mix of kept values that no other row has. Someone who knows a few facts could find a person that way. Make a column less exact, or say why these rows can be shared.',
         ...WHY_UNIQUE,
       },
     ],
@@ -234,7 +234,7 @@ describe('R1 and R3: the status and the callout', () => {
       ['city'],
       {
         message:
-          '1 row is the only one with its mix of kept values. Someone who knows a few facts could find a person that way. Make a column less exact, or say why this row can be shared.',
+          '1 row has a mix of kept values that no other row has. Someone who knows a few facts could find a person that way. Make a column less exact, or say why this row can be shared.',
         ...WHY_UNIQUE,
       },
     ],
@@ -270,7 +270,7 @@ describe('R1 and R3: the status and the callout', () => {
     expect(after({ whyUnique: 'x' }, { unique: 2 })).toBe('Ready');
     expect(after({}, { unique: 2 })).toBe('Look at the rows that stand out');
     expect(after({ whyUnique: 'x' }, { hidden: { city: 1 } })).toBe(
-      'Hide it in every column',
+      'Hide the value in every column',
     );
   });
 
@@ -285,7 +285,7 @@ describe('R1 and R3: the status and the callout', () => {
     ['text', 'text that people typed'],
   ])('R9: a column with "%s" looks like %s', (found, words) => {
     expect(nextStep(planOf({}, [{ name: 'x', found }])).message).toBe(
-      `"x" looks like ${words}. Mask it, remove it, or say why it can stay.`,
+      `"x" looks like it holds ${words}. Mask it, remove it, or say why it can stay.`,
     );
   });
 
