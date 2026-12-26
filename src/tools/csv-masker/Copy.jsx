@@ -152,6 +152,7 @@ export function TheCopy({ item, copy, download }) {
           result={note}
           text={noteText(item, result)}
           what="note"
+          action="Copy the note"
           copy={copy}
         >
           <Button

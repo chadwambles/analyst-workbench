@@ -16,12 +16,13 @@ const List = ({ items, steps }) => {
 
 // A finished text to read and copy, such as a request to send. result: see
 // lib/textResult.js. text: what the button copies, and what: its name, such as
-// 'request'. copy: from SheetTool. hint and note: see ResultBox. children: more
+// 'request'. action: the words on the button, when those differ. copy: from SheetTool. hint and note: see ResultBox. children: more
 // buttons.
 export default function TextResult({
   heading,
   result,
   what,
+  action = `Copy ${what}`,
   copy,
   text: copied,
   hint,
@@ -36,7 +37,7 @@ export default function TextResult({
       actions={
         <>
           <Button variant="quiet" onClick={() => copy(copied, what)}>
-            Copy {what}
+            {action}
           </Button>
           {children}
         </>
