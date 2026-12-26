@@ -500,7 +500,7 @@ test('AC-21: with 31 tables there is a line instead of the diagram', async ({
   ).toBeVisible();
   await expectStatus(page, 'Make it smaller');
   const line = page.getByText(
-    'More than 30 tables are hard to read in one picture. Split them into two or more diagrams.',
+    'More than 30 tables are hard to read in one picture. Split them into two diagrams.',
     { exact: true },
   );
   await expect(line).toBeVisible();
@@ -609,7 +609,9 @@ test('AC-24: a wide diagram scrolls in its own box on a phone, and the page does
 
 test('AC-25: each kind of link has its own words', async ({ page }) => {
   await startColumns(page, CUSTOMER_ID, ORDER_ID);
-  await expect(picture(page, 'Mine')).toBeVisible();
+  await expect(
+    diagram(page).getByRole('img', { name: 'Diagram of Mine.', exact: true }),
+  ).toBeVisible();
   // Without links it is not there.
   await expect(region(page, 'The links in words')).toHaveCount(0);
   await tool.showList(page);
