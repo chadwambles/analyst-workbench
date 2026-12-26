@@ -781,7 +781,7 @@ test('AC-11, AC-12: with a rank, the first press in "Table" keeps the cursor the
 
 test('AC-13: an empty number goes back to the usual one', async ({ page }) => {
   await startQuery(page, { want: 'average' });
-  await type(page, 'Rows in the average', '');
+  await field(page, 'Rows in the average').fill('');
   await expectStatus(page, 'Say how many rows');
   await field(page, 'Table').click();
   await expect(field(page, 'Rows in the average')).toHaveValue('3');
