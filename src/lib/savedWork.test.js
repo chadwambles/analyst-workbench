@@ -62,6 +62,37 @@ test('a save by another tab while this one opens is noticed', () => {
   expect(work.getState().data).toEqual(items('a'));
 });
 
+test('a change made while this tab opens is not taken for one by another tab', () => {
+  saved.set(KEY, JSON.stringify(items('a')));
+  work = createSavedWork('sample-tool', {
+    empty: EMPTY,
+    isValid: (data) => Array.isArray(data?.items),
+    isSame: (a, b) => JSON.stringify(a.items) === JSON.stringify(b.items),
+  });
+  work.update(add('b'));
+  stop = work.start();
+  expect(reason()).toBeUndefined();
+  vi.advanceTimersByTime(SAVE_DELAY);
+  expect(reason()).toBeUndefined();
+  expect(stored()).toEqual(items('a', 'b'));
+});
+
+test('a change made while this tab opens never goes over a save by another tab', () => {
+  saved.set(KEY, JSON.stringify(items('a')));
+  work = createSavedWork('sample-tool', {
+    empty: EMPTY,
+    isValid: (data) => Array.isArray(data?.items),
+    isSame: (a, b) => JSON.stringify(a.items) === JSON.stringify(b.items),
+  });
+  work.update(add('b'));
+  otherTabSaves(items('a', 'c'));
+  stop = work.start();
+  expect(reason()).toBe('changed');
+  vi.advanceTimersByTime(SAVE_DELAY);
+  expect(stored()).toEqual(items('a', 'c'));
+  expect(work.getState().data).toEqual(items('a', 'b'));
+});
+
 describe('saving', () => {
   test('a first visit starts empty and saves nothing by itself', () => {
     open();
@@ -178,6 +209,57 @@ describe('another tab', () => {
     work.update(add('more'));
     vi.runAllTimers();
     expect(stored()).toEqual(items('a', 'theirs', 'more'));
+  });
+
+  test('after the newer work is loaded, changes are saved again', () => {
+    saved.set(KEY, JSON.stringify(items('a')));
+    open();
+    otherTabSaves(items('a', 'b'), { tellThisTab: false });
+    work.update(add('c'));
+    vi.advanceTimersByTime(SAVE_DELAY);
+    expect(reason()).toBe('changed');
+    work.loadSaved();
+    work.update(add('d'));
+    vi.advanceTimersByTime(SAVE_DELAY);
+    expect(stored()).toEqual(items('a', 'b', 'd'));
+  });
+
+  test('the same goes when the message came while a change was waiting to be saved', () => {
+    saved.set(KEY, JSON.stringify(items('a')));
+    open();
+    work.update(add('c'));
+    otherTabSaves(items('a', 'b'));
+    vi.advanceTimersByTime(SAVE_DELAY);
+    work.loadSaved();
+    work.update(add('d'));
+    vi.advanceTimersByTime(SAVE_DELAY);
+    expect(stored()).toEqual(items('a', 'b', 'd'));
+  });
+
+  test('newer work that is loaded at once gets its own time before a save', () => {
+    saved.set(KEY, JSON.stringify(items('a')));
+    open();
+    work.update(add('c'));
+    otherTabSaves(items('a', 'b'));
+    vi.advanceTimersByTime(SAVE_DELAY - 1);
+    work.loadSaved();
+    work.update(add('d'));
+    vi.advanceTimersByTime(1);
+    expect(stored()).toEqual(items('a', 'b'));
+    vi.advanceTimersByTime(SAVE_DELAY);
+    expect(stored()).toEqual(items('a', 'b', 'd'));
+  });
+
+  test('a change there that is taken back ends the message, and saving goes on', () => {
+    saved.set(KEY, JSON.stringify(items('a')));
+    open();
+    otherTabSaves(items('a', 'b'));
+    expect(reason()).toBe('changed');
+    otherTabSaves(items('a'));
+    expect(reason()).toBeUndefined();
+    work.update(add('c'));
+    vi.advanceTimersByTime(SAVE_DELAY);
+    expect(stored()).toEqual(items('a', 'c'));
   });
 
   test('what is here can be kept', () => {
