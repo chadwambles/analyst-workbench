@@ -33,10 +33,9 @@ function keyOf(title) {
 function looksSame(a, b) {
   const shared = [...a].filter((word) => b.has(word)).length;
   if (shared === a.size && shared === b.size) return true;
-  return (
-    Math.min(a.size, b.size) >= MANY &&
-    shared >= Math.max(a.size, b.size) * ALIKE
-  );
+  // "Import" and "export" make two things, so no word may be exchanged.
+  const [few, all] = [a.size, b.size].sort((one, two) => one - two);
+  return few >= MANY && shared === few && few >= all * ALIKE;
 }
 
 // The place of the first item before each one that it looks like, or -1.
@@ -57,7 +56,11 @@ const BIG_WORDS = /^x{1,3}l$/i;
 function isBig(size, most) {
   if (most === null) return false;
   if (BIG_WORDS.test(size.trim())) return true;
-  const number = typedNumber(size, { min: 0, max: Infinity, decimals: 20 });
+  const number = typedNumber(size.replace(/^(\s*\d+),(\d{1,2}\s*)$/, '$1.$2'), {
+    min: 0,
+    max: Infinity,
+    decimals: 20,
+  });
   return number !== null && number > most;
 }
 

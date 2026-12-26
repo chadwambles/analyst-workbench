@@ -49,11 +49,13 @@ function Choose({ file, onUse, onBack }) {
         <>
           <Button
             variant="quiet"
+            // The callout still asks for a file, and this is what comes next.
+            data-press={OPEN}
             onClick={() => onUse(chosen, first === 'day')}
           >
             Use these columns
           </Button>
-          <Button variant="quiet" data-press={OPEN} onClick={onBack}>
+          <Button variant="quiet" onClick={onBack}>
             Open another file
           </Button>
         </>
@@ -87,7 +89,7 @@ function Choose({ file, onUse, onBack }) {
 }
 
 // R13. While there are no items. After that, only what was read.
-function Reader({ change, goTo, sayFailed }) {
+function Reader({ change, addRows, sayFailed }) {
   const [file, setFile] = useState(null);
   const boxRef = useRef(null);
   const focusOn = (name) => boxRef.current.querySelector(name)?.focus();
@@ -103,8 +105,12 @@ function Reader({ change, goTo, sayFailed }) {
       );
     }
     sayFailed('');
-    change((own) => withFile(own, file.name, read, today(), newId));
-    goTo({ part: 'on' });
+    change((own) => ({
+      ...withFile(own, file.name, read, today(), newId),
+      items: own.items,
+    }));
+    // Apart from the rest, so that Undo takes the items away again.
+    addRows('items', read.items);
   }
   return (
     <div ref={boxRef}>

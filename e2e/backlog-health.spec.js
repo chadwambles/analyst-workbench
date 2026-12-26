@@ -324,12 +324,17 @@ test('AC-13: without a title column it says so, and I can start over', async ({
   ).toBeVisible();
   await expectNothingAdded(page);
 
-  // The callout still asks for a file. Its button does the same.
+  // The callout still asks for a file, and its button goes on with this one.
+  await choice(page, 'Title').selectOption({ label: 'Foo' });
   await callout(page).getByRole('button').click();
-  await expect(theFile(page).getByRole('button')).toBeFocused();
+  await expectItem(page, 1, { Title: 'Pay by card' });
+  await press(page, 'Undo');
+  await expect(tool.cell(page, 1)).toHaveCount(0);
+
   await openFile(page, 'Foo,Bar\nPay by card,x\n');
   await expect(choice(page, 'Title')).toBeFocused();
   await press(page, 'Open another file');
+  await expect(theFile(page).getByRole('button')).toBeFocused();
   await openFile(page, 'Title\nMove a visit\n');
   await expect(chosen(page, 'Title')).toHaveText('Title');
   await useColumns(page);
@@ -714,7 +719,7 @@ test('AC-33: the cleanup list has each item once, under the first heading that f
   page,
 }) => {
   await startItems(page, TO_CLEAN);
-  await expect(cleanup(page)).toContainText('2 of 4 items need a look.');
+  await expect(cleanup(page)).toContainText('2 of 4 items to talk about.');
   for (const name of ['Merge, or close one', 'Ask what is in the way']) {
     await expect(
       cleanup(page).getByRole('heading', { name, exact: true }),
@@ -742,7 +747,7 @@ test('AC-34: the cleanup list is copied in two ways', async ({ page }) => {
   const lines = (text) => text.split(/\r?\n/).filter((line) => line !== '');
   expect(lines(await copied(page, 'Copy list'))).toEqual([
     '# Mine',
-    '2 of 4 items need a look.',
+    '2 of 4 items to talk about.',
     '## Merge, or close one',
     `- ${SAME_LINE}`,
     '## Ask what is in the way',
@@ -758,7 +763,7 @@ test('AC-34: the cleanup list is copied in two ways', async ({ page }) => {
     })
     .toEqual([
       'Mine',
-      '2 of 4 items need a look.',
+      '2 of 4 items to talk about.',
       'Merge, or close one',
       SAME_LINE,
       'Ask what is in the way',

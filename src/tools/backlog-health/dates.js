@@ -6,7 +6,9 @@ export const wordsOf = ({ year, month, day }) =>
   `${pad(year, 4)}-${pad(month)}-${pad(day)}`;
 
 const TIME =
-  /,?[T ]\s*\d{1,2}:\d{2}(:\d{2}([.,]\d+)?)?\s*([AP]M|Z|UTC|[+-]\d{2}:?\d{2})?$/i;
+  /,?[T ]\s*\d{1,2}:\d{2}(:\d{2}([.,]\d+)?)?\s*([AP]M)?\s*(Z|UTC|(GMT)?[+-]\d{2}:?\d{2})?(\s*\([^()]*\))?$/i;
+// "Sat Mar 14 2026"
+const WEEKDAY = /^(mon|tue|wed|thu|fri|sat|sun)[a-z]*,? /i;
 // "14/Mar/27", as Jira writes it.
 const SLASHES = /^(\d{1,2})\/(\p{L}+\.?)\/(\d{2}|\d{4})$/u;
 
@@ -14,7 +16,11 @@ const SLASHES = /^(\d{1,2})\/(\p{L}+\.?)\/(\d{2}|\d{4})$/u;
 // a date doesn't count.
 export function readDay(text) {
   const value = readValue(
-    text.trim().replace(TIME, '').replace(SLASHES, '$1-$2-$3'),
+    text
+      .trim()
+      .replace(TIME, '')
+      .replace(WEEKDAY, '')
+      .replace(SLASHES, '$1-$2-$3'),
   );
   return value.kind === 'date' ? value : null;
 }

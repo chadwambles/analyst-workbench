@@ -1,6 +1,7 @@
 // R13 in specs/backlog-health.md: which column of a file is which, and the items
 // that come from it.
 import { cutText } from '../../lib/cutText.js';
+import { readValue } from '../../lib/readValue.js';
 import { isFilled } from '../../lib/sheet/work.js';
 import { readDay, wordsOf } from './dates.js';
 
@@ -82,6 +83,8 @@ export const unclearDate = (rows, places) =>
     .find((found) => found?.order === 'unclear')?.text ?? null;
 
 function dateWords(text, isDayFirst) {
+  // "N/A" and the like.
+  if (readValue(text).kind === 'none') return '';
   const day = readDay(text);
   if (!day) return text;
   const { month, day: number } = day;
@@ -93,6 +96,11 @@ function dateWords(text, isDayFirst) {
 }
 
 const oneLine = (text) => text.replace(/\s+/g, ' ').trim();
+// Azure DevOps writes a description as HTML.
+const withoutTags = (text) =>
+  /^\s*<[a-z][^<>]*>/i.test(text)
+    ? text.replace(/<[^<>]*>/g, ' ').replaceAll('&nbsp;', ' ')
+    : text;
 
 // { items: [parts], finished, total }. chosen: as guessColumns gives it.
 export function itemsFrom(rows, chosen, isDayFirst) {
@@ -110,7 +118,7 @@ export function itemsFrom(rows, chosen, isDayFirst) {
     }),
   );
   const text = (row, part, limit) =>
-    cutText(oneLine(cellOf(row, part)), limit).trim();
+    cutText(oneLine(withoutTags(cellOf(row, part))), limit).trim();
   const date = (row, part) =>
     cutText(dateWords(oneLine(cellOf(row, part)), dayFirstIn[part]), 40).trim();
   return {

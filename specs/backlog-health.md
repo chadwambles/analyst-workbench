@@ -149,11 +149,11 @@ Every change is saved within half a second. If saving fails, the tool says so in
 
 ### R8. Dates
 
-These are dates: 2027-03-14, also with a time behind it, 3/14/2027, 14-Mar-2027, 14/Mar/27 and March 14, 2027. The time can be in any common form, such as 3:45 PM. The rules are those of the CSV inspector for one value. When it can be read two ways, such as 3/4/2027, the month comes first. Two digits for a year are read as a date too. Ages are whole days from the date to "Checked on". A date after "Checked on" has no age, and nothing is found about it.
+These are dates: 2027-03-14, also with a time behind it, 3/14/2027, 14-Mar-2027, 14/Mar/27 and March 14, 2027. A weekday in front doesn't count. The time can be in any common form, such as 3:45 PM. The rules are those of the CSV inspector for one value. When it can be read two ways, such as 3/4/2027, the month comes first. Two digits for a year are read as a date too. Ages are whole days from the date to "Checked on". A date after "Checked on" has no age, and nothing is found about it.
 
 ### R9. Duplicates
 
-Two items look the same when their titles have the same words, or when both have four different words or more and at least three quarters of the words of the longer one are in the other.
+Two items look the same when their titles have the same words, or when both have four different words or more and all the words of the shorter one are in the other, and that is at least three quarters of the longer one. So "Import from Excel files" and "Export from Excel files" are not the same.
 
 - Letter case, punctuation, accents, the order and an "s" at the end of a word don't count. Neither do small words: a, an, the, of, to, for, in, on, at, with, and, or, as, i, we, want, can, be, is, so, that, my, our.
 - A title with only small words or marks counts as it is, without letter case and spaces.
@@ -163,7 +163,7 @@ Two items look the same when their titles have the same words, or when both have
 
 - An item is old when it isn't in progress and "Created" is more days ago than "Old after".
 - It has been in progress too long when "Started" is more days ago than "Too long after".
-- It is too big when its size is a number above "Too big above", or one of XL, XXL and XXXL in any letter case. Any other size says nothing.
+- It is too big when its size is a number above "Too big above", or one of XL, XXL and XXXL in any letter case. A comma can stand for the point, as in 13,5. Any other size says nothing.
 - Exactly as much as the limit is fine.
 - While a limit or "Checked on" isn't good, nothing is found with it.
 
@@ -197,9 +197,9 @@ Then it asks which column is which, with a dropdown for each of these. Each has 
 
 - One column can only be chosen already for one dropdown. The visitor can choose any.
 - When a chosen date column has a date that can be read two ways, and none that can only be read one way, one more dropdown asks "3/4/2027 is", with "March 4" and "April 3", for the first such date. When one of its dates can only be read one way, all of them are read that way.
-- "Use these columns" adds the items. Without a title column it says "Choose the column that has the titles, under "Title"." "Open another file" starts over.
+- "Use these columns" adds the items. Without a title column it says "Choose the column that has the titles, under "Title"." "Open another file" starts over. Undo takes the items away again.
 - Items that are finished are left out: those with a state of done, closed, resolved, complete, completed, finished, released, shipped, deployed, removed, archived, rejected, canceled, cancelled, duplicate, won't do or won't fix. So are rows without a title.
-- A date is saved as 2027-03-14. One that can't be read is saved as it is. Longer texts are cut at the limit of their part, and line breaks become spaces.
+- A date is saved as 2027-03-14. One that can't be read is saved as it is, and one that stands for nothing, such as N/A, is left empty. HTML tags are taken out of a text that starts with one. Longer texts are cut at the limit of their part, and line breaks become spaces.
 - Only the first 300 items are kept.
 - "Checked on" becomes today, and an untitled backlog gets the name of the file.
 - When no item is left, it says "Nothing was added. Every item in this file is finished or has no title. Check the columns under "Title" and "State", or open another file."
@@ -227,7 +227,7 @@ With a reason, the lines stay, and "Kept:" with the reason is under them. When n
 When an item needs a look because of something found (R9 to R12), "The cleanup list" has what to talk about with the team:
 
 1. The title of the backlog.
-2. "12 of 40 items need a look."
+2. "12 of 40 items to talk about."
 3. A heading for each kind of finding that has items, in the order of the statuses: "Merge, or close one", "Ask what is in the way", "Split into smaller items", "Close, or say why not", "Say what has to change" and "Say why it matters". Each item is under the first one that fits only, as "ABC-12, Pay by card: in progress for 45 days." Without a number it starts with the title. What is behind the title: "the same as ABC-7, Pay by card", or "the same as item 2, Pay by card" when that one has no number, "in progress for 45 days", "size 21", "waiting for 400 days", "says "improve"" or "a very short title". Under "Say why it matters" there is only the title.
 
 Items with a reason are left out. "Copy list" copies it as Markdown. "Copy as plain text" copies it without marks.

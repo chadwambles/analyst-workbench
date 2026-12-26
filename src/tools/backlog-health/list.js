@@ -54,7 +54,7 @@ export function listOf(backlog) {
     title: backlog.title,
     parts: [
       {
-        text: `${open.length} of ${all} ${all === 1 ? 'item' : 'items'} ${open.length === 1 ? 'needs' : 'need'} a look.`,
+        text: `${open.length} of ${all} ${all === 1 ? 'item' : 'items'} to talk about.`,
       },
       ...GROUPS.map(({ kind, heading, words }) => ({
         heading,

@@ -415,8 +415,7 @@ describe('R9: duplicates', () => {
     ['Pay by card', 'Card: pay, by!'],
     ['Open the caf\u00e9 menu', 'open the CAFE menu'],
     ['Open the caf\u00e9 menu', 'Open the cafe\u0301 menu'],
-    // 3 of 4 words, and 4 of 5.
-    ['Send patients email reminders', 'Send patients text reminders'],
+    // 4 of 5 words.
     ['Send patients email reminders', 'Send patients weekly email reminders'],
     // Only small words or marks.
     ['To be', 'TO  be'],
@@ -430,7 +429,9 @@ describe('R9: duplicates', () => {
     ['Pay by card', 'Paying by card, please'],
     // "By" is not one of the small words.
     ['Pay by card', 'Pay card'],
-    // 2 of 4 words, and 4 of 6.
+    // Another word in its place, and 4 of 6.
+    ['Allow import from Excel files', 'Allow export from Excel files'],
+    ['Send patients email reminders', 'Send patients text reminders'],
     ['Send patients email reminders', 'Send doctors text reminders'],
     [
       'Send patients email reminders',
@@ -669,7 +670,7 @@ describe('R15: the cleanup list', () => {
   test('AC-33, AC-34: each item is there once, under the first heading that fits', () => {
     expect(linesIn(listText(backlog))).toEqual([
       '# Clinic website',
-      '6 of 8 items need a look.',
+      '6 of 8 items to talk about.',
       '## Merge, or close one',
       '- Pay by cards: the same as ABC-12, Pay by card.',
       '## Ask what is in the way',
@@ -690,7 +691,7 @@ describe('R15: the cleanup list', () => {
       linesIn(listPlain(backlog)).map((line) => line.replace(/^- /, '')),
     ).toEqual([
       'Clinic website',
-      '6 of 8 items need a look.',
+      '6 of 8 items to talk about.',
       'Merge, or close one',
       'Pay by cards: the same as ABC-12, Pay by card.',
       'Ask what is in the way',
@@ -1000,8 +1001,90 @@ test.each([
   ['2027-03-14T09:15:00.123+0100', '2027-03-14'],
   ['Mar 14, 2027 3:45 PM', '2027-03-14'],
   ['2027-03-14 09:15:00 UTC', '2027-03-14'],
+  ['Sat Mar 14 2027 09:15:22 GMT+0000 (GMT)', '2027-03-14'],
   ['14/Foo/27', null],
   ['3:45 PM', null],
 ])('R8: %j as Jira and others write it', (text, day) => {
   expect(dayOf(text)).toBe(day);
+});
+
+test('R10: a size with a decimal comma counts too', () => {
+  const sizes = ['13,5', '8,5', '7,5', '1,000', '1,2,3'];
+  expect(
+    sizes.map((size) => kindsOf([{ ...PAY, size }]).includes('big')),
+  ).toEqual([true, true, false, true, false]);
+});
+
+test('R13: N/A is no date, and HTML is no reason', () => {
+  const chosen = { title: 0, why: 1, created: 2 };
+  const rows = [
+    ['Pay by card', '<div>People <b>ask</b>&nbsp;for it</div>', 'N/A'],
+    ['Print a list', '<div><br></div>', 'soon'],
+    ['Send a mail', 'When 3 < 5 and 5 > 3', ''],
+  ].map((cells) => ({ cells }));
+  const { items } = itemsFrom(rows, chosen, false);
+  expect(items.map(({ why }) => why)).toEqual([
+    'People ask for it',
+    '',
+    'When 3 < 5 and 5 > 3',
+  ]);
+  expect(items.map(({ created }) => created)).toEqual(['', 'soon', '']);
+});
+
+describe('spaces and marks around the words', () => {
+  test.each([
+    ["Don't lose the cart", 'Dont lose the carts'],
+    ['Print US labels', 'Print U labels', false],
+    ['Print our bus labels', 'Print our bu labels', true],
+  ])('%j and %j', (one, two, isSame = true) => {
+    expect(kindsOf([{ title: one }, { title: two }]).includes('double')).toBe(
+      isSame,
+    );
+  });
+
+  test.each([
+    [' XL ', true],
+    ['x12,5', false],
+    ['12,50', true],
+    ['12 ,5', false],
+  ])('a size of %j', (size, isBig) => {
+    expect(kindsOf([{ ...PAY, size }]).includes('big')).toBe(isBig);
+  });
+
+  test('one day, one item, and texts without the spaces around them', () => {
+    expect(linesOfLast([{ ...PAY, size: ' 21 ' }])).toEqual([
+      'Its size is 21. What is the smallest part that is worth having?',
+    ]);
+    const stuck = backlogOf(
+      [
+        {
+          ...PAY,
+          number: ' A-1 ',
+          title: ' Pay by card ',
+          started: '2027-05-30',
+        },
+      ],
+      { long: '1' },
+    );
+    expect(listText(stuck)).toContain('1 of 1 item to talk about.');
+    expect(listText(stuck)).toContain(
+      '- A-1, Pay by card: in progress for 2 days.',
+    );
+    const days = backlogOf([{ ...PAY, title: ' ', size: '99' }]);
+    expect(findingsOf(days).size).toBe(0);
+  });
+
+  test('a file name with periods keeps all but the last part', () => {
+    const read = { items: [], finished: 0, total: 0 };
+    const titled = (name) =>
+      withFile(
+        backlogOf([], { title: sheet.untitled }),
+        name,
+        read,
+        '',
+        () => '',
+      ).title;
+    expect(titled(' my.old.backlog .csv')).toBe('my.old.backlog');
+    expect(titled('backlog')).toBe('backlog');
+  });
 });
