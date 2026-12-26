@@ -41,5 +41,6 @@
   "vendor-scorecard": 92,
   "assumption-tester": 92,
   "capacity-planner": 92,
-  "backlog-health": 90
+  "backlog-health": 90,
+  "test-result-reader": 91
 }

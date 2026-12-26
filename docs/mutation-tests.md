@@ -332,3 +332,10 @@ The rules for "what comes first" are in src/lib/sheet/gaps.js, and the word list
 - logic.js, the names of the counts: only React uses them.
 - findings.js, keeping what was found: working it out again gives the same, only slower.
 - columns.js and list.js, spaces around a text: the shared text tools trim them too.
+
+## Test result reader
+
+- stats.js, the shortcuts for a count of 0 or of everyone: the sum gives the same without them.
+- read.js, a missing number checked twice: the next step finds it too.
+- logic.js, the names of the counts: only React uses them.
+- result.js, a value exactly on a limit: rounding makes both sentences true there.
