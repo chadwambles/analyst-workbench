@@ -70,7 +70,7 @@ Put the comparison in one code block, exactly like this, with nothing else insid
    - Open the new file
    - Add the columns
    - Name every column
-   - Remove a double column
+   - Remove a duplicate column
    - Say what makes a row unique
    - Compare the files (there are no counts)
    - Look at the rows left out (there are some, and no reason)

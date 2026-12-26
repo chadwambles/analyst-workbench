@@ -8,7 +8,7 @@ const ALL = [
   'Open the new file',
   'Add the columns',
   'Name every column',
-  'Remove a double column',
+  'Remove a duplicate column',
   'Say what makes a row unique',
   'Compare the files',
   'Look at the rows left out',
@@ -149,7 +149,7 @@ describe('R1 and R3: the status and the callout', () => {
       },
     ],
     [
-      'Remove a double column',
+      'Remove a duplicate column',
       {},
       [{ name: 'order_id', use: 'compare' }, 'city', 'City', ' city '],
       {

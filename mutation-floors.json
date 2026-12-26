@@ -43,5 +43,6 @@
   "capacity-planner": 92,
   "backlog-health": 90,
   "test-result-reader": 91,
-  "category-cleaner": 89
+  "category-cleaner": 89,
+  "file-comparer": 94
 }

@@ -30,7 +30,7 @@ const tool = toolFor(sheet, {
     'Open the new file',
     'Add the columns',
     'Name every column',
-    'Remove a double column',
+    'Remove a duplicate column',
     'Say what makes a row unique',
     'Compare the files',
     'Look at the rows left out',

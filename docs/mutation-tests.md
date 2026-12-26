@@ -346,3 +346,11 @@ The rules for "what comes first" are in src/lib/sheet/gaps.js, and the word list
 - suggest.js, the difference in length and the first letters that are the same: the comparison of the letters finds it too.
 - sql.js and spellings.js, spaces around a text: the shared text tools trim them too.
 - logic.js, the names of the counts: only React uses them.
+
+## File comparer
+
+- compare.js, when the page gets a turn: a little sooner or later is the same.
+- compare.js, a row without a key in the first pass: the second pass leaves it out as well.
+- compare.js and files.js, spaces around a text: the shared reading trims it too.
+- logic.js, the names of the counts: only React uses them.
+- same.js, capitals instead of small letters: both make two texts the same.

@@ -75,7 +75,7 @@ Worked out in this order. The first rule that matches wins.
 | 2 | Nothing under "New file" | "Open the new file" |
 | 3 | There are no columns | "Add the columns" |
 | 4 | A column has no name | "Name every column" |
-| 5 | A name is there twice. Letter case counts, spaces around it don't | "Remove a double column" |
+| 5 | A name is there twice. Letter case counts, spaces around it don't | "Remove a duplicate column" |
 | 6 | No column has "Makes a row unique" | "Say what makes a row unique" |
 | 7 | There are no counts, or they are out of date (R11) | "Compare the files" |
 | 8 | Some rows couldn't be compared, and there is no reason under "Why those rows can be left out" | "Look at the rows left out" |
@@ -100,7 +100,7 @@ The editor shows one dark callout naming the single most important thing missing
 | Open the new file | Now open the new one, to see what changed since then. | Open the new file |
 | Add the columns | Which columns do the files have? Add them, or open both files. | Add a column |
 | Name every column | Column 3 has no name. Fill in its heading, or delete it. | Go to column 3 |
-| Remove a double column | Column 4, "city", is the same as column 2. Delete one of them. | Go to column 4 |
+| Remove a duplicate column | Column 4, "city", is the same as column 2. Delete one of them. | Go to column 4 |
 | Say what makes a row unique | How can you tell that a row in one file is the same row in the other? Choose "Makes a row unique" for a column such as an order number. You can choose more than one. | Go to column 1 |
 | Compare the files | Everything is set. Compare the files to see what changed. After a refresh, open both files again first. | Compare the files |
 | Look at the rows left out | 6 rows weren't compared, because the value that makes a row unique is missing or used more than once. Choose another column that makes a row unique, or say why they can be left out. | Go to "Why those rows can be left out" |

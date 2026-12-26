@@ -12,7 +12,7 @@ export const STATUS = {
   noNew: 'Open the new file',
   none: 'Add the columns',
   noName: 'Name every column',
-  double: 'Remove a double column',
+  double: 'Remove a duplicate column',
   noKey: 'Say what makes a row unique',
   toCompare: 'Compare the files',
   leftOut: 'Look at the rows left out',
