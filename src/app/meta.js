@@ -943,7 +943,7 @@ export const pageMeta = [
     path: '/tools/quality-requirements',
     title: titled('Quality requirements'),
     description:
-      "Go through speed, uptime, security, privacy and six more topics. Write what is needed for each, or why it isn't. Flags a need with no number. No account.",
+      'Go through speed, uptime, security, privacy and six more topics. Write what is needed for each, or why nothing is. Flags a need with no number. No account.',
   },
   {
     path: '/tools/quality-requirements/guide',

@@ -48,12 +48,12 @@ const LIBRARY = productOf('Library search', [
   need(
     'uptime',
     'Down for 4 hours a month at most, never on a weekday',
-    "The host's monthly report",
+    "The hosting company's monthly report",
     'Head librarian',
   ),
   need(
     'recovery',
-    "It runs again within 1 day, with last night's data",
+    "It's working again within 1 day, with last night's data",
     'A practice run twice a year',
     'IT manager',
   ),
@@ -66,7 +66,7 @@ const LIBRARY = productOf('Library search', [
   need(
     'privacy',
     'Search history is deleted after 30 days',
-    'A look in the database once a month',
+    'Someone checks the database once a month',
     'Privacy officer',
   ),
   need(
@@ -132,10 +132,10 @@ describe('CSV', () => {
       `\uFEFF${HEADER}`,
       'Library search,1,Speed,Yes,The search shows results in 2 seconds,A test every week,Head librarian,,,,1',
       "Library search,2,Load,Yes,'300 people search at the same time in exam week,A test with 300 made-up users,Head librarian,,,,1",
-      'Library search,3,Uptime,Yes,"Down for 4 hours a month at most, never on a weekday",The host\'s monthly report,Head librarian,,,,1',
-      'Library search,4,Recovery,Yes,"It runs again within 1 day, with last night\'s data",A practice run twice a year,IT manager,,,,1',
+      'Library search,3,Uptime,Yes,"Down for 4 hours a month at most, never on a weekday",The hosting company\'s monthly report,Head librarian,,,,1',
+      'Library search,4,Recovery,Yes,"It\'s working again within 1 day, with last night\'s data",A practice run twice a year,IT manager,,,,1',
       'Library search,5,Security,Yes,Only staff can change a book,A tester tries it without staff rights,IT manager,,,,1',
-      'Library search,6,Privacy,Yes,Search history is deleted after 30 days,A look in the database once a month,Privacy officer,,,,1',
+      'Library search,6,Privacy,Yes,Search history is deleted after 30 days,Someone checks the database once a month,Privacy officer,,,,1',
       'Library search,7,Access for everyone,Yes,Every page works with only a keyboard,A tester goes through 10 pages,Student council,,,,1',
       "Library search,8,Ease of use,Yes,'8 of 10 new students find a book in 3 minutes,A test with 10 students,Head librarian,,,,1",
       'Library search,9,Devices,Yes,Phones and laptops from the last 5 years,A test on 6 devices,Student council,,,,1',
@@ -278,10 +278,10 @@ describe('Markdown', () => {
 | --- | --- | --- | --- | --- | --- | --- |
 | Speed | Yes | The search shows results in 2 seconds | A test every week | Head librarian |  |  |
 | Load | Yes | 300 people search at the same time in exam week | A test with 300 made-up users | Head librarian |  |  |
-| Uptime | Yes | Down for 4 hours a month at most, never on a weekday | The host's monthly report | Head librarian |  |  |
-| Recovery | Yes | It runs again within 1 day, with last night's data | A practice run twice a year | IT manager |  |  |
+| Uptime | Yes | Down for 4 hours a month at most, never on a weekday | The hosting company's monthly report | Head librarian |  |  |
+| Recovery | Yes | It's working again within 1 day, with last night's data | A practice run twice a year | IT manager |  |  |
 | Security | Yes | Only staff can change a book | A tester tries it without staff rights | IT manager |  |  |
-| Privacy | Yes | Search history is deleted after 30 days | A look in the database once a month | Privacy officer |  |  |
+| Privacy | Yes | Search history is deleted after 30 days | Someone checks the database once a month | Privacy officer |  |  |
 | Access for everyone | Yes | Every page works with only a keyboard | A tester goes through 10 pages | Student council |  |  |
 | Ease of use | Yes | 8 of 10 new students find a book in 3 minutes | A test with 10 students | Head librarian |  |  |
 | Devices | Yes | Phones and laptops from the last 5 years | A test on 6 devices | Student council |  |  |

@@ -7,7 +7,11 @@ import { missingTopics, QUESTIONS } from './topics.js';
 
 // The ten topics of R8, in their order, as a sentence has them.
 const TOPICS = [
-  ['speed', 'speed', 'How long may someone wait for a page?'],
+  [
+    'speed',
+    'speed',
+    "How long can someone wait for a page before it's a problem?",
+  ],
   [
     'load',
     'load',
@@ -16,17 +20,17 @@ const TOPICS = [
   [
     'uptime',
     'uptime',
-    "How long may it be down in a month, and when can't it be?",
+    'How long can it be down in a month, and when must it never be down?',
   ],
   [
     'recovery',
     'recovery',
-    'When something breaks, how much work may be lost, and how soon must it run again?',
+    'When something breaks, how much work can you afford to lose, and how soon must it be working again?',
   ],
   [
     'security',
     'security',
-    'Who may see or change what, and what happens after too many wrong passwords?',
+    'Who is allowed to see or change what, and what happens after too many wrong passwords?',
   ],
   [
     'privacy',
@@ -189,7 +193,7 @@ describe('R1 and R3: the status and the callout', () => {
     expect(statusOf([])).toBe('Add the topics');
     expect(nextStep(productOf([]))).toEqual({
       message:
-        "Go through ten topics that people often forget. For each one, say what is needed, or why it isn't.",
+        'Go through ten topics that people often forget. For each one, say what is needed, or why nothing is.',
       action: 'Add the 10 topics',
       goTo: { press: 'Add the 10 topics' },
     });
@@ -228,7 +232,7 @@ describe('R1 and R3: the status and the callout', () => {
       'AC-17',
       { topic: 'speed', needed: 'yes' },
       'Say what is needed',
-      'Speed: how long may someone wait for a page?',
+      "Speed: how long can someone wait for a page before it's a problem?",
       'need',
     ],
     [
@@ -249,7 +253,7 @@ describe('R1 and R3: the status and the callout', () => {
       'AC-19',
       good('speed', { need: 'The page opens fast' }),
       'Add a number',
-      '"The page opens fast" has no number, so nobody can test it. How much, how long or how many? If it can\'t have one, say why under "Reason".',
+      '"The page opens fast" has no number, so it\'s hard to test. How much, how long or how many? If it doesn\'t need one, say why under "Reason".',
       'need',
     ],
     [
@@ -285,22 +289,25 @@ describe('R1 and R3: the status and the callout', () => {
 
   // As they are written after the name of the topic.
   test.each([
-    ['speed', 'Speed: how long may someone wait for a page?'],
+    [
+      'speed',
+      "Speed: how long can someone wait for a page before it's a problem?",
+    ],
     [
       'load',
       'Load: how many people use it at the same time, on the busiest day?',
     ],
     [
       'uptime',
-      "Uptime: how long may it be down in a month, and when can't it be?",
+      'Uptime: how long can it be down in a month, and when must it never be down?',
     ],
     [
       'recovery',
-      'Recovery: when something breaks, how much work may be lost, and how soon must it run again?',
+      'Recovery: when something breaks, how much work can you afford to lose, and how soon must it be working again?',
     ],
     [
       'security',
-      'Security: who may see or change what, and what happens after too many wrong passwords?',
+      'Security: who is allowed to see or change what, and what happens after too many wrong passwords?',
     ],
     [
       'privacy',
@@ -526,6 +533,11 @@ describe('R10: a number that is very hard to reach', () => {
     ['Realtime numbers', 'Realtime'],
     ['99.995% of the time', '99.995%'],
     ['100 per cent', '100 per cent'],
+    ['100-percent uptime', '100-percent'],
+    ['Zero-downtime updates', 'Zero-downtime'],
+    ['It is always-on, 1 site', 'always-on'],
+    ['Zero data-loss', 'Zero data-loss'],
+    ['Help around-the-clock', 'around-the-clock'],
   ])('AC-20: "%s" names "%s"', (need, word) => {
     expect(found('uptime', need)).toEqual({ id: 'hard', word });
     expect(statusOf([good('uptime', { need })])).toBe('Check the number');
@@ -551,6 +563,11 @@ describe('R10: a number that is very hard to reach', () => {
     'No more than two errors a day',
     'Down once a month',
     'In every instance',
+    'No downtime of more than 2 hours a month',
+    'It may never be down for more than 4 hours',
+    'Never down on a weekday',
+    'No downtime between 9 and 5',
+    'No data loss of more than 1 hour',
     'Never slower than 3 seconds',
   ])('AC-21: "%s" is not flagged', (need) => {
     expect(found('uptime', need)).toBeNull();
@@ -684,6 +701,26 @@ describe('R12: the requirements', () => {
 `);
   });
 
+  test.each(['Should open in 2 seconds', 'When it breaks, 1 day is enough'])(
+    'a need is no question: "%s"',
+    (need) => {
+      expect(pagePlain(productOf([good('speed', { need })]))).toContain(
+        `- ${need}.`,
+      );
+    },
+  );
+
+  test('a topic that is needed and has no need is still to write', () => {
+    const text = pagePlain(
+      productOf([
+        good('speed'),
+        { topic: 'recovery', needed: 'yes' },
+        { topic: 'recovery', needed: 'yes', need: ' ' },
+      ]),
+    );
+    expect(text).toContain('Still to write\n- Recovery\n\nNot looked at yet');
+  });
+
   test('what is not filled in is left out, and the topic stays', () => {
     const text = pagePlain(
       productOf([
@@ -761,7 +798,7 @@ Not looked at yet
     const text = pageText(
       productOf([...allBut('load'), { topic: 'load', needed: 'yes' }]),
     );
-    for (const words of ['Load', 'Not needed', 'Not looked at yet']) {
+    for (const words of ['## Load', 'Not needed', 'Not looked at yet']) {
       expect(text).not.toContain(words);
     }
   });

@@ -27,7 +27,7 @@
           "topic": "uptime",
           "needed": "yes",
           "need": "Down for 4 hours a month at most, never on a weekday",
-          "measure": "The host's monthly report",
+          "measure": "The hosting company's monthly report",
           "who": "Head librarian",
           "why": ""
         },
@@ -35,7 +35,7 @@
           "id": "sample-1-4",
           "topic": "recovery",
           "needed": "yes",
-          "need": "It runs again within 1 day, with last night's data",
+          "need": "It's working again within 1 day, with last night's data",
           "measure": "A practice run twice a year",
           "who": "IT manager",
           "why": ""
@@ -54,7 +54,7 @@
           "topic": "privacy",
           "needed": "yes",
           "need": "Search history is deleted after 30 days",
-          "measure": "A look in the database once a month",
+          "measure": "Someone checks the database once a month",
           "who": "Privacy officer",
           "why": ""
         },
@@ -431,7 +431,7 @@
           "topic": "uptime",
           "needed": "yes",
           "need": "100 percent uptime",
-          "measure": "The report from the host",
+          "measure": "The hosting company's report",
           "who": "Head of HR",
           "why": ""
         },
@@ -451,7 +451,7 @@
           "need": "No data loss",
           "measure": "A practice run each spring",
           "who": "Head of finance",
-          "why": "Pay is wrong when one entry is gone"
+          "why": "If one entry is lost, someone's pay is wrong"
         }
       ],
       "updatedAt": "2027-03-23T09:00:00.000Z"
@@ -542,7 +542,7 @@
           "topic": "privacy",
           "needed": "yes",
           "need": "Answers are deleted after 90 days",
-          "measure": "A look in the database each quarter",
+          "measure": "Someone checks the database each quarter",
           "who": "Privacy officer",
           "why": ""
         }
@@ -695,7 +695,7 @@
           "id": "sample-13-8",
           "topic": "devices",
           "needed": "yes",
-          "need": "It works in gloves, at 20 degrees",
+          "need": "It works with gloves on, at 20 degrees Fahrenheit",
           "measure": "We try it in the freezer room",
           "who": "Shift lead",
           "why": ""
@@ -738,8 +738,8 @@
           "id": "sample-14-3",
           "topic": "other",
           "needed": "yes",
-          "need": "A teenager only signs up with a parent",
-          "measure": "We try it with a birthday in 2015",
+          "need": "A teenager can only sign up with a parent",
+          "measure": "We try it with the birthday of a 15-year-old",
           "who": "Coordinator",
           "why": ""
         },

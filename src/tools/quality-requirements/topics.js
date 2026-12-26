@@ -14,13 +14,13 @@ export const TOPICS = {
 };
 
 export const QUESTIONS = {
-  speed: 'How long may someone wait for a page?',
+  speed: "How long can someone wait for a page before it's a problem?",
   load: 'How many people use it at the same time, on the busiest day?',
-  uptime: "How long may it be down in a month, and when can't it be?",
+  uptime: 'How long can it be down in a month, and when must it never be down?',
   recovery:
-    'When something breaks, how much work may be lost, and how soon must it run again?',
+    'When something breaks, how much work can you afford to lose, and how soon must it be working again?',
   security:
-    'Who may see or change what, and what happens after too many wrong passwords?',
+    'Who is allowed to see or change what, and what happens after too many wrong passwords?',
   privacy: 'Which personal details do you keep, and when do you delete them?',
   access:
     'Can people use it with a screen reader, with only a keyboard, or with large text?',
@@ -45,7 +45,7 @@ export const notLookedAt = ({ topics }) =>
 export const inSentence = (id) =>
   id === 'other' ? 'this topic' : TOPICS[id].toLowerCase();
 
-// "Speed: how long may someone wait for a page?"
+// "Speed: how long can someone wait for a page before it's a problem?"
 export const askAbout = (id) => {
   const question = QUESTIONS[id];
   return id === 'other'

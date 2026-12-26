@@ -6,21 +6,21 @@ The new search does everything on the list. It also takes 11 seconds. "Nobody sa
 
 Speed, load, uptime, recovery, security, privacy, access for everyone, ease of use, devices and upkeep. People rarely bring these up, so you have to. One meeting is enough.
 
-The topics are plain words for parts of a published standard, ISO/IEC 25010. You don't need to read it.
+The topics are based on a published standard for software quality, ISO/IEC 25010, in plain words. You don't need to read it.
 
 ## "Not needed" is a good answer
 
-A form that eight people use for one summer doesn't need a plan for the busiest day. Choose "No", and write the reason next to it. A year from now, someone will ask, and then it's there.
+A form that eight people use for one summer doesn't need a plan for the busiest day. Choose "No", and write the reason next to it. A year from now, someone will ask, and the answer will be there.
 
 ## Put a number on it
 
-"The page opens fast" can't be tested, and it can't be wrong. "The page opens in 2 seconds" can be both. So ask how much, how long or how many.
+Nobody can test "The page opens fast", because nobody can say when it's wrong. You can test "The page opens in 2 seconds" with a stopwatch. So ask how much, how long or how many.
 
 Some needs are clear without a number. "Only managers see salaries" is one.
 
 ## Watch out for 100 percent
 
-Everyone wants a site that's never down. Each extra nine costs more than the one before. Down for 4 hours a month is about 99.5 percent, and for many products that's fine. Ask what happens during those 4 hours. If the answer is "people try again later", you have your number.
+Everyone wants a site that's never down. Going from 99 to 99.9 percent costs a lot, and 99.99 costs even more. A site that's down for 4 hours a month is still up about 99.5 percent of the time. For many products, that's fine. Ask what happens during those 4 hours. If the answer is "people try again later", you have your number.
 
 Sometimes it really is needed. Then write the reason, because someone will have to pay for it.
 
@@ -30,7 +30,7 @@ A number that came from nowhere is the first to go when the project runs late. W
 
 ## When the tool is wrong
 
-It looks for certain words and numbers. It can miss a vague need that happens to have a number in it, and it can flag one that's fine. Write why under "Reason", and it stops asking.
+It looks for certain words and numbers. It can miss a vague need that happens to have a number in it, and it can flag one that's fine. If it flags one that's fine, write why under "Reason", and it stops asking.
 
 ## Keeping your work
 

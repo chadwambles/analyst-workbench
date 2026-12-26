@@ -15,7 +15,8 @@ const COUNTS = [
 ];
 const NUMBER = new RegExp(`\\p{N}|${whole(oneOf(COUNTS)).source}`, 'iu');
 
-const HARD = [
+// These can be reached when a limit follows, such as "never down on a weekday".
+const ALWAYS = [
   'zero downtime',
   'no downtime',
   'never down',
@@ -27,19 +28,25 @@ const HARD = [
   '24/7',
   '24x7',
   'around the clock',
+];
+const AT_ONCE = [
   'instant',
   'instantly',
   'immediately',
   'real time',
-  'real-time',
   'realtime',
 ];
+const LIMIT =
+  '(?! (?:(?:of|for) (?:more|longer)|more than|longer than|between|during|outside|while|from|before|after|on)(?!\\p{L}))';
+// "Zero-downtime" is the same as "zero downtime".
+const orHyphen = (source) => source.replace(/ /g, '[ -]');
 const VERY_HARD = new RegExp(
   [
     // 100, or 99.99 and up.
-    '(?<![\\p{L}\\p{N}.,])(?:100(?:[.,]0+)?|99[.,]99\\d*) ?(?:%|(?:percent|per cent)(?!\\p{L}))',
-    '(?<![\\p{L}\\p{N}.,])(?:zero|no|0) (?:bugs|errors|defects|data loss)(?!\\p{L})',
-    whole(oneOf(HARD)).source,
+    '(?<![\\p{L}\\p{N}.,])(?:100(?:[.,]0+)?|99[.,]99\\d*)[ -]?(?:%|(?:percent|per cent)(?!\\p{L}))',
+    `(?<![\\p{L}\\p{N}.,])(?:zero|no|0)[ -](?:bugs|errors|defects|data[ -]loss)(?!\\p{L})${LIMIT}`,
+    orHyphen(whole(oneOf(ALWAYS)).source) + LIMIT,
+    orHyphen(whole(oneOf(AT_ONCE)).source),
   ].join('|'),
   'iu',
 );

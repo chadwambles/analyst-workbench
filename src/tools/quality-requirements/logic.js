@@ -47,7 +47,7 @@ const rules = fromGaps(
     {
       status: STATUS.none,
       when: ({ topics }) => topics.length === 0,
-      ask: "Go through ten topics that people often forget. For each one, say what is needed, or why it isn't.",
+      ask: 'Go through ten topics that people often forget. For each one, say what is needed, or why nothing is.',
       action: 'Add the 10 topics',
       goTo: { press: 'Add the 10 topics' },
     },
@@ -82,7 +82,7 @@ const rules = fromGaps(
       'need',
       isOpen('number'),
       ({ need }) =>
-        `${inQuotes(need)} has no number, so nobody can test it. How much, how long or how many? If it can't have one, say why under "Reason".`,
+        `${inQuotes(need)} has no number, so it's hard to test. How much, how long or how many? If it doesn't need one, say why under "Reason".`,
     ),
     inNeed(
       STATUS.hard,

@@ -7,7 +7,7 @@ import { notLookedAt, TOPICS } from './topics.js';
 
 const point = ({ need, measure, who }) =>
   [
-    withEnd(need),
+    withEnd(need, '.'),
     isFilled(measure) && `How to measure it: ${withEnd(measure, '.')}`,
     isFilled(who) && `Who asked for it: ${withEnd(who, '.')}`,
   ]
@@ -25,6 +25,9 @@ export function pageOf(product) {
   if (needs.length === 0 && !others.some(({ why }) => isFilled(why))) {
     return null;
   }
+  const open = rows
+    .filter((row) => row.needed === 'yes' && !isNeed(row))
+    .map(({ topic }) => TOPICS[topic]);
   const headings = [...new Set(needs.map(({ topic }) => topic))];
   return {
     title: product.title,
@@ -33,6 +36,7 @@ export function pageOf(product) {
         heading: TOPICS[id],
         items: needs.filter(({ topic }) => topic === id).map(point),
       })),
+      { heading: 'Still to write', items: [...new Set(open)] },
       { heading: 'Not needed', items: others.map(notNeeded) },
       {
         heading: 'Not looked at yet',

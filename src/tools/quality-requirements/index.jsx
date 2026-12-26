@@ -37,7 +37,7 @@ function GoThrough({ item: product, addRows }) {
       }
       note={
         isFull &&
-        `These don't all fit. A product can have ${limit} topics, so delete a few rows first.`
+        `There's no room for ${missing.length === 1 ? 'this topic' : 'these topics'}. A product can have ${limit}, so delete a few rows first.`
       }
     >
       <dl className={styles.topics}>
@@ -64,7 +64,7 @@ function Found({ item: product }) {
   return (
     <FoundBox
       name="Needs with something found"
-      nothing="Every need has a number, and none looks out of reach."
+      nothing="Every need can be tested, and no number looks out of reach."
       note={
         'This check looks for certain words. It isn\'t AI. It can miss things, and it can be wrong. If a finding is wrong, write why under "Reason".'
       }
@@ -116,8 +116,8 @@ const VIEW = {
   pasteHint:
     'Paste text from "Copy as Markdown", or from an AI agent that used the instructions.',
   empty: {
-    heading: 'What did nobody ask for yet?',
-    text: "Go through speed, uptime, security, privacy and six more topics. For each one, write what is needed, or why it isn't. The tool flags a need with no number, a number that's very hard to reach, and a topic nobody has looked at.",
+    heading: 'What has nobody asked for yet?',
+    text: "Write down how good your product has to be. Go through speed, uptime, security, privacy and six more topics. For each one, write what is needed, or why nothing is. The tool flags a need with no number, a number that's very hard to reach, and a topic nobody has looked at.",
   },
   skill: {
     text: skill,
@@ -130,7 +130,7 @@ const VIEW = {
     { Show: GoThrough },
     {
       table: 'topics',
-      heading: 'What is needed',
+      heading: 'The topics',
       hints: [
         'If a topic doesn\'t matter for this product, choose "No" and say why. That\'s a good answer.',
       ],

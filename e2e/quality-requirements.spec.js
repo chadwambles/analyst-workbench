@@ -23,10 +23,10 @@ const GOOD = `## Library search
 | --- | --- | --- | --- | --- | --- | --- |
 | Speed | Yes | The search shows results in 2 seconds | A test every week | Head librarian |  |  |
 | Load | Yes | 300 people search at the same time in exam week | A test with 300 made-up users | Head librarian |  |  |
-| Uptime | Yes | Down for 4 hours a month at most, never on a weekday | The host's monthly report | Head librarian |  |  |
-| Recovery | Yes | It runs again within 1 day, with last night's data | A practice run twice a year | IT manager |  |  |
+| Uptime | Yes | Down for 4 hours a month at most, never on a weekday | The hosting company's monthly report | Head librarian |  |  |
+| Recovery | Yes | It's working again within 1 day, with last night's data | A practice run twice a year | IT manager |  |  |
 | Security | Yes | Only staff can change a book | A tester tries it without staff rights | IT manager |  |  |
-| Privacy | Yes | Search history is deleted after 30 days | A look in the database once a month | Privacy officer |  |  |
+| Privacy | Yes | Search history is deleted after 30 days | Someone checks the database once a month | Privacy officer |  |  |
 | Access for everyone | Yes | Every page works with only a keyboard | A tester goes through 10 pages | Student council |  |  |
 | Ease of use | Yes | 8 of 10 new students find a book in 3 minutes | A test with 10 students | Head librarian |  |  |
 | Devices | Yes | Phones and laptops from the last 5 years | A test on 6 devices | Student council |  |  |
@@ -105,7 +105,7 @@ const tool = toolFor(typedFirst, {
     'Never make up a number',
     'who asked for',
     '"Not needed" is a good answer',
-    'how each need gets measured',
+    'how it will be measured',
   ],
   // The example under "Exports" in the spec.
   example: { title: 'Library search', detail: '10 topics.' },
@@ -124,23 +124,26 @@ const tool = toolFor(typedFirst, {
     'Copy requirements',
     'Copy as plain text',
   ],
-  heading: 'What did nobody ask for yet?',
-  text: "Go through speed, uptime, security, privacy and six more topics. For each one, write what is needed, or why it isn't. The tool flags a need with no number, a number that's very hard to reach, and a topic nobody has looked at.",
+  heading: 'What has nobody asked for yet?',
+  text: "Write down how good your product has to be. Go through speed, uptime, security, privacy and six more topics. For each one, write what is needed, or why nothing is. The tool flags a need with no number, a number that's very hard to reach, and a topic nobody has looked at.",
   samples: 18,
 });
 const { check } = tool;
 
 const QUESTIONS = [
-  ['Speed', 'How long may someone wait for a page?'],
+  ['Speed', "How long can someone wait for a page before it's a problem?"],
   ['Load', 'How many people use it at the same time, on the busiest day?'],
-  ['Uptime', "How long may it be down in a month, and when can't it be?"],
+  [
+    'Uptime',
+    'How long can it be down in a month, and when must it never be down?',
+  ],
   [
     'Recovery',
-    'When something breaks, how much work may be lost, and how soon must it run again?',
+    'When something breaks, how much work can you afford to lose, and how soon must it be working again?',
   ],
   [
     'Security',
-    'Who may see or change what, and what happens after too many wrong passwords?',
+    'Who is allowed to see or change what, and what happens after too many wrong passwords?',
   ],
   [
     'Privacy',
@@ -340,13 +343,29 @@ test('AC-9: a pasted row that does not fit is named, and nothing is added', asyn
 test('AC-10: a product with 40 topics is full, and says so', ({ page }) =>
   check.full(page));
 
+test('R8: without room for the topics, it says what to do', async ({
+  page,
+}) => {
+  await startRows(
+    page,
+    Array.from({ length: 40 }, () => good('speed')),
+  );
+  await expect(toGoThrough(page)).toContainText('delete a few rows first');
+  await expect(toGoThrough(page).getByRole('button')).toHaveCount(0);
+});
+
+test('R12: a need without a topic is counted', async ({ page }) => {
+  await startRows(page, [good('speed'), good('')]);
+  await expect(requirements(page)).toContainText('1 need has no topic yet');
+});
+
 test('AC-11: the ten topics are added at once, in order', async ({ page }) => {
   // The callout has a button with the same words, and does the same.
   for (const place of [toGoThrough, callout]) {
     await startRows(page, []);
     await expectCallout(
       page,
-      "Go through ten topics that people often forget. For each one, say what is needed, or why it isn't.",
+      'Go through ten topics that people often forget. For each one, say what is needed, or why nothing is.',
     );
     await place(page)
       .getByRole('button', { name: 'Add the 10 topics', exact: true })
@@ -390,7 +409,7 @@ test('AC-13: a topic that nobody looked at is asked for', async ({ page }) => {
     await startRows(page, rows);
     await expectCallout(
       page,
-      'Nobody has looked at recovery yet. When something breaks, how much work may be lost, and how soon must it run again?',
+      'Nobody has looked at recovery yet. When something breaks, how much work can you afford to lose, and how soon must it be working again?',
     );
     await expectStatus(page, 'Look at every topic');
     await place(page)
@@ -469,7 +488,7 @@ test('AC-17: what is needed, how to measure it and who asked, one by one', async
     [
       'What is needed',
       'Say what is needed',
-      'Speed: how long may someone wait for a page?',
+      "Speed: how long can someone wait for a page before it's a problem?",
       NEED,
     ],
     [
@@ -520,7 +539,7 @@ test('AC-19: a need has a number, or a word that can be tested', async ({
     await type(page, 1, 'What is needed', 'The page opens fast');
     await expectCallout(
       page,
-      '"The page opens fast" has no number, so nobody can test it. How much, how long or how many? If it can\'t have one, say why under "Reason".',
+      '"The page opens fast" has no number, so it\'s hard to test. How much, how long or how many? If it doesn\'t need one, say why under "Reason".',
     );
     await expectStatus(page, 'Add a number');
     await type(page, 1, 'What is needed', text);
@@ -563,7 +582,7 @@ test('AC-21: what can be reached is not flagged', async ({ page }) => {
   }
 });
 
-const NONE = 'Every need has a number, and none looks out of reach.';
+const NONE = 'Every need can be tested, and no number looks out of reach.';
 
 test('AC-22: a reason closes a finding, and its line stays', async ({
   page,
@@ -664,9 +683,12 @@ test('AC-25: what is empty is not in the requirements, and neither are its words
   );
   const points = requirements(page).getByRole('listitem');
   await expect(points.first()).toHaveText('The page opens in 2 seconds.');
-  // Load has no need, so it has no heading.
-  await expect(points).toHaveCount(9);
-  for (const name of ['Load', 'Not needed', 'Not looked at yet']) {
+  // Load has no need, so it has no heading of its own.
+  await expect(points).toHaveCount(10);
+  await expect(headings(page).filter({ hasText: 'Load' })).toHaveCount(0);
+  await expect(headings(page).last()).toHaveText('Still to write');
+  await expect(points.last()).toHaveText('Load');
+  for (const name of ['Not needed', 'Not looked at yet']) {
     await expect(requirements(page)).not.toContainText(name);
   }
   await type(page, 1, 'Who asked for it', 'Head librarian');

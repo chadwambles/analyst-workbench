@@ -13,7 +13,7 @@ Goes through speed, uptime, security, access for everyone, privacy and the rest,
 
 1. Create, rename, duplicate and delete products.
 2. Add ten topics at once, each with a question to answer.
-3. Write what is needed for each, or why it isn't.
+3. Write what is needed for each, or why nothing is.
 4. Say how it gets measured, and who asked for it.
 5. See a need with no number, a number that is very hard to reach, and a topic that nobody has looked at.
 6. Keep something that was flagged, with a reason.
@@ -87,16 +87,16 @@ The editor shows one dark callout naming the single most important thing missing
 
 | Status | Message | Button |
 |---|---|---|
-| Add the topics | Go through ten topics that people often forget. For each one, say what is needed, or why it isn't. | Add the 10 topics |
+| Add the topics | Go through ten topics that people often forget. For each one, say what is needed, or why nothing is. | Add the 10 topics |
 | Choose every topic | Row 2 has no topic. What is it about? | Go to topic 2 |
-| Decide what is needed | Speed: how long may someone wait for a page? If it doesn't matter here, choose "No" and say why. | Go to topic 2 |
+| Decide what is needed | Speed: how long can someone wait for a page before it's a problem? If it doesn't matter here, choose "No" and say why. | Go to topic 2 |
 | Say why it isn't needed | Why doesn't speed matter here? Someone will ask. | Go to topic 2 |
-| Say what is needed | Speed: how long may someone wait for a page? | Go to topic 2 |
-| Add a number | "The page opens fast" has no number, so nobody can test it. How much, how long or how many? If it can't have one, say why under "Reason". | Go to topic 2 |
+| Say what is needed | Speed: how long can someone wait for a page before it's a problem? | Go to topic 2 |
+| Add a number | "The page opens fast" has no number, so it's hard to test. How much, how long or how many? If it doesn't need one, say why under "Reason". | Go to topic 2 |
 | Check the number | "100 percent" is very hard to reach, and it costs a lot. Does someone really need it? If so, say why under "Reason". | Go to topic 2 |
 | Say how to measure it | How will you find out whether "The page opens in 2 seconds" is true? | Go to topic 2 |
 | Say who asked for it | Who asked for "The page opens in 2 seconds"? If it was your own idea, check it with someone who needs it. | Go to topic 2 |
-| Look at every topic | Nobody has looked at recovery yet. When something breaks, how much work may be lost, and how soon must it run again? | Add recovery |
+| Look at every topic | Nobody has looked at recovery yet. When something breaks, how much work can you afford to lose, and how soon must it be working again? | Add recovery |
 
 ### R4. Counts
 
@@ -136,11 +136,11 @@ They are plain words for parts of the product quality model in ISO/IEC 25010, a 
 
 | Topic | Question | In the model |
 |---|---|---|
-| Speed | How long may someone wait for a page? | Performance efficiency |
+| Speed | How long can someone wait for a page before it's a problem? | Performance efficiency |
 | Load | How many people use it at the same time, on the busiest day? | Performance efficiency |
-| Uptime | How long may it be down in a month, and when can't it be? | Reliability |
-| Recovery | When something breaks, how much work may be lost, and how soon must it run again? | Reliability |
-| Security | Who may see or change what, and what happens after too many wrong passwords? | Security |
+| Uptime | How long can it be down in a month, and when must it never be down? | Reliability |
+| Recovery | When something breaks, how much work can you afford to lose, and how soon must it be working again? | Reliability |
+| Security | Who is allowed to see or change what, and what happens after too many wrong passwords? | Security |
 | Privacy | Which personal details do you keep, and when do you delete them? | Security, in part |
 | Access for everyone | Can people use it with a screen reader, with only a keyboard, or with large text? | Interaction capability |
 | Ease of use | How quickly should someone new get the main thing done without help? | Interaction capability |
@@ -164,14 +164,14 @@ A need is flagged when it has one of these. This counts before R9. The first one
 3. "zero", "no" or "0" with "bugs", "errors", "defects" or "data loss" behind it.
 4. "instant", "instantly", "immediately", "real time", "real-time" and "realtime".
 
-This only counts for speed, load, uptime, recovery and "Something else". "100 percent of the pages work with a keyboard" is fine under "Access for everyone". A reason closes it.
+A "-" between the words counts as a space. The second and third don't count when a limit follows, such as "no downtime of more than 2 hours", "never down between 9 and 5" or "never down on a weekday". This only counts for speed, load, uptime, recovery and "Something else". "100 percent of the pages work with a keyboard" is fine under "Access for everyone". A reason closes it.
 
 ### R11. What was found
 
 Under the table, "What was found" shows each needed topic with a finding of R9 or R10, in the order of the table: its number, the need, and the line: "There's no number in it." or ""100 percent" is very hard to reach."
 
 - With a reason, one more line says "Kept: " and the reason.
-- When nothing is found, it says "Every need has a number, and none looks out of reach."
+- When nothing is found, it says "Every need can be tested, and no number looks out of reach."
 - Under it: that the check looks for certain words, isn't AI, can miss things and can be wrong, and that a reason goes under "Reason".
 - While no needed topic has a need, the part is not shown.
 
@@ -181,8 +181,9 @@ When a topic has a need, or isn't needed and has a reason, "The requirements" sh
 
 1. The title.
 2. A heading for each topic with a need, in the order of the table, with a point for each need: "The search page opens in 2 seconds. How to measure it: A test every week. Who asked for it: Head of the call center." A topic that is there twice has one heading. "Something else" is a heading too.
-3. "Not needed", with a point for each topic that isn't, and its reason: "Load: Only eight people use it."
-4. "Not looked at yet", with the topics of R8 that aren't in the table or have nothing chosen, such as "Recovery".
+3. "Still to write", with the topics that are needed and have no need yet, such as "Load".
+4. "Not needed", with a point for each topic that isn't, and its reason: "Load: Only eight people use it."
+5. "Not looked at yet", with the topics of R8 that aren't in the table or have nothing chosen, such as "Recovery".
 
 - What is empty is left out, with the words in front of it. A topic that isn't needed and has no reason is only its name. A need without a topic isn't shown, and a line under it says how many there are. A text without a ".", "?" or "!" at the end gets a ".".
 - "Copy requirements" copies it as Markdown. "Copy as plain text" copies it without marks.
@@ -256,10 +257,10 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 | --- | --- | --- | --- | --- | --- | --- |
 | Speed | Yes | The search shows results in 2 seconds | A test every week | Head librarian |  |  |
 | Load | Yes | 300 people search at the same time in exam week | A test with 300 made-up users | Head librarian |  |  |
-| Uptime | Yes | Down for 4 hours a month at most, never on a weekday | The host's monthly report | Head librarian |  |  |
-| Recovery | Yes | It runs again within 1 day, with last night's data | A practice run twice a year | IT manager |  |  |
+| Uptime | Yes | Down for 4 hours a month at most, never on a weekday | The hosting company's monthly report | Head librarian |  |  |
+| Recovery | Yes | It's working again within 1 day, with last night's data | A practice run twice a year | IT manager |  |  |
 | Security | Yes | Only staff can change a book | A tester tries it without staff rights | IT manager |  |  |
-| Privacy | Yes | Search history is deleted after 30 days | A look in the database once a month | Privacy officer |  |  |
+| Privacy | Yes | Search history is deleted after 30 days | Someone checks the database once a month | Privacy officer |  |  |
 | Access for everyone | Yes | Every page works with only a keyboard | A tester goes through 10 pages | Student council |  |  |
 | Ease of use | Yes | 8 of 10 new students find a book in 3 minutes | A test with 10 students | Head librarian |  |  |
 | Devices | Yes | Phones and laptops from the last 5 years | A test on 6 devices | Student council |  |  |
@@ -272,7 +273,7 @@ An unfinished product exports too. Empty cells stay empty. An empty one says "No
 
 Three columns as in `DESIGN.md`: tool list, "Your products" with a New product button, and the editor.
 
-- **Empty state:** "What did nobody ask for yet?", then "Go through speed, uptime, security, privacy and six more topics. For each one, write what is needed, or why it isn't. The tool flags a need with no number, a number that's very hard to reach, and a topic nobody has looked at.", with "Start your first product", "See it with sample products", "Import products" and "Restore backup".
+- **Empty state:** "What has nobody asked for yet?", then "Write down how good your product has to be. Go through speed, uptime, security, privacy and six more topics. For each one, write what is needed, or why nothing is. The tool flags a need with no number, a number that's very hard to reach, and a topic nobody has looked at.", with "Start your first product", "See it with sample products", "Import products" and "Restore backup".
 - **Editor:** title and exports, the callout when something is missing, "Go through the topics" while some are missing, the table of topics with "Add a topic" and "Add several at once", then "What was found", then "The requirements", then "Duplicate product", "Delete product" and the agent instructions.
 - **Under 700px:** the list is the first screen. Opening a product shows the editor with a back button. The phone's own back button also returns to the list, and going back again leaves the tool. A refresh keeps the product open, and a new visit starts at the list.
 
