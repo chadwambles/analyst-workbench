@@ -27,8 +27,14 @@ import { expect, test } from './test.js';
 // }
 
 export const isPhone = (page) => page.viewportSize().width < 700;
-export const press = (page, name) =>
-  page.getByRole('button', { name, exact: true }).click();
+// On a new page the site's font takes the place of another one, and a button can
+// move away right when it is pressed. So this waits for the fonts first.
+export async function press(page, name) {
+  const button = page.getByRole('button', { name, exact: true });
+  await button.waitFor();
+  await page.evaluate(() => document.fonts.ready.then(() => {}));
+  await button.click();
+}
 export const field = (page, name) =>
   page.getByRole('textbox', { name, exact: true });
 export const choice = (page, name) =>
