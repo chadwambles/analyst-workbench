@@ -209,7 +209,7 @@ const ALL = [
   ],
   [
     'Window function builder',
-    'The total was different on Tuesday',
+    'The answer was different on Tuesday',
     'window function template',
     'window-function-template.xlsx',
   ],
