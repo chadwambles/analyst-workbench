@@ -166,7 +166,7 @@ What is filled in and doesn't count for the kind is kept and not used. In a call
 | First name | first | "Maria" |
 | Last name | last | An invented one, such as "Birchfield" |
 | Full name | full | "Maria Birchfield" |
-| Email address | email | "maria.birchfield17@example.com". Always at example.com or example.org. These are reserved, so nobody gets the mail |
+| Email address | email | "maria.birchfield17@example.com". Always at example.com or example.org. These are reserved, so nobody gets the mail. Before the @ only 64 characters fit, so the longest one has the rest behind it, in front of example.com. That is reserved too |
 | Phone number | phone | "(212) 555-0142". Always from 555-0100 to 555-0199. These are reserved for invented numbers |
 | Company | company | "Copper Lantern Bakery" |
 | Street and number | street | "48 Juniper Street" |
@@ -192,7 +192,7 @@ Kinds with text are: first name, last name, full name, email address, company, s
 - A whole number has up to 12 digits, and can have a minus sign and commas between groups of three digits. "Lowest" and "Highest" are both needed.
 - An amount is the same, with up to two decimals.
 - A date is written as year, month and day, "2027-05-20", and has to be a real one, from 1000 to 9999. Both are needed.
-- "Lowest" of "Counts up" is optional. Without one it starts at 1. It is a whole number.
+- "Lowest" of "Counts up" is optional. Without one it starts at 1. It is a whole number. If it can't be used, the callout says: ""customer_id" needs a whole number for its lowest, such as 1000."
 - "Longest" is optional, a whole number from 1 to 1,000. For an email address it is from 16 to 254, because the shortest one here has 16 characters. Without one, the longest row has 254 characters for an email address, and 255 for the others.
 - The lowest can be the same as the highest. It can't be higher.
 
@@ -214,7 +214,7 @@ With "Mix them in", these rows are part of the rows. A row is only there when at
 | Row | What it has | For which columns | What to watch for |
 |---|---|---|---|
 | Empty | Nothing | "Can be empty" | Does it show something odd, such as "null"? |
-| Longest | Exactly as many characters as fit | Kinds with text | Is it cut, or does it push other things off the screen? |
+| Longest | Exactly as many characters as fit, with END at the end | Kinds with text | Is it cut, or does it push other things off the screen? |
 | Shortest | One letter. For an email address the shortest one | Kinds with text | Is it refused? |
 | Accents | "Zoë", "Muñoz-Sørensen" | Names, company, street, city, country and sentence | Do the letters come back as they were? |
 | Quotes and commas | O'Dell, "Al" and a comma | Names, company, street, city, email address and sentence | Does it break a file, a search or a page? |

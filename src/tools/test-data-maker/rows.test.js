@@ -122,7 +122,7 @@ describe('AC-16: each value fits its kind', () => {
     Number(value) >= low && Number(value) <= high;
   const checks = {
     count: (value) => /^[1-9]\d*$/.test(value),
-    email: (value) => /^[^@\s]+@example\.(com|org)$/.test(value),
+    email: (value) => /^[^@\s]+@([a-z.]+\.)?example\.(com|org)$/.test(value),
     phone: (value) => /^\(\d{3}\) 555-01\d\d$/.test(value),
     zip: (value) => /^\d{5}$/.test(value),
     whole: (value) => /^-?\d+$/.test(value) && between(-5, 120)(value),
@@ -211,7 +211,7 @@ describe('R10: the longest', () => {
     'AC-18: an address of up to %j characters still ends at a reserved domain',
     (most) => {
       for (const value of valuesOf('email', { most }, { rows: '1000' })) {
-        expect(value).toMatch(/^[^@\s]+@example\.(com|org)$/);
+        expect(value).toMatch(/^[^@\s]+@([a-z.]+\.)?example\.(com|org)$/);
       }
     },
   );

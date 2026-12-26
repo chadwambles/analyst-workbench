@@ -414,7 +414,7 @@ test('AC-18: no address and no number can reach anyone', async ({ page }) => {
   const rows = await downloaded(page);
   expect(rows).toHaveLength(500);
   for (const [email, phone] of rows) {
-    expect(email).toMatch(/^[^@\s]+@example\.(com|org)$/);
+    expect(email).toMatch(/^[^@\s]+@([a-z.]+\.)?example\.(com|org)$/);
     expect(phone).toMatch(/^\(\d{3}\) 555-01\d\d$/);
   }
 });
