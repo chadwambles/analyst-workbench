@@ -471,6 +471,42 @@ The page says that the check can miss things, and tells people to read the copy 
 - The home page, the list of tools and the test that every tool is open now allow one tool that says "Coming soon".
 - Tests of the note expect the check first, because only the check knows which values may not be in it.
 
+### 52. Test data maker: passed
+
+**Preview:** https://analyst-workbench-git-milestone-52-chadwambles.vercel.app/tools/test-data-maker/sample
+
+**Tests:** `npm run milestone` passed for commit `4d8ec5a` ([run on GitHub](https://github.com/chadwambles/analyst-workbench/actions/runs/51951238155)). Logic tests: 13,620 passed, 0 failed, 2 skipped. Browser tests: 32,866 passed, 0 failed, 1,685 skipped. Pictures: 186 passed, 0 failed, 0 skipped. Criteria without a test: none.
+
+**Mutation score:** 97.6 percent. The floor is 86.
+
+**Bugs found and fixed**
+
+- Some made-up last names and cities turned out to be real ones, such as "Copperfield". The pieces can't form one now.
+- Phone numbers could get an area code that is toll-free or costs money.
+- The SQL failed in some databases: a unique column that was too long, a row that was too wide for MySQL, and names over 63 or 64 characters.
+- A date column that starts on February 29 could have the same date twice in a unique column.
+- A number of rows such as "1,000" was refused.
+- With a column that is never the same twice, the count of awkward rows was sometimes too high, and once the tool asked for something impossible.
+
+**Decisions to confirm**
+
+- The awkward rows (empty, longest, an apostrophe, an accent, a leap day) are part of the number you ask for, not extra. They can be left out with a reason.
+- Phone numbers end in 0100 to 0199 after 555, which are reserved for made-up numbers. Email addresses are at example.com.
+- The script never deletes an old table.
+- The SQL was only tried on PostgreSQL. The page says so for SQL Server and MySQL.
+
+**Unfinished**
+
+- Tables that belong together are made one by one.
+- The largest downloads, 10,000 rows with 30 columns, stop the page for 2 to 4 seconds.
+- An emptied number of rows comes back as 20 after an export and import.
+
+**Changed tests, and why**
+
+- The longest email address uses a longer address under example.com, because the part before the "@" can't be long enough by itself.
+- The limits of two number fields went up, so that numbers with commas fit.
+- Finding a tool with "sql" now also gives the test data maker, because it writes SQL.
+
 ## Rules of this run
 
 The product owner gave these on 25 December 2026. For this run they replace the rules in `CLAUDE.md` about waiting.
