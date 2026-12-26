@@ -4,7 +4,11 @@ Started 25 December 2026. Updated after every milestone. Nothing here is on the 
 
 ## The five decisions that matter most
 
-None yet.
+1. **Does the CSV masker open, stay hidden, or go?** It is built and its tests pass, but the breaker found hidden values that were still in a masked copy, twice. By your rule it stays "Coming soon". What it found is fixed. Some things can still get through, such as nicknames and numbers of fewer than 5 digits. The list is under milestone 51.
+2. **Do you approve the new reference pictures?** Each milestone has a commit called "Add the new pictures of milestone N". All 60 desktop pictures of the older tools changed too, because "Data" is now two headings.
+3. **Do you approve the specs?** All 23 say "Draft, not approved". Their choices are under "Decisions to confirm", here and in each spec.
+4. **Is a reason enough to call something "Ready"?** You asked for no dead ends, so any text under "Keep it because" closes a finding. The tools never judge the reason. It does show in the copies and exports.
+5. **Is SQL that was only tried on PostgreSQL good enough?** This is about the category cleaner, the test data maker and the window function builder. They also write SQL for SQL Server and MySQL. I had neither here, so please try one script in each before they go live.
 
 ## Milestones
 
@@ -218,6 +222,32 @@ None yet.
 **Unfinished**
 
 - Copied cells with the page's own headings, such as "Blue: score", are refused with a message. The page asks to leave that line out.
+
+### 45. Assumption tester: passed
+
+**Preview:** https://analyst-workbench-git-milestone-45-chadwambles.vercel.app/tools/assumption-tester/sample
+
+**Tests:** `npm run milestone` passed for commit `e548a44` ([run on GitHub](https://github.com/chadwambles/analyst-workbench/actions/runs/51893970378)). Logic tests: 10,999 passed, 0 failed, 2 skipped. Browser tests: 27,970 passed, 0 failed, 1,469 skipped. Pictures: 162 passed, 0 failed, 0 skipped. Criteria without a test: none.
+
+**Mutation score:** 96.9 percent. The floor is 92.
+
+**Bugs found and fixed**
+
+- An idea was "Ready" after a test that failed. There is now a choice "It turned out wrong", and the tool then asks for a change to the idea.
+- A finished test was still flagged as too long or too soft.
+- "Ask 20 drivers if they would use it" passed as a good test, because it names who is asked. "Ask customers if they can show their last bill" was flagged, although it is a good one.
+- "Nothing" under "Stop if" sent people to the wrong field.
+
+**Decisions to confirm**
+
+- The one to test first is how bad it would be, multiplied by how unsure you are. The page shows the sum.
+- Only the first one needs a test. The others can wait.
+- A test longer than a week is flagged. A reason closes it.
+- "It turned out wrong" isn't in your notes. I added it, because a failed test had nowhere to go.
+
+**Unfinished**
+
+- The check knows a fixed list of soft tests, such as "get feedback". Others pass.
 
 ## Rules of this run
 
