@@ -1,0 +1,629 @@
+import { afterEach, describe, expect, test, vi } from 'vitest';
+import { rowsOf as cellsIn } from '../../lib/readCsv.js';
+import { copyItem, createItem, newRow } from '../../lib/sheet/work.js';
+import { valuesIn } from './kinds.js';
+import { sheet } from './logic.js';
+import { rowsCsv, rowsOf } from './rows.js';
+
+// The lists of names are up to the code, so these check what holds for every value.
+
+// columns: [[name, kind, other parts]].
+const dataOf = (columns, fields = {}) => ({
+  ...createItem(sheet, 'mine', '2027-06-01T09:00:00.000Z'),
+  ...fields,
+  columns: columns.map(([name, kind, parts = {}], index) =>
+    newRow(sheet, 'columns', `c${index + 1}`, { name, kind, ...parts }),
+  ),
+});
+const VERSIONS = ['1', '2', '3', '999999'];
+const length = (text) => [...text].length;
+const lower = (values) => values.map((value) => value.toLowerCase());
+
+// The values of a data set with only this column.
+const valuesOf = (kind, parts, fields) =>
+  rowsOf(dataOf([['a', kind, parts]], fields)).rows.map(([value]) => value);
+// What the awkward row with this id has in the only column.
+function awkwardValue(id, kind, parts, fields) {
+  const { rows, awkward } = rowsOf(dataOf([['a', kind, parts]], fields));
+  return rows[awkward.find((one) => one.id === id).row - 1][0];
+}
+// The values of the rows that aren't awkward.
+function ordinary(item) {
+  const { rows, awkward } = rowsOf(item);
+  const odd = awkward.map(({ row }) => row);
+  return rows.filter((_, index) => !odd.includes(index + 1));
+}
+
+const WITH_TEXT = [
+  'first',
+  'last',
+  'full',
+  'email',
+  'company',
+  'street',
+  'city',
+  'text',
+];
+const DAYS = { low: '2027-05-20', high: '2028-03-01' };
+// Every kind, with limits where it needs them.
+const EVERY = [
+  ['count', {}],
+  ...WITH_TEXT.map((kind) => [kind, {}]),
+  ['phone', {}],
+  ['zip', {}],
+  ['country', {}],
+  ['whole', { low: '-5', high: '120' }],
+  ['amount', { low: '-0.5', high: '999.99' }],
+  ['date', DAYS],
+  ['time', DAYS],
+  ['yesno', {}],
+  ['list', { list: 'open, paid' }],
+];
+
+describe('when there are rows', () => {
+  test.each([
+    ['no columns', [], {}],
+    ['AC-11: a column without a kind', [['a', '']], {}],
+    ['a column without a name', [['', 'yesno']], {}],
+    ['AC-12: no limits', [['a', 'whole']], {}],
+    [
+      'AC-13: a lowest that is higher',
+      [['a', 'whole', { low: '2', high: '1' }]],
+      {},
+    ],
+    [
+      'AC-13: a date that does not exist',
+      [['a', 'date', { low: '2027-02-29', high: '2027-03-01' }]],
+      {},
+    ],
+    ['AC-14: no choices', [['a', 'list']], {}],
+    ['AC-15: too few values', [['a', 'yesno', { rule: 'unique' }]], {}],
+    ['AC-20: 0 rows', [['a', 'yesno']], { rows: '0' }],
+    ['AC-20: 10,001 rows', [['a', 'yesno']], { rows: '10001' }],
+    ['a version that cannot be used', [['a', 'yesno']], { variant: '0' }],
+    ['AC-27: 6 awkward rows in 5', [['a', 'text']], { rows: '5' }],
+  ])('with %s there are none', (_, columns, fields) => {
+    expect(rowsOf(dataOf(columns, fields))).toBeNull();
+  });
+
+  test.each(['1', '20', '10000'])('there are %s of them', (rows) => {
+    const made = rowsOf(
+      dataOf(
+        [
+          ['a', 'yesno'],
+          ['b', 'phone'],
+        ],
+        { rows },
+      ),
+    );
+    expect(made.rows).toHaveLength(Number(rows));
+    expect(made.rows.every((row) => row.length === 2)).toBe(true);
+    expect(made.awkward).toEqual([]);
+  });
+
+  test('AC-26: without a reason they are there, without the awkward ones', () => {
+    const { rows, awkward } = rowsOf(
+      dataOf([['a', 'text']], { awkward: 'no', rows: '500' }),
+    );
+    expect(rows).toHaveLength(500);
+    expect(awkward).toEqual([]);
+    expect(rows.flat().filter((value) => value.includes('\n'))).toEqual([]);
+  });
+});
+
+describe('AC-16: each value fits its kind', () => {
+  const isDay = (text) => {
+    const day = new Date(`${text}T00:00:00Z`);
+    return (
+      !Number.isNaN(day.getTime()) && day.toISOString().slice(0, 10) === text
+    );
+  };
+  const between = (low, high) => (value) =>
+    Number(value) >= low && Number(value) <= high;
+  const checks = {
+    count: (value) => /^[1-9]\d*$/.test(value),
+    email: (value) => /^[^@\s]+@example\.(com|org)$/.test(value),
+    phone: (value) => /^\(\d{3}\) 555-01\d\d$/.test(value),
+    zip: (value) => /^\d{5}$/.test(value),
+    whole: (value) => /^-?\d+$/.test(value) && between(-5, 120)(value),
+    amount: (value) =>
+      /^-?\d+\.\d\d$/.test(value) && between(-0.5, 999.99)(value),
+    date: (value) =>
+      /^\d{4}-\d\d-\d\d$/.test(value) &&
+      isDay(value) &&
+      value >= '2027-05-20' &&
+      value <= '2028-03-01',
+    time: (value) =>
+      /^\d{4}-\d\d-\d\d ([01]\d|2[0-3])(:[0-5]\d){2}$/.test(value) &&
+      isDay(value.slice(0, 10)) &&
+      value >= '2027-05-20 00:00:00' &&
+      value <= '2028-03-01 23:59:59',
+    yesno: (value) => ['true', 'false'].includes(value),
+    list: (value) => ['open', 'paid'].includes(value),
+  };
+
+  test.each(EVERY)('%s, with %j', (kind, parts) => {
+    for (const variant of VERSIONS) {
+      const values = valuesOf(kind, parts, { variant, rows: '1000' });
+      expect(values).not.toContain('');
+      expect(
+        values.filter((value) => !(checks[kind]?.(value) ?? true)),
+      ).toEqual([]);
+    }
+  });
+
+  test('a full name has two names, and a street has a number', () => {
+    for (const [name, street] of ordinary(
+      dataOf(
+        [
+          ['a', 'full'],
+          ['b', 'street'],
+        ],
+        { rows: '1000' },
+      ),
+    )) {
+      expect(name).toMatch(/^\S+ \S/);
+      expect(street).toMatch(/^\d+ \S/);
+    }
+  });
+
+  test('a counter goes up from 1, or from its lowest, whatever its rule', () => {
+    expect(valuesOf('count', {}, { rows: '3' })).toEqual(['1', '2', '3']);
+    expect(
+      valuesOf('count', { low: '998', rule: 'empty' }, { rows: '3' }),
+    ).toEqual(['998', '999', '1000']);
+  });
+
+  test('zero has no minus, and an amount always has two decimals', () => {
+    const parts = { low: '-0.02', high: '0.02', rule: 'unique' };
+    expect(
+      valuesOf('amount', parts, { rows: '5' }).sort((a, b) => a - b),
+    ).toEqual(['-0.02', '-0.01', '0.00', '0.01', '0.02']);
+  });
+
+  test('R8: choices have no spaces around them, and all are used before one comes back', () => {
+    const list = ' open, =1+1 ,, caf\u00e9 \u{1F680},open,x ';
+    for (const variant of VERSIONS) {
+      const values = valuesOf('list', { list }, { variant, rows: '8' });
+      expect(values.slice(0, 4).sort()).toEqual(
+        ['=1+1', 'caf\u00e9 \u{1F680}', 'open', 'x'].sort(),
+      );
+    }
+  });
+});
+
+describe('R10: the longest', () => {
+  const FITS = WITH_TEXT.flatMap((kind) =>
+    (kind === 'email'
+      ? ['16', '17', '20', '40']
+      : ['1', '2', '7', '12', '30']
+    ).map((most) => [kind, most]),
+  );
+  test.each(FITS)('AC-16: %s is never longer than %s', (kind, most) => {
+    const values = valuesOf(kind, { most }, { rows: '500' });
+    expect(values).not.toContain('');
+    expect(values.filter((value) => length(value) > Number(most))).toEqual([]);
+    // Half an emoji would show as a broken character.
+    expect(values.every((value) => value.isWellFormed())).toBe(true);
+  });
+
+  test.each(['16', '17', '20', '254', ''])(
+    'AC-18: an address of up to %j characters still ends at a reserved domain',
+    (most) => {
+      for (const value of valuesOf('email', { most }, { rows: '1000' })) {
+        expect(value).toMatch(/^[^@\s]+@example\.(com|org)$/);
+      }
+    },
+  );
+});
+
+describe('the rule', () => {
+  const TYPES = EVERY.filter(([kind]) => kind !== 'count');
+
+  test.each(TYPES)('R10: about one in ten is empty in %s', (kind, parts) => {
+    const values = valuesOf(
+      kind,
+      { ...parts, rule: 'empty' },
+      { rows: '10000' },
+    );
+    const empty = values.filter((value) => value === '').length;
+    // One in ten of 10,000 is 1,000.
+    expect(empty).toBeGreaterThan(800);
+    expect(empty).toBeLessThan(1200);
+  });
+
+  const SPAN = { low: '1000-01-01', high: '9999-12-31' };
+  test.each([
+    ['count', {}],
+    ['email', {}],
+    ['whole', { low: '1', high: '10,000' }],
+    ['amount', { low: '0.01', high: '100' }],
+    ['date', SPAN],
+    ['time', SPAN],
+  ])(
+    'AC-17: 10,000 rows of %s have no value twice, and none is empty',
+    (kind, parts) => {
+      const values = valuesOf(
+        kind,
+        { ...parts, rule: 'unique' },
+        { rows: '10000' },
+      );
+      expect(new Set(lower(values)).size).toBe(10_000);
+      expect(values).not.toContain('');
+    },
+    60_000,
+  );
+
+  test.each(
+    EVERY.filter(([kind]) => kind !== 'count').concat([
+      ['email', { most: '16' }],
+      ['city', { most: '5' }],
+      ['list', { list: 'a, A, b' }],
+    ]),
+  )(
+    'AC-15: %s, with %j, can fill as many rows as it has values',
+    (kind, parts) => {
+      const column = newRow(sheet, 'columns', 'c1', {
+        name: 'a',
+        kind,
+        ...parts,
+        rule: 'unique',
+      });
+      const most = valuesIn(column);
+      const rows = Math.min(most, 10_000);
+      const item = (number) => ({
+        ...dataOf([], { rows: `${number}` }),
+        columns: [column],
+      });
+      const values = rowsOf(item(rows)).rows.flat();
+      expect(new Set(lower(values)).size).toBe(rows);
+      expect(values).not.toContain('');
+      if (most < 10_000) expect(rowsOf(item(rows + 1))).toBeNull();
+    },
+    60_000,
+  );
+
+  test('every value is used when there are as many rows', () => {
+    const parts = { low: '1', high: '20', rule: 'unique' };
+    for (const variant of VERSIONS) {
+      expect(
+        valuesOf('whole', parts, { variant }).sort((a, b) => a - b),
+      ).toEqual(Array.from({ length: 20 }, (_, index) => `${index + 1}`));
+    }
+  });
+});
+
+describe('AC-21: a name and an email address belong together', () => {
+  test.each([
+    ['a full name', [['a', 'full']]],
+    [
+      'a first and a last name',
+      [
+        ['a', 'first'],
+        ['b', 'last'],
+      ],
+    ],
+    ['a first name', [['a', 'first']]],
+  ])('%s is in the address', (_, names) => {
+    for (const rule of ['filled', 'unique']) {
+      const rows = ordinary(
+        dataOf([...names, ['mail', 'email', { rule }]], { rows: '500' }),
+      );
+      for (const row of rows) {
+        const [address] = row.at(-1).split('@');
+        const words = row
+          .slice(0, -1)
+          .join(' ')
+          .toLowerCase()
+          .split(/[^\p{L}]+/u);
+        for (const word of words) expect(address).toContain(word);
+      }
+    }
+  });
+});
+
+const WATCH = {
+  empty: 'Does it show something odd, such as "null"?',
+  longest: 'Is it cut, or does it push other things off the screen?',
+  shortest: 'Is it refused?',
+  accents: 'Do the letters come back as they were?',
+  quotes: 'Does it break a file, a search or a page?',
+  alphabet: 'Are there question marks or boxes?',
+  line: 'Does one row become two?',
+  lowest: 'Is it refused? Did the zero at the start go?',
+  highest: 'Is it refused, or too wide for its place?',
+  leap: 'Is it refused, or does it become March 1?',
+};
+
+describe('R11: the awkward rows', () => {
+  const NAMES = ['longest', 'shortest', 'accents', 'quotes', 'alphabet'];
+  const EDGES = ['lowest', 'highest'];
+  test.each([
+    ['first', NAMES],
+    ['last', NAMES],
+    ['full', NAMES],
+    ['company', NAMES],
+    ['city', NAMES],
+    ['email', ['longest', 'shortest', 'quotes']],
+    ['street', ['longest', 'shortest', 'accents', 'quotes']],
+    ['country', ['accents']],
+    ['text', [...NAMES, 'line']],
+    ['zip', EDGES],
+    ['whole', EDGES],
+    ['amount', EDGES],
+    ['date', [...EDGES, 'leap']],
+    ['time', [...EDGES, 'leap']],
+    ['phone', []],
+    ['yesno', []],
+    ['list', []],
+  ])(
+    'AC-23: %s has the rows %j, and one that can be empty has one more',
+    (kind, ids) => {
+      const [, parts] = EVERY.find(([one]) => one === kind);
+      const found = (rule) =>
+        rowsOf(dataOf([['a', kind, { ...parts, rule }]])).awkward;
+      expect(
+        found('filled')
+          .map(({ id }) => id)
+          .sort(),
+      ).toEqual(ids.toSorted());
+      expect(
+        found('empty')
+          .map(({ id }) => id)
+          .sort(),
+      ).toEqual([...ids, 'empty'].sort());
+      for (const { id, columns, watch } of found('empty')) {
+        expect(columns).toEqual(['a']);
+        expect(watch).toBe(WATCH[id]);
+      }
+    },
+  );
+
+  test('one row has the awkward values of several columns', () => {
+    const { rows, awkward } = rowsOf(
+      dataOf([
+        ['name', 'full', { most: '60', rule: 'empty' }],
+        ['paid', 'yesno'],
+        ['city', 'city', { most: '30' }],
+        ['note', 'text', { most: '80', rule: 'empty' }],
+      ]),
+    );
+    const of = (id) => awkward.find((one) => one.id === id);
+    expect(awkward).toHaveLength(7);
+    expect(of('empty').columns).toEqual(['name', 'note']);
+    expect(of('longest').columns).toEqual(['name', 'city', 'note']);
+    expect(of('line').columns).toEqual(['note']);
+    const row = (id) => rows[of(id).row - 1];
+    expect([row('empty')[0], row('empty')[3]]).toEqual(['', '']);
+    expect(row('empty')[2]).not.toBe('');
+    expect([0, 2, 3].map((at) => length(row('longest')[at]))).toEqual([
+      60, 30, 80,
+    ]);
+  });
+
+  test.each([
+    ...WITH_TEXT.map((kind) => [kind, '60', 60]),
+    ['text', '1000', 1000],
+    ['city', '1', 1],
+    ['email', '16', 16],
+    ['email', '254', 254],
+    ['email', '', 254],
+    ['text', '', 255],
+    ['full', '', 255],
+  ])(
+    'AC-22: the longest %s, up to %j, has exactly %i',
+    (kind, most, number) => {
+      for (const variant of VERSIONS) {
+        expect(
+          length(awkwardValue('longest', kind, { most }, { variant })),
+        ).toBe(number);
+      }
+    },
+  );
+
+  test.each(WITH_TEXT)('the shortest %s', (kind) => {
+    const value = awkwardValue('shortest', kind, {});
+    if (kind === 'email') expect(value).toHaveLength(16);
+    else expect(value).toMatch(/^\p{L}$/u);
+  });
+
+  const isOther = (letter) =>
+    /\p{L}/u.test(letter) && !/\p{Script=Latin}/u.test(letter);
+  test.each(['first', 'last', 'full', 'company', 'city', 'text'])(
+    'AC-25: %s has accents, quotes and another alphabet',
+    (kind) => {
+      expect(awkwardValue('accents', kind, {})).toMatch(
+        /(?![A-Za-z])\p{Script=Latin}/u,
+      );
+      expect(awkwardValue('quotes', kind, {})).toMatch(/['",]/);
+      expect([...awkwardValue('alphabet', kind, {})].some(isOther)).toBe(true);
+    },
+  );
+
+  test('a sentence has an emoji, and one on two lines', () => {
+    expect(awkwardValue('alphabet', 'text', {})).toMatch(
+      /\p{Extended_Pictographic}/u,
+    );
+    expect(awkwardValue('line', 'text', {})).toMatch(/^[^\n]+\n[^\n]+$/);
+  });
+
+  test.each([
+    ['whole', { low: '-5', high: '120' }, '-5', '120'],
+    ['whole', { low: '7', high: '7' }, '7', '7'],
+    ['amount', { low: '0.5', high: '20' }, '0.50', '20.00'],
+    ['date', DAYS, '2027-05-20', '2028-03-01'],
+    ['time', DAYS, '2027-05-20 00:00:00', '2028-03-01 23:59:59'],
+  ])('AC-24: %s with %j has %s and %s', (kind, parts, lowest, highest) => {
+    expect(awkwardValue('lowest', kind, parts)).toBe(lowest);
+    expect(awkwardValue('highest', kind, parts)).toBe(highest);
+  });
+
+  test('a number with commas and 12 digits keeps its value', () => {
+    const parts = { low: '-999,999,999,999', high: '999,999,999,999' };
+    const number = (id) =>
+      Number(awkwardValue(id, 'whole', parts).replaceAll(',', ''));
+    expect(number('lowest')).toBe(-999999999999);
+    expect(number('highest')).toBe(999999999999);
+  });
+
+  test('the lowest ZIP code starts with a zero, and none is under it', () => {
+    expect(awkwardValue('lowest', 'zip', {})).toBe('00501');
+    const values = valuesOf('zip', {}, { rows: '10000' }).sort();
+    expect(values[0]).toBe('00501');
+    expect(values.at(-1)).toBe(awkwardValue('highest', 'zip', {}));
+  });
+
+  test.each([
+    ['1920-01-01', '2009-12-31', '1920-02-29'],
+    ['2028-02-29', '2028-02-29', '2028-02-29'],
+    ['2028-03-01', '2040-01-01', '2032-02-29'],
+    // 2100 is not a leap year.
+    ['2096-03-01', '2104-12-31', '2104-02-29'],
+    ['2096-03-01', '2104-02-28', null],
+    ['2027-01-01', '2028-02-28', null],
+  ])('AC-24: the first February 29 from %s to %s is %s', (low, high, leap) => {
+    for (const kind of ['date', 'time']) {
+      const { rows, awkward } = rowsOf(dataOf([['a', kind, { low, high }]]));
+      const found = awkward.find(({ id }) => id === 'leap');
+      expect(found ? rows[found.row - 1][0].slice(0, 10) : null).toBe(leap);
+    }
+  });
+
+  // With every awkward row there is: 10 of them.
+  const ALL_TEN = [
+    ['note', 'text', { rule: 'empty' }],
+    ['day', 'date', DAYS],
+  ];
+  test('they are spread over the first 100 rows', () => {
+    for (const variant of VERSIONS) {
+      const { awkward } = rowsOf(dataOf(ALL_TEN, { variant, rows: '10000' }));
+      const places = awkward.map(({ row }) => row).sort((a, b) => a - b);
+      expect(new Set(places).size).toBe(10);
+      expect(places[0]).toBeGreaterThanOrEqual(1);
+      expect(places.at(-1)).toBeGreaterThan(50);
+      expect(places.at(-1)).toBeLessThanOrEqual(100);
+    }
+  });
+
+  test('AC-27: they fit when there are as many rows', () => {
+    const { rows, awkward } = rowsOf(dataOf(ALL_TEN, { rows: '10' }));
+    expect(rows).toHaveLength(10);
+    expect(awkward.map(({ row }) => row).sort((a, b) => a - b)).toEqual([
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10,
+    ]);
+    expect(rowsOf(dataOf(ALL_TEN, { rows: '9' }))).toBeNull();
+  });
+});
+
+describe('R12: the same rows again', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+  const COLUMNS = EVERY.map(([kind, parts], index) => [
+    `${kind}_col`,
+    kind,
+    { ...parts, rule: ['filled', 'empty'][index % 2] },
+  ]);
+  const base = dataOf(COLUMNS, { rows: '200' });
+
+  test('AC-19: the same settings give the same rows, also in a copy', () => {
+    let count = 0;
+    const copy = copyItem(
+      sheet,
+      base,
+      () => `new${(count += 1)}`,
+      '2030-01-01T00:00:00.000Z',
+    );
+    expect(rowsOf(base)).toEqual(rowsOf(base));
+    expect(rowsOf(copy)).toEqual(rowsOf(base));
+  });
+
+  test('AC-19: another version gives other rows', () => {
+    const { rows } = rowsOf(base);
+    for (const variant of ['2', '3', '999999']) {
+      expect(rowsOf({ ...base, variant }).rows).not.toEqual(rows);
+    }
+  });
+
+  test('the title and the fields for the SQL change nothing', () => {
+    const other = {
+      ...base,
+      title: 'Another',
+      table: 'shop.orders',
+      database: 'mysql',
+      script: 'table',
+    };
+    expect(rowsOf(other)).toEqual(rowsOf(base));
+  });
+
+  test('the order of the columns changes nothing in the values', () => {
+    const { rows } = rowsOf({ ...base, columns: base.columns.toReversed() });
+    expect(rows.map((row) => row.toReversed())).toEqual(rowsOf(base).rows);
+  });
+
+  test('a column that is added changes nothing in the others', () => {
+    const more = dataOf([['new', 'phone'], ...COLUMNS, ['new too', 'yesno']], {
+      rows: '200',
+    });
+    expect(rowsOf(more).rows.map((row) => row.slice(1, -1))).toEqual(
+      rowsOf(base).rows,
+    );
+  });
+
+  test('the time zone of the device changes nothing', () => {
+    const made = ['UTC', 'America/New_York', 'Pacific/Auckland'].map((zone) => {
+      vi.stubEnv('TZ', zone);
+      return rowsOf(structuredClone(base));
+    });
+    expect(made[1]).toEqual(made[0]);
+    expect(made[2]).toEqual(made[0]);
+  });
+});
+
+describe('AC-28: the CSV', () => {
+  const linesOf = (item) =>
+    rowsCsv(item)
+      .replace(/^\uFEFF/, '')
+      .split('\r\n');
+
+  test('has names on top, and an apostrophe only in front of a formula', () => {
+    // A list with one choice, and a lowest that is the highest, have one value.
+    const same = (value) => ({ low: value, high: value });
+    const item = dataOf(
+      [
+        ['=sum', 'list', { list: '=1+1' }],
+        ['say, "what"', 'list', { list: 'say "hi"' }],
+        ['at', 'list', { list: '@home' }],
+        ['name', 'list', { list: "O'Dell" }],
+        ['age', 'whole', same('-5')],
+        ['price', 'amount', same('0.5')],
+        ['day', 'date', same('2027-05-20')],
+      ],
+      { rows: '2' },
+    );
+    const row = `'=1+1,"say ""hi""",'@home,O'Dell,-5,0.50,2027-05-20`;
+    expect(linesOf(item)).toEqual([
+      `'=sum,"say, ""what""",at,name,age,price,day`,
+      row,
+      row,
+      '',
+    ]);
+  });
+
+  test('has every row with every value', () => {
+    const item = dataOf(
+      EVERY.map(([kind, parts], index) => [
+        `${kind}_col`,
+        kind,
+        { ...parts, rule: ['empty', 'filled'][index % 2] },
+      ]),
+      { rows: '300' },
+    );
+    const text = rowsCsv(item)
+      .replace(/^\uFEFF/, '')
+      .replaceAll('\r\n', '\n');
+    const [header, ...rows] = [...cellsIn(text, ',')].map(({ cells }) => cells);
+    expect(header).toEqual(EVERY.map(([kind]) => `${kind}_col`));
+    expect(rows).toEqual(rowsOf(item).rows);
+  });
+});
