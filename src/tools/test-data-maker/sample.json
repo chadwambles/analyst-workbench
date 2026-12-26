@@ -1,0 +1,714 @@
+{
+  "sets": [
+    {
+      "id": "sample-1",
+      "title": "Customers for the sign-up form",
+      "table": "customers",
+      "rows": "50",
+      "variant": "1",
+      "awkward": "yes",
+      "whyNone": "",
+      "database": "postgresql",
+      "script": "rows",
+      "columns": [
+        {
+          "id": "sample-1-1",
+          "name": "customer_id",
+          "kind": "count",
+          "low": "",
+          "high": "",
+          "most": "",
+          "rule": "unique",
+          "list": ""
+        },
+        {
+          "id": "sample-1-2",
+          "name": "full_name",
+          "kind": "full",
+          "low": "",
+          "high": "",
+          "most": "60",
+          "rule": "filled",
+          "list": ""
+        },
+        {
+          "id": "sample-1-3",
+          "name": "email",
+          "kind": "email",
+          "low": "",
+          "high": "",
+          "most": "254",
+          "rule": "unique",
+          "list": ""
+        },
+        {
+          "id": "sample-1-4",
+          "name": "birth_date",
+          "kind": "date",
+          "low": "1920-01-01",
+          "high": "2009-12-31",
+          "most": "",
+          "rule": "empty",
+          "list": ""
+        },
+        {
+          "id": "sample-1-5",
+          "name": "plan",
+          "kind": "list",
+          "low": "",
+          "high": "",
+          "most": "",
+          "rule": "filled",
+          "list": "free, basic, team"
+        }
+      ],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-2",
+      "title": "Orders for the report",
+      "table": "orders",
+      "rows": "1000",
+      "variant": "1",
+      "awkward": "yes",
+      "whyNone": "",
+      "database": "postgresql",
+      "script": "table",
+      "columns": [
+        {
+          "id": "sample-2-1",
+          "name": "order_id",
+          "kind": "count",
+          "low": "",
+          "high": "",
+          "most": "",
+          "rule": "unique",
+          "list": ""
+        },
+        {
+          "id": "sample-2-2",
+          "name": "customer",
+          "kind": "full",
+          "low": "",
+          "high": "",
+          "most": "",
+          "rule": "filled",
+          "list": ""
+        },
+        {
+          "id": "sample-2-3",
+          "name": "ordered_at",
+          "kind": "time",
+          "low": "2027-01-01",
+          "high": "2027-12-31",
+          "most": "",
+          "rule": "filled",
+          "list": ""
+        },
+        {
+          "id": "sample-2-4",
+          "name": "total",
+          "kind": "amount",
+          "low": "0.50",
+          "high": "9999.99",
+          "most": "",
+          "rule": "filled",
+          "list": ""
+        },
+        {
+          "id": "sample-2-5",
+          "name": "status",
+          "kind": "list",
+          "low": "",
+          "high": "",
+          "most": "",
+          "rule": "filled",
+          "list": "open, paid, shipped, returned"
+        },
+        {
+          "id": "sample-2-6",
+          "name": "note",
+          "kind": "text",
+          "low": "",
+          "high": "",
+          "most": "200",
+          "rule": "empty",
+          "list": ""
+        }
+      ],
+      "updatedAt": "2027-03-27T09:00:00.000Z"
+    },
+    {
+      "id": "sample-3",
+      "title": "Staff list for the new app",
+      "table": "hr.staff",
+      "rows": "250",
+      "variant": "1",
+      "awkward": "yes",
+      "whyNone": "",
+      "database": "sqlserver",
+      "script": "rows",
+      "columns": [
+        {
+          "id": "sample-3-1",
+          "name": "employee_number",
+          "kind": "whole",
+          "low": "10000",
+          "high": "99999",
+          "most": "",
+          "rule": "unique",
+          "list": ""
+        },
+        {
+          "id": "sample-3-2",
+          "name": "first_name",
+          "kind": "first",
+          "low": "",
+          "high": "",
+          "most": "40",
+          "rule": "filled",
+          "list": ""
+        },
+        {
+          "id": "sample-3-3",
+          "name": "last_name",
+          "kind": "last",
+          "low": "",
+          "high": "",
+          "most": "40",
+          "rule": "filled",
+          "list": ""
+        },
+        {
+          "id": "sample-3-4",
+          "name": "email",
+          "kind": "email",
+          "low": "",
+          "high": "",
+          "most": "",
+          "rule": "unique",
+          "list": ""
+        },
+        {
+          "id": "sample-3-5",
+          "name": "phone",
+          "kind": "phone",
+          "low": "",
+          "high": "",
+          "most": "",
+          "rule": "empty",
+          "list": ""
+        },
+        {
+          "id": "sample-3-6",
+          "name": "starts_on",
+          "kind": "date",
+          "low": "2015-01-01",
+          "high": "2028-06-30",
+          "most": "",
+          "rule": "filled",
+          "list": ""
+        }
+      ],
+      "updatedAt": "2027-03-26T09:00:00.000Z"
+    },
+    {
+      "id": "sample-4",
+      "title": "Addresses for the checkout page",
+      "table": "addresses",
+      "rows": "30",
+      "variant": "1",
+      "awkward": "yes",
+      "whyNone": "",
+      "database": "postgresql",
+      "script": "rows",
+      "columns": [
+        {
+          "id": "sample-4-1",
+          "name": "street",
+          "kind": "street",
+          "low": "",
+          "high": "",
+          "most": "80",
+          "rule": "filled",
+          "list": ""
+        },
+        {
+          "id": "sample-4-2",
+          "name": "city",
+          "kind": "city",
+          "low": "",
+          "high": "",
+          "most": "50",
+          "rule": "filled",
+          "list": ""
+        },
+        {
+          "id": "sample-4-3",
+          "name": "zip",
+          "kind": "zip",
+          "low": "",
+          "high": "",
+          "most": "",
+          "rule": "filled",
+          "list": ""
+        },
+        {
+          "id": "sample-4-4",
+          "name": "country",
+          "kind": "country",
+          "low": "",
+          "high": "",
+          "most": "",
+          "rule": "filled",
+          "list": ""
+        }
+      ],
+      "updatedAt": "2027-03-25T09:00:00.000Z"
+    },
+    {
+      "id": "sample-5",
+      "title": "Products in the catalog",
+      "table": "products",
+      "rows": "400",
+      "variant": "1",
+      "awkward": "yes",
+      "whyNone": "",
+      "database": "mysql",
+      "script": "table",
+      "columns": [
+        {
+          "id": "sample-5-1",
+          "name": "product_id",
+          "kind": "count",
+          "low": "",
+          "high": "",
+          "most": "",
+          "rule": "unique",
+          "list": ""
+        },
+        {
+          "id": "sample-5-2",
+          "name": "name",
+          "kind": "text",
+          "low": "",
+          "high": "",
+          "most": "80",
+          "rule": "unique",
+          "list": ""
+        },
+        {
+          "id": "sample-5-3",
+          "name": "price",
+          "kind": "amount",
+          "low": "0",
+          "high": "2500",
+          "most": "",
+          "rule": "filled",
+          "list": ""
+        },
+        {
+          "id": "sample-5-4",
+          "name": "in_stock",
+          "kind": "yesno",
+          "low": "",
+          "high": "",
+          "most": "",
+          "rule": "filled",
+          "list": ""
+        },
+        {
+          "id": "sample-5-5",
+          "name": "color",
+          "kind": "list",
+          "low": "",
+          "high": "",
+          "most": "",
+          "rule": "filled",
+          "list": "red, blue, green, black"
+        }
+      ],
+      "updatedAt": "2027-03-24T09:00:00.000Z"
+    },
+    {
+      "id": "sample-6",
+      "title": "Rows for a screenshot in the guide",
+      "table": "",
+      "rows": "5",
+      "variant": "1",
+      "awkward": "no",
+      "whyNone": "Only for a picture in the guide",
+      "database": "postgresql",
+      "script": "rows",
+      "columns": [
+        {
+          "id": "sample-6-1",
+          "name": "name",
+          "kind": "full",
+          "low": "",
+          "high": "",
+          "most": "",
+          "rule": "filled",
+          "list": ""
+        },
+        {
+          "id": "sample-6-2",
+          "name": "company",
+          "kind": "company",
+          "low": "",
+          "high": "",
+          "most": "",
+          "rule": "filled",
+          "list": ""
+        }
+      ],
+      "updatedAt": "2027-03-23T09:00:00.000Z"
+    },
+    {
+      "id": "sample-7",
+      "title": "Survey answers",
+      "table": "",
+      "rows": "300",
+      "variant": "1",
+      "awkward": "no",
+      "whyNone": "",
+      "database": "postgresql",
+      "script": "rows",
+      "columns": [
+        {
+          "id": "sample-7-1",
+          "name": "answer_id",
+          "kind": "count",
+          "low": "",
+          "high": "",
+          "most": "",
+          "rule": "unique",
+          "list": ""
+        },
+        {
+          "id": "sample-7-2",
+          "name": "score",
+          "kind": "whole",
+          "low": "0",
+          "high": "10",
+          "most": "",
+          "rule": "filled",
+          "list": ""
+        },
+        {
+          "id": "sample-7-3",
+          "name": "comment",
+          "kind": "text",
+          "low": "",
+          "high": "",
+          "most": "500",
+          "rule": "empty",
+          "list": ""
+        }
+      ],
+      "updatedAt": "2027-03-22T09:00:00.000Z"
+    },
+    {
+      "id": "sample-8",
+      "title": "Seats in the small room",
+      "table": "",
+      "rows": "30",
+      "variant": "1",
+      "awkward": "yes",
+      "whyNone": "",
+      "database": "postgresql",
+      "script": "rows",
+      "columns": [
+        {
+          "id": "sample-8-1",
+          "name": "seat",
+          "kind": "whole",
+          "low": "1",
+          "high": "24",
+          "most": "",
+          "rule": "unique",
+          "list": ""
+        },
+        {
+          "id": "sample-8-2",
+          "name": "guest",
+          "kind": "full",
+          "low": "",
+          "high": "",
+          "most": "",
+          "rule": "filled",
+          "list": ""
+        }
+      ],
+      "updatedAt": "2027-03-21T09:00:00.000Z"
+    },
+    {
+      "id": "sample-9",
+      "title": "Library loans",
+      "table": "",
+      "rows": "20,000",
+      "variant": "1",
+      "awkward": "yes",
+      "whyNone": "",
+      "database": "postgresql",
+      "script": "rows",
+      "columns": [
+        {
+          "id": "sample-9-1",
+          "name": "loan_id",
+          "kind": "count",
+          "low": "",
+          "high": "",
+          "most": "",
+          "rule": "unique",
+          "list": ""
+        },
+        {
+          "id": "sample-9-2",
+          "name": "reader",
+          "kind": "full",
+          "low": "",
+          "high": "",
+          "most": "",
+          "rule": "filled",
+          "list": ""
+        },
+        {
+          "id": "sample-9-3",
+          "name": "due",
+          "kind": "date",
+          "low": "2027-05-01",
+          "high": "2027-08-31",
+          "most": "",
+          "rule": "filled",
+          "list": ""
+        }
+      ],
+      "updatedAt": "2027-03-20T09:00:00.000Z"
+    },
+    {
+      "id": "sample-10",
+      "title": "Invoices",
+      "table": "",
+      "rows": "20",
+      "variant": "1",
+      "awkward": "yes",
+      "whyNone": "",
+      "database": "postgresql",
+      "script": "rows",
+      "columns": [
+        {
+          "id": "sample-10-1",
+          "name": "invoice_id",
+          "kind": "count",
+          "low": "",
+          "high": "",
+          "most": "",
+          "rule": "unique",
+          "list": ""
+        },
+        {
+          "id": "sample-10-2",
+          "name": "due",
+          "kind": "date",
+          "low": "2027-12-31",
+          "high": "2027-01-01",
+          "most": "",
+          "rule": "filled",
+          "list": ""
+        }
+      ],
+      "updatedAt": "2027-03-19T09:00:00.000Z"
+    },
+    {
+      "id": "sample-11",
+      "title": "Support tickets",
+      "table": "",
+      "rows": "20",
+      "variant": "1",
+      "awkward": "yes",
+      "whyNone": "",
+      "database": "postgresql",
+      "script": "rows",
+      "columns": [
+        {
+          "id": "sample-11-1",
+          "name": "ticket_id",
+          "kind": "count",
+          "low": "",
+          "high": "",
+          "most": "",
+          "rule": "unique",
+          "list": ""
+        },
+        {
+          "id": "sample-11-2",
+          "name": "priority",
+          "kind": "list",
+          "low": "",
+          "high": "",
+          "most": "",
+          "rule": "filled",
+          "list": ""
+        },
+        {
+          "id": "sample-11-3",
+          "name": "opened",
+          "kind": "time",
+          "low": "2027-01-01",
+          "high": "2027-06-30",
+          "most": "",
+          "rule": "filled",
+          "list": ""
+        }
+      ],
+      "updatedAt": "2027-03-18T09:00:00.000Z"
+    },
+    {
+      "id": "sample-12",
+      "title": "Deliveries",
+      "table": "",
+      "rows": "20",
+      "variant": "1",
+      "awkward": "yes",
+      "whyNone": "",
+      "database": "postgresql",
+      "script": "rows",
+      "columns": [
+        {
+          "id": "sample-12-1",
+          "name": "delivery_id",
+          "kind": "count",
+          "low": "",
+          "high": "",
+          "most": "",
+          "rule": "unique",
+          "list": ""
+        },
+        {
+          "id": "sample-12-2",
+          "name": "driver",
+          "kind": "full",
+          "low": "",
+          "high": "",
+          "most": "",
+          "rule": "filled",
+          "list": ""
+        },
+        {
+          "id": "sample-12-3",
+          "name": "window",
+          "kind": "",
+          "low": "",
+          "high": "",
+          "most": "",
+          "rule": "filled",
+          "list": ""
+        }
+      ],
+      "updatedAt": "2027-03-17T09:00:00.000Z"
+    },
+    {
+      "id": "sample-13",
+      "title": "Room list",
+      "table": "",
+      "rows": "20",
+      "variant": "1",
+      "awkward": "yes",
+      "whyNone": "",
+      "database": "postgresql",
+      "script": "rows",
+      "columns": [
+        {
+          "id": "sample-13-1",
+          "name": "room",
+          "kind": "text",
+          "low": "",
+          "high": "",
+          "most": "",
+          "rule": "filled",
+          "list": ""
+        },
+        {
+          "id": "sample-13-2",
+          "name": "",
+          "kind": "",
+          "low": "",
+          "high": "",
+          "most": "",
+          "rule": "filled",
+          "list": ""
+        },
+        {
+          "id": "sample-13-3",
+          "name": "floor",
+          "kind": "whole",
+          "low": "0",
+          "high": "12",
+          "most": "",
+          "rule": "filled",
+          "list": ""
+        }
+      ],
+      "updatedAt": "2027-03-16T09:00:00.000Z"
+    },
+    {
+      "id": "sample-14",
+      "title": "Newsletter readers",
+      "table": "",
+      "rows": "20",
+      "variant": "1",
+      "awkward": "yes",
+      "whyNone": "",
+      "database": "postgresql",
+      "script": "rows",
+      "columns": [
+        {
+          "id": "sample-14-1",
+          "name": "email",
+          "kind": "email",
+          "low": "",
+          "high": "",
+          "most": "",
+          "rule": "unique",
+          "list": ""
+        },
+        {
+          "id": "sample-14-2",
+          "name": "city",
+          "kind": "city",
+          "low": "",
+          "high": "",
+          "most": "",
+          "rule": "filled",
+          "list": ""
+        },
+        {
+          "id": "sample-14-3",
+          "name": "Email",
+          "kind": "email",
+          "low": "",
+          "high": "",
+          "most": "",
+          "rule": "filled",
+          "list": ""
+        }
+      ],
+      "updatedAt": "2027-03-15T09:00:00.000Z"
+    },
+    {
+      "id": "sample-15",
+      "title": "Donations",
+      "table": "",
+      "rows": "20",
+      "variant": "1",
+      "awkward": "yes",
+      "whyNone": "",
+      "database": "postgresql",
+      "script": "rows",
+      "columns": [],
+      "updatedAt": "2027-03-14T09:00:00.000Z"
+    }
+  ],
+  "selectedId": null
+}

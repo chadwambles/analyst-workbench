@@ -832,6 +832,24 @@ export const pageMeta = [
       'Try the file comparer with 15 sample comparisons already in it. Change anything you like. Nothing is uploaded.',
   },
   {
+    path: '/tools/test-data-maker',
+    title: titled('Test data maker'),
+    description:
+      'Make test data as a CSV file or SQL: up to 10,000 made-up rows, with empty, longest, accented and quoted ones mixed in. No real people. No account.',
+  },
+  {
+    path: '/tools/test-data-maker/guide',
+    title: titled('It worked for John Smith'),
+    description:
+      'A three-minute read on test data: why neat rows hide bugs, which rows to always try and why real customer data is a bad idea.',
+  },
+  {
+    path: '/tools/test-data-maker/sample',
+    title: titled('Test data maker with sample data sets'),
+    description:
+      'Try the test data maker with 15 sample data sets already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
     path: '/guides',
     title: titled('Guides'),
     description:

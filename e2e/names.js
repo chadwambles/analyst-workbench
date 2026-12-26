@@ -184,6 +184,12 @@ const ALL = [
   ],
   // The CSV masker is "Coming soon", so it has no links.
   [
+    'Test data maker',
+    'It worked for John Smith',
+    'test data template',
+    'test-data-template.xlsx',
+  ],
+  [
     'Data profile queries',
     'Why every column needs a rule that can fail',
     'columns template',
@@ -286,7 +292,7 @@ export const GROUPS = [
   ['Stories and tests', 10],
   ['Rules and processes', 6],
   ['Planning', 9],
-  ['Data files', 5],
+  ['Data files', 6],
   ['SQL', 2],
   ['Measuring', 5],
   ['People and updates', 8],

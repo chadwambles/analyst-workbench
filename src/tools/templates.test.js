@@ -744,6 +744,20 @@ test.each([
       'why it can stay',
     ],
     'Keep,Mask,Remove,Only the year,Only the year and month,Round down to 10s,Round down to 100s,Round down to 1,000s,Only the first 3 characters',
+    ],
+    [
+    'test-data-maker',
+    [
+      'data set',
+      'column',
+      'what is in it',
+      'lowest',
+      'highest',
+      'longest',
+      'rule',
+      'choices',
+    ],
+    'Counts up,First name,Last name,Full name,Email address,Phone number,Company,Street and number,City,ZIP code,Country,Whole number,Amount,Date,Date and time,Yes or no,One from a list,Sentence',
   ],
 ])('%s has a template import can read', (tool, columns, kinds) => {
   const files = readTemplate(tool);

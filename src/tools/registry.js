@@ -318,6 +318,13 @@ export const tools = [
     available: false,
     inPreviews: true,
   },
+  {
+    id: 'test-data-maker',
+    name: 'Test data maker',
+    description:
+      'Get made-up rows to test with, awkward ones included, as CSV or SQL',
+    available: true,
+  },
 ];
 
 // The tools whose pages exist in previews only.
@@ -386,6 +393,7 @@ export const groups = [
       'category-cleaner',
       'file-comparer',
       'csv-masker',
+      'test-data-maker',
     ],
   },
   {

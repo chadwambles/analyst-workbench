@@ -102,6 +102,7 @@ With the same parts as the others. They are built one at a time, which makes 54 
 | 44 | Category cleaner | Open a CSV file or paste a column, and group the spellings of the same thing. Suggests, and never groups by itself. Gives a lookup table and SQL |
 | 45 | File comparer | Open two CSV files and say what makes a row unique. Shows which rows were added, removed and changed, column by column. Never guesses which rows belong together |
 | 46 | CSV masker | Open a CSV file and choose for each column: keep, mask, remove or make less exact. Gives a masked copy, and shows what it still gives away. Never calls a masked file anonymous. Coming soon |
+| 47 | Test data maker | List the columns and get up to 10,000 made-up rows, as CSV or SQL, with the awkward ones mixed in. Never uses real people, and no email address in it can reach anyone |
 
 ## Not in these tools
 

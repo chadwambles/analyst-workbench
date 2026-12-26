@@ -67,6 +67,7 @@ test('the groups and their tools are in the order of the plan', () => {
         'category-cleaner',
         'file-comparer',
         'csv-masker',
+        'test-data-maker',
       ],
     ],
     ['SQL', ['data-profile-queries', 'join-checker']],

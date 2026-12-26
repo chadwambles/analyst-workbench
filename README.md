@@ -59,6 +59,7 @@ Each link opens the tool with sample data in it.
 | [Test result reader](https://www.analystworkbench.app/tools/test-result-reader/sample) | Turns the counts of an A/B test into a difference with a 95 percent range, in plain words, and checks how the test was run |
 | [Category cleaner](https://www.analystworkbench.app/tools/category-cleaner/sample) | Finds the spellings of the same thing in one column, lets you group them, and writes a lookup table and the SQL to use it |
 | [File comparer](https://www.analystworkbench.app/tools/file-comparer/sample) | Compares two CSV files by a column that makes a row unique, and shows which rows were added, removed and changed, column by column |
+| [Test data maker](https://www.analystworkbench.app/tools/test-data-maker/sample) | Makes up to 10,000 made-up rows as CSV or SQL, with the awkward ones mixed in |
 
 Every tool also has a short guide, a blank Excel template, import and export, and a skill to download for your own AI agent.
 
