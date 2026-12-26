@@ -407,3 +407,10 @@ The rules for "what comes first" are in src/lib/sheet/gaps.js, and the word list
 ## Quality requirements
 
 - logic.js, the names of the counts: only React uses them.
+
+## Data lineage map
+
+- behind.js and diagram.js, spaces around a name: the shared text tools trim them too.
+- diagram.js, how boxes in the same column are ordered: another order still gives a diagram that can be read.
+- flow.js and logic.js, what is kept of a map that was read before: without it, only slower.
+- logic.js, the names of the counts: only React uses them.
