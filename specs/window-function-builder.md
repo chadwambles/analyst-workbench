@@ -15,7 +15,7 @@ Writes the SQL for a running total, a rank, the row before, a moving average or 
 2. Say what you want in plain words.
 3. Say in what order, and what to start again for.
 4. Say what happens when two rows are alike.
-5. Read what the query does in one sentence.
+5. Read what the query does in plain words.
 6. See a small example of what it returns.
 7. Copy the SQL for PostgreSQL, SQL Server or MySQL.
 8. See at a glance which queries are ready and what each unready one is missing.
@@ -106,14 +106,14 @@ The editor shows one dark callout naming the single most important thing missing
 | Name every column | Column 2 has no name. What decides the order? | Go to column 2 |
 |  | The name of column 2 can't be used: the name has an open quote. | Go to column 2 |
 |  | Column 2, "ordered_on", is the same as column 1. Delete one of them. | Go to column 2 |
-| Say when it starts again | Does it go on over all rows, or start again for each customer, region or month? | Go to "Does it start again?" |
+| Say when it starts again | Does it cover all rows, or start again for each customer, region or month? | Go to "Does it start again?" |
 |  | What does it start again for? Write the column, such as region. | Go to "Start again for each" |
 |  | Under "Start again for each", a name can't be used: the name has an open quote. | Go to "Start again for each" |
-| Say what to do with ties | Can two rows have the same "ordered_on"? Then the order alone doesn't say which comes first. | Go to "Can two rows be alike?" |
+| Say what to do with ties | Can two rows have the same "ordered_on"? If so, the order doesn't say which comes first. | Go to "Can two rows be alike?" |
 |  | Two rows that are alike can't both be the row before. Add a column that decides, such as an ID, and then choose "No". | Go to "Can two rows be alike?" |
 | Say how many rows | A moving average needs a whole number of rows from 2 to 1,000. | Go to "Rows in the average" |
-|  | How many rows back needs a whole number from 1 to 1,000. | Go to "How many rows back" |
-|  | Keep only the first needs a whole number from 1 to 100,000, or nothing. | Go to "Keep only the first" |
+|  | "How many rows back" needs a whole number from 1 to 1,000. | Go to "How many rows back" |
+|  | "Keep only the first" needs a whole number from 1 to 100,000. Or leave it empty. | Go to "Keep only the first" |
 | Don't leave it to chance | When two rows are alike, the database chooses which comes first, and it can choose differently next time. Add a column that decides, such as an ID, or say why it's fine. | Add a column |
 | Order by something else | "region" is the same for every row in its group, so it can't decide the order. Take it out, or say why it's fine. | Go to column 1 |
 
@@ -146,7 +146,7 @@ Every change is saved within half a second. If saving fails, the tool says so in
 | How many rows back | The row before | A whole number from 1 to 1,000. A new one has 1 |
 | What to show | The row before | "The number in that row" or "How much it changed since" |
 | Rows in the average | A moving average | A whole number from 2 to 1,000, this row included. A new one has 3 |
-| The first rows, with fewer before them | A moving average | "Average what is there" or "Leave them empty" |
+| When there aren't enough rows yet | A moving average | "Average what is there" or "Leave them empty" |
 | Keep only the first | A rank | Optional. A whole number from 1 to 100,000, such as 3 for the top 3 |
 
 A number can have a comma in it, such as "1,000". For a rank, the order decides who is first.
@@ -155,13 +155,13 @@ A number can have a comma in it, such as "1,000". For a rank, the order decides 
 
 Names of tables and columns are read as in the other SQL tools, with the shared code: up to 3 parts for a table (2 in MySQL), and one for a column. Quotes around a name are read, and written where the database needs them. When a name can't be read, the callout says why.
 
-"Start again for each" takes up to 5 columns with commas between them, such as "region, year". The same one twice counts once, also in another letter case, and so does an empty place between two commas. With more, the callout says: "Under "Start again for each" there are 6 columns. The limit is 5."
+"Start again for each" takes up to 5 columns with commas between them, such as "region, year". The same one twice counts once, also in another letter case. An empty place between two commas doesn't count. A comma inside quotes is part of the name. With more, the callout says: "Under "Start again for each" there are 6 columns. The limit is 5."
 
 ### R9. The order, and when it starts again
 
 "The order" is a table of up to 5 columns, each with "Which comes first": "Lowest or oldest first" or "Highest or newest first". The first column decides, the second decides between rows that are alike in the first, and so on. For a share this part doesn't show, because the order doesn't matter there.
 
-"Does it start again?" has "No, it goes on over all rows" and "Yes, for each group". A new query has "Choose". With "Yes", "Start again for each" shows.
+"Does it start again?" has "No, it covers all rows" and "Yes, for each group". A new query has "Choose". With "Yes", "Start again for each" shows.
 
 ### R10. Rows that are alike
 
@@ -186,27 +186,27 @@ While there is nothing, the part isn't there.
 
 ### R12. In words
 
-When the first eight statuses are settled, "What it does" says it in one sentence:
+When the first eight statuses are settled, "What it does" says it in a few sentences:
 
 | What | Sentence |
 |---|---|
-| A running total | "Adds up amount from the first row to this one" |
-| A rank | "Gives each row its place" |
-| The row before | "Shows amount from the row before", or "Shows amount from 7 rows before". For the change: "Shows how much amount changed since the row before" |
-| A moving average | "Averages amount over this row and the 2 rows before it" |
-| A share | "Shows what percentage of the total amount each row is" |
+| A running total | "Adds up "amount" from the first row to this one." |
+| A rank | "Gives each row its place." |
+| The row before | "Shows "amount" from the row before.", or "from 7 rows before". For the change: "Shows how much "amount" changed since the row before." |
+| A moving average | "Averages "amount" over this row and the 2 rows before it.", or "the row before it" |
+| A share | "Shows each row's percentage of the total "amount" for its "region" and "year".", or "for all rows." This is the only sentence |
 
-- Then the order: ", with the rows in order of ordered_on (lowest or oldest first), then order_id (lowest or oldest first)".
-- Then: ". It starts again for each region and year." or ". It goes on over all rows." For a share: ". The total is that of its region and year." or ". The total is that of all rows."
-- Two rows in the average are "this row and the row before it". Three groups are "region, year and store". For the change over more rows: "Shows how much amount changed since 7 rows before".
-- With "Keep only the first": " Only places 1 to 3 stay." For the first one: " Only place 1 stays."
+- Then the order: "The rows go by "ordered_on" (lowest or oldest first), then "order_id" (lowest or oldest first)."
+- Then: "It starts again for each "region" and "year"." or "It doesn't start again."
+- When rows that are alike get the same result: "Rows that are alike get the same total." For a rank: "Rows that are alike share a place, and after two in first place comes 3." Or 2.
+- With "Keep only the first": "Only places 1 to 3 are kept." For one: "Only first place is kept."
 
 ### R13. The SQL
 
 When the first eight statuses are settled, "The SQL" shows the query, with "Copy SQL".
 
 - It selects the columns to start again for, the columns of the order, the column with the number, and the result. A column that is there twice is selected once.
-- The result is called "running_total", "place", "row_before" ("change" for the change), "moving_average" or "share". When a column that is selected has that name already, "_result" goes behind it, such as "place_result".
+- The result is called "running_total", "place", "row_before" ("change" for the change), "moving_average" or "share". When a column that is selected has that name already, "_result" goes behind it, once or more, such as "place_result".
 - **Running total:** SUM, row by row, or by value when rows that are alike get the same result.
 - **Rank:** ROW_NUMBER, RANK (a place is skipped) or DENSE_RANK. With "Keep only the first", it is a query around this one, because a result like this can't be used in WHERE.
 - **The row before:** LAG.
@@ -218,15 +218,17 @@ When the first eight statuses are settled, "The SQL" shows the query, with "Copy
 
 ### R14. Good to know
 
-Under the SQL, "Good to know" has the lines that fit:
+Under the SQL, "Good to know" has the lines that fit, in this order:
 
-- For all but a rank with "Keep only the first": "You can't use the result in WHERE in the same query. Put this query inside another one, and filter there."
-- With an order: "In PostgreSQL, rows with an empty ordered_on come last." PostgreSQL puts them last with the lowest first, and first with the highest first. SQL Server and MySQL do the opposite.
+- For all but a rank with "Keep only the first": "To filter on running_total, put this query inside another one and use WHERE there. It doesn't work in the same query."
+- "To see more columns, such as a name, add them after SELECT." With "Keep only the first": "after the second SELECT."
+- "In PostgreSQL, rows with an empty ordered_on come last." PostgreSQL puts them last with the lowest first, and first with the highest first. SQL Server and MySQL do the opposite. For a share, this is about the column with the number, highest first.
 - The row before: "The first row has nothing before it, so its result is empty." With groups: "The first row of each group". For more than one row back: "The first 7 rows have nothing that far before them, so their result is empty."
-- A moving average: "It counts rows, not days. When a day has no row, the average reaches further back."
-- A rank that gives rows the same place, with "Keep only the first": "With ties, more than 3 rows can stay." With groups: "in a group" behind it.
+- The change: "This is for a column with numbers. The days between two dates need other SQL."
+- A moving average: "It counts rows, not days. If a day is missing, the average goes back further than you'd expect."
+- A rank that gives rows the same place, with "Keep only the first": "With ties, you can get more than 3 rows." With groups: "in a group" behind it.
 - A share: "Because of rounding, the shares may not add up to exactly 100."
-- Always last: "We tested the SQL on PostgreSQL, but not on SQL Server or MySQL."
+- Always last, for PostgreSQL: "We tested this SQL on PostgreSQL." For the others: "We haven't tested this SQL on MySQL. Try it on a few rows first." MySQL also has: "It needs MySQL 8 or later."
 
 ### R15. An example
 
@@ -234,8 +236,8 @@ When there is SQL, "An example" shows what the query returns for a few made-up r
 
 - The rows are worked out in the browser, by the same rules. The database is never read.
 - With groups there are two, "A" and "B". Without, there is one.
-- When two rows can be alike, two of them are. With "either one can come first", a line says: "Two of these rows are alike. Next time, they can be the other way around."
-- A column in the order whose name sounds like a time, such as "ordered_on", "date" or "month", has dates. Others have numbers.
+- When two rows can be alike, two of them are, in each group. With "Keep only the first", they are at the last place that is kept, because that is where it matters. When it is left to chance, a line says: "Some of these rows are alike. Next time, they can come in a different order." When only one of the two is kept: "Another row is just like the last one here. Next time, you can get that one instead."
+- A column in the order whose name sounds like a time, such as "ordered_on" or "date", has dates, a day apart. "month" has dates a month apart. Others have numbers.
 - There are up to 12 rows. With a moving average or a step back over more rows than that, results are empty or shorter, as they would be in a small table.
 - An empty result shows as "(empty)".
 - Above it: "These rows are made up."
@@ -246,7 +248,7 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 
 ### R17. Sample queries
 
-- A "See it with sample queries" button on the empty state opens `/tools/window-function-builder/sample`: the same tool with 15 invented queries, some ready and some with something missing.
+- A "See it with sample queries" button on the empty state opens `/tools/window-function-builder/sample`: the same tool with 17 invented queries, some ready and some with something missing.
 - A line at the top of that page says "These are sample queries. Change anything you like. Your own queries are kept separately.", with a "Go to your own queries" button.
 - The samples are saved under a key of their own. Nothing done there changes the visitor's queries.
 - Changes to the samples are kept after a refresh. If every sample is deleted, "Bring back the sample queries" puts them all back.
@@ -325,7 +327,7 @@ An unfinished query exports too. The example is what an agent sends. A copy from
 
 Three columns as in `DESIGN.md`: tool list, "Your queries" with a New query button, and the editor.
 
-- **Empty state:** "A running total, a rank, or the row before?", then "Say what you want in plain words. You get the SQL, a sentence that says what it does, and a small example of what it returns. The tool asks about the order, when it starts again, and rows that are alike.", with "Start your first query", "See it with sample queries", "Import queries" and "Restore backup".
+- **Empty state:** "Need a running total, a rank, or the change since last month?", then "Say what you want in plain words. You get the SQL, a sentence that says what it does, and a small example of what it returns. The tool also asks what people forget: what order the rows go in, when it starts again, and what to do with ties.", with "Start your first query", "See it with sample queries", "Import queries" and "Restore backup".
 - **Editor:** title and exports, the callout when something is missing, "What you want" with its fields, "The order" with "Add a column" and "Add several at once", "Groups and ties" with its fields, "What was found", "What it does", "The SQL" with "Database" above it, "Good to know", "An example", then "Duplicate query", "Delete query" and the agent instructions.
 - **Under 700px:** the list is the first screen. Opening a query shows the editor with a back button. The phone's own back button also returns to the list, and going back again leaves the tool. A refresh keeps the query open, and a new visit starts at the list.
 
@@ -372,7 +374,7 @@ Three columns as in `DESIGN.md`: tool list, "Your queries" with a New query butt
 
 ### In words and the example
 
-- **AC-28 (allows)** Given a query, then one sentence says what it does, with its order and its groups.
+- **AC-28 (allows)** Given a query, then a few sentences say what it does, with its order and its groups.
 - **AC-29 (allows)** Given that two rows can be alike, then two rows in the example are, and each choice shows what happens to them.
 - **AC-30 (allows)** Given everything is in order, then the status is "Ready" and no callout shows.
 
@@ -421,7 +423,7 @@ Three columns as in `DESIGN.md`: tool list, "Your queries" with a New query butt
 
 ### Sample queries
 
-- **AC-59 (allows)** Given no queries, when I choose "See it with sample queries", then the tool opens with 15 sample queries, some "Ready" and some not, and every status is there.
+- **AC-59 (allows)** Given no queries, when I choose "See it with sample queries", then the tool opens with 17 sample queries, some "Ready" and some not, and every status is there.
 - **AC-60 (refuses)** Given I have queries of my own, when I change or delete a sample, then my own queries are unchanged, and "Go to your own queries" shows them.
 
 ## Out of scope

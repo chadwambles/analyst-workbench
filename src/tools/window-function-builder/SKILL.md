@@ -51,14 +51,15 @@ Put the plan in one code block, exactly like this, with nothing else inside it. 
 ```
 
 - "What you want" is "A running total", "A rank", "The row before", "A moving average" or "A share of the total".
-- "Start again" is "No, it goes on over all rows" or "Yes, for each group". With "Yes", put the columns under "Start again for each", with commas between them.
+- "Start again" is "No, it covers all rows" or "Yes, for each group". With "Yes", put the columns under "Start again for each", with commas between them.
 - "Ties" is "No", "Yes, and they get the same result" or "Yes, and either one can come first".
 - For a rank with ties, add `- **After two in first place:**` with "3, one place is skipped" or "2, no place is skipped". For a top 3, add `- **Keep only the first:** 3`.
 - For the row before, add `- **Rows back:** 1` and `- **What to show:**` with "The number in that row" or "How much it changed since".
 - For a moving average, add `- **Rows in the average:** 7` and `- **The first rows:**` with "Average what is there" or "Leave them empty".
 - "Database" is "PostgreSQL", "SQL Server" or "MySQL".
 - "Which comes first" is "Lowest or oldest first" or "Highest or newest first".
-- Leave out the table for a share.
+- For a share, leave out the table with "Column" and "Which comes first".
+- If I gave you a reason, add `- **Why that's fine:**` with my reason.
 - Put a backslash before a "|" that is in my own words.
 
 ## After the code block

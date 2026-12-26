@@ -1,8 +1,8 @@
-# The total was different on Tuesday
+# The answer was different on Tuesday
 
-On Monday the report said that store 12 passed 1 million on May 20. On Tuesday the same report, on the same data, said May 19.
+On Monday the report said that order 5012 took store 12 past 1 million. On Tuesday the same report, on the same data, said order 5013.
 
-Nobody had touched it. Two sales had the same date, and the query never said which one came first.
+Nobody had touched it. The two orders had the same date, and the query never said which one came first.
 
 ## What these queries do
 
@@ -20,7 +20,7 @@ In SQL they're called window functions. You don't have to remember the name. You
 
 ## In what order?
 
-"The row before" means nothing until you say before in what. By date? By amount?
+"The row before" means nothing until you say what order the rows are in. By date? By amount?
 
 Say it out loud: "sales added up, from the oldest to the newest." If you can't finish the sentence, the query can't either.
 
@@ -34,7 +34,7 @@ Listen for "for each" or "per" in the question. What comes after it is where the
 
 Two sales on the same day. Two people with 90 points. Which one comes first?
 
-- For a rank, both can have the same place. Then decide what comes after two firsts: third place, or second.
+- For a rank, both can have the same place. Then decide what comes after a tie for first: third place, or second.
 - For the row before, somebody has to go first. Add a column that decides, such as the order number.
 - If you leave it open, the database chooses. Tomorrow it may choose something else.
 

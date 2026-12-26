@@ -46,7 +46,7 @@ test('the sheet has the names, limits and first values of the spec', () => {
       again: {
         name: 'start again',
         choices: {
-          no: 'No, it goes on over all rows',
+          no: 'No, it covers all rows',
           yes: 'Yes, for each group',
         },
       },
@@ -197,7 +197,7 @@ describe('R7: a number of rows', () => {
       'before',
       'back',
       ['0', '1001', '', ' ', '-1', '1.5', 'two'],
-      'How many rows back needs a whole number from 1 to 1,000.',
+      '"How many rows back" needs a whole number from 1 to 1,000.',
       'Go to "How many rows back"',
     ],
     [
@@ -211,7 +211,7 @@ describe('R7: a number of rows', () => {
       'rank',
       'top',
       ['0', '100001', '-1', '1.5', 'abc', '1,00'],
-      'Keep only the first needs a whole number from 1 to 100,000, or nothing.',
+      '"Keep only the first" needs a whole number from 1 to 100,000. Or leave it empty.',
       'Go to "Keep only the first"',
     ],
   ])('AC-13: %s refuses these', (want, part, texts, message, action) => {
@@ -272,7 +272,7 @@ describe('R3: the callout', () => {
       'AC-12: not said whether it starts again',
       { again: '' },
       DATE,
-      'Does it go on over all rows, or start again for each customer, region or month?',
+      'Does it cover all rows, or start again for each customer, region or month?',
       'Go to "Does it start again?"',
       { part: 'again' },
     ],
@@ -288,7 +288,7 @@ describe('R3: the callout', () => {
       'AC-12: nothing about ties',
       { ties: '' },
       DATE,
-      'Can two rows have the same "ordered_on"? Then the order alone doesn\'t say which comes first.',
+      'Can two rows have the same "ordered_on"? If so, the order doesn\'t say which comes first.',
       'Go to "Can two rows be alike?"',
       { part: 'ties' },
     ],
@@ -353,7 +353,7 @@ describe('R3: the callout', () => {
 
   test('R1: with two columns, the question about ties is about both', () => {
     expect(nextStep(queryOf({ ties: '' })).message).toMatch(
-      /^Can two rows .* in all 2 columns\? Then the order alone doesn't say which comes first\.$/,
+      /^Can two rows .* in all 2 columns\? If so, the order doesn't say which comes first\.$/,
     );
   });
 

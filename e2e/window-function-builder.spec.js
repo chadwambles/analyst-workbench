@@ -99,9 +99,9 @@ const tool = toolFor(sheet, {
     expect.stringMatching(/\S/),
     'An example, scrolls',
   ],
-  heading: 'A running total, a rank, or the row before?',
-  text: 'Say what you want in plain words. You get the SQL, a sentence that says what it does, and a small example of what it returns. The tool asks about the order, when it starts again, and rows that are alike.',
-  samples: 15,
+  heading: 'Need a running total, a rank, or the change since last month?',
+  text: 'Say what you want in plain words. You get the SQL, a sentence that says what it does, and a small example of what it returns. The tool also asks what people forget: what order the rows go in, when it starts again, and what to do with ties.',
+  samples: 17,
 });
 const { check } = tool;
 
@@ -140,7 +140,7 @@ test('AC-10: a query with 5 columns is full, and says so', ({ page }) =>
 const REASON = 'We only take a quick look';
 const DATE = [{ name: 'ordered_on' }];
 const REGION = { again: 'yes', restart: 'region' };
-const FIRST_SHORT = 'The first rows, with fewer before them';
+const FIRST_SHORT = "When there aren't enough rows yet";
 const ALIKE = 'Can two rows be alike?';
 const WHY = "Why that's fine";
 const EITHER = 'Yes, and either one can come first';
@@ -281,7 +281,7 @@ test('AC-12: a new query asks one thing after the other', async ({ page }) => {
 
   await expectCallout(
     page,
-    'Does it go on over all rows, or start again for each customer, region or month?',
+    'Does it cover all rows, or start again for each customer, region or month?',
   );
   await pressCallout(page, 'Go to "Does it start again?"');
   await expect(choice(page, 'Does it start again?')).toBeFocused();
@@ -296,7 +296,7 @@ test('AC-12: a new query asks one thing after the other', async ({ page }) => {
 
   await expectCallout(
     page,
-    'Can two rows have the same "ordered_on"? Then the order alone doesn\'t say which comes first.',
+    'Can two rows have the same "ordered_on"? If so, the order doesn\'t say which comes first.',
   );
   await pressCallout(page, `Go to "${ALIKE}"`);
   await expect(choice(page, ALIKE)).toBeFocused();
@@ -320,14 +320,14 @@ test('AC-13: a number of rows that cannot be used is named', async ({
       'How many rows back',
       '0',
       '1',
-      'How many rows back needs a whole number from 1 to 1,000.',
+      '"How many rows back" needs a whole number from 1 to 1,000.',
     ],
     [
       'rank',
       'Keep only the first',
       'abc',
       '',
-      'Keep only the first needs a whole number from 1 to 100,000, or nothing.',
+      '"Keep only the first" needs a whole number from 1 to 100,000. Or leave it empty.',
     ],
   ]) {
     await startQuery(page, { want });
@@ -504,7 +504,7 @@ test('AC-22: only the first 3 of each group stay', async ({ page }) => {
     .toEqual(['1', '2', '3', '1', '2', '3']);
   await expect(sqlBox(page)).toContainText('WHERE');
   await expect(region(page, 'What it does')).toContainText(
-    'Only places 1 to 3 stay.',
+    'Only places 1 to 3 are kept.',
   );
 });
 
@@ -568,12 +568,12 @@ test('AC-28: one sentence says what the query does', async ({ page }) => {
   await choice(page, 'Which comes first, column 1').selectOption({
     label: 'Highest or newest first',
   });
-  await choose(page, 'Does it start again?', 'No, it goes on over all rows');
+  await choose(page, 'Does it start again?', 'No, it covers all rows');
   await expect(
     inPart(
       page,
       'What it does',
-      'Adds up amount from the first row to this one, with the rows in order of ordered_on (highest or newest first), then order_id (lowest or oldest first). It goes on over all rows.',
+      'Adds up "amount" from the first row to this one. The rows go by "ordered_on" (highest or newest first), then "order_id" (lowest or oldest first). It doesn\'t start again.',
     ),
   ).toBeVisible();
 });
@@ -584,7 +584,7 @@ test('AC-29: the example shows what happens to two rows that are alike', async (
   const line = inPart(
     page,
     'An example',
-    'Two of these rows are alike. Next time, they can be the other way around.',
+    'Some of these rows are alike. Next time, they can come in a different order.',
   );
   const twice = async () => {
     const all = await results(page);
@@ -628,7 +628,7 @@ test('AC-56: the dropdowns can be used by keyboard', async ({ page }) => {
   await startQuery(page, { want: '', again: '', ties: '' });
   for (const [name, start, chosen] of [
     ['What you want', 'A rank', 'A rank'],
-    ['Does it start again?', 'No', 'No, it goes on over all rows'],
+    ['Does it start again?', 'No', 'No, it covers all rows'],
     [ALIKE, 'No', 'No'],
   ]) {
     await choice(page, name).focus();

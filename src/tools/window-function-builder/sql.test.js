@@ -566,3 +566,15 @@ describe('names that need quotes', () => {
     }
   });
 });
+
+test('a comma in a name with quotes is part of the name', () => {
+  const parts = { again: 'yes', restart: '"City, State", year' };
+  expect(sqlOf(queryOf(parts))).toContain('PARTITION BY "City, State", year');
+});
+
+test('the name of the result is never one that is there already', () => {
+  const order = [{ name: 'place' }, { name: 'place_result' }];
+  expect(sqlOf(queryOf({ want: 'rank' }, order))).toContain(
+    'AS place_result_result',
+  );
+});

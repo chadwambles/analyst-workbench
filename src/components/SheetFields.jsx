@@ -32,6 +32,7 @@ export default function SheetFields({ sheet, item, view, parts, onChange }) {
           // One that starts with a choice is never empty.
           empty={start ? null : empty}
           canEmpty={canEmpty}
+          hint={hint}
         />
       );
     return (

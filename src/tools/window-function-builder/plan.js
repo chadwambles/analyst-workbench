@@ -40,10 +40,13 @@ export const onlyOnce = (names) =>
     (name, index) => names.findIndex((one) => isSameName(one, name)) === index,
   );
 
+// A comma in a name with quotes is part of it.
+const BY_COMMA = /(?:"(?:[^"]|"")*"|\[[^\]]*\]|`[^`]*`|[^,])+/g;
+
 // The columns to start again for: { names } or { problem }.
 export function groupsIn({ again, restart }) {
   if (again !== 'yes') return { names: [] };
-  const texts = restart.split(',').filter(isFilled);
+  const texts = (restart.match(BY_COMMA) ?? []).filter(isFilled);
   if (texts.length === 0) return { problem: 'missing' };
   const names = texts.map(columnIn);
   const { problem } = names.find((name) => name.problem) ?? {};
@@ -96,8 +99,9 @@ export const selected = ({ groups, order, value }) =>
 // What the result is called. A column of the table can have that name already.
 export function resultName(plan) {
   const { want, isChange } = plan;
-  const name = want === 'before' && isChange ? 'change' : RESULTS[want];
-  return selected(plan).some((column) => isSameName(column, { name }))
-    ? `${name}_result`
-    : name;
+  let name = want === 'before' && isChange ? 'change' : RESULTS[want];
+  while (selected(plan).some((column) => isSameName(column, { name }))) {
+    name += '_result';
+  }
+  return name;
 }

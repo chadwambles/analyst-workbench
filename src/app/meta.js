@@ -875,7 +875,7 @@ export const pageMeta = [
   },
   {
     path: '/tools/window-function-builder/guide',
-    title: titled('The total was different on Tuesday'),
+    title: titled('The answer was different on Tuesday'),
     description:
       'A three-minute read on running totals and ranks in SQL: the three questions to ask first, and why the same query can give two answers.',
   },

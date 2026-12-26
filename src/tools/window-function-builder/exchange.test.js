@@ -135,7 +135,7 @@ describe('CSV', () => {
     ['start again', 'again', 'Yes', 'yes'],
     ['start again', 'again', 'yes, for each group', 'yes'],
     ['start again', 'again', 'no', 'no'],
-    ['start again', 'again', 'No, it goes on over all rows', 'no'],
+    ['start again', 'again', 'No, it covers all rows', 'no'],
     ['ties', 'ties', '', ''],
     ['ties', 'ties', 'No', 'never'],
     ['ties', 'ties', 'never', 'never'],

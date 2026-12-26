@@ -137,7 +137,7 @@ describe('AC-29: rows that are alike', () => {
 
   test('only what is left to chance has a line about it', () => {
     expect(resultsOf({ ties: 'any' }).note).toBe(
-      'Two of these rows are alike. Next time, they can be the other way around.',
+      'Some of these rows are alike. Next time, they can come in a different order.',
     );
     expect(resultsOf({ ties: 'same' }).note).toBe('');
     expect(resultsOf({ ties: 'never' }).note).toBe('');
@@ -155,4 +155,34 @@ test('AC-22: places 1 to 3 of each group stay', () => {
     ['B', 2],
     ['B', 3],
   ]);
+});
+
+describe('AC-29: a top 3 and rows that are alike', () => {
+  const top = (parts, way = 'down') =>
+    exampleOf(
+      queryOf({ want: 'rank', top: '3', ...parts }, [{ name: 'points', way }]),
+    );
+
+  test.each(['up', 'down'])(
+    'left to chance, the third and the fourth are alike (%s)',
+    (way) => {
+      const { rows, note } = top({ ties: 'any' }, way);
+      expect(rows).toHaveLength(3);
+      expect(note).toBe(
+        'Another row is just like the last one here. Next time, you can get that one instead.',
+      );
+    },
+  );
+  test('with the same place, both are there', () => {
+    const { rows, note } = top({ ties: 'same' });
+    expect(rows.map((row) => row.at(-1))).toEqual(['1', '2', '3', '3']);
+    expect(note).toBe('');
+  });
+  test('a month is a month later', () => {
+    const { rows } = exampleOf(queryOf({}, [{ name: 'month' }]));
+    expect(rows.map(([month]) => month).slice(0, 2)).toEqual([
+      '2027-01-01',
+      '2027-02-01',
+    ]);
+  });
 });

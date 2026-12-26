@@ -89,8 +89,8 @@ const VIEW = {
   pasteHint:
     'This is for queries from this tool, not for SQL. Paste text from "Copy as Markdown", or from an AI agent that used the instructions.',
   empty: {
-    heading: 'A running total, a rank, or the row before?',
-    text: 'Say what you want in plain words. You get the SQL, a sentence that says what it does, and a small example of what it returns. The tool asks about the order, when it starts again, and rows that are alike.',
+    heading: 'Need a running total, a rank, or the change since last month?',
+    text: 'Say what you want in plain words. You get the SQL, a sentence that says what it does, and a small example of what it returns. The tool also asks what people forget: what order the rows go in, when it starts again, and what to do with ties.',
   },
   skill: {
     text: skill,
@@ -115,7 +115,7 @@ const VIEW = {
       isShown: isFor('average'),
     },
     short: {
-      label: 'The first rows, with fewer before them',
+      label: "When there aren't enough rows yet",
       isShown: isFor('average'),
     },
     top: {
@@ -131,7 +131,7 @@ const VIEW = {
     },
     ties: {
       label: LABELS.ties,
-      hint: 'Two rows are alike when they have the same values in all columns of the order.',
+      hint: 'Two rows are alike when they have the same values in all the columns under "The order".',
       empty: 'Choose',
       canEmpty: true,
       isShown: hasOrder,
@@ -142,6 +142,7 @@ const VIEW = {
     },
     why: {
       label: LABELS.why,
+      prompt: 'such as: any recent address will do',
       isShown: (query) => findingsOf(query).length > 0 || isFilled(query.why),
     },
     database: { label: 'Database' },

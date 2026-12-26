@@ -61,8 +61,8 @@ const AIM = {
 };
 const NUMBERS = {
   size: 'A moving average needs a whole number of rows from 2 to 1,000.',
-  back: 'How many rows back needs a whole number from 1 to 1,000.',
-  top: 'Keep only the first needs a whole number from 1 to 100,000, or nothing.',
+  back: '"How many rows back" needs a whole number from 1 to 1,000.',
+  top: '"Keep only the first" needs a whole number from 1 to 100,000. Or leave it empty.',
 };
 
 const isMissing = ({ problem }) => problem === 'missing';
@@ -137,7 +137,7 @@ const NEEDED = [
   {
     status: STATUS.noGroups,
     when: ({ again }) => again === '',
-    ask: 'Does it go on over all rows, or start again for each customer, region or month?',
+    ask: 'Does it cover all rows, or start again for each customer, region or month?',
     ...goTo('again'),
   },
   {
@@ -167,7 +167,7 @@ const NEEDED = [
         order.length === 1
           ? `the same ${inQuotes(order[0].name)}`
           : `the same values in all ${order.length} columns`;
-      return `Can two rows have ${what}? Then the order alone doesn't say which comes first.`;
+      return `Can two rows have ${what}? If so, the order doesn't say which comes first.`;
     },
     ...goTo('ties'),
   },

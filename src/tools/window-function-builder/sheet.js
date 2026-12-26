@@ -43,7 +43,7 @@ export const shape = {
     again: {
       name: 'start again',
       choices: {
-        no: 'No, it goes on over all rows',
+        no: 'No, it covers all rows',
         yes: 'Yes, for each group',
       },
     },
