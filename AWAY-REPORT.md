@@ -63,6 +63,30 @@ None yet.
 
 - Pressing "Duplicate" twice quickly can press "Add a chart" instead. All tools on the shared engine have this.
 
+### 39. Bug report writer: passed
+
+**Preview:** https://analyst-workbench-git-milestone-39-chadwambles.vercel.app/tools/bug-report/sample
+
+**Tests:** `npm run milestone` passed for commit `74180ee` ([run on GitHub](https://github.com/chadwambles/analyst-workbench/actions/runs/51864083142)). Logic tests: 9,575 passed, 0 failed, 2 skipped. Browser tests: 24,280 passed, 0 failed, 1,271 skipped. Pictures: 138 passed, 0 failed, 0 skipped. Criteria without a test: none.
+
+**Mutation score:** 95.2 percent. The floor is 90.
+
+**Bugs found and fixed**
+
+- Card numbers with a date behind them weren't noticed. Neither were forms such as "password blue42" and "Pass:".
+- "react@18.2.0", "logo@2x.png" and "The password is cut off" were called private details by mistake.
+- A private detail came back in the tool's own message about it. It no longer does.
+- With two private details in one text, only the first was named.
+- Words in quotes, such as the text of an error, were called unclear.
+
+**Decisions to confirm**
+
+- One reason settles everything that was found in the fields of a report. The warning above "Copy report" stays, also with a reason.
+
+**Unfinished**
+
+- Nothing. One of the 16 parts of the run at GitHub ran out of time, because installing the browsers took 27 minutes there. I ran that part again, and it passed.
+
 ## Rules of this run
 
 The product owner gave these on 25 December 2026. For this run they replace the rules in `CLAUDE.md` about waiting.
