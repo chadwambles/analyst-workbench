@@ -258,10 +258,18 @@ test('on a very low screen the heading I press stays in view', async ({
 });
 
 test('the open tool stays in view too when both fit', async ({ page }) => {
-  if (!inMenu(page)) await page.setViewportSize({ width: 1280, height: 600 });
+  const [measuring, people] = ['Measuring', 'People and updates'].map((name) =>
+    GROUPS.find((group) => group.name === name),
+  );
+  if (!inMenu(page)) {
+    // Two headings, one group, and the other up to the open tool.
+    const rows =
+      3 + measuring.tools.length + people.tools.indexOf('Release notes');
+    const height = heightFor(page, rows);
+    await page.setViewportSize({ width: 1280, height });
+  }
   await page.goto('/tools/release-notes');
   await showList(page);
-  const measuring = GROUPS.find(({ name }) => name === 'Measuring');
   await heading(page, measuring.name).click();
   await expectGroupInView(page, measuring, true);
   await expectInView(page, 'Release notes');

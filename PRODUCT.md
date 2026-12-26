@@ -98,6 +98,7 @@ With the same parts as the others. They are built one at a time, which makes 54 
 | 40 | Assumption tester | List what has to be true for an idea to work, find out what to test first, and plan a test that can fail |
 | 41 | Capacity planner | Work out how much a team can take on, after days off, meetings and other duties, and see who everything depends on |
 | 42 | Backlog health check | Open the CSV of a backlog, or paste one, and see which items need attention. Suggests closing an item, and never does it for you |
+| 43 | Test result reader | Type the counts of an A/B test and see the difference, its range, and what you can and can't say. It never calls a result proven |
 
 ## Not in these tools
 

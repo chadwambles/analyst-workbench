@@ -687,6 +687,24 @@ test.each([
     ],
     null,
   ],
+  [
+    'test-result-reader',
+    [
+      'test result',
+      'what you changed',
+      'people with the old version',
+      'people with the new version',
+      'people you planned',
+      'did anyone look before the end',
+      'when you picked the main number',
+      'what people did',
+      'old version',
+      'new version',
+      'good is',
+      'main number',
+    ],
+    "Nobody looked,Someone looked, and we kept going,We stopped because of what we saw,I don't know",
+  ],
 ])('%s has a template import can read', (tool, columns, kinds) => {
   const files = readTemplate(tool);
   const words = [

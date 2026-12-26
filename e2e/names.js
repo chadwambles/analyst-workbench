@@ -207,6 +207,12 @@ const ALL = [
     'chart-plan-template.xlsx',
   ],
   [
+    'Test result reader',
+    'It was ahead on Tuesday',
+    'test result template',
+    'test-result-template.xlsx',
+  ],
+  [
     'Stakeholder map',
     'What you think about people is a guess',
     'map template',
@@ -266,7 +272,7 @@ export const GROUPS = [
   ['Planning', 9],
   ['Data files', 3],
   ['SQL', 2],
-  ['Measuring', 4],
+  ['Measuring', 5],
   ['People and updates', 8],
 ].map(([name, count]) => {
   const start = before;

@@ -778,6 +778,24 @@ export const pageMeta = [
       'Try the backlog health check with 16 sample backlogs already in it. Change anything you like. Nothing is uploaded.',
   },
   {
+    path: '/tools/test-result-reader',
+    title: titled('Test result reader'),
+    description:
+      "Type the counts of an A/B test. See the difference, its 95 percent range, what you can and can't say, and whether the test was run well.",
+  },
+  {
+    path: '/tools/test-result-reader/guide',
+    title: titled('It was ahead on Tuesday'),
+    description:
+      'A three-minute read on reading an A/B test: the range, the size of the groups, stopping early and picking a winner.',
+  },
+  {
+    path: '/tools/test-result-reader/sample',
+    title: titled('Test result reader with sample test results'),
+    description:
+      'Try the test result reader with 20 sample test results already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
     path: '/guides',
     title: titled('Guides'),
     description:

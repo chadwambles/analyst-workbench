@@ -1,0 +1,575 @@
+{
+  "results": [
+    {
+      "id": "sample-1",
+      "title": "Pay button at the top",
+      "changed": "The pay button is at the top of the cart too",
+      "old": "4,000",
+      "new": "4,000",
+      "split": "50",
+      "matters": "1",
+      "planned": "8,000",
+      "looked": "no",
+      "picked": "before",
+      "whySize": "",
+      "whyFew": "",
+      "whyEnd": "",
+      "whyPicked": "",
+      "numbers": [
+        {
+          "id": "sample-1-1",
+          "what": "Paid for an order",
+          "oldCount": "480",
+          "newCount": "560",
+          "good": "more",
+          "main": "yes"
+        },
+        {
+          "id": "sample-1-2",
+          "what": "Asked for help",
+          "oldCount": "92",
+          "newCount": "88",
+          "good": "fewer",
+          "main": "no"
+        }
+      ],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-2",
+      "title": "Shorter sign-up form",
+      "changed": "The form no longer asks for a phone number",
+      "old": "2,510",
+      "new": "2,490",
+      "split": "50",
+      "matters": "",
+      "planned": "5,000",
+      "looked": "no",
+      "picked": "",
+      "whySize": "",
+      "whyFew": "",
+      "whyEnd": "",
+      "whyPicked": "",
+      "numbers": [
+        {
+          "id": "sample-2-1",
+          "what": "Finished the sign-up",
+          "oldCount": "803",
+          "newCount": "1,021",
+          "good": "more",
+          "main": "no"
+        }
+      ],
+      "updatedAt": "2027-03-27T09:00:00.000Z"
+    },
+    {
+      "id": "sample-3",
+      "title": "Reminder the day before",
+      "changed": "Patients get a text message the day before",
+      "old": "1,200",
+      "new": "1,200",
+      "split": "50",
+      "matters": "2",
+      "planned": "2,400",
+      "looked": "no",
+      "picked": "before",
+      "whySize": "",
+      "whyFew": "",
+      "whyEnd": "",
+      "whyPicked": "",
+      "numbers": [
+        {
+          "id": "sample-3-1",
+          "what": "Missed the appointment",
+          "oldCount": "132",
+          "newCount": "84",
+          "good": "fewer",
+          "main": "yes"
+        },
+        {
+          "id": "sample-3-2",
+          "what": "Moved the appointment",
+          "oldCount": "61",
+          "newCount": "97",
+          "good": "more",
+          "main": "no"
+        }
+      ],
+      "updatedAt": "2027-03-26T09:00:00.000Z"
+    },
+    {
+      "id": "sample-4",
+      "title": "Bigger photos",
+      "changed": "The photos of the rooms are twice as large",
+      "old": "3,000",
+      "new": "3,000",
+      "split": "50",
+      "matters": "1",
+      "planned": "6,000",
+      "looked": "no",
+      "picked": "",
+      "whySize": "",
+      "whyFew": "",
+      "whyEnd": "",
+      "whyPicked": "",
+      "numbers": [
+        {
+          "id": "sample-4-1",
+          "what": "Booked a room",
+          "oldCount": "141",
+          "newCount": "150",
+          "good": "more",
+          "main": "no"
+        }
+      ],
+      "updatedAt": "2027-03-25T09:00:00.000Z"
+    },
+    {
+      "id": "sample-5",
+      "title": "Free delivery line",
+      "changed": "A line about free delivery above the cart",
+      "old": "3,010",
+      "new": "2,990",
+      "split": "50",
+      "matters": "",
+      "planned": "6,000",
+      "looked": "looked",
+      "picked": "",
+      "whySize": "",
+      "whyFew": "",
+      "whyEnd": "",
+      "whyPicked": "",
+      "numbers": [
+        {
+          "id": "sample-5-1",
+          "what": "Placed an order",
+          "oldCount": "391",
+          "newCount": "322",
+          "good": "more",
+          "main": "no"
+        }
+      ],
+      "updatedAt": "2027-03-24T09:00:00.000Z"
+    },
+    {
+      "id": "sample-6",
+      "title": "New search box",
+      "changed": "The search box is in the middle of the page",
+      "old": "5,000",
+      "new": "4,600",
+      "split": "50",
+      "matters": "",
+      "planned": "9,600",
+      "looked": "no",
+      "picked": "",
+      "whySize": "",
+      "whyFew": "",
+      "whyEnd": "",
+      "whyPicked": "",
+      "numbers": [
+        {
+          "id": "sample-6-1",
+          "what": "Found a book",
+          "oldCount": "2,100",
+          "newCount": "2,010",
+          "good": "more",
+          "main": "no"
+        }
+      ],
+      "updatedAt": "2027-03-23T09:00:00.000Z"
+    },
+    {
+      "id": "sample-7",
+      "title": "Quiz on the home page",
+      "changed": "A quiz that picks a plant for you",
+      "old": "240",
+      "new": "236",
+      "split": "50",
+      "matters": "",
+      "planned": "480",
+      "looked": "no",
+      "picked": "",
+      "whySize": "",
+      "whyFew": "",
+      "whyEnd": "",
+      "whyPicked": "",
+      "numbers": [
+        {
+          "id": "sample-7-1",
+          "what": "Bought a plant",
+          "oldCount": "6",
+          "newCount": "11",
+          "good": "more",
+          "main": "no"
+        }
+      ],
+      "updatedAt": "2027-03-22T09:00:00.000Z"
+    },
+    {
+      "id": "sample-8",
+      "title": "Green button",
+      "changed": "The button to donate is green",
+      "old": "1,900",
+      "new": "1,880",
+      "split": "50",
+      "matters": "",
+      "planned": "8,000",
+      "looked": "stopped",
+      "picked": "",
+      "whySize": "",
+      "whyFew": "",
+      "whyEnd": "",
+      "whyPicked": "",
+      "numbers": [
+        {
+          "id": "sample-8-1",
+          "what": "Gave money",
+          "oldCount": "95",
+          "newCount": "128",
+          "good": "more",
+          "main": "no"
+        }
+      ],
+      "updatedAt": "2027-03-21T09:00:00.000Z"
+    },
+    {
+      "id": "sample-9",
+      "title": "Tips by email",
+      "changed": "New members get a tip each week",
+      "old": "800",
+      "new": "",
+      "split": "50",
+      "matters": "",
+      "planned": "1,600",
+      "looked": "no",
+      "picked": "",
+      "whySize": "",
+      "whyFew": "",
+      "whyEnd": "",
+      "whyPicked": "",
+      "numbers": [
+        {
+          "id": "sample-9-1",
+          "what": "Came back after a month",
+          "oldCount": "312",
+          "newCount": "345",
+          "good": "more",
+          "main": "no"
+        }
+      ],
+      "updatedAt": "2027-03-20T09:00:00.000Z"
+    },
+    {
+      "id": "sample-10",
+      "title": "Larger menu",
+      "changed": "The menu shows every dish",
+      "old": "1,500",
+      "new": "1,500",
+      "split": "50",
+      "matters": "",
+      "planned": "3,000",
+      "looked": "no",
+      "picked": "after",
+      "whySize": "",
+      "whyFew": "",
+      "whyEnd": "",
+      "whyPicked": "",
+      "numbers": [
+        {
+          "id": "sample-10-1",
+          "what": "Ordered a dessert",
+          "oldCount": "210",
+          "newCount": "262",
+          "good": "more",
+          "main": "yes"
+        },
+        {
+          "id": "sample-10-2",
+          "what": "Ordered a drink",
+          "oldCount": "640",
+          "newCount": "655",
+          "good": "more",
+          "main": "no"
+        },
+        {
+          "id": "sample-10-3",
+          "what": "Called the restaurant",
+          "oldCount": "70",
+          "newCount": "66",
+          "good": "fewer",
+          "main": "no"
+        }
+      ],
+      "updatedAt": "2027-03-19T09:00:00.000Z"
+    },
+    {
+      "id": "sample-11",
+      "title": "Parking map",
+      "changed": "A map of the free spots",
+      "old": "900",
+      "new": "900",
+      "split": "50",
+      "matters": "",
+      "planned": "1,800",
+      "looked": "no",
+      "picked": "",
+      "whySize": "",
+      "whyFew": "",
+      "whyEnd": "",
+      "whyPicked": "",
+      "numbers": [
+        {
+          "id": "sample-11-1",
+          "what": "Found a spot in ten minutes",
+          "oldCount": "540",
+          "newCount": "585",
+          "good": "more",
+          "main": "yes"
+        },
+        {
+          "id": "sample-11-2",
+          "what": "Paid too late",
+          "oldCount": "45",
+          "newCount": "40",
+          "good": "fewer",
+          "main": "no"
+        }
+      ],
+      "updatedAt": "2027-03-18T09:00:00.000Z"
+    },
+    {
+      "id": "sample-12",
+      "title": "Welcome video",
+      "changed": "A video of one minute on the first screen",
+      "old": "2,000",
+      "new": "2,000",
+      "split": "50",
+      "matters": "",
+      "planned": "4,000",
+      "looked": "",
+      "picked": "",
+      "whySize": "",
+      "whyFew": "",
+      "whyEnd": "",
+      "whyPicked": "",
+      "numbers": [
+        {
+          "id": "sample-12-1",
+          "what": "Added a first task",
+          "oldCount": "700",
+          "newCount": "716",
+          "good": "more",
+          "main": "no"
+        }
+      ],
+      "updatedAt": "2027-03-17T09:00:00.000Z"
+    },
+    {
+      "id": "sample-13",
+      "title": "Family ticket",
+      "changed": "The family ticket is on top of the list",
+      "old": "1,000",
+      "new": "1,000",
+      "split": "50",
+      "matters": "",
+      "planned": "",
+      "looked": "no",
+      "picked": "",
+      "whySize": "",
+      "whyFew": "",
+      "whyEnd": "",
+      "whyPicked": "",
+      "numbers": [
+        {
+          "id": "sample-13-1",
+          "what": "Bought a family ticket",
+          "oldCount": "130",
+          "newCount": "171",
+          "good": "more",
+          "main": "no"
+        }
+      ],
+      "updatedAt": "2027-03-16T09:00:00.000Z"
+    },
+    {
+      "id": "sample-14",
+      "title": "Open house page",
+      "changed": "The page starts with the date",
+      "old": "1,100",
+      "new": "1,100",
+      "split": "50",
+      "matters": "",
+      "planned": "2,200",
+      "looked": "no",
+      "picked": "before",
+      "whySize": "",
+      "whyFew": "",
+      "whyEnd": "",
+      "whyPicked": "",
+      "numbers": [
+        {
+          "id": "sample-14-1",
+          "what": "Signed up for a visit",
+          "oldCount": "99",
+          "newCount": "121",
+          "good": "more",
+          "main": "no"
+        },
+        {
+          "id": "sample-14-2",
+          "what": "Downloaded the brochure",
+          "oldCount": "230",
+          "newCount": "241",
+          "good": "more",
+          "main": "no"
+        }
+      ],
+      "updatedAt": "2027-03-15T09:00:00.000Z"
+    },
+    {
+      "id": "sample-15",
+      "title": "Lunch menu",
+      "changed": "Parents see the menu for the whole week",
+      "old": "600",
+      "new": "600",
+      "split": "50",
+      "matters": "a lot",
+      "planned": "1,200",
+      "looked": "no",
+      "picked": "",
+      "whySize": "",
+      "whyFew": "",
+      "whyEnd": "",
+      "whyPicked": "",
+      "numbers": [
+        {
+          "id": "sample-15-1",
+          "what": "Ordered lunch",
+          "oldCount": "312",
+          "newCount": "340",
+          "good": "more",
+          "main": "no"
+        }
+      ],
+      "updatedAt": "2027-03-14T09:00:00.000Z"
+    },
+    {
+      "id": "sample-16",
+      "title": "Bus times",
+      "changed": "The next bus is in large type",
+      "old": "700",
+      "new": "700",
+      "split": "50",
+      "matters": "",
+      "planned": "1,400",
+      "looked": "no",
+      "picked": "",
+      "whySize": "",
+      "whyFew": "",
+      "whyEnd": "",
+      "whyPicked": "",
+      "numbers": [
+        {
+          "id": "sample-16-1",
+          "what": "Planned a trip",
+          "oldCount": "",
+          "newCount": "290",
+          "good": "more",
+          "main": "no"
+        }
+      ],
+      "updatedAt": "2027-03-13T09:00:00.000Z"
+    },
+    {
+      "id": "sample-17",
+      "title": "Seed catalog",
+      "changed": "The catalog starts with what to plant now",
+      "old": "950",
+      "new": "940",
+      "split": "50",
+      "matters": "",
+      "planned": "1,900",
+      "looked": "no",
+      "picked": "",
+      "whySize": "",
+      "whyFew": "",
+      "whyEnd": "",
+      "whyPicked": "",
+      "numbers": [
+        {
+          "id": "sample-17-1",
+          "what": "",
+          "oldCount": "88",
+          "newCount": "104",
+          "good": "more",
+          "main": "no"
+        }
+      ],
+      "updatedAt": "2027-03-12T09:00:00.000Z"
+    },
+    {
+      "id": "sample-18",
+      "title": "Choir concert",
+      "changed": "The mail has a photo of the choir",
+      "old": "400",
+      "new": "400",
+      "split": "50",
+      "matters": "",
+      "planned": "800",
+      "looked": "no",
+      "picked": "",
+      "whySize": "",
+      "whyFew": "",
+      "whyEnd": "",
+      "whyPicked": "",
+      "numbers": [],
+      "updatedAt": "2027-03-11T09:00:00.000Z"
+    },
+    {
+      "id": "sample-19",
+      "title": "Gym classes",
+      "changed": "The list starts with today",
+      "old": "500",
+      "new": "500",
+      "split": "half",
+      "matters": "",
+      "planned": "1,000",
+      "looked": "no",
+      "picked": "",
+      "whySize": "",
+      "whyFew": "",
+      "whyEnd": "",
+      "whyPicked": "",
+      "numbers": [
+        {
+          "id": "sample-19-1",
+          "what": "Joined a class",
+          "oldCount": "120",
+          "newCount": "141",
+          "good": "more",
+          "main": "no"
+        }
+      ],
+      "updatedAt": "2027-03-10T09:00:00.000Z"
+    },
+    {
+      "id": "sample-20",
+      "title": "Something about the checkout",
+      "changed": "",
+      "old": "",
+      "new": "",
+      "split": "50",
+      "matters": "",
+      "planned": "",
+      "looked": "no",
+      "picked": "",
+      "whySize": "",
+      "whyFew": "",
+      "whyEnd": "",
+      "whyPicked": "",
+      "numbers": [],
+      "updatedAt": "2027-03-09T09:00:00.000Z"
+    }
+  ],
+  "selectedId": null
+}

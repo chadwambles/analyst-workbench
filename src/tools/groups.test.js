@@ -62,7 +62,13 @@ test('the groups and their tools are in the order of the plan', () => {
     ['SQL', ['data-profile-queries', 'join-checker']],
     [
       'Measuring',
-      ['kpi-cards', 'metric-tree', 'experiment-planner', 'chart-chooser'],
+      [
+        'kpi-cards',
+        'metric-tree',
+        'experiment-planner',
+        'chart-chooser',
+        'test-result-reader',
+      ],
     ],
     [
       'People and updates',

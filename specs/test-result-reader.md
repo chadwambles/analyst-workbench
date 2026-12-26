@@ -126,7 +126,7 @@ The editor shows one dark callout naming the single most important thing missing
 
 ### R4. Counts
 
-The bottom bar shows, for the open test result: the number of numbers ("3 numbers"), the number of people in both groups together ("8,000 people"), and how many things about the test were flagged ("1 to look at"). One is written as "1 number" and "1 person". The people are 0 while one of the two isn't good. Flagged are the group sizes, too few people for the main number, the end and the picking of statuses 12 to 15, each counted once, without the ones with a reason. A count of zero is still shown.
+The bottom bar shows, for the open test result: the number of numbers ("3 numbers"), the number of people in both groups together ("8,000 people"), and how many things about the test were flagged ("1 to look at"). One number is written as "1 number". The people are 0 while one of the two isn't good. Flagged are the group sizes, too few people for the main number, the end and the picking of statuses 12 to 15, each counted once, without the ones with a reason. A count of zero is still shown.
 
 ### R5. Deleting
 

@@ -288,6 +288,13 @@ export const tools = [
       'Open your backlog and see which items are old, vague, duplicated or too big',
     available: true,
   },
+  {
+    id: 'test-result-reader',
+    name: 'Test result reader',
+    description:
+      "Enter the counts of an A/B test and see what you can and can't say about it",
+    available: true,
+  },
 ];
 
 export function toolPath(tool) {
@@ -354,7 +361,13 @@ export const groups = [
   {
     id: 'measuring',
     name: 'Measuring',
-    tools: ['kpi-cards', 'metric-tree', 'experiment-planner', 'chart-chooser'],
+    tools: [
+      'kpi-cards',
+      'metric-tree',
+      'experiment-planner',
+      'chart-chooser',
+      'test-result-reader',
+    ],
   },
   {
     id: 'people',
