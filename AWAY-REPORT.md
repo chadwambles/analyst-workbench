@@ -648,6 +648,42 @@ The page says that the check can miss things, and tells people to read the copy 
 - "It works" is only vague when it is the whole check. The draft spec contradicted itself about that.
 - "No bugs" and "no issues" only count at the end of a check, because "no issues in SonarQube" can be checked.
 
+### 57. Scope line: passed
+
+**Preview:** https://analyst-workbench-git-milestone-57-chadwambles.vercel.app/tools/scope-line/sample
+
+**Tests:** `npm run milestone` passed for commit `c685364` ([run on GitHub](https://github.com/chadwambles/analyst-workbench/actions/runs/52006135566)). Logic tests: 15,173 passed, 0 failed, 2 skipped. Browser tests: 35,977 passed, 0 failed, 1,832 skipped. Pictures: 206 passed, 0 failed, 0 skipped. Criteria without a test: none.
+
+**Mutation score:** 96 percent. The floor is 92.
+
+**Bugs found and fixed**
+
+- "To be decided" or "unknown" counted as someone who decides, and "no-one" as someone who was told. The scope then said "Ready".
+- The same word with an accent that is stored in another way was not seen as the same thing.
+
+**Decisions to confirm**
+
+- Four sides: in, out, out for now and undecided. "Out for now" is out, and has no date.
+- What is out needs a reason and someone who was told. "Nobody expects it" is a fine answer.
+- What is undecided needs someone who decides, and a day.
+- A list where nothing is out asks why.
+- The same thing on two sides is found by its text only. "Refunds" and "Money back" look different to it, and the page says so.
+
+**Unfinished**
+
+- The reason why nothing is out stays in the exports after something is out. The page to send leaves it out.
+
+**Changed tests, and why**
+
+- A few callouts have new words after the reader.
+
+**About the full run**
+
+- It took three tries. In the first, 2 of 35,977 browser tests failed. Both were faults in the tests, not in the site.
+- The masker's test searches everything the browser keeps for "zq", which marks its real values. The site's router gives every visit a random code, and this one began with "zq". Nothing had leaked: the saved plan held only choices and counts. The test now leaves out that code, after checking its shape, and still searches everything else.
+- A test read the list of titles 80 milliseconds after a press, before a phone shows it. These tests in the nine oldest tools now wait for the list. What they expect is the same.
+- In the second, no test failed, but one of the 24 parts passed its limit of 45 minutes. There are 36 parts now, with the same tests.
+
 ## Rules of this run
 
 The product owner gave these on 25 December 2026. For this run they replace the rules in `CLAUDE.md` about waiting.
