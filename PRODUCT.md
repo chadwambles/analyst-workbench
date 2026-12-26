@@ -106,7 +106,7 @@ With the same parts as the others. They are built one at a time, which makes 54 
 | 48 | Table diagram | List the columns of your tables, with their keys and links, and get the diagram. Finds tables without a key, links that go nowhere and tables that link to nothing |
 | 49 | Window function builder | Say what you want in plain words: a running total, a rank, the row before, a moving average or a share. Get the SQL and an example. Asks about the order, when it starts again and ties |
 | 50 | Query checker | Paste a query and see 13 common traps: the line, why it matters and what to check. Works from written rules, never runs the query, and never calls it correct |
-| 51 | Definition of done | Build the checklist that every piece of work has to pass, with who checks each thing. Flags a check nobody can answer with yes or no, one for a single story, and a list too long to use |
+| 51 | Definition of done | Build the checklist that every piece of work has to pass, with who checks each thing. Flags a check you can't answer with yes or no, one for a single story, and a list too long to use |
 
 ## Not in these tools
 

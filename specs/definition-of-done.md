@@ -83,13 +83,13 @@ The editor shows one dark callout naming the single most important thing missing
 
 | Status | Message | Button |
 |---|---|---|
-| Add a check | What has to be true every time, before you call something done? Think about the last thing that came back. | Add a check |
+| Add a check | What has to be true every time, before you call something done? Think about the last piece of work that came back to be fixed. | Add a check |
 | Write every check | Check 2 has no text. What has to be true? | Go to check 2 |
 | Make it a yes or no | Two people can disagree about "good quality". What would you both look at? Write it under "How you can tell". | Go to check 2 |
-| Move it to its story | "SHOP-12" sounds like one story. Does this check go for every piece of work? If not, put it in the story. | Go to check 2 |
+| Move it to its story | "SHOP-12" sounds like it's about one story. Does this check apply to every piece of work? If not, move it to that story. | Go to check 2 |
 | Say who checks it | Who checks "Someone else read the code"? | Go to check 2 |
-| Choose one role | When "Everyone" checks something, often nobody does. Which role looks at it? | Go to check 2 |
-| Shorten the list | You have 12 checks. A list with more than 10 gets skipped. Which ones can go, or could a computer check? If you need them all, say why under "Why it's this long". | Go to "Why it's this long" |
+| Choose one role | If it's up to "Everyone", often nobody checks. Which one role should check it? | Go to check 2 |
+| Shorten the list | You have 12 checks. A list of more than 10 tends to get skipped. Which ones can go? Which ones could a computer check? If you need them all, say why under "Why it's this long". | Go to "Why it's this long" |
 
 ### R4. Counts
 
@@ -127,32 +127,33 @@ In a callout, what is in quotes is cut at 60 characters, with "..." behind it.
 
 A check is flagged when it has one of these, as whole words, in any letter case:
 
-- The words of R11 in specs/requirement-checker.md, such as "good", "clear", "enough" and "properly".
-- "good quality", "well tested", "fully tested", "well documented", "fully documented", "clean code", "as expected", "no bugs", "bug free", "bug-free", "no issues", "no problems", "everyone is happy", "complete", "completely", "thorough", "thoroughly" and "best practices".
+- The words of R11 in specs/requirement-checker.md, such as "good", "clear", "enough" and "properly". "Small screens" and "large screens" are fine.
+- "good quality", "well tested", "fully tested", "well documented", "fully documented", the same four with "-" between the words, "clean code", "is clean", "as expected", "bug free", "bug-free", "everyone is happy", "complete", "completely", "thorough", "thoroughly" and "best practices".
+- "no bugs", "no issues" or "no problems" at the end of the check. "No issues in SonarQube" is fine.
 - "It works" or "Everything works", when that is the whole check.
 
-The first one in the text is named. When two start at the same place, the longest is named. Text under "How you can tell" settles it, unless that has such a word too. Then the word in that field is named. A reason under "Keep it because" also closes it. A word that is only under "How you can tell" is not flagged.
+The first one in the text is named. When two start at the same place, the longest is named. Text under "How you can tell" settles it, unless that has such a word of the first two points too. Then the word in that field is named. "-", "?", "tbd", "n/a", "none" and "not sure" settle nothing. A reason under "Keep it because" also closes it. A word that is only under "How you can tell" is not flagged.
 
 ### R9. A check for one story
 
 A check is flagged when it has one of these. The first one in the text is named, as it was typed:
 
-1. A ticket number: two to ten capitals or digits, starting with a capital, then "-" and digits, such as "SHOP-12", or "#" and digits. UTF, ISO, SHA, WCAG, AES, HTTP, RFC, IE and TLS in front of the "-" don't count.
+1. A ticket number: two to ten capitals or digits, starting with a capital, then "-" and digits, such as "SHOP-12", or "#" and digits. UTF, ISO, SHA, WCAG, AES, HTTP, RFC, IE, TLS, SEV, SOC and PCI in front of the "-" don't count.
 2. "this story", "this ticket", "this feature", "this bug", "this screen", "this page" or "this sprint", or "story", "ticket" or "bug" with a number behind it.
-3. One part of a screen: "the", then one to three words, then "button", "field", "dropdown", "checkbox" or "tab", such as "the Save button".
+3. One part of a screen: "the", then one to three words, then "button", "field", "dropdown", "checkbox" or "tab", such as "the Save button". Not with "every", "each", "all", "any" or "with" in between.
 4. "As a" or "As an" at the start, with "I want" or "I can" or "I need" after it.
 
 A reason under "Keep it because" closes it.
 
 ### R10. Who checks it
 
-"Who checks it" is nobody in particular when the whole text is one of these, in any letter case, with or without a "." at the end: "everyone", "everybody", "anyone", "anybody", "someone", "somebody", "whoever", "all", "all of us", "we", "us", "the team", "team", "the whole team", "whole team", "nobody", "no one", "none", "n/a", "tbd", "?" and "-".
+"Who checks it" is nobody in particular when the whole text is one of these, in any letter case, with or without a "." at the end: "everyone", "everybody", "anyone", "anybody", "someone", "somebody", "whoever", "all", "all of us", "we", "us", "the team", "team", "the whole team", "whole team", "everyone on the team", "anyone on the team", "all team members", "all developers", "any developer", "nobody", "no one", "none", "n/a", "tbd", "?" and "-".
 
 "Two developers" and "The team lead" are fine. A reason under "Keep it because" closes it.
 
 ### R11. A list that people use
 
-More than 10 checks is too long. Checks without text count too. The number of 10 is a rule of thumb, and the page says so under the table: "Aim for 10 checks at most. That's a rule of thumb." A reason under "Why it's this long" closes it. When the list is short again, the reason stays, and does nothing.
+More than 10 checks is too long. Checks without text count too. The number of 10 is a rule of thumb, and the page says so above the table: "Aim for 10 checks at most. That's a rule of thumb." A reason under "Why it's this long" closes it. When the list is short again, the reason stays, and does nothing.
 
 ### R12. What was found
 
@@ -160,12 +161,12 @@ Under the table, "What was found" shows each check with a finding of R8 to R10, 
 
 | Finding | Line |
 |---|---|
-| R8 | ""good quality" means something else to everyone." |
-| R9 | ""SHOP-12" sounds like one story." |
-| R10 | ""Everyone" is nobody in particular." |
+| R8 | ""good quality" means something different to everyone." |
+| R9 | ""SHOP-12" sounds like it's about one story." |
+| R10 | ""Everyone" doesn't name one role." |
 
 - With a reason, one more line says "Kept: " and the reason. One reason closes all findings of a check.
-- When nothing is found, it says "Nothing was flagged. Try the list on the last thing you finished."
+- When nothing is found, it says "No wording was flagged. Try the list on the last thing you finished."
 - Under it: that the check looks for certain words, isn't AI, can miss things and can be wrong, and that a reason goes under "Keep it because".
 - While no check has text, the part is not shown.
 
@@ -175,7 +176,7 @@ When a check has text, "The checklist" shows what to put in a ticket or on a tea
 
 1. The title.
 2. "Every piece of work has to pass these checks."
-3. A point for each check with text, in the order of the table: "Someone else read the code. Who checks: Reviewer. How you can tell: Approved in the pull request."
+3. A point for each check with text, in the order of the table: "Someone else read the code. Checked by: Reviewer. How you can tell: Approved in the pull request."
 
 - What is empty is left out, with the words in front of it. A text without a ".", "?" or "!" at the end gets a ".".
 - Reasons are not in it.
@@ -183,7 +184,7 @@ When a check has text, "The checklist" shows what to put in a ticket or on a tea
 
 ### R14. Adding several at once
 
-Under the table, "Add several at once" opens a box that takes a list or cells copied from a spreadsheet, one row on a line, in the order of the columns. Marks in front, such as "-" or "1.", are taken off. A first line with only the headings of the columns, at least two, is left out, and the message says so. All rows are added, or none. The message names the first line with a problem. Undo takes them away again.
+Under the table, "Add several at once" opens a box that takes a list or cells copied from a spreadsheet, one row on a line, in the order of the columns. Marks in front, such as "-", "- [ ]" or "1.", are taken off. A first line with only the headings of the columns, at least two, is left out, and the message says so. All rows are added, or none. The message names the first line with a problem. Undo takes them away again.
 
 ### R15. Sample checklists
 
@@ -260,7 +261,7 @@ An unfinished checklist exports too. The reason is left out when it is empty. Em
 
 Three columns as in `DESIGN.md`: tool list, "Your checklists" with a New checklist button, and the editor.
 
-- **Empty state:** "When is it really done?", then "Make one checklist that every piece of work has to pass, and say who checks each thing. The tool flags a check nobody can answer with yes or no, one that nobody has to look at, one that belongs to a single story, and a list too long to use.", with "Start your first checklist", "See it with sample checklists", "Import checklists" and "Restore backup".
+- **Empty state:** "When is it really done?", then "Make one checklist that every piece of work has to pass, and say who checks each thing. The tool flags a check you can't answer with yes or no, a check with nobody named to do it, a check for a single story, and a list that's too long to use.", with "Start your first checklist", "See it with sample checklists", "Import checklists" and "Restore backup".
 - **Editor:** title and exports, the callout when something is missing, "Why it's this long" when the list is long, the table of checks with "Add a check" and "Add several at once", then "What was found", then "The checklist", then "Duplicate checklist", "Delete checklist" and the agent instructions.
 - **Under 700px:** the list is the first screen. Opening a checklist shows the editor with a back button. The phone's own back button also returns to the list, and going back again leaves the tool. A refresh keeps the checklist open, and a new visit starts at the list.
 
@@ -298,7 +299,7 @@ Three columns as in `DESIGN.md`: tool list, "Your checklists" with a New checkli
 
 - **AC-20 (refuses)** Given 10 good checks, then the status is "Ready". Given one more, then it is "Shorten the list", and the callout says that there are 11.
 - **AC-21 (allows)** Given 11 checks, then "Why it's this long" shows, and a reason there closes it. Given 10 checks and no reason, then the field isn't there.
-- **AC-22 (edge)** Given a reason and then 10 checks again, then the field stays with its text, until I empty it and leave it.
+- **AC-22 (edge)** Given a reason and then 10 checks again, then the field stays with its text, until I empty it and change something else.
 
 ### What was found, and the checklist
 

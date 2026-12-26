@@ -72,7 +72,7 @@
       "checks": [
         {
           "id": "sample-3-1",
-          "check": "The query ran on last month too",
+          "check": "The query ran on last month's data too",
           "who": "Analyst",
           "tell": "",
           "keep": ""
@@ -326,7 +326,7 @@
       "checks": [
         {
           "id": "sample-12-1",
-          "check": "It ran on last month",
+          "check": "It ran on last month's data",
           "who": "Developer",
           "tell": "",
           "keep": ""
@@ -361,7 +361,7 @@
         },
         {
           "id": "sample-12-6",
-          "check": "The help page is new",
+          "check": "The help page is up to date",
           "who": "Writer",
           "tell": "",
           "keep": ""

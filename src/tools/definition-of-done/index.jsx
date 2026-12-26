@@ -12,7 +12,7 @@ import skill from './SKILL.md?raw';
 const Found = ({ item: list }) => (
   <FoundBox
     name="Checks with something found"
-    nothing="Nothing was flagged. Try the list on the last thing you finished."
+    nothing="No wording was flagged. Try the list on the last thing you finished."
     rows={list.checks.map((row) => ({
       id: row.id,
       words: row.check,
@@ -52,7 +52,7 @@ const VIEW = {
     'Paste text from "Copy as Markdown", or from an AI agent that used the instructions.',
   empty: {
     heading: 'When is it really done?',
-    text: 'Make one checklist that every piece of work has to pass, and say who checks each thing. The tool flags a check nobody can answer with yes or no, one that nobody has to look at, one that belongs to a single story, and a list too long to use.',
+    text: "Make one checklist that every piece of work has to pass, and say who checks each thing. The tool flags a check you can't answer with yes or no, a check with nobody named to do it, a check for a single story, and a list that's too long to use.",
   },
   skill: {
     text: skill,
@@ -69,12 +69,13 @@ const VIEW = {
     },
   },
   layout: [
-    { heading: 'A long list', rows: [['long']] },
+    { heading: 'Length of the list', rows: [['long']] },
     {
       table: 'checks',
       heading: 'What every piece of work has to pass',
       hints: [
-        `Write each check so that the answer is yes or no. Aim for ${MOST} checks at most. That's a rule of thumb.`,
+        'Write each check so that the answer is yes or no.',
+        `Aim for ${MOST} checks at most. That's a rule of thumb.`,
       ],
       pasteHint:
         'A list of checks, or cells copied from a spreadsheet, with the columns in this order: what has to be true, who checks it, how you can tell, keep it because.',

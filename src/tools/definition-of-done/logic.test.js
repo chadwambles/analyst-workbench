@@ -75,7 +75,7 @@ describe('R1 and R3: the status and the callout', () => {
     expect(statusOf([])).toBe('Add a check');
     expect(nextStep(listOf([]))).toEqual({
       message:
-        'What has to be true every time, before you call something done? Think about the last thing that came back.',
+        'What has to be true every time, before you call something done? Think about the last piece of work that came back to be fixed.',
       action: 'Add a check',
       goTo: 'checks',
     });
@@ -114,7 +114,7 @@ describe('R1 and R3: the status and the callout', () => {
       'AC-15',
       STORY,
       'Move it to its story',
-      '"SHOP-12" sounds like one story. Does this check go for every piece of work? If not, put it in the story.',
+      '"SHOP-12" sounds like it\'s about one story. Does this check apply to every piece of work? If not, move it to that story.',
       'check',
     ],
     [
@@ -128,7 +128,7 @@ describe('R1 and R3: the status and the callout', () => {
       'AC-19',
       NOBODY,
       'Choose one role',
-      'When "Everyone" checks something, often nobody does. Which role looks at it?',
+      'If it\'s up to "Everyone", often nobody checks. Which one role should check it?',
       'who',
     ],
   ])('%s: with %j it is "%s"', (_, row, status, message, part) => {
@@ -202,11 +202,8 @@ describe('R8: a check with a yes or no', () => {
     'fully documented',
     'clean code',
     'as expected',
-    'no bugs',
     'bug free',
     'bug-free',
-    'no issues',
-    'no problems',
     'everyone is happy',
     'complete',
     'completely',
@@ -218,6 +215,46 @@ describe('R8: a check with a yes or no', () => {
       { id: 'vague', word },
     ]);
   });
+
+  test.each(['no bugs', 'no issues', 'no problems'])(
+    '"%s" is found at the end, and not with more behind it',
+    (word) => {
+      expect(wordsIn(`There are ${word}.`)).toEqual([{ id: 'vague', word }]);
+      expect(wordsIn(`There are ${word} with priority 1`)).toEqual([]);
+    },
+  );
+
+  test.each([
+    'The scan shows no issues',
+    'It opens on small screens',
+    'No open SEV-1 tickets',
+  ])('"%s" settles a vague word', (tell) => {
+    expect(found({ check: 'It is of good quality', tell })).toEqual([]);
+  });
+  test.each(['-', 'TBD', 'n/a'])('"%s" settles nothing', (tell) => {
+    expect(found({ check: 'It is of good quality', tell })).toEqual([
+      { id: 'vague', word: 'good quality' },
+    ]);
+  });
+
+  test.each([
+    'The keyboard reaches every button',
+    'The source of each field is written down',
+    'The focus moves with Tab',
+    'It meets SOC-2',
+    'It works on small screens',
+  ])('"%s" is fine', (check) => {
+    expect(found({ check, who: 'Tester' })).toEqual([]);
+  });
+
+  test.each(['Everyone on the team', 'All developers'])(
+    '"%s" is nobody in particular',
+    (who) => {
+      expect(found({ check: 'All tests pass', who })).toEqual([
+        { id: 'nobody', word: who },
+      ]);
+    },
+  );
 
   test('"It works" is only found when it is the whole check', () => {
     expect(wordsIn('It works.')).toEqual([{ id: 'vague', word: 'It works' }]);
@@ -426,7 +463,7 @@ describe('R11: the length', () => {
     expect(statusOf(good(11))).toBe('Shorten the list');
     expect(nextStep(listOf(good(11)))).toEqual({
       message:
-        'You have 11 checks. A list with more than 10 gets skipped. Which ones can go, or could a computer check? If you need them all, say why under "Why it\'s this long".',
+        'You have 11 checks. A list of more than 10 tends to get skipped. Which ones can go? Which ones could a computer check? If you need them all, say why under "Why it\'s this long".',
       action: 'Go to "Why it\'s this long"',
       goTo: { part: 'long' },
     });
@@ -489,9 +526,9 @@ describe('R13: the checklist', () => {
   const INTRO = 'Every piece of work has to pass these checks.';
   const ROWS = [CODE, { ...VAGUE, keep: REASON }, { who: 'Tester' }, BUILD];
   const POINTS = [
-    'Someone else read the code. Who checks: Reviewer. How you can tell: Approved in the pull request.',
-    'It is properly tested. Who checks: Tester.',
-    'All tests pass. Who checks: Developer.',
+    'Someone else read the code. Checked by: Reviewer. How you can tell: Approved in the pull request.',
+    'It is properly tested. Checked by: Tester.',
+    'All tests pass. Checked by: Developer.',
   ];
 
   test('AC-25, AC-26: each check with text has a box to check', () => {
@@ -519,7 +556,7 @@ describe('R13: the checklist', () => {
     ],
     [
       { check: 'Is it live?', who: 'Tester.', tell: 'Look at the site!' },
-      'Is it live? Who checks: Tester. How you can tell: Look at the site!',
+      'Is it live? Checked by: Tester. How you can tell: Look at the site!',
     ],
   ])('AC-25: %j is "%s"', (row, point) => {
     expect(linesOf(listPlain(listOf([row]))).at(-1)).toBe(`- ${point}`);

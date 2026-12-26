@@ -291,6 +291,15 @@ describe('adding several', () => {
     return addSeveral(plans, item, table, text, () => `n${(number += 1)}`);
   };
 
+  test('the boxes of a task list are taken off', () => {
+    const { item } = add('rooms', '- [ ] Hall\n- [x] Attic\n* [X] Cellar');
+    expect(item.rooms.slice(-3).map(({ name }) => name)).toEqual([
+      'Hall',
+      'Attic',
+      'Cellar',
+    ]);
+  });
+
   test('a list or copied cells go to the end', () => {
     const { item, ids, message } = add('rooms', '- Hall\n\n2.\tx\nCellar\t4');
     expect(message).toBe('Added 3 rooms.');

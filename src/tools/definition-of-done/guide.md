@@ -2,7 +2,7 @@
 
 "Is it done?" "Yes, it's done." "So I can tell the customer?" "Well, it still has to be tested."
 
-Everyone in that talk is honest. They only have two different ideas of "done".
+Both people are being honest. They just have two different ideas of "done".
 
 A definition of done is one short checklist that every piece of work has to pass. The team agrees on it once, and after that "done" means the same thing to everyone.
 
@@ -10,17 +10,17 @@ A definition of done is one short checklist that every piece of work has to pass
 
 "The code is of good quality" sounds right, and nobody can check it. One person says yes, another says no, and both have a point.
 
-Ask what you'd look at. "Someone else read the code" is a yes or a no. So is "All tests pass". If you like the first version better, keep it, and write where to look under "How you can tell".
+Ask what you'd look at. "Someone else read the code" is a yes or a no. So is "All tests pass". If you'd rather keep "good quality", do, and write what to look at under "How you can tell".
 
 ## One role looks
 
-When everyone checks something, each person thinks that someone else did. Give each check to one role: the reviewer, the tester, the product owner. It can be the person who did the work, but at least one check should be for somebody else.
+When everyone is supposed to check something, each person thinks someone else did. Give each check to one role: the reviewer, the tester, the product owner. It can be the person who did the work, but at least one check should be for somebody else.
 
 ## Every piece of work
 
 The list is for all of your work. "The Save button is green" belongs in one story. "Every new button works with the keyboard" can go on the list.
 
-A list for one big launch is something else too. The go or no-go checklist is for that.
+A list for one big launch is a different thing. Use the go or no-go checklist for that.
 
 ## Ten at most
 
@@ -30,11 +30,11 @@ What a computer can check, let it check. "All tests pass" takes one look.
 
 ## Use it for a month
 
-Put it in every ticket. After a month, look at it together. A check that never failed may not be needed. Something that came back twice may be missing.
+Put it in every ticket. After a month, look at it together. If a check never failed, you may not need it. If the same problem came back twice, you may need a check for it.
 
 ## When the tool is wrong
 
-It looks for certain words, so it can stop at a check that's fine for your team. Write why under "Keep it because". If you really need more than 10, say why at the top.
+It looks for certain words, so it can flag a check that's fine for your team. Write why under "Keep it because". If you really need more than 10 checks, say why under "Why it's this long".
 
 ## Keeping your work
 

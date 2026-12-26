@@ -30,7 +30,7 @@ const rules = fromGaps(
     {
       status: STATUS.none,
       when: ({ checks }) => checks.length === 0,
-      ask: 'What has to be true every time, before you call something done? Think about the last thing that came back.',
+      ask: 'What has to be true every time, before you call something done? Think about the last piece of work that came back to be fixed.',
       action: 'Add a check',
       goTo: 'checks',
     },
@@ -54,7 +54,7 @@ const rules = fromGaps(
       table: 'checks',
       when: (row) => isOpen(row, 'story'),
       ask: (row) =>
-        `${wordOf(row, 'story')} sounds like one story. Does this check go for every piece of work? If not, put it in the story.`,
+        `${wordOf(row, 'story')} sounds like it's about one story. Does this check apply to every piece of work? If not, move it to that story.`,
       part: 'check',
     },
     {
@@ -69,14 +69,14 @@ const rules = fromGaps(
       table: 'checks',
       when: (row) => isOpen(row, 'nobody'),
       ask: ({ who }) =>
-        `When ${inQuotes(who)} checks something, often nobody does. Which role looks at it?`,
+        `If it's up to ${inQuotes(who)}, often nobody checks. Which one role should check it?`,
       part: 'who',
     },
     {
       status: STATUS.long,
       when: ({ checks, long }) => checks.length > MOST && !isFilled(long),
       ask: ({ checks }) =>
-        `You have ${checks.length} checks. A list with more than ${MOST} gets skipped. Which ones can go, or could a computer check? If you need them all, say why under "Why it's this long".`,
+        `You have ${checks.length} checks. A list of more than ${MOST} tends to get skipped. Which ones can go? Which ones could a computer check? If you need them all, say why under "Why it's this long".`,
       action: 'Go to "Why it\'s this long"',
       goTo: { part: 'long' },
     },

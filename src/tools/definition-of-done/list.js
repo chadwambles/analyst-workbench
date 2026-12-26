@@ -6,7 +6,7 @@ import { withEnd } from '../../lib/words.js';
 const point = ({ check, who, tell }) =>
   [
     withEnd(check, '.'),
-    isFilled(who) && `Who checks: ${withEnd(who, '.')}`,
+    isFilled(who) && `Checked by: ${withEnd(who, '.')}`,
     isFilled(tell) && `How you can tell: ${withEnd(tell, '.')}`,
   ]
     .filter(Boolean)

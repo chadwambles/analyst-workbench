@@ -83,7 +83,7 @@ const tool = toolFor(sheet, {
     'Copy as plain text',
   ],
   heading: 'When is it really done?',
-  text: 'Make one checklist that every piece of work has to pass, and say who checks each thing. The tool flags a check nobody can answer with yes or no, one that nobody has to look at, one that belongs to a single story, and a list too long to use.',
+  text: "Make one checklist that every piece of work has to pass, and say who checks each thing. The tool flags a check you can't answer with yes or no, a check with nobody named to do it, a check for a single story, and a list that's too long to use.",
   samples: 16,
 });
 const { check } = tool;
@@ -129,11 +129,11 @@ const CODE = {
   tell: 'Approved in the pull request',
 };
 const BUILD = { check: 'All tests pass', who: 'Developer' };
-const SHORTEN = `You have 11 checks. A list with more than 10 gets skipped. Which ones can go, or could a computer check? If you need them all, say why under "Why it's this long".`;
+const SHORTEN = `You have 11 checks. A list of more than 10 tends to get skipped. Which ones can go? Which ones could a computer check? If you need them all, say why under "Why it's this long".`;
 const disagree = (word) =>
   `Two people can disagree about "${word}". What would you both look at? Write it under "How you can tell".`;
 const oneStory = (word) =>
-  `"${word}" sounds like one story. Does this check go for every piece of work? If not, put it in the story.`;
+  `"${word}" sounds like it's about one story. Does this check apply to every piece of work? If not, move it to that story.`;
 const goodChecks = (number) =>
   Array.from({ length: number }, (_, index) => ({
     check: `Rule ${index + 1} is met`,
@@ -257,7 +257,9 @@ test('AC-15: what sounds like one story is named', async ({ page }) => {
   );
   // The spec does not say how much of this one is named.
   await expect(callout(page)).toContainText('"As a');
-  await expect(callout(page)).toContainText('sounds like one story.');
+  await expect(callout(page)).toContainText(
+    "sounds like it's about one story.",
+  );
   await expectStatus(page, 'Move it to its story');
   await pressCallout(page, 'Go to check 2');
   await expect(tool.cell(page, 2)).toBeFocused();
@@ -282,7 +284,7 @@ test('AC-17: a reason closes a finding, and its line stays', async ({
   page,
 }) => {
   await startChecks(page, [CODE, { check: 'SHOP-12 is live', who: 'Tester' }]);
-  const line = '"SHOP-12" sounds like one story.';
+  const line = '"SHOP-12" sounds like it\'s about one story.';
   await expectFound(page, [[2, 'SHOP-12 is live', line]]);
   await type(page, 2, 'Keep it because', '   ');
   await expectStatus(page, 'Move it to its story');
@@ -310,10 +312,10 @@ test('AC-19: everyone is no role, and a team lead is', async ({ page }) => {
     await type(page, 2, 'Who checks it', who);
     await expectCallout(
       page,
-      `When "${who}" checks something, often nobody does. Which role looks at it?`,
+      `If it's up to "${who}", often nobody checks. Which one role should check it?`,
     );
   }
-  await expectFound(page, [[2, BUILD.check, '"TBD" is nobody in particular.']]);
+  await expectFound(page, [[2, BUILD.check, '"TBD" doesn\'t name one role.']]);
   await expectStatus(page, 'Choose one role');
   await pressCallout(page, 'Go to check 2');
   await expect(tool.cell(page, 2, 'Who checks it')).toBeFocused();
@@ -367,7 +369,9 @@ test('AC-22: a reason stays when the list is short again, until it is emptied', 
   await expectReady(page);
   await field(page, LONG).fill('');
   await expect(field(page, LONG)).toBeFocused();
+  // It goes at the next change, so that nothing moves under a press.
   await field(page, LONG).press('Tab');
+  await type(page, 1, 'Keep it because', REASON);
   await expect(field(page, LONG)).toHaveCount(0);
   await expectReady(page);
 });
@@ -377,8 +381,8 @@ test('AC-23: a check can have two findings, and one reason closes both', async (
 }) => {
   const text = 'SHOP-12 is properly tested';
   const lines = [
-    '"properly" means something else to everyone.',
-    '"SHOP-12" sounds like one story.',
+    '"properly" means something different to everyone.',
+    '"SHOP-12" sounds like it\'s about one story.',
   ];
   await startChecks(page, [CODE, { check: text, who: 'Tester' }]);
   await expectFound(page, [[2, text, ...lines]]);
@@ -392,7 +396,7 @@ test('AC-24: when nothing is found it says so, and that it is not AI', async ({
   page,
 }) => {
   const nothing = whatWasFound(page).getByText(
-    'Nothing was flagged. Try the list on the last thing you finished.',
+    'No wording was flagged. Try the list on the last thing you finished.',
     { exact: true },
   );
   // The spec has what it says, not the exact words.
@@ -419,7 +423,7 @@ test('AC-24: when nothing is found it says so, and that it is not AI', async ({
 });
 
 const CODE_POINT =
-  'Someone else read the code. Who checks: Reviewer. How you can tell: Approved in the pull request.';
+  'Someone else read the code. Checked by: Reviewer. How you can tell: Approved in the pull request.';
 
 test('AC-25: the checklist has a point for each check with text', async ({
   page,
@@ -434,7 +438,7 @@ test('AC-25: the checklist has a point for each check with text', async ({
   await expect(points).toHaveText([
     CODE_POINT,
     'SHOP-12 is live?',
-    'All tests pass. Who checks: Developer.',
+    'All tests pass. Checked by: Developer.',
   ]);
   await expect(theChecklist(page)).toContainText(
     /Mine.*Every piece of work has to pass these checks\..*Someone else/s,
@@ -459,7 +463,7 @@ test('AC-26: the checklist is copied in two ways', async ({ page }) => {
     'Mine',
     'Every piece of work has to pass these checks.',
     `${mark}${CODE_POINT}`,
-    `${mark}All tests pass. Who checks: Developer.`,
+    `${mark}All tests pass. Checked by: Developer.`,
   ];
   expect(linesOf(await copied(page, 'Copy checklist'))).toEqual(
     expected('- [ ] '),

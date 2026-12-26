@@ -181,11 +181,7 @@ describe('Markdown', () => {
 | It works with the keyboard alone | Tester |  |  |  |
 | The help page says what changed | Product owner |  |  |  |
 `;
-    // The spec contradicts itself about the third: "it works" is a word of R8, so
-    // its last cell would not be empty. This looks at everything but that cell.
-    const withoutFound = (words) =>
-      words.replace(/(keyboard alone \| Tester \| {2}\| {2}\|).*/, '$1');
-    expect(withoutFound(toMarkdown(sheet, example))).toBe(withoutFound(text));
+    expect(toMarkdown(sheet, example)).toBe(text);
     const { found } = fromText(sheet, text);
     expect(found).toHaveLength(1);
     expect(partsOf(found[0].value)).toEqual(partsOf(example));

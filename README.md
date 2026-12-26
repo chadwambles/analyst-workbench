@@ -63,7 +63,7 @@ Each link opens the tool with sample data in it.
 | [Table diagram](https://www.analystworkbench.app/tools/table-diagram/sample) | Draws tables and their links from a list of columns, and finds what is missing |
 | [Window function builder](https://www.analystworkbench.app/tools/window-function-builder/sample) | Writes the SQL for running totals, ranks and shares, and shows what it returns |
 | [Query checker](https://www.analystworkbench.app/tools/query-checker/sample) | Points to 13 common traps in a SQL query, with the line, why it matters and what to check |
-| [Definition of done](https://www.analystworkbench.app/tools/definition-of-done/sample) | Builds the checklist that every piece of work has to pass, and flags checks nobody can answer with yes or no |
+| [Definition of done](https://www.analystworkbench.app/tools/definition-of-done/sample) | Builds the checklist that every piece of work has to pass, and flags checks you can't answer with yes or no |
 
 Every tool also has a short guide, a blank Excel template, import and export, and a skill to download for your own AI agent.
 
