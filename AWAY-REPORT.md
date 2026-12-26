@@ -249,6 +249,33 @@ Started 25 December 2026. Updated after every milestone. Nothing here is on the 
 
 - The check knows a fixed list of soft tests, such as "get feedback". Others pass.
 
+### 46. Capacity planner: passed
+
+**Preview:** https://analyst-workbench-git-milestone-46-chadwambles.vercel.app/tools/capacity-planner/sample
+
+**Tests:** `npm run milestone` passed for commit `4ba7d8c` ([run on GitHub](https://github.com/chadwambles/analyst-workbench/actions/runs/51898511276)). Logic tests: 11,188 passed, 0 failed, 2 skipped. Browser tests: 28,603 passed, 0 failed, 1,502 skipped. Pictures: 166 passed, 0 failed, 0 skipped. Criteria without a test: none.
+
+**Mutation score:** 96.1 percent. The floor is 92.
+
+**Bugs found and fixed**
+
+- While one person wasn't filled in, their tasks counted and their days didn't. The tool then said that too much was planned.
+- "No, only this person" stayed on a task when someone else took it over. The tool now asks again.
+- Someone who is on leave for the whole period blocked the plan. You can now say why they have no time.
+- A person without a role showed as nothing at all.
+- "Anyone on the team", the tool's own words, were refused in an import.
+
+**Decisions to confirm**
+
+- Work is in days. Meetings and other duties are hours a week.
+- You have to keep at least 5 percent free, and give a reason below 10. There is no way around the 5 percent, because your notes say that nobody is planned at 100 percent.
+- Everything depends on one person when half of the planned days or more are tasks that only that person can do.
+- Each step is rounded to one decimal place, so anyone can check the math by hand.
+
+**Unfinished**
+
+- With less than a day left, the 5 percent can round down to nothing.
+
 ## Rules of this run
 
 The product owner gave these on 25 December 2026. For this run they replace the rules in `CLAUDE.md` about waiting.
