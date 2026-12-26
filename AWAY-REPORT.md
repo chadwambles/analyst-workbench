@@ -423,6 +423,54 @@ Started 25 December 2026. Updated after every milestone. Nothing here is on the 
 
 - Working in small steps, the names of columns, a code for "still the same", and what is only kept while the page is open. The CSV masker uses them too.
 
+### 51. CSV masker: passed
+
+**Preview:** https://analyst-workbench-git-milestone-51-chadwambles.vercel.app/tools/csv-masker/sample
+
+**Tests:** `npm run milestone` passed for commit `8597026` ([run on GitHub](https://github.com/chadwambles/analyst-workbench/actions/runs/51946610663)). Logic tests: 13,085 passed, 0 failed, 2 skipped. Browser tests: 32,197 passed, 0 failed, 1,652 skipped. Pictures: 182 passed, 0 failed, 0 skipped. Criteria without a test: none.
+
+**Mutation score:** 95.4 percent. The floor is 92.
+
+**It stays "Coming soon"**
+
+The breaker found hidden values that were still in a masked copy, twice. By your rule it isn't open to visitors. The preview link works. On the live site it would show in the lists as "Coming soon", without a link.
+
+**Bugs found and fixed**
+
+- A hidden value came through in another column when it was written another way: a birth date in another order, a name with or without accents, a title, a middle initial or "Street" for "St", or an ID with zeros in front.
+- It came through when a cell had two values in it, such as "4823917 - Ann Lee" or two phone numbers.
+- A rounded ID could be left whole, and the check didn't look in columns that were made less exact.
+- The note to send along could name a removed column whose heading was a hidden value, and came back after a refresh without a check.
+- The first row of a file was dropped when only one cell was filled.
+- After opening another file, the copy of the first one could still be downloaded.
+- "Unassigned" or "TBD" in two columns made a copy impossible.
+- An ID with letters or with many zeros in front ("0012345A"), and a number behind a word ("Home 555-010-1234"), came through in another column. A date with a time looked like a phone number.
+- When a check ended or a file had been read while you were typing, the page took the cursor out of the field, and what you typed next was lost. This could happen in the file comparer too. A message or a result that comes by itself now leaves you where you type, in every tool.
+
+Nothing private was ever found in what the browser saves, the address, the history, the names of files, or anything sent over the internet. 100,000 rows are checked in 7 seconds at most.
+
+**What can still get through**
+
+- Numbers of fewer than 5 digits, such as employee 4822, and names of two letters.
+- A nickname, or a first name by itself.
+- A birth date with a month in another language, or with only its month and year.
+- Text that is spoiled or written in code, such as "Ann%20Lee" or "JosÃ©".
+- Amounts and departments that you remove or round, when another column that you keep has them too.
+
+The page says that the check can miss things, and tells people to read the copy before they share it.
+
+**Decisions to confirm**
+
+- Does it open, stay hidden, or go? My advice: open it only if you are fine with "it can miss some", because no check finds every spelling.
+- Every column needs a choice. There is no button that keeps all the others.
+- A hidden value that is still in a kept column can't be skipped with a reason. This is the only place in the 23 tools without a way around.
+- The rows and the name of the file are never saved.
+
+**Changed tests, and why**
+
+- The home page, the list of tools and the test that every tool is open now allow one tool that says "Coming soon".
+- Tests of the note expect the check first, because only the check knows which values may not be in it.
+
 ## Rules of this run
 
 The product owner gave these on 25 December 2026. For this run they replace the rules in `CLAUDE.md` about waiting.
