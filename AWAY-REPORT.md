@@ -389,6 +389,40 @@ Started 25 December 2026. Updated after every milestone. Nothing here is on the 
 - It took four tries. In the first, one of the 16 parts of the browser tests passed its limit of 45 minutes at GitHub, because every tool adds tests. I split them in 24 parts. The same tests run. In the second, a test that opens every page passed its limit of 30 seconds in Firefox. That test and the one that looks for blocked files now do the same in parts. In the third, the run found a real bug in how every tool saves, described above.
 - The test of a failed save in the traceability matrix failed about 1 time in 20 in Safari's engine, also with the old code. The test was too fast for its own setup. It now waits for the first save, and passed 400 times in a row.
 
+### 50. File comparer: passed
+
+**Preview:** https://analyst-workbench-git-milestone-50-chadwambles.vercel.app/tools/file-comparer/sample
+
+**Tests:** `npm run milestone` passed for commit `e1b82d2` ([run on GitHub](https://github.com/chadwambles/analyst-workbench/actions/runs/51934936159)). Logic tests: 12,494 passed, 0 failed, 2 skipped. Browser tests: 31,531 passed, 0 failed, 1,634 skipped. Pictures: 182 passed, 0 failed, 0 skipped. Criteria without a test: none.
+
+**Mutation score:** 97.5 percent. The floor is 94.
+
+**Bugs found and fixed**
+
+- Counts from an agent stayed "Ready" after another choice, and the summary then said something untrue.
+- A column that was deleted from the list vanished from the result without a word. It comes back as "Leave out" now.
+- When two columns changed names, each showed the count of the other.
+- After Undo, or after restoring a backup, the changes could be those of another file with the same name and size.
+- Import took impossible counts, such as more changed rows than rows.
+- Excel would have shown "1.0" as 1 and "007" as 7 in the downloaded changes.
+- A file without headings had its first row saved as headings. The page warns about it now, and Undo takes it back.
+
+**Decisions to confirm**
+
+- Rows without a key, or with one that is there twice, are left out and counted. A reason closes it.
+- The rows are never saved. After a refresh, the counts are still there and the changes aren't.
+- "Paid" and "paid", and "1.0" and "1", are different until you say they aren't.
+- The summary never has a value from the files. The downloaded changes do, and the page says so.
+
+**Unfinished**
+
+- After a refresh the callout can't know that the files aren't open. Its message says to open them first.
+- Two comparisons at once in the same tab keep both files in memory until the page closes.
+
+**Shared code**
+
+- Working in small steps, the names of columns, a code for "still the same", and what is only kept while the page is open. The CSV masker uses them too.
+
 ## Rules of this run
 
 The product owner gave these on 25 December 2026. For this run they replace the rules in `CLAUDE.md` about waiting.
