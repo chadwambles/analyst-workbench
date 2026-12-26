@@ -37,13 +37,13 @@ Saved under the key `aw:category-cleaner:v1`.
       "column": "string, up to 200 characters",
       "database": "postgresql, sqlserver or mysql",
       "twins": "string, up to 200 characters",
-      "file": "string, up to 300 characters",
+      "file": "string, up to 400 characters",
       "spellings": [
         {
           "id": "string, unique within the cleanup",
           "spelling": "string, up to 200 characters",
           "count": "string, up to 9 characters",
-          "group": "string, up to 100 characters"
+          "group": "string, up to 200 characters"
         }
       ],
       "updatedAt": "ISO date and time"
@@ -137,8 +137,8 @@ In a callout, a spelling and a name are cut at 60 characters, with "..." behind 
 
 While there are no spellings, there are two ways to add a column:
 
-- "The file" has a button "Open a CSV file". It takes any CSV file of up to 10 MB and 100,000 rows, and reads it on the device, a bit at a time, with a "Stop" button. The messages for a file that can't be used are those of the backlog health check. Then a dropdown "Column to clean" has the headings of the file. A column without a heading is called "Column 3". Nothing is chosen yet, unless there is only one. "Use this column" adds the spellings. Without a choice it says "Choose the column to clean." "Open another file" starts over.
-- "Or paste a column" has a box "One value on each line", and a button "Use these values". Without any text it says "Paste a column first." More than 100,000 lines are refused: "This is over 100,000 lines. Nothing was added."
+- "The file" has a button "Open a CSV file". It takes any CSV file of up to 10 MB and 100,000 rows, and reads it on the device, a bit at a time, with a "Stop" button. The messages for a file that can't be used are those of the backlog health check. Then a dropdown "Column to clean" has the headings of the file. A column without a heading is called "Column 3". Nothing is chosen yet, unless there is only one. "Use this column" adds the spellings. Without a choice it says "Choose the column to clean." For a column with only empty cells it says "This column has nothing in it. Choose another one, or open another file." "Open another file" starts over.
+- "Or paste a column" has a box "One value on each line", and a button "Use these values". Without any text it says "Paste a column first." More than 100,000 lines are refused: "This is over 100,000 lines. Nothing was added." After pasting more than 1,000 lines, the box makes way for a line such as "41,200 lines pasted.", with a button "Paste something else". Chrome can freeze with that much text in a box.
 
 Then:
 
@@ -155,7 +155,7 @@ Then:
 
 The tool compares only spellings that are in no group yet, with each other and with the groups that are there. Two spellings look alike when one of these is true:
 
-1. **The same letters.** They are the same without letter case, accents, spaces and marks. "&" counts as "and". A spelling with only marks is compared as it is.
+1. **The same letters.** They are the same without letter case, accents, spaces and marks. "&" counts as "and". "+" and "#" do count, because C, C++ and C# are three things. A spelling with only marks is compared as it is.
 2. **One typing mistake.** One letter is added, missing or different, or two letters next to each other are swapped. Both have 5 letters or digits or more, and the same digits in the same order. When both have the same number of words, the word that differs has 4 letters or more in both. So "Product A" and "Product B" don't look alike, and neither do "Order 1" and "Order 2".
 
 A suggestion is made like this:
@@ -190,7 +190,7 @@ When two suggestions or more only have the same letters, "Group all with the sam
 - "Group the chosen ones". Without any it says "Choose at least one spelling."
 - "Keep the rest as they are": gives every spelling without a group its own spelling as its group, also the ones that aren't shown.
 
-Every group can also be typed or changed in the table. A name is cut at 100 characters.
+Every group can also be typed or changed in the table. A name is cut at 200 characters.
 
 ### R12. The groups and the lookup table
 
@@ -205,7 +205,7 @@ When a spelling has a group, "The SQL" shows it, with "Copy SQL". For PostgreSQL
 ```
 CREATE TABLE city_groups (
   spelling VARCHAR(200) PRIMARY KEY,
-  group_name VARCHAR(100) NOT NULL
+  group_name VARCHAR(200) NOT NULL
 );
 
 INSERT INTO city_groups (spelling, group_name) VALUES
@@ -307,7 +307,7 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 | Bostn | 2 | Boston |
 ```
 
-An unfinished cleanup exports too. Fields without text are left out, and so is "read from". Empty cells stay empty. An empty one says "No spellings yet."
+An unfinished cleanup exports too. Fields without text are left out. Empty cells stay empty. An empty one says "No spellings yet."
 
 ## Screens
 

@@ -41,6 +41,7 @@ import assumptionTester from './assumption-tester/resources.js';
 import capacityPlanner from './capacity-planner/resources.js';
 import backlogHealth from './backlog-health/resources.js';
 import testResultReader from './test-result-reader/resources.js';
+import categoryCleaner from './category-cleaner/resources.js';
 
 // The guide and template of every available tool, in the order of the
 // registry. The Guides and Templates pages list what is here.
@@ -88,4 +89,5 @@ export const resources = [
   capacityPlanner,
   backlogHealth,
   testResultReader,
+  categoryCleaner,
 ];

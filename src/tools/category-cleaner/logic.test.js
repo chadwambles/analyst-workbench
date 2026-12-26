@@ -55,7 +55,7 @@ test('the sheet has the names, limits and first values of the spec', () => {
         start: 'postgresql',
       },
       twins: { name: 'why both names can stay', limit: 200 },
-      file: { name: 'read from', limit: 300 },
+      file: { name: 'read from', limit: 400 },
     },
     tables: {
       spellings: {
@@ -65,7 +65,7 @@ test('the sheet has the names, limits and first values of the spec', () => {
         parts: {
           spelling: { name: 'spelling', limit: 200 },
           count: { name: 'how often', limit: 9 },
-          group: { name: 'group', limit: 100 },
+          group: { name: 'group', limit: 200 },
         },
       },
     },
@@ -752,9 +752,9 @@ describe('R10: answering a suggestion', () => {
     expect(suggestionsOf(next)).toEqual([madrid]);
   });
 
-  test('R11: the name of a group is cut at 100 characters', () => {
+  test('R11: the name of a group is cut at 200 characters', () => {
     const cleanup = cleanupOf([['x'.repeat(200), '2'], ['X'.repeat(200)]]);
-    const name = 'x'.repeat(100);
+    const name = 'x'.repeat(200);
     expect(groupsIn(accept(cleanup, suggestionsOf(cleanup)[0]))).toEqual([
       name,
       name,
@@ -769,8 +769,8 @@ describe('R11: grouping by hand', () => {
     ['AC-24: without a name, the most common one', '', 'New York'],
     ['AC-24: with only spaces', '   ', 'New York'],
     ['AC-25: with a name', 'Big Apple', 'Big Apple'],
-    ['100 characters', 'x'.repeat(100), 'x'.repeat(100)],
-    ['101 characters', 'x'.repeat(101), 'x'.repeat(100)],
+    ['200 characters', 'x'.repeat(200), 'x'.repeat(200)],
+    ['201 characters', 'x'.repeat(201), 'x'.repeat(200)],
   ])('%s', (_, name, group) => {
     const next = groupChosen(cleanupOf(ROWS), ['s1', 's2'], name);
     expect(groupsIn(next)).toEqual([group, group, '']);

@@ -60,5 +60,6 @@ test('every tool is listed, in its place, and available', () => {
     '/tools/capacity-planner',
     '/tools/backlog-health',
     '/tools/test-result-reader',
+    '/tools/category-cleaner',
   ]);
 });

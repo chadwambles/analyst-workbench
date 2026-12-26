@@ -295,6 +295,13 @@ export const tools = [
       "Enter the counts of an A/B test and see what you can and can't say about it",
     available: true,
   },
+  {
+    id: 'category-cleaner',
+    name: 'Category cleaner',
+    description:
+      'Group the spellings of the same thing, and get a lookup table and SQL',
+    available: true,
+  },
 ];
 
 export function toolPath(tool) {
@@ -351,7 +358,12 @@ export const groups = [
   {
     id: 'files',
     name: 'Data files',
-    tools: ['csv-inspector', 'data-dictionary', 'field-mapping'],
+    tools: [
+      'csv-inspector',
+      'data-dictionary',
+      'field-mapping',
+      'category-cleaner',
+    ],
   },
   {
     id: 'sql',

@@ -58,7 +58,10 @@ test('the groups and their tools are in the order of the plan', () => {
         'capacity-planner',
       ],
     ],
-    ['Data files', ['csv-inspector', 'data-dictionary', 'field-mapping']],
+    [
+      'Data files',
+      ['csv-inspector', 'data-dictionary', 'field-mapping', 'category-cleaner'],
+    ],
     ['SQL', ['data-profile-queries', 'join-checker']],
     [
       'Measuring',

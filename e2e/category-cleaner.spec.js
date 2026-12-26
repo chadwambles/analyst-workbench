@@ -349,10 +349,25 @@ test('R8: 100,000 pasted lines fit, and one more does not', async ({
 }) => {
   await startNew(page);
   const lines = Array(100_000).fill('NY');
-  await pasteColumn(page, [...lines, 'NY'].join('\n'));
+  // Playwright's own way to fill a box takes minutes here. A visitor pastes.
+  const paste = async (text) => {
+    await field(page, 'One value on each line').evaluate((element, words) => {
+      const event = new Event('paste', { bubbles: true, cancelable: true });
+      event.clipboardData = { getData: () => words };
+      element.dispatchEvent(event);
+    }, text);
+    await expect(
+      page.getByRole('button', { name: 'Use these values', exact: true }),
+    ).toBeFocused();
+    await press(page, 'Use these values');
+  };
+  await paste([...lines, 'NY'].join('\n'));
   await says(page, 'This is over 100,000 lines. Nothing was added.');
   await expect(tool.cell(page, 1)).toHaveCount(0);
-  await pasteColumn(page, lines.join('\n'));
+  await says(page, '100,001 lines pasted.');
+  await press(page, 'Paste something else');
+  await expect(field(page, 'One value on each line')).toBeFocused();
+  await paste(lines.join('\n'));
   await expect(tool.cell(page, 1)).toHaveValue('NY');
   await expect(tool.cell(page, 2)).toHaveCount(0);
 });
@@ -737,7 +752,7 @@ test('AC-32, AC-33: the SQL is copied, with a quote written twice', async ({
   await startRows(page, CITIES, { table: 'shop.orders', column: 'city' });
   const sql = `CREATE TABLE city_groups (
   spelling VARCHAR(200) PRIMARY KEY,
-  group_name VARCHAR(100) NOT NULL
+  group_name VARCHAR(200) NOT NULL
 );
 
 INSERT INTO city_groups (spelling, group_name) VALUES
@@ -979,7 +994,7 @@ test('AC-64: long spellings do not widen the page anywhere', async ({
       [long('x'), most],
       [long('X'), most],
       [long('y'), most],
-      [long('z'), most, 'g'.repeat(100)],
+      [long('z'), most, 'g'.repeat(200)],
     ],
     { table: long('t'), column: long('c') },
   );

@@ -27,7 +27,7 @@ test('AC-32: it is the SQL of the spec', () => {
   expect(sqlFor(cleanupOf([...ROWS, ['Lima']])).trimEnd())
     .toBe(`CREATE TABLE city_groups (
   spelling VARCHAR(200) PRIMARY KEY,
-  group_name VARCHAR(100) NOT NULL
+  group_name VARCHAR(200) NOT NULL
 );
 
 INSERT INTO city_groups (spelling, group_name) VALUES
@@ -117,7 +117,7 @@ describe('AC-34: the other databases', () => {
       [
         'CREATE TABLE [order city_groups] (',
         'spelling NVARCHAR(200) COLLATE Latin1_General_100_BIN2 PRIMARY KEY',
-        'group_name NVARCHAR(100) NOT NULL',
+        'group_name NVARCHAR(200) NOT NULL',
         "(N'NY', N'New York')",
         "(N'O''Fallon', N'O''Fallon')",
         "(N'C:\\', N'Disk')",
@@ -131,7 +131,7 @@ describe('AC-34: the other databases', () => {
       [
         'CREATE TABLE `order city_groups` (',
         'spelling VARCHAR(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin PRIMARY KEY',
-        'group_name VARCHAR(100)',
+        'group_name VARCHAR(200)',
         "('NY', 'New York')",
         "('O''Fallon', 'O''Fallon')",
         "('C:\\\\', 'Disk')",
@@ -179,7 +179,7 @@ describe('AC-32, AC-33: on PostgreSQL', () => {
     ['\u6771\u4eac \u{1F680}', 'Tokyo', 'Tokyo'],
     ['$1 $$ %s ?', 'Signs', 'Signs'],
     ['=1+1', '@home', '@home'],
-    ['x'.repeat(200), 'y'.repeat(100), 'y'.repeat(100)],
+    ['x'.repeat(200), 'y'.repeat(200), 'y'.repeat(200)],
     ['Not in the table', null, 'Not in the table'],
     ['', null, ''],
     [null, null, null],

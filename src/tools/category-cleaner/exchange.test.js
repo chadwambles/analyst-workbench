@@ -55,7 +55,7 @@ const odd = cleanupOf(
     ['=1+1, "all"', '+3', '-5'],
     ["'quoted", '007', '@home'],
     ['Le caf\u00e9 \u{1F680} | x', '1.10', 'TRUE'],
-    ['x'.repeat(200), '9'.repeat(9), 'y'.repeat(100)],
+    ['x'.repeat(200), '9'.repeat(9), 'y'.repeat(200)],
     ['', '5'],
     [],
   ],
@@ -150,7 +150,7 @@ describe('CSV', () => {
   test.each([
     ['spelling', 'Spelling', 200],
     ['how often', 'How often', 9],
-    ['group', 'Group', 100],
+    ['group', 'Group', 200],
   ])('R16: "%s" has a limit, and is never cut', (column, name, limit) => {
     const read = (length) =>
       fromCsv(sheet, `cleanup,${column}\nShop,${'x'.repeat(length)}\n`)
@@ -166,7 +166,7 @@ describe('CSV', () => {
     ['table', 200],
     ['column', 200],
     ['why both names can stay', 200],
-    ['read from', 300],
+    ['read from', 400],
   ])('R16: "%s" has a limit too', (column, limit) => {
     const read = (length) =>
       fromCsv(sheet, `cleanup,${column}\nShop,${'x'.repeat(length)}\n`)
@@ -212,12 +212,14 @@ describe('Markdown', () => {
     expect(partsOf(found[0].value)).toEqual(partsOf(CITIES));
   });
 
-  test('what was read is left out, and the reason is not', () => {
+  test('what was read and the reason are there', () => {
     const text = toMarkdown(sheet, shop);
     expect(text).toContain(
       '- **Why both names can stay:** One is the city, one is the shop\n',
     );
-    expect(text).not.toMatch(/read from|orders\.csv/i);
+    expect(text).toContain(
+      '- **Read from:** Read from orders.csv, column city',
+    );
   });
 
   test('an empty cleanup says "No spellings yet.", and comes back', () => {

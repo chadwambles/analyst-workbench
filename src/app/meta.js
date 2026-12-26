@@ -796,6 +796,24 @@ export const pageMeta = [
       'Try the test result reader with 20 sample test results already in it. Change anything you like. Nothing is uploaded.',
   },
   {
+    path: '/tools/category-cleaner',
+    title: titled('Category cleaner'),
+    description:
+      'Group the spellings of the same thing in one column, such as "NY" and "New York". Get a lookup table and SQL. Your file stays on your device.',
+  },
+  {
+    path: '/tools/category-cleaner/guide',
+    title: titled('NY, N.Y. and New York walk into a report'),
+    description:
+      'A three-minute read on cleaning up a column with many spellings: what to group, what to keep apart and where to keep the result.',
+  },
+  {
+    path: '/tools/category-cleaner/sample',
+    title: titled('Category cleaner with sample cleanups'),
+    description:
+      'Try the category cleaner with 15 sample cleanups already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
     path: '/guides',
     title: titled('Guides'),
     description:

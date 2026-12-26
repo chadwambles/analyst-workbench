@@ -705,6 +705,20 @@ test.each([
     ],
     "Nobody looked,Someone looked, and we kept going,We stopped because of what we saw,I don't know",
   ],
+  [
+    'category-cleaner',
+    [
+      'cleanup',
+      'table',
+      'column',
+      'database',
+      'why both names can stay',
+      'spelling',
+      'how often',
+      'group',
+    ],
+    'PostgreSQL,SQL Server,MySQL',
+  ],
 ])('%s has a template import can read', (tool, columns, kinds) => {
   const files = readTemplate(tool);
   const words = [

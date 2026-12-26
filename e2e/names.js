@@ -171,6 +171,12 @@ const ALL = [
     'field-mapping-template.xlsx',
   ],
   [
+    'Category cleaner',
+    'NY, N.Y. and New York walk into a report',
+    'category cleanup template',
+    'category-cleanup-template.xlsx',
+  ],
+  [
     'Data profile queries',
     'Why every column needs a rule that can fail',
     'columns template',
@@ -270,7 +276,7 @@ export const GROUPS = [
   ['Stories and tests', 10],
   ['Rules and processes', 6],
   ['Planning', 9],
-  ['Data files', 3],
+  ['Data files', 4],
   ['SQL', 2],
   ['Measuring', 5],
   ['People and updates', 8],
