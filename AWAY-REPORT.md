@@ -136,6 +136,30 @@ None yet.
 
 - Choosing "It ends there" after a step was chosen keeps that step in the CSV.
 
+### 42. Gap analysis: passed
+
+**Preview:** https://analyst-workbench-git-milestone-42-chadwambles.vercel.app/tools/gap-analysis/sample
+
+**Tests:** `npm run milestone` passed for commit `ef07275` ([run on GitHub](https://github.com/chadwambles/analyst-workbench/actions/runs/51881164484)). Logic tests: 10,354 passed, 0 failed, 2 skipped. Browser tests: 26,089 passed, 0 failed, 1,370 skipped. Pictures: 150 passed, 0 failed, 0 skipped. Criteria without a test: none.
+
+**Mutation score:** 93.9 percent. The floor is 91.
+
+**Bugs found and fixed**
+
+- "Answers take > 5 days" and "Answers take < 5 days" counted as the same.
+- Real problems were flagged as solutions, such as "No record in CRM" and "Customers need a second visit to finish".
+- Real solutions were missed when they stood in quotes or used "do not have a".
+
+**Decisions to confirm**
+
+- One reason does two things: it says why you leave a gap, and it keeps something that was flagged. So "Buy a booking app" with "Leave it" and "No money this year" is Ready.
+- "There is no gap" is one of the choices, so that a part that works well stays in the list.
+- The tool names a solution by its words. It asks what goes wrong without it, and never writes a gap for you.
+
+**Unfinished**
+
+- "Add several at once" adds a line with headings as a row when the headings are in another order than on the page. All tools on the shared engine do this. Undo takes it out again.
+
 ## Rules of this run
 
 The product owner gave these on 25 December 2026. For this run they replace the rules in `CLAUDE.md` about waiting.
