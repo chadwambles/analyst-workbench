@@ -102,6 +102,7 @@ function wayOf({ from, to, out, into }, places, tops) {
 }
 
 // boxes: [{ width, height }]. links: [{ from, to, out, into }], the numbers of two
+// (out and into are at least 10 apart, or the same, or two arrows can touch)
 // boxes, and how far from the top of its box an arrow leaves and comes in. Returns
 // { width, height, boxes: [{ x, y, width }], lines: [[x, y], ...] for each link }.
 export function layBoxes(boxes, links) {

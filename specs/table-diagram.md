@@ -68,7 +68,7 @@ Worked out in this order. The first rule that matches wins.
 | 5 | There are more than 30 tables in the diagram (R9) | "Make it smaller" |
 | 6 | A link goes to a table that isn't there, without a reason | "Add the missing table" |
 | 7 | A link names a column that isn't in the table it goes to, without a reason | "Check a link" |
-| 8 | A link is "Many to many", without a reason | "Put a table between" |
+| 8 | A link is "Many to many", without a reason | "Add a table in between" |
 | 9 | A table has no key, without a reason | "Choose a key" |
 | 10 | There are two tables or more, and one of them has no link to another or from another, without a reason | "Link every table" |
 | 11 | Otherwise | "Ready" |
@@ -91,12 +91,12 @@ The editor shows one dark callout naming the single most important thing missing
 | Name every table | Column 3 has no table. Which one is it in? | Go to column 3 |
 | Name every column | Column 3 has no name. What is it called in "orders"? | Go to column 3 |
 | Remove a duplicate column | Column 5, "status" in "orders", is the same as column 3. Delete one of them. | Go to column 5 |
-| Make it smaller | There are 34 tables, and more than 30 are hard to read in one picture. Split them into two diagrams. | Go to column 95 |
+| Make it smaller | There are 34 tables, and more than 30 are hard to read in one picture. Split them into two or more diagrams. | Go to column 95 |
 | Add the missing table | "customer_id" in "orders" links to "customers", and that table isn't in the list. Add it, or say why it's fine. | Add "customers" |
 | Check a link | "customer_id" in "orders" links to "id" in "customers", and that table has no such column. Check the name, or say why it's fine. | Go to column 2 |
-| Put a table between | "tag" in "products" links to "tags" many to many. A database needs a table between them, with a row for each pair. Add one, or say why it's fine. | Go to column 7 |
-| Choose a key | "visits" has no key. Which column is different in every row? Choose "Key" for it, or say why it's fine at column 9. | Go to column 9 |
-| Link every table | "settings" links to nothing, and nothing links to it. Which column belongs to another table? Fill in "Links to", or say why it's fine at column 12. | Go to column 12 |
+| Add a table in between | "tag" in "products" has a many to many link to "tags". That needs a table in between, with a row for each pair. Add one, or say why it's fine. | Go to column 7 |
+| Choose a key | "visits" has no key. Which column is different in every row? Choose "Key" for it, or fill in "Why it's fine" at column 9. | Go to column 9 |
+| Link every table | "settings" links to nothing, and nothing links to it. Does one of its columns point to another table, or does another table point to it? Fill in "Links to", or fill in "Why it's fine" at column 12. | Go to column 12 |
 
 ### R4. Counts
 
@@ -138,7 +138,7 @@ The text under "Links to" is read like this:
 
 1. It is the name of a table in the list. That can have a period in it, such as "shop.orders".
 2. Otherwise the part before the last period is the name of a table in the list, and the part behind it is a column.
-3. Otherwise the table isn't there. Its name is the part before the last period, or all of it when there is no period or when a table in the list has a period in its name.
+3. Otherwise the table isn't there. Its name is the part before the last period. It is all of it when there is no period, or when a table in the list starts with the same word and has as many periods, such as "shop.customers" next to "shop.orders".
 
 A link to its own table is a link too, such as "manager_id" in "employees". It doesn't count for "Link every table". One to a table that isn't there does.
 
@@ -154,7 +154,7 @@ With nothing before or after the last period, such as ".id" or "customers.", it 
 - A name longer than 30 characters is cut there, with "..." behind it. A column or a link without a name isn't drawn.
 - No arrow runs over a box, and no two boxes touch.
 - Before there is a column with a table and a name, this part isn't there.
-- With more than 30 boxes there is no diagram, and it says: "More than 30 tables are hard to read in one picture. Split them into two diagrams." A table that isn't in the list counts too.
+- With more than 30 boxes there is no diagram, and it says: "More than 30 tables are hard to read in one picture. Split them into two or more diagrams." A table that isn't in the list counts too.
 - "Download picture" gives a PNG file with the title above the diagram, named after the title.
 - It scrolls in its own box when it is wider than the page. The page itself never does.
 
@@ -162,11 +162,11 @@ With nothing before or after the last period, such as ".id" or "customers.", it 
 
 Under the diagram, "The links in words" has a point for each link, in the order of the columns:
 
-- Many to one: "Each row in orders has one row in customers, by customer_id. A row in customers can have many rows in orders."
-- One to one: "Each row in passports has one row in people, by person_id. A row in people has one row in passports at most."
-- Many to many: "A row in products can have many rows in tags, by tag. A row in tags can have many rows in products."
-- To its own table, whatever the kind: "Each row in employees can point to another row in employees, by manager_id."
-- With a column behind the table: "by customer_id" becomes "by customer_id and id", with the column of the other table last. When both have the same name, it is there once.
+- Many to one: "Each row in orders has one row in customers, through customer_id. A row in customers can have many rows in orders."
+- One to one: "Each row in passports has one row in people, through person_id. A row in people has one row in passports at most."
+- Many to many: "A row in products can have many rows in tags, through tag. A row in tags can have many rows in products."
+- To its own table, whatever the kind: "Each row in employees can point to another row in employees, through manager_id."
+- With a column behind the table: "through customer_id" becomes "matching customer_id to id", with the column of the other table last. When both have the same name, it is there once.
 
 "Copy the links" copies the title and these points, as Markdown. Without links, this part isn't there.
 
@@ -277,7 +277,7 @@ Three columns as in `DESIGN.md`: tool list, "Your diagrams" with a New diagram b
 - **AC-11 (allows)** Given columns of three tables, then the bar at the bottom counts the tables, the columns and the links.
 - **AC-12 (refuses)** Given a link to a table that isn't in the list, then the status is "Add the missing table", and the button adds a key column for it.
 - **AC-13 (refuses)** Given a table without a key, then the status is "Choose a key", and "Key" or a reason at its first column closes it.
-- **AC-14 (refuses)** Given a link that is "Many to many", then the status is "Put a table between", and a reason closes it.
+- **AC-14 (refuses)** Given a link that is "Many to many", then the status is "Add a table in between", and a reason closes it.
 - **AC-15 (refuses)** Given a table that links to nothing and that nothing links to, then the status is "Link every table", and a link or a reason closes it. Given only one table, then it isn't asked.
 - **AC-16 (refuses)** Given a link to a column that isn't in the other table, then the status is "Check a link", and a reason closes it.
 - **AC-17 (edge)** Given "Orders" and "orders", then they are one table. Given a table named "shop.orders", then a link to "shop.orders" and one to "shop.orders.order_id" both find it.

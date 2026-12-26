@@ -4,7 +4,7 @@ import { linksOf, plain } from './tables.js';
 function byWords({ column, toColumn }) {
   const name = column.name.trim();
   const isSame = toColumn === '' || plain(toColumn) === plain(name);
-  return isSame ? `by ${name}` : `by ${name} and ${toColumn}`;
+  return isSame ? `through ${name}` : `matching ${name} to ${toColumn}`;
 }
 
 function inWords(link) {

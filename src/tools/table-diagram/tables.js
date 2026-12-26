@@ -20,7 +20,14 @@ function read({ columns }) {
       tables.set(key, { name: row.table.trim(), columns: [] });
     tables.get(key).columns.push(row);
   }
-  const hasPeriods = [...tables.keys()].some((name) => name.includes('.'));
+  // Whether all of this is a table's name, such as shop.customers next to shop.orders.
+  const isWholeName = (text) => {
+    const parts = plain(text).split('.');
+    return [...tables.keys()].some((name) => {
+      const own = name.split('.');
+      return own.length >= parts.length && own[0] === parts[0];
+    });
+  };
 
   function goal(text) {
     const typed = text.trim();
@@ -33,7 +40,7 @@ function read({ columns }) {
       const toColumn = typed.slice(period + 1).trim();
       return { to: table.name, toColumn, isThere: true };
     }
-    const isWhole = before === '' || hasPeriods;
+    const isWhole = before === '' || isWholeName(typed);
     return { to: isWhole ? typed : before, toColumn: '', isThere: false };
   }
 

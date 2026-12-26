@@ -16,7 +16,7 @@ export const STATUS = {
   tooMany: 'Make it smaller',
   missing: 'Add the missing table',
   check: 'Check a link',
-  between: 'Put a table between',
+  between: 'Add a table in between',
   noKey: 'Choose a key',
   alone: 'Link every table',
   ready: 'Ready',
@@ -31,6 +31,9 @@ const linkOf = (diagram, row) =>
 // A link without a reason to leave it as it is.
 const openLink = (diagram, row) =>
   isFilled(row.why) ? undefined : linkOf(diagram, row);
+
+const fits = (diagram, row) =>
+  linkOf(diagram, row).to.length <= shape.tables.columns.parts.table.limit;
 
 const nameOf = (link) =>
   `${inQuotes(link.column.name)} in ${inQuotes(link.from)}`;
@@ -97,7 +100,7 @@ const rules = fromGaps(
       status: STATUS.tooMany,
       when: (diagram) => boxCount(diagram) > MOST_BOXES,
       ask: (diagram) =>
-        `There are ${boxCount(diagram)} tables, and more than ${MOST_BOXES} are hard to read in one picture. Split them into two diagrams.`,
+        `There are ${boxCount(diagram)} tables, and more than ${MOST_BOXES} are hard to read in one picture. Split them into two or more diagrams.`,
       action: (diagram) =>
         `Go to column ${numberOf(diagram, firstTooMany(diagram))}`,
       goTo: (diagram) => ({ row: firstTooMany(diagram).id, part: 'table' }),
@@ -111,15 +114,19 @@ const rules = fromGaps(
         const link = linkOf(diagram, row);
         return `${nameOf(link)} links to ${inQuotes(link.to)}, and that table isn't in the list. Add it, or say why it's fine.`;
       },
+      // A name that is too long for the list has to be made shorter first.
       action: (row, number, diagram) =>
-        `Add ${inQuotes(linkOf(diagram, row).to)}`,
-      goTo: (row, number, diagram) => ({
-        add: 'columns',
-        parts: {
-          table: linkOf(diagram, row).to.slice(0, 100),
-          key: 'key',
-        },
-      }),
+        fits(diagram, row)
+          ? `Add ${inQuotes(linkOf(diagram, row).to)}`
+          : undefined,
+      goTo: (row, number, diagram) =>
+        fits(diagram, row)
+          ? {
+              add: 'columns',
+              parts: { table: linkOf(diagram, row).to, key: 'key' },
+            }
+          : undefined,
+      part: 'to',
     },
     {
       status: STATUS.check,
@@ -141,7 +148,7 @@ const rules = fromGaps(
         openLink(diagram, row)?.kind === 'both',
       ask: (row, number, diagram) => {
         const link = linkOf(diagram, row);
-        return `${nameOf(link)} links to ${inQuotes(link.to)} many to many. A database needs a table between them, with a row for each pair. Add one, or say why it's fine.`;
+        return `${nameOf(link)} has a many to many link to ${inQuotes(link.to)}. That needs a table in between, with a row for each pair. Add one, or say why it's fine.`;
       },
       part: 'link',
     },
@@ -152,7 +159,7 @@ const rules = fromGaps(
         openTable(diagram, row)?.columns.every(({ key }) => key !== 'key') ??
         false,
       ask: ({ table }, number) =>
-        `${inQuotes(table)} has no key. Which column is different in every row? Choose "Key" for it, or say why it's fine at column ${number}.`,
+        `${inQuotes(table)} has no key. Which column is different in every row? Choose "Key" for it, or fill in "Why it's fine" at column ${number}.`,
       part: 'key',
     },
     {
@@ -163,7 +170,7 @@ const rules = fromGaps(
         return Boolean(table) && isAlone(diagram, table);
       },
       ask: ({ table }, number) =>
-        `${inQuotes(table)} links to nothing, and nothing links to it. Which column belongs to another table? Fill in "Links to", or say why it's fine at column ${number}.`,
+        `${inQuotes(table)} links to nothing, and nothing links to it. Does one of its columns point to another table, or does another table point to it? Fill in "Links to", or fill in "Why it's fine" at column ${number}.`,
       part: 'to',
     },
   ],

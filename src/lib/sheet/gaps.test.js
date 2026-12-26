@@ -139,3 +139,32 @@ test('one is written as one', () => {
   expect(countOf('all', 0, 'line').words).toBe('lines');
   expect(countOf('all', 2, 'story', 'stories').words).toBe('stories');
 });
+
+test('a row can have a button of its own, or the ordinary one', () => {
+  const { nextStep } = fromGaps(
+    [
+      {
+        status: 'Open',
+        table: 'rows',
+        when: () => true,
+        ask: 'What now?',
+        action: ({ text }, number) =>
+          text ? `Add ${text} ${number}` : undefined,
+        goTo: ({ text }) =>
+          text ? { add: 'rows', parts: { text } } : undefined,
+        part: 'text',
+      },
+    ],
+    { rowNames: { rows: 'line' }, ready: 'Ready' },
+  );
+  expect(nextStep({ rows: [{ id: 'a', text: 'tea' }] })).toEqual({
+    message: 'What now?',
+    action: 'Add tea 1',
+    goTo: { add: 'rows', parts: { text: 'tea' } },
+  });
+  expect(nextStep({ rows: [{ id: 'a', text: '' }] })).toEqual({
+    message: 'What now?',
+    action: 'Go to line 1',
+    goTo: { row: 'a', part: 'text' },
+  });
+});

@@ -141,6 +141,18 @@ describe('R8: where a link goes', () => {
       ['shop.orders'],
       'shop.customers',
     ],
+    [
+      'with a column behind it, next to one with a period',
+      'shop.customers.customer_id',
+      ['shop.orders'],
+      'shop.customers',
+    ],
+    [
+      'one with a period changes nothing for the others',
+      'products.product_id',
+      ['shop.orders'],
+      'products',
+    ],
   ])('not there: %s', (_, typed, tables, to) => {
     expect(read(typed, ...tables)).toMatchObject({ to, isThere: false });
   });

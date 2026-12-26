@@ -1,14 +1,14 @@
 # Which table has the customer?
 
-You need the city of everyone who ordered last month. The orders are in one table. Is the city in there too, or in the customers, or in the addresses?
+You need the city of everyone who ordered last month. The orders are in one table. Is the city in there too, or is it in the customers table, or the addresses table?
 
-Someone who has worked there for six years knows. Everyone else asks them, again.
+The person who has been there six years knows. Everyone else has to ask them, again.
 
 ## Start with the key
 
-Each table has a key: the column that is different in every row. For customers that may be "customer_id".
+Each table should have a key: the column that is different in every row. For customers that may be "customer_id".
 
-Sometimes it takes two columns. A line of an order is only different by the number of the order and the number of the line together.
+Sometimes it takes two columns. To tell order lines apart, you need the order number and the line number together.
 
 A table without a key is worth a question. How would you point at one row? How would you notice that a row is in there twice?
 
@@ -16,21 +16,21 @@ A table without a key is worth a question. How would you point at one row? How w
 
 When "orders" has a "customer_id", it points to a row in "customers". That is the link, and it is how you get from an order to a city.
 
-The names don't always help. "station_from" and "station_to" both point to "stations". So write down where a column points, and don't leave people to guess.
+The names don't always help. "station_from" and "station_to" both point to "stations". So write down where each column points. Don't make people guess.
 
-## Ask how many belong to how many
+## Ask how many rows go with each row
 
-- One customer has many orders, and each order has one customer. That is **many to one**, and it is the most common.
+- Many orders can belong to one customer, and each order has one customer. That is **many to one**, and it is the most common.
 - One employee has one badge, and each badge has one employee. That is **one to one**.
 - One student takes many courses, and one course has many students. That is **many to many**.
 
-This matters when you count. Put customers and orders together, and a customer with five orders is there five times.
+This matters when you count. If you join customers and orders, a customer with five orders shows up five times.
 
 ## The table that people forget
 
 Many to many needs a table between the two, with one row for each pair: this student, that course.
 
-It often turns out to hold something too, such as the day they signed up. When nobody has thought of that table, a requirement is missing.
+That table often holds something of its own, such as the day the student signed up. If nobody has thought of it, you're probably missing a requirement.
 
 ## A table that links to nothing
 

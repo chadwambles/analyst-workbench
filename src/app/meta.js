@@ -859,13 +859,13 @@ export const pageMeta = [
     path: '/tools/table-diagram/guide',
     title: titled('Which table has the customer?'),
     description:
-      'A three-minute read on table diagrams: what a key is, how many rows belong to how many, and the table that people forget to put between.',
+      'A three-minute read on table diagrams: what a key is, how many rows go with each row, and the in-between table that people forget.',
   },
   {
     path: '/tools/table-diagram/sample',
     title: titled('Table diagram with sample diagrams'),
     description:
-      'Try the table diagram with 15 sample diagrams already in it. Change anything you like. Nothing is uploaded.',
+      'Try the table diagram with 17 sample diagrams already in it. Change anything you like. Nothing is uploaded.',
   },
   {
     path: '/guides',

@@ -6,7 +6,9 @@ import skill from './SKILL.md?raw';
 
 // Only where a link is likely, because a list of 300 columns is long.
 const askForLink = ({ name, key }) =>
-  key === 'no' && /[a-z_](id|key)$/i.test(name.trim()) ? 'which table?' : '';
+  key === 'no' && /(?:[_ ](?:id|key)|[a-z]I[dD]|[a-z]Key)$/.test(name.trim())
+    ? 'which table?'
+    : '';
 
 const VIEW = {
   name: 'Table diagram',
@@ -26,11 +28,11 @@ const VIEW = {
       table: 'columns',
       heading: 'The columns',
       hints: [
-        'One row for each column of each table. The key is what makes a row different from every other row.',
+        'Add one row for each column of each table. The key is the column that is different in every row of that table. "Kind of link" only counts when "Links to" is filled in.',
       ],
       wide: 'more',
       pasteHint:
-        "The table first, then the column, Yes if it is a key, the table it links to, the kind of link, and why it's fine.",
+        "The table first, then the column, Key or No, the table it links to, the kind of link, and why it's fine.",
       newRow: ({ columns }) => ({ table: columns.at(-1)?.table ?? '' }),
       columns: {
         table: { label: 'Table', prompt: 'such as orders' },

@@ -42,7 +42,8 @@ export default function Diagram({ item: diagram, download, sayFailed }) {
     download(pictureName(title, 'table-diagram'), picture, 'image/png');
   }
 
-  const { width, height, shapes } = draw(diagram);
+  const { width, height, shapes, lines } = draw(diagram);
+  const hasLinks = lines.length > 0;
   return (
     <ResultBox
       heading="Diagram"
@@ -55,7 +56,7 @@ export default function Diagram({ item: diagram, download, sayFailed }) {
     >
       <Drawing
         name="Diagram"
-        label={`Diagram of ${diagram.title}. The links in words are under it.`}
+        label={`Diagram of ${diagram.title}.${hasLinks ? ' The links in words are under it.' : ''}`}
         width={width}
         height={height}
         shapes={shapes}

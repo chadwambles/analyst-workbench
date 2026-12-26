@@ -41,7 +41,7 @@ const tool = toolFor(sheet, {
     'Make it smaller',
     'Add the missing table',
     'Check a link',
-    'Put a table between',
+    'Add a table in between',
     'Choose a key',
     'Link every table',
     'Ready',
@@ -252,7 +252,7 @@ test('AC-13: a table without a key needs one, or a reason', async ({
   page,
 }) => {
   await startColumns(page, ['visits', 'page'], ['visits', 'day']);
-  const ask = `"visits" has no key. Which column is different in every row? Choose "Key" for it, or say why it's fine at column 1.`;
+  const ask = `"visits" has no key. Which column is different in every row? Choose "Key" for it, or fill in "Why it's fine" at column 1.`;
   await expectCallout(page, ask);
   await expectStatus(page, 'Choose a key');
   await pressCallout(page, 'Go to column 1');
@@ -278,12 +278,12 @@ test('AC-14: a link that is many to many asks for a table between', async ({
   await choose(page, 'Kind of link, column 2', 'Many to many');
   await expectCallout(
     page,
-    `"tag" in "products" links to "tags" many to many. A database needs a table between them, with a row for each pair. Add one, or say why it's fine.`,
+    `"tag" in "products" has a many to many link to "tags". That needs a table in between, with a row for each pair. Add one, or say why it's fine.`,
   );
   await expect(
     callout(page).getByRole('button', { name: 'Go to column 2', exact: true }),
   ).toBeVisible();
-  await expectStatus(page, 'Put a table between');
+  await expectStatus(page, 'Add a table in between');
   await settle(tool.cell(page, 2, "Why it's fine"), 'Only a sketch');
   await expectReady(page);
 });
@@ -300,7 +300,7 @@ test('AC-15: a table that links to nothing needs a link, or a reason', async ({
     'name',
     KEY,
   ]);
-  const ask = `"settings" links to nothing, and nothing links to it. Which column belongs to another table? Fill in "Links to", or say why it's fine at column 4.`;
+  const ask = `"settings" links to nothing, and nothing links to it. Does one of its columns point to another table, or does another table point to it? Fill in "Links to", or fill in "Why it's fine" at column 4.`;
   await expectCallout(page, ask);
   await expectStatus(page, 'Link every table');
   await pressCallout(page, 'Go to column 4');
@@ -490,7 +490,7 @@ test('AC-21: with 31 tables there is a line instead of the diagram', async ({
   await startColumns(page, ...tables);
   await expectCallout(
     page,
-    'There are 31 tables, and more than 30 are hard to read in one picture. Split them into two diagrams.',
+    'There are 31 tables, and more than 30 are hard to read in one picture. Split them into two or more diagrams.',
   );
   await expect(
     callout(page).getByRole('button', {
@@ -500,7 +500,7 @@ test('AC-21: with 31 tables there is a line instead of the diagram', async ({
   ).toBeVisible();
   await expectStatus(page, 'Make it smaller');
   const line = page.getByText(
-    'More than 30 tables are hard to read in one picture. Split them into two diagrams.',
+    'More than 30 tables are hard to read in one picture. Split them into two or more diagrams.',
     { exact: true },
   );
   await expect(line).toBeVisible();
@@ -623,10 +623,10 @@ test('AC-25: each kind of link has its own words', async ({ page }) => {
     ['people', 'id', KEY],
   );
   await expect(links(page)).toHaveText([
-    'Each row in orders has one row in customers, by customer_id. A row in customers can have many rows in orders.',
-    'Each row in passports has one row in people, by person_id and id. A row in people has one row in passports at most.',
-    'A row in products can have many rows in tags, by tag. A row in tags can have many rows in products.',
-    'Each row in employees can point to another row in employees, by manager_id.',
+    'Each row in orders has one row in customers, through customer_id. A row in customers can have many rows in orders.',
+    'Each row in passports has one row in people, matching person_id to id. A row in people has one row in passports at most.',
+    'A row in products can have many rows in tags, through tag. A row in tags can have many rows in products.',
+    'Each row in employees can point to another row in employees, through manager_id.',
   ]);
 });
 
@@ -642,8 +642,8 @@ test('AC-26: the links are copied with the title', async ({ page }) => {
   expect(text.trimEnd()).toBe(
     `## Mine
 
-- Each row in orders has one row in customers, by customer. A row in customers can have many rows in orders.
-- Each row in employees can point to another row in employees, by manager.`,
+- Each row in orders has one row in customers, through customer. A row in customers can have many rows in orders.
+- Each row in employees can point to another row in employees, through manager.`,
   );
 });
 

@@ -928,7 +928,7 @@
           "key": "no",
           "to": "ingredients",
           "link": "both",
-          "why": "It is one text field for now, with a table between them planned for May"
+          "why": "One text field for now. We plan to add a table in between in May"
         },
         {
           "id": "sample-6-5",

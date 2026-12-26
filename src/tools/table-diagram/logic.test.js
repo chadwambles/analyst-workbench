@@ -68,7 +68,7 @@ test('R1: these are all the statuses', () => {
       'Make it smaller',
       'Add the missing table',
       'Check a link',
-      'Put a table between',
+      'Add a table in between',
       'Choose a key',
       'Link every table',
       'Ready',
@@ -120,7 +120,7 @@ describe('R1 and R3: the status and the callout', () => {
       'AC-21: 34 tables',
       tables(34),
       'Make it smaller',
-      'There are 34 tables, and more than 30 are hard to read in one picture. Split them into two diagrams.',
+      'There are 34 tables, and more than 30 are hard to read in one picture. Split them into two or more diagrams.',
       'Go to column 31',
       { row: 'c31' },
     ],
@@ -147,8 +147,8 @@ describe('R1 and R3: the status and the callout', () => {
         ['products', 'product_id', KEY],
         ['products', 'tag', { to: 'tags', link: 'both' }],
       ],
-      'Put a table between',
-      `"tag" in "products" links to "tags" many to many. A database needs a table between them, with a row for each pair. Add one, or say why it's fine.`,
+      'Add a table in between',
+      `"tag" in "products" has a many to many link to "tags". That needs a table in between, with a row for each pair. Add one, or say why it's fine.`,
       'Go to column 3',
       { row: 'c3' },
     ],
@@ -156,7 +156,7 @@ describe('R1 and R3: the status and the callout', () => {
       'AC-13: a table without a key',
       [ORDER_ID, ['visits', 'page'], ['visits', 'order', { to: 'orders' }]],
       'Choose a key',
-      `"visits" has no key. Which column is different in every row? Choose "Key" for it, or say why it's fine at column 2.`,
+      `"visits" has no key. Which column is different in every row? Choose "Key" for it, or fill in "Why it's fine" at column 2.`,
       'Go to column 2',
       { row: 'c2', part: 'key' },
     ],
@@ -170,7 +170,7 @@ describe('R1 and R3: the status and the callout', () => {
         ['settings', 'value'],
       ],
       'Link every table',
-      `"settings" links to nothing, and nothing links to it. Which column belongs to another table? Fill in "Links to", or say why it's fine at column 4.`,
+      `"settings" links to nothing, and nothing links to it. Does one of its columns point to another table, or does another table point to it? Fill in "Links to", or fill in "Why it's fine" at column 4.`,
       'Go to column 4',
       { row: 'c4', part: 'to' },
     ],
@@ -240,7 +240,7 @@ describe('R1 and R3: the status and the callout', () => {
         ORDER_ID,
         linkTo('customers', { link: 'both' }),
       ],
-      'Put a table between',
+      'Add a table in between',
     ],
     ['a key before a link', [ORDER_ID, ['visits', 'page']], 'Choose a key'],
   ])('the order of the rules: %s', (_, columns, status) => {
@@ -458,4 +458,13 @@ describe('R4: the counts', () => {
   ])('%s', (_, columns, words) => {
     expect(wordsOf(columns)).toEqual(words);
   });
+});
+
+test('a missing table with a name that is too long goes to its link', () => {
+  const name = 'a'.repeat(101);
+  const { action, goTo } = nextStep(
+    diagramOf([['orders', 'id', { key: 'key', to: name }]]),
+  );
+  expect(action).toBe('Go to column 1');
+  expect(goTo).toMatchObject({ part: 'to' });
 });
