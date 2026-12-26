@@ -191,6 +191,34 @@ None yet.
 
 - Three tests of the groups of tools use a window height that follows from the number of tools. The first group has more tools now. What they check is the same.
 
+### 44. Vendor scorecard: passed
+
+**Preview:** https://analyst-workbench-git-milestone-44-chadwambles.vercel.app/tools/vendor-scorecard/sample
+
+**Tests:** `npm run milestone` passed for commit `e01bbd1` ([run on GitHub](https://github.com/chadwambles/analyst-workbench/actions/runs/51889759646)). Logic tests: 10,730 passed, 0 failed, 2 skipped. Browser tests: 27,337 passed, 0 failed, 1,436 skipped. Pictures: 158 passed, 0 failed, 0 skipped. Criteria without a test: none.
+
+**Mutation score:** 96.5 percent. The floor is 92.
+
+**Bugs found and fixed**
+
+- A must-have without a score counted as met.
+- The result could say that one product was ahead, right above its own rule that called it a tie.
+- A tie of three products named only two of them.
+- Pasted scores could land under the wrong product. The page now says which columns it expects.
+- An old answer under "What decides" stayed in the summary after the tie was gone.
+- With three or four products, the columns for proof were a few letters wide.
+
+**Decisions to confirm**
+
+- Two to four products, with scores from 0 to 3.
+- Part of a must-have isn't enough. A product that misses one stays out of the ranking.
+- A missed must-have can't be kept with a reason. If you can live without it, change it to "A lot".
+- Totals that are 5 or less apart are a tie. That is a rule of thumb.
+
+**Unfinished**
+
+- Copied cells with the page's own headings, such as "Blue: score", are refused with a message. The page asks to leave that line out.
+
 ## Rules of this run
 
 The product owner gave these on 25 December 2026. For this run they replace the rules in `CLAUDE.md` about waiting.
