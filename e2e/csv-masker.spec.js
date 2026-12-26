@@ -231,18 +231,26 @@ const expectTable = (page, rows) =>
 // Everything that the browser keeps of this page.
 async function keptIn(page) {
   await page.waitForTimeout(700); // Every change is saved in half a second.
-  return page.evaluate(async () =>
-    JSON.stringify([
-      { ...localStorage },
-      { ...sessionStorage },
-      document.cookie,
-      document.title,
-      window.location.href,
-      window.history.state,
-      window.name,
-      await window.indexedDB.databases(),
-      await window.caches?.keys().catch(() => []),
-    ]),
+  // The router gives each page a random code, such as "zq281jtu". It says nothing
+  // about a file, but it can look like a value that a test searches for.
+  const { key, ...state } = await page.evaluate(
+    () => window.history.state ?? {},
+  );
+  expect(key ?? 'default').toMatch(/^[a-z0-9]{1,8}$/);
+  return page.evaluate(
+    async (inHistory) =>
+      JSON.stringify([
+        { ...localStorage },
+        { ...sessionStorage },
+        document.cookie,
+        document.title,
+        window.location.href,
+        inHistory,
+        window.name,
+        await window.indexedDB.databases(),
+        await window.caches?.keys().catch(() => []),
+      ]),
+    state,
   );
 }
 
