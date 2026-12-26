@@ -922,6 +922,24 @@ export const pageMeta = [
       'Try the definition of done with 16 sample checklists already in it. Change anything you like. Nothing is uploaded.',
   },
   {
+    path: '/tools/scope-line',
+    title: titled('Scope line'),
+    description:
+      'Write down what is in scope, what is out and what is undecided, with a reason and who agreed. Flags what nobody was told about. No account.',
+  },
+  {
+    path: '/tools/scope-line/guide',
+    title: titled('We thought that was included'),
+    description:
+      'A two-minute read on project scope: why the list of what is out matters most, and who has to hear about it.',
+  },
+  {
+    path: '/tools/scope-line/sample',
+    title: titled('Scope line with sample scopes'),
+    description:
+      'Try the scope line with 17 sample scopes already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
     path: '/guides',
     title: titled('Guides'),
     description:

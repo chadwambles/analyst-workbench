@@ -352,6 +352,13 @@ export const tools = [
       'Build the checklist that every piece of work has to pass, with who checks what',
     available: true,
   },
+  {
+    id: 'scope-line',
+    name: 'Scope line',
+    description:
+      'Say what is in, what is out and what is undecided, with a reason and who agreed',
+    available: true,
+  },
 ];
 
 // The tools whose pages exist in previews only.
@@ -409,6 +416,7 @@ export const groups = [
       'vendor-scorecard',
       'assumption-tester',
       'capacity-planner',
+      'scope-line',
     ],
   },
   {

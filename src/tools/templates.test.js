@@ -804,6 +804,21 @@ test.each([
     ],
     null,
   ],
+  [
+    'scope-line',
+    [
+      'scope',
+      'what it is',
+      'in or out',
+      'why',
+      'who agreed',
+      'who was told',
+      'decide by',
+      'keep it because',
+      'why nothing is out',
+    ],
+    'In,Out,Out for now,Undecided',
+  ],
 ])('%s has a template import can read', (tool, columns, kinds) => {
   const files = readTemplate(tool);
   const words = [

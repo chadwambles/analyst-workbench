@@ -132,7 +132,7 @@ Each item has:
 | Decide by | For "Undecided", such as "June 12" |
 | Keep it because | A reason, for the same thing on two sides |
 
-Every column can be filled in for every item. What a side doesn't need is never asked for, and "The scope" leaves it out. In a callout, a name is cut at 60 characters, with "..." behind it. In the callouts, "Out for now" reads as "out for now", and "In" as "in".
+Every column can be filled in for every item. What a side doesn't need is never asked for, and "The scope" leaves it out. In a callout, a name is cut at 60 characters, with "..." behind it. The callouts use the words of the side in small letters, such as "out for now". Under "Who agreed", the words of R10 count as empty too.
 
 ### R8. The same thing on two sides
 
@@ -167,7 +167,7 @@ When an item has text and a side, "The scope" shows what to send:
 
 1. The title.
 2. "In", "Out", "Out for now" and "Undecided", each as a heading with a point for each item, in the order of the table. A side without items is left out.
-3. When nothing is out and there is a reason, "Why nothing is out" with that reason, after "In".
+3. When nothing is out and there is a reason, "Why nothing is out" with that reason, after "In". It is not there when something is out for now.
 
 | Side | Point |
 |---|---|
@@ -176,7 +176,7 @@ When an item has text and a side, "The scope" shows what to send:
 | Undecided | "Gift cards. Why: We don't know the cost. Who decides: Head of sales. Decide by: June 12." |
 
 - What is empty, or counts as empty in R9 and R10, is left out, with the words in front of it. A text without a ".", "?" or "!" at the end gets a ".".
-- Items without a side are not in it, and a line under it says so: "1 item has no side yet, so it isn't here."
+- Items with text and without a side are not in it, and a line under it says so: "1 item has no side yet, so it isn't here." or "2 items have no side yet, so they aren't here." The line is not copied.
 - "Copy scope" copies it as Markdown. "Copy as plain text" copies it without marks.
 
 ### R14. Adding several at once

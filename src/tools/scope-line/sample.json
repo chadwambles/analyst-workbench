@@ -1,0 +1,530 @@
+{
+  "scopes": [
+    {
+      "id": "sample-1",
+      "title": "Online ordering",
+      "all": "",
+      "items": [
+        {
+          "id": "sample-1-1",
+          "thing": "Order and pay on the website",
+          "side": "in",
+          "why": "Most customers ask for it",
+          "who": "Head of sales",
+          "told": "",
+          "by": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-1-2",
+          "thing": "Refunds in the app",
+          "side": "out",
+          "why": "The stores do them",
+          "who": "Head of sales",
+          "told": "Store managers",
+          "by": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-1-3",
+          "thing": "Delivery on Sundays",
+          "side": "later",
+          "why": "No drivers until fall",
+          "who": "Head of delivery",
+          "told": "Customer service",
+          "by": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-1-4",
+          "thing": "Gift cards",
+          "side": "open",
+          "why": "We don't know the cost yet",
+          "who": "Head of sales",
+          "told": "",
+          "by": "June 12",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-2",
+      "title": "New library cards",
+      "all": "",
+      "items": [
+        {
+          "id": "sample-2-1",
+          "thing": "Cards for new members",
+          "side": "in",
+          "why": "",
+          "who": "Head librarian",
+          "told": "",
+          "by": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-2-2",
+          "thing": "Cards for children under 6",
+          "side": "out",
+          "why": "They use the card of a parent",
+          "who": "Head librarian",
+          "told": "Nobody expects it",
+          "by": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-2-3",
+          "thing": "Swap all old cards",
+          "side": "later",
+          "why": "The old ones work until 2029",
+          "who": "Head librarian",
+          "told": "The front desk",
+          "by": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-27T09:00:00.000Z"
+    },
+    {
+      "id": "sample-3",
+      "title": "Meeting room screens",
+      "all": "It is one screen for each door, and every team has seen the list",
+      "items": [
+        {
+          "id": "sample-3-1",
+          "thing": "A screen at each door",
+          "side": "in",
+          "why": "",
+          "who": "Office manager",
+          "told": "",
+          "by": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-3-2",
+          "thing": "Show who booked the room",
+          "side": "in",
+          "why": "People ask at the desk now",
+          "who": "Office manager",
+          "told": "",
+          "by": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-26T09:00:00.000Z"
+    },
+    {
+      "id": "sample-4",
+      "title": "Payroll move",
+      "all": "",
+      "items": [
+        {
+          "id": "sample-4-1",
+          "thing": "Pay slips by email",
+          "side": "in",
+          "why": "",
+          "who": "Head of HR",
+          "told": "",
+          "by": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-4-2",
+          "thing": "Pay slips by email",
+          "side": "out",
+          "why": "The warehouse has no email",
+          "who": "Head of HR",
+          "told": "Warehouse leads",
+          "by": "",
+          "keep": "In for the office, out for the warehouse"
+        },
+        {
+          "id": "sample-4-3",
+          "thing": "Expenses",
+          "side": "open",
+          "why": "",
+          "who": "Head of finance",
+          "told": "",
+          "by": "Before the board meets in May",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-25T09:00:00.000Z"
+    },
+    {
+      "id": "sample-5",
+      "title": "Clinic check-in",
+      "all": "",
+      "items": [
+        {
+          "id": "sample-5-1",
+          "thing": "Check in on a tablet",
+          "side": "in",
+          "why": "",
+          "who": "Clinic manager",
+          "told": "",
+          "by": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-5-2",
+          "thing": "Pay the bill on the tablet",
+          "side": "in",
+          "why": "Fewer calls later",
+          "who": "Clinic manager",
+          "told": "",
+          "by": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-5-3",
+          "thing": "Pay the bill on the tablet.",
+          "side": "out",
+          "why": "The card reader is too slow",
+          "who": "Head of finance",
+          "told": "Front desk",
+          "by": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-24T09:00:00.000Z"
+    },
+    {
+      "id": "sample-6",
+      "title": "Parking app",
+      "all": "",
+      "items": [
+        {
+          "id": "sample-6-1",
+          "thing": "Pay for an hour",
+          "side": "in",
+          "why": "",
+          "who": "City manager",
+          "told": "",
+          "by": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-6-2",
+          "thing": "Monthly passes",
+          "side": "out",
+          "why": "",
+          "who": "City manager",
+          "told": "Parking guards",
+          "by": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-23T09:00:00.000Z"
+    },
+    {
+      "id": "sample-7",
+      "title": "Museum tours",
+      "all": "",
+      "items": [
+        {
+          "id": "sample-7-1",
+          "thing": "Book a tour online",
+          "side": "in",
+          "why": "",
+          "who": "",
+          "told": "",
+          "by": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-7-2",
+          "thing": "Book a private tour",
+          "side": "out",
+          "why": "The guides plan those by phone",
+          "who": "Head guide",
+          "told": "The guides",
+          "by": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-22T09:00:00.000Z"
+    },
+    {
+      "id": "sample-8",
+      "title": "School lunches",
+      "all": "",
+      "items": [
+        {
+          "id": "sample-8-1",
+          "thing": "Order a week ahead",
+          "side": "in",
+          "why": "",
+          "who": "Principal",
+          "told": "",
+          "by": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-8-2",
+          "thing": "A paper version",
+          "side": "out",
+          "why": "It costs more than it saves",
+          "who": "Head of the department",
+          "told": "All teams",
+          "by": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-8-3",
+          "thing": "Order for a sick child",
+          "side": "open",
+          "why": "",
+          "who": "",
+          "told": "",
+          "by": "August 1",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-21T09:00:00.000Z"
+    },
+    {
+      "id": "sample-9",
+      "title": "Tool rental",
+      "all": "",
+      "items": [
+        {
+          "id": "sample-9-1",
+          "thing": "Reserve a tool",
+          "side": "in",
+          "why": "",
+          "who": "Store owner",
+          "told": "",
+          "by": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-9-2",
+          "thing": "A paper version",
+          "side": "out",
+          "why": "It costs more than it saves",
+          "who": "Head of the department",
+          "told": "All teams",
+          "by": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-9-3",
+          "thing": "Deliver to building sites",
+          "side": "open",
+          "why": "Two builders asked",
+          "who": "Store owner",
+          "told": "",
+          "by": "soon",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-20T09:00:00.000Z"
+    },
+    {
+      "id": "sample-10",
+      "title": "Bus times",
+      "all": "",
+      "items": [
+        {
+          "id": "sample-10-1",
+          "thing": "Live times for all lines",
+          "side": "in",
+          "why": "",
+          "who": "Head of planning",
+          "told": "",
+          "by": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-10-2",
+          "thing": "Times for night buses",
+          "side": "later",
+          "why": "They have no trackers yet",
+          "who": "Head of planning",
+          "told": "not yet",
+          "by": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-19T09:00:00.000Z"
+    },
+    {
+      "id": "sample-11",
+      "title": "Volunteer sign-up",
+      "all": "",
+      "items": [
+        {
+          "id": "sample-11-1",
+          "thing": "Sign up for a shift",
+          "side": "in",
+          "why": "",
+          "who": "Coordinator",
+          "told": "",
+          "by": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-11-2",
+          "thing": "Swap a shift",
+          "side": "in",
+          "why": "It takes an hour a day now",
+          "who": "Coordinator",
+          "told": "",
+          "by": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-11-3",
+          "thing": "Remind people by text",
+          "side": "in",
+          "why": "",
+          "who": "Coordinator",
+          "told": "",
+          "by": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-18T09:00:00.000Z"
+    },
+    {
+      "id": "sample-12",
+      "title": "Seed catalog",
+      "all": "",
+      "items": [
+        {
+          "id": "sample-12-1",
+          "thing": "Search by season",
+          "side": "in",
+          "why": "",
+          "who": "Garden manager",
+          "told": "",
+          "by": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-12-2",
+          "thing": "Photos of each plant",
+          "side": "",
+          "why": "",
+          "who": "",
+          "told": "",
+          "by": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-17T09:00:00.000Z"
+    },
+    {
+      "id": "sample-13",
+      "title": "Gym classes",
+      "all": "",
+      "items": [
+        {
+          "id": "sample-13-1",
+          "thing": "Book a class",
+          "side": "in",
+          "why": "",
+          "who": "Gym manager",
+          "told": "",
+          "by": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-13-2",
+          "thing": "",
+          "side": "",
+          "why": "",
+          "who": "",
+          "told": "",
+          "by": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-16T09:00:00.000Z"
+    },
+    {
+      "id": "sample-14",
+      "title": "Repair requests",
+      "all": "",
+      "items": [
+        {
+          "id": "sample-14-1",
+          "thing": "Report a broken lamp",
+          "side": "open",
+          "why": "It may stay a phone call",
+          "who": "Building manager",
+          "told": "",
+          "by": "March 3",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-15T09:00:00.000Z"
+    },
+    {
+      "id": "sample-15",
+      "title": "Ticket desk",
+      "all": "",
+      "items": [
+        {
+          "id": "sample-15-1",
+          "thing": "Print a ticket again",
+          "side": "in",
+          "why": "",
+          "who": "Desk lead",
+          "told": "",
+          "by": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-15-2",
+          "thing": "Change a name on a ticket",
+          "side": "out",
+          "why": "The airline has to do it",
+          "who": "Desk lead",
+          "told": "Every agent, in the Monday meeting",
+          "by": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-14T09:00:00.000Z"
+    },
+    {
+      "id": "sample-16",
+      "title": "Warehouse scanner",
+      "all": "",
+      "items": [
+        {
+          "id": "sample-16-1",
+          "thing": "Scan boxes at the door",
+          "side": "in",
+          "why": "",
+          "who": "Shift lead",
+          "told": "",
+          "by": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-16-2",
+          "thing": "A paper version",
+          "side": "out",
+          "why": "It costs more than it saves",
+          "who": "Head of the department",
+          "told": "All teams",
+          "by": "",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-13T09:00:00.000Z"
+    },
+    {
+      "id": "sample-17",
+      "title": "New website, first ideas",
+      "all": "",
+      "items": [],
+      "updatedAt": "2027-03-12T09:00:00.000Z"
+    }
+  ],
+  "selectedId": null
+}

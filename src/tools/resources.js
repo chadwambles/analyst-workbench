@@ -48,6 +48,7 @@ import tableDiagram from './table-diagram/resources.js';
 import windowFunctionBuilder from './window-function-builder/resources.js';
 import queryChecker from './query-checker/resources.js';
 import definitionOfDone from './definition-of-done/resources.js';
+import scopeLine from './scope-line/resources.js';
 
 // The guide and template of every available tool, in the order of the
 // registry. The Guides and Templates pages list what is here.
@@ -102,4 +103,5 @@ export const resources = [
   windowFunctionBuilder,
   queryChecker,
   definitionOfDone,
+  scopeLine,
 ];

@@ -159,6 +159,12 @@ const ALL = [
     'capacity-plan-template.xlsx',
   ],
   [
+    'Scope line',
+    'We thought that was included',
+    'scope template',
+    'scope-template.xlsx',
+  ],
+  [
     'CSV inspector',
     'Ask before you fix it',
     'data question template',
@@ -315,7 +321,7 @@ let before = 0;
 export const GROUPS = [
   ['Stories and tests', 11],
   ['Rules and processes', 6],
-  ['Planning', 9],
+  ['Planning', 10],
   ['Data files', 6],
   ['SQL', 5],
   ['Measuring', 5],
