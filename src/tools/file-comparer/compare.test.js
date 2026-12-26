@@ -404,6 +404,15 @@ describe('R11: the counts in the comparison', () => {
     expect(withCode(own)).toBe(own);
   });
 
+  test.each([
+    ['changed', '4000'],
+    ['added', 'about 12'],
+    ['removed', ''],
+    ['notCompared', '-1'],
+  ])('R11: "%s" with "%s" is no count', (part, text) => {
+    expect(isOutOfDate(comparisonOf({ [part]: text }))).toBe(true);
+  });
+
   test('without a code only the counts matter', () => {
     expect(isOutOfDate(comparisonOf())).toBe(false);
     expect(isOutOfDate(comparisonOf({ both: '' }))).toBe(true);

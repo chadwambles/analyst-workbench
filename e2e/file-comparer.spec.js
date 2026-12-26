@@ -433,7 +433,7 @@ test('AC-17: added, removed and changed rows are counted, and each column', asyn
   await useFor(page, 1, 'Makes a row unique');
   await expectCallout(
     page,
-    'Everything is set. Compare the files to see what changed.',
+    'Everything is set. Compare the files to see what changed. After a refresh, open both files again first.',
   );
   await expectStatus(page, 'Compare the files');
   await pressCallout(page, 'Compare the files');
@@ -616,7 +616,7 @@ test('AC-25: after another choice, the files have to be compared again', async (
   await useFor(page, 3, 'Leave out');
   await expectCallout(
     page,
-    'Everything is set. Compare the files to see what changed.',
+    'Everything is set. Compare the files to see what changed. After a refresh, open both files again first.',
   );
   await expect(summary(page)).toHaveCount(0);
   await expect(theChanges(page)).toHaveCount(0);
@@ -937,4 +937,16 @@ test('after comparing, the summary is next', async ({ page }) => {
   await expect(
     page.getByRole('button', { name: 'Copy summary', exact: true }),
   ).toBeFocused();
+});
+
+test('a column that was deleted is named as left out', async ({ page }) => {
+  await tool.start(page, [{ title: 'Mine' }]);
+  await openBoth(page, 'id,a,c\n1,x,1\n', 'id,a,c\n1,y,1\n');
+  await useFor(page, 1, 'Makes a row unique');
+  await page.getByRole('button', { name: 'Delete column 2' }).click();
+  await compare(page);
+  await expectColumns(page, ['id', 'c', 'a']);
+  await expect(summary(page).getByRole('listitem')).toHaveText([
+    'This column was left out: a.',
+  ]);
 });

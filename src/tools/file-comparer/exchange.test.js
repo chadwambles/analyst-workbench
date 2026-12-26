@@ -159,8 +159,8 @@ describe('CSV', () => {
 
   test('R16: not knowing where a column is, is no reason to ask', () => {
     const { status } = readOne(
-      'old file,new file,rows in both,column,what to do with it',
-      'a.csv,b.csv,3,id,key',
+      'old file,new file,rows in both,rows changed,rows added,rows removed,rows left out,column,what to do with it',
+      'a.csv,b.csv,3,0,0,0,0,id,key',
     );
     expect(status).toBe('Ready');
   });

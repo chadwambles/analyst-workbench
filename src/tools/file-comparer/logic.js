@@ -85,7 +85,7 @@ const GAPS = [
   {
     status: STATUS.toCompare,
     when: isOutOfDate,
-    ask: 'Everything is set. Compare the files to see what changed.',
+    ask: 'Everything is set. Compare the files to see what changed. After a refresh, open both files again first.',
     action: STATUS.toCompare,
     goTo: { press: STATUS.toCompare },
   },
@@ -117,13 +117,12 @@ const rules = fromGaps(GAPS, {
 export const { nextStep } = rules;
 
 // R4.
-const rowsWith = (id, text, words) =>
-  countOf(id, numberOf(text) ?? 0, words, words);
-export const counts = ({ columns, changed, added, removed }) => [
-  countOf('columns', columns.length, 'column'),
-  rowsWith('changed', changed, 'changed'),
-  rowsWith('added', added, 'added'),
-  rowsWith('removed', removed, 'removed'),
+export const counts = (comparison) => [
+  countOf('columns', comparison.columns.length, 'column'),
+  ...['changed', 'added', 'removed'].map((part) => {
+    const count = isOutOfDate(comparison) ? 0 : numberOf(comparison[part]);
+    return countOf(part, count, part, part);
+  }),
 ];
 
 export const sheet = {

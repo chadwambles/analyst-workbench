@@ -42,8 +42,11 @@ export const withCode = (comparison) =>
     ? { ...comparison, settings: codeOf(comparison) }
     : comparison;
 
+// An agent can give a word instead of a number, or more changes than rows.
+const COUNTS = ['both', 'changed', 'added', 'removed', 'notCompared'];
 export const isOutOfDate = (comparison) =>
-  numberOf(comparison.both) === null ||
+  COUNTS.some((part) => numberOf(comparison[part]) === null) ||
+  numberOf(comparison.changed) > numberOf(comparison.both) ||
   (comparison.settings !== '' && comparison.settings !== codeOf(comparison));
 
 const hasNoKey = (values) => !values.some(isFilled);

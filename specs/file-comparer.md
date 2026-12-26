@@ -102,7 +102,7 @@ The editor shows one dark callout naming the single most important thing missing
 | Name every column | Column 3 has no name. Fill in its heading, or delete it. | Go to column 3 |
 | Remove a double column | Column 4, "city", is the same as column 2. Delete one of them. | Go to column 4 |
 | Say what makes a row unique | How can you tell that a row in one file is the same row in the other? Choose "Makes a row unique" for a column such as an order number. You can choose more than one. | Go to column 1 |
-| Compare the files | Everything is set. Compare the files to see what changed. | Compare the files |
+| Compare the files | Everything is set. Compare the files to see what changed. After a refresh, open both files again first. | Compare the files |
 | Look at the rows left out | 6 rows weren't compared, because the value that makes a row unique is missing or used more than once. Choose another column that makes a row unique, or say why they can be left out. | Go to "Why those rows can be left out" |
 |  | 1 row wasn't compared, because the value that makes a row unique is missing or used more than once. Choose another column that makes a row unique, or say why it can be left out. | Go to "Why those rows can be left out" |
 | Look at a column | "discount" is only in the new file. Did someone add it, or does it have another name in the old file? Say why it's fine, or choose "Leave out". | Go to column 5 |
@@ -111,7 +111,7 @@ The editor shows one dark callout naming the single most important thing missing
 
 ### R4. Counts
 
-The bottom bar shows, for the open comparison: the number of columns ("8 columns"), how many rows changed ("40 changed"), how many were added ("12 added") and how many were removed ("3 removed"). One column is written as "1 column". Without counts, or with a count that isn't a whole number, they are 0. A count of zero is still shown.
+The bottom bar shows, for the open comparison: the number of columns ("8 columns"), how many rows changed ("40 changed"), how many were added ("12 added") and how many were removed ("3 removed"). One column is written as "1 column". Without counts, or when they are out of date, they are 0. A count of zero is still shown.
 
 ### R5. Deleting
 
@@ -169,6 +169,8 @@ In a callout, a name is cut at 60 characters, with "..." behind it.
 3. A key that is only in the new file is an added row. One that is only in the old file is a removed row.
 4. For a key in both files, each column with "Compare" that is in both files is compared. A row is changed when at least one is different.
 
+A column of the files that isn't in the table comes back in it with "Leave out", so that nobody thinks it was compared.
+
 A row with nothing in it at all isn't a row. The order of the rows and of the columns doesn't matter.
 
 ### R10. What is the same
@@ -185,7 +187,7 @@ After a comparison, these are saved:
 - how many keys are in both files, how many of those rows changed, how many rows were added and removed, and how many rows were left out
 - for each column with "Compare" that is in both files, in how many rows it changed. For the others it is empty.
 
-A code is saved with them, made of the settings and the count of each column. The counts are out of date when that code differs from the one that the settings give now, or when there is no number for the rows in both files. The settings are: the names of the key columns in their order, the names of the columns to compare (in any order), and the two choices under "What counts as a change". Counts that came in without a code get one, so they count until something changes.
+A code is saved with them, made of the settings and the count of each column. The counts are out of date when that code differs from the one that the settings give now, when one of the five numbers of rows isn't a whole number, or when more rows changed than there are in both files. The settings are: the names of the key columns in their order, the names of the columns to compare (in any order), and the two choices under "What counts as a change". Counts that came in without a code get one, so they count until something changes.
 
 A change in a column that is left out, and a reason, change nothing in it.
 

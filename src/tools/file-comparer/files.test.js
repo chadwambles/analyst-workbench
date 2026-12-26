@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { createItem } from '../../lib/sheet/work.js';
 import { isOutOfDate } from './compare.js';
 import { namesOf } from '../../lib/columnNames.js';
-import { uniqueColumns, withFile } from './files.js';
+import { uniqueColumns, withFile, withSkipped } from './files.js';
 import { sheet } from './logic.js';
 import { comparisonOf, tableOf } from './testComparison.js';
 
@@ -207,4 +207,22 @@ describe('R8: the columns that are different in every row', () => {
     const text = 'a,b\nx,1\nx,2\ny,1\n';
     expect(unique(text, text)).toEqual([]);
   });
+});
+
+test('R9: a column that was deleted comes back as one that is left out', () => {
+  const opened = {
+    old: tableOf('id,a,b\n1,2,3\n'),
+    new: tableOf('id,b\n1,3\n'),
+  };
+  const next = withSkipped(comparisonOf({}, ['id']), opened, fresh());
+  expect(partsOf(next, 'name', 'use', 'where')).toEqual([
+    ['id', 'key', 'both'],
+    ['a', 'skip', 'old'],
+    ['b', 'skip', 'both'],
+  ]);
+  const full = comparisonOf(
+    {},
+    Array.from({ length: 200 }, (_, i) => `own${i}`),
+  );
+  expect(withSkipped(full, opened, fresh()).columns).toHaveLength(200);
 });

@@ -176,7 +176,8 @@ describe('R1 and R3: the status and the callout', () => {
       { both: '', notCompared: '6' },
       ['order_id', { name: 'town', where: 'none' }],
       {
-        message: 'Everything is set. Compare the files to see what changed.',
+        message:
+          'Everything is set. Compare the files to see what changed. After a refresh, open both files again first.',
         action: 'Compare the files',
       },
     ],

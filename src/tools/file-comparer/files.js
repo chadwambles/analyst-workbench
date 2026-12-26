@@ -37,6 +37,26 @@ export function withWhere(comparison, opened) {
   };
 }
 
+// A column that was deleted from the list isn't compared. This puts it back as one
+// that is left out, so that nobody thinks it was.
+export function withSkipped(comparison, opened, makeId) {
+  const known = new Set(comparison.columns.map((own) => own.name.trim()));
+  const names = new Set(SIDES.flatMap((side) => namesOf(opened[side])));
+  const columns = [
+    ...comparison.columns,
+    ...[...names]
+      .filter((name) => !known.has(name))
+      .map((name) => newRow(shape, 'columns', makeId(), { name, use: 'skip' })),
+  ];
+  return withWhere(
+    {
+      ...comparison,
+      columns: columns.slice(0, shape.tables.columns.limit),
+    },
+    opened,
+  );
+}
+
 // The comparison with the file on one side that was just opened, or { problem }.
 // The counts were of the files before, so they go.
 export function withFile(comparison, side, name, opened, makeId) {
