@@ -286,7 +286,7 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 | Export | Scope | Format |
 |---|---|---|
 | Copy as Markdown | Open backlog | The layout below |
-| Download CSV | All backlogs | `backlogs.csv`. One row for each item, and one for a backlog without any. Columns: backlog, checked on, old after, too long after, too big above, read from, title, number, size, why it matters, created, started, keep it because, found, missing, backlog number |
+| Download CSV | All backlogs | `backlogs.csv`. One row for each item, and one for a backlog without any. Columns: backlog, checked on, old after, too long after, too big above, read from, row, title, number, size, why it matters, created, started, keep it because, found, missing, backlog number |
 | Download backup | All backlogs | The saved JSON, as a file |
 | Restore backup | All backlogs | Reads a backup file. Asks before replacing existing work |
 
