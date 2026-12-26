@@ -45,13 +45,13 @@ test('the sheet has the names, limits and first values of the spec', () => {
     fields: {
       table: { name: 'table', limit: 100 },
       rows: { name: 'rows', limit: 6, start: '20' },
-      variant: { name: 'version', limit: 6, start: '1' },
+      variant: { name: 'version', limit: 7, start: '1' },
       awkward: {
         name: 'awkward rows',
         choices: { yes: 'Mix them in', no: 'Leave them out' },
         start: 'yes',
       },
-      whyNone: { name: 'why there are none', limit: 200 },
+      whyNone: { name: "why you're leaving them out", limit: 200 },
       database: {
         name: 'database',
         choices: {
@@ -63,7 +63,7 @@ test('the sheet has the names, limits and first values of the spec', () => {
       },
       script: {
         name: 'script',
-        choices: { rows: 'Only add the rows', table: 'Make the table first' },
+        choices: { rows: 'Only add the rows', table: 'Create the table first' },
         start: 'rows',
       },
     },
@@ -77,7 +77,7 @@ test('the sheet has the names, limits and first values of the spec', () => {
           kind: { name: 'what is in it', choices: KINDS },
           low: { name: 'lowest', limit: 20 },
           high: { name: 'highest', limit: 20 },
-          most: { name: 'longest', limit: 4 },
+          most: { name: 'longest', limit: 5 },
           rule: {
             name: 'rule',
             choices: {
@@ -234,7 +234,7 @@ describe('R9: the limits', () => {
   });
 
   const ASK =
-    'What is the lowest and the highest that "age" can be? Bugs hide at the edges, so both get a row.';
+    'What are the lowest and highest values "age" can have? Bugs hide at the edges, so each gets its own row.';
   const WHOLE =
     '"age" needs whole numbers for its lowest and highest, such as 18 and 120.';
   const AMOUNT =
@@ -242,11 +242,11 @@ describe('R9: the limits', () => {
   const DATE =
     '"age" needs dates such as 2027-05-20 for its lowest and highest.';
   const HIGHER =
-    'The lowest of "age" is higher than the highest. Change one of them.';
+    'The lowest value for "age" is higher than the highest. Change one of them.';
   const EMAIL =
-    'The longest that "age" can be needs a whole number from 16 to 254.';
+    '"Longest" for "age" needs to be a whole number from 16 to 254.';
   const LONGEST =
-    'The longest that "age" can be needs a whole number from 1 to 1,000.';
+    '"Longest" for "age" needs to be a whole number from 1 to 1,000.';
 
   test.each([
     ['AC-12', 'whole', {}, ASK],
@@ -371,7 +371,7 @@ describe('R3: the callout', () => {
       'a version that cannot be used',
       [FINE],
       { variant: '0' },
-      'The version needs a whole number from 1 to 999,999. Another number gives other rows.',
+      'The version needs to be a whole number from 1 to 999,999. Each number gives different rows.',
       'Go to "Version"',
       { part: 'variant' },
     ],
@@ -384,7 +384,7 @@ describe('R3: the callout', () => {
         ['age', 'whole', { low: '18', high: '120' }],
       ],
       { rows: '5' },
-      'There are 8 awkward rows, and you ask for 5 rows. Ask for at least 8.',
+      'There are 8 awkward rows, but you asked for only 5. Ask for at least 8.',
       'Go to "Rows"',
       { part: 'rows' },
     ],
@@ -393,7 +393,7 @@ describe('R3: the callout', () => {
       [FINE],
       { awkward: 'no' },
       "Neat rows hide bugs. Mix in the awkward ones, or say why this test doesn't need them.",
-      'Go to "Why there are none"',
+      'Go to "Why you\'re leaving them out"',
       { part: 'whyNone' },
     ],
   ])('%s', (_, columns, fields, message, action, goTo) => {
@@ -420,7 +420,7 @@ describe('R3: the callout', () => {
       });
       expect(sheet.status(item)).toBe('Make room for every row');
       expect(nextStep(item)).toMatchObject({
-        message: `"${name}" is never the same twice, but it has only ${values} values, and you ask for ${rows} rows. Give it more values, or ask for fewer rows.`,
+        message: `"${name}" is never the same twice, but it has only ${values} values, and you asked for ${rows} rows. Allow more values, or ask for fewer rows.`,
         action: 'Go to column 2',
         goTo: { row: 'c2' },
       });
@@ -485,4 +485,34 @@ test.each([
   expect(
     counts(dataOf(columns, fields)).map((one) => `${one.count} ${one.words}`),
   ).toEqual(words);
+});
+
+describe('names that a database cuts or refuses', () => {
+  const LONG =
+    'customer_contact_preference_for_marketing_messages_by_telephone_';
+  const names = (...all) => all.map((name) => [name, 'city']);
+
+  test('PostgreSQL keeps 63 characters, so two long names can be the same', () => {
+    const columns = names(`${LONG}first`, `${LONG}second`);
+    expect(statusOf(columns)).toBe('Remove a duplicate column');
+    expect(nextStep(dataOf(columns)).message).toBe(
+      'PostgreSQL only keeps the first 63 characters of a name, and columns 1 and 2 are the same up to there. Make one of them shorter.',
+    );
+    expect(statusOf(columns, { database: 'sqlserver' })).toBe('Ready');
+  });
+
+  test('MySQL takes 64 characters', () => {
+    const mysql = { database: 'mysql' };
+    expect(statusOf(names('a'.repeat(64)), mysql)).toBe('Ready');
+    expect(statusOf(names('a'.repeat(65)), mysql)).toBe('Name every column');
+    expect(nextStep(dataOf(names('a'.repeat(65)), mysql)).message).toBe(
+      'The name of column 1 has 65 characters. MySQL takes 64 at most.',
+    );
+    expect(statusOf(names('a'.repeat(65)))).toBe('Ready');
+  });
+
+  test('a number can be typed with its comma', () => {
+    expect(sheet.fields.variant.limit).toBe('999,999'.length);
+    expect(sheet.tables.columns.parts.most.limit).toBe('1,000'.length);
+  });
 });

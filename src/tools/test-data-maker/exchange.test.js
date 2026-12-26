@@ -23,7 +23,7 @@ const partsOf = (item) => ({
   columns: item.columns.map((column) => ({ ...column, id: '' })),
 });
 const HEADER =
-  'data set,table,rows,version,awkward rows,why there are none,database,script,row,column,what is in it,lowest,highest,longest,rule,choices,missing,data set number';
+  "data set,table,rows,version,awkward rows,why you're leaving them out,database,script,row,column,what is in it,lowest,highest,longest,rule,choices,missing,data set number";
 
 const CUSTOMERS = dataOf(
   'Customers for the sign-up form',
@@ -73,7 +73,7 @@ describe('CSV', () => {
     const mine =
       'Customers for the sign-up form,customers,50,1,Mix them in,,PostgreSQL,Only add the rows';
     const shop =
-      'Shop,shop.orders,20,7,Leave them out,"Only a demo, for ""sales""",SQL Server,Make the table first';
+      'Shop,shop.orders,20,7,Leave them out,"Only a demo, for ""sales""",SQL Server,Create the table first';
     expect(csv(CUSTOMERS, unfinished, empty).split('\r\n')).toEqual([
       `\uFEFF${HEADER}`,
       `${mine},1,customer_id,Counts up,,,,Never the same twice,,,1`,
@@ -169,7 +169,7 @@ describe('CSV', () => {
     ['script', 'script', '', 'rows'],
     ['script', 'script', 'only add the rows', 'rows'],
     ['script', 'script', 'Rows', 'rows'],
-    ['script', 'script', 'Make the table first', 'table'],
+    ['script', 'script', 'Create the table first', 'table'],
     ['script', 'script', 'TABLE', 'table'],
     ['database', 'database', '', 'postgresql'],
     ['database', 'database', 'postgresql', 'postgresql'],
@@ -217,12 +217,12 @@ describe('CSV', () => {
     ['column', 100],
     ['lowest', 20],
     ['highest', 20],
-    ['longest', 4],
+    ['longest', 5],
     ['choices', 500],
     ['table', 100],
     ['rows', 6],
-    ['version', 6],
-    ['why there are none', 200],
+    ['version', 7],
+    ["why you're leaving them out", 200],
   ])('R16: "%s" has a limit, and is never cut', (column, limit) => {
     const read = (length) =>
       fromCsv(sheet, `data set,${column}\nShop,${'x'.repeat(length)}\n`)

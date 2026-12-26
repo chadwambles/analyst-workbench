@@ -67,9 +67,13 @@ function valuesFor(column, version) {
       column.rule === 'empty' &&
       column.kind !== 'count' &&
       chance(EMPTY_EACH, row, -1) === 0,
-    // maria.birchfield17@example.com, when it fits.
+    // maria.thistlewick17@example.com, when it fits.
     email(row, words) {
-      const name = words.map(plain).filter(Boolean).join('.');
+      const name = words
+        .flatMap((word) => word.split(' '))
+        .map(plain)
+        .filter(Boolean)
+        .join('.');
       if (name === '') return ordinary(row);
       for (let turn = 0; turn < TRIES; turn += 1) {
         const number = 1 + chance(turn < 10 ? 99 : 9999, row, turn);

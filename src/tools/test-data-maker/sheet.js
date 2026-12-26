@@ -32,13 +32,13 @@ export const shape = {
   fields: {
     table: { name: 'table', limit: 100 },
     rows: { name: 'rows', limit: 6, isNumber: true, start: '20' },
-    variant: { name: 'version', limit: 6, isNumber: true, start: '1' },
+    variant: { name: 'version', limit: 7, isNumber: true, start: '1' },
     awkward: {
       name: 'awkward rows',
       choices: { yes: 'Mix them in', no: 'Leave them out' },
       start: 'yes',
     },
-    whyNone: { name: 'why there are none', limit: 200 },
+    whyNone: { name: "why you're leaving them out", limit: 200 },
     database: {
       name: 'database',
       choices: Object.fromEntries(
@@ -48,7 +48,10 @@ export const shape = {
     },
     script: {
       name: 'script',
-      choices: { rows: 'Only add the rows', table: 'Make the table first' },
+      choices: {
+        rows: 'Only add the rows',
+        table: 'Create the table first',
+      },
       start: 'rows',
     },
   },
@@ -62,7 +65,7 @@ export const shape = {
         kind: { name: 'what is in it', choices: KINDS },
         low: { name: 'lowest', limit: 20 },
         high: { name: 'highest', limit: 20 },
-        most: { name: 'longest', limit: 4, isNumber: true },
+        most: { name: 'longest', limit: 5, isNumber: true },
         rule: {
           name: 'rule',
           choices: {

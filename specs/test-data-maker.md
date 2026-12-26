@@ -35,7 +35,7 @@ Saved under the key `aw:test-data-maker:v1`.
       "title": "string, up to 80 characters",
       "table": "string, up to 100 characters",
       "rows": "string, up to 6 characters",
-      "variant": "string, up to 6 characters",
+      "variant": "string, up to 7 characters",
       "awkward": "yes or no",
       "whyNone": "string, up to 200 characters",
       "database": "postgresql, sqlserver or mysql",
@@ -47,7 +47,7 @@ Saved under the key `aw:test-data-maker:v1`.
           "kind": "empty, count, first, last, full, email, phone, company, street, city, zip, country, whole, amount, date, time, yesno, list or text",
           "low": "string, up to 20 characters",
           "high": "string, up to 20 characters",
-          "most": "string, up to 4 characters",
+          "most": "string, up to 5 characters",
           "rule": "filled, empty or unique",
           "list": "string, up to 500 characters"
         }
@@ -96,20 +96,22 @@ The editor shows one dark callout naming the single most important thing missing
 |---|---|---|
 | Add a column | Which columns does the table have? Add the first one. | Add a column |
 | Name every column | Column 3 has no name. What is it called in the table? | Go to column 3 |
+| Name every column | The name of column 2 has 80 characters. MySQL takes 64 at most. | Go to column 2 |
 | Remove a duplicate column | Column 4, "city", is the same as column 2. Delete one of them. | Go to column 4 |
+|  | PostgreSQL only keeps the first 63 characters of a name, and columns 1 and 2 are the same up to there. Make one of them shorter. | Go to column 2 |
 | Say what is in each column | What is in "city"? Choose what fits best. | Go to column 2 |
 | Fill in the choices | What can "status" be? Write the choices with commas between them, such as: open, paid, canceled. | Go to column 5 |
-| Set the limits | What is the lowest and the highest that "age" can be? Bugs hide at the edges, so both get a row. | Go to column 3 |
+| Set the limits | What are the lowest and highest values "age" can have? Bugs hide at the edges, so each gets its own row. | Go to column 3 |
 |  | "start_date" needs dates such as 2027-05-20 for its lowest and highest. | Go to column 3 |
 |  | "age" needs whole numbers for its lowest and highest, such as 18 and 120. | Go to column 3 |
 |  | "price" needs numbers with up to two decimals for its lowest and highest, such as 0.50 and 999.99. | Go to column 3 |
-|  | The lowest of "age" is higher than the highest. Change one of them. | Go to column 3 |
-|  | The longest that "email" can be needs a whole number from 16 to 254. | Go to column 4 |
+|  | The lowest value for "age" is higher than the highest. Change one of them. | Go to column 3 |
+|  | "Longest" for "email" needs to be a whole number from 16 to 254. | Go to column 4 |
 | Say how many rows | How many rows do you need? It can be any number from 1 to 10,000. | Go to "Rows" |
-|  | The version needs a whole number from 1 to 999,999. Another number gives other rows. | Go to "Version" |
-| Make room for every row | There are 8 awkward rows, and you ask for 5 rows. Ask for at least 8. | Go to "Rows" |
-|  | "status" is never the same twice, but it has only 3 values, and you ask for 20 rows. Give it more values, or ask for fewer rows. | Go to column 5 |
-| Mix in the awkward rows | Neat rows hide bugs. Mix in the awkward ones, or say why this test doesn't need them. | Go to "Why there are none" |
+|  | The version needs to be a whole number from 1 to 999,999. Each number gives different rows. | Go to "Version" |
+| Make room for every row | There are 8 awkward rows, but you asked for only 5. Ask for at least 8. | Go to "Rows" |
+|  | "status" is never the same twice, but it has only 3 values, and you asked for 20 rows. Allow more values, or ask for fewer rows. | Go to column 5 |
+| Mix in the awkward rows | Neat rows hide bugs. Mix in the awkward ones, or say why this test doesn't need them. | Go to "Why you're leaving them out" |
 
 ### R4. Counts
 
@@ -146,7 +148,7 @@ Every change is saved within half a second. If saving fails, the tool says so in
 | Rows | How many. A new data set has 20 |
 | Version | A number. Another number gives other rows. A new data set has 1 |
 | Awkward rows | "Mix them in" or "Leave them out". A new data set has "Mix them in" |
-| Why there are none | Only shown with "Leave them out" |
+| Why you're leaving them out | Only shown with "Leave them out" |
 
 "The SQL" has:
 
@@ -154,7 +156,7 @@ Every change is saved within half a second. If saving fails, the tool says so in
 |---|---|
 | Table | Its name. Without one, it is "test_data" |
 | Database | PostgreSQL, SQL Server or MySQL. A new data set has PostgreSQL |
-| Script | "Only add the rows" or "Make the table first". A new data set has "Only add the rows" |
+| Script | "Only add the rows" or "Create the table first". A new data set has "Only add the rows" |
 
 What is filled in and doesn't count for the kind is kept and not used. In a callout, a name is cut at 60 characters, with "..." behind it.
 
@@ -164,10 +166,10 @@ What is filled in and doesn't count for the kind is kept and not used. In a call
 |---|---|---|
 | Counts up | count | 1, 2, 3. It is never empty and never the same twice, whatever the rule says |
 | First name | first | "Maria" |
-| Last name | last | An invented one, such as "Birchfield" |
-| Full name | full | "Maria Birchfield" |
-| Email address | email | "maria.birchfield17@example.com". Always at example.com or example.org. These are reserved, so nobody gets the mail. Before the @ only 64 characters fit, so the longest one has the rest behind it, in front of example.com. That is reserved too |
-| Phone number | phone | "(212) 555-0142". Always from 555-0100 to 555-0199. These are reserved for invented numbers |
+| Last name | last | A made-up one, such as "Thistlewick". Nobody can promise that no person in the world has it |
+| Full name | full | "Maria Thistlewick" |
+| Email address | email | "maria.thistlewick17@example.com". Always at example.com or example.org. These are reserved, so nobody gets the mail. Before the @ only 64 characters fit, so the longest one has the rest behind it, in front of example.com. That is reserved too |
+| Phone number | phone | "(212) 555-0142". Always from 555-0100 to 555-0199. These are reserved for invented numbers. The area code is never one for free or paid calls, such as 800 |
 | Company | company | "Copper Lantern Bakery" |
 | Street and number | street | "48 Juniper Street" |
 | City | city | An invented one, such as "Fairhollow" |
@@ -203,7 +205,7 @@ Each row has a value for each column.
 - With "Can be empty", about one in ten is empty.
 - With "Never the same twice", no value is there twice, also not in another letter case, and none is empty.
 - A text is never longer than "Longest". When an ordinary one doesn't fit, another one is taken that does. When none fits, it is cut.
-- A name and an email address in the same row belong together when there is one column of each kind: "Maria", "Birchfield", "maria.birchfield17@example.com".
+- A name and an email address in the same row belong together when there is one column of each kind: "Maria", "Thistlewick", "maria.thistlewick17@example.com".
 
 When a column has fewer different values than there are rows and is never the same twice, no rows can be made.
 
@@ -214,19 +216,19 @@ With "Mix them in", these rows are part of the rows. A row is only there when at
 | Row | What it has | For which columns | What to watch for |
 |---|---|---|---|
 | Empty | Nothing | "Can be empty" | Does it show something odd, such as "null"? |
-| Longest | Exactly as many characters as fit, with END at the end | Kinds with text | Is it cut, or does it push other things off the screen? |
+| Longest | Exactly as many characters as fit, with END at the end | Kinds with text | Is it cut off, or does it push other things off the screen? |
 | Shortest | One letter. For an email address the shortest one | Kinds with text | Is it refused? |
-| Accents | "Zoë", "Muñoz-Sørensen" | Names, company, street, city, country and sentence | Do the letters come back as they were? |
+| Accents | "Zoë", "Muñoz-Sørensen" | Names, company, street, city, country and sentence | Do the letters still look right after you save them? |
 | Quotes and commas | O'Dell, "Al" and a comma | Names, company, street, city, email address and sentence | Does it break a file, a search or a page? |
-| Another alphabet | Letters that aren't Latin, and an emoji in a sentence | Names, company, city and sentence | Are there question marks or boxes? |
+| Another alphabet | Letters that aren't Latin, and an emoji in a sentence | Names, company, city and sentence | Do you see question marks or boxes instead of letters? |
 | Line break | A sentence on two lines | Sentence | Does one row become two? |
-| Lowest | The lowest value. The first ZIP code starts with a zero: "00501" | Numbers, dates and ZIP code | Is it refused? Did the zero at the start go? |
-| Highest | The highest value | Numbers, dates and ZIP code | Is it refused, or too wide for its place? |
+| Lowest | The lowest value. The first ZIP code starts with a zero: "00501" | Numbers, dates and ZIP code | Is it refused? With a ZIP code also: Did the zero at the start disappear? |
+| Highest | The highest value | Numbers, dates and ZIP code | Is it refused, or too wide to fit? |
 | Leap day | The first February 29 from the lowest to the highest | Dates | Is it refused, or does it become March 1? |
 
 A value for an awkward row that is longer than "Longest" is cut to fit. If a cut one or a wrong one would be there twice in a column that is never the same twice, that column has an ordinary value in the row.
 
-The awkward rows are spread over the first 100 rows, or over all when there are fewer. "The awkward rows" on the page lists them: "Row 7, longest: name, city. Is it cut, or does it push other things off the screen?"
+The awkward rows are spread over the first 100 rows, or over all when there are fewer. "The awkward rows" on the page lists them: "Row 7, longest: name, city. Is it cut off, or does it push other things off the screen?"
 
 ### R12. The same rows again
 
@@ -246,10 +248,10 @@ The SQL:
 - Names get quotes where the database needs them, the way the join checker does it.
 - Text and dates are in single quotes, with a single quote inside written twice. For MySQL a backslash is written twice. For SQL Server text has an N in front.
 - Numbers are written as they are, without commas. An empty value is NULL. Yes and no are true and false, and 1 and 0 for SQL Server.
-- With "Make the table first", a "CREATE TABLE" comes first, with a type for each column, "NOT NULL" where it is always filled, and "UNIQUE" where it is never the same twice. It never deletes a table.
+- With "Create the table first", a "CREATE TABLE" comes first, with a type for each column, "NOT NULL" where it is always filled, and "UNIQUE" where it is never the same twice. It never deletes a table. "UNIQUE" is left out where the database can't keep it: a text of more than 768 characters in MySQL or 850 in SQL Server, and in MySQL a list with accents. In MySQL, texts become "TEXT" when a row is too wide otherwise.
 - Above it are two comment lines: "-- Invented data from analystworkbench.app. No real people." and "-- Written for PostgreSQL. Try it on a test database first."
 
-On the page it says: "The SQL was tried on PostgreSQL. It wasn't tried on SQL Server and MySQL."
+On the page it says: "We tested the SQL on PostgreSQL, but not on SQL Server or MySQL. Try it on a test database first."
 
 ### R14. Adding several at once
 
@@ -274,7 +276,7 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 - Rows with the same "data set number" belong together. Without that column, neighboring rows with the same title become one data set.
 - "what is in it" is one of the words in R8, in any letter case, or also the kind in the second column of that table. Empty is not chosen yet.
 - "rule" is "Always filled", "Can be empty" or "Never the same twice", or also filled, empty or unique. Empty is "Always filled".
-- "awkward rows" is "Mix them in" or "Leave them out", or also yes or no. "script" is "Only add the rows" or "Make the table first", or also rows or table. "database" is PostgreSQL, SQL Server or MySQL. Empty is what a new data set has.
+- "awkward rows" is "Mix them in" or "Leave them out", or also yes or no. "script" is "Only add the rows" or "Create the table first", or also rows or table. "database" is PostgreSQL, SQL Server or MySQL. Empty is what a new data set has.
 - The parts of the data set are on each row of it in the CSV. They can't differ from row to row.
 - This is for data sets from this tool, not for rows of data.
 - Text a spreadsheet could run as a formula, or would change, has an apostrophe in front in the CSV. Import takes it off again, and keeps one the visitor typed.
@@ -307,7 +309,7 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 | Export | Scope | Format |
 |---|---|---|
 | Copy as Markdown | Open data set | The layout below |
-| Download CSV | All data sets | `data-sets.csv`. One row for each column, and one for a data set without any. Columns: data set, table, rows, version, awkward rows, why there are none, database, script, row, column, what is in it, lowest, highest, longest, rule, choices, missing, data set number |
+| Download CSV | All data sets | `data-sets.csv`. One row for each column, and one for a data set without any. Columns: data set, table, rows, version, awkward rows, why you're leaving them out, database, script, row, column, what is in it, lowest, highest, longest, rule, choices, missing, data set number |
 | Download backup | All data sets | The saved JSON, as a file |
 | Restore backup | All data sets | Reads a backup file. Asks before replacing existing work |
 
@@ -340,8 +342,8 @@ An unfinished data set exports too. Fields without text are left out. Empty cell
 
 Three columns as in `DESIGN.md`: tool list, "Your data sets" with a New data set button, and the editor.
 
-- **Empty state:** "Test with the rows that people forget", then "List the columns of a table and get made-up rows, as a CSV file or as SQL. The awkward ones are mixed in: empty, longest, accents, quotes, and the lowest and the highest value. No real person is in it.", with "Start your first data set", "See it with sample data sets", "Import data sets" and "Restore backup".
-- **Editor:** title and exports, the callout when something is missing, "The columns" with "Add a column" and "Add several at once", "How many and which" with its fields, "The SQL" with its fields, "The rows", "The awkward rows", then "Duplicate data set", "Delete data set" and the agent instructions.
+- **Empty state:** "Test with the rows that people forget", then "List the columns of a table and get made-up rows, as a CSV file or as SQL. The awkward ones are mixed in: empty values, the longest text, accents, quotes, and the lowest and highest values. None of it is about real people.", with "Start your first data set", "See it with sample data sets", "Import data sets" and "Restore backup".
+- **Editor:** title and exports, the callout when something is missing, "The columns" with "Add a column" and "Add several at once", "How many rows" with its fields, "The SQL" with its fields, "The rows", "The awkward rows", then "Duplicate data set", "Delete data set" and the agent instructions.
 - **Under 700px:** the list is the first screen. Opening a data set shows the editor with a back button. The phone's own back button also returns to the list, and going back again leaves the tool. A refresh keeps the data set open, and a new visit starts at the list.
 
 ## Acceptance criteria
@@ -389,7 +391,7 @@ Three columns as in `DESIGN.md`: tool list, "Your data sets" with a New data set
 
 - **AC-28 (allows)** Given rows, when I choose "Download the rows as CSV", then the file has every row with every value, also those with quotes, commas and line breaks.
 - **AC-29 (allows)** Given rows, when I choose "Download the rows as SQL", then PostgreSQL runs it, and has the same values as the page.
-- **AC-30 (allows)** Given "Make the table first", then PostgreSQL makes the table and takes every row.
+- **AC-30 (allows)** Given "Create the table first", then PostgreSQL makes the table and takes every row.
 - **AC-31 (allows)** Given SQL Server or MySQL, then the names, the text and the yes and no are written the way that database needs.
 - **AC-32 (allows)** Given rows, when I choose "Copy the first 10 rows as SQL", then the clipboard has 10 rows.
 - **AC-33 (allows)** Given everything is in order, then the status is "Ready" and no callout shows.

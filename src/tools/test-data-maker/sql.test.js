@@ -64,7 +64,7 @@ describe('R13: the script', () => {
     expect(sql).toContain(`INSERT INTO ${name} (paid)`);
   });
 
-  test('AC-30: only "Make the table first" makes one, and none is deleted', () => {
+  test('AC-30: only "Create the table first" makes one, and none is deleted', () => {
     const only = sqlOf(dataOf(FIXED));
     const first = sqlOf(dataOf(FIXED, { script: 'table' }));
     expect(only).not.toContain('CREATE TABLE');
@@ -279,4 +279,44 @@ describe('AC-29, AC-30: on PostgreSQL', () => {
     await db.exec(sqlOf(few, 10));
     expect(await readBack('only_seven')).toEqual(expected(few));
   }, 60_000);
+});
+
+describe('what a database can keep', () => {
+  const made = (database, columns) =>
+    sqlOf(dataOf(columns, { database, script: 'table' }));
+  const unique = (kind, more) => [['a', kind, { rule: 'unique', ...more }]];
+
+  test.each([
+    ['sqlserver', 'text', { most: '850' }, true],
+    ['sqlserver', 'text', { most: '851' }, false],
+    ['mysql', 'text', { most: '768' }, true],
+    ['mysql', 'text', { most: '769' }, false],
+    ['postgresql', 'text', { most: '1000' }, true],
+    ['mysql', 'whole', { low: '1', high: '900' }, true],
+  ])('%s, %s %j is UNIQUE: %s', (database, kind, more, is) => {
+    expect(made(database, unique(kind, more)).includes(' UNIQUE')).toBe(is);
+  });
+
+  test('to MySQL, choices that differ in an accent are the same', () => {
+    const list = (words) => unique('list', { list: words });
+    const more = { rows: '2', awkward: 'no', script: 'table' };
+    const sql = (database, words) =>
+      sqlOf(dataOf(list(words), { ...more, database }));
+    expect(sql('mysql', 'resume, résumé')).not.toContain(' UNIQUE');
+    expect(sql('mysql', 'red, blue')).toContain(' UNIQUE');
+    expect(sql('postgresql', 'resume, résumé')).toContain(' UNIQUE');
+  });
+
+  test('a row that is too wide for MySQL has its texts somewhere else', () => {
+    const wide = (count) =>
+      Array.from({ length: count }, (_, index) => [
+        `a${index}`,
+        'text',
+        { most: '1000' },
+      ]);
+    expect(made('mysql', wide(14))).toContain('VARCHAR(1000)');
+    expect(made('mysql', wide(17))).toContain('a0 TEXT NOT NULL');
+    expect(made('mysql', wide(17))).not.toContain('VARCHAR');
+    expect(made('sqlserver', wide(17))).toContain('NVARCHAR(1000)');
+  });
 });

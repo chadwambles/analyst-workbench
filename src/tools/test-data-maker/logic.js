@@ -23,12 +23,19 @@ export const STATUS = {
   noAwkward: 'Mix in the awkward rows',
   ready: 'Ready',
 };
-export const WHY_NONE = 'Why there are none';
+export const WHY_NONE = "Why you're leaving them out";
 
 const inWords = (number) => number.toLocaleString('en-US');
-const sameName = (a, b) =>
-  a.name.trim().toLowerCase() === b.name.trim().toLowerCase();
-const firstLike = (rows, row) => rows.findIndex((one) => sameName(one, row));
+const plain = ({ name }) => name.trim().toLowerCase();
+// PostgreSQL keeps 63 bytes of a name, so two long ones can become the same.
+const KEPT = 63;
+const kept = (row, { database }) =>
+  database === 'postgresql'
+    ? new TextEncoder().encode(plain(row)).slice(0, KEPT).join()
+    : plain(row);
+const firstLike = (rows, row, item) =>
+  rows.findIndex((one) => kept(one, item) === kept(row, item));
+const MOST_FOR_MYSQL = 64;
 
 // R9.
 const EXAMPLES = {
@@ -43,10 +50,10 @@ function askLimit(column) {
   const name = inQuotes(column.name);
   const { kind } = column;
   return {
-    missing: `What is the lowest and the highest that ${name} can be? Bugs hide at the edges, so both get a row.`,
+    missing: `What are the lowest and highest values ${name} can have? Bugs hide at the edges, so each gets its own row.`,
     unreadable: `${name} needs ${EXAMPLES[kind]}.`,
-    order: `The lowest of ${name} is higher than the highest. Change one of them.`,
-    longest: `The longest that ${name} can be needs a whole number from ${shortest(kind)} to ${inWords(mostAllowed(kind))}.`,
+    order: `The lowest value for ${name} is higher than the highest. Change one of them.`,
+    longest: `"Longest" for ${name} needs to be a whole number from ${shortest(kind)} to ${inWords(mostAllowed(kind))}.`,
   }[limitProblem(column)];
 }
 
@@ -74,11 +81,24 @@ const NEEDED = [
     part: 'name',
   },
   {
+    status: STATUS.noName,
+    table: 'columns',
+    when: ({ name }, index, rows, { database }) =>
+      database === 'mysql' && name.trim().length > MOST_FOR_MYSQL,
+    ask: ({ name }, number) =>
+      `The name of column ${number} has ${name.trim().length} characters. MySQL takes ${MOST_FOR_MYSQL} at most.`,
+    part: 'name',
+  },
+  {
     status: STATUS.double,
     table: 'columns',
-    when: (row, index, rows) => firstLike(rows, row) < index,
-    ask: (row, number, { columns }) =>
-      `Column ${number}, ${inQuotes(row.name)}, is the same as column ${firstLike(columns, row) + 1}. Delete one of them.`,
+    when: (row, index, rows, item) => firstLike(rows, row, item) < index,
+    ask: (row, number, item) => {
+      const first = firstLike(item.columns, row, item);
+      return plain(item.columns[first]) === plain(row)
+        ? `Column ${number}, ${inQuotes(row.name)}, is the same as column ${first + 1}. Delete one of them.`
+        : `PostgreSQL only keeps the first ${KEPT} characters of a name, and columns ${first + 1} and ${number} are the same up to there. Make one of them shorter.`;
+    },
     part: 'name',
   },
   {
@@ -113,7 +133,7 @@ const NEEDED = [
   {
     status: STATUS.rows,
     when: (item) => versionOf(item) === null,
-    ask: 'The version needs a whole number from 1 to 999,999. Another number gives other rows.',
+    ask: 'The version needs to be a whole number from 1 to 999,999. Each number gives different rows.',
     action: 'Go to "Version"',
     goTo: { part: 'variant' },
   },
@@ -122,7 +142,7 @@ const NEEDED = [
     when: (item) => awkwardIn(item) > howMany(item),
     ask: (item) => {
       const [needed, rows] = [awkwardIn(item), howMany(item)];
-      return `There are ${needed} awkward rows, and you ask for ${rows} ${rows === 1 ? 'row' : 'rows'}. Ask for at least ${needed}.`;
+      return `There are ${needed} awkward rows, but you asked for only ${rows}. Ask for at least ${needed}.`;
     },
     action: 'Go to "Rows"',
     goTo: { part: 'rows' },
@@ -133,7 +153,7 @@ const NEEDED = [
     when: (row, index, rows, item) => isTooFew(row, item),
     ask: (row, number, item) => {
       const values = valuesIn(row);
-      return `${inQuotes(row.name)} is never the same twice, but it has only ${inWords(values)} ${values === 1 ? 'value' : 'values'}, and you ask for ${inWords(howMany(item))} rows. Give it more values, or ask for fewer rows.`;
+      return `${inQuotes(row.name)} is never the same twice, but it has only ${inWords(values)} ${values === 1 ? 'value' : 'values'}, and you asked for ${inWords(howMany(item))} rows. Allow more values, or ask for fewer rows.`;
     },
     part: 'rule',
   },

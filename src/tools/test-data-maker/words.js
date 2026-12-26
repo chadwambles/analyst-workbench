@@ -18,19 +18,17 @@ export const FIRST = list(`
 const join = (starts, ends) =>
   starts.flatMap((start) => ends.map((end) => start + end));
 
-// 100 of them.
+// 100 of them. Two ordinary words must never make the name of somebody known.
 export const LAST = join(
   list(
-    'Birch, Copper, Dunmer, Elder, Fallow, Glass, Hazel, Juniper, Larch, Thistle',
+    'Bramble, Dunmer, Fennel, Juniper, Lantern, Nettle, Pebble, Quince, Thistle, Tumble',
   ),
-  list(
-    'field, wright, wick, stead, mantle, bourne, quill, lowe, garth, worthy',
-  ),
+  list('bourne, garth, lowe, mantle, quill, stead, thorn, wick, wold, worthy'),
 );
 
 export const CITIES = join(
   list(
-    'Amber, Fair, Fern, Gull, Harrow, Lantern, Maple, Nettle, Otter, Pebble, Quill, Raven, Silver, Tumble, Willow',
+    'Bramble, Button, Fern, Gull, Lantern, Mitten, Nettle, Otter, Pebble, Quill, Teapot, Thimble, Tumble, Violin, Walnut',
   ),
   list(
     'hollow, wick, haven, crossing, mere, stead, gate, landing, market, reach',

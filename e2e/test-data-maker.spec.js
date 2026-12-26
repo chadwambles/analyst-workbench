@@ -58,7 +58,7 @@ const tool = toolFor(sheet, {
   csv: {
     name: 'data-sets.csv',
     header:
-      'data set,table,rows,version,awkward rows,why there are none,database,script,row,column,what is in it,lowest,highest,longest,rule,choices,missing,data set number',
+      "data set,table,rows,version,awkward rows,why you're leaving them out,database,script,row,column,what is in it,lowest,highest,longest,rule,choices,missing,data set number",
     items: [
       {
         title: 'Shop',
@@ -113,7 +113,7 @@ const tool = toolFor(sheet, {
     'The first rows, scrolls',
   ],
   heading: 'Test with the rows that people forget',
-  text: 'List the columns of a table and get made-up rows, as a CSV file or as SQL. The awkward ones are mixed in: empty, longest, accents, quotes, and the lowest and the highest value. No real person is in it.',
+  text: 'List the columns of a table and get made-up rows, as a CSV file or as SQL. The awkward ones are mixed in: empty values, the longest text, accents, quotes, and the lowest and highest values. None of it is about real people.',
   samples: 15,
 });
 const { check } = tool;
@@ -243,7 +243,7 @@ test('AC-12: a number, an amount and a date need a lowest and a highest', async 
   page,
 }) => {
   const ask =
-    'What is the lowest and the highest that "age" can be? Bugs hide at the edges, so both get a row.';
+    'What are the lowest and highest values "age" can have? Bugs hide at the edges, so each gets its own row.';
   for (const [kind, low, high] of [
     ['whole', '18', '120'],
     ['amount', '0.50', '999.99'],
@@ -268,7 +268,7 @@ test('AC-13: limits that cannot be right are named, and there are no rows', asyn
   ]);
   await expectCallout(
     page,
-    'The lowest of "age" is higher than the highest. Change one of them.',
+    'The lowest value for "age" is higher than the highest. Change one of them.',
   );
   await expect(firstRows(page)).toHaveCount(0);
   await settle(tool.cell(page, 1, 'Lowest'), '1');
@@ -307,7 +307,7 @@ test('AC-15: a column that is never the same twice needs enough values', async (
   ]);
   await expectCallout(
     page,
-    '"status" is never the same twice, but it has only 3 values, and you ask for 20 rows. Give it more values, or ask for fewer rows.',
+    '"status" is never the same twice, but it has only 3 values, and you asked for 20 rows. Allow more values, or ask for fewer rows.',
   );
   await expectStatus(page, 'Make room for every row');
   await expect(firstRows(page)).toHaveCount(0);
@@ -483,7 +483,7 @@ test('AC-22: one row has exactly as many characters as fit', async ({
   await startColumns(page, [['note', 'text', { most: '60' }]]);
   const place = await placeOf(
     page,
-    /^Row \d+, longest: note\. Is it cut, or does it push other things off the screen\?$/,
+    /^Row \d+, longest: note\. Is it cut off, or does it push other things off the screen\?$/,
   );
   const rows = await downloaded(page);
   expect(rows[place - 1][0]).toHaveLength(60);
@@ -517,7 +517,7 @@ test('AC-24: the lowest, the highest and February 29 each have a row', async ({
   await expect(awkwardRows(page)).toHaveCount(3);
   const lowest = await placeOf(
     page,
-    /^Row \d+, lowest: age, born\. Is it refused\? Did the zero at the start go\?$/,
+    /^Row \d+, lowest: age, born\. Is it refused\?$/,
   );
   const highest = await placeOf(
     page,
@@ -559,7 +559,7 @@ test('AC-25: names have rows with accents, quotes and another alphabet', async (
 
 test('AC-26: leaving the awkward rows out needs a reason', async ({ page }) => {
   await startColumns(page, [['note', 'text']]);
-  const reason = field(page, 'Why there are none');
+  const reason = field(page, "Why you're leaving them out");
   await expect(reason).toHaveCount(0);
   await expectCounts(page, ['1 column', '20 rows', '6 awkward']);
   await choice(page, 'Awkward rows').selectOption({ label: 'Leave them out' });
@@ -571,7 +571,7 @@ test('AC-26: leaving the awkward rows out needs a reason', async ({ page }) => {
   await expect(firstRows(page)).toBeVisible();
   await expect(awkwardRows(page)).toHaveCount(0);
   await expectCounts(page, ['1 column', '20 rows', '0 awkward']);
-  await pressCallout(page, 'Go to "Why there are none"');
+  await pressCallout(page, 'Go to "Why you\'re leaving them out"');
   await expect(reason).toBeFocused();
   await settle(reason, '   ');
   await expectStatus(page, 'Mix in the awkward rows');
@@ -590,7 +590,7 @@ test('AC-27: more awkward rows than rows says how many are needed', async ({
   await settle(field(page, 'Rows'), '5');
   await expectCallout(
     page,
-    'There are 8 awkward rows, and you ask for 5 rows. Ask for at least 8.',
+    'There are 8 awkward rows, but you asked for only 5. Ask for at least 8.',
   );
   await expectStatus(page, 'Make room for every row');
   await expect(firstRows(page)).toHaveCount(0);
@@ -639,7 +639,7 @@ test('AC-29: the SQL has the same values as the page', async ({ page }) => {
   );
   await expect(
     page.getByText(
-      "The SQL was tried on PostgreSQL. It wasn't tried on SQL Server and MySQL.",
+      'We tested the SQL on PostgreSQL, but not on SQL Server or MySQL. Try it on a test database first.',
       { exact: true },
     ),
   ).toBeVisible();
@@ -657,12 +657,14 @@ test('AC-29: the SQL has the same values as the page', async ({ page }) => {
   }
 });
 
-test('AC-30: the script can make the table first', async ({ page }) => {
+test('AC-30: the script can create the table first', async ({ page }) => {
   await startColumns(page, [
     ['paid', 'yesno'],
     ['email', 'email', { rule: 'unique' }],
   ]);
-  await choice(page, 'Script').selectOption({ label: 'Make the table first' });
+  await choice(page, 'Script').selectOption({
+    label: 'Create the table first',
+  });
   const { text } = await download(page, 'Download the rows as SQL');
   const [before, after] = text.split('INSERT INTO test_data (paid, email)');
   expect(before).toContain('CREATE TABLE test_data (');

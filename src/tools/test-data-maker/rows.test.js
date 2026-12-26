@@ -324,14 +324,14 @@ describe('AC-21: a name and an email address belong together', () => {
 
 const WATCH = {
   empty: 'Does it show something odd, such as "null"?',
-  longest: 'Is it cut, or does it push other things off the screen?',
+  longest: 'Is it cut off, or does it push other things off the screen?',
   shortest: 'Is it refused?',
-  accents: 'Do the letters come back as they were?',
+  accents: 'Do the letters still look right after you save them?',
   quotes: 'Does it break a file, a search or a page?',
-  alphabet: 'Are there question marks or boxes?',
+  alphabet: 'Do you see question marks or boxes instead of letters?',
   line: 'Does one row become two?',
-  lowest: 'Is it refused? Did the zero at the start go?',
-  highest: 'Is it refused, or too wide for its place?',
+  lowest: 'Is it refused?',
+  highest: 'Is it refused, or too wide to fit?',
   leap: 'Is it refused, or does it become March 1?',
 };
 
@@ -374,7 +374,11 @@ describe('R11: the awkward rows', () => {
       ).toEqual([...ids, 'empty'].sort());
       for (const { id, columns, watch } of found('empty')) {
         expect(columns).toEqual(['a']);
-        expect(watch).toBe(WATCH[id]);
+        expect(watch).toBe(
+          id === 'lowest' && kind === 'zip'
+            ? 'Is it refused? Did the zero at the start disappear?'
+            : WATCH[id],
+        );
       }
     },
   );
@@ -625,5 +629,66 @@ describe('AC-28: the CSV', () => {
     const [header, ...rows] = [...cellsIn(text, ',')].map(({ cells }) => cells);
     expect(header).toEqual(EVERY.map(([kind]) => `${kind}_col`));
     expect(rows).toEqual(rowsOf(item).rows);
+  });
+});
+
+describe('nobody real, and nobody to call', () => {
+  test('two parts of a last name never make a known one', () => {
+    const names = valuesOf('last', { rule: 'unique' }, { rows: '90' });
+    expect(names.join(' ')).not.toMatch(/field|copper/i);
+  });
+
+  test('an area code is never one for free or paid calls', () => {
+    const codes = valuesOf('phone', {}, { rows: '10000' })
+      .filter(Boolean)
+      .map((phone) => phone.slice(1, 4));
+    expect(new Set(codes).size).toBeGreaterThan(700);
+    for (const code of [
+      '800',
+      '833',
+      '888',
+      '880',
+      '900',
+      '500',
+      '521',
+      '411',
+    ]) {
+      expect(codes).not.toContain(code);
+    }
+  });
+
+  test('a full name has a period in the address too', () => {
+    const { rows } = rowsOf(
+      dataOf(
+        [
+          ['a', 'full'],
+          ['b', 'email'],
+        ],
+        { awkward: 'no', whyNone: 'x' },
+      ),
+    );
+    for (const [, email] of rows) expect(email).toMatch(/^[a-z]+\.[a-z]+\d+@/);
+  });
+
+  test('February 29 is there once when it is the lowest and never twice', () => {
+    const idsOf = (rule) =>
+      rowsOf(
+        dataOf([
+          ['a', 'date', { low: '2028-02-29', high: '2028-12-31', rule }],
+        ]),
+      ).awkward.map(({ id }) => id);
+    expect(idsOf('unique')).toEqual(['lowest', 'highest']);
+    expect(idsOf('filled')).toEqual(['lowest', 'highest', 'leap']);
+  });
+
+  test('only a ZIP code asks about the zero at the start', () => {
+    const watchOf = (kind) =>
+      rowsOf(dataOf([['a', kind, { low: '1', high: '5' }]])).awkward.find(
+        ({ id }) => id === 'lowest',
+      ).watch;
+    expect(watchOf('whole')).toBe('Is it refused?');
+    expect(watchOf('zip')).toBe(
+      'Is it refused? Did the zero at the start disappear?',
+    );
   });
 });

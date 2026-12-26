@@ -54,7 +54,7 @@ function TheRows({ item, copy, download }) {
           </>
         }
         hint="These are the first 10 rows. The downloads have all of them."
-        note="The SQL was tried on PostgreSQL. It wasn't tried on SQL Server and MySQL."
+        note="We tested the SQL on PostgreSQL, but not on SQL Server or MySQL. Try it on a test database first."
       >
         <ResultTable
           name="The first rows"
@@ -88,7 +88,7 @@ const VIEW = {
     'This is for data sets from this tool, not for rows of data. Paste text from "Copy as Markdown", or from an AI agent that used the instructions.',
   empty: {
     heading: 'Test with the rows that people forget',
-    text: 'List the columns of a table and get made-up rows, as a CSV file or as SQL. The awkward ones are mixed in: empty, longest, accents, quotes, and the lowest and the highest value. No real person is in it.',
+    text: 'List the columns of a table and get made-up rows, as a CSV file or as SQL. The awkward ones are mixed in: empty values, the longest text, accents, quotes, and the lowest and highest values. None of it is about real people.',
   },
   skill: {
     text: skill,
@@ -101,7 +101,7 @@ const VIEW = {
     rows: { label: 'Rows', hint: 'From 1 to 10,000.' },
     variant: {
       label: 'Version',
-      hint: 'Another number gives other rows. The same number gives the same rows again.',
+      hint: 'Change the number to get different rows. The same number always gives the same rows.',
     },
     awkward: { label: 'Awkward rows' },
     whyNone: {
@@ -118,7 +118,7 @@ const VIEW = {
       table: 'columns',
       heading: 'The columns',
       hints: [
-        '"Lowest" and "Highest" are for numbers and dates. "Longest" is how many characters fit. "Choices" is for one from a list.',
+        '"Lowest" and "Highest" are for numbers and dates. "Longest" is the most characters that fit. "Choices" is only for "One from a list".',
       ],
       pasteHint:
         'A list, or cells copied from a spreadsheet, with the columns in this order: column, what is in it, lowest, highest, longest, rule, choices.',
@@ -134,7 +134,7 @@ const VIEW = {
       },
     },
     {
-      heading: 'How many and which',
+      heading: 'How many rows',
       rows: [['rows', 'variant'], ['awkward'], ['whyNone']],
     },
     { heading: 'The SQL', rows: [['table'], ['database', 'script']] },

@@ -2,7 +2,7 @@
 
 The form was tested with John Smith, john@example.com, born on January 1, 1980. Everything worked.
 
-On the first day, someone called O'Dell signed up, and the page crashed. Then came a customer without a birth date, and a company name of 120 characters.
+On the first day, someone called O'Dell signed up, and the page crashed. Then came a customer with no birth date, and a company name 120 characters long.
 
 ## Neat rows hide bugs
 
@@ -20,23 +20,23 @@ Real data isn't like that. So the rows that find bugs are the ones nobody thinks
 - **Lowest and highest.** If the age goes from 18 to 120, try 18 and 120. "More than 18" instead of "18 or more" is one of the oldest bugs there is.
 - **February 29.** It comes every four years, and it breaks something each time.
 
-This tool mixes all of these in, and tells you in which row they are.
+This tool mixes in the ones that fit your columns, and tells you which row each one is in.
 
 ## Ask where the edges are
 
 What is the highest amount? How long can a name be? Can the phone number be empty?
 
-Often nobody knows. Then you've found something before testing even started. Ask the person who built it, or the person who asked for it, and write the answer down in the story.
+Often nobody knows. Then you've found a problem before testing has even started. Ask the person who built it, or the person who asked for it, and write the answer down in the story.
 
 ## Don't test with real customers
 
 A copy of the live data is quick, and it feels realistic. It also puts names and addresses of real people on test systems, on laptops and in screenshots.
 
-And one day a test sends an email to all of them. Here every email address ends in example.com or example.org. Those are reserved for examples, so nobody gets that mail.
+And one day a test sends an email to all of them. Here every email address ends in example.com or example.org. Those are reserved for examples, so nobody gets that email.
 
 ## Keep the rows that found something
 
-When a test fails, you want the same rows again after the fix. The same settings always give the same rows. So keep the settings, and change the version only when you want to see other ones.
+When a test fails, you want the same rows again after the fix. The same settings always give the same rows. So keep the settings, and change the version only when you want different rows.
 
 ## Keeping your work
 

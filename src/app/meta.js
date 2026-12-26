@@ -835,7 +835,7 @@ export const pageMeta = [
     path: '/tools/test-data-maker',
     title: titled('Test data maker'),
     description:
-      'Make test data as a CSV file or SQL: up to 10,000 made-up rows, with empty, longest, accented and quoted ones mixed in. No real people. No account.',
+      'Make test data as a CSV file or SQL: up to 10,000 made-up rows, with empty values, very long text, accents and quotes mixed in. No real people. No account.',
   },
   {
     path: '/tools/test-data-maker/guide',

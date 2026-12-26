@@ -116,7 +116,7 @@ export const ROWS = [
   {
     id: 'longest',
     words: 'longest',
-    watch: 'Is it cut, or does it push other things off the screen?',
+    watch: 'Is it cut off, or does it push other things off the screen?',
     value: (column) => {
       if (!WITH_TEXT.includes(column.kind)) return null;
       const most = longestOf(column);
@@ -137,7 +137,7 @@ export const ROWS = [
   {
     id: 'accents',
     words: 'accents',
-    watch: 'Do the letters come back as they were?',
+    watch: 'Do the letters still look right after you save them?',
     value: (column) =>
       fitting(ACCENTS[column.kind], column, isCutFine(/[\u0080-\uFFFF]/)),
   },
@@ -150,7 +150,7 @@ export const ROWS = [
   {
     id: 'alphabet',
     words: 'another alphabet',
-    watch: 'Are there question marks or boxes?',
+    watch: 'Do you see question marks or boxes instead of letters?',
     value: (column) =>
       fitting(ALPHABET[column.kind], column, isCutFine(/[\u0370-\uFFFF]/)),
   },
@@ -168,13 +168,14 @@ export const ROWS = [
   {
     id: 'lowest',
     words: 'lowest',
-    watch: 'Is it refused? Did the zero at the start go?',
+    watch: 'Is it refused?',
+    watchZip: 'Is it refused? Did the zero at the start disappear?',
     value: edge(0),
   },
   {
     id: 'highest',
     words: 'highest',
-    watch: 'Is it refused, or too wide for its place?',
+    watch: 'Is it refused, or too wide to fit?',
     value: edge(1),
   },
   {
@@ -185,6 +186,10 @@ export const ROWS = [
       if (column.kind !== 'date' && column.kind !== 'time') return null;
       const day = leapDay(column);
       if (day === null) return null;
+      // It has a row already, and this column can't have it twice.
+      const { low, high } = rangeOf(column);
+      if (column.rule === 'unique' && (day === low || day === high))
+        return null;
       return column.kind === 'date'
         ? dateText(day)
         : timeText(day * DAY_SECONDS + DAY_SECONDS / 2);
@@ -195,8 +200,11 @@ export const ROWS = [
 // The awkward rows that these columns have: [{ id, words, watch, values: Map }], with
 // the value by the place of the column.
 export const awkwardOf = (columns) =>
-  ROWS.map(({ value, ...row }) => ({
+  ROWS.map(({ value, watchZip, ...row }) => ({
     ...row,
+    ...(watchZip && columns.some(({ kind }) => kind === 'zip')
+      ? { watch: watchZip }
+      : {}),
     values: new Map(
       columns
         .map((column, place) => [place, value(column)])

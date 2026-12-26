@@ -32,12 +32,24 @@ function typeOf(column, database) {
   const word = database === 'sqlserver' ? 'NVARCHAR' : 'VARCHAR';
   return `${word}(${lengthOf(column)})`;
 }
-// MySQL can't keep an index on a longer text.
-const MOST_FOR_MYSQL = 768;
-const canBeUnique = (column, database) =>
-  database !== 'mysql' ||
-  Boolean(TYPES[column.kind]) ||
-  lengthOf(column) <= MOST_FOR_MYSQL;
+// They can't keep an index on a longer text.
+const MOST_UNIQUE = { mysql: 768, sqlserver: 850 };
+function canBeUnique(column, database) {
+  if (TYPES[column.kind]) return true;
+  if (lengthOf(column) > (MOST_UNIQUE[database] ?? Infinity)) return false;
+  // To MySQL, "resume" and "r\u00e9sum\u00e9" are the same.
+  return !(
+    database === 'mysql' &&
+    column.kind === 'list' &&
+    /[^ -~]/.test(column.list)
+  );
+}
+// A row in MySQL has room for 65,535 bytes, and a character can take 4. TEXT is kept
+// somewhere else.
+const isTooWide = (columns) =>
+  columns
+    .filter(({ kind }) => !TYPES[kind])
+    .reduce((total, column) => total + 4 * lengthOf(column) + 2, 0) > 60_000;
 
 function valueOf(text, { kind }, database) {
   if (text === '') return 'NULL';
@@ -78,11 +90,15 @@ export function sqlOf(item, most) {
     '',
   ];
   if (item.script === 'table') {
+    const usesText = database === 'mysql' && isTooWide(columns);
     const parts = columns.map((column, place) => {
       const { kind, rule } = column;
       const isUnique = kind === 'count' || rule === 'unique';
       const mayBeEmpty = kind !== 'count' && rule === 'empty';
-      return `  ${names[place]} ${typeOf(column, database)}${mayBeEmpty ? '' : ' NOT NULL'}${isUnique && canBeUnique(column, database) ? ' UNIQUE' : ''}`;
+      const isText = usesText && !TYPES[kind];
+      const type = isText ? 'TEXT' : typeOf(column, database);
+      const canBe = !isText && canBeUnique(column, database);
+      return `  ${names[place]} ${type}${mayBeEmpty ? '' : ' NOT NULL'}${isUnique && canBe ? ' UNIQUE' : ''}`;
     });
     // Other letters and emoji need this in MySQL.
     const end = database === 'mysql' ? ') CHARACTER SET utf8mb4;' : ');';

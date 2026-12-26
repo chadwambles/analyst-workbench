@@ -74,9 +74,12 @@ export const choicesIn = ({ list }) => [
   ),
 ];
 
-// Area codes don't start with 0 or 1, and 211 to 911 are for services.
+// Area codes don't start with 0 or 1, and 211 to 911 are for services. In the ones for
+// free or paid calls, such as 800 and 900, 555-0100 to 555-0199 aren't kept for examples.
+const NOT_A_PLACE =
+  /^(?:.11|[5-9]00|5(?:2\d|33|44|66|77|88)|8(?:22|33|44|55|66|77|8\d))$/;
 const AREAS = Array.from({ length: 800 }, (_, index) => index + 200).filter(
-  (area) => area % 100 !== 11,
+  (area) => !NOT_A_PLACE.test(area),
 );
 const phones = {
   size: AREAS.length * 100,
