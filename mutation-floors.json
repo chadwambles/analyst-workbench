@@ -47,5 +47,6 @@
   "file-comparer": 94,
   "csv-masker": 92,
   "test-data-maker": 86,
-  "table-diagram": 90
+  "table-diagram": 90,
+  "window-function-builder": 91
 }

@@ -378,3 +378,9 @@ The rules for "what comes first" are in src/lib/sheet/gaps.js, and the word list
 - diagram.js, small distances such as 16 or 20 where a box is measured: another number still gives a diagram that can be read.
 - tables.js, the order of the links: the lists that use them sort again.
 - logic.js, the names of the counts: only React uses them.
+
+## Window function builder
+
+- example.js, which made-up rows are shown and how many there are: other rows show the same thing.
+- found.js, logic.js and sql.js, spaces around a name: the shared text tools trim them too.
+- logic.js, the names of the counts: only React uses them.
