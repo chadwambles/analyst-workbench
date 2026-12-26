@@ -105,7 +105,7 @@ const tool = toolFor(sheet, {
   ],
   heading: 'Which tables belong together?',
   text: 'List the columns of your tables, and say which are keys and which link to another table. The tool draws the diagram, and finds tables without a key, links that go nowhere and tables that link to nothing.',
-  samples: 15,
+  samples: 17,
 });
 const { check } = tool;
 

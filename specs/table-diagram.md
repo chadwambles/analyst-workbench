@@ -65,13 +65,14 @@ Worked out in this order. The first rule that matches wins.
 | 2 | A column has no table | "Name every table" |
 | 3 | A column has no name | "Name every column" |
 | 4 | The same column is there twice in one table | "Remove a duplicate column" |
-| 5 | There are more than 30 tables in the diagram (R9) | "Make it smaller" |
+| 5 | There are more than 30 tables in the list (R9) | "Make it smaller" |
 | 6 | A link goes to a table that isn't there, without a reason | "Add the missing table" |
-| 7 | A link names a column that isn't in the table it goes to, without a reason | "Check a link" |
-| 8 | A link is "Many to many", without a reason | "Add a table in between" |
-| 9 | A table has no key, without a reason | "Choose a key" |
-| 10 | There are two tables or more, and one of them has no link to another or from another, without a reason | "Link every table" |
-| 11 | Otherwise | "Ready" |
+| 7 | There are more than 30 tables in the diagram, together with those that aren't in the list (R9) | "Make it smaller" |
+| 8 | A link names a column that isn't in the table it goes to, without a reason | "Check a link" |
+| 9 | A link is "Many to many", without a reason | "Add a table in between" |
+| 10 | A table has no key, without a reason | "Choose a key" |
+| 11 | There are two tables or more, and one of them has no link to another or from another, without a reason | "Link every table" |
+| 12 | Otherwise | "Ready" |
 
 Text that is only spaces counts as empty.
 
@@ -176,7 +177,7 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 
 ### R12. Sample diagrams
 
-- A "See it with sample diagrams" button on the empty state opens `/tools/table-diagram/sample`: the same tool with 15 invented diagrams, some ready and some with something missing.
+- A "See it with sample diagrams" button on the empty state opens `/tools/table-diagram/sample`: the same tool with 17 invented diagrams, some ready and some with something missing.
 - A line at the top of that page says "These are sample diagrams. Change anything you like. Your own diagrams are kept separately.", with a "Go to your own diagrams" button.
 - The samples are saved under a key of their own. Nothing done there changes the visitor's diagrams.
 - Changes to the samples are kept after a refresh. If every sample is deleted, "Bring back the sample diagrams" puts them all back.
@@ -342,7 +343,7 @@ Three columns as in `DESIGN.md`: tool list, "Your diagrams" with a New diagram b
 
 ### Sample diagrams
 
-- **AC-55 (allows)** Given no diagrams, when I choose "See it with sample diagrams", then the tool opens with 15 sample diagrams, some "Ready" and some not, and every status is there.
+- **AC-55 (allows)** Given no diagrams, when I choose "See it with sample diagrams", then the tool opens with 17 sample diagrams, some "Ready" and some not, and every status is there.
 - **AC-56 (refuses)** Given I have diagrams of my own, when I change or delete a sample, then my own diagrams are unchanged, and "Go to your own diagrams" shows them.
 
 ## Out of scope

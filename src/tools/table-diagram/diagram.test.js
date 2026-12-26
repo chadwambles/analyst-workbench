@@ -382,3 +382,17 @@ describe('AC-20: no line runs over a box, and no two boxes touch', () => {
     60_000,
   );
 });
+
+test('every color in the drawing is one of the tokens', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { toShapes } = await import('./diagram.js');
+  const tokens = await readFile('src/styles/tokens.css', 'utf8');
+  const shapes = toShapes(
+    draw([['a', 'id', { key: 'key', to: 'zed' }]]),
+  ).flatMap((shape) => shape.shapes ?? [shape]);
+  const colors = shapes
+    .flatMap(({ fill, line }) => [fill, line])
+    .filter(Boolean);
+  expect(colors.length).toBeGreaterThan(3);
+  for (const color of colors) expect(tokens).toContain(`--${color}:`);
+});

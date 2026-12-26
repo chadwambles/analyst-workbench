@@ -62,6 +62,16 @@ function firstTooMany(diagram) {
 }
 const numberOf = (diagram, row) => diagram.columns.indexOf(row) + 1;
 
+const tooMany = (when) => ({
+  status: STATUS.tooMany,
+  when: (diagram) => when(tablesOf(diagram), diagram),
+  ask: (diagram) =>
+    `There are ${boxCount(diagram)} tables, and more than ${MOST_BOXES} are hard to read in one picture. Split them into two or more diagrams.`,
+  action: (diagram) =>
+    `Go to column ${numberOf(diagram, firstTooMany(diagram))}`,
+  goTo: (diagram) => ({ row: firstTooMany(diagram).id, part: 'table' }),
+});
+
 // R1 and R3.
 const rules = fromGaps(
   [
@@ -96,15 +106,7 @@ const rules = fromGaps(
         `Column ${number}, ${inQuotes(row.name)} in ${inQuotes(row.table)}, is the same as column ${firstLike(columns, row) + 1}. Delete one of them.`,
       part: 'name',
     },
-    {
-      status: STATUS.tooMany,
-      when: (diagram) => boxCount(diagram) > MOST_BOXES,
-      ask: (diagram) =>
-        `There are ${boxCount(diagram)} tables, and more than ${MOST_BOXES} are hard to read in one picture. Split them into two or more diagrams.`,
-      action: (diagram) =>
-        `Go to column ${numberOf(diagram, firstTooMany(diagram))}`,
-      goTo: (diagram) => ({ row: firstTooMany(diagram).id, part: 'table' }),
-    },
+    tooMany(({ length }) => length > MOST_BOXES),
     {
       status: STATUS.missing,
       table: 'columns',
@@ -128,6 +130,8 @@ const rules = fromGaps(
           : undefined,
       part: 'to',
     },
+    // Those that aren't in the list are in the diagram too.
+    tooMany((tables, diagram) => boxCount(diagram) > MOST_BOXES),
     {
       status: STATUS.check,
       table: 'columns',

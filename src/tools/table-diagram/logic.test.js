@@ -468,3 +468,14 @@ test('a missing table with a name that is too long goes to its link', () => {
   expect(action).toBe('Go to column 1');
   expect(goTo).toMatchObject({ part: 'to' });
 });
+
+test('with 30 tables, a link to one that is not there is asked first', () => {
+  const tables = Array.from({ length: 30 }, (_, index) => [
+    `t${index}`,
+    'id',
+    { key: 'key', to: index ? 't0' : 't1' },
+  ]);
+  const typo = (why) => diagramOf([...tables, ['t5', 'x', { to: 'zzz', why }]]);
+  expect(sheet.status(typo(''))).toBe('Add the missing table');
+  expect(sheet.status(typo('Another system'))).toBe('Make it smaller');
+});

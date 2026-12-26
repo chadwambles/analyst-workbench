@@ -145,7 +145,7 @@ function boxShapes({
         width,
         height,
         radius: CORNER,
-        fill: isThere ? 'panel' : 'wash',
+        fill: isThere ? 'panel' : 'ground',
         line: 'ink',
       },
       text(title, 0, { y: y + 20, isBold: true }),
