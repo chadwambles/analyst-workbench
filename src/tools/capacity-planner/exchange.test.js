@@ -66,10 +66,10 @@ const empty = planOf({ ...NOTHING, title: 'Empty' }, [], []);
 
 describe('CSV', () => {
   test('AC-37: a row for each person, then each task, and one for an empty plan', () => {
-    const shared = 'Two weeks in June,10,8,20,,,';
+    const shared = 'Two weeks in June,10,8,20,,,,';
     // The apostrophe keeps Excel from reading a number.
     expect(csv(JUNE, empty).split('\r\n')).toEqual([
-      '\uFEFFcapacity plan,workdays,hours in a workday,room for surprises,why so little room,why it still fits,why one person is fine,row,who,days off,meetings,other duties,task,size in days,who does it,can someone else do it,left for work,missing,capacity plan number',
+      '\uFEFFcapacity plan,workdays,hours in a workday,room for surprises,why so little room,why someone has no time,why it still fits,why one person is fine,row,who,days off,meetings,other duties,task,size in days,who does it,can someone else do it,left for work,missing,capacity plan number',
       `${shared},person 1,Developer 1,0,5,,,,,,7,,1`,
       `${shared},person 2,Developer 2,2,5,3,,,,,5.1,,1`,
       `${shared},person 3,Tester,1,4,4,,,,,5.8,,1`,
@@ -77,7 +77,7 @@ describe('CSV', () => {
       `${shared},task 2,,,,,New receipt,4,'2. Developer 2,Yes,,,1`,
       `${shared},task 3,,,,,Test the refunds,3,'3. Tester,"No, only this person",,,1`,
       `${shared},task 4,,,,,Clean up old orders,2,,,,,1`,
-      `Empty${','.repeat(17)}Say how many workdays,2`,
+      `Empty${','.repeat(18)}Say how many workdays,2`,
       '',
     ]);
   });
@@ -329,4 +329,16 @@ describe('R13: adding several at once', () => {
       problem: `That would make ${limit + 1} ${table}. The limit is ${limit}. Nothing was added.`,
     });
   });
+});
+
+test('R15: the words for anyone are read as anyone', () => {
+  const plan = (who) =>
+    fromCsv(
+      sheet,
+      `capacity plan,who,task,who does it\nJune,Tester,,\nJune,,Test,${who}\n`,
+    ).found[0];
+  expect(plan('anyone on the TEAM').value.tasks[0].person).toBe('');
+  expect(plan('Anyone').problem).toContain(
+    '"Anyone" is not one of the people.',
+  );
 });

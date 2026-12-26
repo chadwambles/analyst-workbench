@@ -400,3 +400,51 @@ test('a curly apostrophe is the same as a straight one', () => {
     work.isSameText('What it can\u2019t tell', "what it can't  tell"),
   ).toBe(true);
 });
+
+describe('parts that are about the row that another part points to', () => {
+  const parts = {
+    ...plans.tables.moves.parts,
+    from: { name: 'from', rowOf: 'rooms', clears: ['what', 'done'] },
+  };
+  const tool = {
+    ...plans,
+    tables: { ...plans.tables, moves: { ...plans.tables.moves, parts } },
+  };
+  const moving = {
+    ...plan('a'),
+    moves: [{ ...plan('a').moves[0], done: 'yes' }],
+  };
+
+  test('start again when another row is chosen, and only then', () => {
+    const [move] = work.changeRow(
+      tool,
+      moving,
+      'moves',
+      'a-m1',
+      'from',
+      'a-r2',
+    ).moves;
+    expect(move).toEqual({
+      id: 'a-m1',
+      what: '',
+      from: 'a-r2',
+      to: 'a-r2',
+      done: 'no',
+    });
+    for (const [part, value] of [
+      ['from', 'a-r1'],
+      ['to', 'a-r1'],
+    ]) {
+      expect(
+        work.changeRow(tool, moving, 'moves', 'a-m1', part, value).moves[0],
+      ).toMatchObject({ what: 'Chairs', done: 'yes' });
+    }
+  });
+
+  test('start again when the row is deleted, and Undo brings them back', () => {
+    const held = work.holdRow(tool, moving, 'rooms', 'a-r1');
+    const next = work.deleteRows(tool, moving, 'rooms', ['a-r1']);
+    expect(next.moves[0]).toMatchObject({ what: '', from: '', done: 'no' });
+    expect(work.restoreRow(tool, next, held)).toEqual(moving);
+  });
+});

@@ -38,6 +38,7 @@ Saved under the key `aw:capacity-planner:v1`.
       "hours": "string, up to 6 characters",
       "spare": "string, up to 6 characters",
       "low": "string, up to 200 characters",
+      "idle": "string, up to 200 characters",
       "tight": "string, up to 200 characters",
       "alone": "string, up to 200 characters",
       "people": [
@@ -65,7 +66,7 @@ Saved under the key `aw:capacity-planner:v1`.
 }
 ```
 
-Order in the arrays is display order. A capacity plan holds up to 50 people and 100 tasks. When a person is deleted, their tasks are for anyone.
+Order in the arrays is display order. A capacity plan holds up to 50 people and 100 tasks. When a person is deleted, their tasks are for anyone, and "backup" is empty again.
 
 ## Rules
 
@@ -81,13 +82,13 @@ Worked out in this order. The first rule that matches wins.
 | 4 | There are no people | "Add a person" |
 | 5 | A person has no name | "Name everyone" |
 | 6 | A person's "Days off" is not a number from 0 to the number of workdays | "Say how many days off" |
-| 7 | A person's "Meetings" or "Other duties" is not a number from 0 to 60. "Other duties" can be empty | "Say how many hours go elsewhere" |
-| 8 | A person has no time left for work (R8) | "Check who has no time" |
+| 7 | A person's "Meetings" or "Other duties" is not a number from 0 to 60. "Other duties" can be empty | "Fill in meetings and duties" |
+| 8 | A person has no time left for work (R8), and there is no reason under "Why someone has no time" | "Check who has no time" |
 | 9 | "Room for surprises" is less than 10, and there is no reason under "Why so little room" | "Leave more room" |
 | 10 | There are no tasks | "Add a task" |
 | 11 | A task has no text | "Name every task" |
-| 12 | A task's "Size in days" is not a number from 0.1 to 500 | "Say how big it is" |
-| 13 | A task has a person, and nothing is chosen under "Can someone else do it" | "Say who else can do it" |
+| 12 | A task's "Size in days" is not a number from 0.1 to 500 | "Give every task a size" |
+| 13 | A task has a person, and nothing is chosen under "Can someone else do it" | "Say if someone else can do it" |
 | 14 | Everything depends on one person (R10), and there is no reason under "Why one person is fine" | "Don't depend on one person" |
 | 15 | More is planned than there is time for (R9), and there is no reason under "Why it still fits" | "Plan less" |
 | 16 | Otherwise | "Ready" |
@@ -106,23 +107,23 @@ The editor shows one dark callout naming the single most important thing missing
 
 | Status | Message | Button |
 |---|---|---|
-| Say how many workdays | How many workdays are in this period? Use a whole number from 1 to 130. Two weeks are 10. | Go to "Workdays" |
-| Say how long a workday is | How many hours are in a workday? Use a number from 1 to 12, such as 8. | Go to "Hours in a workday" |
+| Say how many workdays | How many workdays are in this period? Use a whole number from 1 to 130. Two weeks is 10. | Go to "Workdays" |
+| Say how long a workday is | How many hours are in a workday? Use a number from 1 to 12, such as 8 or 7.5. | Go to "Hours in a workday" |
 | Leave room for surprises | How much time do you keep free for sick days, bugs and questions? Use a percentage from 5 to 60. Many teams start with 20. | Go to "Room for surprises" |
 | Add a person | Who is on the team? Write a role, not a name. | Add a person |
-| Name everyone | Person 2 has no role. Who is it? | Go to person 2 |
+| Name everyone | Person 2 has no role. What do they do? | Go to person 2 |
 | Say how many days off | How many days off does "Tester" have? Use a number from 0 to 10. Count holidays, and the days a part-time person doesn't work. | Go to person 2 |
-| Say how many hours go elsewhere | How many hours a week does "Tester" spend in meetings? Use a number from 0 to 60. | Go to person 2 |
+| Fill in meetings and duties | How many hours a week does "Tester" spend in meetings? Use a number from 0 to 60. | Go to person 2 |
 |  | How many hours a week does "Tester" spend on other duties? Use a number from 0 to 60, or leave it empty. | Go to person 2 |
-| Check who has no time | "Tester" has no time left for work. Check the days off and the hours, or take "Tester" off the list. | Go to person 2 |
-| Leave more room | You keep only 5 percent free. What happens when someone is sick for a day? Leave more room, or say why this is enough. | Go to "Room for surprises" |
+| Check who has no time | "Tester" has no time left for work. Check the days off and the hours. If it's right, say why under "Why someone has no time". | Go to person 2 |
+| Leave more room | You keep only 5 percent free. What happens when someone is sick for a day? Leave more room, or say why this is enough under "Why so little room". | Go to "Room for surprises" |
 | Add a task | What do you want to get done in this period? Start with the most important task. | Add a task |
 | Name every task | Task 2 has no text. What has to be done? | Go to task 2 |
-| Say how big it is | How many days of work is "Refund screen"? Use a number from 0.1 to 500. A guess is fine. | Go to task 2 |
-| Say who else can do it | If "Tester" is out, can someone else do "Refund screen"? | Go to task 2 |
-| Don't depend on one person | 12 of the 20 planned days are tasks that only "Tester" can do. Who can learn it, or what can wait? If it's fine, say why under "Why one person is fine". | Go to "Why one person is fine" |
-| Plan less | 20 days are planned, and there are 16.4. What can wait? If it does fit, say why under "Why it still fits". | Go to "Why it still fits" |
-|  | "Tester" has 9 days of tasks, and 6.2 days for them. What can wait, or who can take over? If it does fit, say why under "Why it still fits". | Go to "Why it still fits" |
+| Give every task a size | How many days of work is "Refund screen"? Use a number from 0.1 to 500. A guess is fine. | Go to task 2 |
+| Say if someone else can do it | If "Tester" is out, can someone else do "Refund screen"? | Go to task 2 |
+| Don't depend on one person | 12 of the 20 planned days are for tasks that only "Tester" can do. Who can learn it, or what can wait? If it's fine, say why under "Why one person is fine". | Go to "Why one person is fine" |
+| Plan less | 20 days are planned, but only 16.4 are left for work. What can wait? If it does fit, say why under "Why it still fits". | Go to "Why it still fits" |
+|  | "Tester" has 9 days of tasks, but only 6.2 days left for work. What can wait, or who can take over? If it does fit, say why under "Why it still fits". | Go to "Why it still fits" |
 
 ### R4. Counts
 
@@ -151,6 +152,7 @@ Every change is saved within half a second. If saving fails, the tool says so in
 | Hours in a workday | Such as 8 |
 | Room for surprises | The part of the time that stays free, as a percentage, such as 20 |
 | Why so little room | Optional. For less than 10 percent |
+| Why someone has no time | Optional. For someone who is on leave, or does other work all the time |
 | Why it still fits | Optional. For more work than there is time for |
 | Why one person is fine | Optional. For work that depends on one person |
 
@@ -166,13 +168,13 @@ Every change is saved within half a second. If saving fails, the tool says so in
 - "Task", such as "Refund screen".
 - "Size in days": days of work, not days on the calendar.
 - "Who does it": a dropdown with the people. Its empty choice is "Anyone on the team".
-- "Can someone else do it": "Yes" or "No, only this person". It only counts with a person.
+- "Can someone else do it": "Yes" or "No, only this person". It only counts with a person, and starts empty again when another person does it.
 
 Days, hours and percentages can have two digits after the point, and workdays none. In a callout, a role and a task are cut at 60 characters, with "..." behind them.
 
 ### R8. The days left for work
 
-For each person, in days, each step rounded to one digit after the point before the next one:
+For each person, in days, each step rounded to one decimal place before the next one:
 
 1. Workdays, minus days off. That is how long the person is there.
 2. Meetings and duties: that time, times the hours a week for both, divided by 5 times the hours in a workday. It is never more than the time from step 1.
@@ -190,22 +192,22 @@ So with 10 workdays of 8 hours, 2 days off, 5 hours of meetings, 3 hours of supp
 - For the team: the sizes of all tasks with a good size, against the days left for work of all people.
 - For each person: the sizes of the tasks that are theirs, against their own days.
 - Exactly as much is fine. The first of these that is too much is in the callout: the team, and then the people in the order of the table.
-- "Why it still fits" closes all of it. It still shows under "The days".
-- Nothing is too much while no person counts (R8). A person who doesn't count is left out.
+- "Why it still fits" closes all of it. It still shows under "Where the days go".
+- Nothing is too much for the team until all people count (R8). A person who doesn't count is left out.
 
 ### R10. Everything depends on one person
 
-Everything depends on one person when at least half of the planned days are tasks with "No, only this person" for the same person, and the team has two people or more. The one with the most counts, and with the same days, the first one in the table. "Why one person is fine" closes it. It still shows under "The days".
+Everything depends on one person when at least half of the planned days are tasks with "No, only this person" for the same person, and the team has two people or more. The one with the most counts, and with the same days, the first one in the table. "Why one person is fine" closes it. It still shows under "Where the days go".
 
-### R11. The days
+### R11. Where the days go
 
-When a person counts, "The days" shows a table with a row for each person who does, in the order of the table: "Who", "Workdays", "Days off", "Meetings and duties", "Room for surprises", "Left for work" and "Planned".
+When a person counts, "Where the days go" shows a table with a row for each person who does, in the order of the table: "Who", "Workdays", "Days off", "Meetings and duties", "Room for surprises", "Left for work" and "Planned".
 
 - "Planned" has the days of the tasks that are theirs. With more than is left, it says "9, too much".
 - When there are tasks for anyone, a row "Anyone on the team" has only their days, under "Planned".
-- The last row is "Together", with the sum of each column. When it is more than the team has, it says "20, too much".
-- Under it: "Each number is rounded to one digit before the next step, so you can check it. Days off come first, then meetings and duties, then room for surprises."
-- When everything depends on one person (R10), one more line says "12 of the 20 planned days are tasks that only "Tester" can do."
+- The last row is "Total", with the sum of each column. When it is more than the team has, it says "20, too much".
+- Under it: "Each number is rounded to one decimal place before the next step, so you can check the math. Days off come first, then meetings and duties, then room for surprises."
+- When everything depends on one person (R10), one more line says "12 of the 20 planned days are for tasks that only "Tester" can do." With all of them it is "All of the 20 planned days are". A person without a role is "Person 2".
 - Numbers have no "0" at the end: "6" and not "6.0".
 
 ### R12. The plan
@@ -213,12 +215,12 @@ When a person counts, "The days" shows a table with a row for each person who do
 When a person counts and a task has text, "The plan" has what to send:
 
 1. The title.
-2. "We have 16.4 days for work, and 14 are planned." With too much: "We have 16.4 days for work, and 20 are planned. That is 3.6 too many."
+2. "We have 16.4 days for work, and 14 are planned." With too much: "We have 16.4 days for work, and 20 are planned. That is 3.6 too many." While someone doesn't count: "1 person isn't counted yet."
 3. "Why it still fits", when more is planned than there is time for and there is a reason.
 4. For each person with tasks, and then for "Anyone on the team", a heading and a point for each task, in the order of the table: "Refund screen: 5 days." or "Refund screen: 1 day. Nobody else can do it." Without a good size, it is "Refund screen."
 5. "Room for surprises": "20 percent of the time stays free."
 
-A task without text is left out. Behind each person is what they have: "Tester: 5.1 days". "Copy plan" copies it as Markdown. "Copy as plain text" copies it without marks.
+A task without text is left out. Behind each person is what they have: "Tester: 5.1 days left for work". "Copy plan" copies it as Markdown. "Copy as plain text" copies it without marks.
 
 ### R13. Adding several at once
 
@@ -242,7 +244,7 @@ Under the tables, "Add several at once" opens a box that takes a list or cells c
 - CSV: column names may be in any order and any letter case. Required column: capacity plan. Ignored, because the tool works them out: left for work, missing.
 - Rows with the same "capacity plan number" belong together. Without that column, neighboring rows with the same title become one capacity plan.
 - The CSV has a row for each person, and then one for each task. "row" says which: "person 1" or "task 2". Without that column, a row with something under "who" is a person, and one with something under "task" is a task.
-- "who does it" has the number and the role of a person, such as "2. Tester". The number alone is enough. One that is not a person of this plan is a problem. Empty is anyone on the team.
+- "who does it" has the number and the role of a person, such as "2. Tester". The number alone is enough. One that is not a person of this plan is a problem. Empty is anyone on the team, and so is "Anyone on the team".
 - "can someone else do it" is Yes or No, only this person in any letter case, or also no. Empty is not chosen yet. Anything else is a problem, and the message says what it can be.
 - A number that isn't good comes in as it is, and the status asks for it.
 - The parts above the tables are on each row of the capacity plan in the CSV. They can't differ from row to row.
@@ -276,7 +278,7 @@ Under the tables, "Add several at once" opens a box that takes a list or cells c
 | Export | Scope | Format |
 |---|---|---|
 | Copy as Markdown | Open capacity plan | The layout below |
-| Download CSV | All capacity plans | `capacity-plans.csv`. One row for each person, then one for each task, and one for a capacity plan without any. Columns: capacity plan, workdays, hours in a workday, room for surprises, why so little room, why it still fits, why one person is fine, row, who, days off, meetings, other duties, task, size in days, who does it, can someone else do it, left for work, missing, capacity plan number |
+| Download CSV | All capacity plans | `capacity-plans.csv`. One row for each person, then one for each task, and one for a capacity plan without any. Columns: capacity plan, workdays, hours in a workday, room for surprises, why so little room, why someone has no time, why it still fits, why one person is fine, row, who, days off, meetings, other duties, task, size in days, who does it, can someone else do it, left for work, missing, capacity plan number |
 | Download backup | All capacity plans | The saved JSON, as a file |
 | Restore backup | All capacity plans | Reads a backup file. Asks before replacing existing work |
 
@@ -315,8 +317,8 @@ An unfinished capacity plan exports too. Fields without text are left out. Empty
 
 Three columns as in `DESIGN.md`: tool list, "Your capacity plans" with a New capacity plan button, and the editor.
 
-- **Empty state:** "How much can the team really take on?", then "List who is on the team, with days off, meetings and other duties. The tool shows how many days are left for work, step by step. Then list the tasks. It flags a plan that is too full, too little room for surprises, and work that only one person can do.", with "Start your first capacity plan", "See it with sample capacity plans", "Import capacity plans" and "Restore backup".
-- **Editor:** title and exports, the callout when something is missing, "About this capacity plan" with its fields, "The team" with "Add a person", "The work" with "Add a task", each with "Add several at once", then "The days", then "The plan", then "Duplicate capacity plan", "Delete capacity plan" and the agent instructions.
+- **Empty state:** "How much can the team really take on?", then "Plan the next two weeks, a month or a quarter. List who is on the team, with days off, meetings and other duties. The tool shows how many days are left for work, step by step. Then list the tasks. It flags a plan that is too full, too little room for surprises, and work that only one person can do.", with "Start your first capacity plan", "See it with sample capacity plans", "Import capacity plans" and "Restore backup".
+- **Editor:** title and exports, the callout when something is missing, "About this capacity plan" with its fields, "The team" with "Add a person", "The work" with "Add a task", each with "Add several at once", then "Where the days go", then "The plan", then "Duplicate capacity plan", "Delete capacity plan" and the agent instructions.
 - **Under 700px:** the list is the first screen. Opening a capacity plan shows the editor with a back button. The phone's own back button also returns to the list, and going back again leaves the tool. A refresh keeps the capacity plan open, and a new visit starts at the list.
 
 ## Acceptance criteria
@@ -341,20 +343,20 @@ Three columns as in `DESIGN.md`: tool list, "Your capacity plans" with a New cap
 - **AC-13 (refuses)** Given 5 percent, then the status is "Leave more room" once the team is filled in, and a reason closes it.
 - **AC-14 (refuses)** Given a person without a role, then the status is "Name everyone". Given a role and no days off, then it is "Say how many days off". Given 0, then it is fine.
 - **AC-15 (refuses)** Given more days off than workdays, then the status is "Say how many days off", and the callout names the most it can be.
-- **AC-16 (refuses)** Given no number under "Meetings", then the status is "Say how many hours go elsewhere". Given nothing under "Other duties", then it is fine.
-- **AC-17 (refuses)** Given a person with all days off, then the status is "Check who has no time".
+- **AC-16 (refuses)** Given no number under "Meetings", then the status is "Fill in meetings and duties". Given nothing under "Other duties", then it is fine.
+- **AC-17 (refuses)** Given a person with all days off, then the status is "Check who has no time", and a reason closes it.
 
-### The days
+### Where the days go
 
 - **AC-18 (allows)** Given 10 workdays of 8 hours, 2 days off, 5 hours of meetings, 3 hours of duties and 20 percent room, then the table shows 10, 2, 1.6, 1.3 and 5.1.
-- **AC-19 (allows)** Given the example under "Exports", then "Together" has 17.9 days left for work, and 15 planned.
+- **AC-19 (allows)** Given the example under "Exports", then "Total" has 17.9 days left for work, and 15 planned.
 - **AC-20 (edge)** Given a person whose numbers aren't good yet, then that person is not in the table, and the others are.
 
 ### The work
 
-- **AC-21 (refuses)** Given a task without text, then the status is "Name every task". Given text and no size, then it is "Say how big it is".
-- **AC-22 (allows)** Given a task for anyone, then nothing more is asked about it. Given a person, then the status is "Say who else can do it" until that is chosen.
-- **AC-23 (refuses)** Given more planned than the team has, then the status is "Plan less", the callout has both numbers, and "Together" says "too much".
+- **AC-21 (refuses)** Given a task without text, then the status is "Name every task". Given text and no size, then it is "Give every task a size".
+- **AC-22 (allows)** Given a task for anyone, then nothing more is asked about it. Given a person, then the status is "Say if someone else can do it" until that is chosen.
+- **AC-23 (refuses)** Given more planned than the team has, then the status is "Plan less", the callout has both numbers, and "Total" says "too much".
 - **AC-24 (edge)** Given exactly as much planned as there is, then it fits.
 - **AC-25 (refuses)** Given one person with too much and a team with enough, then the status is "Plan less", and the callout names that person.
 - **AC-26 (allows)** Given a reason under "Why it still fits", then the status goes on, and the table still says "too much".
@@ -400,7 +402,7 @@ Three columns as in `DESIGN.md`: tool list, "Your capacity plans" with a New cap
 - **AC-51 (allows)** Given the row is closed, when I open it and choose "Copy instructions", then the clipboard holds the text of `SKILL.md` without its settings block, and a confirmation appears. That is the only difference with the downloaded skill.
 - **AC-52 (refuses)** Given I have work saved, when I copy the instructions or download the skill, then none of my text is in either.
 - **AC-53 (edge)** Given the example inside `SKILL.md`, when it goes through the import code, then it gives one Ready capacity plan with no errors.
-- **AC-54 (refuses)** Given `SKILL.md`, then it says never to make up a number, to use roles and no names, to show the math step by step, never to plan someone for all of their time, and to ask who else can do a task, and to ask for notes without names.
+- **AC-54 (refuses)** Given `SKILL.md`, then it says never to make up a number, to use roles and no names, to show the math step by step, never to plan someone for all of their time, and to ask if someone else can do a task, and to ask for notes without names.
 - **AC-55 (refuses)** Given the clipboard is blocked by the browser, when I choose "Copy instructions", then a message says so and the text is selected for copying by hand.
 - **AC-56 (allows)** Given the row is open, when I choose "Download skill", then I get `plan-capacity.zip`, which holds only `plan-capacity/SKILL.md`, with a name and a description that agents accept.
 
@@ -436,6 +438,6 @@ Chosen without the product owner, as the simplest option that fits `PRODUCT.md`.
 | Can someone be planned for 100 percent? | No. The room is never less than 5 percent, and there is no way around it. More tasks than days are possible with a reason |
 | Does every task need a person? | No. "Anyone on the team" is fine, and counts for the team only |
 | When does everything depend on one person? | When half of the planned days or more are tasks that only that person can do. A rule of thumb |
-| How is it rounded? | After each step, to one digit. A sum that anyone can check is worth more than the last digit |
+| How is it rounded? | After each step, to one decimal place. A sum that anyone can check is worth more than the last digit |
 | Can two people share a task? | As two tasks, one for each |
 | Does part-time have a field? | No. The days they don't work go under "Days off", and the page says so |

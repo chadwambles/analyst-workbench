@@ -1,5 +1,10 @@
 import { describe, expect, test } from 'vitest';
-import { deleteRows, holdRow, restoreRow } from '../../lib/sheet/work.js';
+import {
+  changeRow,
+  deleteRows,
+  holdRow,
+  restoreRow,
+} from '../../lib/sheet/work.js';
 import { counts, nextStep, sheet, STATUS } from './logic.js';
 import { JUNE, planOf } from './testPlan.js';
 
@@ -10,13 +15,13 @@ const ALL = [
   'Add a person',
   'Name everyone',
   'Say how many days off',
-  'Say how many hours go elsewhere',
+  'Fill in meetings and duties',
   'Check who has no time',
   'Leave more room',
   'Add a task',
   'Name every task',
-  'Say how big it is',
-  'Say who else can do it',
+  'Give every task a size',
+  'Say if someone else can do it',
   "Don't depend on one person",
   'Plan less',
   'Ready',
@@ -98,13 +103,13 @@ describe('R1 and R3: the status and the callout', () => {
   });
   const DAYS = {
     message:
-      'How many workdays are in this period? Use a whole number from 1 to 130. Two weeks are 10.',
+      'How many workdays are in this period? Use a whole number from 1 to 130. Two weeks is 10.',
     action: 'Go to "Workdays"',
     goTo: { part: 'days' },
   };
   const HOURS = {
     message:
-      'How many hours are in a workday? Use a number from 1 to 12, such as 8.',
+      'How many hours are in a workday? Use a number from 1 to 12, such as 8 or 7.5.',
     action: 'Go to "Hours in a workday"',
     goTo: { part: 'hours' },
   };
@@ -115,7 +120,7 @@ describe('R1 and R3: the status and the callout', () => {
     goTo: { part: 'spare' },
   };
   const WHO = {
-    message: 'Person 2 has no role. Who is it?',
+    message: 'Person 2 has no role. What do they do?',
     ...goToPerson('who'),
   };
   const OFF = {
@@ -135,12 +140,12 @@ describe('R1 and R3: the status and the callout', () => {
   };
   const TIME = {
     message:
-      '"Tester" has no time left for work. Check the days off and the hours, or take "Tester" off the list.',
+      '"Tester" has no time left for work. Check the days off and the hours. If it\'s right, say why under "Why someone has no time".',
     ...goToPerson('off'),
   };
   const ROOM = {
     message:
-      'You keep only 5 percent free. What happens when someone is sick for a day? Leave more room, or say why this is enough.',
+      'You keep only 5 percent free. What happens when someone is sick for a day? Leave more room, or say why this is enough under "Why so little room".',
     action: 'Go to "Room for surprises"',
     goTo: { part: 'spare' },
   };
@@ -155,7 +160,7 @@ describe('R1 and R3: the status and the callout', () => {
   };
   const DEPENDS = {
     message:
-      '3 of the 6 planned days are tasks that only "Tester" can do. Who can learn it, or what can wait? If it\'s fine, say why under "Why one person is fine".',
+      '3 of the 6 planned days are for tasks that only "Tester" can do. Who can learn it, or what can wait? If it\'s fine, say why under "Why one person is fine".',
     action: 'Go to "Why one person is fine"',
     goTo: { part: 'alone' },
   };
@@ -166,12 +171,12 @@ describe('R1 and R3: the status and the callout', () => {
   const fits = { action: 'Go to "Why it still fits"', goTo: { part: 'tight' } };
   const TEAM_FULL = {
     message:
-      '12 days are planned, and there are 10.2. What can wait? If it does fit, say why under "Why it still fits".',
+      '12 days are planned, but only 10.2 are left for work. What can wait? If it does fit, say why under "Why it still fits".',
     ...fits,
   };
   const TESTER_FULL = {
     message:
-      '"Tester" has 6 days of tasks, and 5.1 days for them. What can wait, or who can take over? If it does fit, say why under "Why it still fits".',
+      '"Tester" has 6 days of tasks, but only 5.1 days left for work. What can wait, or who can take over? If it does fit, say why under "Why it still fits".',
     ...fits,
   };
 
@@ -350,14 +355,30 @@ describe('R1 and R3: the status and the callout', () => {
 
   test('the first person or task with the problem counts', () => {
     expect(messageOf({}, ['A', NOBODY, NOBODY])).toBe(WHO.message);
-    // Both are "Say how many hours go elsewhere".
+    // Both are "Fill in meetings and duties".
     expect(messageOf({}, ['A', { duties: 'x' }, NO_HOURS])).toBe(
       DUTIES.message,
     );
     expect(messageOf({}, TEAM, [FINE, NO_SIZE, NO_SIZE])).toBe(SIZE.message);
     const full = [1, 2].map((person) => ({ ...YES, person, size: '5.2' }));
     expect(messageOf({}, ['A', 'B', 'C'], full)).toMatch(
-      /^"A" has 5\.2 days of tasks, and 5\.1 days for them\./,
+      /^"A" has 5\.2 days of tasks, but only 5\.1 days left for work\./,
+    );
+  });
+
+  test('a reason closes that someone has no time', () => {
+    const people = ['A', { off: '10' }];
+    expect(statusOf({ idle: REASON }, people)).toBe('Ready');
+    expect(statusOf({ idle: ' ' }, people)).toBe('Check who has no time');
+  });
+
+  test('AC-27: all of the days, and one of them', () => {
+    const all = [{ ...ONLY, size: '1' }];
+    expect(messageOf({}, TEAM, all)).toMatch(
+      /^The 1 planned day is for tasks that only "Tester" can do\./,
+    );
+    expect(messageOf({}, TEAM, [...all, FINE])).toMatch(
+      /^1 of the 2 planned days is for tasks that only "Tester" can do\./,
     );
   });
 
@@ -430,6 +451,14 @@ describe('R1: what counts as a good number', () => {
     expect(statusOf({ spare: '9.99' })).toBe('Leave more room');
     expect(statusOf({ spare: '10' })).toBe('Ready');
   });
+});
+
+test('the answer about someone else is only for the person it was about', () => {
+  const next = changeRow(sheet, JUNE, 'tasks', 't3', 'person', 'p1');
+  expect(next.tasks[2]).toMatchObject({ person: 'p1', backup: '' });
+  expect(changeRow(sheet, JUNE, 'tasks', 't3', 'person', 'p3')).toEqual(JUNE);
+  const { tasks } = deleteRows(sheet, JUNE, 'people', ['p3']);
+  expect(tasks.map(({ backup }) => backup)).toEqual(['yes', 'yes', '', '']);
 });
 
 test('AC-28: a deleted person leaves the task for anyone, and Undo puts it back', () => {

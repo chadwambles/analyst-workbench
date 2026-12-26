@@ -19,6 +19,7 @@ import {
 } from './sum.js';
 
 const LITTLE_ROOM = 10;
+export const ANYONE = 'Anyone on the team';
 
 export const STATUS = {
   noDays: 'Say how many workdays',
@@ -27,13 +28,13 @@ export const STATUS = {
   nobody: 'Add a person',
   noWho: 'Name everyone',
   noOff: 'Say how many days off',
-  noMeetings: 'Say how many hours go elsewhere',
+  noMeetings: 'Fill in meetings and duties',
   noTime: 'Check who has no time',
   lowSpare: 'Leave more room',
   noTasks: 'Add a task',
   noTask: 'Name every task',
-  noSize: 'Say how big it is',
-  noBackup: 'Say who else can do it',
+  noSize: 'Give every task a size',
+  noBackup: 'Say if someone else can do it',
   alone: "Don't depend on one person",
   tooMuch: 'Plan less',
   ready: 'Ready',
@@ -58,19 +59,24 @@ const hasNoTime = ({ id }, plan) =>
 const whoDoes = ({ person }, { people }) =>
   people.find(({ id }) => id === person);
 
-export const dependsLine = ({ who, days, planned }) =>
-  `${days} of the ${inDays(planned, 'planned days')} are tasks that only ${inQuotes(who)} can do.`;
+export function dependsLine({ who, days, planned }) {
+  const some =
+    days === planned
+      ? `${planned === 1 ? 'The' : 'All of the'} ${inDays(planned, 'planned days')}`
+      : `${days} of the ${planned} planned days`;
+  return `${some} ${days === 1 ? 'is' : 'are'} for tasks that only ${inQuotes(who)} can do.`;
+}
 
 function tooMuchLine(plan) {
   const totals = totalsOf(plan);
   if (totals.isTooMuch) {
     const { planned, left } = totals;
-    return `${inDays(planned)} ${planned === 1 ? 'is' : 'are'} planned, and there ${left === 1 ? 'is' : 'are'} ${left}. What can wait?`;
+    return `${inDays(planned)} ${planned === 1 ? 'is' : 'are'} planned, but only ${left} ${left === 1 ? 'is' : 'are'} left for work. What can wait?`;
   }
   const { who, planned, left } = totals.people.find(
     ({ isTooMuch }) => isTooMuch,
   );
-  return `${inQuotes(who)} has ${inDays(planned)} of tasks, and ${inDays(left)} for them. What can wait, or who can take over?`;
+  return `${inQuotes(who)} has ${inDays(planned)} of tasks, but only ${inDays(left)} left for work. What can wait, or who can take over?`;
 }
 function hasTooMuch(plan) {
   const totals = totalsOf(plan);
@@ -86,14 +92,14 @@ const GAPS = [
     'days',
     'Workdays',
     (plan) => workdaysOf(plan) === null,
-    'How many workdays are in this period? Use a whole number from 1 to 130. Two weeks are 10.',
+    'How many workdays are in this period? Use a whole number from 1 to 130. Two weeks is 10.',
   ),
   inField(
     STATUS.noHours,
     'hours',
     'Hours in a workday',
     (plan) => hoursOf(plan) === null,
-    'How many hours are in a workday? Use a number from 1 to 12, such as 8.',
+    'How many hours are in a workday? Use a number from 1 to 12, such as 8 or 7.5.',
   ),
   inField(
     STATUS.noSpare,
@@ -113,7 +119,7 @@ const GAPS = [
     status: STATUS.noWho,
     table: 'people',
     when: ({ who }) => !isFilled(who),
-    ask: (person, number) => `Person ${number} has no role. Who is it?`,
+    ask: (person, number) => `Person ${number} has no role. What do they do?`,
     part: 'who',
   },
   aboutPerson(
@@ -135,9 +141,9 @@ const GAPS = [
   aboutPerson(
     STATUS.noTime,
     'off',
-    hasNoTime,
+    (person, plan) => !isFilled(plan.idle) && hasNoTime(person, plan),
     (name) =>
-      `${name} has no time left for work. Check the days off and the hours, or take ${name} off the list.`,
+      `${name} has no time left for work. Check the days off and the hours. If it's right, say why under "Why someone has no time".`,
   ),
   inField(
     STATUS.lowSpare,
@@ -145,7 +151,7 @@ const GAPS = [
     'Room for surprises',
     (plan) => spareOf(plan) < LITTLE_ROOM && !isFilled(plan.low),
     (plan) =>
-      `You keep only ${spareOf(plan)} percent free. What happens when someone is sick for a day? Leave more room, or say why this is enough.`,
+      `You keep only ${spareOf(plan)} percent free. What happens when someone is sick for a day? Leave more room, or say why this is enough under "Why so little room".`,
   ),
   {
     status: STATUS.noTasks,
@@ -231,6 +237,7 @@ export const sheet = {
     hours: { name: 'hours in a workday', limit: 6, isNumber: true },
     spare: { name: 'room for surprises', limit: 6, isNumber: true },
     low: { name: 'why so little room', limit: 200 },
+    idle: { name: 'why someone has no time', limit: 200 },
     tight: { name: 'why it still fits', limit: 200 },
     alone: { name: 'why one person is fine', limit: 200 },
   },
@@ -253,7 +260,13 @@ export const sheet = {
       parts: {
         task: { name: 'task', limit: 200 },
         size: { name: 'size in days', limit: 6, isNumber: true },
-        person: { name: 'who does it', label: 'person', rowOf: 'people' },
+        person: {
+          name: 'who does it',
+          label: 'person',
+          rowOf: 'people',
+          empty: ANYONE,
+          clears: ['backup'],
+        },
         backup: {
           name: 'can someone else do it',
           choices: { yes: 'Yes', no: 'No, only this person' },

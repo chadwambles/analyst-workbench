@@ -2,7 +2,7 @@
 import { isFilled } from '../../lib/sheet/work.js';
 import { toMarkdownResult, toPlainResult } from '../../lib/textResult.js';
 import { withEnd } from '../../lib/words.js';
-import { inDays, sizeOf, spareOf, totalsOf } from './sum.js';
+import { inDays, nameOf, sizeOf, spareOf, totalsOf } from './sum.js';
 
 function taskWords(task) {
   const size = sizeOf(task);
@@ -15,9 +15,9 @@ function taskWords(task) {
     : words;
 }
 
-function firstLine({ left, planned, isTooMuch }) {
+function firstLine({ left, planned, isTooMuch, missing }) {
   const more = Math.round((planned - left) * 100) / 100;
-  return `We have ${inDays(left)} for work, and ${planned} ${planned === 1 ? 'is' : 'are'} planned.${isTooMuch ? ` That is ${more} too many.` : ''}`;
+  return `We have ${inDays(left)} for work, and ${planned} ${planned === 1 ? 'is' : 'are'} planned.${isTooMuch ? ` That is ${more} too many.` : ''}${missing > 0 ? ` ${missing === 1 ? "1 person isn't" : `${missing} people aren't`} counted yet.` : ''}`;
 }
 
 // See TextResult. Null while there is nothing to show.
@@ -34,10 +34,13 @@ export function planOf(plan) {
     parts: [
       { text: firstLine(totals) },
       { heading: 'Why it still fits', text: isOver ? plan.tight : '' },
-      ...plan.people.map(({ id, who }, index) => {
-        const name = who.trim() || `Person ${index + 1}`;
+      ...plan.people.map((person, index) => {
+        const { id } = person;
+        const name = nameOf(person, index);
         return {
-          heading: leftOf.has(id) ? `${name}: ${inDays(leftOf.get(id))}` : name,
+          heading: leftOf.has(id)
+            ? `${name}: ${inDays(leftOf.get(id))} left for work`
+            : name,
           items: pointsOf(id),
         };
       }),

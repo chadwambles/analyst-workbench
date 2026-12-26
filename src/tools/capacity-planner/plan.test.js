@@ -32,6 +32,27 @@ describe('R12: the plan', () => {
     }
   });
 
+  test.each([
+    [1, "1 person isn't counted yet."],
+    [2, "2 people aren't counted yet."],
+  ])('it says that %i of the team are not counted yet', (missing, words) => {
+    const people = ['Developer', ...Array(missing).fill({ off: '' })];
+    const line = `We have 5.1 days for work, and 12 are planned. ${words}`;
+    expect(planPlain(planOf({}, people, TOO_MUCH))).toContain(`\n${line}\n`);
+  });
+
+  test('one day is one day', () => {
+    // 1.25 there is 1.3, and 0.3 of it is room. 1 is left.
+    const one = planOf(
+      { days: '2' },
+      [{ off: '0.7', meetings: '0', duties: '' }],
+      [{ size: '1' }],
+    );
+    expect(planPlain(one)).toContain(
+      'We have 1 day for work, and 1 is planned.',
+    );
+  });
+
   test('a reason is left out while everything fits', () => {
     expect(planText(planOf({ tight: REASON }))).not.toContain(REASON);
   });
@@ -67,13 +88,13 @@ describe('R12: the plan', () => {
         ],
       ),
     ).split('\n');
-    const from = lines.indexOf('Developer: 5.1 days');
+    const from = lines.indexOf('Developer: 5.1 days left for work');
     expect(lines.slice(from, from + 9)).toEqual([
-      'Developer: 5.1 days',
+      'Developer: 5.1 days left for work',
       '- First: 1 day.',
       '- First too: 1 day.',
       '',
-      'Designer: 5.1 days',
+      'Designer: 5.1 days left for work',
       '- Third: 1 day.',
       '',
       'Anyone on the team',

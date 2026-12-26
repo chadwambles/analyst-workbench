@@ -31,13 +31,13 @@ const tool = toolFor(sheet, {
     'Add a person',
     'Name everyone',
     'Say how many days off',
-    'Say how many hours go elsewhere',
+    'Fill in meetings and duties',
     'Check who has no time',
     'Leave more room',
     'Add a task',
     'Name every task',
-    'Say how big it is',
-    'Say who else can do it',
+    'Give every task a size',
+    'Say if someone else can do it',
     "Don't depend on one person",
     'Plan less',
     'Ready',
@@ -49,7 +49,7 @@ const tool = toolFor(sheet, {
   csv: {
     name: 'capacity-plans.csv',
     header:
-      'capacity plan,workdays,hours in a workday,room for surprises,why so little room,why it still fits,why one person is fine,row,who,days off,meetings,other duties,task,size in days,who does it,can someone else do it,left for work,missing,capacity plan number',
+      'capacity plan,workdays,hours in a workday,room for surprises,why so little room,why someone has no time,why it still fits,why one person is fine,row,who,days off,meetings,other duties,task,size in days,who does it,can someone else do it,left for work,missing,capacity plan number',
     items: [
       planOf(
         { title: 'Shop', low: 'Quiet, for once' },
@@ -58,11 +58,11 @@ const tool = toolFor(sheet, {
       ),
     ],
     lines: [
-      `Nothing in it${','.repeat(17)}Say how many workdays,1`,
-      'Shop,10,8,20,"Quiet, for once",,,person 1,"Tester, senior",2,5,3,,,,,5.1,Say how many days off,2',
+      `Nothing in it${','.repeat(18)}Say how many workdays,1`,
+      'Shop,10,8,20,"Quiet, for once",,,,person 1,"Tester, senior",2,5,3,,,,,5.1,Say how many days off,2',
       // The apostrophe keeps Excel from reading a number.
-      `Shop,10,8,20,"Quiet, for once",,,person 2,'007,,5,3,,,,,,Say how many days off,2`,
-      `Shop,10,8,20,"Quiet, for once",,,task 1,,,,,"Test ""Pay""",2.5,"'1. Tester, senior","No, only this person",,Say how many days off,2`,
+      `Shop,10,8,20,"Quiet, for once",,,,person 2,'007,,5,3,,,,,,Say how many days off,2`,
+      `Shop,10,8,20,"Quiet, for once",,,,task 1,,,,,"Test ""Pay""",2.5,"'1. Tester, senior","No, only this person",,Say how many days off,2`,
     ],
   },
   skill: 'plan-capacity',
@@ -72,7 +72,7 @@ const tool = toolFor(sheet, {
     'Use roles, not the names of people',
     'Show me the math',
     'Never plan someone for all of their time',
-    'who else can do it',
+    'if someone else can do it',
   ],
   // The example under "Exports" in the spec.
   example: { title: JUNE.title, detail: '3 people, 4 tasks.' },
@@ -81,6 +81,7 @@ const tool = toolFor(sheet, {
     'Hours in a workday',
     'Room for surprises',
     'Why so little room',
+    'Why someone has no time',
     'Why it still fits',
     'Why one person is fine',
     ...[1, 2, 3].flatMap((number) => [
@@ -101,12 +102,12 @@ const tool = toolFor(sheet, {
     ]),
     'Add a task',
     'Add several at once, tasks',
-    'The days, scrolls',
+    'Where the days go, scrolls',
     'Copy plan',
     'Copy as plain text',
   ],
   heading: 'How much can the team really take on?',
-  text: 'List who is on the team, with days off, meetings and other duties. The tool shows how many days are left for work, step by step. Then list the tasks. It flags a plan that is too full, too little room for surprises, and work that only one person can do.',
+  text: 'Plan the next two weeks, a month or a quarter. List who is on the team, with days off, meetings and other duties. The tool shows how many days are left for work, step by step. Then list the tasks. It flags a plan that is too full, too little room for surprises, and work that only one person can do.',
   samples: 21,
 });
 const { check } = tool;
@@ -148,7 +149,7 @@ const REASON = 'We talked about it';
 const ONLY = { person: 2, backup: 'no' };
 const YES = { person: 2, backup: 'yes' };
 const ROUNDED =
-  'Each number is rounded to one digit before the next step, so you can check it. Days off come first, then meetings and duties, then room for surprises.';
+  'Each number is rounded to one decimal place before the next step, so you can check the math. Days off come first, then meetings and duties, then room for surprises.';
 
 // Opens a capacity plan called "Mine". See planOf in testPlan.js.
 const startPlan = (page, ...parts) => tool.start(page, [planOf(...parts)]);
@@ -178,7 +179,7 @@ async function expectReady(page) {
 }
 const region = (page, name) => page.getByRole('region', { name, exact: true });
 const daysTable = (page) =>
-  page.getByRole('table', { name: 'The days', exact: true });
+  page.getByRole('table', { name: 'Where the days go', exact: true });
 // The rows of the table, with its headings first.
 const daysRows = (page) =>
   daysTable(page)
@@ -219,7 +220,7 @@ test('AC-11: workdays go from 1 to 130, and hours from 1 to 12', async ({
   await startPlan(page, { days: '0' });
   await expectCallout(
     page,
-    'How many workdays are in this period? Use a whole number from 1 to 130. Two weeks are 10.',
+    'How many workdays are in this period? Use a whole number from 1 to 130. Two weeks is 10.',
   );
   await expectGoTo(page, 'Go to "Workdays"', field(page, 'Workdays'));
   for (const days of ['0', '131']) {
@@ -235,7 +236,7 @@ test('AC-11: workdays go from 1 to 130, and hours from 1 to 12', async ({
   }
   await expectCallout(
     page,
-    'How many hours are in a workday? Use a number from 1 to 12, such as 8.',
+    'How many hours are in a workday? Use a number from 1 to 12, such as 8 or 7.5.',
   );
   const hours = field(page, 'Hours in a workday');
   await expectGoTo(page, 'Go to "Hours in a workday"', hours);
@@ -266,7 +267,7 @@ test('AC-13: 5 percent needs a reason, once the team is filled in', async ({
   await type(page, 'Days off, person 2', '2');
   await expectCallout(
     page,
-    'You keep only 5 percent free. What happens when someone is sick for a day? Leave more room, or say why this is enough.',
+    'You keep only 5 percent free. What happens when someone is sick for a day? Leave more room, or say why this is enough under "Why so little room".',
   );
   await expectStatus(page, 'Leave more room');
   const spare = field(page, 'Room for surprises');
@@ -279,7 +280,7 @@ test('AC-14: a person needs a role, and then days off, which can be 0', async ({
   page,
 }) => {
   await startPlan(page, {}, ['Developer', { who: '   ', off: '' }]);
-  await expectCallout(page, 'Person 2 has no role. Who is it?');
+  await expectCallout(page, 'Person 2 has no role. What do they do?');
   await expectStatus(page, 'Name everyone');
   await expectGoTo(page, 'Go to person 2', tool.cell(page, 2));
   await type(page, 'Who, person 2', 'Tester');
@@ -311,7 +312,7 @@ test('AC-16: meetings need a number, and other duties can be empty', async ({
     page,
     'How many hours a week does "Tester" spend in meetings? Use a number from 0 to 60.',
   );
-  await expectStatus(page, 'Say how many hours go elsewhere');
+  await expectStatus(page, 'Fill in meetings and duties');
   await expectGoTo(page, 'Go to person 2', field(page, 'Meetings, person 2'));
   await type(page, 'Meetings, person 2', '5');
   await expectReady(page);
@@ -329,10 +330,12 @@ test('AC-17: someone with all days off has no time', async ({ page }) => {
   await startPlan(page, {}, ['Developer', { off: '10' }]);
   await expectCallout(
     page,
-    '"Tester" has no time left for work. Check the days off and the hours, or take "Tester" off the list.',
+    '"Tester" has no time left for work. Check the days off and the hours. If it\'s right, say why under "Why someone has no time".',
   );
   await expectStatus(page, 'Check who has no time');
   await expectGoTo(page, 'Go to person 2', field(page, 'Days off, person 2'));
+  await type(page, 'Why someone has no time', 'On leave');
+  await expectReady(page);
 });
 
 test('AC-18: the days show each step of the sum', async ({ page }) => {
@@ -341,10 +344,10 @@ test('AC-18: the days show each step of the sum', async ({ page }) => {
   const steps = ['10', '2', '1.6', '1.3', '5.1', '1'];
   await expectDays(page, [
     ['Tester', ...steps],
-    ['Together', ...steps],
+    ['Total', ...steps],
   ]);
   await expect(
-    region(page, 'The days').getByText(ROUNDED, { exact: true }),
+    region(page, 'Where the days go').getByText(ROUNDED, { exact: true }),
   ).toBeVisible();
 });
 
@@ -357,7 +360,7 @@ test('AC-19: the example has 17.9 days left for work, and 15 planned', async ({
     ['Developer 2', '10', '2', '1.6', '1.3', '5.1', '4'],
     ['Tester', '10', '1', '1.8', '1.4', '5.8', '3'],
     ['Anyone on the team', '', '', '', '', '', '2'],
-    ['Together', '30', '3', '4.7', '4.4', '17.9', '15'],
+    ['Total', '30', '3', '4.7', '4.4', '17.9', '15'],
   ]);
 });
 
@@ -366,11 +369,11 @@ test('AC-20: a person whose numbers are not good yet is not in the days', async 
 }) => {
   const names = async () => (await daysRows(page)).slice(1).map(([who]) => who);
   await startPlan(page, {}, ['Developer', { off: '' }, 'Designer'], []);
-  await expect.poll(names).toEqual(['Developer', 'Designer', 'Together']);
+  await expect.poll(names).toEqual(['Developer', 'Designer', 'Total']);
   await type(page, 'Days off, person 2', '2');
   await expect
     .poll(names)
-    .toEqual(['Developer', 'Tester', 'Designer', 'Together']);
+    .toEqual(['Developer', 'Tester', 'Designer', 'Total']);
   await type(page, 'Workdays', '');
   await expect(daysTable(page)).toHaveCount(0);
 });
@@ -389,7 +392,7 @@ test('AC-21: a task needs text, and then a size', async ({ page }) => {
     page,
     'How many days of work is "Refund screen"? Use a number from 0.1 to 500. A guess is fine.',
   );
-  await expectStatus(page, 'Say how big it is');
+  await expectStatus(page, 'Give every task a size');
   await expectGoTo(page, 'Go to task 2', field(page, 'Size in days, task 2'));
   await type(page, 'Size in days, task 2', '1');
   await expectReady(page);
@@ -406,7 +409,7 @@ test('AC-22: a task with a person asks who else can do it', async ({
     page,
     'If "Tester" is out, can someone else do "Refund screen"?',
   );
-  await expectStatus(page, 'Say who else can do it');
+  await expectStatus(page, 'Say if someone else can do it');
   const backup = choice(page, 'Can someone else do it, task 1');
   await expectGoTo(page, 'Go to task 1', backup);
   await choose(page, 'Can someone else do it, task 1', 'Yes');
@@ -418,11 +421,11 @@ test('AC-23: more than the team has is too much', async ({ page }) => {
   // 5.1 + 5.1 = 10.2
   await expectCallout(
     page,
-    '12 days are planned, and there are 10.2. What can wait? If it does fit, say why under "Why it still fits".',
+    '12 days are planned, but only 10.2 are left for work. What can wait? If it does fit, say why under "Why it still fits".',
   );
   await expect
     .poll(async () => (await daysRows(page)).at(-1))
-    .toEqual(['Together', '20', '4', '3.2', '2.6', '10.2', '12, too much']);
+    .toEqual(['Total', '20', '4', '3.2', '2.6', '10.2', '12, too much']);
   await expectStatus(page, 'Plan less');
   const tight = field(page, 'Why it still fits');
   await expectGoTo(page, 'Go to "Why it still fits"', tight);
@@ -445,12 +448,12 @@ test('AC-25: too much for one person names that person', async ({ page }) => {
   ]);
   await expectCallout(
     page,
-    '"Tester" has 6 days of tasks, and 5.1 days for them. What can wait, or who can take over? If it does fit, say why under "Why it still fits".',
+    '"Tester" has 6 days of tasks, but only 5.1 days left for work. What can wait, or who can take over? If it does fit, say why under "Why it still fits".',
   );
   await expectPlanned(page, [
     ['Developer', '1'],
     ['Tester', '6, too much'],
-    ['Together', '7'],
+    ['Total', '7'],
   ]);
   await expectStatus(page, 'Plan less');
 });
@@ -465,15 +468,18 @@ test('AC-26: with a reason it may be too much, and the days still say so', async
   await expectReady(page);
   await expectPlanned(page, [
     ['Tester', '9, too much'],
-    ['Together', '9, too much'],
+    ['Total', '9, too much'],
   ]);
 });
 
 test('AC-27: half of the days for one person is too much to depend on', async ({
   page,
 }) => {
-  const line = '2 of the 4 planned days are tasks that only "Tester" can do.';
-  const shown = region(page, 'The days').getByText(line, { exact: true });
+  const line =
+    '2 of the 4 planned days are for tasks that only "Tester" can do.';
+  const shown = region(page, 'Where the days go').getByText(line, {
+    exact: true,
+  });
   await startPlan(page, {}, undefined, [
     { ...ONLY, size: '2' },
     { task: 'New receipt', size: '2' },

@@ -29,11 +29,14 @@ const sumOf = (numbers) =>
     100,
   );
 
+// A person without a role yet has a number.
+export const nameOf = ({ who }, index) => who.trim() || `Person ${index + 1}`;
+
 // Each person who counts, with the steps in days.
 export function daysOf(plan) {
   const [days, hours, spare] = [workdaysOf(plan), hoursOf(plan), spareOf(plan)];
   if (days === null || hours === null || spare === null) return [];
-  return plan.people.flatMap((person) => {
+  return plan.people.flatMap((person, index) => {
     const parts = [offOf(person, plan), meetingsOf(person), dutiesOf(person)];
     if (parts.includes(null)) return [];
     const [off, meetings, duties] = parts;
@@ -45,7 +48,9 @@ export function daysOf(plan) {
     const free = oneDigit(there - lost);
     const room = oneDigit((free * spare) / 100);
     const left = oneDigit(free - room);
-    return [{ id: person.id, who: person.who.trim(), there, lost, room, left }];
+    return [
+      { id: person.id, who: nameOf(person, index), there, lost, room, left },
+    ];
   });
 }
 
@@ -59,8 +64,13 @@ export function totalsOf(plan) {
     const own = planned(tasks);
     return { left, planned: own, isTooMuch: own > left };
   };
+  const team = against(sumOf(days.map(({ left }) => left)), plan.tasks);
+  const missing = plan.people.length - days.length;
   return {
-    ...against(sumOf(days.map(({ left }) => left)), plan.tasks),
+    ...team,
+    // Someone who doesn't count yet may have the time for it.
+    isTooMuch: team.isTooMuch && missing === 0,
+    missing,
     people: days.map(({ id, who, left }) => ({
       id,
       who,
@@ -78,10 +88,10 @@ export function totalsOf(plan) {
 export function dependsOn({ people, tasks }) {
   const all = planned(tasks);
   if (people.length < 2 || all === 0) return null;
-  const alone = people.map(({ id, who }) => ({
-    who: who.trim(),
+  const alone = people.map((person, index) => ({
+    who: nameOf(person, index),
     days: planned(
-      tasks.filter(({ person, backup }) => person === id && backup === 'no'),
+      tasks.filter((task) => task.person === person.id && task.backup === 'no'),
     ),
     planned: all,
   }));
@@ -92,7 +102,7 @@ export function dependsOn({ people, tasks }) {
 export const inDays = (number, words = 'days') =>
   `${number} ${number === 1 ? words.replace('days', 'day') : words}`;
 
-// The rows of the table in R11, with "Together" as the last one.
+// The rows of the table in R11, with "Total" as the last one.
 export function tableOf(plan) {
   const totals = totalsOf(plan);
   if (!totals) return [];
@@ -113,7 +123,7 @@ export function tableOf(plan) {
       : []),
     {
       id: 'together',
-      who: 'Together',
+      who: 'Total',
       days: all('days'),
       off: all('off'),
       lost: all('lost'),

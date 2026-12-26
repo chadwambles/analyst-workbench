@@ -3,7 +3,7 @@ import ResultBox from '../../components/ResultBox.jsx';
 import ResultTable from '../../components/ResultTable.jsx';
 import SheetTool from '../../components/SheetTool.jsx';
 import TextResult from '../../components/TextResult.jsx';
-import { counts, dependsLine, nextStep, sheet } from './logic.js';
+import { ANYONE, counts, dependsLine, nextStep, sheet } from './logic.js';
 import { planOf, planPlain, planText } from './plan.js';
 import skill from './SKILL.md?raw';
 import { dependsOn, tableOf } from './sum.js';
@@ -27,11 +27,11 @@ function Days({ item }) {
   const depends = dependsOn(item);
   return (
     <ResultBox
-      heading="The days"
-      note="Each number is rounded to one digit before the next step, so you can check it. Days off come first, then meetings and duties, then room for surprises."
+      heading="Where the days go"
+      note="Each number is rounded to one decimal place before the next step, so you can check the math. Days off come first, then meetings and duties, then room for surprises."
     >
       <ResultTable
-        name="The days"
+        name="Where the days go"
         columns={[
           'Who',
           'Workdays',
@@ -79,7 +79,7 @@ const VIEW = {
     'Paste text from "Copy as Markdown", or from an AI agent that used the instructions.',
   empty: {
     heading: 'How much can the team really take on?',
-    text: 'List who is on the team, with days off, meetings and other duties. The tool shows how many days are left for work, step by step. Then list the tasks. It flags a plan that is too full, too little room for surprises, and work that only one person can do.',
+    text: 'Plan the next two weeks, a month or a quarter. List who is on the team, with days off, meetings and other duties. The tool shows how many days are left for work, step by step. Then list the tasks. It flags a plan that is too full, too little room for surprises, and work that only one person can do.',
   },
   skill: {
     text: skill,
@@ -94,31 +94,42 @@ const VIEW = {
     spare: {
       label: 'Room for surprises',
       prompt: 'such as 20',
-      hint: 'The part of the time that stays free for sick days, bugs and questions, as a percentage.',
+      hint: 'The percentage of time you keep free for sick days, bugs and questions.',
     },
     low: {
       label: 'Why so little room',
-      prompt: 'optional, for less than 10 percent',
+      prompt: 'only if you keep less than 10 percent free',
+    },
+    idle: {
+      label: 'Why someone has no time',
+      prompt: 'only if the tool says someone has no time',
     },
     tight: {
       label: 'Why it still fits',
-      prompt: 'optional, if the tool says too much is planned',
+      prompt: 'only if the tool says too much is planned',
     },
     alone: {
       label: 'Why one person is fine',
-      prompt: 'optional, if the tool says the work depends on one person',
+      prompt: 'only if the tool says the work depends on one person',
     },
   },
   layout: [
     {
       heading: 'About this capacity plan',
-      rows: [['days', 'hours'], ['spare'], ['low'], ['tight'], ['alone']],
+      rows: [
+        ['days', 'hours'],
+        ['spare'],
+        ['low'],
+        ['idle'],
+        ['tight'],
+        ['alone'],
+      ],
     },
     {
       table: 'people',
       heading: 'The team',
       hints: [
-        "Use roles, not names. Days off are for the whole period, and include the days a part-time person doesn't work. Meetings and other duties are hours a week.",
+        "Use roles, not names. Days off are for the whole period, and include the days a part-time person doesn't work. Enter meetings and other duties in hours a week.",
       ],
       pasteHint:
         'A list of roles, or cells copied from a spreadsheet, with the columns in this order: who, days off, meetings, other duties.',
@@ -133,17 +144,17 @@ const VIEW = {
       table: 'tasks',
       heading: 'The work',
       hints: [
-        'Start with the most important task. The size is days of work, and a guess is fine. If two people share a task, make it two tasks.',
+        'Start with the most important task. The size is days of work, and a guess is fine. If two people share a task, make it two tasks. Skip the last question for a task that anyone can do.',
       ],
       wide: 'less',
       pasteHint:
-        'A list of tasks, or cells copied from a spreadsheet, with the columns in this order: task, size in days, who does it, can someone else do it. For "who does it", the number is enough.',
+        'A list of tasks, or cells copied from a spreadsheet, with the columns in this order: task, size in days, who does it, can someone else do it. For "who does it", you can use the person\'s number in the team list.',
       columns: {
         task: { label: 'Task', prompt: 'such as Refund screen' },
         size: { label: 'Size in days', prompt: 'such as 3', narrow: true },
         person: {
           label: 'Who does it',
-          empty: 'Anyone on the team',
+          empty: ANYONE,
           size: 'line',
           below: true,
         },

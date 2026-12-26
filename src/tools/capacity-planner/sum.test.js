@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { daysOf, dependsOn, totalsOf } from './sum.js';
+import { daysOf, dependsOn, tableOf, totalsOf } from './sum.js';
 import { JUNE, planOf } from './testPlan.js';
 
 const ONLY = { person: 2, backup: 'no' };
@@ -108,6 +108,7 @@ describe('R9: more planned than there is time for', () => {
       left: 17.9, // 7 + 5.1 + 5.8
       planned: 15, // 6 + 4 + 3 + 2
       isTooMuch: false,
+      missing: 0,
       people: [
         { id: 'p1', who: 'Developer 1', left: 7, planned: 6, isTooMuch: false },
         {
@@ -160,14 +161,19 @@ describe('R9: more planned than there is time for', () => {
     expect(totalsOf(plan)).toMatchObject({ planned: 2.5, anyone: 2.5 });
   });
 
-  test('a person who does not count is left out, and the task counts for the team', () => {
+  test('while a person does not count, nothing is too much for the team', () => {
     const plan = planOf(
       {},
       ['Developer', { off: '' }],
       [{ ...YES, size: '6' }],
     );
     const totals = totalsOf(plan);
-    expect(totals).toMatchObject({ left: 5.1, planned: 6, isTooMuch: true });
+    expect(totals).toMatchObject({
+      left: 5.1,
+      planned: 6,
+      isTooMuch: false,
+      missing: 1,
+    });
     expect(totals.people.map(({ who }) => who)).toEqual(['Developer']);
   });
 
@@ -216,6 +222,15 @@ describe('R10: everything depends on one person', () => {
     expect(dependsOn(planOf({}, undefined, tasks))).toEqual(expected);
   });
 
+  test('a person without a role has a number', () => {
+    const plan = planOf({}, ['Developer', { who: ' ' }], [ONLY]);
+    expect(dependsOn(plan).who).toBe('Person 2');
+    expect(daysOf(plan).map(({ who }) => who)).toEqual([
+      'Developer',
+      'Person 2',
+    ]);
+  });
+
   test('AC-27: not in a team of one', () => {
     const task = { person: 1, backup: 'no', size: '3' };
     expect(dependsOn(planOf({}, ['Tester'], [task]))).toBeNull();
@@ -225,5 +240,42 @@ describe('R10: everything depends on one person', () => {
     expect(
       dependsOn(planOf({ alone: 'It is fine' }, undefined, [ONLY])),
     ).toEqual({ who: 'Tester', days: 1, planned: 1 });
+  });
+});
+
+describe('R11: where the days go', () => {
+  const rowsOf = (plan) =>
+    tableOf(plan).map(
+      ({ who, days, off, lost, room, left, planned, isTooMuch }) => [
+        who,
+        days,
+        off,
+        lost,
+        room,
+        left,
+        planned,
+        isTooMuch,
+      ],
+    );
+
+  test('the example, with what is for anyone and the total', () => {
+    const none = undefined;
+    expect(rowsOf(JUNE)).toEqual([
+      ['Developer 1', 10, 0, 1.3, 1.7, 7, 6, false],
+      ['Developer 2', 10, 2, 1.6, 1.3, 5.1, 4, false],
+      ['Tester', 10, 1, 1.8, 1.4, 5.8, 3, false],
+      ['Anyone on the team', none, none, none, none, none, 2, none],
+      ['Total', 30, 3, 4.7, 4.4, 17.9, 15, false],
+    ]);
+  });
+
+  test('without tasks for anyone there is no row for them', () => {
+    const plan = planOf({}, ['A', { off: '' }, 'C'], [{ ...YES, size: '1' }]);
+    expect(rowsOf(plan).map(([who]) => who)).toEqual(['A', 'C', 'Total']);
+    expect(new Set(tableOf(JUNE).map(({ id }) => id)).size).toBe(5);
+  });
+
+  test('nobody who counts, no rows', () => {
+    expect(tableOf(planOf({}, []))).toEqual([]);
   });
 });

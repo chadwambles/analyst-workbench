@@ -1,6 +1,6 @@
 # Ten workdays are not ten days of work
 
-It's Monday morning, and the team plans the next two weeks. Two developers, ten days each. That's 20 days, so 20 days of tasks go on the board.
+It's Monday morning, and the team is planning the next two weeks. Two developers, ten days each. That's 20 days, so 20 days of tasks go on the board.
 
 On Friday of the second week, half of it is done. Nobody was lazy. One developer had two days off. Both sat in meetings for five hours a week. And on Wednesday the payment system was down.
 
@@ -18,11 +18,11 @@ Someone gets sick. A customer finds a bug. A task turns out to be twice as big. 
 
 So keep part of the time free. Many teams start with 20 percent. After a few rounds you'll know if yours needs more or less.
 
-The tool never plans anyone for all of their time. It asks for 5 percent at the very least, and it wants a reason below 10.
+The tool won't let you plan all of anyone's time. You have to keep at least 5 percent free, and it asks for a reason if you go below 10.
 
 ## Then add the work
 
-Give each task a size in days of work. A guess is fine. Put the most important task on top, so you know what goes last when it doesn't fit.
+Give each task a size in days of work. A guess is fine. Put the most important task on top. When it doesn't all fit, drop tasks from the bottom.
 
 A task can belong to one person, or to anyone on the team. The tool adds it all up, for the team and for each person. A plan can fit the team and still be too much for the tester.
 
@@ -30,7 +30,7 @@ A task can belong to one person, or to anyone on the team. The tool adds it all 
 
 "Only our tester can do that" is easy to say. It also means that the work stops when the tester has the flu.
 
-For each task that belongs to one person, the tool asks if someone else can do it. If half of the planned days or more hang on one person, it says so. You can let someone watch and learn, split the task, or decide that you'll live with it and write down why.
+For each task that belongs to one person, the tool asks if someone else can do it. If half or more of the planned days depend on one person, it says so. You can let someone watch and learn, split the task, or decide that you'll live with it and write down why.
 
 ## When it doesn't fit
 

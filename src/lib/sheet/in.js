@@ -70,7 +70,7 @@ function readChoice({ name, choices, start = '', also = {} }, text) {
 
 // The row that "2. Approved", "2" or "Approved" means. Rows may have been
 // sorted since, so a name that fits only one row counts for more than a number.
-function readRow({ tables }, { rowOf }, text, rows) {
+function readRow({ tables }, { rowOf, empty }, text, rows) {
   if (!isFilled(text)) return { value: '' };
   const { item, items, parts } = tables[rowOf];
   const [part] = Object.keys(parts);
@@ -90,6 +90,9 @@ function readRow({ tables }, { rowOf }, text, rows) {
   if (byNumber && !name) return { value: byNumber.id };
   const byName = name ? isNamed(name) : [];
   if (byName.length === 1) return { value: byName[0].id };
+  if (whole.length === 0 && empty && isSameText(text, empty)) {
+    return { value: '' };
+  }
   return {
     problem:
       whole.length > 1

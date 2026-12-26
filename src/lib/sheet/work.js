@@ -21,6 +21,9 @@
 //   { name, choices, start }  one of { [value]: words }. start: the first value,
 //                             or nothing chosen yet. also: { [words]: value }
 //   { name, rowOf }           a row of another table of the item, by its id
+//                             empty: the words for none, when an import can have them
+//                             clears: [part], what was said about the old one, so
+//                             they start again when another is chosen
 // isNew: a part that came later. Work saved before it opens with it empty.
 // name: the column in the CSV, and the label in Markdown. label: what the column is
 // called on the screen, when a pasted heading can be that too.
@@ -95,13 +98,27 @@ export const addRows = (item, table, rows) => ({
   [table]: [...item[table], ...rows],
 });
 
+// The parts that were about the row that this one pointed to, as they start.
+const clearedParts = (sheet, table, part) => {
+  const { parts } = sheet.tables[table];
+  return startParts(
+    Object.fromEntries(
+      (parts[part].clears ?? []).map((one) => [one, parts[one]]),
+    ),
+  );
+};
+
 export const changeRow = (sheet, item, table, id, part, value) => ({
   ...item,
-  [table]: item[table].map((row) =>
-    row.id === id
-      ? { ...row, [part]: fit(sheet.tables[table].parts[part], value) }
-      : row,
-  ),
+  [table]: item[table].map((row) => {
+    if (row.id !== id) return row;
+    const next = fit(sheet.tables[table].parts[part], value);
+    return {
+      ...row,
+      ...(next === row[part] ? {} : clearedParts(sheet, table, part)),
+      [part]: next,
+    };
+  }),
 });
 
 // place: the number the row gets, counted from 1.
@@ -131,18 +148,36 @@ export function deleteRows(sheet, item, table, ids) {
   };
   for (const { name, part } of partsWithRowOf(sheet, table)) {
     next[name] = next[name].map((row) =>
-      ids.includes(row[part]) ? { ...row, [part]: '' } : row,
+      ids.includes(row[part])
+        ? { ...row, ...clearedParts(sheet, name, part), [part]: '' }
+        : row,
     );
   }
   return next;
 }
 
-// The rows of any table that point to one of these: [{ name, part, id, to }].
+const keptWith = (sheet, table, part, row) => {
+  const { clears } = sheet.tables[table].parts[part];
+  return (
+    clears && {
+      kept: Object.fromEntries(clears.map((one) => [one, row[one]])),
+    }
+  );
+};
+
+// The rows of any table that point to one of these: [{ name, part, id, to }], with
+// what goes when they no longer do as kept, if there is any.
 export const pointersTo = (sheet, item, table, ids) =>
   partsWithRowOf(sheet, table).flatMap(({ name, part }) =>
     item[name]
       .filter((row) => ids.includes(row[part]))
-      .map((row) => ({ name, part, id: row.id, to: row[part] })),
+      .map((row) => ({
+        name,
+        part,
+        id: row.id,
+        to: row[part],
+        ...keptWith(sheet, name, part, row),
+      })),
   );
 
 // What restoreRow needs to put a row back: the row, its place, and the rows that
@@ -176,9 +211,11 @@ export function restoreRow(sheet, item, held) {
     [table]: [...item[table].slice(0, index), row, ...item[table].slice(index)],
   };
   // One that has been changed since stays as it is.
-  for (const { name, part, id } of pointers) {
+  for (const { name, part, id, kept } of pointers) {
     next[name] = next[name].map((one) =>
-      one.id === id && one[part] === '' ? { ...one, [part]: row.id } : one,
+      one.id === id && one[part] === ''
+        ? { ...one, ...kept, [part]: row.id }
+        : one,
     );
   }
   return next;

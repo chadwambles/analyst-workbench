@@ -7,6 +7,7 @@
       "hours": "8",
       "spare": "20",
       "low": "",
+      "idle": "",
       "tight": "",
       "alone": "",
       "people": [
@@ -71,6 +72,7 @@
       "hours": "7.5",
       "spare": "25",
       "low": "",
+      "idle": "",
       "tight": "",
       "alone": "",
       "people": [
@@ -135,6 +137,7 @@
       "hours": "8",
       "spare": "10",
       "low": "",
+      "idle": "",
       "tight": "",
       "alone": "",
       "people": [
@@ -178,6 +181,7 @@
       "hours": "8",
       "spare": "5",
       "low": "Everyone keeps the week after it free",
+      "idle": "",
       "tight": "",
       "alone": "",
       "people": [
@@ -221,6 +225,7 @@
       "hours": "8",
       "spare": "15",
       "low": "",
+      "idle": "",
       "tight": "Two more movers come on the last day",
       "alone": "",
       "people": [
@@ -271,6 +276,7 @@
       "hours": "8",
       "spare": "20",
       "low": "",
+      "idle": "",
       "tight": "",
       "alone": "The accountant learns it in July",
       "people": [
@@ -314,6 +320,7 @@
       "hours": "8",
       "spare": "20",
       "low": "",
+      "idle": "",
       "tight": "",
       "alone": "",
       "people": [
@@ -357,6 +364,7 @@
       "hours": "8",
       "spare": "20",
       "low": "",
+      "idle": "",
       "tight": "",
       "alone": "",
       "people": [
@@ -400,6 +408,7 @@
       "hours": "8",
       "spare": "20",
       "low": "",
+      "idle": "",
       "tight": "",
       "alone": "",
       "people": [
@@ -443,6 +452,7 @@
       "hours": "8",
       "spare": "20",
       "low": "",
+      "idle": "",
       "tight": "",
       "alone": "",
       "people": [
@@ -457,7 +467,7 @@
       "tasks": [
         {
           "id": "sample-10-tasks-1",
-          "task": "Find the doubles",
+          "task": "Find the duplicates",
           "size": "2",
           "person": "sample-10-people-1",
           "backup": "yes"
@@ -479,6 +489,7 @@
       "hours": "9",
       "spare": "20",
       "low": "",
+      "idle": "",
       "tight": "",
       "alone": "",
       "people": [
@@ -522,6 +533,7 @@
       "hours": "6",
       "spare": "20",
       "low": "",
+      "idle": "",
       "tight": "",
       "alone": "",
       "people": [
@@ -550,6 +562,7 @@
       "hours": "8",
       "spare": "5",
       "low": "",
+      "idle": "",
       "tight": "",
       "alone": "",
       "people": [
@@ -586,6 +599,7 @@
       "hours": "8",
       "spare": "20",
       "low": "",
+      "idle": "",
       "tight": "",
       "alone": "",
       "people": [
@@ -622,6 +636,7 @@
       "hours": "8",
       "spare": "20",
       "low": "",
+      "idle": "",
       "tight": "",
       "alone": "",
       "people": [
@@ -658,6 +673,7 @@
       "hours": "8",
       "spare": "20",
       "low": "",
+      "idle": "",
       "tight": "",
       "alone": "",
       "people": [
@@ -694,6 +710,7 @@
       "hours": "8",
       "spare": "20",
       "low": "",
+      "idle": "",
       "tight": "",
       "alone": "",
       "people": [
@@ -722,6 +739,7 @@
       "hours": "8",
       "spare": "20",
       "low": "",
+      "idle": "",
       "tight": "",
       "alone": "",
       "people": [],
@@ -735,6 +753,7 @@
       "hours": "8",
       "spare": "",
       "low": "",
+      "idle": "",
       "tight": "",
       "alone": "",
       "people": [],
@@ -748,6 +767,7 @@
       "hours": "",
       "spare": "",
       "low": "",
+      "idle": "",
       "tight": "",
       "alone": "",
       "people": [],
@@ -761,6 +781,7 @@
       "hours": "",
       "spare": "",
       "low": "",
+      "idle": "",
       "tight": "",
       "alone": "",
       "people": [],
