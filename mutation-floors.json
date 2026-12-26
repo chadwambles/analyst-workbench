@@ -40,5 +40,6 @@
   "uat-planner": 92,
   "vendor-scorecard": 92,
   "assumption-tester": 92,
-  "capacity-planner": 92
+  "capacity-planner": 92,
+  "backlog-health": 90
 }
