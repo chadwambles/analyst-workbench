@@ -276,6 +276,42 @@ Started 25 December 2026. Updated after every milestone. Nothing here is on the 
 
 - With less than a day left, the 5 percent can round down to nothing.
 
+### 47. Backlog health check: passed
+
+**Preview:** https://analyst-workbench-git-milestone-47-chadwambles.vercel.app/tools/backlog-health/sample
+
+**Tests:** `npm run milestone` passed for commit `540bf52` ([run on GitHub](https://github.com/chadwambles/analyst-workbench/actions/runs/51903298759)). Logic tests: 11,607 passed, 0 failed, 2 skipped. Browser tests: 29,290 passed, 0 failed, 1,535 skipped. Pictures: 170 passed, 0 failed, 0 skipped. Criteria without a test: none.
+
+**Mutation score:** 93.7 percent. The floor is 90.
+
+**Bugs found and fixed**
+
+- The date forms of Jira and Linear, such as 14/Mar/27, weren't read. Every item of such a file asked for a new date.
+- "Import from Excel files" and "Export from Excel files" were called duplicates.
+- A size such as 13,5 was never too big.
+- One quote without an end in a file put many rows in one cell, without a word about it. The tool now names the row.
+- While choosing columns, the button of the callout did nothing.
+- After choosing the wrong columns there was no way back. Undo now takes the items away.
+- A description of only HTML tags, as Azure DevOps writes it, counted as a reason.
+- In the menu, a quick second press on a heading did nothing when it landed between two links.
+
+**Decisions to confirm**
+
+- Old is 180 days, in progress too long is 14 days, and too big is above 8. The visitor can change all three.
+- A backlog holds up to 300 items. A larger file has to be split.
+- Finished items are left out, by the words in the column with the state.
+- One reason under "Keep it because" settles everything that was found about an item.
+- Two titles with the same words are duplicates. When both have four words or more, one can have a few more words.
+
+**Unfinished**
+
+- Archived cards from Trello are not left out, because Trello says that in a column of its own.
+- A file whose first line has only one heading takes the second line as the headings. The CSV inspector does the same.
+
+**Shared code**
+
+- Reading a CSV file and the list of vague words moved to `src/lib/`. The tests of the CSV inspector and the requirement checker are unchanged and pass.
+
 ## Rules of this run
 
 The product owner gave these on 25 December 2026. For this run they replace the rules in `CLAUDE.md` about waiting.
