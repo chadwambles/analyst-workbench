@@ -744,8 +744,8 @@ test.each([
       'why it can stay',
     ],
     'Keep,Mask,Remove,Only the year,Only the year and month,Round down to 10s,Round down to 100s,Round down to 1,000s,Only the first 3 characters',
-    ],
-    [
+  ],
+  [
     'test-data-maker',
     [
       'data set',

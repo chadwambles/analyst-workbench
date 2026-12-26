@@ -363,3 +363,11 @@ The rules for "what comes first" are in src/lib/sheet/gaps.js, and the word list
 - look.js, mask.js and search.js, spaces, letter case and what is used for an empty text: the next step gives the same answer.
 - mask.js and note.js, when the page gets a turn: a little sooner or later is the same.
 - search.js, stopping early at a long text and short names of the lists: the same answer, only slower.
+
+## Test data maker
+
+- chance.js, awkward.js and kinds.js, how a made-up value is picked: another way to mix gives other rows that are just as good.
+- kinds.js, what is kept of a list that was made before: without it, only slower.
+- rows.js, how often it tries again for a new value, and the shortcuts before that: the next try finds one too.
+- logic.js, the names of the counts: only React uses them.
+- logic.js and rows.js, spaces around a name: the shared text tools trim them too.

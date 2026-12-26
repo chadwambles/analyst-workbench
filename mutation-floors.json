@@ -45,5 +45,6 @@
   "test-result-reader": 91,
   "category-cleaner": 89,
   "file-comparer": 94,
-  "csv-masker": 92
+  "csv-masker": 92,
+  "test-data-maker": 86
 }
