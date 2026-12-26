@@ -58,6 +58,7 @@ function TheRows({ item, copy, download }) {
       >
         <ResultTable
           name="The first rows"
+          keepDates
           columns={item.columns.map(({ name }) => name.trim())}
           rows={made.rows.map((cells, id) => ({ id, cells: cells.map(short) }))}
         />

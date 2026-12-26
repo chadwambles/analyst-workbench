@@ -166,10 +166,11 @@ export function toolFor(sheet, t) {
 
   // Items with these rows: [{ title, rows: [text or parts], ...fields }].
   const make = (all) =>
-    all.map(({ title: name, rows: own = [], ...rest }, index) => ({
+    all.map(({ title: name, ...rest }, index) => ({
       ...createItem(sheet, `i${index}`, '2027-05-20T09:00:00.000Z'),
       title: name,
-      [t.table]: own.map((one, at) =>
+      // The test data maker has a field that is called "rows" too.
+      [t.table]: (Array.isArray(rest.rows) ? rest.rows : []).map((one, at) =>
         newRow(
           sheet,
           t.table,
@@ -177,7 +178,11 @@ export function toolFor(sheet, t) {
           typeof one === 'string' ? { [first]: one } : one,
         ),
       ),
-      ...rest,
+      ...Object.fromEntries(
+        Object.entries(rest).filter(
+          ([part, value]) => part !== 'rows' || !Array.isArray(value),
+        ),
+      ),
     }));
   // Opens the tool with this work saved, at the first item.
   async function start(page, all) {

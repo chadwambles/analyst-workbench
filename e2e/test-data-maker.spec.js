@@ -521,7 +521,7 @@ test('AC-24: the lowest, the highest and February 29 each have a row', async ({
   );
   const highest = await placeOf(
     page,
-    /^Row \d+, highest: age, born\. Is it refused, or too wide for its place\?$/,
+    /^Row \d+, highest: age, born\. Is it refused, or too wide to fit\?$/,
   );
   const leap = await placeOf(
     page,
@@ -541,7 +541,7 @@ test('AC-25: names have rows with accents, quotes and another alphabet', async (
   await startColumns(page, [['name', 'full']]);
   const accents = await placeOf(
     page,
-    /^Row \d+, accents: name\. Do the letters come back as they were\?$/,
+    /^Row \d+, accents: name\. Do the letters still look right after you save them\?$/,
   );
   const quotes = await placeOf(
     page,
@@ -549,7 +549,7 @@ test('AC-25: names have rows with accents, quotes and another alphabet', async (
   );
   const alphabet = await placeOf(
     page,
-    /^Row \d+, another alphabet: name\. Are there question marks or boxes\?$/,
+    /^Row \d+, another alphabet: name\. Do you see question marks or boxes instead of letters\?$/,
   );
   const names = (await downloaded(page)).flat();
   expect(names[accents - 1]).toMatch(/(?![A-Za-z])\p{Script=Latin}/u);
