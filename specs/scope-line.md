@@ -136,7 +136,7 @@ Every column can be filled in for every item. What a side doesn't need is never 
 
 ### R8. The same thing on two sides
 
-Two items are the same when their text is the same apart from letter case, spaces, "the", "a" or "an" at the start, and a "." or "!" at the end. When the sides that were chosen differ, the lower one is flagged, against the first one above it on another side. "Out" and "Out for now" are different sides too. An item without a side is not compared.
+Two items are the same when their text is the same apart from letter case, spaces, "the", "a" or "an" at the start, and a "." or "!" at the end. An accent counts the same however it is stored. When the sides that were chosen differ, the lower one is flagged, against the first one above it on another side. "Out" and "Out for now" are different sides too. An item without a side is not compared.
 
 A reason under "Keep it because" of the lower one closes it. The same thing twice on one side is not flagged.
 
@@ -146,7 +146,7 @@ A reason under "Keep it because" of the lower one closes it. The same thing twic
 
 ### R10. Who was told
 
-"Who was told" is any text. "Nobody expects it" is fine as an answer, so nothing else is needed to close it. It counts as empty when the whole text is one of these: "nobody", "no one", "none", "not yet", "nobody yet", "no one yet", "tbd", "n/a", "?" and "-", in any letter case, with or without a "." at the end.
+"Who was told" is any text. "Nobody expects it" is fine as an answer, so nothing else is needed to close it. It counts as empty when the whole text is one of these: "nobody", "no one", "no-one", "noone", "none", "not yet", "nobody yet", "no one yet", "no-one yet", "tbd", "to be decided", "to be determined", "unknown", "not sure", "n/a", "?" and "-", in any letter case, with or without a "." at the end.
 
 ### R11. Something has to be out
 
@@ -181,7 +181,7 @@ When an item has text and a side, "The scope" shows what to send:
 
 ### R14. Adding several at once
 
-Under the table, "Add several at once" opens a box that takes a list or cells copied from a spreadsheet, one row on a line, in the order of the columns. Marks in front, such as "-" or "1.", are taken off. A first line with only the headings of the columns, at least two, is left out, and the message says so. All rows are added, or none. The message names the first line with a problem. Undo takes them away again.
+Under the table, "Add several at once" opens a box that takes a list or cells copied from a spreadsheet, one row on a line, in the order of the columns. Marks in front, such as "-", "- [ ]" or "1.", are taken off. A first line with only the headings of the columns, at least two, is left out, and the message says so. All rows are added, or none. The message names the first line with a problem. Undo takes them away again.
 
 ### R15. Sample scopes
 

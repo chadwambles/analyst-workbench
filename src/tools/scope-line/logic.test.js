@@ -435,6 +435,10 @@ describe('R10: who was told', () => {
     '   ',
     'nobody',
     'no one',
+    'no-one',
+    'noone',
+    'to be decided',
+    'unknown',
     'none',
     'not yet',
     'nobody yet',
@@ -456,7 +460,6 @@ describe('R10: who was told', () => {
     'Store managers',
     'No one in the stores',
     'soon',
-    'unknown',
   ])('AC-18: "%s" is fine', (told) => {
     expect(isNobody(told)).toBe(false);
     expect(statusOf([{ ...REFUND, told }])).toBe('Ready');

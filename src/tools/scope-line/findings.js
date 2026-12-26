@@ -2,37 +2,39 @@
 import { isFilled } from '../../lib/sheet/work.js';
 import { onlyWords, tidy } from '../../lib/words.js';
 
-const NOBODY = [
-  'nobody',
-  'no one',
-  'none',
-  'not yet',
-  'nobody yet',
-  'no one yet',
-  'tbd',
-  'n/a',
-  '?',
-  '-',
-];
-const NO_DAY = [
-  'soon',
-  'later',
-  'asap',
-  'as soon as possible',
+const NOT_KNOWN = [
   'tbd',
   'to be decided',
   'to be determined',
   'unknown',
   'not sure',
+  'n/a',
+  'none',
+  '?',
+  '-',
+];
+const NOBODY = [
+  ...NOT_KNOWN,
+  'nobody',
+  'no one',
+  'no-one',
+  'noone',
+  'not yet',
+  'nobody yet',
+  'no one yet',
+  'no-one yet',
+];
+const NO_DAY = [
+  ...NOT_KNOWN,
+  'soon',
+  'later',
+  'asap',
+  'as soon as possible',
   'sometime',
   'someday',
   'eventually',
   'when we know',
-  'n/a',
-  'none',
   'no date',
-  '?',
-  '-',
 ];
 const isWordFor = (list) => {
   const isOne = onlyWords(list);
@@ -46,6 +48,8 @@ export const hasSide = ({ thing, side }) => isFilled(thing) && side !== '';
 
 const plain = (thing) =>
   tidy(thing)
+    // An accent can be a part of its letter, or stand behind it.
+    .normalize('NFC')
     .toLowerCase()
     .replace(/[\s.!]+$/, '')
     .replace(/^(?:the|an?) /, '');
