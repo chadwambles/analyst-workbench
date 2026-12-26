@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { createItem, newRow } from '../../lib/sheet/work.js';
-import { findingsOf } from './findings.js';
+import { findingsOf, linesOf as foundLines } from './findings.js';
 import { listPlain, listText } from './list.js';
 import { counts, nextStep, sheet, STATUS } from './logic.js';
 
@@ -569,4 +569,27 @@ describe('R13: the checklist', () => {
       expect(listPlain(listOf(rows))).toBe('');
     }
   });
+});
+
+const rowOf = (row) => listOf([row]).checks[0];
+test('each finding quotes the word and says what is wrong with it', () => {
+  expect(foundLines(rowOf(VAGUE))).toEqual([
+    '"properly" means something different to everyone.',
+  ]);
+  expect(foundLines(rowOf(STORY))).toEqual([
+    '"SHOP-12" sounds like it\'s about one story.',
+  ]);
+  expect(foundLines(rowOf({ ...NOBODY, who: ' Everyone ' }))).toEqual([
+    '"Everyone" doesn\'t name one role.',
+  ]);
+  expect(foundLines(rowOf(CODE))).toEqual([]);
+  for (const check of ['Works on a small screen', 'Works on large screens']) {
+    expect(foundLines(rowOf({ ...CODE, check }))).toEqual([]);
+  }
+});
+
+test('a "-" inside a check gets no box', () => {
+  expect(listText(listOf([{ ...CODE, check: 'Tests - old - pass' }]))).toMatch(
+    /\n- \[ \] Tests - old - pass/,
+  );
 });
