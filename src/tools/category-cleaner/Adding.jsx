@@ -4,15 +4,16 @@ import Button from '../../components/Button.jsx';
 import { ChoiceField } from '../../components/FormField.jsx';
 import OpenCsv from '../../components/OpenCsv.jsx';
 import ResultBox from '../../components/ResultBox.jsx';
+import { focusFirst } from '../../lib/focusFirst.js';
 import { newId } from '../../lib/ids.js';
 import { MOST_ROWS, tableInSteps } from '../../lib/readCsv.js';
 import { isFilled } from '../../lib/sheet/work.js';
 import styles from './CategoryCleaner.module.css';
-import { OPEN } from './logic.js';
-import { withColumn } from './spellings.js';
+import { NEXT, OPEN } from './logic.js';
+import { valuesOf, withColumn } from './spellings.js';
 
 const HINT =
-  'Your file is never saved. This tool only keeps the different spellings, how often each one is there, and your groups.';
+  'Your file is never saved. This tool only keeps the names of the file and the column, the different spellings, how often each one appears, and your groups.';
 
 function Choose({ file, onUse, onBack }) {
   const { name, headings, rows } = file;
@@ -86,7 +87,13 @@ function Paste({ onUse, sayFailed }) {
     if (lines.length > MOST_ROWS) {
       return sayFailed('This is over 100,000 lines. Nothing was added.');
     }
-    onUse(lines);
+    const values = valuesOf(text);
+    if (!values) {
+      return sayFailed(
+        'This is more than one column. Copy only the one to clean.',
+      );
+    }
+    onUse(values);
   }
   return (
     <div ref={sectionRef}>
@@ -115,7 +122,7 @@ function Paste({ onUse, sayFailed }) {
         {long === null ? (
           <>
             <label htmlFor={boxId} className={styles.label}>
-              One value on each line
+              One value on each line, without the heading
             </label>
             <textarea
               id={boxId}
@@ -135,21 +142,22 @@ function Paste({ onUse, sayFailed }) {
 }
 
 // R8. While there are no spellings.
-function Reader({ change, addRows, sayFailed }) {
+function Reader({ item, changeAll, sayFailed }) {
   const [file, setFile] = useState(null);
   const boxRef = useRef(null);
   const focusOn = (name) => boxRef.current.querySelector(name)?.focus();
 
   function add(source, values) {
     sayFailed('');
-    // Worked out once, so that the rows and the rest are of the same reading.
-    change((own) => ({
-      ...withColumn(own, source, values, newId),
-      spellings: own.spellings,
-    }));
-    const { spellings } = withColumn({ spellings: [] }, source, values, newId);
-    // Apart from the rest, so that Undo takes the spellings away again.
-    addRows('spellings', spellings);
+    const next = withColumn(item, source, values, newId);
+    const { length } = next.spellings;
+    flushSync(() =>
+      changeAll(
+        () => next,
+        `Added ${length} ${length === 1 ? 'spelling' : 'spellings'}.`,
+      ),
+    );
+    focusFirst(item.id, NEXT);
   }
   function useColumn(place, heading) {
     if (place === '') return sayFailed('Choose the column to clean.');
@@ -159,7 +167,8 @@ function Reader({ change, addRows, sayFailed }) {
         'This column has nothing in it. Choose another one, or open another file.',
       );
     }
-    add({ file: file.name, heading }, values);
+    const hasHeading = isFilled(file.headings[place]);
+    add({ file: file.name, heading, hasHeading }, values);
   }
   return (
     <div ref={boxRef} className={styles.parts}>
@@ -184,7 +193,7 @@ function Reader({ change, addRows, sayFailed }) {
           onKept={(isHere) => isHere && focusOn('select')}
         />
       )}
-      <Paste sayFailed={sayFailed} onUse={(lines) => add(null, lines)} />
+      <Paste sayFailed={sayFailed} onUse={(values) => add(null, values)} />
     </div>
   );
 }

@@ -68,7 +68,7 @@ Worked out in this order. The first rule that matches wins.
 | 3 | A spelling is there twice, exactly the same | "Remove a double spelling" |
 | 4 | There is a suggestion (R9) | "Look at a suggestion" |
 | 5 | A spelling has no group | "Put every spelling in a group" |
-| 6 | Two groups have the same name, apart from letter case, spaces, marks or accents, and there is no reason under "Why both names can stay" | "Look at two group names" |
+| 6 | Two groups have the same name, apart from letter case, spaces, marks or accents, and there is no reason under "Why both names can stay". Two groups that each hold only the spelling they are named after don't count: the visitor kept those apart | "Look at two group names" |
 | 7 | "Table" or "Column" has something in it that can't be a name in SQL | "Check the names for the SQL" |
 | 8 | Otherwise | "Ready" |
 
@@ -91,8 +91,8 @@ The editor shows one dark callout naming the single most important thing missing
 | Remove a double spelling | Spelling 5, "ny", is the same as spelling 2. Delete one of them. | Go to spelling 5 |
 | Look at a suggestion | "New York" and 2 other spellings look like the same thing. Are they? | Go to the suggestions |
 |  | "New York" and "new york" look like the same thing. Are they? | Go to the suggestions |
-| Put every spelling in a group | 3 spellings are in no group. The first is "NYC". Which group does it belong to? | Go to spelling 7 |
-|  | 1 spelling is in no group: "NYC". Which group does it belong to? | Go to spelling 7 |
+| Put every spelling in a group | 3 spellings aren't in a group yet. The first is "NYC". Group it with others, or keep it as it is. | Go to spelling 7 |
+|  | 1 spelling isn't in a group yet: "NYC". Add it to a group, or keep it as it is. | Go to spelling 7 |
 | Look at two group names | Two groups have almost the same name: "New York" and "new york". Give them one name. If they are two things, say why under "Why both names can stay". | Go to spelling 8 |
 | Check the names for the SQL | "shop..orders" can't be the name of a table: the name has an empty part. Fix it, or leave it empty. | Go to "Table" |
 |  | "a.b" can't be the name of a column: a column name with a period in it needs quotes around it. Fix it, or leave it empty. | Go to "Column" |
@@ -122,7 +122,7 @@ Every change is saved within half a second. If saving fails, the tool says so in
 - "How often": how many times it is there. Optional.
 - "Group": the name that all spellings of this thing get. Two spellings with exactly the same text under "Group" are in one group. Spaces around it don't count.
 
-"The names for the SQL" has:
+"Names for the SQL" has:
 
 | Field | What it is for |
 |---|---|
@@ -138,7 +138,7 @@ In a callout, a spelling and a name are cut at 60 characters, with "..." behind 
 While there are no spellings, there are two ways to add a column:
 
 - "The file" has a button "Open a CSV file". It takes any CSV file of up to 10 MB and 100,000 rows, and reads it on the device, a bit at a time, with a "Stop" button. The messages for a file that can't be used are those of the backlog health check. Then a dropdown "Column to clean" has the headings of the file. A column without a heading is called "Column 3". Nothing is chosen yet, unless there is only one. "Use this column" adds the spellings. Without a choice it says "Choose the column to clean." For a column with only empty cells it says "This column has nothing in it. Choose another one, or open another file." "Open another file" starts over.
-- "Or paste a column" has a box "One value on each line", and a button "Use these values". Without any text it says "Paste a column first." More than 100,000 lines are refused: "This is over 100,000 lines. Nothing was added." After pasting more than 1,000 lines, the box makes way for a line such as "41,200 lines pasted.", with a button "Paste something else". Chrome can freeze with that much text in a box.
+- "Or paste a column" has a box "One value on each line, without the heading", and a button "Use these values". Without any text it says "Paste a column first." Quotes that a spreadsheet puts around a cell with a line break in it are taken off. With more than one column it says "This is more than one column. Copy only the one to clean." More than 100,000 lines are refused: "This is over 100,000 lines. Nothing was added." After pasting more than 1,000 lines, the box makes way for a line such as "41,200 lines pasted.", with a button "Paste something else". Chrome can freeze with that much text in a box.
 
 Then:
 
@@ -147,16 +147,17 @@ Then:
 - Empty cells are left out. Values over 200 characters are left out too.
 - The 500 most common spellings are kept.
 - An untitled cleanup gets the heading of the column as its title. The heading also goes under "Column", in double quotes when it isn't a plain name (R12). A heading over 80 characters is cut in the title, and one over 190 isn't filled in under "Column". Pasted values fill in neither.
-- "The file" then says what was read: "Read from orders.csv, column city: 412 rows, 23 spellings." For pasted values it is "Pasted: 412 rows, 23 spellings." When they are there, it goes on: "5 empty cells were left out." "2 values over 200 characters were left out." "Only the 500 most common of 1,204 spellings are here. Is this a list of categories?" The names of the file and the column are cut at 60 characters.
+- "The file" then says what was read: "Read from orders.csv, column city: 412 rows, 23 spellings." For pasted values it is "Pasted: 412 rows, 23 spellings." When they are there, it goes on: "5 empty cells were left out." "2 values over 200 characters were left out." "Only the 500 most common of 1,204 spellings are here. If this column isn't a list of categories, choose another one in a new cleanup." The names of the file and the column are cut at 60 characters. A column without a heading fills in nothing under "Column".
+- The focus goes to the first suggestion. Without one, it goes to the first spelling without a group.
 - One is written as "1 row", "1 spelling", "1 empty cell was left out." and "1 value over 200 characters was left out."
-- Under the button: "Your file is never saved. This tool only keeps the different spellings, how often each one is there, and your groups."
+- Under the button: "Your file is never saved. This tool only keeps the names of the file and the column, the different spellings, how often each one appears, and your groups."
 
 ### R9. Suggestions
 
 The tool compares only spellings that are in no group yet, with each other and with the groups that are there. Two spellings look alike when one of these is true:
 
-1. **The same letters.** They are the same without letter case, accents, spaces and marks. "&" counts as "and". "+" and "#" do count, because C, C++ and C# are three things. A spelling with only marks is compared as it is.
-2. **One typing mistake.** One letter is added, missing or different, or two letters next to each other are swapped. Both have 5 letters or digits or more, and the same digits in the same order. When both have the same number of words, the word that differs has 4 letters or more in both. So "Product A" and "Product B" don't look alike, and neither do "Order 1" and "Order 2".
+1. **The same letters.** They are the same without letter case, accents on Latin and Greek letters, spaces and marks. "&" counts as "and". Some marks do count, because they make something else of it: "+" and "#" (C, C++ and C#), "<", ">", "=", "≤", "≥", "~", "%", "$", "€", "£", "¥", a "-" at the very end or before a number (A and A-, -5 and 5), and what stands between two digits (1.5, 1-5 and 15). A spelling with only marks is compared as it is.
+2. **One typing mistake.** One letter is added, missing or different, or two letters next to each other are swapped. Both have 5 letters or digits or more, and the same digits and marks in the same order. When both have the same number of words, the word that differs has 4 letters or more in both. So "Product A" and "Product B" don't look alike, and neither do "Order 1" and "Order 2".
 
 A suggestion is made like this:
 
@@ -172,11 +173,13 @@ So a spelling is in one suggestion at most, and each one looks like the first of
 "Suggestions" shows them while there are any, first those with the most rows of data together. Each has:
 
 - The spellings, with how often each is there: "New York (120)", "new york (14)". Without a number there are no brackets.
-- Why: "The same letters." Or, when at least one has a typing mistake: "Almost the same letters. Look closely, because it can be something else."
+- Why: "The same letters. Only capitals, spaces, accents or marks differ." Or, when at least one has a typing mistake: "Almost the same letters. Look closely, because they could be different things."
 - "Group as New York": puts all of them in that group.
-- "Keep apart": gives each its own group, with its own spelling as the name. They aren't suggested again.
+- "Keep apart": gives each its own group, with its own spelling as the name. They aren't suggested again. When that is the name of the very group it is kept apart from, " (2)" goes behind it.
 
 The first 20 are shown, and then "And 14 more after these."
+
+Undo takes back the last of these, whole. The same goes for grouping by hand and for adding a column.
 
 When two suggestions or more only have the same letters, "Group all with the same letters" does all of those at once.
 
@@ -188,7 +191,7 @@ When two suggestions or more only have the same letters, "Group all with the sam
 - A checkbox for each spelling, with how often it is there. The first 100 are shown, and then "And 140 more. Use the search to find them."
 - A field "Name of the group", with the names of the groups that are there as suggestions while typing. When it is empty, the group gets the most common of the chosen spellings as its name.
 - "Group the chosen ones". Without any it says "Choose at least one spelling."
-- "Keep the rest as they are": gives every spelling without a group its own spelling as its group, also the ones that aren't shown.
+- "Keep the rest as they are": gives every spelling without a group its own spelling as its group, also the ones that aren't shown. Those in a suggestion still need an answer. When there are no others, it says "Each of these is in a suggestion. Answer those first."
 
 Every group can also be typed or changed in the table. A name is cut at 200 characters.
 
@@ -196,7 +199,7 @@ Every group can also be typed or changed in the table. A name is cut at 200 char
 
 When a spelling has a group, "The groups" shows a table: "Group", "Spellings" and "How often", first the group with the most rows of data. The spellings are in the order of the table, with ", " between them. "How often" is empty when none of them has a good number.
 
-"Download lookup table" gives a CSV file with two columns, "spelling" and "group", and a row for each spelling with a group. The file is called "lookup-table.csv". It protects against formulas, the way the other CSV files do.
+"Download lookup table" gives a CSV file with two columns, "spelling" and "group", and a row for each spelling with a group. The file is called "lookup-table.csv". It protects against formulas, the way the other CSV files do. When that changes a cell, a line says so: "In the file, a cell that starts with =, +, - or @ gets an apostrophe in front, so that a spreadsheet doesn't take it for a formula."
 
 ### R13. The SQL
 
@@ -221,12 +224,12 @@ LEFT JOIN city_groups AS g
   ON g.spelling = TRIM(t.city);
 ```
 
-- Without a name, it uses your_table and your_column, and says "Fill in the table and the column to use this SQL as it is."
+- Without a name, it uses your_table and your_column, and says "Fill in "Table" and "Column" above, and the SQL will use your names."
 - A name is read and written as in the join checker (R8 there): it gets quotes when it needs them. The new names are the column with "_groups" and with "_group" behind it.
 - A single quote in a text is written twice. For MySQL, a backslash is too.
-- For SQL Server, the texts are written as N'New York', the columns are NVARCHAR, "spelling" has COLLATE Latin1_General_100_BIN2 behind its type, and so does TRIM(t.city). For MySQL, "spelling" has CHARACTER SET utf8mb4 COLLATE utf8mb4_bin behind its type, and the column is read as CONVERT(TRIM(t.city) USING utf8mb4) COLLATE utf8mb4_bin. Without that, those databases can see "ny" and "NY" as the same.
+- For SQL Server, the texts are written as N'New York', the columns are NVARCHAR, "spelling" has COLLATE Latin1_General_100_BIN2 behind its type, and so do "group_name", TRIM(t.city) and the t.city inside COALESCE. For MySQL, "spelling" and "group_name" have CHARACTER SET utf8mb4 COLLATE utf8mb4_bin behind their types, and the column is read as CONVERT(TRIM(t.city) USING utf8mb4) COLLATE utf8mb4_bin, and inside COALESCE without the TRIM. Without that, those databases can see "ny" and "NY" as the same.
 - A spelling without a group isn't in it. It keeps its own spelling in the result. A double spelling is there once, the first time.
-- Under it: "Try it on a copy first. A value with a tab or a line break in it doesn't match, and stays as it is." For SQL Server and MySQL also: "This SQL has not been tried on a real SQL Server." or "This SQL has not been tried on a real MySQL database."
+- Under it: "Try it on a copy first. Values with a tab, a line break or an unusual space in them won't match, so they stay as they are." For SQL Server and MySQL also: "We haven't tested this SQL on a real SQL Server database." or "We haven't tested this SQL on a real MySQL database."
 
 ### R14. Adding several at once
 
@@ -251,7 +254,7 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 - Rows with the same "cleanup number" belong together. Without that column, neighboring rows with the same title become one cleanup.
 - "database" may be the name in any letter case, or also postgresql, sqlserver or mysql. An empty one is PostgreSQL.
 - An empty group is no group yet.
-- The names for the SQL are on each row of the cleanup in the CSV. They can't differ from row to row.
+- Names for the SQL are on each row of the cleanup in the CSV. They can't differ from row to row.
 - This is for cleanups from this tool. The box says so, and points to "Open a CSV file" for any other file.
 - Text a spreadsheet could run as a formula, or would change, has an apostrophe in front in the CSV. Import takes it off again, and keeps one the visitor typed.
 - Pasted text: a heading starts a new cleanup. Code block marks around the text are ignored. Text that is not part of a cleanup is named, and never put in a field.
@@ -313,8 +316,8 @@ An unfinished cleanup exports too. Fields without text are left out. Empty cells
 
 Three columns as in `DESIGN.md`: tool list, "Your cleanups" with a New cleanup button, and the editor.
 
-- **Empty state:** "Six ways to write New York", then "Open a CSV file and pick a column, or paste one. The tool lists every spelling, and suggests which ones are the same thing. You decide. Then you get a lookup table, and the SQL to use it. Your file is never saved.", with "Start your first cleanup", "See it with sample cleanups", "Import cleanups" and "Restore backup".
-- **Editor:** title and exports, the callout when something is missing, "The file" and "Or paste a column" while there are no spellings, or only "The file" with what was read, then "Suggestions", "In no group yet", "The spellings" with "Add a spelling" and "Add several at once", "The names for the SQL" with its fields, "The groups", "The SQL", then "Duplicate cleanup", "Delete cleanup" and the agent instructions.
+- **Empty state:** "Six ways to write New York", then "Open a CSV file and pick a column, or paste one. The tool lists every spelling, and suggests which ones might be the same thing. You decide. Then you get a lookup table, with each spelling next to its group, and the SQL to use it. Your file is never saved.", with "Start your first cleanup", "See it with sample cleanups", "Import cleanups" and "Restore backup".
+- **Editor:** title and exports, the callout when something is missing, "The file" and "Or paste a column" while there are no spellings, or only "The file" with what was read, then "Suggestions", "In no group yet", "The spellings" with "Add a spelling" and "Add several at once", "Names for the SQL" with its fields, "The groups", "The SQL", then "Duplicate cleanup", "Delete cleanup" and the agent instructions.
 - **Under 700px:** the list is the first screen. Opening a cleanup shows the editor with a back button. The phone's own back button also returns to the list, and going back again leaves the tool. A refresh keeps the cleanup open, and a new visit starts at the list.
 
 ## Acceptance criteria

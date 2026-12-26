@@ -4,7 +4,7 @@ import { cutText } from '../../lib/cutText.js';
 import { toCsv } from '../../lib/export.js';
 import { isFilled } from '../../lib/sheet/work.js';
 import { byCount, countOf, hasGroup, nameOf } from './spellings.js';
-import { lettersOf, ownName, withGroups } from './suggest.js';
+import { lettersOf, ownName, suggestionsOf, withGroups } from './suggest.js';
 
 export const withoutGroup = ({ spellings }) =>
   spellings.filter((row) => !hasGroup(row) && isFilled(row.spelling));
@@ -16,12 +16,18 @@ export function groupChosen(cleanup, ids, name) {
   const group = cutText(name.trim(), 200).trim() || ownName(first);
   return withGroups(cleanup, ids, () => group);
 }
-export const keepRest = (cleanup) =>
-  withGroups(
+// Those in a suggestion still need an answer. Without any others, it gives the
+// same cleanup back.
+export function keepRest(cleanup) {
+  const asked = new Set(suggestionsOf(cleanup).flatMap(({ ids }) => ids));
+  const rest = withoutGroup(cleanup).filter(({ id }) => !asked.has(id));
+  if (rest.length === 0) return cleanup;
+  return withGroups(
     cleanup,
-    withoutGroup(cleanup).map(({ id }) => id),
+    rest.map(({ id }) => id),
     ownName,
   );
+}
 
 const inLookup = ({ spellings }) =>
   spellings.filter((row) => hasGroup(row) && isFilled(row.spelling));
@@ -59,15 +65,21 @@ export const lookupCsv = (cleanup) =>
   );
 
 // The first row whose group has almost the same name as an earlier one:
-// { row, name, other }, or null.
+// { row, name, other }, or null. Two that only hold the spelling they are named
+// after were kept apart by the visitor.
 export function alikeNames({ spellings }) {
   const names = new Map();
-  for (const row of spellings.filter(hasGroup)) {
+  const grouped = spellings.filter(hasGroup);
+  const shared = new Set(
+    grouped.filter((row) => ownName(row) !== nameOf(row)).map(nameOf),
+  );
+  for (const row of grouped) {
     const name = nameOf(row);
     const letters = lettersOf(name);
     if (!names.has(letters)) names.set(letters, name);
-    if (names.get(letters) !== name) {
-      return { row, name, other: names.get(letters) };
+    const other = names.get(letters);
+    if (other !== name && (shared.has(name) || shared.has(other))) {
+      return { row, name, other };
     }
   }
   return null;

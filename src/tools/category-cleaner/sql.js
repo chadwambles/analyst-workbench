@@ -7,27 +7,30 @@ const quoted = (text) => `'${text.replaceAll("'", "''")}'`;
 
 // text: how a text is written. types: of the two columns. value(column): the
 // column as it is compared. Without the rules for comparing, SQL Server and MySQL
-// can see "ny" and "NY" as the same.
+// can see "ny" and "NY" as the same. plain(column): the column next to a group,
+// which has to compare in the same way.
 const BINARY = 'COLLATE Latin1_General_100_BIN2';
 const DIALECTS = {
   postgresql: {
     text: quoted,
     types: ['VARCHAR(200)', 'VARCHAR(200)'],
     value: (column) => `TRIM(${column})`,
+    plain: (column) => column,
   },
   sqlserver: {
     text: (text) => `N${quoted(text)}`,
-    types: [`NVARCHAR(200) ${BINARY}`, 'NVARCHAR(200)'],
+    types: Array(2).fill(`NVARCHAR(200) ${BINARY}`),
     value: (column) => `TRIM(${column}) ${BINARY}`,
+    plain: (column) => `${column} ${BINARY}`,
   },
   mysql: {
     text: (text) => quoted(text.replaceAll('\\', '\\\\')),
-    types: [
+    types: Array(2).fill(
       'VARCHAR(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin',
-      'VARCHAR(200)',
-    ],
+    ),
     value: (column) =>
       `CONVERT(TRIM(${column}) USING utf8mb4) COLLATE utf8mb4_bin`,
+    plain: (column) => `CONVERT(${column} USING utf8mb4) COLLATE utf8mb4_bin`,
   },
 };
 
@@ -47,7 +50,7 @@ export function sqlFor(cleanup) {
   const rows = lookupOf(cleanup);
   if (rows.length === 0) return '';
   const { table, column, database } = cleanup;
-  const { text, types, value } = DIALECTS[database];
+  const { text, types, value, plain } = DIALECTS[database];
   const write = nameWriter(database);
   const readOr = (typed, problem, other) =>
     readName(isUsable(typed, problem) ? typed : other, 3).parts;
@@ -70,7 +73,7 @@ ${values.join(',\n')};
 
 SELECT
   t.*,
-  COALESCE(g.group_name, ${cell}) AS ${named('_group')}
+  COALESCE(g.group_name, ${plain(cell)}) AS ${named('_group')}
 FROM ${from} AS t
 LEFT JOIN ${lookup} AS g
   ON g.spelling = ${value(cell)};
@@ -78,14 +81,14 @@ LEFT JOIN ${lookup} AS g
 }
 
 const NOT_TRIED = {
-  sqlserver: 'This SQL has not been tried on a real SQL Server.',
-  mysql: 'This SQL has not been tried on a real MySQL database.',
+  sqlserver: "We haven't tested this SQL on a real SQL Server database.",
+  mysql: "We haven't tested this SQL on a real MySQL database.",
 };
 export const sqlNote = (cleanup) =>
   [
     !hasNames(cleanup) &&
-      'Fill in the table and the column to use this SQL as it is.',
-    "Try it on a copy first. A value with a tab or a line break in it doesn't match, and stays as it is.",
+      'Fill in "Table" and "Column" above, and the SQL will use your names.',
+    "Try it on a copy first. Values with a tab, a line break or an unusual space in them won't match, so they stay as they are.",
     NOT_TRIED[cleanup.database],
   ]
     .filter(Boolean)

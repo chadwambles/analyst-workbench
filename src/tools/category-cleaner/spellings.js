@@ -11,6 +11,22 @@ const LONGEST = parts.spelling.limit;
 const LONGEST_NAME = 190;
 const LONGEST_IN_LINE = 60;
 
+// The values of a pasted column, or null when it is more than one. A spreadsheet
+// puts quotes around a cell with a line break in it.
+export function valuesOf(text) {
+  const rows = text
+    .trimEnd()
+    .replace(/\r\n?/g, '\n')
+    .replace(
+      /(?<=^|\n)"((?:[^"\n]|"")*\n(?:[^"]|"")*)"(?=\n|$)/g,
+      (all, cell) => cell.replaceAll('""', '"').replaceAll('\n', ' '),
+    )
+    .split('\n')
+    .map((line) => line.split('\t'));
+  if (rows.some((cells) => cells.slice(1).some(isFilled))) return null;
+  return rows.map(([cell]) => cell);
+}
+
 // { spellings: [{ spelling, count }], rows, different, empty, long }
 export function countValues(values) {
   const counts = new Map();
@@ -50,7 +66,7 @@ function readWords(source, { spellings, rows, different, empty, long }) {
     long > 0 &&
       `${many(long, 'value', 'values')} over ${LONGEST} characters ${long === 1 ? 'was' : 'were'} left out.`,
     different > spellings.length &&
-      `Only the ${MOST} most common of ${many(different, 'spelling', 'spellings')} are here. Is this a list of categories?`,
+      `Only the ${MOST} most common of ${many(different, 'spelling', 'spellings')} are here. If this column isn't a list of categories, choose another one in a new cleanup.`,
   ]
     .filter(Boolean)
     .join(' ');
@@ -59,10 +75,12 @@ function readWords(source, { spellings, rows, different, empty, long }) {
 const asName = (heading) =>
   isPlainName(heading) ? heading : `"${heading.replaceAll('"', '""')}"`;
 
-// source: { file, heading }, or null for pasted values.
+// source: { file, heading, hasHeading }, or null for pasted values. hasHeading:
+// false when the page made up the heading.
 export function withColumn(cleanup, source, values, makeId) {
   const counted = countValues(values);
-  const heading = source?.heading.trim() ?? '';
+  const { heading: words = '', hasHeading = true } = source ?? {};
+  const heading = hasHeading ? words.trim() : '';
   const isNew = cleanup.title === sheet.untitled && heading !== '';
   const hasName = heading !== '' && heading.length <= LONGEST_NAME;
   return {

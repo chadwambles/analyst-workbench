@@ -2,7 +2,9 @@ import { useId, useState } from 'react';
 import { flushSync } from 'react-dom';
 import Button from '../../components/Button.jsx';
 import ResultBox from '../../components/ResultBox.jsx';
+import { focusFirst } from '../../lib/focusFirst.js';
 import styles from './CategoryCleaner.module.css';
+import { NEXT } from './logic.js';
 import { groupChosen, groupsOf, keepRest, withoutGroup } from './groups.js';
 import { hasGroup, withCount } from './spellings.js';
 import { accept, acceptLetters, keepApart, suggestionsOf } from './suggest.js';
@@ -12,20 +14,15 @@ const MOST_BOXES = 100;
 const SEARCH_FROM = 11;
 
 const WHY = {
-  letters: 'The same letters.',
+  letters: 'The same letters. Only capitals, spaces, accents or marks differ.',
   typing:
-    'Almost the same letters. Look closely, because it can be something else.',
+    'Almost the same letters. Look closely, because they could be different things.',
 };
 
-// The pressed button goes, so the focus goes to what comes next.
-function changeAndGoOn({ item, change }, work) {
-  flushSync(() => change(work));
-  const next = ['suggestions', 'by-hand', 'lookup']
-    .map((part) =>
-      document.querySelector(`[data-field-id="${item.id}-${part}"]`),
-    )
-    .find(Boolean);
-  next?.focus();
+// Undo takes all of it back.
+function changeAndGoOn({ item, changeAll }, work) {
+  flushSync(() => changeAll(work, 'Groups changed.'));
+  focusFirst(item.id, NEXT);
 }
 
 // R9 and R10.
@@ -39,7 +36,7 @@ export function Suggestions(props) {
     <ResultBox
       heading="Suggestions"
       hint={
-        "These spellings look alike. The tool compares letters, and doesn't know what a word means. You decide if they are the same thing."
+        'These spellings look alike. The tool compares letters, and doesn\'t know what a word means. You decide if they\'re the same thing. If only some of them are, use the checkboxes under "In no group yet".'
       }
       actions={
         all.filter(({ why }) => why === 'letters').length > 1 && (
@@ -63,6 +60,7 @@ export function Suggestions(props) {
             <div className={styles.buttons}>
               <Button
                 variant="quiet"
+                once
                 data-field-id={
                   index === 0 ? `${item.id}-suggestions` : undefined
                 }
@@ -72,6 +70,7 @@ export function Suggestions(props) {
               </Button>
               <Button
                 variant="quiet"
+                once
                 aria-label={`Keep apart: ${one.group}`}
                 onClick={() =>
                   changeAndGoOn(props, (own) => keepApart(own, one))
@@ -115,11 +114,16 @@ function Boxes(props) {
   return (
     <ResultBox
       heading="In no group yet"
-      hint="Choose the ones that are the same thing, such as NY and New York."
+      hint="Check the ones that are the same thing, such as NY and New York, and group them. Then keep the rest as they are."
       actions={
         <Button
           variant="quiet"
           onClick={() => {
+            if (keepRest(item) === item) {
+              return sayFailed(
+                'Each of these is in a suggestion. Answer those first.',
+              );
+            }
             sayFailed('');
             changeAndGoOn(props, keepRest);
           }}
@@ -162,7 +166,7 @@ function Boxes(props) {
           </li>
         ))}
       </ul>
-      {found.length === 0 && <p>No spelling has that in it.</p>}
+      {found.length === 0 && <p>No spelling matches. Try fewer letters.</p>}
       {more > 0 && <p>And {more} more. Use the search to find them.</p>}
       <label className={styles.field}>
         <span className={styles.label}>Name of the group</span>
@@ -172,7 +176,7 @@ function Boxes(props) {
           autoComplete="off"
           maxLength={200}
           list={listId}
-          placeholder="optional"
+          placeholder="optional, or the most common one is used"
           value={name}
           onChange={(event) => setName(event.target.value)}
         />

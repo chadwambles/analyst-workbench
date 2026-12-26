@@ -53,7 +53,8 @@ const countWords = ({ item, items }, number) =>
 //   parts: { [part]: ... }, see SheetFields
 //   layout: what the editor shows, in order. Each is { rows, heading, hint } for
 //     fields, { table, ... } for a table, see SheetTable, or { Show } for a part
-//     of the tool's own. It gets item, change(change), addRows(table, [parts]),
+//     of the tool's own. It gets item, change(change), changeAll(change, message), for a
+//     change to many rows at once that Undo takes back whole, addRows(table, [parts]),
 //     copy(text, what), download(name, content, type),
 //     sayFailed(message), or with '' to take it away, and goTo(goTo), which goes
 //     there as the callout does.
@@ -148,7 +149,8 @@ export default function SheetTool({
       sheets.updateItem(sheet, current, item.id, change, now()),
     );
     // Taking a paste or an import back would now lose what was just typed or chosen.
-    const { table, addedIds, importedIds } = undoable ?? {};
+    const { table, addedIds, importedIds, before } = undoable ?? {};
+    if (before && change(item) !== item) setUndoable(null);
     if (!addedIds && !importedIds?.includes(item.id)) return;
     const chosen = (own) =>
       JSON.stringify(
@@ -160,6 +162,11 @@ export default function SheetTool({
             ],
       );
     if (chosen(change(item)) !== chosen(item)) setUndoable(null);
+  }
+
+  function changeAll(change, message) {
+    edit(change);
+    setUndoable({ id: newId(), message, itemId: item.id, before: item });
   }
 
   const changeField = (part, value) =>
@@ -324,11 +331,13 @@ export default function SheetTool({
       setUndoable(null);
       return closeEditor();
     }
-    const { itemId, held, table, addedIds, deletedFrom } = undoable;
-    const undo = (own) =>
-      held
+    const { itemId, held, table, addedIds, deletedFrom, before } = undoable;
+    const undo = (own) => {
+      if (before) return before;
+      return held
         ? sheets.restoreRow(sheet, own, held)
         : sheets.deleteRows(sheet, own, table, addedIds);
+    };
     work.update((current) =>
       deletedFrom
         ? sheets.restoreItem(sheet, current, deletedFrom, itemId)
@@ -542,6 +551,7 @@ export default function SheetTool({
           key={index}
           item={item}
           change={edit}
+          changeAll={changeAll}
           addRows={handleAddWorked}
           copy={handleCopy}
           download={handleDownload}

@@ -2,31 +2,31 @@
 
 The report says that New York is the third city by sales. Someone from the New York office calls. They're sure they were first.
 
-They were. The report has a line for "New York", a line for "NY" and a line for "new york". Added up, it's first by far. Nobody was lying. Four people typed the same city in four ways.
+They were. The report has a line for "New York", one for "NY", one for "N.Y." and one for "new york". Added up, it's first by far. Nobody was lying. Four people typed the same city in four ways.
 
 ## Look at the different values first
 
-You can't clean what you haven't seen. Before you group anything, make a list of the different values in the column, with how often each one is there.
+You can't clean what you haven't seen. Before you group anything, make a list of the different values in the column, with how often each one appears.
 
 Open your file here and pick the column. You'll often see the problem in ten seconds.
 
-## Let the computer find, and decide yourself
+## Let the computer look. You decide.
 
 A computer is good at seeing that "new york" and "New York" have the same letters. It can also spot "Bostn". So the tool suggests those.
 
 But it doesn't know what a word means. "Georgia" is a state and a country. "Northwind" and "north wind" may be two suppliers. So nothing is grouped until you say so.
 
-The other way around, it can't see that "NY" is New York. Only a person knows that. You group those by hand.
+It also misses things. It can't see that "NY" is New York. Only a person knows that. You group those by hand.
 
 ## Give every spelling a place
 
-It's tempting to fix the big ones and leave the rest. Then someone asks what "Other" is, and it's 14 percent.
+It's tempting to fix the big ones and leave the rest. Then someone asks what's in "Other", and it's 14 percent of your sales.
 
 Go through the whole list once. A spelling that's fine as it is gets its own group. One that nobody understands is a question for the people who typed it.
 
 ## Don't change the data
 
-Replacing the text in your file feels quick. Next month the new export comes, with the same spellings, and you start over. And nobody can check what you changed.
+Replacing the text in your file feels quick. Next month a new export arrives with the same spellings, and you start over. And nobody can check what you changed.
 
 Keep a lookup table instead: one column with the spelling, one with the group. The data stays as it is, and the table grows a little each month. Anyone can read it and say "no, those are two different stores".
 

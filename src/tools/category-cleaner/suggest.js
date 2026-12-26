@@ -8,6 +8,11 @@ const FEWEST = 5;
 const FEWEST_IN_WORD = 4;
 
 // What is compared of a text.
+// Letters, digits and the marks that make something else of it: C and C++, <50 and
+// >50, 5% and 5. What stands between two digits counts too, as in 1.5 and 15, and
+// so does a minus sign at the end or before a number, as in A- and -5. The rest is left out.
+const WORDS =
+  /[\p{L}\p{M}\p{N}+#<>=≤≥~%$€£¥]+|(?<=\p{N})[^\p{L}\p{N}]+(?=\p{N})|(?<=[\p{L}\p{N}])-$|(?<![\p{L}\p{N}])-(?=\p{N})/gu;
 const known = new Map();
 function traitsOf(text) {
   if (!known.has(text)) {
@@ -15,15 +20,17 @@ function traitsOf(text) {
     if (known.size > 5000) known.clear();
     const plain = text
       .normalize('NFKD')
-      .replace(/\p{M}/gu, '')
+      // Accents. In other alphabets, such marks are letters.
+      .replace(/(?<=[\p{Script=Latin}\p{Script=Greek}])[\u0300-\u036f]+/gu, '')
       .toLowerCase()
-      .replaceAll('&', ' and ');
-    const words = plain.match(/[\p{L}\p{N}+#]+/gu) ?? [];
+      .replaceAll('&', ' and ')
+      .trim();
+    const words = (plain.match(WORDS) ?? []).map((word) => word.trim() || ' ');
     known.set(text, {
-      key: words.join('') || plain.trim(),
+      key: words.join('') || plain,
       hasLetters: words.length > 0,
       words,
-      digits: plain.replace(/\P{N}/gu, ''),
+      digits: words.join('').replace(/[\p{L}\p{M}]/gu, ''),
     });
   }
   return known.get(text);
@@ -154,8 +161,12 @@ export const ownName = ({ spelling }) => cutText(spelling.trim(), 200).trim();
 
 export const accept = (cleanup, { ids, group }) =>
   withGroups(cleanup, ids, () => group);
-export const keepApart = (cleanup, { ids }) =>
-  withGroups(cleanup, ids, ownName);
+// A spelling can be the name of the very group that it is kept apart from.
+export const keepApart = (cleanup, { ids, group, isNew }) =>
+  withGroups(cleanup, ids, (row) => {
+    const name = ownName(row);
+    return !isNew && name === group ? `${cutText(name, 196)} (2)` : name;
+  });
 export const acceptLetters = (cleanup) =>
   suggestionsOf(cleanup)
     .filter(({ why }) => why === 'letters')

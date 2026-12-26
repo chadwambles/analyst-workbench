@@ -9,6 +9,7 @@ import {
   field,
   press,
   toolFor,
+  undo,
 } from './sheet.js';
 import { expect, test } from './test.js';
 
@@ -100,7 +101,7 @@ const tool = toolFor(sheet, {
     'The SQL',
   ],
   heading: 'Six ways to write New York',
-  text: 'Open a CSV file and pick a column, or paste one. The tool lists every spelling, and suggests which ones are the same thing. You decide. Then you get a lookup table, and the SQL to use it. Your file is never saved.',
+  text: 'Open a CSV file and pick a column, or paste one. The tool lists every spelling, and suggests which ones might be the same thing. You decide. Then you get a lookup table, with each spelling next to its group, and the SQL to use it. Your file is never saved.',
   samples: 15,
 });
 const { check } = tool;
@@ -221,7 +222,7 @@ async function useColumn(page, label) {
   await press(page, 'Use this column');
 }
 async function pasteColumn(page, text) {
-  await field(page, 'One value on each line').fill(text);
+  await field(page, 'One value on each line, without the heading').fill(text);
   await press(page, 'Use these values');
 }
 
@@ -267,7 +268,7 @@ test('R3, R8: the callout opens a file too, and the only column is chosen', asyn
   );
   await says(
     page,
-    'Your file is never saved. This tool only keeps the different spellings, how often each one is there, and your groups.',
+    'Your file is never saved. This tool only keeps the names of the file and the column, the different spellings, how often each one appears, and your groups.',
   );
   const [chooser] = await Promise.all([
     page.waitForEvent('filechooser'),
@@ -351,11 +352,14 @@ test('R8: 100,000 pasted lines fit, and one more does not', async ({
   const lines = Array(100_000).fill('NY');
   // Playwright's own way to fill a box takes minutes here. A visitor pastes.
   const paste = async (text) => {
-    await field(page, 'One value on each line').evaluate((element, words) => {
-      const event = new Event('paste', { bubbles: true, cancelable: true });
-      event.clipboardData = { getData: () => words };
-      element.dispatchEvent(event);
-    }, text);
+    await field(page, 'One value on each line, without the heading').evaluate(
+      (element, words) => {
+        const event = new Event('paste', { bubbles: true, cancelable: true });
+        event.clipboardData = { getData: () => words };
+        element.dispatchEvent(event);
+      },
+      text,
+    );
     await expect(
       page.getByRole('button', { name: 'Use these values', exact: true }),
     ).toBeFocused();
@@ -366,7 +370,9 @@ test('R8: 100,000 pasted lines fit, and one more does not', async ({
   await expect(tool.cell(page, 1)).toHaveCount(0);
   await says(page, '100,001 lines pasted.');
   await press(page, 'Paste something else');
-  await expect(field(page, 'One value on each line')).toBeFocused();
+  await expect(
+    field(page, 'One value on each line, without the heading'),
+  ).toBeFocused();
   await paste(lines.join('\n'));
   await expect(tool.cell(page, 1)).toHaveValue('NY');
   await expect(tool.cell(page, 2)).toHaveCount(0);
@@ -395,7 +401,7 @@ test('AC-15: it says what was left out, and that only 500 are here', async ({
   await useColumn(page, 'city');
   for (const words of [
     '2 empty cells were left out.',
-    'Only the 500 most common of 501 spellings are here. Is this a list of categories?',
+    "Only the 500 most common of 501 spellings are here. If this column isn't a list of categories, choose another one in a new cleanup.",
   ]) {
     await slowly(theFile(page)).toContainText(words);
   }
@@ -417,9 +423,10 @@ test('AC-16: the other columns of the file are not saved', async ({ page }) => {
   expect(all).not.toMatch(/customer|Maria|Peter/);
 });
 
-const LETTERS = 'The same letters.';
+const LETTERS =
+  'The same letters. Only capitals, spaces, accents or marks differ.';
 const LOOK =
-  'Almost the same letters. Look closely, because it can be something else.';
+  'Almost the same letters. Look closely, because they could be different things.';
 const YORK = [
   ['new york', '14'],
   ['New York', '120'],
@@ -644,7 +651,7 @@ test('AC-27: a spelling without a group is named', async ({ page }) => {
   ]);
   await expectCallout(
     page,
-    '3 spellings are in no group. The first is "NYC". Which group does it belong to?',
+    '3 spellings aren\'t in a group yet. The first is "NYC". Group it with others, or keep it as it is.',
   );
   await expectStatus(page, 'Put every spelling in a group');
   await pressCallout(page, 'Go to spelling 2');
@@ -653,7 +660,7 @@ test('AC-27: a spelling without a group is named', async ({ page }) => {
   await settle(tool.cell(page, 3, 'Group'), 'Lima');
   await expectCallout(
     page,
-    '1 spelling is in no group: "Rome". Which group does it belong to?',
+    '1 spelling isn\'t in a group yet: "Rome". Add it to a group, or keep it as it is.',
   );
 });
 
@@ -742,7 +749,8 @@ test('AC-31: the lookup table is a CSV with a spelling and its group', async ({
   ]);
 });
 
-const FILL_IN = 'Fill in the table and the column to use this SQL as it is.';
+const FILL_IN =
+  'Fill in "Table" and "Column" above, and the SQL will use your names.';
 
 // It runs on a real PostgreSQL in sql.test.js.
 test('AC-32, AC-33: the SQL is copied, with a quote written twice', async ({
@@ -771,7 +779,7 @@ LEFT JOIN city_groups AS g
   await expect(theSql(page)).toContainText(sql);
   await expect(
     page.getByText(
-      "Try it on a copy first. A value with a tab or a line break in it doesn't match, and stays as it is.",
+      "Try it on a copy first. Values with a tab, a line break or an unusual space in them won't match, so they stay as they are.",
     ),
   ).toBeVisible();
   await expect(page.getByText(FILL_IN)).toHaveCount(0);
@@ -787,7 +795,7 @@ test('AC-34: each database has its own SQL, and a line about what was tried', as
     'MySQL',
   ]);
   await expect(theSql(page)).toContainText('FROM "order" AS t');
-  await expect(page.getByText(/has not been tried/)).toHaveCount(0);
+  await expect(page.getByText(/haven't tested this/)).toHaveCount(0);
   for (const [database, parts, line] of [
     [
       'SQL Server',
@@ -796,7 +804,7 @@ test('AC-34: each database has its own SQL, and a line about what was tried', as
         "(N'NY', N'New York')",
         'TRIM(t.city) COLLATE Latin1_General_100_BIN2',
       ],
-      'This SQL has not been tried on a real SQL Server.',
+      "We haven't tested this SQL on a real SQL Server database.",
     ],
     [
       'MySQL',
@@ -804,7 +812,7 @@ test('AC-34: each database has its own SQL, and a line about what was tried', as
         'FROM `order` AS t',
         'CONVERT(TRIM(t.city) USING utf8mb4) COLLATE utf8mb4_bin',
       ],
-      'This SQL has not been tried on a real MySQL database.',
+      "We haven't tested this SQL on a real MySQL database.",
     ],
   ]) {
     await choice(page, 'Database').selectOption({ label: database });
@@ -812,7 +820,7 @@ test('AC-34: each database has its own SQL, and a line about what was tried', as
       await expect(theSql(page)).toContainText(part);
     }
     await expect(page.getByText(line)).toBeVisible();
-    await expect(page.getByText(/has not been tried/)).toHaveCount(1);
+    await expect(page.getByText(/haven't tested this/)).toHaveCount(1);
   }
 });
 
@@ -1003,4 +1011,45 @@ test('AC-64: long spellings do not widen the page anywhere', async ({
   }
   await expect(theSql(page)).toContainText(long('z'));
   expect(await extraWidth(page)).toBeLessThanOrEqual(0);
+});
+
+test('grouping, and adding a column, can be taken back whole', async ({
+  page,
+}) => {
+  await startRows(page, [...YORK, ['Oslo'], ['Lima']]);
+  await press(page, 'Keep the rest as they are');
+  await expectGroups(page, ['', '', '', 'Oslo', 'Lima']);
+  await undo(page).click();
+  await expectGroups(page, ['', '', '', '', '']);
+  await press(page, 'Group as New York');
+  await expectGroups(page, ['New York', 'New York', 'New York', '', '']);
+  await undo(page).click();
+  await expectGroups(page, ['', '', '', '', '']);
+  // Not once something else was changed.
+  await press(page, 'Group as New York');
+  await tool.cell(page, 4, 'Group').fill('Oslo');
+  await expect(undo(page)).toHaveCount(0);
+
+  await tool.showList(page);
+  await press(page, 'New cleanup');
+  await openFile(page, 'id,city\n7,Paris\n8,Paris\n');
+  await useColumn(page, 'id');
+  await expect(tool.title(page)).toHaveValue('id');
+  await undo(page).click();
+  await expect(tool.title(page)).toHaveValue('Untitled cleanup');
+  await expect(field(page, 'Column')).toHaveValue('');
+});
+
+test('a second quick press does not answer the next suggestion', async ({
+  page,
+}) => {
+  await startRows(page, [['Paris'], ['paris'], ['Rome'], ['rome']]);
+  await groupAs(page).first().dblclick();
+  await expectGroups(page, ['Paris', 'Paris', '', '']);
+});
+
+test('after adding a column the first suggestion is next', async ({ page }) => {
+  await startNew(page);
+  await pasteColumn(page, 'Oslo\nBoston\nboston');
+  await expect(groupAs(page)).toBeFocused();
 });

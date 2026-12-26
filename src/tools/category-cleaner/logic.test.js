@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { createItem, newRow } from '../../lib/sheet/work.js';
 import { groupChosen, groupsOf, keepRest, lookupCsv } from './groups.js';
 import { counts, nextStep, sheet, STATUS } from './logic.js';
-import { countValues, withColumn } from './spellings.js';
+import { countValues, valuesOf, withColumn } from './spellings.js';
 import {
   accept,
   acceptLetters,
@@ -222,7 +222,7 @@ describe('R3: the callout', () => {
       'AC-27: three in no group',
       [OSLO, ['NYC'], ['Lima'], ['Rome']],
       {},
-      '3 spellings are in no group. The first is "NYC". Which group does it belong to?',
+      '3 spellings aren\'t in a group yet. The first is "NYC". Group it with others, or keep it as it is.',
       'Go to spelling 2',
       { row: 's2', part: 'group' },
     ],
@@ -230,7 +230,7 @@ describe('R3: the callout', () => {
       'AC-27: one in no group',
       [OSLO, ['NYC']],
       {},
-      '1 spelling is in no group: "NYC". Which group does it belong to?',
+      '1 spelling isn\'t in a group yet: "NYC". Add it to a group, or keep it as it is.',
       'Go to spelling 2',
       { row: 's2', part: 'group' },
     ],
@@ -238,7 +238,7 @@ describe('R3: the callout', () => {
       'a spelling of 60 characters',
       [[long(60)]],
       {},
-      `1 spelling is in no group: "${long(60)}". Which group does it belong to?`,
+      `1 spelling isn't in a group yet: "${long(60)}". Add it to a group, or keep it as it is.`,
       'Go to spelling 1',
       { row: 's1', part: 'group' },
     ],
@@ -246,7 +246,7 @@ describe('R3: the callout', () => {
       'a spelling of 61 characters',
       [[long(61)]],
       {},
-      `1 spelling is in no group: "${long(60)}...". Which group does it belong to?`,
+      `1 spelling isn't in a group yet: "${long(60)}...". Add it to a group, or keep it as it is.`,
       'Go to spelling 1',
       { row: 's1', part: 'group' },
     ],
@@ -496,7 +496,7 @@ describe('R8: adding a column', () => {
     ],
     [
       many,
-      'Only the 500 most common of 1,204 spellings are here. Is this a list of categories?',
+      "Only the 500 most common of 1,204 spellings are here. If this column isn't a list of categories, choose another one in a new cleanup.",
     ],
   ])('AC-15: what is left out is said, case %#', (values, words) => {
     expect(add(null, values).file).toContain(words);
@@ -732,11 +732,11 @@ describe('R10: answering a suggestion', () => {
     ]);
   });
 
-  test('AC-21, AC-28: kept apart, the same letters are two names to look at', () => {
+  test('AC-21: kept apart, the same letters are not asked about again', () => {
     const cleanup = cleanupOf(ROWS.slice(0, 2));
     const next = keepApart(cleanup, suggestionsOf(cleanup)[0]);
     expect(suggestionsOf(next)).toEqual([]);
-    expect(sheet.status(next)).toBe('Look at two group names');
+    expect(sheet.status(next)).toBe('Ready');
   });
 
   test('AC-23: all with the same letters at once, and no typing mistakes', () => {
@@ -868,5 +868,89 @@ describe('R12: the groups and the lookup table', () => {
       'Z\u00fcrich,Z\u00fcrich',
       '',
     ]);
+  });
+});
+
+describe('what makes something else of a spelling', () => {
+  test.each([
+    ['<50', '>50'],
+    ['A', 'A-'],
+    ['1.5', '15'],
+    ['1-5', '15'],
+    ['1 5', '15'],
+    ['5%', '5'],
+    ['C', 'C#'],
+    ['1.50 kg', '150 kg'],
+    ['Under 18%', 'Under 18'],
+    ['-5', '5'],
+    ['दिल', 'दाल'],
+    ['パパ', 'ハハ'],
+  ])('%j and %j are not alike', (a, b) => {
+    expect(looksLike(a, b)).toBeNull();
+  });
+  test.each([
+    ['e-mail', 'E mail'],
+    ['Smith & Sons', 'smith and sons'],
+    ['(Other)', 'other'],
+    ['Room 12', 'room-12'],
+    ['Café', 'CAFE'],
+    ['Αθήνα', 'αθηνα'],
+  ])('%j and %j are', (a, b) => {
+    expect(looksLike(a, b)).toBe('letters');
+  });
+
+  test('a spelling can be kept apart from a group with its own name', () => {
+    const cleanup = cleanupOf([
+      ['NY', '3', 'New York'],
+      ['New York', '9', ''],
+    ]);
+    const next = keepApart(cleanup, suggestionsOf(cleanup)[0]);
+    expect(next.spellings.map(({ group }) => group)).toEqual([
+      'New York',
+      'New York (2)',
+    ]);
+  });
+
+  test('two names are asked about when one of them holds more', () => {
+    const rows = [
+      ['Boston', '3', 'Boston'],
+      ['boston', '9', 'boston'],
+    ];
+    expect(sheet.status(cleanupOf(rows))).toBe('Ready');
+    expect(sheet.status(cleanupOf([...rows, ['BOS', '1', 'boston']]))).toBe(
+      'Look at two group names',
+    );
+  });
+
+  test('keeping the rest leaves those in a suggestion alone', () => {
+    const cleanup = cleanupOf([
+      ['Boston', '3', ''],
+      ['boston', '9', ''],
+      ['Lima', '1', ''],
+    ]);
+    const next = keepRest(cleanup);
+    expect(next.spellings.map(({ group }) => group)).toEqual(['', '', 'Lima']);
+    expect(keepRest(next)).toBe(next);
+  });
+
+  test('a made-up heading is no name for the column', () => {
+    const source = { file: 'a.csv', heading: 'Column 3', hasHeading: false };
+    const next = withColumn(cleanupOf([]), source, ['NY'], () => 'x');
+    expect(next.column).toBe('');
+    expect(next.file).toContain('column Column 3');
+  });
+});
+
+describe('the values of a pasted column', () => {
+  test.each([
+    ['NY\r\nLA\n\n', ['NY', 'LA']],
+    // As Excel copies a cell with a line break.
+    ['"Main\nStreet"\nOak', ['Main Street', 'Oak']],
+    ['"The ""old""\nmill"', ['The "old" mill']],
+    ['"NY"\n"LA"', ['"NY"', '"LA"']],
+    ['NY\t\nLA\t', ['NY', 'LA']],
+    ['NY\t3\nLA\t4', null],
+  ])('%j', (text, values) => {
+    expect(valuesOf(text)).toEqual(values);
   });
 });

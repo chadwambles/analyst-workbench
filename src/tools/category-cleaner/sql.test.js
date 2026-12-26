@@ -117,7 +117,7 @@ describe('AC-34: the other databases', () => {
       [
         'CREATE TABLE [order city_groups] (',
         'spelling NVARCHAR(200) COLLATE Latin1_General_100_BIN2 PRIMARY KEY',
-        'group_name NVARCHAR(200) NOT NULL',
+        'group_name NVARCHAR(200) COLLATE Latin1_General_100_BIN2 NOT NULL',
         "(N'NY', N'New York')",
         "(N'O''Fallon', N'O''Fallon')",
         "(N'C:\\', N'Disk')",

@@ -5,7 +5,7 @@ import ResultTable from '../../components/ResultTable.jsx';
 import SheetTool from '../../components/SheetTool.jsx';
 import Adding from './Adding.jsx';
 import { ByHand, Suggestions } from './Grouping.jsx';
-import { groupsOf, lookupCsv } from './groups.js';
+import { groupsOf, lookupCsv, lookupOf } from './groups.js';
 import { counts, nextStep, sheet } from './logic.js';
 import skill from './SKILL.md?raw';
 import { sqlFor, sqlNote } from './sql.js';
@@ -27,6 +27,12 @@ function Groups({ item, download }) {
         >
           Download lookup table
         </Button>
+      }
+      note={
+        lookupOf(item).some((row) =>
+          [row.spelling, row.group].some((text) => /^[=+@-]/.test(text)),
+        ) &&
+        "In the file, a cell that starts with =, +, - or @ gets an apostrophe in front, so that a spreadsheet doesn't take it for a formula."
       }
     >
       <ResultTable
@@ -68,7 +74,7 @@ const VIEW = {
     'This is for cleanups from this tool. For any other file, use "Open a CSV file". Paste text from "Copy as Markdown", or from an AI agent that used the instructions.',
   empty: {
     heading: 'Six ways to write New York',
-    text: 'Open a CSV file and pick a column, or paste one. The tool lists every spelling, and suggests which ones are the same thing. You decide. Then you get a lookup table, and the SQL to use it. Your file is never saved.',
+    text: 'Open a CSV file and pick a column, or paste one. The tool lists every spelling, and suggests which ones might be the same thing. You decide. Then you get a lookup table, with each spelling next to its group, and the SQL to use it. Your file is never saved.',
   },
   skill: {
     text: skill,
@@ -84,7 +90,7 @@ const VIEW = {
     twins: {
       label: 'Why both names can stay',
       prompt: 'optional',
-      hint: 'Only for two groups with almost the same name.',
+      hint: 'Only if two groups have almost the same name and are different things.',
     },
   },
   layout: [
@@ -102,11 +108,11 @@ const VIEW = {
       columns: {
         spelling: { label: 'Spelling', prompt: 'as it is in the data' },
         count: { label: 'How often', prompt: 'optional', narrow: true },
-        group: { label: 'Group', prompt: 'which thing is it?' },
+        group: { label: 'Group', prompt: 'such as New York' },
       },
     },
     {
-      heading: 'The names for the SQL',
+      heading: 'Names for the SQL',
       rows: [
         ['table', 'column'],
         ['database', 'twins'],

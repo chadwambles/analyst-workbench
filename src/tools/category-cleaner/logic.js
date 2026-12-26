@@ -21,19 +21,20 @@ export const STATUS = {
   ready: 'Ready',
 };
 export const OPEN = 'Open a CSV file';
+// The parts that can come after a press, the first that is there.
+export const NEXT = ['suggestions', 'by-hand', 'lookup'];
 
 const isSame = (a, b) => a.spelling.trim() === b.spelling.trim();
 const firstLike = (rows, row) => rows.findIndex((one) => isSame(one, row));
 
 function suggestedWords(cleanup) {
   const [{ group, isNew, ids }] = suggestionsOf(cleanup);
-  const words = cleanup.spellings
-    .filter(({ id }) => ids.includes(id))
-    .map(({ spelling }) => inQuotes(spelling));
-  const others = isNew ? words.filter((one) => one !== inQuotes(group)) : words;
-  const rest =
-    others.length === 1 ? others[0] : `${others.length} other spellings`;
-  return `${inQuotes(group)} and ${rest} look like the same thing. Are they?`;
+  // The first one gives a new group its name.
+  const rest = isNew ? ids.slice(1) : ids;
+  const { spelling } = cleanup.spellings.find(({ id }) => id === rest[0]);
+  const others =
+    rest.length === 1 ? inQuotes(spelling) : `${rest.length} other spellings`;
+  return `${inQuotes(group)} and ${others} look like the same thing. Are they?`;
 }
 
 const nameGap = (part, label, kind, problemOf) => ({
@@ -85,9 +86,9 @@ const GAPS = [
       const { length } = withoutGroup(cleanup);
       const first =
         length === 1
-          ? '1 spelling is in no group:'
-          : `${length} spellings are in no group. The first is`;
-      return `${first} ${inQuotes(spelling)}. Which group does it belong to?`;
+          ? `1 spelling isn't in a group yet: ${inQuotes(spelling)}. Add it to a group`
+          : `${length} spellings aren't in a group yet. The first is ${inQuotes(spelling)}. Group it with others`;
+      return `${first}, or keep it as it is.`;
     },
     part: 'group',
   },
