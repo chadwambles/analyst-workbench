@@ -125,7 +125,10 @@ const LOW =
 test('the group I open or close stays in view, however many are open', async ({
   page,
 }) => {
-  if (!inMenu(page)) await page.setViewportSize({ width: 1280, height: LOW });
+  const { width } = page.viewportSize();
+  const most = Math.max(...GROUPS.map((group) => group.tools.length));
+  const height = inMenu(page) ? heightFor(page, GROUPS.length + most) : LOW;
+  await page.setViewportSize({ width, height });
   for (const [tool, others] of [
     ['User story writer', GROUPS.slice(1)],
     ['Release notes', GROUPS.slice(0, -1).reverse()],
@@ -146,7 +149,7 @@ test('the group I open or close stays in view, however many are open', async ({
 
 // A window with room for so many tools and headings, and for little more.
 const heightFor = (page, rows) =>
-  inMenu(page) ? 250 + 44 * rows : 180 + 40 * rows;
+  inMenu(page) ? 230 + 46 * rows : 180 + 40 * rows;
 
 // For the tests that press Planning, the third heading, with the first group open:
 // three headings and its tools.

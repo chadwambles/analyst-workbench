@@ -349,6 +349,7 @@ export const GROUPS = [
 const inSentence = (name) => {
   // The tool, and not the notes it makes.
   if (name === 'Release notes') return 'release notes tool';
+  if (name === 'Quality requirements') return 'quality requirements tool';
   return /^[A-Z]{3}/.test(name) ? name : name[0].toLowerCase() + name.slice(1);
 };
 

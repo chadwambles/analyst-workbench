@@ -52,6 +52,13 @@ function GoThrough({ item: product, addRows }) {
   );
 }
 
+// Above an empty table, and under one with rows. There it would push a row away from
+// under the mouse, and the second press of a double click would add a topic.
+const GoThroughFirst = (props) =>
+  props.item.topics.length === 0 && <GoThrough {...props} />;
+const GoThroughRest = (props) =>
+  props.item.topics.length > 0 && <GoThrough {...props} />;
+
 const linesOf = (finding) => {
   if (!finding) return [];
   return finding.id === 'hard'
@@ -127,7 +134,7 @@ const VIEW = {
   nextStep,
   counts,
   layout: [
-    { Show: GoThrough },
+    { Show: GoThroughFirst },
     {
       table: 'topics',
       heading: 'The topics',
@@ -163,6 +170,7 @@ const VIEW = {
         },
       },
     },
+    { Show: GoThroughRest },
     { Show: Found },
     { Show: Page },
   ],

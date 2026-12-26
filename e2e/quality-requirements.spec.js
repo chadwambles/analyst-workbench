@@ -901,3 +901,21 @@ test('AC-56: the samples show every status', ({ page }) => check.samples(page));
 
 test('AC-57: changing a sample leaves my own products alone', ({ page }) =>
   check.ownApart(page));
+
+test('a double click on "Delete" takes one topic away and adds none', async ({
+  page,
+}) => {
+  await startRows(
+    page,
+    IDS.map((id) => good(id)),
+  );
+  const rows = page
+    .getByRole('region', { name: 'Editor' })
+    .getByRole('button', { name: /^Delete topic \d+$/ });
+  for (const place of [0, 4, 9]) {
+    await expect(rows).toHaveCount(10);
+    await rows.nth(place).dblclick();
+    await expect(rows).toHaveCount(9);
+    await press(page, 'Undo');
+  }
+});
