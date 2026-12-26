@@ -87,6 +87,31 @@ None yet.
 
 - Nothing. One of the 16 parts of the run at GitHub ran out of time, because installing the browsers took 27 minutes there. I ran that part again, and it passed.
 
+### 40. Finding writer: passed
+
+**Preview:** https://analyst-workbench-git-milestone-40-chadwambles.vercel.app/tools/finding-writer/sample
+
+**Tests:** `npm run milestone` passed for commit `1499dea` ([run on GitHub](https://github.com/chadwambles/analyst-workbench/actions/runs/51872118622)). Logic tests: 9,873 passed, 0 failed, 2 skipped. Browser tests: 24,895 passed, 0 failed, 1,304 skipped. Pictures: 142 passed, 0 failed, 0 skipped. Criteria without a test: none.
+
+**Mutation score:** 97.1 percent. The floor is 94.
+
+**Bugs found and fixed**
+
+- "The new page increased sales by 5 percent" passed as a finding without a cause.
+- A curly apostrophe in a label stopped an import. This was in all tools with the shared engine.
+- "40 percent never come back" was called too sure.
+- Words that people said in an interview were called a claim about a cause.
+- "tbd" and "?" counted as a limit of the data.
+
+**Decisions to confirm**
+
+- "Caused" is allowed when the finding says it came from a controlled test.
+
+**Unfinished**
+
+- A second quick press on "Undo" presses what is under it. This is in all tools with the shared engine.
+- The bottom bar only counts the facts.
+
 ## Rules of this run
 
 The product owner gave these on 25 December 2026. For this run they replace the rules in `CLAUDE.md` about waiting.
