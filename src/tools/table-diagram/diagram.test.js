@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest';
+import { beforeEach, describe, expect, test } from 'vitest';
 import { arrowShapes } from '../../lib/drawing.js';
 import { layOut, toShapes } from './diagram.js';
 import { diagramOf, KEY, SHOP } from './testDiagram.js';
@@ -399,13 +399,18 @@ test('every color in the drawing is one of the tokens', async () => {
 });
 
 describe('R9: the shapes for the screen and the picture', () => {
-  const drawing = draw([
-    [' orders ', ' order_id ', KEY],
-    ['orders', 'customer_id', { to: 'customers', link: 'both' }],
-    ['orders', 'note'],
-    ['customers', 'customer_id', { ...KEY, to: 'countries' }],
-  ]);
-  const shapes = toShapes(drawing);
+  // Drawn inside each test, or the mutation tests can't tell which test it is for.
+  let drawing;
+  let shapes;
+  beforeEach(() => {
+    drawing = draw([
+      [' orders ', ' order_id ', KEY],
+      ['orders', 'customer_id', { to: 'customers', link: 'both' }],
+      ['orders', 'note'],
+      ['customers', 'customer_id', { ...KEY, to: 'countries' }],
+    ]);
+    shapes = toShapes(drawing);
+  });
 
   test('a box has its name on top, each column under it and "key" at the end', () => {
     const { x, y, width, height, name } = drawing.boxes[0];
