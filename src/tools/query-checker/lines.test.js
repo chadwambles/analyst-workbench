@@ -189,3 +189,49 @@ describe('R7: a line that goes away and comes back', () => {
     expect(whysOf(type(empty, START))).toEqual(['', '', 'Any ten will do']);
   });
 });
+
+test('R7: the line being typed in stays the same line, and only that one', () => {
+  const query = queryOf('SELECT a\nFROM t\nLIMIT 10');
+  const ids = (text) =>
+    withText(query, text, () => 'new').lines.map(({ id }) => id);
+  const [first, second, third] = query.lines.map(({ id }) => id);
+  expect(ids('SELECT a\nFROM tt\nLIMIT 10')).toEqual([first, second, third]);
+  expect(ids('SELECT a\nFROM t\nLIMIT 1')).toEqual([first, second, third]);
+  expect(ids('SELECT b\nFROM t\nLIMIT 10')).toEqual([first, second, third]);
+  // Two at once, or one that became two, are other lines.
+  expect(ids('SELECT b\nFROM u\nLIMIT 10')).toEqual(['new', 'new', third]);
+  expect(ids('SELECT a\nFROM\nt\nLIMIT 10')).toEqual([
+    first,
+    'new',
+    'new',
+    third,
+  ]);
+  expect(ids('SELECT a\nLIMIT 10')).toEqual([first, third]);
+});
+
+test('R7: spaces in front that are no number are left out', () => {
+  for (const [indent, text] of [
+    ['3', '   a'],
+    [' 12 ', `${' '.repeat(12)}a`],
+    ['1200', 'a'],
+    ['x3', 'a'],
+    ['3x', 'a'],
+  ]) {
+    expect(toText([line('a', indent)])).toBe(text);
+  }
+});
+
+test('R7: what went away is only forgotten when it is back', () => {
+  const query = queryOf('SELECT a\nLIMIT 10', { whys: { 2: 'Any ten' } });
+  const change = (text, gone) => withText(query, text, () => 'new', gone);
+  const lost = goneFrom(query, change('SELECT a'), []);
+  expect(lost).toEqual([query.lines[1]]);
+  // Nothing went, so the ones before stay, until their line is there again.
+  expect(goneFrom(query, query, [{ text: 'x', why: 'y' }])).toEqual([
+    { text: 'x', why: 'y' },
+  ]);
+  expect(goneFrom(query, query, [{ text: 'LIMIT 10', why: 'y' }])).toEqual([
+    { text: 'LIMIT 10', why: 'y' },
+  ]);
+  expect(goneFrom(query, query, lost)).toEqual([]);
+});
