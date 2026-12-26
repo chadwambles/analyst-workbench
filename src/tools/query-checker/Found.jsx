@@ -36,6 +36,7 @@ function Line({ line, number, findings, onChange }) {
             fieldId={`${id}-why`}
             label={`${WHY}, line ${number}`}
             className={styles.text}
+            prompt="such as: the column has no time in it"
             limit={limit}
             value={why}
             onChange={onChange}

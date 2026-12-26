@@ -115,7 +115,7 @@ Every change is saved within half a second. If saving fails, the tool says so in
 - When the query changes, a reason stays with its line as long as that line has the same words, also when it moves up or down.
 - "Database" has PostgreSQL, SQL Server and MySQL. A new query has PostgreSQL. It decides how quotes and comments are read, and whether whole numbers divide to a whole number.
 
-Several queries with ";" between them are each checked by themselves.
+Several queries with ";" between them are each checked by themselves. Without it, a SELECT, INSERT, UPDATE or DELETE at the start of a line starts a new one, when the one before it is complete. Many people who use SQL Server leave the ";" out.
 
 ### R8. Reading it
 
@@ -123,7 +123,7 @@ The query is cut into words, names, numbers, signs and texts, by written rules.
 
 - Comments are skipped: "--" to the end of the line, "/* */" also over several lines, and "#" in MySQL. Text in quotes is skipped too, so words in it are never flagged. Names in quotes are names.
 - A quote inside a text is written twice. In MySQL also with a backslash. In MySQL a text can be in double quotes. PostgreSQL's $$ texts are texts.
-- A quote, a comment or a bracket that never closes is a finding on the line where it opens. After an open quote or comment nothing is checked. A closing bracket too many is a finding too.
+- A quote, a comment or a bracket that never closes is a finding on the line where it opens. After an open quote or comment nothing is checked. A closing bracket too many is a finding too. After an open bracket, checking goes on.
 - When there is no SELECT, INSERT, UPDATE, DELETE, MERGE or WITH in it, that is a finding on the first line with words.
 - Letter case never matters.
 
@@ -139,13 +139,13 @@ Each has a short name, a line on why it matters, and a line on what to check.
 | 2 | NOT IN can return nothing | NOT IN with a query in the brackets, or with NULL in the list | The inner query has IS NOT NULL, or the list has only values |
 | 3 | = NULL is never true | =, <> or != with NULL behind it | It gives a value, as after SET in an UPDATE |
 | 4 | A date range can miss most of its last day | BETWEEN whose second value is a text or DATE with only a date, such as '2027-05-31' | The value in front is turned into a date with DATE(), CAST(... AS DATE), CONVERT(DATE, ...) or ::date, or the second value has a time |
-| 5 | A left join that acts like an inner join | A column of the table behind LEFT JOIN is compared in WHERE | It is in IS NULL, or in COALESCE, IFNULL, ISNULL or NVL, or the same WHERE has that table's column with IS NULL |
-| 6 | Tables with nothing between them | FROM has tables with commas between them, and WHERE compares no column with another column | There is such a comparison for each comma, or CROSS JOIN says it is on purpose, or what is behind the comma is a function or LATERAL |
-| 7 | AND goes before OR | AND and OR are at the same level in WHERE, HAVING, ON or WHEN, without brackets | Brackets say what belongs together. The AND of BETWEEN doesn't count |
+| 5 | A left join that acts like an inner join | A column of the table behind LEFT JOIN is used in WHERE, also with IN, LIKE or IS NOT NULL | It is in IS NULL, or in COALESCE, IFNULL, ISNULL or NVL, or the same WHERE has that table's column with IS NULL |
+| 6 | Tables with nothing between them | FROM has tables with commas between them, and WHERE has fewer columns that equal another column than there are commas | There is such a comparison for each comma, or CROSS JOIN says it is on purpose, or what is behind the comma is a function or LATERAL |
+| 7 | AND goes before OR | AND and OR are at the same level in WHERE, HAVING, ON or WHEN, without brackets | Brackets say what belongs together. The AND of BETWEEN doesn't count. Inside brackets the same rule holds |
 | 8 | Dividing by zero | "/" with a column, a function or brackets behind it | What is behind is NULLIF, or a number that isn't 0, or the division is in a CASE |
-| 9 | Whole numbers lose their decimals | Both sides of "/" are whole numbers or COUNT, or a SUM of only whole numbers in a CASE. Not in MySQL, which keeps the decimals | One side has a period, such as 100.0, or is turned into a decimal |
-| 10 | A row limit without an order | LIMIT, TOP or FETCH FIRST in a query without ORDER BY | LIMIT 0, or the query is in EXISTS |
-| 11 | DISTINCT can hide repeated rows | SELECT DISTINCT in a query with a JOIN, or with commas in FROM | There is one table, or it is COUNT(DISTINCT ...) |
+| 9 | Whole numbers lose their decimals | Both sides of "/" are whole numbers or COUNT, or a SUM of only whole numbers in a CASE, also in NULLIF. Not in MySQL, which keeps the decimals | One side has a period, such as 100.0, or is turned into a decimal |
+| 10 | A row limit without an order | LIMIT, TOP or FETCH FIRST in a query without ORDER BY | LIMIT 0 or TOP 0, or the query is in EXISTS |
+| 11 | DISTINCT can hide repeated rows | SELECT DISTINCT in a query with a JOIN, or with commas in FROM | There is one table, or it is COUNT(DISTINCT ...) or DISTINCT ON |
 | 12 | UNION drops rows that are the same | UNION without ALL | UNION ALL, or UNION DISTINCT, which says it is on purpose |
 | 13 | SELECT * takes every column | SELECT * or a name with .* | COUNT(*), a query in EXISTS, or a query whose FROM starts with a query in brackets |
 
@@ -185,7 +185,7 @@ A reason on a line where nothing is found any more is kept, and doesn't show. It
 
 ### R12. Sample queries
 
-- A "See it with sample queries" button on the empty state opens `/tools/query-checker/sample`: the same tool with 15 invented queries, some ready and some with something missing.
+- A "See it with sample queries" button on the empty state opens `/tools/query-checker/sample`: the same tool with 16 invented queries, some ready and some with something missing.
 - A line at the top of that page says "These are sample queries. Change anything you like. Your own queries are kept separately.", with a "Go to your own queries" button.
 - The samples are saved under a key of their own. Nothing done there changes the visitor's queries.
 - Changes to the samples are kept after a refresh. If every sample is deleted, "Bring back the sample queries" puts them all back.
@@ -348,7 +348,7 @@ Three columns as in `DESIGN.md`: tool list, "Your queries" with a New query butt
 
 ### Sample queries
 
-- **AC-57 (allows)** Given no queries, when I choose "See it with sample queries", then the tool opens with 15 sample queries, some "Nothing left to look at" and some not, and every status is there.
+- **AC-57 (allows)** Given no queries, when I choose "See it with sample queries", then the tool opens with 16 sample queries, some "Nothing left to look at" and some not, and every status is there.
 - **AC-58 (refuses)** Given I have queries of my own, when I change or delete a sample, then my own queries are unchanged, and "Go to your own queries" shows them.
 
 ## Out of scope

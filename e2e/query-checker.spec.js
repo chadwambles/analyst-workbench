@@ -92,7 +92,7 @@ const tool = toolFor(sheet, {
   stops: ['Query', 'Database', "Why that's fine, line 3"],
   heading: 'It ran. But is the number right?',
   text: "Paste a query. The tool looks for 13 common traps, such as a date range that misses its last day, and shows the line, why it matters and what to check. It never runs the query, and it isn't AI.",
-  samples: 15,
+  samples: 16,
 });
 const { check } = tool;
 
