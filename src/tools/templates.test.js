@@ -700,7 +700,7 @@ test.each([
       'what people did',
       'old version',
       'new version',
-      'good is',
+      'better is',
       'main number',
     ],
     "Nobody looked,Someone looked, and we kept going,We stopped because of what we saw,I don't know",

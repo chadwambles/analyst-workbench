@@ -49,10 +49,10 @@ export const PAY_TEXT = `## Pay button at the top
 - **Did anyone look before the end:** Nobody looked
 - **When you picked the main number:** Before the test
 
-| What people did | Old version | New version | Good is | Main number | Old percent | New percent | Difference | From | To |
+| What people did | Old version | New version | Better is | Main number | Old percent | New percent | Difference | From | To |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Paid for an order | 480 | 560 | More people | Yes | 12 | 14 | 2 | 0.5 | 3.5 |
 | Asked for help | 92 | 88 | Fewer people | No | 2.3 | 2.2 | -0.1 | -0.8 | 0.6 |
 `;
 export const HEADER =
-  'test result,what you changed,people with the old version,people with the new version,planned for the new version,smallest difference that matters,people you planned,did anyone look before the end,when you picked the main number,why the group sizes are fine,why so few people is fine,why the end is fine,why picking it later is fine,row,what people did,old version,new version,good is,main number,old percent,new percent,difference,from,to,missing,test result number';
+  'test result,what you changed,people with the old version,people with the new version,planned for the new version,smallest difference that matters,people you planned,did anyone look before the end,when you picked the main number,why the group sizes are fine,why so few people is fine,why the end is fine,why picking it later is fine,row,what people did,old version,new version,better is,main number,old percent,new percent,difference,from,to,missing,test result number';

@@ -208,7 +208,7 @@
     {
       "id": "sample-8",
       "title": "Green button",
-      "changed": "The button to donate is green",
+      "changed": "The donate button is green",
       "old": "1,900",
       "new": "1,880",
       "split": "50",
@@ -223,7 +223,7 @@
       "numbers": [
         {
           "id": "sample-8-1",
-          "what": "Gave money",
+          "what": "Donated",
           "oldCount": "95",
           "newCount": "128",
           "good": "more",
@@ -305,7 +305,7 @@
     {
       "id": "sample-11",
       "title": "Parking map",
-      "changed": "A map of the free spots",
+      "changed": "A map of the open spots",
       "old": "900",
       "new": "900",
       "split": "50",
@@ -328,7 +328,7 @@
         },
         {
           "id": "sample-11-2",
-          "what": "Paid too late",
+          "what": "Paid late",
           "oldCount": "45",
           "newCount": "40",
           "good": "fewer",
@@ -340,7 +340,7 @@
     {
       "id": "sample-12",
       "title": "Welcome video",
-      "changed": "A video of one minute on the first screen",
+      "changed": "A one-minute video on the first screen",
       "old": "2,000",
       "new": "2,000",
       "split": "50",
@@ -367,7 +367,7 @@
     {
       "id": "sample-13",
       "title": "Family ticket",
-      "changed": "The family ticket is on top of the list",
+      "changed": "The family ticket is at the top of the list",
       "old": "1,000",
       "new": "1,000",
       "split": "50",
@@ -510,7 +510,7 @@
     {
       "id": "sample-18",
       "title": "Choir concert",
-      "changed": "The mail has a photo of the choir",
+      "changed": "The email has a photo of the choir",
       "old": "400",
       "new": "400",
       "split": "50",

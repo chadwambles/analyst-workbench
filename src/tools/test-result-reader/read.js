@@ -2,7 +2,7 @@
 // table. R8 to R12 in specs/test-result-reader.md.
 import { isFilled } from '../../lib/sheet/work.js';
 import { typedNumber } from '../../lib/typedNumber.js';
-import { differenceOf, expectedSizes, isRightSize } from './stats.js';
+import { differenceOf, expectedSizes, isRightSize, rounded } from './stats.js';
 
 const MOST = 1e9;
 export const peopleOf = (text) => typedNumber(text, { min: 1, max: MOST });
@@ -23,7 +23,7 @@ export const mainOf = (result) => {
 };
 
 const FEWEST = 10;
-// { shares, verdict, isFew } of a number, or null while it can't be worked out.
+// { shares, rounded, verdict, isFew } of a number, or null while it can't be worked out.
 // verdict: 'better', 'worse' or 'close'.
 export function readNumber(result, { what, oldCount, newCount, good }) {
   const [old, fresh] = [peopleOf(result.old), peopleOf(result.new)];
@@ -35,6 +35,7 @@ export function readNumber(result, { what, oldCount, newCount, good }) {
   return {
     counts: { old: a, new: b },
     shares,
+    rounded: rounded(shares, pointsOf(result.matters)),
     verdict: isClose
       ? 'close'
       : isUp === (good !== 'fewer')

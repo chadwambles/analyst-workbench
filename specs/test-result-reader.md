@@ -82,11 +82,11 @@ Worked out in this order. The first rule that matches wins.
 | 8 | There are two numbers or more, and not exactly one is the main one | "Pick the main number" |
 | 9 | "People you planned" is not a whole number from 0 to 1,000,000,000 | "Say how many people you planned" |
 | 10 | Nothing is chosen under "Did anyone look before the end" | "Say if anyone looked early" |
-| 11 | There are two numbers or more, and nothing is chosen under "When you picked the main number" | "Say when you picked it" |
+| 11 | There are two numbers or more, and nothing is chosen under "When you picked the main number" | "Say when you picked the number" |
 | 12 | The groups are not the size they should be (R11), and there is no reason under "Why the group sizes are fine" | "Check the group sizes" |
 | 13 | The main number has too few people (R10), and there is no reason under "Why so few people is fine" | "Get more people" |
 | 14 | The test ended early (R12), and there is no reason under "Why the end is fine" | "Look at how it ended" |
-| 15 | There are two numbers or more, the main one was picked after seeing the results, and there is no reason under "Why picking it later is fine" | "Look at how you picked it" |
+| 15 | There are two numbers or more, the main one was picked after seeing the results, and there is no reason under "Why picking it later is fine" | "Look at when you picked the number" |
 | 16 | Otherwise | "Ready" |
 
 Text that is only spaces counts as empty.
@@ -106,23 +106,23 @@ The editor shows one dark callout naming the single most important thing missing
 | Say what you changed | What did people with the new version see that the others didn't? | Go to "What you changed" |
 | Fill in the number of people | How many people were in the test with the old version? Use a whole number, such as 4,000. Count people, not visits. | Go to "People with the old version" |
 |  | How many people were in the test with the new version? Use a whole number, such as 4,000. Count people, not visits. | Go to "People with the new version" |
-| Check the planned split | What percent of the people was planned to get the new version? Use a number from 1 to 99. Half and half is 50. | Go to "Planned for the new version" |
+| Check the planned split | What percent of people were supposed to get the new version? Use a number from 1 to 99. An even split is 50. | Go to "Planned for the new version" |
 | Add what people did | What did you count? Start with the number that decides, such as "Paid for an order". | Add a number |
 | Name every number | Number 2 has no name. What did people do? | Go to number 2 |
 | Fill in the counts | How many of the 4,000 people with the old version did this: "Paid for an order"? Use a whole number, up to 4,000. | Go to number 2 |
 |  | How many of the 4,000 people with the new version did this: "Paid for an order"? Use a whole number, up to 4,000. | Go to number 2 |
-| Check the smallest difference | From how many points does a difference matter to you? Use a number from 0.01 to 100, such as 1, or leave it empty. From 10 to 12 percent is 2 points. | Go to "Smallest difference that matters" |
+| Check the smallest difference | How many points does a difference have to be before it matters to you? Use a number from 0.01 to 100, such as 1, or leave it empty. From 10 to 12 percent is 2 points. | Go to "Smallest difference that matters" |
 | Pick the main number | Which number decides? Choose "Yes" under "Main number" for one of them. | Go to number 1 |
 |  | There are 3 main numbers. Only one can decide. Which one did you pick before the test? | Go to number 4 |
-| Say how many people you planned | How many people did you plan to have, both versions together? Use a whole number. If nobody planned it, use 0. | Go to "People you planned" |
+| Say how many people you planned | How many people did you plan to include, both versions together? Use a whole number. If nobody planned it, use 0. | Go to "People you planned" |
 | Say if anyone looked early | Did anyone look at the results before the test ended? A test that is stopped at a good moment looks better than it is. | Go to "Did anyone look before the end" |
-| Say when you picked it | You counted 3 numbers. When did you pick "Paid for an order" as the main one? | Go to "When you picked the main number" |
-| Check the group sizes | 4,000 people had the old version, and 3,600 had the new one. With your split it should be about 3,800 and 3,800. That is more than chance, so something may have gone wrong. If you know why it's fine, say so under "Why the group sizes are fine". | Go to "Why the group sizes are fine" |
-| Get more people | This method needs at least 10 people who did it and 10 who didn't, with each version. "Paid for an order" doesn't have that. Get more people, or say why this is enough under "Why so few people is fine". | Go to "Why so few people is fine" |
+| Say when you picked the number | You counted 3 numbers. When did you pick "Paid for an order" as the main one? | Go to "When you picked the main number" |
+| Check the group sizes | 4,000 people had the old version, and 3,600 had the new one. With your split it should be about 3,800 and 3,800. Chance alone rarely makes a gap that big, so something may have gone wrong. If you know why it's fine, say so under "Why the group sizes are fine". | Go to "Why the group sizes are fine" |
+| Get more people | "Paid for an order" has fewer than 10 people who did it, or who didn't, with one of the versions. With so few, one or two more change a lot. Get more people, or say why this is enough under "Why so few people is fine". | Go to "Why so few people is fine" |
 | Look at how it ended | Someone stopped the test because of what they saw. A good moment can be luck. Run it again, or say why this is fine under "Why the end is fine". | Go to "Why the end is fine" |
-|  | There was no plan for how many people to have, so nobody can tell if the test ran long enough. Run it again with a plan, or say why this is fine under "Why the end is fine". | Go to "Why the end is fine" |
-|  | You planned 10,000 people, and there were 7,600. Let the test run to the end, or say why this is fine under "Why the end is fine". | Go to "Why the end is fine" |
-| Look at how you picked it | You picked "Paid for an order" after seeing the results. With 3 numbers, one can look good by luck. Test it again, or say why this is fine under "Why picking it later is fine". | Go to "Why picking it later is fine" |
+|  | Nobody planned how many people to include, so nobody can tell if the test ran long enough. Run it again with a plan, or say why this is fine under "Why the end is fine". | Go to "Why the end is fine" |
+|  | You planned for 10,000 people, and there were 7,600. Let the test run to the end, or say why this is fine under "Why the end is fine". | Go to "Why the end is fine" |
+| Look at when you picked the number | You picked "Paid for an order" after seeing the results. With 3 numbers, one can look good by luck. Test it again, or say why this is fine under "Why picking it later is fine". | Go to "Why picking it later is fine" |
 
 ### R4. Counts
 
@@ -157,7 +157,7 @@ Every change is saved within half a second. If saving fails, the tool says so in
 
 - "What people did", such as "Paid for an order".
 - "Old version" and "New version": how many people did it. Each person counts once.
-- "Good is": "More people" or "Fewer people". A new one has "More people".
+- "Better is": "More people" or "Fewer people". A new one has "More people".
 - "Main number": "Yes" or "No". A new one has "No".
 
 "How it went" has:
@@ -196,12 +196,12 @@ It gives the published values:
 The range is also the verdict, so the two never disagree:
 
 - The whole range is above 0: up. The whole range is below 0: down. Otherwise: too close to call. A range that starts or ends at exactly 0 is too close to call.
-- Up is better when "Good is" has "More people", and worse when it has "Fewer people". Down is the other way around.
+- Up is better when "Better is" has "More people", and worse when it has "Fewer people". Down is the other way around.
 
 ### R9. Numbers on the page
 
 - Shares, differences and ranges have one digit after the point, and no ".0" at the end: "12 percent", "0.5 points".
-- When that would make 0 of a difference, a start or an end of the range, or a share that isn't 0, or 100 of a share that isn't 100, all five of that number get one more digit, up to six. So a result never says "0" for something that isn't.
+- When that would make 0 of a difference, a start or an end of the range, or a share that isn't 0, or 100 of a share that isn't 100, all five of that number get one more digit, up to six. The same goes for a start and an end that would look the same, and for an end of the range that would land on the other side of the smallest difference that matters. So a result never says "0" for something that isn't.
 - Only 1 and -1 are "1 point". Everything else is "points".
 - Whole numbers have commas: "4,000".
 
@@ -232,33 +232,34 @@ The test ended early when the first of these is true:
 When "What you changed" has text and the main number can be worked out, "What you can say" has the result to send:
 
 1. The title.
-2. While something is flagged without a reason: "Don't decide on this yet. Something about the test has to be checked first."
-3. "We changed this:" and what was changed.
+2. While something is flagged without a reason: "Don't decide on this yet. There is a problem with how the test was run. See "Keep in mind" below." Otherwise, while the status isn't "Ready": "This isn't finished yet. Something about the test still has to be filled in."
+3. "What we changed:" and what was changed.
 4. "Paid for an order: 480 of 4,000 people with the old version (12 percent), and 560 of 4,000 with the new version (14 percent)."
 5. The verdict, one of these:
    - "The new version did better: up 2 points. The real difference is likely a rise of 0.5 to 3.5 points."
    - "The new version did worse: down 2 points. The real difference is likely a drop of 0.5 to 3.5 points."
-   - "Too close to call: up 0.5 points. The real difference can be anything from a drop of 1 point to a rise of 2 points." A side that is exactly 0 is "no change". Without any difference it starts with "Too close to call: no difference."
+   - "Too close to call: up 0.5 points. The real difference is likely between a drop of 1 point and a rise of 2 points." A side that is exactly 0 is "no change". Without any difference it starts with "Too close to call: no difference."
 6. With a "Smallest difference that matters", one more sentence about it:
    - Better or worse, and the end of the range that is closest to 0 is at least that far from it: "Even at the low end, that is at least the 1 point that matters to you."
    - Better or worse, and the other end is less than that: "That is likely less than the 1 point that matters to you."
-   - Better or worse, otherwise: "It can still be less than the 1 point that matters to you."
+   - Better or worse, otherwise: "It could also be less than the 1 point that matters to you."
    - Too close to call, and both ends are less than that far from 0: "If there is a difference, it's likely less than the 1 point that matters to you."
    - Too close to call, otherwise: "A difference that matters to you is still possible. This test was too small to rule it out."
 7. "You can say", with one point:
-   - Better or worse: "In this test, more people did it with the new version, and that is unlikely to be only luck." Or "fewer people".
+   - Better or worse: "In this test, a larger share of people did this with the new version: "Paid for an order". That is unlikely to be only luck." Or "a smaller share". When something about the test was flagged, also with a reason, it ends with "With how the test was run, that could still be luck."
    - Too close to call: "This test doesn't show which version is better."
-8. "You can't say", with points:
+8. "You can't say", with points. Each is in double quotes, because it is a sentence that isn't true:
    - Better or worse: "The difference is exactly 2 points." and "It will stay this way later, or with other people."
-   - Too close to call: "Both versions do the same." and, when there is any difference, "The new version is better, because it was ahead." Or "The new version is worse, because it was behind." Ahead means a difference on the good side.
-   - With two numbers or more: "Another number shows a winner. Those are ideas for the next test."
+   - Too close to call: "Both versions perform the same." and, when there is any difference, "The new version is better, because it was ahead." Or "The new version is worse, because it was behind." Ahead means a difference on the good side.
+   - With two numbers or more: "One of the other numbers shows a winner."
 9. "Keep in mind", with a point for each of these that is true. A reason stands behind it, as its own sentence, starting with "Our reason:".
    - "The groups were not the size they should be: 4,000 and 3,600, instead of about 3,800 and 3,800."
-   - "There were few people for this method."
-   - "The test was stopped because of what someone saw.", "There was no plan for how many people to have." or "The test ended with 7,600 of the 10,000 planned people."
-   - "Someone looked at the results before the end." or "Nobody knows if someone looked before the end."
+   - "The counts are very small, so one or two people more or less change a lot."
+   - "The test was stopped because of what someone saw.", "Nobody planned how many people to include." or "The test ended with 7,600 of the 10,000 planned people."
+   - With over 5 percent more people than planned: "The test had 8,000 people, and 800 were planned. Going on until the numbers look good is also a way to be lucky."
+   - "Someone looked at the results before the end, but the test kept going." or "Nobody knows if someone looked before the end."
    - "The main number was picked after seeing the results."
-   - With two numbers or more: "We counted 3 numbers. Even without any real difference, there is a chance of about 14 percent that at least one looks like a winner." It is 100 × (1 - 0.95 to the power of the number of numbers), rounded to a whole percent.
+   - With two numbers or more: "We counted 3 numbers. Only the main one decides, and the others are ideas for the next test. Even without any real difference, there is a chance of up to about 14 percent that at least one of them looks better or worse." It is 100 × (1 - 0.95 to the power of the number of numbers), rounded to a whole percent.
 
 "Copy result" copies it as Markdown. "Copy as plain text" copies it without marks. The word "proven" is never in it.
 
@@ -269,7 +270,7 @@ When a number can be worked out, "The numbers side by side" shows a table with a
 - The versions are written as "12 percent (480)". The difference is "+2", "-2" or "0", and the range is "+0.5 to +3.5" or "-1 to +2", in points.
 - "What it says" for the main number: "Better", "Worse" or "Too close to call".
 - For another number: "Too few people" when it has too few (R10), then "Maybe better. Test it again.", "Maybe worse. Test it again." or "Too close to call".
-- Under it: "Differences are in points: from 10 to 12 percent is 2 points. The range is a 95 percent range: if you ran the same test many times, about 95 of 100 of these ranges would hold the real difference."
+- Under it: "Differences are in points: from 10 to 12 percent is 2 points. The range is a 95 percent range: if you ran the same test many times, about 95 out of 100 of those ranges would include the real difference."
 
 ### R15. Adding several at once
 
@@ -292,7 +293,7 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 - A preview comes first: each test result found, its status, and anything that cannot be imported with the reason. Nothing is saved until the visitor presses "Add 3 test results" (the real number).
 - CSV: column names may be in any order and any letter case. Required column: test result. Ignored, because the tool works them out: old percent, new percent, difference, from, to, missing.
 - Rows with the same "test result number" belong together. Without that column, neighboring rows with the same title become one test result.
-- "good is" is More people or Fewer people in any letter case, or also more or fewer. An empty one is More people.
+- "better is" is More people or Fewer people in any letter case, or also more or fewer. An empty one is More people.
 - "main number" is Yes or No. An empty one is No.
 - "did anyone look before the end" has the words of the page, or also no, looked, stopped or unknown. "when you picked the main number" has the words of the page, or also before or after. Empty is not chosen yet.
 - An empty "planned for the new version" is 50.
@@ -328,7 +329,7 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 | Export | Scope | Format |
 |---|---|---|
 | Copy as Markdown | Open test result | The layout below |
-| Download CSV | All test results | `test-results.csv`. One row for each number, and one for a test result without any. Columns: test result, what you changed, people with the old version, people with the new version, planned for the new version, smallest difference that matters, people you planned, did anyone look before the end, when you picked the main number, why the group sizes are fine, why so few people is fine, why the end is fine, why picking it later is fine, row, what people did, old version, new version, good is, main number, old percent, new percent, difference, from, to, missing, test result number |
+| Download CSV | All test results | `test-results.csv`. One row for each number, and one for a test result without any. Columns: test result, what you changed, people with the old version, people with the new version, planned for the new version, smallest difference that matters, people you planned, did anyone look before the end, when you picked the main number, why the group sizes are fine, why so few people is fine, why the end is fine, why picking it later is fine, row, what people did, old version, new version, better is, main number, old percent, new percent, difference, from, to, missing, test result number |
 | Download backup | All test results | The saved JSON, as a file |
 | Restore backup | All test results | Reads a backup file. Asks before replacing existing work |
 
@@ -348,7 +349,7 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 - **Did anyone look before the end:** Nobody looked
 - **When you picked the main number:** Before the test
 
-| What people did | Old version | New version | Good is | Main number | Old percent | New percent | Difference | From | To |
+| What people did | Old version | New version | Better is | Main number | Old percent | New percent | Difference | From | To |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Paid for an order | 480 | 560 | More people | Yes | 12 | 14 | 2 | 0.5 | 3.5 |
 | Asked for help | 92 | 88 | Fewer people | No | 2.3 | 2.2 | -0.1 | -0.8 | 0.6 |
@@ -360,7 +361,7 @@ An unfinished test result exports too. Fields without text are left out. Empty c
 
 Three columns as in `DESIGN.md`: tool list, "Your test results" with a New test result button, and the editor.
 
-- **Empty state:** "What does the test really say?", then "Type how many people saw each version, and how many of them did what you hoped for. The tool shows the difference, the range it is likely in, and what you can and can't say. It also checks how the test was run: the size of the groups, the end, and how the winner was picked.", with "Start your first test result", "See it with sample test results", "Import test results" and "Restore backup".
+- **Empty state:** "What does the test really say?", then "Ran an A/B test? Type how many people saw each version, and how many did what you hoped for. The tool shows the difference, the range it is likely in, and what you can and can't say. It also checks how the test was run: the size of the groups, when it ended, and when you picked the number that decides.", with "Start your first test result", "See it with sample test results", "Import test results" and "Restore backup".
 - **Editor:** title and exports, the callout when something is missing, "The test" with its fields, "What people did" with "Add a number" and "Add several at once", "How it went" with its fields, "If something was flagged" with its fields, then "What you can say", then "The numbers side by side", then "Duplicate test result", "Delete test result" and the agent instructions.
 - **Under 700px:** the list is the first screen. Opening a test result shows the editor with a back button. The phone's own back button also returns to the list, and going back again leaves the tool. A refresh keeps the test result open, and a new visit starts at the list.
 
@@ -406,7 +407,7 @@ Three columns as in `DESIGN.md`: tool list, "Your test results" with a New test 
 - **AC-27 (refuses)** Given nothing under "People you planned", then the status is "Say how many people you planned". Given 0, then it is "Look at how it ended" once the rest is filled in.
 - **AC-28 (refuses)** Given fewer people than 95 percent of the plan, or "We stopped because of what we saw", then the status is "Look at how it ended", and a reason closes it.
 - **AC-29 (allows)** Given "Someone looked, and we kept going", then the status goes on, and the result says it.
-- **AC-30 (refuses)** Given two numbers and nothing chosen under "When you picked the main number", then the status is "Say when you picked it". Given "After seeing the results", then it is "Look at how you picked it", and a reason closes it.
+- **AC-30 (refuses)** Given two numbers and nothing chosen under "When you picked the main number", then the status is "Say when you picked the number". Given "After seeing the results", then it is "Look at when you picked the number", and a reason closes it.
 - **AC-31 (refuses)** Given something flagged without a reason, then the result starts with "Don't decide on this yet."
 
 ### What you can say

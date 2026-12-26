@@ -39,11 +39,23 @@ export function differenceOf(oldCount, oldPeople, newCount, newPeople) {
 
 const MOST_DIGITS = 6;
 
+export const whole = (number) =>
+  number.toLocaleString('en-US', { maximumFractionDigits: 0 });
+
 // The same five as text, all with as many digits as it takes to not say 0, or 100
-// percent, for something that isn't.
-export function rounded(result) {
+// percent, for something that isn't. The two ends of a range that differ don't look
+// the same either. line: the smallest difference that matters, or null. No end is
+// on the other side of it once it is rounded.
+export function rounded(result, line = null) {
   const says = (value, digits) => Number(value.toFixed(digits));
+  const isOnItsSide = (value, digits) =>
+    line === null ||
+    Math.sign(Math.abs(says(value, digits)) - line) ===
+      Math.sign(Math.abs(value) - line);
   const isHonest = (digits) =>
+    says(result.from, digits) !== says(result.to, digits) &&
+    isOnItsSide(result.from, digits) &&
+    isOnItsSide(result.to, digits) &&
     Object.entries(result).every(
       ([part, value]) =>
         (value === 0 || says(value, digits) !== 0) &&

@@ -19,8 +19,7 @@ import {
   splitOf,
   wrongSizes,
 } from './read.js';
-import { whole } from './result.js';
-import { rounded } from './stats.js';
+import { whole } from './stats.js';
 
 export const STATUS = {
   noChange: 'Say what you changed',
@@ -33,11 +32,11 @@ export const STATUS = {
   noMain: 'Pick the main number',
   noPlanned: 'Say how many people you planned',
   noLooked: 'Say if anyone looked early',
-  noPicked: 'Say when you picked it',
+  noPicked: 'Say when you picked the number',
   size: 'Check the group sizes',
   few: 'Get more people',
   end: 'Look at how it ended',
-  picked: 'Look at how you picked it',
+  picked: 'Look at when you picked the number',
   ready: 'Ready',
 };
 
@@ -75,9 +74,9 @@ const ENDED = {
   stopped: () =>
     `Someone stopped the test because of what they saw. A good moment can be luck. Run it again, ${END}`,
   noPlan: () =>
-    `There was no plan for how many people to have, so nobody can tell if the test ran long enough. Run it again with a plan, ${END}`,
+    `Nobody planned how many people to include, so nobody can tell if the test ran long enough. Run it again with a plan, ${END}`,
   short: (result) =>
-    `You planned ${whole(plannedOf(result.planned))} people, and there were ${whole(peopleIn(result))}. Let the test run to the end, ${END}`,
+    `You planned for ${whole(plannedOf(result.planned))} people, and there were ${whole(peopleIn(result))}. Let the test run to the end, ${END}`,
 };
 
 const nameOfMain = (result) => inQuotes(mainOf(result).what);
@@ -105,7 +104,7 @@ const GAPS = [
     'split',
     'Planned for the new version',
     ({ split }) => splitOf(split) === null,
-    'What percent of the people was planned to get the new version? Use a number from 1 to 99. Half and half is 50.',
+    'What percent of people were supposed to get the new version? Use a number from 1 to 99. An even split is 50.',
   ),
   {
     status: STATUS.none,
@@ -137,7 +136,7 @@ const GAPS = [
     'matters',
     'Smallest difference that matters',
     ({ matters }) => isFilled(matters) && pointsOf(matters) === null,
-    'From how many points does a difference matter to you? Use a number from 0.01 to 100, such as 1, or leave it empty. From 10 to 12 percent is 2 points.',
+    'How many points does a difference have to be before it matters to you? Use a number from 0.01 to 100, such as 1, or leave it empty. From 10 to 12 percent is 2 points.',
   ),
   {
     status: STATUS.noMain,
@@ -161,7 +160,7 @@ const GAPS = [
     'planned',
     'People you planned',
     ({ planned }) => plannedOf(planned) === null,
-    'How many people did you plan to have, both versions together? Use a whole number. If nobody planned it, use 0.',
+    'How many people did you plan to include, both versions together? Use a whole number. If nobody planned it, use 0.',
   ),
   inField(
     STATUS.noLooked,
@@ -180,14 +179,14 @@ const GAPS = [
   ),
   flagged('size', 'whySize', 'Why the group sizes are fine', (result) => {
     const wanted = wrongSizes(result);
-    return `${whole(peopleOf(result.old))} people had the old version, and ${whole(peopleOf(result.new))} had the new one. With your split it should be about ${whole(wanted.old)} and ${whole(wanted.new)}. That is more than chance, so something may have gone wrong. If you know why it's fine, say so under "Why the group sizes are fine".`;
+    return `${whole(peopleOf(result.old))} people had the old version, and ${whole(peopleOf(result.new))} had the new one. With your split it should be about ${whole(wanted.old)} and ${whole(wanted.new)}. Chance alone rarely makes a gap that big, so something may have gone wrong. If you know why it's fine, say so under "Why the group sizes are fine".`;
   }),
   flagged(
     'few',
     'whyFew',
     'Why so few people is fine',
     (result) =>
-      `This method needs at least 10 people who did it and 10 who didn't, with each version. ${nameOfMain(result)} doesn't have that. Get more people, or say why this is enough under "Why so few people is fine".`,
+      `${nameOfMain(result)} has fewer than 10 people who did it, or who didn't, with one of the versions. With so few, one or two more change a lot. Get more people, or say why this is enough under "Why so few people is fine".`,
   ),
   flagged('end', 'whyEnd', 'Why the end is fine', (result) =>
     ENDED[earlyEnd(result)](result),
@@ -216,7 +215,7 @@ export const counts = (result) => [
 
 const worked = (part) => (result, number) => {
   const read = readNumber(result, number);
-  return read ? rounded(read.shares)[part] : '';
+  return read ? read.rounded[part] : '';
 };
 
 export const sheet = {
@@ -258,7 +257,7 @@ export const sheet = {
         what: { name: 'what people did', limit: 100 },
         oldCount: { name: 'old version', limit: 13, isNumber: true },
         newCount: { name: 'new version', limit: 13, isNumber: true },
-        good: { name: 'good is', choices: GOOD, start: 'more' },
+        good: { name: 'better is', choices: GOOD, start: 'more' },
         main: { name: 'main number', choices: YES_NO, start: 'no' },
       },
     },

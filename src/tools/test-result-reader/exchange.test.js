@@ -99,10 +99,10 @@ describe('CSV', () => {
     fromCsv(sheet, `test result,${columns}\nPay,${cells}\n`).found[0];
 
   test.each([
-    ['good is', 'FEWER PEOPLE', 'good', 'fewer'],
-    ['good is', 'fewer', 'good', 'fewer'],
-    ['good is', 'More', 'good', 'more'],
-    ['good is', '', 'good', 'more'],
+    ['better is', 'FEWER PEOPLE', 'good', 'fewer'],
+    ['better is', 'fewer', 'good', 'fewer'],
+    ['better is', 'More', 'good', 'more'],
+    ['better is', '', 'good', 'more'],
     ['main number', 'YES', 'main', 'yes'],
     ['main number', 'no', 'main', 'no'],
     ['main number', '', 'main', 'no'],
@@ -149,7 +149,7 @@ describe('CSV', () => {
   });
 
   test.each([
-    ['good is', ['"More people"', '"Fewer people"']],
+    ['better is', ['"More people"', '"Fewer people"']],
     ['main number', ['"Yes"', '"No"']],
     [
       'did anyone look before the end',

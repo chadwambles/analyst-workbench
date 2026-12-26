@@ -14,11 +14,11 @@ const ALL = [
   'Pick the main number',
   'Say how many people you planned',
   'Say if anyone looked early',
-  'Say when you picked it',
+  'Say when you picked the number',
   'Check the group sizes',
   'Get more people',
   'Look at how it ended',
-  'Look at how you picked it',
+  'Look at when you picked the number',
   'Ready',
 ];
 const REASON = 'We looked into it';
@@ -74,7 +74,7 @@ test('the sheet has the names, limits and choices of the spec', () => {
           oldCount: { name: 'old version', limit: 13 },
           newCount: { name: 'new version', limit: 13 },
           good: {
-            name: 'good is',
+            name: 'better is',
             choices: { more: 'More people', fewer: 'Fewer people' },
             start: 'more',
           },
@@ -141,7 +141,7 @@ describe('R1 and R3: the status and the callout', () => {
   const SPLIT = field(
     'split',
     'Planned for the new version',
-    'What percent of the people was planned to get the new version? Use a number from 1 to 99. Half and half is 50.',
+    'What percent of people were supposed to get the new version? Use a number from 1 to 99. An even split is 50.',
   );
   const NAME = inNumber(2, 'what', 'Number 2 has no name. What did people do?');
   const countOf = (version, part) =>
@@ -155,12 +155,12 @@ describe('R1 and R3: the status and the callout', () => {
   const MATTERS = field(
     'matters',
     'Smallest difference that matters',
-    'From how many points does a difference matter to you? Use a number from 0.01 to 100, such as 1, or leave it empty. From 10 to 12 percent is 2 points.',
+    'How many points does a difference have to be before it matters to you? Use a number from 0.01 to 100, such as 1, or leave it empty. From 10 to 12 percent is 2 points.',
   );
   const PLANNED = field(
     'planned',
     'People you planned',
-    'How many people did you plan to have, both versions together? Use a whole number. If nobody planned it, use 0.',
+    'How many people did you plan to include, both versions together? Use a whole number. If nobody planned it, use 0.',
   );
   const LOOKED = field(
     'looked',
@@ -175,22 +175,22 @@ describe('R1 and R3: the status and the callout', () => {
   const SIZES = field(
     'whySize',
     'Why the group sizes are fine',
-    '4,000 people had the old version, and 3,600 had the new one. With your split it should be about 3,800 and 3,800. That is more than chance, so something may have gone wrong. If you know why it\'s fine, say so under "Why the group sizes are fine".',
+    '4,000 people had the old version, and 3,600 had the new one. With your split it should be about 3,800 and 3,800. Chance alone rarely makes a gap that big, so something may have gone wrong. If you know why it\'s fine, say so under "Why the group sizes are fine".',
   );
   const FEW = field(
     'whyFew',
     'Why so few people is fine',
-    'This method needs at least 10 people who did it and 10 who didn\'t, with each version. "Paid for an order" doesn\'t have that. Get more people, or say why this is enough under "Why so few people is fine".',
+    '"Paid for an order" has fewer than 10 people who did it, or who didn\'t, with one of the versions. With so few, one or two more change a lot. Get more people, or say why this is enough under "Why so few people is fine".',
   );
   const end = (message) => field('whyEnd', 'Why the end is fine', message);
   const STOPPED = end(
     'Someone stopped the test because of what they saw. A good moment can be luck. Run it again, or say why this is fine under "Why the end is fine".',
   );
   const NO_PLAN = end(
-    'There was no plan for how many people to have, so nobody can tell if the test ran long enough. Run it again with a plan, or say why this is fine under "Why the end is fine".',
+    'Nobody planned how many people to include, so nobody can tell if the test ran long enough. Run it again with a plan, or say why this is fine under "Why the end is fine".',
   );
   const EARLY = end(
-    'You planned 10,000 people, and there were 7,600. Let the test run to the end, or say why this is fine under "Why the end is fine".',
+    'You planned for 10,000 people, and there were 7,600. Let the test run to the end, or say why this is fine under "Why the end is fine".',
   );
   const LATER = field(
     'whyPicked',

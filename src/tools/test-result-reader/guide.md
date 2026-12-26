@@ -1,6 +1,6 @@
 # It was ahead on Tuesday
 
-On Tuesday someone opens the numbers of a test. The new version is ahead by 3 points. They stop the test, send a message with a rocket in it, and everybody gets the new version.
+On Tuesday someone checks the numbers on a test. The new version is ahead by 3 points. They stop the test, send a message with a rocket emoji, and everybody gets the new version.
 
 Two months later, sales are the same as before. What happened?
 
@@ -16,7 +16,7 @@ If the range goes from a drop to a rise, it's too close to call. That doesn't me
 
 ## Check the groups first
 
-If you planned to send half of the people to each version, the groups should be about the same size. When 4,000 people saw one and 3,600 saw the other, something went wrong. Maybe the new page crashed on old phones, and those people were never counted.
+If you planned to send half of the people to each version, the groups should be about the same size. When 4,000 people saw one and 3,600 saw the other, something may have gone wrong. Maybe the new page crashed on old phones, and those people were never counted.
 
 Then the rest of the numbers don't mean much. Find out what happened before you do anything else.
 
@@ -28,7 +28,7 @@ Looking is fine. Stopping because of what you see is the problem.
 
 ## Pick one number before you start
 
-Count twenty things, and one of them will look good by luck. So pick the number that decides before the test. The others can give you ideas for a next test. They can't give you a winner.
+Count twenty things, and one of them can easily look good by luck. So pick the number that decides before the test. The others can give you ideas for a next test. They can't give you a winner.
 
 ## Count people
 

@@ -5,8 +5,9 @@ import { PAY, resultOf } from './testResult.js';
 const MILLION = { old: '1,000,000', new: '1,000,000', planned: '2,000,000' };
 const REASON = 'One server was down for a day.';
 const FLAG =
-  "Don't decide on this yet. Something about the test has to be checked first.";
-const FEW = 'There were few people for this method.';
+  'Don\'t decide on this yet. There is a problem with how the test was run. See "Keep in mind" below.';
+const FEW =
+  'The counts are very small, so one or two people more or less change a lot.';
 
 // The text on one line, without the "-" of a list. Whether a sentence has a line of
 // its own is not in the spec.
@@ -36,15 +37,19 @@ describe('R13: what you can say', () => {
   test('AC-32: has every part in the order of the spec', () => {
     // 1 - 0.95² = 0.0975
     expect(oneLine(resultPlain(PAY))).toMatch(
-      /^Pay button at the top We changed this: The pay button is at the top of the cart too\.? Paid for an order: 480 of 4,000 people with the old version \(12 percent\), and 560 of 4,000 with the new version \(14 percent\)\. The new version did better: up 2 points\. The real difference is likely a rise of 0\.5 to 3\.5 points\. It can still be less than the 1 point that matters to you\. You can say In this test, more people did it with the new version, and that is unlikely to be only luck\. You can't say The difference is exactly 2 points\. It will stay this way later, or with other people\. Another number shows a winner\. Those are ideas for the next test\. Keep in mind We counted 2 numbers\. Even without any real difference, there is a chance of about 10 percent that at least one looks like a winner\.$/,
+      /^Pay button at the top What we changed: The pay button is at the top of the cart too\.? Paid for an order: 480 of 4,000 people with the old version \(12 percent\), and 560 of 4,000 with the new version \(14 percent\)\. The new version did better: up 2 points\. The real difference is likely a rise of 0\.5 to 3\.5 points\. It could also be less than the 1 point that matters to you\. You can say In this test, a larger share of people did this with the new version: "Paid for an order"\. That is unlikely to be only luck\. You can't say "The difference is exactly 2 points\." "It will stay this way later, or with other people\." "One of the other numbers shows a winner\." Keep in mind We counted 2 numbers\. Only the main one decides, and the others are ideas for the next test\. Even without any real difference, there is a chance of up to about 10 percent that at least one of them looks better or worse\.$/,
     );
   });
 
   test('AC-32: as Markdown, and the same as plain text without marks', () => {
     const text = resultText(PAY);
     expect(text).toMatch(/^# Pay button at the top\n\n/);
-    expect(text).toContain('\n## You can say\n\n- In this test, more people');
-    expect(text).toContain("\n## You can't say\n\n- The difference is exactly");
+    expect(text).toContain(
+      '\n## You can say\n\n- In this test, a larger share',
+    );
+    expect(text).toContain(
+      '\n## You can\'t say\n\n- "The difference is exactly',
+    );
     expect(text).toContain('\n## Keep in mind\n\n- We counted 2 numbers.');
     const withoutMarks = text
       .replace(/^(?:#+|[-*]) /gm, '')
@@ -134,27 +139,27 @@ describe('R13: what you can say', () => {
     [
       'AC-20: a range that holds 0',
       [{}, [counts('480', '500')]],
-      'Too close to call: up 0.5 points. The real difference can be anything from a drop of 0.9 points to a rise of 1.9 points.',
+      'Too close to call: up 0.5 points. The real difference is likely between a drop of 0.9 points and a rise of 1.9 points.',
     ],
     [
       'the same the other way around',
       [{}, [counts('500', '480')]],
-      'Too close to call: down 0.5 points. The real difference can be anything from a drop of 1.9 points to a rise of 0.9 points.',
+      'Too close to call: down 0.5 points. The real difference is likely between a drop of 1.9 points and a rise of 0.9 points.',
     ],
     [
       'one point that is too close to call',
       [{}, [counts('400', '440')]],
-      'Too close to call: up 1 point. The real difference can be anything from a drop of 0.3 points to a rise of 2.3 points.',
+      'Too close to call: up 1 point. The real difference is likely between a drop of 0.3 points and a rise of 2.3 points.',
     ],
     [
       'no difference at all',
       [{}, [counts('480', '480')]],
-      'Too close to call: no difference. The real difference can be anything from a drop of 1.4 points to a rise of 1.4 points.',
+      'Too close to call: no difference. The real difference is likely between a drop of 1.4 points and a rise of 1.4 points.',
     ],
     [
       'AC-21: a difference of 0.02',
       [MILLION, [counts('200,000', '200,200')]],
-      'Too close to call: up 0.02 points. The real difference can be anything from a drop of 0.09 points to a rise of 0.13 points.',
+      'Too close to call: up 0.02 points. The real difference is likely between a drop of 0.09 points and a rise of 0.13 points.',
     ],
   ])('%s', (_, parts, verdict) => {
     expect(read(...parts)).toContain(verdict);
@@ -164,7 +169,7 @@ describe('R13: what you can say', () => {
     const LOW =
       'Even at the low end, that is at least the 1 point that matters to you.';
     const LESS = 'That is likely less than the 1 point that matters to you.';
-    const MAYBE = 'It can still be less than the 1 point that matters to you.';
+    const MAYBE = 'It could also be less than the 1 point that matters to you.';
     const SMALL =
       "If there is a difference, it's likely less than the 1 point that matters to you.";
     const OPEN =
@@ -191,29 +196,29 @@ describe('R13: what you can say', () => {
   });
 
   describe('what you can and what you can not say', () => {
-    const LUCK = 'and that is unlikely to be only luck.';
-    const LATER = 'It will stay this way later, or with other people.';
-    const SAME = 'Both versions do the same.';
+    const LUCK = 'That is unlikely to be only luck.';
+    const LATER = '"It will stay this way later, or with other people."';
+    const SAME = '"Both versions perform the same."';
 
     test.each([
-      [['480', '560'], 'more', 'more people', '2 points'],
-      [['480', '560'], 'fewer', 'more people', '2 points'],
-      [['560', '480'], 'more', 'fewer people', '2 points'],
-      [['560', '480'], 'fewer', 'fewer people', '2 points'],
-      [['40', '80'], 'more', 'more people', '1 point'],
-    ])('%j, and %s is good', (both, good, people, points) => {
+      [['480', '560'], 'more', 'larger', '2 points'],
+      [['480', '560'], 'fewer', 'larger', '2 points'],
+      [['560', '480'], 'more', 'smaller', '2 points'],
+      [['560', '480'], 'fewer', 'smaller', '2 points'],
+      [['40', '80'], 'more', 'larger', '1 point'],
+    ])('%j, and %s is good', (both, good, share, points) => {
       const parts = [{}, [counts(...both, { good })]];
       expect(canSay(...parts)).toEqual([
-        `In this test, ${people} did it with the new version, ${LUCK}`,
+        `In this test, a ${share} share of people did this with the new version: "Paid for an order". ${LUCK}`,
       ]);
       expect(cannotSay(...parts)).toEqual([
-        `The difference is exactly ${points}.`,
+        `"The difference is exactly ${points}."`,
         LATER,
       ]);
     });
 
-    const BETTER = 'The new version is better, because it was ahead.';
-    const WORSE = 'The new version is worse, because it was behind.';
+    const BETTER = '"The new version is better, because it was ahead."';
+    const WORSE = '"The new version is worse, because it was behind."';
     test.each([
       [['480', '500'], 'more', [SAME, BETTER]],
       [['500', '480'], 'more', [SAME, WORSE]],
@@ -229,8 +234,7 @@ describe('R13: what you can say', () => {
     });
 
     test('with two numbers there is one more thing you can not say', () => {
-      const last =
-        'Another number shows a winner. Those are ideas for the next test.';
+      const last = '"One of the other numbers shows a winner."';
       expect(cannotSay({}, ['A', 'B']).at(-1)).toBe(last);
       expect(cannotSay({}, [counts('480', '500'), 'B'])).toEqual([
         SAME,
@@ -238,6 +242,65 @@ describe('R13: what you can say', () => {
         last,
       ]);
     });
+  });
+
+  // 900 of 9,000 is 10 percent, and 150 of 1,000 is 15 percent.
+  test('groups of another size: it is about the share, not the number', () => {
+    const fields = { old: '9000', new: '1000', split: '10', planned: '10000' };
+    expect(canSay(fields, [counts('900', '150')])[0]).toMatch(
+      /^In this test, a larger share of people did this/,
+    );
+    const back = { old: '1000', new: '9000', split: '90', planned: '10000' };
+    expect(canSay(back, [counts('150', '900')])[0]).toMatch(
+      /^In this test, a smaller share of people did this/,
+    );
+  });
+
+  test.each([
+    ['stopped', { looked: 'stopped' }],
+    ['stopped, with a reason', { looked: 'stopped', whyEnd: REASON }],
+    ['picked after', { picked: 'after', whyPicked: REASON }],
+    ['the sizes', { new: '3,600', planned: '7,600', whySize: REASON }],
+  ])('with a problem it can still be luck: %s', (_, fields) => {
+    const [words] = canSay(fields, ['A', 'B']);
+    expect(words).toContain('that could still be luck.');
+    expect(words).not.toContain('unlikely');
+  });
+
+  test('a test that is not finished says so first', () => {
+    const line =
+      "Mine This isn't finished yet. Something about the test still has to be filled in. What we changed:";
+    for (const fields of [{ planned: '' }, { looked: '' }, { matters: 'x' }]) {
+      expect(read(fields)).toContain(line);
+    }
+    expect(read({ picked: '' }, ['A', 'B'])).toContain(line);
+    expect(read()).not.toContain("isn't finished");
+    // A problem is worse.
+    expect(read({ looked: '', planned: '0' })).not.toContain("isn't finished");
+  });
+
+  test('a difference too small to write is no difference', () => {
+    const fields = { old: '1000000000', new: '1000000000', planned: '0' };
+    const number = [counts('500000000', '500000001')];
+    expect(read(fields, number)).toContain('Too close to call: no difference.');
+    expect(cannotSay(fields, number)).toEqual([
+      '"Both versions perform the same."',
+    ]);
+  });
+
+  test('a range never looks as if it has no width, or is past what matters', () => {
+    // Worked out apart from the code: 0.1589 to 0.2411.
+    expect(
+      read({ old: '400000', new: '400000', planned: '800000' }, [
+        counts('4000', '4800'),
+      ]),
+    ).toContain('likely a rise of 0.15 to 0.25 points.');
+    // 0.95 is less than 1.
+    expect(
+      read({ old: '2000', new: '2000', planned: '4000', matters: '1' }, [
+        counts('220', '280'),
+      ]),
+    ).toMatch(/a rise of 0\.95 to 5\.\d+ points\. It could also be less than/);
   });
 
   describe('what to keep in mind', () => {
@@ -266,7 +329,7 @@ describe('R13: what you can say', () => {
         { planned: '0' },
         undefined,
         'whyEnd',
-        'There was no plan for how many people to have.',
+        'Nobody planned how many people to include.',
       ],
       [
         'AC-28: too early',
@@ -278,7 +341,7 @@ describe('R13: what you can say', () => {
     ])('AC-31: %s, and a reason', (_, fields, numbers, why, line) => {
       expect(keepInMind(fields, numbers)).toEqual([line]);
       expect(read(fields, numbers)).toMatch(
-        /^Mine Don't decide on this yet\. Something about the test has to be checked first\. We changed this: /,
+        /^Mine Don't decide on this yet\. There is a problem with how the test was run\. See "Keep in mind" below\. What we changed: /,
       );
       expect(read({ ...fields, [why]: '  ' }, numbers)).toContain(FLAG);
 
@@ -302,11 +365,24 @@ describe('R13: what you can say', () => {
     });
 
     test.each([
-      ['looked', 'Someone looked at the results before the end.'],
+      [
+        'looked',
+        'Someone looked at the results before the end, but the test kept going.',
+      ],
       ['unknown', 'Nobody knows if someone looked before the end.'],
     ])('AC-29: "%s" is named, and not flagged', (looked, line) => {
       expect(keepInMind({ looked })).toEqual([line]);
       expect(read({ looked })).not.toContain(FLAG);
+    });
+
+    test('many more people than planned are named, and not flagged', () => {
+      const line =
+        'The test had 8,000 people, and 800 were planned. Going on until the numbers look good is also a way to be lucky.';
+      expect(keepInMind({ planned: '800' })).toEqual([line]);
+      expect(read({ planned: '800' })).not.toContain(FLAG);
+      // 7,620 x 1.05 = 8,001
+      expect(keepInMind({ planned: '7620' })).toBeNull();
+      expect(keepInMind({ planned: '7600' })).not.toBeNull();
     });
 
     test('only the first way in which it ended early is named', () => {
@@ -349,10 +425,10 @@ describe('R13: what you can say', () => {
         `${SIZE} Our reason: ${REASON}`,
         `${FEW} Our reason: ${REASON}`,
         `The test ended with 7,600 of the 10,000 planned people. Our reason: ${REASON}`,
-        'Someone looked at the results before the end.',
+        'Someone looked at the results before the end, but the test kept going.',
         'The main number was picked after seeing the results.',
         // 1 - 0.95³ = 0.1426
-        'We counted 3 numbers. Even without any real difference, there is a chance of about 14 percent that at least one looks like a winner.',
+        'We counted 3 numbers. Only the main one decides, and the others are ideas for the next test. Even without any real difference, there is a chance of up to about 14 percent that at least one of them looks better or worse.',
       ]);
     });
 
@@ -365,7 +441,7 @@ describe('R13: what you can say', () => {
       'AC-34: %i numbers give a chance of about %i percent',
       (many, chance) => {
         expect(keepInMind({}, Array(many).fill('Some'))).toEqual([
-          `We counted ${many} numbers. Even without any real difference, there is a chance of about ${chance} percent that at least one looks like a winner.`,
+          `We counted ${many} numbers. Only the main one decides, and the others are ideas for the next test. Even without any real difference, there is a chance of up to about ${chance} percent that at least one of them looks better or worse.`,
         ]);
       },
     );

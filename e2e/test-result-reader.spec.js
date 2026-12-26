@@ -26,11 +26,11 @@ const tool = toolFor(sheet, {
     'Pick the main number',
     'Say how many people you planned',
     'Say if anyone looked early',
-    'Say when you picked it',
+    'Say when you picked the number',
     'Check the group sizes',
     'Get more people',
     'Look at how it ended',
-    'Look at how you picked it',
+    'Look at when you picked the number',
     'Ready',
   ],
   table: 'numbers',
@@ -74,7 +74,7 @@ const tool = toolFor(sheet, {
       `What people did, number ${number}`,
       `Old version, number ${number}`,
       `New version, number ${number}`,
-      `Good is, number ${number}`,
+      `Better is, number ${number}`,
       `Main number, number ${number}`,
       `Delete number ${number}`,
     ]),
@@ -92,7 +92,7 @@ const tool = toolFor(sheet, {
     'The numbers side by side, scrolls',
   ],
   heading: 'What does the test really say?',
-  text: "Type how many people saw each version, and how many of them did what you hoped for. The tool shows the difference, the range it is likely in, and what you can and can't say. It also checks how the test was run: the size of the groups, the end, and how the winner was picked.",
+  text: "Ran an A/B test? Type how many people saw each version, and how many did what you hoped for. The tool shows the difference, the range it is likely in, and what you can and can't say. It also checks how the test was run: the size of the groups, when it ended, and when you picked the number that decides.",
   samples: 20,
 });
 const { check } = tool;
@@ -132,7 +132,7 @@ test('AC-10: a test result with 20 numbers is full, and says so', ({ page }) =>
 
 const REASON = 'One server was down for a day.';
 const FLAG =
-  "Don't decide on this yet. Something about the test has to be checked first.";
+  'Don\'t decide on this yet. There is a problem with how the test was run. See "Keep in mind" below.';
 const MILLION = { old: '1,000,000', new: '1,000,000', planned: '2,000,000' };
 
 // Opens a test result called "Mine". See resultOf in testResult.js.
@@ -229,7 +229,7 @@ test('AC-12: a split of 0 or 100 is not a test', async ({ page }) => {
     await type(page, 'Planned for the new version', split);
     await expectCallout(
       page,
-      'What percent of the people was planned to get the new version? Use a number from 1 to 99. Half and half is 50.',
+      'What percent of people were supposed to get the new version? Use a number from 1 to 99. An even split is 50.',
     );
     await expectStatus(page, 'Check the planned split');
   }
@@ -270,7 +270,7 @@ test('AC-15: the smallest difference is a number, or empty', async ({
     await type(page, 'Smallest difference that matters', matters);
     await expectCallout(
       page,
-      'From how many points does a difference matter to you? Use a number from 0.01 to 100, such as 1, or leave it empty. From 10 to 12 percent is 2 points.',
+      'How many points does a difference have to be before it matters to you? Use a number from 0.01 to 100, such as 1, or leave it empty. From 10 to 12 percent is 2 points.',
     );
     await expectStatus(page, 'Check the smallest difference');
   }
@@ -336,7 +336,7 @@ test('AC-18: the table has the published range', async ({ page }) => {
   ]);
   await expect(
     region(page, 'The numbers side by side').getByText(
-      'Differences are in points: from 10 to 12 percent is 2 points. The range is a 95 percent range: if you ran the same test many times, about 95 of 100 of these ranges would hold the real difference.',
+      'Differences are in points: from 10 to 12 percent is 2 points. The range is a 95 percent range: if you ran the same test many times, about 95 out of 100 of those ranges would include the real difference.',
       { exact: true },
     ),
   ).toBeVisible();
@@ -344,7 +344,7 @@ test('AC-18: the table has the published range', async ({ page }) => {
 
 test('AC-19: more is worse when fewer is good', async ({ page }) => {
   await startResult(page);
-  await choose(page, 'Good is, number 1', 'Fewer people');
+  await choose(page, 'Better is, number 1', 'Fewer people');
   await expect(say(page)).toContainText(
     'The new version did worse: up 2 points.',
   );
@@ -353,16 +353,16 @@ test('AC-19: more is worse when fewer is good', async ({ page }) => {
 test('AC-20: a range that holds 0 is too close to call', async ({ page }) => {
   await startResult(page, {}, [{ newCount: '500' }]);
   await expect(say(page)).toContainText(
-    'Too close to call: up 0.5 points. The real difference can be anything from a drop of 0.9 points to a rise of 1.9 points.',
+    'Too close to call: up 0.5 points. The real difference is likely between a drop of 0.9 points and a rise of 1.9 points.',
   );
   // That both do the same is only there as something you can't say.
   await expect(points(page)).toHaveText([
     "This test doesn't show which version is better.",
-    'Both versions do the same.',
-    'The new version is better, because it was ahead.',
+    '"Both versions perform the same."',
+    '"The new version is better, because it was ahead."',
   ]);
   await expect(say(page)).toContainText(
-    /which version is better\.\s*You can't say\s*Both versions do the same\./,
+    /which version is better\.\s*You can't say\s*"Both versions perform the same\."/,
   );
 });
 
@@ -390,7 +390,7 @@ test('AC-22: the result says how the range compares with what matters', async ({
   await expect(say(page)).not.toContainText('matters to you');
   await type(page, 'Smallest difference that matters', '1');
   await expect(say(page)).toContainText(
-    'It can still be less than the 1 point that matters to you.',
+    'It could also be less than the 1 point that matters to you.',
   );
   // 10 to 14 percent, with a range of 2.6 to 5.4.
   await type(page, 'Old version, number 1', '400');
@@ -420,7 +420,7 @@ test('AC-24: groups of another size need a reason, and it stays in the result', 
   await startResult(page, { new: '3,600', planned: '7,600' });
   await expectCallout(
     page,
-    '4,000 people had the old version, and 3,600 had the new one. With your split it should be about 3,800 and 3,800. That is more than chance, so something may have gone wrong. If you know why it\'s fine, say so under "Why the group sizes are fine".',
+    '4,000 people had the old version, and 3,600 had the new one. With your split it should be about 3,800 and 3,800. Chance alone rarely makes a gap that big, so something may have gone wrong. If you know why it\'s fine, say so under "Why the group sizes are fine".',
   );
   await expectStatus(page, 'Check the group sizes');
   await expect(points(page).last()).toHaveText(line);
@@ -445,7 +445,7 @@ test('AC-26: 9 people are too few, and 10 are enough', async ({ page }) => {
   await startResult(page, {}, [{ oldCount: '9' }]);
   await expectCallout(
     page,
-    'This method needs at least 10 people who did it and 10 who didn\'t, with each version. "Paid for an order" doesn\'t have that. Get more people, or say why this is enough under "Why so few people is fine".',
+    '"Paid for an order" has fewer than 10 people who did it, or who didn\'t, with one of the versions. With so few, one or two more change a lot. Get more people, or say why this is enough under "Why so few people is fine".',
   );
   await expectStatus(page, 'Get more people');
   const why = field(page, 'Why so few people is fine');
@@ -464,7 +464,7 @@ test('AC-27: it asks for the plan, and 0 means there was none', async ({
   await startResult(page, { planned: '' });
   await expectCallout(
     page,
-    'How many people did you plan to have, both versions together? Use a whole number. If nobody planned it, use 0.',
+    'How many people did you plan to include, both versions together? Use a whole number. If nobody planned it, use 0.',
   );
   await expectStatus(page, 'Say how many people you planned');
   const planned = field(page, 'People you planned');
@@ -472,7 +472,7 @@ test('AC-27: it asks for the plan, and 0 means there was none', async ({
   await type(page, 'People you planned', '0');
   await expectCallout(
     page,
-    'There was no plan for how many people to have, so nobody can tell if the test ran long enough. Run it again with a plan, or say why this is fine under "Why the end is fine".',
+    'Nobody planned how many people to include, so nobody can tell if the test ran long enough. Run it again with a plan, or say why this is fine under "Why the end is fine".',
   );
   await expectStatus(page, 'Look at how it ended');
 });
@@ -481,7 +481,7 @@ test('AC-28: a test that ended early needs a reason', async ({ page }) => {
   await startResult(page, { old: '3,800', new: '3,800', planned: '10,000' });
   await expectCallout(
     page,
-    'You planned 10,000 people, and there were 7,600. Let the test run to the end, or say why this is fine under "Why the end is fine".',
+    'You planned for 10,000 people, and there were 7,600. Let the test run to the end, or say why this is fine under "Why the end is fine".',
   );
   await expectStatus(page, 'Look at how it ended');
   // 7,600 is exactly 95 percent of 8,000.
@@ -520,7 +520,7 @@ test('AC-29: looking and going on is only named', async ({ page }) => {
   );
   await expectReady(page);
   await expect(points(page).last()).toHaveText(
-    'Someone looked at the results before the end.',
+    'Someone looked at the results before the end, but the test kept going.',
   );
   await expect(say(page)).not.toContainText(FLAG);
 });
@@ -532,14 +532,14 @@ test('AC-30: when the main number was picked matters', async ({ page }) => {
     page,
     'You counted 2 numbers. When did you pick "Paid for an order" as the main one?',
   );
-  await expectStatus(page, 'Say when you picked it');
+  await expectStatus(page, 'Say when you picked the number');
   await expectGoTo(page, `Go to "${label}"`, choice(page, label));
   await choose(page, label, 'After seeing the results');
   await expectCallout(
     page,
     'You picked "Paid for an order" after seeing the results. With 2 numbers, one can look good by luck. Test it again, or say why this is fine under "Why picking it later is fine".',
   );
-  await expectStatus(page, 'Look at how you picked it');
+  await expectStatus(page, 'Look at when you picked the number');
   const why = field(page, 'Why picking it later is fine');
   await expectGoTo(page, 'Go to "Why picking it later is fine"', why);
   await type(page, 'Why picking it later is fine', REASON);
@@ -552,7 +552,7 @@ test('AC-31: a result with a flag starts by saying not to decide yet', async ({
   await startResult(page, { planned: '0' });
   // Right after the title.
   await expect(say(page)).toContainText(
-    /Mine\s*Don't decide on this yet\. Something about the test has to be checked first\.\s*We changed this/,
+    /Mine\s*Don't decide on this yet\. There is a problem with how the test was run\. See "Keep in mind" below\.\s*What we changed/,
   );
   await type(page, 'Why the end is fine', REASON);
   await expect(say(page)).not.toContainText("Don't decide");
@@ -563,7 +563,7 @@ test('AC-32: the result is copied in two ways', async ({ page }) => {
   await tool.start(page, [PAY]);
   const text = await copied(page, 'Copy result');
   expect(text).toMatch(/^# Pay button at the top\n\n/);
-  expect(text).toContain('\n## You can say\n\n- In this test, more people');
+  expect(text).toContain('\n## You can say\n\n- In this test, a larger share');
   // "Copied." can still be there from the first, so this waits for the text.
   await press(page, 'Copy as plain text');
   const plain = async () => {
@@ -571,7 +571,9 @@ test('AC-32: the result is copied in two ways', async ({ page }) => {
     return words.replaceAll('\r\n', '\n');
   };
   await expect.poll(plain).toMatch(/^Pay button at the top\n\n/);
-  expect(await plain()).toContain('\nYou can say\n- In this test, more people');
+  expect(await plain()).toContain(
+    '\nYou can say\n- In this test, a larger share',
+  );
   expect(await plain()).not.toMatch(/[#*]/);
 });
 
@@ -617,7 +619,7 @@ test('AC-34: three numbers have a chance of 14 percent of a lucky one', async ({
   await startResult(page, {}, ['Paid for an order', 'B', 'C']);
   // 1 - 0.95³ = 0.1426
   await expect(points(page).last()).toHaveText(
-    'We counted 3 numbers. Even without any real difference, there is a chance of about 14 percent that at least one looks like a winner.',
+    'We counted 3 numbers. Only the main one decides, and the others are ideas for the next test. Even without any real difference, there is a chance of up to about 14 percent that at least one of them looks better or worse.',
   );
 });
 
