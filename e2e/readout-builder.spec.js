@@ -947,7 +947,7 @@ test('AC-61: a refresh keeps the work and the open readout', async ({
   const [mine] = JSON.parse(before).readouts;
   expect(JSON.parse(await savedText(page)).readouts[1]).toEqual(mine);
   await showList(page);
-  expect(await titles(page)).toEqual(['Second', 'Returns pilot']);
+  await expect.poll(() => titles(page)).toEqual(['Second', 'Returns pilot']);
   await expect(alert(page)).toHaveCount(0);
 });
 
@@ -996,12 +996,12 @@ test('AC-63: a deleted readout comes back in its place', async ({ page }) => {
   await press(page, 'Delete readout');
   await expect(status(page)).toContainText('Deleted.');
   await expect(list(page)).toBeVisible();
-  expect(await titles(page)).toEqual(['Top', 'Bottom']);
+  await expect.poll(() => titles(page)).toEqual(['Top', 'Bottom']);
   await undo(page).click();
   await expect(titleField(page)).toHaveValue('Middle');
   expect(await facts(page)).toEqual(before);
   await showList(page);
-  expect(await titles(page)).toEqual(['Top', 'Middle', 'Bottom']);
+  await expect.poll(() => titles(page)).toEqual(['Top', 'Middle', 'Bottom']);
 });
 
 test('the only readout is deleted and brought back by keyboard', async ({
@@ -1057,10 +1057,9 @@ test('AC-65: a copy is on top without the reasons, and changes on its own', asyn
   await cell(page, FACT, 1).fill('Changed');
   await field(page, LINE).fill('Changed too');
   await showList(page);
-  expect(await titles(page)).toEqual([
-    'Copy of Returns pilot',
-    'Returns pilot',
-  ]);
+  await expect
+    .poll(() => titles(page))
+    .toEqual(['Copy of Returns pilot', 'Returns pilot']);
   await items(page).last().click();
   await expect(titleField(page)).toHaveValue('Returns pilot');
   expect(await facts(page)).toEqual(before);
@@ -1261,7 +1260,7 @@ test('AC-72: a restore asks first, and cancelling changes nothing', async ({
   );
   await press(page, 'Cancel');
   await expect(alert(page)).toHaveCount(0);
-  expect(await titles(page)).toEqual(['Newer', 'Changed']);
+  await expect.poll(() => titles(page)).toEqual(['Newer', 'Changed']);
 
   await restoreFile(page, backup.text);
   await press(page, 'Replace my readouts');
@@ -1296,7 +1295,7 @@ test('AC-73: a file that is not a backup changes nothing', async ({ page }) => {
     await expect(alert(page)).toHaveText(
       'That file could not be read as a backup. Nothing has changed.',
     );
-    expect(await titles(page)).toEqual(['Mine']);
+    await expect.poll(() => titles(page)).toEqual(['Mine']);
     await press(page, 'Close');
     await expect(alert(page)).toHaveCount(0);
   }
@@ -1519,13 +1518,9 @@ test('AC-85, AC-95: an import adds to the end, and Undo takes it all back', asyn
   await expect(status(page)).toContainText('Added 3 readouts.');
   await expect(titleField(page)).toHaveValue('One');
   await showList(page);
-  expect(await titles(page)).toEqual([
-    'Mine too',
-    'Mine',
-    'One',
-    'Two',
-    'Three',
-  ]);
+  await expect
+    .poll(() => titles(page))
+    .toEqual(['Mine too', 'Mine', 'One', 'Two', 'Three']);
   await expectSaved(page, 'Three');
   expect((await savedReadouts(page)).slice(0, 2)).toEqual(before);
   await undo(page).click();
@@ -1541,7 +1536,7 @@ test('AC-86: cancelling adds nothing', async ({ page }) => {
   await press(page, 'Cancel');
   await expect(importPanel(page)).toHaveCount(0);
   await expect(list(page)).toBeVisible();
-  expect(await titles(page)).toEqual(['Mine']);
+  await expect.poll(() => titles(page)).toEqual(['Mine']);
   await expectSaved(page, 'Mine');
   expect(await savedText(page)).not.toContain('Three');
 });
@@ -1572,7 +1567,7 @@ test('AC-87, AC-92, AC-93: what cannot be used says why and adds nothing', async
     );
   }
   await press(page, 'Cancel');
-  expect(await titles(page)).toEqual(['Mine']);
+  await expect.poll(() => titles(page)).toEqual(['Mine']);
 });
 
 test('AC-89: text under a column with no heading is not lost silently', async ({
@@ -2072,7 +2067,7 @@ test('the guide opens from the counts at its top, and the work is kept', async (
   await expect(page).toHaveURL(TOOL);
   // The way back is a new visit, so a phone shows the list.
   await expect(list(page)).toBeVisible();
-  expect(await titles(page)).toEqual(['Kept']);
+  await expect.poll(() => titles(page)).toEqual(['Kept']);
 });
 
 test('"How to add a skill" opens that part of the guide', async ({ page }) => {
@@ -2149,7 +2144,7 @@ test('AC-108, AC-109: samples leave my own readouts alone, and I can go back to 
   await expect(page).toHaveURL(TOOL);
   await expect(page.getByText(NOTE)).toHaveCount(0);
   await expect(list(page)).toBeVisible();
-  expect(await titles(page)).toEqual(['My own']);
+  await expect.poll(() => titles(page)).toEqual(['My own']);
   await items(page).click();
   await expect(cell(page, FACT, 1)).toHaveValue('mine');
   expect(await savedText(page)).toBe(mine);

@@ -860,7 +860,7 @@ test('AC-54: a refresh keeps the work and the open map', async ({ page }) => {
   await expect(reason(page)).toHaveValue('A machine does it');
   expect(await steps(page)).toEqual(before);
   await showList(page);
-  expect(await titles(page)).toEqual(['Second', 'Mine']);
+  await expect.poll(() => titles(page)).toEqual(['Second', 'Mine']);
   await expect(alert(page)).toHaveCount(0);
 });
 
@@ -909,12 +909,12 @@ test('AC-57: a deleted map comes back in its place', async ({ page }) => {
   await press(page, 'Delete map');
   await expect(status(page)).toContainText('Deleted.');
   await expect(list(page)).toBeVisible();
-  expect(await titles(page)).toEqual(['Top', 'Bottom']);
+  await expect.poll(() => titles(page)).toEqual(['Top', 'Bottom']);
   await undo(page).click();
   await expect(titleField(page)).toHaveValue('Middle');
   expect(await steps(page)).toEqual(before);
   await showList(page);
-  expect(await titles(page)).toEqual(['Top', 'Middle', 'Bottom']);
+  await expect.poll(() => titles(page)).toEqual(['Top', 'Middle', 'Bottom']);
 });
 
 test('the only map is deleted and brought back by keyboard', async ({
@@ -1024,7 +1024,9 @@ test('AC-64: a copy is on top, and changes on its own', async ({ page }) => {
   await cell(page, 'Step', 1).fill('Changed');
   await pick(page, YES, 1).selectOption('The end');
   await showList(page);
-  expect(await titles(page)).toEqual(['Copy of New order', 'New order']);
+  await expect
+    .poll(() => titles(page))
+    .toEqual(['Copy of New order', 'New order']);
   await items(page).last().click();
   await expect(titleField(page)).toHaveValue('New order');
   expect(await steps(page)).toEqual(before);
@@ -1359,7 +1361,7 @@ test('AC-74: a restore asks first, and cancelling changes nothing', async ({
   );
   await press(page, 'Cancel');
   await expect(alert(page)).toHaveCount(0);
-  expect(await titles(page)).toEqual(['Newer', 'Changed']);
+  await expect.poll(() => titles(page)).toEqual(['Newer', 'Changed']);
 
   await restoreFile(page, backup.text);
   await press(page, 'Replace my maps');
@@ -1394,7 +1396,7 @@ test('AC-75: a file that is not a backup changes nothing', async ({ page }) => {
     await expect(alert(page)).toHaveText(
       'That file could not be read as a backup. Nothing has changed.',
     );
-    expect(await titles(page)).toEqual(['Mine']);
+    await expect.poll(() => titles(page)).toEqual(['Mine']);
     await press(page, 'Close');
     await expect(alert(page)).toHaveCount(0);
   }
@@ -1596,13 +1598,9 @@ test('AC-87, AC-96: an import adds to the end, and Undo takes it all back', asyn
   await expect(status(page)).toContainText('Added 3 maps.');
   await expect(titleField(page)).toHaveValue('One');
   await showList(page);
-  expect(await titles(page)).toEqual([
-    'Mine too',
-    'Mine',
-    'One',
-    'Two',
-    'Three',
-  ]);
+  await expect
+    .poll(() => titles(page))
+    .toEqual(['Mine too', 'Mine', 'One', 'Two', 'Three']);
   await expectSaved(page, 'Three');
   expect((await savedMaps(page)).slice(0, 2)).toEqual(before);
   await undo(page).click();
@@ -1618,7 +1616,7 @@ test('AC-88: cancelling adds nothing', async ({ page }) => {
   await press(page, 'Cancel');
   await expect(importPanel(page)).toHaveCount(0);
   await expect(list(page)).toBeVisible();
-  expect(await titles(page)).toEqual(['Mine']);
+  await expect.poll(() => titles(page)).toEqual(['Mine']);
   await expectSaved(page, 'Mine');
   expect(await savedText(page)).not.toContain('Three');
 });
@@ -1637,7 +1635,7 @@ test('AC-89: a file that cannot be used says why and adds nothing', async ({
   await pasteText(page, 'just some words');
   await expect(alert(page)).toContainText('No maps were found.');
   await press(page, 'Cancel');
-  expect(await titles(page)).toEqual(['Mine']);
+  await expect.poll(() => titles(page)).toEqual(['Mine']);
 });
 
 test('AC-84, AC-85, AC-90, AC-91, AC-92: one with a problem is named, and the good one is offered', async ({
@@ -2155,7 +2153,7 @@ test('the guide opens from the counts at its top, and the work is kept', async (
   await expect(page).toHaveURL(TOOL);
   // The way back is a new visit, so a phone shows the list.
   await expect(list(page)).toBeVisible();
-  expect(await titles(page)).toEqual(['Kept']);
+  await expect.poll(() => titles(page)).toEqual(['Kept']);
 });
 
 test('"How to add a skill" opens that part of the guide', async ({ page }) => {
@@ -2233,7 +2231,7 @@ test('AC-109, AC-110: samples leave my own maps alone, and I can go back to them
   await expect(page).toHaveURL(TOOL);
   await expect(page.getByText(NOTE)).toHaveCount(0);
   await expect(list(page)).toBeVisible();
-  expect(await titles(page)).toEqual(['My own']);
+  await expect.poll(() => titles(page)).toEqual(['My own']);
   await items(page).click();
   await expect(cell(page, 'Step', 1)).toHaveValue('mine');
   expect(await savedText(page)).toBe(mine);

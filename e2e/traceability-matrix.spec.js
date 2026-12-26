@@ -523,7 +523,7 @@ test('AC-29: a refresh keeps all three lists and the open matrix', async ({
   );
   await expect(cell(page, 'Checks, test 1')).toHaveValue('S1');
   await showList(page);
-  expect(await titles(page)).toEqual(['Second', 'Mine']);
+  await expect.poll(() => titles(page)).toEqual(['Second', 'Mine']);
   await expect(alert(page)).toHaveCount(0);
 });
 
@@ -679,12 +679,12 @@ test('AC-31: a deleted matrix comes back in its place with its rows', async ({
   await press(page, 'Delete matrix');
   await expect(status(page)).toContainText('Deleted.');
   await expect(list(page)).toBeVisible();
-  expect(await titles(page)).toEqual(['Top', 'Bottom']);
+  await expect.poll(() => titles(page)).toEqual(['Top', 'Bottom']);
   await undo(page).click();
   await expect(titleField(page)).toHaveValue('Middle');
   expect(await rowsOf(page)).toEqual(before);
   await showList(page);
-  expect(await titles(page)).toEqual(['Top', 'Middle', 'Bottom']);
+  await expect.poll(() => titles(page)).toEqual(['Top', 'Middle', 'Bottom']);
 });
 
 test('the only matrix is deleted and brought back by keyboard', async ({
@@ -774,7 +774,7 @@ test('a copy has the same rows and can be changed on its own', async ({
   await expect(titleField(page)).toHaveValue('Copy of First');
   await cell(page, 'Requirement, requirement 1').fill('changed');
   await showList(page);
-  expect(await titles(page)).toEqual(['Copy of First', 'First']);
+  await expect.poll(() => titles(page)).toEqual(['Copy of First', 'First']);
   await list(page).getByRole('button').last().click();
   await expect(cell(page, 'Requirement, requirement 1')).toHaveValue('one');
 });
@@ -941,7 +941,7 @@ test('AC-40: a restore asks first, and cancelling changes nothing', async ({
   ).toBeFocused();
   await press(page, 'Cancel');
   await expect(alert(page)).toHaveCount(0);
-  expect(await titles(page)).toEqual(['Newer', 'Changed']);
+  await expect.poll(() => titles(page)).toEqual(['Newer', 'Changed']);
 
   await restoreFile(page, backup.text);
   await press(page, 'Replace my matrices');
@@ -984,7 +984,7 @@ test('AC-41: a file that is not a backup changes nothing', async ({ page }) => {
     await expect(alert(page)).toHaveText(
       'That file could not be read as a backup. Nothing has changed.',
     );
-    expect(await titles(page)).toEqual(['Mine']);
+    await expect.poll(() => titles(page)).toEqual(['Mine']);
     await press(page, 'Close');
     await expect(alert(page)).toHaveCount(0);
   }
@@ -1139,13 +1139,9 @@ test('AC-46, AC-52: an import adds to the end, and Undo takes it all back', asyn
   await expect(status(page)).toContainText('Added 3 matrices.');
   await expect(titleField(page)).toHaveValue('One');
   await showList(page);
-  expect(await titles(page)).toEqual([
-    'Mine too',
-    'Mine',
-    'One',
-    'Two',
-    'Three',
-  ]);
+  await expect
+    .poll(() => titles(page))
+    .toEqual(['Mine too', 'Mine', 'One', 'Two', 'Three']);
   await expectSaved(page, 'Three');
   expect((await savedMatrices(page)).slice(0, 2)).toEqual(before);
   await undo(page).click();
@@ -1161,7 +1157,7 @@ test('AC-47: cancelling adds nothing', async ({ page }) => {
   await press(page, 'Cancel');
   await expect(importPanel(page)).toHaveCount(0);
   await expect(list(page)).toBeVisible();
-  expect(await titles(page)).toEqual(['Mine']);
+  await expect.poll(() => titles(page)).toEqual(['Mine']);
   await expectSaved(page, 'Mine');
   expect(await savedText(page)).not.toContain('Three');
 });
@@ -1182,7 +1178,7 @@ test('AC-48: a file that cannot be used says why and adds nothing', async ({
   await pasteText(page, 'just some words');
   await expect(alert(page)).toContainText('No matrices were found.');
   await press(page, 'Cancel');
-  expect(await titles(page)).toEqual(['Mine']);
+  await expect.poll(() => titles(page)).toEqual(['Mine']);
 });
 
 test('AC-49, AC-50: one with a problem is named, and the good one is offered', async ({
@@ -1611,7 +1607,7 @@ test('the guide opens from the counts at its top, and the work is kept', async (
   await expect(page).toHaveURL(TOOL);
   // The way back is a new visit, so a phone shows the list.
   await expect(list(page)).toBeVisible();
-  expect(await titles(page)).toEqual(['Kept']);
+  await expect.poll(() => titles(page)).toEqual(['Kept']);
 });
 
 test('"How to add a skill" opens that part of the guide', async ({ page }) => {
@@ -1726,7 +1722,7 @@ test('AC-63, AC-64: samples leave my own matrices alone, and I can go back to th
   await expect(page).toHaveURL(TOOL);
   await expect(page.getByText(NOTE)).toHaveCount(0);
   await expect(list(page)).toBeVisible();
-  expect(await titles(page)).toEqual(['My own']);
+  await expect.poll(() => titles(page)).toEqual(['My own']);
   await list(page).getByRole('button').click();
   await expect(cell(page, 'Requirement, requirement 1')).toHaveValue('mine');
   expect(await savedText(page)).toBe(mine);

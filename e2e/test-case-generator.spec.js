@@ -643,7 +643,9 @@ test('AC-22: a refresh keeps the rule, the form, a case and the open set', async
   await expect(field(page, 'Steps')).toHaveValue('they borrow books');
   await expect(field(page, 'Highest allowed')).toHaveValue('5');
   await showList(page);
-  expect(await titles(page)).toEqual(['Second', 'Members can borrow 1 to 5']);
+  await expect
+    .poll(() => titles(page))
+    .toEqual(['Second', 'Members can borrow 1 to 5']);
   await expect(notice(page)).toHaveCount(0);
 });
 
@@ -754,12 +756,12 @@ test('AC-24: a deleted set comes back in its place with its cases', async ({
   await press(page, 'Delete test set');
   await expect(toast(page)).toContainText('Deleted.');
   await expect(list(page)).toBeVisible();
-  expect(await titles(page)).toEqual(['Top', 'Bottom']);
+  await expect.poll(() => titles(page)).toEqual(['Top', 'Bottom']);
   await undo(page).click();
   await expect(titleField(page)).toHaveValue('Middle');
   expect(await readRows(page)).toEqual(before);
   await showList(page);
-  expect(await titles(page)).toEqual(['Top', 'Middle', 'Bottom']);
+  await expect.poll(() => titles(page)).toEqual(['Top', 'Middle', 'Bottom']);
 });
 
 test('deleting the only set shows the first screen, and Undo returns', async ({
@@ -897,7 +899,7 @@ test('duplicating copies the set and opens the copy', async ({ page }) => {
   await rule(page).fill('Something else');
   await expect(titleField(page)).toHaveValue('Copy of Loans');
   await showList(page);
-  expect(await titles(page)).toEqual(['Copy of Loans', 'Loans']);
+  await expect.poll(() => titles(page)).toEqual(['Copy of Loans', 'Loans']);
   await list(page).getByRole('button').nth(1).click();
   await expect(rule(page)).toHaveValue('Loans');
   await expect(cell(page, 'Expected result', 1)).toHaveValue('refused');
@@ -1052,7 +1054,7 @@ test('AC-29: a restore asks first, and cancelling changes nothing', async ({
   ).toBeFocused();
   await press(page, 'Cancel');
   await expect(notice(page)).toHaveCount(0);
-  expect(await titles(page)).toEqual(['Newer', 'Changed']);
+  await expect.poll(() => titles(page)).toEqual(['Newer', 'Changed']);
 
   await restoreFile(page, backup.text);
   await press(page, 'Replace my test sets');
@@ -1118,7 +1120,7 @@ test('AC-30: a file that is not a backup changes nothing', async ({ page }) => {
     await expect(notice(page)).toHaveText(
       'That file could not be read as a backup. Nothing has changed.',
     );
-    expect(await titles(page)).toEqual(['Mine']);
+    await expect.poll(() => titles(page)).toEqual(['Mine']);
     await press(page, 'Close');
     await expect(notice(page)).toHaveCount(0);
   }
@@ -1246,13 +1248,9 @@ test('AC-34, AC-39: an import adds to the end, and Undo takes it all back', asyn
   await expect(toast(page)).toContainText('Added 3 test sets.');
   await expect(titleField(page)).toHaveValue('One');
   await showList(page);
-  expect(await titles(page)).toEqual([
-    'Mine too',
-    'Mine',
-    'One',
-    'Two',
-    'Three',
-  ]);
+  await expect
+    .poll(() => titles(page))
+    .toEqual(['Mine too', 'Mine', 'One', 'Two', 'Three']);
   await expectSaved(page, 'Three');
   expect((await savedSets(page)).slice(0, 2)).toEqual(before);
   await undo(page).click();
@@ -1271,7 +1269,7 @@ test('AC-35: cancelling adds nothing', async ({ page }) => {
   await press(page, 'Cancel');
   await expect(importPanel(page)).toHaveCount(0);
   await expect(list(page)).toBeVisible();
-  expect(await titles(page)).toEqual(['Mine']);
+  await expect.poll(() => titles(page)).toEqual(['Mine']);
   expect(await savedText(page)).not.toContain('Three');
 });
 
@@ -1291,7 +1289,7 @@ test('AC-36: a file that cannot be used says why and adds nothing', async ({
   await pasteSets(page, 'just some words');
   await expect(notice(page)).toContainText('No test sets were found.');
   await press(page, 'Cancel');
-  expect(await titles(page)).toEqual(['Mine']);
+  await expect.poll(() => titles(page)).toEqual(['Mine']);
 });
 
 test('columns that are not recognized are named', async ({ page }) => {
@@ -1841,7 +1839,7 @@ test('the guide opens from the counts at its top, and the work is kept', async (
   await expect(page).toHaveURL(TOOL);
   // The way back is a new visit, so a phone shows the list.
   await expect(list(page)).toBeVisible();
-  expect(await titles(page)).toEqual(['Kept']);
+  await expect.poll(() => titles(page)).toEqual(['Kept']);
 });
 
 test('"How to add a skill" opens that part of the guide', async ({ page }) => {
@@ -1919,7 +1917,7 @@ test('AC-50, AC-51: samples keep their edits and leave my own test sets alone', 
   await expect(page).toHaveURL(TOOL);
   await expect(page.getByText(NOTE)).toHaveCount(0);
   await expect(list(page)).toBeVisible();
-  expect(await titles(page)).toEqual(['My own']);
+  await expect.poll(() => titles(page)).toEqual(['My own']);
   await list(page).getByRole('button').click();
   await expect(cell(page, 'Expected result', 1)).toHaveValue('mine');
   expect(await savedText(page)).toBe(mine);
