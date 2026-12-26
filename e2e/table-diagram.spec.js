@@ -506,7 +506,9 @@ test('AC-21: with 31 tables there is a line instead of the diagram', async ({
   await expect(line).toBeVisible();
   await expect(picture(page, 'Mine')).toHaveCount(0);
   await press(page, 'Delete column 31');
-  await expect(picture(page, 'Mine')).toBeVisible();
+  await expect(
+    diagram(page).getByRole('img', { name: 'Diagram of Mine.', exact: true }),
+  ).toBeVisible();
   await expect(boxes(page)).toHaveCount(30);
   await expect(line).toHaveCount(0);
 });
