@@ -44,7 +44,7 @@ test('R1: there are six statuses', () => {
   expect(Object.values(STATUS).toSorted()).toEqual(
     [
       'Paste a query',
-      'Close what is open',
+      "Find what isn't closed",
       'Check that it is SQL',
       'Stop before you run it',
       LOOK,
@@ -70,30 +70,30 @@ describe('R1 and R3: the status and the callout', () => {
     [
       'AC-11',
       "SELECT id\nFROM orders\n\nWHERE city = 'Paris",
-      'Close what is open',
+      "Find what isn't closed",
       4,
       'The quote on line 4 is never closed, so nothing after it was checked.',
     ],
     [
       'AC-11',
       'SELECT id\nFROM orders\n\n/* later',
-      'Close what is open',
+      "Find what isn't closed",
       4,
       'The comment on line 4 is never closed, so nothing after it was checked.',
     ],
     [
       'AC-11',
       'SELECT id\nFROM orders\n\nWHERE id IN (1, 2',
-      'Close what is open',
+      "Find what isn't closed",
       4,
-      'The bracket on line 4 is never closed. Is a part of the query missing?',
+      'The parenthesis on line 4 is never closed. Is a part of the query missing?',
     ],
     [
       'AC-11',
       'SELECT id\nFROM orders\n\nWHERE id = 5)',
-      'Close what is open',
+      "Find what isn't closed",
       4,
-      'Line 4 closes a bracket that was never opened. Is a part of the query missing?',
+      'Line 4 closes a parenthesis that was never opened. Is a part of the query missing?',
     ],
     [
       'AC-12',
@@ -107,14 +107,14 @@ describe('R1 and R3: the status and the callout', () => {
       "UPDATE orders\nSET status = 'new'",
       'Stop before you run it',
       1,
-      "Line 1 changes every row in the table, because there is no WHERE. Add one, or say why it's fine.",
+      "Line 1 can change every row in the table, because there is no WHERE. Add one, or say why it's fine.",
     ],
     [
       'AC-13',
       'SELECT id FROM carts;\nDELETE FROM carts;',
       'Stop before you run it',
       2,
-      "Line 2 deletes every row in the table, because there is no WHERE. Add one, or say why it's fine.",
+      "Line 2 can delete every row in the table, because there is no WHERE. Add one, or say why it's fine.",
     ],
     ...EVERY.slice(2).map(({ sql, sayIt }) => [
       'R1',
@@ -154,7 +154,7 @@ describe('R1 and R3: the status and the callout', () => {
       const query = queryOf(sql, { whys });
       return [sheet.status(query), nextStep(query)?.action];
     };
-    expect(see({})).toEqual(['Close what is open', 'Go to line 3']);
+    expect(see({})).toEqual(["Find what isn't closed", 'Go to line 3']);
     expect(see({ 3: 'Yes' })).toEqual([
       'Stop before you run it',
       'Go to line 2',

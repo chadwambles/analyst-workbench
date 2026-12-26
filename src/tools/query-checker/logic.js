@@ -9,7 +9,7 @@ import { DELETED } from './traps.js';
 
 export const STATUS = {
   empty: 'Paste a query',
-  open: 'Close what is open',
+  open: "Find what isn't closed",
   notSql: 'Check that it is SQL',
   stop: 'Stop before you run it',
   look: 'Look at what was found',
@@ -25,10 +25,10 @@ const inSentence = (name) =>
 const OPEN = ['open', 'closed'];
 const askOpen = ({ id, line, what }) => {
   if (id === 'closed') {
-    return `Line ${line} closes a bracket that was never opened. Is a part of the query missing?`;
+    return `Line ${line} closes a parenthesis that was never opened. Is a part of the query missing?`;
   }
-  return what === 'bracket'
-    ? `The bracket on line ${line} is never closed. Is a part of the query missing?`
+  return what === 'parenthesis'
+    ? `The parenthesis on line ${line} is never closed. Is a part of the query missing?`
     : `The ${what} on line ${line} is never closed, so nothing after it was checked.`;
 };
 
@@ -68,7 +68,7 @@ const rules = fromGaps(
       STATUS.stop,
       ({ id }) => id === 'nowhere',
       ({ line, name }) =>
-        `Line ${line} ${name === DELETED.name ? 'deletes' : 'changes'} every row in the table, because there is no WHERE. Add one, or say why it's fine.`,
+        `Line ${line} can ${name === DELETED.name ? 'delete' : 'change'} every row in the table, because there is no WHERE. Add one, or say why it's fine.`,
     ),
     gap(
       STATUS.look,

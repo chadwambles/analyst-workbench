@@ -41,7 +41,7 @@ const tool = toolFor(sheet, {
   status: 'Paste a query',
   statuses: [
     'Paste a query',
-    'Close what is open',
+    "Find what isn't closed",
     'Check that it is SQL',
     'Stop before you run it',
     LOOK,
@@ -99,9 +99,10 @@ const { check } = tool;
 const TOO_LONG =
   "That's too long. The limit is 500 lines of 5,000 characters. Check one query at a time.";
 const NOTHING =
-  "None of the 13 traps are in it. That doesn't mean the query is correct. It only means that these rules found nothing.";
+  "The tool found none of the 13 traps. That doesn't mean the query is correct.";
 const NOT_AI = `These are written rules, not AI. They look for 13 traps and nothing else. They can miss one, and they can be wrong. If a finding is wrong, say why under "Why that's fine".`;
-const JOINS = 'For joins that repeat or lose rows, there is the join checker.';
+const JOINS =
+  'To see whether a join repeats or loses rows, use the join checker.';
 const LEFT_JOIN =
   'SELECT o.id\nFROM orders o\nLEFT JOIN payments p ON p.order_id = o.id\nWHERE ';
 
@@ -163,7 +164,7 @@ test('AC-6: a pasted query keeps its lines, also after a refresh', async ({
   await startQuery(page, '\nSELECT *\n\n  FROM orders\n\tWHERE id = 5\n');
   await box(page).press('Tab');
   await expect(
-    page.getByText('Line numbers are those of your own query.'),
+    page.getByText('Line numbers match the query you paste.'),
   ).toBeVisible();
   await expect(
     page.getByText('It stays in this browser, and is never run.'),
@@ -250,18 +251,18 @@ for (const [what, line, message] of [
   [
     'a bracket',
     'WHERE id IN (1, 2',
-    'The bracket on line 4 is never closed. Is a part of the query missing?',
+    'The parenthesis on line 4 is never closed. Is a part of the query missing?',
   ],
   [
     'a closing bracket too many',
     'WHERE id = 5)',
-    'Line 4 closes a bracket that was never opened. Is a part of the query missing?',
+    'Line 4 closes a parenthesis that was never opened. Is a part of the query missing?',
   ],
 ]) {
   test(`AC-11: ${what} is named, with its line`, async ({ page }) => {
     await startQuery(page, `SELECT id\nFROM orders\n\n${line}`);
     await expectCallout(page, message);
-    await expectStatus(page, 'Close what is open');
+    await expectStatus(page, "Find what isn't closed");
     await press(page, 'Go to line 4');
     await expect(reason(page, 4)).toBeFocused();
   });
@@ -430,7 +431,7 @@ test("AC-22: the join checker's own SQL is read, and the page keeps working", as
   await expect(
     tool
       .entries(page)
-      .filter({ hasText: /Close what is open|Check that it is SQL/ }),
+      .filter({ hasText: /Find what isn't closed|Check that it is SQL/ }),
   ).toHaveCount(0);
 });
 

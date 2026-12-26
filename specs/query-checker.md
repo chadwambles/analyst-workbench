@@ -58,7 +58,7 @@ Worked out in this order. The first rule that matches wins.
 | Order | Condition | Status shown |
 |---|---|---|
 | 1 | There are no words in the query | "Paste a query" |
-| 2 | A quote, a comment or a bracket stays open (R8), and there is no reason | "Close what is open" |
+| 2 | A quote, a comment or a parenthesis stays open (R8), and there is no reason | "Find what isn't closed" |
 | 3 | It has no word that a query starts with (R8), and there is no reason | "Check that it is SQL" |
 | 4 | A change or a delete has no WHERE (R9, trap 1), and there is no reason | "Stop before you run it" |
 | 5 | Another trap is found (R9), and there is no reason | "Look at what was found" |
@@ -79,13 +79,13 @@ The editor shows one dark callout naming the single most important thing missing
 | Status | Message | Button |
 |---|---|---|
 | Paste a query | Paste the query you want to check. It's never run. | Go to "Query" |
-| Close what is open | The quote on line 4 is never closed, so nothing after it was checked. | Go to line 4 |
+| Find what isn't closed | The quote on line 4 is never closed, so nothing after it was checked. | Go to line 4 |
 |  | The comment on line 4 is never closed, so nothing after it was checked. | Go to line 4 |
-|  | The bracket on line 4 is never closed. Is a part of the query missing? | Go to line 4 |
-|  | Line 4 closes a bracket that was never opened. Is a part of the query missing? | Go to line 4 |
+|  | The parenthesis on line 4 is never closed. Is a part of the query missing? | Go to line 4 |
+|  | Line 4 closes a parenthesis that was never opened. Is a part of the query missing? | Go to line 4 |
 | Check that it is SQL | This doesn't look like SQL. There is no SELECT, INSERT, UPDATE or DELETE in it. Paste the whole query, or say why it's fine. | Go to line 1 |
-| Stop before you run it | Line 1 changes every row in the table, because there is no WHERE. Add one, or say why it's fine. | Go to line 1 |
-|  | Line 1 deletes every row in the table, because there is no WHERE. Add one, or say why it's fine. | Go to line 1 |
+| Stop before you run it | Line 1 can change every row in the table, because there is no WHERE. Add one, or say why it's fine. | Go to line 1 |
+|  | Line 1 can delete every row in the table, because there is no WHERE. Add one, or say why it's fine. | Go to line 1 |
 | Look at what was found | Line 7: a date range can miss most of its last day. Fix it, or say why it's fine. | Go to line 7 |
 
 ### R4. Counts
@@ -107,15 +107,15 @@ Every change is saved within half a second. If saving fails, the tool says so in
 
 ### R7. The query
 
-"Query" is a large box to paste or type in. Above it: "Line numbers are those of your own query." Under it: "It stays in this browser, and is never run." When it holds nothing, it shows an example in gray.
+"Query" is a large box to paste or type in. Above it: "Line numbers match the query you paste." Under it: "It stays in this browser, and is never run." When it holds nothing, it shows an example in gray.
 
 - Lines stay as they are, empty ones too, so the numbers match the visitor's own program. A tab in front of a line becomes 4 spaces. Spaces behind a line are left out.
 - Empty lines before the first and after the last words stay as well.
 - Up to 500 lines of up to 5,000 characters. When more is pasted, nothing is cut without a word: the box keeps what was there, and a line says: "That's too long. The limit is 500 lines of 5,000 characters. Check one query at a time."
-- When the query changes, a reason stays with its line as long as that line has the same words, also when it moves up or down.
+- When the query changes, a reason stays with its line as long as that line has the same words, also when it moves up or down. A line that is taken out and put back, or changed and changed back, gets its reason back, until the page closes.
 - "Database" has PostgreSQL, SQL Server and MySQL. A new query has PostgreSQL. It decides how quotes and comments are read, and whether whole numbers divide to a whole number.
 
-Several queries with ";" between them are each checked by themselves. Without it, a SELECT, INSERT, UPDATE or DELETE at the start of a line starts a new one, when the one before it is complete. Many people who use SQL Server leave the ";" out.
+Several queries with ";" between them are each checked by themselves. Without it, a SELECT, INSERT, UPDATE or DELETE at the start of a line starts a new one, when the one before it is complete. Many people who use SQL Server leave the ";" out. Lines such as SET NOCOUNT ON, USE shop and GO stand by themselves.
 
 ### R8. Reading it
 
@@ -123,7 +123,7 @@ The query is cut into words, names, numbers, signs and texts, by written rules.
 
 - Comments are skipped: "--" to the end of the line, "/* */" also over several lines, and "#" in MySQL. Text in quotes is skipped too, so words in it are never flagged. Names in quotes are names.
 - A quote inside a text is written twice. In MySQL also with a backslash. In MySQL a text can be in double quotes. PostgreSQL's $$ texts are texts.
-- A quote, a comment or a bracket that never closes is a finding on the line where it opens. After an open quote or comment nothing is checked. A closing bracket too many is a finding too. After an open bracket, checking goes on.
+- A quote, a comment or a parenthesis that never closes is a finding on the line where it opens. After an open quote or comment nothing is checked. A closing parenthesis too many is a finding too. After an open parenthesis, checking goes on.
 - When there is no SELECT, INSERT, UPDATE, DELETE, MERGE or WITH in it, that is a finding on the first line with words.
 - Letter case never matters.
 
@@ -135,19 +135,19 @@ Each has a short name, a line on why it matters, and a line on what to check.
 
 | # | Short name | Flagged when | Left alone when |
 |---|---|---|---|
-| 1 | Every row changes, or Every row is deleted | UPDATE or DELETE starts a statement, or comes after its WITH, and has no WHERE outside brackets | UPDATE is part of ON CONFLICT, ON DUPLICATE KEY, FOR UPDATE, ON UPDATE, or MERGE |
-| 2 | NOT IN can return nothing | NOT IN with a query in the brackets, or with NULL in the list | The inner query has IS NOT NULL, or the list has only values |
-| 3 | = NULL is never true | =, <> or != with NULL behind it | It gives a value, as after SET in an UPDATE |
+| 1 | Every row changes, or Every row is deleted | UPDATE or DELETE starts a statement, or comes after its WITH, and has no WHERE outside parentheses | UPDATE is part of ON CONFLICT, ON DUPLICATE KEY, FOR UPDATE, ON UPDATE, or MERGE |
+| 2 | NOT IN can return nothing | NOT IN with a query in the parentheses, or with NULL in the list | The inner query has IS NOT NULL, or the list has only values |
+| 3 | = NULL is never true | =, <> or != with NULL behind it | It gives a value, as after SET, in DECLARE or in ON DUPLICATE KEY UPDATE, or it names a column in SQL Server, as in SELECT total = NULL |
 | 4 | A date range can miss most of its last day | BETWEEN whose second value is a text or DATE with only a date, such as '2027-05-31' | The value in front is turned into a date with DATE(), CAST(... AS DATE), CONVERT(DATE, ...) or ::date, or the second value has a time |
-| 5 | A left join that acts like an inner join | A column of the table behind LEFT JOIN is used in WHERE, also with IN, LIKE or IS NOT NULL | It is in IS NULL, or in COALESCE, IFNULL, ISNULL or NVL, or the same WHERE has that table's column with IS NULL |
-| 6 | Tables with nothing between them | FROM has tables with commas between them, and WHERE has fewer columns that equal another column than there are commas | There is such a comparison for each comma, or CROSS JOIN says it is on purpose, or what is behind the comma is a function or LATERAL |
-| 7 | AND goes before OR | AND and OR are at the same level in WHERE, HAVING, ON or WHEN, without brackets | Brackets say what belongs together. The AND of BETWEEN doesn't count. Inside brackets the same rule holds |
-| 8 | Dividing by zero | "/" with a column, a function or brackets behind it | What is behind is NULLIF, or a number that isn't 0, or the division is in a CASE |
+| 5 | A left join that acts like an inner join | A column of the table behind LEFT JOIN is used in WHERE, also with IN, LIKE or IS NOT NULL | It is in IS NULL, or in COALESCE, IFNULL, ISNULL or NVL, or an OR lets rows through that don't use that table, or that have IS NULL |
+| 6 | Tables with nothing linking them | FROM has tables with commas between them, and WHERE has fewer columns that equal another column than there are commas | There is such a comparison for each comma, or CROSS JOIN says it is on purpose, or what is behind the comma is a function or LATERAL |
+| 7 | AND goes before OR | AND and OR are at the same level in WHERE, HAVING, ON or WHEN, without parentheses | Brackets say what belongs together. The AND of BETWEEN doesn't count. Inside parentheses the same rule holds |
+| 8 | Dividing by zero | "/" with a column, a function or parentheses behind it | What is behind is NULLIF, a number that isn't 0, a sum of such numbers or a CASE, or the division is in a CASE |
 | 9 | Whole numbers lose their decimals | Both sides of "/" are whole numbers or COUNT, or a SUM of only whole numbers in a CASE, also in NULLIF. Not in MySQL, which keeps the decimals | One side has a period, such as 100.0, or is turned into a decimal |
 | 10 | A row limit without an order | LIMIT, TOP or FETCH FIRST in a query without ORDER BY | LIMIT 0 or TOP 0, or the query is in EXISTS |
 | 11 | DISTINCT can hide repeated rows | SELECT DISTINCT in a query with a JOIN, or with commas in FROM | There is one table, or it is COUNT(DISTINCT ...) or DISTINCT ON |
 | 12 | UNION drops rows that are the same | UNION without ALL | UNION ALL, or UNION DISTINCT, which says it is on purpose |
-| 13 | SELECT * takes every column | SELECT * or a name with .* | COUNT(*), a query in EXISTS, or a query whose FROM starts with a query in brackets |
+| 13 | SELECT * takes every column | SELECT * or a name with .* | COUNT(*), a query in EXISTS, or a query whose FROM starts with a query in parentheses, or with a name from WITH |
 
 The same trap on the same line counts once. Each trap has at least three queries in the tests that it must flag, and three that it must leave alone.
 
@@ -157,17 +157,17 @@ The two lines under the short name:
 
 | # | Why it matters | What to check |
 |---|---|---|
-| 1 | "Without WHERE, this changes the whole table." or "Without WHERE, this empties the whole table." | "Run a SELECT with the same WHERE first, and count the rows." |
-| 2 | "One empty value in the list, and you get no rows at all." | "Can that column be empty? Add WHERE ... IS NOT NULL inside the brackets, or use NOT EXISTS." |
+| 1 | "Without WHERE, this can change the whole table." or "Without WHERE, this can empty the whole table." | "Add a WHERE. Then run a SELECT with that WHERE first, and count the rows." |
+| 2 | "One empty value in the list, and you get no rows at all." | "Can that column be empty? Add WHERE ... IS NOT NULL to the inner query, or use NOT EXISTS. If NULL is in the list itself, take it out." |
 | 3 | "Nothing is equal to NULL, not even NULL. This never matches a row." | "Use IS NULL or IS NOT NULL." |
-| 4 | "If the column has a time, everything after midnight on the last day is left out." | "Does the column have a time? Then use >= the first day and < the day after the last." |
-| 5 | "The WHERE takes out the rows that LEFT JOIN kept, because their values are empty." | "Do you want the rows without a match? Then move the condition to ON." |
-| 6 | "Every row of one table is paired with every row of the other." | "Add the columns that belong together, or write CROSS JOIN if you mean it." |
-| 7 | "a OR b AND c means a OR (b AND c)." | "Put brackets around what belongs together." |
-| 8 | "One zero stops the whole query, or leaves the result empty in MySQL." | "Can it be 0? Use NULLIF(..., 0)." |
-| 9 | "In this database, 1 / 2 is 0." | "Multiply by 1.0 first." |
-| 10 | "The database picks which rows you get, and can pick others next time." | "Add ORDER BY, with a column that decides." |
-| 11 | "The join may repeat rows, and a SUM or COUNT elsewhere would still count them twice." | "Take DISTINCT out and count the rows. Which join repeats them?" |
+| 4 | "If the column has a time, the range stops at 12:00 a.m., as the last day starts." | "Does the column have a time? Then use >= the first day and < the day after the last." |
+| 5 | "LEFT JOIN keeps the rows without a match. WHERE takes them out again, because their values are empty." | "Do you want to keep the rows without a match? Then move the condition to ON." |
+| 6 | "Every row of one table is paired with every row of the other." | "Say which columns link the tables, or write CROSS JOIN if you mean it." |
+| 7 | "a OR b AND c means a OR (b AND c)." | "Put parentheses around what belongs together." |
+| 8 | "One zero stops the whole query. In MySQL, that row gets an empty result." | "Can it be 0? Use NULLIF(..., 0)." |
+| 9 | "In this database, 1 / 2 is 0." | "Multiply the top number by 1.0 before you divide." |
+| 10 | "The database picks which rows you get, and can pick others next time." | "Add ORDER BY, and end it with a column that has no ties, such as the ID." |
+| 11 | "The join may repeat rows. DISTINCT hides that here, but a SUM or COUNT would still count them twice." | "Take DISTINCT out and count the rows. Which join repeats them?" |
 | 12 | "Two rows that happen to be the same become one, so totals can come out too low. It is also slower." | "Do you want that? If not, use UNION ALL." |
 | 13 | "When someone adds or moves a column, your result changes too." | "Name the columns you need." |
 
@@ -176,9 +176,9 @@ The two lines under the short name:
 Under the query, "What was found" lists the lines with a finding, in order: the line number, the words of the line, and for each finding its short name, why it matters and what to check. Under them is a field "Why that's fine", up to 200 characters. A reason keeps all findings on that line. They stay in the list, in gray.
 
 - A line of more than 200 characters is shown up to there, with "..." behind it.
-- When nothing is found: "None of the 13 traps are in it. That doesn't mean the query is correct. It only means that these rules found nothing."
+- When nothing is found: "The tool found none of the 13 traps. That doesn't mean the query is correct."
 - Always under it: "These are written rules, not AI. They look for 13 traps and nothing else. They can miss one, and they can be wrong. If a finding is wrong, say why under "Why that's fine"."
-- When trap 5, 6 or 11 is found, one more line: "For joins that repeat or lose rows, there is the join checker." It is plain text, not a link.
+- When trap 5, 6 or 11 is found, one more line: "To see whether a join repeats or loses rows, use the join checker." It is plain text, not a link.
 
 A reason on a line where nothing is found any more is kept, and doesn't show. It comes back when the finding does.
 
@@ -278,7 +278,7 @@ Three columns as in `DESIGN.md`: tool list, "Your queries" with a New query butt
 - **AC-8 (refuses)** Given 501 lines, or a line of 5,001 characters, when I paste them, then the box keeps what was there and a line says the limit.
 - **AC-9 (allows)** Given two queries with ";" between them, then each is checked by itself.
 - **AC-10 (allows)** Given words of a trap in a comment, in a text or in a name with quotes, then nothing is flagged.
-- **AC-11 (refuses)** Given a quote, a comment or a bracket that never closes, then the callout names the line where it opens.
+- **AC-11 (refuses)** Given a quote, a comment or a parenthesis that never closes, then the callout names the line where it opens.
 - **AC-12 (refuses)** Given text that isn't SQL, then the status is "Check that it is SQL", and a reason closes it.
 
 ### The traps
@@ -288,7 +288,7 @@ Three columns as in `DESIGN.md`: tool list, "Your queries" with a New query butt
 - **AC-15 (refuses)** Given BETWEEN with a last day without a time, then it is flagged, and not when the column is turned into a date.
 - **AC-16 (refuses)** Given a LEFT JOIN whose table is compared in WHERE, then it is flagged, and not with IS NULL.
 - **AC-17 (refuses)** Given tables with a comma and nothing that links them, then it is flagged.
-- **AC-18 (refuses)** Given AND and OR without brackets, then it is flagged, and the AND of BETWEEN doesn't count.
+- **AC-18 (refuses)** Given AND and OR without parentheses, then it is flagged, and the AND of BETWEEN doesn't count.
 - **AC-19 (refuses)** Given a division by a column, or of whole numbers, then it is flagged, and whole numbers are not in MySQL.
 - **AC-20 (refuses)** Given a row limit without an order, DISTINCT with a join, UNION without ALL, or SELECT *, then each is flagged.
 - **AC-21 (allows)** Given each of the 13 traps, then at least three queries are flagged and three are left alone.

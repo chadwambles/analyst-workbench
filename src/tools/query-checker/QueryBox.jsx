@@ -1,5 +1,6 @@
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import {
+  goneFrom,
   MOST_LETTERS,
   MOST_LINES,
   toLines,
@@ -30,21 +31,28 @@ const isSameText = (typed, lines) => {
 export default function QueryBox({ item: query, change }) {
   const [typed, setTyped] = useState('');
   const [isTooLong, setIsTooLong] = useState(false);
+  const goneRef = useRef([]);
   const noteId = useId();
   const problemId = useId();
   const value = isSameText(typed, query.lines) ? typed : toText(query.lines);
   function handleChange({ target }) {
     const text = target.value;
-    const next = withText(query, text, () => crypto.randomUUID());
+    const next = withText(
+      query,
+      text,
+      () => crypto.randomUUID(),
+      goneRef.current,
+    );
     setIsTooLong(next === null);
     if (!next) return;
+    goneRef.current = goneFrom(query, next, goneRef.current);
     setTyped(text);
     change((own) => ({ ...own, lines: next.lines }));
   }
   return (
     <section className={styles.box} aria-label="The query">
       <h2 className={styles.heading}>The query</h2>
-      <p className={styles.note}>Line numbers are those of your own query.</p>
+      <p className={styles.note}>Line numbers match the query you paste.</p>
       <label className={styles.field}>
         <span className={styles.label}>Query</span>
         <textarea

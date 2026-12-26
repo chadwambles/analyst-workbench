@@ -24,15 +24,17 @@ export const EVERY = [
     id: 'nowhere',
     sql: "UPDATE orders SET status = 'new';",
     name: 'Every row changes',
-    why: 'Without WHERE, this changes the whole table.',
-    check: 'Run a SELECT with the same WHERE first, and count the rows.',
+    why: 'Without WHERE, this can change the whole table.',
+    check:
+      'Add a WHERE. Then run a SELECT with that WHERE first, and count the rows.',
   },
   {
     id: 'nowhere',
     sql: 'DELETE FROM carts;',
     name: 'Every row is deleted',
-    why: 'Without WHERE, this empties the whole table.',
-    check: 'Run a SELECT with the same WHERE first, and count the rows.',
+    why: 'Without WHERE, this can empty the whole table.',
+    check:
+      'Add a WHERE. Then run a SELECT with that WHERE first, and count the rows.',
   },
   {
     id: 'notin',
@@ -41,7 +43,7 @@ export const EVERY = [
     sayIt: 'NOT IN can return nothing',
     why: 'One empty value in the list, and you get no rows at all.',
     check:
-      'Can that column be empty? Add WHERE ... IS NOT NULL inside the brackets, or use NOT EXISTS.',
+      'Can that column be empty? Add WHERE ... IS NOT NULL to the inner query, or use NOT EXISTS. If NULL is in the list itself, take it out.',
   },
   {
     id: 'null',
@@ -56,7 +58,7 @@ export const EVERY = [
     sql: "SELECT id FROM orders WHERE ordered_on BETWEEN '2027-05-01' AND '2027-05-31';",
     name: 'A date range can miss most of its last day',
     sayIt: 'a date range can miss most of its last day',
-    why: 'If the column has a time, everything after midnight on the last day is left out.',
+    why: 'If the column has a time, the range stops at 12:00 a.m., as the last day starts.',
     check:
       'Does the column have a time? Then use >= the first day and < the day after the last.',
   },
@@ -65,18 +67,18 @@ export const EVERY = [
     sql: "SELECT o.id FROM orders o LEFT JOIN payments p ON p.order_id = o.id WHERE p.status = 'paid';",
     name: 'A left join that acts like an inner join',
     sayIt: 'a left join that acts like an inner join',
-    why: 'The WHERE takes out the rows that LEFT JOIN kept, because their values are empty.',
+    why: 'LEFT JOIN keeps the rows without a match. WHERE takes them out again, because their values are empty.',
     check:
-      'Do you want the rows without a match? Then move the condition to ON.',
+      'Do you want to keep the rows without a match? Then move the condition to ON.',
   },
   {
     id: 'nolink',
     sql: 'SELECT o.id FROM orders o, customers c;',
-    name: 'Tables with nothing between them',
-    sayIt: 'tables with nothing between them',
+    name: 'Tables with nothing linking them',
+    sayIt: 'tables with nothing linking them',
     why: 'Every row of one table is paired with every row of the other.',
     check:
-      'Add the columns that belong together, or write CROSS JOIN if you mean it.',
+      'Say which columns link the tables, or write CROSS JOIN if you mean it.',
   },
   {
     id: 'andor',
@@ -84,14 +86,14 @@ export const EVERY = [
     name: 'AND goes before OR',
     sayIt: 'AND goes before OR',
     why: 'a OR b AND c means a OR (b AND c).',
-    check: 'Put brackets around what belongs together.',
+    check: 'Put parentheses around what belongs together.',
   },
   {
     id: 'zero',
     sql: 'SELECT total / quantity FROM orders;',
     name: 'Dividing by zero',
     sayIt: 'dividing by zero',
-    why: 'One zero stops the whole query, or leaves the result empty in MySQL.',
+    why: 'One zero stops the whole query. In MySQL, that row gets an empty result.',
     check: 'Can it be 0? Use NULLIF(..., 0).',
   },
   {
@@ -100,7 +102,7 @@ export const EVERY = [
     name: 'Whole numbers lose their decimals',
     sayIt: 'whole numbers lose their decimals',
     why: 'In this database, 1 / 2 is 0.',
-    check: 'Multiply by 1.0 first.',
+    check: 'Multiply the top number by 1.0 before you divide.',
   },
   {
     id: 'limit',
@@ -108,14 +110,15 @@ export const EVERY = [
     name: 'A row limit without an order',
     sayIt: 'a row limit without an order',
     why: 'The database picks which rows you get, and can pick others next time.',
-    check: 'Add ORDER BY, with a column that decides.',
+    check:
+      'Add ORDER BY, and end it with a column that has no ties, such as the ID.',
   },
   {
     id: 'distinct',
     sql: 'SELECT DISTINCT c.city FROM customers c JOIN orders o ON o.customer_id = c.id;',
     name: 'DISTINCT can hide repeated rows',
     sayIt: 'DISTINCT can hide repeated rows',
-    why: 'The join may repeat rows, and a SUM or COUNT elsewhere would still count them twice.',
+    why: 'The join may repeat rows. DISTINCT hides that here, but a SUM or COUNT would still count them twice.',
     check: 'Take DISTINCT out and count the rows. Which join repeats them?',
   },
   {

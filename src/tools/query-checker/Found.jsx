@@ -62,8 +62,8 @@ export default function Found({ item: query, change }) {
     <ResultBox heading="What was found" note={NOTE}>
       {findings.length === 0 ? (
         <p>
-          None of the {TRAPS.length} traps are in it. That doesn&apos;t mean the
-          query is correct. It only means that these rules found nothing.
+          The tool found none of the {TRAPS.length} traps. That doesn&apos;t
+          mean the query is correct.
         </p>
       ) : (
         <ul className={styles.list} aria-label="Lines to look at">
@@ -85,7 +85,7 @@ export default function Found({ item: query, change }) {
       )}
       {findings.some(({ id }) => ABOUT_JOINS.includes(id)) && (
         <p className={styles.joins}>
-          For joins that repeat or lose rows, there is the join checker.
+          To see whether a join repeats or loses rows, use the join checker.
         </p>
       )}
     </ResultBox>

@@ -32,7 +32,8 @@ export const toText = (lines) =>
 // The query with this text, or null when it is too much. A line that stays keeps its
 // id and its reason: first those that are the same from the top and from the bottom,
 // then the ones in between with the same words, wherever they went.
-export function withText(query, text, newId) {
+// gone: lines with a reason that went away before, see goneFrom.
+export function withText(query, text, newId, gone = []) {
   const lines = toLines(text);
   if (!lines) return null;
   const old = query.lines;
@@ -65,9 +66,19 @@ export function withText(query, text, newId) {
       }
       return {
         id: isOneLine ? left[0].id : newId(),
-        why: '',
+        why: gone.find((one) => line.text && isSame(one, line))?.why ?? '',
         ...line,
       };
     }),
   };
+}
+
+const MOST_GONE = 100;
+
+// The lines whose reason went away with this change, and those from before. Whoever
+// moves a line takes it out first, and then puts it back somewhere else.
+export function goneFrom(query, next, gone) {
+  const kept = new Map(next.lines.map(({ id, why }) => [id, why]));
+  const lost = query.lines.filter(({ id, why }) => why && kept.get(id) !== why);
+  return [...lost, ...gone].slice(0, MOST_GONE);
 }

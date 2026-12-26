@@ -2,7 +2,7 @@
 
 The report said 1,204 orders in May. Finance had 1,251.
 
-The query was four lines long. It ran in a second, with no error and no warning. It just stopped counting at midnight on May 31, so the last day was missing.
+The query was four lines long. It ran in a second, with no error and no warning. It just stopped at 12:00 a.m. on May 31, so almost all of the last day was missing.
 
 That's the thing about SQL. It checks your spelling, not your question.
 
@@ -18,7 +18,7 @@ When a number is too low, look for empty values first.
 
 ## Joins add rows and take them away
 
-A left join keeps every store, also those without a sale. Then someone adds "WHERE sales.amount > 0", and those stores are gone. The condition belongs in the join.
+A left join keeps every store, even those without a sale. Then someone adds "WHERE sales.amount > 0", and those stores are gone. To keep them, put the condition in the join.
 
 The other way around, a join can repeat rows. An order with three products shows up three times, and so does its total. DISTINCT makes the list look right again, but the sum is still wrong.
 
@@ -26,7 +26,7 @@ Count the rows before the join and after it. It takes ten seconds.
 
 ## Say what you mean
 
-"Open OR urgent AND billing" is not what you'd think. The database puts "urgent AND billing" together first, so you get every open ticket of every team. Brackets settle it.
+"Open OR urgent AND billing" is not what you'd think. The database puts "urgent AND billing" together first, so you get every open ticket from every team, and only the urgent ones from billing. Parentheses settle it.
 
 The same goes for "the first 20". The first 20 by what? Without an order, the database hands you any 20 it likes.
 
@@ -42,7 +42,6 @@ A list of traps can point at the usual ones. It can't know what you wanted to as
 
 ## Keeping your work
 
-- **"Copy as Markdown"** gives you the query with what was found, for whoever wrote it.
 - **"Copy as Markdown"** gives you everything you filled in for this query, to keep or to import again.
 - **"Download CSV"** gives you every query, for a spreadsheet, with a row for each line of the query.
 

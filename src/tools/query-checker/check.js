@@ -34,6 +34,10 @@ const JOINS = ['JOIN', 'LEFT', 'RIGHT', 'FULL', 'INNER', 'CROSS', 'NATURAL'];
 const NO_COLUMN =
   /^(?:[@:].*|NULL|TRUE|FALSE|CURRENT_\w+|DATE|TIMESTAMP|INTERVAL|ANY|ALL|SOME|NOT|SELECT)$/;
 
+// LEFT(name, 3) is a function.
+const isJoin = (piece, next) =>
+  isWord(piece, ...JOINS) && !(isGroup(next) && isWord(piece, 'LEFT', 'RIGHT'));
+
 const splitAt = (pieces, isEnd) =>
   pieces.reduce(
     (lists, piece) => {
@@ -105,7 +109,18 @@ function mixedOr(pieces) {
 
 const ONLY_DATE =
   /^\s*(?:\d{4}-\d{1,2}-\d{1,2}|\d{8}|\d{1,2}[/.-]\d{1,2}[/.-]\d{4}|\d{4}\/\d{1,2}\/\d{1,2})\s*$/;
-const ENDS_VALUE = ['AND', 'OR', 'THEN', 'ELSE', 'WHEN', 'AS', 'ON', 'IS'];
+const SETS = ['UNION', 'INTERSECT', 'EXCEPT'];
+const ENDS_VALUE = [
+  ...SETS,
+  'AND',
+  'OR',
+  'THEN',
+  'ELSE',
+  'WHEN',
+  'AS',
+  'ON',
+  'IS',
+];
 
 const isDateCast = (inside) =>
   isWord(inside.at(-1), 'DATE') || isWord(inside[0], 'DATE');
@@ -244,6 +259,14 @@ function aroundDivision(pieces, at) {
 const holdsNullif = (piece) =>
   isWord(piece, 'NULLIF') || Boolean(piece.inside?.some(holdsNullif));
 
+const isAllNumbers = ({ inside }) =>
+  inside.every(
+    (piece) =>
+      piece.kind === 'number' ||
+      piece.kind === 'sign' ||
+      (isGroup(piece) && isAllNumbers(piece)),
+  );
+
 // 8. What is behind a "/" can be 0.
 function canBeZero(behind) {
   const [first, second] = isSign(behind[0], '-', '+')
@@ -251,8 +274,31 @@ function canBeZero(behind) {
     : behind;
   if (!first) return false;
   if (first.kind === 'number') return Number(first.text) === 0;
+  // Whoever writes a CASE there has thought of it.
+  if (first.kind === 'case') return false;
+  if (isGroup(first) && isAllNumbers(first)) {
+    return first.inside.some((one) => isNone(one));
+  }
   if (isGroup(first)) return !holdsNullif(first);
   return !(isWord(first, 'NULLIF') || (isGroup(second) && holdsNullif(second)));
+}
+
+const GIVES = /^(?:SET|UPDATE|DECLARE|EXEC|EXECUTE|PROCEDURE|PROC|FUNCTION)$/;
+const COMPARES = /^(?:WHERE|AND|OR|ON|HAVING|WHEN|IF|NOT|SELECT)$/;
+
+// 3. Whether the "=" at this place gives a value, as in SET a = NULL. The nearest word
+// in front of it says so.
+function isGiven(pieces, at, database) {
+  const words = pieces.slice(0, at).filter((piece) => isWord(piece));
+  const nearest = words.findLast(
+    ({ text }) => GIVES.test(text) || COMPARES.test(text),
+  );
+  if (!nearest) return false;
+  return (
+    GIVES.test(nearest.text) ||
+    // SELECT total = NULL names a column there.
+    (nearest.text === 'SELECT' && database === 'sqlserver')
+  );
 }
 
 const SAFE = ['COALESCE', 'IFNULL', 'ISNULL', 'NVL'];
@@ -265,7 +311,7 @@ function tablesIn(from) {
   let isNext = true;
   for (let index = 0; index < from.length; index += 1) {
     const piece = from[index];
-    if (isWord(piece, 'LEFT')) isLeft = true;
+    if (isJoin(piece, from[index + 1]) && isWord(piece, 'LEFT')) isLeft = true;
     else if (isWord(piece, 'RIGHT', 'FULL', 'INNER', 'CROSS')) isLeft = false;
     if (isWord(piece, 'JOIN')) isNext = true;
     else if (isSign(piece, ',')) {
@@ -301,31 +347,27 @@ function tablesIn(from) {
   return tables;
 }
 
-// 5. The first use in WHERE of a column of this table that takes out its empty rows.
+// 5. The first use in WHERE of a column of this table that takes out its empty rows,
+// or undefined. With an OR, every side has to take them out.
 function undoneBy(name, where) {
-  const uses = [];
-  let isAllowed = false;
-  const look = (pieces) =>
-    pieces.forEach((piece, index) => {
-      if (
+  const sides = splitAt(where, (piece) => isWord(piece, 'OR')).map((side) => {
+    for (const [index, piece] of side.entries()) {
+      const isOurs =
         ['word', 'name'].includes(piece.kind) &&
         piece.text.toUpperCase() === name &&
-        isSign(pieces[index + 1], '.') &&
-        !isSign(pieces[index - 1], '.')
-      ) {
-        const [is, empty] = pieces.slice(index + 3, index + 5);
-        if (isWord(is, 'IS') && isWord(empty, 'NULL')) isAllowed = true;
-        else uses.push(piece);
-      } else if (
-        piece.inside &&
-        !isQuery(piece) &&
-        !isWord(pieces[index - 1], ...SAFE)
-      ) {
-        look(piece.inside);
+        isSign(side[index + 1], '.') &&
+        !isSign(side[index - 1], '.');
+      if (isOurs) {
+        const [is, empty] = side.slice(index + 3, index + 5);
+        if (!(isWord(is, 'IS') && isWord(empty, 'NULL'))) return piece;
       }
-    });
-  look(where);
-  return isAllowed ? undefined : uses[0];
+      const isSafe = isQuery(piece) || isWord(side[index - 1], ...SAFE);
+      const use = piece.inside && !isSafe && undoneBy(name, piece.inside);
+      if (use) return use;
+    }
+    return undefined;
+  });
+  return sides.every(Boolean) ? sides[0] : undefined;
 }
 
 const sameColumns = (where) =>
@@ -369,7 +411,7 @@ export function trapsIn(text, database) {
   const add = (id, piece, verb) => found.push({ id, line: piece.line, verb });
 
   // Traps in the words themselves, at any place. isCase: somewhere in a CASE.
-  function checkPieces(pieces, isCase, isSetting) {
+  function checkPieces(pieces, isCase) {
     const ands = betweenAnds(pieces);
     pieces.forEach((piece, index) => {
       const next = pieces[index + 1];
@@ -391,12 +433,7 @@ export function trapsIn(text, database) {
         }
       }
       if (isSign(piece, '=', '<>', '!=') && isWord(next, 'NULL')) {
-        // SET a = NULL, b = NULL
-        let start = index - 1;
-        while (isSign(pieces[start - 1], '.')) start -= 2;
-        const isGiven =
-          isSetting && (start === 0 || isSign(pieces[start - 1], ','));
-        if (!isGiven) add('null', piece);
+        if (!isGiven(pieces, index, database)) add('null', piece);
       }
       if (ands.has(index) && isShortRange(pieces, index, ands.get(index))) {
         add('lastday', pieces[ands.get(index)]);
@@ -446,13 +483,14 @@ export function trapsIn(text, database) {
     checkConditions(having);
     // ON goes on until the next join.
     let on = null;
-    for (const piece of [...from, null]) {
-      if (!piece || isWord(piece, ...JOINS) || isSign(piece, ',')) {
+    from.forEach((piece, index) => {
+      if (isJoin(piece, from[index + 1]) || isSign(piece, ',')) {
         if (on) checkConditions(on);
         on = null;
       } else if (isWord(piece, 'ON')) on = [];
       else on?.push(piece);
-    }
+    });
+    if (on) checkConditions(on);
     if (!select) return;
 
     const tables = tablesIn(from);
@@ -489,9 +527,19 @@ export function trapsIn(text, database) {
           isSign(item.at(-1), '*') &&
           (item.length === 1 || isSign(item.at(-2), '.')),
       );
-      if (star && !isQuery(from[0])) add('star', star.at(-1));
+      const isNamed = from[0]?.text && ctes.has(from[0].text.toUpperCase());
+      if (star && !isQuery(from[0]) && !isNamed) add('star', star.at(-1));
     }
   }
+
+  // Names that the query itself makes, with WITH.
+  const ctes = new Set();
+  const nameQueries = (pieces) =>
+    pieces.forEach((piece, index) => {
+      if (isQuery(piece) && isWord(pieces[index - 1], 'AS')) {
+        ctes.add(pieces[index - 2]?.text?.toUpperCase());
+      }
+    });
 
   // A statement, or a query in brackets.
   function checkQuery(pieces, isExists = false, isCase = false) {
@@ -499,6 +547,7 @@ export function trapsIn(text, database) {
       ? pieces.findIndex((piece) => isWord(piece, ...VERBS))
       : 0;
     const verb = pieces[start];
+    if (start !== 0) nameQueries(pieces);
     if (
       isWord(verb, 'UPDATE', 'DELETE') &&
       !pieces.some((piece) => isWord(piece, 'WHERE'))
@@ -517,20 +566,9 @@ export function trapsIn(text, database) {
         add('union', piece);
       }
     });
-    // Setting values: from SET to the next part.
-    const set = pieces.findIndex((piece) => isWord(piece, 'SET'));
-    const setEnd = pieces.findIndex(
-      (piece, index) => index > set && isWord(piece, 'FROM', 'WHERE'),
-    );
-    if (set === -1) checkPieces(pieces, isCase);
-    else {
-      checkPieces(pieces.slice(0, set), isCase);
-      const end = setEnd === -1 ? pieces.length : setEnd;
-      checkPieces(pieces.slice(set + 1, end), isCase, true);
-      checkPieces(pieces.slice(end), isCase);
-    }
+    checkPieces(pieces, isCase);
     for (const part of splitAt(pieces.slice(Math.max(start, 0)), (piece) =>
-      isWord(piece, 'UNION', 'INTERSECT', 'EXCEPT'),
+      isWord(piece, ...SETS),
     )) {
       checkOne(part, isExists, hasOrder);
     }

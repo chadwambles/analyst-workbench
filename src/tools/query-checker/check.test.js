@@ -243,3 +243,107 @@ describe("AC-22: this site's own SQL is never open or not SQL", () => {
     }
   });
 });
+
+describe('R9: queries that look like a trap, and traps that look like none', () => {
+  const NOTHING = [];
+  test.each([
+    [
+      'a script that sets something first',
+      'sqlserver',
+      'SET NOCOUNT ON\nDELETE FROM orders',
+      [[2, 'nowhere']],
+    ],
+    [
+      'a script with USE and GO',
+      'sqlserver',
+      'USE shop\nGO\nDELETE FROM orders',
+      [[3, 'nowhere']],
+    ],
+    [
+      'SET, and then an UPDATE that gives NULL',
+      'sqlserver',
+      'SET NOCOUNT ON\nUPDATE t SET a = NULL WHERE id = 5',
+      NOTHING,
+    ],
+    [
+      'a date range before UNION ALL',
+      'postgresql',
+      "SELECT id FROM a WHERE d BETWEEN '2027-05-01' AND '2027-05-31'\nUNION ALL\nSELECT id FROM b",
+      [[1, 'lastday']],
+    ],
+    [
+      'divided by a sum of numbers',
+      'postgresql',
+      'SELECT seconds / (60 * 60) FROM calls',
+      NOTHING,
+    ],
+    [
+      'divided by a CASE',
+      'postgresql',
+      'SELECT total / CASE WHEN q = 0 THEN NULL ELSE q END FROM orders',
+      NOTHING,
+    ],
+    [
+      'DECLARE with NULL',
+      'sqlserver',
+      'DECLARE @day date = NULL\nSELECT id FROM orders',
+      NOTHING,
+    ],
+    [
+      'ON DUPLICATE KEY UPDATE',
+      'mysql',
+      'INSERT INTO t (id, a) VALUES (1, 2) ON DUPLICATE KEY UPDATE a = NULL',
+      NOTHING,
+    ],
+    [
+      'a name for NULL in SQL Server',
+      'sqlserver',
+      'SELECT total = NULL FROM orders',
+      NOTHING,
+    ],
+    [
+      'WHERE inside an UPDATE',
+      'postgresql',
+      'UPDATE t SET a = 1 WHERE b = NULL',
+      [[1, 'null']],
+    ],
+    [
+      'two conditions, one of them IS NULL',
+      'postgresql',
+      "SELECT o.id FROM o LEFT JOIN p ON p.id = o.id\nWHERE p.status = 'paid' AND p.gone_on IS NULL",
+      [[2, 'leftjoin']],
+    ],
+    [
+      'an OR that lets rows without a match through',
+      'postgresql',
+      "SELECT o.id FROM o LEFT JOIN p ON p.id = o.id\nWHERE o.total > 5 OR p.status = 'paid'",
+      NOTHING,
+    ],
+    [
+      'an OR with IS NULL',
+      'postgresql',
+      "SELECT o.id FROM o LEFT JOIN p ON p.id = o.id\nWHERE (p.status = 'paid' OR p.id IS NULL)",
+      NOTHING,
+    ],
+    [
+      'LEFT(...) in ON',
+      'postgresql',
+      'SELECT a.id FROM a JOIN b ON LEFT(a.x, 3) = b.x\nJOIN d ON d.id = a.id WHERE d.y = 1',
+      NOTHING,
+    ],
+    [
+      'SELECT * from a name of WITH',
+      'postgresql',
+      'WITH x AS (SELECT id FROM orders)\nSELECT * FROM x',
+      NOTHING,
+    ],
+    [
+      'SELECT * inside WITH',
+      'postgresql',
+      'WITH x AS (SELECT * FROM orders)\nSELECT id FROM x',
+      [[1, 'star']],
+    ],
+  ])('%s', (_, database, sql, expected) => {
+    expect(found(sql, database)).toEqual(expected);
+  });
+});

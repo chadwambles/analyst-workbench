@@ -139,7 +139,10 @@ const MOST_DEEP = 200;
 const VERBS = ['SELECT', 'INSERT', 'UPDATE', 'DELETE'];
 // A verb behind one of these goes on with the same statement.
 const GOES_ON =
-  /^(?:UNION|ALL|EXCEPT|INTERSECT|DISTINCT|THEN|FOR|ON|DO|KEY|AS|OF|OR|BEFORE|AFTER|EXPLAIN|ANALYZE|GRANT|BEGIN)$/;
+  /^(?:UNION|ALL|EXCEPT|INTERSECT|DISTINCT|THEN|FOR|ON|DO|KEY|AS|OF|OR|BEFORE|AFTER|EXPLAIN|ANALYZE|GRANT)$/;
+// These are complete without a verb.
+const STARTS =
+  /^(?:SET|USE|GO|DECLARE|BEGIN|COMMIT|EXEC|EXECUTE|PRINT|IF|TRUNCATE|DROP)$/;
 // Statements that can hold others.
 const HOLDS_OTHERS = /^(?:MERGE|CREATE|ALTER)$/;
 
@@ -148,14 +151,17 @@ const HOLDS_OTHERS = /^(?:MERGE|CREATE|ALTER)$/;
 function apart(pieces) {
   if (HOLDS_OTHERS.test(pieces[0]?.text)) return [pieces];
   const lists = [[]];
-  let isWhole = false;
+  let isWhole = STARTS.test(pieces[0]?.text);
   pieces.forEach((piece, index) => {
     const before = pieces[index - 1];
     const isVerb = piece.kind === 'word' && VERBS.includes(piece.text);
     const goesOn =
       !before ||
       before.line === piece.line ||
-      (before.kind === 'word' && GOES_ON.test(before.text)) ||
+      // SET NOCOUNT ON ends there.
+      (before.kind === 'word' &&
+        GOES_ON.test(before.text) &&
+        !(before.text === 'ON' && lists.at(-1)[0].text === 'SET')) ||
       before.kind === 'sign';
     if (isVerb && isWhole && !goesOn) {
       lists.push([]);
@@ -217,6 +223,8 @@ export function readQuery(text, database) {
     statements: statements.filter((list) => list.length > 0).flatMap(apart),
     closed,
     // After an open quote it can't be known which brackets close.
-    open: open ? [open] : opened.map(({ line }) => ({ what: 'bracket', line })),
+    open: open
+      ? [open]
+      : opened.map(({ line }) => ({ what: 'parenthesis', line })),
   };
 }

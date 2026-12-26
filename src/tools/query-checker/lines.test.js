@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { toLines, toText, withText } from './lines.js';
+import { goneFrom, toLines, toText, withText } from './lines.js';
 import { queryOf } from './testQuery.js';
 
 const line = (text, indent = '') => ({ text, indent });
@@ -131,5 +131,38 @@ describe('R7: a reason stays with its line', () => {
   test('AC-8: over the limit there is nothing', () => {
     expect(change('SELECT 1\n'.repeat(501))).toBeNull();
     expect(change('x'.repeat(5001))).toBeNull();
+  });
+});
+
+describe('R7: a line that goes away and comes back', () => {
+  let count = 0;
+  const newId = () => `n${(count += 1)}`;
+  const type = ({ query, gone }, text) => {
+    const next = withText(query, text, newId, gone);
+    return { query: next, gone: goneFrom(query, next, gone) };
+  };
+  const START = 'SELECT id\nFROM orders\nLIMIT 10';
+  const start = () => ({
+    query: queryOf(START, { whys: { 3: 'Any ten will do' } }),
+    gone: [],
+  });
+  const whysOf = ({ query }) => query.lines.map(({ why }) => why);
+
+  test('a line that is cut and pasted somewhere else keeps its reason', () => {
+    const cut = type(start(), 'SELECT id\nFROM orders');
+    expect(whysOf(cut)).toEqual(['', '']);
+    const pasted = type(cut, 'SELECT id\nLIMIT 10\nFROM orders');
+    expect(whysOf(pasted)).toEqual(['', 'Any ten will do', '']);
+  });
+
+  test('a letter that is typed and taken out again keeps the reason', () => {
+    const changed = type(start(), `${START}0`);
+    expect(whysOf(changed)).toEqual(['', '', '']);
+    expect(whysOf(type(changed, START))).toEqual(['', '', 'Any ten will do']);
+  });
+
+  test('everything out, and then back in', () => {
+    const empty = type(start(), '');
+    expect(whysOf(type(empty, START))).toEqual(['', '', 'Any ten will do']);
   });
 });
