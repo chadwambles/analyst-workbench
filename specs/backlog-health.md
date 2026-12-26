@@ -101,14 +101,14 @@ The editor shows one dark callout naming the single most important thing missing
 | Name every item | Item 2 has no title. What has to be done? | Go to item 2 |
 | Fix a date | "last spring" is not a date. When was "Pay by card" created? Use a date such as 2027-03-14, or leave it empty. | Go to item 2 |
 |  | "last spring" is not a date. When was "Pay by card" started? Use a date such as 2027-03-14, or leave it empty. | Go to item 2 |
-| Say when you checked | Which day is it today? The tool needs it to work out how old each item is. | Go to "Checked on" |
-| Look at a duplicate | Item 7, "Pay by cards", looks the same as item 2, "Pay by card". Merge them, or close one. If it's fine as it is, say why under "Keep it because". | Go to item 7 |
-| Ask what is in the way | Item 2, "Pay by card", has been in progress for 45 days. What is in the way? If it's fine as it is, say why under "Keep it because". | Go to item 2 |
-| Split a big item | Item 2, "Pay by card", has a size of 21. What is the smallest part that is worth having? If it's fine as it is, say why under "Keep it because". | Go to item 2 |
-| Look at an old item | Item 2, "Pay by card", has been waiting for 400 days. Would anyone miss it if you closed it? If it's fine as it is, say why under "Keep it because". | Go to item 2 |
-| Say what has to change | Item 2, "Improve payments", says "Improve", which can mean anything. What has to change, and for whom? If it's fine as it is, say why under "Keep it because". | Go to item 2 |
-|  | Item 2, "Payments", is a very short title. What has to change, and for whom? If it's fine as it is, say why under "Keep it because". | Go to item 2 |
-| Say why it matters | Item 2, "Pay by card", has no reason. Who needs it, and what for? If nobody knows, close it. | Go to item 2 |
+| Say when you checked | What's today's date? The tool needs it to work out how old each item is. | Go to "Checked on" |
+| Look at a duplicate | Item 7, "Pay by cards", looks the same as item 2, "Pay by card". Merge them, or close one. If it should stay as it is, say why under "Keep it because". | Go to item 7 |
+| Ask what is in the way | Item 2, "Pay by card", has been in progress for 45 days. What is in the way? If it should stay as it is, say why under "Keep it because". | Go to item 2 |
+| Split a big item | Item 2, "Pay by card", has a size of 21. What is the smallest part that is worth having? If it should stay as it is, say why under "Keep it because". | Go to item 2 |
+| Look at an old item | Item 2, "Pay by card", has been waiting for 400 days. Would anyone miss it if you closed it? If it should stay as it is, say why under "Keep it because". | Go to item 2 |
+| Say what has to change | Item 2, "Improve payments", says "Improve", which can mean anything. What has to change, and for whom? If it should stay as it is, say why under "Keep it because". | Go to item 2 |
+|  | Item 2, "Payments", is a very short title. What has to change, and for whom? If it should stay as it is, say why under "Keep it because". | Go to item 2 |
+| Say why it matters | Item 2, "Pay by card", doesn't say why it matters. Who needs it, and what for? If nobody knows, close it. | Go to item 2 |
 
 ### R4. Counts
 
@@ -134,8 +134,8 @@ Every change is saved within half a second. If saving fails, the tool says so in
 | Field | What it is for |
 |---|---|
 | Checked on | The day the ages are counted from. Opening a file fills in today |
-| Old after | Days that an item can wait. 180 in a new backlog |
-| Too long after | Days that an item can be in progress. 14 in a new backlog |
+| Old after | How many days an item can wait before it's flagged. 180 in a new backlog |
+| Too long after | How many days an item can be in progress before it's flagged. 14 in a new backlog |
 | Too big above | The largest size that is fine, in points, days or whatever the team uses. 8 in a new backlog |
 
 "The items" is a table with:
@@ -149,7 +149,7 @@ Every change is saved within half a second. If saving fails, the tool says so in
 
 ### R8. Dates
 
-These are dates: 2027-03-14, also with a time behind it, 3/14/2027, 14-Mar-2027 and March 14, 2027. The rules are those of the CSV inspector for one value. When it can be read two ways, such as 3/4/2027, the month comes first. Two digits for a year are read as a date too. Ages are whole days from the date to "Checked on". A date after "Checked on" has no age, and nothing is found about it.
+These are dates: 2027-03-14, also with a time behind it, 3/14/2027, 14-Mar-2027, 14/Mar/27 and March 14, 2027. The time can be in any common form, such as 3:45 PM. The rules are those of the CSV inspector for one value. When it can be read two ways, such as 3/4/2027, the month comes first. Two digits for a year are read as a date too. Ages are whole days from the date to "Checked on". A date after "Checked on" has no age, and nothing is found about it.
 
 ### R9. Duplicates
 
@@ -181,7 +181,7 @@ An item has no reason when "Why it matters" is empty and its title doesn't have 
 
 ### R13. Opening a file
 
-"The file" has a button "Open a CSV file" while there are no items. It takes any CSV file of up to 10 MB and 100,000 rows. It is read on the device, a bit at a time, with a "Stop" button. The messages for a file that can't be used are those of the CSV inspector.
+"The file" has a button "Open a CSV file" while there are no items. It takes any CSV file of up to 10 MB and 100,000 rows. It is read on the device, a bit at a time, with a "Stop" button. The messages for a file that can't be used are those of the CSV inspector. A file with a quote that is never closed can't be used either: "A quote in row 12 has no end, so the rest of the file can't be read. Fix that row, and open the file again. Nothing was read."
 
 Then it asks which column is which, with a dropdown for each of these. Each has the headings of the file, and "Not in this file" on top. A column without a heading is called "Column 3". The first heading that fits is chosen already, in the order of this list, without looking at letter case, punctuation, or a "Custom field (...)" around it:
 
@@ -197,14 +197,14 @@ Then it asks which column is which, with a dropdown for each of these. Each has 
 
 - One column can only be chosen already for one dropdown. The visitor can choose any.
 - When a chosen date column has a date that can be read two ways, and none that can only be read one way, one more dropdown asks "3/4/2027 is", with "March 4" and "April 3", for the first such date. When one of its dates can only be read one way, all of them are read that way.
-- "Use these columns" adds the items. Without a title column it says "Choose the column with the titles." "Open another file" starts over.
+- "Use these columns" adds the items. Without a title column it says "Choose the column that has the titles, under "Title"." "Open another file" starts over.
 - Items that are finished are left out: those with a state of done, closed, resolved, complete, completed, finished, released, shipped, deployed, removed, archived, rejected, canceled, cancelled, duplicate, won't do or won't fix. So are rows without a title.
 - A date is saved as 2027-03-14. One that can't be read is saved as it is. Longer texts are cut at the limit of their part, and line breaks become spaces.
 - Only the first 300 items are kept.
 - "Checked on" becomes today, and an untitled backlog gets the name of the file.
-- When no item is left, it says "Every item in this file is finished, or has no title. Nothing was added."
+- When no item is left, it says "Nothing was added. Every item in this file is finished or has no title. Check the columns under "Title" and "State", or open another file."
 
-Then "The file" says what was read, and that stays with the backlog: "Read from backlog.csv: 240 items. 35 finished ones were left out." With too many: "Read from backlog.csv: the first 300 of 412 items. 35 finished ones were left out. Split the file to check the rest." The part about finished ones only shows when there are any. It is "1 finished one was left out" for one, and "1 item".
+Then "The file" says what was read, and that stays with the backlog: "Read from backlog.csv: 240 items. 35 finished ones were left out." With too many: "Read from backlog.csv: the first 300 of 412 items. 35 finished ones were left out. To check the rest, split the file and open each part in its own backlog." The part about finished ones only shows when there are any. It is "1 finished one was left out" for one, and "1 item".
 
 ### R14. What was found
 
@@ -218,9 +218,9 @@ When there are items, "What was found" lists each item with something found abou
 | Old | "It has been waiting for 400 days. Would anyone miss it if you closed it?" |
 | A vague word | ""Improve" can mean anything. What has to change, and for whom?" |
 | A very short title | "The title is very short. What has to change, and for whom?" |
-| No reason | "It has no reason. Who needs it, and what for? If nobody knows, close it." |
+| No reason | "It doesn't say why it matters. Who needs it, and what for? If nobody knows, close it." |
 
-With a reason, the lines stay, and "Kept:" with the reason is under them. When nothing is found, it says "Nothing was flagged. Is there still something on it that nobody will ever do?" Always under it: "This compares words, dates and numbers. It isn't AI. It can miss things, and it can be wrong. If it's wrong about an item, say why under "Keep it because"."
+With a reason, the lines stay, and "Kept:" with the reason is under them. When nothing is found, it says "Nothing was flagged. Is there still something in this backlog that nobody will ever do?" Always under it: "This compares words, dates and numbers. It isn't AI. It can miss things, and it can be wrong. If it's wrong about an item, say why under "Keep it because"."
 
 ### R15. The cleanup list
 
@@ -228,7 +228,7 @@ When an item needs a look because of something found (R9 to R12), "The cleanup l
 
 1. The title of the backlog.
 2. "12 of 40 items need a look."
-3. A heading for each kind of finding that has items, in the order of the statuses: "Merge, or close one", "Ask what is in the way", "Split", "Close, or say why not", "Say what has to change" and "Say why it matters". Each item is under the first one that fits only, as "ABC-12, Pay by card: in progress for 45 days." Without a number it starts with the title. What is behind the title: "the same as item 2, Pay by cards", "in progress for 45 days", "size 21", "waiting for 400 days", "says "improve"" or "a very short title". Under "Say why it matters" there is only the title.
+3. A heading for each kind of finding that has items, in the order of the statuses: "Merge, or close one", "Ask what is in the way", "Split into smaller items", "Close, or say why not", "Say what has to change" and "Say why it matters". Each item is under the first one that fits only, as "ABC-12, Pay by card: in progress for 45 days." Without a number it starts with the title. What is behind the title: "the same as ABC-7, Pay by card", or "the same as item 2, Pay by card" when that one has no number, "in progress for 45 days", "size 21", "waiting for 400 days", "says "improve"" or "a very short title". Under "Say why it matters" there is only the title.
 
 Items with a reason are left out. "Copy list" copies it as Markdown. "Copy as plain text" copies it without marks.
 
@@ -315,7 +315,7 @@ An unfinished backlog exports too. Fields without text are left out. Empty cells
 
 Three columns as in `DESIGN.md`: tool list, "Your backlogs" with a New backlog button, and the editor.
 
-- **Empty state:** "What is still worth doing?", then "Open the CSV of your backlog, or paste a list. The tool flags items that are old, vague, duplicated or too big, have no reason, or have been in progress too long. It suggests what to close, and never closes anything for you.", with "Start your first backlog", "See it with sample backlogs", "Import backlogs" and "Restore backup".
+- **Empty state:** "What is still worth doing?", then "Open the CSV of your backlog, or paste a list. Start a backlog to open your file. The tool flags items that are old, vague, duplicated, too big or stuck, and items that don't say why they matter. It suggests what to close, but never closes anything for you.", with "Start your first backlog", "See it with sample backlogs", "Import backlogs" and "Restore backup".
 - **Editor:** title and exports, the callout when something is missing, "The file", "About this backlog" with its fields, "The items" with "Add an item" and "Add several at once", then "What was found", then "The cleanup list", then "Duplicate backlog", "Delete backlog" and the agent instructions.
 - **Under 700px:** the list is the first screen. Opening a backlog shows the editor with a back button. The phone's own back button also returns to the list, and going back again leaves the tool. A refresh keeps the backlog open, and a new visit starts at the list.
 

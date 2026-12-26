@@ -74,3 +74,12 @@ describe('the table in a file', () => {
     expect(first).toEqual({ done: false, value: 2498 });
   });
 });
+
+test('a quote without an end is named, and nothing is read', () => {
+  const read = (text) => finish(tableInSteps(text));
+  expect(read('Title,Size\nPay,3\n"Print,2\nSend,1\n')).toEqual({
+    problem:
+      "A quote in row 3 has no end, so the rest of the file can't be read. Fix that row, and open the file again. Nothing was read.",
+  });
+  expect(read('Title,Size\n5" pipe,3\n').rows).toHaveLength(1);
+});

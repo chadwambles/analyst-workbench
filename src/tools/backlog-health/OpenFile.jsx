@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import Button from '../../components/Button.jsx';
 import ColumnChoices from '../../components/ColumnChoices.jsx';
 import { ChoiceField } from '../../components/FormField.jsx';
@@ -38,81 +39,67 @@ function Choose({ file, onUse, onBack }) {
   const { name, headings, rows } = file;
   const [chosen, setChosen] = useState(() => guessColumns(headings));
   const [first, setFirst] = useState('month');
-  const boxRef = useRef(null);
-  useEffect(() => {
-    boxRef.current.querySelector('select').focus();
-  }, []);
   const unclear = unclearDate(rows, [chosen.created, chosen.started]);
   const day = unclear && readDay(unclear);
   return (
-    <div ref={boxRef}>
-      <ResultBox
-        heading="The file"
-        hint={HINT}
-        actions={
-          <>
-            <Button
-              variant="quiet"
-              onClick={() => onUse(chosen, first === 'day')}
-            >
-              Use these columns
-            </Button>
-            <Button variant="quiet" onClick={onBack}>
-              Open another file
-            </Button>
-          </>
-        }
+    <ResultBox
+      heading="The file"
+      hint={HINT}
+      actions={
+        <>
+          <Button
+            variant="quiet"
+            onClick={() => onUse(chosen, first === 'day')}
+          >
+            Use these columns
+          </Button>
+          <Button variant="quiet" data-press={OPEN} onClick={onBack}>
+            Open another file
+          </Button>
+        </>
+      }
+    >
+      <p>
+        {name}: {rows.length.toLocaleString('en-US')}{' '}
+        {rows.length === 1 ? 'row' : 'rows'}. Which column is which?
+      </p>
+      <ColumnChoices
+        parts={PARTS}
+        headings={headings}
+        chosen={chosen}
+        onChoose={setChosen}
       >
-        <p>
-          {name}: {rows.length.toLocaleString('en-US')}{' '}
-          {rows.length === 1 ? 'row' : 'rows'}. Which column is which?
-        </p>
-        <ColumnChoices
-          parts={PARTS}
-          headings={headings}
-          chosen={chosen}
-          onChoose={setChosen}
-        >
-          {day && (
-            <ChoiceField
-              label={`${unclear} is`}
-              choices={{
-                month: `${MONTHS[day.month - 1]} ${day.day}`,
-                day: `${MONTHS[day.day - 1]} ${day.month}`,
-              }}
-              value={first}
-              onChange={setFirst}
-            />
-          )}
-        </ColumnChoices>
-      </ResultBox>
-    </div>
+        {day && (
+          <ChoiceField
+            label={`${unclear} is`}
+            choices={{
+              month: `${MONTHS[day.month - 1]} ${day.day}`,
+              day: `${MONTHS[day.day - 1]} ${day.month}`,
+            }}
+            value={first}
+            onChange={setFirst}
+          />
+        )}
+      </ColumnChoices>
+      <p>Items that are finished under "State" are left out.</p>
+    </ResultBox>
   );
 }
 
 // R13. While there are no items. After that, only what was read.
-function Reader({ item, change, goTo, sayFailed }) {
+function Reader({ change, goTo, sayFailed }) {
   const [file, setFile] = useState(null);
-  if (!file) {
-    return (
-      <OpenCsv
-        label={OPEN}
-        hint={HINT}
-        readInSteps={tableInSteps}
-        sayFailed={sayFailed}
-        keep={(name, table) => setFile({ name, ...table })}
-      />
-    );
-  }
+  const boxRef = useRef(null);
+  const focusOn = (name) => boxRef.current.querySelector(name)?.focus();
 
   function use(chosen, isDayFirst) {
     if (chosen.title === null) {
-      return sayFailed('Choose the column with the titles.');
+      return sayFailed('Choose the column that has the titles, under "Title".');
     }
     const read = itemsFrom(file.rows, chosen, isDayFirst);
     if (read.items.length === 0) {
       return sayFailed(
-        'Every item in this file is finished, or has no title. Nothing was added.',
+        'Nothing was added. Every item in this file is finished or has no title. Check the columns under "Title" and "State", or open another file.',
       );
     }
     sayFailed('');
@@ -120,15 +107,29 @@ function Reader({ item, change, goTo, sayFailed }) {
     goTo({ part: 'on' });
   }
   return (
-    <Choose
-      key={item.id}
-      file={file}
-      onUse={use}
-      onBack={() => {
-        sayFailed('');
-        setFile(null);
-      }}
-    />
+    <div ref={boxRef}>
+      {file ? (
+        <Choose
+          file={file}
+          onUse={use}
+          onBack={() => {
+            sayFailed('');
+            // The pressed button goes, so the focus goes to the one instead.
+            flushSync(() => setFile(null));
+            focusOn('button');
+          }}
+        />
+      ) : (
+        <OpenCsv
+          label={OPEN}
+          hint={HINT}
+          readInSteps={tableInSteps}
+          sayFailed={sayFailed}
+          keep={(name, table) => setFile({ name, ...table })}
+          onKept={(isHere) => isHere && focusOn('select')}
+        />
+      )}
+    </div>
   );
 }
 

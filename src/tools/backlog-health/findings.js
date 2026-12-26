@@ -102,6 +102,7 @@ function findingsAbout(item, twin, { items, on, old, long, big }) {
       kind: 'double',
       number: twin + 1,
       title: items[twin].title,
+      own: items[twin].number.trim(),
     },
     isStarted &&
       longAfter !== null &&
@@ -150,7 +151,7 @@ const LINES = {
   vague: ({ words }) =>
     `${words ? `"${words}" can mean anything.` : 'The title is very short.'} What has to change, and for whom?`,
   noWhy: () =>
-    'It has no reason. Who needs it, and what for? If nobody knows, close it.',
+    "It doesn't say why it matters. Who needs it, and what for? If nobody knows, close it.",
 };
 export const linesOf = (backlog, id) =>
   (findingsOf(backlog).get(id) ?? []).map((found) => LINES[found.kind](found));

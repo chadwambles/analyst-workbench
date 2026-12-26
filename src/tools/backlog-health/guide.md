@@ -1,6 +1,6 @@
 # Nobody will miss item 214
 
-The team opens the backlog. It has 312 items. Someone scrolls down to item 214, "Improve search". It was added two years ago by a person who works somewhere else now. Nobody knows what it means. Nobody dares to close it either, so it stays, and next month they'll read it again.
+The team opens the backlog. It has 312 items. Someone scrolls down to item 214, "Improve search". It was added two years ago by someone who has since left. Nobody knows what it means. Nobody dares to close it either, so it stays, and next month the team will read it again.
 
 A backlog like that isn't a plan. It's an attic.
 
@@ -12,7 +12,7 @@ Only open items count. The finished ones are left out. Your file stays on your d
 
 ## Start with twins
 
-Two items that say the same thing are easy to fix. Merge them, and keep the better title. The tool looks for titles with the same words. It won't find twins that use different words, so keep your eyes open.
+Two items that say the same thing are easy to fix. Merge them, and keep the better title. The tool looks for titles with the same words. It won't find twins that use different words, so watch for those yourself.
 
 ## Then ask what is stuck
 
@@ -20,7 +20,7 @@ An item that has been in progress for six weeks isn't in progress. Someone is wa
 
 ## Split what is too big
 
-Big items are hard to finish and easy to postpone. Look for the smallest part that would already help someone. "Pay by card" is worth having on its own, even if refunds come later.
+Big items are hard to finish and easy to postpone. Look for the smallest part that would help someone on its own. "Pay by card" is worth having, even if refunds come later.
 
 ## Close the old ones
 
@@ -38,7 +38,7 @@ And ask why. If nobody can say who needs it, you've found one more item to close
 
 ## Do it again
 
-A clean backlog gets messy by itself. Half an hour each month is enough to keep it short. Copy the cleanup list before the meeting, so everyone can see what you'll talk about.
+A clean backlog doesn't stay clean. Half an hour each month is enough to keep it short. Copy the cleanup list before the meeting, so everyone can see what you'll talk about.
 
 You can change what counts as old, too long and too big. The numbers in the tool are only a place to start.
 

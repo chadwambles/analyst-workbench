@@ -182,7 +182,7 @@
           "title": "Cancel up to two hours before",
           "number": "",
           "size": "2",
-          "why": "Trainers want to know who is coming",
+          "why": "Instructors want to know who is coming",
           "created": "2027-05-02",
           "started": "",
           "keep": ""
@@ -492,7 +492,7 @@
     },
     {
       "id": "sample-16",
-      "title": "Something with the intranet",
+      "title": "Something about the intranet",
       "on": "",
       "old": "180",
       "long": "14",

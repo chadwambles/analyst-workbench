@@ -8,14 +8,19 @@ const GROUPS = [
   {
     kind: 'double',
     heading: 'Merge, or close one',
-    words: ({ number, title }) => `the same as item ${number}, ${title.trim()}`,
+    words: ({ number, title, own }) =>
+      `the same as ${own || `item ${number}`}, ${title.trim()}`,
   },
   {
     kind: 'stuck',
     heading: 'Ask what is in the way',
     words: ({ days }) => `in progress for ${inDays(days)}`,
   },
-  { kind: 'big', heading: 'Split', words: ({ size }) => `size ${size}` },
+  {
+    kind: 'big',
+    heading: 'Split into smaller items',
+    words: ({ size }) => `size ${size}`,
+  },
   {
     kind: 'old',
     heading: 'Close, or say why not',

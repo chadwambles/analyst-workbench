@@ -14,7 +14,7 @@ function Found({ item }) {
   return (
     <FoundBox
       name="Items with something found"
-      nothing="Nothing was flagged. Is there still something on it that nobody will ever do?"
+      nothing="Nothing was flagged. Is there still something in this backlog that nobody will ever do?"
       note={
         'This compares words, dates and numbers. It isn\'t AI. It can miss things, and it can be wrong. If it\'s wrong about an item, say why under "Keep it because".'
       }
@@ -55,7 +55,7 @@ const VIEW = {
     'This is for backlogs from this tool. For one from another program, use "Open a CSV file". Paste text from "Copy as Markdown", or from an AI agent that used the instructions.',
   empty: {
     heading: 'What is still worth doing?',
-    text: 'Open the CSV of your backlog, or paste a list. The tool flags items that are old, vague, duplicated or too big, have no reason, or have been in progress too long. It suggests what to close, and never closes anything for you.',
+    text: "Open the CSV of your backlog, or paste a list. Start a backlog to open your file. The tool flags items that are old, vague, duplicated, too big or stuck, and items that don't say why they matter. It suggests what to close, but never closes anything for you.",
   },
   skill: {
     text: skill,
@@ -68,16 +68,19 @@ const VIEW = {
     on: {
       label: 'Checked on',
       prompt: 'such as 2027-06-01',
-      hint: 'The day the ages are counted from. Opening a file fills in today.',
+      hint: "The tool counts each item's age up to this day. Opening a file fills in today's date.",
     },
-    old: { label: 'Old after', hint: 'Days that an item can wait.' },
+    old: {
+      label: 'Old after',
+      hint: "How many days an item can wait before it's flagged.",
+    },
     long: {
       label: 'Too long after',
-      hint: 'Days that an item can be in progress.',
+      hint: "How many days an item can be in progress before it's flagged.",
     },
     big: {
       label: 'Too big above',
-      hint: 'The largest size that is fine, in points, days or whatever you use.',
+      hint: "The largest size that's still OK, in points, days or whatever you use.",
     },
   },
   layout: [
@@ -90,7 +93,7 @@ const VIEW = {
       table: 'items',
       heading: 'The items',
       hints: [
-        'Only items that are still open. A date can be 2027-03-14 or 3/14/2027. An item with something under "Started" is in progress.',
+        'List only the items that are still open. Write dates like 2027-03-14 or 3/14/2027. An item with a "Started" date is in progress. When you close or merge an item in your own program, delete it here too.',
       ],
       wide: 'more',
       pasteHint:

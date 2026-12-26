@@ -136,7 +136,7 @@ describe('R1 and R3: the status and the callout', () => {
     [
       { on: ' ' },
       'Say when you checked',
-      'Which day is it today? The tool needs it to work out how old each item is.',
+      "What's today's date? The tool needs it to work out how old each item is.",
       'Go to "Checked on"',
       'on',
     ],
@@ -146,7 +146,7 @@ describe('R1 and R3: the status and the callout', () => {
     expect(nextStep(backlog)).toEqual({ message, action, goTo: { part } });
   });
 
-  const KEEP = `If it's fine as it is, say why under "Keep it because".`;
+  const KEEP = `If it should stay as it is, say why under "Keep it because".`;
   test.each([
     [
       'AC-21',
@@ -215,7 +215,7 @@ describe('R1 and R3: the status and the callout', () => {
       'AC-29',
       { why: '  ' },
       'Say why it matters',
-      'Item 2, "Pay by card", has no reason. Who needs it, and what for? If nobody knows, close it.',
+      'Item 2, "Pay by card", doesn\'t say why it matters. Who needs it, and what for? If nobody knows, close it.',
       'why',
     ],
   ])('%s: with %j it is "%s"', (_, parts, status, message, part) => {
@@ -623,7 +623,7 @@ describe('R14: what was found', () => {
       'It has been in progress for 45 days. What is in the way?',
       'Its size is 21. What is the smallest part that is worth having?',
       '"improve" can mean anything. What has to change, and for whom?',
-      'It has no reason. Who needs it, and what for? If nobody knows, close it.',
+      "It doesn't say why it matters. Who needs it, and what for? If nobody knows, close it.",
     ]);
     expect(foundWords(backlog, backlog.items[1])).toBe(
       'Duplicate of item 1; In progress for 45 days; Size 21; Vague: "improve"; No reason',
@@ -637,7 +637,7 @@ describe('R14: what was found', () => {
       expect(linesOfLast(rows)).toEqual([
         'It has been waiting for 400 days. Would anyone miss it if you closed it?',
         'The title is very short. What has to change, and for whom?',
-        'It has no reason. Who needs it, and what for? If nobody knows, close it.',
+        "It doesn't say why it matters. Who needs it, and what for? If nobody knows, close it.",
       ]);
       expect(foundWords(backlog, backlog.items[0])).toBe(
         'Waiting for 400 days; Very short title; No reason',
@@ -671,10 +671,10 @@ describe('R15: the cleanup list', () => {
       '# Clinic website',
       '6 of 8 items need a look.',
       '## Merge, or close one',
-      '- Pay by cards: the same as item 1, Pay by card.',
+      '- Pay by cards: the same as ABC-12, Pay by card.',
       '## Ask what is in the way',
       '- ABC-12, Pay by card: in progress for 45 days.',
-      '## Split',
+      '## Split into smaller items',
       '- Book a room: size 21.',
       '## Close, or say why not',
       '- Text a reminder: waiting for 400 days.',
@@ -692,10 +692,10 @@ describe('R15: the cleanup list', () => {
       'Clinic website',
       '6 of 8 items need a look.',
       'Merge, or close one',
-      'Pay by cards: the same as item 1, Pay by card.',
+      'Pay by cards: the same as ABC-12, Pay by card.',
       'Ask what is in the way',
       'ABC-12, Pay by card: in progress for 45 days.',
-      'Split',
+      'Split into smaller items',
       'Book a room: size 21.',
       'Close, or say why not',
       'Text a reminder: waiting for 400 days.',
@@ -978,16 +978,30 @@ describe('R13: a backlog with a file', () => {
     [
       412,
       35,
-      'backlog.csv: the first 300 of 412 items. 35 finished ones were left out. Split the file to check the rest.',
+      'backlog.csv: the first 300 of 412 items. 35 finished ones were left out. To check the rest, split the file and open each part in its own backlog.',
     ],
     [
       301,
       0,
-      'backlog.csv: the first 300 of 301 items. Split the file to check the rest.',
+      'backlog.csv: the first 300 of 301 items. To check the rest, split the file and open each part in its own backlog.',
     ],
   ])('%i items and %i finished ones', (total, finished, words) => {
     // The page adds "Read from" when it isn't kept with the backlog.
     const { file } = open(backlogOf([]), total, finished);
     expect(file.replace(/^Read from /, '')).toBe(words);
   });
+});
+
+test.each([
+  ['14/Mar/27 3:45 PM', '2027-03-14'],
+  ['14/Mar/2027', '2027-03-14'],
+  ['3/14/27 15:45', '2027-03-14'],
+  ['3/14/2027, 3:45:10 PM', '2027-03-14'],
+  ['2027-03-14T09:15:00.123+0100', '2027-03-14'],
+  ['Mar 14, 2027 3:45 PM', '2027-03-14'],
+  ['2027-03-14 09:15:00 UTC', '2027-03-14'],
+  ['14/Foo/27', null],
+  ['3:45 PM', null],
+])('R8: %j as Jira and others write it', (text, day) => {
+  expect(dayOf(text)).toBe(day);
 });

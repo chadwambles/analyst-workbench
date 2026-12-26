@@ -105,7 +105,7 @@ const tool = toolFor(sheet, {
     'Add several at once',
   ],
   heading: 'What is still worth doing?',
-  text: 'Open the CSV of your backlog, or paste a list. The tool flags items that are old, vague, duplicated or too big, have no reason, or have been in progress too long. It suggests what to close, and never closes anything for you.',
+  text: "Open the CSV of your backlog, or paste a list. Start a backlog to open your file. The tool flags items that are old, vague, duplicated, too big or stuck, and items that don't say why they matter. It suggests what to close, but never closes anything for you.",
   samples: 16,
 });
 const { check } = tool;
@@ -144,10 +144,10 @@ test('AC-10: a backlog with 300 items is full, and says so', ({ page }) =>
 
 const WHY = 'Queues are long';
 const REASON = 'The new building opens in July';
-const KEEP = `If it's fine as it is, say why under "Keep it because".`;
+const KEEP = `If it should stay as it is, say why under "Keep it because".`;
 const NOTE = `This compares words, dates and numbers. It isn't AI. It can miss things, and it can be wrong. If it's wrong about an item, say why under "Keep it because".`;
 const NOTHING =
-  'Nothing was flagged. Is there still something on it that nobody will ever do?';
+  'Nothing was flagged. Is there still something in this backlog that nobody will ever do?';
 // Nothing is found about these two.
 const VISIT = { title: 'Move a visit', why: WHY };
 const PAY = { title: 'Pay by card', why: WHY };
@@ -318,10 +318,17 @@ test('AC-13: without a title column it says so, and I can start over', async ({
   await openFile(page, 'Foo,Bar\nPay by card,x\n');
   await useColumns(page);
   await expect(
-    page.getByText('Choose the column with the titles.', { exact: true }),
+    page.getByText('Choose the column that has the titles, under "Title".', {
+      exact: true,
+    }),
   ).toBeVisible();
   await expectNothingAdded(page);
 
+  // The callout still asks for a file. Its button does the same.
+  await callout(page).getByRole('button').click();
+  await expect(theFile(page).getByRole('button')).toBeFocused();
+  await openFile(page, 'Foo,Bar\nPay by card,x\n');
+  await expect(choice(page, 'Title')).toBeFocused();
   await press(page, 'Open another file');
   await openFile(page, 'Title\nMove a visit\n');
   await expect(chosen(page, 'Title')).toHaveText('Title');
@@ -354,7 +361,7 @@ test('R13: when every item is finished, nothing is added', async ({ page }) => {
   await useColumns(page);
   await expect(
     page.getByText(
-      'Every item in this file is finished, or has no title. Nothing was added.',
+      'Nothing was added. Every item in this file is finished or has no title. Check the columns under "Title" and "State", or open another file.',
       { exact: true },
     ),
   ).toBeVisible();
@@ -416,7 +423,7 @@ test('AC-16: of 301 open items the first 300 are kept, and that is said', async 
   await openFile(page, `Title,State\nBook a room,Done\n${rows.join('')}`);
   await useColumns(page);
   await slowly(theFile(page)).toContainText(
-    'Read from backlog.csv: the first 300 of 301 items. 1 finished one was left out. Split the file to check the rest.',
+    'Read from backlog.csv: the first 300 of 301 items. 1 finished one was left out. To check the rest, split the file and open each part in its own backlog.',
   );
   await slowly(tool.cell(page, 300)).toHaveValue('Row 300');
   await slowly(tool.cell(page, 301)).toHaveCount(0);
@@ -533,7 +540,7 @@ test('AC-22: with a date in an item, it asks when you checked', async ({
   await startItems(page, [{ ...PAY, created: '2027-05-20' }], { on: '' });
   await expectCallout(
     page,
-    'Which day is it today? The tool needs it to work out how old each item is.',
+    "What's today's date? The tool needs it to work out how old each item is.",
   );
   await expectStatus(page, 'Say when you checked');
   await pressCallout(page, 'Go to "Checked on"');
@@ -641,7 +648,7 @@ test('AC-29: an item needs a reason, which can be in its title', async ({
   await startItems(page, [VISIT, { title: 'Pay by card' }]);
   await expectCallout(
     page,
-    'Item 2, "Pay by card", has no reason. Who needs it, and what for? If nobody knows, close it.',
+    'Item 2, "Pay by card", doesn\'t say why it matters. Who needs it, and what for? If nobody knows, close it.',
   );
   await expectStatus(page, 'Say why it matters');
   await pressCallout(page, 'Go to item 2');
@@ -669,7 +676,7 @@ test('AC-30: a reason closes an item, and its lines stay', async ({ page }) => {
     [
       3,
       'Book a room',
-      'It has no reason. Who needs it, and what for? If nobody knows, close it.',
+      "It doesn't say why it matters. Who needs it, and what for? If nobody knows, close it.",
     ],
   ]);
 });
@@ -700,7 +707,7 @@ const TO_CLEAN = [
   VISIT,
   { title: 'Print the invoice', size: '21', keep: REASON },
 ];
-const SAME_LINE = 'Pay by cards: the same as item 1, Pay by card.';
+const SAME_LINE = 'Pay by cards: the same as ABC-12, Pay by card.';
 const STUCK_LINE = 'ABC-12, Pay by card: in progress for 45 days.';
 
 test('AC-33: the cleanup list has each item once, under the first heading that fits', async ({
@@ -714,7 +721,10 @@ test('AC-33: the cleanup list has each item once, under the first heading that f
     ).toBeVisible();
   }
   await expect(
-    cleanup(page).getByRole('heading', { name: 'Split', exact: true }),
+    cleanup(page).getByRole('heading', {
+      name: 'Split into smaller items',
+      exact: true,
+    }),
   ).toHaveCount(0);
   await expect(cleanup(page).getByRole('listitem')).toHaveText([
     SAME_LINE,

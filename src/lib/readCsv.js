@@ -27,6 +27,9 @@ export const PROBLEMS = {
   failed: 'This file could not be read.',
 };
 
+const unclosedIn = (number) =>
+  `A quote in row ${number} has no end, so the rest of the file can't be read. Fix that row, and open the file again. Nothing was read.`;
+
 // The rows of the file, one by one: { cells, isUnclosed }. isUnclosed: a quote
 // that starts in this row has no end.
 export function* rowsOf(text, separator) {
@@ -152,8 +155,10 @@ export function* tableInSteps(file) {
   let headings = null;
   let filled = [];
   const rows = [];
-  for (const { cells } of rowsOf(text, separator)) {
+  for (const { cells, isUnclosed } of rowsOf(text, separator)) {
     number += 1;
+    // The rest of the file would be in one cell.
+    if (isUnclosed) return { problem: unclosedIn(number) };
     work += cells.length;
     if (work >= STEP) {
       work = 0;

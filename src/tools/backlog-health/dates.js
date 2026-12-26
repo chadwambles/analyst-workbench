@@ -5,9 +5,17 @@ const pad = (number, length = 2) => String(number).padStart(length, '0');
 export const wordsOf = ({ year, month, day }) =>
   `${pad(year, 4)}-${pad(month)}-${pad(day)}`;
 
-// Read as { year, month, day, order }, or null when it isn't a date.
+const TIME =
+  /,?[T ]\s*\d{1,2}:\d{2}(:\d{2}([.,]\d+)?)?\s*([AP]M|Z|UTC|[+-]\d{2}:?\d{2})?$/i;
+// "14/Mar/27", as Jira writes it.
+const SLASHES = /^(\d{1,2})\/(\p{L}+\.?)\/(\d{2}|\d{4})$/u;
+
+// Read as { year, month, day, order }, or null when it isn't a date. The time behind
+// a date doesn't count.
 export function readDay(text) {
-  const value = readValue(text);
+  const value = readValue(
+    text.trim().replace(TIME, '').replace(SLASHES, '$1-$2-$3'),
+  );
   return value.kind === 'date' ? value : null;
 }
 

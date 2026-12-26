@@ -48,7 +48,7 @@ const countWords = ({ item, items }, number) =>
 //   nextStep(item): { message, action, goTo } or null. goTo is 'title', the name
 //     of a table to add a row to, { add: table, parts } for a row that starts with
 //     those parts, { part } for a field, { row, part },
-//     or { press } for the words on a button of the tool's own
+//     or { press } for the words on a button of the tool's own, or its data-press
 //   counts(item): [{ id, count, words }]
 //   parts: { [part]: ... }, see SheetFields
 //   layout: what the editor shows, in order. Each is { rows, heading, hint } for
@@ -198,7 +198,7 @@ export default function SheetTool({
       return [...editorRef.current.querySelectorAll('button')]
         .find(
           (button) =>
-            button.textContent === goTo.press &&
+            (button.dataset.press ?? button.textContent) === goTo.press &&
             !button.closest('[data-surface="dark"]'),
         )
         ?.click();

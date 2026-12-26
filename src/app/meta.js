@@ -763,7 +763,7 @@ export const pageMeta = [
     path: '/tools/backlog-health',
     title: titled('Backlog health check'),
     description:
-      'Check a backlog for items that are old, vague, duplicated or too big, have no reason, or have been in progress too long. Your file stays on your device.',
+      "Check a backlog for items that are old, vague, duplicated, too big or stuck, or that don't say why they matter. Your file stays on your device.",
   },
   {
     path: '/tools/backlog-health/guide',

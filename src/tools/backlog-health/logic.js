@@ -53,7 +53,7 @@ const openFinding = (item, backlog, kind) =>
         .get(item.id)
         ?.find((found) => found.kind === kind);
 
-const KEEP = `If it's fine as it is, say why under "Keep it because".`;
+const KEEP = `If it should stay as it is, say why under "Keep it because".`;
 const foundGap = (kind, part, ask) => ({
   status: STATUS[kind],
   table: 'items',
@@ -113,7 +113,7 @@ const GAPS = [
     when: ({ on, items }) =>
       dayOf(on) === null &&
       items.some(({ created, started }) => dayOf(created) || dayOf(started)),
-    ask: 'Which day is it today? The tool needs it to work out how old each item is.',
+    ask: "What's today's date? The tool needs it to work out how old each item is.",
     action: 'Go to "Checked on"',
     goTo: { part: 'on' },
   },
@@ -151,7 +151,7 @@ const GAPS = [
     'noWhy',
     'why',
     () =>
-      'has no reason. Who needs it, and what for? If nobody knows, close it.',
+      "doesn't say why it matters. Who needs it, and what for? If nobody knows, close it.",
   ),
 ];
 
@@ -220,7 +220,8 @@ function readWords(fileName, { items, finished, total }) {
   return [
     `Read from ${cutText(fileName, 60)}: ${left}.`,
     finished > 0 && done,
-    total > items.length && 'Split the file to check the rest.',
+    total > items.length &&
+      'To check the rest, split the file and open each part in its own backlog.',
   ]
     .filter(Boolean)
     .join(' ');
