@@ -339,3 +339,10 @@ The rules for "what comes first" are in src/lib/sheet/gaps.js, and the word list
 - read.js, a missing number checked twice: the next step finds it too.
 - logic.js, the names of the counts: only React uses them.
 - result.js, a value exactly on a limit: rounding makes both sentences true there.
+
+## Category cleaner
+
+- suggest.js, what is kept of a text that was read before: without it, only slower.
+- suggest.js, the difference in length and the first letters that are the same: the comparison of the letters finds it too.
+- sql.js and spellings.js, spaces around a text: the shared text tools trim them too.
+- logic.js, the names of the counts: only React uses them.

@@ -30,7 +30,7 @@ test('tools are found by name and by description while typing', async ({
   await expect(matches(page)).toHaveCount(0);
   await field(page).pressSequentially('sto');
   await expect(matches(page).first()).toContainText('User story writer');
-  await field(page).fill('sql');
+  await field(page).fill('data profile');
   await expect(matches(page)).toHaveCount(1);
   await expect(matches(page)).toContainText('Data profile queries');
   await expect(page.getByText('1 tool matches.')).toBeAttached();
@@ -67,7 +67,7 @@ test('focus stays in the header after a match is opened by keyboard', async ({
 }) => {
   test.skip(inMenu(page), 'The menu closes, as after any tool in it');
   await start(page);
-  await field(page).fill('sql');
+  await field(page).fill('data profile');
   await matches(page).focus();
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL('/tools/data-profile-queries');

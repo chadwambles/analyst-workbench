@@ -42,5 +42,6 @@
   "assumption-tester": 92,
   "capacity-planner": 92,
   "backlog-health": 90,
-  "test-result-reader": 91
+  "test-result-reader": 91,
+  "category-cleaner": 89
 }
