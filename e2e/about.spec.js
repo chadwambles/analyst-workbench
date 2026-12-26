@@ -6,27 +6,35 @@ const footerLink = (page) =>
     .getByRole('contentinfo')
     .getByRole('link', { name: 'Made by Chad Wambles' });
 
-test('every page has the footer, inside the screen', async ({ page }) => {
-  const paths = pageMeta
+const withFooter = [
+  ...pageMeta
     .map(({ path }) => path)
-    .filter((path) => !path.endsWith('/guide') && !path.endsWith('/sample'));
-  for (const path of [
-    ...paths,
-    '/tools/kpi-cards/guide',
-    '/tools/kpi-cards/sample',
-    '/no-such-page',
-  ]) {
-    await page.goto(path);
-    await expect(footerLink(page)).toBeVisible();
-    const { x, width, height } = await footerLink(page).boundingBox();
-    expect(x).toBeGreaterThanOrEqual(0);
-    expect(x + width).toBeLessThanOrEqual(page.viewportSize().width);
-    // Firefox can measure 44 pixels as 43.99994.
-    expect(Number(height.toFixed(2))).toBeGreaterThanOrEqual(
-      page.viewportSize().width < 700 ? 44 : 36,
-    );
-  }
-});
+    .filter((path) => !path.endsWith('/guide') && !path.endsWith('/sample')),
+  '/tools/kpi-cards/guide',
+  '/tools/kpi-cards/sample',
+  '/no-such-page',
+];
+// In parts, so that each one is quick.
+const PARTS = 5;
+for (let part = 0; part < PARTS; part += 1) {
+  test(`every page has the footer, inside the screen, part ${part + 1} of ${PARTS}`, async ({
+    page,
+  }) => {
+    const paths = withFooter.filter((_, index) => index % PARTS === part);
+    expect(paths.length).toBeGreaterThan(5);
+    for (const path of paths) {
+      await page.goto(path);
+      await expect(footerLink(page)).toBeVisible();
+      const { x, width, height } = await footerLink(page).boundingBox();
+      expect(x).toBeGreaterThanOrEqual(0);
+      expect(x + width).toBeLessThanOrEqual(page.viewportSize().width);
+      // Firefox can measure 44 pixels as 43.99994.
+      expect(Number(height.toFixed(2))).toBeGreaterThanOrEqual(
+        page.viewportSize().width < 700 ? 44 : 36,
+      );
+    }
+  });
+}
 
 test('the footer is the last stop by keyboard, and opens the About page', async ({
   page,
