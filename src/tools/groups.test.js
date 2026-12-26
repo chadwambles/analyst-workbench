@@ -60,7 +60,13 @@ test('the groups and their tools are in the order of the plan', () => {
     ],
     [
       'Data files',
-      ['csv-inspector', 'data-dictionary', 'field-mapping', 'category-cleaner'],
+      [
+        'csv-inspector',
+        'data-dictionary',
+        'field-mapping',
+        'category-cleaner',
+        'file-comparer',
+      ],
     ],
     ['SQL', ['data-profile-queries', 'join-checker']],
     [

@@ -177,6 +177,12 @@ const ALL = [
     'category-cleanup-template.xlsx',
   ],
   [
+    'File comparer',
+    'The total is right. The rows are not.',
+    'file comparison template',
+    'file-comparison-template.xlsx',
+  ],
+  [
     'Data profile queries',
     'Why every column needs a rule that can fail',
     'columns template',
@@ -276,7 +282,7 @@ export const GROUPS = [
   ['Stories and tests', 10],
   ['Rules and processes', 6],
   ['Planning', 9],
-  ['Data files', 4],
+  ['Data files', 5],
   ['SQL', 2],
   ['Measuring', 5],
   ['People and updates', 8],

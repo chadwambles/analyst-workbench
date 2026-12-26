@@ -302,6 +302,13 @@ export const tools = [
       'Group the spellings of the same thing, and get a lookup table and SQL',
     available: true,
   },
+  {
+    id: 'file-comparer',
+    name: 'File comparer',
+    description:
+      'See which rows were added, removed or changed between two CSV files',
+    available: true,
+  },
 ];
 
 export function toolPath(tool) {
@@ -363,6 +370,7 @@ export const groups = [
       'data-dictionary',
       'field-mapping',
       'category-cleaner',
+      'file-comparer',
     ],
   },
   {

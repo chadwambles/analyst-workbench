@@ -61,5 +61,6 @@ test('every tool is listed, in its place, and available', () => {
     '/tools/backlog-health',
     '/tools/test-result-reader',
     '/tools/category-cleaner',
+    '/tools/file-comparer',
   ]);
 });

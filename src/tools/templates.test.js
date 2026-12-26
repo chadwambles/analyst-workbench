@@ -719,6 +719,20 @@ test.each([
     ],
     'PostgreSQL,SQL Server,MySQL',
   ],
+  [
+    'file-comparer',
+    [
+      'comparison',
+      'old file',
+      'new file',
+      'paid and paid',
+      '1.0 and 1',
+      'column',
+      'what to do with it',
+      "why it's fine",
+    ],
+    'Are different,Are the same',
+  ],
 ])('%s has a template import can read', (tool, columns, kinds) => {
   const files = readTemplate(tool);
   const words = [

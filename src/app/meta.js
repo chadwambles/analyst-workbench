@@ -814,6 +814,24 @@ export const pageMeta = [
       'Try the category cleaner with 15 sample cleanups already in it. Change anything you like. Nothing is uploaded.',
   },
   {
+    path: '/tools/file-comparer',
+    title: titled('File comparer'),
+    description:
+      "Compare two CSV files, such as last month's export and this month's. See which rows were added, removed or changed. Your files stay on your device.",
+  },
+  {
+    path: '/tools/file-comparer/guide',
+    title: titled('The total is right. The rows are not.'),
+    description:
+      'A three-minute read on comparing two exports: what makes a row unique, which differences are real and what to tell people.',
+  },
+  {
+    path: '/tools/file-comparer/sample',
+    title: titled('File comparer with sample comparisons'),
+    description:
+      'Try the file comparer with 15 sample comparisons already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
     path: '/guides',
     title: titled('Guides'),
     description:

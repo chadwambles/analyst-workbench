@@ -3,10 +3,8 @@ import { flushSync } from 'react-dom';
 import Button from './Button.jsx';
 import FileButton from './FileButton.jsx';
 import ResultBox from './ResultBox.jsx';
+import { inTurns } from '../lib/inTurns.js';
 import { MOST_BYTES, PROBLEMS } from '../lib/readCsv.js';
-
-// How long to read before the page gets a turn, in milliseconds.
-const TURN = 30;
 
 // Opens a CSV file of the visitor and reads it in steps, with a "Stop" button. The
 // page never freezes.
@@ -16,6 +14,7 @@ const TURN = 30;
 // yields how many rows were read, and returns { problem } or the result.
 // keep(name, result): puts it in the tool. onKept(isHere, name, result): after
 // that. isHere: the focus is still here, so it can go on to the next part.
+// opened: what to say about a file that was opened before.
 export default function OpenCsv({
   heading = 'The file',
   hint,
@@ -24,6 +23,7 @@ export default function OpenCsv({
   keep,
   onKept,
   sayFailed,
+  opened,
 }) {
   const [rows, setRows] = useState(null);
   // The file being read, so that a stopped one is not kept.
@@ -76,21 +76,19 @@ export default function OpenCsv({
     setWasStopped(false);
     // Shown at once. Safari can read a whole file before React gets a turn.
     flushSync(() => setRows(0));
-    let step = { done: false };
-    while (!step.done) {
-      await new Promise((resolve) => setTimeout(resolve));
-      if (reading.current !== steps) return;
-      const end = performance.now() + TURN;
-      try {
-        do step = steps.next();
-        while (!step.done && performance.now() < end);
-      } catch {
-        step = { done: true, value: { problem: PROBLEMS.failed } };
-      }
-      if (!step.done) flushSync(() => setRows(step.value));
+    let result;
+    try {
+      result = await inTurns(
+        steps,
+        () => reading.current === steps,
+        (count) => flushSync(() => setRows(count)),
+      );
+    } catch {
+      result = { problem: PROBLEMS.failed };
     }
+    if (!result) return undefined;
     reading.current = null;
-    finish(name, step.value);
+    return finish(name, result);
   }
 
   function stop() {
@@ -125,7 +123,7 @@ export default function OpenCsv({
         <p>
           {isReading
             ? `Reading row ${rows.toLocaleString('en-US')}`
-            : 'No file yet.'}
+            : opened || 'No file yet.'}
         </p>
       </ResultBox>
     </div>
