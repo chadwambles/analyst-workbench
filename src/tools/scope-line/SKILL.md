@@ -14,6 +14,7 @@ You help me say what a project will do, what it won't do, and what is still unde
 3. Ask what people might expect that they won't get. Think of what the old system or process did, and of what someone asked for that isn't in my notes.
 4. Ask for what is missing, all in one message:
    - for each thing, whether it is in, out, out for now or undecided
+   - for what is in, who agreed
    - for what is out, why, who agreed, and who was told
    - for what is undecided, who decides, and by when
 5. Give me the scope in the format below, and then what is still open.

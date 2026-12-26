@@ -3,7 +3,7 @@ import FoundBox from '../../components/FoundBox.jsx';
 import SheetTool from '../../components/SheetTool.jsx';
 import TextResult from '../../components/TextResult.jsx';
 import { isFilled } from '../../lib/sheet/work.js';
-import { hasSide, otherSideOf } from './findings.js';
+import { hasSide, isOut, otherSideOf } from './findings.js';
 import { counts, isAllIn, nextStep, sheet, sideWords } from './logic.js';
 import { pageOf, pagePlain, pageText } from './page.js';
 import skill from './SKILL.md?raw';
@@ -44,23 +44,21 @@ function Page({ item: scope, copy }) {
     ({ thing, side }) => isFilled(thing) && side === '',
   ).length;
   return (
-    <>
-      <TextResult
-        heading="The scope"
-        result={page}
-        text={pageText(scope)}
-        what="scope"
-        copy={copy}
-        note={
-          left > 0 &&
-          `${left === 1 ? "1 item isn't" : `${left} items aren't`} marked in or out yet, so ${left === 1 ? "it isn't" : "they aren't"} shown here.`
-        }
-      >
-        <Button variant="quiet" onClick={() => copy(pagePlain(scope), 'scope')}>
-          Copy as plain text
-        </Button>
-      </TextResult>
-    </>
+    <TextResult
+      heading="The scope"
+      result={page}
+      text={pageText(scope)}
+      what="scope"
+      copy={copy}
+      note={
+        left > 0 &&
+        `${left === 1 ? "1 item isn't" : `${left} items aren't`} marked in or out yet, so ${left === 1 ? "it isn't" : "they aren't"} shown here.`
+      }
+    >
+      <Button variant="quiet" onClick={() => copy(pagePlain(scope), 'scope')}>
+        Copy as plain text
+      </Button>
+    </TextResult>
   );
 }
 
@@ -111,7 +109,7 @@ const VIEW = {
         told: {
           label: 'Who was told',
           prompt: ({ side }) =>
-            ['out', 'later'].includes(side) ? 'such as Store managers' : '',
+            isOut({ side }) ? 'such as Store managers' : '',
           below: true,
         },
         by: {
