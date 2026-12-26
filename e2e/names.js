@@ -212,6 +212,8 @@ const ALL = [
     'The answer was different on Tuesday',
     'window function template',
     'window-function-template.xlsx',
+  ],
+  [
     'Query checker',
     'It ran without an error',
     'query check template',
@@ -309,7 +311,7 @@ export const GROUPS = [
   ['Rules and processes', 6],
   ['Planning', 9],
   ['Data files', 6],
-  ['SQL', 4],
+  ['SQL', 5],
   ['Measuring', 5],
   ['People and updates', 8],
 ].map(([name, count]) => {
