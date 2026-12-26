@@ -345,6 +345,50 @@ Started 25 December 2026. Updated after every milestone. Nothing here is on the 
 
 - A negative number that a tool worked out is now `-0.1` in the table of "Copy as Markdown". It was `\-0.1`.
 
+### 49. Category cleaner: passed
+
+**Preview:** https://analyst-workbench-git-milestone-49-chadwambles.vercel.app/tools/category-cleaner/sample
+
+**Tests:** `npm run milestone` passed for commit `05a0efc` ([run on GitHub](https://github.com/chadwambles/analyst-workbench/actions/runs/51930180060)). Logic tests: 12,225 passed, 0 failed, 2 skipped. Browser tests: 30,826 passed, 0 failed, 1,601 skipped. Pictures: 178 passed, 0 failed, 0 skipped. Criteria without a test: none.
+
+**Mutation score:** 91.8 percent. The floor is 89.
+
+**Bugs found and fixed**
+
+- "2.5 mg" and "25 mg" had "the same letters", and so did "A" and "A-". One press could have grouped them. Such marks count now.
+- In Hindi, Thai and Japanese, different words were called the same.
+- A second quick press answered the next suggestion, unread.
+- Grouping had no Undo. It has one now, and so does adding a column. It takes the names from the file back too.
+- "Keep apart" could put a spelling in the very group it was kept apart from, or lead to the same question again.
+- Pasting 100,000 lines froze Chrome for more than a minute.
+- After adding a column, the page jumped past the suggestions.
+- The SQL for SQL Server and MySQL could stop on a mix of rules for comparing text.
+
+**Decisions to confirm**
+
+- Nothing is ever grouped without a press, not even spellings with the same letters.
+- A column keeps its 500 most common spellings. The page says so when there are more.
+- The SQL makes a lookup table and joins it. It never changes the data.
+- "Keep the rest as they are" skips spellings that are still in a suggestion.
+
+**Unfinished**
+
+- The SQL was only run on PostgreSQL. The page says so for SQL Server and MySQL.
+- MySQL allows 64 characters for a name. A column with a very long name plus "_groups" can pass that.
+- With 500 spellings that are all almost alike, the page takes about 1.4 seconds after a paste.
+- When the last spelling gets its group in the table, the part "In no group yet" goes away and the page moves up.
+
+**Shared code**
+
+- Bug found and fixed, in every tool: if you typed in the instant before a page had fully started, it could say that your work was changed in another tab. Nothing was lost, but saving stopped until you answered. The live site still has this bug until these branches are merged.
+- A second bug found and fixed, also in every tool: after a change in two tabs at almost the same time, choosing to load the newer work could leave automatic saving off, with no message. Your work was then saved only when you left or hid the page. The live site still has this one too.
+- The editor can now take back one change to many rows at once.
+
+**About the full run**
+
+- It took four tries. In the first, one of the 16 parts of the browser tests passed its limit of 45 minutes at GitHub, because every tool adds tests. I split them in 24 parts. The same tests run. In the second, a test that opens every page passed its limit of 30 seconds in Firefox. That test and the one that looks for blocked files now do the same in parts. In the third, the run found a real bug in how every tool saves, described above.
+- The test of a failed save in the traceability matrix failed about 1 time in 20 in Safari's engine, also with the old code. The test was too fast for its own setup. It now waits for the first save, and passed 400 times in a row.
+
 ## Rules of this run
 
 The product owner gave these on 25 December 2026. For this run they replace the rules in `CLAUDE.md` about waiting.
