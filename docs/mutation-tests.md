@@ -320,3 +320,9 @@ The rules for "what comes first" are in src/lib/sheet/gaps.js, and the word list
 - logic.js, the names of the counts: only React uses them.
 - plan.js, spaces around a text: the shared text tool trims them.
 - order.js, the word for something that turned out wrong: the page has a test for it.
+
+## Capacity planner
+
+- logic.js, the names of the counts: only React uses them.
+- logic.js and sum.js, one day or many in rare sentences: a wrong "is" or "are" there is not tested for each case.
+- plan.js, spaces around a text: the shared text tool trims them.
