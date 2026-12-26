@@ -925,7 +925,7 @@ export const pageMeta = [
     path: '/tools/scope-line',
     title: titled('Scope line'),
     description:
-      'Write down what is in scope, what is out and what is undecided, with a reason and who agreed. Flags what nobody was told about. No account.',
+      'Write down what is in scope, what is out and what is undecided, with a reason and who agreed. Points out what is out without anyone being told. No account.',
   },
   {
     path: '/tools/scope-line/guide',

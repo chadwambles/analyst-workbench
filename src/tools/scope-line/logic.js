@@ -70,7 +70,7 @@ const rules = fromGaps(
         !isFilled(keep) && otherSideOf(scope, index) !== -1,
       (name, row, number, scope) => {
         const other = otherSideOf(scope, number - 1);
-        return `${name} is ${sideWords(row)} here, but ${sideWords(scope.items[other])} under item ${other + 1}. Which one is it? If both are right, say why under "Keep it because".`;
+        return `${name} is ${sideWords(row)} here, but ${sideWords(scope.items[other])} under item ${other + 1}. Which one is right? Change the other. If both are right, say why under "Keep it because".`;
       },
     ),
     inRow(
@@ -89,26 +89,26 @@ const rules = fromGaps(
       STATUS.noDecider,
       'who',
       ({ side, who }) => side === 'open' && isNobody(who),
-      (name) => `Who decides about ${name}?`,
+      (name) => `Who decides on ${name}?`,
     ),
     inRow(
       STATUS.noDay,
       'by',
       ({ side, by }) => side === 'open' && isNoDay(by),
       (name) =>
-        `By when do you need to know about ${name}? Write a day, such as June 12.`,
+        `When do you need a decision on ${name}? Write a date, such as June 12.`,
     ),
     inRow(
       STATUS.untold,
       'told',
       (row) => isOut(row) && isNobody(row.told),
       (name, row) =>
-        `Who expects ${name}? Tell them it's ${sideWords(row)}, and write down who you told. If nobody expects it, write that.`,
+        `Who expects ${name}? Tell them it's ${sideWords(row)}, and write down who you told. If nobody expects it, write "Nobody expects it".`,
     ),
     {
       status: STATUS.allIn,
       when: (scope) => isAllIn(scope) && !isFilled(scope.all),
-      ask: 'Everything is in so far. What might people expect that they won\'t get? If nothing is out, say why under "Why nothing is out".',
+      ask: 'Nothing is out so far. What might people expect that they won\'t get? If nothing is out, say why under "Why nothing is out".',
       action: 'Add an item',
       goTo: { add: 'items', parts: { side: 'out' } },
     },

@@ -67,7 +67,7 @@
           "id": "sample-2-2",
           "thing": "Cards for children under 6",
           "side": "out",
-          "why": "They use the card of a parent",
+          "why": "They use a parent's card",
           "who": "Head librarian",
           "told": "Nobody expects it",
           "by": "",
@@ -121,7 +121,7 @@
       "items": [
         {
           "id": "sample-4-1",
-          "thing": "Pay slips by email",
+          "thing": "Pay stubs by email",
           "side": "in",
           "why": "",
           "who": "Head of HR",
@@ -131,7 +131,7 @@
         },
         {
           "id": "sample-4-2",
-          "thing": "Pay slips by email",
+          "thing": "Pay stubs by email",
           "side": "out",
           "why": "The warehouse has no email",
           "who": "Head of HR",
@@ -211,7 +211,7 @@
           "side": "out",
           "why": "",
           "who": "City manager",
-          "told": "Parking guards",
+          "told": "Parking attendants",
           "by": "",
           "keep": ""
         }
@@ -263,11 +263,11 @@
         },
         {
           "id": "sample-8-2",
-          "thing": "A paper version",
+          "thing": "Paper order forms",
           "side": "out",
-          "why": "It costs more than it saves",
-          "who": "Head of the department",
-          "told": "All teams",
+          "why": "They get lost on the way to school",
+          "who": "Principal",
+          "told": "Parents",
           "by": "",
           "keep": ""
         },
@@ -301,11 +301,11 @@
         },
         {
           "id": "sample-9-2",
-          "thing": "A paper version",
+          "thing": "Rent by the hour",
           "side": "out",
-          "why": "It costs more than it saves",
-          "who": "Head of the department",
-          "told": "All teams",
+          "why": "Most people keep a tool all day",
+          "who": "Store owner",
+          "told": "Counter staff",
           "by": "",
           "keep": ""
         },
@@ -507,11 +507,11 @@
         },
         {
           "id": "sample-16-2",
-          "thing": "A paper version",
+          "thing": "Scan boxes on the trucks",
           "side": "out",
-          "why": "It costs more than it saves",
-          "who": "Head of the department",
-          "told": "All teams",
+          "why": "The signal is too weak there",
+          "who": "Shift lead",
+          "told": "Drivers",
           "by": "",
           "keep": ""
         }

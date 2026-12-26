@@ -14,7 +14,7 @@ function Found({ item: scope }) {
   return (
     <FoundBox
       name="Items with something found"
-      nothing="Nothing is on two sides."
+      nothing="Nothing is listed as both in and out."
       note={
         'This only compares the text. "Refunds" and "Money back" look like two different things to it.'
       }
@@ -53,7 +53,7 @@ function Page({ item: scope, copy }) {
         copy={copy}
         note={
           left > 0 &&
-          `${left === 1 ? '1 item has' : `${left} items have`} no side yet, so ${left === 1 ? "it isn't" : "they aren't"} here.`
+          `${left === 1 ? "1 item isn't" : `${left} items aren't`} marked in or out yet, so ${left === 1 ? "it isn't" : "they aren't"} shown here.`
         }
       >
         <Button variant="quiet" onClick={() => copy(pagePlain(scope), 'scope')}>
@@ -72,7 +72,7 @@ const VIEW = {
     'Paste text from "Copy as Markdown", or from an AI agent that used the instructions.',
   empty: {
     heading: 'What will this project not do?',
-    text: 'Say what is in, what is out and what is undecided, with a reason and who agreed. The tool flags something left out that nobody was told about, something undecided with no date, the same thing both in and out, and a list where nothing is out.',
+    text: 'Say what is in, what is out and what is undecided, with a reason and who agreed. The tool points out what is out without anyone being told, what is undecided with no date, what is listed as both in and out, and a list where nothing is out.',
   },
   skill: {
     text: skill,
@@ -94,7 +94,7 @@ const VIEW = {
       table: 'items',
       heading: 'In, out or undecided',
       hints: [
-        'Add what people might expect too, also when they won\'t get it. For "Undecided", write who decides under "Who agreed".',
+        'Include what people might expect, even if they won\'t get it. For "Undecided", write who decides under "Who agreed".',
       ],
       wide: 'more',
       pasteHint:

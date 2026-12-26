@@ -91,13 +91,13 @@ The editor shows one dark callout naming the single most important thing missing
 | Add an item | What will this project do? Start with one thing that is in, and one that people might expect but won't get. | Add an item |
 | Name every item | Item 2 has no text. What is it about? | Go to item 2 |
 | Say if it's in or out | Is "Refunds in the app" in or out? If you don't know yet, choose "Undecided". | Go to item 2 |
-| Choose one side | "Refunds in the app" is out here, but in under item 1. Which one is it? If both are right, say why under "Keep it because". | Go to item 2 |
+| Choose one side | "Refunds in the app" is out here, but in under item 1. Which one is right? Change the other. If both are right, say why under "Keep it because". | Go to item 2 |
 | Say why it's out | Why is "Refunds in the app" out? Someone will ask. | Go to item 2 |
 | Say who agreed | Who agreed that "Refunds in the app" is out? | Go to item 2 |
-| Say who decides | Who decides about "Refunds in the app"? | Go to item 2 |
-| Say when you'll decide | By when do you need to know about "Refunds in the app"? Write a day, such as June 12. | Go to item 2 |
-| Tell someone it's out | Who expects "Refunds in the app"? Tell them it's out, and write down who you told. If nobody expects it, write that. | Go to item 2 |
-| Say what is out | Everything is in so far. What might people expect that they won't get? If nothing is out, say why under "Why nothing is out". | Add an item |
+| Say who decides | Who decides on "Refunds in the app"? | Go to item 2 |
+| Say when you'll decide | When do you need a decision on "Refunds in the app"? Write a date, such as June 12. | Go to item 2 |
+| Tell someone it's out | Who expects "Refunds in the app"? Tell them it's out, and write down who you told. If nobody expects it, write "Nobody expects it". | Go to item 2 |
+| Say what is out | Nothing is out so far. What might people expect that they won't get? If nothing is out, say why under "Why nothing is out". | Add an item |
 
 ### R4. Counts
 
@@ -157,7 +157,7 @@ When something is in, and nothing is out or out for now, the tool asks what is o
 Under the table, "What was found" shows each item that is on two sides, also with a reason: its number, its text, and the line "It's out here, but in under item 1."
 
 - With a reason, one more line says "Kept: " and the reason.
-- When there is none, it says "Nothing is on two sides."
+- When there is none, it says "Nothing is listed as both in and out."
 - Under it: "This only compares the text. "Refunds" and "Money back" look like two different things to it."
 - While fewer than two items have text and a side, the part is not shown.
 
@@ -176,7 +176,7 @@ When an item has text and a side, "The scope" shows what to send:
 | Undecided | "Gift cards. Why: We don't know the cost. Who decides: Head of sales. Decide by: June 12." |
 
 - What is empty, or counts as empty in R9 and R10, is left out, with the words in front of it. A text without a ".", "?" or "!" at the end gets a ".".
-- Items with text and without a side are not in it, and a line under it says so: "1 item has no side yet, so it isn't here." or "2 items have no side yet, so they aren't here." The line is not copied.
+- Items with text and without a side are not in it, and a line under it says so: "1 item isn't marked in or out yet, so it isn't shown here." or "2 items aren't marked in or out yet, so they aren't shown here." The line is not copied.
 - "Copy scope" copies it as Markdown. "Copy as plain text" copies it without marks.
 
 ### R14. Adding several at once
@@ -259,7 +259,7 @@ An unfinished scope exports too. The reason is left out when it is empty. Empty 
 
 Three columns as in `DESIGN.md`: tool list, "Your scopes" with a New scope button, and the editor.
 
-- **Empty state:** "What will this project not do?", then "Say what is in, what is out and what is undecided, with a reason and who agreed. The tool flags something left out that nobody was told about, something undecided with no date, the same thing both in and out, and a list where nothing is out.", with "Start your first scope", "See it with sample scopes", "Import scopes" and "Restore backup".
+- **Empty state:** "What will this project not do?", then "Say what is in, what is out and what is undecided, with a reason and who agreed. The tool points out what is out without anyone being told, what is undecided with no date, what is listed as both in and out, and a list where nothing is out.", with "Start your first scope", "See it with sample scopes", "Import scopes" and "Restore backup".
 - **Editor:** title and exports, the callout when something is missing, "Why nothing is out" when nothing is, the table of items with "Add an item" and "Add several at once", then "What was found", then "The scope", then "Duplicate scope", "Delete scope" and the agent instructions.
 - **Under 700px:** the list is the first screen. Opening a scope shows the editor with a back button. The phone's own back button also returns to the list, and going back again leaves the tool. A refresh keeps the scope open, and a new visit starts at the list.
 
@@ -340,7 +340,7 @@ Three columns as in `DESIGN.md`: tool list, "Your scopes" with a New scope butto
 - **AC-47 (allows)** Given the row is closed, when I open it and choose "Copy instructions", then the clipboard holds the text of `SKILL.md` without its settings block, and a confirmation appears. That is the only difference with the downloaded skill.
 - **AC-48 (refuses)** Given I have work saved, when I copy the instructions or download the skill, then none of my text is in either.
 - **AC-49 (edge)** Given the example inside `SKILL.md`, when it goes through the import code, then it gives one Ready scope with no errors.
-- **AC-50 (refuses)** Given `SKILL.md`, then it says never to decide what is in or out for me, to ask what people might expect that they won't get, to ask who agreed and who was told, and to ask for a day for everything that is undecided, and to ask for notes without names.
+- **AC-50 (refuses)** Given `SKILL.md`, then it says never to decide what is in or out for me, to ask what people might expect that they won't get, to ask who agreed and who was told, and to ask for a date for everything that is undecided, and to ask for notes without names.
 - **AC-51 (refuses)** Given the clipboard is blocked by the browser, when I choose "Copy instructions", then a message says so and the text is selected for copying by hand.
 - **AC-52 (allows)** Given the row is open, when I choose "Download skill", then I get `draw-the-scope-line.zip`, which holds only `draw-the-scope-line/SKILL.md`, with a name and a description that agents accept.
 

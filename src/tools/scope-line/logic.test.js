@@ -136,14 +136,14 @@ describe('R1 and R3: the status and the callout', () => {
       'AC-12',
       { ...REFUND, thing: 'the pay by card.' },
       'Choose one side',
-      '"the pay by card." is out here, but in under item 1. Which one is it? If both are right, say why under "Keep it because".',
+      '"the pay by card." is out here, but in under item 1. Which one is right? Change the other. If both are right, say why under "Keep it because".',
       'side',
     ],
     [
       'AC-12',
       { ...SUNDAY, thing: 'Pay by card' },
       'Choose one side',
-      '"Pay by card" is out for now here, but in under item 1. Which one is it? If both are right, say why under "Keep it because".',
+      '"Pay by card" is out for now here, but in under item 1. Which one is right? Change the other. If both are right, say why under "Keep it because".',
       'side',
     ],
     [
@@ -178,21 +178,21 @@ describe('R1 and R3: the status and the callout', () => {
       'AC-16',
       { ...GIFT, who: ' ' },
       'Say who decides',
-      'Who decides about "Gift cards"?',
+      'Who decides on "Gift cards"?',
       'who',
     ],
     [
       'AC-17',
       { ...GIFT, by: ' ' },
       "Say when you'll decide",
-      'By when do you need to know about "Gift cards"? Write a day, such as June 12.',
+      'When do you need a decision on "Gift cards"? Write a date, such as June 12.',
       'by',
     ],
     [
       'AC-18',
       { ...REFUND, told: ' ' },
       "Tell someone it's out",
-      'Who expects "Refunds in the app"? Tell them it\'s out, and write down who you told. If nobody expects it, write that.',
+      'Who expects "Refunds in the app"? Tell them it\'s out, and write down who you told. If nobody expects it, write "Nobody expects it".',
       'told',
     ],
   ])('%s: with %j it is "%s"', (_, row, status, message, part) => {
@@ -219,7 +219,7 @@ describe('R1 and R3: the status and the callout', () => {
     expect(sheet.status(scope)).toBe('Say what is out');
     expect(nextStep(scope)).toEqual({
       message:
-        'Everything is in so far. What might people expect that they won\'t get? If nothing is out, say why under "Why nothing is out".',
+        'Nothing is out so far. What might people expect that they won\'t get? If nothing is out, say why under "Why nothing is out".',
       action: 'Add an item',
       goTo: { add: 'items', parts: { side: 'out' } },
     });
@@ -264,8 +264,8 @@ describe('R1 and R3: the status and the callout', () => {
     const messageOf = (length) =>
       nextStep(scopeOf([{ ...GIFT, thing: 'x'.repeat(length), who: '' }]))
         .message;
-    expect(messageOf(60)).toBe(`Who decides about "${'x'.repeat(60)}"?`);
-    expect(messageOf(61)).toBe(`Who decides about "${'x'.repeat(60)}..."?`);
+    expect(messageOf(60)).toBe(`Who decides on "${'x'.repeat(60)}"?`);
+    expect(messageOf(61)).toBe(`Who decides on "${'x'.repeat(60)}..."?`);
   });
 
   test('AC-27: a complete scope is ready, without a callout', () => {

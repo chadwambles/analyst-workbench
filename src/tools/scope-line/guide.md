@@ -2,17 +2,17 @@
 
 The new order page is live. On Monday, a store manager calls. "Where do I click to give a refund?"
 
-You decided in March that refunds were out. It's in the notes of a meeting that nobody from the stores was in.
+You decided in March that refunds were out. It's in the notes from a meeting that nobody from the stores went to.
 
 ## Start with what is out
 
 A list of what is in sounds nice, and everyone reads their own wishes into it. The list of what is out is where people say "Wait, what?" You want that in week one, not on the day it goes live.
 
-Think about what people might expect. What does the old system do that the new one won't? What did someone ask for in the first meeting that never came back?
+Think about what people might expect. What does the old system do that the new one won't? What did someone ask for in the first meeting that never came up again?
 
 ## Give a reason
 
-"Refunds are out" starts a fight. "Refunds are out, because the stores do them on their own register" starts a conversation. Someone may even show you that the reason is wrong.
+"Refunds are out" starts a fight. "Refunds are out, because the stores do them at their own registers" starts a conversation. Someone may even show you that the reason is wrong.
 
 ## Tell the people who expect it
 
@@ -22,7 +22,7 @@ The person who agreed already knows. The person who was counting on it doesn't. 
 
 You don't have to know everything on day one. But "we'll see" can last until the last week. Write down who decides and by when.
 
-"Out for now" is something else. That is decided: it isn't in this project. When it comes back is a question for your roadmap.
+"Out for now" is different. It's already decided: it isn't in this project. When to pick it up again is a question for your roadmap.
 
 ## Read it before each big decision
 

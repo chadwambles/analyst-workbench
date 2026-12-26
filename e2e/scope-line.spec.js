@@ -83,7 +83,7 @@ const tool = toolFor(sheet, {
     "what people might expect that they won't get",
     'who agreed',
     'who was told',
-    'Ask for a day for everything that is undecided',
+    'Ask for a date for everything that is undecided',
   ],
   // The example under "Exports" in the spec.
   example: { title: 'Online ordering', detail: '4 items.' },
@@ -104,7 +104,7 @@ const tool = toolFor(sheet, {
     'Copy as plain text',
   ],
   heading: 'What will this project not do?',
-  text: 'Say what is in, what is out and what is undecided, with a reason and who agreed. The tool flags something left out that nobody was told about, something undecided with no date, the same thing both in and out, and a list where nothing is out.',
+  text: 'Say what is in, what is out and what is undecided, with a reason and who agreed. The tool points out what is out without anyone being told, what is undecided with no date, what is listed as both in and out, and a list where nothing is out.',
   samples: 17,
 });
 const { check } = tool;
@@ -169,7 +169,7 @@ const GIFT = {
   by: 'June 12',
 };
 const REASON = 'Two teams mean two things';
-const NOTHING = 'Nothing is on two sides.';
+const NOTHING = 'Nothing is listed as both in and out.';
 const TEXT_ONLY =
   'This only compares the text. "Refunds" and "Money back" look like two different things to it.';
 const NO_OUT = 'Why nothing is out';
@@ -255,7 +255,7 @@ test('AC-12: the same thing in and out has to be one of them', async ({
   ]);
   await expectCallout(
     page,
-    '"the refunds." is out here, but in under item 1. Which one is it? If both are right, say why under "Keep it because".',
+    '"the refunds." is out here, but in under item 1. Which one is right? Change the other. If both are right, say why under "Keep it because".',
   );
   await expectStatus(page, 'Choose one side');
   await pressCallout(page, 'Go to item 2');
@@ -323,7 +323,7 @@ test('AC-16: it asks who agreed, or who decides', async ({ page }) => {
   await expect(tool.cell(page, 2, 'Who agreed')).toBeFocused();
   await type(page, 2, 'Who agreed', 'Head of sales');
 
-  await expectCallout(page, 'Who decides about "Gift cards"?');
+  await expectCallout(page, 'Who decides on "Gift cards"?');
   await expectStatus(page, 'Say who decides');
   await pressCallout(page, 'Go to item 3');
   await expect(tool.cell(page, 3, 'Who agreed')).toBeFocused();
@@ -334,7 +334,7 @@ test('AC-16: it asks who agreed, or who decides', async ({ page }) => {
 test('AC-17: what is undecided needs a day', async ({ page }) => {
   await startItems(page, [REFUND, { ...GIFT, by: '' }]);
   const message =
-    'By when do you need to know about "Gift cards"? Write a day, such as June 12.';
+    'When do you need a decision on "Gift cards"? Write a date, such as June 12.';
   await expectCallout(page, message);
   await pressCallout(page, 'Go to item 2');
   await expect(tool.cell(page, 2, 'Decide by')).toBeFocused();
@@ -353,7 +353,7 @@ test('AC-17: what is undecided needs a day', async ({ page }) => {
 test('AC-18: someone has to hear that it is out', async ({ page }) => {
   await startItems(page, [PAY, { ...REFUND, told: '' }]);
   const message =
-    'Who expects "Refunds in the app"? Tell them it\'s out, and write down who you told. If nobody expects it, write that.';
+    'Who expects "Refunds in the app"? Tell them it\'s out, and write down who you told. If nobody expects it, write "Nobody expects it".';
   await expectCallout(page, message);
   await pressCallout(page, 'Go to item 2');
   await expect(tool.cell(page, 2, 'Who was told')).toBeFocused();
@@ -383,7 +383,7 @@ test('AC-20: when everything is in, the button adds one that is out', async ({
   await startItems(page, [PAY]);
   await expectCallout(
     page,
-    'Everything is in so far. What might people expect that they won\'t get? If nothing is out, say why under "Why nothing is out".',
+    'Nothing is out so far. What might people expect that they won\'t get? If nothing is out, say why under "Why nothing is out".',
   );
   await expectStatus(page, 'Say what is out');
   await pressCallout(page, 'Add an item');
@@ -487,7 +487,7 @@ test('AC-25: what is empty is not in the scope, and neither are its words', asyn
     theScope(page).getByRole('heading', { name: 'In', exact: true }),
   ).toHaveCount(0);
   const line = theScope(page).getByText(
-    "1 item has no side yet, so it isn't here.",
+    "1 item isn't marked in or out yet, so it isn't shown here.",
     { exact: true },
   );
   await expect(line).toBeVisible();
