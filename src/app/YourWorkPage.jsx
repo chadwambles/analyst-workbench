@@ -18,7 +18,7 @@ import {
   workIn,
   writeAll,
 } from '../lib/back/backup.js';
-import { HOME, readHome, whenOpened } from '../lib/back/home.js';
+import { HOME, readHome, whenOpened, withoutPin } from '../lib/back/home.js';
 import {
   count,
   damagedWords,
@@ -28,7 +28,8 @@ import {
 } from '../lib/back/words.js';
 import { downloadFile } from '../lib/export.js';
 import { newId } from '../lib/ids.js';
-import { load, putBack, readText, save } from '../lib/storage.js';
+import { keyFor, load, putBack, readText, save } from '../lib/storage.js';
+import { changeHome } from '../lib/useHome.js';
 import { openTools } from '../tools/open.js';
 import { inGroups, toolPath } from '../tools/registry.js';
 import { loadSaved } from '../tools/saved.js';
@@ -91,7 +92,8 @@ export default function YourWorkPage() {
   const [backup, setBackup] = useState(null);
   // { id, message, tool }. tool: the one to open.
   const [problem, setProblem] = useState(null);
-  // The last restore, while it can be undone: { id, message, writes }.
+  // The last restore, while it can be undone: { id, message, writes, pins, hadHome }.
+  // pins: those that were added. hadHome: the home page had saved something before.
   const [restored, setRestored] = useState(null);
   const toastRef = useRef(null);
 
@@ -100,9 +102,10 @@ export default function YourWorkPage() {
     // first look. Another tab can save at any time.
     const look = () => setTools(readTools(all));
     look();
-    const listen = () => {
+    const listen = ({ key }) => {
       look();
-      setRestored(null);
+      // What was opened last is no reason to take Undo away.
+      if (key !== keyFor(HOME)) setRestored(null);
     };
     window.addEventListener('storage', listen);
     return () => window.removeEventListener('storage', listen);
@@ -214,17 +217,17 @@ export default function YourWorkPage() {
     setRestored({
       id: newId(),
       message: `Added ${adds > 0 ? things(adds) : count(plan.pins.length, 'pin')}.`,
-      writes: writes.map(({ id, before }) => ({
-        id,
-        before,
-        written: readText(id),
-      })),
+      writes: writes
+        .filter(({ id }) => id !== HOME)
+        .map(({ id, before }) => ({ id, before, written: readText(id) })),
+      pins: plan.pins,
+      hadHome: writes.at(-1)?.id !== HOME || writes.at(-1).before !== null,
     });
     return undefined;
   }
 
   function handleUndo() {
-    const { writes } = restored;
+    const { writes, pins, hadHome } = restored;
     setRestored(null);
     if (writes.some(({ id, written }) => readText(id) !== written)) {
       say('Something was changed since, so this can no longer be undone.');
@@ -232,6 +235,11 @@ export default function YourWorkPage() {
       writes.map(({ id, before }) => putBack(id, before)).includes(false)
     ) {
       say('This could not be undone. Look through the list.');
+    } else if (pins.length > 0) {
+      // Only the pins, because something can have been opened since.
+      changeHome((home) => pins.reduce(withoutPin, home));
+      const { pins: left, opened } = readHome(load(HOME));
+      if (!hadHome && left.length + opened.length === 0) putBack(HOME, null);
     }
     setTools(readTools(all));
   }

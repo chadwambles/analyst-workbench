@@ -68,6 +68,60 @@
   max-width: 320px;
 }
 
+/* The visitor's own work. At least as tall as this, so the tools don't come up so far
+   that more of them are in view. */
+.yours {
+  display: grid;
+  gap: var(--space-5) var(--space-6);
+  min-height: 144px;
+  margin-top: var(--space-5);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: var(--press);
+}
+
+.all {
+  display: flex;
+  align-items: center;
+  min-height: var(--press);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.all:hover {
+  text-decoration: underline;
+}
+
+.pins {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pin {
+  display: flex;
+  align-items: center;
+  min-height: var(--press);
+  margin-inline: calc(-1 * var(--space-3));
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-item);
+  text-decoration: none;
+}
+
+.pin:hover {
+  background: var(--ground);
+}
+
+.pin:focus-visible {
+  outline-offset: -2px;
+}
+
 .sides {
   display: grid;
   grid-template-columns: 240px minmax(0, 1fr);
@@ -161,6 +215,12 @@ a.tool:hover {
   margin: var(--space-2) 0 var(--space-3) -10px;
 }
 
+@media (min-width: 700px) {
+  .both {
+    grid-template-columns: minmax(0, 1fr) 240px;
+  }
+}
+
 @media (min-width: 900px) {
   .intro {
     max-width: min(660px, calc(100% - 320px - var(--space-6)));
@@ -174,9 +234,25 @@ a.tool:hover {
   }
 }
 
+.withWork .find {
+  margin-top: 0;
+}
+
+/* On the left, over the work. */
+.withWork .find form {
+  position: static;
+  width: auto;
+  max-width: 480px;
+}
+
 @media (max-width: 699.98px) {
   .find form {
     max-width: none;
+  }
+
+  .pins {
+    grid-template-columns: 1fr 1fr;
+    gap: 0 var(--space-4);
   }
 
   .groups {

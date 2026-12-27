@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { countScreen } from '../scripts/count-screen.js';
 import { contentsOf } from '../src/lib/back/contents.js';
 import { tools } from '../src/tools/registry.js';
 import {
@@ -212,6 +213,40 @@ test('AC-7 Undo takes all of it back, and is gone when something changed', async
     [keyOf('kpi-cards'), JSON.stringify(some('kpi-cards', 0, 1))],
   );
   await expect(undo(page)).toHaveCount(0);
+  await other.close();
+});
+
+test('AC-7 looking at the work in another tab leaves Undo as it is', async ({
+  page,
+  context,
+}) => {
+  await saveWork(page, {
+    'risk-log': some('risk-log', 0, 1),
+    home: { pins: ['story-map'], opened: [] },
+  });
+  await page.goto(PAGE);
+  await choose(
+    page,
+    file({ 'risk-log': some('risk-log', 1, 2) }, ['risk-log', 'kpi-cards']),
+  );
+  await button(page, 'Add 1 thing').click();
+  const now = { tool: 'story-map', item: 'a', at: new Date().toISOString() };
+  const other = await context.newPage();
+  await other.goto('/robots.txt');
+  await other.evaluate(
+    ([key, one]) => {
+      const home = JSON.parse(localStorage.getItem(key));
+      localStorage.setItem(key, JSON.stringify({ ...home, opened: [one] }));
+    },
+    [HOME_KEY, now],
+  );
+  await undo(page).click();
+  await expect(page.getByRole('main')).toContainText('1 thing in 1 tool.');
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  expect(await readWork(page, 'home')).toEqual({
+    pins: ['story-map'],
+    opened: [now],
+  });
   await other.close();
 });
 
@@ -495,11 +530,9 @@ test('a browser that blocks storage says so', async ({ page }) => {
 // Where there is no room for the items, they are behind a button.
 async function openItemsMenu(page) {
   const menu = page.getByRole('button', { name: 'More for your logs' });
-  if (!(await menu.isVisible())) {
-    await page
-      .getByRole('button', { name: /^(Your logs|Back to your logs)$/ })
-      .click();
-  }
+  const way = page.getByRole('button', { name: /^(Your|Back to your) logs$/ });
+  await expect(menu.or(way).filter({ visible: true }).first()).toBeVisible();
+  if (!(await menu.isVisible())) await way.click();
   await menu.click();
 }
 
@@ -538,4 +571,337 @@ test('the way to the backup stays closed while the last change is not saved', as
     ),
   ).toBeVisible();
   await expect(page).toHaveURL('/tools/risk-log');
+});
+
+const yours = (page) =>
+  page.getByRole('main').getByRole('list', { name: 'Your work', exact: true });
+const pinned = (page) =>
+  page.getByRole('main').getByRole('list', { name: 'Pinned', exact: true });
+const isPhone = (page) => page.viewportSize().width < 700;
+const titleOf = (id, index) => listIn(sampleOf(id))[index].title;
+const readHome = async (page) =>
+  JSON.parse((await storedIn(page))[HOME_KEY] ?? '{"pins":[],"opened":[]}');
+
+// Opens a tool with its first item on the page, also where that is a press further.
+async function openTool(page, id, index = 0) {
+  await page.goto(`/tools/${id}`);
+  if (isPhone(page) || index > 0) {
+    const item = page.locator('[data-item]').nth(index);
+    if (!(await item.isVisible())) {
+      await page.getByRole('button', { name: /^Your / }).click();
+    }
+    await item.click();
+  }
+  await expect(page.locator('[data-title]')).toBeVisible();
+}
+const opened = (...parts) =>
+  parts.map(([tool, index, at = new Date().toISOString()]) => ({
+    tool,
+    item: listIn(sampleOf(tool))[index].id,
+    at,
+  }));
+
+test('AC-19 a first visit has no list of work', async ({ page }) => {
+  await page.goto('/');
+  await expect(yours(page)).toHaveCount(0);
+  await expect(pinned(page)).toHaveCount(0);
+  await expect(page.getByRole('heading', { level: 1 })).toContainText(
+    'Working tools for business analysts',
+  );
+  // calm.spec.js counts what there is to press.
+});
+
+test('AC-20 what I opened is on the home page, the last one first, and opens there', async ({
+  page,
+}) => {
+  await saveWork(page, {
+    'risk-log': some('risk-log', 0, 3),
+    'kpi-cards': some('kpi-cards', 0, 2),
+    'story-map': some('story-map', 0, 2),
+  });
+  await openTool(page, 'risk-log', 1);
+  await openTool(page, 'kpi-cards');
+  await openTool(page, 'story-map');
+  await page.goto('/');
+  // Not the first log, which was there for a moment before I pressed another.
+  await expect(yours(page).getByRole('listitem')).toHaveCount(3);
+  const all = [
+    [titleOf('story-map', 0), 'Story map'],
+    [titleOf('kpi-cards', 0), 'KPI cards'],
+    [titleOf('risk-log', 1), 'Risk log'],
+  ];
+  for (const [index, [title, tool]] of all.entries()) {
+    await expect(yours(page).getByRole('listitem').nth(index)).toHaveText(
+      new RegExp(`${title}.*${tool}.*Today`),
+    );
+  }
+  // Another log is the one that is open in the tool.
+  // On a phone that would be the fourth, and it shows three.
+  if (!isPhone(page)) await openTool(page, 'risk-log', 0);
+  await page.goto('/');
+  await yours(page)
+    .getByRole('link', { name: titleOf('risk-log', 1) })
+    .click();
+  await expect(page).toHaveURL('/tools/risk-log');
+  const title = page.getByLabel('Name of the log');
+  await expect(title).toHaveValue(titleOf('risk-log', 1));
+  await expect(page.getByRole('main')).toBeVisible();
+  // A refresh keeps what I opened after that.
+  if (!isPhone(page)) {
+    await openTool(page, 'risk-log', 2);
+    await page.reload();
+    await expect(title).toHaveValue(titleOf('risk-log', 2));
+  }
+});
+
+// What is saved a moment after the page has settled.
+const openedLater = async (page) => {
+  await page.waitForTimeout(1000);
+  return (await readHome(page)).opened.map(({ item }) => item);
+};
+
+test('AC-20 only what was on the page counts as opened', async ({ page }) => {
+  const { logs } = some('risk-log', 0, 3);
+  await saveWork(page, { 'risk-log': some('risk-log', 0, 3) });
+  await page.goto(PAGE);
+  // Not the one that was open in the tool before.
+  await page.getByRole('link', { name: logs[1].title }).click();
+  await expect(page.locator('[data-title]')).toHaveValue(logs[1].title);
+  expect(await openedLater(page)).toEqual([logs[1].id]);
+
+  // On a phone, the tool goes back to its list after a delete.
+  await page.getByRole('button', { name: 'More for this log' }).click();
+  await page.getByRole('button', { name: 'Delete log' }).click();
+  const after = await openedLater(page);
+  if (isPhone(page)) expect(after).toEqual([logs[1].id]);
+
+  // Import is no item.
+  await saveWork(page, { home: { pins: [], opened: [] } });
+  await page.goto('/tools/risk-log');
+  if (!isPhone(page)) return;
+  await openItemsMenu(page);
+  await page.getByRole('button', { name: 'Import logs' }).click();
+  await expect(page.getByRole('region', { name: 'Import logs' })).toBeVisible();
+  expect(await openedLater(page)).toEqual([]);
+});
+
+test('AC-21 with a lot of work, the home page is as calm and has the headings in view', async ({
+  page,
+  browserName,
+}) => {
+  const ids = ['risk-log', 'kpi-cards', 'story-map', 'decision-table'];
+  const work = Object.fromEntries(ids.map((id) => [id, some(id, 0, 3)]));
+  const pins = tools.slice(0, 8).map(({ id }) => id);
+  await saveWork(page, {
+    ...work,
+    home: {
+      pins,
+      opened: opened(...ids.map((id) => [id, 0]), ['risk-log', 1]),
+    },
+  });
+  await page.goto('/');
+  await expect(pinned(page).getByRole('listitem')).toHaveText(
+    tools.slice(0, 8).map(({ name }) => name),
+  );
+  await expect(yours(page).getByRole('listitem')).toHaveCount(
+    isPhone(page) ? 3 : 5,
+  );
+  await expect(page.getByRole('link', { name: 'All your work' })).toBeVisible();
+  if (page.viewportSize().width < 1280) return;
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(
+    page.getByRole('textbox', { name: /Find a tool|What do you need to do/ }),
+  ).toBeInViewport();
+  await expect(page.getByRole('tab').last()).toBeInViewport({ ratio: 1 });
+  if (browserName !== 'chromium') return;
+  // In every group, and with as little work as can be.
+  const count = async () => (await countScreen(page, [])).site;
+  const most = async (what) => {
+    for (const tab of await page.getByRole('tab').all()) {
+      await tab.click();
+      const name = await tab.textContent();
+      expect(await count(), `${what}, ${name}`).toBeLessThanOrEqual(21);
+    }
+  };
+  await most('a lot');
+  for (const home of [
+    { pins: ['risk-log'], opened: [] },
+    { pins: [], opened: opened(['risk-log', 0]) },
+  ]) {
+    await saveWork(page, { home });
+    await page.goto('/');
+    await most(JSON.stringify(home));
+  }
+});
+
+test('AC-22 a new title shows at once, and a deleted item is gone', async ({
+  page,
+}) => {
+  await saveWork(page, { 'risk-log': some('risk-log', 0, 2) });
+  await openTool(page, 'risk-log');
+  const title = page.getByLabel('Name of the log');
+  await title.fill('Moving house');
+  // Right away, so that the last change is saved on the way.
+  await title.press('Enter');
+  if (isPhone(page)) {
+    await page.goto('/');
+  } else {
+    if (page.viewportSize().width < 1100) {
+      await page.getByRole('button', { name: 'Your logs' }).click();
+    }
+    await page
+      .getByRole('link', { name: 'Analyst Workbench', exact: true })
+      .click();
+  }
+  await expect(yours(page)).toContainText('Moving house');
+  await yours(page).getByRole('link').first().click();
+  await page.getByRole('button', { name: 'More for this log' }).click();
+  await page.getByRole('button', { name: 'Delete log' }).click();
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(yours(page).getByText('Moving house')).toHaveCount(0);
+});
+
+test('AC-23 a tool is pinned and unpinned in its menu', async ({ page }) => {
+  await saveWork(page, { 'risk-log': some('risk-log', 0, 1) });
+  await page.goto('/tools/risk-log');
+  await openItemsMenu(page);
+  await page.getByRole('button', { name: 'Pin to the home page' }).click();
+  await expect(toast(page, 'Pinned to the home page.')).toBeVisible();
+  await page.goto('/');
+  await expect(pinned(page).getByRole('listitem')).toHaveText(['Risk log']);
+  await page.reload();
+  await pinned(page).getByRole('link', { name: 'Risk log' }).click();
+  await expect(page).toHaveURL('/tools/risk-log');
+  await openItemsMenu(page);
+  await page.getByRole('button', { name: 'Unpin from the home page' }).click();
+  await expect(toast(page, 'Unpinned from the home page.')).toBeVisible();
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(pinned(page)).toHaveCount(0);
+});
+
+test('AC-24 a ninth pin is refused with the reason', async ({ page }) => {
+  const pins = tools
+    .filter(({ id }) => id !== 'risk-log')
+    .slice(0, 8)
+    .map(({ id }) => id);
+  await saveWork(page, {
+    'risk-log': some('risk-log', 0, 1),
+    home: { pins, opened: [] },
+  });
+  await page.goto('/tools/risk-log');
+  await openItemsMenu(page);
+  await page.getByRole('button', { name: 'Pin to the home page' }).click();
+  await expect(
+    alertWith(page, 'You have 8 pinned tools. Unpin one first.'),
+  ).toBeVisible();
+  expect((await readHome(page)).pins).toEqual(pins);
+  await page.getByRole('button', { name: 'Close', exact: true }).last().click();
+  await expect(page.getByRole('alert')).toHaveCount(0);
+});
+
+test('a pin that can not be saved says so', async ({ page }) => {
+  await saveWork(page, { 'risk-log': some('risk-log', 0, 1) });
+  await page.goto('/tools/risk-log');
+  await openItemsMenu(page);
+  await page.evaluate(() => {
+    Storage.prototype.setItem = () => {
+      throw new DOMException('Full', 'QuotaExceededError');
+    };
+  });
+  await page.getByRole('button', { name: 'Pin to the home page' }).click();
+  await expect(alertWith(page, 'The pin could not be saved.')).toBeVisible();
+});
+
+test('AC-25 samples are never under "Your work"', async ({ page }) => {
+  await openTool(page, 'risk-log/sample');
+  await expect(page.getByLabel('Name of the log')).toBeVisible();
+  await openTool(page, 'kpi-cards/sample');
+  await page.goto('/');
+  await expect(yours(page)).toHaveCount(0);
+  expect((await readHome(page)).opened).toEqual([]);
+});
+
+test('AC-26 AC-29 every item of every tool is on "Your work", and opens', async ({
+  page,
+}) => {
+  const work = everything();
+  await saveWork(page, work);
+  await page.goto(PAGE);
+  for (const { id, name } of tools) {
+    const titles = page
+      .getByRole('list', { name, exact: true })
+      .getByRole('link');
+    const shown = await titles.evaluateAll((links) =>
+      links.map((link) => link.firstElementChild.textContent),
+    );
+    expect(shown.sort(), id).toEqual(
+      listIn(work[id])
+        .map(({ title }) => title)
+        .sort(),
+    );
+  }
+  // One that is not the open one of its tool, in a tool of each kind.
+  for (const id of ['user-story-writer', 'risk-log', 'csv-inspector']) {
+    const { name } = tools.find((tool) => tool.id === id);
+    const title = listIn(work[id])[3].title;
+    await page.goto(PAGE);
+    await page
+      .getByRole('list', { name, exact: true })
+      .getByRole('link', { name: title })
+      .click();
+    await expect(page).toHaveURL(`/tools/${id}`);
+    await expect(page.locator('[data-title]')).toHaveValue(title);
+  }
+});
+
+test('AC-27 what can not be read there is no harm to the work', async ({
+  page,
+}) => {
+  for (const home of [
+    '{',
+    '{"pins":3}',
+    '"text"',
+    '{"pins":[],"opened":[4]}',
+  ]) {
+    await saveWork(page, { home, 'risk-log': some('risk-log', 0, 2) });
+    await page.goto('/');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(
+      'Working tools',
+    );
+    await expect(yours(page)).toHaveCount(0);
+    await expect(page.getByRole('alert')).toHaveCount(0);
+    await page.goto(PAGE);
+    await expect(page.getByRole('main')).toContainText('2 things in 1 tool.');
+  }
+});
+
+test('AC-28 what the home page saves has no title and no word I typed', async ({
+  page,
+}) => {
+  await saveWork(page, { 'risk-log': some('risk-log', 0, 2) });
+  await openTool(page, 'risk-log');
+  const title = page.getByLabel('Name of the log');
+  await title.fill('Marmalade secret');
+  await title.press('Enter');
+  // On a phone the menu is on the list. Nobody is back there this soon.
+  await page.waitForTimeout(500);
+  await openItemsMenu(page);
+  await page.getByRole('button', { name: 'Pin to the home page' }).click();
+  await page.goto('/');
+  await expect(yours(page)).toContainText('Marmalade secret');
+  await page
+    .getByRole('textbox', { name: /Find a tool|What do you need to do/ })
+    .fill('Peppermint wish');
+  await page.goto(PAGE);
+  const { pins, opened: all, ...rest } = await readHome(page);
+  expect(rest).toEqual({});
+  expect(pins).toEqual(['risk-log']);
+  const [first] = some('risk-log', 0, 1).logs;
+  for (const one of all) {
+    expect(Object.keys(one).sort()).toEqual(['at', 'item', 'tool']);
+  }
+  expect(all[0]).toMatchObject({ tool: 'risk-log', item: first.id });
+  expect((await storedIn(page))[HOME_KEY]).not.toMatch(/marmalade|peppermint/i);
 });

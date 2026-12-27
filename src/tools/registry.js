@@ -499,4 +499,8 @@ export const inGroups = (items, idOf) =>
     .filter((group) => group.items.length > 0);
 
 // Those that are open to visitors.
+// The tool whose own page this is. Not its guide, and not the page with samples.
+export const toolAt = (path) =>
+  tools.find((tool) => toolPath(tool) === path.replace(/\/+$/, ''));
+
 export const readyTools = tools.filter(({ available }) => available);

@@ -229,7 +229,7 @@ export async function unfoldRows(page, stops) {
 }
 
 // What the menu above the visitor's items ends with in every tool.
-const FOR_ALL_WORK = ['Back up everything'];
+const FOR_ALL_WORK = ['Pin to the home page', 'Back up everything'];
 
 // Opens a menu by keyboard, goes through its choices with the arrow keys and closes it.
 export async function expectMenu(page, name, own) {

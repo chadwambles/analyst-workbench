@@ -1,7 +1,10 @@
 import { useLayoutEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router';
+import { MOST_PINS } from '../lib/back/backup.js';
+import { withoutPin, withPin } from '../lib/back/home.js';
 import { saveAll } from '../lib/savedWork.js';
-import { toolPath, tools } from '../tools/registry.js';
+import { changeHome, useHome } from '../lib/useHome.js';
+import { toolAt } from '../tools/registry.js';
 import Button from './Button.jsx';
 import styles from './ItemList.module.css';
 import Menu from './Menu.jsx';
@@ -21,11 +24,29 @@ export default function ItemList({
 }) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  // Samples are in no backup, and neither is what is on a test page.
-  const isOwn = tools.some(
-    (tool) => toolPath(tool) === pathname.replace(/\/+$/, ''),
-  );
   const { say } = useShell();
+  // Not on the page with samples, because those are in no backup.
+  const tool = toolAt(pathname);
+  const { pins } = useHome();
+  const isPinned = pins.includes(tool?.id);
+  const pin = {
+    words: isPinned ? 'Unpin from the home page' : 'Pin to the home page',
+    onPick() {
+      if (!isPinned && pins.length >= MOST_PINS) {
+        return say(
+          `You have ${MOST_PINS} pinned tools. Unpin one first.`,
+          true,
+        );
+      }
+      const change = isPinned ? withoutPin : withPin;
+      if (!changeHome((home) => change(home, tool.id))) {
+        return say('The pin could not be saved.', true);
+      }
+      return say(
+        isPinned ? 'Unpinned from the home page.' : 'Pinned to the home page.',
+      );
+    },
+  };
   const everything = {
     words: 'Back up everything',
     hint: 'Your work from every tool, in one file',
@@ -63,7 +84,7 @@ export default function ItemList({
         {menu && (
           <Menu
             name={`More for ${heading[0].toLowerCase()}${heading.slice(1)}`}
-            choices={isOwn ? [...menu, everything] : menu}
+            choices={tool ? [...menu, pin, everything] : menu}
           />
         )}
       </div>

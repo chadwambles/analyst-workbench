@@ -46,6 +46,11 @@ a.match:hover {
   font-weight: 600;
 }
 
+.under {
+  margin-top: var(--space-1);
+}
+
+.under,
 .about,
 .none {
   color: var(--ink-3);

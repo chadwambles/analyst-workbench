@@ -5,8 +5,9 @@ import { toolPath, tools } from '../tools/registry.js';
 import styles from './FindTool.module.css';
 
 // A field that finds a tool while the visitor types. The matches take the place of
-// what is under it: children, which show while nothing is typed.
-export default function FindTool({ children, onLeave }) {
+// what is under it: children, which show while nothing is typed. under: a line of the
+// site right under the field.
+export default function FindTool({ under, children, onLeave }) {
   const [typed, setTyped] = useState('');
   // The line that is read out is there only while the search is in use, and
   // before there is anything to say.
@@ -61,6 +62,7 @@ export default function FindTool({ children, onLeave }) {
             onChange={(event) => setTyped(event.target.value)}
           />
         </form>
+        {under && <p className={styles.under}>{under}</p>}
         {(isUsed || isOpen) && (
           <p
             role="status"

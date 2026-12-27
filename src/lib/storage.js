@@ -2,7 +2,7 @@
 // fails. Every call returns a status, so the tool can show a message and keep
 // what is on screen.
 
-function keyFor(toolId) {
+export function keyFor(toolId) {
   if (typeof toolId !== 'string' || !/^[a-z]+(-[a-z]+)*$/.test(toolId)) {
     throw new Error(`Not a tool id: ${toolId}`);
   }
