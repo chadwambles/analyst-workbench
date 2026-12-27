@@ -1,20 +1,28 @@
 import { readFile } from 'node:fs/promises';
+import { expectItems, showItems } from './frame.js';
 import { expect, test } from './test.js';
 import {
+  expectMenu,
   expectPageEnd,
   expectTabOrder,
   GREEN,
+  goToTop,
   headerStops,
+  itemStops,
   typeChoice,
   readFocus,
+  unfoldRows,
 } from './keyboard.js';
+import { readFields, unfoldAll } from './reveal.js';
 
 // Every criterion in specs/process-map.md has a test here.
 
 const TOOL = '/tools/process-map';
 const isPhone = (page) => page.viewportSize().width < 700;
-const list = (page) => page.getByRole('list', { name: 'Your maps' });
-const items = (page) => list(page).getByRole('button');
+// Without room beside the page the list is out of sight. What is in it counts too.
+const list = (page) =>
+  page.getByRole('list', { name: 'Your maps', includeHidden: true });
+const items = (page) => list(page).getByRole('button', { includeHidden: true });
 const field = (page, name) => page.getByRole('textbox', { name, exact: true });
 const titleField = (page) => field(page, 'Map title');
 const press = (page, name) =>
@@ -23,6 +31,7 @@ const press = (page, name) =>
 // On a phone the editor covers the list.
 async function showList(page) {
   if (isPhone(page)) await press(page, 'Back to your maps');
+  else await showItems(page);
   await expect(list(page)).toBeVisible();
 }
 
@@ -92,17 +101,7 @@ const YES = 'Next, or if yes';
 
 // Every step, as the text of its fields without the place.
 const steps = (page) =>
-  table(page)
-    .locator('tbody tr')
-    .evaluateAll((rows) =>
-      rows.map((row) =>
-        [...row.querySelectorAll('textarea, select')]
-          .map((one) =>
-            one.tagName === 'SELECT' ? one.selectedOptions[0].text : one.value,
-          )
-          .slice(1),
-      ),
-    );
+  readFields(table(page), ['Step', 'Who does it', YES, 'If no']);
 const names = async (page) => (await steps(page)).map(([name]) => name);
 
 const addButton = (page) =>
@@ -125,11 +124,11 @@ const crowd = (count) =>
 
 async function start(page, ...rows) {
   await paste(page, lines(...rows));
-  await expect(table(page).locator('tbody tr')).toHaveCount(rows.length);
+  await expect(table(page).locator('[data-row]')).toHaveCount(rows.length);
 }
 
 const NEXT = 'The next step';
-const NOT = 'Not a question';
+const NOT = ''; // It isn't a question, so there is no "If no".
 
 test('AC-5: a new step goes at the end, ready for its name', async ({
   page,
@@ -149,7 +148,7 @@ test('AC-6, AC-7: a question mark makes a question, and what I chose stays', asy
 }) => {
   await start(page, ['Paid'], ['Pack it']);
   const chosen = pick(page, 'If no', 1).locator('option:checked');
-  await expect(chosen).toHaveText(NOT);
+  await expect(pick(page, 'If no', 1)).toHaveCount(0);
   await cell(page, 'Step', 1).press('End');
   await cell(page, 'Step', 1).pressSequentially('?');
   await expect(chosen).toHaveText('Choose');
@@ -158,8 +157,9 @@ test('AC-6, AC-7: a question mark makes a question, and what I chose stays', asy
   await expect(cell(page, 'Step', 1)).toHaveValue('Paid');
   await expect(chosen).toHaveText('The end');
   // It can be emptied again.
-  await pick(page, 'If no', 1).selectOption(NOT);
-  await expect(chosen).toHaveText(NOT);
+  await pick(page, 'If no', 1).selectOption('Choose');
+  await cell(page, 'Step', 1).focus();
+  await expect(pick(page, 'If no', 1)).toHaveCount(0);
 });
 
 test('AC-8: a step moves to its new place, and keeps the focus', async ({
@@ -188,8 +188,11 @@ test('a typed place of two digits is one number', async ({ page }) => {
   // second together, and 12 and 3 make 123.
   await pick(page, 'Place', 14).focus();
   await page.keyboard.type('3');
+  // Next is the "Delete" of the row, wherever that row is now.
   await page.keyboard.press('Tab');
-  await expect(cell(page, 'Step', 3)).toBeFocused();
+  await expect(
+    page.getByRole('button', { name: 'Delete step 3', exact: true }),
+  ).toBeFocused();
   expect((await names(page))[2]).toBe('Do 13');
 });
 
@@ -199,11 +202,11 @@ test('Undo right after typing a place does no harm', async ({ page }) => {
   await pick(page, 'Place', 4).focus();
   await page.keyboard.press('1');
   await page.keyboard.press('ControlOrMeta+z');
-  await expect(table(page).locator('tbody tr')).toHaveCount(2);
+  await expect(table(page).locator('[data-row]')).toHaveCount(2);
   await page.waitForTimeout(1500); // For the typed place to finish.
   expect(await names(page)).toEqual(['Mine', 'Mine too']);
   await page.reload();
-  await expect(table(page).locator('tbody tr')).toHaveCount(2);
+  await expect(table(page).locator('[data-row]')).toHaveCount(2);
   expect(await names(page)).toEqual(['Mine', 'Mine too']);
 });
 
@@ -220,8 +223,10 @@ test('AC-9: an arrow stays with its step when that step moves', async ({
 test('AC-11: a step is not offered to itself', async ({ page }) => {
   await start(page, ['A'], ['B?'], ['(no name yet)']);
   // Only what can be chosen. "Choose" stays, out of sight. See ChoiceField.
-  const offered = (label) =>
-    pick(page, label, 2).locator('option:enabled').allTextContents();
+  const offered = async (label) => {
+    await unfoldAll(page);
+    return pick(page, label, 2).locator('option:enabled').allTextContents();
+  };
   const places = [NEXT, 'The end', '1. A', '3.'];
   expect(await offered(YES)).toEqual(places);
   expect(await offered('If no')).toEqual(['Choose', ...places]);
@@ -268,13 +273,13 @@ test('AC-15: one line that cannot be used adds nothing', async ({ page }) => {
 
 test('AC-16: a full map refuses a paste, and says why', async ({ page }) => {
   await paste(page, crowd(60));
-  await expect(table(page).locator('tbody tr')).toHaveCount(60);
+  await expect(table(page).locator('[data-row]')).toHaveCount(60);
   const box = await paste(page, 'One more');
   await expect(alert(page)).toHaveText(
     'That would make 61 steps. The limit is 60. Nothing was added.',
   );
   await expect(box).toHaveValue('One more');
-  await expect(table(page).locator('tbody tr')).toHaveCount(60);
+  await expect(table(page).locator('[data-row]')).toHaveCount(60);
 });
 
 test('AC-17, AC-63: a full map takes no new step, and one deleted from it has no way back', async ({
@@ -300,7 +305,7 @@ test('AC-18: Undo takes back every step that was pasted', async ({ page }) => {
   await paste(page, 'One\nTwo\t\t1\nThree');
   await expect(status(page)).toContainText('Added 3 steps.');
   await undo(page).click();
-  await expect(table(page).locator('tbody tr')).toHaveCount(2);
+  await expect(table(page).locator('[data-row]')).toHaveCount(2);
   expect(await steps(page)).toEqual(before);
 });
 
@@ -308,7 +313,7 @@ test('AC-19: Undo of a paste ends when one of its steps is used', async ({
   page,
 }) => {
   await paste(page, 'Mine\nMine too');
-  const rows = table(page).locator('tbody tr');
+  const rows = table(page).locator('[data-row]');
   let count = 2;
   for (const change of [
     () => cell(page, 'Who does it', count).fill('Sales'),
@@ -590,12 +595,12 @@ const drawn = (page) =>
       const areas = [...svg.querySelectorAll('rect, polygon')].map(
         (element) => ({
           ...areaOf(element),
-          fill: element.getAttribute('fill'),
+          line: element.getAttribute('stroke'),
           shape: `${element.tagName}${element.points?.numberOfItems ?? ''}`,
         }),
       );
       const boxes = areas
-        .filter(({ fill }) => fill === 'var(--panel)')
+        .filter(({ line }) => line !== 'none')
         .map((area) => ({
           ...area,
           text: texts
@@ -605,9 +610,7 @@ const drawn = (page) =>
         }));
       const top = Math.min(...boxes.map(({ y }) => y));
       const lanes = areas
-        .filter(
-          ({ shape, fill }) => shape === 'rect' && !fill.includes('panel)'),
-        )
+        .filter(({ shape, line }) => shape === 'rect' && line === 'none')
         .map((area) => ({
           name: texts
             .filter((one) => isIn(one, area) && one.bottom < top)
@@ -729,9 +732,9 @@ const countBehind = (page) =>
   diagram(page)
     .getByRole('img')
     .evaluate((svg) => {
-      const boxes = [...svg.querySelectorAll('[fill="var(--panel)"]')].map(
-        (box) => box.getBBox(),
-      );
+      const boxes = [
+        ...svg.querySelectorAll(':is(rect, polygon):not([stroke="none"])'),
+      ].map((box) => box.getBBox());
       const isInside = (point) =>
         boxes.some(
           (box) =>
@@ -908,7 +911,7 @@ test('AC-57: a deleted map comes back in its place', async ({ page }) => {
   await openMap(page, 'Middle');
   await press(page, 'Delete map');
   await expect(status(page)).toContainText('Deleted.');
-  await expect(list(page)).toBeVisible();
+  await expectItems(page);
   await expect.poll(() => titles(page)).toEqual(['Top', 'Bottom']);
   await undo(page).click();
   await expect(titleField(page)).toHaveValue('Middle');
@@ -962,7 +965,7 @@ test('AC-58, AC-61: an arrow to a deleted step is emptied, and comes back with i
   await expect(chosenFor(page, YES, 1)).toHaveText('Choose');
   await expectStatus(page, 'Say what comes next');
   await undo(page).click();
-  await expect(table(page).locator('tbody tr')).toHaveCount(4);
+  await expect(table(page).locator('[data-row]')).toHaveCount(4);
   expect(await steps(page)).toEqual(before);
 });
 
@@ -1010,7 +1013,7 @@ test('AC-62: an arrow that I chose and emptied stays empty', async ({
   await pick(page, 'If no', 2).selectOption('1. Take the order');
   await pick(page, 'If no', 2).selectOption('Choose');
   await undo(page).click();
-  await expect(table(page).locator('tbody tr')).toHaveCount(3);
+  await expect(table(page).locator('[data-row]')).toHaveCount(3);
   await expect(chosenFor(page, 'If no', 2)).toHaveText('Choose');
 });
 
@@ -1615,7 +1618,7 @@ test('AC-88: cancelling adds nothing', async ({ page }) => {
   await expect(canAdd(page).getByRole('listitem')).toHaveCount(3);
   await press(page, 'Cancel');
   await expect(importPanel(page)).toHaveCount(0);
-  await expect(list(page)).toBeVisible();
+  await expectItems(page);
   await expect.poll(() => titles(page)).toEqual(['Mine']);
   await expectSaved(page, 'Mine');
   expect(await savedText(page)).not.toContain('Three');
@@ -1815,7 +1818,7 @@ test("a phone's back button leaves the import", async ({ page }) => {
   await openImport(page);
   await page.goBack();
   await expect(importPanel(page)).toHaveCount(0);
-  await expect(list(page)).toBeVisible();
+  await expectItems(page);
 });
 
 const AGENT_ROW = 'Like this tool? Here are the agentic instructions.';
@@ -1917,10 +1920,6 @@ test('AC-103, AC-104: the zip holds one folder with a skill agents accept', asyn
 
 const extraWidth = (page) =>
   page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-const listStops = (page, title) =>
-  isPhone(page)
-    ? ['Back to your maps']
-    : ['New map', title, 'Import maps', 'Download backup', 'Restore backup'];
 
 test('AC-106: Tab reaches everything in the editor, in order, with a full ring', async ({
   page,
@@ -1930,38 +1929,45 @@ test('AC-106: Tab reaches everything in the editor, in order, with a full ring',
   await cell(page, 'Step', 2).fill('Pack'); // So that there is no Undo.
   await press(page, 'Add several at once');
   const next = 'Go to the reason';
-  await page.getByRole('link', { name: 'Analyst Workbench' }).focus();
-  await expectTabOrder(
-    page,
-    [
-      ...headerStops(page),
-      ...listStops(page, 'MineAsk what can go wrong'),
-      'Map title',
-      'Copy as Markdown',
-      'Download CSV',
-      'Why nothing can go wrong',
-      ...[1, 2].flatMap((row) => [
-        ...['Place', 'Step', 'Who does it', YES, 'If no'].map(
-          (part) => `${part}, step ${row}`,
-        ),
-        `Delete step ${row}`,
-      ]),
-      'Add a step',
-      'Add several at once',
-      'Paste steps, one per line',
-      'Add these steps',
-      'Cancel',
-      next,
-      'Download picture',
-      'Diagram, scrolls',
-      'Duplicate map',
-      'Delete map',
-      AGENT_ROW,
-      'Read the guide',
-    ],
-    [next],
-  );
+  const stops = await unfoldRows(page, [
+    'Why nothing can go wrong',
+    // Neither is a question, so there is no "If no".
+    ...[1, 2].flatMap((row) => [
+      ...['Step', 'Who does it', YES, 'Place'].map(
+        (part) => `${part}, step ${row}`,
+      ),
+      `Delete step ${row}`,
+    ]),
+    'Add a step',
+    'Add several at once',
+    'Paste steps, one per line',
+    'Add these steps',
+    'Cancel',
+    'Diagram',
+    'Download picture',
+    'Diagram, scrolls',
+  ]);
+  await expect(page.getByLabel(/^If no, step/)).toHaveCount(0);
+  await goToTop(page);
+  await expectTabOrder(page, [
+    ...itemStops(page, 'map', 'maps', ['MineAsk what can go wrong']),
+    'Map title',
+    'Export',
+    'More for this map',
+    ...stops,
+    AGENT_ROW,
+    next,
+    'Read the guide',
+  ]);
   await expectPageEnd(page);
+  await expectMenu(page, 'Export', ['Copy as Markdown', 'Download CSV']);
+  await expectMenu(page, 'More for this map', ['Duplicate map', 'Delete map']);
+  await showList(page);
+  await expectMenu(page, 'More for your maps', [
+    'Import maps',
+    'Download backup',
+    'Restore backup',
+  ]);
 });
 
 test('AC-106: a ready map is made, moved, scrolled and copied by keyboard alone', async ({
@@ -2033,7 +2039,7 @@ test('the first screen says what the tool does, and Tab reaches all of it', asyn
   ).toBeVisible();
   expect(await extraWidth(page)).toBeLessThanOrEqual(0);
   await expect(list(page)).toHaveCount(0);
-  await page.getByRole('link', { name: 'Analyst Workbench' }).focus();
+  await goToTop(page);
   await expectTabOrder(page, [
     ...headerStops(page),
     'Download the saved file',
@@ -2061,7 +2067,7 @@ test('the agent instructions are used by keyboard', async ({ page }) => {
   }
 });
 
-test('AC-107: the page does not scroll sideways, and the steps and the diagram have their own scroll', async ({
+test('AC-107: the page and the steps do not scroll sideways, and the diagram has its own scroll', async ({
   page,
 }) => {
   const word = 'x'.repeat(119);
@@ -2071,6 +2077,10 @@ test('AC-107: the page does not scroll sideways, and the steps and the diagram h
     [word, 'y'.repeat(60), '2'],
     [`${word}y`, 'z'.repeat(60)],
     ['Send it', 'Sales'],
+    // Enough lanes for a wide screen too.
+    ['Call', 'Office'],
+    ['Pay', 'Bank'],
+    ['File it', 'Archive'],
   );
   await reason(page).fill(word + word);
   await openAgent(page);
@@ -2088,10 +2098,12 @@ test('AC-107: the page does not scroll sideways, and the steps and the diagram h
   expect(
     await scrolls(page.getByRole('group', { name: 'Diagram, scrolls' })),
   ).toEqual(all);
-  // On a wide screen every column of the steps may fit.
-  const inTable = await scrolls(table(page).locator('..'));
-  expect(inTable.inside).toBe(true);
-  if (isPhone(page)) expect(inTable).toEqual(all);
+  // What has no room in a row waits until it is unfolded.
+  expect(await scrolls(table(page).locator('..'))).toEqual({
+    hides: false,
+    scrolled: false,
+    inside: true,
+  });
 });
 
 test("the browser's back button returns to the list, then leaves", async ({
@@ -2125,7 +2137,7 @@ test('a refresh keeps the map open, and a new visit starts at the list', async (
   await expect(titleField(page)).toBeVisible();
   const visit = await page.context().newPage();
   await visit.goto(TOOL);
-  await expect(list(visit)).toBeVisible();
+  await expectItems(visit);
   if (isPhone(page)) await expect(titleField(visit)).toBeHidden();
 });
 
@@ -2152,7 +2164,7 @@ test('the guide opens from the counts at its top, and the work is kept', async (
   await back.last().click();
   await expect(page).toHaveURL(TOOL);
   // The way back is a new visit, so a phone shows the list.
-  await expect(list(page)).toBeVisible();
+  await expectItems(page);
   await expect.poll(() => titles(page)).toEqual(['Kept']);
 });
 
@@ -2230,7 +2242,7 @@ test('AC-109, AC-110: samples leave my own maps alone, and I can go back to them
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(TOOL);
   await expect(page.getByText(NOTE)).toHaveCount(0);
-  await expect(list(page)).toBeVisible();
+  await expectItems(page);
   await expect.poll(() => titles(page)).toEqual(['My own']);
   await items(page).click();
   await expect(cell(page, 'Step', 1)).toHaveValue('mine');

@@ -12,7 +12,7 @@ import { isEnd, isStart, pairsOf } from './moves.js';
 const LINE_HEIGHT = 19;
 const BOX_WIDTH = 192;
 const PAD = 12;
-const CORNER = 8; // As --radius-chip.
+const CORNER = 8; // Rounder than --radius-item, as the boxes are large.
 const TRACK = 12; // Between two lines that run side by side.
 const BESIDE = 24; // From a box to the first line beside it, for the arrow's head.
 const GAP = 36; // Between two boxes.

@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import Notice from '../../components/Notice.jsx';
+import Sign from '../../components/Sign.jsx';
 import DraftForm from './DraftForm.jsx';
 import styles from './DraftSection.module.css';
 import { outdatedMessage } from './logic.js';
@@ -22,11 +23,11 @@ export default function DraftSection({ hasCases, outdated, onDraft, ...form }) {
     <>
       {hasCases ? (
         <details
-          className={styles.row}
           open={open}
           onToggle={(event) => setOpen(event.currentTarget.open)}
         >
           <summary ref={rowRef} className={styles.summary}>
+            <Sign name="arrow" isOpen={open} />
             Draft more cases
           </summary>
           <div className={styles.body}>

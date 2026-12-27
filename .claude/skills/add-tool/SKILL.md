@@ -61,9 +61,9 @@ Three agents help. Each starts fresh, and gets the spec and the step:
 |---|---|
 | Tests from the spec, by `spec-tester` | Every rule has a failing test |
 | `logic.js` | Every status and count case in the spec has a passing test |
-| The items column: new, select, rename | Its criteria pass |
+| The list of items: new, select, rename | Its criteria pass |
 | The main work in the editor | Its criteria pass |
-| Callout and counts | Its criteria pass |
+| The bottom bar: callout and counts | Its criteria pass |
 | Saving, refresh and the failure message | Its criteria pass |
 | Delete with Undo, and duplicate | Its criteria pass |
 | Exports, backup and restore | Each file opens in the program it is for |
@@ -77,7 +77,7 @@ Three agents help. Each starts fresh, and gets the spec and the step:
 | `breaker`, then `reviewer`, on the whole milestone | What they confirm has a test and is fixed |
 | Show it to visitors | The done checklist in `CLAUDE.md` passes on the live site |
 
-A tool with one thing to edit leaves out the items column. Use the shared parts in `src/components/` and `src/lib/` before making anything new.
+A tool with one thing to edit leaves out the list of items. Use the shared parts in `src/components/` and `src/lib/` before making anything new.
 
 **To show it to visitors**, change all of these together. `App.jsx` finds the pages by itself:
 

@@ -174,7 +174,7 @@ Each option has a "Why these scores" field, such as "40 of 200 survey answers as
 
 ### R10. The callout
 
-The editor shows one dark callout naming the single most important thing missing, in the order of R1, for the first option that has it. When the ranking is Ready the callout is not shown.
+The editor shows one callout, in the bottom bar, naming the single most important thing missing, in the order of R1, for the first option that has it. When the ranking is Ready the callout is not shown.
 
 | Status | Example | Button |
 |---|---|---|
@@ -224,7 +224,7 @@ Every change is saved within half a second. If saving fails, the tool says so in
 
 ### R15. Import
 
-- An "Import rankings" button sits in the items column and on the empty state.
+- An "Import rankings" button sits in the menu above the items and on the empty state.
 - It takes a CSV file with the columns from "Download CSV", or pasted text in the "Copy as Markdown" layout. It does not take another tool's files.
 - Import only ever adds. It never changes or replaces a ranking already there. "Restore backup" stays separate, because it replaces everything.
 - A preview comes first: each ranking found, its method, its number of options, its status, and anything that cannot be imported with the reason. Nothing is saved until the visitor presses "Add 3 rankings" (the real number).
@@ -283,10 +283,10 @@ Every change is saved within half a second. If saving fails, the tool says so in
 
 ## Screens
 
-Three columns as in `DESIGN.md`: tool list, "Your rankings" with a New ranking button, and the editor.
+Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your rankings" with a New ranking button, and the editor.
 
 - **Empty state:** what the tool does in two sentences, a "Start your first ranking" button, "See it with sample rankings", "Import rankings" and "Restore backup".
-- **Editor:** title and export buttons, the method and its line, "Reach counts" for RICE, "Why more than 60%" for MoSCoW when it is needed, the options, the callout, the order with "Copy ranked list", "Duplicate ranking" and "Delete ranking", the agent instructions row, the count bar.
+- **Editor:** title, with "Export" and a menu with "Duplicate ranking" and "Delete ranking" beside it, then the method and its line, "Reach counts" for RICE, "Why more than 60%" for MoSCoW when it is needed, the options, the order with "Copy ranked list", then the agent instructions row. The callout and the counts are in the bottom bar.
 - **Options:** Option, the scores of the chosen method, and Why these scores. They use the shared table from the other tools. It learns one thing that the other tools leave off: a dropdown that can be empty, and then says "Choose".
 - **The order:** ranks and scores in words and numbers, never in color alone.
 - **Under 700px:** the list is the first screen. Opening a ranking shows the editor with a back button. The phone's own back button also returns to the list, and going back again leaves the tool. A refresh keeps the ranking open, and a new visit starts at the list.
@@ -396,7 +396,7 @@ Three columns as in `DESIGN.md`: tool list, "Your rankings" with a New ranking b
 ### Use (step 7.10)
 
 - **AC-79 (allows)** Given only a keyboard, when I tab through the editor, then I can reach and use every field and every button.
-- **AC-80 (allows)** Given a screen 390px wide, when I open a ranking, then the page does not scroll sideways, and the options and the order scroll inside their own box.
+- **AC-80 (allows)** Given a screen 390px wide, when I open a ranking, then the page and the options do not scroll sideways, and the order scrolls inside its own box.
 
 ### Sample rankings (step 7.12)
 

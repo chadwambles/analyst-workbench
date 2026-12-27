@@ -76,7 +76,7 @@ New forecasts are added at the top of the list, titled "Untitled forecast". A ti
 
 ### R3. The callout
 
-The editor shows one dark callout naming the single most important thing missing, in the order of R1, with a button that adds it or goes to it. When the forecast is Ready the callout is not shown.
+The editor shows one callout, in the bottom bar, naming the single most important thing missing, in the order of R1, with a button that adds it or goes to it. When the forecast is Ready the callout is not shown.
 
 | Status | Message | Button |
 |---|---|---|
@@ -178,7 +178,7 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 
 ### R14. Import
 
-- An "Import forecasts" button sits in the items column and on the empty state.
+- An "Import forecasts" button sits in the menu above the items and on the empty state.
 - It takes a CSV file with the columns from "Download CSV", or pasted text in the "Copy as Markdown" layout. It does not take another tool's files.
 - Import only ever adds. It never changes or replaces a forecast already there. "Restore backup" stays separate, because it replaces everything.
 - A preview comes first: each forecast found, its status, and anything that cannot be imported with the reason. Nothing is saved until the visitor presses "Add 3 forecasts" (the real number).
@@ -243,10 +243,10 @@ An unfinished forecast exports too. Fields without text are left out. (The dates
 
 ## Screens
 
-Three columns as in `DESIGN.md`: tool list, "Your forecasts" with a New forecast button, and the editor.
+Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your forecasts" with a New forecast button, and the editor.
 
 - **Empty state:** "Give a range, not a date", then "Type what the team finished each week and how much is left. The tool plays out the future 10,000 times, and shows how sure each date is.", with "Start your first forecast", "See it with sample forecasts", "Import forecasts" and "Restore backup".
-- **Editor:** title and exports, the callout when something is missing, the four fields under "What is left", the periods under "History" with "Add a period" and "Add several at once", then "Forecast", then "Duplicate forecast", "Delete forecast" and the agent instructions.
+- **Editor:** title, with "Export" and a menu with "Duplicate forecast" and "Delete forecast" beside it, then the four fields under "What is left", the periods under "History" with "Add a period" and "Add several at once", then "Forecast", then the agent instructions. The callout and the counts are in the bottom bar.
 - **Under 700px:** the list is the first screen. Opening a forecast shows the editor with a back button. The phone's own back button also returns to the list, and going back again leaves the tool. A refresh keeps the forecast open, and a new visit starts at the list.
 
 ## Acceptance criteria

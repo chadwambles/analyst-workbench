@@ -80,7 +80,7 @@ New matrices are added at the top of the list, titled "Untitled matrix". A title
 
 ### R3. The callout
 
-The editor shows one dark callout naming the single most important thing missing, in the order of R1, with a button that adds it or goes to it. When the matrix is Ready the callout is not shown.
+The editor shows one callout, in the bottom bar, naming the single most important thing missing, in the order of R1, with a button that adds it or goes to it. When the matrix is Ready the callout is not shown.
 
 | Status | Message | Button |
 |---|---|---|
@@ -120,7 +120,7 @@ Each row has "Role", "Thing", the five actions "See", "Create", "Change", "Appro
 - "N/A" means that this never happens with that thing, for anyone. A setting is never approved, and a log is never changed.
 - An answer can be taken back to "?".
 - "Why" is optional. It is asked for in two cases (R1).
-- On a screen without room for all columns, "Why" is on a second line of the row.
+- On a screen without room for all columns, "Why" waits until the row is unfolded.
 
 ### R8. Every role and every thing
 
@@ -169,7 +169,7 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 
 ### R14. Import
 
-- An "Import matrices" button sits in the items column and on the empty state.
+- An "Import matrices" button sits in the menu above the items and on the empty state.
 - It takes a CSV file with the columns from "Download CSV", or pasted text in the "Copy as Markdown" layout. It does not take another tool's files.
 - Import only ever adds. It never changes or replaces a matrix already there. "Restore backup" stays separate, because it replaces everything.
 - A preview comes first: each matrix found, its status, and anything that cannot be imported with the reason. Nothing is saved until the visitor presses "Add 3 matrices" (the real number).
@@ -226,10 +226,10 @@ An unfinished matrix exports too. Empty cells stay empty. An empty one says "No 
 
 ## Screens
 
-Three columns as in `DESIGN.md`: tool list, "Your matrices" with a New matrix button, and the editor.
+Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your matrices" with a New matrix button, and the editor.
 
 - **Empty state:** "Who can do what?", then "List each role and each thing, and say who can see, create, change, approve and delete it. The tool finds what nobody decided, and who approves their own work.", with "Start your first matrix", "See it with sample matrices", "Import matrices" and "Restore backup".
-- **Editor:** title and exports, the callout when something is missing, the rows with "Add a row" and "Add several at once", then "The whole matrix", then "Duplicate matrix", "Delete matrix" and the agent instructions.
+- **Editor:** title, with "Export" and a menu with "Duplicate matrix" and "Delete matrix" beside it, then the rows with "Add a row" and "Add several at once", then "The whole matrix", then the agent instructions. The callout and the counts are in the bottom bar.
 - **Under 700px:** the list is the first screen. Opening a matrix shows the editor with a back button. The phone's own back button also returns to the list, and going back again leaves the tool. A refresh keeps the matrix open, and a new visit starts at the list.
 
 ## Acceptance criteria

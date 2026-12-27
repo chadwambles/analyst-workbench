@@ -1,11 +1,15 @@
 import { readFile } from 'node:fs/promises';
 import { isSavedWork, newRow, createItem } from '../src/lib/sheet/work.js';
 import {
+  expectMenu,
   expectPageEnd,
   expectTabOrder,
+  goToTop,
   GREEN,
   headerStops,
+  itemStops,
   readFocus,
+  unfoldRows,
 } from './keyboard.js';
 import { expect, test } from './test.js';
 
@@ -20,8 +24,9 @@ import { expect, test } from './test.js';
 //   good: { title, text }: a Ready item as Markdown, as the spec writes it
 //   csv: { name, header, item, lines }: an item, and its lines in the file
 //   skill: its name. mustSay: [text]. example: { title, detail }
-//   stops: the names that Tab reaches in the item of good, between "Download CSV"
-//     and "Duplicate". dark: those with the yellow ring
+//   stops: the names that Tab reaches in the item of good, between its menus and the
+//     agent instructions. A row has its fields and its "Delete", see unfoldRows.
+//     absent: those that don't apply to that item. folds: a section to open first
 //   heading, text: of the first screen. samples: how many
 //   csvName
 //   cell(page): where the rows are typed, when they are no table on the page
@@ -107,8 +112,11 @@ export function toolFor(sheet, t) {
       ? `Add several at once, ${rows}`
       : 'Add several at once';
 
-  const list = (page) => page.getByRole('list', { name: `Your ${items}` });
-  const entries = (page) => list(page).getByRole('button');
+  // Without room beside the page the list is out of sight. What is in it counts too.
+  const list = (page) =>
+    page.getByRole('list', { name: `Your ${items}`, includeHidden: true });
+  const entries = (page) =>
+    list(page).getByRole('button', { includeHidden: true });
   const titles = (page) =>
     entries(page).locator('span:first-child').allTextContents();
   const title = (page) => field(page, t.titleLabel);
@@ -153,11 +161,16 @@ export function toolFor(sheet, t) {
 
   async function showList(page) {
     // Right after a page loads, neither is there yet.
-    await expect(list(page).or(title(page)).first()).toBeVisible({
+    await expect(
+      list(page).or(title(page)).filter({ visible: true }).first(),
+    ).toBeVisible({
       timeout: LONG,
     });
     if (isPhone(page) && (await title(page).isVisible())) {
       await press(page, `Back to your ${items}`);
+    } else if (!(await list(page).isVisible())) {
+      // Without room for the sidebar, a button opens it.
+      await press(page, `Your ${items}`);
     }
     await expect(list(page)).toBeVisible();
   }
@@ -249,7 +262,7 @@ export function toolFor(sheet, t) {
       ).toBeVisible();
       await expect(page.getByText(t.text)).toBeVisible();
       expect(await extraWidth(page)).toBeLessThanOrEqual(0);
-      await page.getByRole('link', { name: 'Analyst Workbench' }).focus();
+      await goToTop(page);
       await expectTabOrder(page, [
         ...headerStops(page),
         Start,
@@ -299,7 +312,8 @@ export function toolFor(sheet, t) {
       const before = await savedWork(page);
       await press(page, `Delete ${item}`);
       await expect(status(page)).toContainText('Deleted.');
-      await expect(list(page)).toBeVisible();
+      if (isPhone(page)) await expect(list(page)).toBeVisible();
+      else await showList(page);
       expect(await titles(page)).toEqual(['Top', 'Bottom']);
       await undo(page).click();
       await expect(title(page)).toHaveValue('Changed');
@@ -622,7 +636,7 @@ export function toolFor(sheet, t) {
       await expect(canAdd(page)).toHaveCount(3);
       await press(page, 'Cancel');
       await expect(importPanel(page, items)).toHaveCount(0);
-      await expect(list(page)).toBeVisible();
+      await showList(page);
       expect(await titles(page)).toEqual(['Mine']);
       expect(await savedText(page)).not.toContain('Three');
     },
@@ -817,31 +831,26 @@ export function toolFor(sheet, t) {
       await page.waitForTimeout(700);
       await page.reload();
       await expect(title(page)).toBeVisible();
-      await page.getByRole('link', { name: 'Analyst Workbench' }).focus();
-      await expectTabOrder(
+      await goToTop(page);
+      const { absent = [], folds = [] } = t;
+      for (const name of absent) {
+        await expect(page.getByLabel(name, { exact: true })).toHaveCount(0);
+      }
+      for (const name of folds) await press(page, name);
+      const stops = await unfoldRows(
         page,
-        [
-          ...headerStops(page),
-          ...(isPhone(page)
-            ? [`Back to your ${items}`]
-            : [
-                `New ${item}`,
-                `${t.good.title}${sheet.ready}`,
-                Import,
-                'Download backup',
-                'Restore backup',
-              ]),
-          t.titleLabel,
-          'Copy as Markdown',
-          'Download CSV',
-          ...t.stops,
-          `Duplicate ${item}`,
-          `Delete ${item}`,
-          AGENT_ROW,
-          'Read the guide',
-        ],
-        t.dark,
+        t.stops.filter((name) => !absent.includes(name)),
       );
+      await goToTop(page);
+      await expectTabOrder(page, [
+        ...itemStops(page, item, items, [`${t.good.title}${sheet.ready}`]),
+        t.titleLabel,
+        'Export',
+        `More for this ${item}`,
+        ...stops,
+        AGENT_ROW,
+        'Read the guide',
+      ]);
       await expectPageEnd(page);
       await page.getByText(AGENT_ROW).focus();
       await page.keyboard.press('Enter');
@@ -854,6 +863,17 @@ export function toolFor(sheet, t) {
         await page.keyboard.press('Tab');
         expect(await readFocus(page)).toMatchObject({ name, ring: GREEN });
       }
+      await expectMenu(page, 'Export', ['Copy as Markdown', 'Download CSV']);
+      await expectMenu(page, `More for this ${item}`, [
+        `Duplicate ${item}`,
+        `Delete ${item}`,
+      ]);
+      await showList(page);
+      await expectMenu(page, `More for your ${items}`, [
+        Import,
+        'Download backup',
+        'Restore backup',
+      ]);
     },
 
     async keyboard(page) {

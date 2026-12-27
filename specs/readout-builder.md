@@ -97,7 +97,7 @@ The title is the first line of both versions. New readouts are added at the top 
 - Two lines above the table say: "Write what you can show, with a number if you have one. Put the most important fact first." and "Write a role, not a name. People forward readouts."
 - Kind starts empty and says "Choose". The tool never fills it in. It can be changed but not emptied again.
 - "Who gets it" starts at "Both". That is the point of the tool, so leaving someone out is a choice the visitor makes.
-- A meaning is not asked for a group that doesn't get the fact. Its cell then says "Not in this version" when empty. What was typed there stays in the cell, does not count, is not in that version, and counts again when "Who gets it" is changed back.
+- A meaning is not asked for a group that doesn't get the fact. Its cell is then not shown when empty. What was typed there stays in the cell, does not count, is not in that version, and counts again when "Who gets it" is changed back.
 - The two meanings are the same if they differ only in letter case or spaces. Then one of the two groups got words meant for the other.
 - After a move, the cursor stays in the Place of the fact that moved.
 - Every field in this tool holds one line of text, and long text wraps. A pasted line break becomes a space.
@@ -207,7 +207,7 @@ We asked the sponsor for a decision by May 20: Decide whether we open in all fiv
 
 ### R9. The callout
 
-The editor shows one dark callout naming the single most important thing missing, in the order of R1, for the first fact that has it. When the readout is Ready the callout is not shown. Its button puts the cursor in the field to fill in or change.
+The editor shows one callout, in the bottom bar, naming the single most important thing missing, in the order of R1, for the first fact that has it. When the readout is Ready the callout is not shown. Its button puts the cursor in the field to fill in or change.
 
 | Status | Example | Button |
 |---|---|---|
@@ -256,7 +256,7 @@ Every change is saved within half a second. If saving fails, the tool says so in
 
 ### R14. Import
 
-- An "Import readouts" button sits in the items column and on the empty state.
+- An "Import readouts" button sits in the menu above the items and on the empty state.
 - It takes a CSV file with the columns from "Download CSV", or pasted text in the "Copy as Markdown" layout. It does not take another tool's files, or the text of one version, because half of the readout is missing there.
 - Import only ever adds. It never changes or replaces a readout already there. "Restore backup" stays separate, because it replaces everything.
 - A preview comes first: each readout found, its number of facts, its status, and anything that cannot be imported with the reason. Nothing is saved until the visitor presses "Add 3 readouts" (the real number).
@@ -309,7 +309,7 @@ Every change is saved within half a second. If saving fails, the tool says so in
 | Download backup | All readouts | The saved JSON, as a file |
 | Restore backup | All readouts | Reads a backup file. Asks before replacing existing work |
 
-- A line beside "Copy as Markdown" says "For your own notes. Holds both versions and your reasons." The CSV and the backup hold them too.
+- A line under "Copy as Markdown", in the "Export" menu, says "For your own notes. Holds both versions and your reasons." The CSV and the backup hold them too.
 - The labels in Markdown are the CSV columns from "as of" to "why only one hears about a problem", in that order, each starting with a capital letter.
 - In Markdown, what is empty is left out, but "Who gets it" is always written. Hidden parts that are filled in are written too, in all three files, so nothing typed is lost.
 - In Markdown and the CSV, a fact without words says "(no words yet)", which import reads as empty.
@@ -320,12 +320,12 @@ Every change is saved within half a second. If saving fails, the tool says so in
 
 ## Screens
 
-Three columns as in `DESIGN.md`: tool list, "Your readouts" with a New readout button, and the editor.
+Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your readouts" with a New readout button, and the editor.
 
 - **Empty state:** the heading "Tell both the same story", then "A readout is a short update on your work. List the facts once, and get one version for your sponsor, who pays for the work or can stop it, and one for the team that does it.", a "Start your first readout" button, "See it with sample readouts", "Import readouts" and "Restore backup".
-- **Editor:** title and export buttons, the callout, the reasons when they are needed, the facts, what you need, the bottom line and the date, the two versions, "Duplicate readout" and "Delete readout", the agent instructions row, the count bar.
-- **Facts:** they use the shared table from the other tools, which scrolls in its own box on screens under 1280px.
-- **The two versions:** side by side, the sponsor's first, each on `--panel-quiet` with a `--line` border and `--radius-item`, with its name and its copy button on top. Text is 14px. Under each other when there is no room. Long words wrap and are never cut. They differ in words and place, never in color.
+- **Editor:** title, with "Export" and a menu with "Duplicate readout" and "Delete readout" beside it, then the reasons when they are needed, the facts, what you need, the bottom line and the date, the two versions, then the agent instructions row. The callout and the counts are in the bottom bar.
+- **Facts:** they use the shared table from the other tools. What has no room in a row waits until the row is unfolded.
+- **The two versions:** side by side, the sponsor's first, each without a border or a fill, with its name and its copy button on top. Under each other when there is no room. Long words wrap and are never cut. They differ in words and place, never in color.
 - **Under 700px:** the versions are under each other, the sponsor's first. The list is the first screen. Opening a readout shows the editor with a back button. The phone's own back button also returns to the list, and going back again leaves the tool. A refresh keeps the readout open, and a new visit starts at the list.
 - **Addition to `DESIGN.md`:** the two versions.
 - **The rest of the site:** the home page and the tool list show all 31 tools, and none of them is still to come.
@@ -341,7 +341,7 @@ Three columns as in `DESIGN.md`: tool list, "Your readouts" with a New readout b
 - **AC-5 (allows)** Given a readout, when I choose "Add a fact", then an empty row is at the end, the cursor is in its text, its kind says "Choose" and it goes to both.
 - **AC-6 (allows)** Given three facts, when I give the third Place 1, then it is the first, and the cursor stays in its Place.
 - **AC-7 (edge)** Given a fact with both meanings, when I change it to "Team only" and back to "Both", then both meanings are still there.
-- **AC-8 (edge)** Given a fact that is "Team only" without a meaning for the sponsor, then that cell says "Not in this version".
+- **AC-8 (edge)** Given a fact that is "Team only" without a meaning for the sponsor, then that cell is not shown.
 - **AC-9 (allows)** Given rows copied from a spreadsheet with all five cells, when I paste them into "Add several at once", then each fact has all five.
 - **AC-10 (edge)** Given a line with three cells, when I paste it, then its two meanings are empty. Given a line with six, then nothing is added and the message says why.
 - **AC-11 (allows)** Given three lines with only words, when I paste them, then there are three facts without a kind that go to both.
@@ -465,7 +465,7 @@ In these criteria, everything earlier in R1 is in order, unless the criterion sa
 ### Use (step 11.11)
 
 - **AC-105 (allows)** Given only a keyboard, when I tab through the editor, then I can reach and use every field and every button, and move a fact.
-- **AC-106 (allows)** Given a screen 390px wide, when I open a readout, then the page does not scroll sideways, the facts scroll inside their own box, and both versions are in view without scrolling sideways.
+- **AC-106 (allows)** Given a screen 390px wide, when I open a readout, then the page does not scroll sideways, and neither do the facts or the two versions.
 
 ### Sample readouts (step 11.13)
 

@@ -97,9 +97,12 @@ const tool = toolFor(sheet, {
     ]),
     'Add a path',
     'Add several at once, paths',
+    'What was found',
+    'The use case',
     'Copy use case',
     'Copy as plain text',
   ],
+  absent: ['Why nothing else can happen', 'Back to step, path 2'],
   heading: 'How does someone get it done, and what else can happen?',
   text: "Write how one person gets one thing done, step by step. Then go back over the steps and write what else can happen. The tool flags steps that don't say who does them, screen details, and paths that go nowhere.",
   samples: 16,
@@ -316,11 +319,13 @@ test('AC-19: a path goes back to a step, or ends there', async ({ page }) => {
   await pressCallout(page, 'Go to path 1');
   await expect(backTo).toBeFocused();
   await expect(backTo.locator('option')).toHaveText([
-    'only if it goes back',
+    'Choose',
     `1. ${FINE}`,
     '2. Pays',
   ]);
   await choose(page, 'After that, path 1', 'It ends there');
+  await afterThat.focus();
+  await expect(backTo).toHaveCount(0);
   await expectReady(page);
   await choose(page, 'After that, path 1', 'Goes back to a step');
   await expectStatus(page, 'Say where it goes');

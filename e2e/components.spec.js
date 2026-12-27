@@ -1,7 +1,10 @@
 import { expect, test } from './test.js';
 
 const ACCENT = 'rgb(28, 107, 72)';
-const HIGHLIGHT = 'rgb(246, 214, 107)';
+const WHITE = 'rgb(255, 255, 255)';
+const GROUND = 'rgb(245, 245, 242)';
+const INK = 'rgb(34, 35, 31)';
+const NONE = 'rgba(0, 0, 0, 0)';
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/components');
@@ -13,9 +16,9 @@ test.beforeEach(async ({ page }) => {
 const button = (page, name) => page.getByRole('button', { name });
 
 test('buttons are tall enough for the screen', async ({ page }) => {
-  const minimum = page.viewportSize().width < 700 ? 44 : 36;
+  const minimum = page.viewportSize().width < 700 ? 44 : 32;
   const buttons = await page.getByRole('button').all();
-  expect(buttons).toHaveLength(18);
+  expect(buttons).toHaveLength(17);
   for (const item of buttons) {
     const { height } = await item.boundingBox();
     // Firefox can measure 44 pixels as 43.99994.
@@ -27,21 +30,9 @@ test('button variants use the right colors, also on hover', async ({
   page,
 }) => {
   const variants = [
-    ['Primary button', ACCENT, 'rgb(255, 255, 255)', 'rgb(18, 74, 49)'],
-    [
-      'Quiet button',
-      'rgb(238, 245, 240)',
-      'rgb(23, 38, 31)',
-      'rgb(219, 230, 223)',
-    ],
-    ['Highlight button', HIGHLIGHT, 'rgb(23, 38, 31)', 'rgb(243, 248, 244)'],
+    ['Primary button', ACCENT, WHITE, 'rgb(18, 74, 49)'],
+    ['Quiet button', NONE, INK, GROUND],
   ];
-  variants.push([
-    'White button',
-    'rgb(255, 255, 255)',
-    'rgb(23, 38, 31)',
-    'rgb(219, 230, 223)',
-  ]);
   for (const [name, background, text, hover] of variants) {
     const item = button(page, name);
     await expect(item).toHaveCSS('background-color', background);
@@ -51,30 +42,38 @@ test('button variants use the right colors, also on hover', async ({
   }
 });
 
-test('pills always have words, at 13px and weight 600', async ({ page }) => {
-  const pills = [
-    ['It allows', 'rgb(217, 239, 226)', 'rgb(18, 74, 49)'],
-    ['It refuses', 'rgb(251, 224, 214)', 'rgb(122, 42, 18)'],
-    ['Edge case', 'rgb(231, 235, 247)', 'rgb(42, 58, 120)'],
-  ];
-  for (const [words, background, text] of pills) {
-    // The first one is in the Pill section. Other samples use pills too.
-    const pill = page
-      .locator('span', { hasText: new RegExp(`^${words}$`) })
-      .first();
-    await expect(pill).toBeVisible();
-    await expect(pill).toHaveCSS('background-color', background);
-    await expect(pill).toHaveCSS('color', text);
-    await expect(pill).toHaveCSS('font-size', '13px');
-    await expect(pill).toHaveCSS('font-weight', '600');
+test('a state always has words next to its sign, in the quiet style', async ({
+  page,
+}) => {
+  const items = page.getByRole('list', { name: 'Item list' });
+  for (const words of ['Not ready', 'Ready']) {
+    const state = items.getByText(words, { exact: true }).first();
+    await expect(state).toBeVisible();
+    await expect(state).toHaveCSS('color', 'rgb(98, 99, 91)');
+    await expect(state).toHaveCSS('font-size', '13px');
   }
 });
 
-test('panel footer has its own background', async ({ page }) => {
-  await expect(page.getByText('This is the footer.')).toHaveCSS(
-    'background-color',
-    'rgb(246, 250, 247)',
-  );
+test('the line at the bottom is on the page, with a line above it', async ({
+  page,
+}) => {
+  const bar = page.locator('[data-next]');
+  await expect(bar).toContainText('The one thing still missing.');
+  await expect(bar).toHaveCSS('background-color', WHITE);
+  await expect(bar).toHaveCSS('border-top-color', 'rgb(228, 228, 223)');
+});
+
+test('a menu opens at its first choice and closes with Escape', async ({
+  page,
+}) => {
+  const opener = button(page, 'Menu with words');
+  await opener.focus();
+  await page.keyboard.press('Enter');
+  await expect(opener).toHaveAttribute('aria-expanded', 'true');
+  await expect(button(page, 'First choice')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(opener).toBeFocused();
+  await expect(button(page, 'First choice')).toHaveCount(0);
 });
 
 test('every button is reachable by keyboard with the right focus ring', async ({
@@ -85,8 +84,6 @@ test('every button is reachable by keyboard with the right focus ring', async ({
   for (const [name, ring] of [
     ['Primary button', ACCENT],
     ['Quiet button', ACCENT],
-    ['Highlight button', HIGHLIGHT],
-    ['White button', ACCENT],
   ]) {
     await page.keyboard.press('Tab');
     const item = button(page, name);

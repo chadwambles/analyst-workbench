@@ -83,7 +83,7 @@ New releases are added at the top of the list, titled "Untitled release". A titl
 
 ### R3. The callout
 
-The editor shows one dark callout naming the single most important thing missing, in the order of R1, with a button that adds it or goes to it. When the release is Ready the callout is not shown.
+The editor shows one callout, in the bottom bar, naming the single most important thing missing, in the order of R1, with a button that adds it or goes to it. When the release is Ready the callout is not shown.
 
 | Status | Message | Button |
 |---|---|---|
@@ -200,7 +200,7 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 
 ### R15. Import
 
-- An "Import releases" button sits in the items column and on the empty state.
+- An "Import releases" button sits in the menu above the items and on the empty state.
 - It takes a CSV file with the columns from "Download CSV", or pasted text in the "Copy as Markdown" layout. It does not take another tool's files.
 - Import only ever adds. It never changes or replaces a release already there. "Restore backup" stays separate, because it replaces everything.
 - A preview comes first: each release found, its status, and anything that cannot be imported with the reason. Nothing is saved until the visitor presses "Add 3 releases" (the real number).
@@ -264,10 +264,10 @@ An unfinished release exports too. Fields without text are left out. Empty cells
 
 ## Screens
 
-Three columns as in `DESIGN.md`: tool list, "Your releases" with a New release button, and the editor.
+Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your releases" with a New release button, and the editor.
 
 - **Empty state:** "What changed for the people who use it?", then "Paste your list of changes and get release notes you can copy. The tool flags words only your team knows, and asks who each change is for, what people need to do, and by when.", with "Start your first release", "See it with sample releases", "Import releases" and "Restore backup".
-- **Editor:** title and exports, the callout when something is missing, "Day or version" and "First line", the table of changes with "Add a change" and "Add several at once", then "The notes", then "What was found", then "Duplicate release", "Delete release" and the agent instructions.
+- **Editor:** title, with "Export" and a menu with "Duplicate release" and "Delete release" beside it, then "Day or version" and "First line", the table of changes with "Add a change" and "Add several at once", then "The notes", then "What was found", then the agent instructions. The callout and the counts are in the bottom bar.
 - **Under 700px:** the list is the first screen. Opening a release shows the editor with a back button. The phone's own back button also returns to the list, and going back again leaves the tool. A refresh keeps the release open, and a new visit starts at the list.
 
 ## Acceptance criteria

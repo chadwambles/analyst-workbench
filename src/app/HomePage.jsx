@@ -1,7 +1,12 @@
-import { Link } from 'react-router';
-import Panel from '../components/Panel.jsx';
+import { useLayoutEffect, useRef, useSyncExternalStore } from 'react';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router';
+import FindTool from '../components/FindTool.jsx';
+import Button from '../components/Button.jsx';
 import { inGroups, readyTools, toolPath, tools } from '../tools/registry.js';
 import styles from './HomePage.module.css';
+import { pages } from './pages.js';
+
+const GROUPS = inGroups(tools, ({ id }) => id);
 
 function readyWords() {
   const [ready, soon] = [readyTools.length, tools.length - readyTools.length];
@@ -9,10 +14,125 @@ function readyWords() {
   return `${ready} tools are ready to use, and ${soon} ${soon === 1 ? 'is' : 'are'} coming soon.`;
 }
 
+const PHONE = '(max-width: 699.98px)';
+const listen = (call) => {
+  const media = window.matchMedia(PHONE);
+  media.addEventListener('change', call);
+  return () => media.removeEventListener('change', call);
+};
+const useIsPhone = () =>
+  useSyncExternalStore(listen, () => window.matchMedia(PHONE).matches);
+
+const Words = ({ tool }) => (
+  <>
+    <span className={styles.name}>{tool.name}</span>
+    <span className={styles.about}>
+      {tool.description}
+      {!tool.available && '. Coming soon'}
+    </span>
+  </>
+);
+
+const ToolLinks = ({ group: { id, items } }) => (
+  <ul className={styles.tools} aria-labelledby={`home-${id}`}>
+    {items.map((tool) => (
+      <li key={tool.id}>
+        {tool.available ? (
+          <Link to={toolPath(tool)} className={styles.tool}>
+            <Words tool={tool} />
+          </Link>
+        ) : (
+          <div className={`${styles.tool} ${styles.soon}`}>
+            <Words tool={tool} />
+          </div>
+        )}
+      </li>
+    ))}
+  </ul>
+);
+
 export default function HomePage() {
+  const isPhone = useIsPhone();
+  const { hash, state } = useLocation();
+  const navigate = useNavigate();
+  const asked = GROUPS.find(({ id }) => `#${id}` === hash);
+  const chosen = asked ?? GROUPS[0];
+  // On a phone a group is a page of its own.
+  const isAlone = isPhone && Boolean(asked);
+  const pageRef = useRef(null);
+  const headingRef = useRef(null);
+
+  const last = useRef(isAlone ? chosen.id : null);
+  useLayoutEffect(() => {
+    const before = last.current;
+    last.current = isAlone ? chosen.id : null;
+    if (last.current === before) return;
+    if (isAlone) {
+      window.scrollTo(0, 0);
+      headingRef.current.focus({ preventScroll: true });
+    } else {
+      pageRef.current.querySelector(`[data-group="${before}"]`)?.focus();
+    }
+  }, [isAlone, chosen.id]);
+
+  const back = () =>
+    state?.fromHome ? navigate(-1) : navigate('/', { replace: true });
+
+  function walk(event) {
+    const { key, currentTarget } = event;
+    const at = GROUPS.indexOf(chosen);
+    const end = GROUPS.length - 1;
+    const place = {
+      ArrowDown: at === end ? 0 : at + 1,
+      ArrowUp: at === 0 ? end : at - 1,
+      Home: 0,
+      End: end,
+    }[key];
+    if (place === undefined) return;
+    event.preventDefault();
+    choose(GROUPS[place].id);
+    currentTarget.children[place].focus();
+  }
+  // Choosing one is not a page to go back to.
+  const choose = (id) => navigate(`/#${id}`, { replace: true });
+
+  const brandLine = (
+    <div className={styles.line}>
+      <span className={styles.brand}>Analyst Workbench</span>
+      <nav aria-label="Guides and templates" className={styles.pages}>
+        {[...pages, { path: '/about', name: 'Made by Chad Wambles' }].map(
+          ({ path, name }) => (
+            <NavLink key={path} to={path} className={styles.page}>
+              {name}
+            </NavLink>
+          ),
+        )}
+      </nav>
+    </div>
+  );
+
+  if (isAlone) {
+    return (
+      <main ref={pageRef} tabIndex={-1} className={styles.home}>
+        <div>
+          <div className={styles.back}>
+            <Button variant="quiet" onClick={back}>
+              All tools
+            </Button>
+          </div>
+          <h1 ref={headingRef} tabIndex={-1} id={`home-${chosen.id}`}>
+            {chosen.name}
+          </h1>
+          <ToolLinks group={chosen} />
+        </div>
+      </main>
+    );
+  }
+
   return (
-    <main className={styles.page}>
-      <Panel>
+    <main ref={pageRef} tabIndex={-1} className={styles.home}>
+      {brandLine}
+      <div className={styles.whole}>
         <div className={styles.intro}>
           <h1>
             Working tools for business analysts, data analysts and product
@@ -26,39 +146,65 @@ export default function HomePage() {
             Your work stays on this device. There is no account and nothing is
             uploaded.
           </p>
-          <p>{readyWords()}</p>
+          <p className={styles.about}>{readyWords()}</p>
         </div>
-      </Panel>
-
-      <Panel>
-        <h2>The {tools.length} tools</h2>
-        {inGroups(tools, ({ id }) => id).map(({ id, name, items }) => (
-          <section key={id} className={styles.group}>
-            <h3 id={`home-${id}`} className={styles.heading}>
-              {name}
-            </h3>
-            <ul className={styles.tools} aria-labelledby={`home-${id}`}>
-              {items.map((tool) => (
-                <li key={tool.id} className={styles.tool}>
-                  <h4 className={styles.name}>
-                    {tool.available ? (
-                      <Link to={toolPath(tool)} className={styles.link}>
-                        {tool.name}
-                      </Link>
-                    ) : (
-                      tool.name
-                    )}
-                  </h4>
-                  <p>{tool.description}</p>
-                  {!tool.available && (
-                    <p className={styles.status}>Coming soon</p>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
-      </Panel>
+        <div className={styles.find}>
+          <FindTool>
+            {isPhone ? (
+              <ul className={styles.groups} aria-label="Tools">
+                {GROUPS.map(({ id, name, items }) => (
+                  <li key={id}>
+                    <Link
+                      to={`/#${id}`}
+                      state={{ fromHome: true }}
+                      data-group={id}
+                      className={styles.group}
+                    >
+                      <span>{name}</span>
+                      <span className={styles.about}>{items.length} tools</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <div className={styles.sides}>
+                <div
+                  role="tablist"
+                  aria-label="Tools"
+                  aria-orientation="vertical"
+                  className={styles.groups}
+                  onKeyDown={walk}
+                >
+                  {GROUPS.map(({ id, name, items }) => (
+                    <button
+                      key={id}
+                      type="button"
+                      role="tab"
+                      id={`home-tab-${id}`}
+                      aria-controls="home-tools"
+                      aria-selected={id === chosen.id}
+                      tabIndex={id === chosen.id ? 0 : -1}
+                      className={styles.group}
+                      onClick={() => choose(id)}
+                    >
+                      <span>{name}</span>
+                      <span className={styles.about}>{items.length}</span>
+                    </button>
+                  ))}
+                </div>
+                <section
+                  id="home-tools"
+                  role="tabpanel"
+                  aria-labelledby={`home-tab-${chosen.id}`}
+                >
+                  <h2 id={`home-${chosen.id}`}>{chosen.name}</h2>
+                  <ToolLinks group={chosen} />
+                </section>
+              </div>
+            )}
+          </FindTool>
+        </div>
+      </div>
     </main>
   );
 }

@@ -4,6 +4,7 @@ import Button from '../../components/Button.jsx';
 import ResultBox from '../../components/ResultBox.jsx';
 import ResultTable from '../../components/ResultTable.jsx';
 import TextResult from '../../components/TextResult.jsx';
+import { firstButton } from '../../lib/focusFirst.js';
 import { isFilled } from '../../lib/sheet/work.js';
 import { linksCsv, maskedCsv } from './copy.js';
 import styles from './CsvMasker.module.css';
@@ -70,7 +71,7 @@ function RealValues({ result, download }) {
   // The pressed button goes, so the focus goes to the one instead.
   function show(next) {
     flushSync(() => setIsAsking(next));
-    boxRef.current.querySelector('button').focus();
+    firstButton(boxRef.current).focus();
   }
   const hint = (
     <>

@@ -10,25 +10,41 @@ const ROOM = 8;
 // Some fields show the ring on the box around them, which is larger.
 const ringed = (target) => target.closest('[data-ring]') ?? target;
 
-// Where the screen ends for something: at the message about what just happened,
-// if that lies over it.
+// Where the screen ends for something: at the bar at the bottom, or at the message
+// about what just happened, if that lies over it.
 function endOfScreen({ left, right }) {
-  const message = document.querySelector('[data-over-page]');
-  const own = message?.getBoundingClientRect();
-  return own?.height > 0 && own.left < right + ROOM && own.right > left - ROOM
-    ? own.top
-    : window.innerHeight;
+  const tops = [...document.querySelectorAll('[data-over-page]')]
+    .map((one) => one.getBoundingClientRect())
+    .filter(
+      (own) =>
+        own.height > 0 && own.left < right + ROOM && own.right > left - ROOM,
+    )
+    .map(({ top }) => top);
+  return Math.min(window.innerHeight, ...tops);
+}
+
+// Where it starts: under the headings of the table, which stay on top.
+function startOfScreen(target) {
+  const heads = target
+    .closest('[role="table"]')
+    ?.querySelector('[data-row-heads]')
+    ?.getBoundingClientRect();
+  return heads?.top <= 0 && heads.bottom > 0 ? heads.bottom : 0;
 }
 
 // Brings all of what has the focus into view. Does nothing when it shows already.
 export function showWhole(target) {
   if (target.closest('[data-over-page]')) return;
   target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  // The sidebar stays where it is when the page scrolls.
+  const sidebar = target.closest('[data-sidebar]');
+  if (sidebar && getComputedStyle(sidebar).position !== 'static') return;
   const place = ringed(target).getBoundingClientRect();
   const { top, bottom } = place;
+  const start = startOfScreen(target) + ROOM;
   const under = bottom + ROOM - endOfScreen(place);
-  if (top < ROOM) window.scrollBy(0, top - ROOM);
-  else if (under > 0) window.scrollBy(0, Math.min(under, top - ROOM));
+  if (top < start) window.scrollBy(0, top - start);
+  else if (under > 0) window.scrollBy(0, Math.min(under, top - start));
 }
 
 // Firefox, and at times Safari, leave what Tab reaches partly off the screen,

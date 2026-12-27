@@ -47,7 +47,6 @@ export default function Diagram({ item: diagram, download, sayFailed }) {
   return (
     <ResultBox
       heading="Diagram"
-      isBare
       actions={
         <Button variant="quiet" onClick={handlePicture}>
           Download picture

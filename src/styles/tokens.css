@@ -58,23 +58,3 @@
     --text-body-line: 22px;
   }
 }
-
-/* Names from the look before, until every part has moved over. They go in step
-   61.12. */
-:root {
-  --panel-quiet: var(--panel);
-  --ink-2: var(--ink);
-  --ink-inverse: var(--ink-on-accent);
-  --highlight: var(--pick);
-  --highlight-ink: var(--ink-3);
-  --allow-bg: var(--ground);
-  --allow-ink: var(--ink);
-  --refuse-bg: var(--ground);
-  --refuse-ink: var(--warn-ink);
-  --edge-bg: var(--ground);
-  --edge-ink: var(--ink);
-  --font-display: var(--font-body);
-  --radius-nav: var(--radius-item);
-  --radius-chip: var(--radius-item);
-  --radius-pill: var(--radius-item);
-}

@@ -79,7 +79,6 @@ const VIEW = {
       ],
       pasteHint:
         'A list of checks, or cells copied from a spreadsheet, with the columns in this order: what has to be true, who checks it, how you can tell, keep it because.',
-      wide: 'less',
       columns: {
         check: {
           label: 'What has to be true',
@@ -91,7 +90,7 @@ const VIEW = {
           prompt: 'optional, such as Approved in the pull request',
           below: true,
         },
-        keep: { label: 'Keep it because', prompt: 'optional', below: true },
+        keep: { label: 'Keep it because', prompt: 'optional', waits: true },
       },
     },
     { Show: Found },

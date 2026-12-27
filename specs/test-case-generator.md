@@ -119,7 +119,7 @@ It adds these cases to the end of the table, in this order:
 
 ### R5. The callout
 
-The editor shows one dark callout naming the single most important thing missing, in the order of R1. When the set is Ready the callout is not shown.
+The editor shows one callout, in the bottom bar, naming the single most important thing missing, in the order of R1. When the set is Ready the callout is not shown.
 
 - "Say what you are testing" puts the cursor in the rule.
 - "No cases yet" puts the cursor in the first empty field of the drafting form. If none is empty, it goes to "Draft the cases".
@@ -160,7 +160,7 @@ Every change is saved within half a second. If saving fails, the tool says so in
 
 ### R10. Import
 
-- An "Import test sets" button sits in the items column and on the empty state.
+- An "Import test sets" button sits in the menu above the items and on the empty state.
 - It takes a CSV file with the columns from "Download CSV", or pasted text in the "Copy as Markdown" layout. It does not take another tool's files.
 - Import only ever adds. It never changes or replaces a test set already there. "Restore backup" stays separate, because it replaces everything.
 - A preview comes first: each test set found, its number of cases, its status, and anything that cannot be imported with the reason. Nothing is saved until the visitor presses "Add 3 test sets" (the real number).
@@ -217,11 +217,11 @@ Every change is saved within half a second. If saving fails, the tool says so in
 
 ## Screens
 
-Three columns as in `DESIGN.md`: tool list, "Your test sets" with a New test set button, and the editor.
+Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your test sets" with a New test set button, and the editor.
 
 - **Empty state:** what the tool does in two sentences, a "Write your first test set" button, "See it with sample test sets", "Import test sets" and "Restore backup".
-- **Editor:** title and export buttons, the rule, the drafting form, the cases table, the callout, the agent instructions row, the count bar. Once a set has cases, the drafting form is a closed row that says "Draft more cases".
-- **Kinds:** positive uses the green pill, negative the red one and boundary the blue one. The word is always shown.
+- **Editor:** title, with "Export" and a menu with "Duplicate test set" and "Delete test set" beside it, then the rule, the drafting form, the cases table, then the agent instructions row. The callout and the counts are in the bottom bar. Once a set has cases, the drafting form is a closed row that says "Draft more cases".
+- **Kinds:** positive, negative and boundary each have their word, all in the same color.
 - **Under 700px:** the list is the first screen. Opening a test set shows the editor with a back button. The phone's own back button also returns to the list, and going back again leaves the tool. A refresh keeps the set open, and a new visit starts at the list.
 
 ## Acceptance criteria
@@ -298,7 +298,7 @@ Three columns as in `DESIGN.md`: tool list, "Your test sets" with a New test set
 ### Use (step 4.10)
 
 - **AC-47 (allows)** Given only a keyboard, when I tab through the editor, then I can reach and use every field and every button.
-- **AC-48 (allows)** Given a screen 390px wide, when I open a test set, then the page does not scroll sideways and the cases table scrolls inside its own box.
+- **AC-48 (allows)** Given a screen 390px wide, when I open a test set, then the page and the cases table do not scroll sideways.
 
 ### Sample test sets (step 4.12)
 

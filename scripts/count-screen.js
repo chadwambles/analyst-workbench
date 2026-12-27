@@ -344,6 +344,32 @@ export function wordsIn(value) {
   );
 }
 
+const tools = readdirSync('src/tools').filter((tool) =>
+  existsSync(`src/tools/${tool}/sample.json`),
+);
+// A choice is kept as a short code, and shows as words.
+const choicesIn = (shape) =>
+  Object.values(shape ?? {}).flatMap(({ choices }) =>
+    Object.values(choices ?? {}),
+  );
+async function wordsOf(tool) {
+  const sample = readFileSync(`src/tools/${tool}/sample.json`, 'utf8');
+  const { sheet } = await import(`../src/tools/${tool}/logic.js`);
+  return [
+    ...wordsIn(JSON.parse(sample)),
+    ...choicesIn(sheet?.fields),
+    ...Object.values(sheet?.tables ?? {}).flatMap(({ parts }) =>
+      choicesIn(parts),
+    ),
+  ];
+}
+// The words in the samples of the tool that the page is about. The home page has none.
+export async function wordsFor(path) {
+  const names = path.split(/[/?&=]/);
+  const found = tools.filter((tool) => names.includes(tool));
+  return (await Promise.all(found.map(wordsOf))).flat();
+}
+
 export async function countScreen(page, words) {
   await page.evaluate(() => document.fonts.ready);
   return page.evaluate(countInPage, words);
@@ -353,31 +379,6 @@ async function main(args) {
   const option = (name, normal) =>
     args.find((one) => one.startsWith(`--${name}=`))?.split('=')[1] ?? normal;
   const [address, ...paths] = args.filter((one) => !one.startsWith('--'));
-  // The samples of the tool that the page is about. The home page has none.
-  const tools = readdirSync('src/tools').filter((tool) =>
-    existsSync(`src/tools/${tool}/sample.json`),
-  );
-  // A choice is kept as a short code, and shows as words.
-  const choicesIn = (shape) =>
-    Object.values(shape ?? {}).flatMap(({ choices }) =>
-      Object.values(choices ?? {}),
-    );
-  async function wordsOf(tool) {
-    const sample = readFileSync(`src/tools/${tool}/sample.json`, 'utf8');
-    const { sheet } = await import(`../src/tools/${tool}/logic.js`);
-    return [
-      ...wordsIn(JSON.parse(sample)),
-      ...choicesIn(sheet?.fields),
-      ...Object.values(sheet?.tables ?? {}).flatMap(({ parts }) =>
-        choicesIn(parts),
-      ),
-    ];
-  }
-  async function wordsFor(path) {
-    const names = path.split(/[/?&=]/);
-    const found = tools.filter((tool) => names.includes(tool));
-    return (await Promise.all(found.map(wordsOf))).flat();
-  }
   const browser = await chromium.launch();
   async function countPath(path) {
     const context = await browser.newContext({

@@ -1,20 +1,21 @@
 import { Fragment, useCallback, useId, useRef, useState } from 'react';
 import AgentInstructions from '../../components/AgentInstructions.jsx';
 import Button from '../../components/Button.jsx';
-import Callout from '../../components/Callout.jsx';
-import CountBar from '../../components/CountBar.jsx';
 import EmptyState from '../../components/EmptyState.jsx';
 import FileButton from '../../components/FileButton.jsx';
 import ImportPanel from '../../components/ImportPanel.jsx';
 import ItemList from '../../components/ItemList.jsx';
+import Menu from '../../components/Menu.jsx';
+import NextBar from '../../components/NextBar.jsx';
 import Notice from '../../components/Notice.jsx';
-import Panel from '../../components/Panel.jsx';
 import SampleNote from '../../components/SampleNote.jsx';
 import SaveNotice from '../../components/SaveNotice.jsx';
 import TitleField from '../../components/TitleField.jsx';
 import Toast from '../../components/Toast.jsx';
 import Workspace from '../../components/Workspace.jsx';
+import { focusPage } from '../../lib/focusPage.js';
 import { copyText, downloadFile, toCsv } from '../../lib/export.js';
+import { goToField } from '../../lib/goToField.js';
 import { newId } from '../../lib/ids.js';
 import { useEditorScreen } from '../../lib/useEditorScreen.js';
 import { useSavedWork } from '../../lib/useSavedWork.js';
@@ -28,7 +29,6 @@ import {
   toSharedMap,
 } from './exports.js';
 import { mapsFromCsv, mapsFromText } from './import.js';
-import styles from './index.module.css';
 import {
   addPerson,
   asksForReason,
@@ -167,8 +167,7 @@ export default function StakeholderMap({ saveAs = TOOL_ID, samples }) {
     if (typed(change(map)) !== typed(map)) setUndoable(null);
   }
 
-  const focusField = (fieldId) =>
-    editorRef.current.querySelector(`[data-field-id="${fieldId}"]`).focus();
+  const focusField = (fieldId) => goToField(editorRef.current, fieldId);
 
   function handleAddPerson() {
     const id = newId();
@@ -278,9 +277,9 @@ export default function StakeholderMap({ saveAs = TOOL_ID, samples }) {
     openEditor();
   }
 
-  function handleBringBack(event) {
+  function handleBringBack() {
     // The pressed button is about to go.
-    event.currentTarget.closest('main').focus({ preventScroll: true });
+    focusPage();
     setUndoable(null);
     setOldBeliefs({});
     work.update(() => samples);
@@ -374,7 +373,7 @@ export default function StakeholderMap({ saveAs = TOOL_ID, samples }) {
     }
     if (data.maps.length === 0) {
       // The pressed button is about to go.
-      document.querySelector('main').focus({ preventScroll: true });
+      focusPage();
       return restore(backup);
     }
     setAsk({ id: newId(), backup });
@@ -420,20 +419,21 @@ export default function StakeholderMap({ saveAs = TOOL_ID, samples }) {
       {ask?.backup && (
         <Notice
           key={ask.id}
+          isQuestion
           takeFocus
           message={restoreQuestion(data.maps.length, ask.backup.maps.length)}
         >
-          <Button variant="white" onClick={() => restore(ask.backup)}>
+          <Button variant="quiet" onClick={() => restore(ask.backup)}>
             Replace my maps
           </Button>
-          <Button variant="white" onClick={() => setAsk(null)}>
+          <Button variant="quiet" onClick={() => setAsk(null)}>
             Cancel
           </Button>
         </Notice>
       )}
       {ask && !ask.backup && (
         <Notice key={ask.id} takeFocus message={ask.message}>
-          <Button variant="white" onClick={() => setAsk(null)}>
+          <Button variant="quiet" onClick={() => setAsk(null)}>
             Close
           </Button>
         </Notice>
@@ -547,131 +547,136 @@ export default function StakeholderMap({ saveAs = TOOL_ID, samples }) {
             selectedId={map.id}
             onSelect={handleSelect}
             onNew={handleNew}
-            footer={
-              <div className={styles.actions}>
-                {importButton}
-                <Button
-                  variant="quiet"
-                  onClick={() =>
-                    handleDownload(
-                      backupName(new Date()),
-                      toBackup(data),
-                      'application/json',
-                    )
-                  }
-                >
-                  Download backup
-                </Button>
-                {restoreButton}
-              </div>
-            }
+            menu={[
+              { words: 'Import maps', onPick: handleImport },
+              {
+                words: 'Download backup',
+                onPick: () =>
+                  handleDownload(
+                    backupName(new Date()),
+                    toBackup(data),
+                    'application/json',
+                  ),
+              },
+              {
+                words: 'Restore backup',
+                accept: '.json,application/json',
+                onRead: handleBackupFile,
+              },
+            ]}
           />
         }
+        heading={
+          !importPanel && (
+            <TitleField
+              key={map.id}
+              label="Map title"
+              autoFocus={map.id === createdId}
+              limit={TITLE_LIMIT}
+              title={map.title}
+              renamed={map.title !== UNTITLED}
+              onRename={(title) => editMap((item) => renameMap(item, title))}
+            />
+          )
+        }
+        actions={
+          !importPanel && (
+            <>
+              <Menu
+                label="Export"
+                choices={[
+                  {
+                    words: 'Copy as Markdown',
+                    onPick: () => handleCopy(toMarkdown(map), 'map'),
+                  },
+                  {
+                    words: 'Download CSV',
+                    onPick: () =>
+                      handleDownload(
+                        'stakeholder-map.csv',
+                        toCsv(CSV_COLUMNS, csvRows(data)),
+                        'text/csv;charset=utf-8',
+                      ),
+                  },
+                ]}
+              />
+              <Menu
+                name="More for this map"
+                choices={[
+                  { words: 'Duplicate map', onPick: handleDuplicate },
+                  { words: 'Delete map', once: true, onPick: handleDeleteMap },
+                ]}
+              />
+            </>
+          )
+        }
+        counts={importPanel ? undefined : countLabels(map)}
+        bar={
+          !importPanel && (
+            <NextBar
+              next={next}
+              onNext={() => handleNextStep(next)}
+              status={mapStatus(map)}
+              ready={mapStatus(map) === STATUS.ready}
+              counts={countLabels(map)}
+              guide={GUIDE}
+            />
+          )
+        }
+        editorRef={editorRef}
         editor={
           importPanel || (
-            <Panel
-              footer={<CountBar counts={countLabels(map)} guide={GUIDE} />}
-            >
-              <div ref={editorRef} className={styles.editor}>
-                <Fragment key={map.id}>
-                  <div className={styles.top}>
-                    <div className={styles.title}>
-                      <TitleField
-                        label="Map title"
-                        autoFocus={map.id === createdId}
-                        limit={TITLE_LIMIT}
-                        title={map.title}
-                        renamed={map.title !== UNTITLED}
-                        onRename={(title) =>
-                          editMap((item) => renameMap(item, title))
-                        }
-                      />
-                    </div>
-                    <div className={styles.actions}>
-                      <Button
-                        variant="quiet"
-                        onClick={() => handleCopy(toMarkdown(map), 'map')}
-                      >
-                        Copy as Markdown
-                      </Button>
-                      <Button
-                        variant="quiet"
-                        onClick={() =>
-                          handleDownload(
-                            'stakeholder-map.csv',
-                            toCsv(CSV_COLUMNS, csvRows(data)),
-                            'text/csv;charset=utf-8',
-                          )
-                        }
-                      >
-                        Download CSV
-                      </Button>
-                    </div>
-                  </div>
-                  {asksForReason(map) && (
-                    <ReasonField
-                      map={map}
-                      onChange={(text) =>
-                        editMap((item) => changeReason(item, text))
-                      }
-                    />
-                  )}
-                  <PersonList
+            <>
+              <Fragment key={map.id}>
+                {asksForReason(map) && (
+                  <ReasonField
                     map={map}
-                    newId={newPersonId}
-                    pasted={pasted[map.id]}
-                    onPaste={(text) => {
-                      // Undo of an import would take the text with it.
-                      if (undoable?.importedIds?.includes(map.id))
-                        setUndoable(null);
-                      setPasted((all) => ({ ...all, [map.id]: text }));
-                    }}
-                    onAdd={handleAddPerson}
-                    onAddSeveral={handleAddSeveral}
-                    onChange={handleChangePerson}
-                    onLeaveBelief={handleLeaveBelief}
-                    onDelete={handleDeletePerson}
+                    onChange={(text) =>
+                      editMap((item) => changeReason(item, text))
+                    }
                   />
-                  <OldResults
-                    people={withOldResult}
-                    onClear={handleClearResult}
-                    onKeep={handleKeepResult}
-                  />
-                  {next && (
-                    <Callout
-                      label="What is missing"
-                      message={next.message}
-                      action={next.action}
-                      onAction={() => handleNextStep(next)}
-                    />
-                  )}
-                  {map.people.some(({ name }) => isFilled(name)) && (
-                    <PeopleGrid map={map}>
-                      <Button
-                        variant="quiet"
-                        aria-describedby={shareId}
-                        onClick={() => handleCopy(toSharedMap(map), 'map')}
-                      >
-                        Copy the map
-                      </Button>
-                      <p id={shareId} className={styles.hint}>
-                        For your team. Leaves out what you believe about people.
-                        The other exports include it.
-                      </p>
-                    </PeopleGrid>
-                  )}
-                </Fragment>
-                <div className={styles.actions}>
-                  <Button variant="quiet" onClick={handleDuplicate}>
-                    Duplicate map
-                  </Button>
-                  <Button variant="quiet" once onClick={handleDeleteMap}>
-                    Delete map
-                  </Button>
-                </div>
-                {instructions}
-              </div>
-            </Panel>
+                )}
+                <PersonList
+                  map={map}
+                  newId={newPersonId}
+                  pasted={pasted[map.id]}
+                  onPaste={(text) => {
+                    // Undo of an import would take the text with it.
+                    if (undoable?.importedIds?.includes(map.id))
+                      setUndoable(null);
+                    setPasted((all) => ({ ...all, [map.id]: text }));
+                  }}
+                  onAdd={handleAddPerson}
+                  onAddSeveral={handleAddSeveral}
+                  onChange={handleChangePerson}
+                  onLeaveBelief={handleLeaveBelief}
+                  onDelete={handleDeletePerson}
+                />
+                <OldResults
+                  people={withOldResult}
+                  onClear={handleClearResult}
+                  onKeep={handleKeepResult}
+                />
+
+                {map.people.some(({ name }) => isFilled(name)) && (
+                  <PeopleGrid map={map}>
+                    <Button
+                      variant="quiet"
+                      aria-describedby={shareId}
+                      onClick={() => handleCopy(toSharedMap(map), 'map')}
+                    >
+                      Copy the map
+                    </Button>
+                    <p id={shareId}>
+                      For your team. Leaves out what you believe about people.
+                      The other exports include it.
+                    </p>
+                  </PeopleGrid>
+                )}
+              </Fragment>
+
+              {instructions}
+            </>
           )
         }
       />

@@ -3,6 +3,7 @@ import { flushSync } from 'react-dom';
 import Button from '../../components/Button.jsx';
 import OpenCsv from '../../components/OpenCsv.jsx';
 import ResultBox from '../../components/ResultBox.jsx';
+import { firstButton } from '../../lib/focusFirst.js';
 import { newId } from '../../lib/ids.js';
 import { inTurns } from '../../lib/inTurns.js';
 import { isTyping } from '../../lib/isTyping.js';
@@ -240,7 +241,7 @@ function TheFile(props) {
         latest.current.changeAll(() => plan, 'File opened.');
       }
     });
-    if (!goesOn) boxRef.current.querySelector('button').focus();
+    if (!goesOn) firstButton(boxRef.current).focus();
   }
 
   const isGone = isFilled(item.file) && !tableOf(item, opened);

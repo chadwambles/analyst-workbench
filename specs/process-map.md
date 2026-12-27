@@ -86,7 +86,7 @@ New maps are added at the top of the list, titled "Untitled map", and keep that 
 - The first step is where the process starts.
 - A new step goes to "The next step", so a plain list is a diagram without choosing anything. For the last step, "The next step" is the end.
 - The two answers of a question go to the same place if they lead to the same step or both lead to the end, however they were chosen.
-- "If no" says "Choose" when empty on a question, and "Not a question" when empty on any other step. The visitor can choose that again to empty it. The tool never fills it in, and empties it only when the step it goes to is deleted.
+- "If no" says "Choose" when empty on a question, and is not shown when empty on any other step. The visitor can choose that again to empty it. The tool never fills it in, and empties it only when the step it goes to is deleted.
 - "Next, or if yes" says "Choose" when empty. The visitor can change it but not empty it. It is empty only after a delete (R9) or an import.
 - The other steps are offered with their number and name, such as "4. Pack the order". A step is never offered to itself.
 - An arrow to a chosen step stays with that step when it is moved. "The next step" follows the list, so it can lead somewhere else after a move.
@@ -126,7 +126,7 @@ Drawn under the steps, from the list alone.
 
 ### R7. The callout
 
-The editor shows one dark callout naming the single most important thing missing, in the order of R1, for the first step that has it. Only "Give every path an end" picks its step another way, described below. When the map is Ready the callout is not shown.
+The editor shows one callout, in the bottom bar, naming the single most important thing missing, in the order of R1, for the first step that has it. Only "Give every path an end" picks its step another way, described below. When the map is Ready the callout is not shown.
 
 | Status | Example | Button |
 |---|---|---|
@@ -176,7 +176,7 @@ Every change is saved within half a second. If saving fails, the tool says so in
 
 ### R12. Import
 
-- An "Import maps" button sits in the items column and on the empty state.
+- An "Import maps" button sits in the menu above the items and on the empty state.
 - It takes a CSV file with the columns from "Download CSV", or pasted text in the "Copy as Markdown" layout. It does not take another tool's files, a picture, or a file from a drawing program.
 - Import only ever adds. It never changes or replaces a map already there. "Restore backup" stays separate, because it replaces everything.
 - A preview comes first: each map found, its number of steps, its status, and anything that cannot be imported with the reason. Nothing is saved until the visitor presses "Add 3 maps" (the real number).
@@ -239,12 +239,12 @@ Every change is saved within half a second. If saving fails, the tool says so in
 
 ## Screens
 
-Three columns as in `DESIGN.md`: tool list, "Your maps" with a New map button, and the editor.
+Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your maps" with a New map button, and the editor.
 
 - **Empty state:** the heading "Show how the work really gets done", then "List the steps and who does them, and the diagram draws itself. The tool asks what happens when the answer is no.", a "Start your first map" button, "See it with sample maps", "Import maps" and "Restore backup".
-- **Editor:** title and export buttons, "Why nothing can go wrong" when it is needed, the steps, the callout, the diagram with "Download picture", "Duplicate map" and "Delete map", the agent instructions row, the count bar.
-- **Steps:** they use the shared table from the other tools, which scrolls in its own box on screens under 1280px.
-- **Diagram:** white boxes with a `--line` border on lanes of `--ground` and `--panel-quiet` in turn, with text and arrows in `--ink`. No color tells anything apart. Text is at least 14px on screen.
+- **Editor:** title, with "Export" and a menu with "Duplicate map" and "Delete map" beside it, then "Why nothing can go wrong" when it is needed, the steps, the diagram with "Download picture", to the right of the steps when there is room and under them when there is not, then the agent instructions row. The callout and the counts are in the bottom bar.
+- **Steps:** they use the shared table from the other tools. What has no room in a row waits until the row is unfolded.
+- **Diagram:** white boxes with a `--line` border on lanes of `--ground` and `--panel` in turn, with text and arrows in `--ink`. No color tells anything apart. Text is at least 14px on screen.
 - **Under 700px:** the diagram keeps its size and scrolls sideways in its own box. The list of maps is the first screen. Opening a map shows the editor with a back button. The phone's own back button also returns to the list, and going back again leaves the tool. A refresh keeps the map open, and a new visit starts at the list.
 - **Additions to `DESIGN.md`:** the diagram, and in the shared table, dropdowns whose choices and empty words can differ from row to row.
 - The part that turns a drawing into a picture goes in `src/lib/`, so the stakeholder map can use it later.
@@ -261,7 +261,7 @@ Three columns as in `DESIGN.md`: tool list, "Your maps" with a New map button, a
 ### Steps (step 9.4)
 
 - **AC-5 (allows)** Given an open map, when I choose "Add a step", then an empty row is added at the end, the cursor is in its name, and what comes next is "The next step".
-- **AC-6 (allows)** Given a step, when I end its name with a question mark, then its "If no" says "Choose". When I take the question mark away, then it says "Not a question".
+- **AC-6 (allows)** Given a step, when I end its name with a question mark, then its "If no" says "Choose". When I take the question mark away, then it is not shown.
 - **AC-7 (edge)** Given a question with an "If no", when I take its question mark away, then what I chose for "If no" is still there.
 - **AC-8 (allows)** Given four steps, when I set the place of the fourth to 2, then it is second, the others keep their order, and the cursor is still in its place.
 - **AC-9 (edge)** Given a step that goes to "4. Pack the order", when I move that step to place 2, then the arrow still goes to it, now as "2. Pack the order".
@@ -383,7 +383,7 @@ Three columns as in `DESIGN.md`: tool list, "Your maps" with a New map button, a
 ### Use (step 9.11)
 
 - **AC-106 (allows)** Given only a keyboard, when I tab through the editor, then I can reach and use every field and every button, move a step, and scroll the diagram.
-- **AC-107 (allows)** Given a screen 390px wide, when I open a map, then the page does not scroll sideways, and the steps and the diagram scroll inside their own boxes.
+- **AC-107 (allows)** Given a screen 390px wide, when I open a map, then the page and the steps do not scroll sideways, and the diagram scrolls inside its own box.
 
 ### Sample maps (step 9.13)
 

@@ -7,8 +7,16 @@ import GrowingField from './GrowingField.jsx';
 // hint: a line that is always there. problem: what is wrong with the text, in
 // words. It shows once the visitor leaves the field, and is hidden while the
 // text changes. onSettle: when the visitor leaves the field.
+// name: the name of the field, where the page has the same label more than once.
 // The rest goes to GrowingField.
-export function TextField({ label, hint, problem, onSettle, ...field }) {
+export function TextField({
+  label,
+  name = label,
+  hint,
+  problem,
+  onSettle,
+  ...field
+}) {
   const hintId = useId();
   const problemId = useId();
   const boxRef = useRef(null);
@@ -31,7 +39,7 @@ export function TextField({ label, hint, problem, onSettle, ...field }) {
       <label className={styles.field}>
         <span className={styles.label}>{label}</span>
         <GrowingField
-          label={label}
+          label={name}
           describedBy={
             [shownProblem && problemId, hint && hintId]
               .filter(Boolean)
@@ -79,11 +87,16 @@ export function ChoiceField({
       <label className={styles.label} htmlFor={id}>
         {label}
       </label>
-      <span className={styles.choice}>
+      <span className={`${styles.choice} ${value ? '' : styles.empty}`}>
+        <span
+          className={styles.words}
+          aria-hidden="true"
+          data-words={choices[value] ?? empty}
+        />
         <select
           id={id}
           data-field-id={fieldId}
-          className={`${styles.select} ${value ? '' : styles.empty}`}
+          className={styles.select}
           value={value}
           aria-describedby={hint ? hintId : undefined}
           onChange={(event) => onChange(event.target.value)}

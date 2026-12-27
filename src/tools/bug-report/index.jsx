@@ -112,12 +112,11 @@ const VIEW = {
       hints: [
         'Write each thing you did on its own row, so that someone who has never seen this page can do the same.',
       ],
-      wide: 'few',
       pasteHint:
         'A list of steps, or cells copied from a spreadsheet, with the columns in this order: step, keep it because.',
       columns: {
         text: { label: 'Step', prompt: 'such as Put one mug in the cart' },
-        keep: { label: 'Keep it because', prompt: 'optional' },
+        keep: { label: 'Keep it because', prompt: 'optional', waits: true },
       },
     },
     { Show: Found },

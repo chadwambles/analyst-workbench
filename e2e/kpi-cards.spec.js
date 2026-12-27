@@ -1,11 +1,15 @@
 import { readFile } from 'node:fs/promises';
 import { createCard } from '../src/tools/kpi-cards/logic.js';
+import { expectItems, showItems } from './frame.js';
 import { expect, test } from './test.js';
 import {
+  expectMenu,
   expectPageEnd,
   expectTabOrder,
   GREEN,
+  goToTop,
   headerStops,
+  itemStops,
   typeChoice,
   readFocus,
 } from './keyboard.js';
@@ -14,8 +18,10 @@ import {
 
 const TOOL = '/tools/kpi-cards';
 const isPhone = (page) => page.viewportSize().width < 700;
-const list = (page) => page.getByRole('list', { name: 'Your cards' });
-const items = (page) => list(page).getByRole('button');
+// Without room beside the page the list is out of sight. What is in it counts too.
+const list = (page) =>
+  page.getByRole('list', { name: 'Your cards', includeHidden: true });
+const items = (page) => list(page).getByRole('button', { includeHidden: true });
 const field = (page, name) => page.getByRole('textbox', { name, exact: true });
 const titleField = (page) => field(page, 'Name of the measure');
 const press = (page, name) =>
@@ -24,6 +30,7 @@ const press = (page, name) =>
 // On a phone the editor covers the list.
 async function showList(page) {
   if (isPhone(page)) await press(page, 'Back to your cards');
+  else await showItems(page);
   await expect(list(page)).toBeVisible();
 }
 
@@ -709,7 +716,7 @@ test('AC-51: a deleted card comes back in its place', async ({ page }) => {
   await openCard(page, 'Middle');
   await press(page, 'Delete card');
   await expect(status(page)).toContainText('Deleted.');
-  await expect(list(page)).toBeVisible();
+  await expectItems(page);
   await expect.poll(() => titles(page)).toEqual(['Top', 'Bottom']);
   await undo(page).click();
   await expect(titleField(page)).toHaveValue('Middle');
@@ -1287,7 +1294,7 @@ test('AC-70: cancelling adds nothing', async ({ page }) => {
   await expect(canAdd(page).getByRole('listitem')).toHaveCount(3);
   await press(page, 'Cancel');
   await expect(importPanel(page)).toHaveCount(0);
-  await expect(list(page)).toBeVisible();
+  await expectItems(page);
   await expect.poll(() => titles(page)).toEqual(['Mine']);
   await expectSaved(page, 'Mine');
   expect(await savedText(page)).not.toContain('Three');
@@ -1452,7 +1459,7 @@ test("a phone's back button leaves the import", async ({ page }) => {
   await openImport(page);
   await page.goBack();
   await expect(importPanel(page)).toHaveCount(0);
-  await expect(list(page)).toBeVisible();
+  await expectItems(page);
 });
 
 const AGENT_ROW = 'Like this tool? Here are the agentic instructions.';
@@ -1558,10 +1565,6 @@ test('AC-84, AC-85: the zip holds one folder with a skill agents accept', async 
 
 const extraWidth = (page) =>
   page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-const listStops = (page, title) =>
-  isPhone(page)
-    ? ['Back to your cards']
-    : ['New card', title, 'Import cards', 'Download backup', 'Restore backup'];
 const REST = Object.keys(SHARE).slice(3);
 
 test('AC-87: Tab reaches everything in the editor, in order, with a full ring', async ({
@@ -1576,28 +1579,33 @@ test('AC-87: Tab reaches everything in the editor, in order, with a full ring', 
   await rename(page, 'Mine');
   for (const [kind, names] of Object.entries(parts)) {
     await choice(page, KIND).selectOption(kind);
-    await page.getByRole('link', { name: 'Analyst Workbench' }).focus();
-    await expectTabOrder(
-      page,
-      [
-        ...headerStops(page),
-        ...listStops(page, 'MineSay how it is worked out'),
-        'Name of the measure',
-        'Copy as Markdown',
-        'Download CSV',
-        'Go to the calculation',
-        KIND,
-        ...names,
-        ...REST,
-        'Duplicate card',
-        'Delete card',
-        AGENT_ROW,
-        'Read the guide',
-      ],
-      ['Go to the calculation'],
-    );
+    await goToTop(page);
+    await expectTabOrder(page, [
+      ...itemStops(page, 'card', 'cards', ['MineSay how it is worked out']),
+      'Name of the measure',
+      'Export',
+      'More for this card',
+      KIND,
+      ...names,
+      ...REST,
+      'Finished card',
+      AGENT_ROW,
+      'Go to the calculation',
+      'Read the guide',
+    ]);
     await expectPageEnd(page);
   }
+  await expectMenu(page, 'Export', ['Copy as Markdown', 'Download CSV']);
+  await expectMenu(page, 'More for this card', [
+    'Duplicate card',
+    'Delete card',
+  ]);
+  await showList(page);
+  await expectMenu(page, 'More for your cards', [
+    'Import cards',
+    'Download backup',
+    'Restore backup',
+  ]);
 });
 
 // Safari goes by the place of a choice, so nothing may move up after the first one.
@@ -1663,7 +1671,7 @@ test('the first screen says what the tool does, and Tab reaches all of it', asyn
   ).toBeVisible();
   expect(await extraWidth(page)).toBeLessThanOrEqual(0);
   await expect(list(page)).toHaveCount(0);
-  await page.getByRole('link', { name: 'Analyst Workbench' }).focus();
+  await goToTop(page);
   await expectTabOrder(page, [
     ...headerStops(page),
     'Download the saved file',
@@ -1749,7 +1757,7 @@ test('a refresh keeps the card open, and a new visit starts at the list', async 
   await expect(titleField(page)).toBeVisible();
   const visit = await page.context().newPage();
   await visit.goto(TOOL);
-  await expect(list(visit)).toBeVisible();
+  await expectItems(visit);
   if (isPhone(page)) await expect(titleField(visit)).toBeHidden();
 });
 
@@ -1787,7 +1795,7 @@ test('the guide opens from the counts at its top, and the work is kept', async (
   await back.last().click();
   await expect(page).toHaveURL(TOOL);
   // The way back is a new visit, so a phone shows the list.
-  await expect(list(page)).toBeVisible();
+  await expectItems(page);
   await expect.poll(() => titles(page)).toEqual(['Kept']);
 });
 
@@ -1859,7 +1867,7 @@ test('AC-90, AC-91: samples leave my own cards alone, and I can go back to them'
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(TOOL);
   await expect(page.getByText(NOTE)).toHaveCount(0);
-  await expect(list(page)).toBeVisible();
+  await expectItems(page);
   await expect.poll(() => titles(page)).toEqual(['My own']);
   await items(page).click();
   await expect(field(page, 'Owner')).toHaveValue('mine');

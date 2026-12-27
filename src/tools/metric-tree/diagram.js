@@ -11,7 +11,7 @@ import { treeOf } from './tree.js';
 const LINE_HEIGHT = 19;
 const BOX_WIDTH = 164;
 const PAD = 10;
-const CORNER = 8; // As --radius-chip.
+const CORNER = 8; // Rounder than --radius-item, as the boxes are large.
 const GAP = 12; // Between two boxes above each other.
 const BESIDE = 60; // Between two columns.
 const SIGN_AT = 16; // From a box to the middle of its sign.
@@ -142,7 +142,7 @@ function boxShapes({ id, isOpen, x, y, width, height, names, values }) {
         width,
         height,
         radius: CORNER,
-        fill: isOpen ? 'refuse-bg' : 'panel',
+        fill: isOpen ? 'ground' : 'panel',
         line: 'ink',
       },
       ...names.map((name, place) => text(name, place, true)),

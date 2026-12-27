@@ -1,11 +1,14 @@
 .button {
-  min-height: 36px;
-  padding: var(--space-2) var(--space-4);
+  min-height: var(--press);
+  padding: var(--space-1) 10px;
+  background: none;
   border: 0;
-  border-radius: var(--radius-pill);
-  font-size: 13px;
+  border-radius: var(--radius-item);
+  color: var(--ink);
+  font-size: var(--text-body);
   font-weight: 600;
-  line-height: 1.45;
+  line-height: var(--text-body-line);
+  text-align: left;
   text-decoration: none;
   cursor: pointer;
 }
@@ -16,52 +19,43 @@ a.button {
   align-items: center;
 }
 
-.primary {
+.button.primary {
   background: var(--accent);
   color: var(--ink-on-accent);
 }
 
-/* The text color is repeated on hover, because links change theirs. */
-.primary:hover {
+.button.primary:hover {
   background: var(--accent-strong);
-  color: var(--ink-on-accent);
-}
-
-.quiet {
-  background: var(--ground);
-  color: var(--ink);
-}
-
-.white {
-  background: var(--panel);
-  color: var(--ink);
 }
 
 .quiet:hover,
-.white:hover {
+.quiet[aria-expanded='true'],
+.small:hover {
+  background: var(--ground);
+}
+
+/* On a part that is on --ground already. */
+[data-on-ground] .quiet:hover,
+[data-on-ground] .quiet[aria-expanded='true'] {
   background: var(--line);
-  color: var(--ink);
 }
 
-.highlight {
-  background: var(--highlight);
-  color: var(--ink);
+.button.small {
+  color: var(--ink-3);
+  font-size: var(--text-small);
+  font-weight: 400;
+  line-height: var(--text-small-line);
 }
 
-.highlight:hover {
-  background: var(--ink-inverse);
+.button.small:hover,
+.button.small:focus-visible {
   color: var(--ink);
 }
 
 /* Beside it, a line says what is missing. */
-.button:disabled {
-  background: var(--ground);
+.button:disabled,
+.button.primary:disabled {
+  background: none;
   color: var(--ink-3);
   cursor: default;
-}
-
-@media (max-width: 699.98px) {
-  .button {
-    min-height: 44px;
-  }
 }

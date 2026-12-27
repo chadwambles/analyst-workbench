@@ -1,4 +1,4 @@
-import GrowingField from '../../components/GrowingField.jsx';
+import { TextField } from '../../components/FormField.jsx';
 import ResultBox from '../../components/ResultBox.jsx';
 import { cutText } from '../../lib/cutText.js';
 import { isFilled } from '../../lib/sheet/work.js';
@@ -30,18 +30,17 @@ function Line({ line, number, findings, onChange }) {
             <p>{one.check}</p>
           </div>
         ))}
-        <label className={styles.field} data-fields>
-          <span className={styles.label}>{WHY}</span>
-          <GrowingField
+        <div data-fields>
+          <TextField
             fieldId={`${id}-why`}
-            label={`${WHY}, line ${number}`}
-            className={styles.text}
+            label={WHY}
+            name={`${WHY}, line ${number}`}
             prompt="such as: the column has no time in it"
             limit={limit}
             value={why}
             onChange={onChange}
           />
-        </label>
+        </div>
       </div>
     </li>
   );

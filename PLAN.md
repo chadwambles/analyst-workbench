@@ -575,12 +575,12 @@ The product owner picked Unfold on 26 December 2026, with two parts of Side by s
 | # | Step | Done when |
 |---|---|---|
 | 61.8 ✅ | `DESIGN.md` first, with every state and 390px, then `tokens.css`. The picked direction gets the changes the product owner asked for | The token test passes |
-| 61.9 | Shared parts: `Shell`, `Header`, `ToolList`, `Workspace`, `ItemList`, `Panel`, `Button`, `Callout`, `ChecksTable`, `FormField`, `ResultBox`, `CountBar`, and any new one, such as a row menu or "Export" | The component page shows every state. Keyboard and accessibility tests pass |
-| 61.10 | `SheetTool`, `SheetFields` and `SheetTable`, which carry 45 of the 54 tools | Those tools' browser tests pass |
-| 61.11 | The 9 tools with screens of their own: user story writer, test case generator, traceability matrix, data profile queries, prioritization scorer, stakeholder map, process map, KPI cards, readout builder | Their browser tests pass |
-| 61.12 | Each tool's own parts, and fields that don't apply | No field shows that does not apply. One with something in it always shows |
-| 61.13 | Home, Guides, Templates, About, guide pages, and the share picture if it shows the old look | They match `DESIGN.md` |
-| 61.14 | Take the direction pages and the switcher away. Bring the other documents and `/add-tool`'s starter files up to date | No unused code left |
+| 61.9 ✅ | Shared parts: `Shell`, `Header`, `ToolList`, `Workspace`, `ItemList`, `Panel`, `Button`, `Callout`, `ChecksTable`, `FormField`, `ResultBox`, `CountBar`, and any new one, such as a row menu or "Export" | The component page shows every state. Keyboard and accessibility tests pass |
+| 61.10 ✅ | `SheetTool`, `SheetFields` and `SheetTable`, which carry 45 of the 54 tools | Those tools' browser tests pass |
+| 61.11 ✅ | The 9 tools with screens of their own: user story writer, test case generator, traceability matrix, data profile queries, prioritization scorer, stakeholder map, process map, KPI cards, readout builder | Their browser tests pass |
+| 61.12 ✅ | Each tool's own parts, and fields that don't apply | No field shows that does not apply. One with something in it always shows |
+| 61.13 ✅ | Home, Guides, Templates, About, guide pages, and the share picture if it shows the old look | They match `DESIGN.md` |
+| 61.14 ✅ | Take the direction pages and the switcher away. Bring the other documents and `/add-tool`'s starter files up to date | No unused code left |
 | 61.15 | `ui-designer`'s check, then `breaker`, then `reviewer`, each with a fresh context | Real findings are fixed and checked again |
 | 61.16 | New pictures, `STATUS.md`, `npm run milestone` | Its report is in the last message. Pictures wait for the product owner. Nothing is merged |
 

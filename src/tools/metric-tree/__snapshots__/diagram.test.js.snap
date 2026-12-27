@@ -238,7 +238,7 @@ exports[`the drawing of long names, and a part without one has not changed 1`] =
       },
       "shapes": [
         {
-          "fill": "refuse-bg",
+          "fill": "ground",
           "height": 77,
           "line": "ink",
           "radius": 8,
@@ -322,7 +322,7 @@ exports[`the drawing of long names, and a part without one has not changed 1`] =
       },
       "shapes": [
         {
-          "fill": "refuse-bg",
+          "fill": "ground",
           "height": 77,
           "line": "ink",
           "radius": 8,
@@ -364,7 +364,7 @@ exports[`the drawing of long names, and a part without one has not changed 1`] =
       },
       "shapes": [
         {
-          "fill": "refuse-bg",
+          "fill": "ground",
           "height": 58,
           "line": "ink",
           "radius": 8,
@@ -786,7 +786,7 @@ exports[`the drawing of two trees has not changed 1`] = `
       },
       "shapes": [
         {
-          "fill": "refuse-bg",
+          "fill": "ground",
           "height": 58,
           "line": "ink",
           "radius": 8,
@@ -854,7 +854,7 @@ exports[`the drawing of two trees has not changed 1`] = `
       },
       "shapes": [
         {
-          "fill": "refuse-bg",
+          "fill": "ground",
           "height": 58,
           "line": "ink",
           "radius": 8,

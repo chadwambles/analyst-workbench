@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from 'react';
 import { useNavigationType } from 'react-router';
-import Panel from '../components/Panel.jsx';
+import Workspace from '../components/Workspace.jsx';
 import { readyTools } from '../tools/registry.js';
 import styles from './ListPage.module.css';
 
@@ -40,8 +40,8 @@ export default function AboutPage() {
   }, [cameByLink]);
 
   return (
-    <main>
-      <Panel>
+    <Workspace
+      editor={
         <div className={styles.page}>
           <h1 ref={headingRef} tabIndex={-1}>
             About
@@ -65,7 +65,7 @@ export default function AboutPage() {
             ))}
           </ul>
         </div>
-      </Panel>
-    </main>
+      }
+    />
   );
 }

@@ -4,9 +4,10 @@
   box-sizing: border-box;
 }
 
-/* Room for the whole focus ring when the page scrolls to a control. */
+/* Room for the whole focus ring when the page scrolls to a control, above the line at
+   the bottom. */
 html {
-  scroll-padding-block: var(--space-2);
+  scroll-padding-block: var(--space-2) calc(var(--foot, 0px) + var(--space-2));
 }
 
 body {
@@ -31,6 +32,11 @@ h3 {
 h1 {
   font-size: var(--text-title);
   line-height: var(--text-title-line);
+}
+
+h4,
+strong {
+  font-weight: 600;
 }
 
 p {

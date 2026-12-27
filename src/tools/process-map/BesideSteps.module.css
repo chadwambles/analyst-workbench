@@ -1,0 +1,24 @@
+.box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.box > * {
+  min-width: 0;
+}
+
+.beside {
+  display: grid;
+  grid-template-columns: minmax(560px, 11fr) minmax(400px, 9fr);
+  align-items: start;
+}
+
+.beside > .diagram {
+  position: sticky;
+  top: 0;
+  /* Its heading is level with the one of the steps. */
+  margin-top: calc(
+    -1 * (var(--space-2) + (var(--press) - var(--text-heading-line)) / 2)
+  );
+}

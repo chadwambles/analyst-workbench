@@ -90,7 +90,7 @@ New mappings are added at the top of the list, titled "Untitled mapping". A titl
 
 ### R3. The callout
 
-The editor shows one dark callout naming the single most important thing missing, in the order of R1, with a button that adds it or goes to it. When the mapping is Ready the callout is not shown.
+The editor shows one callout, in the bottom bar, naming the single most important thing missing, in the order of R1, with a button that adds it or goes to it. When the mapping is Ready the callout is not shown.
 
 | Status | Message | Button |
 |---|---|---|
@@ -188,7 +188,7 @@ Under the tables, "Add several at once" opens a box that takes a list or cells c
 
 ### R14. Import
 
-- An "Import mappings" button sits in the items column and on the empty state.
+- An "Import mappings" button sits in the menu above the items and on the empty state.
 - It takes a CSV file with the columns from "Download CSV", or pasted text in the "Copy as Markdown" layout. It does not take another tool's files.
 - Import only ever adds. It never changes or replaces a mapping already there. "Restore backup" stays separate, because it replaces everything.
 - A preview comes first: each mapping found, its status, and anything that cannot be imported with the reason. Nothing is saved until the visitor presses "Add 3 mappings" (the real number).
@@ -257,10 +257,10 @@ An unfinished mapping exports too. Fields without text are left out. An empty on
 
 ## Screens
 
-Three columns as in `DESIGN.md`: tool list, "Your mappings" with a New mapping button, and the editor.
+Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your mappings" with a New mapping button, and the editor.
 
 - **Empty state:** "Where does each field go?", then "List the old and the new fields, and say what comes from what. The tool finds required fields with no source, text that will be cut off, codes with no match, and old fields nobody decided on.", with "Start your first mapping", "See it with sample mappings", "Import mappings" and "Restore backup".
-- **Editor:** title and exports, the callout when something is missing, the old fields with "Add an old field" and "Add several at once", the new fields with "Add a new field" and "Add several at once", then "What moves", then "Duplicate mapping", "Delete mapping" and the agent instructions.
+- **Editor:** title, with "Export" and a menu with "Duplicate mapping" and "Delete mapping" beside it, then the old fields with "Add an old field" and "Add several at once", the new fields with "Add a new field" and "Add several at once", then "What moves", then the agent instructions. The callout and the counts are in the bottom bar.
 - **Under 700px:** the list is the first screen. Opening a mapping shows the editor with a back button. The phone's own back button also returns to the list, and going back again leaves the tool. A refresh keeps the mapping open, and a new visit starts at the list.
 
 ## Acceptance criteria

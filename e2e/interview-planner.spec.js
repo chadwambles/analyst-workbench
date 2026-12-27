@@ -110,7 +110,9 @@ const tool = toolFor(sheet, {
     ]),
     'Add a question',
     'Add several at once, questions',
+    'What each question is for',
     'What each question is for, scrolls',
+    'To take with you',
     'Copy questions',
   ],
   heading: 'What do you need to learn?',
@@ -532,7 +534,7 @@ test('AC-27: the table shows the questions for each goal', async ({ page }) => {
   // "None yet" has the color for "Not ready" in DESIGN.md.
   await expect(whatFor(page).getByText('None yet', { exact: true })).toHaveCSS(
     'color',
-    'rgb(138, 50, 16)',
+    'rgb(156, 58, 18)',
   );
   await chooseFor(page, 3, '1. What makes people call');
   await chooseFor(page, 2, '2. What goes wrong');

@@ -124,7 +124,7 @@ A table under the lists, worked out from the links. It cannot be typed in.
 
 ### R7. The callout
 
-The editor shows one dark callout naming the single most important thing missing, in the order of R1, for the first row that has it: requirements first, then stories, then tests. When the matrix is Ready the callout is not shown.
+The editor shows one callout, in the bottom bar, naming the single most important thing missing, in the order of R1, for the first row that has it: requirements first, then stories, then tests. When the matrix is Ready the callout is not shown.
 
 | Status | Example | Button |
 |---|---|---|
@@ -170,7 +170,7 @@ Every change is saved within half a second. If saving fails, the tool says so in
 
 ### R12. Import
 
-- An "Import matrices" button sits in the items column and on the empty state.
+- An "Import matrices" button sits in the menu above the items and on the empty state.
 - It takes a CSV file with the columns from "Download CSV", or pasted text in the "Copy as Markdown" layout. It does not take another tool's files.
 - Import only ever adds. It never changes or replaces a matrix already there. "Restore backup" stays separate, because it replaces everything.
 - A preview comes first: each matrix found, its number of requirements, stories and tests, its status, and anything that cannot be imported with the reason. Nothing is saved until the visitor presses "Add 3 matrices" (the real number).
@@ -227,12 +227,12 @@ Every change is saved within half a second. If saving fails, the tool says so in
 
 ## Screens
 
-Three columns as in `DESIGN.md`: tool list, "Your matrices" with a New matrix button, and the editor.
+Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your matrices" with a New matrix button, and the editor.
 
 - **Empty state:** what the tool does in two sentences, a "Start your first matrix" button, "See it with sample matrices", "Import matrices" and "Restore backup".
-- **Editor:** title and export buttons, then the three lists with their headings, the matrix with "Copy table", the callout, the agent instructions row, the count bar.
+- **Editor:** title, with "Export" and a menu with "Duplicate matrix" and "Delete matrix" beside it, then the three lists with their headings, the matrix with "Copy table", then the agent instructions row. The callout and the counts are in the bottom bar.
 - **Lists:** requirements have the columns Reference, Requirement and Left out because. Stories have Reference, Story and For requirement. Tests have Reference, Test and Checks. They use the shared table from the other tools. It learns three things that the other tools leave off: no "Kind" column, starting the cursor in a chosen column, and a field that changes only when the visitor leaves it.
-- **Gaps:** always in words. The Gap column uses `--warn-ink`, and "None" uses `--accent`.
+- **Gaps:** always in words. The Gap column uses `--warn-ink`, and "None" uses `--ink-3`.
 - **Under 700px:** the list is the first screen. Opening a matrix shows the editor with a back button. The phone's own back button also returns to the list, and going back again leaves the tool. A refresh keeps the matrix open, and a new visit starts at the list.
 
 ## Acceptance criteria
@@ -321,7 +321,7 @@ Three columns as in `DESIGN.md`: tool list, "Your matrices" with a New matrix bu
 ### Use (step 5.10)
 
 - **AC-60 (allows)** Given only a keyboard, when I tab through the editor, then I can reach and use every field and every button.
-- **AC-61 (allows)** Given a screen 390px wide, when I open a matrix, then the page does not scroll sideways, and each list and the matrix scroll inside their own box.
+- **AC-61 (allows)** Given a screen 390px wide, when I open a matrix, then the page and the lists do not scroll sideways, and the matrix scrolls inside its own box.
 
 ### Sample matrices (step 5.12)
 

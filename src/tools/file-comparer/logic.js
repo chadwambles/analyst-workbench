@@ -24,6 +24,8 @@ export const WHY_NOT = 'Why those rows can be left out';
 const isSameName = (a, b) => a.name.trim() === b.name.trim();
 const firstLike = (rows, row) => rows.findIndex((one) => isSameName(one, row));
 
+// Whether a column is in one file only, or in none.
+export const isMissing = ({ where }) => Object.hasOwn(WHERE, where);
 const WHERE = {
   old: 'is only in the old file. Did someone remove it, or does it have another name in the new file? Say why it\'s fine, or choose "Leave out".',
   new: 'is only in the new file. Did someone add it, or does it have another name in the old file? Say why it\'s fine, or choose "Leave out".',
@@ -103,8 +105,8 @@ const GAPS = [
   {
     status: STATUS.oneFile,
     table: 'columns',
-    when: ({ use, where, why }) =>
-      use !== 'skip' && Object.hasOwn(WHERE, where) && !isFilled(why),
+    when: (column) =>
+      column.use !== 'skip' && isMissing(column) && !isFilled(column.why),
     ask: ({ name, where }) => `${inQuotes(name)} ${WHERE[where]}`,
     part: 'why',
   },

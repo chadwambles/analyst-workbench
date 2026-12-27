@@ -46,7 +46,6 @@ const VIEW = {
       hints: [
         'A must-have that is done needs evidence. To waive one means to launch without it. Then say who decided, and why.',
       ],
-      wide: 'more',
       pasteHint:
         'A list of conditions, or cells copied from a spreadsheet, with the columns in this order: condition, kind, state, owner, evidence, waived by, reason.',
       columns: {
@@ -62,15 +61,15 @@ const VIEW = {
         },
         waivedBy: {
           label: 'Waived by',
-          prompt: ({ state }) =>
-            state === 'waived' ? 'who decided?' : 'only if you waive it',
+          prompt: 'who decided?',
+          applies: ({ state }) => state === 'waived',
           below: true,
         },
         reason: {
           label: 'Reason',
-          prompt: ({ state }) =>
-            state === 'waived' ? 'why is that OK?' : 'only if you waive it',
-          below: true,
+          prompt: 'why is that OK?',
+          applies: ({ state }) => state === 'waived',
+          waits: true,
         },
       },
     },

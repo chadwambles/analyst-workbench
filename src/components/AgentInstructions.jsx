@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { copyText, downloadFile } from '../lib/export.js';
 import { readSkill } from '../lib/skill.js';
 import { toZip } from '../lib/zip.js';
+import Sign from './Sign.jsx';
 import styles from './AgentInstructions.module.css';
 import Button from './Button.jsx';
 import Notice from './Notice.jsx';
@@ -51,6 +52,7 @@ export default function AgentInstructions({
   return (
     <details className={styles.row}>
       <summary className={styles.summary}>
+        <Sign name="arrow" />
         Like this tool? Here are the agentic instructions.
       </summary>
       <div className={styles.body}>

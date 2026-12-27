@@ -158,6 +158,7 @@ describe('AC-32, AC-33: on PostgreSQL', () => {
   let db;
   beforeAll(async () => {
     db = new PGlite();
+    await db.waitReady;
   }, 30_000);
   afterAll(() => db.close());
 

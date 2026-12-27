@@ -4,7 +4,7 @@ import Button from '../../components/Button.jsx';
 import { ChoiceField } from '../../components/FormField.jsx';
 import OpenCsv from '../../components/OpenCsv.jsx';
 import ResultBox from '../../components/ResultBox.jsx';
-import { focusFirst } from '../../lib/focusFirst.js';
+import { firstButton, focusFirst } from '../../lib/focusFirst.js';
 import { newId } from '../../lib/ids.js';
 import { MOST_ROWS, tableInSteps } from '../../lib/readCsv.js';
 import { isFilled } from '../../lib/sheet/work.js';
@@ -78,7 +78,7 @@ function Paste({ onUse, sayFailed }) {
     sayFailed('');
     // The box goes, so the focus goes to what comes next.
     flushSync(() => setLong(text));
-    sectionRef.current.querySelector('button').focus();
+    firstButton(sectionRef.current).focus();
   }
   function use() {
     const text = long ?? boxRef.current.value;
@@ -145,7 +145,6 @@ function Paste({ onUse, sayFailed }) {
 function Reader({ item, changeAll, sayFailed }) {
   const [file, setFile] = useState(null);
   const boxRef = useRef(null);
-  const focusOn = (name) => boxRef.current.querySelector(name)?.focus();
 
   function add(source, values) {
     sayFailed('');
@@ -180,7 +179,7 @@ function Reader({ item, changeAll, sayFailed }) {
             sayFailed('');
             // The pressed button goes, so the focus goes to the one instead.
             flushSync(() => setFile(null));
-            focusOn('button');
+            firstButton(boxRef.current).focus();
           }}
         />
       ) : (
@@ -190,7 +189,9 @@ function Reader({ item, changeAll, sayFailed }) {
           readInSteps={tableInSteps}
           sayFailed={sayFailed}
           keep={(name, table) => setFile({ name, ...table })}
-          onKept={(isHere) => isHere && focusOn('select')}
+          onKept={(isHere) =>
+            isHere && boxRef.current.querySelector('select')?.focus()
+          }
         />
       )}
       <Paste sayFailed={sayFailed} onUse={(values) => add(null, values)} />

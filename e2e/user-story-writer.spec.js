@@ -1,16 +1,25 @@
 import { readFile } from 'node:fs/promises';
+import { expectItems, showItems, toolOnHome } from './frame.js';
 import { expect, test } from './test.js';
 import {
+  expectMenu,
   expectPageEnd,
   expectTabOrder,
   GREEN,
+  goToTop,
   headerStops,
+  itemStops,
   readFocus,
+  tabTo,
+  unfoldRows,
 } from './keyboard.js';
 
 const isPhone = (page) => page.viewportSize().width < 700;
-const list = (page) => page.getByRole('list', { name: 'Your stories' });
-const story = (page, name) => list(page).getByRole('button', { name });
+// Without room beside the page the list is out of sight. What is in it counts too.
+const list = (page) =>
+  page.getByRole('list', { name: 'Your stories', includeHidden: true });
+const story = (page, name) =>
+  list(page).getByRole('button', { name, includeHidden: true });
 const titleField = (page) => page.getByRole('textbox', { name: 'Story title' });
 const who = (page) => page.getByRole('textbox', { name: 'Who is this for?' });
 const what = (page) =>
@@ -24,7 +33,7 @@ async function showList(page) {
   await expect(page.getByRole('main')).toBeVisible();
   if (isPhone(page) && (await editor(page).isVisible())) {
     await page.getByRole('button', { name: 'Back to your stories' }).click();
-  }
+  } else await showItems(page);
   await expect(list(page)).toBeVisible();
 }
 
@@ -58,10 +67,9 @@ test('new stories go on top, are selected and are counted', async ({
 }) => {
   await newStory(page, 'Second');
   await showList(page);
-  await expect(list(page).getByRole('button')).toHaveText([
-    /^Second/,
-    /^Untitled story/,
-  ]);
+  await expect(
+    list(page).getByRole('button', { includeHidden: true }),
+  ).toHaveText([/^Second/, /^Untitled story/]);
   await expect(story(page, 'Second')).toHaveAttribute('aria-current', 'true');
   await expect(
     page.getByRole('heading', { name: 'Your stories 2' }),
@@ -77,7 +85,7 @@ test('selecting a story opens it and marks it', async ({ page }) => {
   const selected = list(page).locator('[aria-current="true"]');
   await expect(selected).toHaveCount(1);
   await expect(selected).toContainText('Untitled story');
-  await expect(selected).toHaveCSS('background-color', 'rgb(246, 214, 107)');
+  await expect(selected).toHaveCSS('background-color', 'rgb(230, 233, 226)');
 });
 
 test('leaving the title saves it', async ({ page }) => {
@@ -144,8 +152,7 @@ test('stories can be made, opened and renamed by keyboard', async ({
   if (isPhone(page)) {
     // Focus lands on the editor, so the phone keyboard does not pop up.
     await expect(editor(page)).toBeFocused();
-    // Back, the title, two export buttons, then the sentence.
-    for (let i = 0; i < 5; i += 1) await page.keyboard.press('Tab');
+    await tabTo(page, who(page), 5);
   }
   await expect(who(page)).toBeFocused();
   for (let i = 0; i < 3; i += 1) await page.keyboard.press('Shift+Tab');
@@ -156,8 +163,7 @@ test('stories can be made, opened and renamed by keyboard', async ({
 
   await showList(page);
   await add.focus();
-  await page.keyboard.press('Tab');
-  await expect(story(page, 'By keyboard')).toBeFocused();
+  await tabTo(page, story(page, 'By keyboard'), 3);
   await page.keyboard.press('Tab');
   await page.keyboard.press('Enter');
   await expect(titleField(page)).toHaveValue('Untitled story');
@@ -264,7 +270,7 @@ const kind = (page, row) =>
   page.getByRole('combobox', { name: `Kind, check ${row}` });
 const addButton = (page) => page.getByRole('button', { name: 'Add a check' });
 const rows = (page) =>
-  page.getByRole('table', { name: 'Checks' }).locator('tbody tr');
+  page.getByRole('table', { name: 'Checks' }).locator('[data-row]');
 
 async function fillSentence(page, whyText = 'it can be tested') {
   await who(page).fill('analyst');
@@ -393,11 +399,14 @@ test('deleting removes the right check and focus stays close', async ({
   await expect(rows(page)).toHaveCount(2);
   await expect(cell(page, 'Given', 1)).toHaveValue('first');
   await expect(cell(page, 'Given', 2)).toHaveValue('third');
-  await expect(remove(2)).toBeFocused();
+  // The number of the row that took its place.
+  const number = (row) =>
+    page.getByRole('button', { name: new RegExp(`^Check ${row}(,|$)`) });
+  await expect(number(2)).toBeFocused();
 
-  await page.keyboard.press('Enter');
-  await expect(remove(1)).toBeFocused();
-  await page.keyboard.press('Enter');
+  await remove(2).press('Enter');
+  await expect(number(1)).toBeFocused();
+  await remove(1).press('Enter');
   await expect(page.getByRole('table')).toHaveCount(0);
   await expect(addButton(page)).toBeFocused();
 });
@@ -411,7 +420,7 @@ test('each story keeps its own checks', async ({ page }) => {
   await expect(cell(page, 'Given', 1)).toHaveValue('mine');
 });
 
-test('AC-23: the table scrolls inside its own box, never the page', async ({
+test('AC-23: neither the table nor the page scrolls sideways', async ({
   page,
 }) => {
   await addCheck(page, 'It allows', [
@@ -420,15 +429,14 @@ test('AC-23: the table scrolls inside its own box, never the page', async ({
     'c',
   ]);
   const { pageOverflow, tableOverflow } = await page.evaluate(() => {
-    const box = document.querySelector('table').parentElement;
+    const box = document.querySelector('[role="table"]').parentElement;
     return {
       pageOverflow: document.documentElement.scrollWidth - window.innerWidth,
       tableOverflow: box.scrollWidth - box.clientWidth,
     };
   });
   expect(pageOverflow).toBeLessThanOrEqual(0);
-  if (page.viewportSize().width >= 1280) expect(tableOverflow).toBe(0);
-  else expect(tableOverflow).toBeGreaterThan(0);
+  expect(tableOverflow).toBe(0);
   await page.getByRole('button', { name: 'Delete check 1' }).click();
   await expect(page.getByRole('table')).toHaveCount(0);
 });
@@ -491,14 +499,11 @@ test('the callout leads a new story to ready, by keyboard alone', async ({
   page,
 }) => {
   const press = async (name) => {
-    // The callout comes right after "Add a check".
+    // The line at the bottom comes after everything in the story.
     await addButton(page).focus();
-    await page.keyboard.press('Tab');
+    await tabTo(page, calloutButton(page, name));
     await expect(calloutButton(page, name)).toBeFocused();
-    await expect(calloutButton(page, name)).toHaveCSS(
-      'outline-color',
-      'rgb(246, 214, 107)',
-    );
+    await expect(calloutButton(page, name)).toHaveCSS('outline-color', GREEN);
     await page.keyboard.press('Enter');
   };
   const type = async (texts) => {
@@ -582,7 +587,9 @@ test('AC-14: a refresh keeps the work and the selected story', async ({
   await page.waitForTimeout(1000);
   await page.reload();
   await showList(page);
-  await expect(list(page).getByRole('button')).toHaveCount(2);
+  await expect(
+    list(page).getByRole('button', { includeHidden: true }),
+  ).toHaveCount(2);
   await expect(story(page, 'a clear story')).toHaveAttribute(
     'aria-current',
     'true',
@@ -605,6 +612,8 @@ test('leaving the page at once loses nothing, not even a title', async ({
 
 test('leaving for another page of the site loses nothing', async ({ page }) => {
   await who(page).fill('someone');
+  // The way there is in the sidebar.
+  await showList(page);
   await page.getByRole('link', { name: 'Analyst Workbench' }).click();
   await expect(editor(page)).toHaveCount(0);
   await page.goBack();
@@ -782,7 +791,7 @@ test('the notice fits the page and is used by keyboard', async ({ page }) => {
 const undo = (page) => page.getByRole('button', { name: 'Undo', exact: true });
 const titles = (page) =>
   list(page)
-    .getByRole('button')
+    .getByRole('button', { includeHidden: true })
     .evaluateAll((items) => items.map((item) => item.firstChild.textContent));
 
 async function threeStories(page) {
@@ -802,7 +811,7 @@ test('AC-4: a deleted story comes back in its place with its checks', async ({
   await threeStories(page);
   await press(page, 'Delete story');
   await expect(page.getByRole('status')).toContainText('Deleted.');
-  await expect(list(page)).toBeVisible();
+  await expectItems(page);
   await expect.poll(() => titles(page)).toEqual(['Top', 'Bottom']);
   await expect(list(page).locator('[aria-current="true"]')).toContainText(
     'Bottom',
@@ -911,14 +920,11 @@ test('a story is deleted and brought back by keyboard', async ({ page }) => {
   await page.keyboard.press('Enter');
   await expect(undo(page)).toBeVisible();
   if (isPhone(page)) {
-    // Focus went back to where the editor was opened from. After it come one
-    // story, import and two backup buttons.
+    // Focus went back to where the editor was opened from.
     await expect(page.getByRole('button', { name: 'New story' })).toBeFocused();
-    for (let i = 0; i < 4; i += 1) await page.keyboard.press('Tab');
   }
-  await page.keyboard.press('Tab');
-  await expect(undo(page)).toBeFocused();
-  await expect(undo(page)).toHaveCSS('outline-color', 'rgb(246, 214, 107)');
+  await tabTo(page, undo(page), isPhone(page) ? 15 : 1);
+  await expect(undo(page)).toHaveCSS('outline-color', 'rgb(255, 255, 255)');
   await page.keyboard.press('Enter');
   await expect(titleField(page)).toHaveValue('Second');
   await expect(
@@ -942,7 +948,7 @@ test('duplicating copies the story and opens the copy', async ({ page }) => {
   await expect
     .poll(() => titles(page))
     .toEqual(['Copy of a clear story', 'a clear story']);
-  await list(page).getByRole('button').nth(1).click();
+  await list(page).getByRole('button', { includeHidden: true }).nth(1).click();
   await expect(what(page)).toHaveValue('a clear story');
   await expect(cell(page, 'Then', 1)).toHaveValue('three');
 });
@@ -1088,8 +1094,9 @@ test('a backup is restored at once when there are no stories', async ({
   if (isPhone(page)) await story(page, 'Moved').click();
   await press(page, 'Delete story');
   await restoreFile(page, text);
-  await expect(story(page, 'Moved')).toBeVisible();
+  await expect(story(page, 'Moved')).toBeAttached();
   await expect(page.getByRole('main')).toBeFocused();
+  await expectItems(page);
   await expect(notice(page)).toHaveCount(0);
   await expect(undo(page)).toHaveCount(0);
 });
@@ -1141,24 +1148,25 @@ test("the browser's back button returns to the list, then leaves", async ({
   await titleField(page).fill('Mine');
   await expectSaved(page, 'Mine');
   await page.goto('/');
-  await page.getByRole('main').getByRole('link').first().click();
-  await expect(list(page)).toBeVisible();
+  await (await toolOnHome(page, 'User story writer')).click();
+  await expectItems(page);
   await story(page, 'Mine').click();
   await expect(titleField(page)).toBeVisible();
 
   if (isPhone(page)) {
     await page.goBack();
-    await expect(list(page)).toBeVisible();
+    await expectItems(page);
     await expect(editor(page)).toBeHidden();
     await expect(story(page, 'Mine')).toBeFocused();
 
     // The button on the page goes the same way back, so nothing piles up.
     await story(page, 'Mine').click();
     await press(page, 'Back to your stories');
-    await expect(list(page)).toBeVisible();
+    await expectItems(page);
   }
   await page.goBack();
-  await expect(page).toHaveURL('/');
+  // With the group that I chose.
+  await expect(page).toHaveURL('/#stories');
 });
 
 test('a refresh keeps the story open, and a new visit starts at the list', async ({
@@ -1170,11 +1178,11 @@ test('a refresh keeps the story open, and a new visit starts at the list', async
   await expect(titleField(page)).toHaveValue('Mine');
   if (!isPhone(page)) return;
   await press(page, 'Back to your stories');
-  await expect(list(page)).toBeVisible();
+  await expectItems(page);
 
   const visit = await page.context().newPage();
   await visit.goto(TOOL);
-  await expect(list(visit)).toBeVisible();
+  await expectItems(visit);
   await expect(editor(visit)).toBeHidden();
 });
 
@@ -1198,41 +1206,39 @@ test('AC-22: Tab reaches everything in the editor, in order, with a full ring', 
   await addCheck(page, 'Edge case');
   await press(page, 'Delete check 3');
 
-  await page.getByRole('link', { name: 'Analyst Workbench' }).focus();
-  const before = isPhone(page)
-    ? ['Back to your stories']
-    : [
-        'New story',
-        'MineFinish the sentence',
-        'Import stories',
-        'Download backup',
-        'Restore backup',
-      ];
-  await expectTabOrder(
-    page,
-    [
-      ...headerStops(page),
-      ...before,
-      'Story title',
-      'Copy as Markdown',
-      'Download CSV',
-      'Who is this for?',
-      'What do they want?',
-      'Why does it matter?',
-      ...checkStops(1),
-      ...checkStops(2),
-      'Add a check',
-      'Finish the sentence',
-      'Duplicate story',
-      'Delete story',
-      AGENT_ROW,
-      'Read the guide',
-      'Undo',
-    ],
-    ['Finish the sentence', 'Undo'],
-  );
+  const stops = await unfoldRows(page, [
+    'Who is this for?',
+    'What do they want?',
+    'Why does it matter?',
+    ...checkStops(1),
+    ...checkStops(2),
+    'Add a check',
+  ]);
+  await goToTop(page);
+  await expectTabOrder(page, [
+    ...itemStops(page, 'story', 'stories', ['MineFinish the sentence']),
+    'Story title',
+    'Export',
+    'More for this story',
+    ...stops,
+    AGENT_ROW,
+    'Finish the sentence',
+    'Read the guide',
+    'Undo',
+  ]);
   // Undo is last.
   await expectPageEnd(page);
+  await expectMenu(page, 'Export', ['Copy as Markdown', 'Download CSV']);
+  await expectMenu(page, 'More for this story', [
+    'Duplicate story',
+    'Delete story',
+  ]);
+  await showList(page);
+  await expectMenu(page, 'More for your stories', [
+    'Import stories',
+    'Download backup',
+    'Restore backup',
+  ]);
 });
 
 test('Tab reaches everything on the first screen and in a message', async ({
@@ -1243,7 +1249,7 @@ test('Tab reaches everything on the first screen and in a message', async ({
   await page.evaluate((key) => localStorage.setItem(key, '{'), KEY);
   await page.reload();
   await expect(notice(page)).toBeVisible();
-  await page.getByRole('link', { name: 'Analyst Workbench' }).focus();
+  await goToTop(page);
   await expectTabOrder(page, [
     ...headerStops(page),
     'Download the saved file',
@@ -1289,16 +1295,16 @@ test('Ctrl+Z in a field undoes typing, not the delete', async ({ page }) => {
 test('a press on a half-hidden Delete still works', async ({ page }) => {
   await addCheck(page, 'It allows', ['mine', 'b', 'c']);
   const remove = page.getByRole('button', { name: 'Delete check 1' });
-  await page.evaluate(() => {
-    const box = document.querySelector('table').parentElement;
-    const button = box.querySelector('button');
-    box.scrollLeft = 0;
-    const hidden =
-      button.getBoundingClientRect().right - box.getBoundingClientRect().right;
-    box.scrollLeft = Math.max(0, hidden - 40);
+  await remove.scrollIntoViewIfNeeded();
+  // Half of it is under the line at the bottom.
+  await remove.evaluate((button) => {
+    document.body.style.paddingBottom = '100vh';
+    const bar = document.querySelector('[data-next]').getBoundingClientRect();
+    const { top, height } = button.getBoundingClientRect();
+    window.scrollBy(0, top + height / 2 - bar.top);
   });
-  const { x, y, height } = await remove.boundingBox();
-  await page.mouse.click(x + 12, y + height / 2);
+  const { x, y } = await remove.boundingBox();
+  await page.mouse.click(x + 12, y + 6);
   await expect(page.getByRole('table')).toHaveCount(0);
 });
 
@@ -1332,13 +1338,12 @@ test('AC-23: opening a story from the list never makes the page scroll sideways'
   await expect(rows(page)).toHaveCount(2);
 
   const result = await page.evaluate(() => {
-    const box = document.querySelector('table').parentElement;
+    const box = document.querySelector('[role="table"]').parentElement;
     window.scrollTo(500, 0);
     box.scrollLeft = 500;
     return { page: window.scrollX, table: box.scrollLeft };
   });
-  expect(result.page).toBe(0);
-  if (isPhone(page)) expect(result.table).toBeGreaterThan(0);
+  expect(result).toEqual({ page: 0, table: 0 });
 });
 
 test('writing, exporting and restoring sends nothing to outside hosts', async ({
@@ -1369,6 +1374,7 @@ test('writing, exporting and restoring sends nothing to outside hosts', async ({
 });
 
 test('the kind is level with the first line of its cells', async ({ page }) => {
+  test.skip(isPhone(page), 'The fields are under each other there');
   await addCheck(page, 'It allows');
   const pill = await kind(page, 1).boundingBox();
   // One line of text, so its middle is the middle of the line.
@@ -1388,7 +1394,7 @@ test('AC-39: the first screen opens the tool with 12 sample stories', async ({
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(`${TOOL}/sample`);
   await expect(page.getByText(NOTE)).toBeInViewport();
-  const stories = list(page).getByRole('button');
+  const stories = list(page).getByRole('button', { includeHidden: true });
   await expect(stories).toHaveCount(12);
   const ready = await stories.filter({ hasText: /Ready$/ }).count();
   expect(ready).toBeGreaterThan(0);
@@ -1407,7 +1413,7 @@ test('a link that looks like a button keeps its color under the pointer', async 
   const colorOf = (item) => item.evaluate((el) => getComputedStyle(el).color);
   const before = await colorOf(link);
   await link.hover();
-  await expect(link).toHaveCSS('background-color', 'rgb(219, 230, 223)');
+  await expect(link).toHaveCSS('background-color', 'rgb(245, 245, 242)');
   expect(await colorOf(link)).toBe(before);
 });
 
@@ -1424,7 +1430,9 @@ test('AC-40, AC-41: samples keep their edits and leave my own stories alone', as
   await page.reload();
   await expect(titleField(page)).toHaveValue('Changed sample');
   await press(page, 'Delete story');
-  await expect(list(page).getByRole('button')).toHaveCount(11);
+  await expect(
+    list(page).getByRole('button', { includeHidden: true }),
+  ).toHaveCount(11);
   expect(await savedText(page)).toBe(mine);
 
   await page.getByRole('link', { name: 'Go to your own stories' }).focus();
@@ -1441,7 +1449,9 @@ test('deleted samples can be brought back', async ({ page }) => {
     await openSelected(page);
     await press(page, 'Delete story');
     if (left > 1) {
-      await expect(list(page).getByRole('button')).toHaveCount(left - 1);
+      await expect(
+        list(page).getByRole('button', { includeHidden: true }),
+      ).toHaveCount(left - 1);
     }
   }
   const back = page.getByRole('button', {
@@ -1452,9 +1462,12 @@ test('deleted samples can be brought back', async ({ page }) => {
   await page.reload();
   await back.focus();
   await page.keyboard.press('Enter');
-  await expect(list(page).getByRole('button')).toHaveCount(12);
+  await expect(
+    list(page).getByRole('button', { includeHidden: true }),
+  ).toHaveCount(12);
   // The pressed button is gone, so the next Tab starts from the page.
   await expect(page.getByRole('main')).toBeFocused();
+  await expectItems(page);
 });
 
 test('samples brought back at once leave no old Undo', async ({ page }) => {
@@ -1470,9 +1483,12 @@ test('samples brought back at once leave no old Undo', async ({ page }) => {
   await press(page, 'Delete story');
   await expect(undo(page)).toBeVisible();
   await press(page, 'Bring back the sample stories');
-  await expect(list(page).getByRole('button')).toHaveCount(12);
+  await expect(
+    list(page).getByRole('button', { includeHidden: true }),
+  ).toHaveCount(12);
   await expect(undo(page)).toHaveCount(0);
   await expect(page.getByRole('main')).toBeFocused();
+  await expectItems(page);
 });
 
 const importPanel = (page) =>
@@ -1588,7 +1604,7 @@ test('AC-27: cancelling adds nothing', async ({ page }) => {
   await chooseCsv(page, THREE);
   await press(page, 'Cancel');
   await expect(importPanel(page)).toHaveCount(0);
-  await expect(list(page)).toBeVisible();
+  await expectItems(page);
   await expect.poll(() => titles(page)).toEqual(['Mine']);
 });
 
@@ -1720,7 +1736,7 @@ test("a phone's back button leaves the import", async ({ page }) => {
   await openImport(page);
   await page.goBack();
   await expect(importPanel(page)).toHaveCount(0);
-  await expect(list(page)).toBeVisible();
+  await expectItems(page);
 });
 
 const agentText = (page) =>

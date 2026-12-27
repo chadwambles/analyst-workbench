@@ -95,7 +95,7 @@ New use cases are added at the top of the list, titled "Untitled use case". A ti
 
 ### R3. The callout
 
-The editor shows one dark callout naming the single most important thing missing, in the order of R1, with a button that adds it or goes to it. When the use case is Ready the callout is not shown.
+The editor shows one callout, in the bottom bar, naming the single most important thing missing, in the order of R1, with a button that adds it or goes to it. When the use case is Ready the callout is not shown.
 
 | Status | Message | Button |
 |---|---|---|
@@ -150,7 +150,7 @@ Every change is saved within half a second. If saving fails, the tool says so in
 - "At step": a dropdown with the steps of the main path.
 - "What happens then", such as "The shop asks for another card".
 - "After that": "Goes back to a step" or "It ends there".
-- "Back to step": a dropdown with the steps. It only counts with "Goes back to a step", and shows "only if it goes back" as its empty choice.
+- "Back to step": a dropdown with the steps. It only counts with "Goes back to a step", and is not shown without it when empty.
 
 What else can happen is cut at 60 characters in a callout, with "..." behind it.
 
@@ -208,7 +208,7 @@ Under the tables, "Add several at once" opens a box that takes a list or cells c
 
 ### R15. Import
 
-- An "Import use cases" button sits in the items column and on the empty state.
+- An "Import use cases" button sits in the menu above the items and on the empty state.
 - It takes a CSV file with the columns from "Download CSV", or pasted text in the "Copy as Markdown" layout. It does not take another tool's files.
 - Import only ever adds. It never changes or replaces a use case already there. "Restore backup" stays separate, because it replaces everything.
 - A preview comes first: each use case found, its status, and anything that cannot be imported with the reason. Nothing is saved until the visitor presses "Add 3 use cases" (the real number).
@@ -284,10 +284,10 @@ An unfinished use case exports too. Fields without text are left out. Empty cell
 
 ## Screens
 
-Three columns as in `DESIGN.md`: tool list, "Your use cases" with a New use case button, and the editor.
+Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your use cases" with a New use case button, and the editor.
 
 - **Empty state:** "How does someone get it done, and what else can happen?", then "Write how one person gets one thing done, step by step. Then go back over the steps and write what else can happen. The tool flags steps that don't say who does them, screen details, and paths that go nowhere.", with "Start your first use case", "See it with sample use cases", "Import use cases" and "Restore backup".
-- **Editor:** title and exports, the callout when something is missing, "About this use case" with its fields, "Main path" with "Add a step", "What else can happen" with "Add a path", each with "Add several at once", then "What was found", then "The use case", then "Duplicate use case", "Delete use case" and the agent instructions.
+- **Editor:** title, with "Export" and a menu with "Duplicate use case" and "Delete use case" beside it, then "About this use case" with its fields, "Main path" with "Add a step", "What else can happen" with "Add a path", each with "Add several at once", then "What was found", then "The use case", then the agent instructions. The callout and the counts are in the bottom bar.
 - **Under 700px:** the list is the first screen. Opening a use case shows the editor with a back button. The phone's own back button also returns to the list, and going back again leaves the tool. A refresh keeps the use case open, and a new visit starts at the list.
 
 ## Acceptance criteria

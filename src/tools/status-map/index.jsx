@@ -21,7 +21,6 @@ const VIEW = {
     {
       table: 'statuses',
       heading: 'Statuses',
-      wide: 'few',
       hints: ['Where does it start, and where does it end?'],
       pasteHint: 'The status first, then Start, In between or End.',
       columns: {
@@ -33,7 +32,6 @@ const VIEW = {
       table: 'moves',
       heading: 'Moves',
       hints: ["Every move that isn't listed here must be refused."],
-      wide: 'less',
       pasteHint:
         'From, to, who can do it and when. A status by its name or its number.',
       columns: {

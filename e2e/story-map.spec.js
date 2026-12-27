@@ -145,7 +145,7 @@ const expectStories = (page, stories) =>
   expect(
     theMap(page)
       .getByRole('button')
-      .filter({ hasNotText: /^Copy map$/ }),
+      .filter({ hasNotText: /^(Copy map|The map)$/ }),
   ).toHaveText(stories);
 
 test('AC-7: a deleted story comes back with its step and release', async ({
@@ -618,6 +618,7 @@ test('AC-51: the zip holds one folder with a skill agents accept', ({ page }) =>
 
 // The stories on the map go row by row, and on a phone activity by activity.
 const stopsFor = (page) => [
+  'The map',
   'Copy map',
   ...(isPhone(page) ? [1, 2, 3, 4] : [1, 3, 2, 4]).map(
     (story) => GYM.stories[story - 1].text,

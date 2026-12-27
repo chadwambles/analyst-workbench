@@ -84,7 +84,7 @@ New interviews are added at the top of the list, titled "Untitled interview". A 
 
 ### R3. The callout
 
-The editor shows one dark callout naming the single most important thing missing, in the order of R1, with a button that adds it or goes to it. When the interview is Ready the callout is not shown.
+The editor shows one callout, in the bottom bar, naming the single most important thing missing, in the order of R1, with a button that adds it or goes to it. When the interview is Ready the callout is not shown.
 
 | Status | Message | Button |
 |---|---|---|
@@ -203,7 +203,7 @@ Under the tables, "Add several at once" opens a box that takes a list or cells c
 
 ### R16. Import
 
-- An "Import interviews" button sits in the items column and on the empty state.
+- An "Import interviews" button sits in the menu above the items and on the empty state.
 - It takes a CSV file with the columns from "Download CSV", or pasted text in the "Copy as Markdown" layout. It does not take another tool's files.
 - Import only ever adds. It never changes or replaces an interview already there. "Restore backup" stays separate, because it replaces everything.
 - A preview comes first: each interview found, its status, and anything that cannot be imported with the reason. Nothing is saved until the visitor presses "Add 3 interviews" (the real number).
@@ -272,10 +272,10 @@ An unfinished interview exports too. Fields without text are left out. An empty 
 
 ## Screens
 
-Three columns as in `DESIGN.md`: tool list, "Your interviews" with a New interview button, and the editor.
+Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your interviews" with a New interview button, and the editor.
 
 - **Empty state:** "What do you need to learn?", then "Write that first, and then the questions. The tool finds questions that give the answer away, that ask two things, and that ask what someone would do.", with "Start your first interview", "See it with sample interviews", "Import interviews" and "Restore backup".
-- **Editor:** title and exports, the callout when something is missing, "Who you will talk to", the goals with "Add a goal" and "Add several at once", the questions with "Add a question" and "Add several at once", then "What each question is for", then "To take with you", then "Duplicate interview", "Delete interview" and the agent instructions.
+- **Editor:** title, with "Export" and a menu with "Duplicate interview" and "Delete interview" beside it, then "Who you will talk to", the goals with "Add a goal" and "Add several at once", the questions with "Add a question" and "Add several at once", then "What each question is for", then "To take with you", then the agent instructions. The callout and the counts are in the bottom bar.
 - **Under 700px:** the list is the first screen. Opening an interview shows the editor with a back button. The phone's own back button also returns to the list, and going back again leaves the tool. A refresh keeps the interview open, and a new visit starts at the list.
 
 ## Acceptance criteria

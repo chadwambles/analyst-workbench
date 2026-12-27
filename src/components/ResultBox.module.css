@@ -1,7 +1,7 @@
 /* Columns, not grids. Safari takes three times as long for each grid inside a
    grid. */
 .section,
-.box {
+.body {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
@@ -9,33 +9,69 @@
   overflow-wrap: anywhere;
 }
 
+.section {
+  margin-top: var(--space-2);
+}
+
+.body {
+  gap: var(--space-3);
+}
+
+.body[hidden] {
+  display: none;
+}
+
 .top {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-2);
+  gap: 0 var(--space-4);
 }
 
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
+  margin-right: -10px;
 }
 
 .heading {
-  font-size: 16px;
+  min-width: 0;
 }
 
-.box {
-  gap: var(--space-3);
-  padding: var(--space-4);
-  background: var(--panel-quiet);
-  border: 1px solid var(--line);
+.fold {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--press);
+  margin-left: calc(-1 * var(--space-2));
+  padding: 0 var(--space-2);
+  background: none;
+  border: 0;
   border-radius: var(--radius-item);
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.fold:hover {
+  background: var(--ground);
 }
 
 .note {
+  max-width: var(--read);
   color: var(--ink-3);
-  font-size: 13px;
+  font-size: var(--text-small);
+  line-height: var(--text-small-line);
+}
+
+@media (max-width: 699.98px) {
+  .top {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .actions {
+    margin-left: -10px;
+  }
 }

@@ -125,7 +125,7 @@ A grid under the people, worked out from influence and interest. Nothing is drag
 
 ### R6. The callout
 
-The editor shows one dark callout naming the single most important thing missing, in the order of R1, for the first person who has it. When the map is Ready the callout is not shown.
+The editor shows one callout, in the bottom bar, naming the single most important thing missing, in the order of R1, for the first person who has it. When the map is Ready the callout is not shown.
 
 | Status | Example | Button |
 |---|---|---|
@@ -172,7 +172,7 @@ Every change is saved within half a second. If saving fails, the tool says so in
 
 ### R11. Import
 
-- An "Import maps" button sits in the items column and on the empty state.
+- An "Import maps" button sits in the menu above the items and on the empty state.
 - It takes a CSV file with the columns from "Download CSV", or pasted text in the "Copy as Markdown" layout. It does not take another tool's files.
 - Import only ever adds. It never changes or replaces a map already there. "Restore backup" stays separate, because it replaces everything.
 - A preview comes first: each map found, its number of people, its status, and anything that cannot be imported with the reason. Nothing is saved until the visitor presses "Add 3 maps" (the real number).
@@ -233,12 +233,12 @@ Every change is saved within half a second. If saving fails, the tool says so in
 
 ## Screens
 
-Three columns as in `DESIGN.md`: tool list, "Your maps" with a New map button, and the editor.
+Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your maps" with a New map button, and the editor.
 
 - **Empty state:** the heading "Find out what people really think", then "Stakeholders are the people your work touches. Place them by influence and interest, and write down what you believe about them and how to check it.", a "Start your first map" button, "See it with sample maps", "Import maps" and "Restore backup".
-- **Editor:** title and export buttons, "Why nobody to keep informed" when it is needed, the people, the callout, the map with "Copy the map", "Duplicate map" and "Delete map", the agent instructions row, the count bar.
-- **People:** they use the shared table from the other tools, which scrolls in its own box on screens under 1280px.
-- **The map:** a grid of two by two on `--ground`, without color to tell the groups apart. Each group is a list with a heading, so a screen reader hears it in the order of R4.
+- **Editor:** title, with "Export" and a menu with "Duplicate map" and "Delete map" beside it, then "Why nobody to keep informed" when it is needed, the people, the map with "Copy the map", then the agent instructions row. The callout and the counts are in the bottom bar.
+- **People:** they use the shared table from the other tools. What has no room in a row waits until the row is unfolded.
+- **The map:** a grid of two by two, without color to tell the groups apart. Each group is a list with a heading, so a screen reader hears it in the order of R4.
 - **Under 700px:** the four groups are under each other, in the order of R4, and each says its influence and interest in words. The list of maps is the first screen. Opening a map shows the editor with a back button. The phone's own back button also returns to the list, and going back again leaves the tool. A refresh keeps the map open, and a new visit starts at the list.
 - **Addition to `DESIGN.md`:** the grid of four groups.
 
@@ -345,7 +345,7 @@ Three columns as in `DESIGN.md`: tool list, "Your maps" with a New map button, a
 ### Use (step 8.10)
 
 - **AC-78 (allows)** Given only a keyboard, when I tab through the editor, then I can reach and use every field and every button.
-- **AC-79 (allows)** Given a screen 390px wide, when I open a map, then the page does not scroll sideways, the people scroll inside their own box, and the four groups are under each other.
+- **AC-79 (allows)** Given a screen 390px wide, when I open a map, then the page and the people do not scroll sideways, and the four groups are under each other.
 
 ### Sample maps (step 8.12)
 

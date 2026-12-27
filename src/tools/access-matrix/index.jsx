@@ -28,7 +28,6 @@ const VIEW = {
       hints: [
         'One row for each role and each thing. "N/A" means nobody ever does it, such as approving a log.',
       ],
-      wide: true,
       pasteHint:
         'The role, the thing, then Yes, No or N/A for see, create, change, approve and delete, and why. Only the first two are needed.',
       columns: {

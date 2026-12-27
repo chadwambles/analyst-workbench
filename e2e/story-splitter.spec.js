@@ -1,4 +1,5 @@
 import { sheet } from '../src/tools/story-splitter/logic.js';
+import { unfoldAll } from './reveal.js';
 import { callout, choice, copied, field, press, toolFor } from './sheet.js';
 import { expect, test } from './test.js';
 
@@ -80,9 +81,12 @@ const tool = toolFor(sheet, {
     ]),
     'Add a slice',
     'Add several at once',
+    'Five ways to cut',
     'Five ways to cut, scrolls',
+    'As stories',
     'Copy stories',
   ],
+  absent: ['Why it can stay, slice 1', 'Why it can stay, slice 2'],
   heading: 'Cut a story that is too big',
   text: 'Write the big story, then cut it into slices that each do something for someone. The tool turns away slices that are only a layer, such as "build the database".',
   samples: 13,
@@ -335,7 +339,7 @@ test('AC-56: work saved before a layer could stay opens with everything in it', 
     [1, CAKE_STORY],
     [2, CARD_STORY],
   ]);
-  await expect(field(page, 'Why it can stay, slice 1')).toHaveValue('');
+  await expect(field(page, 'Why it can stay, slice 1')).toHaveCount(0);
   await expect(page.getByRole('alert')).toHaveCount(0);
 });
 
@@ -596,10 +600,12 @@ test('AC-53: the samples show every status', ({ page }) => check.samples(page));
 test('AC-54: changing a sample leaves my own stories alone', ({ page }) =>
   check.ownApart(page));
 
-const orderOf = (page) =>
-  page
+async function orderOf(page) {
+  await unfoldAll(page);
+  return page
     .getByRole('textbox', { name: /^Slice, slice/ })
     .evaluateAll((all) => all.map(({ value }) => value));
+}
 
 test('a place that was typed is kept when the page is refreshed at once', async ({
   page,

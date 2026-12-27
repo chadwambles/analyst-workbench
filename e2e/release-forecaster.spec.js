@@ -84,6 +84,7 @@ const tool = toolFor(sheet, {
     ]),
     'Add a period',
     'Add several at once',
+    'Forecast',
     'Copy table',
     'Forecast, scrolls',
   ],

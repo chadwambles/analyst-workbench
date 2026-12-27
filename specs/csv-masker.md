@@ -90,7 +90,7 @@ New masking plans are added at the top of the list, titled "Untitled plan". A ti
 
 ### R3. The callout
 
-The editor shows one dark callout naming the single most important thing missing, in the order of R1, with a button that adds it or goes to it. When the masking plan is Ready the callout is not shown.
+The editor shows one callout, in the bottom bar, naming the single most important thing missing, in the order of R1, with a button that adds it or goes to it. When the masking plan is Ready the callout is not shown.
 
 | Status | Message | Button |
 |---|---|---|
@@ -343,7 +343,7 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 
 ### R17. Import
 
-- An "Import masking plans" button sits in the items column and on the empty state.
+- An "Import masking plans" button sits in the menu above the items and on the empty state.
 - It takes a CSV file with the columns from "Download CSV", or pasted text in the "Copy as Markdown" layout. It does not take another tool's files.
 - Import only ever adds. It never changes or replaces a masking plan already there. "Restore backup" stays separate, because it replaces everything.
 - A preview comes first: each masking plan found, its status, and anything that cannot be imported with the reason. Nothing is saved until the visitor presses "Add 3 masking plans" (the real number).
@@ -411,10 +411,10 @@ An unfinished masking plan exports too. Fields without text are left out. Empty 
 
 ## Screens
 
-Three columns as in `DESIGN.md`: tool list, "Your masking plans" with a New masking plan button, and the editor.
+Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your masking plans" with a New masking plan button, and the editor.
 
 - **Empty state:** "Share the file, not the people in it", then "Start a plan, open a CSV file and choose what happens with each column: keep it, mask it, remove it or make it less exact. You get a masked copy, and you see what it still gives away. Your file stays on this device, and its rows are never saved.", with "Start your first masking plan", "See it with sample masking plans", "Import masking plans" and "Restore backup".
-- **Editor:** title and exports, the callout when something is missing, "The file", "What we noticed", "The columns" with "Add a column" and "Add several at once", "What the copy still gives away", "The matches", "Before you share it" with its field, "The masked copy", "The note to send along", "The list of real values", then "Duplicate masking plan", "Delete masking plan" and the agent instructions.
+- **Editor:** title, with "Export" and a menu with "Duplicate masking plan" and "Delete masking plan" beside it, then "The file", "What we noticed", "The columns" with "Add a column" and "Add several at once", "What the copy still gives away", "The matches", "Before you share it" with its field, "The masked copy", "The note to send along", "The list of real values", then the agent instructions. The callout and the counts are in the bottom bar.
 - **Under 700px:** the list is the first screen. Opening a masking plan shows the editor with a back button. The phone's own back button also returns to the list, and going back again leaves the tool. A refresh keeps the masking plan open, and a new visit starts at the list.
 
 ## Acceptance criteria

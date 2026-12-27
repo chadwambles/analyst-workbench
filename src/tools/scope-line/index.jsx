@@ -94,7 +94,6 @@ const VIEW = {
       hints: [
         'Include what people might expect, even if they won\'t get it. For "Undecided", write who decides under "Who agreed".',
       ],
-      wide: 'more',
       pasteHint:
         'A list of items, or cells copied from a spreadsheet, with the columns in this order: what it is, in or out, why, who agreed, who was told, decide by, keep it because.',
       columns: {
@@ -108,16 +107,17 @@ const VIEW = {
         },
         told: {
           label: 'Who was told',
-          prompt: ({ side }) =>
-            isOut({ side }) ? 'such as Store managers' : '',
+          prompt: 'such as Store managers',
+          applies: isOut,
           below: true,
         },
         by: {
           label: 'Decide by',
-          prompt: ({ side }) => (side === 'open' ? 'such as June 12' : ''),
+          prompt: 'such as June 12',
+          applies: ({ side }) => side === 'open',
           below: true,
         },
-        keep: { label: 'Keep it because', prompt: 'optional', below: true },
+        keep: { label: 'Keep it because', prompt: 'optional', waits: true },
       },
     },
     { Show: Found },

@@ -1,3 +1,4 @@
+import { useReportFound } from './foundRows.js';
 import styles from './FoundList.module.css';
 
 // What a tool found in the rows of a table, inside a ResultBox. name: what the
@@ -6,6 +7,12 @@ import styles from './FoundList.module.css';
 // fine: [text], what is right about it. lines: [text], what was found. keep: the
 // reason it can stay, or ''. kept: the word in front of that.
 export default function FoundList({ name, rows, kept = 'Kept' }) {
+  // One with a reason to keep it needs no attention.
+  useReportFound(
+    rows
+      .filter(({ lines, keep = '' }) => lines.length > 0 && keep.trim() === '')
+      .map(({ id }) => id),
+  );
   return (
     <ul className={styles.list} aria-label={name}>
       {rows.map(({ id, number, above, words, fine = [], lines, keep = '' }) => {

@@ -1,5 +1,6 @@
 import { newRow } from '../src/lib/sheet/work.js';
 import { sheet } from '../src/tools/csv-inspector/logic.js';
+import { unfoldAll } from './reveal.js';
 import { alert, callout, copied, field, press, toolFor } from './sheet.js';
 import { expect, test } from './test.js';
 
@@ -77,6 +78,7 @@ const tool = toolFor(sheet, {
     ),
     'Add a question',
     'Add several at once, questions',
+    'What is in it',
     'What is in it, scrolls',
   ],
   heading: 'What looks odd in this file?',
@@ -177,6 +179,8 @@ async function expectStatus(page, title, status) {
 const PARTS = ['About', 'Found', 'Question', 'Answer'];
 // Every question on the screen, in order: [[about, found, question, answer]].
 async function expectQuestions(page, questions) {
+  await expect(page.locator('[data-row]')).toHaveCount(questions.length);
+  await unfoldAll(page);
   await expect(
     page.getByRole('textbox', { name: /^About, question \d+$/ }),
   ).toHaveCount(questions.length);
@@ -233,6 +237,9 @@ const pressDuringReading = (page, name) =>
       if (!find('Stop')) return;
       observer.disconnect();
       window.pressed += 1;
+      // It can be in a menu, which opens at once.
+      if (!find(wanted))
+        document.querySelectorAll('main [data-menu]')[1].click();
       find(wanted).click();
     });
     observer.observe(document.body, { childList: true, subtree: true });

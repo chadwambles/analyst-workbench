@@ -1,68 +1,85 @@
 .row {
-  border-top: 1px solid var(--line);
-  padding-top: var(--space-2);
+  margin-top: var(--space-4);
 }
 
 .summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
   width: fit-content;
   max-width: 100%;
-  padding: var(--space-2);
+  min-height: var(--press);
+  margin-left: calc(-1 * var(--space-2));
+  padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-item);
-  font-size: 13px;
-  font-weight: 600;
+  color: var(--ink-3);
+  list-style: none;
   cursor: pointer;
+}
+
+.summary::-webkit-details-marker {
+  display: none;
 }
 
 .summary:hover {
   background: var(--ground);
 }
 
+.row[open] > .summary svg {
+  transform: rotate(90deg);
+}
+
 .body {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
   gap: var(--space-3);
-  padding: var(--space-2);
+  max-width: var(--read);
+  padding-block: var(--space-2);
 }
 
 .choices {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-4);
+  display: flex;
+  gap: var(--space-4) var(--space-5);
 }
 
 .choice {
-  display: grid;
-  justify-items: start;
-  align-content: start;
-  gap: var(--space-1);
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.choice button {
+  margin-left: -10px;
 }
 
 .hint {
   color: var(--ink-3);
-  font-size: 13px;
+  font-size: var(--text-small);
+  line-height: var(--text-small-line);
 }
 
 .link {
   padding-block: var(--space-2);
-  font-size: 13px;
+  font-size: var(--text-small);
+  line-height: var(--text-small-line);
 }
 
 .text {
   width: 100%;
   padding: var(--space-2) var(--space-3);
-  background: var(--panel-quiet);
-  border: 1px solid var(--line);
+  background: var(--panel);
+  border: 1px solid var(--field-line);
   border-radius: var(--radius-item);
   resize: vertical;
 }
 
 @media (max-width: 699.98px) {
-  .summary {
-    min-height: 44px;
-    padding: var(--space-3) var(--space-2);
+  .choices {
+    flex-direction: column;
   }
 
-  .choices {
-    grid-template-columns: minmax(0, 1fr);
+  .link {
+    padding-block: 13px;
   }
 }

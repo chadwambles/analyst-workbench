@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Button from './Button.jsx';
+import { focusPage } from '../lib/focusPage.js';
 import styles from './Toast.module.css';
 
 const isTyping = (element) =>
@@ -47,7 +48,7 @@ function ToastBox({ id, message, action, onAction, onClose, duration }) {
     >
       <p>{message}</p>
       {action && (
-        <Button variant="highlight" once onClick={onAction}>
+        <Button variant="quiet" once onClick={onAction}>
           {action}
         </Button>
       )}
@@ -68,7 +69,7 @@ export default function Toast({ ref, toasts, onClose, duration = 8000 }) {
     const lost =
       active === document.body || (count === 0 && active === ref.current);
     if (count < lastCount.current && lost) {
-      document.querySelector('main')?.focus({ preventScroll: true });
+      focusPage();
     }
     lastCount.current = count;
   }, [count, ref]);

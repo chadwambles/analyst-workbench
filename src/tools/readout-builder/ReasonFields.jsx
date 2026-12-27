@@ -1,6 +1,6 @@
 import { TextField } from '../../components/FormField.jsx';
 import { asksWhyNoProblem, asksWhyOneSided, LIMITS } from './logic.js';
-import styles from './NeedFields.module.css';
+import styles from '../../components/SheetTool.module.css';
 
 // R4. The two reasons, each only when it is needed. onChange gets the part and
 // its text.
@@ -20,7 +20,7 @@ export default function ReasonFields({ readout, onChange }) {
   const oneSided = asksWhyOneSided(readout);
   if (!noProblem && !oneSided) return null;
   return (
-    <div className={styles.fields} data-fields>
+    <div className={styles.section} data-fields>
       {noProblem &&
         reason(
           'noProblemReason',

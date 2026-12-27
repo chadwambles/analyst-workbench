@@ -89,7 +89,7 @@ New inspections are added at the top of the list, titled "Untitled inspection". 
 
 ### R3. The callout
 
-The editor shows one dark callout naming the single most important thing missing, in the order of R1, with a button that adds it or goes to it. When the inspection is Ready the callout is not shown.
+The editor shows one callout, in the bottom bar, naming the single most important thing missing, in the order of R1, with a button that adds it or goes to it. When the inspection is Ready the callout is not shown.
 
 | Status | Message | Button |
 |---|---|---|
@@ -209,7 +209,7 @@ Each finding becomes a question with "About", "Found" and "Question". First come
 Each question has "About", "Found", "Question" and "Answer". All four can be changed, and the visitor can add questions of their own. "Found" and "About" may be empty.
 
 - A question that doesn't matter can be deleted, or answered with why.
-- On a screen without room for all columns, the table scrolls sideways, as in the other tools.
+- On a screen without room for all columns, the last ones wait until a row is unfolded, as in the other tools.
 
 ### R11. Questions for the owner
 
@@ -237,7 +237,7 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 
 ### R15. Import
 
-- An "Import inspections" button sits in the items column and on the empty state.
+- An "Import inspections" button sits in the menu above the items and on the empty state.
 - It takes a CSV file with the columns from "Download CSV", or pasted text in the "Copy as Markdown" layout. It does not take another tool's files.
 - Import only ever adds. It never changes or replaces an inspection already there. "Restore backup" stays separate, because it replaces everything.
 - A preview comes first: each inspection found, its status, and anything that cannot be imported with the reason. Nothing is saved until the visitor presses "Add 3 inspections" (the real number).
@@ -307,10 +307,10 @@ An unfinished inspection exports too. Fields without text are left out. An empty
 
 ## Screens
 
-Three columns as in `DESIGN.md`: tool list, "Your inspections" with a New inspection button, and the editor.
+Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your inspections" with a New inspection button, and the editor.
 
 - **Empty state:** "What looks odd in this file?", then "Open a CSV and see blanks, duplicates, mixed types, odd dates and numbers that stand out. The tool turns each one into a question for the owner of the data. The file never leaves your browser.", with "Start your first inspection", "See it with sample inspections", "Import inspections" and "Restore backup".
-- **Editor:** title and exports, the callout when something is missing, "The file" with "Open a CSV file" as long as there are no columns, "One row is", the questions with "Add a question" and "Add several at once", then "Questions for the owner", then "What is in it", then "Duplicate inspection", "Delete inspection" and the agent instructions.
+- **Editor:** title, with "Export" and a menu with "Duplicate inspection" and "Delete inspection" beside it, then "The file" with "Open a CSV file" as long as there are no columns, "One row is", the questions with "Add a question" and "Add several at once", then "Questions for the owner", then "What is in it", then the agent instructions. The callout and the counts are in the bottom bar.
 - **Under 700px:** the list is the first screen. Opening an inspection shows the editor with a back button. The phone's own back button also returns to the list, and going back again leaves the tool. A refresh keeps the inspection open, and a new visit starts at the list.
 
 ## Acceptance criteria

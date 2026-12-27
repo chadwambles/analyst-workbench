@@ -69,7 +69,6 @@ const VIEW = {
       hints: [
         'Start with the report and work back to where the numbers start. Under "Gets its numbers from", write the names of other steps, with commas between them.',
       ],
-      wide: 'more',
       pasteHint:
         "A list of names, or cells copied from a spreadsheet, with the columns in this order: name, what it is, gets its numbers from, what happens here, who owns it, how it's updated, keep it because.",
       columns: {
@@ -77,10 +76,10 @@ const VIEW = {
         kind: { label: 'What it is', canEmpty: true, size: 'long' },
         from: {
           label: 'Gets its numbers from',
-          prompt: (step) =>
-            isSource(step) ? '' : 'such as Cash register, Store list',
+          prompt: 'such as Cash register, Store list',
+          applies: (step) => !isSource(step),
         },
-        does: { label: 'What happens here', prompt: 'optional', below: true },
+        does: { label: 'What happens here', prompt: 'optional', waits: true },
         who: {
           label: 'Who owns it',
           prompt: 'such as Finance',
@@ -92,7 +91,7 @@ const VIEW = {
           size: 'long',
           below: true,
         },
-        keep: { label: 'Keep it because', prompt: 'optional', below: true },
+        keep: { label: 'Keep it because', prompt: 'optional', waits: true },
       },
     },
     { Show: Diagram },

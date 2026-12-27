@@ -77,7 +77,7 @@ A duplicate is titled "Copy of [title]", cut at 80 characters, and goes at the t
 
 ### R4. The callout
 
-The editor shows one dark callout naming the single most important thing missing, using the same order as R1 and R2, with a button that adds it ("Add a refusing case", "Add an edge case"). When the story is Ready the callout is not shown.
+The editor shows one callout, in the bottom bar, naming the single most important thing missing, using the same order as R1 and R2, with a button that adds it ("Add a refusing case", "Add an edge case"). When the story is Ready the callout is not shown.
 
 - For "Finish the sentence", the button puts the cursor in the first empty part.
 - For "No checks yet", the button adds an allowing case, to match R8.
@@ -138,7 +138,7 @@ Every change is saved within half a second. If saving fails, the tool says so in
 
 ### R10. Agent instructions and skill
 
-- A collapsed row under the checks and callout, and on the empty state, reads: "Like this tool? Here are the agentic instructions."
+- A collapsed row under the checks, and on the empty state, reads: "Like this tool? Here are the agentic instructions."
 - Opening it shows one line, "Teach your own AI agent to write stories the way this tool does.", then two choices and the full text.
 
 | Button | Line under it | What it does |
@@ -171,10 +171,10 @@ Incomplete checks are left out of Markdown and marked "incomplete" in the CSV st
 
 ## Screens
 
-Three columns as in `DESIGN.md`: tool list, "Your stories" with a New story button, and the editor.
+Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your stories" with a New story button, and the editor.
 
-- **Empty state:** when there are no stories, the middle and right columns are replaced by one panel: what the tool does in two sentences, a "Write your first story" button, and a "See it with sample stories" button.
-- **Editor:** title, export buttons, the sentence builder, the checks table, the callout, the count bar.
+- **Empty state:** when there are no stories, the page shows only this: what the tool does in two sentences, a "Write your first story" button, and a "See it with sample stories" button.
+- **Editor:** title, with "Export" and a menu with "Duplicate story" and "Delete story" beside it, then the sentence builder, the checks table, then the agent instructions row. The callout and the counts are in the bottom bar.
 - **Under 700px:** the stories list is the first screen. Opening a story shows the editor with a back button. The phone's own back button also returns to the list, and going back again leaves the tool. A refresh keeps the story open, and a new visit starts at the list.
 
 ## Acceptance criteria
@@ -215,7 +215,7 @@ Three columns as in `DESIGN.md`: tool list, "Your stories" with a New story butt
 ### Use
 
 - **AC-22 (allows)** Given only a keyboard, when I tab through the editor, then I can reach and edit every sentence part, every check cell and every button.
-- **AC-23 (allows)** Given a screen 390px wide, when I open a story, then the page does not scroll sideways and the checks table scrolls inside its own box.
+- **AC-23 (allows)** Given a screen 390px wide, when I open a story, then the page and the checks table do not scroll sideways.
 
 ### Import (step 2.13)
 

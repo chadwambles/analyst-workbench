@@ -1,3 +1,4 @@
+import ResultBox from '../../components/ResultBox.jsx';
 import { placePeople } from './logic.js';
 import styles from './PeopleGrid.module.css';
 import { choiceWords, isFilled, NOT_PLACED } from './values.js';
@@ -11,11 +12,8 @@ const levelsOf = ({ influence, interest }) =>
 export default function PeopleGrid({ map, children }) {
   const { groups, notPlaced } = placePeople(map);
   return (
-    <section className={styles.map} aria-label="The map">
-      <div className={styles.top}>
-        <h2 className={styles.heading}>The map</h2>
-        <div className={styles.share}>{children}</div>
-      </div>
+    <ResultBox heading="The map">
+      <div className={styles.share}>{children}</div>
       <div className={styles.grid}>
         {/* Each group says the same in words of its own. */}
         <p className={`${styles.edge} ${styles.left}`} aria-hidden="true">
@@ -63,6 +61,6 @@ export default function PeopleGrid({ map, children }) {
           {NOT_PLACED}: {notPlaced.map(({ label }) => label).join(', ')}
         </p>
       )}
-    </section>
+    </ResultBox>
   );
 }

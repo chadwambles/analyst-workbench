@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
+import { itemsIn, openItem, showTools, toolList } from './frame.js';
 import { expect, test } from './test.js';
 import { pageMeta } from '../src/app/meta.js';
 import { tools } from '../src/tools/registry.js';
@@ -77,25 +78,18 @@ for (const { id, name } of tools.filter(({ available }) => available)) {
   }) => {
     test.slow(); // About twelve scans.
     await page.goto(`/tools/${id}/sample`);
-    const all = main(page)
-      .getByRole('list', { includeHidden: true })
-      .first()
-      .getByRole('button', { includeHidden: true });
+    const all = itemsIn(page);
     await expect(all.first()).toBeAttached();
     const count = await all.count();
     expect(count).toBeGreaterThan(9);
     for (let at = 0; at < count; at += 1) {
-      if (!(await all.nth(at).isVisible())) {
-        await main(page)
-          .getByRole('button', { name: /^Back to your/ })
-          .click();
-      }
-      await all.nth(at).click();
+      await openItem(page, at);
       // On a phone the editor covers the list.
       await expect(all.nth(at)).toHaveAttribute('aria-current', 'true');
-      await expect(page.getByRole('region', { name: 'Editor' })).toBeVisible();
       expect(await problemsOn(page), `sample ${at + 1}`).toEqual([]);
     }
+    await press(page, /^More for this /);
+    expect(await problemsOn(page), 'a menu').toEqual([]);
     await press(page, /^Delete [a-z ]+$/);
     await expect(page.getByRole('button', { name: 'Undo' })).toBeVisible();
     // It stays for as long as something in it has the focus.
@@ -105,15 +99,14 @@ for (const { id, name } of tools.filter(({ available }) => available)) {
   });
 }
 
-test('the menu on a phone has no accessibility problems', async ({
+test('the sidebar over the page has no accessibility problems', async ({
   page,
   viewport,
 }) => {
-  test.skip(viewport.width !== 390, 'The menu is only on a phone');
-  await page.goto('/');
-  await page.getByRole('banner').getByRole('button', { name: 'Tools' }).click();
-  const list = page.getByRole('navigation', { name: 'Tools' });
-  await expect(list).toBeVisible();
+  test.skip(viewport.width !== 390, 'It is beside the page on a wide screen');
+  await page.goto('/guides');
+  await showTools(page);
+  const list = toolList(page);
   expect(await problemsOn(page)).toEqual([]);
   await list.getByRole('button', { name: 'Planning' }).click();
   await expect(list.getByRole('link', { name: 'Risk log' })).toBeVisible();

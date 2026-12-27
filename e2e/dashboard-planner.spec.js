@@ -91,6 +91,8 @@ const tool = toolFor(sheet, {
     ]),
     'Add a chart',
     'Add several at once',
+    'What was found',
+    'The plan',
     'Copy plan',
   ],
   heading: 'What will people do with your dashboard?',

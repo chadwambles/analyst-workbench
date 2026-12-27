@@ -1,15 +1,6 @@
 import { useRef } from 'react';
-import { decodeText } from '../lib/import.js';
+import { decodeFile } from '../lib/readFile.js';
 import Button from './Button.jsx';
-
-async function readFile(file, limit) {
-  if (file.size > limit) return { status: 'large' };
-  try {
-    return { status: 'ok', text: decodeText(await file.arrayBuffer()) };
-  } catch {
-    return { status: 'failed' };
-  }
-}
 
 // A button that asks for a file. onRead gets { status, name }: ok (with
 // text), large (over limit, in bytes) or failed. name: of the file.
@@ -26,9 +17,9 @@ export default function FileButton({
     const input = event.target;
     const [file] = input.files;
     if (!file) return;
-    const result = await readFile(file, limit);
+    const result = await decodeFile(file, limit);
     input.value = ''; // So the same file can be chosen again.
-    onRead({ ...result, name: file.name });
+    onRead(result);
   }
 
   return (

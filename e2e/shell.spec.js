@@ -1,27 +1,19 @@
 import { GROUPS, NAMES, SOON } from './names.js';
+import { showTools, toolList } from './frame.js';
 import { expect, test } from './test.js';
 
-const toolList = (page) => page.getByRole('navigation', { name: 'Tools' });
 const storyLink = (page) =>
   toolList(page).getByRole('link', { name: 'User story writer' });
-
-// Below 1100px the list is behind the menu button.
-async function openToolList(page) {
-  if (page.viewportSize().width < 1100) {
-    await page.getByRole('button', { name: 'Tools' }).click();
-  }
-  await expect(toolList(page)).toBeVisible();
-}
 
 const heading = (page, name) => toolList(page).getByRole('button', { name });
 
 async function openEveryGroup(page) {
-  await openToolList(page);
+  await showTools(page);
   for (const { name } of GROUPS) await heading(page, name).click();
 }
 
 test('the tool list shows every tool in order', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/guides');
   await openEveryGroup(page);
   const items = toolList(page).getByRole('listitem');
   // One that can't be opened yet says so, in its own place.
@@ -34,7 +26,7 @@ test('the tool list shows every tool in order', async ({ page }) => {
 });
 
 test('every tool is a link', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/guides');
   await openEveryGroup(page);
   await expect(toolList(page).getByRole('link')).toHaveText(NAMES);
 });
@@ -42,8 +34,8 @@ test('every tool is a link', async ({ page }) => {
 test('the story writer link opens its page and is marked as current', async ({
   page,
 }) => {
-  await page.goto('/');
-  await openToolList(page);
+  await page.goto('/guides');
+  await showTools(page);
   await heading(page, GROUPS[0].name).click();
   await expect(storyLink(page)).not.toHaveAttribute('aria-current');
   await storyLink(page).click();
@@ -51,16 +43,15 @@ test('the story writer link opens its page and is marked as current', async ({
   await expect(
     page.getByRole('heading', { level: 1, name: 'User story writer' }),
   ).toBeVisible();
-  if (page.viewportSize().width < 1100) {
-    await expect(toolList(page)).toBeHidden();
-  }
-  await openToolList(page);
+  // There, the list is behind "All tools".
+  await expect(toolList(page)).toBeHidden();
+  await showTools(page);
   await expect(storyLink(page)).toHaveAttribute('aria-current', 'page');
   await expect(storyLink(page)).toHaveCSS(
     'background-color',
-    'rgb(28, 107, 72)',
+    'rgb(230, 233, 226)',
   );
-  await expect(storyLink(page)).toHaveCSS('color', 'rgb(255, 255, 255)');
+  await expect(storyLink(page)).toHaveCSS('font-weight', '600');
 });
 
 test('a tool that is not ready has no page yet', async ({ page }) => {
@@ -70,41 +61,35 @@ test('a tool that is not ready has no page yet', async ({ page }) => {
   ).toBeVisible();
 });
 
-test('the header shows the privacy line and links home', async ({ page }) => {
+test('every tool shows the privacy line and links home', async ({ page }) => {
   await page.goto('/tools/user-story-writer');
-  const header = page.getByRole('banner');
   await expect(
-    header.getByText('Your work stays on this device'),
+    page.getByText('Your work stays on this device', { exact: true }),
   ).toBeVisible();
-  await header.getByRole('link', { name: 'Analyst Workbench' }).click();
+  await page.getByRole('link', { name: 'Analyst Workbench' }).click();
   await expect(page).toHaveURL('/');
 });
 
-test('header and tool list work by keyboard', async ({ page }) => {
-  await page.goto('/');
-  await expect(page.getByRole('banner')).toBeVisible();
+test('the sidebar and its tools work by keyboard', async ({ page }) => {
+  await page.goto('/guides');
+  await expect(page.getByRole('main')).toBeVisible();
   await page.keyboard.press('Tab');
-  await expect(
-    page.getByRole('banner').getByRole('link', { name: 'Analyst Workbench' }),
-  ).toBeFocused();
-  const findField = page.getByRole('textbox', { name: 'Find a tool' });
-  const inMenu = page.viewportSize().width < 1100;
-  await page.keyboard.press('Tab');
-  if (inMenu) {
-    await expect(page.getByRole('button', { name: 'Tools' })).toBeFocused();
+  if (page.viewportSize().width < 1100) {
+    await expect(page.getByRole('button', { name: 'All tools' })).toBeFocused();
     await page.keyboard.press('Enter');
+    // It opens at the page that is open.
+    await expect(
+      page.getByRole('link', { name: 'Guides', exact: true }),
+    ).toBeFocused();
+    await page.getByRole('textbox', { name: 'Find a tool' }).focus();
   } else {
-    await expect(findField).toBeFocused();
-  }
-  if (page.viewportSize().width >= 700) {
-    for (const name of ['Guides', 'Templates']) {
-      await page.keyboard.press('Tab');
-      await expect(page.getByRole('link', { name })).toBeFocused();
-    }
-  }
-  if (inMenu) {
+    await expect(
+      page.getByRole('link', { name: 'Analyst Workbench' }),
+    ).toBeFocused();
     await page.keyboard.press('Tab');
-    await expect(findField).toBeFocused();
+    await expect(
+      page.getByRole('textbox', { name: 'Find a tool' }),
+    ).toBeFocused();
   }
   await page.keyboard.press('Tab');
   await expect(heading(page, GROUPS[0].name)).toBeFocused();
@@ -119,12 +104,12 @@ test('header and tool list work by keyboard', async ({ page }) => {
 test('the story writer link is tall enough for the screen', async ({
   page,
 }) => {
-  await page.goto('/');
-  await openToolList(page);
+  await page.goto('/guides');
+  await showTools(page);
   await heading(page, GROUPS[0].name).click();
   // Firefox can measure 44 pixels as 43.99994.
   const { height } = await storyLink(page).boundingBox();
-  const minimum = page.viewportSize().width < 700 ? 44 : 36;
+  const minimum = page.viewportSize().width < 700 ? 44 : 32;
   expect(Number(height.toFixed(2))).toBeGreaterThanOrEqual(minimum);
 });
 

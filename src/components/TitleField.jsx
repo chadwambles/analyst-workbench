@@ -13,35 +13,48 @@ export default function TitleField({
 }) {
   // While typing: the text, and the title and name from before it.
   const [draft, setDraft] = useState(null);
+  const shown = draft?.text ?? title;
 
-  function handleChange(text) {
+  function handleChange(typed) {
+    const text = typed.replace(/\s*[\r\n]+\s*/g, ' ');
     const before = draft?.before ?? { title, name: renamed ? title : '' };
     setDraft({ text, before });
     onRename(text === before.title ? before.name : text);
   }
 
   function handleKeyDown(event) {
-    if (event.nativeEvent.isComposing || !draft) return;
+    if (event.nativeEvent.isComposing) return;
+    // A title is one line, however it wraps.
+    if (event.key === 'Enter') event.preventDefault();
+    if (!draft) return;
     if (event.key === 'Escape') onRename(draft.before.name);
     if (event.key === 'Escape' || event.key === 'Enter') setDraft(null);
   }
 
   return (
-    <input
-      type="text"
-      className={styles.title}
-      aria-label={label}
-      autoComplete="off"
-      autoFocus={autoFocus}
-      maxLength={limit}
-      value={draft?.text ?? title}
-      onChange={(event) => handleChange(event.target.value)}
-      // The name that a new item starts with is there to type over.
-      onFocus={(event) => {
-        if (autoFocus && !renamed) event.target.select();
-      }}
-      onBlur={() => setDraft(null)}
-      onKeyDown={handleKeyDown}
-    />
+    <span className={styles.box}>
+      {/* Same text behind the field, so the box grows to fit it. */}
+      <span className={styles.size} aria-hidden="true">
+        {shown || ' '}
+      </span>
+      <textarea
+        className={styles.title}
+        data-title
+        aria-label={label}
+        autoComplete="off"
+        autoFocus={autoFocus}
+        enterKeyHint="done"
+        maxLength={limit}
+        rows={1}
+        value={shown}
+        onChange={(event) => handleChange(event.target.value)}
+        // The name that a new item starts with is there to type over.
+        onFocus={(event) => {
+          if (autoFocus && !renamed) event.target.select();
+        }}
+        onBlur={() => setDraft(null)}
+        onKeyDown={handleKeyDown}
+      />
+    </span>
   );
 }

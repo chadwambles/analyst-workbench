@@ -84,7 +84,7 @@ New findings are added at the top of the list, titled "Untitled finding". A titl
 
 ### R3. The callout
 
-The editor shows one dark callout naming the single most important thing missing, in the order of R1, with a button that adds it or goes to it. When the finding is Ready the callout is not shown.
+The editor shows one callout, in the bottom bar, naming the single most important thing missing, in the order of R1, with a button that adds it or goes to it. When the finding is Ready the callout is not shown.
 
 | Status | Message | Button |
 |---|---|---|
@@ -209,7 +209,7 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 
 ### R17. Import
 
-- An "Import findings" button sits in the items column and on the empty state.
+- An "Import findings" button sits in the menu above the items and on the empty state.
 - It takes a CSV file with the columns from "Download CSV", or pasted text in the "Copy as Markdown" layout. It does not take another tool's files.
 - Import only ever adds. It never changes or replaces a finding already there. "Restore backup" stays separate, because it replaces everything.
 - A preview comes first: each finding found, its status, and anything that cannot be imported with the reason. Nothing is saved until the visitor presses "Add 3 findings" (the real number).
@@ -275,10 +275,10 @@ An unfinished finding exports too. Fields without text are left out. Empty cells
 
 ## Screens
 
-Three columns as in `DESIGN.md`: tool list, "Your findings" with a New finding button, and the editor.
+Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your findings" with a New finding button, and the editor.
 
 - **Empty state:** "What did you find, and does it hold up?", then "Write your claim, the facts under it and what the data can't tell. The tool flags "caused" when there was no controlled test, a claim with no number, and a finding with no "so what".", with "Start your first finding", "See it with sample findings", "Import findings" and "Restore backup".
-- **Editor:** title and exports, the callout when something is missing, "About this finding" with its fields, the table of facts with "Add a fact" and "Add several at once", then "What was found", then "The finding", then "Duplicate finding", "Delete finding" and the agent instructions.
+- **Editor:** title, with "Export" and a menu with "Duplicate finding" and "Delete finding" beside it, then "About this finding" with its fields, the table of facts with "Add a fact" and "Add several at once", then "What was found", then "The finding", then the agent instructions. The callout and the counts are in the bottom bar.
 - **Under 700px:** the list is the first screen. Opening a finding shows the editor with a back button. The phone's own back button also returns to the list, and going back again leaves the tool. A refresh keeps the finding open, and a new visit starts at the list.
 
 ## Acceptance criteria

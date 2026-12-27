@@ -72,7 +72,7 @@ New lists are added at the top of the list, titled "Untitled list". A title can'
 
 ### R3. The callout
 
-The editor shows one dark callout naming the single most important thing missing, in the order of R1, with a button that adds it or goes to it. When the list is Ready the callout is not shown.
+The editor shows one callout, in the bottom bar, naming the single most important thing missing, in the order of R1, with a button that adds it or goes to it. When the list is Ready the callout is not shown.
 
 | Status | Message | Button |
 |---|---|---|
@@ -207,7 +207,7 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 
 ### R16. Import
 
-- An "Import lists" button sits in the items column and on the empty state.
+- An "Import lists" button sits in the menu above the items and on the empty state.
 - It takes a CSV file with the columns from "Download CSV", or pasted text in the "Copy as Markdown" layout. It does not take another tool's files.
 - Import only ever adds. It never changes or replaces a list already there. "Restore backup" stays separate, because it replaces everything.
 - A preview comes first: each list found, its status, and anything that cannot be imported with the reason. Nothing is saved until the visitor presses "Add 3 lists" (the real number).
@@ -263,10 +263,10 @@ An unfinished list exports too. Empty cells stay empty. An empty one says "No re
 
 ## Screens
 
-Three columns as in `DESIGN.md`: tool list, "Your lists" with a New list button, and the editor.
+Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your lists" with a New list button, and the editor.
 
 - **Empty state:** "Find the requirements nobody can test", then "Paste your requirements and see the words that two people would read differently. It flags and asks. You decide.", with "Start your first list", "See it with sample lists", "Import lists" and "Restore backup".
-- **Editor:** title and exports, the callout when something is missing, the table of requirements with "Add a requirement" and "Add several at once", then "What was found", then "Duplicate list", "Delete list" and the agent instructions.
+- **Editor:** title, with "Export" and a menu with "Duplicate list" and "Delete list" beside it, then the table of requirements with "Add a requirement" and "Add several at once", then "What was found", then the agent instructions. The callout and the counts are in the bottom bar.
 - **Under 700px:** the list is the first screen. Opening a list shows the editor with a back button. The phone's own back button also returns to the list, and going back again leaves the tool. A refresh keeps the list open, and a new visit starts at the list.
 
 ## Acceptance criteria

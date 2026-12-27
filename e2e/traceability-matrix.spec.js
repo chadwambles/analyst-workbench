@@ -1,18 +1,26 @@
 import { readFile } from 'node:fs/promises';
+import { expectItems, showItems } from './frame.js';
+import { unfoldAll } from './reveal.js';
 import { expect, test } from './test.js';
 import {
+  expectMenu,
   expectPageEnd,
   expectTabOrder,
   GREEN,
+  goToTop,
   headerStops,
+  itemStops,
   readFocus,
+  unfoldRows,
 } from './keyboard.js';
 
 // Every criterion in specs/traceability-matrix.md.
 
 const TOOL = '/tools/traceability-matrix';
 const isPhone = (page) => page.viewportSize().width < 700;
-const list = (page) => page.getByRole('list', { name: 'Your matrices' });
+// Without room beside the page the list is out of sight. What is in it counts too.
+const list = (page) =>
+  page.getByRole('list', { name: 'Your matrices', includeHidden: true });
 const titleField = (page) =>
   page.getByRole('textbox', { name: 'Matrix title' });
 const press = (page, name) =>
@@ -21,6 +29,7 @@ const press = (page, name) =>
 // On a phone the editor covers the list.
 async function showList(page) {
   if (isPhone(page)) await press(page, 'Back to your matrices');
+  else await showItems(page);
   await expect(list(page)).toBeVisible();
 }
 
@@ -41,7 +50,7 @@ test('AC-1: the first matrix is created, selected and open', async ({
       : titleField(page),
   ).toBeFocused();
   await showList(page);
-  const items = list(page).getByRole('button');
+  const items = list(page).getByRole('button', { includeHidden: true });
   await expect(items).toHaveText(['Untitled matrixNo requirements yet']);
   await expect(items).toHaveAttribute('aria-current', 'true');
 });
@@ -53,7 +62,7 @@ test('AC-2: only the title of the open matrix changes', async ({ page }) => {
   await titleField(page).fill('Second');
   await titleField(page).fill('Renamed');
   await showList(page);
-  const items = list(page).getByRole('button');
+  const items = list(page).getByRole('button', { includeHidden: true });
   await expect(items).toHaveText([/^Renamed/, /^First/]);
   await items.last().press('Enter');
   await expect(titleField(page)).toHaveValue('First');
@@ -80,10 +89,13 @@ test('clearing the title brings "Untitled matrix" back', async ({ page }) => {
 
 const table = (page, name) => page.getByRole('table', { name, exact: true });
 const cell = (page, name) => page.getByRole('textbox', { name, exact: true });
-const values = (page, name, column) =>
-  table(page, name)
+async function values(page, name, column) {
+  // Only a phone hides these columns in its rows.
+  if (isPhone(page)) await unfoldAll(page);
+  return table(page, name)
     .getByRole('textbox', { name: new RegExp(`^${column},`) })
     .evaluateAll((fields) => fields.map(({ value }) => value));
+}
 const references = (page, name) => values(page, name, 'Reference');
 const undo = (page) => page.getByRole('button', { name: 'Undo', exact: true });
 const status = (page) => page.getByRole('status');
@@ -98,15 +110,11 @@ const EXTRA = {
 // Adds a row at the end of its list, by the buttons a visitor has.
 async function add(page, kind, text = '', extra = '') {
   // The callout may offer the same.
-  await page
-    .getByRole('region', { name: EXTRA[kind][2], exact: true })
-    .getByRole('button', { name: `Add a ${kind}`, exact: true })
-    .click();
+  const box = page.getByRole('region', { name: EXTRA[kind][2], exact: true });
+  const count = await box.locator('[data-row]').count();
+  await box.getByRole('button', { name: `Add a ${kind}`, exact: true }).click();
   const [label, extraLabel] = EXTRA[kind];
-  const last = (name) =>
-    page
-      .getByRole('textbox', { name: new RegExp(`^${name}, ${kind} `) })
-      .last();
+  const last = (name) => cell(page, `${name}, ${kind} ${count + 1}`);
   await expect(last(label)).toBeFocused();
   if (text) await last(label).fill(text);
   if (extra) await last(extraLabel).fill(extra);
@@ -149,7 +157,9 @@ test('AC-5: links follow a changed reference', async ({ page }) => {
   expect(await values(page, 'Stories', 'For requirement')).toEqual(['REQ-014']);
   expect(await values(page, 'Tests', 'Checks')).toEqual(['S1, REQ-014']);
   await showList(page);
-  await expect(list(page).getByRole('button')).toContainText('Ready');
+  await expect(
+    list(page).getByRole('button', { includeHidden: true }),
+  ).toContainText('Ready');
 });
 
 test('AC-6: a reference that is already used is refused', async ({ page }) => {
@@ -273,7 +283,7 @@ test('text to paste stays when I look at another matrix', async ({ page }) => {
   await press(page, 'New matrix');
   await expect(box).toHaveCount(0);
   await showList(page);
-  await list(page).getByRole('button').last().click();
+  await list(page).getByRole('button', { includeHidden: true }).last().click();
   await expect(box).toHaveValue('Not added yet');
 });
 
@@ -315,9 +325,9 @@ const callout = (page) => page.getByRole('region', { name: 'What is missing' });
 
 async function expectStatus(page, status) {
   await showList(page);
-  await expect(list(page).getByRole('button')).toHaveText([
-    new RegExp(`${status}$`),
-  ]);
+  await expect(
+    list(page).getByRole('button', { includeHidden: true }),
+  ).toHaveText([new RegExp(`${status}$`)]);
 }
 
 test('AC-14: a covered and tested requirement has the gap "None"', async ({
@@ -489,7 +499,7 @@ const expectSaved = (page, text, key) =>
   expect.poll(() => savedText(page, key)).toContain(text);
 const titles = (page) =>
   list(page)
-    .getByRole('button')
+    .getByRole('button', { includeHidden: true })
     .evaluateAll((items) => items.map((item) => item.firstChild.textContent));
 
 async function newMatrix(page, title) {
@@ -608,7 +618,8 @@ test('two tabs: either version can be kept, and a paste is then kept too', async
   await expectSaved(page, 'first tab');
   const other = await page.context().newPage();
   await other.goto(TOOL);
-  if (isPhone(other)) await list(other).getByRole('button').click();
+  if (isPhone(other))
+    await list(other).getByRole('button', { includeHidden: true }).click();
   await titleField(other).fill('second tab');
   await expectSaved(other, 'second tab');
   await expect(alert(page)).toHaveText(
@@ -641,7 +652,7 @@ test('loading the newer work keeps the Undo of a delete that still fits', async 
       list(other).or(titleField(other)).filter({ visible: true }).first(),
     ).toBeVisible();
     if (await list(other).isVisible()) {
-      await list(other).getByRole('button').click();
+      await list(other).getByRole('button', { includeHidden: true }).click();
     }
     if (title) await titleField(other).fill(title);
     else await press(other, 'Delete matrix');
@@ -678,7 +689,7 @@ test('AC-31: a deleted matrix comes back in its place with its rows', async ({
   await openMatrix(page, 'Middle');
   await press(page, 'Delete matrix');
   await expect(status(page)).toContainText('Deleted.');
-  await expect(list(page)).toBeVisible();
+  await expectItems(page);
   await expect.poll(() => titles(page)).toEqual(['Top', 'Bottom']);
   await undo(page).click();
   await expect(titleField(page)).toHaveValue('Middle');
@@ -775,7 +786,7 @@ test('a copy has the same rows and can be changed on its own', async ({
   await cell(page, 'Requirement, requirement 1').fill('changed');
   await showList(page);
   await expect.poll(() => titles(page)).toEqual(['Copy of First', 'First']);
-  await list(page).getByRole('button').last().click();
+  await list(page).getByRole('button', { includeHidden: true }).last().click();
   await expect(cell(page, 'Requirement, requirement 1')).toHaveValue('one');
 });
 
@@ -794,10 +805,12 @@ test('samples are saved apart, and can all be brought back', async ({
     [SAMPLE_KEY, JSON.stringify(one)],
   );
   await page.goto(`${TOOL}/sample`);
-  await list(page).getByRole('button').click();
+  await list(page).getByRole('button', { includeHidden: true }).click();
   await press(page, 'Delete matrix');
   await press(page, 'Bring back the sample matrices');
-  await expect(list(page).getByRole('button')).toHaveCount(12);
+  await expect(
+    list(page).getByRole('button', { includeHidden: true }),
+  ).toHaveCount(12);
   await expect(undo(page)).toHaveCount(0);
   await expect(page.getByRole('main')).toBeFocused();
   await list(page).getByRole('button', { name: 'Library loans' }).click();
@@ -927,7 +940,7 @@ test('AC-40: a restore asks first, and cancelling changes nothing', async ({
   await showList(page);
   const backup = await download(page, 'Download backup');
   expect(backup.name).toMatch(/^matrices-backup-\d{4}-\d\d-\d\d\.json$/);
-  await list(page).getByRole('button').click();
+  await list(page).getByRole('button', { includeHidden: true }).click();
   await titleField(page).fill('Changed');
   await newMatrix(page, 'Newer');
   await showList(page);
@@ -949,7 +962,8 @@ test('AC-40: a restore asks first, and cancelling changes nothing', async ({
   await expect.poll(() => titles(page)).toEqual(['In the backup']);
   await expectSaved(page, 'In the backup');
   await page.reload();
-  if (isPhone(page)) await list(page).getByRole('button').click();
+  if (isPhone(page))
+    await list(page).getByRole('button', { includeHidden: true }).click();
   await expect(cell(page, 'Left out because, requirement 1')).toHaveValue(
     'Later',
   );
@@ -962,14 +976,18 @@ test('a backup is restored at once from the first screen', async ({ page }) => {
   // Deleting the last matrix also ends a question about a backup.
   await restoreFile(page, text);
   await expect(alert(page)).toBeVisible();
-  if (isPhone(page)) await list(page).getByRole('button').click();
+  if (isPhone(page))
+    await list(page).getByRole('button', { includeHidden: true }).click();
   await press(page, 'Delete matrix');
   await expect(alert(page)).toHaveCount(0);
   await restoreFile(page, text);
-  await expect(list(page).getByRole('button')).toContainText('Moved');
+  await expect(
+    list(page).getByRole('button', { includeHidden: true }),
+  ).toContainText('Moved');
   await expect(page.getByRole('main')).toBeFocused();
   await expect(alert(page)).toHaveCount(0);
   await expect(undo(page)).toHaveCount(0);
+  await expectItems(page);
 });
 
 test('AC-41: a file that is not a backup changes nothing', async ({ page }) => {
@@ -1058,7 +1076,11 @@ test('AC-39, AC-42: an exported CSV comes back with nothing lost', async ({
   await expectSaved(page, 'one\\ntwo');
   const before = await savedMatrices(page);
   expect(before).toHaveLength(3);
-  if (isPhone(page)) await list(page).getByRole('button').first().click();
+  if (isPhone(page))
+    await list(page)
+      .getByRole('button', { includeHidden: true })
+      .first()
+      .click();
   const { text } = await download(page, 'Download CSV');
 
   await showList(page);
@@ -1156,7 +1178,7 @@ test('AC-47: cancelling adds nothing', async ({ page }) => {
   await expect(canAdd(page).getByRole('listitem')).toHaveCount(3);
   await press(page, 'Cancel');
   await expect(importPanel(page)).toHaveCount(0);
-  await expect(list(page)).toBeVisible();
+  await expectItems(page);
   await expect.poll(() => titles(page)).toEqual(['Mine']);
   await expectSaved(page, 'Mine');
   expect(await savedText(page)).not.toContain('Three');
@@ -1274,8 +1296,11 @@ test('Undo of an import goes away once an imported matrix is changed', async ({
   await openMatrix(page, 'Mine');
   await add(page, 'requirement', 'still here');
   await undo(page).click();
-  await expect(list(page).getByRole('button')).toHaveCount(16);
+  await expect(
+    list(page).getByRole('button', { includeHidden: true }),
+  ).toHaveCount(16);
   await expectSaved(page, 'still here');
+  await expectItems(page);
 });
 
 test('loading the newer work ends the Undo of an import', async ({ page }) => {
@@ -1286,7 +1311,11 @@ test('loading the newer work ends the Undo of an import', async ({ page }) => {
   await expectSaved(page, 'Three');
   const other = await page.context().newPage();
   await other.goto(TOOL);
-  if (isPhone(other)) await list(other).getByRole('button').first().click();
+  if (isPhone(other))
+    await list(other)
+      .getByRole('button', { includeHidden: true })
+      .first()
+      .click();
   await titleField(other).fill('Newer');
   await expectSaved(other, 'Newer');
   await expect(undo(page)).toBeVisible();
@@ -1301,7 +1330,7 @@ test("a phone's back button leaves the import", async ({ page }) => {
   await openImport(page);
   await page.goBack();
   await expect(importPanel(page)).toHaveCount(0);
-  await expect(list(page)).toBeVisible();
+  await expectItems(page);
 });
 
 const AGENT_ROW = 'Like this tool? Here are the agentic instructions.';
@@ -1388,16 +1417,6 @@ test('AC-57, AC-58: the zip holds one folder with a skill agents accept', async 
   );
 });
 
-const listStops = (page, title) =>
-  isPhone(page)
-    ? ['Back to your matrices']
-    : [
-        'New matrix',
-        title,
-        'Import matrices',
-        'Download backup',
-        'Restore backup',
-      ];
 const rowStops = (kind, count) => {
   const [text, extra, items] = EXTRA[kind];
   const rows = Array.from({ length: count }, (_, index) => [
@@ -1412,12 +1431,6 @@ const rowStops = (kind, count) => {
     `Add several at once, ${items.toLowerCase()}`,
   ];
 };
-const endStops = [
-  'Duplicate matrix',
-  'Delete matrix',
-  AGENT_ROW,
-  'Read the guide',
-];
 
 test('AC-60: Tab reaches everything in the editor, in order, with a full ring', async ({
   page,
@@ -1429,29 +1442,41 @@ test('AC-60: Tab reaches everything in the editor, in order, with a full ring', 
   await add(page, 'test', 'one', 'S1');
   await press(page, 'Add several at once, stories');
   await cell(page, 'Requirement, requirement 2').fill('two');
-  await page.getByRole('link', { name: 'Analyst Workbench' }).focus();
-  await expectTabOrder(
-    page,
-    [
-      ...headerStops(page),
-      ...listStops(page, 'MineRequirement not covered'),
-      'Matrix title',
-      'Copy as Markdown',
-      'Download CSV',
-      ...rowStops('requirement', 2),
-      ...rowStops('story', 1),
-      'Paste stories, one per line',
-      'Add these stories',
-      'Cancel',
-      ...rowStops('test', 1),
-      'Copy table',
-      'The matrix',
-      'Add a story for R2',
-      ...endStops,
-    ],
-    ['Add a story for R2'],
-  );
+  const stops = await unfoldRows(page, [
+    ...rowStops('requirement', 2),
+    ...rowStops('story', 1),
+    'Paste stories, one per line',
+    'Add these stories',
+    'Cancel',
+    ...rowStops('test', 1),
+    'The matrix',
+    'Copy table',
+    // The table can scroll, so the keyboard has to reach it.
+    'The matrix',
+  ]);
+  await goToTop(page);
+  await expectTabOrder(page, [
+    ...itemStops(page, 'matrix', 'matrices', ['MineRequirement not covered']),
+    'Matrix title',
+    'Export',
+    'More for this matrix',
+    ...stops,
+    AGENT_ROW,
+    'Add a story for R2',
+    'Read the guide',
+  ]);
   await expectPageEnd(page);
+  await expectMenu(page, 'Export', ['Copy as Markdown', 'Download CSV']);
+  await expectMenu(page, 'More for this matrix', [
+    'Duplicate matrix',
+    'Delete matrix',
+  ]);
+  await showList(page);
+  await expectMenu(page, 'More for your matrices', [
+    'Import matrices',
+    'Download backup',
+    'Restore backup',
+  ]);
 });
 
 test('AC-60: a ready matrix is made, copied and deleted by keyboard alone', async ({
@@ -1476,7 +1501,10 @@ test('AC-60: a ready matrix is made, copied and deleted by keyboard alone', asyn
   await go('Add a test for S1');
   await keyboard.type('Books once');
   await expectStatus(page, 'Ready');
-  if (isPhone(page)) await list(page).getByRole('button').press('Enter');
+  if (isPhone(page))
+    await list(page)
+      .getByRole('button', { includeHidden: true })
+      .press('Enter');
   await go('Copy table');
   await expect(status(page)).toContainText('Copied.');
   await go('Delete matrix');
@@ -1503,7 +1531,7 @@ test('the first screen says what the tool does, and Tab reaches all of it', asyn
   ).toBeVisible();
   expect(await extraWidth(page)).toBeLessThanOrEqual(0);
   await expect(list(page)).toHaveCount(0);
-  await page.getByRole('link', { name: 'Analyst Workbench' }).focus();
+  await goToTop(page);
   await expectTabOrder(page, [
     ...headerStops(page),
     'Download the saved file',
@@ -1546,7 +1574,13 @@ test('AC-61: the page does not scroll sideways, and each table has its own scrol
           inside: element.getBoundingClientRect().right <= window.innerWidth,
         };
       });
-    expect(sizes, name).toEqual({ hides: true, scrolled: true, inside: true });
+    // The rows of the lists never scroll. They are under each other here.
+    const scrolls = name === 'The matrix';
+    expect(sizes, name).toEqual({
+      hides: scrolls,
+      scrolled: scrolls,
+      inside: true,
+    });
   }
   expect(await extraWidth(page)).toBeLessThanOrEqual(0);
 });
@@ -1582,7 +1616,7 @@ test('a refresh keeps the matrix open, and a new visit starts at the list', asyn
   await expect(titleField(page)).toBeVisible();
   const visit = await page.context().newPage();
   await visit.goto(TOOL);
-  await expect(list(visit)).toBeVisible();
+  await expectItems(visit);
   if (isPhone(page)) await expect(titleField(visit)).toBeHidden();
 });
 
@@ -1606,7 +1640,7 @@ test('the guide opens from the counts at its top, and the work is kept', async (
   await back.last().click();
   await expect(page).toHaveURL(TOOL);
   // The way back is a new visit, so a phone shows the list.
-  await expect(list(page)).toBeVisible();
+  await expectItems(page);
   await expect.poll(() => titles(page)).toEqual(['Kept']);
 });
 
@@ -1650,7 +1684,7 @@ test('writing, exporting, importing and restoring sends nothing to outside hosts
   for (const address of [`${TOOL}/guide`, `${TOOL}/sample`]) {
     await page.goto(address, { waitUntil: 'networkidle' });
   }
-  await list(page).getByRole('button').first().click();
+  await list(page).getByRole('button', { includeHidden: true }).first().click();
   await copied(page, 'Copy as Markdown');
   await copied(page, 'Copy table');
   const csv = await download(page, 'Download CSV');
@@ -1693,7 +1727,7 @@ test('AC-62: the first screen opens the tool with 12 sample matrices', async ({
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(`${TOOL}/sample`);
   await expect(page.getByText(NOTE)).toBeVisible();
-  const items = list(page).getByRole('button');
+  const items = list(page).getByRole('button', { includeHidden: true });
   await expect(items).toHaveCount(12);
   const words = await items.allTextContents();
   const ready = words.filter((text) => text.endsWith('Ready')).length;
@@ -1710,20 +1744,22 @@ test('AC-63, AC-64: samples leave my own matrices alone, and I can go back to th
   await expectSaved(page, '"mine"');
   const mine = await savedText(page);
   await page.goto(`${TOOL}/sample`);
-  await list(page).getByRole('button').first().click();
+  await list(page).getByRole('button', { includeHidden: true }).first().click();
   await titleField(page).fill('Changed sample');
   await expectSaved(page, 'Changed sample', SAMPLE_KEY);
   await press(page, 'Delete matrix');
-  await expect(list(page).getByRole('button')).toHaveCount(11);
+  await expect(
+    list(page).getByRole('button', { includeHidden: true }),
+  ).toHaveCount(11);
   expect(await savedText(page)).toBe(mine);
 
   await page.getByRole('link', { name: 'Go to your own matrices' }).focus();
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(TOOL);
   await expect(page.getByText(NOTE)).toHaveCount(0);
-  await expect(list(page)).toBeVisible();
+  await expectItems(page);
   await expect.poll(() => titles(page)).toEqual(['My own']);
-  await list(page).getByRole('button').click();
+  await list(page).getByRole('button', { includeHidden: true }).click();
   await expect(cell(page, 'Requirement, requirement 1')).toHaveValue('mine');
   expect(await savedText(page)).toBe(mine);
 });

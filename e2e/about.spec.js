@@ -1,12 +1,10 @@
 import { expect, test } from './test.js';
+import { pageLink, showPageLinks } from './frame.js';
 import { pageMeta } from '../src/app/meta.js';
 
-const footerLink = (page) =>
-  page
-    .getByRole('contentinfo')
-    .getByRole('link', { name: 'Made by Chad Wambles' });
+const aboutLink = (page) => pageLink(page, 'Made by Chad Wambles');
 
-const withFooter = [
+const withLink = [
   ...pageMeta
     .map(({ path }) => path)
     .filter((path) => !path.endsWith('/guide') && !path.endsWith('/sample')),
@@ -17,41 +15,43 @@ const withFooter = [
 // In parts, so that each one is quick.
 const PARTS = 5;
 for (let part = 0; part < PARTS; part += 1) {
-  test(`every page has the footer, inside the screen, part ${part + 1} of ${PARTS}`, async ({
+  test(`every page has the link to the About page, inside the screen, part ${part + 1} of ${PARTS}`, async ({
     page,
   }) => {
-    const paths = withFooter.filter((_, index) => index % PARTS === part);
+    const paths = withLink.filter((_, index) => index % PARTS === part);
     expect(paths.length).toBeGreaterThan(5);
     for (const path of paths) {
       await page.goto(path);
-      await expect(footerLink(page)).toBeVisible();
-      const { x, width, height } = await footerLink(page).boundingBox();
+      await showPageLinks(page);
+      await expect(aboutLink(page)).toBeVisible();
+      const { x, width, height } = await aboutLink(page).boundingBox();
       expect(x).toBeGreaterThanOrEqual(0);
       expect(x + width).toBeLessThanOrEqual(page.viewportSize().width);
       // Firefox can measure 44 pixels as 43.99994.
       expect(Number(height.toFixed(2))).toBeGreaterThanOrEqual(
-        page.viewportSize().width < 700 ? 44 : 36,
+        page.viewportSize().width < 700 ? 44 : 32,
       );
     }
   });
 }
 
-test('the footer is the last stop by keyboard, and opens the About page', async ({
+test('the link is the last stop of the sidebar by keyboard, and opens the About page', async ({
   page,
 }) => {
   await page.goto('/guides');
-  await expect(footerLink(page)).toBeVisible();
-  await page.getByRole('main').getByRole('link').last().focus();
+  await showPageLinks(page);
+  await pageLink(page, 'Templates').focus();
   await page.keyboard.press('Tab');
-  await expect(footerLink(page)).toBeFocused();
-  await expect(footerLink(page)).toHaveCSS('outline-style', 'solid');
+  await expect(aboutLink(page)).toBeFocused();
+  await expect(aboutLink(page)).toHaveCSS('outline-style', 'solid');
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL('/about');
   await expect(page).toHaveTitle('About | Analyst Workbench');
   await expect(
     page.getByRole('heading', { level: 1, name: 'About' }),
   ).toBeVisible();
-  await expect(footerLink(page)).toHaveAttribute('aria-current', 'page');
+  await showPageLinks(page);
+  await expect(aboutLink(page)).toHaveAttribute('aria-current', 'page');
 });
 
 test('the About page says who made the site, and where to find more', async ({
@@ -96,10 +96,12 @@ test('the About page opens at its top, also from the end of a long page', async 
 }) => {
   await page.setViewportSize({ width: page.viewportSize().width, height: 500 });
   await page.goto('/tools/user-story-writer/guide');
-  await footerLink(page).scrollIntoViewIfNeeded();
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   const scrolled = () => page.evaluate(() => window.scrollY);
   expect(await scrolled()).toBeGreaterThan(300);
-  await footerLink(page).click();
+  await showPageLinks(page);
+  await aboutLink(page).click();
   const heading = page.getByRole('heading', { level: 1, name: 'About' });
   await expect(heading).toBeFocused();
   await expect(heading).toBeInViewport({ ratio: 1 });

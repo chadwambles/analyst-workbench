@@ -25,7 +25,6 @@ const VIEW = {
       table: 'requirements',
       heading: 'Requirements',
       hints: ['One need per requirement. Say who does what, and how much.'],
-      wide: 'less',
       pasteHint:
         'A list, or cells copied from a spreadsheet: the requirement, its reference and why it can stay.',
       columns: {

@@ -56,7 +56,6 @@ const VIEW = {
       hints: [
         'One row for each period, counted the same way as what is left. A period with nothing finished is 0.',
       ],
-      wide: 'few',
       pasteHint:
         'A list of numbers, one for each period. Or two columns: when, and what was finished.',
       columns: {

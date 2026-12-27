@@ -93,7 +93,7 @@ New test plans are added at the top of the list, titled "Untitled test plan". A 
 
 ### R3. The callout
 
-The editor shows one dark callout naming the single most important thing missing, in the order of R1, with a button that adds it or goes to it. When the test plan is Ready the callout is not shown.
+The editor shows one callout, in the bottom bar, naming the single most important thing missing, in the order of R1, with a button that adds it or goes to it. When the test plan is Ready the callout is not shown.
 
 | Status | Message | Button |
 |---|---|---|
@@ -222,7 +222,7 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 
 ### R15. Import
 
-- An "Import test plans" button sits in the items column and on the empty state.
+- An "Import test plans" button sits in the menu above the items and on the empty state.
 - It takes a CSV file with the columns from "Download CSV", or pasted text in the "Copy as Markdown" layout. It does not take another tool's files.
 - Import only ever adds. It never changes or replaces a test plan already there. "Restore backup" stays separate, because it replaces everything.
 - A preview comes first: each test plan found, its status, and anything that cannot be imported with the reason. Nothing is saved until the visitor presses "Add 3 test plans" (the real number).
@@ -289,10 +289,10 @@ An unfinished test plan exports too. Fields without text are left out. Empty cel
 
 ## Screens
 
-Three columns as in `DESIGN.md`: tool list, "Your test plans" with a New test plan button, and the editor.
+Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your test plans" with a New test plan button, and the editor.
 
 - **Empty state:** "Who will try it before everyone has to use it?", then "Plan your user acceptance testing (UAT): what gets tested, by whom, when and with what data. The tool adds up the time. It flags areas no real user tests, testers who helped build it, and plans that need more time than you have.", with "Start your first test plan", "See it with sample test plans", "Import test plans" and "Restore backup".
-- **Editor:** title and exports, the callout when something is missing, "About this test plan" with its fields, the table of areas with "Add an area" and "Add several at once", then "What was found", then "The time", then "The plan", then "Duplicate test plan", "Delete test plan" and the agent instructions.
+- **Editor:** title, with "Export" and a menu with "Duplicate test plan" and "Delete test plan" beside it, then "About this test plan" with its fields, the table of areas with "Add an area" and "Add several at once", then "What was found", then "The time", then "The plan", then the agent instructions. The callout and the counts are in the bottom bar.
 - **Under 700px:** the list is the first screen. Opening a test plan shows the editor with a back button. The phone's own back button also returns to the list, and going back again leaves the tool. A refresh keeps the test plan open, and a new visit starts at the list.
 
 ## Acceptance criteria

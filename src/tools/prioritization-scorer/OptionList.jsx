@@ -3,8 +3,8 @@ import AddSeveral from '../../components/AddSeveral.jsx';
 import Button from '../../components/Button.jsx';
 import ChecksTable from '../../components/ChecksTable.jsx';
 import { isFull, LIMITS, OPTION_LIMIT } from './logic.js';
-import styles from './OptionList.module.css';
-import { CHOICES, METHODS } from './values.js';
+import styles from '../../components/SheetTool.module.css';
+import { CHOICES } from './values.js';
 
 const NAME = {
   part: 'name',
@@ -107,11 +107,10 @@ export default function OptionList({
   }
 
   return (
-    <section ref={listRef} className={styles.list} aria-label="Options">
+    <section ref={listRef} className={styles.section} aria-label="Options">
       <h2 className={styles.heading}>Options</h2>
       <p className={styles.hint}>{HINTS[method]}</p>
       <ChecksTable
-        wide={METHODS[method].parts.length > 2}
         name="Options"
         item="option"
         checks={ranking.options}

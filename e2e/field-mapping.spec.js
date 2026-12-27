@@ -125,6 +125,7 @@ const tool = toolFor(sheet, {
     ]),
     'Add a new field',
     'Add several at once, new fields',
+    'What moves',
     'Copy table',
     'What moves, scrolls',
   ],
@@ -478,8 +479,8 @@ test('AC-23: the table says where each field comes from, and what is to decide',
   // What is to decide has the color for "Not ready" in DESIGN.md.
   const cell = (words) =>
     whatMoves(page).getByRole('cell', { name: words, exact: true });
-  await expect(cell('No source')).toHaveCSS('color', 'rgb(138, 50, 16)');
-  await expect(cell('Always NL')).not.toHaveCSS('color', 'rgb(138, 50, 16)');
+  await expect(cell('No source')).toHaveCSS('color', 'rgb(156, 58, 18)');
+  await expect(cell('Always NL')).not.toHaveCSS('color', 'rgb(156, 58, 18)');
 
   await type(page, 'New field, new field 1', 'Full name');
   await choose(page, 'Required, new field 1', 'Yes');

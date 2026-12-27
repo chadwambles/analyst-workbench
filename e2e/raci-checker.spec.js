@@ -107,9 +107,11 @@ const tool = toolFor(sheet, {
     ]),
     'Add a task',
     'Add several at once, tasks',
+    'The whole chart',
     'Copy table',
     // It can scroll, so the keyboard has to reach it.
     'The whole chart, scrolls',
+    'What was found',
   ],
   heading: 'Who answers for it?',
   text: 'Make a RACI chart: list the roles and the tasks, then say who does each task and who answers for it. The tool finds tasks with nobody in charge or two people in charge, and roles with too much or nothing to do.',

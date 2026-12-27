@@ -112,8 +112,11 @@ const tool = toolFor(sheet, {
     'Filter',
     'Where it goes',
     // It can scroll, so the keyboard has to reach it.
+    'What happens to the rows',
     'What happens to the rows, scrolls',
+    'What was found',
     'Keep it because',
+    'SQL to prove it',
     'Copy all SQL',
     // Each query has its button, and a box that can scroll.
     ...QUERIES.flatMap((name) => [expect.stringMatching(/^Copy\b/), name]),

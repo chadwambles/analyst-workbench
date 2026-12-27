@@ -1,5 +1,6 @@
 import { useId } from 'react';
 import Button from '../../components/Button.jsx';
+import ResultBox from '../../components/ResultBox.jsx';
 import { UNTITLED } from './logic.js';
 import styles from './Versions.module.css';
 import { canCopy, READERS, versionOf, versionText } from './versions.js';
@@ -93,8 +94,7 @@ function Version({ readout, reader, onCopy }) {
 // the text.
 export default function Versions({ readout, onCopy }) {
   return (
-    <section className={styles.section} aria-label="The two versions">
-      <h2 className={styles.heading}>The two versions</h2>
+    <ResultBox heading="The two versions">
       <div className={styles.versions}>
         {READERS.map((reader) => (
           <Version
@@ -105,6 +105,6 @@ export default function Versions({ readout, onCopy }) {
           />
         ))}
       </div>
-    </section>
+    </ResultBox>
   );
 }

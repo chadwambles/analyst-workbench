@@ -92,6 +92,7 @@ const tool = toolFor(sheet, {
     ]),
     'Add a term',
     'Add several at once',
+    'What was found',
   ],
   heading: "What do your team's words mean?",
   text: 'Write down each term or field your team uses and what it means. The tool flags a term with two meanings, two terms with the same meaning, and a meaning that only repeats the term.',
@@ -433,7 +434,11 @@ test('AC-24, AC-26: each term shows with a line for each finding, and no meaning
       lines: [REPEATS, 'The same as term 2. Which one stays?'],
     },
   ]);
-  for (const role of ['button', 'link', 'textbox', 'combobox']) {
+  // The only button is the heading, which folds the list.
+  await expect(whatWasFound(page).getByRole('button')).toHaveText([
+    'What was found',
+  ]);
+  for (const role of ['link', 'textbox', 'combobox']) {
     await expect(whatWasFound(page).getByRole(role)).toHaveCount(0);
   }
   await expect(tool.cell(page, 2, 'Meaning')).toHaveValue(ORDER_DATE.meaning);

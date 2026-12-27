@@ -1,51 +1,72 @@
 .workspace {
   display: grid;
-  gap: 12px;
-  min-width: 0;
+  grid-template-columns: var(--sidebar) minmax(0, 1fr);
+  align-items: start;
 }
 
-.withNotice {
-  grid-template-rows: auto 1fr;
+.workspace > [data-sidebar] {
+  position: sticky;
+  /* What opens from it, such as a menu, lies over the page. */
+  z-index: 5;
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  outline: none;
 }
 
 .notice {
-  display: grid;
-  gap: 12px;
-  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--page) 0;
 }
 
 .column {
   display: flex;
-  flex-direction: column;
-  gap: 12px;
-  min-width: 0;
-  border-radius: var(--radius-panel);
-}
-
-/* The panel fills its column. */
-.column > :last-child {
   flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  outline: none;
 }
 
-.back {
+.page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+  padding: var(--space-4) var(--page) var(--space-6);
+}
+
+.top {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2) var(--space-4);
+}
+
+.heading {
+  flex: 1;
+  min-width: 0;
+}
+
+.actions {
+  display: flex;
+  flex: none;
+  margin-left: auto;
+}
+
+.back,
+.privacy,
+.counts {
   display: none;
-}
-
-@media (min-width: 700px) {
-  .withItems {
-    grid-template-columns: 286px minmax(0, 1fr);
-  }
-}
-
-@media (max-width: 699.98px) {
-  .back {
-    display: block;
-  }
-
-  .withItems:not(.editorOpen) .editor,
-  .editorOpen .items {
-    display: none;
-  }
 }
 
 /* Read out, but not shown. */
@@ -56,4 +77,114 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+@media (min-width: 1100px) {
+  /* Nothing in it shows here. */
+  .top:not(:has(.heading, .actions)) {
+    display: none;
+  }
+}
+
+@media (max-width: 1099.98px) {
+  .workspace {
+    display: block;
+  }
+
+  .workspace > [data-sidebar] {
+    position: static;
+    display: none;
+    height: auto;
+  }
+
+  .workspace.drawer > [data-sidebar] {
+    position: fixed;
+    z-index: 6;
+    inset: 0 auto 0 0;
+    display: flex;
+    width: min(300px, 100vw);
+    border-right: 1px solid var(--field-line);
+  }
+
+  .top {
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .back {
+    display: block;
+    margin-left: -10px;
+  }
+
+  .actions {
+    margin-right: -10px;
+  }
+
+  .heading {
+    flex: 0 0 100%;
+    order: 1;
+  }
+
+  .privacy {
+    display: block;
+    margin-left: auto;
+    color: var(--ink-3);
+    font-size: var(--text-small);
+    line-height: var(--text-small-line);
+  }
+
+  /* The sidebar gives its parts to the page. */
+  .split,
+  .workspace.split > [data-sidebar] {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .split {
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  .workspace.split > [data-sidebar] {
+    display: contents;
+  }
+
+  .split > [data-sidebar] > *,
+  .split > :last-child {
+    background: var(--ground);
+  }
+
+  .split > [data-sidebar] > :nth-child(2) {
+    flex: none;
+  }
+
+  .split > .main {
+    flex: 1;
+    min-height: 0;
+  }
+}
+
+@media (max-width: 699.98px) {
+  .workspace.isList > [data-sidebar] {
+    display: flex;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  .isList > .main {
+    display: none;
+  }
+
+  .counts {
+    display: block;
+    margin-top: auto;
+    color: var(--ink-3);
+    font-size: var(--text-small);
+    line-height: var(--text-small-line);
+  }
+
+  .counts ul {
+    justify-content: flex-start;
+  }
 }

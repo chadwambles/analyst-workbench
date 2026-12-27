@@ -8,7 +8,7 @@ import { PLACE, useRowPlaces } from '../../lib/useRowPlaces.js';
 import { END, isFilled, isQuestion, NEXT } from './flow.js';
 import { isFull, LIMITS, STEP_LIMIT } from './logic.js';
 import { END_WORDS, NEXT_WORDS } from './places.js';
-import styles from './StepList.module.css';
+import styles from '../../components/SheetTool.module.css';
 
 const shorten = (text) => (text.length > 60 ? `${cutText(text, 60)}...` : text);
 const listed = ({ name }, index) =>
@@ -49,10 +49,8 @@ function columnsFor(steps) {
       part: 'ifNo',
       label: 'If no',
       size: 'long',
-      options: (step) => [
-        ['', isQuestion(step) ? 'Choose' : 'Not a question'],
-        ...others(step),
-      ],
+      applies: isQuestion,
+      options: (step) => [['', 'Choose'], ...others(step)],
     },
   ];
 }
@@ -103,7 +101,7 @@ export default function StepList({
   return (
     <section
       ref={listRef}
-      className={styles.list}
+      className={styles.section}
       aria-label="Steps"
       onKeyDown={places.onKeyDown}
       onPointerDown={places.onPointerDown}
@@ -130,7 +128,6 @@ export default function StepList({
       </p>
       <p className={styles.hint}>Write a role, not a name.</p>
       <ChecksTable
-        wide="less"
         name="Steps"
         item="step"
         checks={places.placed}

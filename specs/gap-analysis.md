@@ -86,7 +86,7 @@ New gap analyses are added at the top of the list, titled "Untitled gap analysis
 
 ### R3. The callout
 
-The editor shows one dark callout naming the single most important thing missing, in the order of R1, with a button that adds it or goes to it. When the gap analysis is Ready the callout is not shown.
+The editor shows one callout, in the bottom bar, naming the single most important thing missing, in the order of R1, with a button that adds it or goes to it. When the gap analysis is Ready the callout is not shown.
 
 | Status | Message | Button |
 |---|---|---|
@@ -199,7 +199,7 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 
 ### R15. Import
 
-- An "Import gap analyses" button sits in the items column and on the empty state.
+- An "Import gap analyses" button sits in the menu above the items and on the empty state.
 - It takes a CSV file with the columns from "Download CSV", or pasted text in the "Copy as Markdown" layout. It does not take another tool's files.
 - Import only ever adds. It never changes or replaces a gap analysis already there. "Restore backup" stays separate, because it replaces everything.
 - A preview comes first: each gap analysis found, its status, and anything that cannot be imported with the reason. Nothing is saved until the visitor presses "Add 3 gap analyses" (the real number).
@@ -258,10 +258,10 @@ An unfinished gap analysis exports too. Empty cells stay empty. An empty one say
 
 ## Screens
 
-Three columns as in `DESIGN.md`: tool list, "Your gap analyses" with a New gap analysis button, and the editor.
+Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your gap analyses" with a New gap analysis button, and the editor.
 
 - **Empty state:** "How does it work now, and how should it?", then "Take the work one part at a time. Write what happens now and what should happen, then name what goes wrong because of the difference. The tool flags a "now" with no source, a gap that's really a solution, and a gap with no owner.", with "Start your first gap analysis", "See it with sample gap analyses", "Import gap analyses" and "Restore backup".
-- **Editor:** title and exports, the callout when something is missing, the table of parts with "Add a part" and "Add several at once", then "What was found", then "The summary", then "Duplicate gap analysis", "Delete gap analysis" and the agent instructions.
+- **Editor:** title, with "Export" and a menu with "Duplicate gap analysis" and "Delete gap analysis" beside it, then the table of parts with "Add a part" and "Add several at once", then "What was found", then "The summary", then the agent instructions. The callout and the counts are in the bottom bar.
 - **Under 700px:** the list is the first screen. Opening a gap analysis shows the editor with a back button. The phone's own back button also returns to the list, and going back again leaves the tool. A refresh keeps the gap analysis open, and a new visit starts at the list.
 
 ## Acceptance criteria

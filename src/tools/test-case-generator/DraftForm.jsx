@@ -121,6 +121,7 @@ export default function DraftForm({ check, onChange, onRemoveLimit, onDraft }) {
       <div className={styles.end}>
         <Button
           type="submit"
+          variant="quiet"
           data-field-id="check-draft"
           disabled={Boolean(needs)}
           aria-describedby={needs ? needsId : undefined}

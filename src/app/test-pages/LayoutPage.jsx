@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
-import Button from '../../components/Button.jsx';
-import Panel from '../../components/Panel.jsx';
+import ItemList from '../../components/ItemList.jsx';
+import NextBar from '../../components/NextBar.jsx';
 import Workspace from '../../components/Workspace.jsx';
 import styles from './LayoutPage.module.css';
 
@@ -18,15 +18,7 @@ export default function LayoutPage() {
   }
 
   if (params.has('single')) {
-    return (
-      <Workspace
-        editor={
-          <Panel>
-            <h1>One thing to edit</h1>
-          </Panel>
-        }
-      />
-    );
+    return <Workspace editor={<h1>One thing to edit</h1>} />;
   }
 
   return (
@@ -34,29 +26,32 @@ export default function LayoutPage() {
       itemsLabel="Sample items"
       backLabel="Back to items"
       editorOpen={editorOpen}
+      bar={<NextBar next={null} status="Ready" counts={[]} />}
       onBack={() => setEditorOpen(false)}
       items={
-        <Panel>
-          <div className={styles.stack}>
-            {ITEMS.map((item) => (
-              <Button key={item} variant="quiet" onClick={() => open(item)}>
-                {item}
-              </Button>
-            ))}
-          </div>
-        </Panel>
+        <ItemList
+          heading="Sample items"
+          newLabel="New sample item"
+          items={ITEMS.map((title) => ({
+            id: title,
+            title,
+            status: 'Ready',
+            ready: true,
+          }))}
+          selectedId={selected}
+          onSelect={open}
+          onNew={() => {}}
+        />
       }
       editor={
-        <Panel footer="Sample footer">
-          <div className={styles.stack}>
-            <h1>{selected}</h1>
-            <p>
-              Sample text that is long enough to wrap onto more than one line,
-              so it is easy to see whether the editor column stays inside the
-              screen at every width.
-            </p>
-          </div>
-        </Panel>
+        <div className={styles.stack}>
+          <h1>{selected}</h1>
+          <p>
+            Sample text that is long enough to wrap onto more than one line, so
+            it is easy to see whether the editor column stays inside the screen
+            at every width.
+          </p>
+        </div>
       }
     />
   );

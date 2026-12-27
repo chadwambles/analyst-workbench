@@ -86,6 +86,7 @@ const tool = toolFor(sheet, {
     'How sure you want to be',
     'People a day',
     'Days you can wait',
+    'What it takes',
     'Copy table',
     'What it takes, scrolls',
     'If it is better',

@@ -14,7 +14,13 @@ function Shape({ type, points, x, y, width, height, radius, data, ...shape }) {
   if (type === 'group') return <g {...own}>{listShapes(shape.shapes)}</g>;
   if (type === 'box') {
     return (
-      <rect {...{ x, y, width, height }} rx={radius} {...paint} {...own} />
+      <rect
+        {...{ x, y, width, height }}
+        rx={radius}
+        strokeWidth={shape.thick}
+        {...paint}
+        {...own}
+      />
     );
   }
   if (type === 'dot') {

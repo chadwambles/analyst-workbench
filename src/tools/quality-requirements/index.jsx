@@ -116,6 +116,8 @@ function Page({ item: product, copy }) {
 
 const isNo = ({ needed }) => needed === 'no';
 
+const isAsked = (row) => !isNo(row);
+
 const VIEW = {
   name: 'Quality requirements',
   titleLabel: 'Name of the product',
@@ -141,7 +143,6 @@ const VIEW = {
       hints: [
         'If a topic doesn\'t matter for this product, choose "No" and say why. That\'s a good answer.',
       ],
-      wide: 'more',
       pasteHint:
         'A list of topics, or cells copied from a spreadsheet, with the columns in this order: topic, is it needed?, what is needed, how to measure it, who asked for it, reason.',
       columns: {
@@ -149,24 +150,26 @@ const VIEW = {
         needed: { label: 'Is it needed?', canEmpty: true, size: 'short' },
         need: {
           label: 'What is needed',
-          prompt: (row) =>
-            isNo(row) ? '' : 'such as The page opens in 2 seconds',
+          prompt: 'such as The page opens in 2 seconds',
+          applies: isAsked,
         },
         measure: {
           label: 'How to measure it',
-          prompt: (row) => (isNo(row) ? '' : 'such as A test every week'),
+          prompt: 'such as A test every week',
+          applies: isAsked,
           below: true,
         },
         who: {
           label: 'Who asked for it',
-          prompt: (row) => (isNo(row) ? '' : 'such as Head librarian'),
+          prompt: 'such as Head librarian',
+          applies: isAsked,
           below: true,
         },
         why: {
           label: 'Reason',
           prompt: (row) =>
             isNo(row) ? 'such as Only eight people use it' : 'optional',
-          below: true,
+          waits: true,
         },
       },
     },

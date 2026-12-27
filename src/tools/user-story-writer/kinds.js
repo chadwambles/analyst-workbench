@@ -5,7 +5,7 @@ export const KINDS = {
   edge: 'Edge case',
 };
 
-// The same, with the color of each one's Pill.
-export const KIND_PILLS = Object.fromEntries(
-  Object.entries(KINDS).map(([kind, words]) => [kind, { words, color: kind }]),
+// The same, as a table takes them.
+export const KIND_WORDS = Object.fromEntries(
+  Object.entries(KINDS).map(([kind, words]) => [kind, { words }]),
 );

@@ -1,3 +1,4 @@
+import ResultBox from '../../components/ResultBox.jsx';
 import styles from './FinishedCard.module.css';
 import { amountWords, calculationWords, changeWords } from './logic.js';
 
@@ -38,8 +39,7 @@ export default function FinishedCard({ card }) {
     ['What could get worse', card.watch],
   ];
   return (
-    <section className={styles.section} aria-label="Finished card">
-      <h2 className={styles.heading}>Finished card</h2>
+    <ResultBox heading="Finished card">
       <div className={styles.card}>
         <h3 className={styles.title}>{card.title}</h3>
         <dl className={styles.amounts}>
@@ -68,6 +68,6 @@ export default function FinishedCard({ card }) {
           ))}
         </dl>
       </div>
-    </section>
+    </ResultBox>
   );
 }

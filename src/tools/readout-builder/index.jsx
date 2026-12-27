@@ -1,20 +1,21 @@
 import { Fragment, useCallback, useRef, useState } from 'react';
 import AgentInstructions from '../../components/AgentInstructions.jsx';
 import Button from '../../components/Button.jsx';
-import Callout from '../../components/Callout.jsx';
-import CountBar from '../../components/CountBar.jsx';
 import EmptyState from '../../components/EmptyState.jsx';
 import FileButton from '../../components/FileButton.jsx';
 import ImportPanel from '../../components/ImportPanel.jsx';
 import ItemList from '../../components/ItemList.jsx';
+import Menu from '../../components/Menu.jsx';
+import NextBar from '../../components/NextBar.jsx';
 import Notice from '../../components/Notice.jsx';
-import Panel from '../../components/Panel.jsx';
 import SampleNote from '../../components/SampleNote.jsx';
 import SaveNotice from '../../components/SaveNotice.jsx';
 import TitleField from '../../components/TitleField.jsx';
 import Toast from '../../components/Toast.jsx';
 import Workspace from '../../components/Workspace.jsx';
+import { focusPage } from '../../lib/focusPage.js';
 import { copyText, downloadFile, toCsv } from '../../lib/export.js';
+import { goToField } from '../../lib/goToField.js';
 import { newId } from '../../lib/ids.js';
 import { useEditorScreen } from '../../lib/useEditorScreen.js';
 import { useSavedWork } from '../../lib/useSavedWork.js';
@@ -28,7 +29,6 @@ import {
 } from './exports.js';
 import FactList from './FactList.jsx';
 import { readoutsFromCsv, readoutsFromText } from './import.js';
-import styles from './index.module.css';
 import {
   addFact,
   addImported,
@@ -167,13 +167,13 @@ export default function ReadoutBuilder({ saveAs = TOOL_ID, samples }) {
   // Goes to the field, or adds a fact.
   function handleNextStep({ fieldId, isTitle }) {
     if (isTitle) {
-      const title = editorRef.current.querySelector('input');
+      const title = editorRef.current.querySelector('[data-title]');
       title.focus();
       // The first title is there to be typed over.
       return title.select();
     }
     if (!fieldId) return handleAddFact();
-    editorRef.current.querySelector(`[data-field-id="${fieldId}"]`).focus();
+    goToField(editorRef.current, fieldId);
   }
 
   function handleMoveFact(id, place) {
@@ -232,9 +232,9 @@ export default function ReadoutBuilder({ saveAs = TOOL_ID, samples }) {
     openEditor();
   }
 
-  function handleBringBack(event) {
+  function handleBringBack() {
     // The pressed button is about to go.
-    event.currentTarget.closest('main').focus({ preventScroll: true });
+    focusPage();
     setUndoable(null);
     work.update(() => samples);
   }
@@ -334,7 +334,7 @@ export default function ReadoutBuilder({ saveAs = TOOL_ID, samples }) {
     }
     if (data.readouts.length === 0) {
       // The pressed button is about to go.
-      document.querySelector('main').focus({ preventScroll: true });
+      focusPage();
       return restore(backup);
     }
     setAsk({ id: newId(), backup });
@@ -379,23 +379,24 @@ export default function ReadoutBuilder({ saveAs = TOOL_ID, samples }) {
       {ask?.backup && (
         <Notice
           key={ask.id}
+          isQuestion
           takeFocus
           message={restoreQuestion(
             data.readouts.length,
             ask.backup.readouts.length,
           )}
         >
-          <Button variant="white" onClick={() => restore(ask.backup)}>
+          <Button variant="quiet" onClick={() => restore(ask.backup)}>
             Replace my readouts
           </Button>
-          <Button variant="white" onClick={() => setAsk(null)}>
+          <Button variant="quiet" onClick={() => setAsk(null)}>
             Cancel
           </Button>
         </Notice>
       )}
       {ask && !ask.backup && (
         <Notice key={ask.id} takeFocus message={ask.message}>
-          <Button variant="white" onClick={() => setAsk(null)}>
+          <Button variant="quiet" onClick={() => setAsk(null)}>
             Close
           </Button>
         </Notice>
@@ -503,135 +504,138 @@ export default function ReadoutBuilder({ saveAs = TOOL_ID, samples }) {
             selectedId={readout.id}
             onSelect={handleSelect}
             onNew={handleNew}
-            footer={
-              <div className={styles.actions}>
-                {importButton}
-                <Button
-                  variant="quiet"
-                  onClick={() =>
-                    handleDownload(
-                      backupName(new Date()),
-                      toBackup(data),
-                      'application/json',
-                    )
-                  }
-                >
-                  Download backup
-                </Button>
-                {restoreButton}
-              </div>
-            }
+            menu={[
+              { words: 'Import readouts', onPick: handleImport },
+              {
+                words: 'Download backup',
+                onPick: () =>
+                  handleDownload(
+                    backupName(new Date()),
+                    toBackup(data),
+                    'application/json',
+                  ),
+              },
+              {
+                words: 'Restore backup',
+                accept: '.json,application/json',
+                onRead: handleBackupFile,
+              },
+            ]}
           />
         }
+        heading={
+          !importPanel && (
+            <TitleField
+              key={readout.id}
+              label="Readout title"
+              autoFocus={readout.id === createdId}
+              limit={TITLE_LIMIT}
+              title={readout.title}
+              renamed={readout.title !== UNTITLED}
+              onRename={(title) =>
+                editReadout((item) => renameReadout(item, title))
+              }
+            />
+          )
+        }
+        actions={
+          !importPanel && (
+            <>
+              <Menu
+                label="Export"
+                choices={[
+                  {
+                    words: 'Copy as Markdown',
+                    hint: 'For your own notes. Holds both versions and your reasons.',
+                    onPick: () => handleCopy(toMarkdown(readout), 'readout'),
+                  },
+                  {
+                    words: 'Download CSV',
+                    onPick: () =>
+                      handleDownload(
+                        'readouts.csv',
+                        toCsv(CSV_COLUMNS, csvRows(data)),
+                        'text/csv;charset=utf-8',
+                      ),
+                  },
+                ]}
+              />
+              <Menu
+                name="More for this readout"
+                choices={[
+                  { words: 'Duplicate readout', onPick: handleDuplicate },
+                  {
+                    words: 'Delete readout',
+                    once: true,
+                    onPick: handleDeleteReadout,
+                  },
+                ]}
+              />
+            </>
+          )
+        }
+        counts={importPanel ? undefined : countLabels(readout)}
+        bar={
+          !importPanel && (
+            <NextBar
+              next={next}
+              onNext={() => handleNextStep(next)}
+              status={readoutStatus(readout)}
+              ready={readoutStatus(readout) === STATUS.ready}
+              counts={countLabels(readout)}
+              guide={GUIDE}
+            />
+          )
+        }
+        editorRef={editorRef}
         editor={
           importPanel || (
-            <Panel
-              footer={<CountBar counts={countLabels(readout)} guide={GUIDE} />}
-            >
-              <div ref={editorRef} className={styles.editor}>
-                <Fragment key={readout.id}>
-                  <div className={styles.top}>
-                    <div className={styles.title}>
-                      <TitleField
-                        label="Readout title"
-                        autoFocus={readout.id === createdId}
-                        limit={TITLE_LIMIT}
-                        title={readout.title}
-                        renamed={readout.title !== UNTITLED}
-                        onRename={(title) =>
-                          editReadout((item) => renameReadout(item, title))
-                        }
-                      />
-                    </div>
-                    <div className={styles.exports}>
-                      <div className={styles.actions}>
-                        <Button
-                          variant="quiet"
-                          onClick={() =>
-                            handleCopy(toMarkdown(readout), 'readout')
-                          }
-                        >
-                          Copy as Markdown
-                        </Button>
-                        <Button
-                          variant="quiet"
-                          onClick={() =>
-                            handleDownload(
-                              'readouts.csv',
-                              toCsv(CSV_COLUMNS, csvRows(data)),
-                              'text/csv;charset=utf-8',
-                            )
-                          }
-                        >
-                          Download CSV
-                        </Button>
-                      </div>
-                      <p className={styles.hint}>
-                        For your own notes. Holds both versions and your
-                        reasons.
-                      </p>
-                    </div>
-                  </div>
-                  {next && (
-                    <Callout
-                      label="What is missing"
-                      message={next.message}
-                      action={next.action}
-                      onAction={() => handleNextStep(next)}
-                    />
-                  )}
-                  <ReasonFields
-                    readout={readout}
-                    onChange={(part, value) =>
-                      editReadout((item) => changePart(item, part, value))
-                    }
-                  />
-                  <FactList
-                    readout={readout}
-                    newId={newFactId}
-                    pasted={pasted[readout.id]}
-                    onPaste={(text) => {
-                      // Undo of an import would take the text with it.
-                      if (undoable?.importedIds?.includes(readout.id))
-                        setUndoable(null);
-                      setPasted((all) => ({ ...all, [readout.id]: text }));
-                    }}
-                    onAdd={handleAddFact}
-                    onAddSeveral={handleAddSeveral}
-                    onChange={(id, part, value) =>
-                      editReadout((item) => updateFact(item, id, part, value))
-                    }
-                    onMove={handleMoveFact}
-                    onDelete={handleDeleteFact}
-                  />
-                  <NeedFields
-                    readout={readout}
-                    onChange={(part, value) =>
-                      editReadout((item) => changePart(item, part, value))
-                    }
-                  />
-                  <Versions
-                    readout={readout}
-                    onCopy={(reader, text) =>
-                      handleCopy(
-                        text,
-                        `version for the ${reader}`,
-                        `Copied for the ${reader}.`,
-                      )
-                    }
-                  />
-                </Fragment>
-                <div className={styles.actions}>
-                  <Button variant="quiet" onClick={handleDuplicate}>
-                    Duplicate readout
-                  </Button>
-                  <Button variant="quiet" once onClick={handleDeleteReadout}>
-                    Delete readout
-                  </Button>
-                </div>
-                {instructions}
-              </div>
-            </Panel>
+            <>
+              <Fragment key={readout.id}>
+                <ReasonFields
+                  readout={readout}
+                  onChange={(part, value) =>
+                    editReadout((item) => changePart(item, part, value))
+                  }
+                />
+                <FactList
+                  readout={readout}
+                  newId={newFactId}
+                  pasted={pasted[readout.id]}
+                  onPaste={(text) => {
+                    // Undo of an import would take the text with it.
+                    if (undoable?.importedIds?.includes(readout.id))
+                      setUndoable(null);
+                    setPasted((all) => ({ ...all, [readout.id]: text }));
+                  }}
+                  onAdd={handleAddFact}
+                  onAddSeveral={handleAddSeveral}
+                  onChange={(id, part, value) =>
+                    editReadout((item) => updateFact(item, id, part, value))
+                  }
+                  onMove={handleMoveFact}
+                  onDelete={handleDeleteFact}
+                />
+                <NeedFields
+                  readout={readout}
+                  onChange={(part, value) =>
+                    editReadout((item) => changePart(item, part, value))
+                  }
+                />
+                <Versions
+                  readout={readout}
+                  onCopy={(reader, text) =>
+                    handleCopy(
+                      text,
+                      `version for the ${reader}`,
+                      `Copied for the ${reader}.`,
+                    )
+                  }
+                />
+              </Fragment>
+
+              {instructions}
+            </>
           )
         }
       />

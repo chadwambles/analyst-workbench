@@ -7,7 +7,8 @@
 
 .hint {
   color: var(--ink-3);
-  font-size: 13px;
+  font-size: var(--text-small);
+  line-height: var(--text-small-line);
 }
 
 .answers {

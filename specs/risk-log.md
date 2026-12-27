@@ -84,7 +84,7 @@ New logs are added at the top of the list, titled "Untitled log". A title can't 
 
 ### R3. The callout
 
-The editor shows one dark callout naming the single most important thing missing, in the order of R1, with a button that adds it or goes to it. When the log is Ready the callout is not shown.
+The editor shows one callout, in the bottom bar, naming the single most important thing missing, in the order of R1, with a button that adds it or goes to it. When the log is Ready the callout is not shown.
 
 | Status | Message | Button |
 |---|---|---|
@@ -200,7 +200,7 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 
 ### R16. Import
 
-- An "Import logs" button sits in the items column and on the empty state.
+- An "Import logs" button sits in the menu above the items and on the empty state.
 - It takes a CSV file with the columns from "Download CSV", or pasted text in the "Copy as Markdown" layout. It does not take another tool's files.
 - Import only ever adds. It never changes or replaces a log already there. "Restore backup" stays separate, because it replaces everything.
 - A preview comes first: each log found, its status, and anything that cannot be imported with the reason. Nothing is saved until the visitor presses "Add 3 logs" (the real number).
@@ -257,10 +257,10 @@ An unfinished log exports too. Empty cells stay empty. An empty one says "No ris
 
 ## Screens
 
-Three columns as in `DESIGN.md`: tool list, "Your logs" with a New log button, and the editor.
+Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your logs" with a New log button, and the editor.
 
 - **Empty state:** "What could go wrong?", then "For each risk, write the cause, what could happen, and what that would lead to. The tool points out worries too vague to act on, high risks with no next step, and things that have already happened.", with "Start your first log", "See it with sample logs", "Import logs" and "Restore backup".
-- **Editor:** title and exports, the callout when something is missing, the table of risks with "Add a risk" and "Add several at once", then "What was found", then "Highest risks first", then "Duplicate log", "Delete log" and the agent instructions.
+- **Editor:** title, with "Export" and a menu with "Duplicate log" and "Delete log" beside it, then the table of risks with "Add a risk" and "Add several at once", then "What was found", then "Highest risks first", then the agent instructions. The callout and the counts are in the bottom bar.
 - **Under 700px:** the list is the first screen. Opening a log shows the editor with a back button. The phone's own back button also returns to the list, and going back again leaves the tool. A refresh keeps the log open, and a new visit starts at the list.
 
 ## Acceptance criteria

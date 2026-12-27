@@ -1,6 +1,7 @@
 import { findTools } from '../src/lib/findTools.js';
 import { tools } from '../src/tools/registry.js';
 import { GROUPS, NAMES } from './names.js';
+import { showTools } from './frame.js';
 import { expect, test } from './test.js';
 
 // More than one tool has this word, and new ones may have it too.
@@ -11,12 +12,14 @@ const matches = (page) =>
   page.getByRole('list', { name: 'Matching tools' }).getByRole('link');
 const none = (page) =>
   page.getByText('No tools match. Try another word, such as story.');
-const inMenu = (page) => page.viewportSize().width < 1100;
-const menuButton = (page) => page.getByRole('button', { name: 'Tools' });
+const isNarrow = (page) => page.viewportSize().width < 1100;
+const allTools = (page) =>
+  page.getByRole('button', { name: 'All tools', exact: true });
 
 async function start(page, path = '/') {
   expect((await page.goto(path)).status()).toBe(200);
-  if (inMenu(page)) await menuButton(page).click();
+  // The home page has the field on it, and the others in the sidebar.
+  if (path !== '/') await showTools(page);
   await expect(field(page)).toBeVisible();
 }
 
@@ -53,25 +56,20 @@ test('Enter opens the first match, and nothing when there is none', async ({
   await expect(none(page)).toHaveCount(0);
   await field(page).press('Enter');
   await expect(page).toHaveURL('/tools/process-map');
-  // The next page starts with an empty field. The menu closes a moment after
-  // the address changes, and a press before that would only close it.
-  if (inMenu(page)) {
-    await expect(field(page)).toBeHidden();
-    await menuButton(page).click();
-  }
+  // The next page starts with an empty field.
   await expect(field(page)).toHaveValue('');
 });
 
-test('focus stays in the header after a match is opened by keyboard', async ({
+test('focus moves to the page after a match is opened by keyboard', async ({
   page,
 }) => {
-  test.skip(inMenu(page), 'The menu closes, as after any tool in it');
-  await start(page);
+  await start(page, '/guides');
   await field(page).fill('data profile');
   await matches(page).focus();
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL('/tools/data-profile-queries');
-  await expect(field(page)).toBeFocused();
+  await expect(matches(page)).toHaveCount(0);
+  await expect(page.getByRole('main')).toBeFocused();
 });
 
 test('Enter in the empty field does nothing', async ({ page }) => {
@@ -84,10 +82,10 @@ test('Enter in the empty field does nothing', async ({ page }) => {
   await expect(page).toHaveURL('/');
 });
 
-test('Escape empties the field, and a second one closes the menu', async ({
+test('Escape empties the field, and a second one closes the sidebar over the page', async ({
   page,
 }) => {
-  await start(page);
+  await start(page, '/guides');
   await field(page).fill('map');
   await expect(matches(page)).toHaveCount(maps);
   await page.keyboard.press('Tab');
@@ -97,35 +95,36 @@ test('Escape empties the field, and a second one closes the menu', async ({
   await expect(field(page)).toBeFocused();
   await expect(field(page)).toHaveValue('');
   await page.keyboard.press('Escape');
-  if (inMenu(page)) {
+  if (isNarrow(page)) {
     await expect(field(page)).toBeHidden();
-    await expect(menuButton(page)).toBeFocused();
+    await expect(allTools(page)).toBeFocused();
   }
 });
 
-test('the matches over the page go away when I go elsewhere', async ({
+test('the matches take the place of the list, which comes back', async ({
   page,
 }) => {
-  test.skip(inMenu(page), 'In the menu they are not over the page');
-  await start(page);
+  await start(page, '/guides');
+  const list = page.getByRole('navigation', { name: 'Tools', exact: true });
   await field(page).fill('map');
   await expect(matches(page)).toHaveCount(maps);
-  await page
-    .getByText('Your work stays on this device', { exact: true })
-    .click();
-  await expect(matches(page)).toHaveCount(0);
-  await field(page).fill('map');
+  await expect(list).toHaveCount(0);
   for (let index = 0; index < maps + 1; index += 1)
     await page.keyboard.press('Tab');
-  await expect(page.getByRole('link', { name: 'Guides' })).toBeFocused();
-  await expect(matches(page)).toHaveCount(0);
+  // They stay, and Tab goes on to what is under them.
+  await expect(
+    page.getByRole('link', { name: 'Guides', exact: true }),
+  ).toBeFocused();
+  await expect(matches(page)).toHaveCount(maps);
+  await field(page).fill('');
+  await expect(list).toBeVisible();
 });
 
 test('all of many tools can be found, seen and reached by keyboard', async ({
   page,
 }) => {
   await page.setViewportSize({ ...page.viewportSize(), height: 768 });
-  await start(page);
+  await start(page, '/guides');
   const list = page.getByRole('navigation', { name: 'Tools', exact: true });
   for (const { name } of GROUPS) {
     await list.getByRole('button', { name }).click();

@@ -95,7 +95,6 @@ const VIEW = {
       hints: [
         'List only the items that are still open. Write dates like 2027-03-14 or 3/14/2027. An item with a "Started" date is in progress. When you close or merge an item in your own program, delete it here too.',
       ],
-      wide: 'more',
       pasteHint:
         'A list of titles, or cells copied from a spreadsheet, with the columns in this order: title, number, size, why it matters, created, started, keep it because.',
       columns: {
@@ -119,7 +118,7 @@ const VIEW = {
           narrow: true,
           below: true,
         },
-        keep: { label: 'Keep it because', prompt: 'optional', below: true },
+        keep: { label: 'Keep it because', prompt: 'optional', waits: true },
       },
     },
     { Show: Found },

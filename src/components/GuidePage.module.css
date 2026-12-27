@@ -2,7 +2,8 @@
   display: grid;
   gap: var(--space-3);
   max-width: 60ch;
-  font-size: 16px;
+  font-size: var(--text-heading);
+  line-height: var(--text-heading-line);
 }
 
 .guide h1,

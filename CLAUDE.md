@@ -31,14 +31,15 @@ STATUS.md         Where the project stands, in under 40 lines
 mutation-floors.json   The lowest mutation score each tool may have
 src/
   main.jsx        Starts the site
-  app/            Shell, header, routes and the pages that belong to no tool
+  app/            Shell, routes and the pages that belong to no tool
     App.jsx       Every route
     meta.js       Every page's title and description
     pages.js      The links to Guides and Templates
     test-pages/   Design, components and layout pages. In previews only, never on the live site
   components/     Shared components (see DESIGN.md)
     SheetTool.jsx, SheetTable.jsx   The whole screen of a tool that uses lib/sheet/
-    FindTool.jsx                    "Find a tool" in the header
+    Sidebar.jsx, ToolList.jsx, FindTool.jsx     The sidebar: "Find a tool", the tools and the items
+    NextBar.jsx                     The line at the bottom: what is next, and the counts
   lib/            Shared code without a screen
     storage.js, savedWork.js, useSavedWork.js     Saving in the browser
     export.js, import.js, zip.js                  Files and text, in and out
@@ -51,7 +52,7 @@ src/
     sheet/                                        The engine of the tools from the tenth on: saving, import, exports, undo and limits
   styles/         tokens.css, base.css
   tools/
-    registry.js   The list of tools shown in the left rail
+    registry.js   The list of tools shown in the sidebar
     resources.js  The guides and templates listed on their pages
     *.test.js     Checks that hold for every tool, such as its spec, skill and template
     random/       Random work for every tool, sent out and read back in. One <tool-id>.work.js each
@@ -71,6 +72,7 @@ src/
       (others)        Parts of this tool's screen and rules
 e2e/              One Playwright file per tool, and one for each shared part of the site
   sheet.js        The tests that every tool on lib/sheet/ shares
+  reveal.js, frame.js     Unfold a row, or open a menu or the sidebar, before a test uses what is in it
   pictures/       The approved pictures that GitHub compares each page with
 specs/            One spec per tool. The spec is the source of truth. New ones start from _template.md
 scripts/          page-files.js writes a file for each page, the 404 page and the sitemap during the build.

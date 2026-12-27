@@ -80,6 +80,7 @@ const productField = (number) => [
   `product${number}`,
   {
     label: `Product ${number}`,
+    optional: number > 2,
     prompt:
       ['such as the one you have now', 'such as the cheapest one'][
         number - 1
@@ -100,9 +101,9 @@ const needColumns = (card) => ({
         `score${number}`,
         {
           label: `${name}: score`,
+          heading: name,
           canEmpty: true,
-          size: 'longer',
-          below: true,
+          withNext: true,
         },
       ],
       [
@@ -110,7 +111,6 @@ const needColumns = (card) => ({
         {
           label: `${name}: proof`,
           prompt: 'what did you see, and where?',
-          below: true,
         },
       ],
     ]),
@@ -139,16 +139,19 @@ const VIEW = {
     order: { label: 'When you decided what matters', canEmpty: true },
     late: {
       label: 'Why that is fine',
-      prompt: 'only if you chose "After some scores"',
+      prompt: 'did you change anything?',
+      applies: ({ order }) => order === 'after',
     },
     tie: {
       label: 'What decides',
-      prompt: 'only if the totals are too close to call',
+      prompt: 'such as the price, or who people trust',
+      applies: (card) => Boolean(resultOf(card)?.isClose),
     },
   },
   layout: [
     {
       heading: 'About this scorecard',
+      folds: true,
       rows: [
         ['product1', 'product2'],
         ['product3'],
@@ -164,11 +167,6 @@ const VIEW = {
       hints: [
         'Write all the needs first, and decide how much each one matters. Then score the products.',
       ],
-      wide: (card) => {
-        const { length } = shownProducts(card);
-        if (length === 0) return undefined;
-        return length > 2 ? 'pairs' : 'more';
-      },
       pasteHint:
         'A list of needs, or cells copied from a spreadsheet, with the columns in this order: need, how much it matters, and then a score and proof for each product in the table. Leave out the line with the headings.',
       columns: needColumns,

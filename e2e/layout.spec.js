@@ -1,11 +1,13 @@
 import { GREEN, readFocus } from './keyboard.js';
+import { showTools, toolList } from './frame.js';
 import { expect, test } from './test.js';
 
-const toolList = (page) => page.getByRole('navigation', { name: 'Tools' });
-const menuButton = (page) => page.getByRole('button', { name: 'Tools' });
 const items = (page) => page.getByRole('region', { name: 'Sample items' });
 const editor = (page) => page.getByRole('region', { name: 'Editor' });
 const back = (page) => page.getByRole('button', { name: 'Back to items' });
+// Shows the sidebar over the page where there is no room beside it.
+const drawerButton = (page) =>
+  page.getByRole('button', { name: 'Sample items', exact: true });
 const secondItem = (page) => page.getByRole('button', { name: 'Second item' });
 
 async function expectNoSidewaysScroll(page) {
@@ -16,26 +18,25 @@ async function expectNoSidewaysScroll(page) {
 }
 
 async function expectLayoutFor(page, width) {
-  await expect(items(page)).toBeVisible();
   await expectNoSidewaysScroll(page);
+  await expect(toolList(page)).toHaveCount(0);
   if (width >= 1100) {
-    await expect(toolList(page)).toBeVisible();
-    await expect(menuButton(page)).toBeHidden();
+    const left = await page.locator('[data-sidebar]').boundingBox();
+    const right = await page.getByRole('main').boundingBox();
+    expect(left.width).toBe(264);
+    expect(right.x).toBe(264);
+    expect(right.width).toBe(width - 264);
+    await expect(items(page)).toBeVisible();
+    await expect(drawerButton(page)).toBeHidden();
+  } else if (width >= 700) {
+    await expect(items(page)).toBeHidden();
+    await expect(drawerButton(page)).toBeVisible();
+    expect((await editor(page).boundingBox()).width).toBe(width);
   } else {
-    await expect(toolList(page)).toBeHidden();
-    await expect(menuButton(page)).toBeVisible();
-  }
-  if (width >= 700) {
-    const left = await items(page).boundingBox();
-    const right = await editor(page).boundingBox();
-    expect(left.width).toBe(286);
-    expect(right.x).toBeCloseTo(left.x + left.width + 12, 0);
-    expect(right.y).toBe(left.y);
-    expect(right.x + right.width).toBeCloseTo(width - 14, 0);
-    await expect(back(page)).toBeHidden();
-  } else {
+    await expect(items(page)).toBeVisible();
     await expect(editor(page)).toBeHidden();
   }
+  if (width >= 700) await expect(back(page)).toHaveCount(0);
 }
 
 test('the columns match the width of the screen', async ({ page }) => {
@@ -54,13 +55,20 @@ test('the layout changes exactly at 1100 and 700px', async ({
   }
 });
 
-test('the columns fill the screen down to the footer', async ({ page }) => {
+test('the sidebar and the line at the bottom reach the end of the screen', async ({
+  page,
+}) => {
   await page.goto('/layout');
-  const { height } = page.viewportSize();
-  const box = await items(page).boundingBox();
-  const footer = await page.getByRole('contentinfo').boundingBox();
-  expect(box.y + box.height).toBeCloseTo(footer.y - 12, 0);
-  expect(footer.y + footer.height).toBeCloseTo(height - 14, 0);
+  const { height, width } = page.viewportSize();
+  const end = ({ y, height: tall }) => y + tall;
+  if (width >= 1100 || width < 700) {
+    const box = await page.locator('[data-sidebar]').boundingBox();
+    expect(end(box)).toBeCloseTo(height, 0);
+  }
+  if (width >= 700) {
+    const bar = await page.locator('[data-next]').boundingBox();
+    expect(end(bar)).toBeCloseTo(height, 0);
+  }
   const scrolls = await page.evaluate(
     () => document.documentElement.scrollHeight > window.innerHeight,
   );
@@ -69,6 +77,8 @@ test('the columns fill the screen down to the footer', async ({ page }) => {
 
 test('choosing an item opens it in the editor', async ({ page }) => {
   await page.goto('/layout');
+  const { width } = page.viewportSize();
+  if (width >= 700 && width < 1100) await drawerButton(page).click();
   await secondItem(page).click();
   await expect(
     editor(page).getByRole('heading', { name: 'Second item' }),
@@ -95,7 +105,7 @@ test('on a phone the editor replaces the list, and focus follows', async ({
 test('on wider screens choosing an item leaves focus on it', async ({
   page,
 }) => {
-  test.skip(page.viewportSize().width < 700, 'Side by side from 700px');
+  test.skip(page.viewportSize().width < 1100, 'Side by side from 1100px');
   await page.goto('/layout');
   await secondItem(page).focus();
   await page.keyboard.press('Enter');
@@ -105,51 +115,56 @@ test('on wider screens choosing an item leaves focus on it', async ({
   await expect(secondItem(page)).toBeFocused();
 });
 
-test('the menu opens, and closes on a second press or Escape', async ({
+test('the sidebar over the page opens, and closes on "Close", Escape or a press beside it', async ({
   page,
 }) => {
-  test.skip(page.viewportSize().width >= 1100, 'The list is always visible');
-  await page.goto('/layout');
-  const before = await items(page).boundingBox();
-  await expect(menuButton(page)).toHaveAttribute('aria-expanded', 'false');
+  const { width } = page.viewportSize();
+  test.skip(width >= 1100, 'The sidebar is always beside the page');
+  // On a phone the page of a tool has its list instead.
+  await page.goto(width < 700 ? '/guides' : '/layout');
+  const button =
+    width < 700
+      ? page.getByRole('button', { name: 'All tools', exact: true })
+      : drawerButton(page);
+  const sidebar = page.getByRole('complementary', { name: 'Sidebar' });
+  const before = await page.getByRole('main').boundingBox();
+  await expect(button).toHaveAttribute('aria-expanded', 'false');
 
-  await menuButton(page).click();
-  await expect(toolList(page)).toBeVisible();
-  await expect(menuButton(page)).toHaveAttribute('aria-expanded', 'true');
-  const after = await items(page).boundingBox();
-  expect(after.y).toBeGreaterThan(before.y);
+  await button.click();
+  await expect(sidebar).toBeVisible();
+  await expect(sidebar.locator(':focus')).toHaveCount(1);
+  await expect(button).toHaveAttribute('aria-expanded', 'true');
+  // It lies over the page, which stays where it is.
+  expect(await page.getByRole('main').boundingBox()).toEqual(before);
   await expectNoSidewaysScroll(page);
 
-  await menuButton(page).click();
-  await expect(toolList(page)).toBeHidden();
+  await sidebar.getByRole('button', { name: 'Close' }).click();
+  await expect(sidebar).toBeHidden();
+  await expect(button).toBeFocused();
 
-  await menuButton(page).click();
-  if (page.viewportSize().width >= 700) {
-    // Guides and Templates come first, in the header.
-    await page.keyboard.press('Tab');
-    await page.keyboard.press('Tab');
-  }
-  await page.keyboard.press('Tab');
-  await expect(
-    page.getByRole('textbox', { name: 'Find a tool' }),
-  ).toBeFocused();
-  await page.keyboard.press('Tab');
-  // The headings of the groups, which start closed.
-  await expect(toolList(page).getByRole('button').first()).toBeFocused();
+  await button.click();
+  await page.mouse.click(width - 20, 400);
+  await expect(sidebar).toBeHidden();
+
+  await button.click();
   await page.keyboard.press('Escape');
-  await expect(toolList(page)).toBeHidden();
-  await expect(menuButton(page)).toBeFocused();
+  await expect(sidebar).toBeHidden();
+  await expect(button).toBeFocused();
 });
 
-test('a tool without items has no middle column', async ({ page }) => {
+test('a tool without items has no list, and nothing to press on its page', async ({
+  page,
+}) => {
   await page.goto('/layout?single');
   await expect(
     page.getByRole('heading', { name: 'One thing to edit' }),
   ).toBeVisible();
   const main = await page.getByRole('main').boundingBox();
-  const expectedLeft = page.viewportSize().width >= 1100 ? 14 + 216 + 12 : 14;
-  expect(main.x).toBeCloseTo(expectedLeft, 0);
-  await expect(page.getByRole('main').getByRole('button')).toHaveCount(0);
+  expect(main.x).toBe(page.viewportSize().width >= 1100 ? 264 : 0);
+  await expect(items(page)).toHaveCount(0);
+  await expect(
+    page.getByRole('main').getByRole('button').filter({ visible: true }),
+  ).toHaveText(page.viewportSize().width >= 1100 ? [] : ['All tools']);
 });
 
 // Puts the control that has the focus off the screen, as Safari does at times.
@@ -173,14 +188,20 @@ test('what Tab reaches stays in view, unless the visitor scrolls', async ({
   await page.goto('/tools/readout-builder/guide');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
-  await page.getByRole('link', { name: 'Analyst Workbench' }).focus();
+  // What comes just before the first link of the page.
+  const before =
+    page.viewportSize().width < 1100
+      ? page.getByRole('button', { name: 'All tools' })
+      : page.getByRole('link', { name: 'Made by Chad Wambles' });
   // A busy computer can take longer than the time this holds for.
   await expect(async () => {
+    await before.focus();
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.keyboard.press('Tab');
     expect(await scrollAway(page)).toBeLessThan(100);
   }).toPass({ timeout: 15000 });
 
+  await before.focus();
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.keyboard.press('Tab');
   await page.evaluate(() => document.dispatchEvent(new WheelEvent('wheel')));
@@ -218,18 +239,62 @@ test('Tab brings all of a field into view, with the box and ring around it', asy
 test('on a low screen the list of tools scrolls in its own box', async ({
   page,
 }) => {
-  test.skip(page.viewportSize().width < 1100, 'In the menu under 1100px');
+  test.skip(
+    page.viewportSize().width < 1100,
+    'The page scrolls with it under 1100px',
+  );
   await page.setViewportSize({ width: 1280, height: 480 });
   // The last tool of the last group, which is under the edge without scrolling.
   await page.goto('/tools/release-notes');
-  const link = page
-    .getByRole('navigation', { name: 'Tools' })
-    .getByRole('link', { name: 'Release notes' });
+  await showTools(page);
+  const link = toolList(page).getByRole('link', { name: 'Release notes' });
   await expect(link).toHaveAttribute('aria-current', 'page');
   await expect(link).toBeInViewport({ ratio: 1 });
-  const heights = await page.evaluate(() => [
-    document.documentElement.scrollHeight,
-    window.innerHeight,
-  ]);
-  expect(heights[0]).toBe(heights[1]);
+  // The list moved, and not the page.
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  expect(
+    await page.locator('[data-scrolls]').evaluate((box) => box.scrollTop),
+  ).toBeGreaterThan(0);
+});
+
+test('the sidebar over the page goes away after every choice, and the focus goes to its button', async ({
+  page,
+}) => {
+  const { width } = page.viewportSize();
+  test.skip(width < 700 || width >= 1100, 'Beside the page, or a page itself');
+  await page.goto('/tools/risk-log/sample');
+  const button = page.getByRole('button', { name: 'Your logs', exact: true });
+  const sidebar = page.getByRole('complementary', { name: 'Sidebar' });
+  for (const at of [1, 2, 3, 3]) {
+    await button.click();
+    await expect(sidebar).toBeVisible();
+    await sidebar.getByRole('listitem').nth(at).getByRole('button').click();
+    await expect(sidebar).toBeHidden();
+    await expect(button).toBeFocused();
+  }
+});
+
+test('choosing the tool that is open brings the items back', async ({
+  page,
+}) => {
+  test.skip(page.viewportSize().width < 1100, 'The sidebar closes there');
+  await page.goto('/tools/risk-log');
+  await page.getByRole('button', { name: 'Start your first log' }).click();
+  for (let left = 2; left > 0; left -= 1) {
+    await showTools(page);
+    await toolList(page).getByRole('link', { name: 'Risk log' }).click();
+    await expect(toolList(page)).toHaveCount(0);
+    await expect(page.getByRole('list', { name: 'Your logs' })).toBeVisible();
+  }
+});
+
+test('a tool opened from the list has the focus', async ({ page }) => {
+  await page.goto('/tools/risk-log/sample');
+  await showTools(page);
+  const heading = toolList(page).getByRole('button', { name: 'SQL' });
+  await heading.click();
+  await toolList(page).getByRole('link', { name: 'Query checker' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL('/tools/query-checker');
+  await expect(page.getByRole('main')).toBeFocused();
 });

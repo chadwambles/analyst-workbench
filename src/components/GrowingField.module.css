@@ -1,7 +1,7 @@
-/* The parent sets display, background and --prompt-ink. */
+/* The parent sets display and background. */
 .box {
   position: relative;
-  border-radius: var(--radius-chip);
+  border-radius: var(--radius-item);
 }
 
 .box:focus-within {
@@ -34,6 +34,6 @@
 }
 
 .field::placeholder {
-  color: var(--prompt-ink, var(--ink-3));
+  color: var(--ink-3);
   opacity: 1;
 }

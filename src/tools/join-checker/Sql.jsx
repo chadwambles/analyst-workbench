@@ -10,7 +10,6 @@ export default function Sql({ item, copy }) {
   return (
     <ResultBox
       heading="SQL to prove it"
-      isBare
       actions={
         <Button variant="quiet" onClick={() => copy(allSql(item), 'queries')}>
           Copy all SQL

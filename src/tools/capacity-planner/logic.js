@@ -207,6 +207,14 @@ const rules = fromGaps(GAPS, {
 });
 export const { nextStep } = rules;
 
+// When the tool asks for each of the four reasons.
+export const ASKS_WHY = {
+  low: (plan) => spareOf(plan) !== null && spareOf(plan) < LITTLE_ROOM,
+  idle: (plan) => plan.people.some((person) => hasNoTime(person, plan)),
+  tight: hasTooMuch,
+  alone: (plan) => dependsOn(plan) !== null,
+};
+
 // R4.
 export const counts = (plan) => [
   countOf('people', plan.people.length, 'person', 'people'),

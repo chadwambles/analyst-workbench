@@ -2,16 +2,13 @@ import { useCallback, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import AgentInstructions from '../../components/AgentInstructions.jsx';
 import Button from '../../components/Button.jsx';
-import Callout from '../../components/Callout.jsx';
 import ChecksTable from '../../components/ChecksTable.jsx';
-import CountBar from '../../components/CountBar.jsx';
 import EmptyState from '../../components/EmptyState.jsx';
-import FileButton from '../../components/FileButton.jsx';
 import ImportPanel from '../../components/ImportPanel.jsx';
 import ItemList from '../../components/ItemList.jsx';
+import Menu from '../../components/Menu.jsx';
+import NextBar from '../../components/NextBar.jsx';
 import Notice from '../../components/Notice.jsx';
-import Panel from '../../components/Panel.jsx';
-import Pill from '../../components/Pill.jsx';
 import SentenceBuilder from '../../components/SentenceBuilder.jsx';
 import Toast from '../../components/Toast.jsx';
 import { readTable } from '../../lib/import.js';
@@ -59,9 +56,9 @@ function SampleChecks() {
       item="check"
       checks={checks}
       kinds={{
-        allow: { words: 'It allows', color: 'allow' },
-        refuse: { words: 'It refuses', color: 'refuse' },
-        edge: { words: 'Edge case', color: 'edge' },
+        allow: { words: 'It allows' },
+        refuse: { words: 'It refuses' },
+        edge: { words: 'Edge case' },
       }}
       columns={[
         { part: 'given', label: 'Given', prompt: 'the starting point' },
@@ -175,34 +172,30 @@ export default function ComponentsPage() {
         <Link to="/">Go to the home page</Link>
       </p>
 
-      <Panel>
-        <div className={styles.section}>
-          <h2>Button</h2>
-          <div className={styles.row}>
-            <Button>Primary button</Button>
-            <Button variant="quiet">Quiet button</Button>
-          </div>
-          <div className={styles.dark} data-surface="dark">
-            <p>Highlight is for dark panels.</p>
-            <Button variant="highlight">Highlight button</Button>
-          </div>
+      <div className={styles.section}>
+        <h2>Button</h2>
+        <div className={styles.row}>
+          <Button>Primary button</Button>
+          <Button variant="quiet">Quiet button</Button>
         </div>
-      </Panel>
-
-      <div>
-        <Button variant="white">White button</Button>
       </div>
 
-      <Panel>
-        <div className={styles.section}>
-          <h2>Pill</h2>
-          <div className={styles.row}>
-            <Pill color="allow">It allows</Pill>
-            <Pill color="refuse">It refuses</Pill>
-            <Pill color="edge">Edge case</Pill>
-          </div>
+      <div className={styles.section}>
+        <h2>Menu</h2>
+        <div className={styles.row}>
+          <Menu
+            label="Menu with words"
+            choices={[
+              { words: 'First choice', onPick() {} },
+              { words: 'Second choice', hint: 'With a hint.', onPick() {} },
+            ]}
+          />
+          <Menu
+            name="Menu with dots"
+            choices={[{ words: 'Only choice', onPick() {} }]}
+          />
         </div>
-      </Panel>
+      </div>
 
       <ItemList
         heading="Item list"
@@ -220,23 +213,17 @@ export default function ComponentsPage() {
         selectedId="a"
         onSelect={() => {}}
         onNew={() => {}}
-        footer={
-          <FileButton accept=".txt" onRead={() => {}}>
-            Choose a file
-          </FileButton>
-        }
+        menu={[{ words: 'Choose a file', accept: '.txt', onRead() {} }]}
       />
 
       <PlantImport />
 
-      <Panel>
-        <AgentInstructions
-          skill={PLANT_SKILL}
-          task="water plants"
-          item="a watering plan"
-          onCopied={() => {}}
-        />
-      </Panel>
+      <AgentInstructions
+        skill={PLANT_SKILL}
+        task="water plants"
+        item="a watering plan"
+        onCopied={() => {}}
+      />
 
       <EmptyState
         heading="Empty state"
@@ -246,71 +233,38 @@ export default function ComponentsPage() {
       </EmptyState>
 
       <Notice message="Something went wrong, in plain words.">
-        <Button variant="white">Do something about it</Button>
+        <Button variant="quiet">Do something about it</Button>
       </Notice>
 
-      <Panel>
-        <div className={styles.section}>
-          <h2>Sentence builder</h2>
-          <SampleSentence />
-        </div>
-      </Panel>
+      <div className={styles.section}>
+        <h2>Sentence builder</h2>
+        <SampleSentence />
+      </div>
 
-      <Panel>
-        <div className={styles.section}>
-          <h2>Checks table</h2>
-          <SampleChecks />
-        </div>
-      </Panel>
+      <div className={styles.section}>
+        <h2>Checks table</h2>
+        <SampleChecks />
+      </div>
 
-      <Panel
-        footer={
-          <CountBar
-            counts={[
-              { id: 'a', count: 2, words: 'things' },
-              { id: 'b', count: 1, words: 'other thing' },
-            ]}
-          />
-        }
-      >
-        <div className={styles.section}>
-          <h2>Callout and count bar</h2>
-          <Callout
-            label="Sample callout with a kind"
-            pill={<Pill color="edge">Edge case</Pill>}
-            message="The one thing still missing."
-            action="Add the thing"
-            onAction={() => {}}
-          />
-          <Callout
-            label="Sample callout"
-            message="A callout without a kind."
-            action="Fill the gap"
-            onAction={() => {}}
-          />
-        </div>
-      </Panel>
+      <div className={styles.section}>
+        <h2>Next bar</h2>
+        <NextBar
+          next={{
+            message: 'The one thing still missing.',
+            action: 'Add the thing',
+          }}
+          onNext={() => {}}
+          counts={[
+            { id: 'a', count: 2, words: 'things' },
+            { id: 'b', count: 1, words: 'other thing' },
+          ]}
+        />
+      </div>
 
-      <Panel>
-        <div className={styles.section}>
-          <h2>Toast</h2>
-          <SampleToast />
-        </div>
-      </Panel>
-
-      <Panel>
-        <div className={styles.section}>
-          <h2>Panel</h2>
-          <p>A panel without a footer.</p>
-        </div>
-      </Panel>
-
-      <Panel footer="This is the footer.">
-        <div className={styles.section}>
-          <h2>Panel with a footer</h2>
-          <p>A panel with a footer along the bottom.</p>
-        </div>
-      </Panel>
+      <div className={styles.section}>
+        <h2>Toast</h2>
+        <SampleToast />
+      </div>
     </main>
   );
 }

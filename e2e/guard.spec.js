@@ -1,5 +1,6 @@
 import { pageMeta } from '../src/app/meta.js';
 import { tools } from '../src/tools/registry.js';
+import { itemsIn, openItem } from './frame.js';
 import { expect, test } from './test.js';
 
 // Holds for every page of the site, so a new tool is covered without new code.
@@ -26,7 +27,9 @@ const problems = (page) =>
       found.push(`The page scrolls sideways by ${scrollWidth - clientWidth}px`);
     }
     if (window.innerWidth >= 1280) {
-      for (const table of document.querySelectorAll('main table')) {
+      for (const table of document.querySelectorAll(
+        'main :is(table, [role="table"])',
+      )) {
         const box = table.parentElement;
         if (box.scrollWidth > box.clientWidth) {
           found.push(`A table is wider than its box: ${table.ariaLabel ?? ''}`);
@@ -56,21 +59,11 @@ for (const path of paths) {
     expect(await problems(page)).toEqual([]);
 
     if (path.endsWith('/sample')) {
-      const items = page
-        .getByRole('main')
-        .getByRole('list', { includeHidden: true })
-        .first()
-        .getByRole('button', { includeHidden: true });
-      const count = await items.count();
+      await itemsIn(page).first().waitFor({ state: 'attached' });
+      const count = await itemsIn(page).count();
       expect(count).toBeGreaterThan(9);
       for (let at = 0; at < count; at += 1) {
-        if (!(await items.nth(at).isVisible())) {
-          await page.getByRole('button', { name: /^Back to your/ }).click();
-        }
-        await items.nth(at).click();
-        await expect(
-          page.getByRole('region', { name: 'Editor' }),
-        ).toBeVisible();
+        await openItem(page, at);
         expect(await problems(page), `sample ${at + 1}`).toEqual([]);
       }
     }
@@ -83,9 +76,7 @@ for (const { id, name } of tools.filter(({ available }) => available)) {
     page,
   }) => {
     await page.goto(`/tools/${id}/sample`);
-    const items = page.getByRole('main').getByRole('list').first();
-    await items.getByRole('button').first().click();
-    await expect(page.getByRole('region', { name: 'Editor' })).toBeVisible();
+    await openItem(page, 0);
     const times = await page.evaluate(() =>
       [1, 2, 3, 4, 5].map((width) => {
         document.body.style.paddingRight = `${width}px`;
@@ -104,16 +95,12 @@ for (const { id, name } of tools.filter(({ available }) => available)) {
     page,
   }) => {
     await page.goto(`/tools/${id}/sample`);
-    // On a phone the list is out of sight while the editor shows.
-    const items = page
-      .getByRole('main')
-      .getByRole('list', { includeHidden: true })
-      .first();
-    const all = items.getByRole('button', { includeHidden: true });
-    await expect(all.first()).toBeVisible();
+    const all = itemsIn(page);
+    await all.first().waitFor({ state: 'attached' });
     const before = await all.allTextContents();
-    await all.nth(1).click();
+    await openItem(page, 1);
     const editor = page.getByRole('region', { name: 'Editor' });
+    await editor.getByRole('button', { name: /^More for this / }).click();
     await editor
       .getByRole('button', { name: /^Delete [a-z ]+$/ })
       .last()
@@ -123,14 +110,19 @@ for (const { id, name } of tools.filter(({ available }) => available)) {
     await expect(all).toHaveText(before);
 
     // The same for a row, where the next one moves up. Not every tool has rows.
-    const rows = editor.getByRole('button', { name: /^Delete .+ 1$/ });
-    if ((await rows.count()) === 0) return;
-    const others = editor.getByRole('button', { name: /^Delete .+ \d+$/ });
-    const count = await others.count();
-    await rows.first().dblclick();
-    await expect(others).toHaveCount(count - 1);
+    // Its Delete waits until the row is unfolded.
+    const rows = editor.locator('[data-row]');
+    const count = await rows.count();
+    if (count === 0) return;
+    const number = rows.first().locator('[data-number]');
+    await number.click();
+    await expect(number).toHaveAttribute('aria-expanded', 'true');
+    const own = editor.getByRole('button', { name: /^Delete .+ 1$/ });
+    if ((await own.count()) === 0) return;
+    await own.first().dblclick();
+    await expect(rows).toHaveCount(count - 1);
     await page.getByRole('button', { name: 'Undo', exact: true }).click();
-    await expect(others).toHaveCount(count);
+    await expect(rows).toHaveCount(count);
   });
 }
 
@@ -143,7 +135,7 @@ test('the guard notices a page and a table that are too wide', async ({
     const wide = document.createElement('div');
     wide.style.cssText = 'width: 3000px; height: 1px';
     main.append(wide);
-    const table = main.querySelector('table');
+    const table = main.querySelector('[role="table"]');
     if (table) table.style.minWidth = '4000px';
   });
   const found = (await problems(page)).join();

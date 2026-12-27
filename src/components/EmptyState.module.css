@@ -1,6 +1,13 @@
 .empty {
-  display: grid;
-  gap: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding-top: var(--space-5);
+}
+
+.heading {
+  font-size: var(--text-title);
+  line-height: var(--text-title-line);
 }
 
 .text {
@@ -11,4 +18,16 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
+}
+
+/* Under each other, so their words line up. */
+@media (max-width: 699.98px) {
+  .buttons {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .buttons > :not(:first-child) {
+    margin-left: -10px;
+  }
 }

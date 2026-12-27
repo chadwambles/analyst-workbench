@@ -74,7 +74,6 @@ const VIEW = {
       hints: [
         'One part per row. The gap is what goes wrong, not what you want to buy.',
       ],
-      wide: 'more',
       pasteHint:
         'A list of parts, or cells copied from a spreadsheet, with the columns in this order: part of the work, how it works now, how it should work, how you know, the gap, what to do, what closes it, who owns it, reason.',
       columns: {
@@ -90,7 +89,7 @@ const VIEW = {
         source: {
           label: 'How you know',
           prompt: 'such as Two mornings at the desk',
-          below: true,
+          waits: true,
         },
         gap: {
           label: 'The gap',
@@ -105,8 +104,9 @@ const VIEW = {
         },
         fix: {
           label: 'What closes it',
-          prompt: 'only for a gap you close',
-          below: true,
+          prompt: 'such as A list at the desk',
+          applies: ({ plan }) => plan === 'close',
+          waits: true,
         },
         owner: {
           label: 'Who owns it',
@@ -116,7 +116,7 @@ const VIEW = {
         reason: {
           label: 'Reason',
           prompt: 'why you leave it, or why a flag is wrong',
-          below: true,
+          waits: true,
         },
       },
     },

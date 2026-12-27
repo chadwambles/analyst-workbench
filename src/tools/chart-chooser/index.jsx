@@ -54,8 +54,8 @@ const VIEW = {
         kind: { label: 'Kind' },
         many: {
           label: 'How many different',
-          prompt: ({ kind }) =>
-            kind === 'number' ? 'not needed' : 'such as 6',
+          prompt: 'such as 6',
+          applies: ({ kind }) => kind !== 'number',
         },
       },
     },

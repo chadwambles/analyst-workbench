@@ -1,25 +1,28 @@
 import { Fragment, useCallback, useRef, useState } from 'react';
 import AgentInstructions from '../../components/AgentInstructions.jsx';
 import Button from '../../components/Button.jsx';
-import Callout from '../../components/Callout.jsx';
 import CodeBox from '../../components/CodeBox.jsx';
-import CountBar from '../../components/CountBar.jsx';
 import EmptyState from '../../components/EmptyState.jsx';
 import FileButton from '../../components/FileButton.jsx';
 import ImportPanel from '../../components/ImportPanel.jsx';
 import ItemList from '../../components/ItemList.jsx';
+import Menu from '../../components/Menu.jsx';
+import NextBar from '../../components/NextBar.jsx';
 import Notice from '../../components/Notice.jsx';
-import Panel from '../../components/Panel.jsx';
 import SampleNote from '../../components/SampleNote.jsx';
 import SaveNotice from '../../components/SaveNotice.jsx';
 import TitleField from '../../components/TitleField.jsx';
 import Toast from '../../components/Toast.jsx';
 import Workspace from '../../components/Workspace.jsx';
+import ResultBox from '../../components/ResultBox.jsx';
+import { focusPage } from '../../lib/focusPage.js';
 import { copyText, downloadFile, toCsv } from '../../lib/export.js';
+import { goToField } from '../../lib/goToField.js';
 import { newId } from '../../lib/ids.js';
 import { useEditorScreen } from '../../lib/useEditorScreen.js';
 import { useSavedWork } from '../../lib/useSavedWork.js';
 import CheckList from './CheckList.jsx';
+import styles from './CheckList.module.css';
 import ColumnList from './ColumnList.jsx';
 import {
   backupName,
@@ -32,7 +35,6 @@ import {
   toSqlFile,
 } from './exports.js';
 import { tablesFromCsv, tablesFromText } from './import.js';
-import styles from './index.module.css';
 import skill from './SKILL.md?raw';
 import {
   addColumn,
@@ -175,7 +177,7 @@ export default function DataProfileQueries({ saveAs = TOOL_ID, samples }) {
   // Goes to the field, or adds the first column.
   function handleNextStep({ fieldId }) {
     if (!fieldId) return handleAddColumn();
-    editorRef.current.querySelector(`[data-field-id="${fieldId}"]`).focus();
+    goToField(editorRef.current, fieldId);
   }
 
   // Returns a problem in words, or null.
@@ -237,9 +239,9 @@ export default function DataProfileQueries({ saveAs = TOOL_ID, samples }) {
     openEditor();
   }
 
-  function handleBringBack(event) {
+  function handleBringBack() {
     // The pressed button is about to go.
-    event.currentTarget.closest('main').focus({ preventScroll: true });
+    focusPage();
     setUndoable(null);
     work.update(() => samples);
   }
@@ -331,7 +333,7 @@ export default function DataProfileQueries({ saveAs = TOOL_ID, samples }) {
     }
     if (data.tables.length === 0) {
       // The pressed button is about to go.
-      document.querySelector('main').focus({ preventScroll: true });
+      focusPage();
       return restore(backup);
     }
     setAsk({ id: newId(), backup });
@@ -376,23 +378,24 @@ export default function DataProfileQueries({ saveAs = TOOL_ID, samples }) {
       {ask?.backup && (
         <Notice
           key={ask.id}
+          isQuestion
           takeFocus
           message={restoreQuestion(
             data.tables.length,
             ask.backup.tables.length,
           )}
         >
-          <Button variant="white" onClick={() => restore(ask.backup)}>
+          <Button variant="quiet" onClick={() => restore(ask.backup)}>
             Replace my tables
           </Button>
-          <Button variant="white" onClick={() => setAsk(null)}>
+          <Button variant="quiet" onClick={() => setAsk(null)}>
             Cancel
           </Button>
         </Notice>
       )}
       {ask && !ask.backup && (
         <Notice key={ask.id} takeFocus message={ask.message}>
-          <Button variant="white" onClick={() => setAsk(null)}>
+          <Button variant="quiet" onClick={() => setAsk(null)}>
             Close
           </Button>
         </Notice>
@@ -503,161 +506,171 @@ export default function DataProfileQueries({ saveAs = TOOL_ID, samples }) {
             selectedId={table.id}
             onSelect={handleSelect}
             onNew={handleNew}
-            footer={
-              <div className={styles.actions}>
-                {importButton}
-                <Button
-                  variant="quiet"
-                  onClick={() =>
-                    handleDownload(
-                      backupName(new Date()),
-                      toBackup(data),
-                      'application/json',
-                    )
-                  }
-                >
-                  Download backup
-                </Button>
-                {restoreButton}
-              </div>
-            }
+            menu={[
+              { words: 'Import tables', onPick: handleImport },
+              {
+                words: 'Download backup',
+                onPick: () =>
+                  handleDownload(
+                    backupName(new Date()),
+                    toBackup(data),
+                    'application/json',
+                  ),
+              },
+              {
+                words: 'Restore backup',
+                accept: '.json,application/json',
+                onRead: handleBackupFile,
+              },
+            ]}
           />
         }
+        heading={
+          !importPanel && (
+            <TitleField
+              key={table.id}
+              label="Table title"
+              autoFocus={table.id === createdId}
+              limit={TITLE_LIMIT}
+              title={table.title}
+              renamed={!titleFollows(table)}
+              onRename={(title) =>
+                editTable((item) => renameTable(item, title))
+              }
+            />
+          )
+        }
+        actions={
+          !importPanel && (
+            <>
+              <Menu
+                label="Export"
+                choices={[
+                  {
+                    words: 'Copy as Markdown',
+                    onPick: () => handleCopy(toMarkdown(table), 'table'),
+                  },
+                  {
+                    words: 'Download CSV',
+                    onPick: () =>
+                      handleDownload(
+                        'data-profile-queries.csv',
+                        toCsv(CSV_COLUMNS, csvRows(data)),
+                        'text/csv;charset=utf-8',
+                      ),
+                  },
+                ]}
+              />
+              <Menu
+                name="More for this table"
+                choices={[
+                  { words: 'Duplicate table', onPick: handleDuplicate },
+                  {
+                    words: 'Delete table',
+                    once: true,
+                    onPick: handleDeleteTable,
+                  },
+                ]}
+              />
+            </>
+          )
+        }
+        counts={importPanel ? undefined : countLabels(table)}
+        bar={
+          !importPanel && (
+            <NextBar
+              next={next}
+              onNext={() => handleNextStep(next)}
+              status={tableStatus(table)}
+              ready={tableStatus(table) === STATUS.ready}
+              counts={countLabels(table)}
+              guide={GUIDE}
+            />
+          )
+        }
+        editorRef={editorRef}
         editor={
           importPanel || (
-            <Panel
-              footer={<CountBar counts={countLabels(table)} guide={GUIDE} />}
-            >
-              <div ref={editorRef} className={styles.editor}>
-                <Fragment key={table.id}>
-                  <div className={styles.top}>
-                    <div className={styles.title}>
-                      <TitleField
-                        label="Table title"
-                        autoFocus={table.id === createdId}
-                        limit={TITLE_LIMIT}
-                        title={table.title}
-                        renamed={!titleFollows(table)}
-                        onRename={(title) =>
-                          editTable((item) => renameTable(item, title))
-                        }
-                      />
-                    </div>
-                    <div className={styles.actions}>
-                      <Button
-                        variant="quiet"
-                        onClick={() => handleCopy(toMarkdown(table), 'table')}
-                      >
-                        Copy as Markdown
-                      </Button>
-                      <Button
-                        variant="quiet"
-                        onClick={() =>
-                          handleDownload(
-                            'data-profile-queries.csv',
-                            toCsv(CSV_COLUMNS, csvRows(data)),
-                            'text/csv;charset=utf-8',
-                          )
-                        }
-                      >
-                        Download CSV
-                      </Button>
-                    </div>
+            <>
+              <Fragment key={table.id}>
+                <NameFields
+                  table={table}
+                  onRename={(name, follows) =>
+                    editTable((item) => changeName(item, name, follows))
+                  }
+                  onDatabase={(database) =>
+                    editTable((item) => changeDatabase(item, database))
+                  }
+                />
+                <ColumnList
+                  table={table}
+                  newId={newColumnId}
+                  pasted={pasted[table.id]}
+                  onPaste={(text) => {
+                    // Undo of an import would take the text with it.
+                    if (undoable?.importedIds?.includes(table.id)) {
+                      setUndoable(null);
+                    }
+                    setPasted((all) => ({ ...all, [table.id]: text }));
+                  }}
+                  onAdd={handleAddColumn}
+                  onAddSeveral={handleAddSeveral}
+                  onChange={(id, part, value) =>
+                    editTable((item) => updateColumn(item, id, part, value))
+                  }
+                  onDelete={handleDeleteColumn}
+                />
+
+                {isWritable && (
+                  <CheckList
+                    checks={listChecks(table)}
+                    onCopy={(check) =>
+                      handleCopy(rowsQuery(table, check), 'query')
+                    }
+                  />
+                )}
+                <ResultBox
+                  heading="SQL"
+                  hint={
+                    isWritable
+                      ? 'Copy it and run it yourself. This site never connects to your database.'
+                      : 'The SQL shows here once the table has its name in the database, and a column with a name.'
+                  }
+                >
+                  <CodeBox
+                    heading="See what is in the table"
+                    about="One row for each column."
+                    action="Copy overview query"
+                    text={profile}
+                    onCopy={() => handleCopy(profile, 'query')}
+                  />
+                  <CodeBox
+                    heading="Count what is wrong"
+                    about="One row for each check. A check passes when wrong_rows is 0."
+                    action="Copy checks query"
+                    text={checks}
+                    onCopy={() => handleCopy(checks, 'query')}
+                  />
+                  <div className={styles.download}>
+                    <Button
+                      variant="quiet"
+                      disabled={!isWritable}
+                      onClick={() =>
+                        handleDownload(
+                          sqlFileName(table.title),
+                          toSqlFile(table),
+                          'application/sql;charset=utf-8',
+                        )
+                      }
+                    >
+                      Download SQL
+                    </Button>
                   </div>
-                  <NameFields
-                    table={table}
-                    onRename={(name, follows) =>
-                      editTable((item) => changeName(item, name, follows))
-                    }
-                    onDatabase={(database) =>
-                      editTable((item) => changeDatabase(item, database))
-                    }
-                  />
-                  <ColumnList
-                    table={table}
-                    newId={newColumnId}
-                    pasted={pasted[table.id]}
-                    onPaste={(text) => {
-                      // Undo of an import would take the text with it.
-                      if (undoable?.importedIds?.includes(table.id)) {
-                        setUndoable(null);
-                      }
-                      setPasted((all) => ({ ...all, [table.id]: text }));
-                    }}
-                    onAdd={handleAddColumn}
-                    onAddSeveral={handleAddSeveral}
-                    onChange={(id, part, value) =>
-                      editTable((item) => updateColumn(item, id, part, value))
-                    }
-                    onDelete={handleDeleteColumn}
-                  />
-                  {next && (
-                    <Callout
-                      label="What is missing"
-                      message={next.message}
-                      action={next.action}
-                      onAction={() => handleNextStep(next)}
-                    />
-                  )}
-                  {isWritable && (
-                    <CheckList
-                      checks={listChecks(table)}
-                      onCopy={(check) =>
-                        handleCopy(rowsQuery(table, check), 'query')
-                      }
-                    />
-                  )}
-                  <section className={styles.queries} aria-label="SQL">
-                    <div>
-                      <h2 className={styles.heading}>SQL</h2>
-                      <p className={styles.hint}>
-                        {isWritable
-                          ? 'Copy it and run it yourself. This site never connects to your database.'
-                          : 'The SQL shows here once the table has its name in the database, and a column with a name.'}
-                      </p>
-                    </div>
-                    <CodeBox
-                      heading="See what is in the table"
-                      about="One row for each column."
-                      action="Copy overview query"
-                      text={profile}
-                      onCopy={() => handleCopy(profile, 'query')}
-                    />
-                    <CodeBox
-                      heading="Count what is wrong"
-                      about="One row for each check. A check passes when wrong_rows is 0."
-                      action="Copy checks query"
-                      text={checks}
-                      onCopy={() => handleCopy(checks, 'query')}
-                    />
-                    <div className={styles.actions}>
-                      <Button
-                        variant="quiet"
-                        disabled={!isWritable}
-                        onClick={() =>
-                          handleDownload(
-                            sqlFileName(table.title),
-                            toSqlFile(table),
-                            'application/sql;charset=utf-8',
-                          )
-                        }
-                      >
-                        Download SQL
-                      </Button>
-                    </div>
-                  </section>
-                </Fragment>
-                <div className={styles.actions}>
-                  <Button variant="quiet" onClick={handleDuplicate}>
-                    Duplicate table
-                  </Button>
-                  <Button variant="quiet" once onClick={handleDeleteTable}>
-                    Delete table
-                  </Button>
-                </div>
-                {instructions}
-              </div>
-            </Panel>
+                </ResultBox>
+              </Fragment>
+
+              {instructions}
+            </>
           )
         }
       />

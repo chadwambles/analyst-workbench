@@ -103,6 +103,7 @@ const tool = toolFor(sheet, {
     ]),
     'Add an item',
     'Add several at once',
+    'What was found',
   ],
   heading: 'What is still worth doing?',
   text: "Open the CSV of your backlog, or paste a list. Start a backlog to open your file. The tool flags items that are old, vague, duplicated, too big or stuck, and items that don't say why they matter. It suggests what to close, but never closes anything for you.",
@@ -334,7 +335,9 @@ test('AC-13: without a title column it says so, and I can start over', async ({
   await openFile(page, 'Foo,Bar\nPay by card,x\n');
   await expect(choice(page, 'Title')).toBeFocused();
   await press(page, 'Open another file');
-  await expect(theFile(page).getByRole('button')).toBeFocused();
+  await expect(
+    theFile(page).getByRole('button', { name: 'Open a CSV file' }),
+  ).toBeFocused();
   await openFile(page, 'Title\nMove a visit\n');
   await expect(chosen(page, 'Title')).toHaveText('Title');
   await useColumns(page);

@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import Button from '../../components/Button.jsx';
 import ResultBox from '../../components/ResultBox.jsx';
+import { firstButton } from '../../lib/focusFirst.js';
 import styles from './CsvMasker.module.css';
 import { rowsOf, sameRowLine, whatItIs } from './findings.js';
 import { sheet, STATUS } from './logic.js';
@@ -81,7 +82,7 @@ function Column({ name, matches, answers, answer, remove }) {
   // The pressed button goes, so the focus goes to the one that is there instead.
   function ask() {
     flushSync(() => setIsAsking(true));
-    boxRef.current.querySelector('button').focus();
+    firstButton(boxRef.current).focus();
   }
   // Not to "Remove this column", which a second press would remove.
   function close() {

@@ -21,7 +21,7 @@ const PAD = 12;
 const POINT = 16; // How far the ends of a question stick out.
 const PILL_WIDTH = 72;
 const PILL_HEIGHT = 30;
-const CORNER = 8; // As --radius-chip.
+const CORNER = 8; // Rounder than --radius-item, as the boxes are large.
 const LABEL_ROOM = 34; // Beside a box, for "No".
 const TRACK = 12; // Between two lines that run side by side.
 const UNDER_BOX = 24; // From a box to the first line under it, for "Yes".
@@ -256,7 +256,7 @@ export function toShapes({ height, lanes, boxes, arrows }) {
       width,
       height,
       radius: 0,
-      fill: index % 2 ? 'panel-quiet' : 'ground',
+      fill: index % 2 ? 'panel' : 'ground',
     },
     ...lines.map((text, place) => ({
       type: 'text',

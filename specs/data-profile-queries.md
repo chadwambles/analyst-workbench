@@ -185,7 +185,7 @@ Two queries, each in a scrolling box with a copy button.
 
 ### R10. The callout
 
-The editor shows one dark callout naming the single most important thing missing, in the order of R1, for the first column that has it. When the table is Ready the callout is not shown.
+The editor shows one callout, in the bottom bar, naming the single most important thing missing, in the order of R1, for the first column that has it. When the table is Ready the callout is not shown.
 
 | Status | Example | Button |
 |---|---|---|
@@ -228,7 +228,7 @@ Every change is saved within half a second. If saving fails, the tool says so in
 
 ### R15. Import
 
-- An "Import tables" button sits in the items column and on the empty state.
+- An "Import tables" button sits in the menu above the items and on the empty state.
 - It takes a CSV file with the columns from "Download CSV", or pasted text in the "Copy as Markdown" layout. It does not take another tool's files, or a file with the data itself.
 - Import only ever adds. It never changes or replaces a table already there. "Restore backup" stays separate, because it replaces everything.
 - A preview comes first: each table found, its number of columns, its status, and anything that cannot be imported with the reason. Nothing is saved until the visitor presses "Add 3 tables" (the real number).
@@ -287,10 +287,10 @@ Every change is saved within half a second. If saving fails, the tool says so in
 
 ## Screens
 
-Three columns as in `DESIGN.md`: tool list, "Your tables" with a New table button, and the editor.
+Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your tables" with a New table button, and the editor.
 
 - **Empty state:** what the tool does in two sentences, a "Start your first table" button, "See it with sample tables", "Import tables" and "Restore backup".
-- **Editor:** title and export buttons, the name in the database and the choice of database, the columns, the callout, the checks, the two queries, "Duplicate table" and "Delete table", the agent instructions row, the count bar.
+- **Editor:** title, with "Export" and a menu with "Duplicate table" and "Delete table" beside it, then the name in the database and the choice of database, the columns, the checks, the two queries, then the agent instructions row. The callout and the counts are in the bottom bar.
 - **Columns:** Column, Type, Needed, Allowed values, Found in and Not checked because. The prompt in "Allowed values" fits the type, such as "0 to 100". They use the shared table from the other tools. It learns one thing that the other tools leave off: a second dropdown in a row.
 - **New in `DESIGN.md`:** the SQL box, a fixed-width font, and the choice of database.
 - **The SQL boxes:** plain text in a fixed-width font from the visitor's own device. Long lines scroll inside the box. The box can be reached and scrolled by keyboard.
@@ -397,7 +397,7 @@ Three columns as in `DESIGN.md`: tool list, "Your tables" with a New table butto
 ### Use (step 6.11)
 
 - **AC-73 (allows)** Given only a keyboard, when I tab through the editor, then I can reach and use every field and every button, and scroll both SQL boxes.
-- **AC-74 (allows)** Given a screen 390px wide, when I open a table, then the page does not scroll sideways, the columns and the SQL scroll inside their own box, and the checks wrap.
+- **AC-74 (allows)** Given a screen 390px wide, when I open a table, then the page and the columns do not scroll sideways, the SQL scrolls inside its own box, and the checks wrap.
 
 ### Sample tables (step 6.13)
 

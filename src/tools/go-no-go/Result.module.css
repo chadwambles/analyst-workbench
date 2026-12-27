@@ -1,6 +1,7 @@
 .line {
-  font-size: 18px;
-  font-weight: 700;
+  font-size: var(--text-heading);
+  line-height: var(--text-heading-line);
+  font-weight: 600;
 }
 
 .list {
@@ -10,7 +11,8 @@
 }
 
 .heading {
-  font-size: 14px;
+  font-size: var(--text-body);
+  line-height: var(--text-body-line);
 }
 
 .rows {

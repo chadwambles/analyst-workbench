@@ -1,7 +1,8 @@
 .panel {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
   gap: var(--space-4);
+  max-width: var(--read);
   border-radius: var(--radius-item);
   scroll-margin: var(--space-5);
 }
@@ -12,28 +13,42 @@
   gap: var(--space-2);
 }
 
+.file {
+  margin-left: -10px;
+}
+
 .paste {
-  display: grid;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
   gap: var(--space-1);
 }
 
 .paste label,
 .heading {
-  font-family: var(--font-body);
-  font-size: 14px;
+  font-size: var(--text-body);
   font-weight: 600;
+  line-height: var(--text-body-line);
 }
 
-.hint {
+.hint,
+.detail,
+.problem {
+  font-size: var(--text-small);
+  line-height: var(--text-small-line);
+}
+
+.hint,
+.detail {
   color: var(--ink-3);
-  font-size: 13px;
 }
 
 .text {
   width: 100%;
+  margin-block: var(--space-1);
   padding: var(--space-2) var(--space-3);
-  background: var(--panel-quiet);
-  border: 1px solid var(--line);
+  background: var(--panel);
+  border: 1px solid var(--field-line);
   border-radius: var(--radius-item);
   resize: vertical;
 }
@@ -45,23 +60,11 @@
 }
 
 .item {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   padding: var(--space-2) 0;
   border-top: 1px solid var(--line);
   overflow-wrap: anywhere;
-}
-
-.title {
-  font-weight: 500;
-}
-
-.detail,
-.problem {
-  font-size: 13px;
-}
-
-.detail {
-  color: var(--ink-3);
 }
 
 .problem {
@@ -70,10 +73,11 @@
 }
 
 .ready {
-  color: var(--accent);
+  color: var(--ink);
 }
 
 .result {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: var(--space-2);
 }

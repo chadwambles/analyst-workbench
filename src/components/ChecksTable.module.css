@@ -1,128 +1,419 @@
 .checks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.headRow,
+.row {
   display: grid;
-  gap: var(--space-3);
-  min-width: 0;
+  grid-template-columns: var(--columns);
 }
 
-/* The table scrolls in here, so the page never does. The padding keeps focus
-   rings from being cut off, and the margin takes it back. */
-.scroll {
-  margin: 0 calc(-1 * var(--space-1));
-  padding: 0 var(--space-1);
-  overflow-x: auto;
-  /* Leaves room for the focus ring when a cell scrolls into view. */
-  scroll-padding-inline: var(--space-2);
-  /* The table looks at the room in here, not at the whole screen. */
-  container-type: inline-size;
+/* Stays at the top while its rows scroll by. */
+.head {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  background: var(--panel);
 }
 
-.table {
-  width: 100%;
-  min-width: 640px;
-  border-collapse: collapse;
-  table-layout: fixed;
-}
-
-/* For many pairs of a dropdown and its text. See the second line below. */
-.table.pairs {
-  min-width: 1480px;
-}
-
-/* For two columns or so, so that a phone shows all of a cell. */
-.table.few {
-  min-width: 480px;
-}
-
-/* One column fits on every screen. */
-.table.one {
-  min-width: 0;
-}
-
-.table.snug {
-  min-width: 770px;
-}
-
-.table.wide {
-  min-width: 960px;
-}
-
-.table.wider {
-  min-width: 1160px;
-}
-
-.table th {
-  padding: var(--space-2) 0;
+.headRow {
+  align-items: end;
   border-bottom: 1px solid var(--line);
+}
+
+.heading {
+  min-width: 0;
+  padding: var(--space-1) var(--space-2);
   color: var(--ink-3);
-  font-size: 13px;
-  font-weight: 500;
-  text-align: left;
+  font-size: var(--text-small);
+  line-height: var(--text-small-line);
   overflow-wrap: break-word;
 }
 
-.table .textColumn {
-  padding-left: var(--space-2);
+.row {
+  position: relative;
+  min-height: 36px;
+  border-bottom: 1px solid var(--line);
 }
 
-.kindColumn {
-  width: 124px;
+.row:hover,
+.row:focus-within,
+.open {
+  background: var(--ground);
 }
 
-/* For a dropdown, such as a type. */
-.table .choiceColumn {
-  width: 136px;
+.numberCell {
+  min-width: 0;
 }
 
-/* For a dropdown of numbers, and for one of whole sentences. */
-.table .number {
-  width: 72px;
+.number {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 36px;
+  padding: 0 0 0 var(--space-2);
+  background: none;
+  border: 0;
+  border-radius: var(--radius-item);
+  color: var(--ink-3);
+  font-size: var(--text-small);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
 }
 
-.table .long {
-  width: 144px;
+.number:hover {
+  background: var(--line);
 }
 
-/* For a dropdown with a few short words, and for one with a line of them. */
-.table .short {
-  width: 120px;
+.number:focus-visible {
+  outline-offset: -2px;
 }
 
-.table .longer {
-  width: 178px;
+.number,
+.table [data-field-id] {
+  /* Clear of the headings above it. */
+  scroll-margin-top: 34px;
 }
 
-/* For a dropdown with whole sentences, next to one column of text. */
-.table .line {
-  width: 212px;
+.found {
+  display: flex;
+  margin-left: 2px;
+  color: var(--warn-ink);
 }
 
-/* For an amount of money. The largest, 999,999,999.99, fits on one line. */
-.table .amount {
-  width: 128px;
+.cell {
+  min-width: 0;
 }
 
-/* As wide as a column of text. */
-.table .even {
+/* A value of one or two letters, and the text that goes with it. */
+.pair {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+}
+
+/* The arrow of so short a one comes with the pointer or the focus on it. */
+.pair .words {
+  padding-right: 0;
+}
+
+.text,
+.choice {
+  position: relative;
+  display: block;
+  min-height: 36px;
+  border-radius: var(--radius-item);
+}
+
+.text {
+  padding-block: var(--space-1);
+}
+
+.table .text textarea {
+  top: var(--space-1);
+  height: calc(100% - 2 * var(--space-1));
+}
+
+/* The chosen words, which can wrap, with the real dropdown over them. They are drawn by
+   the style, so that they are on the page once. */
+.words {
+  display: block;
+  padding: var(--space-2);
+  overflow-wrap: anywhere;
+}
+
+.words::before {
+  content: attr(data-words) '\200b';
+}
+
+.strong {
+  font-weight: 600;
+}
+
+.select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.select option {
+  background: var(--panel);
+  color: var(--ink);
+  font-weight: 400;
+}
+
+/* The ring stays inside, clear of the headings above and the neighbors. */
+.table .text:focus-within,
+.choice:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* The ring of a field lies over its neighbors. */
+.text:focus-within,
+.choice:focus-within {
+  z-index: 1;
+}
+
+/* A line under each field of the row the visitor is in. */
+.text::after,
+.choice::before {
+  position: absolute;
+  right: var(--space-2);
+  bottom: var(--space-1);
+  left: var(--space-2);
+  height: 1px;
+  background: transparent;
+  content: '';
+  pointer-events: none;
+}
+
+.row:hover .text::after,
+.row:hover .choice::before,
+.row:focus-within .text::after,
+.row:focus-within .choice::before,
+.open .text::after,
+.open .choice::before {
+  background: var(--field-line);
+}
+
+.text:hover,
+.choice:hover {
+  background: var(--line);
+}
+
+/* An empty field is a short line until the visitor is in the row. */
+.text.empty::after,
+.empty.choice::before {
+  top: 31px;
+  right: auto;
+  bottom: auto;
+  width: 24px;
+  background: var(--field-line);
+}
+
+.row:hover .text.empty::after,
+.row:focus-within .text.empty::after,
+.open .text.empty::after,
+.row:hover .empty.choice::before,
+.row:focus-within .empty.choice::before,
+.open .empty.choice::before {
+  top: auto;
+  right: var(--space-2);
+  bottom: var(--space-1);
   width: auto;
 }
 
-/* For short text, such as a reference. */
-.table .narrow {
-  width: 112px;
+.empty .words {
+  color: transparent;
+}
+
+.text textarea::placeholder {
+  color: transparent;
+}
+
+.row:hover textarea::placeholder,
+.row:focus-within textarea::placeholder,
+.open textarea::placeholder,
+.row:hover .empty .words,
+.row:focus-within .empty .words,
+.open .empty .words {
+  color: var(--ink-3);
+}
+
+/* The arrow lies over the end of the words' padding, so nothing moves. */
+.choice::after {
+  position: absolute;
+  top: 16px;
+  right: 1px;
+  display: none;
+  border: 3px solid transparent;
+  border-top-color: currentcolor;
+  content: '';
+  pointer-events: none;
+}
+
+.row:hover .choice::after,
+.row:focus-within .choice::after,
+.open .choice::after {
+  display: block;
+}
+
+.amount {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.amount textarea {
+  text-align: right;
+}
+
+.waiting {
+  grid-column: 2 / -1;
+  min-width: 0;
+}
+
+.details {
+  color: var(--ink-3);
+  font-size: var(--text-small);
+  line-height: var(--text-small-line);
+}
+
+.waiting.details {
+  display: flex;
+  gap: var(--space-4);
+  padding: 0 var(--space-2) 6px;
+  cursor: text;
+}
+
+.detail {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-1) 0;
+}
+
+.field {
+  flex: 0 1 320px;
+  min-width: 0;
+}
+
+.label {
+  display: block;
+  overflow-wrap: anywhere;
+  padding-inline: var(--space-2);
+  color: var(--ink-3);
+  font-size: var(--text-small);
+  line-height: var(--text-small-line);
+}
+
+.rowActions {
+  display: flex;
+  align-items: center;
+  padding-bottom: var(--space-1);
+}
+
+.rowActions > button:first-child {
+  margin-left: -2px;
+}
+
+.rowActions button:last-child {
+  margin-left: 0;
+}
+
+.place {
+  display: flex;
+  align-items: center;
+  margin-right: var(--space-3);
+}
+
+.place .choice {
+  min-width: 56px;
 }
 
 .buttons {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
+  margin-left: -10px;
 }
 
-.deleteColumn {
-  position: relative; /* Keeps its hidden text inside the box that scrolls. */
-  width: 84px;
+.full {
+  color: var(--ink-3);
+  font-size: var(--text-small);
+  line-height: var(--text-small-line);
 }
 
-/* Only for screen readers. The buttons below say it on screen. */
+/* Fields under each other, where a line has no room for them. */
+.row.stacked {
+  grid-template-columns: var(--number) minmax(0, 1fr);
+}
+
+.stacked:not(.open) {
+  min-height: 60px;
+  cursor: pointer;
+}
+
+.stacked .number {
+  min-height: 44px;
+}
+
+.short {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  padding: var(--space-2);
+}
+
+.main {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+
+.quiet {
+  color: var(--ink-3);
+}
+
+.short .details {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stacked .field {
+  flex: 1 1 100%;
+}
+
+.stacked .half {
+  flex: 1 1 40%;
+}
+
+@media (max-width: 699.98px) {
+  .text,
+  .choice {
+    min-height: 44px;
+  }
+
+  .text {
+    padding-block: 7px;
+  }
+
+  .table .text textarea {
+    top: 7px;
+    height: calc(100% - 14px);
+  }
+
+  .words {
+    padding-block: 11px;
+  }
+
+  .text.empty::after,
+  .empty.choice::before {
+    top: 39px;
+  }
+
+  .choice::after {
+    top: 20px;
+  }
+}
+
+/* Only for screen readers. */
 .unseen {
   position: absolute;
   width: 1px;
@@ -131,204 +422,9 @@
   clip-path: inset(50%);
 }
 
-.table td {
-  padding: var(--space-2) var(--space-1) var(--space-2) 0;
-  border-bottom: 1px solid var(--line);
-  vertical-align: top;
-}
-
-.table .deleteCell {
-  padding: var(--space-1) 0;
-  text-align: right;
-}
-
-.cell {
-  display: block;
-}
-
-.cell:hover {
-  background: var(--ground);
-}
-
-.full {
-  color: var(--ink-3);
-  font-size: 13px;
-}
-
-/* A dropdown that is not a kind. */
-.table .choice {
-  display: block;
-  border-radius: var(--radius-chip);
-}
-
-.choice:hover {
-  background: var(--ground);
-}
-
-.choice .select {
-  width: 100%;
-  overflow: hidden;
-  padding-left: var(--space-2);
-  border-radius: var(--radius-chip);
-}
-
-/* A real select inside the pill, with an arrow to show it opens. */
-.table .kind {
-  position: relative;
-  padding: 0;
-}
-
-.kind::after {
-  position: absolute;
-  top: calc(50% - 2px);
-  right: var(--space-3);
-  border: 4px solid transparent;
-  border-top-color: currentcolor;
-  content: '';
-  pointer-events: none;
-}
-
-.select {
-  min-height: 28px;
-  padding: 0 28px 0 var(--space-3);
-  appearance: none;
-  background: none;
-  border: 0;
-  border-radius: var(--radius-pill);
-  cursor: pointer;
-}
-
-.select.empty {
-  color: var(--ink-3);
-}
-
-.select option {
-  background: var(--panel);
-  color: var(--ink);
-}
-
-@media (max-width: 699.98px) {
-  .select {
-    min-height: 36px;
-  }
-
-  /* Keeps the words level with the cells, now that the pill is taller. */
-  .table .kind {
-    margin-top: calc(-1 * var(--space-1));
-  }
-}
-
-@media (min-width: 1280px) {
-  /* Everything is in view here, so the short columns give up some room. */
-  @container (max-width: 769.98px) {
-    .table.snug {
-      min-width: 0;
-    }
-
-    .snug .number {
-      width: 60px;
-    }
-
-    .snug .narrow {
-      width: 108px;
-    }
-
-    .snug .long {
-      width: 134px;
-    }
-
-    .snug .deleteColumn {
-      width: 78px;
-    }
-  }
-
-  /* All of the columns never fit on one line, however wide the screen is. */
-  .twoLinesAlways {
-    max-width: 1159px;
-  }
-
-  /* Two lines for each row, until there is room for all of it on one. What
-     goes below comes last in the row, so Tab still goes from left to right. */
-  @container (max-width: 1159.98px) {
-    .table.twoLines {
-      display: block;
-      min-width: 0;
-    }
-
-    .twoLines thead,
-    .twoLines tbody {
-      display: block;
-    }
-
-    .twoLines tr {
-      display: flex;
-      flex-wrap: wrap;
-      border-bottom: 1px solid var(--line);
-    }
-
-    .twoLines th,
-    .twoLines td {
-      flex: 1 1 0;
-      min-width: 0;
-      border-bottom: 0;
-    }
-
-    .twoLines .kindColumn,
-    .twoLines .choiceColumn,
-    .twoLines .narrow,
-    .twoLines .number,
-    .twoLines .amount,
-    .twoLines .longer,
-    .twoLines .short,
-    .twoLines .long {
-      flex: 0 0 auto;
-    }
-
-    .twoLines .narrow {
-      width: 100px;
-    }
-
-    .twoLines .deleteColumn,
-    .twoLines .deleteCell {
-      flex: 0 0 78px;
-      order: 1;
-    }
-
-    /* Starts the second line. */
-    .twoLines tbody tr::after {
-      flex: 0 0 100%;
-      order: 2;
-      content: '';
-    }
-
-    .twoLines td.below {
-      order: 3;
-      padding-top: 0;
-    }
-
-    /* Two pairs fill a line. */
-    .pairs td.below:not(.longer) {
-      flex: 0 0 calc(50% - 178.5px);
-    }
-
-    .twoLines td.below::before {
-      display: block;
-      padding-left: var(--space-2);
-      color: var(--ink-3);
-      font-size: 13px;
-      content: attr(data-label);
-      /* Not read out: the heading and the field already say it. */
-      content: attr(data-label) / '';
-    }
-
-    /* The words are in each row now. Still read out as a heading. */
-    .twoLines th.below {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      padding: 0;
-      overflow: hidden;
-      clip-path: inset(50%);
-    }
+@media (forced-colors: active) {
+  .text::after,
+  .choice::before {
+    background: CanvasText;
   }
 }

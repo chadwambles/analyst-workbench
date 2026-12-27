@@ -88,7 +88,7 @@ New backlogs are added at the top of the list, titled "Untitled backlog". A titl
 
 ### R3. The callout
 
-The editor shows one dark callout naming the single most important thing missing, in the order of R1, with a button that adds it or goes to it. When the backlog is Ready the callout is not shown.
+The editor shows one callout, in the bottom bar, naming the single most important thing missing, in the order of R1, with a button that adds it or goes to it. When the backlog is Ready the callout is not shown.
 
 | Status | Message | Button |
 |---|---|---|
@@ -245,7 +245,7 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 
 ### R18. Import
 
-- An "Import backlogs" button sits in the items column and on the empty state.
+- An "Import backlogs" button sits in the menu above the items and on the empty state.
 - It takes a CSV file with the columns from "Download CSV", or pasted text in the "Copy as Markdown" layout. It does not take another tool's files.
 - Import only ever adds. It never changes or replaces a backlog already there. "Restore backup" stays separate, because it replaces everything.
 - A preview comes first: each backlog found, its status, and anything that cannot be imported with the reason. Nothing is saved until the visitor presses "Add 3 backlogs" (the real number).
@@ -311,10 +311,10 @@ An unfinished backlog exports too. Fields without text are left out. Empty cells
 
 ## Screens
 
-Three columns as in `DESIGN.md`: tool list, "Your backlogs" with a New backlog button, and the editor.
+Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your backlogs" with a New backlog button, and the editor.
 
 - **Empty state:** "What is still worth doing?", then "Open the CSV of your backlog, or paste a list. Start a backlog to open your file. The tool flags items that are old, vague, duplicated, too big or stuck, and items that don't say why they matter. It suggests what to close, but never closes anything for you.", with "Start your first backlog", "See it with sample backlogs", "Import backlogs" and "Restore backup".
-- **Editor:** title and exports, the callout when something is missing, "The file", "About this backlog" with its fields, "The items" with "Add an item" and "Add several at once", then "What was found", then "The cleanup list", then "Duplicate backlog", "Delete backlog" and the agent instructions.
+- **Editor:** title, with "Export" and a menu with "Duplicate backlog" and "Delete backlog" beside it, then "The file", "About this backlog" with its fields, "The items" with "Add an item" and "Add several at once", then "What was found", then "The cleanup list", then the agent instructions. The callout and the counts are in the bottom bar.
 - **Under 700px:** the list is the first screen. Opening a backlog shows the editor with a back button. The phone's own back button also returns to the list, and going back again leaves the tool. A refresh keeps the backlog open, and a new visit starts at the list.
 
 ## Acceptance criteria
