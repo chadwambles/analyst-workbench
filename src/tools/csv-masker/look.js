@@ -89,6 +89,14 @@ const IN_HEADING = {
     'notes? | comments? | remarks? | messages? | feedback | description | details | reasons? | explanation | free text | body | answers? | reviews? ',
   ),
 };
+// "Last" and "Nom" by themselves, because "Last login" and "Nom du produit" are no names.
+const ALONE =
+  /^ (?:(?:\p{L}+ )?(?:last|first|middle)(?: (?:nm|legal))?|noms?|nome|namn|navn|naam|nombres?) $/u;
+const IN_OTHER_LANGUAGES = hasWord(
+  'nachname | familienname | zuname | vorname | achternaam | voornaam | nom de famille | nom complet | prenoms? | apellidos? | cognome | sobrenome | apelidos? | nazwisko | imie | efternavn | etternavn | fornavn | efternamn | fornamn | soyad | soyadi | prijmeni | jmeno',
+);
+const saysPerson = (words) =>
+  IN_HEADING.name(words) || ALONE.test(words) || IN_OTHER_LANGUAGES(words);
 // The name of a thing, not of a person.
 const THING = hasWord(
   'product | file | company | item | city | country | state | table | column | field | event | campaign | plan | store | shop | brand | project | category | department | team | region | branch | game | host | domain | server | app | page | class | course | school | sheet | type | status | count | number of | total | segment | tier | satisfaction | group | size | since | score',
@@ -129,10 +137,17 @@ export function saysNames(name) {
   const words = wordsOf(name);
   const { email, card, phone, id } = IN_HEADING;
   return (
-    IN_HEADING.name(words) &&
+    saysPerson(words) &&
     !THING(words) &&
     ![email, card, phone, id].some((has) => has(words))
   );
+}
+
+// What the heading says a column holds, whatever else is in a cell of it.
+const SAID = ['phone', 'id', 'card', 'birth'];
+export function saidBy(name) {
+  const words = wordsOf(name);
+  return SAID.filter((kind) => IN_HEADING[kind](words));
 }
 
 // name: the heading. values: the cells of the column. '' when nothing looks private.
@@ -141,7 +156,7 @@ export function kindOf(name, values) {
   const filled = values.filter(isFilled).map((text) => text.trim());
   const share = (test) =>
     filled.length === 0 ? 0 : filled.filter(test).length / filled.length;
-  const isName = IN_HEADING.name(words) && !THING(words);
+  const isName = saysPerson(words) && !THING(words);
 
   if (IN_HEADING.email(words) || filled.some((text) => EMAIL.test(text))) {
     return 'email';

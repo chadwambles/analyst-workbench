@@ -3,7 +3,7 @@
 import { STEP } from '../../lib/readCsv.js';
 import { readValue } from '../../lib/readValue.js';
 import { NO_NAMES } from './everyday.js';
-import { hasPhone, isCard, saysNames } from './look.js';
+import { hasPhone, isCard, saidBy, saysNames } from './look.js';
 import {
   addAddress,
   addNames,
@@ -13,7 +13,7 @@ import {
   namesIn,
   TITLES,
 } from './names.js';
-import { plain, wordsIn } from './plain.js';
+import { plain, withoutPoint, wordsIn } from './plain.js';
 
 // "12 Main Street" is also "12 Main St".
 const SHORT = {
@@ -326,12 +326,15 @@ function addNumberParts(hidden, text, found) {
 }
 
 // Adds one value that the copy hides. column: with use and found.
-export function addValue(hidden, text, { name = '', found: looks }) {
+export function addValue(hidden, cell, { name = '', found: looks }) {
+  const text = withoutPoint(cell);
   const isPeople = looks === 'name' || saysNames(name);
   // The names in it are looked for in any case.
   const found = looks || (isPeople ? 'name' : '');
   if (isEmpty(text)) return;
-  if (found === 'birth') datesIn(text).forEach((one) => hidden.dates.add(one));
+  // One odd cell makes the column look like something else, but not the other cells.
+  const kinds = new Set([found, valueOf(text, found), ...saidBy(name)]);
+  if (kinds.has('birth')) datesIn(text).forEach((one) => hidden.dates.add(one));
   if (readValue(text).kind === 'date') return;
   for (const piece of piecesOf(text, found)) {
     if (isEndOfPhone(piece, text)) continue;
@@ -353,18 +356,21 @@ export function addValue(hidden, text, { name = '', found: looks }) {
   // "AC-774123-7" is also 7741237.
   const digits = plain(text).replace(/\D/g, '');
   if (
-    (found === 'id' || !found) &&
+    (kinds.has('id') || !found) &&
     digits.length >= 5 &&
     !/\s/.test(text.trim())
   ) {
-    addKey(hidden, [digits], found);
+    addKey(hidden, [digits], found && 'id');
   }
-  const isNumber = ['phone', 'id', 'card'].includes(found);
-  if (isNumber || ONLY_LAST.test(name) || CUT.test(text.trim())) {
-    endsIn(text, found, name).forEach((end) => hidden.lasts.add(end));
+  const numbers = ['card', 'phone', 'id'].filter((kind) => kinds.has(kind));
+  // "**** 7014" can be under any heading.
+  for (const kind of numbers.length > 0 ? numbers : ['']) {
+    if (kind || ONLY_LAST.test(name) || CUT.test(text.trim())) {
+      endsIn(text, kind, name).forEach((end) => hidden.lasts.add(end));
+    }
+    if (kind === 'id' || kind === 'phone') addNumberParts(hidden, text, kind);
   }
-  if (found === 'id' || found === 'phone') addNumberParts(hidden, text, found);
-  if (found === 'id' && /^\d{4}$/.test(text.trim())) {
+  if (kinds.has('id') && /^\d{4}$/.test(text.trim())) {
     hidden.shorts.add(text.trim());
   }
   for (const email of text.match(EMAIL) ?? []) addAddress(email, hidden);
@@ -390,15 +396,16 @@ export function addTogether(hidden, texts) {
   const filled = texts.filter((text) => !isEmpty(text));
   if (filled.length < 2) return;
   const whole = filled.join(' ');
-  addName(hidden, partsOf(whole));
   const { usernames, shortNames } = hidden;
-  const units = namesIn(whole.replace(/[,;]/g, ' ')).flat();
-  addNames(units, {
-    words: new Set(),
-    usernames,
-    shortNames,
-    joined: new Set(),
-  });
+  for (const one of spellings(whole)) {
+    addName(hidden, partsOf(one));
+    addNames(namesIn(one.replace(/[,;]/g, ' ')).flat(), {
+      words: new Set(),
+      usernames,
+      shortNames,
+      joined: new Set(),
+    });
+  }
 }
 
 export const isTail = (key, { tails }) =>

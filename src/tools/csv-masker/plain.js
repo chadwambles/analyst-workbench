@@ -44,6 +44,10 @@ export const wordsIn = (text) => plain(text).match(WORD) ?? [];
 const IS_JOINED = new RegExp(`[${JOINED}]`, 'u');
 export const isJoined = (word) => IS_JOINED.test(word);
 
+// Some programs save the number 4823917 as "4823917.0". "6789.00" is an
+// amount.
+export const withoutPoint = (text) => text.replace(/^(\s*\d+)\.0\s*$/, '$1');
+
 // "okonkwoScore" is also two words. For headings.
 export const spaced = (heading) =>
   heading.replace(/(\p{Ll}|\d)(\p{Lu})/gu, '$1 $2');

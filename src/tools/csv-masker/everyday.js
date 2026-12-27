@@ -15,7 +15,7 @@ export const EVERYDAY = new Set(
   patience pearl penny people pepper person pike pool pope porter post power
   price prince rain read reader rice rich rivers robin rock rose ruby sage sales
   salt sandy savage school september service sharp shepherd short silver skip
-  sky small snow sonny south staff star sterling stone stormy street strong
+  sky small snow son sonny south staff star sterling stone stormy street strong
   summer sunday sunny support swan sweet swift taylor team temple tower trip
   walker waters west white will winter wise wolf wood woods young
   ball bell bill bond call charge city close cost court cross data early field
@@ -35,12 +35,12 @@ export const EVERYDAY = new Set(
 // What people type next to a name or in its place, and is no name.
 export const NO_NAMES = new Set(
   `automation billing escalation inactive roommate above applicable as assigned aunt brother carer caller colleague company
-  contact customer dad daughter day department desk director driver duplicate
+  contact customer dad daughter department desk director driver duplicate
   employee emergency family father front gmbh grandfather grandma grandmother
   grandpa guardian home household husband inc llc ltd manager mom mother mum
   neighbor neighbour night no none not nurse occupant office only owner parent
   partner patient plc previous primary provided reception receptionist same
-  secondary self services shift sister son spouse staff student supervisor
+  secondary self services shift sister spouse staff student supervisor
   teacher temp tenant test the uncle unknown user vip visitor wife`
     .trim()
     .split(/\s+/),

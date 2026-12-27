@@ -9,7 +9,7 @@ import { isOutOfDate, numberOf, withCheck } from './mask.js';
 import { answersOf, matchesOf, memory } from './opened.js';
 
 const HINT =
-  "Each of these may give away something that you hide. If it does, remove the column. If it only looks the same, say that it's a coincidence. Rows are counted as in a spreadsheet, with the headings in row 1. The matches are only on this page and are never saved.";
+  "Each of these may give away something that you hide. If it does, remove the column. If it only looks the same, say that it's a coincidence. Rows are counted as in a spreadsheet, so row 1 is the first line of the file. The matches are only on this page and are never saved.";
 const MOST_ROWS = 10;
 const MOST_MATCHES = 20;
 const inWords = (count) => count.toLocaleString('en-US');
@@ -75,6 +75,7 @@ function Column({ name, matches, answers, answer, remove }) {
       sameRows.length === 0 &&
       !answers.has(id),
   );
+  const births = rest.filter(({ kind }) => kind === 'birth').length;
   const seen = new Set(matches.slice(0, shown).map(({ id }) => id));
   const unseen = rest.filter(({ id }) => !seen.has(id)).length;
   // The pressed button goes, so the focus goes to the one that is there instead.
@@ -110,8 +111,10 @@ function Column({ name, matches, answers, answer, remove }) {
             in &quot;{name}&quot; a coincidence.{' '}
             {unseen > 0 &&
               `${inWords(unseen)} of them ${unseen === 1 ? "isn't" : "aren't"} on the page yet. `}
-            Whole values need an answer of their own, and so do matches in the
-            same row as the value you hide.
+            {births > 0 &&
+              `${inWords(births)} of them ${births === 1 ? 'is a birth date' : 'are birth dates'}. `}
+            Other whole values need an answer of their own, and so do matches in
+            the same row as the value you hide.
           </p>
         )}
         <div className={styles.buttons}>

@@ -64,6 +64,10 @@ export function namesIn(text) {
     );
   const names = inBrackets.filter((units) => longOnes(units) > 0);
   const all = outside.split(/[;|\n/&]|\band\b/i);
+  // "Okonkwo/Ifeoma" is one name too.
+  const [, last, first] =
+    outside.trim().match(/^([^\s/]+)\s?\/\s?([^\s/]+)$/) ?? [];
+  if (last) names.push([...unitsIn(first), ...unitsIn(last)]);
   for (const [at, one] of all.entries()) {
     // "Ann and Raj Patel" are two people with one last name.
     const alone = unitsIn(one);

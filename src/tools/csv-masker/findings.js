@@ -31,7 +31,7 @@ function aboutUnique({ unique, file, columns }) {
 export const CAN_MISS = [
   'Nicknames, initials, and names that are cut off or spelled in another way',
   'Some usernames, such as "rgarcial" for Raj Garcialopez, or one of 3 letters in a sentence',
-  'Names inside longer words, and names written without spaces',
+  'Names inside longer words, such as "Priyas-iPhone" for Priya, and names written without spaces',
   'Numbers of fewer than 5 digits, such as an extension, and numbers inside longer numbers',
   'Part of a number that you hide, such as its first digits or its last 6',
   'The last digits of a number in a sentence, unless a word such as "ending" comes before them',
@@ -39,6 +39,7 @@ export const CAN_MISS = [
   'Part of a birth date, and birth dates with the month in another language',
   "Birth dates, when the heading doesn't say that's what they are",
   'Garbled text, and text that is coded or scrambled',
+  'Last names that are also a word for who someone is, such as "Parent" or "Driver"',
   'People who are named only in notes and other typed text',
   "Anyone who isn't in a column you hide",
 ];
@@ -63,7 +64,8 @@ const WHAT = {
   number: "It's a number that you hide, with something around it.",
 };
 export const whatItIs = ({ kind, value }) =>
-  WHAT[kind] ?? `It's a whole ${VALUES[value] ?? 'value'} that you hide.`;
+  WHAT[kind] ??
+  `It's a whole ${VALUES[value] ?? 'value'} that you hide${value === 'phone' ? ', or a number written like one' : ''}.`;
 
 const numberList = (numbers) => {
   const all = numbers.map(inWords);
