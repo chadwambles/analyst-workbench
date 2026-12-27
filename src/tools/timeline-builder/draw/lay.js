@@ -1,10 +1,12 @@
 import { horizontal, swimlane, ticksIn } from './across.js';
 import { lanesDown, vertical } from './down.js';
+import { spine, storyline, zigzag } from './story.js';
 import { NARROW } from './text.js';
 
 const HEIGHT = 400;
 // Of a wider paper, only the marks in view are worked out, see paper.js.
 export const FEW = 20_000;
+const STORIES = { zigzag, storyline, spine };
 
 const withTicks = (drawing) =>
   drawing.width > FEW ? drawing : { ...drawing, ticks: ticksIn(drawing) };
@@ -25,6 +27,7 @@ export function lay(
       isToScale: !isDown,
     };
   }
+  if (Object.hasOwn(STORIES, layout)) return STORIES[layout](scene, options);
   if (isNarrow) {
     if (layout === 'swimlane') return lanesDown(scene, options);
     return vertical(scene, { ...options, isBrief: layout === 'horizontal' });

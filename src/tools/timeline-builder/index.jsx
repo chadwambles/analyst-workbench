@@ -1,6 +1,7 @@
 import SheetTool from '../../components/SheetTool.jsx';
 import { FILE_LIMIT } from '../../lib/import.js';
 import { fromChronos, isChronos } from './chronos.js';
+import { DOWNLOADS } from './exportPages.js';
 import { inOrder } from './findings.js';
 import { counts, eitherAt, isInOrder, nextStep, sheet } from './logic.js';
 import skill from './SKILL.md?raw';
@@ -44,6 +45,7 @@ const VIEW = {
     heading: 'When did it happen, really?',
     text: "List your events with their dates. The tool draws the timeline, and finds dates that can't be right, things that overlap and long gaps where nothing is said.",
   },
+  downloads: DOWNLOADS,
   skill: { text: skill, task: 'build a timeline', item: 'a timeline' },
   nextStep,
   counts,

@@ -13,8 +13,8 @@ const NARROW = '(max-width: 699.98px)';
 const FACTOR = 1.5; // Of one press on plus or minus.
 
 // Zooming and moving in the box around the drawing. draw(room, zoom): the drawing for a
-// box of that size, the same function until something in it changes. layout: its name. When it changes, the event in the middle of the
-// view stays there.
+// box of that size, the same function until something in it changes. layout: its name.
+// When it changes, the event in the middle of the view stays there.
 export function useView(draw, layout) {
   const boxRef = useRef(null);
   const [room, setRoom] = useState({ width: 0, height: 0, isNarrow: false });
@@ -23,7 +23,7 @@ export function useView(draw, layout) {
   const [step, setStep] = useState(0);
   const [isTodayIn, setIsTodayIn] = useState(true);
   const [firstId, setFirstId] = useState(null);
-  // What was in the middle when the visitor last moved: { id, day }. A place where the
+  // What was in the middle when the visitor last moved: { id, day, layout }. A place where the
   // box was put by itself doesn't count, or it would drift.
   const middle = useRef(null);
   const put = useRef(null);
@@ -70,6 +70,11 @@ export function useView(draw, layout) {
     look();
   }
 
+  function remember() {
+    const { drawing: now, layout: name } = latest.current;
+    middle.current = { ...centerOf(now, boxRef.current), layout: name };
+  }
+
   // After each new drawing, the box shows the same part of it.
   const { width, height, zoom: drawnZoom, start } = drawing ?? {};
   const lastLayout = useRef(layout);
@@ -80,7 +85,10 @@ export function useView(draw, layout) {
     const { drawing: now } = latest.current;
     if (!now) return;
     const box = boxRef.current;
-    const isOther = lastLayout.current !== layout;
+    // Back in the layout where the visitor last moved, the day is more exact than the
+    // event.
+    const isBack = !now.isDown && middle.current?.layout === layout;
+    const isOther = lastLayout.current !== layout && !isBack;
     lastLayout.current = layout;
     const place = placeOf(now, box, {
       held: held.current,
@@ -90,7 +98,7 @@ export function useView(draw, layout) {
     held.current = null;
     if (place) moveTo(place);
     else look();
-    middle.current ??= centerOf(now, box);
+    if (!middle.current) remember();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- moveTo reads refs only.
   }, [layout, width, height, drawnZoom, start, room]);
 
@@ -103,7 +111,7 @@ export function useView(draw, layout) {
     if (!latest.current.drawing) return;
     if (!isPut) {
       put.current = null;
-      middle.current = centerOf(latest.current.drawing, box);
+      remember();
     }
     look();
   }
@@ -189,7 +197,7 @@ export function useView(draw, layout) {
         isMiddle,
       );
       if (place) moveTo(place);
-      middle.current = centerOf(latest.current.drawing, boxRef.current);
+      remember();
     },
     toEnd(isLast) {
       const box = boxRef.current;
@@ -197,7 +205,7 @@ export function useView(draw, layout) {
         left: isLast ? box.scrollWidth : 0,
         top: isLast && latest.current.drawing.isDown ? box.scrollHeight : 0,
       });
-      middle.current = centerOf(latest.current.drawing, box);
+      remember();
     },
   };
 }

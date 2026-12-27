@@ -1,14 +1,14 @@
 // The layouts where time runs down. Not to scale, but in order of time.
 import { NO_TITLE, inLanes, MARK, put, stack } from './text.js';
 
-const TOP = 16;
+export const TOP = 16;
 const PAD = { wide: 24, narrow: 12 };
 const ERA_STEP = 8; // Between the lines of eras that overlap.
 const APART = 16; // Between two events.
 const MOST_ROOM = 120; // That time adds between two events on a phone.
-const TODAY = 30;
+export const TODAY = 30; // The room of its line.
 
-const empty = (width) => ({
+export const empty = (width) => ({
   width,
   isDown: true,
   isToScale: false,
@@ -32,10 +32,10 @@ const mostEras = (eras) =>
         eras.filter((one) => one.from <= from && one.to >= from).length,
     ),
   );
-const laneName = ({ lanes }, { lane }) =>
+export const laneName = ({ lanes }, { lane }) =>
   lanes.find(({ id }) => id === lane)?.name ?? '';
 
-const isTodayIn = ({ events, eras, isToday }, today) => {
+export const isTodayIn = ({ events, eras, isToday }, today) => {
   const all = [...events, ...eras];
   return (
     isToday &&
@@ -44,15 +44,43 @@ const isTodayIn = ({ events, eras, isToday }, today) => {
   );
 };
 
+// What comes under each other: { era }, { event } or {} for today. An era comes before
+// the first event that can be in it.
+export function* inTime(scene, today) {
+  const waiting = [...scene.eras];
+  let isDue = isTodayIn(scene, today);
+  function* before(day) {
+    if (isDue && today < day) {
+      isDue = false;
+      yield {};
+    }
+  }
+  function* erasUpTo(day) {
+    while (waiting.length > 0 && waiting[0].from <= day) {
+      const era = waiting.shift();
+      yield* before(era.from);
+      yield { era };
+    }
+  }
+  for (const event of scene.events) {
+    yield* erasUpTo(event.isVague ? event.to : event.from);
+    yield* before(event.from);
+    yield { event };
+  }
+  yield* erasUpTo(Infinity);
+  yield* before(Infinity);
+}
+
 // A mark beside its texts. What isn't one day has a bar.
-const markAt = (event, x, y, bottom) => ({
+export const markAt = (event, x, y, bottom) => ({
   x,
   y,
   width: MARK,
   height: event.isDay ? MARK : Math.max(24, Math.min(44, bottom - y - 6)),
 });
 const PRESS = 44;
-function withMark(event, mark, texts) {
+const isTitle = ({ kind }) => kind === 'title' || kind === 'big';
+export function withMark(event, mark, texts) {
   const all = [mark, ...texts];
   const x = Math.min(...all.map((one) => one.x));
   const y = Math.min(...all.map((one) => one.y));
@@ -68,8 +96,8 @@ function withMark(event, mark, texts) {
       width: Math.max(...all.map((one) => one.x + one.width)) - x,
       height: Math.max(PRESS, bottom - y),
     },
-    title: texts.find(({ kind }) => kind === 'title'),
-    texts: texts.filter(({ kind }) => kind !== 'title'),
+    title: texts.find(isTitle),
+    texts: texts.filter((text) => !isTitle(text)),
   };
 }
 
@@ -97,7 +125,6 @@ export function vertical(
 
   // Eras that go on, with the place of their line.
   const open = [];
-  const waiting = [...scene.eras];
   function closeEras(day) {
     for (const one of open.filter(({ era }) => era.to < day)) {
       open.splice(open.indexOf(one), 1);
@@ -128,25 +155,23 @@ export function vertical(
     open.push({ era, place, shape });
     y += name.height + 6 + 12;
   }
-  let isTodayDue = isTodayIn(scene, today);
   function showToday() {
-    isTodayDue = false;
     drawing.today = { x: left, y: y + 9 };
     drawing.todays = [drawing.today];
     y += TODAY;
   }
 
   let last = null;
-  for (const event of scene.events) {
-    // Before the first event that can be in it.
-    const reach = event.isVague ? event.to : event.from;
-    while (waiting.length > 0 && waiting[0].from <= reach) {
-      const era = waiting.shift();
-      if (isTodayDue && today < era.from) showToday();
+  for (const { era, event } of inTime(scene, today)) {
+    if (era) {
       closeEras(era.from);
       startEra(era);
+      continue;
     }
-    if (isTodayDue && today < event.from) showToday();
+    if (!event) {
+      showToday();
+      continue;
+    }
     closeEras(event.from);
     if (isBrief && last !== null) {
       const more = Math.max(0, (event.from - last) * scale - 44);
@@ -196,13 +221,6 @@ export function vertical(
     y = Math.max(end, mark.y + mark.height) + APART;
     last = event.from;
   }
-  while (waiting.length > 0) {
-    const era = waiting.shift();
-    if (isTodayDue && today < era.from) showToday();
-    closeEras(era.from);
-    startEra(era);
-  }
-  if (isTodayDue) showToday();
   closeEras(Infinity);
   if (scene.events.length > 0) {
     drawing.lines.unshift({ x: line, y: TOP, height: y - TOP - 12 });

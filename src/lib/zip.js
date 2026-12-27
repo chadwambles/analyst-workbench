@@ -1,5 +1,6 @@
 // Makes a zip file in the browser. The files go in as they are, without
-// compression, because a tool only ever zips a little text.
+// compression, because a tool only ever zips a little text, or pictures that can't get
+// smaller.
 
 const CRC_TABLE = Uint32Array.from({ length: 256 }, (_, index) => {
   let value = index;
@@ -39,7 +40,7 @@ function join(parts) {
   return all;
 }
 
-// files: [{ path, text }]. Folders in a path are separated by "/".
+// files: [{ path, text }], or with bytes in place of text. Folders in a path are separated by "/".
 // Returns the bytes of the zip.
 export function toZip(files, date = new Date()) {
   const encoder = new TextEncoder();
@@ -54,9 +55,9 @@ export function toZip(files, date = new Date()) {
 
   const contents = [];
   const directory = [];
-  for (const { path, text } of files) {
+  for (const { path, text, bytes = encoder.encode(text) } of files) {
     const name = encoder.encode(path);
-    const bytes = encoder.encode(text);
+
     const start = sizeOf(contents);
     // The same in both places: version 2.0, UTF-8 names, no compression.
     const about = [

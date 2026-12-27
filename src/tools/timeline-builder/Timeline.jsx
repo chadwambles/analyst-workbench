@@ -1,5 +1,6 @@
 import {
   useCallback,
+  useEffect,
   useId,
   useLayoutEffect,
   useMemo,
@@ -14,10 +15,11 @@ import Sign from '../../components/Sign.jsx';
 import { measureText, useFont } from '../../lib/drawing.js';
 import Details from './Details.jsx';
 import { lay } from './draw/lay.js';
+import { HAS_BOX, notesOf, zoomOf } from './draw/notes.js';
 import { sceneOf } from './draw/scene.js';
-import { hiddenWords } from './drawing.js';
 import { openRows, sheet } from './logic.js';
 import Paper from './Paper.jsx';
+import { rememberView } from './shown.js';
 import theme from './Theme.module.css';
 import styles from './Timeline.module.css';
 import { useToday } from './useToday.js';
@@ -26,15 +28,18 @@ import { useView } from './useView.js';
 const { layout: LAYOUTS, theme: THEMES } = sheet.fields;
 const ABOUT_NARROW = {
   horizontal: 'Top to bottom on a small screen, to scale',
-  swimlane: 'One lane under the other, to scale',
+  swimlane: 'One lane under the other',
+  zigzag: 'Top to bottom, with all details',
 };
 const ABOUT = {
   horizontal: 'Left to right, to scale',
   vertical: 'Top to bottom, with all details',
   swimlane: 'A row for each lane, to scale',
+  zigzag: 'Left and right in turns',
+  storyline: 'A chapter for each era',
+  spine: 'One column, like a page in a book',
 };
-// In the others the details are in view.
-const hasBox = (layout) => layout === 'horizontal' || layout === 'swimlane';
+const hasBox = (layout) => HAS_BOX.includes(layout);
 
 const EMPTY =
   'Your timeline shows here once an event has a date. A year is enough.';
@@ -69,8 +74,7 @@ function Drawn({ item: timeline, change, goTo }) {
   const font = useFont(); // Changes once the text can be measured.
   const today = useToday();
   const scene = useMemo(() => sceneOf(timeline), [timeline]);
-  // The other three layouts come with step 64.1.
-  const layout = ABOUT[timeline.layout] ? timeline.layout : 'vertical';
+  const { layout } = timeline;
   const hasEvents = scene.events.length > 0;
   const draw = useCallback(
     (room, zoom) =>
@@ -107,6 +111,16 @@ function Drawn({ item: timeline, change, goTo }) {
     events.find(({ id }) => id === firstId) ??
     events[0];
 
+  // What is on screen, for a picture of it.
+  useEffect(() =>
+    rememberView(timeline.id, () => {
+      const { scrollLeft: left, scrollTop: top } = boxRef.current;
+      const { clientWidth: width, clientHeight: height } = boxRef.current;
+      const zoom = drawing?.most === undefined ? null : drawing.zoom;
+      return { left, top, width, height, isNarrow, zoom };
+    }),
+  );
+
   const markOf = (id) =>
     boxRef.current.querySelector(`[data-event="${CSS.escape(id)}"] > button`);
   function focusOn(event) {
@@ -136,9 +150,9 @@ function Drawn({ item: timeline, change, goTo }) {
     else boxRef.current.focus();
   }
 
-  const canZoom = hasEvents && drawing?.most !== undefined;
-  const canZoomIn = canZoom && drawing.zoom < drawing.most * 0.999;
-  const canZoomOut = canZoom && drawing.zoom > drawing.least * 1.001;
+  const { canZoom, canZoomIn, canZoomOut } = zoomOf(
+    (hasEvents && drawing) || {},
+  );
 
   function handleKeyDown(event) {
     const { key, target } = event;
@@ -182,7 +196,6 @@ function Drawn({ item: timeline, change, goTo }) {
       words: event.name.trim() || `Event ${index + 1}`,
     }));
   const missingWords = `Not on the timeline: ${missing.map(({ words }) => words).join(', ')}`;
-  const isScaled = drawing?.isToScale || (isNarrow && layout === 'horizontal');
 
   return (
     <section className={styles.section} aria-label="The timeline">
@@ -333,15 +346,11 @@ function Drawn({ item: timeline, change, goTo }) {
           )}
         </div>
         <div className={styles.notes}>
-          {hasEvents && drawing?.hidden > 0 && (
-            <span>{hiddenWords(drawing.hidden, canZoomIn)}</span>
-          )}
-          {hasEvents && drawing && !isScaled && (
-            <span>In order of time, not to scale.</span>
-          )}
-          {hasEvents && drawing?.isShort && (
-            <span>Long stretches are shortened where the line is dashed.</span>
-          )}
+          {hasEvents &&
+            drawing &&
+            notesOf(drawing, { layout, isNarrow }).map((words) => (
+              <span key={words}>{words}</span>
+            ))}
           {missing.length > 0 && (
             <div className={styles.missing}>
               <Menu

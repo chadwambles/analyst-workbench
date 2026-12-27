@@ -3,7 +3,8 @@ import { beforeEach, describe, expect, test } from 'vitest';
 import { boxesOf } from './draw/paper.js';
 import { draw, hiddenWords } from './drawing.js';
 
-const LAYOUTS = ['horizontal', 'vertical', 'swimlane'];
+const STORIES = ['zigzag', 'storyline', 'spine'];
+const LAYOUTS = ['horizontal', 'vertical', 'swimlane', ...STORIES];
 const TO_SCALE = ['horizontal', 'swimlane'];
 const WIDE = 1280;
 const NARROW = 340;
@@ -220,7 +221,9 @@ describe('any timeline', () => {
             );
             const times = ids.map((id) => firsts[id]);
             expect(times).toEqual(times.toSorted((a, b) => a - b));
-            expect(drawing.isDown).toBe(layout === 'vertical' || width < 700);
+            expect(drawing.isDown).toBe(
+              !TO_SCALE.includes(layout) || width < 700,
+            );
           },
         ),
         { numRuns: 60 },
@@ -305,7 +308,7 @@ describe('AC-23: under 700px', () => {
   test.each(LAYOUTS)('time runs down in %s from 699px', (layout) => {
     expect(drawn(timeline, layout, { width: 699 }).isDown).toBe(true);
     expect(drawn(timeline, layout, { width: 700 }).isDown).toBe(
-      layout === 'vertical',
+      !TO_SCALE.includes(layout),
     );
   });
 
@@ -1588,5 +1591,102 @@ describe('DESIGN: a swimlane on a phone', () => {
   test('has no names of lanes when there are none', () => {
     const one = drawn(starts('March 1, 2027'), 'swimlane', { width: NARROW });
     expect(one.lanes).toEqual([]);
+  });
+});
+
+describe('AC-69, AC-71: the story layouts', () => {
+  const words = ({ lines }) => lines.join(' ');
+  const FULL = timelineOf(
+    [
+      { start: 'January 5, 2026', lane: 'l1', detail: 'Signed.' },
+      { start: 'March 2026' },
+      { start: 'June 1, 2026', end: 'June 9, 2026' },
+      { start: 'December 1, 2026' },
+      { start: 'May 1, 2027' },
+    ],
+    {
+      lanes: ['Office'],
+      eras: [
+        ['Before', 'February 2026', 'December 2026'],
+        ['Building', 'May 2026', 'July 2026'],
+        ['Later', '2030', '2031'],
+      ],
+    },
+  );
+
+  test.each(STORIES)('%s has each event once, in order of time', (layout) => {
+    for (const width of [WIDE, 700, 699, NARROW]) {
+      const drawing = drawn(FULL, layout, { width });
+      expect(idsOf(drawing)).toEqual(['e1', 'e2', 'e3', 'e4', 'e5']);
+      const tops = drawing.events.map(({ mark }) => mark.y);
+      expect(tops).toEqual(tops.toSorted((a, b) => a - b));
+      expect(drawing).toMatchObject({ isDown: true, isToScale: false });
+      expect(faultsOf(drawing, width)).toEqual([]);
+    }
+  });
+
+  test('zigzag goes left and right in turns, with room between the marks', () => {
+    const { events } = drawn(FULL, 'zigzag');
+    const middle = WIDE / 2;
+    expect(events.map(({ title }) => title.x < middle)).toEqual([
+      true,
+      false,
+      true,
+      false,
+      true,
+    ]);
+    for (const { title, texts, mark } of events) {
+      expect(mark.x + mark.width / 2).toBe(middle);
+      const all = [title, ...texts];
+      if (title.x > middle) expect(title.x).toBe(middle + 24);
+      else {
+        const right = Math.max(...all.map(({ x, width }) => x + width));
+        expect(right).toBe(middle - 24);
+      }
+    }
+    events.slice(1).forEach(({ mark }, index) => {
+      const last = events[index].mark;
+      expect(mark.y - last.y).toBeGreaterThanOrEqual(40);
+      expect(mark.y).toBeGreaterThan(last.y + last.height);
+    });
+  });
+
+  test('storyline has a chapter for each era, and again when it goes on', () => {
+    const { eras, events } = drawn(FULL, 'storyline');
+    expect(eras.map(({ name }) => words(name))).toEqual([
+      'Before',
+      'Building',
+      'Before',
+      'Later',
+    ]);
+    // Beside the first of its events. The first and the last event have no era.
+    expect(eras[0].y).toBeLessThanOrEqual(events[1].mark.y);
+    expect(eras[1].y).toBeLessThanOrEqual(events[2].mark.y);
+    expect(eras[0].y).toBeGreaterThan(events[0].mark.y);
+    const [{ texts }] = events;
+    expect(texts.map(words)).toEqual(['January 5, 2026 · Office', 'Signed.']);
+  });
+  test('storyline without eras shows every event', () => {
+    const drawing = drawn(starts('2025', '2026'), 'storyline');
+    expect(idsOf(drawing)).toEqual(['e1', 'e2']);
+    expect(drawing.eras).toEqual([]);
+  });
+
+  test('spine is one column in the middle with large titles', () => {
+    const { events } = drawn(FULL, 'spine');
+    for (const { title, mark } of events) {
+      expect(title.kind).toBe('big');
+      expect(title.x).toBe((WIDE - 560) / 2);
+      expect(mark.x).toBe(title.x);
+      expect(title.y).toBeGreaterThan(mark.y);
+    }
+  });
+
+  test.each(STORIES)('no two boxes of %s have the same key', (layout) => {
+    for (const width of [WIDE, NARROW]) {
+      const boxes = boxesOf(drawn(FULL, layout, { width }), {});
+      const keys = boxes.map(({ key }) => key);
+      expect(new Set(keys).size).toBe(keys.length);
+    }
   });
 });

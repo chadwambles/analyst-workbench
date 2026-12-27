@@ -33,6 +33,7 @@ A quiet summer can be just that. Write why under "Keep it because", and the tool
 - **Horizontal** shows how far things are apart.
 - **Swimlane** shows who does what at the same time.
 - **Vertical** shows everything there is to read, also on a phone.
+- **Zigzag, Storyline and Spine** tell the timeline as a story, from top to bottom. Storyline puts each era as a chapter above its events. They are in order of time, and not to scale.
 
 ## When the tool is wrong
 
@@ -42,6 +43,9 @@ It only knows the dates you typed. It can say "Ready" about a timeline with a wr
 
 - **"Copy as Markdown"** gives you one timeline, to keep or to import again.
 - **"Download CSV"** gives you every timeline, for a spreadsheet, with a row for each event, lane and era.
+- **"Download picture"** is for a slide or a document. Choose what is on screen, or all of it.
+- **"Download web page"** gives one file that opens in any browser, without the internet. Whoever gets it can zoom, change the layout and read the details. They can read everything in it, so read the details once more before you send it.
+- **"Download slides"** gives a cover and a picture for each event, in the size that fits a phone.
 
 To move timelines to another computer, use "Download backup", then "Restore backup" on the other one. It keeps everything exactly as it is, and it replaces the timelines already there.
 

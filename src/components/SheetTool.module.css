@@ -60,3 +60,8 @@
   gap: var(--space-3) var(--space-5);
   max-width: var(--read);
 }
+
+/* So that focus can come back to the button in it. */
+.export {
+  display: contents;
+}

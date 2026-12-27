@@ -232,10 +232,11 @@ function downBoxes({ width, lines, lanes, eras, todays, rules = [] }) {
         },
         { ...textBox(name), key: `lane ${id}` },
       ]),
-      ...eras.flatMap(
-        ({ id, x, y, width: wide, height, color, name, texts }) => [
+      ...eras.flatMap(({ id, key = id, isPlain, ...era }) => {
+        const { x, y, width: wide, height, color, name, texts } = era;
+        return [
           height > 0 && {
-            key: `edge ${id}`,
+            key: `edge ${key}`,
             look: 'edge',
             x,
             y,
@@ -243,22 +244,23 @@ function downBoxes({ width, lines, lanes, eras, todays, rules = [] }) {
             height,
             color,
           },
-          name && {
-            key: `strip ${id}`,
-            look: 'strip',
-            x: name.x - 8,
-            y: name.y - 3,
-            width: name.width + 16,
-            height: name.height + 6,
-            color,
-          },
-          name && { ...textBox(name), key: `name ${id}` },
+          name &&
+            !isPlain && {
+              key: `strip ${key}`,
+              look: 'strip',
+              x: name.x - 8,
+              y: name.y - 3,
+              width: name.width + 16,
+              height: name.height + 6,
+              color,
+            },
+          name && { ...textBox(name), key: `name ${key}` },
           ...(texts ?? []).map((text, index) => ({
             ...textBox(text),
-            key: `text ${id} ${index}`,
+            key: `text ${key} ${index}`,
           })),
-        ],
-      ),
+        ];
+      }),
       ...todays.flatMap(({ x, y }) => [
         {
           key: `today ${y}`,

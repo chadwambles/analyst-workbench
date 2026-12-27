@@ -237,9 +237,9 @@ const LAYOUTS = new Map(
     horizontal: 'horizontal',
     swimlane: 'swimlane',
     vertical: 'vertical',
-    zigzag: 'vertical',
-    storyline: 'vertical',
-    spine: 'vertical',
+    zigzag: 'zigzag',
+    storyline: 'storyline',
+    spine: 'spine',
   }),
 );
 

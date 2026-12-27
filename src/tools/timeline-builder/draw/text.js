@@ -36,11 +36,8 @@ function fitting(word, width, widthOf) {
   return letters.slice(0, least).join('');
 }
 
-// A text of one kind at a place: { kind, x, y, width, height, lines }, wrapped to at
-// most width.
-export function put(kind, text, { x, y, width, measure, isNarrow }) {
-  const { size, line, isBold = false } = styleOf(kind, isNarrow);
-  const widthOf = (words) => (measure(words, isBold) * size) / MEASURED;
+// The lines of a text that is wrapped to at most width. A word that is too long is broken.
+export function wrapped(text, width, widthOf) {
   const lines = [];
   let open = '';
   for (let word of text.split(/\s+/).filter(Boolean)) {
@@ -59,6 +56,15 @@ export function put(kind, text, { x, y, width, measure, isNarrow }) {
     open = word;
   }
   if (open || lines.length === 0) lines.push(open);
+  return lines;
+}
+
+// A text of one kind at a place: { kind, x, y, width, height, lines }, wrapped to at
+// most width.
+export function put(kind, text, { x, y, width, measure, isNarrow }) {
+  const { size, line, isBold = false } = styleOf(kind, isNarrow);
+  const widthOf = (words) => (measure(words, isBold) * size) / MEASURED;
+  const lines = wrapped(text, width, widthOf);
   const widest = Math.max(...lines.map(widthOf));
   // A little more, because a browser rounds.
   const own = Math.min(Math.ceil(widest) + 2, Math.max(width, widest));

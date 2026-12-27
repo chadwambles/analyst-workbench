@@ -353,9 +353,9 @@ describe('AC-55: a JSON file', () => {
     ['filmstrip', 'horizontal'],
     ['tree', 'horizontal'],
     // Until step 64.1. From then on they stay what they are.
-    ['zigzag', 'vertical'],
-    ['storyline', 'vertical'],
-    ['spine', 'vertical'],
+    ['zigzag', 'zigzag'],
+    ['storyline', 'storyline'],
+    ['spine', 'spine'],
   ])('the layout %s becomes %s', (orientation, layout) => {
     expect(read([{}], { orientation }).value.layout).toBe(layout);
   });

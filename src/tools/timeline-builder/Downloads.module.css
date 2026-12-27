@@ -1,0 +1,111 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  max-width: var(--read);
+  border-radius: var(--radius-item);
+  scroll-margin: var(--space-5);
+}
+
+.page h3 {
+  font-size: var(--text-heading);
+  line-height: var(--text-heading-line);
+}
+
+.page p {
+  overflow-wrap: anywhere;
+}
+
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choices legend {
+  margin-bottom: var(--space-2);
+  padding: 0;
+  font-weight: 600;
+}
+
+.choice label,
+.long label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--press);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.choice input,
+.long input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.choice p {
+  padding-left: var(--space-5);
+}
+
+.hint,
+.problem {
+  font-size: var(--text-small);
+  line-height: var(--text-small-line);
+}
+
+.hint {
+  color: var(--ink-3);
+}
+
+.problem {
+  color: var(--warn-ink);
+}
+
+.preview {
+  align-self: flex-start;
+  max-width: min(100%, 480px);
+  max-height: 480px;
+  border: 1px solid var(--line);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.long {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.long ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.long > button {
+  margin-left: -10px;
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

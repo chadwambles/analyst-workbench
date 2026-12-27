@@ -11,25 +11,28 @@ const SCALE = 2; // So the picture stays sharp in a document.
 const MOST_PIXELS = 16_000_000;
 const LONGEST_SIDE = 16_000;
 
-// How much larger than on the screen a picture of this size can be.
-export const pictureScale = (width, height) =>
+// How much larger than on the screen a picture of this size can be at most.
+export const mostScale = (width, height) =>
   Math.min(
-    SCALE,
     Math.sqrt(MOST_PIXELS / (width * height)),
     LONGEST_SIDE / Math.max(width, height),
   );
+export const pictureScale = (width, height) =>
+  Math.min(SCALE, mostScale(width, height));
 
-// What a picture of something with this title is called. Some characters can't be
+// What a file about something with this title is called. Some characters can't be
 // in the name of a file, and Windows keeps some names for itself.
-export function pictureName(title, fallback) {
+export function fileName(title, fallback, ending) {
   const name = title
     // eslint-disable-next-line no-control-regex
     .replace(/[<>:"/\\|?*\u0000-\u001f]+/g, ' ')
     .replace(/\s+/g, ' ')
     .replace(/^[\s.]+|[\s.]+$/g, '');
   const isKept = /^(con|prn|aux|nul|(com|lpt)\d)$/i.test(name);
-  return `${name && !isKept ? name : fallback}.png`;
+  return `${name && !isKept ? name : fallback}.${ending}`;
 }
+export const pictureName = (title, fallback) =>
+  fileName(title, fallback, 'png');
 
 function drawShape(context, { type, points, ...shape }) {
   if (type === 'group') {

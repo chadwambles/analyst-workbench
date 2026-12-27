@@ -66,7 +66,7 @@ Put the timeline in one code block, exactly like this, with nothing else inside 
 | The move | August 2027 | September 2027 |  |
 ```
 
-- "Layout" is Horizontal, Vertical or Swimlane. Use Swimlane when there are lanes, Vertical when the details matter most, and Horizontal for the rest.
+- "Layout" is Horizontal, Vertical, Swimlane, Zigzag, Storyline or Spine. Use Swimlane when there are lanes, Vertical when the details matter most, Storyline when the eras are chapters of a story, and Horizontal for the rest.
 - "Theme" is Sage, Ocean, Plum, Ember, Slate or Night.
 - "Color" is Green, Blue, Purple, Red, Orange, Yellow, Brown or Gray, or empty.
 - "Lane" under "Events" is the name of a lane under "Lanes".

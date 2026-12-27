@@ -32,3 +32,9 @@ test('a zip lists each file with its folder, size and checksum', () => {
   }
   expect(at).toBe(end);
 });
+
+test('bytes go in as they are', () => {
+  const bytes = new Uint8Array([0, 255, 137, 80]);
+  const zip = toZip([{ path: 'a.png', bytes }]);
+  expect([...zip.slice(30 + 5, 30 + 5 + 4)]).toEqual([...bytes]);
+});

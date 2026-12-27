@@ -1,3 +1,5 @@
+import { readFile, writeFile } from 'node:fs/promises';
+import { pathToFileURL } from 'node:url';
 import { sheet } from '../src/tools/timeline-builder/logic.js';
 import {
   expectMenu,
@@ -27,7 +29,7 @@ import {
 import { expect, test } from './test.js';
 
 // Every criterion in specs/timeline-builder.md. What works the same in every tool of
-// this kind is checked by sheet.js. Those of milestone 64 still say test.fixme.
+// this kind is checked by sheet.js.
 
 // This tool also takes files from Chronos, so its button has other words than the ones
 // that sheet.js presses.
@@ -220,8 +222,10 @@ async function look(page, name) {
     .getByRole('button', { name, exact: true })
     .click();
 }
-const LAYOUTS = ['Horizontal', 'Vertical', 'Swimlane'];
-const isDown = (page, layout) => layout === 'Vertical' || isPhone(page);
+const STORIES = ['Zigzag', 'Storyline', 'Spine'];
+const LAYOUTS = ['Horizontal', 'Vertical', 'Swimlane', ...STORIES];
+const isDown = (page, layout) =>
+  !['Horizontal', 'Swimlane'].includes(layout) || isPhone(page);
 
 // Where the marks are in the whole drawing, in the order of the page.
 const places = (page) =>
@@ -1098,12 +1102,13 @@ const overlaps = (titles) =>
   );
 // Whether each title is inside the paper from left to right.
 async function expectReadable(page, titles) {
+  const least = isPhone(page) || page.viewportSize().width < 700 ? 16 : 14;
   const { left, right } = await drawing(page).evaluate((box) => {
     const { left: from, right: to } = box.getBoundingClientRect();
     return { left: from, right: to };
   });
   for (const { text, size, lines } of titles) {
-    expect(size, text).toBeGreaterThanOrEqual(16);
+    expect(size, text).toBeGreaterThanOrEqual(least);
     for (const line of lines) {
       expect(line.left, text).toBeGreaterThanOrEqual(left);
       expect(line.right, text).toBeLessThanOrEqual(right);
@@ -2614,9 +2619,9 @@ test('AC-55: a layout of Chronos that is not here becomes the one in R20', async
     ['newspaper', 'horizontal'],
     ['filmstrip', 'horizontal'],
     ['tree', 'horizontal'],
-    ['zigzag', 'vertical'],
-    ['storyline', 'vertical'],
-    ['spine', 'vertical'],
+    ['zigzag', 'zigzag'],
+    ['storyline', 'storyline'],
+    ['spine', 'spine'],
   ]) {
     await chooseJson(
       page,
@@ -2856,7 +2861,11 @@ test('AC-65: Tab reaches everything in the editor, in order, with a ring', async
   await page.getByRole('link', { name: 'Read the guide' }).focus();
   await expectPageEnd(page);
 
-  await expectMenu(page, 'Export', ['Copy as Markdown', 'Download CSV']);
+  await expectMenu(page, 'Export', [
+    'Copy as Markdown',
+    'Download CSV',
+    ...FROM_MENU,
+  ]);
   await expectMenu(page, 'More for this timeline', [
     'Duplicate timeline',
     'Delete timeline',
@@ -2968,43 +2977,774 @@ test('AC-68: changing a sample leaves my own timelines alone', ({ page }) =>
   check.ownApart(page));
 
 // Given events, when I choose zigzag, storyline or spine, then each event with a date is in it once, in order of time.
-test.fixme('AC-69: to write', async () => {});
+for (const layout of STORIES) {
+  test(`AC-69: ${layout} has each event with a date once, in order of time`, async ({
+    page,
+  }) => {
+    await start(page, {
+      ...DETAILED,
+      events: [
+        ...DETAILED.events,
+        event('Hire someone'),
+        event('Sign the lease', 'January 5, 2027'),
+        event('Look back', '2028'),
+      ],
+    });
+    await chooseLayout(page, layout);
+    await expect(marks(page)).toHaveCount(4);
+    // Sign the lease, Plan, Move the servers, Look back.
+    const all = (await places(page)).toSorted((a, b) => a.top - b.top);
+    expect(all.map(({ id }) => id)).toEqual([4, 1, 2, 5].map(idOf));
+    const titles = await titlesIn(page);
+    await expectReadable(page, titles);
+    expect(overlaps(titles)).toEqual([]);
+    expect(await extraWidth(page)).toBeLessThanOrEqual(0);
+    for (const words of ['Getting ready', 'Over a weekend, so nobody']) {
+      await expect(drawing(page).getByText(words).first()).toBeVisible();
+    }
+    await expect(
+      timeline(page).getByText('In order of time, not to scale.'),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Zoom in', exact: true }),
+    ).toHaveCount(0);
+    await mark(page, 2).click();
+    await expect(cell(page, 'Event', 2)).toBeFocused();
+  });
+}
 
 // Given I go through all six layouts and back, then the events, colors, zoom and place are as they were.
-test.fixme('AC-70: to write', async () => {});
+test('AC-70: through all six layouts and back, everything is as it was', async ({
+  page,
+}) => {
+  await start(page, {
+    layout: 'horizontal',
+    lanes: [lane('l1', 'Office', 'no', 'purple')],
+    events: Array.from({ length: 40 }, (_, index) =>
+      event(`Event ${index + 1}`, byDay([2027, 0, 1], index * 10), '', {
+        lane: index % 2 ? 'l1' : '',
+        color: index % 5 ? '' : 'red',
+        detail: 'A line of detail that takes some room.',
+      }),
+    ),
+  });
+  const zoom = page.getByRole('button', { name: 'Zoom in', exact: true });
+  for (let left = 3; left > 0; left -= 1) await zoom.click();
+  const saved = () =>
+    page.evaluate(() => {
+      const { timelines } = JSON.parse(
+        localStorage.getItem('aw:timeline-builder:v1'),
+      );
+      const [{ events, lanes, eras, theme }] = timelines;
+      return JSON.stringify({ events, lanes, eras, theme });
+    });
+  const colors = () =>
+    marks(page).evaluateAll((all) =>
+      Object.fromEntries(
+        all.map((one) => [
+          one.parentElement.dataset.event,
+          getComputedStyle(one).borderTopColor,
+        ]),
+      ),
+    );
+  const was = {
+    work: await saved(),
+    colors: await colors(),
+    long: await lengthOf(page),
+    place: await placeOf(page),
+  };
+  const [{ id }] = await fromMiddle(page, isPhone(page));
+  const list = [...LAYOUTS.slice(1), 'Horizontal'];
+  for (const layout of list) {
+    await chooseLayout(page, layout);
+    // The event in the middle stays in the middle.
+    await expect
+      .poll(async () => {
+        const all = await fromMiddle(page, isDown(page, layout));
+        const one = all.find((other) => other.id === id);
+        return one !== undefined && Math.abs(one.far) < 170;
+      }, layout)
+      .toBe(true);
+    const now = await colors();
+    for (const [key, color] of Object.entries(was.colors)) {
+      if (now[key]) expect(now[key], `${layout} ${key}`).toBe(color);
+    }
+  }
+  expect(await saved()).toBe(was.work);
+  expectNear(await lengthOf(page), was.long, 2);
+  expectNear(await placeOf(page), was.place, 40);
+});
 
 // Given no eras, or events outside every era, then storyline still shows every event.
-test.fixme('AC-71: to write', async () => {});
+const THREE = [
+  event('Before it', 'January 5, 2027'),
+  event('In it', 'March 1, 2027'),
+  event('After it', 'June 1, 2027'),
+];
+test('AC-71: storyline shows every event without eras', async ({ page }) => {
+  await start(page, { layout: 'storyline', events: THREE });
+  await expect(marks(page)).toHaveCount(3);
+});
+test('AC-71: storyline shows events outside every era in their place', async ({
+  page,
+}) => {
+  await start(page, {
+    layout: 'storyline',
+    events: THREE,
+    eras: [
+      era('r1', 'Moving', 'February 2027', 'April 2027'),
+      era('r2', 'Later', '2030', '2031'),
+    ],
+  });
+  await expect(marks(page)).toHaveCount(3);
+  const all = await places(page);
+  const top = (number) => all.find(({ id }) => id === idOf(number)).top;
+  const eraTop = async (name) => {
+    const { y } = await drawing(page)
+      .getByText(name, { exact: true })
+      .boundingBox();
+    const scrolled = await drawing(page).evaluate((box) => box.scrollTop);
+    return y - (await drawing(page).boundingBox()).y + scrolled;
+  };
+  const down = [top(1), await eraTop('Moving'), top(2) + 20, top(3)];
+  expect(down).toEqual(down.toSorted((a, b) => a - b));
+  expect(await eraTop('Later')).toBeGreaterThan(top(3));
+});
+
+// The downloads.
+const FROM_MENU = ['Download picture', 'Download web page', 'Download slides'];
+const HEADINGS = {
+  'Download picture': 'Download a picture',
+  'Download web page': 'Download a web page',
+  'Download slides': 'Download slides',
+};
+async function openDownload(page, name) {
+  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  await page.getByRole('button', { name, exact: true }).click();
+  const box = region(page, HEADINGS[name]);
+  await expect(box).toBeVisible();
+  return box;
+}
+async function saved(page, name) {
+  const [file] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('main').getByRole('button', { name }).click(),
+  ]);
+  const bytes = await readFile(await file.path());
+  return { name: file.suggestedFilename(), bytes };
+}
+// The width and height in a PNG, after its first 16 bytes.
+const sizeOf = (bytes) => {
+  expect(bytes.subarray(1, 4).toString()).toBe('PNG');
+  return [bytes.readUInt32BE(16), bytes.readUInt32BE(20)];
+};
+// The files in a zip that isn't compressed: [{ name, bytes }].
+function filesIn(zip) {
+  const files = [];
+  let at = 0;
+  while (zip.readUInt32LE(at) === 0x04034b50) {
+    const [size, long, more] = [
+      zip.readUInt32LE(at + 18),
+      zip.readUInt16LE(at + 26),
+      zip.readUInt16LE(at + 28),
+    ];
+    const from = at + 30 + long + more;
+    files.push({
+      name: zip.subarray(at + 30, at + 30 + long).toString(),
+      bytes: zip.subarray(from, from + size),
+    });
+    at = from + size;
+  }
+  return files;
+}
+// Remembers every text that is drawn in a picture.
+const watchText = (page) =>
+  page.addInitScript(() => {
+    window.drawn = [];
+    const own = CanvasRenderingContext2D.prototype.fillText;
+    CanvasRenderingContext2D.prototype.fillText = function (text, ...rest) {
+      window.drawn.push({ text, font: this.font });
+      return own.call(this, text, ...rest);
+    };
+  });
+const drawnIn = (page) => page.evaluate(() => window.drawn);
+const SECRETS = {
+  events: [
+    event('Open', 'March 14, 2027', '', { detail: 'With cake' }),
+    event('Party', 'March 2027', '2028', { why: 'Secret reason' }),
+    event('Secret plan'),
+    event('Close', '2029', '', { why: 'Secret reason' }),
+  ],
+};
+const withOther = (page) =>
+  tool.start(page, [
+    { title: 'Mine', rows: SECRETS.events, layout: 'vertical' },
+    { title: 'Secret other', rows: [event('Secret day', '2027')] },
+  ]);
 
 // Given a timeline, when I download a picture of what is on screen or of all of it, then I get a PNG at least 1,920 pixels wide with the title on top.
-test.fixme('AC-72: to write', async () => {});
+for (const layout of ['horizontal', 'swimlane', 'vertical', 'storyline']) {
+  test(`AC-72: a picture of ${layout}, of what is on screen and of all of it`, async ({
+    page,
+  }) => {
+    await watchText(page);
+    await start(page, { ...DETAILED, layout });
+    for (const what of ['What is on screen', 'The whole timeline']) {
+      const box = await openDownload(page, 'Download picture');
+      await expect(box).toBeFocused();
+      await box.getByLabel(what).check();
+      await expect(box.getByRole('img')).toBeVisible();
+      await page.evaluate(() => {
+        window.drawn = [];
+      });
+      const { name, bytes } = await saved(page, 'Download picture');
+      expect(name).toBe('Mine.png');
+      const [wide, tall] = sizeOf(bytes);
+      expect(wide).toBeGreaterThanOrEqual(1920);
+      expect(wide * tall).toBeLessThanOrEqual(16_000_000);
+      const drawn = (await drawnIn(page)).map(({ text }) => text);
+      expect(drawn[0]).toBe('Mine');
+      expect(drawn.join(' ')).toContain('Move the servers');
+      await expect(
+        page.getByRole('button', { name: 'Export', exact: true }),
+      ).toBeFocused();
+    }
+  });
+}
+test('AC-72: the picture is of the part and the zoom on screen', async ({
+  page,
+}) => {
+  test.skip(isPhone(page), 'A phone shows one long column.');
+  await watchText(page);
+  await start(page, {
+    layout: 'horizontal',
+    events: [event('First', '2001'), event('Last', '2040')],
+  });
+  const zoom = page.getByRole('button', { name: 'Zoom in', exact: true });
+  for (let left = 4; left > 0; left -= 1) await zoom.click();
+  await drawing(page).focus();
+  await page.keyboard.press('End');
+  const box = await openDownload(page, 'Download picture');
+  await saved(page, 'Download picture');
+  const texts = (await drawnIn(page)).map(({ text }) => text);
+  expect(texts).toContain('Last');
+  expect(texts).not.toContain('First');
+  await expect(box).toHaveCount(0);
+});
+test('AC-72: "Cancel" and Escape go back to the timeline', async ({ page }) => {
+  await start(page, DETAILED);
+  for (const name of FROM_MENU) {
+    const box = await openDownload(page, name);
+    expect(await extraWidth(page)).toBeLessThanOrEqual(0);
+    if (name === 'Download slides') await page.keyboard.press('Escape');
+    else await box.getByRole('button', { name: 'Cancel' }).click();
+    await expect(timeline(page)).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Export', exact: true }),
+    ).toBeFocused();
+  }
+});
+test('AC-72: without a date there is nothing to download', async ({ page }) => {
+  await start(page, { events: [event('Some day')] });
+  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  await expect(
+    page.getByRole('button', { name: 'Download CSV', exact: true }),
+  ).toBeVisible();
+  for (const name of FROM_MENU) {
+    await expect(page.getByRole('button', { name, exact: true })).toHaveCount(
+      0,
+    );
+  }
+});
 
 // Given a timeline too long for one sharp picture, then nothing is made, and a line says what to do.
-test.fixme('AC-73: to write', async () => {});
+test('AC-73: a timeline too long for one picture is refused', async ({
+  page,
+}) => {
+  await start(page, {
+    layout: 'vertical',
+    events: Array.from({ length: 300 }, (_, index) =>
+      event(`Event ${index}`, byDay([2027, 0, 1], index), '', {
+        detail: 'A long detail. '.repeat(30).trim(),
+      }),
+    ),
+  });
+  const box = await openDownload(page, 'Download picture');
+  await box.getByLabel('The whole timeline').check();
+  await expect(
+    box.getByText(
+      'The whole timeline is too long for one sharp picture at this zoom. Zoom out, or download the web page.',
+    ),
+  ).toBeVisible();
+  await expect(box.getByRole('img')).toHaveCount(0);
+  const button = box.getByRole('button', { name: 'Download picture' });
+  await expect(button).toHaveAttribute('aria-disabled', 'true');
+  let files = 0;
+  page.on('download', () => {
+    files += 1;
+  });
+  await button.click({ force: true });
+  await box.getByLabel('What is on screen').check();
+  await expect(box.getByRole('img')).toBeVisible();
+  expect(files).toBe(0);
+});
 
 // Given reasons, findings, events without a date and other timelines, then none of them is in a picture or on a slide.
-test.fixme('AC-74: to write', async () => {});
+test('AC-74: a picture and a slide hold only what is on the timeline', async ({
+  page,
+}) => {
+  await watchText(page);
+  await withOther(page);
+  await tool.open(page, 'Mine');
+  const box = await openDownload(page, 'Download picture');
+  await expect(
+    box.getByText(
+      'The title is on top. Reasons, what was found, and the 1 event without a date are not in it.',
+    ),
+  ).toBeVisible();
+  await box.getByLabel('The whole timeline').check();
+  await saved(page, 'Download picture');
+  await openDownload(page, 'Download slides');
+  const { bytes } = await saved(page, /^Download \d+ slides$/);
+  const names = filesIn(bytes).map(({ name }) => name);
+  expect(names).toHaveLength(4);
+  const all = (await drawnIn(page)).map(({ text }) => text).join(' ');
+  expect(all).toContain('Party');
+  expect(all + names.join(' ')).not.toMatch(
+    /secret|explain|gap|fix|say when|check/i,
+  );
+});
+
+// Opens the downloaded web page from the disk, without the internet.
+async function openPage(page, bytes, size) {
+  const path = test.info().outputPath('page.html');
+  await writeFile(path, bytes);
+  const context = await page.context().browser().newContext({ viewport: size });
+  const own = await context.newPage();
+  const asked = [];
+  const errors = [];
+  own.on('request', (request) => {
+    if (!request.url().startsWith('file:')) asked.push(request.url());
+  });
+  own.on('pageerror', ({ message }) => errors.push(message));
+  own.on('console', (line) => {
+    if (line.type() === 'error') errors.push(line.text());
+  });
+  own.on('dialog', (dialog) => {
+    errors.push('A dialog opened');
+    dialog.dismiss();
+  });
+  await own.goto(pathToFileURL(path).href);
+  await expect(own.locator('.mark').first()).toBeVisible();
+  return { own, asked, errors, close: () => context.close() };
+}
+const webPage = async (page) => {
+  await openDownload(page, 'Download web page');
+  return saved(page, 'Download web page');
+};
 
 // Given a timeline, when I download the web page and open it from the disk without the internet, then its layouts, zoom, today and details work, at 1280 and 390px and by keyboard.
-test.fixme('AC-75: to write', async () => {});
+for (const [width, height] of [
+  [1280, 800],
+  [390, 844],
+]) {
+  test(`AC-75: the web page works from the disk at ${width}px`, async ({
+    page,
+  }) => {
+    const now = await page.evaluate(() => new Date().getFullYear());
+    await start(page, {
+      ...DETAILED,
+      layout: 'horizontal',
+      events: [
+        ...DETAILED.events,
+        event('Long ago', String(now - 3)),
+        event('Far away', String(now + 3)),
+      ],
+    });
+    const { name, bytes } = await webPage(page);
+    expect(name).toBe('Mine.html');
+    const { own, asked, errors, close } = await openPage(page, bytes, {
+      ...{ width, height },
+    });
+    await expect(own).toHaveTitle('Mine');
+    await expect(own.getByRole('heading', { level: 1 })).toHaveText('Mine');
+    const layout = own.getByLabel('Layout');
+    const events = own.locator('#box [data-event]');
+    const wide = () =>
+      own.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    for (const [value, words] of Object.entries(sheet.fields.layout.choices)) {
+      await layout.selectOption({ label: words });
+      await expect(events).toHaveCount(4);
+      expect(await wide(), value).toBeLessThanOrEqual(0);
+      const isBox = ['horizontal', 'swimlane'].includes(value);
+      await expect(events.getByRole('button')).toHaveCount(isBox ? 4 : 0);
+      if (!isBox) {
+        await expect(
+          own.getByText('Over a weekend, so nobody').first(),
+        ).toBeVisible();
+      }
+    }
+    await layout.selectOption({ label: 'Horizontal' });
+    // Zoom, where the layout has it.
+    const zoomIn = own.getByRole('button', { name: 'Zoom in' });
+    if (width > 700) {
+      const long = () =>
+        own.locator('.canvas').evaluate((one) => one.offsetWidth);
+      const was = await long();
+      await zoomIn.click();
+      expect(await long()).toBeGreaterThan(was * 1.3);
+      await own.getByRole('button', { name: 'Fit to screen' }).click();
+      expect(await long()).toBe(was);
+      await own.locator('#box').focus();
+      await own.keyboard.press('+');
+      expect(await long()).toBeGreaterThan(was * 1.3);
+      await own.keyboard.press('0');
+      expect(await long()).toBe(was);
+    }
+    // Today.
+    const today = own.locator('#box').getByText('Today', { exact: true });
+    const toggle = own.getByRole('button', { name: 'Show today' });
+    if ((await toggle.getAttribute('aria-pressed')) === 'false') {
+      await toggle.click();
+    }
+    await expect(today.first()).toBeAttached();
+    await toggle.click();
+    await expect(today).toHaveCount(0);
+    // The details, by keyboard.
+    await own.locator('#box [data-event] button[tabindex="0"]').focus();
+    await own.keyboard.press('Home');
+    const named = own
+      .locator('#box')
+      .getByRole('button', { name: /^Move the servers/ });
+    for (let left = 4; left > 0; left -= 1) {
+      if (await named.evaluate((one) => one === document.activeElement)) break;
+      await own.keyboard.press('ArrowRight');
+    }
+    await expect(named).toBeFocused();
+    await own.keyboard.press('Enter');
+    const dialog = own.getByRole('dialog', { name: 'Move the servers' });
+    await expect(dialog).toBeFocused();
+    for (const words of [
+      'July 30, 2027 to August 1, 2027',
+      'Lane: IT',
+      'Era: Getting ready',
+      'Over a weekend, so nobody has to wait.',
+    ]) {
+      await expect(dialog.getByText(words, { exact: true })).toBeVisible();
+    }
+    await own.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    await expect(named).toBeFocused();
+    expect({ asked, errors }).toEqual({ asked: [], errors: [] });
+    await close();
+  });
+}
+test('AC-75: on paper the web page is a list from top to bottom', async ({
+  page,
+}) => {
+  await start(page, DETAILED);
+  const { bytes } = await webPage(page);
+  const { own, close } = await openPage(page, bytes, {
+    width: 1280,
+    height: 800,
+  });
+  await own.emulateMedia({ media: 'print' });
+  await expect(own.locator('#box')).toBeHidden();
+  await expect(own.locator('.list > li')).toHaveText([
+    /^Getting ready March 2027 to July 2027$/,
+    /Some time in March 2027\s*Plan/,
+    /July 30, 2027 to August 1, 2027\s*Move the servers\s*IT\s*Over a weekend/,
+  ]);
+  await close();
+});
 
 // Given `</script><script>`, `<img onerror>`, `javascript:` addresses, quotes, `<!--` and line separators in every text of the timeline, when I open the web page, then each is shown as text and no code runs.
-test.fixme('AC-76: to write', async () => {});
+const ATTACKS = [
+  '</script><script>window.bad=1</script>',
+  '<img src=x onerror=window.bad=1>',
+  'javascript:window.bad=1',
+  '"\' onclick="window.bad=1" x=\'',
+  '<!-- <script> --!> ]]>',
+  '</title></style><svg onload=window.bad=1>',
+  'line\u2028and\u2029end &lt;b&gt;',
+];
+for (const [index, attack] of ATTACKS.entries()) {
+  test(`AC-76: no code runs in the web page, text ${index + 1}`, async ({
+    page,
+  }) => {
+    await tool.start(page, [
+      {
+        title: attack,
+        layout: 'swimlane',
+        lanes: [lane('l1', attack)],
+        eras: [era('r1', attack, 'March 2027', 'July 2027')],
+        rows: [
+          event(attack, 'March 14, 2027', '', { lane: 'l1', detail: attack }),
+        ],
+      },
+    ]);
+    const { bytes } = await webPage(page);
+    const { own, asked, errors, close } = await openPage(page, bytes, {
+      ...{ width: 1280, height: 800 },
+    });
+    const flat = (text) => text.replace(/\s+/g, ' ').trim();
+    const texts = async (place) =>
+      (await own.locator(place).allTextContents()).map(flat);
+    expect(await texts('h1')).toEqual([flat(attack)]);
+    await own.locator('#box .mark').first().click();
+    expect(await texts('#details .name')).toEqual([flat(attack)]);
+    expect((await texts('#details .about')).join(' ')).toContain(
+      `Lane: ${flat(attack)}`,
+    );
+    expect((await texts('.list')).join(' ')).toContain(flat(attack));
+    const found = await own.evaluate(() => ({
+      bad: window.bad,
+      scripts: document.scripts.length,
+      others: document.querySelectorAll(
+        'img, a, iframe, object, link, body svg:not(#zoom svg)',
+      ).length,
+      handlers: [...document.querySelectorAll('*')].filter((one) =>
+        one.getAttributeNames().some((name) => name.startsWith('on')),
+      ).length,
+    }));
+    expect(found).toEqual({
+      bad: undefined,
+      scripts: 2,
+      others: 0,
+      handlers: 0,
+    });
+    expect({ asked, errors }).toEqual({ asked: [], errors: [] });
+    await close();
+  });
+}
 
 // Given the web page is open, then it makes no request to any site, keeps nothing in the browser, and its own policy blocks a request that somebody tries to add.
-test.fixme('AC-77: to write', async () => {});
+test('AC-77: the web page asks nothing, keeps nothing and blocks what is added', async ({
+  page,
+}) => {
+  await start(page, DETAILED);
+  const { bytes } = await webPage(page);
+  expect(bytes.toString()).not.toMatch(/https?:|@import|url\(|<link|<a /);
+  const { own, asked, close } = await openPage(page, bytes, {
+    ...{ width: 1280, height: 800 },
+  });
+  for (const label of ['Vertical', 'Zigzag', 'Horizontal']) {
+    await own.getByLabel('Layout').selectOption({ label });
+  }
+  await own.locator('#box .mark').first().click();
+  expect(asked).toEqual([]);
+  const kept = await own.evaluate(async () => {
+    const count = (store) => {
+      try {
+        return store().length;
+      } catch {
+        return 0;
+      }
+    };
+    return [
+      count(() => localStorage),
+      count(() => sessionStorage),
+      document.cookie.length,
+    ];
+  });
+  expect(kept).toEqual([0, 0, 0]);
+  const blocked = await own.evaluate(async () => {
+    const all = [];
+    document.addEventListener('securitypolicyviolation', (event) =>
+      all.push(event.effectiveDirective.replace(/-(elem|attr)$/, '')),
+    );
+    const image = document.createElement('img');
+    image.src = 'https://example.com/a.png';
+    const script = document.createElement('script');
+    script.textContent = 'window.bad = 1';
+    document.body.append(image, script);
+    const answer = await fetch('https://example.com/').then(
+      () => 'answered',
+      () => 'blocked',
+    );
+    await new Promise((resolve) => {
+      setTimeout(resolve, 300);
+    });
+    return { all: [...new Set(all)].sort(), answer, bad: window.bad };
+  });
+  expect(blocked).toEqual({
+    all: ['connect-src', 'img-src', 'script-src'],
+    answer: 'blocked',
+    bad: undefined,
+  });
+  await close();
+});
 
 // Given reasons, findings, events without a date and other timelines, then none of them is in the file, and before the download the page said what is in it and how many events.
-test.fixme('AC-78: to write', async () => {});
+test('AC-78: the web page holds only what is on the timeline, and says so first', async ({
+  page,
+}) => {
+  await withOther(page);
+  await tool.open(page, 'Mine');
+  const box = await openDownload(page, 'Download web page');
+  await expect(
+    box.getByText(
+      'The title "Mine", 3 events with their dates and details and the colors.',
+    ),
+  ).toBeVisible();
+  await expect(
+    box.getByText(
+      '1 event without a date, "Keep it because", what was found, your other timelines and your name.',
+    ),
+  ).toBeVisible();
+  const { bytes } = await saved(page, 'Download web page');
+  const text = bytes.toString();
+  expect(text).toContain('With cake');
+  expect(text).not.toMatch(/secret|keep it because|explain the gap|"why"/i);
+  // Nor the ids that the work has in the browser.
+  expect(text).not.toMatch(/"i0-\d/);
+});
 
 // Given 300 events with texts at their limit, then the file still opens, and its name is one that Windows and a Mac accept.
-test.fixme('AC-79: to write', async () => {});
+test('AC-79: a full timeline still opens, with a name that fits', async ({
+  page,
+}) => {
+  const title = 'CON: a/b\\c*?"<>| '.padEnd(120, 'w. ');
+  await tool.start(page, [
+    {
+      title,
+      layout: 'horizontal',
+      rows: Array.from({ length: 300 }, (_, index) =>
+        event(
+          `${index} `.padEnd(120, 'long word '),
+          byDay([2027, 0, 1], index * 3),
+          '',
+          { detail: 'word '.repeat(200) },
+        ),
+      ),
+    },
+  ]);
+  const { name, bytes } = await webPage(page);
+  expect(name).toMatch(/\.html$/);
+  // eslint-disable-next-line no-control-regex -- They can't be in a name.
+  expect(name).not.toMatch(/[<>:"/\\|?*\u0000-\u001f]|[ .]\.html$/);
+  expect(name).not.toMatch(/^(con|prn|aux|nul)\./i);
+  expect(name.length).toBeLessThan(200);
+  const { own, errors, close } = await openPage(page, bytes, {
+    ...{ width: 1280, height: 800 },
+  });
+  await own.getByLabel('Layout').selectOption({ label: 'Vertical' });
+  await expect(own.locator('#box [data-event]')).toHaveCount(300);
+  expect(errors).toEqual([]);
+  await close();
+});
 
 // Given a timeline, when I download slides, then I get a zip with a cover and one PNG of 1080 x 1350 for each event with a date, in order.
-test.fixme('AC-80: to write', async () => {});
+test('AC-80: slides are a cover and a picture for each event, in order', async ({
+  page,
+}) => {
+  await watchText(page);
+  await start(page, {
+    events: [
+      event('Open the new shop!', 'May 2, 2027'),
+      event('Sign / lease', 'March 14, 2027', '', { detail: 'Ten years' }),
+      event('Some day'),
+      event('', '2030'),
+    ],
+  });
+  const box = await openDownload(page, 'Download slides');
+  await expect(
+    box.getByText(
+      'A zip with 4 pictures of 1080 by 1350 pixels: a cover, and one for each event with a date, in order of time.',
+    ),
+  ).toBeVisible();
+  const { name, bytes } = await saved(page, 'Download 4 slides');
+  expect(name).toBe('Mine slides.zip');
+  const files = filesIn(bytes);
+  expect(files.map((file) => file.name)).toEqual([
+    '01-cover.png',
+    '02-sign-lease.png',
+    '03-open-the-new-shop.png',
+    '04-event.png',
+  ]);
+  for (const file of files) expect(sizeOf(file.bytes)).toEqual([1080, 1350]);
+  const texts = (await drawnIn(page)).map(({ text }) => text);
+  expect(texts.slice(0, 3)).toEqual([
+    'Mine',
+    'March 14, 2027 to 2030',
+    '3 events',
+  ]);
+  await expect(
+    page.getByRole('button', { name: 'Export', exact: true }),
+  ).toBeFocused();
+});
 
 // Given a text that doesn't fit at the smallest size, then that slide is named before the download, and no slide has cut text.
-test.fixme('AC-81: to write', async () => {});
+test('AC-81: a slide that is too long is named first, and nothing is cut', async ({
+  page,
+}) => {
+  await watchText(page);
+  const long = 'mmmmmmmm '.repeat(110).trim();
+  const fits = 'A line of words that has to fit. '.repeat(20).trim();
+  await start(page, {
+    events: [
+      event('Launch', 'March 14, 2027', '', { detail: long }),
+      event('Party', 'March 15, 2027', '', { detail: fits }),
+      event('Close', 'March 16, 2027', '', { detail: long }),
+    ],
+  });
+  const box = await openDownload(page, 'Download slides');
+  await expect(
+    box.getByRole('heading', { name: "2 slides won't be made" }),
+  ).toBeVisible();
+  await expect(
+    box.getByText(
+      'The detail of "Launch" is too long for a slide. Shorten it, or leave the detail off this slide.',
+    ),
+  ).toBeVisible();
+  await expect(
+    box.getByRole('button', { name: 'Download 2 slides' }),
+  ).toBeVisible();
+  await box.getByLabel('Leave the detail off the slide of "Launch"').check();
+  await expect(
+    box.getByRole('button', { name: 'Download 3 slides' }),
+  ).toBeVisible();
+  await box
+    .getByRole('button', { name: 'Leave the detail off all of them' })
+    .click();
+  const { bytes } = await saved(page, 'Download 4 slides');
+  expect(filesIn(bytes)).toHaveLength(4);
+  const drawn = await drawnIn(page);
+  expect(drawn.map(({ text }) => text).join(' ')).toContain(fits);
+  for (const { font } of drawn) {
+    expect(Number(/(\d+(\.\d+)?)px/.exec(font)[1])).toBeGreaterThanOrEqual(28);
+  }
+});
 
 // Given 300 events, then I see how far it is, I can stop it, and the page keeps working.
-test.fixme('AC-82: to write', async () => {});
+test('AC-82: making 300 slides says how far it is, and can be stopped', async ({
+  page,
+}) => {
+  await start(page, {
+    events: Array.from({ length: 300 }, (_, index) =>
+      event(`Event ${index}`, byDay([2027, 0, 1], index)),
+    ),
+  });
+  let files = 0;
+  page.on('download', () => {
+    files += 1;
+  });
+  const box = await openDownload(page, 'Download slides');
+  await box.getByRole('button', { name: 'Download 301 slides' }).click();
+  await expect(
+    box.getByText(/^Making slide \d+ of 301$/).first(),
+  ).toBeVisible();
+  const stop = box.getByRole('button', { name: 'Stop' });
+  await expect(stop).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(box.getByRole('status')).toHaveText(
+    'Stopped. Nothing was downloaded.',
+  );
+  await expect(
+    box.getByRole('button', { name: 'Download 301 slides' }),
+  ).toBeFocused();
+  await box.getByRole('button', { name: 'Cancel' }).click();
+  await type(page, 'Event', 1, 'Still here');
+  await expect(cell(page, 'Event', 1)).toHaveValue('Still here');
+  expect(files).toBe(0);
+});

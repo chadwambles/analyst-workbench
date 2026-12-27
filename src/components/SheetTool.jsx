@@ -6,6 +6,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import { flushSync } from 'react-dom';
 import { focusPage } from '../lib/focusPage.js';
 import { FILE_LIMIT } from '../lib/import.js';
 import { copyText, downloadFile, toCsv } from '../lib/export.js';
@@ -66,6 +67,9 @@ const countWords = ({ item, items }, number) =>
 //   file: { words, accept, limit, about, isIt(text), read(text) } for a tool that also
 //     takes files that are not its own CSV, see ImportPanel. isIt: whether a text is
 //     such a file, and read: the same as fromCsv
+//   downloads: [{ words, isShown(item), before(item), Show }], for a download with a
+//     page of its own. Show gets item, was, what before gave when it was chosen,
+//     onClose and onDone
 //   layout: what the editor shows, in order. Each is { rows, heading, hint } for
 //     fields, { table, ... } for a table, see SheetTable, which can have
 //     isShown(item), or { Show } for a part of the tool's own. It gets item, change(change), changeAll(change, message), for a
@@ -100,6 +104,8 @@ export default function SheetTool({
   const [newRowId, setNewRowId] = useState(null);
   const [newPart, setNewPart] = useState();
   const [importing, setImporting] = useState(false);
+  // The download that has a page of its own, while it is open: { Show, was }.
+  const [page, setPage] = useState(null);
 
   // The last delete, paste or import, while it can be undone: { id, message,
   // itemId, held, table, addedIds, deletedFrom, importedInto, importedIds }. held
@@ -108,6 +114,7 @@ export default function SheetTool({
   const [undoable, setUndoable] = useState(null);
   const toastRef = useRef(null);
   const editorRef = useRef(null);
+  const exportRef = useRef(null);
   // A new row takes the focus, and a message may lie over the end of the page.
   useEffect(() => {
     const active = document.activeElement;
@@ -155,6 +162,7 @@ export default function SheetTool({
     setCreatedId(null);
     setNewRowId(null);
     setImporting(false);
+    setPage(null);
   }
 
   function open(created) {
@@ -532,6 +540,26 @@ export default function SheetTool({
     />
   );
 
+  // Back to the button it was opened with, which comes back too.
+  function handleClosePage() {
+    flushSync(() => setPage(null));
+    exportRef.current.querySelector('button').focus();
+  }
+  const cover =
+    importPanel ||
+    (page && item && (
+      <page.Show
+        key={item.id}
+        item={item}
+        was={page.was}
+        onClose={handleClosePage}
+        onDone={() => {
+          handleClosePage();
+          setAsk(null);
+        }}
+      />
+    ));
+
   if (!item) {
     return (
       <>
@@ -684,7 +712,7 @@ export default function SheetTool({
           />
         }
         heading={
-          !importPanel && (
+          !cover && (
             <TitleField
               key={item.id}
               label={view.titleLabel}
@@ -699,26 +727,34 @@ export default function SheetTool({
           )
         }
         actions={
-          !importPanel && (
+          !cover && (
             <>
-              <Menu
-                label="Export"
-                choices={[
-                  {
-                    words: 'Copy as Markdown',
-                    onPick: () => handleCopy(toMarkdown(sheet, item)),
-                  },
-                  {
-                    words: 'Download CSV',
-                    onPick: () =>
-                      handleDownload(
-                        view.csvName,
-                        toCsv(csvColumns(sheet), csvRows(sheet, data)),
-                        'text/csv;charset=utf-8',
-                      ),
-                  },
-                ]}
-              />
+              <span ref={exportRef} className={styles.export}>
+                <Menu
+                  label="Export"
+                  choices={[
+                    {
+                      words: 'Copy as Markdown',
+                      onPick: () => handleCopy(toMarkdown(sheet, item)),
+                    },
+                    {
+                      words: 'Download CSV',
+                      onPick: () =>
+                        handleDownload(
+                          view.csvName,
+                          toCsv(csvColumns(sheet), csvRows(sheet, data)),
+                          'text/csv;charset=utf-8',
+                        ),
+                    },
+                    ...(view.downloads ?? [])
+                      .filter(({ isShown }) => isShown(item))
+                      .map(({ words, before, Show }) => ({
+                        words,
+                        onPick: () => setPage({ Show, was: before?.(item) }),
+                      })),
+                  ]}
+                />
+              </span>
               <Menu
                 name={`More for this ${one}`}
                 choices={[
@@ -733,9 +769,9 @@ export default function SheetTool({
             </>
           )
         }
-        counts={importPanel ? undefined : view.counts(item)}
+        counts={cover ? undefined : view.counts(item)}
         bar={
-          !importPanel && (
+          !cover && (
             <NextBar
               next={next}
               onNext={() => handleNextStep(next)}
@@ -749,10 +785,10 @@ export default function SheetTool({
         editorRef={editorRef}
         editor={
           <>
-            {importPanel}
+            {cover}
             {/* It stays, so that a file or a text that isn't used yet is still there
                 after "Cancel". */}
-            <div className={styles.editor} hidden={Boolean(importPanel)}>
+            <div className={styles.editor} hidden={Boolean(cover)}>
               <Fragment key={item.id}>
                 <FoundRowsContext value={foundRows}>
                   {view.layout.map(showPart)}
