@@ -4,37 +4,39 @@
   box-sizing: border-box;
 }
 
-/* Room for the whole focus ring when the page scrolls to a control. */
+/* Room for the whole focus ring when the page scrolls to a control, above the line at
+   the bottom. */
 html {
-  scroll-padding-block: var(--space-2);
+  scroll-padding-block: var(--space-2) calc(var(--foot, 0px) + var(--space-2));
 }
 
 body {
   margin: 0;
-  padding: 14px;
-  background: var(--ground);
+  background: var(--panel);
   color: var(--ink);
   font-family: var(--font-body);
-  font-size: 14px;
+  font-size: var(--text-body);
   font-weight: 400;
-  line-height: 1.45;
+  line-height: var(--text-body-line);
 }
 
 h1,
 h2,
 h3 {
   margin: 0;
-  font-family: var(--font-display);
-  font-weight: 700;
-  line-height: 1.2;
+  font-size: var(--text-heading);
+  font-weight: 600;
+  line-height: var(--text-heading-line);
 }
 
 h1 {
-  font-size: 26px;
+  font-size: var(--text-title);
+  line-height: var(--text-title-line);
 }
 
-h2 {
-  font-size: 21px;
+h4,
+strong {
+  font-weight: 600;
 }
 
 p {
@@ -50,11 +52,12 @@ textarea {
 }
 
 a {
-  color: var(--accent);
+  color: inherit;
+  text-underline-offset: 3px;
 }
 
 a:hover {
-  color: var(--accent-strong);
+  text-decoration-thickness: 2px;
 }
 
 :focus-visible {
@@ -63,7 +66,7 @@ a:hover {
 }
 
 [data-surface='dark'] :focus-visible {
-  outline-color: var(--highlight);
+  outline-color: var(--ink-on-accent);
 }
 
 @media (prefers-reduced-motion: reduce) {

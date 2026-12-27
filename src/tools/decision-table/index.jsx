@@ -98,7 +98,6 @@ const VIEW = {
       table: 'rows',
       heading: 'Rows',
       hints: ['"Any" covers every answer for that condition.'],
-      wide: (rule) => shownConditions(rule).length > 2 && 'less',
       pasteHint:
         'The outcome first, then an answer for each condition in order. Leave a cell empty for "Any".',
       columns: rowColumns,

@@ -76,7 +76,8 @@ const VIEW = {
     },
     only: {
       label: 'Why nothing else can happen',
-      prompt: 'optional, for a use case without other paths',
+      prompt: 'what makes you sure?',
+      applies: ({ paths }) => paths.length === 0,
     },
   },
   layout: [
@@ -91,13 +92,12 @@ const VIEW = {
         'How it goes when all goes well. One step per row. Say who does it: a person or a system.',
       ],
       inOrder: true,
-      wide: true,
       pasteHint:
         'A list of steps, or cells copied from a spreadsheet, with the columns in this order: what happens, who does it, keep it because.',
       columns: {
         text: { label: 'What happens', prompt: 'such as Chooses a gift' },
         who: { label: 'Who does it', prompt: 'such as Customer' },
-        keep: { label: 'Keep it because', prompt: 'optional', below: true },
+        keep: { label: 'Keep it because', prompt: 'optional', waits: true },
       },
     },
     {
@@ -106,7 +106,6 @@ const VIEW = {
       hints: [
         'Go through the main path, and ask of each step: what could happen instead?',
       ],
-      wide: true,
       pasteHint:
         'A list of what else can happen, or cells copied from a spreadsheet, with the columns in this order: what else can happen, at step, what happens then, after that, back to step. For "at step" and "back to step", the number is enough.',
       columns: {
@@ -128,7 +127,7 @@ const VIEW = {
         },
         back: {
           label: 'Back to step',
-          empty: 'only if it goes back',
+          applies: ({ ends }) => ends === 'back',
           size: 'longer',
           below: true,
         },

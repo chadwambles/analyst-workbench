@@ -175,7 +175,6 @@ const VIEW = {
         'The first column decides. The next one decides between rows that are alike in the first.',
       ],
       isShown: hasOrder,
-      wide: 'few',
       pasteHint:
         'The column first, then Lowest or oldest first, or Highest or newest first.',
       columns: {

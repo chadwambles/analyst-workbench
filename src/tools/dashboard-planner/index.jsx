@@ -76,7 +76,6 @@ const VIEW = {
       hints: [
         'Write the question a chart answers, not its title. Leave out what it will look like.',
       ],
-      wide: 'more',
       pasteHint:
         'A list of questions, or cells copied from a spreadsheet, with the columns in this order: question, who asks, how often, what they do when it changes, source, keep it because.',
       columns: {
@@ -96,7 +95,7 @@ const VIEW = {
           prompt: 'such as Order system',
           below: true,
         },
-        keep: { label: 'Keep it because', prompt: 'optional', below: true },
+        keep: { label: 'Keep it because', prompt: 'optional', waits: true },
       },
     },
     { Show: Found },

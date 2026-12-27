@@ -93,7 +93,7 @@ New joins are added at the top of the list, titled "Untitled join". A title can'
 
 ### R3. The callout
 
-The editor shows one dark callout naming the single most important thing missing, in the order of R1, with a button that adds it or goes to it. When the join is Ready the callout is not shown.
+The editor shows one callout, in the bottom bar, naming the single most important thing missing, in the order of R1, with a button that adds it or goes to it. When the join is Ready the callout is not shown.
 
 | Status | Message | Button |
 |---|---|---|
@@ -251,7 +251,7 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 
 ### R18. Import
 
-- An "Import joins" button sits in the items column and on the empty state.
+- An "Import joins" button sits in the menu above the items and on the empty state.
 - It takes a CSV file with the columns from "Download CSV", or pasted text in the "Copy as Markdown" layout. It does not take another tool's files.
 - Import only ever adds. It never changes or replaces a join already there. "Restore backup" stays separate, because it replaces everything.
 - A preview comes first: each join found, its status, and anything that cannot be imported with the reason. Nothing is saved until the visitor presses "Add 3 joins" (the real number).
@@ -322,10 +322,10 @@ An unfinished join exports too. Fields without text are left out. Empty cells st
 
 ## Screens
 
-Three columns as in `DESIGN.md`: tool list, "Your joins" with a New join button, and the editor.
+Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your joins" with a New join button, and the editor.
 
 - **Empty state:** "What does this join do to your rows?", then "Name two tables and what links them. The tool says which rows repeat, which disappear and which stay the same, and gives you the SQL to prove it.", with "Start your first join", "See it with sample joins", "Import joins" and "Restore backup".
-- **Editor:** title and exports, the callout when something is missing, "The tables", "The links" with "Add a link" and "Add several at once", "The sum and the filter", then "What happens to the rows", then "What was found", then "SQL to prove it", then "Duplicate join", "Delete join" and the agent instructions.
+- **Editor:** title, with "Export" and a menu with "Duplicate join" and "Delete join" beside it, then "The tables", "The links" with "Add a link" and "Add several at once", "The sum and the filter", then "What happens to the rows", then "What was found", then "SQL to prove it", then the agent instructions. The callout and the counts are in the bottom bar.
 - **Under 700px:** the list is the first screen. Opening a join shows the editor with a back button. The phone's own back button also returns to the list, and going back again leaves the tool. A refresh keeps the join open, and a new visit starts at the list.
 
 ## Acceptance criteria

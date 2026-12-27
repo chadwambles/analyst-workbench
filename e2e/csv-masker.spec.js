@@ -5,6 +5,7 @@ import {
   ORDERS,
   ORDERS_TEXT,
 } from '../src/tools/csv-masker/testPlan.js';
+import { unfoldAll } from './reveal.js';
 import {
   alert,
   callout,
@@ -69,9 +70,11 @@ const tool = toolFor(sheet, {
   // The example under "Exports" in the spec.
   example: { title: ORDERS.title, detail: '6 columns.' },
   stops: [
+    'The file',
     // The spec doesn't say which of the two it is after a refresh.
     expect.stringMatching(/^Open (a CSV|another) file$/),
     // "Use the suggestions" has nothing to do when every column has a choice.
+    'What we noticed',
     'Check the copy',
     ...[1, 2, 3, 4, 5, 6].flatMap((number) => [
       `Column, column ${number}`,
@@ -82,9 +85,19 @@ const tool = toolFor(sheet, {
     ]),
     'Add a column',
     'Add several at once',
+    'What the copy still gives away',
     // Without the file there is no note: only the check knows what it may not say.
     'Why these rows can be shared',
+    'The masked copy',
+    'The note to send along',
   ],
+  // Only a masked column has a made-up name, and only one that stays a reason.
+  absent: ORDERS.columns.flatMap(({ use }, index) => [
+    ...(use === 'mask' ? [] : [`Made-up name, column ${index + 1}`]),
+    ...(use === 'mask' || use === 'remove'
+      ? [`Why it can stay, column ${index + 1}`]
+      : []),
+  ]),
   heading: 'Share the file, not the people in it',
   text: 'Start a plan, open a CSV file and choose what happens with each column: keep it, mask it, remove it or make it less exact. You get a masked copy, and you see what it still gives away. Your file stays on this device, and its rows are never saved.',
   samples: 15,
@@ -173,7 +186,11 @@ const expectUses = async (page, uses) => {
   }
 };
 // The callout has this button too, above it.
-const checkButton = (page) => button(page, 'Check the copy').last();
+const checkButton = (page) =>
+  region(page, 'What we noticed').getByRole('button', {
+    name: 'Check the copy',
+    exact: true,
+  });
 async function checkCopy(page) {
   await checkButton(page).click();
   await expect(givesAway(page)).toContainText(
@@ -208,6 +225,8 @@ const expectCounts = (page, words) =>
     page.getByRole('list', { name: 'Counts' }).getByRole('listitem'),
   ).toHaveText(words);
 async function expectColumns(page, names) {
+  await expect(page.locator('[data-row]')).toHaveCount(names.length);
+  await unfoldAll(page);
   const cells = page.getByRole('textbox', { name: /^Column, column \d+$/ });
   await expect(cells).toHaveCount(names.length);
   for (const [index, name] of names.entries()) {
@@ -1225,7 +1244,7 @@ test('AC-27: a message when the check ends leaves the cursor where someone types
 test('AC-27: a file that is read leaves the cursor where someone types', async ({
   page,
 }) => {
-  const why = field(page, 'Why it can stay, column 1');
+  const name = field(page, 'Column, column 1');
   await startReady(page);
   // Playwright takes the focus itself when it gives a file, so this does not use it.
   await page.evaluate(() => {
@@ -1236,23 +1255,19 @@ test('AC-27: a file that is read leaves the cursor where someone types', async (
     );
     input.files = files.files;
     input.dispatchEvent(new Event('change', { bubbles: true }));
-    document
-      .querySelector('textarea[aria-label="Why it can stay, column 1"]')
-      .focus();
+    document.querySelector('textarea[aria-label="Column, column 1"]').focus();
   });
   await expect(button(page, YES)).toBeVisible();
-  await expect(why).toBeFocused();
+  await expect(name).toBeFocused();
   // In one go, so that the file always opens after the field has the cursor.
   await page.evaluate((words) => {
     [...document.querySelectorAll('button')]
       .find(({ textContent }) => textContent === words)
       .click();
-    document
-      .querySelector('textarea[aria-label="Why it can stay, column 1"]')
-      .focus();
+    document.querySelector('textarea[aria-label="Column, column 1"]').focus();
   }, YES);
   await expect(theFile(page)).toContainText('1 row, 1 column.');
-  await expect(why).toBeFocused();
+  await expect(name).toBeFocused();
 });
 
 test('AC-28: a ready plan gives a copy with every row, in which a formula is safe', async ({

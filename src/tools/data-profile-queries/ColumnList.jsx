@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import AddSeveral from '../../components/AddSeveral.jsx';
 import Button from '../../components/Button.jsx';
 import ChecksTable from '../../components/ChecksTable.jsx';
-import styles from './ColumnList.module.css';
+import styles from '../../components/SheetTool.module.css';
 import { COLUMN_LIMIT, isFull, LIMITS, NEEDED, TYPES } from './logic.js';
 
 const ALLOWED_PROMPTS = {
@@ -10,8 +10,6 @@ const ALLOWED_PROMPTS = {
   number: 'such as 0 to 100',
   date: 'such as up to today',
   datetime: 'such as up to today',
-  yesno: 'none for this type',
-  other: 'none for this type',
 };
 
 const COLUMNS = [
@@ -29,6 +27,7 @@ const COLUMNS = [
     label: 'Allowed values',
     below: true,
     prompt: ({ type }) => ALLOWED_PROMPTS[type],
+    applies: ({ type }) => ALLOWED_PROMPTS[type] !== undefined,
     limit: LIMITS.allowed,
     // As long as what it replaces, so nothing is cut off at the limit.
     lineBreak: ',',
@@ -45,7 +44,7 @@ const COLUMNS = [
   {
     part: 'notChecked',
     label: 'Not checked because',
-    below: true,
+    waits: true,
     prompt: 'optional',
     limit: LIMITS.notChecked,
   },
@@ -86,13 +85,12 @@ export default function ColumnList({
   }
 
   return (
-    <section ref={listRef} className={styles.list} aria-label="Columns">
+    <section ref={listRef} className={styles.section} aria-label="Columns">
       <h2 className={styles.heading}>Columns</h2>
       <p className={styles.hint}>
         A Key is never empty, and never the same in two rows.
       </p>
       <ChecksTable
-        wide
         name="Columns"
         item="column"
         checks={table.columns}

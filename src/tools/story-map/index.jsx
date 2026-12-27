@@ -56,7 +56,6 @@ const VIEW = {
         'What people get first, next and later. The top one comes first.',
       ],
       inOrder: true,
-      wide: 'one',
       pasteHint: 'A list of releases, one on each line.',
       columns: {
         text: { label: 'Release', prompt: 'such as First version' },

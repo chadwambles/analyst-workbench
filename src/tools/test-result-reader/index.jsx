@@ -3,7 +3,7 @@ import ResultBox from '../../components/ResultBox.jsx';
 import ResultTable from '../../components/ResultTable.jsx';
 import SheetTool from '../../components/SheetTool.jsx';
 import TextResult from '../../components/TextResult.jsx';
-import { counts, nextStep, sheet } from './logic.js';
+import { APPLIES, counts, nextStep, sheet } from './logic.js';
 import {
   COLUMNS,
   resultOf,
@@ -50,7 +50,11 @@ function SideBySide({ item }) {
   );
 }
 
-const reason = (label) => ({ label, prompt: 'only if it was flagged' });
+const reason = (part, label) => ({
+  label,
+  prompt: 'what do you know about it?',
+  applies: APPLIES[part],
+});
 
 const VIEW = {
   name: 'Test result reader',
@@ -93,12 +97,12 @@ const VIEW = {
     picked: {
       label: 'When you picked the main number',
       canEmpty: true,
-      hint: 'Only needed if you counted more than one number.',
+      applies: APPLIES.picked,
     },
-    whySize: reason('Why the group sizes are fine'),
-    whyFew: reason('Why so few people is fine'),
-    whyEnd: reason('Why the end is fine'),
-    whyPicked: reason('Why picking it later is fine'),
+    whySize: reason('whySize', 'Why the group sizes are fine'),
+    whyFew: reason('whyFew', 'Why so few people is fine'),
+    whyEnd: reason('whyEnd', 'Why the end is fine'),
+    whyPicked: reason('whyPicked', 'Why picking it later is fine'),
   },
   layout: [
     {
@@ -111,7 +115,6 @@ const VIEW = {
       hints: [
         'Under "Old version" and "New version", write how many people did it. Count each person once. The main number is the one that decides.',
       ],
-      wide: 'less',
       pasteHint:
         'Cells copied from a spreadsheet, with the columns in this order: what people did, old version, new version, better is, main number.',
       columns: {
@@ -119,7 +122,7 @@ const VIEW = {
         oldCount: { label: 'Old version', narrow: true },
         newCount: { label: 'New version', narrow: true },
         good: { label: 'Better is', size: 'long' },
-        main: { label: 'Main number', size: 'number' },
+        main: { label: 'Main number', size: 'short' },
       },
     },
     {

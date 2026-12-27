@@ -1,13 +1,10 @@
+import ResultBox from '../../components/ResultBox.jsx';
 import styles from './MatrixTable.module.css';
 
 // R5. What the links make. table comes from trace(). children: a button for it.
 export default function MatrixTable({ table, children }) {
   return (
-    <div className={styles.matrix}>
-      <div className={styles.top}>
-        <h2 className={styles.heading}>The matrix</h2>
-        {children}
-      </div>
+    <ResultBox heading="The matrix" actions={children}>
       {/* Nothing in here takes focus, so the box does, to scroll by keyboard. */}
       <div
         className={styles.scroll}
@@ -56,6 +53,6 @@ export default function MatrixTable({ table, children }) {
           </tbody>
         </table>
       </div>
-    </div>
+    </ResultBox>
   );
 }

@@ -64,7 +64,7 @@ New [items] are added at the top of the list, titled "[Untitled item]". [What th
 
 ### R3. The callout
 
-The editor shows one dark callout naming the single most important thing missing, in the order of R1, with a button that adds it or goes to it. When the [item] is Ready the callout is not shown.
+The editor shows one callout, in the bottom bar, naming the single most important thing missing, in the order of R1, with a button that adds it or goes to it. When the [item] is Ready the callout is not shown.
 
 ### R4. Counts
 
@@ -100,7 +100,7 @@ Every change is saved within half a second. If saving fails, the tool says so in
 
 ### R[n]. Import
 
-- An "Import [items]" button sits in the items column and on the empty state.
+- An "Import [items]" button sits in the menu above the items and on the empty state.
 - It takes a CSV file with the columns from "Download CSV", or pasted text in the "Copy as Markdown" layout. It does not take another tool's files.
 - Import only ever adds. It never changes or replaces [an item] already there. "Restore backup" stays separate, because it replaces everything.
 - A preview comes first: each [item] found, its status, and anything that cannot be imported with the reason. Nothing is saved until the visitor presses "Add 3 [items]" (the real number).
@@ -146,12 +146,12 @@ Every change is saved within half a second. If saving fails, the tool says so in
 
 ## Screens
 
-Three columns as in `DESIGN.md`: tool list, "Your [items]" with a New [item] button, and the editor.
+Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your [items]" with a New [item] button, and the editor.
 
-> A tool with one thing to edit leaves out the middle column. Say so here, and say where "Import" and the backup buttons go.
+> A tool with one thing to edit leaves out the list. Say so here, and say where "Import" and the backup buttons go.
 
 - **Empty state:** what the tool does in two sentences, a button to start, "See it with sample [items]", "Import [items]" and "Restore backup".
-- **Editor:** [the parts, in order].
+- **Editor:** title, with "Export" and a menu with "Duplicate [item]" and "Delete [item]" beside it, then [the parts, in order], then the agent instructions. The callout and the counts are in the bottom bar.
 - **Under 700px:** the list is the first screen. Opening [an item] shows the editor with a back button. The phone's own back button also returns to the list, and going back again leaves the tool. A refresh keeps the [item] open, and a new visit starts at the list.
 
 ## Acceptance criteria

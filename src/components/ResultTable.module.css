@@ -1,7 +1,7 @@
 /* The table scrolls in here, so the page never does. */
 .scroll {
   position: relative;
-  border-radius: var(--radius-chip);
+  max-width: 100%;
   overflow-x: auto;
 }
 
@@ -11,14 +11,14 @@
 }
 
 .table {
-  width: 100%;
+  min-width: min(100%, 480px);
   border-collapse: collapse;
 }
 
 .table th,
 .table td {
   min-width: 88px;
-  padding: var(--space-2);
+  padding: var(--space-2) var(--space-5) var(--space-2) 0;
   border-bottom: 1px solid var(--line);
   overflow-wrap: anywhere;
   text-align: left;
@@ -27,18 +27,26 @@
 
 .table th {
   color: var(--ink-3);
-  font-size: 13px;
-  font-weight: 500;
-}
-
-.table tr:last-child td {
-  border-bottom: 0;
+  font-size: var(--text-small);
+  font-weight: 400;
+  line-height: var(--text-small-line);
 }
 
 .table .number {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
   white-space: nowrap;
 }
 
 .table .warn {
   color: var(--warn-ink);
+}
+
+/* It scrolls, so no word has to break. */
+@media (max-width: 699.98px) {
+  .table th,
+  .table td {
+    min-width: 112px;
+    overflow-wrap: break-word;
+  }
 }

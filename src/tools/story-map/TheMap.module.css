@@ -1,7 +1,7 @@
 /* The map scrolls in here, so the page never does. */
 .scroll {
   position: relative;
-  border-radius: var(--radius-chip);
+  border-radius: var(--radius-item);
   overflow-x: auto;
 }
 
@@ -32,8 +32,9 @@
 
 .table th,
 .step {
-  font-size: 14px;
-  font-weight: 500;
+  font-size: var(--text-body);
+  line-height: var(--text-body-line);
+  font-weight: 400;
 }
 
 .step,
@@ -43,7 +44,8 @@
 
 .table .activity,
 .activity {
-  font-size: 14px;
+  font-size: var(--text-body);
+  line-height: var(--text-body-line);
   font-weight: 600;
 }
 
@@ -56,7 +58,8 @@
   display: block;
   margin-top: var(--space-1);
   color: var(--ink-3);
-  font-size: 13px;
+  font-size: var(--text-small);
+  line-height: var(--text-small-line);
   font-weight: 400;
 }
 
@@ -82,12 +85,13 @@
   min-height: 36px;
   padding: var(--space-2) var(--space-3);
   background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-chip);
+  border: 1px solid var(--field-line);
+  border-radius: var(--radius-item);
   color: var(--ink);
   cursor: pointer;
   font: inherit;
-  font-size: 14px;
+  font-size: var(--text-body);
+  line-height: var(--text-body-line);
   overflow-wrap: anywhere;
   text-align: left;
   /* Room for the focus ring, when Tab scrolls the map. */
@@ -95,7 +99,7 @@
 }
 
 .story:hover {
-  border-color: var(--accent);
+  background: var(--ground);
 }
 
 .table .story {

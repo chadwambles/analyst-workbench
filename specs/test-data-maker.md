@@ -88,7 +88,7 @@ New data sets are added at the top of the list, titled "Untitled data set". A ti
 
 ### R3. The callout
 
-The editor shows one dark callout naming the single most important thing missing, in the order of R1, with a button that adds it or goes to it. When the data set is Ready the callout is not shown.
+The editor shows one callout, in the bottom bar, naming the single most important thing missing, in the order of R1, with a button that adds it or goes to it. When the data set is Ready the callout is not shown.
 
 | Status | Message | Button |
 |---|---|---|
@@ -266,7 +266,7 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 
 ### R16. Import
 
-- An "Import data sets" button sits in the items column and on the empty state.
+- An "Import data sets" button sits in the menu above the items and on the empty state.
 - It takes a CSV file with the columns from "Download CSV", or pasted text in the "Copy as Markdown" layout. It does not take another tool's files.
 - Import only ever adds. It never changes or replaces a data set already there. "Restore backup" stays separate, because it replaces everything.
 - A preview comes first: each data set found, its status, and anything that cannot be imported with the reason. Nothing is saved until the visitor presses "Add 3 data sets" (the real number).
@@ -338,10 +338,10 @@ An unfinished data set exports too. Fields without text are left out. Empty cell
 
 ## Screens
 
-Three columns as in `DESIGN.md`: tool list, "Your data sets" with a New data set button, and the editor.
+Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your data sets" with a New data set button, and the editor.
 
 - **Empty state:** "Test with the rows that people forget", then "List the columns of a table and get made-up rows, as a CSV file or as SQL. The awkward ones are mixed in: empty values, the longest text, accents, quotes, and the lowest and highest values. None of it is about real people.", with "Start your first data set", "See it with sample data sets", "Import data sets" and "Restore backup".
-- **Editor:** title and exports, the callout when something is missing, "The columns" with "Add a column" and "Add several at once", "How many rows" with its fields, "The SQL" with its fields, "The rows", "The awkward rows", then "Duplicate data set", "Delete data set" and the agent instructions.
+- **Editor:** title, with "Export" and a menu with "Duplicate data set" and "Delete data set" beside it, then "The columns" with "Add a column" and "Add several at once", "How many rows" with its fields, "The SQL" with its fields, "The rows", "The awkward rows", then the agent instructions. The callout and the counts are in the bottom bar.
 - **Under 700px:** the list is the first screen. Opening a data set shows the editor with a back button. The phone's own back button also returns to the list, and going back again leaves the tool. A refresh keeps the data set open, and a new visit starts at the list.
 
 ## Acceptance criteria

@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import AddSeveral from '../../components/AddSeveral.jsx';
 import Button from '../../components/Button.jsx';
 import ChecksTable from '../../components/ChecksTable.jsx';
-import styles from './RowList.module.css';
+import styles from '../../components/SheetTool.module.css';
 import { LIMITS } from './logic.js';
 
 const WORDS = {
@@ -10,7 +10,12 @@ const WORDS = {
     heading: 'Requirements',
     label: 'Requirement',
     prompt: 'what was asked for?',
-    extra: { part: 'leftOut', label: 'Left out because', prompt: 'optional' },
+    extra: {
+      part: 'leftOut',
+      label: 'Left out because',
+      prompt: 'optional',
+      waits: true,
+    },
   },
   story: {
     heading: 'Stories',
@@ -63,7 +68,7 @@ export default function RowList({
   }
 
   return (
-    <section ref={listRef} className={styles.list} aria-label={heading}>
+    <section ref={listRef} className={styles.section} aria-label={heading}>
       <h2 className={styles.heading}>{heading}</h2>
       <ChecksTable
         name={heading}

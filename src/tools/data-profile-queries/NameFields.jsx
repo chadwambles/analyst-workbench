@@ -1,52 +1,41 @@
-import { useId, useRef } from 'react';
-import GrowingField from '../../components/GrowingField.jsx';
-import styles from './NameFields.module.css';
+import { useRef } from 'react';
+import { ChoiceField, TextField } from '../../components/FormField.jsx';
+import styles from '../../components/SheetTool.module.css';
 import { DATABASES, NAME_LIMIT, titleFollows } from './logic.js';
+
+const CHOICES = Object.fromEntries(
+  Object.entries(DATABASES).map(([id, { words }]) => [id, words]),
+);
 
 // What the table is called in the database, and which database that is.
 // onRename gets the name, and whether the title follows it.
 export default function NameFields({ table, onRename, onDatabase }) {
-  const databaseId = useId();
   const follows = useRef(false);
   return (
-    <div className={styles.fields} data-fields>
-      <label
-        className={styles.name}
+    <div className={styles.pair} data-fields>
+      <div
         onFocus={() => {
           follows.current = titleFollows(table);
         }}
       >
-        <span className={styles.label}>Name in the database</span>
-        <GrowingField
-          fieldId={`${table.id}-name`}
-          className={styles.field}
+        <TextField
           label="Name in the database"
+          fieldId={`${table.id}-name`}
           exact
           prompt="such as sales.orders"
           value={table.name}
           limit={NAME_LIMIT}
           onChange={(text) => onRename(text, follows.current)}
         />
-      </label>
-      <div className={styles.database}>
-        <label className={styles.label} htmlFor={databaseId}>
-          Database
-        </label>
-        <span className={styles.choice}>
-          <select
-            id={databaseId}
-            className={styles.select}
-            value={table.database}
-            onChange={(event) => onDatabase(event.target.value)}
-          >
-            {Object.entries(DATABASES).map(([id, { words }]) => (
-              <option key={id} value={id}>
-                {words}
-              </option>
-            ))}
-          </select>
-        </span>
       </div>
+      <ChoiceField
+        label="Database"
+        fieldId={`${table.id}-database`}
+        choices={CHOICES}
+        empty={null}
+        value={table.database}
+        onChange={onDatabase}
+      />
     </div>
   );
 }

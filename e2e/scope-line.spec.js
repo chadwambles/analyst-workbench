@@ -100,8 +100,17 @@ const tool = toolFor(sheet, {
     ]),
     'Add an item',
     'Add several at once',
+    'What was found',
+    'The scope',
     'Copy scope',
     'Copy as plain text',
+  ],
+  absent: [
+    'Who was told, item 1',
+    'Decide by, item 1',
+    'Decide by, item 2',
+    'Decide by, item 3',
+    'Who was told, item 4',
   ],
   heading: 'What will this project not do?',
   text: 'Say what is in, what is out and what is undecided, with a reason and who agreed. The tool points out what is out without anyone being told, what is undecided with no date, what is listed as both in and out, and a list where nothing is out.',
@@ -372,8 +381,13 @@ test('AC-18: someone has to hear that it is out', async ({ page }) => {
 test('AC-19: what is in needs no day, and nobody to tell', async ({ page }) => {
   await startItems(page, [PAY, REFUND]);
   await expectReady(page);
+  // These show only for what is out or undecided. What is in them stays in view.
+  await side(page, 1).selectOption('out');
   await type(page, 1, 'Who was told', 'nobody');
+  await side(page, 1).selectOption('open');
   await type(page, 1, 'Decide by', 'soon');
+  await side(page, 1).selectOption('in');
+  await expect(tool.cell(page, 1, 'Who was told')).toHaveValue('nobody');
   await expectReady(page);
 });
 

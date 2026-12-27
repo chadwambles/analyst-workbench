@@ -4,6 +4,10 @@ import Found from './Found.jsx';
 import { counts, nextStep, sheet } from './logic.js';
 import skill from './SKILL.md?raw';
 
+const hasParts = ({ id }, { parts }) =>
+  parts.some(({ parent }) => parent === id);
+const isEnd = (part, tree) => !hasParts(part, tree);
+
 const VIEW = {
   name: 'Metric tree',
   titleLabel: 'Name of the tree',
@@ -29,7 +33,6 @@ const VIEW = {
         'Start with the number you want to explain. Then add the parts that make it up, and say which number each one is part of.',
         'Fill in "Its parts" only for a number with parts under it. Fill in "Source" and "Can you change it?" only for a part with nothing under it.',
       ],
-      wide: 'more',
       pasteHint:
         'A list of parts, or cells copied from a spreadsheet, with the columns in this order: part, part of, value, its parts, source, can you change it, keep it because.',
       columns: {
@@ -41,14 +44,25 @@ const VIEW = {
           canEmpty: true,
         },
         value: { label: 'Value', prompt: 'such as 1,200', size: 'short' },
-        how: { label: 'Its parts', canEmpty: true, size: 'short' },
+        how: {
+          label: 'Its parts',
+          canEmpty: true,
+          size: 'short',
+          applies: hasParts,
+        },
         source: {
           label: 'Source',
           prompt: 'such as Order system',
+          applies: isEnd,
           below: true,
         },
-        can: { label: 'Can you change it?', canEmpty: true, below: true },
-        keep: { label: 'Keep it because', prompt: 'optional', below: true },
+        can: {
+          label: 'Can you change it?',
+          canEmpty: true,
+          applies: isEnd,
+          below: true,
+        },
+        keep: { label: 'Keep it because', prompt: 'optional', waits: true },
       },
     },
     { Show: Diagram },

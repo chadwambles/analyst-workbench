@@ -81,7 +81,7 @@ describe('R11: what is in a box', () => {
   test('a report, a missing step and an unknown source each look different', () => {
     const boxes = boxesOf([['Sales', 'Old list, Unknown', REPORT]]);
     expect(boxes.map((box) => [box.shapes[0].fill, ...wordsOf(box)])).toEqual([
-      ['allow-bg', 'Sales', 'Data team'],
+      ['pick', 'Sales', 'Data team'],
       ['ground', 'Old list', 'not in the table'],
       ['ground', '?', 'nobody knows'],
     ]);

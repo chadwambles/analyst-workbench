@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import AddSeveral from '../../components/AddSeveral.jsx';
 import Button from '../../components/Button.jsx';
 import ChecksTable from '../../components/ChecksTable.jsx';
 import { isFull, LIMITS, PEOPLE_LIMIT } from './logic.js';
-import styles from './PersonList.module.css';
+import { useAfterPress } from '../../lib/useAfterPress.js';
+import styles from '../../components/SheetTool.module.css';
 import { CHOICES } from './values.js';
 
 const typed = (part, label, prompt, below) => ({
@@ -29,45 +30,6 @@ const COLUMNS = [
   { part: 'result', label: 'Result', options: CHOICES.result, below: true },
   typed('found', 'What you found', 'what showed it?', true),
 ];
-
-// On a phone the click comes this long after the touch at most.
-const TOUCH_DELAY = 300;
-
-// Calls back once a press outside the list is over. What the callback shows can
-// move the page below the list, and a press would then miss its button.
-function useAfterPress(listRef) {
-  const isPressed = useRef(false);
-  const waiting = useRef([]);
-  useEffect(() => {
-    const start = ({ target }) => {
-      if (!listRef.current?.contains(target)) isPressed.current = true;
-    };
-    const end = ({ pointerType }) =>
-      setTimeout(
-        () => {
-          isPressed.current = false;
-          waiting.current.splice(0).forEach((call) => call());
-        },
-        pointerType === 'touch' ? TOUCH_DELAY : 0,
-      );
-    const events = [
-      ['pointerdown', start],
-      ['pointerup', end],
-      ['pointercancel', end],
-    ];
-    events.forEach(([name, handle]) =>
-      document.addEventListener(name, handle, true),
-    );
-    return () =>
-      events.forEach(([name, handle]) =>
-        document.removeEventListener(name, handle, true),
-      );
-  }, [listRef]);
-  return (call) => {
-    if (isPressed.current) waiting.current.push(call);
-    else call();
-  };
-}
 
 // The people on a map. pasted: the text in the box for adding several, or
 // undefined while it is closed. onPaste gets each change to it.
@@ -114,7 +76,7 @@ export default function PersonList({
   return (
     <section
       ref={listRef}
-      className={styles.list}
+      className={styles.section}
       aria-label="People"
       onBlur={handleBlur}
     >
@@ -128,7 +90,6 @@ export default function PersonList({
         like these get passed on.
       </p>
       <ChecksTable
-        wide="more"
         name="People"
         item="person"
         checks={map.people}

@@ -54,7 +54,9 @@ export default function AddSeveral({
         <Notice key={problem.number} message={problem.message} />
       )}
       <div className={styles.buttons}>
-        <Button onClick={handleAdd}>Add these {items}</Button>
+        <Button variant="quiet" onClick={handleAdd}>
+          Add these {items}
+        </Button>
         <Button variant="quiet" onClick={onCancel}>
           Cancel
         </Button>

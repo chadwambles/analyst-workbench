@@ -1,20 +1,21 @@
 import { Fragment, useCallback, useRef, useState } from 'react';
 import AgentInstructions from '../../components/AgentInstructions.jsx';
 import Button from '../../components/Button.jsx';
-import Callout from '../../components/Callout.jsx';
-import CountBar from '../../components/CountBar.jsx';
 import EmptyState from '../../components/EmptyState.jsx';
 import FileButton from '../../components/FileButton.jsx';
 import ImportPanel from '../../components/ImportPanel.jsx';
 import ItemList from '../../components/ItemList.jsx';
+import Menu from '../../components/Menu.jsx';
+import NextBar from '../../components/NextBar.jsx';
 import Notice from '../../components/Notice.jsx';
-import Panel from '../../components/Panel.jsx';
 import SampleNote from '../../components/SampleNote.jsx';
 import SaveNotice from '../../components/SaveNotice.jsx';
 import TitleField from '../../components/TitleField.jsx';
 import Toast from '../../components/Toast.jsx';
 import Workspace from '../../components/Workspace.jsx';
+import { focusPage } from '../../lib/focusPage.js';
 import { copyText, downloadFile, toCsv } from '../../lib/export.js';
+import { goToField } from '../../lib/goToField.js';
 import { newId } from '../../lib/ids.js';
 import { useEditorScreen } from '../../lib/useEditorScreen.js';
 import { useSavedWork } from '../../lib/useSavedWork.js';
@@ -27,7 +28,6 @@ import {
   toMarkdown,
 } from './exports.js';
 import { cardsFromCsv, cardsFromText } from './import.js';
-import styles from './index.module.css';
 import CardFields from './CardFields.jsx';
 import FinishedCard from './FinishedCard.jsx';
 import {
@@ -147,12 +147,13 @@ export default function KpiCards({ saveAs = TOOL_ID, samples }) {
   }
 
   function handleNextStep({ part }) {
-    const field = editorRef.current.querySelector(
-      part === 'title' ? 'input' : `[data-field-id="${card.id}-${part}"]`,
-    );
-    field.focus();
+    if (part !== 'title') {
+      return goToField(editorRef.current, `${card.id}-${part}`);
+    }
+    const title = editorRef.current.querySelector('[data-title]');
+    title.focus();
     // The first title is there to be typed over.
-    if (part === 'title') field.select();
+    title.select();
   }
 
   function handleDeleteCard() {
@@ -183,9 +184,9 @@ export default function KpiCards({ saveAs = TOOL_ID, samples }) {
     openEditor();
   }
 
-  function handleBringBack(event) {
+  function handleBringBack() {
     // The pressed button is about to go.
-    event.currentTarget.closest('main').focus({ preventScroll: true });
+    focusPage();
     setUndoable(null);
     work.update(() => samples);
   }
@@ -268,7 +269,7 @@ export default function KpiCards({ saveAs = TOOL_ID, samples }) {
     }
     if (data.cards.length === 0) {
       // The pressed button is about to go.
-      document.querySelector('main').focus({ preventScroll: true });
+      focusPage();
       return restore(backup);
     }
     setAsk({ id: newId(), backup });
@@ -313,20 +314,21 @@ export default function KpiCards({ saveAs = TOOL_ID, samples }) {
       {ask?.backup && (
         <Notice
           key={ask.id}
+          isQuestion
           takeFocus
           message={restoreQuestion(data.cards.length, ask.backup.cards.length)}
         >
-          <Button variant="white" onClick={() => restore(ask.backup)}>
+          <Button variant="quiet" onClick={() => restore(ask.backup)}>
             Replace my cards
           </Button>
-          <Button variant="white" onClick={() => setAsk(null)}>
+          <Button variant="quiet" onClick={() => setAsk(null)}>
             Cancel
           </Button>
         </Notice>
       )}
       {ask && !ask.backup && (
         <Notice key={ask.id} takeFocus message={ask.message}>
-          <Button variant="white" onClick={() => setAsk(null)}>
+          <Button variant="quiet" onClick={() => setAsk(null)}>
             Close
           </Button>
         </Notice>
@@ -434,98 +436,106 @@ export default function KpiCards({ saveAs = TOOL_ID, samples }) {
             selectedId={card.id}
             onSelect={handleSelect}
             onNew={handleNew}
-            footer={
-              <div className={styles.actions}>
-                {importButton}
-                <Button
-                  variant="quiet"
-                  onClick={() =>
-                    handleDownload(
-                      backupName(new Date()),
-                      toBackup(data),
-                      'application/json',
-                    )
-                  }
-                >
-                  Download backup
-                </Button>
-                {restoreButton}
-              </div>
-            }
+            menu={[
+              { words: 'Import cards', onPick: handleImport },
+              {
+                words: 'Download backup',
+                onPick: () =>
+                  handleDownload(
+                    backupName(new Date()),
+                    toBackup(data),
+                    'application/json',
+                  ),
+              },
+              {
+                words: 'Restore backup',
+                accept: '.json,application/json',
+                onRead: handleBackupFile,
+              },
+            ]}
           />
         }
+        heading={
+          !importPanel && (
+            <TitleField
+              key={card.id}
+              label="Name of the measure"
+              autoFocus={card.id === createdId}
+              limit={TITLE_LIMIT}
+              title={card.title}
+              renamed={card.title !== UNTITLED}
+              onRename={(title) => editCard((item) => renameCard(item, title))}
+            />
+          )
+        }
+        actions={
+          !importPanel && (
+            <>
+              <Menu
+                label="Export"
+                choices={[
+                  {
+                    words: 'Copy as Markdown',
+                    onPick: () => handleCopy(toMarkdown(card), 'card'),
+                  },
+                  {
+                    words: 'Download CSV',
+                    onPick: () =>
+                      handleDownload(
+                        'kpi-cards.csv',
+                        toCsv(CSV_COLUMNS, csvRows(data)),
+                        'text/csv;charset=utf-8',
+                      ),
+                  },
+                ]}
+              />
+              <Menu
+                name="More for this card"
+                choices={[
+                  { words: 'Duplicate card', onPick: handleDuplicate },
+                  {
+                    words: 'Delete card',
+                    once: true,
+                    onPick: handleDeleteCard,
+                  },
+                ]}
+              />
+            </>
+          )
+        }
+        counts={importPanel ? undefined : countLabels(card)}
+        bar={
+          !importPanel && (
+            <NextBar
+              next={next}
+              onNext={() => handleNextStep(next)}
+              status={cardStatus(card)}
+              ready={cardStatus(card) === STATUS.ready}
+              counts={countLabels(card)}
+              guide={GUIDE}
+            />
+          )
+        }
+        editorRef={editorRef}
         editor={
           importPanel || (
-            <Panel
-              footer={<CountBar counts={countLabels(card)} guide={GUIDE} />}
-            >
-              <div ref={editorRef} className={styles.editor}>
-                <Fragment key={card.id}>
-                  <div className={styles.top}>
-                    <div className={styles.title}>
-                      <TitleField
-                        label="Name of the measure"
-                        autoFocus={card.id === createdId}
-                        limit={TITLE_LIMIT}
-                        title={card.title}
-                        renamed={card.title !== UNTITLED}
-                        onRename={(title) =>
-                          editCard((item) => renameCard(item, title))
-                        }
-                      />
-                    </div>
-                    <div className={styles.actions}>
-                      <Button
-                        variant="quiet"
-                        onClick={() => handleCopy(toMarkdown(card), 'card')}
-                      >
-                        Copy as Markdown
-                      </Button>
-                      <Button
-                        variant="quiet"
-                        onClick={() =>
-                          handleDownload(
-                            'kpi-cards.csv',
-                            toCsv(CSV_COLUMNS, csvRows(data)),
-                            'text/csv;charset=utf-8',
-                          )
-                        }
-                      >
-                        Download CSV
-                      </Button>
-                    </div>
-                  </div>
-                  {next && (
-                    <Callout
-                      label="What is missing"
-                      message={next.message}
-                      action={next.action}
-                      onAction={() => handleNextStep(next)}
-                    />
-                  )}
-                  <CardFields
-                    card={card}
-                    onChange={(part, value) =>
-                      editCard((item) => changePart(item, part, value))
-                    }
-                    onSettle={(part) => {
-                      if (settleNumber(card, part)[part] !== card[part])
-                        editCard((item) => settleNumber(item, part));
-                    }}
-                  />
-                  <FinishedCard card={card} />
-                </Fragment>
-                <div className={styles.actions}>
-                  <Button variant="quiet" onClick={handleDuplicate}>
-                    Duplicate card
-                  </Button>
-                  <Button variant="quiet" once onClick={handleDeleteCard}>
-                    Delete card
-                  </Button>
-                </div>
-                {instructions}
-              </div>
-            </Panel>
+            <>
+              <Fragment key={card.id}>
+                <CardFields
+                  card={card}
+                  onChange={(part, value) =>
+                    editCard((item) => changePart(item, part, value))
+                  }
+                  onSettle={(part) => {
+                    if (settleNumber(card, part)[part] !== card[part])
+                      editCard((item) => settleNumber(item, part));
+                  }}
+                />
+                <FinishedCard card={card} />
+              </Fragment>
+
+              {instructions}
+            </>
           )
         }
       />

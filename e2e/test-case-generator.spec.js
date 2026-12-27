@@ -1,17 +1,25 @@
 import { readFile } from 'node:fs/promises';
+import { expectItems, showItems } from './frame.js';
 import { expect, test } from './test.js';
 import {
+  expectMenu,
   expectPageEnd,
   expectTabOrder,
   GREEN,
+  goToTop,
   headerStops,
+  itemStops,
   readFocus,
+  unfoldRows,
 } from './keyboard.js';
+import { readFields } from './reveal.js';
 
 // Every criterion in specs/test-case-generator.md.
 
 const isPhone = (page) => page.viewportSize().width < 700;
-const list = (page) => page.getByRole('list', { name: 'Your test sets' });
+// Without room beside the page the list is out of sight. What is in it counts too.
+const list = (page) =>
+  page.getByRole('list', { name: 'Your test sets', includeHidden: true });
 const titleField = (page) =>
   page.getByRole('textbox', { name: 'Test set title' });
 const rule = (page) =>
@@ -21,7 +29,7 @@ const rule = (page) =>
 async function showList(page) {
   if (isPhone(page)) {
     await page.getByRole('button', { name: 'Back to your test sets' }).click();
-  }
+  } else await showItems(page);
   await expect(list(page)).toBeVisible();
 }
 
@@ -47,7 +55,7 @@ test('AC-1: the first test set is created, selected and open', async ({
   await expect(titleField(page)).toHaveValue('Untitled test set');
   await expectReadyToType(page);
   await showList(page);
-  const sets = list(page).getByRole('button');
+  const sets = list(page).getByRole('button', { includeHidden: true });
   await expect(sets).toHaveCount(1);
   await expect(sets).toHaveAttribute('aria-current', 'true');
   await expect(sets).toContainText('Untitled test set');
@@ -60,9 +68,9 @@ test('AC-2: the title follows the first six words of the rule', async ({
   await rule(page).fill('Members can borrow 1 to 5 books at once');
   await expect(titleField(page)).toHaveValue('Members can borrow 1 to 5');
   await showList(page);
-  await expect(list(page).getByRole('button')).toContainText(
-    /^Members can borrow 1 to 5No cases yet$/,
-  );
+  await expect(
+    list(page).getByRole('button', { includeHidden: true }),
+  ).toContainText(/^Members can borrow 1 to 5No cases yet$/);
 });
 
 test('AC-3: a title I chose stays when the rule changes', async ({ page }) => {
@@ -90,7 +98,7 @@ test('new test sets go on top, and choosing one opens it', async ({ page }) => {
   await expectReadyToType(page);
   await rule(page).fill('Second');
   await showList(page);
-  const sets = list(page).getByRole('button');
+  const sets = list(page).getByRole('button', { includeHidden: true });
   await expect(sets).toHaveText([/^Second/, /^First/]);
   await expect(sets.first()).toHaveAttribute('aria-current', 'true');
   await sets.last().press('Enter');
@@ -102,13 +110,15 @@ test('the page of samples has 12 sets and no sideways scroll', async ({
   page,
 }) => {
   await page.goto('/tools/test-case-generator/sample');
-  await expect(list(page).getByRole('button')).toHaveCount(12);
+  await expect(
+    list(page).getByRole('button', { includeHidden: true }),
+  ).toHaveCount(12);
   const extra = () =>
     page.evaluate(
       () => document.documentElement.scrollWidth - window.innerWidth,
     );
   expect(await extra()).toBeLessThanOrEqual(0);
-  await list(page).getByRole('button').nth(1).click();
+  await list(page).getByRole('button', { includeHidden: true }).nth(1).click();
   await expect(rule(page)).not.toHaveValue('');
   expect(await extra()).toBeLessThanOrEqual(0);
 });
@@ -121,7 +131,7 @@ const draftButton = (page) =>
 const draftRow = (page) => page.getByText('Draft more cases', { exact: true });
 const toast = (page) => page.getByRole('status');
 const caseRows = (page) =>
-  page.getByRole('table', { name: 'Test cases' }).locator('tbody tr');
+  page.getByRole('table', { name: 'Test cases' }).locator('[data-row]');
 
 async function fillCheck(page, limit) {
   await field(page, 'Set up').fill('a member');
@@ -145,13 +155,10 @@ async function fillLimit(page, { name, lowest, highest, step }) {
 
 // The words in every cell. An empty one gives what it asks, in brackets.
 const readRows = (page) =>
-  caseRows(page).evaluateAll((rows) =>
-    rows.map((row) => [
-      row.querySelector('select').selectedOptions[0].text,
-      ...[...row.querySelectorAll('textarea')].map(
-        ({ value, placeholder }) => value || `(${placeholder})`,
-      ),
-    ]),
+  readFields(
+    page.getByRole('table', { name: 'Test cases' }),
+    ['Kind', 'Set up', 'Steps', 'Test data', 'Expected result'],
+    { withPrompts: true },
   );
 // The kind, test data and expected result of every case.
 const readCases = async (page) =>
@@ -340,7 +347,8 @@ test('AC-52: names a finished case that may not fit the new limit', async ({
 
 test('the message about a new limit stays with its set', async ({ page }) => {
   await page.goto('/tools/test-case-generator/sample');
-  const open = (name) => list(page).getByRole('button', { name }).click();
+  const open = (name) =>
+    list(page).getByRole('button', { name, includeHidden: true }).click();
   const message = page.getByRole('alert');
   // Another expected result is not another limit.
   await open('Discount codes');
@@ -579,6 +587,8 @@ test('the message about a new limit goes once its case is changed', async ({
   await cell(page, 'Expected result', 6).focus();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('alert')).toBeVisible();
+  // A second Escape closes the row, where that is unfolded to type in it.
+  await cell(page, 'Expected result', 6).focus();
   await page.keyboard.type('x');
   await expect(page.getByRole('alert')).toHaveCount(0);
   await page.keyboard.press('Escape');
@@ -591,7 +601,8 @@ test('a case just added does not take the focus when its set opens again', async
   page,
 }) => {
   await page.goto('/tools/test-case-generator/sample');
-  const open = (name) => list(page).getByRole('button', { name }).click();
+  const open = (name) =>
+    list(page).getByRole('button', { name, includeHidden: true }).click();
   await open('Late buses');
   await page.getByRole('button', { name: 'Add a case' }).click();
   await expect(cell(page, 'Set up', 2)).toBeFocused();
@@ -615,7 +626,7 @@ const expectSaved = (page, text, key) =>
   expect.poll(() => savedText(page, key)).toContain(text);
 const titles = (page) =>
   list(page)
-    .getByRole('button')
+    .getByRole('button', { includeHidden: true })
     .evaluateAll((items) => items.map((item) => item.firstChild.textContent));
 
 async function newSet(page, title) {
@@ -725,7 +736,8 @@ test('two tabs: this one stops saving, and either version can be kept', async ({
   await expectSaved(page, 'first tab');
   const other = await page.context().newPage();
   await other.goto(TOOL);
-  if (isPhone(other)) await list(other).getByRole('button').click();
+  if (isPhone(other))
+    await list(other).getByRole('button', { includeHidden: true }).click();
   await rule(other).fill('second tab');
   await expectSaved(other, 'second tab');
   await expect(notice(page)).toHaveText(
@@ -755,7 +767,7 @@ test('AC-24: a deleted set comes back in its place with its cases', async ({
   await list(page).getByRole('button', { name: 'Middle' }).click();
   await press(page, 'Delete test set');
   await expect(toast(page)).toContainText('Deleted.');
-  await expect(list(page)).toBeVisible();
+  await expectItems(page);
   await expect.poll(() => titles(page)).toEqual(['Top', 'Bottom']);
   await undo(page).click();
   await expect(titleField(page)).toHaveValue('Middle');
@@ -785,7 +797,7 @@ test('a deleted case comes back in its place, and later edits stay', async ({
   await press(page, 'Delete case 1');
   await expect(caseRows(page)).toHaveCount(1);
   await expect(
-    page.getByRole('button', { name: 'Delete case 1' }),
+    page.getByRole('button', { name: /^Case 1(,|$)/ }),
   ).toBeFocused();
   await rule(page).fill('typed later');
   await undo(page).click();
@@ -802,12 +814,12 @@ test('a set is deleted and brought back by keyboard', async ({ page }) => {
   await page.keyboard.press('Enter');
   await expect(undo(page)).toBeVisible();
   if (isPhone(page)) {
-    // Focus went back to where the editor was opened from. After it come one
-    // test set, import and two backup buttons.
+    // Focus went back to where the editor was opened from. After it come the menu,
+    // one test set and the three links at the bottom.
     await expect(
       page.getByRole('button', { name: 'New test set' }),
     ).toBeFocused();
-    for (let i = 0; i < 4; i += 1) await page.keyboard.press('Tab');
+    for (let i = 0; i < 5; i += 1) await page.keyboard.press('Tab');
   }
   await page.keyboard.press('Tab');
   await expect(undo(page)).toBeFocused();
@@ -828,6 +840,7 @@ test('Undo of a draft goes away once a drafted case is changed', async ({
   await cell(page, 'Set up', 3).focus();
   await page.keyboard.press('Escape');
   await expect(undo(page)).toBeVisible();
+  await cell(page, 'Set up', 3).focus();
   await page.keyboard.type('a late book');
   await expect(undo(page)).toHaveCount(0);
   await expect(caseRows(page)).toHaveCount(3);
@@ -900,7 +913,7 @@ test('duplicating copies the set and opens the copy', async ({ page }) => {
   await expect(titleField(page)).toHaveValue('Copy of Loans');
   await showList(page);
   await expect.poll(() => titles(page)).toEqual(['Copy of Loans', 'Loans']);
-  await list(page).getByRole('button').nth(1).click();
+  await list(page).getByRole('button', { includeHidden: true }).nth(1).click();
   await expect(rule(page)).toHaveValue('Loans');
   await expect(cell(page, 'Expected result', 1)).toHaveValue('refused');
 });
@@ -921,12 +934,14 @@ test('samples are saved apart, and can all be brought back', async ({
     [sampleKey, JSON.stringify(one)],
   );
   await page.goto(`${TOOL}/sample`);
-  await list(page).getByRole('button').click();
+  await list(page).getByRole('button', { includeHidden: true }).click();
   await rule(page).fill('Changed sample');
   await expectSaved(page, 'Changed sample', sampleKey);
   await press(page, 'Delete test set');
   await press(page, 'Bring back the sample test sets');
-  await expect(list(page).getByRole('button')).toHaveCount(12);
+  await expect(
+    list(page).getByRole('button', { includeHidden: true }),
+  ).toHaveCount(12);
   await expect(undo(page)).toHaveCount(0);
   await expect(page.getByRole('main')).toBeFocused();
   await list(page).getByRole('button', { name: 'Late buses' }).click();
@@ -1040,7 +1055,7 @@ test('AC-29: a restore asks first, and cancelling changes nothing', async ({
   const backup = await download(page, 'Download backup');
   expect(backup.name).toMatch(/^test-sets-backup-\d{4}-\d\d-\d\d\.json$/);
 
-  await list(page).getByRole('button').click();
+  await list(page).getByRole('button', { includeHidden: true }).click();
   await titleField(page).fill('Changed');
   await newSet(page, 'Newer');
   await showList(page);
@@ -1063,7 +1078,8 @@ test('AC-29: a restore asks first, and cancelling changes nothing', async ({
   await expect.poll(() => titles(page)).toEqual(['In the backup']);
   await expectSaved(page, 'In the backup');
   await page.reload();
-  if (isPhone(page)) await list(page).getByRole('button').click();
+  if (isPhone(page))
+    await list(page).getByRole('button', { includeHidden: true }).click();
   await expect(caseRows(page)).toHaveCount(4);
   await draftRow(page).click();
   await expect(field(page, 'Highest allowed')).toHaveValue('5');
@@ -1073,13 +1089,17 @@ test('a backup is restored at once from the first screen', async ({ page }) => {
   await rule(page).fill('Moved');
   await showList(page);
   const { text } = await download(page, 'Download backup');
-  if (isPhone(page)) await list(page).getByRole('button').click();
+  if (isPhone(page))
+    await list(page).getByRole('button', { includeHidden: true }).click();
   await press(page, 'Delete test set');
   await restoreFile(page, text);
-  await expect(list(page).getByRole('button')).toContainText('Moved');
+  await expect(
+    list(page).getByRole('button', { includeHidden: true }),
+  ).toContainText('Moved');
   await expect(page.getByRole('main')).toBeFocused();
   await expect(notice(page)).toHaveCount(0);
   await expect(undo(page)).toHaveCount(0);
+  await expectItems(page);
 });
 
 test('deleting the last test set ends the question about a backup', async ({
@@ -1090,7 +1110,8 @@ test('deleting the last test set ends the question about a backup', async ({
   const { text } = await download(page, 'Download backup');
   await restoreFile(page, text);
   await expect(notice(page)).toBeVisible();
-  if (isPhone(page)) await list(page).getByRole('button').click();
+  if (isPhone(page))
+    await list(page).getByRole('button', { includeHidden: true }).click();
   await press(page, 'Delete test set');
   await expect(notice(page)).toHaveCount(0);
 });
@@ -1103,7 +1124,8 @@ test('AC-28: a line break stays in its cell', async ({ page }) => {
   const { text } = await download(page, 'Download backup');
   await restoreFile(page, text.replace('one two', 'one\\ntwo'));
   await press(page, 'Replace my test sets');
-  if (isPhone(page)) await list(page).getByRole('button').click();
+  if (isPhone(page))
+    await list(page).getByRole('button', { includeHidden: true }).click();
   const csv = await download(page, 'Download CSV');
   expect(csv.text).toContain(',a,b,,"one\ntwo",');
 });
@@ -1189,19 +1211,30 @@ test('AC-31: an exported CSV comes back with nothing lost', async ({
   await expectSaved(page, 'one\\ntwo');
   const before = await savedSets(page);
   expect(before).toHaveLength(3);
-  if (isPhone(page)) await list(page).getByRole('button').first().click();
+  if (isPhone(page))
+    await list(page)
+      .getByRole('button', { includeHidden: true })
+      .first()
+      .click();
   const { text } = await download(page, 'Download CSV');
 
   for (let left = 3; left > 0; left -= 1) {
     if (isPhone(page) && left < 3) {
-      await list(page).getByRole('button').first().click();
+      await list(page)
+        .getByRole('button', { includeHidden: true })
+        .first()
+        .click();
     }
     await press(page, 'Delete test set');
-    // On a phone the editor is still closing.
-    await expect(list(page).getByRole('button')).toHaveCount(left - 1);
+    // On a phone the editor is still closing. In between, the menu is in the sidebar.
     await expect(
-      page.getByRole('button', { name: 'Import test sets' }),
-    ).toBeVisible();
+      list(page).getByRole('button', { includeHidden: true }),
+    ).toHaveCount(left - 1);
+    if (left > 1) await expectItems(page);
+    else
+      await expect(
+        page.getByRole('button', { name: 'Import test sets', exact: true }),
+      ).toBeVisible();
   }
   await press(page, 'Import test sets');
   await chooseCsv(page, text);
@@ -1268,7 +1301,7 @@ test('AC-35: cancelling adds nothing', async ({ page }) => {
   await chooseCsv(page, THREE);
   await press(page, 'Cancel');
   await expect(importPanel(page)).toHaveCount(0);
-  await expect(list(page)).toBeVisible();
+  await expectItems(page);
   await expect.poll(() => titles(page)).toEqual(['Mine']);
   expect(await savedText(page)).not.toContain('Three');
 });
@@ -1408,7 +1441,10 @@ test('Undo of an import goes away once an imported set is changed', async ({
   await list(page).getByRole('button', { name: 'Mine' }).click();
   await rule(page).fill('Mine, changed');
   await undo(page).click();
-  await expect(list(page).getByRole('button')).toHaveCount(16);
+  await expect(
+    list(page).getByRole('button', { includeHidden: true }),
+  ).toHaveCount(16);
+  await expectItems(page);
   expect((await titles(page))[0]).toBe('Mine, changed');
 });
 
@@ -1433,7 +1469,7 @@ test("a phone's back button leaves the import", async ({ page }) => {
   await openImport(page);
   await page.goBack();
   await expect(importPanel(page)).toHaveCount(0);
-  await expect(list(page)).toBeVisible();
+  await expectItems(page);
 });
 
 const AGENT_ROW = 'Like this tool? Here are the agentic instructions.';
@@ -1526,20 +1562,10 @@ test('AC-44, AC-45: the zip holds one folder with a skill agents accept', async 
   );
 });
 
-const listStops = (page, title) =>
-  isPhone(page)
-    ? ['Back to your test sets']
-    : [
-        'New test set',
-        title,
-        'Import test sets',
-        'Download backup',
-        'Restore backup',
-      ];
 const titleStops = [
   'Test set title',
-  'Copy as Markdown',
-  'Download CSV',
+  'Export',
+  'More for this test set',
   'What are you testing?',
 ];
 const formStops = [
@@ -1561,12 +1587,6 @@ const caseStops = (row) => [
   `Expected result, case ${row}`,
   `Delete case ${row}`,
 ];
-const endStops = [
-  'Duplicate test set',
-  'Delete test set',
-  AGENT_ROW,
-  'Read the guide',
-];
 
 test('AC-47: Tab reaches everything in the editor, in order, with a full ring', async ({
   page,
@@ -1576,25 +1596,35 @@ test('AC-47: Tab reaches everything in the editor, in order, with a full ring', 
   await addCase(page, 'Negative', '');
   await addCase(page, 'Boundary');
   await press(page, 'Delete case 3');
-  await page.getByRole('link', { name: 'Analyst Workbench' }).focus();
-  await expectTabOrder(
-    page,
-    [
-      ...headerStops(page),
-      ...listStops(page, 'MineNo boundary case yet'),
-      ...titleStops,
-      'Draft more cases',
-      ...caseStops(1),
-      ...caseStops(2),
-      'Add a case',
-      'Add a boundary case',
-      ...endStops,
-      'Undo',
-    ],
-    ['Add a boundary case', 'Undo'],
-  );
+  const stops = await unfoldRows(page, [
+    'Draft more cases',
+    ...caseStops(1),
+    ...caseStops(2),
+    'Add a case',
+  ]);
+  await goToTop(page);
+  await expectTabOrder(page, [
+    ...itemStops(page, 'test set', 'test sets', ['MineNo boundary case yet']),
+    ...titleStops,
+    ...stops,
+    AGENT_ROW,
+    'Add a boundary case',
+    'Read the guide',
+    'Undo',
+  ]);
   // Undo is last.
   await expectPageEnd(page);
+  await expectMenu(page, 'Export', ['Copy as Markdown', 'Download CSV']);
+  await expectMenu(page, 'More for this test set', [
+    'Duplicate test set',
+    'Delete test set',
+  ]);
+  await showList(page);
+  await expectMenu(page, 'More for your test sets', [
+    'Import test sets',
+    'Download backup',
+    'Restore backup',
+  ]);
 });
 
 test('AC-47: Tab reaches every field of the drafting form', async ({
@@ -1602,20 +1632,16 @@ test('AC-47: Tab reaches every field of the drafting form', async ({
 }) => {
   await rule(page).fill('Mine');
   await fillCheck(page, { lowest: '1' });
-  await page.getByRole('link', { name: 'Analyst Workbench' }).focus();
-  await expectTabOrder(
-    page,
-    [
-      ...headerStops(page),
-      ...listStops(page, 'MineNo cases yet'),
-      ...titleStops,
-      ...formStops,
-      'Add a case',
-      'Go to the check',
-      ...endStops,
-    ],
-    ['Go to the check'],
-  );
+  await goToTop(page);
+  await expectTabOrder(page, [
+    ...itemStops(page, 'test set', 'test sets', ['MineNo cases yet']),
+    ...titleStops,
+    ...formStops,
+    'Add a case',
+    AGENT_ROW,
+    'Go to the check',
+    'Read the guide',
+  ]);
 });
 
 test('AC-47: Tab goes through the drafting form once it is a row', async ({
@@ -1625,8 +1651,9 @@ test('AC-47: Tab goes through the drafting form once it is a row', async ({
   await addCase(page, 'Positive');
   await draftRow(page).click();
   await fillCheck(page, { lowest: '1' });
+  const stops = await unfoldRows(page, [...caseStops(1), 'Add a case']);
   await draftRow(page).focus();
-  await expectTabOrder(page, [...formStops, ...caseStops(1), 'Add a case']);
+  await expectTabOrder(page, [...formStops, ...stops]);
 });
 
 test('AC-47: a ready set is written, copied and deleted by keyboard alone', async ({
@@ -1708,7 +1735,7 @@ test('the first screen says what the tool does, and Tab reaches all of it', asyn
   );
   expect(extra).toBeLessThanOrEqual(0);
   await expect(list(page)).toHaveCount(0);
-  await page.getByRole('link', { name: 'Analyst Workbench' }).focus();
+  await goToTop(page);
   await expectTabOrder(page, [
     ...headerStops(page),
     'Download the saved file',
@@ -1745,7 +1772,8 @@ test('AC-48: the page does not scroll sideways, and the table has its own scroll
       inside: element.getBoundingClientRect().right <= window.innerWidth,
     };
   });
-  expect(sizes).toEqual({ hides: true, scrolled: true, inside: true });
+  // What has no room in a row waits until it is unfolded.
+  expect(sizes).toEqual({ hides: false, scrolled: false, inside: true });
   expect(await extra()).toBeLessThanOrEqual(0);
 });
 
@@ -1797,7 +1825,7 @@ test('a refresh keeps the set open, and a new visit starts at the list', async (
   await expect(rule(page)).toHaveValue('Mine');
   const visit = await page.context().newPage();
   await visit.goto(TOOL);
-  await expect(list(visit)).toBeVisible();
+  await expectItems(visit);
   if (isPhone(page)) await expect(rule(visit)).toBeHidden();
 });
 
@@ -1838,7 +1866,7 @@ test('the guide opens from the counts at its top, and the work is kept', async (
   await back.last().click();
   await expect(page).toHaveURL(TOOL);
   // The way back is a new visit, so a phone shows the list.
-  await expect(list(page)).toBeVisible();
+  await expectItems(page);
   await expect.poll(() => titles(page)).toEqual(['Kept']);
 });
 
@@ -1885,7 +1913,7 @@ test('AC-49: the first screen opens the tool with 12 sample test sets', async ({
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(`${TOOL}/sample`);
   await expect(page.getByText(NOTE)).toBeVisible();
-  const items = list(page).getByRole('button');
+  const items = list(page).getByRole('button', { includeHidden: true });
   await expect(items).toHaveCount(12);
   const words = await items.allTextContents();
   const ready = words.filter((text) => text.endsWith('Ready')).length;
@@ -1905,20 +1933,22 @@ test('AC-50, AC-51: samples keep their edits and leave my own test sets alone', 
   await expectSaved(page, '"mine"');
   const mine = await savedText(page);
   await page.goto(`${TOOL}/sample`);
-  await list(page).getByRole('button').first().click();
+  await list(page).getByRole('button', { includeHidden: true }).first().click();
   await rule(page).fill('Changed sample');
   await expectSaved(page, 'Changed sample', 'aw:test-case-generator-sample:v1');
   await press(page, 'Delete test set');
-  await expect(list(page).getByRole('button')).toHaveCount(11);
+  await expect(
+    list(page).getByRole('button', { includeHidden: true }),
+  ).toHaveCount(11);
   expect(await savedText(page)).toBe(mine);
 
   await page.getByRole('link', { name: 'Go to your own test sets' }).focus();
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(TOOL);
   await expect(page.getByText(NOTE)).toHaveCount(0);
-  await expect(list(page)).toBeVisible();
+  await expectItems(page);
   await expect.poll(() => titles(page)).toEqual(['My own']);
-  await list(page).getByRole('button').click();
+  await list(page).getByRole('button', { includeHidden: true }).click();
   await expect(cell(page, 'Expected result', 1)).toHaveValue('mine');
   expect(await savedText(page)).toBe(mine);
 });
@@ -1937,7 +1967,7 @@ test('writing, exporting, importing and restoring sends nothing to outside hosts
   for (const address of [`${TOOL}/guide`, `${TOOL}/sample`]) {
     await page.goto(address, { waitUntil: 'networkidle' });
   }
-  await list(page).getByRole('button').first().click();
+  await list(page).getByRole('button', { includeHidden: true }).first().click();
   await press(page, 'Copy as Markdown');
   await expect(page.getByRole('status')).toContainText('Copied.');
   const csv = await download(page, 'Download CSV');

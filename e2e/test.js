@@ -1,7 +1,8 @@
 // The test function that every browser test uses.
-import { test as base } from '@playwright/test';
+import { expect as baseExpect, test as base } from '@playwright/test';
+import { lookingInRows, teachLocators } from './reveal.js';
 
-export { expect } from '@playwright/test';
+export const expect = lookingInRows(baseExpect);
 
 // Only Chromium lets a test read the clipboard. In Firefox and WebKit the tests
 // read the text that the site hands to the browser. A test that blocks copying
@@ -60,6 +61,7 @@ export const test = base.extend({
     await use(context);
   },
   page: async ({ page, browserName }, use) => {
+    teachLocators(page);
     for (const name of ['goto', 'reload']) {
       const own = page[name].bind(page);
       page[name] = async (...args) => {

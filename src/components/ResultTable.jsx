@@ -8,8 +8,21 @@ import styles from './ResultTable.module.css';
 const isDate = (words) => /^\d{4}-\d\d-\d\d$/.test(words);
 // Broken in two, a number reads as a smaller one.
 const isNumber = (words) => /^-?\d[\d,.]*%?$/.test(words);
+// Numbers of rows, such as "2, 3, 7". One of them alone starts where the others do.
+const isList = (words) => /^\d+(, \d+)+$/.test(words);
 
 export default function ResultTable({ name, columns, rows, isData }) {
+  const isAligned = (words) => isNumber(words) || (isData && isDate(words));
+  // The word on top is level with what is under it.
+  const alignedAt = columns.map((_, index) => {
+    const filled = rows.map(({ cells }) => cells[index]).filter(Boolean);
+    return filled.length > 0 && filled.every(isAligned);
+  });
+
+  const hasList = columns.map((_, index) =>
+    rows.some(({ cells }) => isList(cells[index])),
+  );
+
   return (
     // Nothing in here takes focus, so the box does, to scroll by keyboard.
     <div
@@ -22,7 +35,11 @@ export default function ResultTable({ name, columns, rows, isData }) {
         <thead>
           <tr>
             {columns.map((words, index) => (
-              <th key={index} scope="col">
+              <th
+                key={index}
+                scope="col"
+                className={alignedAt[index] ? styles.number : ''}
+              >
                 {words}
               </th>
             ))}
@@ -34,7 +51,7 @@ export default function ResultTable({ name, columns, rows, isData }) {
               {cells.map((words, index) => (
                 <td
                   key={index}
-                  className={`${[warnAt].flat().includes(index) ? styles.warn : ''} ${isNumber(words) || (isData && isDate(words)) ? styles.number : ''}`}
+                  className={`${[warnAt].flat().includes(index) ? styles.warn : ''} ${isAligned(words) && !hasList[index] ? styles.number : ''}`}
                 >
                   {words}
                 </td>

@@ -36,7 +36,6 @@ const VIEW = {
       table: 'questions',
       heading: 'Questions',
       hints: ['What the tool flagged, and anything else you want to know.'],
-      wide: 'less',
       pasteHint:
         'What it is about, what you found, the question and the answer, each in its own column. Only the question is needed.',
       columns: {

@@ -35,5 +35,10 @@ export default defineConfig([
     files: ['*.config.js', '.claude/**/*.js', 'scripts/**/*.js'],
     languageOptions: { globals: globals.node },
   },
+  {
+    // Part of it runs in the page.
+    files: ['scripts/count-screen.js'],
+    languageOptions: { globals: globals.browser },
+  },
   prettier,
 ]);

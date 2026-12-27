@@ -1,29 +1,28 @@
 import { Fragment, useCallback, useRef, useState } from 'react';
 import AgentInstructions from '../../components/AgentInstructions.jsx';
 import Button from '../../components/Button.jsx';
-import Callout from '../../components/Callout.jsx';
 import ChecksTable from '../../components/ChecksTable.jsx';
-import CountBar from '../../components/CountBar.jsx';
 import EmptyState from '../../components/EmptyState.jsx';
 import FileButton from '../../components/FileButton.jsx';
 import ImportPanel from '../../components/ImportPanel.jsx';
 import ItemList from '../../components/ItemList.jsx';
+import Menu from '../../components/Menu.jsx';
+import NextBar from '../../components/NextBar.jsx';
 import Notice from '../../components/Notice.jsx';
-import Panel from '../../components/Panel.jsx';
-import Pill from '../../components/Pill.jsx';
 import SampleNote from '../../components/SampleNote.jsx';
 import SaveNotice from '../../components/SaveNotice.jsx';
 import SentenceBuilder from '../../components/SentenceBuilder.jsx';
 import TitleField from '../../components/TitleField.jsx';
 import Toast from '../../components/Toast.jsx';
 import Workspace from '../../components/Workspace.jsx';
+import { focusPage } from '../../lib/focusPage.js';
 import { copyText, downloadFile, toCsv } from '../../lib/export.js';
+import { goToField } from '../../lib/goToField.js';
 import { newId } from '../../lib/ids.js';
 import { useEditorScreen } from '../../lib/useEditorScreen.js';
 import { useSavedWork } from '../../lib/useSavedWork.js';
 import DraftSection from './DraftSection.jsx';
 import { setsFromCsv, setsFromText } from './import.js';
-import styles from './index.module.css';
 import {
   addCase,
   addImported,
@@ -87,6 +86,7 @@ const CASE_COLUMNS = [
   label,
   prompt: ({ kind }) => casePrompt(kind, part),
   limit: LIMITS[part],
+  inShort: part === 'data',
 }));
 const now = () => new Date().toISOString();
 
@@ -190,7 +190,7 @@ export default function TestCaseGenerator({ saveAs = TOOL_ID, samples }) {
   // Goes to the empty field, or adds the case that is missing.
   function handleNextStep({ kind, fieldId }) {
     if (!fieldId) return handleAddCase(kind);
-    editorRef.current.querySelector(`[data-field-id="${fieldId}"]`).focus();
+    goToField(editorRef.current, fieldId);
   }
 
   // Returns how many cases were added.
@@ -312,9 +312,9 @@ export default function TestCaseGenerator({ saveAs = TOOL_ID, samples }) {
     });
   }
 
-  function handleBringBack(event) {
+  function handleBringBack() {
     // The pressed button is about to go.
-    event.currentTarget.closest('main').focus({ preventScroll: true });
+    focusPage();
     setUndoable(null);
     setOutdated({});
     work.update(() => samples);
@@ -359,7 +359,7 @@ export default function TestCaseGenerator({ saveAs = TOOL_ID, samples }) {
     }
     if (data.sets.length === 0) {
       // The pressed button is about to go.
-      document.querySelector('main').focus({ preventScroll: true });
+      focusPage();
       return restore(backup);
     }
     setAsk({ id: newId(), backup });
@@ -405,20 +405,21 @@ export default function TestCaseGenerator({ saveAs = TOOL_ID, samples }) {
       {ask?.backup && (
         <Notice
           key={ask.id}
+          isQuestion
           takeFocus
           message={restoreQuestion(data.sets.length, ask.backup.sets.length)}
         >
-          <Button variant="white" onClick={() => restore(ask.backup)}>
+          <Button variant="quiet" onClick={() => restore(ask.backup)}>
             Replace my test sets
           </Button>
-          <Button variant="white" onClick={() => setAsk(null)}>
+          <Button variant="quiet" onClick={() => setAsk(null)}>
             Cancel
           </Button>
         </Notice>
       )}
       {ask && !ask.backup && (
         <Notice key={ask.id} takeFocus message={ask.message}>
-          <Button variant="white" onClick={() => setAsk(null)}>
+          <Button variant="quiet" onClick={() => setAsk(null)}>
             Close
           </Button>
         </Notice>
@@ -525,123 +526,127 @@ export default function TestCaseGenerator({ saveAs = TOOL_ID, samples }) {
           selectedId={set.id}
           onSelect={handleSelect}
           onNew={handleNew}
-          footer={
-            <div className={styles.actions}>
-              {importButton}
-              <Button
-                variant="quiet"
-                onClick={() =>
-                  handleDownload(
-                    backupName(new Date()),
-                    toBackup(data),
-                    'application/json',
-                  )
-                }
-              >
-                Download backup
-              </Button>
-              {restoreButton}
-            </div>
-          }
+          menu={[
+            { words: 'Import test sets', onPick: handleImport },
+            {
+              words: 'Download backup',
+              onPick: () =>
+                handleDownload(
+                  backupName(new Date()),
+                  toBackup(data),
+                  'application/json',
+                ),
+            },
+            {
+              words: 'Restore backup',
+              accept: '.json,application/json',
+              onRead: handleBackupFile,
+            },
+          ]}
         />
       }
+      heading={
+        !importPanel && (
+          <TitleField
+            key={set.id}
+            label="Test set title"
+            autoFocus={set.id === copiedId}
+            limit={TITLE_LIMIT}
+            title={set.title}
+            renamed={set.renamed}
+            onRename={(title) => editSet((item) => renameSet(item, title))}
+          />
+        )
+      }
+      actions={
+        !importPanel && (
+          <>
+            <Menu
+              label="Export"
+              choices={[
+                { words: 'Copy as Markdown', onPick: handleCopy },
+                {
+                  words: 'Download CSV',
+                  onPick: () =>
+                    handleDownload(
+                      'test-cases.csv',
+                      toCsv(CSV_COLUMNS, csvRows(data)),
+                      'text/csv;charset=utf-8',
+                    ),
+                },
+              ]}
+            />
+            <Menu
+              name="More for this test set"
+              choices={[
+                { words: 'Duplicate test set', onPick: handleDuplicate },
+                {
+                  words: 'Delete test set',
+                  once: true,
+                  onPick: handleDeleteSet,
+                },
+              ]}
+            />
+          </>
+        )
+      }
+      counts={importPanel ? undefined : countLabels(set)}
+      bar={
+        !importPanel && (
+          <NextBar
+            next={next}
+            onNext={() => handleNextStep(next)}
+            status={setStatus(set)}
+            ready={setStatus(set) === STATUS.ready}
+            counts={countLabels(set)}
+            guide={GUIDE}
+          />
+        )
+      }
+      editorRef={editorRef}
       editor={
         importPanel || (
-          <Panel footer={<CountBar counts={countLabels(set)} guide={GUIDE} />}>
-            <div ref={editorRef} className={styles.editor}>
-              <Fragment key={set.id}>
-                <div className={styles.top}>
-                  <div className={styles.title}>
-                    <TitleField
-                      label="Test set title"
-                      autoFocus={set.id === copiedId}
-                      limit={TITLE_LIMIT}
-                      title={set.title}
-                      renamed={set.renamed}
-                      onRename={(title) =>
-                        editSet((item) => renameSet(item, title))
-                      }
-                    />
-                  </div>
-                  <div className={styles.actions}>
-                    <Button variant="quiet" onClick={handleCopy}>
-                      Copy as Markdown
-                    </Button>
-                    <Button
-                      variant="quiet"
-                      onClick={() =>
-                        handleDownload(
-                          'test-cases.csv',
-                          toCsv(CSV_COLUMNS, csvRows(data)),
-                          'text/csv;charset=utf-8',
-                        )
-                      }
-                    >
-                      Download CSV
-                    </Button>
-                  </div>
-                </div>
-                <SentenceBuilder
-                  label="The rule"
-                  autoFocus={set.id === createdId}
-                  onChange={(_, text) => editSet((item) => setRule(item, text))}
-                  segments={[
-                    'Rule: ',
-                    {
-                      id: 'rule',
-                      label: 'What are you testing?',
-                      prompt: 'what are you testing?',
-                      limit: RULE_LIMIT,
-                      value: set.rule,
-                    },
-                  ]}
-                />
-                <DraftSection
-                  check={set.check}
-                  hasCases={set.cases.length > 0}
-                  outdated={stillOutdated(outdated[set.id] ?? [], set)}
-                  onChange={handleCheckChange}
-                  onRemoveLimit={handleRemoveLimit}
-                  onDraft={handleDraft}
-                />
-                <ChecksTable
-                  name="Test cases"
-                  item="case"
-                  checks={set.cases}
-                  kinds={KINDS}
-                  columns={CASE_COLUMNS}
-                  newId={newCaseId}
-                  onAdd={() => handleAddCase()}
-                  onChange={handleCaseChange}
-                  onDelete={handleDeleteCase}
-                />
-                {next && (
-                  <Callout
-                    label="What is missing"
-                    pill={
-                      next.kind && (
-                        <Pill color={KINDS[next.kind].color}>
-                          {KINDS[next.kind].words}
-                        </Pill>
-                      )
-                    }
-                    message={next.message}
-                    action={next.action}
-                    onAction={() => handleNextStep(next)}
-                  />
-                )}
-              </Fragment>
-              <div className={styles.actions}>
-                <Button variant="quiet" onClick={handleDuplicate}>
-                  Duplicate test set
-                </Button>
-                <Button variant="quiet" once onClick={handleDeleteSet}>
-                  Delete test set
-                </Button>
-              </div>
-              {agentInstructions}
-            </div>
-          </Panel>
+          <>
+            <Fragment key={set.id}>
+              <SentenceBuilder
+                label="The rule"
+                autoFocus={set.id === createdId}
+                onChange={(_, text) => editSet((item) => setRule(item, text))}
+                segments={[
+                  'Rule: ',
+                  {
+                    id: 'rule',
+                    label: 'What are you testing?',
+                    prompt: 'what are you testing?',
+                    limit: RULE_LIMIT,
+                    value: set.rule,
+                  },
+                ]}
+              />
+              <DraftSection
+                check={set.check}
+                hasCases={set.cases.length > 0}
+                outdated={stillOutdated(outdated[set.id] ?? [], set)}
+                onChange={handleCheckChange}
+                onRemoveLimit={handleRemoveLimit}
+                onDraft={handleDraft}
+              />
+              <ChecksTable
+                name="Test cases"
+                main="expected"
+                item="case"
+                checks={set.cases}
+                kinds={KINDS}
+                columns={CASE_COLUMNS}
+                newId={newCaseId}
+                onAdd={() => handleAddCase()}
+                onChange={handleCaseChange}
+                onDelete={handleDeleteCase}
+              />
+            </Fragment>
+
+            {agentInstructions}
+          </>
         )
       }
     />

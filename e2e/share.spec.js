@@ -1,3 +1,4 @@
+import { toolOnHome } from './frame.js';
 import { expect, test } from './test.js';
 import { NOT_FOUND_TITLE, pageMeta } from '../src/app/meta.js';
 
@@ -54,7 +55,7 @@ test('the title changes from page to page and back', async ({ page }) => {
   await page.goto(home.path);
   await expect(page).toHaveTitle(home.title);
   const main = page.getByRole('main');
-  await main.getByRole('link', { name: 'User story writer' }).click();
+  await (await toolOnHome(page, 'User story writer')).click();
   await expect(page).toHaveTitle(tool.title);
   await page.goto(guide.path);
   await expect(page).toHaveTitle(guide.title);

@@ -78,7 +78,7 @@ New surveys are added at the top of the list, titled "Untitled survey". A title 
 
 ### R3. The callout
 
-The editor shows one dark callout naming the single most important thing missing, in the order of R1, with a button that adds it or goes to it. When the survey is Ready the callout is not shown.
+The editor shows one callout, in the bottom bar, naming the single most important thing missing, in the order of R1, with a button that adds it or goes to it. When the survey is Ready the callout is not shown.
 
 | Status | Message | Button |
 |---|---|---|
@@ -238,7 +238,7 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 
 ### R19. Import
 
-- An "Import surveys" button sits in the items column and on the empty state.
+- An "Import surveys" button sits in the menu above the items and on the empty state.
 - It takes a CSV file with the columns from "Download CSV", or pasted text in the "Copy as Markdown" layout. It does not take another tool's files.
 - Import only ever adds. It never changes or replaces a survey already there. "Restore backup" stays separate, because it replaces everything.
 - A preview comes first: each survey found, its status, and anything that cannot be imported with the reason. Nothing is saved until the visitor presses "Add 3 surveys" (the real number).
@@ -298,10 +298,10 @@ An unfinished survey exports too. Empty cells stay empty. An empty one says "No 
 
 ## Screens
 
-Three columns as in `DESIGN.md`: tool list, "Your surveys" with a New survey button, and the editor.
+Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your surveys" with a New survey button, and the editor.
 
 - **Empty state:** "Will the answers tell you anything?", then "Write your questions and the answers people can choose from. The tool finds questions that give the answer away or ask two things, uneven scales, ranges that overlap, and a missing "other".", with "Start your first survey", "See it with sample surveys", "Import surveys" and "Restore backup".
-- **Editor:** title and exports, the callout when something is missing, the table of questions with "Add a question" and "Add several at once", then "What was found", then "How people will see it", then "Duplicate survey", "Delete survey" and the agent instructions.
+- **Editor:** title, with "Export" and a menu with "Duplicate survey" and "Delete survey" beside it, then the table of questions with "Add a question" and "Add several at once", then "What was found", then "How people will see it", then the agent instructions. The callout and the counts are in the bottom bar.
 - **Under 700px:** the list is the first screen. Opening a survey shows the editor with a back button. The phone's own back button also returns to the list, and going back again leaves the tool. A refresh keeps the survey open, and a new visit starts at the list.
 
 ## Acceptance criteria

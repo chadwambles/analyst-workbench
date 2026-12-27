@@ -6,6 +6,7 @@ import { isFilled } from '../../lib/sheet/work.js';
 import { inQuotes } from '../../lib/words.js';
 import {
   countIn,
+  FLAGS,
   earlyEnd,
   isOpen,
   mainOf,
@@ -205,6 +206,14 @@ const rules = fromGaps(GAPS, {
   ready: STATUS.ready,
 });
 export const { nextStep } = rules;
+
+// When the main number has to be picked, and when each reason is asked for.
+export const APPLIES = {
+  picked: ({ numbers }) => numbers.length > 1,
+  ...Object.fromEntries(
+    Object.values(FLAGS).map(({ why, isFlagged }) => [why, isFlagged]),
+  ),
+};
 
 // R4.
 export const counts = (result) => [

@@ -101,7 +101,10 @@ const tool = toolFor(sheet, {
     'Add an assumption',
     'Add several at once',
     // It can scroll, so the keyboard has to reach it.
+    'What was found',
+    'What to test first',
     'What to test first, scrolls',
+    'The plan',
     'Copy plan',
     'Copy as plain text',
   ],

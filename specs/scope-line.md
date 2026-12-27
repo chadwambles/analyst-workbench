@@ -82,7 +82,7 @@ New scopes are added at the top of the list, titled "Untitled scope". A title ca
 
 ### R3. The callout
 
-The editor shows one dark callout naming the single most important thing missing, in the order of R1, with a button that adds it or goes to it. When the status is "Ready" the callout is not shown.
+The editor shows one callout, in the bottom bar, naming the single most important thing missing, in the order of R1, with a button that adds it or goes to it. When the status is "Ready" the callout is not shown.
 
 | Status | Message | Button |
 |---|---|---|
@@ -192,7 +192,7 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 
 ### R16. Import
 
-- An "Import scopes" button sits in the items column and on the empty state.
+- An "Import scopes" button sits in the menu above the items and on the empty state.
 - It takes a CSV file with the columns from "Download CSV", or pasted text in the "Copy as Markdown" layout. It does not take another tool's files.
 - Import only ever adds. It never changes or replaces a scope already there. "Restore backup" stays separate, because it replaces everything.
 - A preview comes first: each scope found, its status, and anything that cannot be imported with the reason. Nothing is saved until the visitor presses "Add 3 scopes" (the real number).
@@ -255,10 +255,10 @@ An unfinished scope exports too. The reason is left out when it is empty. Empty 
 
 ## Screens
 
-Three columns as in `DESIGN.md`: tool list, "Your scopes" with a New scope button, and the editor.
+Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your scopes" with a New scope button, and the editor.
 
 - **Empty state:** "What will this project not do?", then "Say what is in, what is out and what is undecided, with a reason and who agreed. The tool points out what is out without anyone being told, what is undecided with no date, what is listed as both in and out, and a list where nothing is out.", with "Start your first scope", "See it with sample scopes", "Import scopes" and "Restore backup".
-- **Editor:** title and exports, the callout when something is missing, "Why nothing is out" when nothing is, the table of items with "Add an item" and "Add several at once", then "What was found", then "The scope", then "Duplicate scope", "Delete scope" and the agent instructions.
+- **Editor:** title, with "Export" and a menu with "Duplicate scope" and "Delete scope" beside it, then "Why nothing is out" when nothing is, the table of items with "Add an item" and "Add several at once", then "What was found", then "The scope", then the agent instructions. The callout and the counts are in the bottom bar.
 - **Under 700px:** the list is the first screen. Opening a scope shows the editor with a back button. The phone's own back button also returns to the list, and going back again leaves the tool. A refresh keeps the scope open, and a new visit starts at the list.
 
 ## Acceptance criteria

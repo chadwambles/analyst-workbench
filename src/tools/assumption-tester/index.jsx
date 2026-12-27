@@ -112,7 +112,6 @@ const VIEW = {
       hints: [
         'One thing per row. Only the one to test first needs a test. After the test, write what you saw. Then change "How you know" to "We saw it happen" or "It turned out wrong".',
       ],
-      wide: 'more',
       pasteHint:
         "A list of assumptions, or cells copied from a spreadsheet, with the columns in this order: what has to be true, how you know, if it's wrong, what you saw or heard, how to test it, stop if, how long it takes, keep it because.",
       columns: {
@@ -141,9 +140,9 @@ const VIEW = {
           label: 'How long it takes',
           canEmpty: true,
           size: 'long',
-          below: true,
+          waits: true,
         },
-        keep: { label: 'Keep it because', prompt: 'optional', below: true },
+        keep: { label: 'Keep it because', prompt: 'optional', waits: true },
       },
     },
     { Show: Found },

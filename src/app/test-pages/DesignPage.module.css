@@ -1,14 +1,12 @@
 .page {
   display: grid;
-  gap: 12px;
+  gap: var(--space-6);
+  padding: var(--page);
 }
 
 .section {
   display: grid;
   gap: var(--space-4);
-  padding: var(--space-5);
-  background: var(--panel);
-  border-radius: var(--radius-panel);
 }
 
 .grid,
@@ -44,48 +42,36 @@
   display: grid;
   margin-top: var(--space-1);
   color: var(--ink-3);
-  font-size: 13px;
-  font-weight: 500;
+  font-size: var(--text-small);
+  line-height: var(--text-small-line);
 }
 
 .name {
   color: var(--ink);
 }
 
-.productName {
-  font-family: var(--font-display);
-  font-size: 21px;
-  font-weight: 700;
+.title,
+.heading,
+.strong {
+  font-weight: 600;
 }
 
-.itemTitle {
-  font-family: var(--font-display);
-  font-size: 26px;
-  font-weight: 700;
+.title {
+  font-size: var(--text-title);
+  line-height: var(--text-title-line);
 }
 
-.sentence {
-  font-family: var(--font-display);
-  font-size: 19px;
-  font-weight: 500;
-  line-height: 1.8;
+.heading {
+  font-size: var(--text-heading);
+  line-height: var(--text-heading-line);
 }
 
 .body {
-  font-size: 14px;
-}
-
-.emphasis {
-  font-size: 14px;
-  font-weight: 600;
+  font-size: var(--text-body);
+  line-height: var(--text-body-line);
 }
 
 .small {
-  font-size: 13px;
-  font-weight: 500;
-}
-
-.pillText {
-  font-size: 13px;
-  font-weight: 600;
+  font-size: var(--text-small);
+  line-height: var(--text-small-line);
 }

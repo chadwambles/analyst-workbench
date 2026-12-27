@@ -5,6 +5,7 @@ import {
   ORDERS,
   ORDERS_TEXT,
 } from '../src/tools/file-comparer/testComparison.js';
+import { unfoldAll } from './reveal.js';
 import {
   alert,
   callout,
@@ -70,9 +71,12 @@ const tool = toolFor(sheet, {
   // The example under "Exports" in the spec.
   example: { title: ORDERS.title, detail: '5 columns.' },
   stops: [
+    'The old file',
     // The spec doesn't say which of the two it is after a refresh.
     expect.stringMatching(/^Open (the|another) old file$/),
+    'The new file',
     expect.stringMatching(/^Open (the|another) new file$/),
+    'Compare them',
     'Compare the files',
     ...[1, 2, 3, 4, 5].flatMap((number) => [
       `Column, column ${number}`,
@@ -85,8 +89,14 @@ const tool = toolFor(sheet, {
     '"Paid" and "paid"',
     '"1.0" and "1"',
     'Why those rows can be left out',
+    'What changed',
     'Copy summary',
     'Copy as plain text',
+  ],
+  absent: [
+    "Why it's fine, column 1",
+    "Why it's fine, column 2",
+    "Why it's fine, column 3",
   ],
   heading: 'What changed since last month?',
   text: 'Open an old and a new CSV file, and say which column makes each row unique, such as an order number. The tool shows which rows were added, removed and changed, column by column. Your files stay on this device, and their rows are never saved.',
@@ -203,6 +213,8 @@ const expectCounts = (page, words) =>
     page.getByRole('list', { name: 'Counts' }).getByRole('listitem'),
   ).toHaveText(words);
 async function expectColumns(page, names) {
+  await expect(page.locator('[data-row]')).toHaveCount(names.length);
+  await unfoldAll(page);
   const cells = page.getByRole('textbox', { name: /^Column, column \d+$/ });
   await expect(cells).toHaveCount(names.length);
   for (const [index, name] of names.entries()) {

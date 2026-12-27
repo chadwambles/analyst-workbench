@@ -15,22 +15,26 @@
 }
 
 .heading {
-  font-size: 17px;
+  font-size: var(--text-heading);
+  line-height: var(--text-heading-line);
 }
 
 .label {
-  font-size: 13px;
-  font-weight: 600;
+  color: var(--ink-3);
+  font-size: var(--text-small);
+  line-height: var(--text-small-line);
 }
 
 .note {
   color: var(--ink-3);
-  font-size: 13px;
+  font-size: var(--text-small);
+  line-height: var(--text-small-line);
 }
 
 .problem {
-  color: var(--refuse-ink);
-  font-size: 13px;
+  color: var(--warn-ink);
+  font-size: var(--text-small);
+  line-height: var(--text-small-line);
 }
 
 /* Long lines scroll in here, so the page never does. */
@@ -38,12 +42,12 @@
   width: 100%;
   padding: var(--space-3);
   overflow: auto;
-  background: var(--panel-quiet);
-  border: 1px solid var(--line);
+  background: var(--panel);
+  border: 1px solid var(--field-line);
   border-radius: var(--radius-item);
   font-family: var(--font-code);
-  font-size: 13px;
-  line-height: 1.5;
+  font-size: var(--text-small);
+  line-height: var(--text-small-line);
   resize: vertical;
 }
 
@@ -64,7 +68,6 @@
 .number {
   flex: 0 0 28px;
   color: var(--ink-3);
-  font-weight: 600;
 }
 
 .about {
@@ -74,24 +77,21 @@
 
 .words {
   font-family: var(--font-code);
-  font-size: 13px;
+  font-size: var(--text-small);
+  line-height: var(--text-small-line);
   overflow-wrap: anywhere;
 }
 
 .name {
   color: var(--warn-ink);
-  font-family: var(--font-body);
-  font-size: 14px;
+  font-size: var(--text-body);
+  line-height: var(--text-body-line);
   font-weight: 600;
 }
 
 .kept,
 .kept .name {
   color: var(--ink-3);
-}
-
-.text {
-  background: var(--panel);
 }
 
 .joins {

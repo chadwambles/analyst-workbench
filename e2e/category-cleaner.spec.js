@@ -95,6 +95,7 @@ const tool = toolFor(sheet, {
     'Database',
     'Why both names can stay',
     // The table and the SQL can scroll, so the keyboard has to reach them.
+    'The groups',
     'Download lookup table',
     'The groups, scrolls',
     'Copy SQL',

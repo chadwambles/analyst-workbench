@@ -92,6 +92,8 @@ const tool = toolFor(sheet, {
     ]),
     'Add a risk',
     'Add several at once',
+    'What was found',
+    'Highest risks first',
     'Copy table',
     // It can scroll, so the keyboard has to reach it.
     'Highest risks first, scrolls',
@@ -532,7 +534,7 @@ test('R13: an empty sign, owner or needed next step says "None yet"', async ({
   for (const cell of await highest(page)
     .getByText('None yet', { exact: true })
     .all()) {
-    await expect(cell).toHaveCSS('color', 'rgb(138, 50, 16)');
+    await expect(cell).toHaveCSS('color', 'rgb(156, 58, 18)');
   }
 });
 

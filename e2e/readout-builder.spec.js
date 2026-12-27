@@ -1,20 +1,28 @@
 import { readFile } from 'node:fs/promises';
-import { NAMES, SOON } from './names.js';
+import { GROUPS, NAMES, SOON } from './names.js';
+import { chooseGroup, expectItems, showItems, toolOnHome } from './frame.js';
 import { expect, test } from './test.js';
 import {
+  expectMenu,
   expectPageEnd,
   expectTabOrder,
   GREEN,
+  goToTop,
   headerStops,
+  itemStops,
   readFocus,
+  unfoldRows,
 } from './keyboard.js';
+import { readFields } from './reveal.js';
 
 // Every criterion in specs/readout-builder.md has a test here.
 
 const TOOL = '/tools/readout-builder';
 const isPhone = (page) => page.viewportSize().width < 700;
-const list = (page) => page.getByRole('list', { name: 'Your readouts' });
-const items = (page) => list(page).getByRole('button');
+// Without room beside the page the list is out of sight. What is in it counts too.
+const list = (page) =>
+  page.getByRole('list', { name: 'Your readouts', includeHidden: true });
+const items = (page) => list(page).getByRole('button', { includeHidden: true });
 const field = (page, name) => page.getByRole('textbox', { name, exact: true });
 const titleField = (page) => field(page, 'Readout title');
 const press = (page, name) =>
@@ -23,6 +31,7 @@ const press = (page, name) =>
 // On a phone the editor covers the list.
 async function showList(page) {
   if (isPhone(page)) await press(page, 'Back to your readouts');
+  else await showItems(page);
   await expect(list(page)).toBeVisible();
 }
 
@@ -84,7 +93,7 @@ test('AC-4: clearing the title brings the first one back', async ({ page }) => {
 });
 
 const table = (page) => page.getByRole('table', { name: 'The facts' });
-const rows = (page) => table(page).locator('tbody tr');
+const rows = (page) => table(page).locator('[data-row]');
 const cell = (page, label, row) => field(page, `${label}, fact ${row}`);
 const pick = (page, label, row) =>
   page.getByRole('combobox', { name: `${label}, fact ${row}`, exact: true });
@@ -99,15 +108,7 @@ const TEAM = 'What it means for the team';
 
 // Every fact, as the text of its fields without the place.
 const facts = (page) =>
-  rows(page).evaluateAll((all) =>
-    all.map((row) =>
-      [...row.querySelectorAll('textarea, select')]
-        .map((one) =>
-          one.tagName === 'SELECT' ? one.selectedOptions[0].text : one.value,
-        )
-        .slice(1),
-    ),
-  );
+  readFields(table(page), [FACT, KIND, WHO, SPONSOR, TEAM]);
 const texts = async (page) => (await facts(page)).map(([text]) => text);
 
 const addButton = (page) =>
@@ -191,20 +192,16 @@ test('AC-7, AC-8: who gets a fact changes what is asked, and nothing typed is lo
   page,
 }) => {
   await start(page, PROBLEM, ['B']);
-  const prompt = 'Not in this version';
   await pick(page, WHO, 1).selectOption('Team only');
   await expect(cell(page, SPONSOR, 1)).toHaveValue('Refunds are late');
   await pick(page, WHO, 1).selectOption('Both');
   expect((await facts(page))[0]).toEqual(PROBLEM);
-  await expect(cell(page, SPONSOR, 2)).not.toHaveAttribute(
-    'placeholder',
-    prompt,
-  );
+  await expect(cell(page, SPONSOR, 2)).toBeVisible();
   await pick(page, WHO, 2).selectOption('Team only');
-  await expect(cell(page, SPONSOR, 2)).toHaveAttribute('placeholder', prompt);
-  await expect(cell(page, TEAM, 2)).not.toHaveAttribute('placeholder', prompt);
+  await expect(cell(page, SPONSOR, 2)).toHaveCount(0);
+  await expect(cell(page, TEAM, 2)).toBeVisible();
   await pick(page, WHO, 2).selectOption('Sponsor only');
-  await expect(cell(page, TEAM, 2)).toHaveAttribute('placeholder', prompt);
+  await expect(cell(page, TEAM, 2)).toHaveCount(0);
 });
 
 test('AC-9, AC-10, AC-11: pasted lines keep their cells, and a plain list works', async ({
@@ -995,7 +992,7 @@ test('AC-63: a deleted readout comes back in its place', async ({ page }) => {
   await openReadout(page, 'Middle');
   await press(page, 'Delete readout');
   await expect(status(page)).toContainText('Deleted.');
-  await expect(list(page)).toBeVisible();
+  await expectItems(page);
   await expect.poll(() => titles(page)).toEqual(['Top', 'Bottom']);
   await undo(page).click();
   await expect(titleField(page)).toHaveValue('Middle');
@@ -1170,6 +1167,7 @@ test('AC-68: a ready readout is copied as Markdown with both meanings', async ({
   await allowCopy(page);
   await around(page);
   await start(page, PROBLEM, GOOD);
+  await press(page, 'Export');
   await expect(
     page.getByText('For your own notes. Holds both versions and your reasons.'),
   ).toBeVisible();
@@ -1535,7 +1533,7 @@ test('AC-86: cancelling adds nothing', async ({ page }) => {
   await expect(canAdd(page).getByRole('listitem')).toHaveCount(3);
   await press(page, 'Cancel');
   await expect(importPanel(page)).toHaveCount(0);
-  await expect(list(page)).toBeVisible();
+  await expectItems(page);
   await expect.poll(() => titles(page)).toEqual(['Mine']);
   await expectSaved(page, 'Mine');
   expect(await savedText(page)).not.toContain('Three');
@@ -1708,7 +1706,7 @@ test("a phone's back button leaves the import", async ({ page }) => {
   await openImport(page);
   await page.goBack();
   await expect(importPanel(page)).toHaveCount(0);
-  await expect(list(page)).toBeVisible();
+  await expectItems(page);
 });
 
 const AGENT_ROW = 'Like this tool? Here are the agentic instructions.';
@@ -1812,16 +1810,6 @@ test('AC-102, AC-103: the zip holds one folder with a skill agents accept', asyn
 
 const extraWidth = (page) =>
   page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-const listStops = (page, title) =>
-  isPhone(page)
-    ? ['Back to your readouts']
-    : [
-        'New readout',
-        title,
-        'Import readouts',
-        'Download backup',
-        'Restore backup',
-      ];
 
 test('AC-105: Tab reaches everything in the editor, in order, with a full ring', async ({
   page,
@@ -1832,43 +1820,55 @@ test('AC-105: Tab reaches everything in the editor, in order, with a full ring',
   await cell(page, FACT, 2).fill('Changed'); // So that there is no Undo.
   await press(page, 'Add several at once');
   const next = 'Go to fact 2';
-  await page.getByRole('link', { name: 'Analyst Workbench' }).focus();
-  await expectTabOrder(
-    page,
-    [
-      ...headerStops(page),
-      ...listStops(page, 'MineTell both about the problem'),
-      'Readout title',
-      'Copy as Markdown',
-      'Download CSV',
-      next,
-      'Why only one of them hears about a problem',
-      ...[1, 2].flatMap((row) => [
-        ...['Place', FACT, KIND, WHO, SPONSOR, TEAM].map(
-          (part) => `${part}, fact ${row}`,
-        ),
-        `Delete fact ${row}`,
-      ]),
-      'Add a fact',
-      'Add several at once',
-      'Paste facts, one per line',
-      'Add these facts',
-      'Cancel',
-      'What you need from the sponsor',
-      WHAT,
-      BY,
-      LINE,
-      DATE,
-      'Copy for the sponsor',
-      'Copy for the team',
-      'Duplicate readout',
-      'Delete readout',
-      AGENT_ROW,
-      'Read the guide',
-    ],
-    [next],
-  );
+  const stops = await unfoldRows(page, [
+    'Why only one of them hears about a problem',
+    ...[1, 2].flatMap((row) => [
+      // The second fact is for the team alone.
+      ...['Place', FACT, KIND, WHO, ...(row === 1 ? [SPONSOR] : []), TEAM].map(
+        (part) => `${part}, fact ${row}`,
+      ),
+      `Delete fact ${row}`,
+    ]),
+    'Add a fact',
+    'Add several at once',
+    'Paste facts, one per line',
+    'Add these facts',
+    'Cancel',
+    'What you need from the sponsor',
+    WHAT,
+    BY,
+    LINE,
+    DATE,
+    'The two versions',
+    'Copy for the sponsor',
+    'Copy for the team',
+  ]);
+  await expect(page.getByLabel(`${SPONSOR}, fact 2`)).toHaveCount(0);
+  await goToTop(page);
+  await expectTabOrder(page, [
+    ...itemStops(page, 'readout', 'readouts', [
+      'MineTell both about the problem',
+    ]),
+    'Readout title',
+    'Export',
+    'More for this readout',
+    ...stops,
+    AGENT_ROW,
+    next,
+    'Read the guide',
+  ]);
   await expectPageEnd(page);
+  await expectMenu(page, 'Export', ['Copy as Markdown', 'Download CSV']);
+  await expectMenu(page, 'More for this readout', [
+    'Duplicate readout',
+    'Delete readout',
+  ]);
+  await showList(page);
+  await expectMenu(page, 'More for your readouts', [
+    'Import readouts',
+    'Download backup',
+    'Restore backup',
+  ]);
 });
 
 test('AC-105: a ready readout is made, moved and copied by keyboard alone', async ({
@@ -1945,7 +1945,7 @@ test('the first screen says what the tool does, and Tab reaches all of it', asyn
   ).toBeVisible();
   expect(await extraWidth(page)).toBeLessThanOrEqual(0);
   await expect(list(page)).toHaveCount(0);
-  await page.getByRole('link', { name: 'Analyst Workbench' }).focus();
+  await goToTop(page);
   await expectTabOrder(page, [
     ...headerStops(page),
     'Download the saved file',
@@ -2008,7 +2008,8 @@ test('AC-106: the page does not scroll sideways, and both versions are in view',
       };
     });
   expect(inTable.inside).toBe(true);
-  if (isPhone(page)) expect(inTable.scrolled).toBe(true);
+  // What has no room in a row waits until it is unfolded.
+  expect(inTable.scrolled).toBe(false);
 });
 
 test("the browser's back button returns to the list, then leaves", async ({
@@ -2042,7 +2043,7 @@ test('a refresh keeps the readout open, and a new visit starts at the list', asy
   await expect(titleField(page)).toBeVisible();
   const visit = await page.context().newPage();
   await visit.goto(TOOL);
-  await expect(list(visit)).toBeVisible();
+  await expectItems(visit);
   if (isPhone(page)) await expect(titleField(visit)).toBeHidden();
 });
 
@@ -2066,7 +2067,7 @@ test('the guide opens from the counts at its top, and the work is kept', async (
   await back.last().click();
   await expect(page).toHaveURL(TOOL);
   // The way back is a new visit, so a phone shows the list.
-  await expect(list(page)).toBeVisible();
+  await expectItems(page);
   await expect.poll(() => titles(page)).toEqual(['Kept']);
 });
 
@@ -2143,7 +2144,7 @@ test('AC-108, AC-109: samples leave my own readouts alone, and I can go back to 
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(TOOL);
   await expect(page.getByText(NOTE)).toHaveCount(0);
-  await expect(list(page)).toBeVisible();
+  await expectItems(page);
   await expect.poll(() => titles(page)).toEqual(['My own']);
   await items(page).click();
   await expect(cell(page, FACT, 1)).toHaveValue('mine');
@@ -2174,18 +2175,26 @@ test('AC-111: every tool can be opened, apart from the ones that wait', async ({
 }) => {
   await page.goto('/');
   const main = page.getByRole('main');
-  await expect(main.getByRole('listitem')).toHaveCount(
-    NAMES.length + SOON.length,
-  );
-  await expect(main.getByRole('listitem').getByRole('link')).toHaveCount(
-    NAMES.length,
-  );
-  await expect(
-    main.getByRole('listitem').filter({ hasText: 'Coming soon' }),
-  ).toHaveText(SOON.map(({ name }) => new RegExp(`^${name}`)));
-  await main.getByRole('link', { name: 'Readout builder' }).click();
+  const seen = { links: [], soon: [] };
+  for (const { name } of GROUPS) {
+    await chooseGroup(page, name);
+    const items = main.getByRole('list', { name, exact: true });
+    const names = (all) => all.map((one) => one.firstChild.textContent);
+    seen.links.push(...(await items.getByRole('link').evaluateAll(names)));
+    seen.soon.push(
+      ...(await items
+        .locator('li > div')
+        .filter({ hasText: 'Coming soon' })
+        .evaluateAll(names)),
+    );
+    // On a phone a group is a page of its own.
+    await page.goto('/');
+  }
+  expect(seen.links).toEqual(NAMES);
+  expect(seen.soon).toEqual(SOON.map(({ name }) => name));
+  await (await toolOnHome(page, 'Readout builder')).click();
   await expect(page).toHaveURL(TOOL);
-  await expect(list(page)).toBeVisible();
+  await expectItems(page);
 });
 
 test('writing, exporting, importing and restoring sends nothing to outside hosts', async ({

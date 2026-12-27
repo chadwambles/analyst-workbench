@@ -80,7 +80,7 @@ New roadmaps are added at the top of the list, titled "Untitled roadmap". A titl
 
 ### R3. The callout
 
-The editor shows one dark callout naming the single most important thing missing, in the order of R1, with a button that adds it or goes to it. When the roadmap is Ready the callout is not shown.
+The editor shows one callout, in the bottom bar, naming the single most important thing missing, in the order of R1, with a button that adds it or goes to it. When the roadmap is Ready the callout is not shown.
 
 | Status | Message | Button |
 |---|---|---|
@@ -194,7 +194,7 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 
 ### R17. Import
 
-- An "Import roadmaps" button sits in the items column and on the empty state.
+- An "Import roadmaps" button sits in the menu above the items and on the empty state.
 - It takes a CSV file with the columns from "Download CSV", or pasted text in the "Copy as Markdown" layout. It does not take another tool's files.
 - Import only ever adds. It never changes or replaces a roadmap already there. "Restore backup" stays separate, because it replaces everything.
 - A preview comes first: each roadmap found, its status, and anything that cannot be imported with the reason. Nothing is saved until the visitor presses "Add 3 roadmaps" (the real number).
@@ -253,10 +253,10 @@ An unfinished roadmap exports too. Fields without text are left out. Empty cells
 
 ## Screens
 
-Three columns as in `DESIGN.md`: tool list, "Your roadmaps" with a New roadmap button, and the editor.
+Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your roadmaps" with a New roadmap button, and the editor.
 
 - **Empty state:** "What will be different for people?", then "List what you will do now, next and later, and what each item changes for people. The tool finds items that are only a feature, results without a number, and too much under "now".", with "Start your first roadmap", "See it with sample roadmaps", "Import roadmaps" and "Restore backup".
-- **Editor:** title and exports, the callout when something is missing, "Why so much now" when it is needed, the table of items with "Add an item" and "Add several at once", then "The roadmap", then "What was found", then "Duplicate roadmap", "Delete roadmap" and the agent instructions.
+- **Editor:** title, with "Export" and a menu with "Duplicate roadmap" and "Delete roadmap" beside it, then "Why so much now" when it is needed, the table of items with "Add an item" and "Add several at once", then "The roadmap", then "What was found", then the agent instructions. The callout and the counts are in the bottom bar.
 - **Under 700px:** the list is the first screen. Opening a roadmap shows the editor with a back button. The phone's own back button also returns to the list, and going back again leaves the tool. A refresh keeps the roadmap open, and a new visit starts at the list.
 
 ## Acceptance criteria

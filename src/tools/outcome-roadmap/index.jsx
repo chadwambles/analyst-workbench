@@ -37,7 +37,6 @@ const VIEW = {
       hints: [
         'Keep "Now" to three items. Put dates only under "Now" and "Next".',
       ],
-      wide: 'more',
       pasteHint:
         'A list of items, or cells copied from a spreadsheet, with the columns in this order: what you will do, when, what it changes, how you will see it, keep it because.',
       columns: {
@@ -52,7 +51,7 @@ const VIEW = {
           prompt: 'what will you count?',
           below: true,
         },
-        keep: { label: 'Keep it because', prompt: 'optional', below: true },
+        keep: { label: 'Keep it because', prompt: 'optional', waits: true },
       },
     },
     { Show: Board },

@@ -1,8 +1,8 @@
 import { Link } from 'react-router';
 import styles from './Button.module.css';
 
-// variant: primary, quiet (on white panels), white (on the page
-// background) or highlight (on dark panels)
+// variant: primary, for the one filled button of a screen. quiet, for all others.
+// small, for one that repeats on every line of a result.
 // to: an address on the site, for a link that looks like a button.
 // once: the second half of a double click does nothing. For a button that comes
 // up where the pressed one was, such as the next Delete, or Undo.

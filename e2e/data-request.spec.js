@@ -89,6 +89,8 @@ const tool = toolFor(sheet, {
     ]),
     'Add a question',
     'Add several at once',
+    'What was found',
+    'The request',
     'Copy request',
   ],
   heading: 'What do you want to know?',

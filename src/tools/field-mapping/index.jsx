@@ -29,14 +29,17 @@ const VIEW = {
         name: { label: 'Old field', prompt: 'such as Phone' },
         limit: { label: 'Length', prompt: 'optional' },
         codes: { label: 'Codes', prompt: 'optional' },
-        why: { label: 'Left behind because', prompt: 'if it does not move' },
+        why: {
+          label: 'Left behind because',
+          prompt: 'if it does not move',
+          waits: true,
+        },
       },
     },
     {
       table: 'news',
       heading: 'New fields',
       hints: ['What the new system needs, and where it comes from.'],
-      wide: 'less',
       pasteHint:
         'The new field, Yes or No for required, its length, its codes, the old field it comes from and the rule.',
       columns: {

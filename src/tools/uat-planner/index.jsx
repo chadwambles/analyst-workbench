@@ -119,7 +119,6 @@ const VIEW = {
       hints: [
         'Add a row for each thing people do. If two people test it, give each one a row. Use roles, not names.',
       ],
-      wide: 'more',
       pasteHint:
         'A list of areas, or cells copied from a spreadsheet, with the columns in this order: what gets tested, who tests it, who the tester is, when, test data, tests, minutes for one test, keep it because.',
       columns: {
@@ -130,7 +129,7 @@ const VIEW = {
         data: {
           label: 'Test data',
           prompt: 'such as Ten orders from last week',
-          below: true,
+          waits: true,
         },
         tests: {
           label: 'Tests',
@@ -144,7 +143,7 @@ const VIEW = {
           narrow: true,
           below: true,
         },
-        keep: { label: 'Keep it because', prompt: 'optional', below: true },
+        keep: { label: 'Keep it because', prompt: 'optional', waits: true },
       },
     },
     { Show: Found },

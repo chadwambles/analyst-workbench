@@ -1,30 +1,51 @@
-/* Always on the page, so screen readers notice when text arrives. */
+/* Always on the page, so screen readers notice when text arrives. It lies in the
+   middle of the page, above the bar at the bottom. */
 .area {
-  display: grid;
-  justify-items: center;
-  gap: var(--space-2);
   position: fixed;
-  bottom: var(--space-5);
-  left: 50%;
-  z-index: 1;
+  z-index: 4;
+  bottom: calc(var(--foot, 0px) + var(--space-4));
+  left: calc(50% + var(--sidebar) / 2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
   width: max-content;
-  max-width: calc(100vw - 2 * var(--space-5));
-  border-radius: var(--radius-item);
+  max-width: calc(100vw - var(--sidebar) - 2 * var(--page));
+  border-radius: var(--radius-panel);
   transform: translateX(-50%);
 }
 
 .box {
   display: flex;
   align-items: center;
-  gap: var(--space-4);
-  min-height: 52px;
-  padding: var(--space-2) var(--space-4);
+  gap: var(--space-3);
+  min-height: 48px;
+  padding: var(--space-1) var(--space-4);
   background: var(--ink);
-  color: var(--ink-inverse);
-  border-radius: var(--radius-item);
+  color: var(--ink-on-accent);
+  border-radius: var(--radius-panel);
 }
 
 /* Less space beside a button, which has its own. */
 .box:has(button) {
   padding-right: var(--space-2);
+}
+
+.box button,
+.box button:hover {
+  background: none;
+  color: var(--ink-on-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.box button:hover {
+  text-decoration-thickness: 2px;
+}
+
+@media (max-width: 1099.98px) {
+  .area {
+    left: 50%;
+    max-width: calc(100vw - 2 * var(--page));
+  }
 }

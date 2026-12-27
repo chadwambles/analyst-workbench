@@ -6,9 +6,6 @@ import { wordOf } from './mask.js';
 import Matches from './Matches.jsx';
 import skill from './SKILL.md?raw';
 
-// R7: the word that is used when there is none.
-const wordFor = (row) => (row.use === 'mask' ? wordOf(row) : 'only for Mask');
-
 const VIEW = {
   name: 'CSV masker',
   titleLabel: 'Name of the plan',
@@ -43,14 +40,20 @@ const VIEW = {
       ],
       pasteHint:
         'A list, or cells copied from a spreadsheet, with the columns in this order: column, what to do with it, made-up name, why it can stay.',
-      wide: true,
       columns: {
         name: { label: 'Column', prompt: 'such as email' },
         use: { label: 'What to do with it', size: 'line' },
-        word: { label: 'Made-up name', prompt: wordFor, below: true },
+        word: {
+          label: 'Made-up name',
+          prompt: wordOf,
+          applies: ({ use }) => use === 'mask',
+          below: true,
+        },
         why: {
           label: 'Why it can stay',
           prompt: 'if it looks private',
+          // Nothing of these stays.
+          applies: ({ use }) => use !== 'mask' && use !== 'remove',
           below: true,
         },
       },

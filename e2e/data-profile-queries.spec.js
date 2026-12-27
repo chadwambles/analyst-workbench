@@ -1,20 +1,28 @@
 import { readFile } from 'node:fs/promises';
 import { PGlite } from '@electric-sql/pglite';
+import { expectItems, showItems } from './frame.js';
 import { expect, test } from './test.js';
 import {
+  expectMenu,
   expectPageEnd,
   expectTabOrder,
   GREEN,
+  goToTop,
   headerStops,
+  itemStops,
   readFocus,
+  unfoldRows,
 } from './keyboard.js';
+import { readFields } from './reveal.js';
 
 // Every criterion in specs/data-profile-queries.md has a test here.
 
 const TOOL = '/tools/data-profile-queries';
 const isPhone = (page) => page.viewportSize().width < 700;
-const list = (page) => page.getByRole('list', { name: 'Your tables' });
-const items = (page) => list(page).getByRole('button');
+// Without room beside the page the list is out of sight. What is in it counts too.
+const list = (page) =>
+  page.getByRole('list', { name: 'Your tables', includeHidden: true });
+const items = (page) => list(page).getByRole('button', { includeHidden: true });
 const field = (page, name) => page.getByRole('textbox', { name, exact: true });
 const titleField = (page) => field(page, 'Table title');
 const nameField = (page) => field(page, 'Name in the database');
@@ -26,6 +34,7 @@ const choose = (page, name, words) =>
 // On a phone the editor covers the list.
 async function showList(page) {
   if (isPhone(page)) await press(page, 'Back to your tables');
+  else await showItems(page);
   await expect(list(page)).toBeVisible();
 }
 
@@ -111,15 +120,14 @@ const alert = (page) => page.getByRole('alert');
 
 // Every column, as the text of its six fields.
 const columns = (page) =>
-  table(page, 'Columns')
-    .locator('tbody tr')
-    .evaluateAll((rows) =>
-      rows.map((row) =>
-        [...row.querySelectorAll('textarea, select')].map((one) =>
-          one.tagName === 'SELECT' ? one.selectedOptions[0].text : one.value,
-        ),
-      ),
-    );
+  readFields(table(page, 'Columns'), [
+    'Column',
+    'Type',
+    'Needed',
+    'Allowed values',
+    'Found in',
+    'Not checked because',
+  ]);
 const names = async (page) => (await columns(page)).map(([name]) => name);
 
 // Adds a column at the end, by the buttons a visitor has. parts are its other
@@ -129,7 +137,7 @@ async function add(page, name, parts = {}) {
     .getByRole('region', { name: 'Columns' })
     .getByRole('button', { name: 'Add a column', exact: true })
     .click();
-  const row = await table(page, 'Columns').locator('tbody tr').count();
+  const row = await table(page, 'Columns').locator('[data-row]').count();
   await expect(cell(page, 'Column', row)).toBeFocused();
   if (name) await cell(page, 'Column', row).fill(name);
   const { Type, Needed, ...texts } = parts;
@@ -171,7 +179,9 @@ test('the prompt for allowed values fits the type', async ({ page }) => {
   // What was typed stays.
   await expect(allowed).toHaveValue('0 to 9');
   await allowed.fill('');
-  await expect(allowed).toHaveAttribute('placeholder', 'none for this type');
+  // It goes once I leave it.
+  await cell(page, 'Column', 1).focus();
+  await expect(allowed).toHaveCount(0);
 });
 
 test('AC-5: rows copied from a spreadsheet keep all six cells', async ({
@@ -929,7 +939,7 @@ test('AC-45: a deleted table comes back in its place with its columns', async ({
   await openTable(page, 'Middle');
   await press(page, 'Delete table');
   await expect(status(page)).toContainText('Deleted.');
-  await expect(list(page)).toBeVisible();
+  await expectItems(page);
   await expect.poll(() => titles(page)).toEqual(['Top', 'Bottom']);
   await undo(page).click();
   await expect(titleField(page)).toHaveValue('Middle');
@@ -1342,7 +1352,7 @@ test('AC-58: cancelling adds nothing', async ({ page }) => {
   await expect(canAdd(page).getByRole('listitem')).toHaveCount(3);
   await press(page, 'Cancel');
   await expect(importPanel(page)).toHaveCount(0);
-  await expect(list(page)).toBeVisible();
+  await expectItems(page);
   await expect.poll(() => titles(page)).toEqual(['Mine']);
   await expectSaved(page, 'Mine');
   expect(await savedText(page)).not.toContain('Three');
@@ -1491,7 +1501,7 @@ test("a phone's back button leaves the import", async ({ page }) => {
   await openImport(page);
   await page.goBack();
   await expect(importPanel(page)).toHaveCount(0);
-  await expect(list(page)).toBeVisible();
+  await expectItems(page);
 });
 
 const AGENT_ROW = 'Like this tool? Here are the agentic instructions.';
@@ -1581,16 +1591,6 @@ test('AC-70, AC-71: the zip holds one folder with a skill agents accept', async 
 
 const extraWidth = (page) =>
   page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-const listStops = (page, title) =>
-  isPhone(page)
-    ? ['Back to your tables']
-    : [
-        'New table',
-        title,
-        'Import tables',
-        'Download backup',
-        'Restore backup',
-      ];
 const columnStops = (count) =>
   Array.from({ length: count }, (_, index) => [
     ...[
@@ -1613,39 +1613,48 @@ test('AC-73: Tab reaches everything in the editor, in order, with a full ring', 
   await add(page, 'total', { Type: 'Number' });
   await press(page, 'Add several at once');
   await cell(page, 'Column', 2).fill('total');
-  await page.getByRole('link', { name: 'Analyst Workbench' }).focus();
-  await expectTabOrder(
-    page,
-    [
-      ...headerStops(page),
-      ...listStops(page, 'MineNo limit on a number or date'),
-      'Table title',
-      'Copy as Markdown',
-      'Download CSV',
-      'Name in the database',
-      'Database',
-      ...columnStops(2),
-      'Add a column',
-      'Add several at once',
-      'Paste columns, one per line',
-      'Add these columns',
-      'Cancel',
-      'Go to total',
-      'Copy query, id is unique',
-      'Copy query, id is filled',
-      'Copy overview query',
-      OVERVIEW,
-      'Copy checks query',
-      COUNTS,
-      'Download SQL',
-      'Duplicate table',
-      'Delete table',
-      AGENT_ROW,
-      'Read the guide',
-    ],
-    ['Go to total'],
-  );
+  const stops = await unfoldRows(page, [
+    'Name in the database',
+    'Database',
+    ...columnStops(2),
+    'Add a column',
+    'Add several at once',
+    'Paste columns, one per line',
+    'Add these columns',
+    'Cancel',
+    'Checks',
+    'Copy query, id is unique',
+    'Copy query, id is filled',
+    'SQL',
+    'Copy overview query',
+    OVERVIEW,
+    'Copy checks query',
+    COUNTS,
+    'Download SQL',
+  ]);
+  await goToTop(page);
+  await expectTabOrder(page, [
+    ...itemStops(page, 'table', 'tables', ['MineNo limit on a number or date']),
+    'Table title',
+    'Export',
+    'More for this table',
+    ...stops,
+    AGENT_ROW,
+    'Go to total',
+    'Read the guide',
+  ]);
   await expectPageEnd(page);
+  await expectMenu(page, 'Export', ['Copy as Markdown', 'Download CSV']);
+  await expectMenu(page, 'More for this table', [
+    'Duplicate table',
+    'Delete table',
+  ]);
+  await showList(page);
+  await expectMenu(page, 'More for your tables', [
+    'Import tables',
+    'Download backup',
+    'Restore backup',
+  ]);
 });
 
 test('AC-73: a ready table is made, copied and deleted by keyboard alone', async ({
@@ -1702,7 +1711,7 @@ test('the first screen says what the tool does, and Tab reaches all of it', asyn
   await expect(page.getByText(/^List a table's columns/)).toBeVisible();
   expect(await extraWidth(page)).toBeLessThanOrEqual(0);
   await expect(list(page)).toHaveCount(0);
-  await page.getByRole('link', { name: 'Analyst Workbench' }).focus();
+  await goToTop(page);
   await expectTabOrder(page, [
     ...headerStops(page),
     'Download the saved file',
@@ -1728,7 +1737,11 @@ test('AC-74: the page does not scroll sideways, and each part has its own scroll
   await openAgent(page);
   expect(await extraWidth(page)).toBeLessThanOrEqual(0);
   const boxes = [sql(page, OVERVIEW), sql(page, COUNTS)];
-  if (isPhone(page)) boxes.push(page.getByRole('table').first().locator('..'));
+  // What has no room in a row waits until it is unfolded.
+  const around = table(page, 'Columns').locator('..');
+  expect(
+    await around.evaluate((box) => box.scrollWidth - box.clientWidth),
+  ).toBeLessThanOrEqual(0);
   for (const box of boxes) {
     const sizes = await box.evaluate((element) => {
       element.scrollLeft = 1000;
@@ -1774,7 +1787,7 @@ test('a refresh keeps the table open, and a new visit starts at the list', async
   await expect(titleField(page)).toBeVisible();
   const visit = await page.context().newPage();
   await visit.goto(TOOL);
-  await expect(list(visit)).toBeVisible();
+  await expectItems(visit);
   if (isPhone(page)) await expect(titleField(visit)).toBeHidden();
 });
 
@@ -1798,7 +1811,7 @@ test('the guide opens from the counts at its top, and the work is kept', async (
   await back.last().click();
   await expect(page).toHaveURL(TOOL);
   // The way back is a new visit, so a phone shows the list.
-  await expect(list(page)).toBeVisible();
+  await expectItems(page);
   await expect.poll(() => titles(page)).toEqual(['Kept']);
 });
 
@@ -1884,7 +1897,7 @@ test('AC-76, AC-77: samples leave my own tables alone, and I can go back to them
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(TOOL);
   await expect(page.getByText(NOTE)).toHaveCount(0);
-  await expect(list(page)).toBeVisible();
+  await expectItems(page);
   await expect.poll(() => titles(page)).toEqual(['My own']);
   await items(page).click();
   await expect(cell(page, 'Column', 1)).toHaveValue('mine');

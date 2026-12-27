@@ -82,7 +82,7 @@ New diagrams are added at the top of the list, titled "Untitled diagram". A titl
 
 ### R3. The callout
 
-The editor shows one dark callout naming the single most important thing missing, in the order of R1, with a button that adds it or goes to it. When the diagram is Ready the callout is not shown.
+The editor shows one callout, in the bottom bar, naming the single most important thing missing, in the order of R1, with a button that adds it or goes to it. When the diagram is Ready the callout is not shown.
 
 | Status | Message | Button |
 |---|---|---|
@@ -184,7 +184,7 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 
 ### R13. Import
 
-- An "Import diagrams" button sits in the items column and on the empty state.
+- An "Import diagrams" button sits in the menu above the items and on the empty state.
 - It takes a CSV file with the columns from "Download CSV", or pasted text in the "Copy as Markdown" layout. It does not take another tool's files.
 - Import only ever adds. It never changes or replaces a diagram already there. "Restore backup" stays separate, because it replaces everything.
 - A preview comes first: each diagram found, its status, and anything that cannot be imported with the reason. Nothing is saved until the visitor presses "Add 3 diagrams" (the real number).
@@ -250,10 +250,10 @@ An unfinished diagram exports too. Empty cells stay empty. An empty one says "No
 
 ## Screens
 
-Three columns as in `DESIGN.md`: tool list, "Your diagrams" with a New diagram button, and the editor.
+Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your diagrams" with a New diagram button, and the editor.
 
 - **Empty state:** "Which tables belong together?", then "List the columns of your tables, and say which are keys and which link to another table. The tool draws the diagram, and finds tables without a key, links that go nowhere and tables that link to nothing.", with "Start your first diagram", "See it with sample diagrams", "Import diagrams" and "Restore backup".
-- **Editor:** title and exports, the callout when something is missing, "The columns" with "Add a column" and "Add several at once", "Diagram", "The links in words", then "Duplicate diagram", "Delete diagram" and the agent instructions.
+- **Editor:** title, with "Export" and a menu with "Duplicate diagram" and "Delete diagram" beside it, then "The columns" with "Add a column" and "Add several at once", "Diagram", "The links in words", then the agent instructions. The callout and the counts are in the bottom bar.
 - **Under 700px:** the list is the first screen. Opening a diagram shows the editor with a back button. The phone's own back button also returns to the list, and going back again leaves the tool. A refresh keeps the diagram open, and a new visit starts at the list.
 
 ## Acceptance criteria

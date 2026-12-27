@@ -89,7 +89,7 @@ const tool = toolFor(sheet, {
   ],
   // The example under "Exports" in the spec.
   example: { title: 'Orders in May', detail: '3 lines.' },
-  stops: ['Query', 'Database', "Why that's fine, line 3"],
+  stops: ['Query', 'Database', 'What was found', "Why that's fine, line 3"],
   heading: 'It ran. But is the number right?',
   text: "Paste a query. The tool looks for 13 common traps, such as a date range that misses its last day, and shows the line, why it matters and what to check. It never runs the query, and it isn't AI.",
   samples: 16,
@@ -701,4 +701,16 @@ test('AC-55: a query is made, copied, deleted and brought back by keyboard alone
   await keyboard.press('Enter');
   await expect(tool.title(page)).toHaveValue('Typed');
   await expect(box(page)).toHaveValue('SELECT id FROM orders');
+});
+
+test('the callout opens what was found again when that is folded', async ({
+  page,
+}) => {
+  await startQuery(page, 'DELETE FROM carts');
+  const fold = page.getByRole('button', { name: 'What was found' });
+  await fold.click();
+  await expect(reason(page, 1)).toBeHidden();
+  await page.locator('[data-next] button').click();
+  await expect(fold).toHaveAttribute('aria-expanded', 'true');
+  await expect(reason(page, 1)).toBeFocused();
 });

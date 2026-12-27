@@ -100,8 +100,10 @@ const tool = toolFor(sheet, {
     SCALES,
     COLOR,
     KEEP,
+    'Use this chart',
     'Copy advice',
   ],
+  absent: ['How many different, column 2'],
   heading: 'Which chart should you use?',
   text: 'Say what people should see and what is in your data. You get one type of chart and the reason for it, what not to use, and a warning if your chart could mislead people.',
   samples: 14,
@@ -222,7 +224,7 @@ test('AC-12: a group needs how many, and a number does not', async ({
     '"many" isn\'t a whole number from 1 to 1,000,000. How many different values does "Region" have?',
   );
   await type(page, many, '6');
-  await expect(field(page, 'How many different, column 2')).toHaveValue('');
+  await expect(field(page, 'How many different, column 2')).toHaveCount(0);
   await expectReady(page);
 });
 

@@ -79,7 +79,7 @@ New stories are added at the top of the list, titled "Untitled story". A title c
 
 ### R3. The callout
 
-The editor shows one dark callout naming the single most important thing missing, in the order of R1, with a button that adds it or goes to it. When the story is Ready the callout is not shown.
+The editor shows one callout, in the bottom bar, naming the single most important thing missing, in the order of R1, with a button that adds it or goes to it. When the story is Ready the callout is not shown.
 
 | Status | Message | Button |
 |---|---|---|
@@ -120,7 +120,7 @@ A slice has a place, "Slice", "Cut by", "What it gives", "For" and "Why it can s
 - "Slice" is what someone can do with it, such as "pay by card". It is read after "I want to".
 - "Cut by" is a dropdown with "Path", "Rule", "Data", "Role" and "Step". A new slice has "Choose".
 - "What it gives" is what someone gets when this is the only slice that is there. It is read after "so that".
-- "For" is optional. It is who the slice is for when that is someone other than "Who", such as the baker in a story of a customer. On a wide screen it is on a second line of the row, and on a narrow one it comes after "What it gives".
+- "For" is optional. It is who the slice is for when that is someone other than "Who", such as the baker in a story of a customer. It waits until the row is unfolded, after "What it gives".
 - "Why it can stay" is optional, and next to "For". It is the reason to keep a slice that is a layer, such as "The list is wrong, customers do test their own server". With a reason, the slice counts as a story everywhere: in the status, in "As stories" and in every export. A slice that is not a layer doesn't need one, and a reason there changes nothing.
 - The place is the order to build in. Choosing another place moves the slice.
 
@@ -177,7 +177,7 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 
 ### R13. Import
 
-- An "Import stories" button sits in the items column and on the empty state.
+- An "Import stories" button sits in the menu above the items and on the empty state.
 - It takes a CSV file with the columns from "Download CSV", or pasted text in the "Copy as Markdown" layout. It does not take another tool's files.
 - Import only ever adds. It never changes or replaces a story already there. "Restore backup" stays separate, because it replaces everything.
 - A preview comes first: each story found, its status, and anything that cannot be imported with the reason. Nothing is saved until the visitor presses "Add 3 stories" (the real number).
@@ -238,10 +238,10 @@ An unfinished story exports too. Fields without text are left out. An empty one 
 
 ## Screens
 
-Three columns as in `DESIGN.md`: tool list, "Your stories" with a New story button, and the editor.
+Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your stories" with a New story button, and the editor.
 
 - **Empty state:** "Cut a story that is too big", then "Write the big story, then cut it into slices that each do something for someone. The tool turns away slices that are only a layer, such as "build the database".", with "Start your first story", "See it with sample stories", "Import stories" and "Restore backup".
-- **Editor:** title and exports, the callout when something is missing, the three fields under "The big story", the slices with "Add a slice" and "Add several at once", then "Five ways to cut", then "As stories", then "Duplicate story", "Delete story" and the agent instructions.
+- **Editor:** title, with "Export" and a menu with "Duplicate story" and "Delete story" beside it, then the three fields under "The big story", the slices with "Add a slice" and "Add several at once", then "Five ways to cut", then "As stories", then the agent instructions. The callout and the counts are in the bottom bar.
 - **Under 700px:** the list is the first screen. Opening a story shows the editor with a back button. The phone's own back button also returns to the list, and going back again leaves the tool. A refresh keeps the story open, and a new visit starts at the list.
 
 ## Acceptance criteria

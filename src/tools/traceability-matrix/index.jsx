@@ -1,25 +1,25 @@
 import { Fragment, useCallback, useRef, useState } from 'react';
 import AgentInstructions from '../../components/AgentInstructions.jsx';
 import Button from '../../components/Button.jsx';
-import Callout from '../../components/Callout.jsx';
-import CountBar from '../../components/CountBar.jsx';
 import EmptyState from '../../components/EmptyState.jsx';
 import FileButton from '../../components/FileButton.jsx';
 import ImportPanel from '../../components/ImportPanel.jsx';
 import ItemList from '../../components/ItemList.jsx';
+import Menu from '../../components/Menu.jsx';
+import NextBar from '../../components/NextBar.jsx';
 import Notice from '../../components/Notice.jsx';
-import Panel from '../../components/Panel.jsx';
 import SampleNote from '../../components/SampleNote.jsx';
 import SaveNotice from '../../components/SaveNotice.jsx';
 import TitleField from '../../components/TitleField.jsx';
 import Toast from '../../components/Toast.jsx';
 import Workspace from '../../components/Workspace.jsx';
+import { focusPage } from '../../lib/focusPage.js';
 import { copyText, downloadFile, toCsv } from '../../lib/export.js';
+import { goToField } from '../../lib/goToField.js';
 import { newId } from '../../lib/ids.js';
 import { useEditorScreen } from '../../lib/useEditorScreen.js';
 import { useSavedWork } from '../../lib/useSavedWork.js';
 import { matricesFromCsv, matricesFromText } from './import.js';
-import styles from './index.module.css';
 import {
   addImported,
   addMatrix,
@@ -164,7 +164,7 @@ export default function TraceabilityMatrix({ saveAs = TOOL_ID, samples }) {
   // Goes to the field, or adds the row that is missing.
   function handleNextStep({ kind, links, fieldId }) {
     if (!fieldId) return handleAddRow(kind, links);
-    editorRef.current.querySelector(`[data-field-id="${fieldId}"]`).focus();
+    goToField(editorRef.current, fieldId);
   }
 
   // Returns a problem in words, or null.
@@ -239,9 +239,9 @@ export default function TraceabilityMatrix({ saveAs = TOOL_ID, samples }) {
     openEditor();
   }
 
-  function handleBringBack(event) {
+  function handleBringBack() {
     // The pressed button is about to go.
-    event.currentTarget.closest('main').focus({ preventScroll: true });
+    focusPage();
     setUndoable(null);
     work.update(() => samples);
   }
@@ -344,7 +344,7 @@ export default function TraceabilityMatrix({ saveAs = TOOL_ID, samples }) {
     }
     if (data.matrices.length === 0) {
       // The pressed button is about to go.
-      document.querySelector('main').focus({ preventScroll: true });
+      focusPage();
       return restore(backup);
     }
     setAsk({ id: newId(), backup });
@@ -389,23 +389,24 @@ export default function TraceabilityMatrix({ saveAs = TOOL_ID, samples }) {
       {ask?.backup && (
         <Notice
           key={ask.id}
+          isQuestion
           takeFocus
           message={restoreQuestion(
             data.matrices.length,
             ask.backup.matrices.length,
           )}
         >
-          <Button variant="white" onClick={() => restore(ask.backup)}>
+          <Button variant="quiet" onClick={() => restore(ask.backup)}>
             Replace my matrices
           </Button>
-          <Button variant="white" onClick={() => setAsk(null)}>
+          <Button variant="quiet" onClick={() => setAsk(null)}>
             Cancel
           </Button>
         </Notice>
       )}
       {ask && !ask.backup && (
         <Notice key={ask.id} takeFocus message={ask.message}>
-          <Button variant="white" onClick={() => setAsk(null)}>
+          <Button variant="quiet" onClick={() => setAsk(null)}>
             Close
           </Button>
         </Notice>
@@ -514,122 +515,130 @@ export default function TraceabilityMatrix({ saveAs = TOOL_ID, samples }) {
             selectedId={matrix.id}
             onSelect={handleSelect}
             onNew={handleNew}
-            footer={
-              <div className={styles.actions}>
-                {importButton}
-                <Button
-                  variant="quiet"
-                  onClick={() =>
-                    handleDownload(
-                      backupName(new Date()),
-                      toBackup(data),
-                      'application/json',
-                    )
-                  }
-                >
-                  Download backup
-                </Button>
-                {restoreButton}
-              </div>
-            }
+            menu={[
+              { words: 'Import matrices', onPick: handleImport },
+              {
+                words: 'Download backup',
+                onPick: () =>
+                  handleDownload(
+                    backupName(new Date()),
+                    toBackup(data),
+                    'application/json',
+                  ),
+              },
+              {
+                words: 'Restore backup',
+                accept: '.json,application/json',
+                onRead: handleBackupFile,
+              },
+            ]}
           />
         }
+        heading={
+          !importPanel && (
+            <TitleField
+              key={matrix.id}
+              label="Matrix title"
+              autoFocus={matrix.id === createdId}
+              limit={TITLE_LIMIT}
+              title={matrix.title}
+              renamed={matrix.title !== UNTITLED}
+              onRename={(title) =>
+                editMatrix((item) => renameMatrix(item, title))
+              }
+            />
+          )
+        }
+        actions={
+          !importPanel && (
+            <>
+              <Menu
+                label="Export"
+                choices={[
+                  {
+                    words: 'Copy as Markdown',
+                    onPick: () => handleCopy(toMarkdown(matrix), 'matrix'),
+                  },
+                  {
+                    words: 'Download CSV',
+                    onPick: () =>
+                      handleDownload(
+                        'traceability-matrix.csv',
+                        toCsv(CSV_COLUMNS, csvRows(data)),
+                        'text/csv;charset=utf-8',
+                      ),
+                  },
+                ]}
+              />
+              <Menu
+                name="More for this matrix"
+                choices={[
+                  { words: 'Duplicate matrix', onPick: handleDuplicate },
+                  {
+                    words: 'Delete matrix',
+                    once: true,
+                    onPick: handleDeleteMatrix,
+                  },
+                ]}
+              />
+            </>
+          )
+        }
+        counts={importPanel ? undefined : countLabels(matrix)}
+        bar={
+          !importPanel && (
+            <NextBar
+              next={next}
+              onNext={() => handleNextStep(next)}
+              status={matrixStatus(matrix)}
+              ready={matrixStatus(matrix) === STATUS.ready}
+              counts={countLabels(matrix)}
+              guide={GUIDE}
+            />
+          )
+        }
+        editorRef={editorRef}
         editor={
           importPanel || (
-            <Panel
-              footer={<CountBar counts={countLabels(matrix)} guide={GUIDE} />}
-            >
-              <div ref={editorRef} className={styles.editor}>
-                <Fragment key={matrix.id}>
-                  <div className={styles.top}>
-                    <div className={styles.title}>
-                      <TitleField
-                        label="Matrix title"
-                        autoFocus={matrix.id === createdId}
-                        limit={TITLE_LIMIT}
-                        title={matrix.title}
-                        renamed={matrix.title !== UNTITLED}
-                        onRename={(title) =>
-                          editMatrix((item) => renameMatrix(item, title))
-                        }
-                      />
-                    </div>
-                    <div className={styles.actions}>
-                      <Button
-                        variant="quiet"
-                        onClick={() => handleCopy(toMarkdown(matrix), 'matrix')}
-                      >
-                        Copy as Markdown
-                      </Button>
-                      <Button
-                        variant="quiet"
-                        onClick={() =>
-                          handleDownload(
-                            'traceability-matrix.csv',
-                            toCsv(CSV_COLUMNS, csvRows(data)),
-                            'text/csv;charset=utf-8',
-                          )
-                        }
-                      >
-                        Download CSV
-                      </Button>
-                    </div>
-                  </div>
-                  {Object.entries(KINDS).map(([kind, { list }]) => (
-                    <RowList
-                      key={kind}
-                      kind={kind}
-                      rows={matrix[list]}
-                      newId={newRowId}
-                      pasted={pasted[`${matrix.id} ${kind}`]}
-                      onPaste={(text) => {
-                        // Undo of an import would take the text with it.
-                        if (undoable?.importedIds?.includes(matrix.id)) {
-                          setUndoable(null);
-                        }
-                        setPasted((all) => ({
-                          ...all,
-                          [`${matrix.id} ${kind}`]: text,
-                        }));
-                      }}
-                      onAdd={() => handleAddRow(kind)}
-                      onAddSeveral={(text) => handleAddSeveral(kind, text)}
-                      onChange={handleRowChange}
-                      onDelete={(id) => handleDeleteRow(kind, id)}
-                    />
-                  ))}
-                  {table.length > 0 && (
-                    <MatrixTable table={table}>
-                      <Button
-                        variant="quiet"
-                        onClick={() =>
-                          handleCopy(toCopiedTable(matrix), 'table')
-                        }
-                      >
-                        Copy table
-                      </Button>
-                    </MatrixTable>
-                  )}
-                  {next && (
-                    <Callout
-                      label="What is missing"
-                      message={next.message}
-                      action={next.action}
-                      onAction={() => handleNextStep(next)}
-                    />
-                  )}
-                </Fragment>
-                <div className={styles.actions}>
-                  <Button variant="quiet" onClick={handleDuplicate}>
-                    Duplicate matrix
-                  </Button>
-                  <Button variant="quiet" once onClick={handleDeleteMatrix}>
-                    Delete matrix
-                  </Button>
-                </div>
-                {agentInstructions}
-              </div>
-            </Panel>
+            <>
+              <Fragment key={matrix.id}>
+                {Object.entries(KINDS).map(([kind, { list }]) => (
+                  <RowList
+                    key={kind}
+                    kind={kind}
+                    rows={matrix[list]}
+                    newId={newRowId}
+                    pasted={pasted[`${matrix.id} ${kind}`]}
+                    onPaste={(text) => {
+                      // Undo of an import would take the text with it.
+                      if (undoable?.importedIds?.includes(matrix.id)) {
+                        setUndoable(null);
+                      }
+                      setPasted((all) => ({
+                        ...all,
+                        [`${matrix.id} ${kind}`]: text,
+                      }));
+                    }}
+                    onAdd={() => handleAddRow(kind)}
+                    onAddSeveral={(text) => handleAddSeveral(kind, text)}
+                    onChange={handleRowChange}
+                    onDelete={(id) => handleDeleteRow(kind, id)}
+                  />
+                ))}
+                {table.length > 0 && (
+                  <MatrixTable table={table}>
+                    <Button
+                      variant="quiet"
+                      onClick={() => handleCopy(toCopiedTable(matrix), 'table')}
+                    >
+                      Copy table
+                    </Button>
+                  </MatrixTable>
+                )}
+              </Fragment>
+
+              {agentInstructions}
+            </>
           )
         }
       />

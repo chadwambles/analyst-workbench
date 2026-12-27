@@ -1,19 +1,27 @@
 import { readFile } from 'node:fs/promises';
+import { expectItems, showItems } from './frame.js';
 import { expect, test } from './test.js';
 import {
+  expectMenu,
   expectPageEnd,
   expectTabOrder,
   GREEN,
+  goToTop,
   headerStops,
+  itemStops,
   readFocus,
+  unfoldRows,
 } from './keyboard.js';
+import { readFields, unfoldAll } from './reveal.js';
 
 // Every criterion in specs/stakeholder-map.md has a test here.
 
 const TOOL = '/tools/stakeholder-map';
 const isPhone = (page) => page.viewportSize().width < 700;
-const list = (page) => page.getByRole('list', { name: 'Your maps' });
-const items = (page) => list(page).getByRole('button');
+// Without room beside the page the list is out of sight. What is in it counts too.
+const list = (page) =>
+  page.getByRole('list', { name: 'Your maps', includeHidden: true });
+const items = (page) => list(page).getByRole('button', { includeHidden: true });
 const field = (page, name) => page.getByRole('textbox', { name, exact: true });
 const titleField = (page) => field(page, 'Map title');
 const press = (page, name) =>
@@ -22,6 +30,7 @@ const press = (page, name) =>
 // On a phone the editor covers the list.
 async function showList(page) {
   if (isPhone(page)) await press(page, 'Back to your maps');
+  else await showItems(page);
   await expect(list(page)).toBeVisible();
 }
 
@@ -90,15 +99,15 @@ const alert = (page) => page.getByRole('alert');
 
 // Every person, as the text of their fields.
 const people = (page) =>
-  table(page)
-    .locator('tbody tr')
-    .evaluateAll((rows) =>
-      rows.map((row) =>
-        [...row.querySelectorAll('textarea, select')].map((one) =>
-          one.tagName === 'SELECT' ? one.selectedOptions[0].text : one.value,
-        ),
-      ),
-    );
+  readFields(table(page), [
+    'Person',
+    'Influence',
+    'Interest',
+    'What you believe',
+    'How to test it',
+    'Result',
+    'What you found',
+  ]);
 const names = async (page) => (await people(page)).map(([name]) => name);
 
 const addButton = (page) =>
@@ -147,8 +156,10 @@ test('AC-5: a new person goes at the end, ready for their name', async ({
     LEAD,
     ['', 'Choose', 'Choose', '', '', 'Not tested yet', ''],
   ]);
-  const offered = (label) =>
-    pick(page, label, 2).locator('option').allTextContents();
+  const offered = async (label) => {
+    await unfoldAll(page);
+    return pick(page, label, 2).locator('option').allTextContents();
+  };
   expect(await offered('Influence')).toEqual(['Choose', 'High', 'Low']);
   expect(await offered('Interest')).toEqual(['Choose', 'High', 'Low']);
   expect(await offered('Result')).toEqual([
@@ -189,13 +200,13 @@ test('AC-7: one line that cannot be used adds nothing', async ({ page }) => {
 
 test('AC-8: a full map refuses a paste, and says why', async ({ page }) => {
   await paste(page, crowd(200));
-  await expect(table(page).locator('tbody tr')).toHaveCount(200);
+  await expect(table(page).locator('[data-row]')).toHaveCount(200);
   const box = await paste(page, 'One more');
   await expect(alert(page)).toHaveText(
     'That would make 201 people. The limit is 200. Nothing was added.',
   );
   await expect(box).toHaveValue('One more');
-  await expect(table(page).locator('tbody tr')).toHaveCount(200);
+  await expect(table(page).locator('[data-row]')).toHaveCount(200);
 });
 
 test('AC-9: a full map takes no new person, and says why', async ({ page }) => {
@@ -263,7 +274,7 @@ const inGroups = async (page) => {
 
 async function start(page, ...rows) {
   await paste(page, lines(...rows));
-  await expect(table(page).locator('tbody tr')).toHaveCount(rows.length);
+  await expect(table(page).locator('[data-row]')).toHaveCount(rows.length);
 }
 
 async function expectStatus(page, words) {
@@ -698,7 +709,7 @@ test('AC-40: a deleted map comes back in its place', async ({ page }) => {
   await openMap(page, 'Middle');
   await press(page, 'Delete map');
   await expect(status(page)).toContainText('Deleted.');
-  await expect(list(page)).toBeVisible();
+  await expectItems(page);
   await expect.poll(() => titles(page)).toEqual(['Top', 'Bottom']);
   await undo(page).click();
   await expect(titleField(page)).toHaveValue('Middle');
@@ -1179,7 +1190,7 @@ test('AC-59: cancelling adds nothing', async ({ page }) => {
   await expect(canAdd(page).getByRole('listitem')).toHaveCount(3);
   await press(page, 'Cancel');
   await expect(importPanel(page)).toHaveCount(0);
-  await expect(list(page)).toBeVisible();
+  await expectItems(page);
   await expect.poll(() => titles(page)).toEqual(['Mine']);
   await expectSaved(page, 'Mine');
   expect(await savedText(page)).not.toContain('Three');
@@ -1362,7 +1373,7 @@ test("a phone's back button leaves the import", async ({ page }) => {
   await openImport(page);
   await page.goBack();
   await expect(importPanel(page)).toHaveCount(0);
-  await expect(list(page)).toBeVisible();
+  await expectItems(page);
 });
 
 const AGENT_ROW = 'Like this tool? Here are the agentic instructions.';
@@ -1467,10 +1478,6 @@ test('AC-75, AC-76: the zip holds one folder with a skill agents accept', async 
 
 const extraWidth = (page) =>
   page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-const listStops = (page, title) =>
-  isPhone(page)
-    ? ['Back to your maps']
-    : ['New map', title, 'Import maps', 'Download backup', 'Restore backup'];
 
 test('AC-78: Tab reaches everything in the editor, in order, with a full ring', async ({
   page,
@@ -1482,45 +1489,50 @@ test('AC-78: Tab reaches everything in the editor, in order, with a full ring', 
   await press(page, 'Add several at once');
   await expect(oldResult(page, 'Head of reception')).toBeVisible();
   const next = 'Go to the reason';
-  await page.getByRole('link', { name: 'Analyst Workbench' }).focus();
-  await expectTabOrder(
-    page,
-    [
-      ...headerStops(page),
-      ...listStops(page, 'MineAsk who has no say'),
-      'Map title',
-      'Copy as Markdown',
-      'Download CSV',
-      'Why nobody to keep informed',
-      ...[1, 2].flatMap((row) => [
-        ...[
-          'Person',
-          'Influence',
-          'Interest',
-          'What you believe',
-          'How to test it',
-          'Result',
-          'What you found',
-        ].map((part) => `${part}, person ${row}`),
-        `Delete person ${row}`,
-      ]),
-      'Add a person',
-      'Add several at once',
-      'Paste people, one per line',
-      'Add these people',
-      'Cancel',
-      'Clear the result',
-      'Keep the result',
-      next,
-      'Copy the map',
-      'Duplicate map',
-      'Delete map',
-      AGENT_ROW,
-      'Read the guide',
-    ],
-    [next],
-  );
+  const stops = await unfoldRows(page, [
+    'Why nobody to keep informed',
+    ...[1, 2].flatMap((row) => [
+      ...[
+        'Person',
+        'Influence',
+        'Interest',
+        'What you believe',
+        'How to test it',
+        'Result',
+        'What you found',
+      ].map((part) => `${part}, person ${row}`),
+      `Delete person ${row}`,
+    ]),
+    'Add a person',
+    'Add several at once',
+    'Paste people, one per line',
+    'Add these people',
+    'Cancel',
+    'Clear the result',
+    'Keep the result',
+    'The map',
+    'Copy the map',
+  ]);
+  await goToTop(page);
+  await expectTabOrder(page, [
+    ...itemStops(page, 'map', 'maps', ['MineAsk who has no say']),
+    'Map title',
+    'Export',
+    'More for this map',
+    ...stops,
+    AGENT_ROW,
+    next,
+    'Read the guide',
+  ]);
   await expectPageEnd(page);
+  await expectMenu(page, 'Export', ['Copy as Markdown', 'Download CSV']);
+  await expectMenu(page, 'More for this map', ['Duplicate map', 'Delete map']);
+  await showList(page);
+  await expectMenu(page, 'More for your maps', [
+    'Import maps',
+    'Download backup',
+    'Restore backup',
+  ]);
 });
 
 test('AC-78: a ready map is made, copied and deleted by keyboard alone', async ({
@@ -1536,7 +1548,11 @@ test('AC-78: a ready map is made, copied and deleted by keyboard alone', async (
   await keyboard.type('Patients\tLow\tHigh\nHead of reception');
   await keyboard.press('Tab');
   await keyboard.press('Enter');
-  await cell(page, 'Person', 2).focus();
+  // Unfolded, the row also asks what was found.
+  await page.getByRole('button', { name: 'Person 2', exact: true }).focus();
+  await keyboard.press('Enter');
+  await keyboard.press('Tab');
+  await expect(cell(page, 'Person', 2)).toBeFocused();
   for (const text of [
     'H',
     'H',
@@ -1582,7 +1598,7 @@ test('the first screen says what the tool does, and Tab reaches all of it', asyn
   ).toBeVisible();
   expect(await extraWidth(page)).toBeLessThanOrEqual(0);
   await expect(list(page)).toHaveCount(0);
-  await page.getByRole('link', { name: 'Analyst Workbench' }).focus();
+  await goToTop(page);
   await expectTabOrder(page, [
     ...headerStops(page),
     'Download the saved file',
@@ -1610,7 +1626,7 @@ test('the agent instructions are used by keyboard', async ({ page }) => {
   }
 });
 
-test('AC-79: the page does not scroll sideways, and the people have their own scroll', async ({
+test('AC-79: the page and the people do not scroll sideways', async ({
   page,
 }) => {
   const word = 'x'.repeat(120);
@@ -1638,9 +1654,8 @@ test('AC-79: the page does not scroll sideways, and the people have their own sc
         inside: element.getBoundingClientRect().right <= window.innerWidth,
       };
     });
-  // From 1280px up, all of the table is in view.
-  const scrolls = page.viewportSize().width < 1280;
-  expect(sizes).toEqual({ hides: scrolls, scrolled: scrolls, inside: true });
+  // What has no room in a row waits until it is unfolded.
+  expect(sizes).toEqual({ hides: false, scrolled: false, inside: true });
   const names = [
     'Manage closely',
     'Keep satisfied',
@@ -1690,7 +1705,7 @@ test('a refresh keeps the map open, and a new visit starts at the list', async (
   await expect(titleField(page)).toBeVisible();
   const visit = await page.context().newPage();
   await visit.goto(TOOL);
-  await expect(list(visit)).toBeVisible();
+  await expectItems(visit);
   if (isPhone(page)) await expect(titleField(visit)).toBeHidden();
 });
 
@@ -1714,7 +1729,7 @@ test('the guide opens from the counts at its top, and the work is kept', async (
   await back.last().click();
   await expect(page).toHaveURL(TOOL);
   // The way back is a new visit, so a phone shows the list.
-  await expect(list(page)).toBeVisible();
+  await expectItems(page);
   await expect.poll(() => titles(page)).toEqual(['Kept']);
 });
 
@@ -1786,7 +1801,7 @@ test('AC-81, AC-82: samples leave my own maps alone, and I can go back to them',
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(TOOL);
   await expect(page.getByText(NOTE)).toHaveCount(0);
-  await expect(list(page)).toBeVisible();
+  await expectItems(page);
   await expect.poll(() => titles(page)).toEqual(['My own']);
   await items(page).click();
   await expect(cell(page, 'Person', 1)).toHaveValue('mine');

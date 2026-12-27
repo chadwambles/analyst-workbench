@@ -41,7 +41,6 @@ const VIEW = {
       hints: [
         'Write each role the way it is in the list above. Put commas between roles.',
       ],
-      wide: 'more',
       pasteHint:
         'A list of tasks, or cells copied from a spreadsheet, with the columns in this order: task, does it, answers for it, asked first, told after, keep it because.',
       columns: {
@@ -58,7 +57,7 @@ const VIEW = {
           prompt: "who needs to know it's done?",
           below: true,
         },
-        keep: { label: 'Keep it because', prompt: 'optional', below: true },
+        keep: { label: 'Keep it because', prompt: 'optional', waits: true },
       },
     },
     { Show: WholeChart },

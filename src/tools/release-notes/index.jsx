@@ -4,10 +4,7 @@ import { counts, nextStep, sheet } from './logic.js';
 import Notes from './Notes.jsx';
 import skill from './SKILL.md?raw';
 
-const ifYes =
-  (words) =>
-  ({ action }) =>
-    action === 'yes' ? words : 'only if people need to act';
+const mustAct = ({ action }) => action === 'yes';
 
 const VIEW = {
   name: 'Release notes',
@@ -41,7 +38,6 @@ const VIEW = {
       hints: [
         'Say what people will notice. If nobody outside your team will notice a change, choose "Not in the notes".',
       ],
-      wide: 'more',
       pasteHint:
         'A list of changes, or cells copied from a spreadsheet, with the columns in this order: change, kind, who notices, people need to act, what to do, by when, keep it because.',
       columns: {
@@ -51,11 +47,17 @@ const VIEW = {
         action: { label: 'People need to act', size: 'short' },
         todo: {
           label: 'What to do',
-          prompt: ifYes('such as Choose a new password'),
+          prompt: 'such as Choose a new password',
+          applies: mustAct,
           below: true,
         },
-        by: { label: 'By when', prompt: ifYes('such as June 1'), below: true },
-        keep: { label: 'Keep it because', prompt: 'optional', below: true },
+        by: {
+          label: 'By when',
+          prompt: 'such as June 1',
+          applies: mustAct,
+          below: true,
+        },
+        keep: { label: 'Keep it because', prompt: 'optional', waits: true },
       },
     },
     { Show: Notes },

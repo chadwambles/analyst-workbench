@@ -1,66 +1,53 @@
 /* Columns, not grids. Safari takes three times as long for each grid inside a
    grid. */
-.editor,
 .section {
   display: flex;
   flex-direction: column;
+  gap: var(--space-3);
   min-width: 0;
-}
-
-.editor {
-  gap: var(--space-4);
-}
-
-.section {
-  gap: var(--space-2);
 }
 
 .heading {
-  font-size: 16px;
+  font-size: var(--text-heading);
+  line-height: var(--text-heading-line);
 }
 
 .hint {
+  max-width: var(--read);
+  margin-top: calc(-1 * var(--space-2));
   color: var(--ink-3);
-  font-size: 13px;
+  font-size: var(--text-small);
+  line-height: var(--text-small-line);
 }
 
-/* Side by side, or under each other when there is no room. */
+.fold {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--press);
+  margin-left: calc(-1 * var(--space-2));
+  padding: 0 var(--space-2);
+  background: none;
+  border: 0;
+  border-radius: var(--radius-item);
+  color: var(--ink);
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.fold:disabled {
+  cursor: default;
+}
+
+.fold:not(:disabled):hover {
+  background: var(--ground);
+}
+
+/* Beside each other, or under each other when there is no room. */
 .pair {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
-  gap: var(--space-3);
-}
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-
-.top {
-  display: flex;
-  align-items: start;
-  justify-content: space-between;
-  gap: var(--space-4);
-}
-
-.title {
-  flex: 1;
-  min-width: 0;
-}
-
-.top .actions {
-  flex-shrink: 0;
-}
-
-@media (max-width: 699.98px) {
-  .top {
-    flex-direction: column;
-    align-items: stretch;
-    gap: var(--space-2);
-  }
-
-  .title {
-    flex: none;
-  }
+  gap: var(--space-3) var(--space-5);
+  max-width: var(--read);
 }

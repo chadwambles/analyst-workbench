@@ -81,6 +81,7 @@ const tool = toolFor(sheet, {
     ]),
     'Add a row',
     'Add several at once',
+    'The whole matrix',
     'Copy table',
     'The whole matrix, scrolls',
   ],

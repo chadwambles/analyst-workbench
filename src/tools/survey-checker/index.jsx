@@ -28,7 +28,6 @@ const VIEW = {
       hints: [
         'Put a comma between the answers. If an answer has a comma in it, put semicolons between them.',
       ],
-      wide: true,
       pasteHint:
         'A list of questions, or cells copied from a spreadsheet, with the columns in this order: question, kind, answers, keep it because.',
       columns: {
@@ -36,12 +35,10 @@ const VIEW = {
         kind: { label: 'Kind', size: 'longer' },
         answers: {
           label: 'Answers',
-          prompt: ({ kind }) =>
-            kind === 'words'
-              ? 'none for this kind'
-              : 'such as On foot, Bike, Car, Other',
+          prompt: 'such as On foot, Bike, Car, Other',
+          applies: ({ kind }) => kind !== 'words',
         },
-        keep: { label: 'Keep it because', prompt: 'optional', below: true },
+        keep: { label: 'Keep it because', prompt: 'optional', waits: true },
       },
     },
     { Show: Found },

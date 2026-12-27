@@ -12,7 +12,7 @@ const MOST_LETTERS = 30;
 const LINE_HEIGHT = 22;
 const HEAD_HEIGHT = 30;
 const PAD = 12;
-const CORNER = 8; // As --radius-chip.
+const CORNER = 8; // Rounder than --radius-item, as the boxes are large.
 const KEY = 'key';
 const APART = 10; // Between two links that leave from "and 8 more".
 

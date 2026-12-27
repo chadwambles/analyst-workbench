@@ -77,6 +77,7 @@ const tool = toolFor(sheet, {
     'Delete requirement 2',
     'Add a requirement',
     'Add several at once',
+    'What was found',
   ],
   heading: 'Find the requirements nobody can test',
   text: 'Paste your requirements and see the words that two people would read differently. It flags and asks. You decide.',
@@ -427,7 +428,11 @@ test('AC-29, AC-31: the words are marked, each with its question, and no other w
     );
     expect(Number(weight)).toBeGreaterThanOrEqual(600);
   }
-  for (const role of ['button', 'link', 'textbox', 'combobox']) {
+  // The only button is the heading, which folds the list.
+  await expect(whatWasFound(page).getByRole('button')).toHaveText([
+    'What was found',
+  ]);
+  for (const role of ['link', 'textbox', 'combobox']) {
     await expect(whatWasFound(page).getByRole(role)).toHaveCount(0);
   }
   await expect(tool.cell(page, 2)).toHaveValue(text);

@@ -13,28 +13,29 @@
 }
 
 .name {
-  font-size: 14px;
+  font-size: var(--text-body);
+  line-height: var(--text-body-line);
   font-weight: 600;
 }
 
 .item {
   gap: var(--space-1);
-  padding: var(--space-3);
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-chip);
-  font-size: 14px;
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--text-body);
+  line-height: var(--text-body-line);
   overflow-wrap: anywhere;
 }
 
 .text {
-  font-weight: 500;
+  font-weight: 400;
 }
 
 .item p + p,
 .empty {
   color: var(--ink-3);
-  font-size: 13px;
+  font-size: var(--text-small);
+  line-height: var(--text-small-line);
 }
 
 @media (max-width: 699.98px) {

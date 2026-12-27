@@ -24,21 +24,29 @@
 }
 
 .label {
-  font-size: 13px;
-  font-weight: 600;
+  color: var(--ink-3);
+  font-size: var(--text-small);
+  line-height: var(--text-small-line);
 }
 
-.text {
+.text,
+.input {
   display: block;
+  width: 100%;
+  min-height: var(--press);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--field-line);
+  border-radius: 0;
+}
+
+.text:hover,
+.input:hover {
   background: var(--ground);
 }
 
 .input {
-  width: 100%;
   padding: var(--space-1) var(--space-2);
-  background: var(--ground);
-  border: 0;
-  border-radius: var(--radius-chip);
 }
 
 .tick {
@@ -46,7 +54,6 @@
   align-items: center;
   gap: var(--space-2);
   width: fit-content;
-  font-weight: 600;
   cursor: pointer;
 }
 
@@ -59,8 +66,9 @@
 
 .problem {
   color: var(--warn-ink);
-  font-size: 13px;
-  font-weight: 500;
+  font-size: var(--text-small);
+  line-height: var(--text-small-line);
+  font-weight: 400;
 }
 
 .end {
@@ -72,7 +80,8 @@
 
 .needs {
   color: var(--ink-3);
-  font-size: 13px;
+  font-size: var(--text-small);
+  line-height: var(--text-small-line);
 }
 
 @media (max-width: 1099.98px) {

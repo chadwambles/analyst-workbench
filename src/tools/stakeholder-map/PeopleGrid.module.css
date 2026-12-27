@@ -1,22 +1,17 @@
-.map {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-2);
-  padding-top: var(--space-2);
+.share {
+  margin-left: -10px;
 }
 
-.top,
-.share {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  justify-items: start;
-  gap: var(--space-2);
+.share p {
+  margin-left: 10px;
+  color: var(--ink-3);
+  font-size: var(--text-small);
+  line-height: var(--text-small-line);
 }
 
 .heading {
-  font-family: var(--font-body);
-  font-size: 14px;
-  font-weight: 600;
+  font-size: var(--text-body);
+  line-height: var(--text-body-line);
 }
 
 /* High influence on top, high interest on the right. */
@@ -27,21 +22,24 @@
     'upper satisfied closely'
     'lower monitor informed';
   grid-template-columns: 72px minmax(0, 1fr) minmax(0, 1fr);
-  gap: var(--space-2);
+  max-width: 960px;
 }
 
 .edge {
   color: var(--ink-3);
-  font-size: 13px;
-  font-weight: 500;
+  font-size: var(--text-small);
+  line-height: var(--text-small-line);
+  font-weight: 400;
 }
 
 .left {
   grid-area: left;
+  padding-left: var(--space-4);
 }
 
 .right {
   grid-area: right;
+  padding-left: var(--space-4);
 }
 
 .upper {
@@ -56,6 +54,17 @@
 
 .closely {
   grid-area: closely;
+}
+
+/* A cross between them. */
+.satisfied,
+.monitor {
+  border-right: 1px solid var(--line);
+}
+
+.satisfied,
+.closely {
+  border-bottom: 1px solid var(--line);
 }
 
 .satisfied {
@@ -75,9 +84,7 @@
   grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: var(--space-1);
-  padding: var(--space-3);
-  background: var(--ground);
-  border-radius: var(--radius-item);
+  padding: var(--space-3) var(--space-4);
 }
 
 /* The edges show this, so here it is only for screen readers. */
@@ -94,8 +101,9 @@
 .levels,
 .result,
 .nobody {
-  color: var(--ink-2);
-  font-size: 13px;
+  color: var(--ink);
+  font-size: var(--text-small);
+  line-height: var(--text-small-line);
 }
 
 .people {
@@ -133,6 +141,12 @@
 
   .edge {
     display: none;
+  }
+
+  .grid .group {
+    padding-inline: 0;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
   }
 
   .levels {

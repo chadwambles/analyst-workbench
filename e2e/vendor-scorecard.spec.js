@@ -1,4 +1,5 @@
 import { sheet } from '../src/tools/vendor-scorecard/logic.js';
+import { openItem } from './frame.js';
 import { callout, choice, copied, field, press, toolFor } from './sheet.js';
 import { expect, test } from './test.js';
 
@@ -81,6 +82,7 @@ const tool = toolFor(sheet, {
   // The example under "Exports" in the spec.
   example: { title: 'Booking software for the clinic', detail: '3 needs.' },
   stops: [
+    'About this scorecard',
     'Product 1',
     'Product 2',
     'Product 3',
@@ -98,10 +100,14 @@ const tool = toolFor(sheet, {
     ]),
     'Add a need',
     'Add several at once',
+    'The result',
     'Totals, scrolls',
+    'The summary',
     'Copy summary',
     'Copy as plain text',
   ],
+  absent: ['Why that is fine', 'What decides'],
+  folds: ['About this scorecard'],
   heading: 'Which one should you buy?',
   text: 'List what you need and how much it matters. Then score two to four products, with proof for each score. The tool adds up the points, and flags a score without proof, a product that misses a must-have, and totals that are too close to call.',
   samples: 14,
@@ -686,3 +692,33 @@ test('AC-57: the samples show every status', ({ page }) => check.samples(page));
 
 test('AC-58: changing a sample leaves my own scorecards alone', ({ page }) =>
   check.ownApart(page));
+
+test('the callout unfolds "About this scorecard" for a field in it', async ({
+  page,
+}) => {
+  await startNeeds(page, [OFFLINE], { product1: 'Blue', product2: 'Blue' });
+  await expectStatus(page, 'Rename a product');
+  await page.waitForTimeout(600); // Long enough to be saved.
+  await page.reload();
+  if (page.viewportSize().width < 700) await openItem(page, 0);
+  const fold = page.getByRole('button', { name: 'About this scorecard' });
+  await expect(fold).toHaveAttribute('aria-expanded', 'false');
+  await pressCallout(page, 'Go to product 2');
+  await expect(field(page, 'Product 2')).toBeFocused();
+});
+
+test('unfolding "About this scorecard" by keyboard goes to what is missing there', async ({
+  page,
+}) => {
+  await startNeeds(page, [OFFLINE], { product1: 'Blue', product2: 'Red' });
+  await page.waitForTimeout(600); // Long enough to be saved.
+  await page.reload();
+  if (page.viewportSize().width < 700) await openItem(page, 0);
+  const fold = page.getByRole('button', { name: 'About this scorecard' });
+  await expect(fold).toHaveAttribute('aria-expanded', 'false');
+  // Now the two are level, so the folded section has something to ask.
+  await choice(page, 'Red: score, need 1').selectOption('3');
+  await expectStatus(page, 'Say what decides');
+  await fold.press('Enter');
+  await expect(field(page, 'What decides')).toBeFocused();
+});

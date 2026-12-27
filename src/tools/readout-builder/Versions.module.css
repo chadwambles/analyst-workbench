@@ -1,30 +1,15 @@
-/* Columns where a grid is not needed. Safari takes three times as long for each
-   grid inside a grid. */
-.section {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.heading {
-  font-size: 16px;
-}
-
 /* Side by side, or under each other when there is no room. */
 .versions {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
-  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+  gap: var(--space-6);
 }
 
 .version {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  padding: var(--space-4);
-  background: var(--panel-quiet);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-item);
+  max-width: var(--read);
   overflow-wrap: anywhere;
 }
 
@@ -33,27 +18,32 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-2);
+  gap: 0 var(--space-2);
 }
 
-.name {
+.top button {
+  margin-left: -10px;
+}
+
+.name,
+.reason {
   color: var(--ink-3);
-  font-family: var(--font-body);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: var(--text-small);
+  font-weight: 400;
+  line-height: var(--text-small-line);
 }
 
 .title {
-  font-family: var(--font-display);
-  font-size: 18px;
-  font-weight: 700;
+  font-size: var(--text-heading);
+  font-weight: 600;
+  line-height: var(--text-heading-line);
 }
 
 .strong {
   margin: 0;
-  font-family: var(--font-body);
-  font-size: 14px;
+  font-size: var(--text-body);
   font-weight: 600;
+  line-height: var(--text-body-line);
 }
 
 .points {
@@ -64,11 +54,6 @@
   padding-left: var(--space-5);
 }
 
-.reason,
 .empty {
   color: var(--ink-3);
-}
-
-.reason {
-  font-size: 13px;
 }

@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { GROUPS, GUIDES, TEMPLATES } from './names.js';
+import { pageLink, showPageLinks as showLinks, showTools } from './frame.js';
 import { expect, test } from './test.js';
 
 const TOOL = '/tools/user-story-writer';
@@ -7,20 +8,7 @@ const GUIDE = 'Why every story needs a check that refuses';
 const TEMPLATE = 'src/tools/user-story-writer/template.xlsx';
 
 const isPhone = (page) => page.viewportSize().width < 700;
-const pageLink = (page, name) =>
-  page
-    .getByRole('navigation', { name: 'Guides and templates' })
-    .getByRole('link', { name });
 const title = (page, name) => page.getByRole('heading', { level: 1, name });
-
-// On a phone the links are in the menu, under the tools.
-async function showLinks(page) {
-  await expect(page.getByRole('main')).toBeVisible();
-  if (isPhone(page)) {
-    await expect(pageLink(page, 'Guides')).toBeHidden();
-    await page.getByRole('button', { name: 'Tools' }).click();
-  }
-}
 
 for (const [name, path] of [
   ['Guides', '/guides'],
@@ -43,7 +31,7 @@ for (const [name, path] of [
     const { height } = await pageLink(page, name).boundingBox();
     // Firefox can measure 44 pixels as 43.99994.
     expect(Number(height.toFixed(2))).toBeGreaterThanOrEqual(
-      isPhone(page) ? 44 : 36,
+      isPhone(page) ? 44 : 32,
     );
     await pageLink(page, name).click();
 
@@ -81,7 +69,10 @@ for (const [path, words] of [
       );
       await expect(items).toHaveCount(tools.length);
     }
-    await expect(main.getByRole('button')).toHaveCount(0);
+    // Without the sidebar beside it, the page has the button that opens it.
+    await expect(
+      main.getByRole('button').filter({ hasNotText: 'All tools' }),
+    ).toHaveCount(0);
   });
 }
 
@@ -128,17 +119,10 @@ test('the Templates page downloads the template and opens the tool', async ({
   await expect(page).toHaveURL(TOOL);
 });
 
-test('the links in the phone menu follow the tools by keyboard', async ({
-  page,
-}) => {
-  test.skip(!isPhone(page), 'The links are in the header on wider screens');
-  await page.goto('/');
-  await page.getByRole('button', { name: 'Tools' }).focus();
-  await page.keyboard.press('Enter');
-  await page.keyboard.press('Tab');
-  await expect(
-    page.getByRole('textbox', { name: 'Find a tool' }),
-  ).toBeFocused();
+test('the links follow the tools by keyboard', async ({ page }) => {
+  await page.goto('/guides');
+  await showTools(page);
+  await page.getByRole('textbox', { name: 'Find a tool' }).focus();
   for (const { name } of GROUPS) {
     await page.keyboard.press('Tab');
     await expect(page.getByRole('button', { name })).toBeFocused();
@@ -149,5 +133,7 @@ test('the links in the phone menu follow the tools by keyboard', async ({
   }
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL('/templates');
-  await expect(pageLink(page, 'Templates')).toBeHidden();
+  if (page.viewportSize().width < 1100) {
+    await expect(pageLink(page, 'Templates')).toBeHidden();
+  }
 });

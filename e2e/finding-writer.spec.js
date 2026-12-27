@@ -89,6 +89,8 @@ const tool = toolFor(sheet, {
     ]),
     'Add a fact',
     'Add several at once',
+    'What was found',
+    'The finding',
     'Copy finding',
     'Copy as plain text',
   ],

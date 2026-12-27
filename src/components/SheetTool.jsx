@@ -1,5 +1,14 @@
-import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
+import {
+  Fragment,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import { focusPage } from '../lib/focusPage.js';
 import { copyText, downloadFile, toCsv } from '../lib/export.js';
+import { goToField } from '../lib/goToField.js';
 import { newId } from '../lib/ids.js';
 import { isTyping } from '../lib/isTyping.js';
 import { showWhole } from '../lib/useWholeFocus.js';
@@ -17,19 +26,18 @@ import { useEditorScreen } from '../lib/useEditorScreen.js';
 import { useSavedWork } from '../lib/useSavedWork.js';
 import AgentInstructions from './AgentInstructions.jsx';
 import Button from './Button.jsx';
-import Callout from './Callout.jsx';
-import CountBar from './CountBar.jsx';
 import EmptyState from './EmptyState.jsx';
+import { FoundRowsContext } from './foundRows.js';
 import FileButton from './FileButton.jsx';
 import ImportPanel from './ImportPanel.jsx';
 import ItemList from './ItemList.jsx';
+import Menu from './Menu.jsx';
+import NextBar from './NextBar.jsx';
 import Notice from './Notice.jsx';
-import Panel from './Panel.jsx';
 import SampleNote from './SampleNote.jsx';
 import SaveNotice from './SaveNotice.jsx';
 import SheetFields from './SheetFields.jsx';
 import SheetTable from './SheetTable.jsx';
-import styles from './SheetTool.module.css';
 import TitleField from './TitleField.jsx';
 import Toast from './Toast.jsx';
 import Workspace from './Workspace.jsx';
@@ -58,7 +66,7 @@ const countWords = ({ item, items }, number) =>
 //     change to many rows at once that Undo takes back whole, addRows(table, [parts]),
 //     copy(text, what), download(name, content, type),
 //     sayFailed(message), or with '' to take it away, and goTo(goTo), which goes
-//     there as the callout does.
+//     there as the bar at the bottom does.
 // }
 export default function SheetTool({
   toolId,
@@ -113,6 +121,16 @@ export default function SheetTool({
   // What is in the boxes for adding several rows, by item and table. A box
   // without text here is closed.
   const [pasted, setPasted] = useState({});
+  // The rows where something was found, by the list that says so.
+  const [found, setFound] = useState({});
+  const reportFound = useCallback(
+    (listId, ids) => setFound((lists) => ({ ...lists, [listId]: ids })),
+    [],
+  );
+  const foundRows = useMemo(
+    () => ({ ids: new Set(Object.values(found).flat()), report: reportFound }),
+    [found, reportFound],
+  );
 
   const item = all.find(({ id }) => id === data.selectedId) ?? all[0];
 
@@ -195,7 +213,7 @@ export default function SheetTool({
   // Goes to the field, or adds a row.
   function handleNextStep({ goTo }) {
     if (goTo === 'title') {
-      const title = editorRef.current.querySelector('input');
+      const title = editorRef.current.querySelector('[data-title]');
       title.focus();
       // The first title is there to be typed over.
       return title.select();
@@ -203,21 +221,15 @@ export default function SheetTool({
     if (typeof goTo === 'string') return handleAddRow(goTo);
     if (goTo.add) return handleAddRow(goTo.add, goTo.parts);
     if (goTo.press) {
-      // The callout itself is dark, and has a button with the same words.
       return [...editorRef.current.querySelectorAll('button')]
         .find(
           (button) =>
-            (button.dataset.press ?? button.textContent) === goTo.press &&
-            !button.closest('[data-surface="dark"]'),
+            (button.dataset.press ?? button.textContent) === goTo.press,
         )
         ?.click();
     }
     const { row = item.id, part } = goTo;
-    const field = editorRef.current.querySelector(
-      `[data-field-id="${row}-${part}"]`,
-    );
-    field.focus();
-    showWhole(field);
+    goToField(editorRef.current, `${row}-${part}`);
   }
 
   function handleMoveRow(table, id, place) {
@@ -283,9 +295,9 @@ export default function SheetTool({
     });
   }
 
-  function handleBringBack(event) {
+  function handleBringBack() {
     // The pressed button is about to go.
-    event.currentTarget.closest('main').focus({ preventScroll: true });
+    focusPage();
     setUndoable(null);
     work.update(() => samples);
   }
@@ -389,7 +401,7 @@ export default function SheetTool({
     }
     if (all.length === 0) {
       // The pressed button is about to go.
-      document.querySelector('main').focus({ preventScroll: true });
+      focusPage();
       return restore(backup);
     }
     setAsk({ id: newId(), backup });
@@ -435,20 +447,21 @@ export default function SheetTool({
       {ask?.backup && (
         <Notice
           key={ask.id}
+          isQuestion
           takeFocus
           message={restoreQuestion(sheet, all.length, ask.backup[key].length)}
         >
-          <Button variant="white" onClick={() => restore(ask.backup)}>
+          <Button variant="quiet" onClick={() => restore(ask.backup)}>
             Replace my {many}
           </Button>
-          <Button variant="white" onClick={() => setAsk(null)}>
+          <Button variant="quiet" onClick={() => setAsk(null)}>
             Cancel
           </Button>
         </Notice>
       )}
       {ask && !ask.backup && (
         <Notice key={ask.id} takeFocus={!ask.isQuiet} message={ask.message}>
-          <Button variant="white" onClick={() => setAsk(null)}>
+          <Button variant="quiet" onClick={() => setAsk(null)}>
             Close
           </Button>
         </Notice>
@@ -624,93 +637,100 @@ export default function SheetTool({
             selectedId={item.id}
             onSelect={handleSelect}
             onNew={newItem}
-            footer={
-              <div className={styles.actions}>
-                {importButton}
-                <Button
-                  variant="quiet"
-                  onClick={() =>
-                    handleDownload(
-                      backupName(sheet, new Date()),
-                      toBackup(data),
-                      'application/json',
-                    )
-                  }
-                >
-                  Download backup
-                </Button>
-                {restoreButton}
-              </div>
-            }
+            menu={[
+              { words: `Import ${many}`, onPick: handleImport },
+              {
+                words: 'Download backup',
+                onPick: () =>
+                  handleDownload(
+                    backupName(sheet, new Date()),
+                    toBackup(data),
+                    'application/json',
+                  ),
+              },
+              {
+                words: 'Restore backup',
+                accept: '.json,application/json',
+                onRead: handleBackupFile,
+              },
+            ]}
           />
         }
+        heading={
+          !importPanel && (
+            <TitleField
+              key={item.id}
+              label={view.titleLabel}
+              autoFocus={item.id === createdId}
+              limit={sheets.TITLE_LIMIT}
+              title={item.title}
+              renamed={item.title !== sheet.untitled}
+              onRename={(title) =>
+                edit((own) => sheets.renameItem(sheet, own, title))
+              }
+            />
+          )
+        }
+        actions={
+          !importPanel && (
+            <>
+              <Menu
+                label="Export"
+                choices={[
+                  {
+                    words: 'Copy as Markdown',
+                    onPick: () => handleCopy(toMarkdown(sheet, item)),
+                  },
+                  {
+                    words: 'Download CSV',
+                    onPick: () =>
+                      handleDownload(
+                        view.csvName,
+                        toCsv(csvColumns(sheet), csvRows(sheet, data)),
+                        'text/csv;charset=utf-8',
+                      ),
+                  },
+                ]}
+              />
+              <Menu
+                name={`More for this ${one}`}
+                choices={[
+                  {
+                    words: `Duplicate ${one}`,
+                    onPick: () =>
+                      open(sheets.copyItem(sheet, item, newId, now())),
+                  },
+                  { words: `Delete ${one}`, once: true, onPick: handleDelete },
+                ]}
+              />
+            </>
+          )
+        }
+        counts={importPanel ? undefined : view.counts(item)}
+        bar={
+          !importPanel && (
+            <NextBar
+              next={next}
+              onNext={() => handleNextStep(next)}
+              status={sheet.status(item)}
+              ready={sheets.isReady(sheet, sheet.status(item))}
+              counts={view.counts(item)}
+              guide={guide}
+            />
+          )
+        }
+        editorRef={editorRef}
         editor={
           importPanel || (
-            <Panel
-              footer={<CountBar counts={view.counts(item)} guide={guide} />}
-            >
-              <div ref={editorRef} className={styles.editor}>
-                <Fragment key={item.id}>
-                  <div className={styles.top}>
-                    <div className={styles.title}>
-                      <TitleField
-                        label={view.titleLabel}
-                        autoFocus={item.id === createdId}
-                        limit={sheets.TITLE_LIMIT}
-                        title={item.title}
-                        renamed={item.title !== sheet.untitled}
-                        onRename={(title) =>
-                          edit((own) => sheets.renameItem(sheet, own, title))
-                        }
-                      />
-                    </div>
-                    <div className={styles.actions}>
-                      <Button
-                        variant="quiet"
-                        onClick={() => handleCopy(toMarkdown(sheet, item))}
-                      >
-                        Copy as Markdown
-                      </Button>
-                      <Button
-                        variant="quiet"
-                        onClick={() =>
-                          handleDownload(
-                            view.csvName,
-                            toCsv(csvColumns(sheet), csvRows(sheet, data)),
-                            'text/csv;charset=utf-8',
-                          )
-                        }
-                      >
-                        Download CSV
-                      </Button>
-                    </div>
-                  </div>
-                  {next && (
-                    <Callout
-                      label="What is missing"
-                      message={next.message}
-                      action={next.action}
-                      onAction={() => handleNextStep(next)}
-                    />
-                  )}
+            <>
+              <Fragment key={item.id}>
+                <FoundRowsContext value={foundRows}>
                   {view.layout.map(showPart)}
-                </Fragment>
-                <div className={styles.actions}>
-                  <Button
-                    variant="quiet"
-                    onClick={() =>
-                      open(sheets.copyItem(sheet, item, newId, now()))
-                    }
-                  >
-                    Duplicate {one}
-                  </Button>
-                  <Button variant="quiet" once onClick={handleDelete}>
-                    Delete {one}
-                  </Button>
-                </div>
-                {instructions}
-              </div>
-            </Panel>
+                </FoundRowsContext>
+              </Fragment>
+
+              {instructions}
+            </>
           )
         }
       />

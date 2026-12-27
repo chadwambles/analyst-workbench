@@ -1,16 +1,20 @@
-/* The same row as the agent instructions at the bottom of the editor. */
-.row {
-  border-top: 1px solid var(--line);
-  padding-top: var(--space-2);
+/* The same row as the agent instructions at the end of the page. */
+.summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  width: fit-content;
+  min-height: var(--press);
+  margin-left: calc(-1 * var(--space-2));
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-item);
+  color: var(--ink-3);
+  list-style: none;
+  cursor: pointer;
 }
 
-.summary {
-  width: fit-content;
-  padding: var(--space-2);
-  border-radius: var(--radius-item);
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
+.summary::-webkit-details-marker {
+  display: none;
 }
 
 .summary:hover {
@@ -18,12 +22,5 @@
 }
 
 .body {
-  padding: var(--space-2);
-}
-
-@media (max-width: 699.98px) {
-  .summary {
-    min-height: 44px;
-    padding: var(--space-3) var(--space-2);
-  }
+  padding-block: var(--space-2);
 }

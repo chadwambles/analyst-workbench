@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import Panel from '../components/Panel.jsx';
+import Workspace from '../components/Workspace.jsx';
 import { readGuide } from '../lib/guide.js';
 import { inGroups, toolPath } from '../tools/registry.js';
 import { resources } from '../tools/resources.js';
@@ -7,8 +7,8 @@ import styles from './ListPage.module.css';
 
 export default function GuidesPage() {
   return (
-    <main>
-      <Panel>
+    <Workspace
+      editor={
         <div className={styles.page}>
           <h1>Guides</h1>
           <p>
@@ -35,7 +35,7 @@ export default function GuidesPage() {
             ),
           )}
         </div>
-      </Panel>
-    </main>
+      }
+    />
   );
 }

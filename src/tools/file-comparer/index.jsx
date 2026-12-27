@@ -6,7 +6,7 @@ import TextResult from '../../components/TextResult.jsx';
 import { cutText } from '../../lib/cutText.js';
 import styles from './FileComparer.module.css';
 import Files from './Files.jsx';
-import { counts, nextStep, sheet, WHY_NOT } from './logic.js';
+import { counts, isMissing, nextStep, sheet, WHY_NOT } from './logic.js';
 import { linesOf, memory } from './opened.js';
 import skill from './SKILL.md?raw';
 import { changesCsv, summaryOf, summaryPlain, summaryText } from './summary.js';
@@ -138,7 +138,8 @@ const VIEW = {
         use: { label: 'What to do with it', size: 'line' },
         why: {
           label: "Why it's fine",
-          prompt: "only if it isn't in both files",
+          prompt: 'such as It has a new name',
+          applies: (row) => isMissing(row) || row.use === 'skip',
         },
       },
     },

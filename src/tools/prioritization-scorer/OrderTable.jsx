@@ -1,3 +1,4 @@
+import ResultBox from '../../components/ResultBox.jsx';
 import styles from './OrderTable.module.css';
 import {
   divideEffort,
@@ -39,9 +40,12 @@ const HEADINGS = {
   moscow: ['Group', 'Option', 'Effort', 'Share'],
 };
 
-function Cell({ children }) {
+// Whether a column has numbers in it, which line up on the right.
+const isNumber = (name) => ['Rank', 'Score', 'Effort', 'Share'].includes(name);
+
+function Cell({ name, children }) {
   return (
-    <td>
+    <td className={isNumber(name) ? styles.number : undefined}>
       {children?.missing ? (
         <span className={styles.missing}>{children.missing}</span>
       ) : (
@@ -53,15 +57,12 @@ function Cell({ children }) {
 
 // The options in order, worked out from their scores. children: a button for it.
 export default function OrderTable({ ranking, children }) {
+  const names = HEADINGS[ranking.method];
   const isGrouped = ranking.method === 'moscow';
   const divided = isGrouped && divideEffort(ranking.options);
   return (
-    <section className={styles.order} aria-label="The order">
-      <div className={styles.top}>
-        <h2 className={styles.heading}>The order</h2>
-        {children}
-      </div>
-      {divided && <p className={styles.shares}>{sharesLine(divided)}</p>}
+    <ResultBox heading="The order" actions={children}>
+      {divided && <p>{sharesLine(divided)}</p>}
       {/* Nothing in here takes focus, so the box does, to scroll by keyboard. */}
       <div
         className={styles.scroll}
@@ -75,8 +76,12 @@ export default function OrderTable({ ranking, children }) {
         >
           <thead>
             <tr>
-              {HEADINGS[ranking.method].map((name) => (
-                <th key={name} scope="col">
+              {names.map((name) => (
+                <th
+                  key={name}
+                  scope="col"
+                  className={isNumber(name) ? styles.number : undefined}
+                >
                   {name}
                 </th>
               ))}
@@ -85,16 +90,18 @@ export default function OrderTable({ ranking, children }) {
           <tbody>
             {rowsOf(ranking).map(({ id, name, before, after }) => (
               <tr key={id}>
-                <Cell>{before}</Cell>
+                <Cell name={names[0]}>{before}</Cell>
                 <th scope="row">{name}</th>
                 {after.map((cell, index) => (
-                  <Cell key={index}>{cell}</Cell>
+                  <Cell key={index} name={names[index + 2]}>
+                    {cell}
+                  </Cell>
                 ))}
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-    </section>
+    </ResultBox>
   );
 }

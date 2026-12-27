@@ -86,7 +86,7 @@ The last full run before this page was written, on December 27, 2026:
 | Tests | Passed | Failed | Skipped |
 |---|---|---|---|
 | Logic tests | 16,673 | 0 | 2 |
-| Browser tests | 37,369 | 0 | 1,898 |
+| Browser tests | 37,465 | 0 | 1,991 |
 
 A browser test is skipped at a screen width or in a browser it is not meant for. The whole suite runs again on every push. The badge at the top shows how the last run on `main` went.
 

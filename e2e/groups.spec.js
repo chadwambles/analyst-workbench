@@ -1,24 +1,17 @@
 import { toolPath, tools } from '../src/tools/registry.js';
 import { GROUPS, NAMES } from './names.js';
+import { showTools as showList, toolList as list } from './frame.js';
 import { expect, test } from './test.js';
 
-// The groups in the list on the left, and in the menu on smaller screens.
+// The groups in the list of tools, which is behind "All tools" on the page of a tool.
 
-const list = (page) =>
-  page.getByRole('navigation', { name: 'Tools', exact: true });
 const heading = (page, name) =>
   list(page).getByRole('button', { name, exact: true });
 const link = (page, name) =>
   list(page).getByRole('link', { name, exact: true });
-const inMenu = (page) => page.viewportSize().width < 1100;
+// Without room for the sidebar beside the page.
+const isNarrow = (page) => page.viewportSize().width < 1100;
 const pathOf = (name) => toolPath(tools.find((tool) => tool.name === name));
-
-async function showList(page) {
-  if (inMenu(page)) {
-    await page.getByRole('button', { name: 'Tools', exact: true }).click();
-  }
-  await expect(list(page)).toBeVisible();
-}
 
 const isOpen = (page, name, open) =>
   expect(heading(page, name)).toHaveAttribute('aria-expanded', String(open));
@@ -63,7 +56,7 @@ test('the guide and the samples of a tool count as the tool', async ({
 });
 
 test('without an open tool every group starts closed', async ({ page }) => {
-  for (const path of ['/', '/guides', '/templates', '/about']) {
+  for (const path of ['/no-such-page', '/guides', '/templates', '/about']) {
     await page.goto(path);
     await showList(page);
     for (const { name } of GROUPS) await isOpen(page, name, false);
@@ -95,7 +88,7 @@ test.describe('on a touch screen', () => {
   test.use({ hasTouch: true });
 
   test('a group opens and closes by touch', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/guides');
     await showList(page);
     await heading(page, 'Measuring').tap();
     await isOpen(page, 'Measuring', true);
@@ -116,18 +109,15 @@ async function expectGroupInView(page, { name, tools: own }, open) {
   }
 }
 
-// Room for every heading and the longest group, and for little more: 40px each,
-// and the header and the edges.
-const LOW =
-  150 +
-  40 * (GROUPS.length + Math.max(...GROUPS.map((group) => group.tools.length)));
+// Room for every heading and the longest group, and for little more.
+const LOW_ROWS =
+  GROUPS.length + Math.max(...GROUPS.map((group) => group.tools.length));
 
 test('the group I open or close stays in view, however many are open', async ({
   page,
 }) => {
   const { width } = page.viewportSize();
-  const most = Math.max(...GROUPS.map((group) => group.tools.length));
-  const height = inMenu(page) ? heightFor(page, GROUPS.length + most) : LOW;
+  const height = heightFor(page, LOW_ROWS);
   await page.setViewportSize({ width, height });
   for (const [tool, others] of [
     ['User story writer', GROUPS.slice(1)],
@@ -149,7 +139,7 @@ test('the group I open or close stays in view, however many are open', async ({
 
 // A window with room for so many tools and headings, and for little more.
 const heightFor = (page, rows) =>
-  inMenu(page) ? 230 + 46 * rows : 180 + 40 * rows;
+  page.viewportSize().width < 700 ? 170 + 44 * rows : 240 + 34 * rows;
 
 // For the tests that press Planning, the third heading, with the first group open:
 // three headings and its tools.
@@ -170,7 +160,7 @@ test('a heading stays under the pointer when its group is in view already', asyn
   await showList(page);
   await page.evaluate(() => {
     window.scrollTo(0, 0);
-    document.querySelector('#tool-menu').lastElementChild.scrollTop = 0;
+    document.querySelector('[data-scrolls]').scrollTop = 0;
   });
   const first = heading(page, GROUPS[0].name);
   const { x, y, height: tall } = await first.boundingBox();
@@ -207,9 +197,10 @@ test('a quick second press closes the group, also when the list moved', async ({
 });
 
 test('a quick press after scrolling opens the tool', async ({ page }) => {
-  test.skip(inMenu(page), 'A phone has no wheel');
+  test.skip(isNarrow(page), 'A phone has no wheel');
   await makeLow(page);
   await page.goto('/tools/user-story-writer');
+  await showList(page);
   const { place } = await pressHeading(page, 'Planning');
   await page.mouse.wheel(0, 1);
   await page.mouse.click(...place);
@@ -227,9 +218,13 @@ test('a quick press on a tool elsewhere opens it', async ({ page }) => {
 test('a tool under the pointer opens when I press it later', async ({
   page,
 }) => {
-  test.skip(inMenu(page), 'The same code, and the list is in the menu');
+  test.skip(
+    isNarrow(page),
+    'The same code, and the page scrolls with the list',
+  );
   await makeLow(page);
   await page.goto('/tools/user-story-writer');
+  await showList(page);
   const { x, y, height } = await heading(page, 'Planning').boundingBox();
   await page.mouse.click(x + 40, y + height / 2);
   await isOpen(page, 'Planning', true);
@@ -242,8 +237,9 @@ test('a tool under the pointer opens when I press it later', async ({
 test('the open tool comes back into view when the window changes size', async ({
   page,
 }) => {
-  test.skip(inMenu(page), 'The menu is as tall as its list');
+  test.skip(isNarrow(page), 'The page is as tall as its list');
   await page.goto('/tools/release-notes');
+  await showList(page);
   await expectInView(page, 'Release notes');
   await page.setViewportSize({ width: 1280, height: 480 });
   await expectInView(page, 'Release notes');
@@ -264,7 +260,7 @@ test('the open tool stays in view too when both fit', async ({ page }) => {
   const [measuring, people] = ['Measuring', 'People and updates'].map((name) =>
     GROUPS.find((group) => group.name === name),
   );
-  if (!inMenu(page)) {
+  if (!isNarrow(page)) {
     // Two headings, one group, and the other up to the open tool.
     const rows =
       3 + measuring.tools.length + people.tools.indexOf('Release notes');
@@ -281,9 +277,10 @@ test('the open tool stays in view too when both fit', async ({ page }) => {
 test('the open tool stays in view while a long page scrolls', async ({
   page,
 }) => {
-  test.skip(inMenu(page), 'The menu pushes the page down');
+  test.skip(isNarrow(page), 'The list scrolls with the page');
   await page.setViewportSize({ width: 1280, height: 768 });
   await page.goto('/tools/join-checker/sample');
+  await showList(page);
   await expectInView(page, 'Join checker');
   await page.evaluate(() => window.scrollTo(0, 700));
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(700);
@@ -299,7 +296,7 @@ test('groups stay as I left them until the page loads again', async ({
   await heading(page, 'Measuring').click();
   await link(page, 'Join checker').click();
   await expect(page).toHaveURL('/tools/join-checker');
-  if (inMenu(page)) await expect(list(page)).toBeHidden();
+  await expect(list(page)).toBeHidden();
   await showList(page);
   await expectInView(page, 'Join checker');
   await isOpen(page, 'Measuring', true);
@@ -314,18 +311,21 @@ test('groups stay as I left them until the page loads again', async ({
 });
 
 test('a tool in a closed group is found by "Find a tool"', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/guides');
   await showList(page);
   await page.getByRole('textbox', { name: 'Find a tool' }).fill('metric tree');
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL('/tools/metric-tree');
-  if (inMenu(page)) await expect(list(page)).toBeHidden();
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Metric tree' }),
+  ).toBeAttached();
+  await expect(list(page)).toBeHidden();
   await showList(page);
   await expectInView(page, 'Metric tree');
 });
 
 test('the headings are tall enough, without numbers', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/guides');
   await showList(page);
   const minimum = page.viewportSize().width < 700 ? 44 : 36;
   for (const { name } of GROUPS) {

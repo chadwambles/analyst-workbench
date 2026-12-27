@@ -4,6 +4,7 @@ import ResultBox from '../../components/ResultBox.jsx';
 import ResultTable from '../../components/ResultTable.jsx';
 import SheetTool from '../../components/SheetTool.jsx';
 import { cutText } from '../../lib/cutText.js';
+import { WITH_TEXT } from './limits.js';
 import { counts, nextStep, sheet, WHY_NONE } from './logic.js';
 import { rowsCsv, rowsOf } from './rows.js';
 import skill from './SKILL.md?raw';
@@ -123,15 +124,32 @@ const VIEW = {
       ],
       pasteHint:
         'A list, or cells copied from a spreadsheet, with the columns in this order: column, what is in it, lowest, highest, longest, rule, choices.',
-      wide: true,
       columns: {
         name: { label: 'Column', prompt: 'such as email' },
         kind: { label: 'What is in it', size: 'longer' },
-        low: { label: 'Lowest', prompt: lowFor },
-        high: { label: 'Highest', prompt: highFor },
-        most: { label: 'Longest', narrow: true, below: true },
+        low: {
+          label: 'Lowest',
+          prompt: lowFor,
+          applies: (row) => lowFor(row) !== '',
+        },
+        high: {
+          label: 'Highest',
+          prompt: highFor,
+          applies: (row) => highFor(row) !== '',
+        },
+        most: {
+          label: 'Longest',
+          narrow: true,
+          applies: ({ kind }) => WITH_TEXT.includes(kind),
+          below: true,
+        },
         rule: { label: 'Rule', size: 'longer', below: true },
-        list: { label: 'Choices', prompt: listFor, below: true },
+        list: {
+          label: 'Choices',
+          prompt: 'open, paid, canceled',
+          applies: ({ kind }) => kind === 'list',
+          waits: true,
+        },
       },
     },
     {
@@ -161,9 +179,6 @@ function highFor({ kind }) {
       kind
     ] ?? ''
   );
-}
-function listFor({ kind }) {
-  return kind === 'list' ? 'open, paid, canceled' : '';
 }
 
 export default function TestDataMaker(props) {

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import styles from './GrowingField.module.css';
 
 // A text field that grows to fit its text. Enter goes to the next field inside
@@ -36,6 +36,22 @@ export default function GrowingField({
     setDraft(null);
     if (draft !== value) onLeave(draft);
   }
+
+  // Turning a phone can take the field away while someone types in it.
+  const unsaved = useRef(null);
+  useEffect(() => {
+    unsaved.current = draft === null || draft === value ? null : draft;
+  });
+  const last = useRef(onLeave);
+  useEffect(() => {
+    last.current = onLeave;
+  });
+  useEffect(
+    () => () => {
+      if (unsaved.current !== null) last.current(unsaved.current);
+    },
+    [],
+  );
 
   function handleKeyDown(event) {
     if (event.nativeEvent.isComposing) return;

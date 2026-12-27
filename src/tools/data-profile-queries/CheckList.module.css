@@ -1,21 +1,3 @@
-.checks {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-2);
-  padding-top: var(--space-2);
-}
-
-.heading {
-  font-family: var(--font-body);
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.hint {
-  color: var(--ink-3);
-  font-size: 13px;
-}
-
 .list {
   margin: 0;
   padding: 0;
@@ -27,12 +9,17 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
-  min-height: 52px;
-  padding: var(--space-2) 0;
+  min-height: 36px;
   border-bottom: 1px solid var(--line);
 }
 
+/* In line with the words above it. */
+.download {
+  margin-left: -10px;
+}
+
 .check button {
+  margin-right: -10px;
   flex-shrink: 0;
 }
 

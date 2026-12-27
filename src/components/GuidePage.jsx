@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef } from 'react';
 import { Link, useLocation, useNavigationType } from 'react-router';
 import { headingId, readGuide, readInline } from '../lib/guide.js';
 import styles from './GuidePage.module.css';
-import Panel from './Panel.jsx';
+import Workspace from './Workspace.jsx';
 
 function Inline({ line }) {
   return readInline(line).map(({ text, bold, href }, index) => {
@@ -74,8 +74,9 @@ export default function GuidePage({ text, toolName, toolPath, template }) {
   );
 
   return (
-    <main ref={pageRef}>
-      <Panel>
+    <Workspace
+      pageRef={pageRef}
+      editor={
         <article className={styles.guide}>
           {back}
           {readGuide(text).map((block, index) => (
@@ -93,7 +94,7 @@ export default function GuidePage({ text, toolName, toolPath, template }) {
           </p>
           {back}
         </article>
-      </Panel>
-    </main>
+      }
+    />
   );
 }

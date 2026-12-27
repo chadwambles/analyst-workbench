@@ -1,10 +1,12 @@
 .title {
-  font-size: 18px;
+  font-size: var(--text-heading);
+  line-height: var(--text-heading-line);
 }
 
 .day {
   color: var(--ink-3);
-  font-size: 13px;
+  font-size: var(--text-small);
+  line-height: var(--text-small-line);
 }
 
 .part {
@@ -15,7 +17,8 @@
 
 .heading {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--text-body);
+  line-height: var(--text-body-line);
 }
 
 .part .items {

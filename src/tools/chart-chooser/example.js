@@ -3,8 +3,8 @@
 // See lib/drawing.js for the shapes.
 
 const WIDTH = 320; // Fits on a phone.
-const SOFT = 'allow-bg';
-const STRONG = 'accent';
+const SOFT = 'pick';
+const STRONG = 'ink-3';
 
 const text = (words, x, y, align = 'start', isBold = false) => ({
   type: 'text',
@@ -250,7 +250,7 @@ const EXAMPLES = {
       ].flatMap(([year, shares], row) => {
         const y = 8 + row * 52;
         const names = ['Rent', 'Food', 'Fun'];
-        const fills = [STRONG, SOFT, 'highlight'];
+        const fills = [STRONG, SOFT, 'panel'];
         let x = 48;
         return [
           text(year, 40, y + 16, 'end', true),

@@ -82,7 +82,6 @@ const VIEW = {
       hints: [
         'Write what you want to know, not which data you want. Ask one thing at a time.',
       ],
-      wide: true,
       pasteHint:
         'A list of questions, or cells copied from a spreadsheet, with the columns in this order: question, which part of the data, keep it because.',
       columns: {
@@ -94,7 +93,7 @@ const VIEW = {
           label: 'Which part of the data',
           prompt: 'optional, such as Orders in Ohio, January to April',
         },
-        keep: { label: 'Keep it because', prompt: 'optional', below: true },
+        keep: { label: 'Keep it because', prompt: 'optional', waits: true },
       },
     },
     { Show: Found },

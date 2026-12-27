@@ -1,38 +1,5 @@
-/* Columns, not grids. Safari takes three times as long for each grid inside a
-   grid. */
-.fields,
-.group {
+.fields {
   display: flex;
   flex-direction: column;
-}
-
-.fields {
-  padding-block: var(--space-2);
   gap: var(--space-5);
-}
-
-.group {
-  gap: var(--space-3);
-}
-
-.heading {
-  font-size: 16px;
-}
-
-/* Side by side, or under each other when there is no room. */
-.pair {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
-  gap: var(--space-3);
-}
-
-/* One alone is as wide as one of two. */
-.pair > :only-child {
-  max-width: calc((100% - var(--space-3)) / 2);
-}
-
-@media (max-width: 699.98px) {
-  .pair > :only-child {
-    max-width: none;
-  }
 }

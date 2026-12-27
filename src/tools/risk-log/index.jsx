@@ -28,7 +28,7 @@ const VIEW = {
       hints: [
         'Read each row as one sentence: because of this, that could happen, and then this is what it does to us.',
       ],
-      wide: 'more',
+      main: 'event',
       pasteHint:
         'A list of causes, or cells copied from a spreadsheet, with the columns in this order: because, this could happen, and then, chance, impact, sign to watch for, owner, next step, keep it because.',
       columns: {
@@ -40,7 +40,7 @@ const VIEW = {
         trigger: {
           label: 'Sign to watch for',
           prompt: 'what would you see first?',
-          below: true,
+          waits: true,
         },
         owner: {
           label: 'Owner',
@@ -52,7 +52,7 @@ const VIEW = {
           prompt: 'what will you do, and when?',
           below: true,
         },
-        keep: { label: 'Keep it because', prompt: 'optional', below: true },
+        keep: { label: 'Keep it because', prompt: 'optional', waits: true },
       },
     },
     { Show: Found },

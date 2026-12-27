@@ -28,7 +28,6 @@ const VIEW = {
         'A term is a word or a field that people could understand in different ways. Every term needs a meaning and an owner.',
         'Use codes when a field holds short values that stand for something, such as "A = Active, X = Closed". Put semicolons between them when a meaning has a comma in it.',
       ],
-      wide: 'more',
       pasteHint:
         'Copy cells from a spreadsheet, with the columns in this order: term, meaning, owner, example, codes, comes from. A list of terms works too.',
       columns: {
@@ -39,9 +38,9 @@ const VIEW = {
         },
         owner: { label: 'Owner', prompt: 'who decides?' },
         example: { label: 'Example', prompt: 'optional', below: true },
-        codes: { label: 'Codes', prompt: 'optional', below: true },
+        codes: { label: 'Codes', prompt: 'optional', waits: true },
         source: { label: 'Comes from', prompt: 'optional', below: true },
-        keep: { label: 'Keep it because', prompt: 'optional', below: true },
+        keep: { label: 'Keep it because', prompt: 'optional', waits: true },
       },
     },
     { Show: Found },

@@ -83,8 +83,8 @@ test('what is open has another color, and "!" in front of its name', () => {
       ])
       .sort();
   expect(boxesOf({ 1: { name: '' }, 2: { value: ' ' } })).toEqual([
-    ['p1', 'refuse-bg', '! Part 1', '1,000'],
-    ['p2', 'refuse-bg', '! Visits', '?'],
+    ['p1', 'ground', '! Part 1', '1,000'],
+    ['p2', 'ground', '! Visits', '?'],
     ['p3', 'panel', 'Calls', '600'],
   ]);
 });

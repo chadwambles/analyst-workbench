@@ -1,40 +1,42 @@
 .top {
   display: flex;
-  /* A long word on the button goes under the heading, and stays on one line. */
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  padding: var(--space-1) var(--space-1) var(--space-3) var(--space-3);
-}
-
-.top button {
-  white-space: nowrap;
+  padding: var(--space-1) var(--space-3) var(--space-1) var(--space-5);
 }
 
 .heading {
-  font-family: var(--font-body);
-  font-size: 14px;
-  font-weight: 600;
+  flex: 1;
+  min-width: 0;
+  font-size: var(--text-body);
+  line-height: var(--text-body-line);
 }
 
 .count {
   color: var(--ink-3);
+  font-size: var(--text-small);
   font-weight: 400;
 }
 
+.scroll {
+  flex: 1;
+  min-height: 0;
+  padding: 0 var(--space-3) var(--space-3);
+  overflow-y: auto;
+}
+
 .list {
-  display: grid;
-  gap: var(--space-1);
+  display: flex;
+  flex-direction: column;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .item {
-  display: grid;
+  display: block;
   width: 100%;
-  padding: var(--space-2) var(--space-3);
+  min-height: 44px;
+  padding: 3px var(--space-3);
   background: none;
   border: 0;
   border-radius: var(--radius-item);
@@ -43,32 +45,50 @@
 }
 
 .item:hover {
-  background: var(--ground);
+  background: var(--line);
+}
+
+.item:focus-visible {
+  outline-offset: -2px;
+}
+
+.item[aria-current] {
+  background: var(--pick);
 }
 
 .title {
-  font-weight: 500;
+  display: block;
   overflow-wrap: anywhere;
 }
 
-.status {
-  color: var(--warn-ink);
-  font-size: 13px;
-}
-
-.ready {
-  color: var(--accent);
-}
-
-.selected,
-.selected:hover {
-  background: var(--highlight);
-}
-
-.selected .title {
+.item[aria-current] .title {
   font-weight: 600;
 }
 
-.selected .status {
-  color: var(--highlight-ink);
+.status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--ink-3);
+  font-size: var(--text-small);
+  line-height: var(--text-small-line);
+}
+
+@media (max-width: 699.98px) {
+  .item {
+    min-height: 56px;
+    padding-block: 7px;
+  }
+
+  .scroll {
+    flex: none;
+    overflow: visible;
+  }
+}
+
+@media (forced-colors: active) {
+  .item[aria-current] {
+    outline: 1px solid;
+    outline-offset: -1px;
+  }
 }

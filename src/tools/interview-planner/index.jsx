@@ -29,7 +29,6 @@ const VIEW = {
       table: 'goals',
       heading: 'What you need to learn',
       hints: ['What do you want to know when you walk out of the room?'],
-      wide: 'one',
       pasteHint: 'One goal per line.',
       columns: {
         text: { label: 'Goal', prompt: 'such as what goes wrong' },
@@ -42,7 +41,6 @@ const VIEW = {
         'The tool flags questions with a list of words, not with AI. It can miss one or be wrong. If it is wrong, say why you are keeping the question.',
       ],
       inOrder: true,
-      wide: 'less',
       pasteHint:
         'The question, the number of the goal it is for, and why you keep it. Only the first one is needed.',
       columns: {
@@ -54,7 +52,7 @@ const VIEW = {
         why: {
           label: 'Keep it because',
           prompt: 'only when you ask it that way on purpose',
-          below: true,
+          waits: true,
         },
       },
     },

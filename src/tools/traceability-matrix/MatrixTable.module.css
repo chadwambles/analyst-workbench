@@ -1,27 +1,7 @@
-.matrix {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-2);
-  padding-top: var(--space-2);
-}
-
-.top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-}
-
-.heading {
-  font-family: var(--font-body);
-  font-size: 14px;
-  font-weight: 600;
-}
-
 /* The table scrolls in here, so the page never does. */
 .scroll {
   overflow-x: auto;
-  border-radius: var(--radius-chip);
+  border-radius: var(--radius-item);
 }
 
 .table {
@@ -33,22 +13,27 @@
 
 .table th,
 .table td {
-  padding: var(--space-2);
+  padding: var(--space-2) var(--space-4) var(--space-2) 0;
   border-bottom: 1px solid var(--line);
   overflow-wrap: anywhere;
   text-align: left;
   vertical-align: top;
 }
 
+.table thead th {
+  color: var(--ink-3);
+  font-size: var(--text-small);
+  font-weight: 400;
+  line-height: var(--text-small-line);
+}
+
+.missing {
+  color: var(--warn-ink);
+}
+
 /* The first cell of a row names it, but reads like the others. */
 .table tbody th {
   font-weight: 400;
-}
-
-.table thead th {
-  color: var(--ink-3);
-  font-size: 13px;
-  font-weight: 500;
 }
 
 .table thead th:nth-child(2),
@@ -60,12 +45,6 @@
   font-weight: 600;
 }
 
-.missing {
-  color: var(--warn-ink);
-  font-weight: 500;
-}
-
 .none {
-  color: var(--accent);
-  font-weight: 500;
+  color: var(--ink-3);
 }

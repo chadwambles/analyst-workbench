@@ -113,7 +113,6 @@ const VIEW = {
       table: 'facts',
       heading: 'Facts',
       hints: ['Write what you saw, one fact per row, and where it came from.'],
-      wide: 'few',
       pasteHint:
         'A list of facts, or cells copied from a spreadsheet, with the columns in this order: what you saw, source.',
       columns: {

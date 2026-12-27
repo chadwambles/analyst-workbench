@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import Panel from '../components/Panel.jsx';
+import Workspace from '../components/Workspace.jsx';
 import { inGroups, toolPath } from '../tools/registry.js';
 import { resources } from '../tools/resources.js';
 import styles from './ListPage.module.css';
@@ -10,8 +10,8 @@ const inSentence = (name) =>
 
 export default function TemplatesPage() {
   return (
-    <main>
-      <Panel>
+    <Workspace
+      editor={
         <div className={styles.page}>
           <h1>Templates</h1>
           <p>Blank files for when you can&apos;t use the site.</p>
@@ -41,7 +41,7 @@ export default function TemplatesPage() {
             ),
           )}
         </div>
-      </Panel>
-    </main>
+      }
+    />
   );
 }

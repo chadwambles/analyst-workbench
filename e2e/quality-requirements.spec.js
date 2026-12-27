@@ -121,8 +121,15 @@ const tool = toolFor(typedFirst, {
     ]),
     'Add a topic',
     'Add several at once',
+    'What was found',
+    'The requirements',
     'Copy requirements',
     'Copy as plain text',
+  ],
+  absent: [
+    'What is needed, topic 10',
+    'How to measure it, topic 10',
+    'Who asked for it, topic 10',
   ],
   heading: 'What has nobody asked for yet?',
   text: "Write down how good your product has to be. Go through speed, uptime, security, privacy and six more topics. For each one, write what is needed, or why nothing is. The tool flags a need with no number, a number that's very hard to reach, and a topic nobody has looked at.",
@@ -351,7 +358,10 @@ test('R8: without room for the topics, it says what to do', async ({
     Array.from({ length: 40 }, () => good('speed')),
   );
   await expect(toGoThrough(page)).toContainText('delete a few rows first');
-  await expect(toGoThrough(page).getByRole('button')).toHaveCount(0);
+  // Only the heading, which folds it.
+  await expect(toGoThrough(page).getByRole('button')).toHaveText([
+    'Go through the topics',
+  ]);
 });
 
 test('R12: a need without a topic is counted', async ({ page }) => {
@@ -911,10 +921,12 @@ test('a double click on "Delete" takes one topic away and adds none', async ({
   );
   const rows = page
     .getByRole('region', { name: 'Editor' })
-    .getByRole('button', { name: /^Delete topic \d+$/ });
+    .locator('[data-row]');
   for (const place of [0, 4, 9]) {
     await expect(rows).toHaveCount(10);
-    await rows.nth(place).dblclick();
+    await page
+      .getByRole('button', { name: `Delete topic ${place + 1}`, exact: true })
+      .dblclick();
     await expect(rows).toHaveCount(9);
     await press(page, 'Undo');
   }

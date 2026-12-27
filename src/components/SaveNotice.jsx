@@ -19,14 +19,14 @@ export default function SaveNotice({ toolId, items, work }) {
         message={`Your saved ${items} could not be read. They have not been changed.`}
       >
         <Button
-          variant="white"
+          variant="quiet"
           onClick={() =>
             downloadFile(`${toolId}-saved.txt`, text, 'text/plain')
           }
         >
           Download the saved file
         </Button>
-        <Button variant="white" onClick={work.replaceSaved}>
+        <Button variant="quiet" onClick={work.replaceSaved}>
           Start again
         </Button>
       </Notice>
@@ -36,10 +36,10 @@ export default function SaveNotice({ toolId, items, work }) {
   if (reason === 'changed') {
     return (
       <Notice message={`Your ${items} were changed in another tab.`}>
-        <Button variant="white" onClick={work.loadSaved}>
+        <Button variant="quiet" onClick={work.loadSaved}>
           Load the newer {items}
         </Button>
-        <Button variant="white" onClick={work.replaceSaved}>
+        <Button variant="quiet" onClick={work.replaceSaved}>
           Keep what is here
         </Button>
       </Notice>
@@ -50,7 +50,7 @@ export default function SaveNotice({ toolId, items, work }) {
     <Notice
       message={NOT_SAVED_REASONS[reason] ?? `${NOT_SAVED} Keep this page open.`}
     >
-      <Button variant="white" onClick={work.saveNow}>
+      <Button variant="quiet" onClick={work.saveNow}>
         Try again
       </Button>
     </Notice>

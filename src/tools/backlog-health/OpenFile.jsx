@@ -5,6 +5,7 @@ import ColumnChoices from '../../components/ColumnChoices.jsx';
 import { ChoiceField } from '../../components/FormField.jsx';
 import OpenCsv from '../../components/OpenCsv.jsx';
 import ResultBox from '../../components/ResultBox.jsx';
+import { firstButton } from '../../lib/focusFirst.js';
 import { newId } from '../../lib/ids.js';
 import { tableInSteps } from '../../lib/readCsv.js';
 import { isFilled } from '../../lib/sheet/work.js';
@@ -92,7 +93,6 @@ function Choose({ file, onUse, onBack }) {
 function Reader({ change, addRows, sayFailed }) {
   const [file, setFile] = useState(null);
   const boxRef = useRef(null);
-  const focusOn = (name) => boxRef.current.querySelector(name)?.focus();
 
   function use(chosen, isDayFirst) {
     if (chosen.title === null) {
@@ -122,7 +122,7 @@ function Reader({ change, addRows, sayFailed }) {
             sayFailed('');
             // The pressed button goes, so the focus goes to the one instead.
             flushSync(() => setFile(null));
-            focusOn('button');
+            firstButton(boxRef.current).focus();
           }}
         />
       ) : (
@@ -132,7 +132,9 @@ function Reader({ change, addRows, sayFailed }) {
           readInSteps={tableInSteps}
           sayFailed={sayFailed}
           keep={(name, table) => setFile({ name, ...table })}
-          onKept={(isHere) => isHere && focusOn('select')}
+          onKept={(isHere) =>
+            isHere && boxRef.current.querySelector('select')?.focus()
+          }
         />
       )}
     </div>

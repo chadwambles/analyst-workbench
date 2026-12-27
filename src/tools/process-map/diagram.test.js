@@ -252,10 +252,10 @@ describe('What is drawn', () => {
 
   test('lanes are side by side, in turn in two colors', () => {
     const { width, height, lanes, boxes, shapes, texts } = look();
-    const drawn = shapes.filter(({ fill }) => /ground|quiet/.test(fill));
+    const drawn = shapes.filter(({ type, line }) => type === 'box' && !line);
     expect(drawn.map(({ fill }) => fill)).toEqual([
       'ground',
-      'panel-quiet',
+      'panel',
       'ground',
     ]);
     let left = 0;
@@ -316,7 +316,7 @@ describe('What is drawn', () => {
 
   test('"Start" and "End" are round, a step is not, and a question is pointed', () => {
     const { boxes, shapes } = look();
-    const drawn = shapes.filter(({ fill }) => fill === 'panel');
+    const drawn = shapes.filter(({ fill, line }) => fill === 'panel' && line);
     expect(drawn.every(({ line }) => line === 'line')).toBe(true);
     expect(drawn.map(({ radius }) => radius)).toEqual([
       15,

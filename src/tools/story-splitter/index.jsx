@@ -1,5 +1,6 @@
 import SheetTool from '../../components/SheetTool.jsx';
 import { counts, nextStep, sheet } from './logic.js';
+import { isOnlyLayer } from './slices.js';
 import skill from './SKILL.md?raw';
 import Stories from './Stories.jsx';
 import Ways from './Ways.jsx';
@@ -36,7 +37,6 @@ const VIEW = {
         'The tool finds layers with a list of words, not with AI. It can miss one or be wrong. To keep a slice anyway, say why it can stay.',
       ],
       inOrder: true,
-      wide: 'less',
       pasteHint:
         'The slice, how you cut it (path, rule, data, role or step), what it gives, who it is for if that is someone else, and why it can stay. Only the first one is needed.',
       columns: {
@@ -45,13 +45,14 @@ const VIEW = {
         gives: { label: 'What it gives', prompt: "such as I don't need cash" },
         who: {
           label: 'For',
-          prompt: 'only if it is someone else',
-          below: true,
+          prompt: 'if it is someone else',
+          waits: true,
         },
         keep: {
           label: 'Why it can stay',
-          prompt: 'only for a layer',
-          below: true,
+          prompt: 'why is it fine as it is?',
+          applies: isOnlyLayer,
+          waits: true,
         },
       },
     },

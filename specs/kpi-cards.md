@@ -136,7 +136,7 @@ Shown under the fields, and filled in from them as the visitor types. Nothing is
 
 ### R6. The callout
 
-The editor shows one dark callout naming the single most important thing missing, in the order of R1. When the card is Ready the callout is not shown. Its button puts the cursor in the field to fill in or change.
+The editor shows one callout, in the bottom bar, naming the single most important thing missing, in the order of R1. When the card is Ready the callout is not shown. Its button puts the cursor in the field to fill in or change.
 
 | Status | Example | Button |
 |---|---|---|
@@ -186,7 +186,7 @@ Every change is saved within half a second. If saving fails, the tool says so in
 
 ### R11. Import
 
-- An "Import cards" button sits in the items column and on the empty state.
+- An "Import cards" button sits in the menu above the items and on the empty state.
 - It takes a CSV file with the columns from "Download CSV", or pasted text in the "Copy as Markdown" layout. It does not take another tool's files.
 - Import only ever adds. It never changes or replaces a card already there. "Restore backup" stays separate, because it replaces everything.
 - A preview comes first: each card found, its status, and anything that cannot be imported with the reason. Nothing is saved until the visitor presses "Add 3 cards" (the real number).
@@ -245,12 +245,12 @@ Every change is saved within half a second. If saving fails, the tool says so in
 
 ## Screens
 
-Three columns as in `DESIGN.md`: tool list, "Your cards" with a New card button, and the editor.
+Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your cards" with a New card button, and the editor.
 
 - **Empty state:** the heading "Define a number everyone can trust", then "Say how it is worked out, where it stands and where it should go. The tool asks what is left out and what could get worse.", a "Start your first card" button, "See it with sample cards", "Import cards" and "Restore backup".
-- **Editor:** title and export buttons, the callout, the four groups of fields, the finished card, "Duplicate card" and "Delete card", the agent instructions row, the count bar.
+- **Editor:** title, with "Export" and a menu with "Duplicate card" and "Delete card" beside it, then the four groups of fields, the finished card, then the agent instructions row. The callout and the counts are in the bottom bar.
 - **Fields:** the shared form fields. Short ones that belong together, such as the baseline and when it is from, sit side by side, and under each other when there is no room.
-- **The finished card:** on `--panel-quiet` with a `--line` border and `--radius-item`. The two numbers are the largest text on it. Long numbers and words wrap and are never cut.
+- **The finished card:** without a border or a fill. The two numbers are the largest text on it. Long numbers and words wrap and are never cut.
 - **Under 700px:** the list is the first screen. Opening a card shows the editor with a back button. The phone's own back button also returns to the list, and going back again leaves the tool. A refresh keeps the card open, and a new visit starts at the list.
 - **Addition to `DESIGN.md`:** the finished card.
 

@@ -90,10 +90,13 @@ const tool = toolFor(sheet, {
     ]),
     'Add a part',
     'Add several at once',
+    'Diagram',
     'Download picture',
     // It can scroll, so the keyboard has to reach it.
     'Diagram, scrolls',
+    'What was found',
   ],
+  absent: ['Its parts, part 3', 'Its parts, part 4', 'Its parts, part 5'],
   heading: 'What drives this number?',
   text: 'Start with one number and break it into the parts that make it up. The tool checks the math, and finds branches with only one part, numbers without a source, and parts nobody can change.',
   // One for every status, and one more with a difference that is only rounding.
@@ -322,7 +325,8 @@ test('R7: "Break it down" adds a part under the top', async ({ page }) => {
   await pressCallout(page, 'Add a part');
   await expect(tool.cell(page, 2)).toBeFocused();
   await expectPicked(page, 2, 'Part of', '1. Sales');
-  await expectPicked(page, 2, 'Its parts', 'Choose');
+  // It has no parts yet, so nobody asks how they go together.
+  await expect(choice(page, 'Its parts, part 2')).toHaveCount(0);
   await expectPicked(page, 2, 'Can you change it?', 'Choose');
 });
 
@@ -411,7 +415,7 @@ test('AC-22: only a part without parts of its own needs a source', async ({
   page,
 }) => {
   await startTree(page, SALES, { 2: { source: '' } });
-  await expect(tool.cell(page, 1, 'Source')).toHaveValue('');
+  await expect(tool.cell(page, 1, 'Source')).toHaveCount(0);
   await expectCallout(page, 'Where does the number for "Visits" come from?');
   await expectStatus(page, 'Say where it comes from');
   await pressCallout(page, 'Go to part 2');
@@ -493,7 +497,7 @@ test('R12: what is open has "!" in front of it, and what is missing is "?"', asy
   await pick(page, 1, 'Its parts', 'Add up');
   await expect(drawn(page, '?')).toHaveCount(0);
   await expect(drawn(page, '+')).toHaveCount(1);
-  await expect(diagram(page).locator('svg')).not.toContainText('!');
+  await expect(diagram(page).getByRole('img')).not.toContainText('!');
 });
 
 test('R12: a second top has its own tree, below the first', async ({

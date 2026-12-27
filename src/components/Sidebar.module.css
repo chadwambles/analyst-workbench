@@ -1,0 +1,121 @@
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--ground);
+  outline: none;
+}
+
+.brandLine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  padding: var(--space-2) var(--space-3) 0 var(--space-5);
+}
+
+.brand {
+  padding-block: 5px;
+  font-size: var(--text-heading);
+  font-weight: 600;
+  line-height: var(--text-heading-line);
+  text-decoration: none;
+}
+
+/* On a phone, over the visitor's items. */
+.notice {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-5) var(--space-3);
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.body > search {
+  padding: var(--space-1) var(--space-3);
+}
+
+/* With matches in it, they scroll. */
+.body > search:has(ul) {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.toolLine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3) var(--space-1) var(--space-5);
+}
+
+.toolLine button {
+  flex: none;
+  max-width: 60%;
+}
+
+.toolName {
+  min-width: 0;
+  font-size: inherit;
+  font-weight: 600;
+  line-height: inherit;
+  overflow-wrap: anywhere;
+}
+
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  outline: none;
+}
+
+.items {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  outline: none;
+}
+
+.items[hidden] {
+  display: none;
+}
+
+.foot {
+  padding: var(--space-2) var(--space-5) var(--space-3);
+  color: var(--ink-3);
+  font-size: var(--text-small);
+  line-height: var(--text-small-line);
+}
+
+.pages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-4);
+}
+
+.page {
+  display: flex;
+  align-items: center;
+  min-height: var(--press);
+  color: var(--ink);
+}
+
+.page[aria-current] {
+  margin-inline: calc(-1 * var(--space-2));
+  padding-inline: var(--space-2);
+  background: var(--pick);
+  border-radius: var(--radius-item);
+}
+
+@media (max-width: 699.98px) {
+  .page {
+    min-height: 44px;
+  }
+}

@@ -80,7 +80,7 @@ New cleanups are added at the top of the list, titled "Untitled cleanup". A titl
 
 ### R3. The callout
 
-The editor shows one dark callout naming the single most important thing missing, in the order of R1, with a button that adds it or goes to it. When the cleanup is Ready the callout is not shown.
+The editor shows one callout, in the bottom bar, naming the single most important thing missing, in the order of R1, with a button that adds it or goes to it. When the cleanup is Ready the callout is not shown.
 
 | Status | Message | Button |
 |---|---|---|
@@ -244,7 +244,7 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 
 ### R16. Import
 
-- An "Import cleanups" button sits in the items column and on the empty state.
+- An "Import cleanups" button sits in the menu above the items and on the empty state.
 - It takes a CSV file with the columns from "Download CSV", or pasted text in the "Copy as Markdown" layout. It does not take another tool's files.
 - Import only ever adds. It never changes or replaces a cleanup already there. "Restore backup" stays separate, because it replaces everything.
 - A preview comes first: each cleanup found, its status, and anything that cannot be imported with the reason. Nothing is saved until the visitor presses "Add 3 cleanups" (the real number).
@@ -312,10 +312,10 @@ An unfinished cleanup exports too. Fields without text are left out. Empty cells
 
 ## Screens
 
-Three columns as in `DESIGN.md`: tool list, "Your cleanups" with a New cleanup button, and the editor.
+Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your cleanups" with a New cleanup button, and the editor.
 
 - **Empty state:** "Six ways to write New York", then "Open a CSV file and pick a column, or paste one. The tool lists every spelling, and suggests which ones might be the same thing. You decide. Then you get a lookup table, with each spelling next to its group, and the SQL to use it. Your file is never saved.", with "Start your first cleanup", "See it with sample cleanups", "Import cleanups" and "Restore backup".
-- **Editor:** title and exports, the callout when something is missing, "The file" and "Or paste a column" while there are no spellings, or only "The file" with what was read, then "Suggestions", "In no group yet", "The spellings" with "Add a spelling" and "Add several at once", "Names for the SQL" with its fields, "The groups", "The SQL", then "Duplicate cleanup", "Delete cleanup" and the agent instructions.
+- **Editor:** title, with "Export" and a menu with "Duplicate cleanup" and "Delete cleanup" beside it, then "The file" and "Or paste a column" while there are no spellings, or only "The file" with what was read, then "Suggestions", "In no group yet", "The spellings" with "Add a spelling" and "Add several at once", "Names for the SQL" with its fields, "The groups", "The SQL", then the agent instructions. The callout and the counts are in the bottom bar.
 - **Under 700px:** the list is the first screen. Opening a cleanup shows the editor with a back button. The phone's own back button also returns to the list, and going back again leaves the tool. A refresh keeps the cleanup open, and a new visit starts at the list.
 
 ## Acceptance criteria

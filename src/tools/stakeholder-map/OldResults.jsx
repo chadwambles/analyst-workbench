@@ -10,6 +10,7 @@ export default function OldResults({ people, onClear, onKeep }) {
         <div
           key={id}
           className={styles.box}
+          data-on-ground
           role="group"
           aria-label={`The result for ${label}`}
         >

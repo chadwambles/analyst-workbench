@@ -3,7 +3,14 @@ import ResultBox from '../../components/ResultBox.jsx';
 import ResultTable from '../../components/ResultTable.jsx';
 import SheetTool from '../../components/SheetTool.jsx';
 import TextResult from '../../components/TextResult.jsx';
-import { ANYONE, counts, dependsLine, nextStep, sheet } from './logic.js';
+import {
+  ASKS_WHY,
+  ANYONE,
+  counts,
+  dependsLine,
+  nextStep,
+  sheet,
+} from './logic.js';
 import { planOf, planPlain, planText } from './plan.js';
 import skill from './SKILL.md?raw';
 import { dependsOn, tableOf } from './sum.js';
@@ -98,19 +105,23 @@ const VIEW = {
     },
     low: {
       label: 'Why so little room',
-      prompt: 'only if you keep less than 10 percent free',
+      prompt: 'what happens when someone is sick?',
+      applies: ASKS_WHY.low,
     },
     idle: {
       label: 'Why someone has no time',
-      prompt: 'only if the tool says someone has no time',
+      prompt: 'such as They are away for all of it',
+      applies: ASKS_WHY.idle,
     },
     tight: {
       label: 'Why it still fits',
-      prompt: 'only if the tool says too much is planned',
+      prompt: 'what makes you sure?',
+      applies: ASKS_WHY.tight,
     },
     alone: {
       label: 'Why one person is fine',
-      prompt: 'only if the tool says the work depends on one person',
+      prompt: 'what if they are out?',
+      applies: ASKS_WHY.alone,
     },
   },
   layout: [
@@ -146,7 +157,6 @@ const VIEW = {
       hints: [
         'Start with the most important task. The size is days of work, and a guess is fine. If two people share a task, make it two tasks. Skip the last question for a task that anyone can do.',
       ],
-      wide: 'less',
       pasteHint:
         'A list of tasks, or cells copied from a spreadsheet, with the columns in this order: task, size in days, who does it, can someone else do it. For "who does it", you can use the person\'s number in the team list.',
       columns: {
@@ -159,6 +169,8 @@ const VIEW = {
           below: true,
         },
         backup: {
+          // Anyone can do a task without a person.
+          applies: ({ person }) => person !== '',
           label: 'Can someone else do it',
           canEmpty: true,
           size: 'longer',

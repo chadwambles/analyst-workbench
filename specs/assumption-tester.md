@@ -86,7 +86,7 @@ New ideas are added at the top of the list, titled "Untitled idea". A title can'
 
 ### R3. The callout
 
-The editor shows one dark callout naming the single most important thing missing, in the order of R1, with a button that adds it or goes to it. When the idea is Ready the callout is not shown.
+The editor shows one callout, in the bottom bar, naming the single most important thing missing, in the order of R1, with a button that adds it or goes to it. When the idea is Ready the callout is not shown.
 
 | Status | Message | Button |
 |---|---|---|
@@ -225,7 +225,7 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 
 ### R17. Import
 
-- An "Import ideas" button sits in the items column and on the empty state.
+- An "Import ideas" button sits in the menu above the items and on the empty state.
 - It takes a CSV file with the columns from "Download CSV", or pasted text in the "Copy as Markdown" layout. It does not take another tool's files.
 - Import only ever adds. It never changes or replaces an idea already there. "Restore backup" stays separate, because it replaces everything.
 - A preview comes first: each idea found, its status, and anything that cannot be imported with the reason. Nothing is saved until the visitor presses "Add 3 ideas" (the real number).
@@ -289,10 +289,10 @@ An unfinished idea exports too. Empty cells stay empty. An empty one says "No as
 
 ## Screens
 
-Three columns as in `DESIGN.md`: tool list, "Your ideas" with a New idea button, and the editor.
+Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your ideas" with a New idea button, and the editor.
 
 - **Empty state:** "What has to be true for this to work?", then "List the things your idea depends on. For each one, say how you know it's true and what happens if it isn't. The tool shows which one to test first. It flags a guess written as a fact, a test that can't fail, and a test that doesn't say when to stop.", with "Start your first idea", "See it with sample ideas", "Import ideas" and "Restore backup".
-- **Editor:** title and exports, the callout when something is missing, the table of assumptions with "Add an assumption" and "Add several at once", then "What was found", then "What to test first", then "The plan", then "Duplicate idea", "Delete idea" and the agent instructions.
+- **Editor:** title, with "Export" and a menu with "Duplicate idea" and "Delete idea" beside it, then the table of assumptions with "Add an assumption" and "Add several at once", then "What was found", then "What to test first", then "The plan", then the agent instructions. The callout and the counts are in the bottom bar.
 - **Under 700px:** the list is the first screen. Opening an idea shows the editor with a back button. The phone's own back button also returns to the list, and going back again leaves the tool. A refresh keeps the idea open, and a new visit starts at the list.
 
 ## Acceptance criteria

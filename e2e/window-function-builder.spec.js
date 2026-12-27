@@ -16,7 +16,6 @@ import {
   copied,
   extraWidth,
   field,
-  isPhone,
   pasteText,
   press,
   toolFor,
@@ -94,10 +93,13 @@ const tool = toolFor(sheet, {
     'Start again for each',
     'Can two rows be alike?',
     'Database',
+    'What it does',
     'Copy SQL',
     // The SQL and the example can scroll, so the keyboard has to reach them. The spec
     // doesn't name the box of the SQL.
     expect.stringMatching(/\S/),
+    'Good to know',
+    'An example',
     'An example, scrolls',
   ],
   heading: 'Need a running total, a rank, or the change since last month?',
@@ -790,8 +792,9 @@ test('AC-13: an empty number goes back to the usual one', async ({ page }) => {
     page,
     'A moving average needs a whole number of rows from 2 to 1,000.',
   );
-  // On a phone, going to the list leaves the field.
-  if (!isPhone(page)) await expectStatus(page, 'Say how many rows');
+  // Where the list is not beside the page, going to it leaves the field.
+  if (page.viewportSize().width >= 1100)
+    await expectStatus(page, 'Say how many rows');
   await field(page, 'Table').click();
   await expect(field(page, 'Rows in the average')).toHaveValue('3');
   await expectReady(page);

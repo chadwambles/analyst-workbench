@@ -1,19 +1,27 @@
 import { readFile } from 'node:fs/promises';
+import { expectItems, showItems } from './frame.js';
 import { expect, test } from './test.js';
 import {
+  expectMenu,
   expectPageEnd,
   expectTabOrder,
   GREEN,
+  goToTop,
   headerStops,
+  itemStops,
   readFocus,
+  unfoldRows,
 } from './keyboard.js';
+import { unfoldAll } from './reveal.js';
 
 // Every criterion in specs/prioritization-scorer.md has a test here.
 
 const TOOL = '/tools/prioritization-scorer';
 const isPhone = (page) => page.viewportSize().width < 700;
-const list = (page) => page.getByRole('list', { name: 'Your rankings' });
-const items = (page) => list(page).getByRole('button');
+// Without room beside the page the list is out of sight. What is in it counts too.
+const list = (page) =>
+  page.getByRole('list', { name: 'Your rankings', includeHidden: true });
+const items = (page) => list(page).getByRole('button', { includeHidden: true });
 const field = (page, name) => page.getByRole('textbox', { name, exact: true });
 const titleField = (page) => field(page, 'Ranking title');
 const choice = (page, name) =>
@@ -25,6 +33,7 @@ const press = (page, name) =>
 // On a phone the editor covers the list.
 async function showList(page) {
   if (isPhone(page)) await press(page, 'Back to your rankings');
+  else await showItems(page);
   await expect(list(page)).toBeVisible();
 }
 
@@ -119,9 +128,10 @@ const status = (page) => page.getByRole('status');
 const alert = (page) => page.getByRole('alert');
 
 // Every option, as the text of its fields.
-const options = (page) =>
-  table(page)
-    .locator('tbody tr')
+const options = async (page) => {
+  await unfoldAll(page);
+  return table(page)
+    .locator('[data-row]')
     .evaluateAll((rows) =>
       rows.map((row) =>
         [...row.querySelectorAll('textarea, select')].map((one) =>
@@ -129,6 +139,7 @@ const options = (page) =>
         ),
       ),
     );
+};
 const names = async (page) => (await options(page)).map(([name]) => name);
 
 const addButton = (page) =>
@@ -189,10 +200,19 @@ test('AC-8: a new option goes at the end, ready for its name', async ({
 
 test('AC-9: each method shows its own scores', async ({ page }) => {
   await paste(page, A);
-  const headings = () =>
-    table(page).locator('thead th:not(:last-child)').allTextContents();
-  const offered = (label) =>
-    pick(page, label, 1).locator('option').allTextContents();
+  // The fields of a row, also those that wait until it is unfolded.
+  const headings = async () => {
+    await unfoldAll(page);
+    return table(page)
+      .locator('[data-row]')
+      .first()
+      .locator('textarea, select')
+      .evaluateAll((all) => all.map((one) => one.ariaLabel.split(', ')[0]));
+  };
+  const offered = async (label) => {
+    await unfoldAll(page);
+    return pick(page, label, 1).locator('option').allTextContents();
+  };
   expect(await headings()).toEqual([
     'Option',
     'Reach',
@@ -289,13 +309,13 @@ test('AC-12: a full ranking refuses a paste, and says why', async ({
     page,
     Array.from({ length: 200 }, (_, i) => `Idea ${i}`).join('\n'),
   );
-  await expect(table(page).locator('tbody tr')).toHaveCount(200);
+  await expect(table(page).locator('[data-row]')).toHaveCount(200);
   const box = await paste(page, 'One more');
   await expect(alert(page)).toHaveText(
     'That would make 201 options. The limit is 200. Nothing was added.',
   );
   await expect(box).toHaveValue('One more');
-  await expect(table(page).locator('tbody tr')).toHaveCount(200);
+  await expect(table(page).locator('[data-row]')).toHaveCount(200);
 });
 
 test('AC-13: a full ranking takes no new option, and says why', async ({
@@ -359,7 +379,7 @@ async function start(page, words, rows, unit = 'customers per quarter') {
   await method(page).selectOption(words);
   if (words === 'RICE' && unit) await reachCounts(page).fill(unit);
   await paste(page, rows.map((cells) => cells.join('\t')).join('\n'));
-  await expect(table(page).locator('tbody tr')).toHaveCount(rows.length);
+  await expect(table(page).locator('[data-row]')).toHaveCount(rows.length);
 }
 
 async function expectStatus(page, words) {
@@ -854,7 +874,7 @@ test('AC-46: a deleted ranking comes back in its place', async ({ page }) => {
   await openRanking(page, 'Middle');
   await press(page, 'Delete ranking');
   await expect(status(page)).toContainText('Deleted.');
-  await expect(list(page)).toBeVisible();
+  await expectItems(page);
   await expect.poll(() => titles(page)).toEqual(['Top', 'Bottom']);
   await undo(page).click();
   await expect(titleField(page)).toHaveValue('Middle');
@@ -1329,7 +1349,7 @@ test('AC-63: cancelling adds nothing', async ({ page }) => {
   await expect(canAdd(page).getByRole('listitem')).toHaveCount(3);
   await press(page, 'Cancel');
   await expect(importPanel(page)).toHaveCount(0);
-  await expect(list(page)).toBeVisible();
+  await expectItems(page);
   await expect.poll(() => titles(page)).toEqual(['Mine']);
   await expectSaved(page, 'Mine');
   expect(await savedText(page)).not.toContain('Three');
@@ -1494,7 +1514,7 @@ test("a phone's back button leaves the import", async ({ page }) => {
   await openImport(page);
   await page.goBack();
   await expect(importPanel(page)).toHaveCount(0);
-  await expect(list(page)).toBeVisible();
+  await expectItems(page);
 });
 
 const AGENT_ROW = 'Like this tool? Here are the agentic instructions.';
@@ -1587,16 +1607,6 @@ test('AC-76, AC-77: the zip holds one folder with a skill agents accept', async 
 
 const extraWidth = (page) =>
   page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-const listStops = (page, title) =>
-  isPhone(page)
-    ? ['Back to your rankings']
-    : [
-        'New ranking',
-        title,
-        'Import rankings',
-        'Download backup',
-        'Restore backup',
-      ];
 
 test('AC-79: Tab reaches everything in the editor, in order, with a full ring', async ({
   page,
@@ -1621,41 +1631,49 @@ test('AC-79: Tab reaches everything in the editor, in order, with a full ring', 
     }
     const next = name === 'MoSCoW' ? 'Go to the reason' : 'Go to Dark mode';
     const state = name === 'MoSCoW' ? 'Too many Musts' : 'Score every option';
-    await page.getByRole('link', { name: 'Analyst Workbench' }).focus();
-    await expectTabOrder(
-      page,
-      [
-        ...headerStops(page),
-        ...listStops(page, `Mine${state}`),
-        'Ranking title',
-        'Copy as Markdown',
-        'Download CSV',
-        'Method',
-        ...({ RICE: ['Reach counts'], MoSCoW: ['Why more than 60%'] }[name] ??
-          []),
-        ...[1, 2].flatMap((row) => [
-          ...['Option', ...parts, 'Why these scores'].map(
-            (part) => `${part}, option ${row}`,
-          ),
-          `Delete option ${row}`,
-        ]),
-        'Add an option',
-        'Add several at once',
-        'Paste options, one per line',
-        'Add these options',
-        'Cancel',
-        next,
-        'Copy ranked list',
-        'Options in order',
-        'Duplicate ranking',
-        'Delete ranking',
-        AGENT_ROW,
-        'Read the guide',
-      ],
-      [next],
-    );
+    const stops = await unfoldRows(page, [
+      'Method',
+      ...({ RICE: ['Reach counts'], MoSCoW: ['Why more than 60%'] }[name] ??
+        []),
+      ...[1, 2].flatMap((row) => [
+        ...['Option', ...parts, 'Why these scores'].map(
+          (part) => `${part}, option ${row}`,
+        ),
+        `Delete option ${row}`,
+      ]),
+      'Add an option',
+      'Add several at once',
+      'Paste options, one per line',
+      'Add these options',
+      'Cancel',
+      'The order',
+      'Copy ranked list',
+      'Options in order',
+    ]);
+    await goToTop(page);
+    await expectTabOrder(page, [
+      ...itemStops(page, 'ranking', 'rankings', [`Mine${state}`]),
+      'Ranking title',
+      'Export',
+      'More for this ranking',
+      ...stops,
+      AGENT_ROW,
+      next,
+      'Read the guide',
+    ]);
     await expectPageEnd(page);
   }
+  await expectMenu(page, 'Export', ['Copy as Markdown', 'Download CSV']);
+  await expectMenu(page, 'More for this ranking', [
+    'Duplicate ranking',
+    'Delete ranking',
+  ]);
+  await showList(page);
+  await expectMenu(page, 'More for your rankings', [
+    'Import rankings',
+    'Download backup',
+    'Restore backup',
+  ]);
 });
 
 test('AC-79: a ready ranking is made, copied and deleted by keyboard alone', async ({
@@ -1720,7 +1738,7 @@ test('the first screen says what the tool does, and Tab reaches all of it', asyn
   ).toBeVisible();
   expect(await extraWidth(page)).toBeLessThanOrEqual(0);
   await expect(list(page)).toHaveCount(0);
-  await page.getByRole('link', { name: 'Analyst Workbench' }).focus();
+  await goToTop(page);
   await expectTabOrder(page, [
     ...headerStops(page),
     'Download the saved file',
@@ -1772,10 +1790,10 @@ test('AC-80: the page does not scroll sideways, and each part has its own scroll
       };
     });
     expect(sizes.inside).toBe(true);
-    // Wider screens have room for all of the order. From 1280px up, all of the
-    // options are in view too.
+    // Wider screens have room for all of the order. What has no room in a row of
+    // the options waits until it is unfolded.
     if (isPhone(page) || name === 'Options') {
-      const scrolls = page.viewportSize().width < 1280;
+      const scrolls = name === 'The order';
       expect(sizes).toMatchObject({ hides: scrolls, scrolled: scrolls });
     }
   }
@@ -1816,7 +1834,7 @@ test('a refresh keeps the ranking open, and a new visit starts at the list', asy
   await expect(titleField(page)).toBeVisible();
   const visit = await page.context().newPage();
   await visit.goto(TOOL);
-  await expect(list(visit)).toBeVisible();
+  await expectItems(visit);
   if (isPhone(page)) await expect(titleField(visit)).toBeHidden();
 });
 
@@ -1840,7 +1858,7 @@ test('the guide opens from the counts at its top, and the work is kept', async (
   await back.last().click();
   await expect(page).toHaveURL(TOOL);
   // The way back is a new visit, so a phone shows the list.
-  await expect(list(page)).toBeVisible();
+  await expectItems(page);
   await expect.poll(() => titles(page)).toEqual(['Kept']);
 });
 
@@ -1912,7 +1930,7 @@ test('AC-82, AC-83: samples leave my own rankings alone, and I can go back to th
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(TOOL);
   await expect(page.getByText(NOTE)).toHaveCount(0);
-  await expect(list(page)).toBeVisible();
+  await expectItems(page);
   await expect.poll(() => titles(page)).toEqual(['My own']);
   await items(page).click();
   await expect(cell(page, 'Option', 1)).toHaveValue('mine');

@@ -3,6 +3,7 @@ import { flushSync } from 'react-dom';
 import Button from '../../components/Button.jsx';
 import OpenCsv from '../../components/OpenCsv.jsx';
 import ResultBox from '../../components/ResultBox.jsx';
+import { firstButton } from '../../lib/focusFirst.js';
 import { looksLikeData } from '../../lib/columnNames.js';
 import { newId } from '../../lib/ids.js';
 import { inTurns } from '../../lib/inTurns.js';
@@ -91,13 +92,13 @@ function Compare({ item, latest, sayFailed }) {
     if (choicesOf(own) !== choicesOf(item)) next.settings = 'changed';
     memory.keep(item.id, { lines: result.lines, code: next.settings });
     flushSync(() => change(() => next));
-    if (!goesOn) partOf(item.id, 'summary')?.querySelector('button').focus();
+    if (!goesOn) firstButton(partOf(item.id, 'summary'))?.focus();
   }
   function stop() {
     going.current = null;
     // The pressed button goes, so the focus goes to the one that starts it.
     flushSync(() => setIsBusy(false));
-    boxRef.current.querySelector('button').focus();
+    firstButton(boxRef.current).focus();
   }
 
   return (
@@ -177,9 +178,7 @@ export default function Files(props) {
                 // Not after a message about a file that doesn't fit.
                 const isKept = memory.get(item.id)[side]?.table === table;
                 if (isHere && isKept) {
-                  partOf(item.id, fieldOf[side])
-                    ?.querySelector('button')
-                    .focus();
+                  firstButton(partOf(item.id, fieldOf[side]))?.focus();
                 }
               }}
             />

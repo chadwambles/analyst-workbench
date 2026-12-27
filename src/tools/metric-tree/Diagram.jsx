@@ -37,7 +37,6 @@ export default function Diagram({ item: tree, download, sayFailed }) {
   return (
     <ResultBox
       heading="Diagram"
-      isBare
       actions={
         isDrawn && (
           <Button variant="quiet" onClick={handlePicture}>

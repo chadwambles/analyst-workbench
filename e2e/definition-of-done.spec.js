@@ -79,6 +79,8 @@ const tool = toolFor(sheet, {
     ]),
     'Add a check',
     'Add several at once',
+    'What was found',
+    'The checklist',
     'Copy checklist',
     'Copy as plain text',
   ],

@@ -30,17 +30,22 @@ const VIEW = {
       hints: [
         'Add one row for each column of each table. The key is the column that is different in every row of that table. "Kind of link" only counts when "Links to" is filled in.',
       ],
-      wide: 'more',
       pasteHint:
         "The table first, then the column, Key or No, the table it links to, the kind of link, and why it's fine.",
+      main: 'name',
       newRow: ({ columns }) => ({ table: columns.at(-1)?.table ?? '' }),
       columns: {
-        table: { label: 'Table', prompt: 'such as orders' },
+        table: { label: 'Table', prompt: 'such as orders', inShort: true },
         name: { label: 'Column', prompt: 'such as customer_id' },
         key: { label: 'Key', size: 'number' },
         to: { label: 'Links to', prompt: askForLink },
-        link: { label: 'Kind of link', size: 'long', below: true },
-        why: { label: "Why it's fine", below: true },
+        link: {
+          label: 'Kind of link',
+          size: 'long',
+          applies: ({ to }) => to.trim() !== '',
+          below: true,
+        },
+        why: { label: "Why it's fine", waits: true },
       },
     },
     { Show: Diagram },

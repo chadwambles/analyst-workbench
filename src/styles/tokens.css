@@ -1,43 +1,60 @@
 /* Copied from DESIGN.md. Change a value there first, then here. */
 :root {
   /* Color */
-  --ground: #eef5f0;
   --panel: #ffffff;
-  --panel-quiet: #f6faf7;
-  --ink: #17261f;
-  --ink-2: #2c3f35;
-  --ink-3: #3e5247;
-  --ink-inverse: #f3f8f4;
+  --ground: #f5f5f2;
+  --pick: #e6e9e2;
+  --line: #e4e4df;
+  --field-line: #82827a;
+  --ink: #22231f;
+  --ink-3: #62635b;
   --ink-on-accent: #ffffff;
   --accent: #1c6b48;
   --accent-strong: #124a31;
-  --highlight: #f6d66b;
-  --highlight-ink: #4a3b00;
-  --line: #dbe6df;
-  --allow-bg: #d9efe2;
-  --allow-ink: #124a31;
-  --refuse-bg: #fbe0d6;
-  --refuse-ink: #7a2a12;
-  --edge-bg: #e7ebf7;
-  --edge-ink: #2a3a78;
-  --warn-ink: #8a3210;
+  --warn-ink: #9c3a12;
 
   /* Type */
-  --font-display: 'Bricolage Grotesque', system-ui, sans-serif;
   --font-body: Figtree, system-ui, sans-serif;
   --font-code: ui-monospace, Consolas, Menlo, monospace;
+  --text-title: 22px;
+  --text-title-line: 28px;
+  --text-heading: 16px;
+  --text-heading-line: 22px;
+  --text-body: 14px;
+  --text-body-line: 20px;
+  --text-small: 13px;
+  --text-small-line: 18px;
 
   /* Shape */
-  --radius-panel: 18px;
-  --radius-item: 12px;
-  --radius-nav: 10px;
-  --radius-chip: 8px;
-  --radius-pill: 999px;
+  --radius-item: 6px;
+  --radius-panel: 10px;
 
   /* Space */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
-  --space-5: 20px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  /* Sizes */
+  --press: 32px;
+  --sidebar: 264px;
+  --page: 32px;
+  --number: 44px;
+  --read: 720px;
+}
+
+@media (max-width: 1099.98px) {
+  :root {
+    --page: 16px;
+  }
+}
+
+@media (max-width: 699.98px) {
+  :root {
+    --press: 44px;
+    --text-body: 16px;
+    --text-body-line: 22px;
+  }
 }

@@ -104,8 +104,16 @@ const tool = toolFor(sheet, {
     ]),
     'Add a change',
     'Add several at once',
+    'The notes',
     'Copy notes',
     'Copy as plain text',
+    'What was found',
+  ],
+  absent: [
+    'What to do, change 1',
+    'By when, change 1',
+    'What to do, change 3',
+    'By when, change 3',
   ],
   heading: 'What changed for the people who use it?',
   text: 'Paste your list of changes and get release notes you can copy. The tool flags words only your team knows, and asks who each change is for, what people need to do, and by when.',
@@ -522,7 +530,11 @@ test('AC-24, AC-26: the words are marked, each with its question, and no other w
     );
     expect(Number(weight)).toBeGreaterThanOrEqual(600);
   }
-  for (const role of ['button', 'link', 'textbox', 'combobox']) {
+  // The only button is the heading, which folds the list.
+  await expect(whatWasFound(page).getByRole('button')).toHaveText([
+    'What was found',
+  ]);
+  for (const role of ['link', 'textbox', 'combobox']) {
     await expect(whatWasFound(page).getByRole(role)).toHaveCount(0);
   }
   await expect(tool.cell(page, 2)).toHaveValue(text);

@@ -1,4 +1,5 @@
 import { ChoiceField, TextField } from '../../components/FormField.jsx';
+import shared from '../../components/SheetTool.module.css';
 import styles from './CardFields.module.css';
 import { LIMITS, numberProblem, shownParts } from './logic.js';
 import { CHOICES, KINDS } from './values.js';
@@ -13,8 +14,8 @@ const CHOICE_WORDS = Object.fromEntries(
 
 function Group({ heading, children }) {
   return (
-    <section className={styles.group} aria-label={heading}>
-      <h2 className={styles.heading}>{heading}</h2>
+    <section className={shared.section} aria-label={heading}>
+      <h2 className={shared.heading}>{heading}</h2>
       {children}
     </section>
   );
@@ -63,11 +64,11 @@ export default function CardFields({ card, onChange, onSettle }) {
   return (
     <div className={styles.fields} data-fields>
       <Group heading="How it is worked out">
-        <div className={styles.pair}>{choice('kind', 'Kind of measure')}</div>
+        <div className={shared.pair}>{choice('kind', 'Kind of measure')}</div>
         {shown.includes('what') && text('what', kind.what, kind.prompt)}
         {shown.includes('outOf') && text('outOf', kind.outOf, kind.outOfPrompt)}
         {shown.includes('unit') && (
-          <div className={styles.pair}>
+          <div className={shared.pair}>
             {text('unit', 'Unit', 'such as orders or minutes')}
           </div>
         )}
@@ -79,20 +80,20 @@ export default function CardFields({ card, onChange, onSettle }) {
         )}
       </Group>
       <Group heading="Where it comes from">
-        <div className={styles.pair}>
+        <div className={shared.pair}>
           {text('source', 'Source', 'a system, a report or a survey')}
           {choice('every', 'One number for each')}
         </div>
       </Group>
       <Group heading="Where it stands and where it should go">
-        <div className={styles.pair}>
+        <div className={shared.pair}>
           {choice('better', 'Which way is better')}
         </div>
-        <div className={styles.pair}>
+        <div className={shared.pair}>
           {number('baseline', 'Baseline', 'the number today')}
           {text('baselineFrom', 'Baseline from', 'such as March 2027')}
         </div>
-        <div className={styles.pair}>
+        <div className={shared.pair}>
           {number('target', 'Target', 'the number to reach')}
           {text('targetBy', 'Reach it by', 'such as December 2027')}
         </div>

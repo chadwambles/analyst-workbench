@@ -31,14 +31,15 @@ STATUS.md         Where the project stands, in under 40 lines
 mutation-floors.json   The lowest mutation score each tool may have
 src/
   main.jsx        Starts the site
-  app/            Shell, header, routes and the pages that belong to no tool
+  app/            Shell, routes and the pages that belong to no tool
     App.jsx       Every route
     meta.js       Every page's title and description
     pages.js      The links to Guides and Templates
     test-pages/   Design, components and layout pages. In previews only, never on the live site
   components/     Shared components (see DESIGN.md)
     SheetTool.jsx, SheetTable.jsx   The whole screen of a tool that uses lib/sheet/
-    FindTool.jsx                    "Find a tool" in the header
+    Sidebar.jsx, ToolList.jsx, FindTool.jsx     The sidebar: "Find a tool", the tools and the items
+    NextBar.jsx                     The line at the bottom: what is next, and the counts
   lib/            Shared code without a screen
     storage.js, savedWork.js, useSavedWork.js     Saving in the browser
     export.js, import.js, zip.js                  Files and text, in and out
@@ -51,7 +52,7 @@ src/
     sheet/                                        The engine of the tools from the tenth on: saving, import, exports, undo and limits
   styles/         tokens.css, base.css
   tools/
-    registry.js   The list of tools shown in the left rail
+    registry.js   The list of tools shown in the sidebar
     resources.js  The guides and templates listed on their pages
     *.test.js     Checks that hold for every tool, such as its spec, skill and template
     random/       Random work for every tool, sent out and read back in. One <tool-id>.work.js each
@@ -71,13 +72,15 @@ src/
       (others)        Parts of this tool's screen and rules
 e2e/              One Playwright file per tool, and one for each shared part of the site
   sheet.js        The tests that every tool on lib/sheet/ shares
+  reveal.js, frame.js     Unfold a row, or open a menu or the sidebar, before a test uses what is in it
   pictures/       The approved pictures that GitHub compares each page with
 specs/            One spec per tool. The spec is the source of truth. New ones start from _template.md
 scripts/          page-files.js writes a file for each page, the 404 page and the sitemap during the build.
                   as-published.js makes the local preview answer like Vercel, for the browser tests
                   mutation.js and milestone.js are the two long runs under Commands
+                  count-screen.js counts what a screen shows, for ui-designer
 public/           robots.txt, icons and the picture for shared links
-.claude/          Settings, the reviewer, breaker and spec-tester agents, and the /add-tool skill
+.claude/          Settings, the reviewer, breaker, spec-tester and ui-designer agents, and the /add-tool skill
   hooks/          Check lint and format after each edit, and `npm run check` before a turn ends
 .github/          checks.yml runs the checks and the browser tests on every push
 docs/             The picture in README.md, and mutation-tests.md
@@ -112,6 +115,7 @@ A tool's `SKILL.md` is site content, not a skill for this project, so it stays o
 - Work one milestone from `PLAN.md` at a time. Start with one plan that covers every step in it, including any new dependencies and any questions about the spec. Wait for approval once.
 - After approval, do every step in order without stopping. Use one branch for the milestone and one commit per step, with a message that says what changed.
 - After each step, run `npm run check` and the browser tests that apply, and check it against its "Done when". Fix any failure before the next step. Never skip, weaken or delete a test to get past it. A failing test means the code is wrong until shown otherwise. Changing what a test expects needs a reason in the final report. Do not use a tool that repairs failing tests by itself. Tick the step off in `PLAN.md`.
+- `ui-designer` designs every new screen before it is built, and checks it after.
 - After building anything visible, look at it at 1280px and 390px wide and compare it with `DESIGN.md`.
 - Before committing a step, once the checks pass, have the `reviewer` agent read the change. Save the diff to a file outside the project, with new files included, and give it that path, the step and the spec. Check each finding, fix the real ones and run the checks again. Keep what it found and what was left for the end.
 - Stop early only if: the spec is wrong or contradicts itself, an unplanned dependency is needed, saved work could be lost or the saved data format has to change, or the same problem is still there after three tries.

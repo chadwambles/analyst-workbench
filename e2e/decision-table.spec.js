@@ -87,6 +87,7 @@ const tool = toolFor(sheet, {
     ]),
     'Add a row',
     'Add several at once',
+    'Every combination',
     'Copy table',
     // It can scroll, so the keyboard has to reach it.
     'Every combination, scrolls',

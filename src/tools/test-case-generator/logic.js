@@ -47,11 +47,11 @@ export const CSV_COLUMNS = [
   'set number',
 ].map((key) => ({ key, label: key }));
 
-// In the order they are offered. color: which Pill it looks like.
+// In the order they are offered.
 export const KINDS = {
-  positive: { words: 'Positive', color: 'allow' },
-  negative: { words: 'Negative', color: 'refuse' },
-  boundary: { words: 'Boundary', color: 'edge' },
+  positive: { words: 'Positive' },
+  negative: { words: 'Negative' },
+  boundary: { words: 'Boundary' },
 };
 
 // The most characters each field takes.

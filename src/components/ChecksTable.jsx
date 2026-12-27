@@ -1,8 +1,20 @@
-import { memo, useLayoutEffect, useRef } from 'react';
+import {
+  memo,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
+import { flushSync } from 'react-dom';
+import { fitColumns } from '../lib/rowColumns.js';
+import { useFoundRows } from './foundRows.js';
+import { useAfterPress } from '../lib/useAfterPress.js';
+import { PLACE } from '../lib/useRowPlaces.js';
 import Button from './Button.jsx';
 import styles from './ChecksTable.module.css';
 import GrowingField from './GrowingField.jsx';
-import pillStyles from './Pill.module.css';
+import Sign from './Sign.jsx';
 
 // Whether two objects have the same values under the same names.
 const isSame = (a, b) =>
@@ -11,173 +23,393 @@ const isSame = (a, b) =>
     Object.keys(a).every((name) => Object.is(a[name], b[name])));
 // The choices of a dropdown are made again for each letter that is typed.
 const isSameColumn = (a, b) =>
-  isSame({ ...a, options: null }, { ...b, options: null }) &&
+  isSame(
+    { ...a, options: null, text: null, applies: null },
+    { ...b, options: null, text: null, applies: null },
+  ) &&
   (a.options === b.options ||
     (typeof a.options === 'object' &&
-      JSON.stringify(a.options) === JSON.stringify(b.options)));
+      JSON.stringify(a.options) === JSON.stringify(b.options))) &&
+  (a.text === b.text || isSameColumn(a.text, b.text));
+const areSameColumns = (a, b) =>
+  a.length === b.length && a.every((one, index) => isSameColumn(one, b[index]));
 
 // A row is drawn again only when something in it changed, or typing gets slow in
 // a table with hundreds of rows.
 const areSameRow = (before, after) =>
   isSame(before.check, after.check) &&
-  before.columns.length === after.columns.length &&
-  before.columns.every((one, index) =>
-    isSameColumn(one, after.columns[index]),
-  ) &&
+  areSameColumns(before.line, after.line) &&
+  areSameColumns(before.waiting, after.waiting) &&
   isSame(
-    { ...before, check: null, columns: null },
-    { ...after, check: null, columns: null },
+    { ...before, check: null, line: null, waiting: null },
+    { ...after, check: null, line: null, waiting: null },
   );
 
-// on: a ref with what to do for { change, choose, remove }, always the latest.
+const upper = (text) => text[0].toUpperCase() + text.slice(1);
+
+const choicesOf = ({ options }, check) => {
+  const choices = typeof options === 'function' ? options(check) : options;
+  return Array.isArray(choices) ? choices : Object.entries(choices);
+};
+const wordsOf = (column, check) =>
+  column.options
+    ? (choicesOf(column, check).find(
+        ([value]) => value === check[column.part],
+      )?.[1] ?? '')
+    : check[column.part];
+const isFilled = ({ part }, check) =>
+  typeof check[part] === 'string' && check[part].trim() !== '';
+const doesApply = (column, check) => {
+  const { applies, part, start = '' } = column;
+  if (!applies || applies(check)) return true;
+  return isFilled(column, check) && check[part] !== start;
+};
+
+function Cell({ column, check, name, isNew, on, className = '' }) {
+  const { part, label, prompt, limit, onLeave, lineBreak, exact } = column;
+  const shared = {
+    'aria-label': `${label}, ${name}`,
+    autoFocus: isNew,
+  };
+  const isEmpty = check[part] === '';
+  if (column.options) {
+    const choices = choicesOf(column, check);
+    const words = wordsOf(column, check);
+    const isShort = column.isPair || column.isValue;
+    return (
+      <span
+        className={`${styles.choice} ${isEmpty ? styles.empty : ''} ${column.isStrong ? styles.strong : ''} ${className}`}
+      >
+        <span
+          className={styles.words}
+          aria-hidden="true"
+          data-words={isShort ? words.split(',')[0] : words}
+        />
+        <select
+          {...shared}
+          className={styles.select}
+          data-field-id={`${check.id}-${part}`}
+          value={check[part]}
+          onChange={(event) => on.current.choose(check.id, part, event.target)}
+        >
+          {choices.map(([value, words, isGone = false]) => (
+            <option key={value} value={value} disabled={isGone} hidden={isGone}>
+              {words}
+            </option>
+          ))}
+        </select>
+      </span>
+    );
+  }
+  const change = (text) => on.current.change(check.id, part, text);
+  return (
+    <GrowingField
+      fieldId={`${check.id}-${part}`}
+      className={`${styles.text} ${isEmpty ? styles.empty : ''} ${className}`}
+      label={shared['aria-label']}
+      value={check[part]}
+      prompt={typeof prompt === 'function' ? prompt(check) : prompt}
+      limit={limit}
+      autoFocus={isNew}
+      lineBreak={lineBreak}
+      exact={exact}
+      onChange={change}
+      onLeave={onLeave && change}
+    />
+  );
+}
+
+// What a closed row says when its fields are under each other: the words of one
+// column, and the short ones in a line.
+function Short({ columns, main, check, hidden }) {
+  const first =
+    columns.find(({ part }) => part === main) ??
+    columns.find(({ part }) => part !== PLACE);
+  const others = columns.filter(
+    (column) => column !== first && column.part !== PLACE,
+  );
+  const short = others
+    .filter(
+      (column) =>
+        (column.options ||
+          column.narrow ||
+          column.size === 'amount' ||
+          column.inShort) &&
+        isFilled(column, check) &&
+        !hidden.includes(column.part),
+    )
+    .map((column) => {
+      const words = wordsOf(column, check);
+      return /^(\d|yes\b|no\b)/i.test(words)
+        ? `${column.label}: ${words}`
+        : words;
+    });
+  const next = others.find((column) => isFilled(column, check));
+  const more = short.length > 0 ? short.join(', ') : next && check[next.part];
+  return (
+    <div role="cell" className={styles.short}>
+      {isFilled(first, check) ? (
+        <span className={styles.main}>{wordsOf(first, check)}</span>
+      ) : (
+        <span className={styles.quiet}>{first.label}</span>
+      )}
+      {more && <span className={styles.details}>{more}</span>}
+    </div>
+  );
+}
+
+// hidden: the parts that don't apply, with a space between them.
+// on: a ref with what to do for { change, choose, remove, open }, always the latest.
 const Row = memo(function Row({
   check,
   index,
   item,
-  kinds,
-  columns,
+  line,
+  waiting,
+  isStacked,
+  main,
+  hidden,
+  isOpen,
+  isFound,
   focusPart,
   isNew,
   canDelete,
   on,
 }) {
+  const rowRef = useRef(null);
+  // What a field said when the cursor came. Escape puts that back first.
+  const before = useRef('');
+  const name = `${item} ${index + 1}`;
+  // A field that the visitor is in stays, also when it doesn't apply any more. It
+  // goes once they have left it and a press is over.
+  const [held, setHeld] = useState(null);
+  // Also a press on this row: its buttons move up when the field goes.
+  const afterPress = useAfterPress();
+  const isHidden = hidden.split(' ');
+  const shows = ({ part }) => held === part || !isHidden.includes(part);
+
+  const shown = waiting.filter(shows);
+  const filled = shown.filter(
+    (column) =>
+      column.part !== PLACE &&
+      isFilled(column, check) &&
+      check[column.part] !== column.start,
+  );
+  const cell = (column) => (
+    <Cell
+      column={column}
+      check={check}
+      name={name}
+      isNew={isNew && column.part === focusPart}
+      on={on}
+    />
+  );
+  const toggle = () => on.current.open(check.id, !isOpen);
+  const says = [
+    upper(name),
+    !isStacked &&
+      !isOpen &&
+      filled.length > 0 &&
+      filled.map(({ label }) => label).join(', '),
+    isFound && 'something found',
+  ]
+    .filter(Boolean)
+    .join(', ');
+
   return (
-    <tr role="row">
-      {kinds && (
-        <td role="cell" className={styles.kindColumn}>
-          <span
-            className={`${pillStyles.pill} ${pillStyles[kinds[check.kind].color]} ${styles.kind}`}
-          >
-            <select
-              className={styles.select}
-              aria-label={`Kind, ${item} ${index + 1}`}
-              value={check.kind}
-              onChange={(event) =>
-                on.current.change(check.id, 'kind', event.target.value)
-              }
-            >
-              {Object.entries(kinds).map(([kind, { words }]) => (
-                <option key={kind} value={kind}>
-                  {words}
-                </option>
+    <div
+      ref={rowRef}
+      role="row"
+      data-row={check.id}
+      className={`${styles.row} ${isOpen ? styles.open : ''} ${isStacked ? styles.stacked : ''}`}
+      onFocus={({ target }) => {
+        if (!target.dataset.fieldId) return;
+        before.current = target.value;
+        setHeld(target.dataset.fieldId.slice(check.id.length + 1));
+      }}
+      onBlur={({ target }) => {
+        if (!target.dataset.fieldId) return;
+        afterPress(() => {
+          if (document.activeElement !== target) setHeld(null);
+        });
+      }}
+      onKeyDown={({ key, target, nativeEvent }) => {
+        if (key !== 'Escape' || !isOpen || nativeEvent.isComposing) return;
+        // GrowingField has just put back what was there.
+        if (target.matches('textarea') && target.value !== before.current)
+          return;
+        on.current.open(check.id, false);
+      }}
+      onClick={
+        isStacked && !isOpen
+          ? () => {
+              // Words that were selected to copy them are no press.
+              if (window.getSelection().isCollapsed) toggle();
+            }
+          : undefined
+      }
+    >
+      <div role="rowheader" className={styles.numberCell}>
+        <button
+          type="button"
+          className={styles.number}
+          data-number
+          aria-expanded={isOpen}
+          aria-label={says}
+          onClick={(event) => {
+            event.stopPropagation();
+            toggle();
+          }}
+        >
+          {index + 1}
+          {isFound ? (
+            <span className={styles.found}>
+              <Sign name="found" />
+            </span>
+          ) : (
+            <Sign name="arrow" isOpen={isOpen} />
+          )}
+        </button>
+      </div>
+      {line.map((column) => (
+        <div
+          key={column.part}
+          role="cell"
+          className={`${styles.cell} ${column.size === 'amount' ? styles.amount : ''} ${column.isPair ? styles.pair : ''}`}
+        >
+          {shows(column) && cell(column)}
+          {column.isPair && shows(column.text) && cell(column.text)}
+        </div>
+      ))}
+      {isStacked && !isOpen && (
+        <Short
+          columns={waiting}
+          main={main}
+          check={check}
+          hidden={hidden.split(' ')}
+        />
+      )}
+      {!isStacked && !isOpen && filled.length > 0 && (
+        <div
+          role="cell"
+          className={`${styles.waiting} ${styles.details}`}
+          onClick={() => {
+            if (!window.getSelection().isCollapsed) return;
+            toggle();
+            rowRef.current
+              .querySelector(`[data-field-id="${check.id}-${filled[0].part}"]`)
+              .focus();
+          }}
+        >
+          {filled.map((column) => (
+            <span key={column.part} className={styles.detail}>
+              {column.label}: {wordsOf(column, check)}
+            </span>
+          ))}
+        </div>
+      )}
+      {isOpen && (
+        <div role="cell" className={styles.waiting}>
+          <div className={styles.fields}>
+            {shown
+              .filter(({ part }) => part !== PLACE)
+              .map((column) => (
+                <div
+                  key={column.part}
+                  className={`${styles.field} ${column.options || column.narrow ? styles.half : ''}`}
+                >
+                  <span className={styles.label} aria-hidden="true">
+                    {column.label}
+                  </span>
+                  {cell(column)}
+                </div>
               ))}
-            </select>
-          </span>
-        </td>
-      )}
-      {columns.map(
-        ({
-          part,
-          label,
-          prompt,
-          limit,
-          onLeave,
-          lineBreak,
-          options,
-          exact,
-          narrow,
-          size,
-          below,
-        }) => {
-          const cell = {
-            role: 'cell',
-            className: `${narrow ? styles.narrow : ''} ${options ? styles.choiceColumn : ''} ${size ? styles[size] : ''} ${below ? styles.below : ''}`,
-            'data-label': below ? label : undefined,
-          };
-          const change = (text) => on.current.change(check.id, part, text);
-          if (options) {
-            const choices =
-              typeof options === 'function' ? options(check) : options;
-            return (
-              <td key={part} {...cell}>
-                <span className={`${styles.kind} ${styles.choice}`}>
-                  <select
-                    className={`${styles.select} ${check[part] === '' ? styles.empty : ''}`}
-                    data-field-id={`${check.id}-${part}`}
-                    autoFocus={part === focusPart && isNew}
-                    aria-label={`${label}, ${item} ${index + 1}`}
-                    value={check[part]}
-                    onChange={(event) =>
-                      on.current.choose(check.id, part, event.target)
-                    }
-                  >
-                    {(Array.isArray(choices)
-                      ? choices
-                      : Object.entries(choices)
-                    ).map(([value, words, isGone = false]) => (
-                      <option
-                        key={value}
-                        value={value}
-                        disabled={isGone}
-                        hidden={isGone}
-                      >
-                        {words}
-                      </option>
-                    ))}
-                  </select>
+          </div>
+          <div className={styles.rowActions}>
+            {shown
+              .filter(({ part }) => part === PLACE)
+              .map((column) => (
+                <span key={column.part} className={styles.place}>
+                  <span className={styles.label} aria-hidden="true">
+                    {column.label}
+                  </span>
+                  {cell(column)}
                 </span>
-              </td>
-            );
-          }
-          return (
-            <td key={part} {...cell}>
-              <GrowingField
-                fieldId={`${check.id}-${part}`}
-                className={styles.cell}
-                label={`${label}, ${item} ${index + 1}`}
-                value={check[part]}
-                prompt={typeof prompt === 'function' ? prompt(check) : prompt}
-                limit={limit}
-                autoFocus={part === focusPart && isNew}
-                lineBreak={lineBreak}
-                exact={exact}
-                onChange={change}
-                onLeave={onLeave && change}
-              />
-            </td>
-          );
-        },
+              ))}
+            {canDelete && (
+              <Button
+                variant="quiet"
+                once
+                aria-label={`Delete ${name}`}
+                onClick={(event) => on.current.remove(check.id, index, event)}
+              >
+                Delete
+              </Button>
+            )}
+            <Button
+              variant="quiet"
+              aria-label={`Close ${name}`}
+              onClick={toggle}
+            >
+              Close
+            </Button>
+          </div>
+        </div>
       )}
-      {canDelete && (
-        <td role="cell" className={styles.deleteCell}>
-          <Button
-            variant="quiet"
-            once
-            aria-label={`Delete ${item} ${index + 1}`}
-            onClick={() => on.current.remove(check.id, index)}
-          >
-            Delete
-          </Button>
-        </td>
-      )}
-    </tr>
+    </div>
   );
 }, areSameRow);
 
-// A table of checks or cases, in the tool's own words.
+const PHONE = '(max-width: 699.98px)';
+
+// After a delete, something else is under the pointer, such as "Add a risk". The
+// second half of a double click does nothing there. Safari on a phone counts two quick
+// taps as two single ones, so there the time and the place say it.
+const SOON = 400;
+const NEAR = 24;
+function skipSecondClick(first) {
+  const isTouch = window.matchMedia('(pointer: coarse)').matches;
+  const isSecondTap = (event) =>
+    isTouch &&
+    event.detail > 0 &&
+    event.timeStamp - first.timeStamp < SOON &&
+    Math.hypot(event.clientX - first.clientX, event.clientY - first.clientY) <
+      NEAR;
+  const skip = (event) => {
+    if (event.detail <= 1 && !isSecondTap(event)) return;
+    event.preventDefault();
+    event.stopPropagation();
+  };
+  document.addEventListener('click', skip, { capture: true, once: true });
+}
+
+// A table of checks or cases, in the tool's own words. A row is one line of fields to
+// type in. The number of a row unfolds it, for its other fields and "Delete".
 //
 // name: what the table is called. item: one row in words, such as "check".
 // checks: [{ id, kind, ...parts }].
-// kinds: { [kind]: { words, color } }, in the order they are offered. Without
-// it there is no Kind column.
-// columns: [{ part, label, prompt, limit, narrow, size, below, onLeave, lineBreak, exact }].
+// kinds: { [kind]: { words } }, in the order they are offered. Without it there is no
+// Kind column.
+// columns: [{ part, label, prompt, limit, narrow, size, below, waits, withNext,
+// applies, start, onLeave, lineBreak, exact }].
 // One with options, as { [value]: words }, or as [value, words] in the order to
 // offer them, is a dropdown. options can also be a function that gets the row, for
 // choices that differ from row to row. An empty value means nothing is chosen yet.
 // [value, words, true] is out of sight. Use it for "Choose" once there is a choice,
 // because Safari misses a choice when the others move up. See ChoiceField.
-// below: true for a column that moves to a second line of the row when a wide
-// screen has no room for all of them. The last ones, so that the order stays.
-// size: of a dropdown, 'number' for a short one, 'long' for whole sentences, or
-// 'line' for a dropdown with whole sentences, 'even' for as much room as a column of text gets.
+// below: true for a column that waits in the unfolded row when there is no room for
+// all of them. The last ones go first. waits: true for one that always waits.
+// withNext: a value, such as a score, that shares a column with the text after it.
+// heading: the words above such a pair. In a pair the words of a choice stop at the first
+// comma, such as "3" for "3, does it well".
+// applies(row): whether the field applies. One with something in it always shows,
+// unless that is start, the value that every new row has.
+// size: of a dropdown, 'number' or 'short' for a short one, 'line' for whole
+// sentences, 'even' for as much room as text gets. 'amount' for money.
 // prompt is text, or a function that gets the row and returns it. narrow: for
 // short text. onLeave: true for a cell that changes only when the visitor leaves it.
-// lineBreak: what a pasted line break turns into.
-// exact: see GrowingField. wide: 'one' for a table with one column, 'less' for one with short columns and dropdowns,
-// true for one with more columns than most, or
-// 'more' for one with four or more of text beside its dropdowns. 'few' for one with
-// two columns or so. 'pairs' for one with more columns than fit, where those below
-// are a dropdown of size 'longer' and its text, again and again: two pairs to a line.
+// lineBreak: what a pasted line break turns into. exact: see GrowingField.
+// main: the column that a closed row shows on a phone, if that isn't the first.
 // full: why no more rows can be added, or nothing.
 // newId: a row just added, so a cell of it is ready to type in: the first one,
 // or the one for focusPart.
@@ -185,30 +417,115 @@ const Row = memo(function Row({
 // children: more buttons beside the one that adds a row.
 // onDelete is optional. Without it there are no Delete buttons.
 //
-// The roles are written out because a browser no longer sees a table in rows
-// that have two lines.
+// Made of divs with the roles of a table, because a browser no longer sees a table in
+// rows that unfold.
 export default function ChecksTable({
   name,
   item,
   checks,
   kinds,
-  columns,
+  columns: ownColumns,
   newId,
-  focusPart = columns[0].part,
-  wide,
+  focusPart = ownColumns[0].part,
+  main,
   full,
   children,
   onAdd,
   onChange,
   onDelete,
 }) {
-  const hasBelow = columns.some(({ below }) => below);
+  const boxRef = useRef(null);
   const bodyRef = useRef(null);
   const addRef = useRef(null);
   const deletedRow = useRef(null);
-  const pressing = useRef(false);
   const chosen = useRef(null); // The last dropdown that was changed.
   const on = useRef(null);
+
+  const columns = kinds
+    ? [
+        {
+          part: 'kind',
+          label: 'Kind',
+          isStrong: true,
+          options: Object.entries(kinds).map(([kind, { words }]) => [
+            kind,
+            words,
+          ]),
+        },
+        ...ownColumns,
+      ]
+    : ownColumns;
+
+  // The rows that the visitor unfolded or closed: { [id]: whether it is open }.
+  const [opened, setOpened] = useState({});
+  // How much room the table has, before the first time it is drawn.
+  const [room, setRoom] = useState({ width: 0, isPhone: false });
+  useLayoutEffect(() => {
+    const box = boxRef.current;
+    const measure = () =>
+      setRoom((last) => {
+        const width = Math.floor(box.clientWidth);
+        const isPhone = window.matchMedia(PHONE).matches;
+        return last.width === width && last.isPhone === isPhone
+          ? last
+          : { width, isPhone };
+      });
+    measure();
+    // Another width can put the field that someone types in elsewhere in its row, or in
+    // a closed one. They go on where they were.
+    const measureAgain = () => {
+      const active = document.activeElement;
+      const { fieldId } = active.dataset;
+      const { selectionStart, selectionEnd } = active;
+      const id = box.contains(active)
+        ? active.closest('[data-row]')?.dataset.row
+        : undefined;
+      flushSync(measure);
+      if (active.isConnected) {
+        // A row that was new takes the focus again when its field is drawn again.
+        const now = document.activeElement;
+        if (now !== active && active === document.body) now.blur();
+        else if (now !== active) active.focus({ preventScroll: true });
+        return;
+      }
+      if (!id || !fieldId) return;
+      const find = () =>
+        box.querySelector(`[data-field-id="${CSS.escape(fieldId)}"]`);
+      if (!find())
+        flushSync(() => setOpened((all) => ({ ...all, [id]: true })));
+      const field = find();
+      field?.focus();
+      if (field?.matches('textarea'))
+        field.setSelectionRange(selectionStart, selectionEnd);
+    };
+    const watcher = new ResizeObserver(measureAgain);
+    watcher.observe(box);
+    return () => watcher.disconnect();
+  }, []);
+  // A row in order says its place at the end of the unfolded row.
+  const { line, waiting, isStacked, template } = fitColumns(
+    columns.map((column) =>
+      column.part === PLACE ? { ...column, waits: true } : column,
+    ),
+    room.width,
+    room.isPhone,
+  );
+
+  // A new row is unfolded when its first field would not show otherwise.
+  const isFocusHidden = !line.some(
+    ({ part, text }) => part === focusPart || text?.part === focusPart,
+  );
+  const isOpen = (id) => opened[id] ?? (id === newId && isFocusHidden);
+  // It stays open when another row is new.
+  const wasNew = useRef(null);
+  useEffect(() => {
+    if (newId && isFocusHidden && wasNew.current !== newId)
+      setOpened((all) => ({ ...all, [newId]: true }));
+    wasNew.current = newId;
+  }, [newId, isFocusHidden]);
+
+  const foundIds = useFoundRows();
+
   useLayoutEffect(() => {
     on.current = {
       change: onChange,
@@ -216,9 +533,18 @@ export default function ChecksTable({
         chosen.current = { id, select };
         onChange(id, part, select.value);
       },
-      remove(id, index) {
+      remove(id, index, event) {
+        skipSecondClick(event.nativeEvent);
         deletedRow.current = index;
         onDelete(id);
+      },
+      open(id, isOpened) {
+        flushSync(() => setOpened((all) => ({ ...all, [id]: isOpened })));
+        const number = bodyRef.current.querySelector(
+          `[data-row="${CSS.escape(id)}"] [data-number]`,
+        );
+        number.focus({ preventScroll: true });
+        number.scrollIntoView({ block: 'nearest' });
       },
     };
   });
@@ -226,104 +552,93 @@ export default function ChecksTable({
   // The pressed button is gone after a delete, so focus moves to a neighbor.
   useLayoutEffect(() => {
     if (deletedRow.current === null) return;
-    const buttons = bodyRef.current?.querySelectorAll('button') ?? [];
-    const next = buttons[Math.min(deletedRow.current, buttons.length - 1)];
+    const numbers = bodyRef.current?.querySelectorAll('[data-number]') ?? [];
+    const next = numbers[Math.min(deletedRow.current, numbers.length - 1)];
     deletedRow.current = null;
     (next ?? addRef.current).focus();
   }, [checks]);
 
-  // A choice can take its own column away, so focus moves to the next cell.
+  // A choice can take its own field away, so focus moves to the next one.
   useLayoutEffect(() => {
     const { id, select } = chosen.current ?? {};
     chosen.current = null;
     if (!select || select.isConnected) return;
-    const index = checks.findIndex((check) => check.id === id);
-    bodyRef.current?.rows[index]?.querySelector('select, textarea')?.focus();
+    bodyRef.current
+      ?.querySelector(`[data-row="${CSS.escape(id)}"] :is(select, textarea)`)
+      ?.focus();
   }, [checks]);
 
-  // Browsers may leave part of a focused cell out of view. Not during a press,
-  // because moving the table then would make the press miss.
-  function showWholeCell(event) {
-    if (pressing.current) return;
-    event.target
-      .closest('td')
-      .scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  }
-
-  const release = () => {
-    pressing.current = false;
-  };
+  // Enter in the last text of a row goes on to the next row, also when that is closed.
+  const openNext = useCallback((event) => {
+    const { key, target, nativeEvent } = event;
+    if (key !== 'Enter' || nativeEvent.isComposing) return;
+    if (!target.matches('textarea')) return;
+    const row = target.closest('[data-row]');
+    const next = row?.nextElementSibling;
+    if (!next || next.querySelector('textarea')) return;
+    if ([...row.querySelectorAll('textarea')].at(-1) !== target) return;
+    event.preventDefault();
+    event.stopPropagation();
+    next.querySelector('[data-number]').click();
+    next.querySelector('textarea')?.focus();
+  }, []);
 
   return (
-    <div className={styles.checks}>
-      {checks.length > 0 && (
+    <div ref={boxRef} className={styles.checks}>
+      {checks.length > 0 && room.width > 0 && (
         <div
-          className={`${styles.scroll} ${wide === 'pairs' ? styles.twoLinesAlways : ''}`}
-          onFocus={showWholeCell}
-          onPointerDown={() => {
-            pressing.current = true;
-          }}
-          onPointerUp={release}
-          onPointerCancel={release}
-          onPointerLeave={release}
+          className={styles.table}
+          role="table"
+          aria-label={name}
+          data-fields
+          style={{ '--columns': template }}
+          onKeyDownCapture={openNext}
         >
-          <table
-            className={`${styles.table} ${wide === true || wide === 'more' ? styles.wide : ''} ${wide === 'more' ? styles.wider : ''} ${wide === 'pairs' ? styles.pairs : ''} ${wide === 'less' ? styles.snug : ''} ${wide === 'few' ? styles.few : ''} ${wide === 'one' ? styles.one : ''} ${hasBelow ? styles.twoLines : ''}`}
-            role="table"
-            aria-label={name}
-            data-fields
-          >
-            <thead role="rowgroup">
-              <tr role="row">
-                {kinds && (
-                  <th
-                    scope="col"
-                    role="columnheader"
-                    className={styles.kindColumn}
-                  >
-                    Kind
-                  </th>
-                )}
-                {columns.map(
-                  ({ part, label, narrow, size, options, below }) => (
-                    <th
-                      key={part}
-                      scope="col"
-                      role="columnheader"
-                      className={`${styles.textColumn} ${narrow ? styles.narrow : ''} ${options ? styles.choiceColumn : ''} ${size ? styles[size] : ''} ${below ? styles.below : ''}`}
-                    >
-                      {label}
-                    </th>
-                  ),
-                )}
-                {onDelete && (
-                  <th
-                    scope="col"
-                    role="columnheader"
-                    className={styles.deleteColumn}
-                  >
-                    <span className={styles.unseen}>Delete</span>
-                  </th>
-                )}
-              </tr>
-            </thead>
-            <tbody ref={bodyRef} role="rowgroup">
-              {checks.map((check, index) => (
-                <Row
-                  key={check.id}
-                  check={check}
-                  index={index}
-                  item={item}
-                  kinds={kinds}
-                  columns={columns}
-                  focusPart={focusPart}
-                  isNew={check.id === newId}
-                  canDelete={Boolean(onDelete)}
-                  on={on}
-                />
+          <div role="rowgroup" className={styles.head} data-row-heads>
+            <div
+              role="row"
+              className={isStacked ? styles.unseen : styles.headRow}
+            >
+              <span role="columnheader" className={styles.heading}>
+                <span className={styles.unseen}>Number</span>
+              </span>
+              {(isStacked ? columns : line).map((column) => (
+                <span
+                  key={column.part}
+                  role="columnheader"
+                  className={`${styles.heading} ${column.size === 'amount' ? styles.amount : ''}`}
+                >
+                  {column.isPair || column.isValue
+                    ? (column.heading ?? column.label)
+                    : column.label}
+                </span>
               ))}
-            </tbody>
-          </table>
+            </div>
+          </div>
+          <div ref={bodyRef} role="rowgroup">
+            {checks.map((check, index) => (
+              <Row
+                key={check.id}
+                check={check}
+                index={index}
+                item={item}
+                line={line}
+                waiting={waiting}
+                isStacked={isStacked}
+                main={main}
+                hidden={columns
+                  .filter((column) => !doesApply(column, check))
+                  .map(({ part }) => part)
+                  .join(' ')}
+                isOpen={Boolean(isOpen(check.id))}
+                isFound={foundIds.has(check.id)}
+                focusPart={focusPart}
+                isNew={check.id === newId}
+                canDelete={Boolean(onDelete)}
+                on={on}
+              />
+            ))}
+          </div>
         </div>
       )}
       <div className={styles.buttons}>

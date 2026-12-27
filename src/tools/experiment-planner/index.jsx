@@ -102,7 +102,6 @@ const VIEW = {
       table: 'watches',
       heading: 'Numbers to watch',
       hints: ['What could get worse while the other number gets better?'],
-      wide: 'few',
       pasteHint: 'The number first, then when you stop.',
       columns: {
         name: { label: 'Number to watch', prompt: 'such as returns' },

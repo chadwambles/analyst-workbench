@@ -1,14 +1,5 @@
-.label {
-  padding: var(--space-2) var(--space-3);
-  color: var(--ink-3);
-  font-size: 13px;
-  font-weight: 500;
-}
-
-.groups {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
+.nav {
+  padding: 0 var(--space-3) var(--space-3);
 }
 
 .heading {
@@ -19,8 +10,6 @@
   width: 100%;
   min-height: 36px;
   padding: var(--space-1) var(--space-3);
-  color: var(--ink-3);
-  font-size: 13px;
   font-weight: 600;
   text-align: left;
 }
@@ -28,32 +17,15 @@
 .toggle {
   background: none;
   border: 0;
-  border-radius: var(--radius-nav);
+  border-radius: var(--radius-item);
   cursor: pointer;
 }
 
 .toggle:hover {
-  background: var(--ground);
-}
-
-/* Points right while the group is closed, and down while it is open. */
-.toggle::after {
-  flex: none;
-  width: 7px;
-  height: 7px;
-  border: solid currentColor;
-  border-width: 0 2px 2px 0;
-  content: '';
-  transform: rotate(-45deg);
-}
-
-.toggle[aria-expanded='true']::after {
-  transform: rotate(45deg);
+  background: var(--line);
 }
 
 .list {
-  display: grid;
-  gap: var(--space-1);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -66,62 +38,52 @@
 .link {
   display: flex;
   align-items: center;
-  min-height: 36px;
+  min-height: var(--press);
   padding: var(--space-1) var(--space-3);
-  border-radius: var(--radius-nav);
-  color: var(--ink);
+  border-radius: var(--radius-item);
   text-decoration: none;
 }
 
 .link:hover {
-  background: var(--ground);
-  color: var(--ink);
+  background: var(--line);
 }
 
-.current,
-.current:hover {
-  background: var(--accent);
-  color: var(--ink-on-accent);
+.link:focus-visible,
+.toggle:focus-visible {
+  outline-offset: -2px;
+}
+
+.link[aria-current] {
+  background: var(--pick);
   font-weight: 600;
 }
 
 .soon {
   display: grid;
   padding: var(--space-1) var(--space-3);
-}
-
-.status {
   color: var(--ink-3);
-  font-size: 13px;
 }
 
-.nav {
-  margin-bottom: var(--space-4);
-}
-
-.pages {
-  display: none;
-  padding-top: var(--space-2);
-  border-top: 1px solid var(--line);
-}
-
-/* Sits at the bottom when the list fills the screen. */
+.status,
 .note {
-  margin-top: auto;
+  color: var(--ink-3);
+  font-size: var(--text-small);
+  line-height: var(--text-small-line);
+}
+
+.note {
   padding: var(--space-3);
-  background: var(--ground);
-  border-radius: var(--radius-item);
-  color: var(--ink-2);
-  font-size: 13px;
 }
 
 @media (max-width: 699.98px) {
-  .pages {
-    display: block;
-  }
-
-  .link,
   .heading {
     min-height: 44px;
+  }
+}
+
+@media (forced-colors: active) {
+  .link[aria-current] {
+    outline: 1px solid;
+    outline-offset: -1px;
   }
 }

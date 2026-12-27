@@ -11,7 +11,7 @@ const MOST_LETTERS = 30;
 const LINE_HEIGHT = 22;
 const HEAD_HEIGHT = 30;
 const PAD = 12;
-const CORNER = 8; // As --radius-chip.
+const CORNER = 8; // Rounder than --radius-item, as the boxes are large.
 // How far from the top of a box its arrows are, and those that go back in a loop.
 const AT = HEAD_HEIGHT / 2;
 const BACK_AT = AT + 11;
@@ -161,7 +161,7 @@ export function layOut(map, measure) {
   };
 }
 
-const FILL = { report: 'allow-bg', step: 'panel', lost: 'ground' };
+const FILL = { report: 'pick', step: 'panel', lost: 'ground' };
 
 function boxShapes({ name, title, look, lines, x, y, width, height }) {
   const text = (words, down, isBold) => ({

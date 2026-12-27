@@ -4,11 +4,9 @@ import Button from '../../components/Button.jsx';
 import ChecksTable from '../../components/ChecksTable.jsx';
 import { PLACE, useRowPlaces } from '../../lib/useRowPlaces.js';
 import { GOES_TO, KINDS } from './choices.js';
-import styles from './FactList.module.css';
+import styles from '../../components/SheetTool.module.css';
 import { FACT_LIMIT, FACT_LIMITS, isFull } from './logic.js';
 import { gets } from './versions.js';
-
-const NOT_IN_VERSION = 'Not in this version';
 
 // R3. The columns, for a list of this many facts.
 const columnsFor = (count) => [
@@ -38,18 +36,16 @@ const columnsFor = (count) => [
     part: 'sponsor',
     label: 'What it means for the sponsor',
     below: true,
-    prompt: (fact) =>
-      gets(fact, 'sponsor')
-        ? 'money, dates, customers or risk?'
-        : NOT_IN_VERSION,
+    prompt: 'money, dates, customers or risk?',
+    applies: (fact) => gets(fact, 'sponsor'),
     limit: FACT_LIMITS.sponsor,
   },
   {
     part: 'team',
     label: 'What it means for the team',
     below: true,
-    prompt: (fact) =>
-      gets(fact, 'team') ? 'what do they do with it?' : NOT_IN_VERSION,
+    prompt: 'what do they do with it?',
+    applies: (fact) => gets(fact, 'team'),
     limit: FACT_LIMITS.team,
   },
 ];
@@ -95,7 +91,7 @@ export default function FactList({
   return (
     <section
       ref={listRef}
-      className={styles.list}
+      className={styles.section}
       aria-label="The facts"
       onKeyDown={places.onKeyDown}
       onPointerDown={places.onPointerDown}
@@ -110,7 +106,6 @@ export default function FactList({
         Write a role, not a name. People forward readouts.
       </p>
       <ChecksTable
-        wide
         name="The facts"
         item="fact"
         checks={places.placed}
