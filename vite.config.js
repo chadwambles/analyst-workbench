@@ -2,12 +2,14 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { asPublished } from './scripts/as-published.js';
 import { pageFiles } from './scripts/page-files.js';
+import { lookPaths } from './src/app/test-pages/looks/names.js';
 import { inPreviews, toolPath } from './src/tools/registry.js';
 
 const TEST_PAGES = [
   '/design',
   '/components',
   '/layout',
+  ...lookPaths,
   ...inPreviews
     .map(toolPath)
     .flatMap((path) => [path, `${path}/guide`, `${path}/sample`]),

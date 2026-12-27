@@ -42,6 +42,13 @@ const LayoutPage = import.meta.env.SHOW_TEST_PAGES
   ? lazy(() => import('./test-pages/LayoutPage.jsx'))
   : null;
 
+const LooksPage = import.meta.env.SHOW_TEST_PAGES
+  ? lazy(() => import('./test-pages/looks/LooksPage.jsx'))
+  : null;
+const LookPage = import.meta.env.SHOW_TEST_PAGES
+  ? lazy(() => import('./test-pages/looks/LookPage.jsx'))
+  : null;
+
 export default function App() {
   return (
     <Suspense fallback={null}>
@@ -58,6 +65,10 @@ export default function App() {
           <Route path="*" element={<NotFoundPage />} />
         </Route>
         {DesignPage && <Route path="/design" element={<DesignPage />} />}
+        {LooksPage && <Route path="/looks" element={<LooksPage />} />}
+        {LookPage && (
+          <Route path="/looks/:look/:screen" element={<LookPage />} />
+        )}
         {ComponentsPage && (
           <Route path="/components" element={<ComponentsPage />} />
         )}
