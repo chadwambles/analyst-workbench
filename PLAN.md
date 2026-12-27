@@ -541,7 +541,7 @@ In the columns that people keep or make less exact, the check must also find:
 | 60.4 ✅ | Last 4 digits, and numbers with text around them | Their tests pass. A file of 100,000 rows can still be checked and stopped, and the page doesn't freeze |
 | 60.5 ✅ | The list of matches, with the row of each. Remove the column, or confirm that it's a coincidence | No copy, note or list of real values while a match is open. Every match can be reached, also with thousands. Works by keyboard and at 390px. No match is saved, exported or in a message that is saved |
 | 60.6 ✅ | The words: the page, the guide, the note, the skill and the samples | The page says plainly what the check can still miss, before the download. A fresh reader finds nothing stiff or vague |
-| 60.7 | `breaker` with realistic files, then `reviewer` | Files such as a staff list, support tickets, clinic visits, school records and bank payments. What `breaker` finds becomes a failing test, and is fixed or named on the page. Then a fresh `breaker` tries again, until one finds nothing that the page doesn't name |
+| 60.7 ✅ | `breaker` with realistic files, then `reviewer` | Files such as a staff list, support tickets, clinic visits, school records and bank payments. What `breaker` finds becomes a failing test, and is fixed or named on the page. Then a fresh `breaker` tries again, until one finds nothing that the page doesn't name |
 | 60.8 | New pictures and `STATUS.md` | `npm run milestone` passes. The tool still says "Coming soon" |
 
 ## Decisions already made

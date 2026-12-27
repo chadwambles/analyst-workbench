@@ -1,6 +1,6 @@
 # Status
 
-Updated 26 December 2026. Updated in the last commit of every milestone.
+Updated 27 December 2026. Updated in the last commit of every milestone.
 
 Analyst Workbench: free, browser-only tools for business analysts, data analysts and product owners. No account, and work stays on the device. Live at https://www.analystworkbench.app
 
@@ -30,7 +30,7 @@ The CSV masker stays "Coming soon", with a draft spec, and opens in previews onl
 
 ## Open decisions
 
-- When the CSV masker opens
+- When the CSV masker opens. With it: whether a "Payee" column with shops should ask less, and whether phone numbers as plain digits under "From" and "To", as in call logs, should count as private
 - A license for the public repo
 - When Facilitator App, Persona Validator, ReviewLens and Chronos join the site
 
