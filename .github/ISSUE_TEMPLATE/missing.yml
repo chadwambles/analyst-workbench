@@ -1,0 +1,24 @@
+name: Tell me what's missing
+description: Something you need to do that the site doesn't help with yet
+title: 'Missing: '
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        Everyone can read this, so leave out anything from your work: no names, no
+        numbers and no files.
+  - type: textarea
+    id: need
+    attributes:
+      label: What do you need to do?
+      placeholder: Such as "compare what two suppliers promise in their contracts"
+    validations:
+      required: true
+  - type: textarea
+    id: now
+    attributes:
+      label: How do you do it now?
+  - type: textarea
+    id: easier
+    attributes:
+      label: What would make it easier?

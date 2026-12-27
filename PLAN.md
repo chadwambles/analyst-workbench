@@ -602,7 +602,7 @@ People use a tool once and don't find their way back, or lose everything when th
 | 62.4 ✅ | One backup file of everything, and restoring it, which only adds | Work from every tool comes back on an empty browser with nothing lost. Restoring the same file twice adds nothing |
 | 62.5 ✅ | "Your work" on the home page: what was opened last, in any tool, and pinned tools | A test fails if a tool's work doesn't show there. Deleted work is gone from it too |
 | 62.6 | "What do you need to do?" on the home page, from written rules | An agent that never saw the rules writes needs for every tool. On the half that stays closed until the end, the right tool is in the first three for at least 90 percent. A test fails if a tool has no words |
-| 62.7 | "Tell me what's missing", a link to a new GitHub issue | The address is the same for everyone, and holds nothing from anyone's work |
+| 62.7 ✅ | "Tell me what's missing", a link to a new GitHub issue | The address is the same for everyone, and holds nothing from anyone's work |
 | 62.8 | Drag a file onto any tool to import it | Works in every tool. The preview comes first, and the button stays |
 | 62.9 | Works without the internet after the first visit | Every page opens offline. A new version never mixes with an old one, and no work is lost when it comes |
 | 62.10 | `ui-designer`'s check, then `breaker`, `first-timer`, `privacy-checker` and `reviewer`, each with a fresh context, and the full run | What they confirm has a test and is fixed. `npm run milestone` passes |

@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from 'react';
 import { useNavigationType } from 'react-router';
+import TellMissing from '../components/TellMissing.jsx';
 import Workspace from '../components/Workspace.jsx';
 import { readyTools } from '../tools/registry.js';
 import styles from './ListPage.module.css';
@@ -64,6 +65,7 @@ export default function AboutPage() {
               </li>
             ))}
           </ul>
+          <TellMissing />
         </div>
       }
     />

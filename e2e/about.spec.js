@@ -77,6 +77,10 @@ test('the About page says who made the site, and where to find more', async ({
     ['The code on GitHub', 'https://github.com/chadwambles/analyst-workbench'],
     ['JobFit', 'https://jobfit-web-bice.vercel.app'],
     ['Isla Velaluz', 'https://www.islavelaluz.com'],
+    [
+      "Tell me what's missing",
+      'https://github.com/chadwambles/analyst-workbench/issues/new?template=missing.yml',
+    ],
   ]);
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - window.innerWidth,
@@ -89,7 +93,7 @@ test('the About page says who made the site, and where to find more', async ({
   await page.route('https://www.islavelaluz.com/**', (route) =>
     route.fulfill({ contentType: 'text/html', body: '<h1>Arrived</h1>' }),
   );
-  await links.last().click();
+  await main.getByRole('link', { name: 'Isla Velaluz' }).click();
   await expect(page.getByRole('heading', { name: 'Arrived' })).toBeVisible();
 });
 

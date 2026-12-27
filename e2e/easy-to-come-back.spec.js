@@ -997,3 +997,61 @@ test('AC-34 a tool that is coming soon is found, and does not open', async ({
   await expect(page).toHaveURL('/');
   await expect(fitting(page).first()).toBeVisible();
 });
+
+test('AC-37 AC-38 the link for what is missing is the same for everyone', async ({
+  page,
+}) => {
+  const addresses = new Set();
+  const look = async () => {
+    await expect(missing(page)).toHaveAttribute('target', '_blank');
+    await expect(missing(page)).toHaveAttribute('rel', 'noreferrer');
+    await expect(missing(page)).toHaveAccessibleDescription(
+      'Opens GitHub. You need an account there, and everyone can read what you write, so leave out anything from your work.',
+    );
+    addresses.add(await missing(page).getAttribute('href'));
+  };
+  await page.goto(PAGE);
+  await look();
+  await page.goto('/about');
+  await look();
+  await saveWork(page, { 'risk-log': some('risk-log', 0, 2) });
+  await page.goto(PAGE);
+  await expect(page.getByText('2 things in 1 tool.')).toBeVisible();
+  await look();
+  await page.goto('/about');
+  await look();
+  await page.goto('/');
+  await need(page).fill('repaint my marmalade kitchen');
+  await look();
+  await page.goto('/tools/risk-log/guide');
+  expect([...addresses]).toEqual([
+    'https://github.com/chadwambles/analyst-workbench/issues/new?template=missing.yml',
+  ]);
+});
+
+test('AC-37 without the internet the link says so', async ({
+  page,
+  context,
+}) => {
+  await page.goto('/about');
+  await context.setOffline(true);
+  await expect(
+    page.getByText('This needs the internet, and there is none right now.'),
+  ).toBeVisible();
+  await context.setOffline(false);
+  await expect(page.getByText('This needs the internet')).toHaveCount(0);
+});
+
+test('AC-39 the form asks three questions and keeps work out', () => {
+  const form = readFileSync('.github/ISSUE_TEMPLATE/missing.yml', 'utf8');
+  const labels = [...form.matchAll(/^ {6}label: (.+)$/gm)].map(
+    ([, one]) => one,
+  );
+  expect(labels).toEqual([
+    'What do you need to do?',
+    'How do you do it now?',
+    'What would make it easier?',
+  ]);
+  expect(form).toContain('Everyone can read this');
+  expect(form).toContain('leave out anything from your work');
+});

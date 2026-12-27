@@ -4,6 +4,7 @@ import EmptyState from '../components/EmptyState.jsx';
 import FileButton from '../components/FileButton.jsx';
 import Notice from '../components/Notice.jsx';
 import RestorePanel from '../components/RestorePanel.jsx';
+import TellMissing from '../components/TellMissing.jsx';
 import Toast from '../components/Toast.jsx';
 import WorkList from '../components/WorkList.jsx';
 import Workspace from '../components/Workspace.jsx';
@@ -301,15 +302,20 @@ export default function YourWorkPage() {
     }
     if (total === 0) {
       return (
-        <EmptyState
-          heading="Bring your work with you"
-          text={`${damaged.length > 0 ? 'There is nothing else to back up.' : 'Nothing is saved yet.'} Once you have work, this page lists it from every tool, and gives you one backup file of all of it. Do you have such a file from another computer? Restore it here. It is read in this browser and never uploaded.`}
-        >
-          {fileButton('primary')}
-          <Button variant="quiet" to="/">
-            See all tools
-          </Button>
-        </EmptyState>
+        <div>
+          <EmptyState
+            heading="Bring your work with you"
+            text={`${damaged.length > 0 ? 'There is nothing else to back up.' : 'Nothing is saved yet.'} Once you have work, this page lists it from every tool, and gives you one backup file of all of it. Do you have such a file from another computer? Restore it here. It is read in this browser and never uploaded.`}
+          >
+            {fileButton('primary')}
+            <Button variant="quiet" to="/">
+              See all tools
+            </Button>
+          </EmptyState>
+          <div className={styles.group}>
+            <TellMissing />
+          </div>
+        </div>
       );
     }
     return (
@@ -336,6 +342,9 @@ export default function YourWorkPage() {
             <WorkList items={items} labelledBy={`work-${id}`} />
           </section>
         ))}
+        <div className={styles.group}>
+          <TellMissing />
+        </div>
       </div>
     );
   }
