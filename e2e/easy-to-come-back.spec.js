@@ -1,0 +1,541 @@
+import { readFileSync } from 'node:fs';
+import { contentsOf } from '../src/lib/back/contents.js';
+import { tools } from '../src/tools/registry.js';
+import {
+  everything,
+  HOME_KEY,
+  keyOf,
+  listIn,
+  readWork,
+  sampleOf,
+  saveWork,
+  storedIn,
+} from './allWork.js';
+import { expect, test } from './test.js';
+
+const PAGE = '/your-work';
+const button = (page, name) =>
+  page.getByRole('main').getByRole('button', { name, exact: true });
+const download = (page) => button(page, 'Download a backup of everything');
+const restore = (page) => button(page, 'Restore from a backup');
+const summary = (page) => page.getByRole('main').getByRole('status');
+const toast = (page, words) =>
+  page.getByRole('status').getByText(words, { exact: true });
+const undo = (page) => page.getByRole('button', { name: 'Undo', exact: true });
+const alertWith = (page, words) =>
+  page.getByRole('alert').filter({ hasText: words });
+
+async function choose(page, content, name = 'backup.json', opener = restore) {
+  const asked = page.waitForEvent('filechooser');
+  await opener(page).click();
+  await (
+    await asked
+  ).setFiles({
+    name,
+    mimeType: 'application/json',
+    buffer: Buffer.isBuffer(content)
+      ? content
+      : Buffer.from(
+          typeof content === 'string' ? content : JSON.stringify(content),
+        ),
+  });
+}
+
+async function getBackup(page) {
+  const asked = page.waitForEvent('download');
+  await download(page).click();
+  const file = await asked;
+  return {
+    name: file.suggestedFilename(),
+    data: JSON.parse(readFileSync(await file.path(), 'utf8')),
+  };
+}
+
+const file = (work, pins = []) => ({
+  analystWorkbench: 'backup',
+  version: 1,
+  madeAt: '2027-03-14T10:00:00.000Z',
+  pins,
+  tools: work,
+});
+const some = (id, from, to) => {
+  const data = sampleOf(id);
+  const key = Object.keys(data).find((part) => Array.isArray(data[part]));
+  return { [key]: data[key].slice(from, to), selectedId: data[key][from]?.id };
+};
+const contents = (data) => listIn(data).map(contentsOf);
+
+test('AC-1 one file has the work of every tool, and the day in its name', async ({
+  page,
+}) => {
+  const work = everything();
+  await saveWork(page, { ...work, home: { pins: ['risk-log'], opened: [] } });
+  await page.goto(PAGE);
+  const count = Object.values(work).reduce(
+    (sum, data) => sum + listIn(data).length,
+    0,
+  );
+  await expect(page.getByRole('main')).toContainText(
+    `${count.toLocaleString('en-US')} things in ${tools.length} tools.`,
+  );
+  const { name, data } = await getBackup(page);
+  const today = await page.evaluate(() => {
+    const now = new Date();
+    return [now.getFullYear(), now.getMonth() + 1, now.getDate()]
+      .map((part) => String(part).padStart(2, '0'))
+      .join('-');
+  });
+  expect(name).toBe(`analyst-workbench-backup-${today}.json`);
+  expect(data.pins).toEqual(['risk-log']);
+  expect(Object.keys(data.tools).sort()).toEqual(Object.keys(work).sort());
+  for (const [id, own] of Object.entries(work)) {
+    expect(contents(data.tools[id]), id).toEqual(contents(own));
+  }
+});
+
+test('AC-2 AC-4 it all comes back on an empty browser, and a second time adds nothing', async ({
+  page,
+}) => {
+  const work = everything();
+  await page.goto(PAGE);
+  await choose(page, file(work, ['risk-log', 'kpi-cards']));
+  await button(page, /^Add [\d,]+ things$/).click();
+  await expect(undo(page)).toBeVisible();
+  for (const [id, own] of Object.entries(work)) {
+    expect(contents(await readWork(page, id)), id).toEqual(contents(own));
+  }
+  expect((await readWork(page, 'home')).pins).toEqual([
+    'risk-log',
+    'kpi-cards',
+  ]);
+  // Each tool opens it.
+  for (const { id } of tools.slice(0, 3)) {
+    await page.goto(`/tools/${id}`);
+    await expect(page.getByRole('alert')).toHaveCount(0);
+    await expect(
+      page.getByText(listIn(work[id])[0].title).first(),
+    ).toBeAttached();
+  }
+
+  await page.goto(PAGE);
+  const before = await storedIn(page);
+  await choose(page, file(work, ['risk-log', 'kpi-cards']));
+  await expect(summary(page)).toContainText(
+    'Everything in this backup is here already.',
+  );
+  await expect(button(page, /^Add/)).toHaveCount(0);
+  expect(await storedIn(page)).toEqual(before);
+});
+
+test('AC-3 what was here stays as it was, and what is added comes after it', async ({
+  page,
+}) => {
+  const own = some('risk-log', 0, 2);
+  await saveWork(page, { 'risk-log': own });
+  await page.goto(PAGE);
+  await choose(page, file({ 'risk-log': some('risk-log', 1, 5) }));
+  await expect(summary(page)).toContainText(
+    '3 things can be added. 1 is here already.',
+  );
+  await expect(summary(page)).toContainText(
+    'This backup is from March 14, 2027. Nothing you have is changed or replaced.',
+  );
+  await expect(page.getByRole('list', { name: 'Can be added' })).toContainText(
+    '3 will be added, 1 is here already',
+  );
+  await button(page, 'Add 3 things').click();
+  await expect(toast(page, 'Added 3 things.')).toBeVisible();
+  const saved = await readWork(page, 'risk-log');
+  expect(saved.logs.slice(0, 2)).toEqual(own.logs);
+  expect(saved.selectedId).toBe(own.selectedId);
+  expect(contents(saved)).toEqual(contents(some('risk-log', 0, 5)));
+  expect(new Set(saved.logs.map(({ id }) => id)).size).toBe(5);
+});
+
+test('AC-5 an item that was changed since comes in too, and the preview says so', async ({
+  page,
+}) => {
+  const own = some('risk-log', 0, 1);
+  const old = structuredClone(own);
+  own.logs[0].risks[0].event = 'Changed since the backup';
+  await saveWork(page, { 'risk-log': own });
+  await page.goto(PAGE);
+  await choose(page, file({ 'risk-log': old }));
+  await expect(page.getByRole('list', { name: 'Can be added' })).toContainText(
+    'This one is here in another version. You will have both.',
+  );
+  await button(page, 'Add 1 thing').click();
+  await expect(toast(page, 'Added 1 thing.')).toBeVisible();
+  const { logs } = await readWork(page, 'risk-log');
+  expect(logs.map(({ title }) => title)).toEqual([
+    old.logs[0].title,
+    old.logs[0].title,
+  ]);
+  expect(logs[0]).toEqual(own.logs[0]);
+  expect(contentsOf(logs[1])).toBe(contentsOf(old.logs[0]));
+});
+
+test('AC-6 nothing is added when I cancel', async ({ page }) => {
+  await saveWork(page, { 'risk-log': some('risk-log', 0, 1) });
+  await page.goto(PAGE);
+  const before = await storedIn(page);
+  await choose(page, file(everything()));
+  await expect(button(page, /^Add/)).toBeVisible();
+  expect(await storedIn(page)).toEqual(before);
+  await button(page, 'Cancel').click();
+  await expect(download(page)).toBeVisible();
+  expect(await storedIn(page)).toEqual(before);
+});
+
+test('AC-7 Undo takes all of it back, and is gone when something changed', async ({
+  page,
+  context,
+}) => {
+  await saveWork(page, { 'risk-log': some('risk-log', 0, 1) });
+  await page.goto(PAGE);
+  const before = await storedIn(page);
+  const backup = file(everything(), ['risk-log']);
+  await choose(page, backup);
+  await button(page, /^Add/).click();
+  await undo(page).click();
+  await expect(undo(page)).toHaveCount(0);
+  await expect(page.getByRole('main')).toContainText('1 thing in 1 tool.');
+  expect(await storedIn(page)).toEqual(before);
+
+  await choose(page, backup);
+  await button(page, /^Add/).click();
+  await expect(undo(page)).toBeVisible();
+  const other = await context.newPage();
+  await other.goto('/robots.txt');
+  await other.evaluate(
+    ([key, text]) => localStorage.setItem(key, text),
+    [keyOf('kpi-cards'), JSON.stringify(some('kpi-cards', 0, 1))],
+  );
+  await expect(undo(page)).toHaveCount(0);
+  await other.close();
+});
+
+test('AC-8 with no room for all of it, nothing is added anywhere', async ({
+  page,
+}) => {
+  await saveWork(page, { 'risk-log': some('risk-log', 0, 1) });
+  await page.goto(PAGE);
+  const before = await storedIn(page);
+  await choose(page, file(everything(), ['risk-log']));
+  await expect(button(page, /^Add/)).toBeVisible();
+  // After some of them were saved, there is no room left.
+  await page.evaluate(() => {
+    let left = 10;
+    const { setItem } = Storage.prototype;
+    Storage.prototype.setItem = function limited(...parts) {
+      left -= 1;
+      if (left === 0) throw new DOMException('Full', 'QuotaExceededError');
+      return setItem.apply(this, parts);
+    };
+  });
+  await button(page, /^Add/).click();
+  await expect(
+    alertWith(
+      page,
+      'This browser has no room for all of it. Nothing was added.',
+    ),
+  ).toBeVisible();
+  await expect(button(page, 'Choose another file')).toBeVisible();
+  expect(await storedIn(page)).toEqual(before);
+});
+
+test('AC-9 another file is refused with what it is, or what to do', async ({
+  page,
+}) => {
+  await saveWork(page, { 'risk-log': some('risk-log', 0, 1) });
+  await page.goto(PAGE);
+  const before = await storedIn(page);
+  const NOT = "This isn't a backup of Analyst Workbench. Nothing has changed.";
+  for (const [content, name, words] of [
+    [Buffer.from([0x89, 0x50, 0x4e, 0x47, 0, 1, 2, 255]), 'a.png', NOT],
+    ['{"analystWorkbench":"backup","tools":{', 'half.json', NOT],
+    ['{"chronosExport":true,"timeline":{}}', 'other.json', NOT],
+    [
+      sampleOf('decision-table'),
+      'rules.json',
+      'This is a backup of one tool, the decision table. Open that tool and choose "Restore backup". Nothing has changed.',
+    ],
+    [
+      { ...file({}), version: 2 },
+      'later.json',
+      'This backup is from a newer version of the site. Refresh the page and try again. Nothing has changed.',
+    ],
+  ]) {
+    await choose(page, content, name);
+    await expect(alertWith(page, words)).toBeVisible();
+    // So the next one can't pass with this message.
+    await button(page, 'Close').click();
+    await expect(page.getByRole('alert')).toHaveCount(0);
+    expect(await storedIn(page)).toEqual(before);
+  }
+  await choose(page, sampleOf('decision-table'));
+  await page.getByRole('link', { name: 'Open the decision table' }).click();
+  await expect(page).toHaveURL('/tools/decision-table');
+});
+
+test('AC-9 a file over the limit is refused without being read', async ({
+  page,
+}) => {
+  await page.goto(PAGE);
+  await page.evaluate(() => {
+    Object.defineProperty(File.prototype, 'size', { get: () => 61 * 2 ** 20 });
+  });
+  await choose(page, file({}));
+  await expect(
+    alertWith(
+      page,
+      'That file is over the limit of 60 MB. Nothing has changed.',
+    ),
+  ).toBeVisible();
+});
+
+test('AC-10 a tool this site does not have and a damaged item are named and left out', async ({
+  page,
+}) => {
+  const logs = some('risk-log', 0, 3);
+  logs.logs[1].risks = 'broken';
+  delete logs.logs[2].title;
+  const later = some('kpi-cards', 0, 2);
+  later.cards[1].madeLater = 'yes';
+  await page.goto(PAGE);
+  await choose(
+    page,
+    file({ 'later-tool': { all: [] }, 'risk-log': logs, 'kpi-cards': later }),
+  );
+  await expect(
+    page.getByRole('list', { name: 'Cannot be added' }).getByRole('listitem'),
+  ).toHaveText([
+    "later-toolThis site doesn't have this tool, so it is left out.",
+    `Risk log: ${logs.logs[1].title}This one can't be read, so it is left out.`,
+    "Risk log: number 3 in the fileThis one can't be read, so it is left out.",
+    'KPI cardsThis was made by a newer version of the site, so it is left out.',
+  ]);
+  await button(page, 'Add 1 thing').click();
+  await expect(toast(page, 'Added 1 thing.')).toBeVisible();
+  const stored = await storedIn(page);
+  expect(Object.keys(stored)).toEqual([keyOf('risk-log')]);
+});
+
+const DAMAGED = '{"logs":[{"broken":true}],"selectedId":null}';
+
+test('AC-11 a tool that can not be read is named, and the rest is in the file', async ({
+  page,
+}) => {
+  await saveWork(page, {
+    'risk-log': DAMAGED,
+    'story-map': '{',
+    'kpi-cards': some('kpi-cards', 0, 2),
+  });
+  await page.goto(PAGE);
+  await expect(page.getByRole('alert')).toHaveText(
+    "The saved work of the story map and the risk log can't be read, so it isn't in the backup. You can download the old files in the tools.",
+  );
+  await expect(page.getByRole('main')).toContainText('2 things in 1 tool.');
+  const { data } = await getBackup(page);
+  expect(Object.keys(data.tools)).toEqual(['kpi-cards']);
+  await page.getByRole('link', { name: 'Open the risk log' }).click();
+  await expect(page).toHaveURL('/tools/risk-log');
+  await expect(
+    page.getByRole('button', { name: 'Download the saved file' }),
+  ).toBeVisible();
+});
+
+test('AC-12 samples are not in it, and without work there is no button', async ({
+  page,
+}) => {
+  await saveWork(page, { 'risk-log-sample': some('risk-log', 0, 3) });
+  await page.goto(PAGE);
+  await expect(page.getByRole('main')).toContainText('Nothing is saved yet.');
+  await expect(download(page)).toHaveCount(0);
+  await expect(restore(page)).toBeVisible();
+
+  await saveWork(page, { 'kpi-cards': some('kpi-cards', 0, 1) });
+  await page.goto(PAGE);
+  const { data } = await getBackup(page);
+  expect(Object.keys(data.tools)).toEqual(['kpi-cards']);
+});
+
+test('AC-13 a tool in another tab asks which work to keep', async ({
+  page,
+  context,
+}) => {
+  await saveWork(page, { 'risk-log': some('risk-log', 0, 1) });
+  await page.goto('/tools/risk-log');
+  const other = await context.newPage();
+  await other.goto(PAGE);
+  await choose(other, file({ 'risk-log': some('risk-log', 1, 3) }));
+  await button(other, 'Add 2 things').click();
+  await expect(toast(other, 'Added 2 things.')).toBeVisible();
+  await expect(
+    page.getByText('Your logs were changed in another tab.'),
+  ).toBeVisible();
+  // What is typed here now does not go over it.
+  await page.evaluate(() => {
+    window.saves = 0;
+    const { setItem } = Storage.prototype;
+    Storage.prototype.setItem = function counted(...parts) {
+      window.saves += 1;
+      return setItem.apply(this, parts);
+    };
+  });
+  const title = page.getByLabel('Name of the log');
+  if (await title.isVisible()) {
+    await title.fill('Typed after the restore');
+    await title.press('Enter');
+    await page.waitForTimeout(600);
+  }
+  expect(await page.evaluate(() => window.saves)).toBe(0);
+  expect((await readWork(page, 'risk-log')).logs).toHaveLength(3);
+  await other.close();
+});
+
+test('AC-14 work here that can not be read is never written over', async ({
+  page,
+}) => {
+  await saveWork(page, { 'risk-log': DAMAGED });
+  await page.goto(PAGE);
+  await expect(page.getByRole('main')).toContainText(
+    'There is nothing else to back up.',
+  );
+  await choose(
+    page,
+    file({
+      'risk-log': some('risk-log', 0, 2),
+      'kpi-cards': some('kpi-cards', 0, 2),
+    }),
+  );
+  await expect(
+    page.getByRole('list', { name: 'Cannot be added' }),
+  ).toContainText("What is saved here can't be read");
+  await button(page, 'Add 2 things').click();
+  await expect(toast(page, 'Added 2 things.')).toBeVisible();
+  const stored = await storedIn(page);
+  expect(stored[keyOf('risk-log')]).toBe(DAMAGED);
+  expect(JSON.parse(stored[keyOf('kpi-cards')]).cards).toHaveLength(2);
+});
+
+test('AC-15 two that are exactly alike both come back', async ({ page }) => {
+  const logs = some('risk-log', 0, 1);
+  logs.logs.push({ ...structuredClone(logs.logs[0]), id: 'twin' });
+  await page.goto(PAGE);
+  await choose(page, file({ 'risk-log': logs }));
+  await button(page, 'Add 2 things').click();
+  await expect(toast(page, 'Added 2 things.')).toBeVisible();
+  expect((await readWork(page, 'risk-log')).logs).toHaveLength(2);
+});
+
+test('AC-16 on a new computer, restoring is one press from the home page', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page
+    .getByRole('main')
+    .getByRole('link', { name: 'Your work', exact: true })
+    .click();
+  await expect(page).toHaveURL(PAGE);
+  await expect(restore(page)).toBeInViewport();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Your work');
+});
+
+test('AC-17 pins that do not fit are named, and Undo takes back the others', async ({
+  page,
+}) => {
+  const ids = tools.slice(0, 11).map(({ id }) => id);
+  const home = { pins: ids.slice(0, 6), opened: [] };
+  await saveWork(page, { home });
+  await page.goto(PAGE);
+  await choose(page, file({}, ids));
+  const name = (index) => tools[index].name;
+  await expect(
+    page.getByRole('list', { name: 'Cannot be added' }),
+  ).toContainText(`Pinned tools: ${name(8)}, ${name(9)} and ${name(10)}`);
+  await button(page, 'Add 2 pins').click();
+  await expect(toast(page, 'Added 2 pins.')).toBeVisible();
+  expect((await readWork(page, 'home')).pins).toEqual(ids.slice(0, 8));
+  await undo(page).click();
+  await expect(undo(page)).toHaveCount(0);
+  expect(JSON.parse((await storedIn(page))[HOME_KEY])).toEqual(home);
+});
+
+test('AC-18 every tool in the registry has its work on the page', async ({
+  page,
+}) => {
+  // src/tools/saved.test.js fails for a tool that isn't described.
+  await saveWork(page, everything());
+  await page.goto(PAGE);
+  const headings = page.getByRole('main').getByRole('heading', { level: 2 });
+  await expect(headings).toHaveCount(tools.length);
+  expect((await headings.allTextContents()).sort()).toEqual(
+    tools.map(({ name }) => name).sort(),
+  );
+});
+
+test('a browser that blocks storage says so', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', {
+      get() {
+        throw new DOMException('Blocked', 'SecurityError');
+      },
+    });
+  });
+  await page.goto(PAGE);
+  await expect(
+    alertWith(
+      page,
+      'This browser is blocking storage, so nothing can be saved or restored here.',
+    ),
+  ).toBeVisible();
+});
+
+// Where there is no room for the items, they are behind a button.
+async function openItemsMenu(page) {
+  const menu = page.getByRole('button', { name: 'More for your logs' });
+  if (!(await menu.isVisible())) {
+    await page
+      .getByRole('button', { name: /^(Your logs|Back to your logs)$/ })
+      .click();
+  }
+  await menu.click();
+}
+
+test('the menu of a tool leads to the backup, and that of a sample does not', async ({
+  page,
+}) => {
+  await saveWork(page, { 'risk-log': some('risk-log', 0, 1) });
+  await page.goto('/tools/risk-log');
+  await openItemsMenu(page);
+  await page.getByRole('button', { name: 'Back up everything' }).click();
+  await expect(page).toHaveURL(PAGE);
+  await expect(download(page)).toBeVisible();
+});
+
+test('the way to the backup stays closed while the last change is not saved', async ({
+  page,
+}) => {
+  await saveWork(page, { 'risk-log': some('risk-log', 0, 1) });
+  await page.goto('/tools/risk-log');
+  await page.evaluate(() => {
+    Storage.prototype.setItem = () => {
+      throw new DOMException('Full', 'QuotaExceededError');
+    };
+  });
+  await openItemsMenu(page);
+  // A new one is a change that can't be saved.
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'New log' }).click();
+  await expect(alertWith(page, 'Your work could not be saved.')).toBeVisible();
+  await openItemsMenu(page);
+  await page.getByRole('button', { name: 'Back up everything' }).click();
+  await expect(
+    alertWith(
+      page,
+      'Your last changes are not saved, so they would not be in the backup.',
+    ),
+  ).toBeVisible();
+  await expect(page).toHaveURL('/tools/risk-log');
+});

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Outlet, useLocation } from 'react-router';
 import { ShellContext } from '../components/shellState.js';
+import { newId } from '../lib/ids.js';
 import { useWholeFocus } from '../lib/useWholeFocus.js';
 import { findMeta } from './meta.js';
 
@@ -17,15 +18,21 @@ export default function Shell() {
 
   // Only the groups that the visitor opened. Nothing is saved.
   const [openGroups, setOpenGroups] = useState([]);
+  // Only on the page where it happened.
+  const [said, setSaid] = useState(null);
   const shell = useMemo(
     () => ({
+      note: said?.path === pathname ? said : null,
+      say: (message, isProblem = false) =>
+        setSaid({ id: newId(), message, isProblem, path: pathname }),
+      closeNote: () => setSaid(null),
       openGroups,
       toggleGroup: (id) =>
         setOpenGroups((open) =>
           open.includes(id) ? open.filter((one) => one !== id) : [...open, id],
         ),
     }),
-    [openGroups],
+    [openGroups, said, pathname],
   );
 
   return (

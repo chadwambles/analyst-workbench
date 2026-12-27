@@ -81,3 +81,13 @@
   flex-direction: column;
   gap: var(--space-2);
 }
+
+/* The name of a page that is this panel. */
+.top {
+  font-size: var(--text-heading);
+  line-height: var(--text-heading-line);
+}
+
+.strong {
+  font-weight: 600;
+}

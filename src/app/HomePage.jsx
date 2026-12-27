@@ -100,7 +100,7 @@ export default function HomePage() {
     <div className={styles.line}>
       <span className={styles.brand}>Analyst Workbench</span>
       <nav aria-label="Guides and templates" className={styles.pages}>
-        {[...pages, { path: '/about', name: 'Made by Chad Wambles' }].map(
+        {[{ path: '/your-work', name: 'Your work' }, ...pages].map(
           ({ path, name }) => (
             <NavLink key={path} to={path} className={styles.page}>
               {name}
@@ -207,6 +207,9 @@ export default function HomePage() {
             )}
           </FindTool>
         </div>
+        <p className={styles.made}>
+          <Link to="/about">Made by Chad Wambles</Link>
+        </p>
       </div>
     </main>
   );

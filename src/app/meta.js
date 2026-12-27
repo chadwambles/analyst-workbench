@@ -976,6 +976,12 @@ export const pageMeta = [
       'Try the data lineage map with 20 sample maps already in it. Change anything you like. Nothing is uploaded.',
   },
   {
+    path: '/your-work',
+    title: titled('Your work'),
+    description:
+      'Everything you saved in every tool, and one backup file of all of it. It is read in your browser and never uploaded.',
+  },
+  {
     path: '/guides',
     title: titled('Guides'),
     description:

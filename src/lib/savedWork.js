@@ -3,6 +3,16 @@ import { load, onOtherTabSave, save } from './storage.js';
 // Well inside the half second the specs ask for.
 export const SAVE_DELAY = 300;
 
+// The work on the page that has a change which is not saved yet, by its saveNow.
+const waiting = new Set();
+
+// Saves what still waits. Returns whether everything typed on this page is saved, so
+// that nothing is lost by leaving it.
+export function saveAll() {
+  [...waiting].forEach((saveNow) => saveNow());
+  return waiting.size === 0;
+}
+
 // Holds one tool's work, saves it shortly after each change, and never saves
 // over work it has not seen.
 //
@@ -44,6 +54,12 @@ export function createSavedWork(
         : null,
   };
 
+  function setUnsaved(is) {
+    unsaved = is;
+    if (is) waiting.add(saveNow);
+    else waiting.delete(saveNow);
+  }
+
   function setState(changes) {
     state = { ...state, ...changes };
     listeners.forEach((listener) => listener());
@@ -62,7 +78,7 @@ export function createSavedWork(
     const { status } = save(toolId, state.data, options);
     if (status !== 'ok') return setState({ problem: { reason: status } });
     seen = state.data;
-    unsaved = false;
+    setUnsaved(false);
     if (state.problem) setState({ problem: null });
   }
 
@@ -122,6 +138,7 @@ export function createSavedWork(
         document.removeEventListener('visibilitychange', saveWhenHidden);
         saveIfNeeded();
         stopTimer();
+        waiting.delete(saveNow);
       };
     },
 
@@ -129,7 +146,7 @@ export function createSavedWork(
     update(change) {
       const data = change(state.data);
       if (data === state.data) return;
-      unsaved = true;
+      setUnsaved(true);
       setState({ data });
       // An earlier timer keeps its time, so steady typing is saved too.
       if (!isWaiting()) timer ??= setTimeout(saveNow, SAVE_DELAY);
@@ -151,7 +168,7 @@ export function createSavedWork(
       }
       stopTimer();
       seen = stored.status === 'ok' ? stored.data : empty;
-      unsaved = false;
+      setUnsaved(false);
       setState({ data: seen, problem: null });
     },
   };

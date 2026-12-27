@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { createSavedWork, SAVE_DELAY } from './savedWork.js';
+import { createSavedWork, SAVE_DELAY, saveAll } from './savedWork.js';
 
 const KEY = 'aw:sample-tool:v1';
 const EMPTY = { items: [], open: null };
@@ -44,6 +44,8 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  // What waits to be saved is shared by the whole page.
+  stop?.();
   vi.useRealTimers();
   vi.unstubAllGlobals();
 });
@@ -300,5 +302,49 @@ test('older saved work is completed when it is read, and damaged work is kept as
   expect(work.getState().problem).toEqual({
     reason: 'damaged',
     text: '{"items":"x"}',
+  });
+});
+
+describe('saveAll, before leaving for the backup', () => {
+  test('saves what still waits', () => {
+    open();
+    expect(saveAll()).toBe(true);
+    work.update(add('a'));
+    expect(stored()).toBe(null);
+    expect(saveAll()).toBe(true);
+    expect(stored()).toEqual(items('a'));
+  });
+
+  test('says no while a change can not be saved, and yes once it is', () => {
+    open();
+    const { setItem } = localStorage;
+    localStorage.setItem = () => {
+      throw new DOMException('Full', 'QuotaExceededError');
+    };
+    work.update(add('a'));
+    expect(saveAll()).toBe(false);
+    localStorage.setItem = setItem;
+    expect(saveAll()).toBe(true);
+    expect(stored()).toEqual(items('a'));
+  });
+
+  test('says no while another tab has other work, until one is chosen', () => {
+    open();
+    work.update(add('mine'));
+    otherTabSaves(items('theirs'));
+    expect(saveAll()).toBe(false);
+    expect(stored()).toEqual(items('theirs'));
+    work.loadSaved();
+    expect(saveAll()).toBe(true);
+  });
+
+  test('a tool that was left does not count', () => {
+    open();
+    localStorage.setItem = () => {
+      throw new DOMException('Full', 'QuotaExceededError');
+    };
+    work.update(add('a'));
+    stop();
+    expect(saveAll()).toBe(true);
   });
 });

@@ -183,6 +183,7 @@ export function planRestore(backup, tools, pinsHere) {
     unknown: ids.filter((id) => !known.has(id)),
     pins: newPins.slice(0, room),
     pinsLeft: newPins.slice(room),
+    hasPins: backup.pins.length > 0,
   };
 }
 

@@ -12,6 +12,8 @@ import { focusPage } from '../lib/focusPage.js';
 import { toolPath, tools } from '../tools/registry.js';
 import Button from './Button.jsx';
 import { Counts } from './NextBar.jsx';
+import Notice from './Notice.jsx';
+import { useShell } from './shellState.js';
 import Sidebar, { Foot } from './Sidebar.jsx';
 import styles from './Workspace.module.css';
 
@@ -40,7 +42,7 @@ function useMedia(query) {
 // editorRef: on everything between the notice and the bar. pageRef: on the <main>.
 export default function Workspace({
   title,
-  notice,
+  notice: own,
   items,
   itemsLabel,
   heading,
@@ -54,6 +56,19 @@ export default function Workspace({
   onBack,
   backLabel,
 }) {
+  const { note, closeNote } = useShell();
+  const notice = note?.isProblem ? (
+    <>
+      <Notice key={note.id} takeFocus message={note.message}>
+        <Button variant="quiet" onClick={closeNote}>
+          Close
+        </Button>
+      </Notice>
+      {own}
+    </>
+  ) : (
+    own
+  );
   const isPhone = useMedia(ONE_COLUMN);
   const isNarrow = useMedia(NO_SIDEBAR);
   const { pathname } = useLocation();

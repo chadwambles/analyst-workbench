@@ -2,7 +2,9 @@ import { expect, test } from './test.js';
 import { pageLink, showPageLinks } from './frame.js';
 import { pageMeta } from '../src/app/meta.js';
 
-const aboutLink = (page) => pageLink(page, 'Made by Chad Wambles');
+// In the sidebar, and at the very end of the home page.
+const aboutLink = (page) =>
+  page.getByRole('link', { name: 'Made by Chad Wambles', exact: true });
 
 const withLink = [
   ...pageMeta

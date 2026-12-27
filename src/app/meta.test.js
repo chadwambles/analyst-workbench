@@ -15,6 +15,7 @@ test('every public page has a title and description of its own', () => {
   expect(pageMeta.map(({ path }) => path)).toEqual([
     '/',
     ...toolPages,
+    '/your-work',
     ...pages.map(({ path }) => path),
     '/about',
   ]);

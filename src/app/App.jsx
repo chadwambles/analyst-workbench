@@ -1,31 +1,26 @@
 import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router';
-import { inPreviews, toolPath, tools } from '../tools/registry.js';
+import { openTools } from '../tools/open.js';
+import { toolPath } from '../tools/registry.js';
 import HomePage from './HomePage.jsx';
 import NotFoundPage from './NotFoundPage.jsx';
 import Shell from './Shell.jsx';
 
 // The page of every tool, its guide, and the tool with samples in it. A tool is
-// only shown once it is available in the registry. SHOW_TEST_PAGES is set in
-// vite.config.js.
+// only shown once it is available in the registry.
 const files = import.meta.glob('../tools/*/{index,Guide,Sample}.jsx');
-const toolRoutes = tools
-  .filter(
-    (tool) =>
-      tool.available ||
-      (import.meta.env.SHOW_TEST_PAGES && inPreviews.includes(tool)),
-  )
-  .flatMap((tool) =>
-    [
-      ['index', ''],
-      ['Guide', '/guide'],
-      ['Sample', '/sample'],
-    ].map(([file, end]) => ({
-      path: `${toolPath(tool)}${end}`,
-      Page: lazy(files[`../tools/${tool.id}/${file}.jsx`]),
-    })),
-  );
+const toolRoutes = openTools.flatMap((tool) =>
+  [
+    ['index', ''],
+    ['Guide', '/guide'],
+    ['Sample', '/sample'],
+  ].map(([file, end]) => ({
+    path: `${toolPath(tool)}${end}`,
+    Page: lazy(files[`../tools/${tool.id}/${file}.jsx`]),
+  })),
+);
 
+const YourWorkPage = lazy(() => import('./YourWorkPage.jsx'));
 const GuidesPage = lazy(() => import('./GuidesPage.jsx'));
 const TemplatesPage = lazy(() => import('./TemplatesPage.jsx'));
 const AboutPage = lazy(() => import('./AboutPage.jsx'));
@@ -48,6 +43,7 @@ export default function App() {
       <Routes>
         <Route element={<Shell />}>
           <Route path="/" element={<HomePage />} />
+          <Route path="/your-work" element={<YourWorkPage />} />
           <Route path="/guides" element={<GuidesPage />} />
           <Route path="/templates" element={<TemplatesPage />} />
           <Route path="/about" element={<AboutPage />} />

@@ -145,6 +145,18 @@ a.tool:hover {
   font-weight: 400;
 }
 
+.made {
+  margin-top: var(--space-6);
+  font-size: var(--text-small);
+  line-height: var(--text-small-line);
+}
+
+.made a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--press);
+}
+
 .back {
   margin: var(--space-2) 0 var(--space-3) -10px;
 }

@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Button from './Button.jsx';
 import { focusPage } from '../lib/focusPage.js';
+import { useShell } from './shellState.js';
 import styles from './Toast.module.css';
 
 const isTyping = (element) =>
@@ -59,7 +60,10 @@ function ToastBox({ id, message, action, onAction, onClose, duration }) {
 // Says what just happened, and goes away by itself.
 // toasts: [{ id, message, action, onAction }], the newest last. The button is
 // optional. A new id starts the time again. onClose gets the id. ref: the area, to focus when the pressed button is about to go away.
-export default function Toast({ ref, toasts, onClose, duration = 8000 }) {
+// What the shell has to say comes first, on every page with a Toast.
+export default function Toast({ ref, toasts: own, onClose, duration = 8000 }) {
+  const { note, closeNote } = useShell();
+  const toasts = note && !note.isProblem ? [note, ...own] : own;
   const lastCount = useRef(0);
   const count = toasts.length;
 
@@ -89,7 +93,7 @@ export default function Toast({ ref, toasts, onClose, duration = 8000 }) {
           message={toast.message}
           action={toast.action}
           onAction={toast.onAction}
-          onClose={onClose}
+          onClose={toast === note ? closeNote : onClose}
           duration={duration}
         />
       ))}
