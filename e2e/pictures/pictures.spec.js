@@ -1,3 +1,4 @@
+import { unfoldAll } from '../reveal.js';
 import { expect, test } from '../test.js';
 import { tools } from '../../src/tools/registry.js';
 
@@ -53,6 +54,8 @@ test('CSV masker, matches', async ({ page }) => {
     buffer: Buffer.from(CLINIC),
   });
   await page.getByRole('button', { name: 'Yes, these are headings' }).click();
+  await expect(page.locator('[data-row]')).toHaveCount(USES.length);
+  await unfoldAll(page);
   const choices = page.getByRole('combobox', { name: /What to do with it/ });
   await expect(choices).toHaveCount(USES.length);
   for (const [index, label] of USES.entries()) {

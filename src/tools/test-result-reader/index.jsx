@@ -122,7 +122,7 @@ const VIEW = {
         oldCount: { label: 'Old version', narrow: true },
         newCount: { label: 'New version', narrow: true },
         good: { label: 'Better is', size: 'long' },
-        main: { label: 'Main number', size: 'number' },
+        main: { label: 'Main number', size: 'short' },
       },
     },
     {

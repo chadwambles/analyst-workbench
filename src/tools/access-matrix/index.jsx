@@ -40,7 +40,7 @@ const VIEW = {
               label: action[0].toUpperCase() + action.slice(1),
               empty: '?',
               canEmpty: true,
-              size: 'number',
+              size: 'short',
             },
           ]),
         ),
