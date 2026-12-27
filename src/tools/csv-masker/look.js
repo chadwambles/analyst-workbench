@@ -68,22 +68,22 @@ const hasWord = (list) => {
 const IN_HEADING = {
   email: hasWord('e ?mails? | mail | email ?address(?:es)?'),
   card: hasWord(
-    '(?:credit|debit|bank|payment) ?cards? | card (?:number|no|nr) | cardnumber | cc | ccn | pan | cvv | cvc',
+    '(?:credit|debit|bank|payment) ?cards? | card (?:number|no|nr) | cardnumber | card (?:last|ending|end) | cc (?:number|no|nr) | ccn | pan | cvv | cvc',
   ),
   phone: hasWord(
     'phones? | phone ?(?:number|no) | contact (?:number|no|nr) | telephone | tel | mobile | cell | cellphone | fax | whatsapp',
   ),
   id: hasWord(
-    'ids? | (?:member|employee|customer|client|patient|user|account|order|person|student|staff)id | uuid | guid | identifier | ssn | social security | social | ein | tin | itin | tax (?:number|no) | passport | licen[sc]e | visa | accounts? | acct | iban | swift | bic | routing | user ?name | user | login | handle | nickname | password | pin | token | badge | mrn | nhs | medicare | payroll (?:number|no|nr|id) | bsn | upn | ni (?:number|no) | vat | ip | mac | device | vin | plate | (?:member|employee|customer|client|patient|staff|student|policy|case|claim|record|reference|ref|order|invoice|serial|tracking) (?:number|no|nr|code|key) | (?:member|employee|customer|client|patient|student)(?:number|no)',
+    'ids? | (?:member|employee|customer|client|patient|user|account|order|person|student|staff)id | uuid | guid | identifier | ssn | social security | social | ein | tin | itin | tax (?:number|no) | passport | licen[sc]e | visa | accounts?(?! (?:holder|name|owner|manager)) | acct | iban | swift | bic | routing | user ?name | user | login | handle | nickname | password | pin | token | badge | mrn | nhs | medicare | payroll (?:number|no|nr|id) | bsn | upn | ni (?:number|no) | vat | ip | mac | device | vin | plate | (?:member|employee|customer|client|patient|staff|student|policy|case|claim|record|reference|ref|order|invoice|serial|tracking) (?:number|no|nr|code|key) | (?:member|employee|customer|client|patient|student)(?:number|no)',
   ),
   birth: hasWord(
-    'birth | births | birth ?da(?:y|te) | born | dob | d o b | do b | bday | b day | bdate | date of birth | geburtsdatum | geboortedatum | naissance | nacimiento | nascita | nascimento | fodelsedatum | fodselsdato | syntymaaika',
+    'birth | geb | births | birth ?da(?:y|te) | born | dob | d o b | do b | bday | b day | bdate | date of birth | geburtsdatum | geboortedatum | naissance | nacimiento | nascita | nascimento | fodelsedatum | fodselsdato | syntymaaika',
   ),
   address: hasWord(
     'address(?:es)? | address ?(?:line)? ?\\d | street | addr | zip | zip ?code | post ?code | postal | postal ?code | apartment | apt | latitude | longitude | lat | lon | lng | gps | coordinates | geo | location',
   ),
   name: hasWord(
-    'names? | first ?name | last ?name | full ?name | middle ?name | surname | fname | lname | forename | customers? | clients? | patients? | employees? | staff | students? | teachers? | doctors? | nurses? | managers? | owners? | contacts? | members? | persons? | people | authors? | assignees? | assigned to | sales ?reps? | agents? | supervisors? | spouse | parents? | guardian | recipients? | senders? | receivers? | buyers? | sellers? | applicants? | candidates? | guests? | tenants? | drivers? | created by | updated by | modified by | approved by | signed by | reported by | reporter | requester | respondent | participants?',
+    'names? | first ?name | last ?name | full ?name | middle ?name | surname | fname | lname | forename | customers? | clients? | patients? | employees? | staff | students? | teachers? | doctors? | nurses? | managers? | owners? | contacts? | members? | persons? | people | authors? | assignees? | assigned to | sales ?reps? | agents? | supervisors? | spouse | parents? | guardian | recipients? | senders? | receivers? | buyers? | sellers? | applicants? | candidates? | guests? | tenants? | drivers? | created by | updated by | modified by | approved by | signed by | reported by | reporter | requester | respondent | participants? | payees? | payers? | beneficiar(?:y|ies) | counterpart(?:y|ies) | card ?holders? | account (?:holder|name) | (?:raised|opened|closed|seen|booked|requested|sent|checked|handled|entered|reviewed|taken) by | approvers? | reports to | tutors? | carers? | mother | father | next of kin | clinicians? | consultants? | gp | physicians? | therapists? | callers? | watchers? | attendees? | passengers? | landlords? | residents? | donors? | volunteers? | pupils? | child | children | siblings? | handlers? | case ?workers? | technicians? | insured | policy ?holders? | partner | dependents? | known as | husband | wife',
   ),
   text: hasWord(
     'notes? | comments? | remarks? | messages? | feedback | description | details | reasons? | explanation | free text | body | answers? | reviews? ',

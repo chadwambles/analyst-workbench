@@ -32,7 +32,7 @@ describe('several values in one cell', () => {
     ['phone', 'Mary Okonkwo, (212) 555-0142', 'Okonkwo rang', 'Okonkwo'],
     ['name', 'Priya Raman 4823917', 'see 4823917', '4823917'],
     ['name', 'MRN 4823917 / Priya Raman', '4823917', '4823917'],
-    ['name', 'Priya Raman 212-555-0143', '(212) 555 0143', '212) 555 0143'],
+    ['name', 'Priya Raman 212-555-0143', '(212) 555 0143', '(212) 555 0143'],
     ['name', 'Ann and Raj Patel', 'apatel', 'apatel'],
   ])('%s: "%s" is in "%s"', (found, hidden, cell, text) => {
     expect(foundIn(found, hidden, cell)).toEqual([text]);

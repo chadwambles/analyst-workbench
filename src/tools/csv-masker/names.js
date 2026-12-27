@@ -99,9 +99,11 @@ export function namesIn(text) {
   return names;
 }
 
-// Two to four words with only letters, in a column that may have names.
-export const looksLikeNames = (units) =>
-  longOnes(units) > 1 &&
+const TITLED = /(?<!\p{L})(?:mr|mrs|ms|miss|mx|dr|prof)(?!\p{L})/iu;
+// Two to four words with only letters, in a column that may have names. Also "J
+// Thornbury" and "Mr Thornbury". text: where the units are from.
+export const looksLikeNames = (units, text) =>
+  longOnes(units) > (units.length > 1 || TITLED.test(text) ? 0 : 1) &&
   units.length <= 4 &&
   !units.some((words) => words.some((word) => LABELS.has(word)));
 

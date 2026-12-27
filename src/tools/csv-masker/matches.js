@@ -35,8 +35,13 @@ const LEAST = 4;
 const isShortWord = (word) => word.length < LEAST || EVERYDAY.has(word);
 const kindOfWord = (word) => (isShortWord(word) ? 'common' : 'part');
 const isDigit = (letter) => letter >= '0' && letter <= '9';
+// "mokonkwo2" and "25mokonkwo".
 const withoutNumber = (word) =>
-  isDigit(word.at(-1)) ? word.replace(/(\p{L})\d+$/u, '$1') : word;
+  isDigit(word.at(-1))
+    ? word.replace(/(\p{L})\d+$/u, '$1')
+    : isDigit(word[0])
+      ? word.replace(/^\d+(?=\p{L})/u, '')
+      : word;
 
 const BETWEEN = {
   // "O'Brien" is one word.
@@ -185,6 +190,11 @@ export function findIn(text, hidden, isFour = false) {
       if (lasts.has(one[1])) add('last4', one[1], end - LEAST, end);
     }
   }
+  const cell = text.trim();
+  if (isFour && hidden.shorts.has(cell)) {
+    const from = text.indexOf(cell);
+    add('last4', cell, from, from + cell.length);
+  }
   // Nothing that is there as a whole value may be lost. The same words give the same.
   if (
     places.map(({ word }) => word).join(' ') !== wordsIn(text).join(' ') &&
@@ -252,6 +262,13 @@ export function aroundIn(text, from, to) {
   return `${start > 0 ? DOTS : ''}${whole.trim()}${end < letters.length ? DOTS : ''}`;
 }
 
+// "(212) 555-0188" with its first bracket.
+function textOf(text, { from, to }) {
+  const own = text.slice(from, to).trim();
+  const isOpen = own.includes(')') && !own.includes('(');
+  return isOpen && text[from - 1] === '(' ? `(${own}` : own;
+}
+
 const isInName = (kind) => ['common', 'part', 'username'].includes(kind);
 const isInHeading = (kind) => isInName(kind) || kind === 'last4';
 const inNames = (text, hidden) =>
@@ -317,7 +334,7 @@ export function* matchesIn({ columns, rows, numbers, hidden, textsOf }) {
           kind: one.kind,
           key: one.key,
           value: one.value,
-          text: text.slice(one.from, one.to).trim(),
+          text: textOf(text, one),
           around: aroundIn(text, one.from, one.to),
           rows: [],
           sameRows: [],

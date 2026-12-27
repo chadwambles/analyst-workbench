@@ -349,13 +349,14 @@ describe('R12a: a match in words', () => {
 test('AC-76: what the check can miss', () => {
   expect(CAN_MISS).toEqual([
     'Nicknames, initials, and names spelled in another way',
-    'Usernames that are shortened or made in another way',
+    'Usernames that are shortened or made in another way, such as "rgarcial" for Raj Garcialopez',
     'Names inside longer words, and names written without spaces',
-    'Numbers of fewer than 5 digits, and numbers inside longer numbers',
-    'The last digits of a number in the middle of a text',
+    'Numbers of fewer than 5 digits, such as an extension, and numbers inside longer numbers',
+    'The last digits of a number in the middle of a text, unless a word such as "ending" is in front',
     'Part of an address, also a name in it',
-    'Part of a birth date, dates in another language, and dates under a heading that says nothing about birth',
-    'Text that is garbled or encoded',
+    'Part of a birth date, and birth dates with the month in another language',
+    "Birth dates, when the heading doesn't say that's what they are",
+    'Text with broken characters, and text in a code',
     'Names that are only in text that people typed',
     "Anyone who isn't in a column you hide",
   ]);
@@ -388,18 +389,23 @@ describe('R12a: the lines of what the copy still gives away', () => {
   });
 
   const missed = (columns) =>
-    lines(columns).filter((line) => line.includes("wasn't looked for"));
+    lines(columns).filter((line) => /(?:is|are) removed and/.test(line));
   const wordsFor = (name) =>
     `"${name}" is removed and wasn't looked for in the other columns. If it has names in it, choose "Mask" and check the copy. Then you can remove it.`;
 
-  test('AC-82: a line for each removed column that looks like nothing', () => {
+  test('AC-82: a line that names each removed column that looks like nothing', () => {
+    expect(missed([{ name: 'payee', use: 'remove' }, 'city'])).toEqual([
+      wordsFor('payee'),
+    ]);
     expect(
       missed([
         { name: 'payee', use: 'remove' },
         'city',
         { name: 'owner', use: 'remove' },
       ]),
-    ).toEqual([wordsFor('payee'), wordsFor('owner')]);
+    ).toEqual([
+      '"payee" and "owner" are removed and weren\'t looked for in the other columns. If one has names in it, choose "Mask" and check the copy. Then you can remove it.',
+    ]);
   });
 
   test('AC-82: not for one that looks private, is masked or is kept', () => {

@@ -1045,13 +1045,13 @@ test('AC-82: a removed column that looks like nothing was not looked for, and th
   await tool.start(page, [{ title: 'Mine' }]);
   await openFile(
     page,
-    'payee,city\nZqonkwo,Boston\nZqyang,Boston\n',
+    'field_7,city\nZqonkwo,Boston\nZqyang,Boston\n',
     '2 rows, 2 columns.',
   );
   await choose(page, ['Remove', 'Keep']);
   await checkCopy(page);
   await expect(givesAway(page)).toContainText(
-    `"payee" is removed and wasn't looked for in the other columns. If it has names in it, choose "Mask" and check the copy. Then you can remove it.`,
+    `"field_7" is removed and wasn't looked for in the other columns. If it has names in it, choose "Mask" and check the copy. Then you can remove it.`,
   );
 });
 

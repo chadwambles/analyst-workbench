@@ -30,13 +30,14 @@ function aboutUnique({ unique, file, columns }) {
 // What the check can miss. The page says it before any download.
 export const CAN_MISS = [
   'Nicknames, initials, and names spelled in another way',
-  'Usernames that are shortened or made in another way',
+  'Usernames that are shortened or made in another way, such as "rgarcial" for Raj Garcialopez',
   'Names inside longer words, and names written without spaces',
-  'Numbers of fewer than 5 digits, and numbers inside longer numbers',
-  'The last digits of a number in the middle of a text',
+  'Numbers of fewer than 5 digits, such as an extension, and numbers inside longer numbers',
+  'The last digits of a number in the middle of a text, unless a word such as "ending" is in front',
   'Part of an address, also a name in it',
-  'Part of a birth date, dates in another language, and dates under a heading that says nothing about birth',
-  'Text that is garbled or encoded',
+  'Part of a birth date, and birth dates with the month in another language',
+  "Birth dates, when the heading doesn't say that's what they are",
+  'Text with broken characters, and text in a code',
   'Names that are only in text that people typed',
   "Anyone who isn't in a column you hide",
 ];
@@ -89,6 +90,31 @@ export const sameRowLine = ({ sameRows }, most = Infinity) => {
   return `In ${which}, it's in the same row as the value you hide.`;
 };
 
+const quoted = (columns) => {
+  const all = columns.slice(0, MOST_NAMED).map(({ name }) => inQuotes(name));
+  const more = columns.length - all.length;
+  if (more > 0) return `${all.join(', ')} and ${more} more`;
+  return all.length < 2
+    ? all.join('')
+    : `${all.slice(0, -1).join(', ')} and ${all.at(-1)}`;
+};
+const typed = (columns) =>
+  columns.length === 0
+    ? []
+    : [
+        `People typed the text in ${quoted(columns)}. Names in it weren't looked for in the other columns.`,
+      ];
+function notLookedFor(columns) {
+  if (columns.length === 0) return [];
+  const [verb, has] =
+    columns.length === 1
+      ? ["is removed and wasn't", 'it has']
+      : ["are removed and weren't", 'one has'];
+  return [
+    `${quoted(columns)} ${verb} looked for in the other columns. If ${has} names in it, choose "Mask" and check the copy. Then you can remove it.`,
+  ];
+}
+
 // answered: how many matches were called a coincidence on this page.
 // names: the headings of the file that is open, or []. Null without a check that
 // still fits the choices.
@@ -98,6 +124,7 @@ export function linesOf(plan, names, answered = 0) {
   const notInFile = columns
     .map(({ name }) => name.trim())
     .filter((name) => names.length > 0 && !names.includes(name));
+  const isInFile = (name) => !notInFile.includes(name.trim());
   return [
     aboutUnique(plan),
     ...columns
@@ -124,26 +151,20 @@ export function linesOf(plan, names, answered = 0) {
         ({ name, unread }) =>
           `In ${name.trim()}, ${inWords(numberOf(unread))} ${numberOf(unread) === 1 ? 'value' : 'values'} couldn't be read, so the copy says "(hidden)" instead.`,
       ),
-    ...columns
-      .filter(
+    ...typed(
+      columns.filter(
         ({ name, use, found }) =>
           (use === 'mask' || use === 'remove') &&
           found === 'text' &&
-          !notInFile.includes(name.trim()),
-      )
-      .map(
-        ({ name }) =>
-          `People typed the text in ${inQuotes(name)}. Names in it weren't looked for in the other columns.`,
+          isInFile(name),
       ),
-    ...columns
-      .filter(
+    ),
+    ...notLookedFor(
+      columns.filter(
         ({ name, use, found }) =>
-          use === 'remove' && found === '' && !notInFile.includes(name.trim()),
-      )
-      .map(
-        ({ name }) =>
-          `${inQuotes(name)} is removed and wasn't looked for in the other columns. If it has names in it, choose "Mask" and check the copy. Then you can remove it.`,
+          use === 'remove' && found === '' && isInFile(name),
       ),
+    ),
     ...(notInFile.length > 0 ? [`Not in this file: ${list(notInFile)}.`] : []),
   ];
 }

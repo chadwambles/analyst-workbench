@@ -174,7 +174,16 @@ function withoutTitles(parts) {
 
 // Numbers with their last 4 digits, as in "ending in 6789".
 const LAST = 4;
-const endsIn = (text, found) => {
+// "**** 7014", "XXXX-7014", or only "7014" under "Card last 4".
+const CUT = /(?:[*x\u2022#]{2,}|\.{3}|\u2026)[\s.-]*(\d{4})$/iu;
+const ONLY_LAST = /\b(?:last|ending|end)\b/i;
+const endsIn = (text, found, name) => {
+  const small = plain(text).trim();
+  const cut = small.match(CUT)?.[1];
+  if (cut) return [cut];
+  if (/^\d{4}$/.test(small) && ONLY_LAST.test(name)) {
+    return [small];
+  }
   const all =
     found === 'phone'
       ? (text.match(PHONES) ?? [])
@@ -236,6 +245,8 @@ export const createHidden = () => ({
   usernames: new Set(),
   joined: new Set(),
   lasts: new Set(),
+  // IDs of 4 digits. Only the same whole cell is one, in a column with such numbers.
+  shorts: new Set(),
   longest: 0,
   starts: new Set(),
 });
@@ -311,17 +322,22 @@ export function addValue(hidden, text, { name = '', found: looks }) {
   ) {
     addKey(hidden, [digits], found);
   }
-  if (['phone', 'id', 'card'].includes(found)) {
-    endsIn(text, found).forEach((end) => hidden.lasts.add(end));
+  const isNumber = ['phone', 'id', 'card'].includes(found);
+  if (isNumber || ONLY_LAST.test(name) || CUT.test(text.trim())) {
+    endsIn(text, found, name).forEach((end) => hidden.lasts.add(end));
+  }
+  if (found === 'id' && /^\d{4}$/.test(text.trim())) {
+    hidden.shorts.add(text.trim());
   }
   for (const email of text.match(EMAIL) ?? []) addAddress(email, hidden);
   // Names in an address or in text that people typed can't be told from other words.
   if (['address', 'text', 'birth'].includes(found)) return;
   // "Building 7 North" is no name.
-  if (!found && /\d/.test(text.replace(EMAIL, ' '))) return;
+  const withoutNumbers = text.replace(EMAIL, ' ').replace(NUMBERS.name, ' ');
+  if (!found && /\d/.test(withoutNumbers)) return;
   // "Raj Patel 212-555-0143" in a column with phone numbers has a name in it too.
   for (const units of spellings(text).flatMap(namesIn)) {
-    if (isPeople || looksLikeNames(units)) {
+    if (isPeople || looksLikeNames(units, text)) {
       if (units.length > 1 || !NOBODY.has(units[0].join(''))) {
         addNames(units, hidden);
         if (!isPeople && units.length > 1) addName(hidden, units.flat());
