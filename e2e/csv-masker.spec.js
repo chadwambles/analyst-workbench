@@ -257,7 +257,7 @@ async function keptIn(page) {
     () => window.history.state ?? {},
   );
   expect(key ?? 'default').toMatch(/^[a-z0-9]{1,8}$/);
-  return page.evaluate(
+  const kept = await page.evaluate(
     async (inHistory) =>
       JSON.stringify([
         { ...localStorage },
@@ -272,6 +272,8 @@ async function keptIn(page) {
       ]),
     state,
   );
+  // The id of a plan or a column is random too, and one can have "6789" in it.
+  return kept.replaceAll(/[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}/g, 'an id');
 }
 
 // No two rows are the same here, and each value has something to look for.
