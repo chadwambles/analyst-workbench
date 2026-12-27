@@ -10,7 +10,9 @@ User story writer, test case generator, traceability matrix, data profile querie
 
 ## Current milestone
 
-Milestone 61, a calmer look for every tool and page, on `milestone-61`. It has the work of milestone 60, the CSV masker, in it, up to 27 December. Not on the live site yet: both wait for the product owner, who approved the new pictures on 27 December. Milestones 13 to 59 are finished and live. The target "at most half as many things to press or fill in" is not met on any of the seven counted screens. The site's own things went from 29 to 48 down to 17 to 26, and up from 36 to 44 in the table diagram, where 17 rows are in view instead of 6. `e2e/calm.spec.js` keeps the counts from rising.
+Milestone 61, a calmer look for every tool and page, is finished on `milestone-61` and waits for the product owner to merge it. Its new pictures were approved on 27 December. Milestones 13 to 60 are finished and on the live site. Milestone 60 made the CSV masker safer.
+
+In milestone 61, the target "at most half as many things to press or fill in" is not met on any of the seven counted screens. The site's own things went from 29 to 48 down to 17 to 26, and up from 36 to 44 in the table diagram, where 17 rows are in view instead of 6. `e2e/calm.spec.js` keeps the counts from rising.
 
 ## Built, not live (1)
 
