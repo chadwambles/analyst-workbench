@@ -126,15 +126,15 @@ const NUMBERS = {
 const DAY_NUMBER = /^(?:19|20)\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])$/;
 // "212-555-0142 24/7" and "4111 1111 1111 1111 12/27" are two numbers, and nobody can
 // tell where the first one ends. So these are all runs of its groups.
-const MOST_GROUPS = 12;
 function runsOf(number) {
-  const groups = number.split(/\s+/).slice(0, MOST_GROUPS);
+  const groups = number.split(/\s+/);
   if (groups.length === 1) return groups;
   const runs = [];
   for (let from = 0; from < groups.length; from += 1) {
     let run = '';
     let digits = 0;
-    for (const group of groups.slice(from)) {
+    for (let at = from; at < groups.length; at += 1) {
+      const group = groups[at];
       run = run ? `${run} ${group}` : group;
       digits += group.replace(/\D/g, '').length;
       // A card number has at most 19.
@@ -146,7 +146,7 @@ function runsOf(number) {
 }
 // 212-555-0142x204 and "212-555-0142 desk" are phone numbers, also among IDs.
 const STANDS_ALONE =
-  /(?<=^|[\s(+])\d(?:[\s().\-/\u2010-\u2013]{0,3}\d){6,}(?=$|[\s,;)]|x|ext)/gi;
+  /(?<=^|[\s(+])\d(?:[\s().\-/\u2010-\u2013]{0,3}\d){6,}(?=$|[\s,;)/]|[.!?:](?:\s|$)|x|ext)/gi;
 const phonesAmongIds = (text) =>
   hasPhone(text) ? (text.match(STANDS_ALONE) ?? []).flatMap(runsOf) : [];
 // "4539 1104 3090 9134 12/27" under "Card number", also without the right check digit.
@@ -180,6 +180,7 @@ const NOBODY = new Set(
     ' ',
   ),
 );
+const LINK = /https?:\/\/[^\s;|,<>"]+/gi;
 // "Ann Lee <ann@example.com>; Bo Yang (VIP)" has three values in it.
 function piecesOf(text, found) {
   const emails = (text.match(EMAIL) ?? []).flatMap((email) =>
@@ -188,7 +189,11 @@ function piecesOf(text, found) {
   );
   const without = text.replace(EMAIL, ' ').replace(/\([^)]*\)|<[^>]*>/g, ' ');
   const isList = found === 'name' || found === 'email' || found === 'phone';
-  const pieces = isList ? without.split(/[;|\n/&]|\band\b/i) : [without];
+  // The words of a web address aren't values of their own.
+  const links = text.match(LINK) ?? [];
+  const pieces = isList
+    ? without.replace(LINK, ' ').split(/[;|\n/&]|\band\b/i)
+    : [without];
   // "Lee, Ann" is one name, and "Ann Lee, Bo Yang" are two.
   const names =
     found === 'name'
@@ -199,6 +204,7 @@ function piecesOf(text, found) {
       : [];
   return [
     text,
+    ...links,
     ...emails,
     ...emails.flatMap(nameIn),
     ...pieces,
@@ -232,6 +238,8 @@ const endsCut = (text) => {
   const small = plain(text).trim();
   return CUT.test(small) || CARD_END.test(small);
 };
+const DAY_IN_TEXT =
+  /(?<!\d)(?:19|20)\d{2}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])(?!\d)/g;
 const IN_GROUPS = /(?<!\d)\d+(?:-\d+)*(?![\p{L}\d])/gu;
 const endsIn = (text, found, name) => {
   const small = plain(text).trim();
@@ -240,14 +248,16 @@ const endsIn = (text, found, name) => {
   if (/^\d{4}$/.test(small) && ONLY_LAST.test(spaced(name))) {
     return [small];
   }
+  // "Visit 2027-05-03" doesn't end in 0503.
+  const withoutDay = text.replace(DAY_IN_TEXT, ' ');
   const all =
     found === 'phone'
       ? [...(text.match(PHONES) ?? []), ...phonesIn(text).filter(hasPhone)]
       : [
-          text.trim().replace(/[\s.\-\u2010-\u2013]+/g, ''),
+          withoutDay.trim().replace(/[\s.\-\u2010-\u2013]+/g, ''),
           // "4539 1104 3090 9134 12/27" and "796-78-7442 (verified)".
           ...(text.match(CARD_NUMBER) ?? []),
-          ...(text.match(IN_GROUPS) ?? []),
+          ...(withoutDay.match(IN_GROUPS) ?? []),
           ...phonesIn(text).filter((one) => isCard(one.trim())),
         ];
   return all
@@ -389,7 +399,7 @@ function addNumberParts(hidden, text, found) {
   if (found === 'phone') return;
   const all = small.trim().replace(/[\s.\-\u2010-\u2013]+/g, '');
   const digits = all.match(/\d+$/)?.[0] ?? '';
-  for (let size = LEAST_END; size < digits.length; size += 1) {
+  for (let size = LEAST_END; size <= digits.length; size += 1) {
     hidden.numberEnds.add(digits.slice(-size));
   }
 }
@@ -399,7 +409,11 @@ const LOGIN =
 
 // "Mary Okonkwo, 12 Elm Street", "28A Mary Okonkwo" and "Mary Okonkwo 4/26/1967".
 const NO_PERSON =
-  /^(?:st|street|ave|avenue|rd|road|blvd|boulevard|ln|lane|dr|drive|ct|court|pl|place|way|sq|square|hwy|highway|pkwy|parkway|suite|floor|room|building|unit|flat|apt|apartment|box|north|south|east|west|born|dob|birth|date|age|aged|years?|unknown|line)$/i;
+  /^(?:st|street|ave|avenue|rd|road|blvd|boulevard|ln|lane|dr|drive|ct|court|pl|place|way|sq|square|hwy|highway|pkwy|parkway|suite|floor|room|building|unit|flat|apt|apartment|box|north|south|east|west|unknown|line)$/i;
+// These stand next to a birth date, and next to a name too.
+const BESIDE_DATE =
+  /(?<!\p{L})(?:born|dob|d\.o\.b\.?|birth ?(?:date|day)?|date of birth|age|aged|years?(?: old)?)(?!\p{L})/giu;
+const WHOLE_DATE = /\d{1,4}[-/.]\d{1,2}[-/.]\d{2,4}/;
 const BEFORE_STREET =
   /^([^\d,\n]+)[,\n]\s*(?=(?:(?:flat|unit|apt|suite|no)\.?\s)?\d)/i;
 // "Mary" isn't March.
@@ -413,21 +427,32 @@ function addBeside(text, found, hidden) {
   const some =
     found === 'address'
       ? (text.match(BEFORE_STREET)?.[1] ?? '')
-      : text.replace(MONTH_NAME, ' ');
+      : // "June Okonkwo 4/26/1967" has its month in the date.
+        (WHOLE_DATE.test(text) ? text : text.replace(MONTH_NAME, ' ')).replace(
+          BESIDE_DATE,
+          ' ; ',
+        );
   // Everything with a digit in it stands next to a name, and never in one.
   const pieces = some
     .replace(EMAIL, ' ')
     .split(/[^\s,;:()[\]]*\d[^\s,;:()[\]]*|[;:()[\]\n|]|\s[-\u2013\u2014]\s/);
-  for (const piece of pieces) {
+  const hasNoPerson = (piece) =>
+    piece.split(/[^\p{L}]+/u).some((word) => NO_PERSON.test(word));
+  // "Elm Street, Mary Okonkwo".
+  const people = pieces.flatMap((piece) =>
+    hasNoPerson(piece)
+      ? piece.split(',').filter((one) => !hasNoPerson(one))
+      : [piece],
+  );
+  for (const piece of people) {
     const words = piece.match(/[\p{L}\p{M}'\u2019.-]+/gu) ?? [];
     // "on the left side" is no name, and "Maria de la Cruz" is one.
     if (!/^\P{Ll}/u.test(words[0] ?? '') || !/^\P{Ll}/u.test(words.at(-1))) {
       continue;
     }
-    if (words.some((word) => NO_PERSON.test(word))) continue;
-    for (const units of spellings(piece.replace(/[,\s]+$/, '')).flatMap(
-      namesIn,
-    )) {
+    for (const units of spellings(
+      piece.replace(/^[,\s]+|[,\s]+$/g, ''),
+    ).flatMap(namesIn)) {
       if (units.length < 2 || !looksLikeNames(units, piece)) continue;
       addNames(units, hidden);
       addName(hidden, units.flat());
@@ -437,21 +462,47 @@ function addBeside(text, found, hidden) {
 
 // How other systems write a login and a name: "CORP\\jwhitcombe", "WHITCOMBE^JANE^M"
 // and "Whitcombe; Jane".
-const WITH_DOMAIN = /^\s*[^\s\\:]{2,}\\([^\s\\]+)\s*$/;
+const WITH_DOMAIN = /^\s*([^\s\\:]{2,})\\([^\s\\]+)\s*$/;
 const IN_PARTS = /^\s*(\p{L}[^\d^]*)\^+([^\d]*\p{L}[^\d]*)$/u;
 const LAST_FIRST =
   /^\s*((?!\p{Ll})\p{L}[\p{L}'\u2019-]+)\s*[;|]\s*((?!\p{Ll})\p{L}[\p{L}'\u2019-]+)\s*$/u;
 const NO_NAME = /^(?:dr|mr|mrs|ms|prof|md)\.?$/i;
+// "212-555-0142\\212-555-0187" and "Okonkwo\\Mary" have no domain in front.
+const withoutDomain = (text) => {
+  const [, front, login] = text.match(WITH_DOMAIN) ?? [];
+  const isOther =
+    !login ||
+    /@|\d{5}/.test(plain(front).replace(/[\s.()-]/g, '')) ||
+    /^\p{Lu}\p{Ll}/u.test(login);
+  return isOther ? text : login;
+};
+const MOST_LETTERS = 200;
 const asUsual = (text) =>
-  text.replace(WITH_DOMAIN, '$1').replace(IN_PARTS, (_, last, rest) => {
-    const others = rest.split(/\^+/).filter((one) => !NO_NAME.test(one.trim()));
-    return `${last}, ${others.join(' ').trim()}`;
-  });
+  text.length > MOST_LETTERS
+    ? text
+    : withoutDomain(
+        text.replace(IN_PARTS, (_, last, rest) => {
+          const others = rest
+            .split(/\^+/)
+            .filter((one) => !NO_NAME.test(one.trim()));
+          return `${last}, ${others.join(' ').trim()}`;
+        }),
+      );
 // "jwhitcombe;bpatel" and "jwhitcombe / 4823917" under "Usernames".
 function listIn(text) {
-  const all = text.split(/[;|\n]|\s\/\s/).map((one) => one.trim());
-  return all.length > 1 && all.every((one) => /^\S{4,}$/.test(one)) ? all : [];
+  const all = text
+    .split(/[;|\n]|\s\/\s/)
+    .map((one) => one.trim())
+    .filter(Boolean);
+  // "jwu" is in too many other words.
+  return all.length > 1 && all.every((one) => /^\S+$/.test(one))
+    ? all.filter((one) => one.length > 3)
+    : [];
 }
+
+// "Tessa Drummond (tdrum4)" and "Drummond, Tessa (HF4471)".
+const NEXT_TO_NAME =
+  /(?<![\p{L}\d._@-])(?!(?:x|ext)\d+(?![\p{L}\d]))(?=[\d._-]*\p{L})(?=[\p{L}._-]*\d)[\p{L}\d._-]{4,40}(?![\p{L}\d._@-])/giu;
 
 // Adds one value that the copy hides. column: with use and found.
 export function addValue(hidden, cell, column) {
@@ -489,6 +540,11 @@ export function addValue(hidden, cell, column) {
       }
     }
     if (isPeople) addName(hidden, parts);
+  }
+  if (isPeople) {
+    for (const login of text.match(NEXT_TO_NAME) ?? []) {
+      addKey(hidden, partsOf(login), 'id');
+    }
   }
   // "AC-774123-7" is also 7741237.
   const digits = plain(text).replace(/\D/g, '');
@@ -530,7 +586,9 @@ export function addValue(hidden, cell, column) {
     return;
   }
   // "Raj Patel 212-555-0143" in a column with phone numbers has a name in it too.
-  for (const units of spellings(text).flatMap(namesIn)) {
+  // In a column of names, a web address can be somebody's page.
+  const own = isPeople ? text : text.replace(LINK, ' ');
+  for (const units of spellings(own).flatMap(namesIn)) {
     if (isPeople || looksLikeNames(units, text)) {
       if (units.length > 1 || !NOBODY.has(units[0].join(''))) {
         addNames(units, hidden);

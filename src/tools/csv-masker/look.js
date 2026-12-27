@@ -57,6 +57,8 @@ export const hasPhone = (text) =>
 // "customerEmail", "customer_email" and "Customer email" are the same words.
 const wordsOf = (heading) =>
   ` ${heading
+    // The way a ticket system writes a heading that somebody added.
+    .replace(/^Custom field /, '')
     .replace(/IDs\b/g, 'Ids')
     .replace(/(\p{Ll}|\d)(\p{Lu})/gu, '$1 $2')
     .replace(/(\p{Lu})(\p{Lu}\p{Ll})/gu, '$1 $2')
@@ -82,7 +84,7 @@ const IN_HEADING = {
     'phones? | phone ?(?:number|no) | contact (?:number|no|nr) | telephone | tel | mobile | cell | cellphone | fax | whatsapp',
   ),
   id: hasWord(
-    'ids? | (?:member|employee|customer|client|patient|user|account|order|person|student|staff)id | uuid | guid | identifier | ssn ?4? | last ?(?:4|four)(?: digits)?(?= $) | social security | social | ein | tin | itin | tax (?:number|no) | passport | licen[sc]e | visa | accounts?(?! (?:holder|name|owner|manager)) | acct | iban | swift | bic | routing | user ?names? | user | login | handle | nickname | password | pin | token | badge | mrn | nhs | medicare | payroll (?:number|no|nr|id) | bsn | upn | ni (?:number|no) | vat | ip | mac | device | vin | plate | (?:member|employee|customer|client|patient|staff|student|teacher|candidate|pupil|policy|case|claim|record|reference|ref|order|invoice|serial|tracking) (?:number|no|nr|code|key) | (?:member|employee|customer|client|patient|student)(?:number|no)',
+    'ids? | id ?numbers? | (?:member|employee|customer|client|patient|user|account|order|person|student|staff)id | uuid | guid | identifier | ssn ?4? | last ?(?:4|four)(?: digits)?(?= $) | social security | social | ein | tin | itin | tax (?:number|no) | passport | licen[sc]e | visa | accounts?(?! (?:holder|name|owner|manager)) | acct | iban | swift | bic | routing | user ?names? | user | login | handle | nickname | password | pin | token | badge | mrn | nhs | medicare | payroll (?:number|no|nr|id) | bsn | upn | ni (?:number|no) | vat | ip | mac | device | vin | plate | (?:member|employee|customer|client|patient|staff|student|teacher|candidate|pupil|policy|case|claim|record|reference|ref|order|invoice|serial|tracking) (?:number|no|nr|code|key) | (?:member|employee|customer|client|patient|student)(?:number|no)',
   ),
   birth: hasWord(
     'birth | geb | births | birth ?da(?:y|te) | born | dob | d o b | d of b | do b | birth ?dt | bday | b day | bdate | date of birth | geburtsdatum | geboortedatum | naissance | nacimiento | nascita | nascimento | fodelsedatum | fodselsdato | syntymaaika',
@@ -101,7 +103,7 @@ const IN_HEADING = {
 const ALONE =
   /^ (?:(?:\p{L}+ )?(?:last|first|middle)(?: (?:nm|legal))?|noms?|nome|namn|navn|naam|nombres?|pt) $/u;
 const IN_OTHER_LANGUAGES = hasWord(
-  'nom de naissance | nom de jeune fille | geburtsname | geboortenaam | attendant | rufname | nachname | familienname | zuname | vorname | achternaam | voornaam | nom de famille | nom complet | prenoms? | apellidos? | cognome | sobrenome | apelidos? | nazwisko | imie | efternavn | etternavn | fornavn | efternamn | fornamn | soyad | soyadi | prijmeni | jmeno',
+  'nom de naissance | nom de jeune fille | geburtsname | geboortenaam | attendant | rufname | creator | requested for | ptnt | prvdr | (?:beg(?:ue|u)nstigter?|zahlungspflichtiger?|auftraggeber|kontoinhaber|empf(?:ae|a)nger)s? | nachname | familienname | zuname | vorname | achternaam | voornaam | nom de famille | nom complet | prenoms? | apellidos? | cognome | sobrenome | apelidos? | nazwisko | imie | efternavn | etternavn | fornavn | efternamn | fornamn | soyad | soyadi | prijmeni | jmeno',
 );
 const saysPerson = (words) =>
   IN_HEADING.name(words) || ALONE.test(words) || IN_OTHER_LANGUAGES(words);
@@ -145,7 +147,7 @@ const FEWEST = 20;
 
 // "Patient notes" is text, and "Comment author" and "Contact details" are people.
 const ENDS_IN_TEXT =
-  / (?:notes?|comments?|remarks?|messages?|feedback|repl(?:y|ies)|description|explanation|body) $/;
+  / (?:(?:notes?|comments?|remarks?|messages?|feedback|repl(?:y|ies)|description|explanation|body|reviews?|answers?|reasons?|free text)(?: (?:internal|external|private|public))?|(?:comments?|notes?|feedback|messages?|remarks?) (?:from|about|for) .*) $/;
 const saysPeople = (words) =>
   saysPerson(words) && !THING(words) && !ENDS_IN_TEXT.test(words);
 
@@ -164,7 +166,7 @@ const NO_DATE = hasWord(
   'place | country | city | town | state | region | weight | length | order | lieu | pays | ville | lugar | pais | names? | surname | nom | nombre | partner | parent | mother | father | attendant | cognome | apellidos?',
 );
 const SAYS_DATE =
-  / (?:\p{L}*(?:date|day|datum|dato|aika)|dob|d o b|born|fecha|data) /u;
+  / (?:\p{L}*(?:date|day|datum|dato|aika)|dob|d o b|d of b|birth ?dt|born|fecha|data) /u;
 const saysBirth = (words) =>
   IN_HEADING.birth(words) && (SAYS_DATE.test(words) || !NO_DATE(words));
 // "Shipping address name" and "Location manager" are people. "Location name" isn't.
@@ -174,16 +176,15 @@ const AT_ADDRESS =
 const SAID = ['phone', 'id', 'card', 'birth'];
 export function saidBy(name) {
   const words = wordsOf(name);
-  return SAID.filter((kind) =>
-    kind === 'birth' ? saysBirth(words) : IN_HEADING[kind](words),
-  );
+  return SAID.filter((kind) => IN_HEADING[kind](words));
 }
 
 // Whether the heading says that people typed the text.
 export const saysText = (name) =>
   IN_HEADING.text(wordsOf(name)) &&
-  !saysNames(name) &&
-  saidBy(name).length === 0;
+  // "User comments" is text, and "Message ID" isn't.
+  (ENDS_IN_TEXT.test(wordsOf(name)) ||
+    (!saysNames(name) && saidBy(name).length === 0));
 
 // Whether people typed the text of a column, also when it looks like something else
 // because of one email address or phone number in it.
@@ -241,19 +242,25 @@ export function kindOf(name, values) {
   ) {
     return orText('id');
   }
-  if (saysBirth(words)) return 'birth';
+  // "Parent birth" can be a date and a name.
+  if (saysBirth(words) || (IN_HEADING.birth(words) && share(isDate) > 0.5)) {
+    return 'birth';
+  }
+  const isNumbers = share((text) => /^#?\d+$/.test(text)) > 0.5;
   if (isName && IN_HEADING.address(words) && AT_ADDRESS.test(words)) {
-    return 'name';
+    return isNumbers ? 'id' : 'name';
   }
   if (IN_HEADING.address(words) || share((text) => STREET.test(text)) >= 0.3) {
     return 'address';
   }
   // "Employee #" and "Parent" can also hold numbers.
-  if (isName && share((text) => /^#?\d+$/.test(text)) > 0.5) return 'id';
+  if (isName && isNumbers) return 'id';
   if (isName || share(startsWithName) >= 0.3) return 'name';
   // "Reply count" and "Note date" hold no text.
-  if (IN_HEADING.text(words) && share(isMeasuredOrShort) > 0.5) return '';
-  if (IN_HEADING.text(words) || share(hasManyWords) >= 0.1) return 'text';
+  if (share(hasManyWords) >= 0.1) return 'text';
+  if (IN_HEADING.text(words)) {
+    return share(isMeasuredOrShort) > 0.5 ? '' : 'text';
+  }
   if (
     filled.length >= FEWEST &&
     new Set(filled.map((text) => text.toLowerCase())).size === filled.length &&

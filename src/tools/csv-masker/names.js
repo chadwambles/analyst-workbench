@@ -19,7 +19,7 @@ const LINKS = new Set(
 const LINKS_BETWEEN = new Set('al ben do le lo san van'.split(' '));
 // Only from the start of a word, because a long cell would take seconds otherwise.
 export const EMAIL =
-  /(?<![^\s<>()[\]:;,"'])[^\s<>()[\]:;,"']+@[^\s<>()[\]:;,"']+/g;
+  /(?<![^\s<>()[\]:;,"'\\])[^\s<>()[\]:;,"'\\]+@[^\s<>()[\]:;,"'\\]+/g;
 const MOST_UNITS = 6;
 // "O Brien" is also O'Brien, and "Mac Donald" is also MacDonald.
 export const STARTS = new Set('o d l mc mac'.split(' '));
@@ -126,6 +126,7 @@ export function addNames(units, hidden) {
   const { words, usernames, joined } = hidden;
   // One unit is also each of its words, and "van der Berg" is also "vanderberg".
   const all = [];
+  const doubles = [];
   let links = '';
   // "avdberg" of Anna van der Berg.
   let initials = '';
@@ -150,9 +151,22 @@ export function addNames(units, hidden) {
       forms.add(initials + whole);
       words.add(links + whole);
     }
+    if (unit.length > 1) {
+      doubles.push([all.length, unit.map((word) => word[0]).join('')]);
+    }
     all.push([...forms]);
     links = '';
     initials = '';
+  }
+  // "jlmoreau" of Jean-Luc Moreau.
+  for (const [at, letters] of doubles) {
+    for (const [other, some] of all.entries()) {
+      if (other === at) continue;
+      for (const one of some) {
+        addUsername(letters + one, hidden);
+        addUsername(one + letters, hidden);
+      }
+    }
   }
   for (const [at, some] of all.entries()) {
     for (let next = at + 1; next < all.length; next += 1) {

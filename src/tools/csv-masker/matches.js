@@ -3,7 +3,7 @@
 import { STEP } from '../../lib/readCsv.js';
 import { shortCode } from '../../lib/shortCode.js';
 import { EVERYDAY } from './everyday.js';
-import { EMAIL, nameGroups, STARTS } from './names.js';
+import { nameGroups, STARTS } from './names.js';
 import {
   isJoined,
   plain,
@@ -78,6 +78,8 @@ const BEFORE_CARD = new RegExp(
 );
 // "x6789" and "*6789".
 const MARKED = /(?<![\p{L}\d*])[x*](\d{4})(?!\d)/giu;
+const TAGGED =
+  /(?<![^\s<>()[\]:;,"'/=?&])([^\s<>()[\]:;,"'/=?&+@%]+)(?:\+|%2b)[^\s<>()[\]:;,"'/=?&@%]*(?:@|%40)([^\s<>()[\]:;,"'/=?&@%]+)/gi;
 const FOUR = /^\D{0,20}\d{4}\D{0,20}$/u;
 const UP_TO_FOUR =
   /^(?:\D{0,20}(\d{4})\D{0,20}|[\s*x\u2022#.\u2026([-]*(\d{1,3})[\s.)\]]*)$/iu;
@@ -198,20 +200,12 @@ export function findIn(text, hidden, isFour = false) {
   if (long.length > 1 && long.length < places.length) search(long);
 
   // "mary.okonkwo+shop@example.com" is the mailbox of mary.okonkwo@example.com.
-  const tagged = text.includes('+') ? text.matchAll(EMAIL) : [];
-  for (const { 0: all, index } of tagged) {
-    // Without the address of a link in front of it.
-    const own = all.replace(/^.*[/=?&](?=[^@]*@)/, '');
-    if (!own.includes('+')) continue;
-    const key = withoutZeros(partsOf(own.replace(/\+[^@]*/, '')).join(''));
+  // In a link, "%2B" is a "+" and "%40" is an "@".
+  const tagged = /\+|%2b/i.test(text) ? text.matchAll(TAGGED) : [];
+  for (const { 0: all, 1: front, 2: back, index } of tagged) {
+    const key = withoutZeros(partsOf(`${front}@${back}`).join(''));
     if (keys.get(key) === 'email') {
-      add(
-        'whole',
-        key,
-        index + all.length - own.length,
-        index + all.length,
-        'email',
-      );
+      add('whole', key, index, index + all.length, 'email');
     }
   }
 
