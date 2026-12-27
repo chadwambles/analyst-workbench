@@ -406,7 +406,7 @@ Not a tool, so it has no spec. The 31 tools get six headings, on the home page, 
 
 ## Milestones 37 to 59: twenty-three more tools
 
-One tool per milestone, in this order, built while the product owner is away. Each gets the same parts as every other tool: samples, guide, template, import, export, agent instructions and skill. The steps are the ones under "Steps of each tool" above. The site has 50 tools after milestone 55, and 54 after milestone 59. The specs are drafts until the product owner approves them.
+One tool per milestone, in this order, built while the product owner is away. Each gets the same parts as every other tool: samples, guide, template, import, export, agent instructions and skill. The steps are the ones under "Steps of each tool" above. The site has 50 tools after milestone 55, and 54 after milestone 59. The product owner approved the specs on 26 December 2026, except the one for the CSV masker, which stays a draft.
 
 | Milestone | Tool id | Name | What it does | What it insists on |
 |---|---|---|---|---|
@@ -497,7 +497,7 @@ One tool per milestone, in this order, built while the product owner is away. Ea
   - The table that links real and made-up values is never saved. It can be downloaded only by a separate button, with a warning.
   - Real values never appear in the inspection text, the exports, the backup or a message that is saved.
   - `breaker` tries to find a real value in every output and in the browser's storage.
-- **Window function builder.** The example rows shown on the page must be what `pglite` returns for the same query. Cover ties, empty values and the default frame, which surprises people. Offer the same three databases as the join checker. Say on the page that SQL Server and MySQL were not tried.
+- **Window function builder.** The example rows shown on the page must be what `pglite` returns for the same query. Cover ties, empty values and the default frame, which surprises people. Offer the same three databases as the join checker. Say on the page that SQL Server was not tried. MySQL was tried by hand after the build.
 - **Query checker.**
   - Skip comments and text in quotes, so words inside them are never flagged.
   - Start with these: `NOT IN` with a list that can hold NULL, `= NULL`, `BETWEEN` on a date and time, dividing without a guard, whole-number division, a left join undone by `WHERE`, a comma join with no link, `SELECT *`, `DISTINCT` that may hide repeated rows, `UNION` where `UNION ALL` may be meant, `LIMIT` with no order, `OR` mixed with `AND` and no brackets, and `UPDATE` or `DELETE` with no `WHERE`.

@@ -1,9 +1,7 @@
 # Spec: Capacity planner
 
 Tool id: `capacity-planner`
-Status: Draft, not approved
-
-Written while the product owner was away. What was decided without them is under "Decisions to confirm".
+Status: approved 2026-12-26
 
 ## Purpose
 
@@ -427,9 +425,9 @@ Three columns as in `DESIGN.md`: tool list, "Your capacity plans" with a New cap
 - Real names, or how well someone works
 - Points instead of days
 
-## Decisions to confirm
+## Decisions
 
-Chosen without the product owner, as the simplest option that fits `PRODUCT.md`.
+Chosen as the simplest option that fits `PRODUCT.md`. The product owner confirmed them on 2026-12-26.
 
 | Question | Choice |
 |---|---|

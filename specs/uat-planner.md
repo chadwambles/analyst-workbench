@@ -1,9 +1,7 @@
 # Spec: UAT planner
 
 Tool id: `uat-planner`
-Status: Draft, not approved
-
-Written while the product owner was away. What was decided without them is under "Decisions to confirm".
+Status: approved 2026-12-26
 
 ## Purpose
 
@@ -397,9 +395,9 @@ Three columns as in `DESIGN.md`: tool list, "Your test plans" with a New test pl
 - A calendar, dates that are checked, or invitations
 - Bugs that are found. The bug report writer is for those
 
-## Decisions to confirm
+## Decisions
 
-Chosen without the product owner, as the simplest option that fits `PRODUCT.md`.
+Chosen as the simplest option that fits `PRODUCT.md`. The product owner confirmed them on 2026-12-26.
 
 | Question | Choice |
 |---|---|

@@ -1,9 +1,7 @@
 # Spec: Backlog health check
 
 Tool id: `backlog-health`
-Status: Draft, not approved
-
-Written while the product owner was away. What was decided without them is under "Decisions to confirm".
+Status: approved 2026-12-26
 
 ## Purpose
 
@@ -429,9 +427,9 @@ Three columns as in `DESIGN.md`: tool list, "Your backlogs" with a New backlog b
 - Finished items, and how fast the team is
 - Backlogs of more than 300 open items in one go
 
-## Decisions to confirm
+## Decisions
 
-Chosen without the product owner, as the simplest option that fits `PRODUCT.md`.
+Chosen as the simplest option that fits `PRODUCT.md`. The product owner confirmed them on 2026-12-26.
 
 | Question | Choice |
 |---|---|
