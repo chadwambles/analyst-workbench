@@ -1,0 +1,1174 @@
+{
+  "timelines": [
+    {
+      "id": "sample-1",
+      "title": "Office move",
+      "layout": "swimlane",
+      "theme": "sage",
+      "today": "yes",
+      "events": [
+        {
+          "id": "sample-1-1",
+          "name": "Sign the lease",
+          "start": "March 14, 2027",
+          "end": "",
+          "lane": "sample-1-l1",
+          "detail": "Ten years, with a way out after five.",
+          "color": "",
+          "why": ""
+        },
+        {
+          "id": "sample-1-2",
+          "name": "Tell everyone",
+          "start": "March 29, 2027",
+          "end": "",
+          "lane": "sample-1-l3",
+          "detail": "One meeting for everybody, and the questions and answers on one page.",
+          "color": "",
+          "why": ""
+        },
+        {
+          "id": "sample-1-3",
+          "name": "Pick a builder",
+          "start": "April 8, 2027",
+          "end": "",
+          "lane": "sample-1-l1",
+          "detail": "",
+          "color": "",
+          "why": ""
+        },
+        {
+          "id": "sample-1-4",
+          "name": "Build the new floor",
+          "start": "April 19, 2027",
+          "end": "August 6, 2027",
+          "lane": "sample-1-l1",
+          "detail": "Walls, floors, power and the two kitchens.",
+          "color": "",
+          "why": ""
+        },
+        {
+          "id": "sample-1-5",
+          "name": "Order desks and chairs",
+          "start": "May 2027",
+          "end": "",
+          "lane": "sample-1-l1",
+          "detail": "Delivery takes eight weeks.",
+          "color": "",
+          "why": ""
+        },
+        {
+          "id": "sample-1-6",
+          "name": "New internet line",
+          "start": "June 7, 2027",
+          "end": "June 25, 2027",
+          "lane": "sample-1-l2",
+          "detail": "",
+          "color": "",
+          "why": ""
+        },
+        {
+          "id": "sample-1-7",
+          "name": "Visit days for each team",
+          "start": "July 12, 2027",
+          "end": "July 16, 2027",
+          "lane": "sample-1-l3",
+          "detail": "Each team sees its own corner before the move.",
+          "color": "",
+          "why": ""
+        },
+        {
+          "id": "sample-1-8",
+          "name": "Test the backup",
+          "start": "July 24, 2027",
+          "end": "July 25, 2027",
+          "lane": "sample-1-l2",
+          "detail": "",
+          "color": "",
+          "why": ""
+        },
+        {
+          "id": "sample-1-9",
+          "name": "Move the servers",
+          "start": "July 30, 2027",
+          "end": "August 1, 2027",
+          "lane": "sample-1-l2",
+          "detail": "Over a weekend, so nobody has to wait.",
+          "color": "red",
+          "why": ""
+        },
+        {
+          "id": "sample-1-10",
+          "name": "Moving day",
+          "start": "August 27, 2027",
+          "end": "",
+          "lane": "sample-1-l1",
+          "detail": "",
+          "color": "red",
+          "why": ""
+        },
+        {
+          "id": "sample-1-11",
+          "name": "First day in the new office",
+          "start": "August 30, 2027",
+          "end": "",
+          "lane": "sample-1-l3",
+          "detail": "Breakfast at eight.",
+          "color": "",
+          "why": ""
+        },
+        {
+          "id": "sample-1-12",
+          "name": "Hand back the old office",
+          "start": "September 2027",
+          "end": "",
+          "lane": "sample-1-l1",
+          "detail": "",
+          "color": "",
+          "why": ""
+        }
+      ],
+      "lanes": [
+        {
+          "id": "sample-1-l1",
+          "name": "Office",
+          "one": "no",
+          "color": "green"
+        },
+        { "id": "sample-1-l2", "name": "IT", "one": "yes", "color": "blue" },
+        {
+          "id": "sample-1-l3",
+          "name": "People",
+          "one": "no",
+          "color": "orange"
+        }
+      ],
+      "eras": [
+        {
+          "id": "sample-1-r1",
+          "name": "Getting ready",
+          "start": "March 2027",
+          "end": "July 2027",
+          "color": ""
+        },
+        {
+          "id": "sample-1-r2",
+          "name": "The move",
+          "start": "August 2027",
+          "end": "September 2027",
+          "color": "gray"
+        }
+      ],
+      "updatedAt": "2027-04-29T09:00:00.000Z"
+    },
+    {
+      "id": "sample-2",
+      "title": "History of the city library",
+      "layout": "vertical",
+      "theme": "ember",
+      "today": "yes",
+      "events": [
+        {
+          "id": "sample-2-1",
+          "name": "Founded by a reading club",
+          "start": "1874",
+          "end": "",
+          "lane": "",
+          "detail": "Forty members and one cupboard of books.",
+          "color": "",
+          "why": ""
+        },
+        {
+          "id": "sample-2-2",
+          "name": "First building of its own",
+          "start": "1901",
+          "end": "",
+          "lane": "",
+          "detail": "Paid for by a brewer who could not read until he was thirty.",
+          "color": "",
+          "why": ""
+        },
+        {
+          "id": "sample-2-3",
+          "name": "Closed for five years",
+          "start": "1940",
+          "end": "1945",
+          "lane": "",
+          "detail": "",
+          "color": "",
+          "why": ""
+        },
+        {
+          "id": "sample-2-4",
+          "name": "Children may borrow books",
+          "start": "March 1952",
+          "end": "",
+          "lane": "",
+          "detail": "Until then they could only read them at the table.",
+          "color": "",
+          "why": ""
+        },
+        {
+          "id": "sample-2-5",
+          "name": "The new building opens",
+          "start": "September 4, 1976",
+          "end": "",
+          "lane": "",
+          "detail": "The old one is now a cinema.",
+          "color": "",
+          "why": ""
+        },
+        {
+          "id": "sample-2-6",
+          "name": "The first computer",
+          "start": "1989",
+          "end": "",
+          "lane": "",
+          "detail": "",
+          "color": "",
+          "why": ""
+        },
+        {
+          "id": "sample-2-7",
+          "name": "Books can be reserved online",
+          "start": "2003",
+          "end": "",
+          "lane": "",
+          "detail": "",
+          "color": "",
+          "why": ""
+        },
+        {
+          "id": "sample-2-8",
+          "name": "Fire in the archive",
+          "start": "February 11, 2012",
+          "end": "",
+          "lane": "",
+          "detail": "Nobody was hurt. About 300 maps were lost.",
+          "color": "",
+          "why": ""
+        },
+        {
+          "id": "sample-2-9",
+          "name": "Reopened after the renovation",
+          "start": "October 2015",
+          "end": "",
+          "lane": "",
+          "detail": "",
+          "color": "",
+          "why": ""
+        },
+        {
+          "id": "sample-2-10",
+          "name": "150 years",
+          "start": "2024",
+          "end": "",
+          "lane": "",
+          "detail": "A year with a party for each decade.",
+          "color": "",
+          "why": ""
+        }
+      ],
+      "lanes": [],
+      "eras": [
+        {
+          "id": "sample-2-r1",
+          "name": "The reading club",
+          "start": "1874",
+          "end": "1900",
+          "color": "gray"
+        },
+        {
+          "id": "sample-2-r2",
+          "name": "The old building",
+          "start": "1901",
+          "end": "1976",
+          "color": "brown"
+        },
+        {
+          "id": "sample-2-r3",
+          "name": "The new building",
+          "start": "1976",
+          "end": "2027",
+          "color": "blue"
+        }
+      ],
+      "updatedAt": "2027-04-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-3",
+      "title": "New web shop",
+      "layout": "horizontal",
+      "theme": "ocean",
+      "today": "yes",
+      "events": [
+        {
+          "id": "sample-3-1",
+          "name": "Talk to 20 customers",
+          "start": "January 11, 2027",
+          "end": "January 22, 2027",
+          "lane": "",
+          "detail": "What do they buy by phone, and why?",
+          "color": "",
+          "why": ""
+        },
+        {
+          "id": "sample-3-2",
+          "name": "Choose what goes first",
+          "start": "January 29, 2027",
+          "end": "",
+          "lane": "",
+          "detail": "",
+          "color": "",
+          "why": ""
+        },
+        {
+          "id": "sample-3-3",
+          "name": "Design",
+          "start": "February 1, 2027",
+          "end": "February 26, 2027",
+          "lane": "",
+          "detail": "",
+          "color": "purple",
+          "why": ""
+        },
+        {
+          "id": "sample-3-4",
+          "name": "Build the catalog",
+          "start": "February 15, 2027",
+          "end": "April 2, 2027",
+          "lane": "",
+          "detail": "",
+          "color": "blue",
+          "why": ""
+        },
+        {
+          "id": "sample-3-5",
+          "name": "Build the checkout",
+          "start": "March 8, 2027",
+          "end": "April 23, 2027",
+          "lane": "",
+          "detail": "",
+          "color": "blue",
+          "why": ""
+        },
+        {
+          "id": "sample-3-6",
+          "name": "Test with 5 customers",
+          "start": "April 26, 2027",
+          "end": "April 30, 2027",
+          "lane": "",
+          "detail": "",
+          "color": "orange",
+          "why": ""
+        },
+        {
+          "id": "sample-3-7",
+          "name": "Fix what they found",
+          "start": "May 3, 2027",
+          "end": "May 14, 2027",
+          "lane": "",
+          "detail": "",
+          "color": "",
+          "why": ""
+        },
+        {
+          "id": "sample-3-8",
+          "name": "Open for employees",
+          "start": "May 17, 2027",
+          "end": "",
+          "lane": "",
+          "detail": "",
+          "color": "",
+          "why": ""
+        },
+        {
+          "id": "sample-3-9",
+          "name": "Open for everyone",
+          "start": "June 1, 2027",
+          "end": "",
+          "lane": "",
+          "detail": "Quietly. The campaign starts two weeks later.",
+          "color": "green",
+          "why": ""
+        },
+        {
+          "id": "sample-3-10",
+          "name": "Look back",
+          "start": "June 2027",
+          "end": "",
+          "lane": "",
+          "detail": "",
+          "color": "",
+          "why": ""
+        }
+      ],
+      "lanes": [],
+      "eras": [],
+      "updatedAt": "2027-04-27T09:00:00.000Z"
+    },
+    {
+      "id": "sample-4",
+      "title": "What happened on the day the site was down",
+      "layout": "spine",
+      "theme": "slate",
+      "today": "yes",
+      "events": [
+        {
+          "id": "sample-4-1",
+          "name": "A new version goes live",
+          "start": "March 2, 2027",
+          "end": "",
+          "lane": "",
+          "detail": "It changed how prices are read.",
+          "color": "",
+          "why": ""
+        },
+        {
+          "id": "sample-4-2",
+          "name": "The first complaint",
+          "start": "March 2, 2027",
+          "end": "",
+          "lane": "",
+          "detail": "A customer saw a price of zero.",
+          "color": "",
+          "why": ""
+        },
+        {
+          "id": "sample-4-3",
+          "name": "The site is switched off",
+          "start": "March 2, 2027",
+          "end": "",
+          "lane": "",
+          "detail": "Sixteen orders had gone through by then.",
+          "color": "",
+          "why": ""
+        },
+        {
+          "id": "sample-4-4",
+          "name": "The old version is back",
+          "start": "March 3, 2027",
+          "end": "",
+          "lane": "",
+          "detail": "",
+          "color": "",
+          "why": ""
+        },
+        {
+          "id": "sample-4-5",
+          "name": "All sixteen customers are called",
+          "start": "March 4, 2027",
+          "end": "March 5, 2027",
+          "lane": "",
+          "detail": "Fourteen paid the real price. Two got their money back.",
+          "color": "",
+          "why": ""
+        },
+        {
+          "id": "sample-4-6",
+          "name": "The test that would have caught it",
+          "start": "March 10, 2027",
+          "end": "",
+          "lane": "",
+          "detail": "It now runs before every release.",
+          "color": "",
+          "why": ""
+        }
+      ],
+      "lanes": [],
+      "eras": [],
+      "updatedAt": "2027-04-26T09:00:00.000Z"
+    },
+    {
+      "id": "sample-5",
+      "title": "Three years of a new hospital wing",
+      "layout": "storyline",
+      "theme": "plum",
+      "today": "no",
+      "events": [
+        {
+          "id": "sample-5-1",
+          "name": "The city says yes",
+          "start": "May 2024",
+          "end": "",
+          "lane": "",
+          "detail": "",
+          "color": "",
+          "why": ""
+        },
+        {
+          "id": "sample-5-2",
+          "name": "The architect is chosen",
+          "start": "September 2024",
+          "end": "",
+          "lane": "",
+          "detail": "Out of eleven plans. The nurses had two of the five votes.",
+          "color": "",
+          "why": ""
+        },
+        {
+          "id": "sample-5-3",
+          "name": "The ground is cleaned",
+          "start": "January 2025",
+          "end": "March 2025",
+          "lane": "",
+          "detail": "There used to be a gas station.",
+          "color": "",
+          "why": ""
+        },
+        {
+          "id": "sample-5-4",
+          "name": "First stone",
+          "start": "April 7, 2025",
+          "end": "",
+          "lane": "",
+          "detail": "Laid by the oldest nurse in town.",
+          "color": "",
+          "why": ""
+        },
+        {
+          "id": "sample-5-5",
+          "name": "The roof is on",
+          "start": "February 2026",
+          "end": "",
+          "lane": "",
+          "detail": "",
+          "color": "",
+          "why": ""
+        },
+        {
+          "id": "sample-5-6",
+          "name": "Beds and machines arrive",
+          "start": "June 2026",
+          "end": "August 2026",
+          "lane": "",
+          "detail": "",
+          "color": "",
+          "why": ""
+        },
+        {
+          "id": "sample-5-7",
+          "name": "The first patient",
+          "start": "September 14, 2026",
+          "end": "",
+          "lane": "",
+          "detail": "",
+          "color": "",
+          "why": ""
+        },
+        {
+          "id": "sample-5-8",
+          "name": "All 60 beds in use",
+          "start": "January 2027",
+          "end": "",
+          "lane": "",
+          "detail": "",
+          "color": "",
+          "why": ""
+        }
+      ],
+      "lanes": [],
+      "eras": [
+        {
+          "id": "sample-5-r1",
+          "name": "Planning",
+          "start": "May 2024",
+          "end": "December 2024",
+          "color": "purple"
+        },
+        {
+          "id": "sample-5-r2",
+          "name": "Building",
+          "start": "January 2025",
+          "end": "August 2026",
+          "color": "orange"
+        },
+        {
+          "id": "sample-5-r3",
+          "name": "Open",
+          "start": "September 2026",
+          "end": "December 2027",
+          "color": "green"
+        }
+      ],
+      "updatedAt": "2027-04-25T09:00:00.000Z"
+    },
+    {
+      "id": "sample-6",
+      "title": "My first timeline",
+      "layout": "horizontal",
+      "theme": "sage",
+      "today": "yes",
+      "events": [],
+      "lanes": [],
+      "eras": [],
+      "updatedAt": "2027-04-24T09:00:00.000Z"
+    },
+    {
+      "id": "sample-7",
+      "title": "Company milestones",
+      "layout": "zigzag",
+      "theme": "night",
+      "today": "yes",
+      "events": [
+        {
+          "id": "sample-7-1",
+          "name": "Two people in a garage",
+          "start": "2009",
+          "end": "",
+          "lane": "",
+          "detail": "",
+          "color": "",
+          "why": ""
+        },
+        {
+          "id": "sample-7-2",
+          "name": "First customer",
+          "start": "June 2010",
+          "end": "",
+          "lane": "",
+          "detail": "",
+          "color": "",
+          "why": ""
+        },
+        {
+          "id": "sample-7-3",
+          "name": "",
+          "start": "2013",
+          "end": "",
+          "lane": "",
+          "detail": "Something about the second office?",
+          "color": "",
+          "why": ""
+        },
+        {
+          "id": "sample-7-4",
+          "name": "100 employees",
+          "start": "2018",
+          "end": "",
+          "lane": "",
+          "detail": "",
+          "color": "",
+          "why": ""
+        },
+        {
+          "id": "sample-7-5",
+          "name": "First office abroad",
+          "start": "March 2021",
+          "end": "",
+          "lane": "",
+          "detail": "",
+          "color": "",
+          "why": ""
+        }
+      ],
+      "lanes": [],
+      "eras": [],
+      "updatedAt": "2027-04-23T09:00:00.000Z"
+    },
+    {
+      "id": "sample-8",
+      "title": "School year",
+      "layout": "swimlane",
+      "theme": "ocean",
+      "today": "yes",
+      "events": [
+        {
+          "id": "sample-8-1",
+          "name": "Autumn break",
+          "start": "October 18, 2027",
+          "end": "October 22, 2027",
+          "lane": "sample-8-l1",
+          "detail": "",
+          "color": "",
+          "why": ""
+        },
+        {
+          "id": "sample-8-2",
+          "name": "Report cards",
+          "start": "December 10, 2027",
+          "end": "",
+          "lane": "sample-8-l2",
+          "detail": "",
+          "color": "",
+          "why": ""
+        },
+        {
+          "id": "sample-8-3",
+          "name": "Parents evening",
+          "start": "December 14, 2027",
+          "end": "",
+          "lane": "sample-8-l2",
+          "detail": "",
+          "color": "",
+          "why": ""
+        }
+      ],
+      "lanes": [
+        { "id": "sample-8-l1", "name": "Pupils", "one": "no", "color": "blue" },
+        {
+          "id": "sample-8-l2",
+          "name": "Teachers",
+          "one": "no",
+          "color": "green"
+        },
+        { "id": "sample-8-l3", "name": "", "one": "no", "color": "orange" }
+      ],
+      "eras": [],
+      "updatedAt": "2027-04-22T09:00:00.000Z"
+    },
+    {
+      "id": "sample-9",
+      "title": "Museum exhibition",
+      "layout": "horizontal",
+      "theme": "ember",
+      "today": "yes",
+      "events": [
+        {
+          "id": "sample-9-1",
+          "name": "Agree on the theme",
+          "start": "January 2027",
+          "end": "",
+          "lane": "",
+          "detail": "",
+          "color": "",
+          "why": ""
+        },
+        {
+          "id": "sample-9-2",
+          "name": "Ask for the loans",
+          "start": "3/4/2027",
+          "end": "",
+          "lane": "",
+          "detail": "Eleven paintings from four museums.",
+          "color": "",
+          "why": ""
+        },
+        {
+          "id": "sample-9-3",
+          "name": "Print the posters",
+          "start": "May 17, 2027",
+          "end": "",
+          "lane": "",
+          "detail": "",
+          "color": "",
+          "why": ""
+        },
+        {
+          "id": "sample-9-4",
+          "name": "Hang the paintings",
+          "start": "June 7, 2027",
+          "end": "June 11, 2027",
+          "lane": "",
+          "detail": "",
+          "color": "",
+          "why": ""
+        },
+        {
+          "id": "sample-9-5",
+          "name": "Opening night",
+          "start": "June 12, 2027",
+          "end": "",
+          "lane": "",
+          "detail": "",
+          "color": "",
+          "why": ""
+        }
+      ],
+      "lanes": [],
+      "eras": [],
+      "updatedAt": "2027-04-21T09:00:00.000Z"
+    },
+    {
+      "id": "sample-10",
+      "title": "Hiring a data analyst",
+      "layout": "vertical",
+      "theme": "slate",
+      "today": "yes",
+      "events": [
+        {
+          "id": "sample-10-1",
+          "name": "Write the vacancy",
+          "start": "February 1, 2027",
+          "end": "",
+          "lane": "",
+          "detail": "",
+          "color": "",
+          "why": ""
+        },
+        {
+          "id": "sample-10-2",
+          "name": "Vacancy online",
+          "start": "February 8, 2027",
+          "end": "February 26, 2027",
+          "lane": "",
+          "detail": "",
+          "color": "",
+          "why": ""
+        },
+        {
+          "id": "sample-10-3",
+          "name": "First interviews",
+          "start": "March 8, 2027",
+          "end": "March 12, 2027",
+          "lane": "",
+          "detail": "",
+          "color": "",
+          "why": ""
+        },
+        {
+          "id": "sample-10-4",
+          "name": "Second interviews",
+          "start": "soon",
+          "end": "",
+          "lane": "",
+          "detail": "With the team, not only with the manager.",
+          "color": "",
+          "why": ""
+        },
+        {
+          "id": "sample-10-5",
+          "name": "First day",
+          "start": "May 3, 2027",
+          "end": "",
+          "lane": "",
+          "detail": "",
+          "color": "",
+          "why": ""
+        }
+      ],
+      "lanes": [],
+      "eras": [],
+      "updatedAt": "2027-04-20T09:00:00.000Z"
+    },
+    {
+      "id": "sample-11",
+      "title": "Marathon training",
+      "layout": "horizontal",
+      "theme": "plum",
+      "today": "yes",
+      "events": [
+        {
+          "id": "sample-11-1",
+          "name": "First run of 5 km",
+          "start": "January 4, 2027",
+          "end": "",
+          "lane": "",
+          "detail": "",
+          "color": "",
+          "why": ""
+        },
+        {
+          "id": "sample-11-2",
+          "name": "Build up the distance",
+          "start": "January 11, 2027",
+          "end": "May 28, 2027",
+          "lane": "",
+          "detail": "",
+          "color": "",
+          "why": ""
+        },
+        {
+          "id": "sample-11-3",
+          "name": "Rest",
+          "start": "June 14, 2027",
+          "end": "June 4, 2027",
+          "lane": "",
+          "detail": "",
+          "color": "",
+          "why": ""
+        },
+        {
+          "id": "sample-11-4",
+          "name": "The race",
+          "start": "June 20, 2027",
+          "end": "",
+          "lane": "",
+          "detail": "",
+          "color": "",
+          "why": ""
+        }
+      ],
+      "lanes": [],
+      "eras": [],
+      "updatedAt": "2027-04-19T09:00:00.000Z"
+    },
+    {
+      "id": "sample-12",
+      "title": "One van, four jobs",
+      "layout": "swimlane",
+      "theme": "ocean",
+      "today": "yes",
+      "events": [
+        {
+          "id": "sample-12-1",
+          "name": "Move the piano",
+          "start": "May 3, 2027",
+          "end": "May 4, 2027",
+          "lane": "sample-12-l1",
+          "detail": "",
+          "color": "",
+          "why": ""
+        },
+        {
+          "id": "sample-12-2",
+          "name": "Bring the old desks to the school",
+          "start": "May 4, 2027",
+          "end": "May 6, 2027",
+          "lane": "sample-12-l1",
+          "detail": "",
+          "color": "",
+          "why": ""
+        },
+        {
+          "id": "sample-12-3",
+          "name": "Service for the van",
+          "start": "May 5, 2027",
+          "end": "",
+          "lane": "sample-12-l1",
+          "detail": "",
+          "color": "",
+          "why": ""
+        },
+        {
+          "id": "sample-12-4",
+          "name": "Paint the hall",
+          "start": "May 5, 2027",
+          "end": "May 7, 2027",
+          "lane": "sample-12-l2",
+          "detail": "",
+          "color": "",
+          "why": ""
+        }
+      ],
+      "lanes": [
+        {
+          "id": "sample-12-l1",
+          "name": "The van",
+          "one": "yes",
+          "color": "red"
+        },
+        {
+          "id": "sample-12-l2",
+          "name": "Volunteers",
+          "one": "no",
+          "color": "green"
+        }
+      ],
+      "eras": [],
+      "updatedAt": "2027-04-18T09:00:00.000Z"
+    },
+    {
+      "id": "sample-13",
+      "title": "A century of the family farm",
+      "layout": "storyline",
+      "theme": "sage",
+      "today": "yes",
+      "events": [
+        {
+          "id": "sample-13-1",
+          "name": "Grandfather buys the land",
+          "start": "1921",
+          "end": "",
+          "lane": "",
+          "detail": "",
+          "color": "",
+          "why": ""
+        },
+        {
+          "id": "sample-13-2",
+          "name": "The first tractor",
+          "start": "1948",
+          "end": "",
+          "lane": "",
+          "detail": "",
+          "color": "",
+          "why": ""
+        },
+        {
+          "id": "sample-13-3",
+          "name": "The barn burns down",
+          "start": "August 1967",
+          "end": "",
+          "lane": "",
+          "detail": "",
+          "color": "",
+          "why": ""
+        },
+        {
+          "id": "sample-13-4",
+          "name": "My parents take over",
+          "start": "1979",
+          "end": "",
+          "lane": "",
+          "detail": "",
+          "color": "",
+          "why": ""
+        },
+        {
+          "id": "sample-13-5",
+          "name": "We start a shop",
+          "start": "April 2008",
+          "end": "",
+          "lane": "",
+          "detail": "",
+          "color": "",
+          "why": ""
+        },
+        {
+          "id": "sample-13-6",
+          "name": "The well is dug",
+          "start": "1897",
+          "end": "",
+          "lane": "",
+          "detail": "",
+          "color": "",
+          "why": ""
+        }
+      ],
+      "lanes": [],
+      "eras": [
+        {
+          "id": "sample-13-r1",
+          "name": "Horses",
+          "start": "1921",
+          "end": "1947",
+          "color": "brown"
+        },
+        {
+          "id": "sample-13-r2",
+          "name": "Tractors",
+          "start": "1948",
+          "end": "2027",
+          "color": "green"
+        }
+      ],
+      "updatedAt": "2027-04-17T09:00:00.000Z"
+    },
+    {
+      "id": "sample-14",
+      "title": "Product launch",
+      "layout": "horizontal",
+      "theme": "night",
+      "today": "yes",
+      "events": [
+        {
+          "id": "sample-14-1",
+          "name": "Invite the press",
+          "start": "April 5, 2027",
+          "end": "",
+          "lane": "",
+          "detail": "",
+          "color": "",
+          "why": ""
+        },
+        {
+          "id": "sample-14-2",
+          "name": "Record the film",
+          "start": "April 12, 2027",
+          "end": "April 14, 2027",
+          "lane": "",
+          "detail": "",
+          "color": "",
+          "why": ""
+        },
+        {
+          "id": "sample-14-3",
+          "name": "Rehearsal",
+          "start": "May 10, 2027",
+          "end": "",
+          "lane": "",
+          "detail": "",
+          "color": "",
+          "why": ""
+        },
+        {
+          "id": "sample-14-4",
+          "name": "Launch",
+          "start": "May 12, 2027",
+          "end": "",
+          "lane": "",
+          "detail": "",
+          "color": "",
+          "why": ""
+        },
+        {
+          "id": "sample-14-5",
+          "name": "rehearsal",
+          "start": "May 10, 2027",
+          "end": "",
+          "lane": "",
+          "detail": "",
+          "color": "",
+          "why": ""
+        }
+      ],
+      "lanes": [],
+      "eras": [],
+      "updatedAt": "2027-04-16T09:00:00.000Z"
+    },
+    {
+      "id": "sample-15",
+      "title": "Law on food labels",
+      "layout": "vertical",
+      "theme": "ember",
+      "today": "yes",
+      "events": [
+        {
+          "id": "sample-15-1",
+          "name": "First idea",
+          "start": "March 2019",
+          "end": "",
+          "lane": "",
+          "detail": "",
+          "color": "",
+          "why": ""
+        },
+        {
+          "id": "sample-15-2",
+          "name": "Report by the experts",
+          "start": "September 2019",
+          "end": "",
+          "lane": "",
+          "detail": "",
+          "color": "",
+          "why": ""
+        },
+        {
+          "id": "sample-15-3",
+          "name": "Open for comments",
+          "start": "January 2020",
+          "end": "March 2020",
+          "lane": "",
+          "detail": "",
+          "color": "",
+          "why": ""
+        },
+        {
+          "id": "sample-15-4",
+          "name": "The law is passed",
+          "start": "July 2020",
+          "end": "",
+          "lane": "",
+          "detail": "",
+          "color": "",
+          "why": ""
+        },
+        {
+          "id": "sample-15-5",
+          "name": "Shops have to follow it",
+          "start": "June 2025",
+          "end": "",
+          "lane": "",
+          "detail": "",
+          "color": "",
+          "why": ""
+        }
+      ],
+      "lanes": [],
+      "eras": [],
+      "updatedAt": "2027-04-15T09:00:00.000Z"
+    }
+  ],
+  "selectedId": "sample-1"
+}

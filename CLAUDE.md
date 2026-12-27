@@ -111,7 +111,7 @@ A tool's `SKILL.md` is site content, not a skill for this project, so it stays o
 
 - **Tools are independent.** A tool never imports from another tool's folder and never reads another tool's saved data. Shared code lives in `components/` or `lib/`.
 - **Import and agent instructions are shared.** The parts every tool uses live in `src/lib/` and `src/components/`: `import.js`, `zip.js`, `ImportPanel` and `AgentInstructions`. Only the tool's columns, its text format and its `SKILL.md` live in the tool's folder.
-- **Import only ever adds.** It never changes or replaces work already there. A tool imports only its own format. Import is not a way to pass work between tools.
+- **Import only ever adds.** It never changes or replaces work already there. A tool imports only its own format, with one exception: the timeline builder also reads one timeline exported from Chronos, and says what it left out. Import is not a way to pass work between tools.
 - **Nothing leaves the browser.** No fetch to outside hosts, no analytics, no remote fonts, no error reporting service. Fonts come from `@fontsource` packages.
 - **Storage goes through `lib/storage.js`.** Key format `aw:<tool-id>:v1`. Every read and write is wrapped so a failure shows a message and never loses what is on screen.
 - **Colors, fonts, radii and spacing come from tokens.** No raw hex values or pixel radii in components.

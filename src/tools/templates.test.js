@@ -846,6 +846,22 @@ test.each([
     ],
     'Source,In between,Report',
   ],
+  [
+    'timeline-builder',
+    [
+      'timeline',
+      'row',
+      'event',
+      'start',
+      'end',
+      'lane',
+      'detail',
+      'color',
+      'keep it because',
+      'one thing at a time',
+    ],
+    'Green,Blue,Purple,Red,Orange,Yellow,Brown,Gray',
+  ],
 ])('%s has a template import can read', (tool, columns, kinds) => {
   const files = readTemplate(tool);
   const words = [
