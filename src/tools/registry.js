@@ -311,6 +311,14 @@ export const tools = [
     available: true,
   },
   {
+    id: 'timeline-builder',
+    name: 'Timeline builder',
+    description:
+      "Turn dated events into a timeline, and see which dates can't be right",
+    available: false,
+    inPreviews: true,
+  },
+  {
     id: 'csv-masker',
     name: 'CSV masker',
     description:
@@ -425,6 +433,7 @@ export const groups = [
       'prioritization-scorer',
       'business-case',
       'outcome-roadmap',
+      'timeline-builder',
       'release-forecaster',
       'risk-log',
       'go-no-go',

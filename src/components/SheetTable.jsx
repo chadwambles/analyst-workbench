@@ -54,7 +54,8 @@ function columnsFor(sheet, item, table, view) {
 // One table of an item. view: { heading, hints, columns: { [part]: how it looks,
 // see ChecksTable }, in the order they show, or a function that gets the item and
 // returns that. applies also gets the item. pasteHint, inOrder and main: see
-// ChecksTable }. newPart: the part to go on with in a new row, or its first.
+// ChecksTable, which also has question. more: { words, isShown(item), change(item),
+// message } for one more button, that changes many rows at once }. newPart: the part to go on with in a new row, or its first.
 // pasted: the text in the box for adding several, or undefined while it is closed.
 export default function SheetTable({
   sheet,
@@ -67,6 +68,7 @@ export default function SheetTable({
   onPaste,
   onAdd,
   onAddSeveral,
+  onChangeAll,
   onChange,
   onMove,
   onDelete,
@@ -121,6 +123,7 @@ export default function SheetTable({
           isFull(sheet, item, table) &&
           `This is full. The limit is ${names.limit} ${names.items}.`
         }
+        question={view.question}
         onAdd={onAdd}
         onChange={(id, part, value) =>
           part === PLACE ? places.choose(id, value) : onChange(id, part, value)
@@ -140,6 +143,19 @@ export default function SheetTable({
         >
           Add several at once
         </Button>
+        {view.more?.isShown(item) && (
+          <Button
+            variant="quiet"
+            once
+            onClick={() => {
+              // The pressed button is about to go.
+              pasteButton.current.focus();
+              onChangeAll(view.more.change, view.more.message);
+            }}
+          >
+            {view.more.words}
+          </Button>
+        )}
       </ChecksTable>
       {isOpen && (
         <AddSeveral

@@ -14,7 +14,7 @@ import {
   toolBackup,
 } from '../lib/dropped.js';
 import { newId } from '../lib/ids.js';
-import { decodeFile } from '../lib/readFile.js';
+import { decodeFile, limitFor } from '../lib/readFile.js';
 import styles from './DropLayer.module.css';
 import { allPlaces } from './dropPlaces.js';
 
@@ -160,7 +160,7 @@ export default function DropLayer({ say, closeNote }) {
       last = mine;
       const read = await decodeFile(
         file,
-        kind === 'sheet' ? over.limit : MOST_OTHER,
+        kind === 'sheet' ? limitFor(over.limit, file.name) : MOST_OTHER,
       );
       // Another file was dropped, or another page opened, while this one was read.
       if (last !== mine || path() !== mine.path) return;
@@ -175,7 +175,16 @@ export default function DropLayer({ say, closeNote }) {
       }
       const tool = wholePage();
       const backup = backupIn(read.text, tool?.isOwn);
-      if (backup === 'all') {
+      if (!backup && over.takes?.(read.text)) {
+        // As when it is chosen with the button.
+        const isLarge = file.size > limitFor(over.limit, file.name);
+        latest.current.closeNote();
+        over.take({
+          ...read,
+          ...(isLarge && { status: 'large' }),
+          id: newId(),
+        });
+      } else if (backup === 'all') {
         refuse(ALL_BACKUP, { to: '/your-work', words: 'Go to your work' });
       } else if (backup === 'tool') {
         refuse(tool ? toolBackup(tool.items, tool.hasItems) : NO_CSV);

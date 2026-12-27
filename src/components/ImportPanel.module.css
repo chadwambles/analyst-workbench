@@ -53,6 +53,13 @@
   resize: vertical;
 }
 
+.notes {
+  margin: 0;
+  padding-left: var(--space-4);
+  font-size: var(--text-small);
+  line-height: var(--text-small-line);
+}
+
 .list {
   margin: 0;
   padding: 0;

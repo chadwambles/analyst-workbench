@@ -159,7 +159,9 @@ function Short({ columns, main, check, hidden }) {
 }
 
 // hidden: the parts that don't apply, with a space between them.
-// on: a ref with what to do for { change, choose, remove, open }, always the latest.
+// asked: the questions as text, so that the same ones are the same.
+// on: a ref with what to do for { change, choose, answer, remove, open }, always the
+// latest.
 const Row = memo(function Row({
   check,
   index,
@@ -174,6 +176,7 @@ const Row = memo(function Row({
   focusPart,
   isNew,
   canDelete,
+  asked,
   on,
 }) {
   const rowRef = useRef(null);
@@ -204,6 +207,7 @@ const Row = memo(function Row({
       on={on}
     />
   );
+  const questions = JSON.parse(asked).filter(({ part }) => part !== held);
   const toggle = () => on.current.open(check.id, !isOpen);
   const says = [
     upper(name),
@@ -308,6 +312,26 @@ const Row = memo(function Row({
           ))}
         </div>
       )}
+      {questions.map(({ part, ask, answers }) => (
+        <div
+          key={part}
+          role="cell"
+          className={styles.question}
+          onClick={(event) => event.stopPropagation()}
+        >
+          <span className={styles.ask}>{ask}</span>
+          {answers.map((answer) => (
+            <Button
+              key={answer}
+              variant="quiet"
+              once
+              onClick={() => on.current.answer(check.id, part, answer)}
+            >
+              {answer}
+            </Button>
+          ))}
+        </div>
+      ))}
       {isOpen && (
         <div role="cell" className={styles.waiting}>
           <div className={styles.fields}>
@@ -410,6 +434,8 @@ function skipSecondClick(first) {
 // short text. onLeave: true for a cell that changes only when the visitor leaves it.
 // lineBreak: what a pasted line break turns into. exact: see GrowingField.
 // main: the column that a closed row shows on a phone, if that isn't the first.
+// question(check): what has to be asked about a row, as [{ part, ask, answers }], or
+// nothing. An answer goes in that part. It waits until the visitor has left the field.
 // full: why no more rows can be added, or nothing.
 // newId: a row just added, so a cell of it is ready to type in: the first one,
 // or the one for focusPart.
@@ -429,6 +455,7 @@ export default function ChecksTable({
   focusPart = ownColumns[0].part,
   main,
   full,
+  question,
   children,
   onAdd,
   onChange,
@@ -533,6 +560,25 @@ export default function ChecksTable({
         chosen.current = { id, select };
         onChange(id, part, select.value);
       },
+      // The pressed button is about to go.
+      answer(id, part, value) {
+        const isFolded = !bodyRef.current.querySelector(
+          `[data-field-id="${CSS.escape(`${id}-${part}`)}"]`,
+        );
+        flushSync(() => {
+          onChange(id, part, value);
+          // The field it goes in may be folded away.
+          if (isFolded) setOpened((all) => ({ ...all, [id]: true }));
+        });
+        const row = bodyRef.current.querySelector(
+          `[data-row="${CSS.escape(id)}"]`,
+        );
+        (
+          row.querySelector(
+            `[data-field-id="${CSS.escape(`${id}-${part}`)}"]`,
+          ) ?? row.querySelector('[data-number]')
+        ).focus();
+      },
       remove(id, index, event) {
         skipSecondClick(event.nativeEvent);
         deletedRow.current = index;
@@ -635,6 +681,7 @@ export default function ChecksTable({
                 focusPart={focusPart}
                 isNew={check.id === newId}
                 canDelete={Boolean(onDelete)}
+                asked={JSON.stringify(question?.(check) ?? [])}
                 on={on}
               />
             ))}

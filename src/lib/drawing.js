@@ -115,7 +115,7 @@ export async function loadFont(text, fonts = [fontFor(true), fontFor(false)]) {
 // Draws again each time more of the font is there. Until then, text is measured in
 // another one.
 export function useFont() {
-  const [, setTimes] = useState(0);
+  const [times, setTimes] = useState(0);
   useEffect(() => {
     const handleLoaded = () => {
       widths = new Map();
@@ -127,4 +127,5 @@ export function useFont() {
     return () =>
       document.fonts.removeEventListener('loadingdone', handleLoaded);
   }, []);
+  return times;
 }

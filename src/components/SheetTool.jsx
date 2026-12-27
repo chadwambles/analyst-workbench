@@ -63,6 +63,9 @@ const countWords = ({ item, items }, number) =>
 //     or { press } for the words on a button of the tool's own, or its data-press
 //   counts(item): [{ id, count, words }]
 //   parts: { [part]: ... }, see SheetFields
+//   file: { words, accept, limit, about, isIt(text), read(text) } for a tool that also
+//     takes files that are not its own CSV, see ImportPanel. isIt: whether a text is
+//     such a file, and read: the same as fromCsv
 //   layout: what the editor shows, in order. Each is { rows, heading, hint } for
 //     fields, { table, ... } for a table, see SheetTable, which can have
 //     isShown(item), or { Show } for a part of the tool's own. It gets item, change(change), changeAll(change, message), for a
@@ -264,12 +267,15 @@ export default function SheetTool({
     const result = addSeveral(sheet, item, table, text, newId);
     if (result.problem) return result.problem;
     edit(() => result.item);
+    // Rows can bring one of another table with them, such as a new lane.
+    const isMore = Object.keys(sheet.tables).some(
+      (other) => other !== table && result.item[other] !== item[other],
+    );
     setUndoable({
       id: newId(),
       message: result.message,
       itemId: item.id,
-      table,
-      addedIds: result.ids,
+      ...(isMore ? { before: item } : { table, addedIds: result.ids }),
     });
     return null;
   }
@@ -316,7 +322,8 @@ export default function SheetTool({
     items: many,
     isOwn: (text) => Boolean(readBackup(sheet, text)),
     hasItems: all.length > 0,
-    limit: FILE_LIMIT,
+    limit: view.file?.limit ?? FILE_LIMIT,
+    takes: view.file?.isIt,
     take(file) {
       handleImport();
       setImporting(file);
@@ -341,12 +348,12 @@ export default function SheetTool({
     });
   }
 
-  // Undo of a paste or an import would now take away what the other tab saved.
+  // Undo of a paste, an import or a new order would now take away what the other tab saved.
   // Undo of a delete only ever adds, so it can stay.
   function handleLoadSaved() {
     work.loadSaved();
     setUndoable((toast) =>
-      toast?.addedIds || toast?.importedIds ? null : toast,
+      toast?.addedIds || toast?.importedIds || toast?.before ? null : toast,
     );
   }
 
@@ -514,7 +521,10 @@ export default function SheetTool({
       item={one}
       items={many}
       pasteHint={view.pasteHint}
-      readFile={(text) => fromCsv(sheet, text)}
+      readFile={(text) =>
+        view.file?.isIt(text) ? view.file.read(text) : fromCsv(sheet, text)
+      }
+      file={view.file}
       readText={(text) => fromText(sheet, text)}
       dropped={importing}
       onAdd={handleAddImported}
@@ -610,6 +620,7 @@ export default function SheetTool({
         }}
         onAdd={() => handleAddRow(table, part.newRow?.(item))}
         onAddSeveral={(text) => handleAddSeveral(table, text)}
+        onChangeAll={changeAll}
         onChange={(id, name, value) => {
           // One that is chosen again is not one to bring back.
           setUndoable((toast) =>

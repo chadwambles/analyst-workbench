@@ -8,7 +8,9 @@ import styles from './Menu.module.css';
 // A button that opens a list of things to do. label: its words, or without them three
 // dots. name: what a screen reader hears, when that is more than the words.
 // choices: [{ words, hint, onPick, once }], or { words, accept, onRead, limit } for
-// one that asks for a file, see FileButton.
+// one that asks for a file, see FileButton. In a menu to choose from, isOn is true or
+// false, and the one that is on has a check. sample: something to see before the words.
+// apart: true for one with a line above it. The button of such a menu has an arrow. The one that is on gets the focus first.
 export default function Menu({ label, name, choices }) {
   const id = useId();
   const [isOpen, setIsOpen] = useState(false);
@@ -20,6 +22,7 @@ export default function Menu({ label, name, choices }) {
   const inputRef = useRef(null);
   // The choice that waits for a file.
   const [asking, setAsking] = useState(null);
+  const isChoosing = choices.some(({ isOn }) => isOn !== undefined);
 
   // Goes when the visitor goes elsewhere, so only one is ever open.
   useLayoutEffect(() => {
@@ -107,13 +110,23 @@ export default function Menu({ label, name, choices }) {
       <button
         ref={buttonRef}
         type="button"
-        className={`${buttonStyles.button} ${buttonStyles.quiet} ${label ? '' : styles.dots}`}
+        className={`${buttonStyles.button} ${buttonStyles.quiet} ${label ? '' : styles.dots} ${isChoosing ? styles.choosing : ''}`}
         aria-expanded={isOpen}
         aria-label={name}
         data-menu
-        onClick={() => (isOpen ? close() : open(0))}
+        onClick={() =>
+          isOpen
+            ? close()
+            : open(
+                Math.max(
+                  0,
+                  choices.findIndex(({ isOn }) => isOn),
+                ),
+              )
+        }
       >
         {label ?? <Sign name="more" />}
+        {isChoosing && <Sign name="arrow" isOpen />}
       </button>
       {isOpen && (
         <ul
@@ -122,20 +135,32 @@ export default function Menu({ label, name, choices }) {
           aria-label={name ?? label}
         >
           {choices.map((choice, index) => (
-            <li key={choice.words}>
+            <li
+              key={choice.id ?? choice.words}
+              className={choice.apart ? styles.apart : undefined}
+            >
               <button
                 type="button"
-                className={styles.choice}
+                className={`${styles.choice} ${choice.isOn === undefined ? '' : styles.toggle}`}
+                aria-pressed={choice.isOn}
                 aria-label={choice.hint && choice.words}
                 aria-describedby={choice.hint && `${id}-${index}`}
                 onClick={(event) => pick(choice, event)}
               >
-                {choice.words}
-                {choice.hint && (
-                  <span id={`${id}-${index}`} className={styles.hint}>
-                    {choice.hint}
+                {choice.isOn !== undefined && (
+                  <span className={styles.check}>
+                    {choice.isOn && <Sign name="check" />}
                   </span>
                 )}
+                {choice.sample}
+                <span>
+                  {choice.words}
+                  {choice.hint && (
+                    <span id={`${id}-${index}`} className={styles.hint}>
+                      {choice.hint}
+                    </span>
+                  )}
+                </span>
               </button>
             </li>
           ))}

@@ -305,8 +305,8 @@ Build each once in `src/components/` and reuse it. Hover always shows on focus t
 | Component | Notes |
 |---|---|
 | `Button` | Two kinds. **Filled:** `--accent`, hover `--accent-strong`. **Plain:** 600 text without a fill, 10px at the sides, hover and open `--ground`, or `--line` where it already lies on `--ground`. At the edge of the page its words line up with the text. `--radius-item`, `--press` tall. Not available: `--ink-3`, with a line beside it that says what is missing. One that goes to another page is a real link that looks the same. One that repeats on every line of a result, such as "Copy query", is 13px, 400, `--ink-3`, and `--ink` on hover and focus. |
-| `Menu` | New. A button that opens a list of buttons under it, lined up on the side with more room, at least 200px wide, on `--panel` with a `--field-line` border and `--radius-panel`. Each choice is `--press` tall, hover and focus `--ground`. A choice can have a 13px line under it. Opening puts the focus on the first choice. Arrow keys, Home and End move, Enter chooses, Escape closes and returns to the button, Tab and a press outside close it. The same on a phone. Three dots as the button are drawn, `--press` square, and have a name for a screen reader |
-| Export | A `Menu` named "Export": "Copy as Markdown", "Download CSV", and more if the tool has them. What copies or saves one result stays beside that result |
+| `Menu` | New. A button that opens a list of buttons under it, lined up on the side with more room, at least 200px wide, on `--panel` with a `--field-line` border and `--radius-panel`. Each choice is `--press` tall, hover and focus `--ground`. A choice can have a 13px line under it. Opening puts the focus on the first choice. Arrow keys, Home and End move, Enter chooses, Escape closes and returns to the button, Tab and a press outside close it. The same on a phone. Three dots as the button are drawn, `--press` square, and have a name for a screen reader. A menu to choose one of several has a check before the one that is on, with `aria-pressed`, and its button shows the chosen words and an arrow down. A `--line` can set the last choices apart. A list taller than 320px scrolls |
+| Export | A `Menu` named "Export": "Copy as Markdown", "Download CSV", and more if the tool has them, such as the three downloads of the timeline builder. What copies or saves one result stays beside that result |
 | Item menu | Three dots beside "Export", named "More for this log": "Duplicate log", "Delete log" |
 | `FileButton` | A plain `Button` or a choice in a `Menu` that asks for a file and hands over its text. Can refuse files over a size |
 
@@ -320,7 +320,7 @@ Build each once in `src/components/` and reuse it. Hover always shows on focus t
 | `SheetFields` | A 16px heading, its hint, and the fields in rows of one, two or three, under each other under 700px. Always open. With `folds`, a section whose shown fields were all filled when the item was opened is one line with their words, such as "Blue, Green, Before any score", and an arrow that opens it. When something is needed there later, it stays folded, so nothing moves, and the `NextBar` opens it. It opens any folded part that it goes to. Only the vendor scorecard does this. |
 | `SentenceBuilder` | A sentence at 16px, 600, line height 28px. The site's words are `--ink-3`, the parts to type in `--ink` with a `--field-line` line under them. An empty part shows its prompt in `--ink-3`. Hover `--ground`, focus ring. Click or Tab to a part and type. Enter goes to the next part, Escape puts back what was there. A long part becomes a box of its own with the text wrapped inside |
 | A box to paste into | A 14px label, the hint, then a box with a 1px `--field-line` border and `--radius-item`. Also for the query of the query checker, in the code font with its line numbers |
-| `ChecksTable`, `SheetTable` | See Rows. `SheetTable` adds the 16px heading, the hints and "Add several at once". Kind is a dropdown like any other. It is in 600 in the user story writer and the test case generator, where it names the row. The choices of a dropdown, and its words when empty, can differ from row to row. A cell can change only when the visitor leaves it |
+| `ChecksTable`, `SheetTable` | See Rows. `SheetTable` adds the 16px heading, the hints and "Add several at once". Kind is a dropdown like any other. It is in 600 in the user story writer and the test case generator, where it names the row. The choices of a dropdown, and its words when empty, can differ from row to row. A cell can change only when the visitor leaves it. `question(row)` gives one 13px `--ink-3` line under the row with plain buttons that answer it, see The timeline builder. `more` puts one more plain button after "Add several at once" |
 | `AddSeveral` | Opens under the buttons, without a fill: a box to paste into, a line that says what can go in it, "Add" and "Cancel", plain. It adds everything or nothing. A problem names the line, and the text stays |
 | `ColumnChoices` | Which column of a file is which: a `ChoiceField` for each part, in as many columns as fit, with "Not in this file" on top |
 
@@ -387,6 +387,174 @@ They sit in a `ResultBox`, and use hairlines and space, no fills.
 ### Pages
 
 Guides and Templates are lists under the seven headings, all open, at most `--read` wide: 22px title, 16px group headings, each entry a link in 600 with a 13px `--ink-3` line. About is the same without groups, and ends with `TellMissing`. `GuidePage` is a text at most `60ch` wide with a link back to the tool above and below, and ends with "When you can't use the site" and "Download a blank template".
+
+## The timeline builder
+
+The screen is for typing events with their dates and seeing whether time adds up. Someone notices first their own events on the timeline, second the table to type in, third the one next step at the bottom.
+
+**On the paper is what someone else gets to see. Under the paper is what the site says.** The drawing, its axis, eras, lanes and legend are on the paper, in the colors of the theme, and are in the picture and the web page. "12 titles don't fit", "not to scale" and "Not on the timeline" are under it, in `--ink-3`, and are in no download but the web page, which has the first two.
+
+### The editor
+
+The title, "The timeline", "The events", "The lanes", "The eras", the `AgentInstructions` row. Without any event "The timeline" isn't there. It comes with the first row, at its full height, so nothing moves when a date is typed.
+
+**The heading line:** "The timeline", 16px, with the arrow that folds it. At the end of the line, plain buttons, from left to right:
+
+| Button | Notes |
+|---|---|
+| Go to today | Only when today is on the timeline and out of view. It is the first, so nothing else moves when it comes |
+| Minus and plus | Drawn signs, `--press` square, named "Zoom out" and "Zoom in". At the end of the zoom that one is not available |
+| Fit | Named "Fit to screen". These three show only in a layout with zoom, and only when something is drawn |
+| The layout, such as "Horizontal" | A `Menu` with a check at the one that is on, and a 13px line under each |
+| Look | A `Menu`: the six themes, each with a sample of 36 by 20px on its paper with one bar, and under a line "Show today" with a check when it is on |
+
+| Layout | Line under it in the menu |
+|---|---|
+| Horizontal | Left to right, to scale |
+| Vertical | Top to bottom, with all details |
+| Swimlane | A row for each lane, to scale |
+| Zigzag | Left and right in turns |
+| Storyline | A chapter for each era |
+| Spine | One column, like a page in a book |
+
+**The stage** is `clamp(400px, 50vh, 560px)` tall, and `min(65vh, 560px)` under 700px. **Its height never changes,** not with the layout, the legend or a line under it, because the table is under it and someone is typing there. From top to bottom:
+
+1. The paper: a `--line` border and `--radius-item`. The drawing scrolls in it, both ways if needed. It takes the room that 2 and 3 leave.
+2. The legend, on the paper with the line of the theme above it: for each lane with a color a 12px box with its fill and edge, and the name in 13px. 7px above and below, 16px between them. It wraps, and scrolls when it is taller than 76px, or 64px under 700px.
+3. What the site says, 13px `--ink-3`, at least 32px tall also when it is empty. On one line with 24px between them, under 700px under each other:
+
+| When | Words |
+|---|---|
+| Titles are hidden | "12 titles don't fit. Zoom in, or use Vertical." With one: "1 title doesn't fit. Zoom in, or use Vertical." |
+| Not to scale | "In order of time, not to scale." |
+| Horizontal under 700px, with a shortened stretch | "Long stretches are shortened where the line is dashed." |
+| Events that can't be drawn | "Not on the timeline: Hire someone, Paint the walls", one line, cut with "...", underlined. It is a `Menu` with every one of them. Choosing one goes to its start in the table |
+
+- With events but no date yet, the paper has one line in its middle, in the quiet color: "Your timeline shows here once an event has a date. A year is enough."
+- "Put in order by date" is the third button under the events, only when they aren't in order.
+- "Download picture", "Download web page" and "Download slides" are in the "Export" `Menu` under the two that are always there. Without anything drawn they are left out.
+- Columns of the events: "Event" (text), "Start", "End" and "Lane" in the line. "Detail", "Color" and "Keep it because" wait. Empty, "Color" says "Same as its lane". Lanes: name, "One thing at a time", color. Eras: name, start, end, color. Colors are words in a dropdown.
+- **A date with two readings:** under the row, from its second column on, "Which day is 3/4/2027?" in 13px `--ink-3`, then "March 4, 2027" and "April 3, 2027", plain. For an end: "Which day does it end, 3/4/2027?". It comes when the visitor has left the field, and waits until a press is over. A press writes the date in the field and puts the focus there. Under 700px the question has a line of its own, and it shows on the closed row too. The row also has the "!".
+
+### Marks, bars and text
+
+Everything is a soft fill, an edge in the full color, and text in the text color of the theme. So yellow can be yellow, and the text is as readable on every color.
+
+| What | How |
+|---|---|
+| One day | A circle of 12px, edge 2.5px |
+| A start and an end | A bar with 4px corners, edge 1.5px, at least 12px long |
+| Only a year or a month, without an end | The same bar over the whole stretch, filled with the paper, its edge dashed |
+| Title | `--text-body`, 600 |
+| Dates, lane, words on the axis, names of eras | `--text-small`, 400. Dates and lane in the quiet color |
+| Detail | `--text-body`, 400, all of it |
+| Hover | The title is underlined |
+| Focus | A 2px ring in the text color of the theme, 2px outside the mark or bar, and the title underlined |
+| Pressed, with its details open | The same ring and underline, for as long as the box is open |
+| Today | A 2px line in the text color, behind the events and in front of the eras. "Today" in 600 |
+
+- The drawing carries `data-own`, because it is made of the visitor's words.
+- What can be pressed is the mark or bar with its title, at least 24px tall. Under 700px it is the whole event, at least 44px. Marks that lie over each other are all reached by keyboard and by zooming in.
+- **By keyboard:** the paper is one Tab stop, with the keys of R11. The next Tab goes to one event: the last one that had the focus, or the first in view. There the arrow keys go to the event before or after it in time, Home and End to the first and last, and Enter opens it. The next Tab leaves the drawing, so nobody tabs through 300 events. An event that gets the focus scrolls into view, clear of the axis and the lane names.
+- With `forced-colors` every mark keeps its edge, and the ring is `Highlight`.
+
+### The six layouts
+
+At 1280px the paper is 952px wide. Every size here is before zooming, and zooming never changes the size of text or marks.
+
+**Horizontal, from 700px**
+
+| Part | Size |
+|---|---|
+| Axis | 28px at the top, on the paper with a line under it. It stays while the drawing scrolls down. Words 5px right of their mark, and a 1px mark in the line color down the whole drawing |
+| Marks on the axis | The smallest step that leaves 72px between them, or 88px for days: 1 or 7 days, 1 or 3 months, 1, 2, 5, 10, 25, 50, 100, 250, 500 or 1,000 years. "Mar 14", "Apr", "Jan 2028", "2030". The first and every January have the year. One within 58px of "Today" has no words |
+| Eras | Under the axis. A strip of 22px with the name in it, 8px from its start, 4px under it. Ones that overlap get a strip under each other. From each strip down, the band color of the theme lies behind the events. Two bands over each other look the same as one. A name longer than its strip goes on past it, and counts as part of it when strips are placed. The name stays in view while its era is |
+| The line | 2px in the quiet color, in the middle of what is left, as wide as the paper |
+| Marks and bars | 12px tall in three rows: on the line, 16px above it and 16px under it. The first row that is free, with events that only have a year or a month placed last. When none is free, the third |
+| Titles | In rows of 24px above and below the line, at least 3 and at most 8 on each side, as many as fit in the paper. Text starts 8px right of a 1px line that goes up or down from the start of its event, or ends 8px left of it when that is where the room is |
+| A long title | It wraps at 120, 176, 232 or 296px, at most two lines, or three at 296px. What still doesn't fit has no title |
+| Space | 24px left and right of the first and last day. 16px at least between two titles in a row |
+
+A title is placed only where it crosses no other title, no line of another title, and not the line of today. The order in which titles are placed is tried in a few ways, such as from the end, from the start and the shortest first, and the one that shows the most is kept. The 22 events of the mock-up show 14 titles at once, and 21 at 8px for a day.
+
+**Swimlane, from 700px.** The axis and eras as above. The names of the lanes are in a column of 144px on the left, 600, wrapped, on the paper. It stays while the drawing scrolls to the right, and in a tall lane its name stays in view. Bars are 28px tall, with 4px between the rows in a lane and 8px above the first and under the last. A lane is at least 44px tall, with a 1px line under it. The title is in its bar when it fits with 8px on both sides, and stays in view with the bar. If not, it is 8px to the right, or to the left when there is no room there or today would cross it, on one line up to 200px and then at the widths above. Every title shows, so a lane gets as many rows as it needs. "No lane" comes last. Without any lane there is no column.
+
+**Vertical.** A 2px line in the line color. From 700px the date is on its left in 140px, two dates under each other, and on its right the title, the lane and the detail, at most 600px wide. 16px between events. An event that isn't one day has a bar of 12px wide and 24 to 44px tall.
+
+**Zigzag, from 700px.** The line is in the middle. The date, title, lane and detail of the first event are on its left, the next on its right, at most 340px wide, 24px from the line with a 12px dash to the mark. The words start on the left on both sides, and the block sits against the line. Each mark is at least 40px under the one before, and 16px under the words on its own side. An era's name is on the line.
+
+**Storyline.** A chapter for each era: its name at 16px, 600, with its dates under it, in a column of 224px on the left with a 2px line in its color. Its events are on the right, at most 620px wide: a mark, the title, the date and lane on one line, the detail. 20px between events, and a 1px line between chapters. An event belongs to the era that started last before it. When the longer of two eras goes on after the other, its name shows again. Events outside every era have an empty column beside them.
+
+**Spine.** One column of at most 560px in the middle: a mark with the date and the lane, the title at 22px, the detail at 16px on 24px. 40px between events.
+
+**Eras where time runs down,** but not in the storyline: the name on its own line before the first event in it, in 13px on its soft color, 3px above and below. In vertical a 2px line in its color also runs along the left edge as far as the era goes. Ones that overlap are 8px beside each other. Today is a line across, with "Today" in front.
+
+**Under 700px,** text is `--text-body`, so 16px, and there is 12px on both sides.
+
+| Layout | What it becomes |
+|---|---|
+| Horizontal | Vertical without lane and detail, which are in the box of a press. The room between two events follows the time between them, up to 120px more than they need. Where that is reached the line is dashed, 5px on and 5px off. Zoom makes the distances larger |
+| Swimlane | For each lane its name, then its events under each other with the date above the title, 12px between them. A line between lanes. Not to scale, and without zoom |
+| Vertical, zigzag | One column: the line on the left, the date above the title. The same for both |
+| Storyline | The name of the era above its events |
+| Spine | The same, as wide as the screen |
+
+**One event, or all on one day:** a day is never wider than 40px, so they are in the middle of the paper. **300 events:** at 1280px about 37 titles fit in horizontal, and the other events keep their mark.
+
+### The details of an event
+
+- **Horizontal and swimlane:** a box over the paper on `--panel` with a `--field-line` edge and `--radius-panel`, 320px wide, 16px inside, 8px from the top of the paper. It is on the half where the event isn't, so it never covers what was pressed. The title in 600, the dates, then in 13px `--ink-3` "Took 3 days", "Lane: IT", "Era: Getting ready", then the detail, and "Go to its row" and "Close", plain. It is at most as tall as the paper less 16px, and scrolls inside.
+- Under 700px it is as wide as the paper less 8px on both sides, at most half its height less 8px, at the top or the bottom, on the half where the event isn't. An event in the middle scrolls out from under it.
+- It takes the focus. Escape and "Close" give it back to the event. A press on another event shows that one. Tab goes on to its buttons.
+- "Go to its row" closes it and puts the cursor in the title of the event in the table. The press itself doesn't move the page, or nobody would see the details.
+- **The other layouts** have the details in view. There a press on an event goes to its row at once, and its name for a screen reader says so.
+
+### Colors of a timeline
+
+Only for this tool, in `src/styles/tokens.css`. The page around the paper stays in the colors of the site. In a theme `*` stands for `paper`, `band`, `line`, `text`, `quiet`, `event` and `soft`. `event` is the edge and `soft` the fill of an event without a color, and of an era without one.
+
+| Theme | Tokens | paper | band | line | text | quiet | event | soft |
+|---|---|---|---|---|---|---|---|---|
+| Sage | `--timeline-sage-*` | `#fbfcf9` | `#f1f4ec` | `#d5dbcd` | `#22231f` | `#62635b` | `#2f6b4a` | `#dcebdf` |
+| Ocean | `--timeline-ocean-*` | `#f8fbfd` | `#eaf2f7` | `#cbdae3` | `#15262f` | `#4c616d` | `#1a6480` | `#d3e8f0` |
+| Plum | `--timeline-plum-*` | `#fcf9fc` | `#f4ecf4` | `#e0d0e0` | `#2b1d2c` | `#6a5769` | `#7b3f7a` | `#efdcee` |
+| Ember | `--timeline-ember-*` | `#fdfaf6` | `#f7eee3` | `#e5d5c2` | `#2e2118` | `#6b5949` | `#9a4a1c` | `#f7dfcd` |
+| Slate | `--timeline-slate-*` | `#f9fafb` | `#eef0f3` | `#d5d9df` | `#1d2229` | `#565e69` | `#46566b` | `#dde3ec` |
+| Night | `--timeline-night-*` | `#1a1f27` | `#242b35` | `#3b4552` | `#eef1f5` | `#adb6c2` | `#8fb8de` | `#2b4560` |
+
+Each color has an edge and, as `--timeline-green-soft`, a fill. On the dark paper of Night they are `--timeline-night-green` and `--timeline-night-green-soft`.
+
+| Color | Token | Edge | Soft | Edge in Night | Soft in Night |
+|---|---|---|---|---|---|
+| Green | `--timeline-green` | `#2e7340` | `#d7eedb` | `#7cc98c` | `#234a2d` |
+| Blue | `--timeline-blue` | `#2563a8` | `#d6e6f8` | `#82b5f0` | `#21436b` |
+| Purple | `--timeline-purple` | `#6b4bab` | `#e6defa` | `#b9a1f0` | `#43346e` |
+| Red | `--timeline-red` | `#b3323c` | `#fadcde` | `#f0959b` | `#682b31` |
+| Orange | `--timeline-orange` | `#b04a0a` | `#fde0c8` | `#f2a56b` | `#663a17` |
+| Yellow | `--timeline-yellow` | `#806000` | `#faeca8` | `#e3c34e` | `#544510` |
+| Brown | `--timeline-brown` | `#74503a` | `#ecdfd5` | `#cfaa90` | `#523c2e` |
+| Gray | `--timeline-gray` | `#5c6066` | `#e4e6e9` | `#b3b9c2` | `#444b55` |
+
+- Text is always the text color of the theme, also on a color. The lowest is 7.77 to 1, for gray in Night. The quiet color is only on the paper and the band, and its lowest is 5.46 to 1, in Sage.
+- An edge has at least 4.35 to 1 against the paper, the band and its own fill. The lowest is orange.
+- The line color is never the only sign of anything.
+- The paper has its own text colors, so the rule of four text colors is for the page around it. In Sage they are those of the site.
+
+### Downloads
+
+Each of the three takes the place of the page and its bar, as the `ImportPanel` does: a 22px heading that takes the focus, parts at most `--read` wide with 24px between them, then one filled button and "Cancel". Escape does the same as "Cancel", which goes back to the "Export" button. After a download the page comes back.
+
+| Page | What is on it |
+|---|---|
+| Download a picture | "What is in it" with two choices, each with a 13px line: "What is on screen", with the layout and the dates it covers, and "The whole timeline", with "At the zoom you have now." Both say their size, "1,920 by 740 pixels". Under them the picture itself, at most 480px wide with a `--line` edge, and "The title is on top. Reasons, what was found, and the 3 events without a date are not in it." Then "Download picture". When it is too long, the line of R15 is in `--warn-ink` under that choice, in place of the picture, and the button is not available |
+| Download a web page | What it is, then two 16px headings. "In the file": "The title "Office move", 22 events with their dates and details, 5 lanes, 3 eras and the colors." "Not in the file": "3 events without a date, "Keep it because", what was found, your other timelines, and your name." In 13px: "Anyone you give the file to can read all of it. Read the details once more before you send it." Then "Download web page" |
+| Download slides | "A zip with 21 pictures of 1080 by 1350 pixels: a cover, and one for each event with a date, in order of time." When some don't fit, "2 slides won't be made" at 16px, and for each its line in `--warn-ink` with the checkbox "Leave the detail off this slide". With two or more, "Leave the detail off all of them", plain. Then "Download 21 slides", with the number that will be made |
+
+- **While slides are made,** the buttons make way for "Making slide 8 of 21" and "Stop", which gets the focus. A screen reader hears it at the start, at every tenth and at the end. "Stop" brings the buttons back with "Stopped. Nothing was downloaded." beside them.
+- **The picture** is the paper with the title at 22px above it and 24px around it, drawn at least 1,920px wide.
+- **A slide** is the paper with 96px on all sides. A 28px mark, the dates at 36px in the quiet color, the title at 72px, 600, the detail at 40px, and the lane at the foot at 32px. The title goes down to 40px, the rest to 28px, the detail first. The cover has the title at 96px, down to 56px, the first and last date and the number of events.
+
+**The web page** has the title at 22px, the same controls with "Show today" in place of "Look", and the paper with its legend and the lines under it, without "Not on the timeline". The paper is as tall as the window allows, at least 400px. It uses the values above, and the font of the device, so it measures the text again when it opens. There is no table, so the box has only "Close", and in the layouts with the details in view events are plain text. On paper it is the vertical layout at full height on white, without controls.
 
 ## Icon and share image
 
