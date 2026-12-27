@@ -73,7 +73,7 @@ export async function makePicture({ title, words, draw }) {
   try {
     await loadFont(words);
     const { width, height, shapes } = draw();
-    const titleFont = `700 ${TITLE_SIZE}px ${token('font-display')}`;
+    const titleFont = `600 ${TITLE_SIZE}px ${token('font-body')}`;
     await loadFont(title, [titleFont]);
     const canvas = document.createElement('canvas');
     const context = canvas.getContext('2d');

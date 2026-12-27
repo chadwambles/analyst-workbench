@@ -8,9 +8,9 @@ function tokensFromDesignRules() {
     if (!line.startsWith('| `--')) continue;
     const [, names, values] = line.split('|').map((cell) => cell.trim());
     if (names.includes(' to ')) {
-      // The one range row: `--space-1` to `--space-5`, "4, 8, 12, 16, 20px"
+      // The one range row: `--space-1` to `--space-6`, "4, 8, 12, 16, 24, 32px"
       values
-        .replace('px', '')
+        .split('px')[0]
         .split(', ')
         .forEach((size, i) => (tokens[`--space-${i + 1}`] = `${size}px`));
       continue;
@@ -20,6 +20,21 @@ function tokensFromDesignRules() {
       .replaceAll('`', '')
       .split(' / ')
       .forEach((name, i) => (tokens[name] = valueList[i]));
+  }
+  return tokens;
+}
+
+// What differs on a smaller screen, from the table under the sizes.
+function smallerTokens(width) {
+  const tokens = {};
+  for (const line of readFileSync('DESIGN.md', 'utf8').split('\n')) {
+    const row = /^\| Under (\d+)px \| (`--[^|]+) \| ([^|]+) \|$/.exec(line);
+    if (!row || width >= Number(row[1])) continue;
+    const values = row[3].split(',')[0].split(' / ');
+    row[2]
+      .replaceAll('`', '')
+      .split(' / ')
+      .forEach((name, i) => (tokens[name] = values[i]));
   }
   return tokens;
 }
@@ -35,9 +50,12 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('every token matches DESIGN.md and is shown', async ({ page }) => {
-  const expected = tokensFromDesignRules();
-  // 20 colors, 3 fonts, 5 radii, 5 spaces
-  expect(Object.keys(expected)).toHaveLength(33);
+  const expected = {
+    ...tokensFromDesignRules(),
+    ...smallerTokens(page.viewportSize().width),
+  };
+  // 11 colors, 2 fonts, 8 for text, 2 radii, 6 spaces, 5 sizes
+  expect(Object.keys(expected)).toHaveLength(34);
 
   const actual = await page.evaluate((names) => {
     const root = getComputedStyle(document.documentElement);
@@ -59,7 +77,7 @@ test('every token matches DESIGN.md and is shown', async ({ page }) => {
   }
 });
 
-test('both fonts load in every weight used', async ({ page }) => {
+test('the font loads in every weight used', async ({ page }) => {
   const loaded = await page.evaluate(async () => {
     await document.fonts.ready;
     const faces = [...document.fonts].filter((f) => f.status === 'loaded');
@@ -69,13 +87,7 @@ test('both fonts load in every weight used', async ({ page }) => {
       ),
     ].sort();
   });
-  expect(loaded).toEqual([
-    'Bricolage Grotesque 500',
-    'Bricolage Grotesque 700',
-    'Figtree 400',
-    'Figtree 500',
-    'Figtree 600',
-  ]);
+  expect(loaded).toEqual(['Figtree 400', 'Figtree 600']);
 });
 
 test('keyboard focus shows the accent ring', async ({ page }) => {

@@ -1,170 +1,289 @@
 # Analyst Workbench: design rules
 
-Source of truth for how every screen looks. Taken from board D on the design canvas. If a screen needs something that is not here, add it here first, then build it.
+Source of truth for how every screen looks. If a screen needs something that is not here, add it here first, then build it.
+
+The visitor's words are the loudest thing on the screen: a white page, one quiet sidebar, rows of plain text that unfold, and one line at the bottom that says what is next. Space and alignment do the work of boxes.
 
 ## Tokens
 
-Define these once in `src/styles/tokens.css` as CSS custom properties. Never write a raw hex value in a component.
+Define these once in `src/styles/tokens.css` as CSS custom properties. Never write a raw color, text size or radius in a component.
 
 ### Color
 
 | Token | Value | Use |
 |---|---|---|
-| `--ground` | `#eef5f0` | Page background, quiet buttons |
-| `--panel` | `#ffffff` | Panels and inputs |
-| `--panel-quiet` | `#f6faf7` | Panel footers |
-| `--ink` | `#17261f` | Main text, dark panels |
-| `--ink-2` | `#2c3f35` | Secondary text |
-| `--ink-3` | `#3e5247` | Labels, column headings |
-| `--ink-inverse` | `#f3f8f4` | Text on dark panels |
-| `--ink-on-accent` | `#ffffff` | Text on primary buttons and the active tool |
-| `--accent` | `#1c6b48` | Primary buttons, active tool, links |
-| `--accent-strong` | `#124a31` | Hover on accent, text on allow pills |
-| `--highlight` | `#f6d66b` | Editable sentence parts, selected item, call to action on dark |
-| `--highlight-ink` | `#4a3b00` | Small text on highlight |
-| `--line` | `#dbe6df` | Hairlines and table rules |
-| `--allow-bg` / `--allow-ink` | `#d9efe2` / `#124a31` | "It allows" pill |
-| `--refuse-bg` / `--refuse-ink` | `#fbe0d6` / `#7a2a12` | "It refuses" pill |
-| `--edge-bg` / `--edge-ink` | `#e7ebf7` / `#2a3a78` | "Edge case" pill |
-| `--warn-ink` | `#8a3210` | "Not ready" status text |
+| `--panel` | `#ffffff` | The page and menus |
+| `--ground` | `#f5f5f2` | The sidebar, the row you are in, hover on the page, code |
+| `--pick` | `#e6e9e2` | You are here: the open item, tool or group |
+| `--line` | `#e4e4df` | Lines between rows and sections, hover on `--ground` |
+| `--field-line` | `#82827a` | The line under a field, the edge of a box to type in and of a menu |
+| `--ink` | `#22231f` | The visitor's words, headings, buttons, links |
+| `--ink-3` | `#62635b` | Everything else the site says: labels, hints, prompts, statuses, counts |
+| `--ink-on-accent` | `#ffffff` | Text on the filled button and on the `Toast` |
+| `--accent` | `#1c6b48` | The filled button, the focus ring, the chosen step in a diagram |
+| `--accent-strong` | `#124a31` | Hover on the filled button |
+| `--warn-ink` | `#9c3a12` | Something is wrong |
 
-Rules:
-
-- Green is for actions and "ready". Yellow is for "you can change this" and "look here". Do not use either for decoration.
-- Text must reach 4.5 to 1 contrast against its background. Never use `--ink-3` on `--ground` below 13px.
+- A tool at rest has two text colors, `--ink` and `--ink-3`. The filled button adds one, and something wrong adds one. Never more than four.
+- **One filled button at a time:** the next step in the `NextBar`, the first button of an `EmptyState`, or the one that goes on in the `ImportPanel`.
+- `--warn-ink` is for wrong: a number that can't be read, a finding without a reason, too much planned, a must-have that is missed. Not filled in yet is `--ink-3`.
+- Links are `--ink` and underlined. `--accent` is never a text color.
+- Text reaches 4.5 to 1, and `--field-line` and the focus ring 3 to 1, on all four backgrounds. `--line` is never the only sign of something to press.
 - Status is never shown by color alone. Every status has words.
 
 ### Type
 
-| Token | Value |
-|---|---|
-| `--font-display` | `"Bricolage Grotesque", system-ui, sans-serif` |
-| `--font-body` | `Figtree, system-ui, sans-serif` |
-| `--font-code` | `ui-monospace, Consolas, Menlo, monospace` |
+| Token | Value | Use |
+|---|---|---|
+| `--font-body` | `Figtree, system-ui, sans-serif` | Everything |
+| `--font-code` | `ui-monospace, Consolas, Menlo, monospace` | Code, on the visitor's device already |
+| `--text-title` / `--text-title-line` | `22px` / `28px` | Size and line height, weight 600. The title of an item or a page, the two numbers of a KPI card |
+| `--text-heading` / `--text-heading-line` | `16px` / `22px` | Weight 600. Headings, the sentence builder, the site's name |
+| `--text-body` / `--text-body-line` | `14px` / `20px` | Weight 400 for text and fields, 600 for buttons, the open item and small headings |
+| `--text-small` / `--text-small-line` | `13px` / `18px` | Weight 400. Labels, hints, counts, statuses, code |
 
-| Role | Font | Size | Weight |
-|---|---|---|---|
-| Product name | Display | 21px | 700 |
-| Tool or item title | Display | 26px | 700 |
-| Sentence builder | Display | 19px, line height 1.8 | 500 |
-| Body and tables | Body | 14px, line height 1.45 | 400 |
-| Emphasis, buttons | Body | 13 to 14px | 600 |
-| Small labels, status | Body | 13px | 500 |
-| Pill text | Body | 13px | 600 |
-| Code to copy, such as SQL | Code | 13px, line height 1.5 | 400 |
+These are five styles: title, heading, strong, body and small. A tool uses no other pair of size and weight. Figures in a column of numbers have equal width (`tabular-nums`). Guide pages set their text at 16px on 22px, weight 400. Fonts are self-hosted (`@fontsource`), and the site makes no requests to outside hosts.
 
-Fonts are self-hosted (the `@fontsource` packages), apart from the code font, which is one the visitor's device already has. The site makes no requests to outside hosts.
-
-### Shape and space
+### Shape, space and sizes
 
 | Token | Value | Use |
 |---|---|---|
-| `--radius-panel` | 18px | Panels |
-| `--radius-item` | 12px | List items, callouts |
-| `--radius-nav` | 10px | Tool list links |
-| `--radius-chip` | 8px | Highlighted sentence parts |
-| `--radius-pill` | 999px | Buttons, pills, search |
-| `--space-1` to `--space-5` | 4, 8, 12, 16, 20px | All gaps and padding |
+| `--radius-item` | 6px | Buttons, fields, rows, boxes |
+| `--radius-panel` | 10px | What lies over the page: menus, the `Toast` |
+| `--space-1` to `--space-6` | 4, 8, 12, 16, 24, 32px | All gaps and padding. 24 between parts of a page, 32 between results |
+| `--press` | 32px | The least height of anything to press |
+| `--sidebar` | 264px | The sidebar |
+| `--page` | 32px | Padding at the sides of the page |
+| `--number` | 44px | The column with the number of a row |
+| `--read` | 720px | The widest a text or a field on its own gets |
 
-Page padding is 14px. Gap between panels is 12px. No shadows. Panels sit on the ground color and that is enough.
+These differ on a smaller screen:
+
+| Width | Token | Value |
+|---|---|---|
+| Under 1100px | `--page` | 16px |
+| Under 700px | `--press` | 44px |
+| Under 700px | `--text-body` / `--text-body-line` | 16px / 22px, because a phone zooms in on a field with smaller text |
+
+No shadows, gradients or cards. A fill or a border needs a reason from the color table.
 
 ## Layout
 
-Three columns on a desktop:
-
 ```
-+----------------------------------------------------------------+
-| Analyst Workbench   [ Find a tool ]      Guides  Templates  ●  |
-+------------+----------------+----------------------------------+
-| Tools      | Your items     | Editor                           |
-| (216px)    | (286px)        | (fills the rest)                 |
-|            |                |                                  |
-| headings   | list + New     | title + export buttons           |
-|            |                | the work                         |
-| note       |                | counts along the bottom          |
-+------------+----------------+----------------------------------+
++-----------------+----------------------------------------------+
+| Workbench       | Title                          Export   ...  |
+| [Find a tool  ] |                                              |
+| Risk log  Tools | Risks                                        |
+| Your logs New ..|   1  words    words    words                 |
+|   the open one  |   2  words    words    words                 |
+|   others        | Add a risk   Add several at once             |
+|                 | What was found                               |
+| Guides ...      |----------------------------------------------|
+| privacy line    | o What is next  [Button]   counts    guide   |
++-----------------+----------------------------------------------+
 ```
 
-- The tools are under seven headings, on the home page, in the tool list and on the Guides and Templates pages. The groups are in `src/tools/registry.js`. They are headings only. No phases, no numbering, no order to follow.
-- In the tool list, the group with the open tool is always expanded and can't be folded. The others open and close, and stay that way until the page loads again. Without an open tool they all start closed. On the pages nothing is folded away.
-- All names can be reached on a 768px tall screen and on a phone, by keyboard too. From 1100px up the tool list stays beside a long page while it scrolls, and is never taller than the screen, so the open tool stays in view.
-- A tool that has only one thing to edit drops the middle column.
-- Stack things with a flex column, not a grid. Safari takes three times as long for each grid inside a grid, and six deep froze the KPI cards for seconds.
-- The bottom bar of the editor always shows counts for the current item and one link to the guide.
+**The sidebar** is on `--ground`, as tall as the window, and stays while the page scrolls. From top to bottom:
 
-### Smaller screens
+1. "Analyst Workbench", a link home. 16px, 600.
+2. `FindTool`.
+3. The name of the tool in 600, and a button "All tools". It puts the `ToolList` in place of the items, and then says "Back to your logs". Choosing a tool, or leaving, puts the items back.
+4. "Your logs" with the count, "New", and a `Menu` with "Import logs", "Download backup" and "Restore backup". The full words of "New" for a screen reader are "New log".
+5. The `ItemList`. Only this part scrolls. The open item is in view when the page opens.
+6. At the foot, always in view, 13px: links to "Guides", "Templates" and "Made by Chad Wambles" (the About page), and "Your work stays on this device" in `--ink-3`.
+
+**What the sidebar shows elsewhere.** A tool without items: 1 to 3 and 6. Guides, Templates, About, a guide and "Page not found": 1 and 2, then the `ToolList`, open at the tool of the guide, and 6 with `--pick` behind the current page. The home page has no sidebar, because it is the list of tools itself.
+
+**The page** is `--panel`, as wide as the window allows, with `--page` at the sides. In order: the `SampleNote`, a `Notice`, the title with "Export" and the item menu, then the tool's own parts in the order its spec gives, then the `AgentInstructions` row. The `NextBar` sticks to the bottom. The page scrolls as one.
 
 | Width | Behavior |
 |---|---|
-| 1100px and up | Three columns |
-| 700 to 1099px | Tool list collapses to a menu button. Items and editor side by side |
-| Under 700px | Tool list stays behind the menu button. One column. Items list first, tap one to open the editor. The back button on the page and the phone's own both return to the list |
+| 1100px and up | Sidebar and page |
+| 700 to 1099px | The page alone. A line above the title has "Your logs" on the left, and "Export" and the menu on the right. "Your logs" opens the sidebar over the page, 300px wide with a `--field-line` edge. The focus goes to the open item. It closes on "Close" beside the site's name, Escape, a press outside, a choice, or when the focus leaves it, and the focus goes back to the button |
+| Under 700px | One column. The sidebar is a page of its own and comes first. Pressing an item opens its page. The line above the title has "Back to your logs" on the left, and "Export" and the menu on the right. That button and the phone's own back button both return |
 
-The menu button says "Tools" and sits in the header. The list opens under the header, with "Find a tool" on top, and pushes the page down. It closes when a tool is chosen, on Escape, or on a second press. Under 700px it also holds the links to Guides and Templates, because the header has no room for them. Columns fill the height of the screen down to the footer, and the page scrolls as one.
+- Under 1100px, a page that belongs to no tool, and a guide, shows "All tools" on the line above its title, and that opens the sidebar the same way. A tool without items shows parts 1 to 3 on top, the `EmptyState`, and part 6 at the end.
+- The privacy line is on every screen: at the foot of the sidebar, in the `NextBar` when the sidebar is not beside the page, on the line above the title where a page has no `NextBar`, and in the introduction of the home page.
+- The page itself never scrolls sideways. Rows of the visitor's work never do either, see Rows. A result table, a diagram, a map and code scroll inside their own box.
+- Stack things with a flex column, not a grid. Safari takes three times as long for each grid inside a grid, and six deep froze the KPI cards for seconds. A row may be a grid. What is in it may not.
+- What appears never moves what the visitor is typing in or pressing. It waits until a press is over (`useAfterPress`).
 
-The page itself never scrolls sideways. What a table does depends on the width:
+### The home page
 
-| Width | Tables |
+A line with "Analyst Workbench" on the left and "Guides", "Templates" and "Made by Chad Wambles" on the right. Under it, at most 1080px wide and in the middle:
+
+1. The heading, the two sentences on what this is, then in 600 "Your work stays on this device. There is no account and nothing is uploaded.", and in 13px how many tools are ready. `FindTool`, 320px wide, sits to the right of this from 900px up, and under it below that.
+2. The seven groups on the left, 240px wide, each with its count in 13px, and the tools of one group on the right. The first group is chosen at the start. The chosen one is on `--pick` in 600. The group's name is a heading above its tools. Each tool is a link as wide as the column, with its name in 600 and its description under it in 13px `--ink-3`, a `--line` between them, and `--ground` on hover.
+
+- The groups are a `tablist`. One Tab reaches the chosen group, the arrow keys, Home and End choose another, and the next Tab goes to its tools. So all tools are reached by keyboard.
+- The chosen group is in the address, such as `/#planning`, so Back from a tool returns to it.
+- While something is typed in `FindTool`, the matching tools of all groups take the place of part 2.
+- A tool that is not ready is plain text in `--ink-3`, with "Coming soon" after its description. It counts in its group and can be found.
+- Under 700px: the line on top wraps, then part 1, then the groups as rows of at least 48px with "12 tools" at the end. A press opens that group as a page of its own with "All tools" above it to go back. The phone's back button does the same.
+
+The groups are in `src/tools/registry.js`. They are headings only. No phases, no numbering, no order to follow.
+
+## Rows
+
+One table for all tools: `ChecksTable`. A row is one line of the visitor's words. Its other fields wait until the row is unfolded.
+
+### Which columns are in the line
+
+1. A column without `below` is always in the line.
+2. A column with `below` is in the line too, in its own place, as long as there is room for all columns at their least width. The last of these leaves first. A column that has left waits in the unfolded row.
+3. A column with `waits` never is in the line. `waits` is new, for reasons that are only asked for when something was found, and for details nobody compares down a column:
+
+| Tool | Columns that wait |
 |---|---|
-| 1280px and up | Every column and the "Delete" button are in view, without scrolling. A table with less room than it needs gives each row two lines. The short columns and "Delete" are on the first. The last columns are on the second, each with its label above it in 13px `--ink-3`. With 1160px of room for the table, a row is one line again |
-| Under 1280px | A row is one line, and the table scrolls sideways inside its own box |
+| Every tool that has one | "Keep it because", "Why it can stay", "Why it's fine", "Not checked because", "Left out because", "Left behind because", "Reason" |
+| Risk log | Sign to watch for |
+| Assumption tester | How long it takes |
+| Data dictionary | Codes |
+| Data lineage map | What happens here |
+| Gap analysis | How you know, What closes it |
+| Story splitter | For |
+| Test data maker | Choices |
+| UAT planner | Test data |
 
-Tab always follows the columns from left to right, first line then second, with "Delete" last.
+The CSV masker, the file comparer, the requirement checker and the first table of the RACI checker have room, and keep their reason in the line.
+
+Least widths, with `--number` on top: text 136px, `narrow` 72, `number` 56, `short` 80, `amount` 72, Kind, `long`, `longer` and other dropdowns 144, `line` 176. What is left over goes to the text columns in equal parts. The room is that of the table, not of the window. At 1280px everything of rule 2 fits, apart from the proofs of a scorecard with four products.
+
+4. A value and its text, such as a score and its proof, are one column with one heading: 36px for the value, the text beside it. They need 172px. Without room, the texts of all pairs wait together, and the values stay.
+5. When even the columns of rule 1 don't fit, or under 700px, rows are **stacked**, see below.
+
+### How it works
+
+**Every field in the line is always ready to type in.** It looks like plain text until you are there. So nothing opens or moves while someone types down a column or tabs through the table. Only unfolding a row moves the rows under it.
+
+| State | What shows |
+|---|---|
+| Rest | The words, `--ink`, never cut. A dropdown shows its chosen words, wrapped, without an arrow. The number is 13px `--ink-3` with a small arrow to the right of it. A `--line` under the row. At least 36px tall, text 8px from every side of its cell |
+| Empty field | A 24px `--field-line` line where the text would start, and no prompt. It is as tall as its prompt, so nothing moves when the prompt shows |
+| A field that doesn't apply | Nothing at all, and nothing to reach. An empty space is not a gap to fill |
+| Hover, or focus inside | The row is on `--ground`. Its fields get a `--field-line` line under them, dropdowns their arrow, and empty fields their prompt in `--ink-3`. Nothing changes size. The field under the pointer is on `--line` |
+| The field with focus | The focus ring around the field |
+| Unfolded | On `--ground`, with the arrow down. Under the line, from the second column on: the fields that wait, each with its label above it, 320px wide, as many beside each other as fit. At the end of them "Place" for a table in order, "Delete" and "Close" |
+| A waiting field has text | One 13px `--ink-3` line under the row's words, with the label and the visitor's own words: "Sign to watch for: They stop planning past May". Several follow each other with 16px between them. It is one line, cut with "...". Not while unfolded, where the field itself shows |
+| Something found | A small "!" in a circle, `--warn-ink`, after the number. With a reason to keep it, no sign. Only in tools with a `FoundList`, which hands over the rows |
+| New | It comes at the end, with the cursor in its first empty field. It is not unfolded, unless rows are stacked. Then it is, with the cursor in its first text |
+| Deleted | It goes at once, with "Undo" in the `Toast`. The focus goes to the number of the next row, or to the button that adds one. After Undo, to the first field of the row that came back, which is unfolded when rows are stacked |
+| No rows yet | No headings and no table, only the buttons that add |
+
+- **Unfolding:** press the number, or the line with the details. The number is a button named "Risk 2", with `aria-expanded`. When details are filled in, its name goes on with their labels, and with a finding it says "something found". The focus stays on the number. A press on the line of details puts the cursor in the first of them.
+- **A row stays unfolded until it is closed.** Opening another doesn't close it, so nothing above ever moves. "Close", a press on the number, or Escape close it, and then the focus is on the number. Another item, or a new visit, starts with all rows closed.
+- **By keyboard:** Tab goes to the number, through the line from left to right, then, if it is unfolded, through the details, "Place", "Delete" and "Close", and on to the next row's number. Enter in a text goes to the next text, also into the next row, without opening anything. Enter or Space on the number unfolds. Escape puts back what was in the field. When nothing was changed, it closes the row.
+- **"Go to risk 3"** in the `NextBar` puts the cursor in the field, and unfolds the row first if the field waits there.
+- The headings are 13px `--ink-3`, and stay at the top of the window while their table scrolls by. A heading stays when no row uses its column.
+- Under the rows: "Add a risk" and "Add several at once", plain buttons. When the table is full, the first is not available and the line under it says why.
+- Numbers of `size: 'amount'` line up on the right, and so does their heading.
+- The table is made of `div`s with the roles of a table, because a browser no longer sees a table in rows that unfold.
+
+### Stacked rows, and a phone
+
+- **Closed:** the number, the words of the first column cut after two lines, and one 13px `--ink-3` line with the values of the dropdowns and short columns, with commas between them, cut with "...". A number, a "Yes" or a "No" has its label in front: "Blue: 3". Without any value, the next text is there. A tool names another first column with `main`. The risk log uses "This could happen". At least 60px tall. A press anywhere unfolds it.
+- **Unfolded:** every field that applies, under each other, with its label above it. Two dropdowns or short ones share a line. Then "Place", "Delete" and "Close". The focus is on the number, so a phone shows no keyboard until a field is pressed.
+- Enter in the last text unfolds the next row and goes to its first text.
+- The headings are there only for a screen reader.
+
+### Fields that don't apply
+
+A field, a column of a row, or a whole section shows only when it applies. `isShown(item)` says so for a field, and `isShown(row, item)` for a column. **One with text or a chosen value always shows**, so no work is ever hidden. Four tools hide a filled part on purpose, because their spec says so, and keep doing that: the KPI cards when the kind changes, the reason in the prioritization scorer, and the reasons in the process map and the readout builder. A value that every new row starts with is not a choice. One that is being typed in stays until the visitor has left it and pressed or typed elsewhere.
+
+What to look at is every prompt or first choice that says "only", "not needed", "Not a question", "Not in this version" or "none for this type". A field that the `NextBar` asks for always applies.
 
 ## Components
 
-Build each once in `src/components/` and reuse it.
+Build each once in `src/components/` and reuse it. Hover always shows on focus too, and nothing works only on hover.
+
+### Frame
 
 | Component | Notes |
 |---|---|
-| `Button` | Variants: primary (accent), quiet (ground, for white panels), white (for the page background), highlight (on dark). Pill shape. At least 36px tall, 44px under 700px. Hover: primary turns `--accent-strong`, quiet and white turn `--line`, highlight turns `--ink-inverse`. One that goes to another page is a real link that looks the same. One that is not available yet is `--ink-3` on `--ground`, with a line beside it that says what is missing |
-| `Pill` | Colors: allow, refuse, edge. Each tool gives its own words for a kind. Text always present |
-| `Panel` | White, `--radius-panel`. Optional footer. `compact` uses 8px padding, for lists, and its footer is white so quiet buttons show |
-| `Header` | Product name (links home), the "Tools" menu button below 1100px, links to Guides and Templates (from 700px up, the current one on `--panel`), and the privacy line in `--allow-bg` and `--allow-ink`. Lives in `src/app/` |
-| `FindTool` | "Find a tool", a field on white with a `--line` border and `--radius-pill`, 240px wide in the header from 1100px up. Below that it is on top of the open "Tools" menu, as wide as the menu. While typing, the tools with every typed word in their name or description are listed under it on white with `--radius-item`: the name in weight 600 and the description in 13px `--ink-3`, those that match by name first. In the header the list lies over the page. In the menu it pushes the tools down. Enter opens the first match. Escape empties the field, and a second one closes the menu. Without a match it says "No tool matches. Try another word, such as story." |
-| Footer | One link under the columns on every page, "Made by Chad Wambles", to the About page. 13px in `--ink-3`, at least 36px tall, 44px under 700px. Lives in `src/app/Shell.jsx` |
-| `ToolList` | Left rail. The heading of a group is 13px, weight 600, in `--ink-3`, and as tall as a link. It is a button with an arrow at the end: right while closed, down while open. The heading above the open tool is plain text without an arrow. Current tool is accent with white text. Hover is `--ground`. A tool that is not ready is plain text with "Coming soon" under it in `--ink-3`, 13px. Links are at least 36px tall, 44px under 700px. On a phone, Guides and Templates sit under the tools. On a screen that is too low for all tools, the list scrolls in its own box, with the current tool in view when a page opens and when the window changes size. A group that was just opened or closed stays in view, together with the current tool when both fit. That can move the list, so a second press in the same place within a second is for the same heading, and opens no tool |
-| `SheetTool` | The whole screen of a tool whose items have fields and tables, for the tools from the tenth on. The tool gives it the words, the columns and its own parts. Title and exports on top, then the callout, the fields, the tables, the results, and "Duplicate" and "Delete" at the end |
-| `SheetTable`, `SheetFields` | The parts of `SheetTool`: a `ChecksTable` with "Add several at once" under a 16px heading, and fields in rows of one, two or three |
-| `ColumnChoices` | Asks which column of a file is which: a dropdown for each part, in as many columns as fit, with "Not in this file" on top |
-| `OpenCsv` | Opens a CSV file of the visitor and reads it a bit at a time, inside a `ResultBox`. While it reads, the row it is at shows with a quiet "Stop" button beside it. The page stays usable |
-| `ResultBox` | What a tool worked out from the visitor's work. A 16px heading with quiet buttons beside it, a box on `--panel-quiet` with a `--line` border and `--radius-item`, and a 13px line under it in `--ink-3` for what the visitor should know |
-| `ResultTable` | A table that a tool worked out, to read and not to type in. No fill, 1px `--line` between rows, labels 13px weight 500 in `--ink-3`, `--warn-ink` for a cell that says what is missing. It scrolls in its own box, which takes the focus |
-| `FoundList` | What a tool found in the rows of a table, inside a `ResultBox`. The number of the row, its words, a line in `--ink` for what is right about it, and a line in `--warn-ink` for each thing that was found. With a reason to keep it, the lines turn `--ink-3` and the reason is under them. Words that were found are bold and underlined, never only colored |
-| `FoundBox` | "What was found" for a whole table: a `ResultBox` with a `FoundList`, the text for when nothing is found, and the line that says it isn't AI |
-| `TextResult` | A finished text that a tool put together, such as a request to send, inside a `ResultBox` with a quiet "Copy" button. The title is 18px, headings are 14px, and a name in front of a line is in weight 600 |
-| `Drawing` | A diagram as lines, boxes and text, in a box that scrolls. `src/lib/drawing.js` works out the shapes, and `src/lib/picture.js` saves the same shapes as a picture. `Picture` is the drawing without the box, for a small one that always fits |
-| `Workspace` | The items and editor columns, with the back button under 700px. Leave out the items for a tool with one thing to edit |
-| `ItemList` | Middle column. Heading with a count and a primary button for a new item, which goes on top. Each item shows a title and a status line. Status is `--accent` when ready and `--warn-ink` when not. Selected item is highlight, with its status in `--highlight-ink`. The optional footer holds buttons about all the items |
-| `TitleField` | The tool or item title, edited in place. Looks like a heading, turns `--ground` on hover. The title changes as you type. Enter finishes, Escape undoes |
-| `SentenceBuilder` | A sentence with editable parts shown on highlight. Click or Tab to a part and type. The work updates with every letter. Enter goes to the next part, Escape puts back what was there. An empty part shows its prompt in `--highlight-ink`. A long part becomes a box of its own with the text wrapped inside |
-| Form fields | A 13px label in weight 600 above a field on `--ground`, `--radius-chip`. The text grows to fit where it can be long. A choice from a few, such as the database, is a dropdown that looks the same and has an arrow. A problem goes under the field in `--warn-ink`, and the cursor goes to that field. A box to paste into has a 14px label, a border and `--radius-item` instead. New ones use `TextField` and `ChoiceField` in `FormField.jsx`: a hint stays under the field in 13px `--ink-3`, a problem shows once the visitor leaves the field, and a dropdown with nothing chosen says "Choose" in `--ink-3`, or what it means, such as "Not decided yet", when it can go back to that |
-| `AddSeveral` | A box to paste a list or spreadsheet columns into, on `--panel-quiet`, with a line that says what can go in it. It adds everything or nothing. A problem names the line, and the text stays |
-| `ChecksTable` | A table of checks or cases. The tool gives it the kinds, the columns and the words, such as Kind, Given, When, Then. A quiet "Delete" button ends each row. Cells edit in place with the same rules as `SentenceBuilder`, turn `--ground` on hover, and show a prompt in `--ink-3` when empty. Kind is a dropdown that looks like a `Pill` with an arrow. Any other column can be a dropdown too, without the color. It can start empty, and then says "Choose" in `--ink-3`. Its choices, and its words when empty, can differ from row to row, such as the steps that a step can go to. A tool can leave Kind out, make a column for short text narrow, start a new row in the column of its choice, and have a cell that changes only when the visitor leaves it. A button to add one, such as "Add a check", sits under the table. The table is at least 640px wide, as wide as the screen with one column, 770px with short columns and dropdowns, 960px with more columns than most, 1160px with four or more of text beside its dropdowns, or 1480px with many pairs of a dropdown and its text, and scrolls inside its own box, far enough to show the whole cell that has focus. From 1280px up it never scrolls: a tool with a wide table says which of its last columns are `below`, on a second line of the row. Pairs of a dropdown and its text go two to a line |
-| `FileButton` | A `Button`, quiet unless told otherwise, that asks for a file and hands over the text in it. Can refuse files over a size |
-| `Notice` | Something went wrong, or a question before work is replaced, in plain words, above the items and editor. `--refuse-bg` and `--refuse-ink`, `--radius-item`, with white buttons that say what to do about it. When it answers something the visitor just did, it takes focus and scrolls into view, but not when something ends by itself while they are typing in a field. Under 700px they stack |
-| `SaveNotice` | The `Notice` for work that could not be saved or read, or that changed in another tab. Same wording on every tool, apart from what the tool makes |
-| `Toast` | A small bar at the bottom center of the screen that says what just happened, with one highlight button when there is something to undo. `--ink` and `--ink-inverse`, `--radius-item`. It goes away after 8 seconds, and waits while the pointer or keyboard focus is on it. A short message such as "Copied." stacks above an Undo and never replaces it. Ctrl+Z or Cmd+Z presses the button, except while typing in a field |
-| `SampleNote` | Above a tool filled with samples. Says so, and has a white button to the visitor's own work. `--allow-bg` and `--allow-ink`, `--radius-item`. Under 700px they stack |
-| `Callout` | Dark panel (`--ink`, `--radius-item`), used for the one thing still missing. A `Pill` when it is about a kind of check, one sentence, and a highlight button that starts it. Under 700px they stack |
-| `CodeBox` | Code to copy, such as SQL. A 13px heading in weight 600, a line that says what it is for, and a quiet button to copy it. The text is in the code font on `--panel-quiet` with a border and `--radius-item`, at most 320px tall. It scrolls inside its own box both ways, also by keyboard. Without anything to copy yet, the box is left out and the button is not available |
-| `CountBar` | Editor footer with counts, numbers in weight 600, and one "Read the guide" link. A tool has no link until its guide is written |
-| Grid of four groups | For the stakeholder map, in the tool's own folder. Two by two, with the words for each side along the top and the left in 13px `--ink-3`. Each group is on `--ground` with `--radius-item`: a heading, one line on what to do, then its people, or "Nobody". The groups differ in words and place, never in color. Under 700px they are under each other, and each says in words what the sides said |
-| Release notes to read | For the release notes, in the tool's own folder, inside the result box: the title in 18px, the day under it in 13px `--ink-3`, then a 14px heading for each part with a list under it |
-| Now, next and later | For the outcome roadmap, in the tool's own folder. Three columns side by side, each with a heading and its items on `--panel` with a 1px `--line` border and `--radius-chip`: what you will do, and under it the result in 13px `--ink-3`. An empty column says "Nothing yet". Under 700px they are under each other |
-| Map of stories | For the story map, in the tool's own folder. A table that scrolls in its own box: activities along the top, their steps under them, and a row for each release. Each story is a button on `--panel` with a 1px `--line` border and `--radius-chip`. What is missing or left out is in 13px `--ink-3` under its name. Under 700px it is a list for each activity, with the release under each story |
-| Diagram | For the process map, in the tool's own folder. Lanes side by side, on `--ground` and `--panel-quiet` in turn, with their names on top in weight 600. White boxes with a `--line` border and the corners of `--radius-chip`, 14px text and `--ink` arrows. A question has pointed ends, and "Start" and "End" are round-ended. Things differ in shape and words, never in color. It keeps its size on a phone, and scrolls inside its own box, also by keyboard. The table above it says the same in words |
-| Finished card | For the KPI cards, in the tool's own folder. On `--panel-quiet` with a `--line` border and `--radius-item`. The name on top in 18px, then the baseline and the target side by side in Display, 28px, weight 700, with when under them in `--ink-3`. Under those the change in weight 600, then a 13px label in `--ink-3` above each other part. What is empty says "Not given yet" in `--ink-3`. Long words and numbers wrap and are never cut |
-| Two versions | For the readout builder, in the tool's own folder. One box for each reader, side by side, on `--panel-quiet` with a `--line` border and `--radius-item`. On top a 13px label in `--ink-3` that says who it is for, and a quiet button that copies it. Under that the title in Display, 18px, then 14px text with short headings in weight 600 and the facts as a list. What is empty says "Not given yet" in `--ink-3`. The boxes differ in words and place, never in color. They sit under each other when there is no room, and long words wrap |
-| `ImportPanel` | File picker or paste box, then a preview list and one primary button with the count. What cannot be added is listed first, with the reason. A column it does not recognize is named, and so is text under a column with no heading. Takes the editor's place while open. The tool gives it the columns, the text format and the words |
-| `AgentInstructions` | Collapsed row that opens to show "Copy instructions" and "Download skill", then the text in a scrolling box. Same wording on every tool, apart from what the tool makes. Links to "How to add a skill" in the tool's guide. Sits at the very bottom of the editor and on the first screen, and starts closed |
-| `GuidePage` | A tool's guide on one white panel, at most `60ch` wide, 16px text, with a link back to the tool above and below. Shows the tool's `guide.md`: headings, paragraphs, lists, bold and links. Ends with "When you can't use the site" and one "Download a blank template" link, same wording on every tool |
-| `EmptyState` | A white panel with a heading, what the tool does in two sentences (at most `60ch` wide), a primary button to start, and a quiet one to restore a backup |
+| `Sidebar` | New. The frame above. It replaces `Header`, the footer and the items column. Lives in `src/app/`, and `Workspace` hands it the items |
+| `Workspace` | Places the page, the `NextBar` and the `Toast`, and under 700px switches between the list and the page. The focus follows, as now. The first screen has no bar |
+| `ItemList` | Each item is a button: the title, wrapped, and under it a mark and the status in 13px `--ink-3`. The mark is a check when ready and a hollow dot when not. At least 44px tall, 56px under 700px. Hover `--line`. The open one is on `--pick`, its title in 600. A new item goes on top, with its title ready to type over |
+| `ToolList` | The seven groups, each heading a 600 button with an arrow, 36px tall, 44px under 700px. The group of the open tool is open and can't be folded. The others open and close, and stay that way until the page loads again. Without an open tool all start closed. Current tool on `--pick` in 600, hover `--line`, not ready as on the home page. A group just opened stays in view, with the open tool when both fit. That can move the list, so a second press in the same place within a second is for the same heading. At the end "Every tool works on its own. Open one, use it, export, done." in 13px `--ink-3` |
+| `FindTool` | "Find a tool", with a `--field-line` border and `--radius-item`, `--press` tall. While typing, the tools with every typed word in their name or description take the place of what is under it, in the sidebar and on the home page: name in 600, description in 13px `--ink-3`, names first. It never lies over the work. Enter opens the first. Escape empties it, and a second one closes the sidebar if that lies over the page. A line tells a screen reader how many there are. Without a match: "No tool matches. Try another word, such as story." |
+| `NextBar` | New. It replaces `Callout` and `CountBar`. Sticks to the bottom of the page on `--panel` with a `--line` on top, at least 52px tall. Left: a hollow dot, the one sentence from the tool's `nextStep`, at most 80ch wide and never cut, and its button, filled. When nothing is missing: a check and the item's status, and no button. Right: the counts in 13px `--ink-3` and "Read the guide". It grows upward, so nothing on the page moves, and says how tall it is in `--foot`, for the `Toast` and for what gets the focus. Section label "What is missing", without `aria-live`. **Under 1100px** two lines: the next step, then the privacy line, the counts and the guide. **Under 700px** the button is under the sentence, and the counts are the last line of the page instead |
+| `SheetTool` | The whole screen of the 45 tools with fields and tables. The tool gives it words, columns and its own parts |
+
+### Buttons and menus
+
+| Component | Notes |
+|---|---|
+| `Button` | Two kinds. **Filled:** `--accent`, hover `--accent-strong`. **Plain:** 600 text without a fill, 10px at the sides, hover and open `--ground`, or `--line` where it already lies on `--ground`. At the edge of the page its words line up with the text. `--radius-item`, `--press` tall. Not available: `--ink-3`, with a line beside it that says what is missing. One that goes to another page is a real link that looks the same. One that repeats on every line of a result, such as "Copy query", is 13px, 400, `--ink-3`, and `--ink` on hover and focus. |
+| `Menu` | New. A button that opens a list of buttons under it, lined up on the side with more room, at least 200px wide, on `--panel` with a `--field-line` border and `--radius-panel`. Each choice is `--press` tall, hover and focus `--ground`. A choice can have a 13px line under it. Opening puts the focus on the first choice. Arrow keys, Home and End move, Enter chooses, Escape closes and returns to the button, Tab and a press outside close it. The same on a phone. Three dots as the button are drawn, `--press` square, and have a name for a screen reader |
+| Export | A `Menu` named "Export": "Copy as Markdown", "Download CSV", and more if the tool has them. What copies or saves one result stays beside that result |
+| Item menu | Three dots beside "Export", named "More for this log": "Duplicate log", "Delete log" |
+| `FileButton` | A plain `Button` or a choice in a `Menu` that asks for a file and hands over its text. Can refuse files over a size |
+
+### Fields
+
+| Component | Notes |
+|---|---|
+| `TitleField` | The title, edited in place, 22px. Wraps and is never cut. Hover `--ground`, focus ring. The title changes as you type. Enter finishes, Escape undoes |
+| `TextField`, `ChoiceField` | A 13px `--ink-3` label, under it the text with a 1px `--field-line` line under it, no fill. Hover `--ground`. The text grows. A dropdown has an arrow at the end, wraps its chosen words, and says "Choose" or what it means in `--ink-3` when nothing is chosen. Focus ring around it. Under 700px 44px tall. A hint stays under it in 13px `--ink-3`. A problem shows there in `--warn-ink` once the visitor leaves the field, with a 2px `--warn-ink` line on its left. At most `--read` wide |
+| `GrowingField` | The text in every field. Enter goes to the next one inside the nearest `data-fields`, Escape puts back what was there |
+| `SheetFields` | A 16px heading, its hint, and the fields in rows of one, two or three, under each other under 700px. Always open. With `folds`, a section whose shown fields were all filled when the item was opened is one line with their words, such as "Blue, Green, Before any score", and an arrow that opens it. Only the vendor scorecard does this. |
+| `SentenceBuilder` | A sentence at 16px, 600, line height 28px. The site's words are `--ink-3`, the parts to type in `--ink` with a `--field-line` line under them. An empty part shows its prompt in `--ink-3`. Hover `--ground`, focus ring. Click or Tab to a part and type. Enter goes to the next part, Escape puts back what was there. A long part becomes a box of its own with the text wrapped inside |
+| A box to paste into | A 14px label, the hint, then a box with a 1px `--field-line` border and `--radius-item`. Also for the query of the query checker, in the code font with its line numbers |
+| `ChecksTable`, `SheetTable` | See Rows. `SheetTable` adds the 16px heading, the hints and "Add several at once". Kind is a dropdown like any other, in 600. The choices of a dropdown, and its words when empty, can differ from row to row. A cell can change only when the visitor leaves it |
+| `AddSeveral` | Opens under the buttons, without a fill: a box to paste into, a line that says what can go in it, "Add" and "Cancel", plain. It adds everything or nothing. A problem names the line, and the text stays |
+| `ColumnChoices` | Which column of a file is which: a `ChoiceField` for each part, in as many columns as fit, with "Not in this file" on top |
+
+### Results
+
+What a tool works out is under the rows, on the page, without a box. **It is always open when an item opens.** Its heading is a button with an arrow that folds it, until the page loads again.
+
+| Component | Notes |
+|---|---|
+| `ResultBox` | The 16px heading with its arrow, its plain buttons on the same line at the end, the result, and a 13px `--ink-3` line under it for what the visitor should know, at most `--read` wide. Under 700px the buttons are under the heading |
+| `ResultTable` | A table to read. Labels 13px `--ink-3`, `--line` between rows, 8px above and below the words, numbers on the right. As wide as its words need, up to the page. "None yet" is `--ink-3`, a gap or a clash `--warn-ink`, "None" for a gap `--ink-3`. It scrolls in its own box, which takes the focus |
+| `FoundList`, `FoundBox` | For each row its number and words, under it a `--warn-ink` line for each thing found, and an `--ink` line for what is right. With a reason to keep it the lines are `--ink-3`, with the reason under them. Words that were found are bold and underlined. The text for nothing found, and the line that it isn't AI, stay |
+| `TextResult` | A finished text, at most `--read` wide: title 16px, 600, headings 14px, 600, names in front of a line in 600 |
+| `CodeBox` | A 14px heading in 600, a line on what it is for, and a plain button to copy it. The code is 13px on `--ground` with `--radius-item`, at most 320px tall, and scrolls both ways, also by keyboard. Without anything to copy the box is left out and the button is not available |
+| `OpenCsv` | Its button, and what is known of the file in one line. While it reads, the row it is at, with "Stop". The page stays usable |
+| `Drawing` | Lines, boxes and text in a box with a `--line` border that scrolls, also by keyboard. Boxes to read are `--panel` with a `--field-line` edge and 6px corners, text and arrows `--ink`, what stands out `--pick`. Things differ in shape and words, never only in color. Keeps its size on a phone. `src/lib/picture.js` saves the same shapes |
+| `DiagramBeside` | New, used by the process map only. **With at least 1000px for both,** the diagram is to the right of the rows, 24px between them. The rows get at least 560px, and the diagram the rest, up to 45 percent. It stays in view while the rows scroll, is as tall as the window less the `NextBar`, and scrolls inside. Its place is there from the first step on, so nothing moves when the drawing starts. The step the visitor is in has a 2px `--accent` ring with `--pick` in it, and the diagram scrolls to show it. The ring is not in the picture. **With less room,** the diagram is under the rows as any other result, without the ring |
+
+### Messages
+
+| Component | Notes |
+|---|---|
+| `EmptyState` | A 22px heading, what the tool does (at most `60ch`), the filled button to start, and plain ones for samples, import and restore. Under them the `AgentInstructions` row |
+| `SampleNote` | One 13px `--ink-3` line above the title, with the link to the visitor's own work after it |
+| `Notice` | Above the title, on `--ground` with `--radius-item`. A 2px line on the left, `--warn-ink` when something went wrong and `--field-line` for a question. The words are `--ink`, with plain buttons that say what to do. When it answers something the visitor just did, it takes the focus and scrolls into view, but not while they type in a field. Under 700px the buttons are under the words |
+| `SaveNotice` | The `Notice` for work that could not be saved or read, or that changed in another tab. Same wording on every tool |
+| `Toast` | A bar in the middle of the page, 16px above the `NextBar`: `--ink`, text `--ink-on-accent`, `--radius-panel`, its button underlined. It goes away after 8 seconds, and waits while the pointer or focus is on it. "Copied." stacks above an Undo and never replaces it. Ctrl+Z or Cmd+Z presses the button, except while typing |
+| `ImportPanel` | Takes the place of the page and its bar while open. File or paste, then a preview with one filled button with the count. Before the preview, "Preview the text" is the filled one. What cannot be added comes first, with the reason in `--warn-ink`. A column it does not know is named, and so is text under a column with no heading |
+| `AgentInstructions` | One closed line at the very end of the page, 14px `--ink-3` with an arrow. It opens to "Copy instructions" and "Download skill", a 13px line under each, the link "How to add a skill", and the text in a box that scrolls |
+
+### Parts in a tool's own folder
+
+They sit in a `ResultBox`, and use hairlines and space, no fills.
+
+| Part | Notes |
+|---|---|
+| Finished KPI card | At most `--read` wide. Name 16px, 600. Baseline and target side by side at 22px, 600, with when under them in 13px. Under those the change in 600. Then a 13px `--ink-3` label above each other part. "Not given yet" is `--ink-3`. Nothing is cut |
+| Two versions of a readout | Side by side with 32px between them, under each other when one gets less than 320px. A 13px label with who it is for, and its copy button. Then as `TextResult`. What is empty says "Not given yet" in `--ink-3` |
+| Four groups of the stakeholder map | Two by two with a `--line` cross between them, the words for each side in 13px `--ink-3`. Each has a 14px, 600 heading, a line on what to do, then its people or "Nobody". Under 700px under each other, each with the words of its sides |
+| Now, next and later | Three columns with a 14px, 600 heading. Items under each other with a `--line` between them, the result in 13px `--ink-3`. An empty one says "Nothing yet". Under 700px under each other |
+| Story map | A table that scrolls in its own box: activities on top, steps under them, a line of stories for each release. A story is a button with a `--field-line` border and `--radius-item`, hover `--ground`. Its reason is in 13px under it. Under 700px a list for each activity |
+| Release notes, survey, use case | As `TextResult` |
+| Drafting form of the test case generator | A section that is one closed line, "Draft more cases", once there are cases. Its buttons are plain |
+| Matches of the CSV masker, groups of the category cleaner | Rows with a `--line` between them. The words and the reason, then their buttons, plain, on a line under them |
+| Example chart | Bars, lines and dots in `--ink-3`, the one it is about in `--ink`, on `--panel` |
+
+### Pages
+
+Guides and Templates are lists under the seven headings, all open, at most `--read` wide: 22px title, 16px group headings, each entry a link in 600 with a 13px `--ink-3` line. About is the same without groups. `GuidePage` is a text at most `60ch` wide with a link back to the tool above and below, and ends with "When you can't use the site" and "Download a blank template".
 
 ## Icon and share image
 
 - The icon is a white workbench on an `--accent` square, drawn so its legs and crossbar also read as an "A". It lives in `public/icon.svg`, with PNG copies for browsers and phones that need them.
-- The share image is `public/share.png`, 1200 by 630, one for every page: the icon and name, one line on what the site is, and the library book story with its three checks on a white panel. It uses the site's own fonts and colors.
+- The share image is `public/share.png`, 1200 by 630, one for every page: the icon and name, one line on what the site is, and the library book story with its three checks. It uses the site's own font and colors.
+- Signs on the site are drawn, 16px, in the color of the text beside them: arrow, check, hollow dot, "!" in a circle, three dots. No emoji.
 
 ## Wording in the interface
 
@@ -172,11 +291,14 @@ Build each once in `src/components/` and reuse it.
 - Buttons say what happens: "Copy as Markdown", "Add an edge case". Never "Submit" or "OK".
 - Status lines are plain: "Ready", "Needs an edge case", "Nothing refused yet".
 - No em dashes. Use a period or a comma.
-- The privacy line is always visible in the header: "Your work stays on this device".
+- The privacy line is on every screen: "Your work stays on this device".
 
 ## Accessibility
 
-- Real `button`, `a`, `input` and `label` elements. Nothing clickable is a `div`.
-- Everything works by keyboard, with a visible focus ring (2px, 2px offset). The ring is `--highlight` on dark panels and `--accent` everywhere else. Mark a dark panel with `data-surface="dark"` to get the right ring.
-- What Tab reaches is fully in view, with its ring. `useWholeFocus` does this for Firefox and Safari. It also keeps it clear of a `Toast`, in every browser, and so does "Go to" in the callout.
-- Respect `prefers-reduced-motion`. Motion is limited to showing what just changed.
+- Real `button`, `a`, `input` and `label` elements. Nothing is clickable only as a `div`: where a press on a closed row unfolds it, its number is a button that does the same.
+- Everything works by keyboard, with a visible focus ring (2px, 2px offset) in `--accent`, and in `--ink-on-accent` on the `Toast`.
+- What Tab reaches is fully in view, with its ring, and clear of the headings above, and the `NextBar` and `Toast` below. `useWholeFocus` does this, and so does the button in the `NextBar`.
+- An empty field has its prompt and its label for a screen reader also while the prompt doesn't show.
+- Where a device has its own colors (`forced-colors`), fields and the open item keep an edge.
+- Everything to press is at least 44px under 700px.
+- Respect `prefers-reduced-motion`. Motion is limited to showing what just changed: an arrow that turns, 120ms.

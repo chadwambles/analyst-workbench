@@ -2,45 +2,28 @@ import { Link } from 'react-router';
 import styles from './DesignPage.module.css';
 
 const COLORS = [
-  '--ground',
   '--panel',
-  '--panel-quiet',
+  '--ground',
+  '--pick',
+  '--line',
+  '--field-line',
   '--ink',
-  '--ink-2',
   '--ink-3',
-  '--ink-inverse',
   '--ink-on-accent',
   '--accent',
   '--accent-strong',
-  '--highlight',
-  '--highlight-ink',
-  '--line',
-  '--allow-bg',
-  '--allow-ink',
-  '--refuse-bg',
-  '--refuse-ink',
-  '--edge-bg',
-  '--edge-ink',
   '--warn-ink',
 ];
 
 const TYPE = [
-  { role: 'Product name', className: styles.productName },
-  { role: 'Tool or item title', className: styles.itemTitle },
-  { role: 'Sentence builder', className: styles.sentence },
-  { role: 'Body and tables', className: styles.body },
-  { role: 'Emphasis, buttons', className: styles.emphasis },
-  { role: 'Small labels, status', className: styles.small },
-  { role: 'Pill text', className: styles.pillText },
+  { role: 'Title', className: styles.title, size: '--text-title' },
+  { role: 'Heading', className: styles.heading, size: '--text-heading' },
+  { role: 'Strong', className: styles.strong },
+  { role: 'Body', className: styles.body, size: '--text-body' },
+  { role: 'Small', className: styles.small, size: '--text-small' },
 ];
 
-const RADII = [
-  '--radius-panel',
-  '--radius-item',
-  '--radius-nav',
-  '--radius-chip',
-  '--radius-pill',
-];
+const RADII = ['--radius-item', '--radius-panel'];
 
 const SPACES = [
   '--space-1',
@@ -48,7 +31,10 @@ const SPACES = [
   '--space-3',
   '--space-4',
   '--space-5',
+  '--space-6',
 ];
+
+const SIZES = ['--press', '--sidebar', '--page', '--number', '--read'];
 
 function tokenValue(name) {
   return getComputedStyle(document.documentElement)
@@ -91,10 +77,16 @@ export default function DesignPage() {
       <section className={styles.section}>
         <h2>Type</h2>
         <ul className={styles.stack}>
-          {TYPE.map(({ role, className }) => (
+          {TYPE.map(({ role, className, size }) => (
             <li key={role}>
               <p className={styles.label}>{role}</p>
               <p className={className}>As an analyst, I want to see this</p>
+              {size && (
+                <>
+                  <TokenLabel name={size} />
+                  <TokenLabel name={`${size}-line`} />
+                </>
+              )}
             </li>
           ))}
         </ul>
@@ -121,6 +113,17 @@ export default function DesignPage() {
           {SPACES.map((name) => (
             <li key={name}>
               <div className={styles.bar} style={{ width: `var(${name})` }} />
+              <TokenLabel name={name} />
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className={styles.section}>
+        <h2>Sizes</h2>
+        <ul className={styles.stack}>
+          {SIZES.map((name) => (
+            <li key={name}>
               <TokenLabel name={name} />
             </li>
           ))}

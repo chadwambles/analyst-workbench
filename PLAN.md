@@ -566,9 +566,15 @@ Then stop, until the product owner picks a direction.
 
 ### Part 2: after the pick
 
+The product owner picked Unfold on 26 December 2026, with two parts of Side by side: its home page, and the diagram beside the steps of the process map. They also decided:
+
+- **Typing:** the words in a row can always be typed in. Pressing the number of a row opens its other fields. So there are more fields to count than in the trial.
+- **Specs:** lines that say where something is or what it looks like follow the new look. Rules, advice, saving, imports and exports stay word for word.
+- **Fields that don't apply** show nothing, also in the process map, the readout builder and the use case writer, where the specs asked for words. One with something in it always shows. Four specs hide a filled field on purpose, and that stays: KPI cards, prioritization scorer, process map and readout builder.
+
 | # | Step | Done when |
 |---|---|---|
-| 61.8 | `DESIGN.md` first, with every state and 390px, then `tokens.css`. The picked direction gets the changes the product owner asked for | The token test passes |
+| 61.8 ✅ | `DESIGN.md` first, with every state and 390px, then `tokens.css`. The picked direction gets the changes the product owner asked for | The token test passes |
 | 61.9 | Shared parts: `Shell`, `Header`, `ToolList`, `Workspace`, `ItemList`, `Panel`, `Button`, `Callout`, `ChecksTable`, `FormField`, `ResultBox`, `CountBar`, and any new one, such as a row menu or "Export" | The component page shows every state. Keyboard and accessibility tests pass |
 | 61.10 | `SheetTool`, `SheetFields` and `SheetTable`, which carry 45 of the 54 tools | Those tools' browser tests pass |
 | 61.11 | The 9 tools with screens of their own: user story writer, test case generator, traceability matrix, data profile queries, prioritization scorer, stakeholder map, process map, KPI cards, readout builder | Their browser tests pass |
