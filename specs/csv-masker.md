@@ -9,14 +9,14 @@ Written while the product owner was away. What was decided without them is under
 
 Makes a masked copy of a CSV file, to share with someone who doesn't need to know who is in it. Names, emails and IDs become made-up values, such as "Person 1", the same way each time they appear. The tool's point of view: every column needs a decision by a person, and a masked file is never "anonymous". So it never says that word about a copy, and it shows how many rows can still point to one person.
 
-This tool can hurt people when it is wrong. So its safety rules can't be skipped: no copy without a choice for every column, none while a hidden value is still readable in another column, and none before the check.
+This tool can hurt people when it is wrong. So its safety rules can't be skipped: no copy without a choice for every column, none before the check, and none while something it found has no answer. A whole email address, phone number or card number in another column always stops it.
 
 ## What the visitor can do
 
 1. Create, rename, duplicate and delete masking plans.
 2. Open a CSV file, and see which columns look like names, emails, phone numbers, addresses, IDs, card numbers or birth dates.
 3. Choose for every column: keep, mask, remove, or make less exact.
-4. See which kept columns still have a hidden value in them.
+4. See each place where a kept column may still show something that is hidden, with its row. Remove the column, or say that it's a coincidence.
 5. See how many rows are the only one with their mix of the kept columns.
 6. Download the masked copy, and copy a note that says what was done.
 7. Download the list that links the real and the made-up values, apart and with a warning.
@@ -76,7 +76,7 @@ Worked out in this order. The first rule that matches wins.
 | 4 | A column has no choice | "Choose for every column" |
 | 5 | A column looks private, its choice still shows too much of it (R10), and there is no reason under "Why it can stay" | "Look at a column" |
 | 6 | There is something under "File", and the check was not done or is out of date (R12) | "Check the copy" |
-| 7 | A kept column has hidden values in it (R12). A reason doesn't help here | "Hide the value in every column" |
+| 7 | A column that isn't removed has matches without an answer, in its rows or its heading (R12a) | "Look at the matches" |
 | 8 | Some rows are the only one with their mix, and there is no reason under "Why these rows can be shared" | "Look at the rows that stand out" |
 | 9 | Otherwise | "Ready" |
 
@@ -101,8 +101,9 @@ The editor shows one dark callout naming the single most important thing missing
 |  | 1 column still needs a choice: "city". Would it help someone find out who a row is about? If so, mask it, remove it or make it less exact. | Go to column 2 |
 | Look at a column | "email" looks like it holds email addresses. Mask it, remove it, or say why it can stay. | Go to column 1 |
 | Check the copy | Every column has a choice. Now check what the copy still gives away. | Check the copy |
-| Hide the value in every column | In "notes", 14 rows still show a value that you hide in another column. Mask or remove "notes" too. | Go to column 6 |
-|  | In "notes", 1 row still shows a value that you hide in another column. Mask or remove "notes" too. | Go to column 6 |
+| Look at the matches | In "notes", 14 rows may still show something that you hide. Look at each match. Then mask or remove "notes", or say that it's a coincidence. | Look at the matches |
+|  | In "notes", 1 row may still show something that you hide. Look at each match. Then mask or remove "notes", or say that it's a coincidence. | Look at the matches |
+|  | The heading "okonkwo_score" may show something that you hide. Look at the match. Then remove the column, or say that it's a coincidence. | Look at the matches |
 | Look at the rows that stand out | 312 rows have a mix of kept values that no other row has. Someone who knows a few facts could find a person that way. Make a column less exact, or say why these rows can be shared. | Go to "Why these rows can be shared" |
 |  | 1 row has a mix of kept values that no other row has. Someone who knows a few facts could find a person that way. Make a column less exact, or say why this row can be shared. | Go to "Why these rows can be shared" |
 
@@ -209,11 +210,7 @@ Every column in the file has to be in the plan. If not, it stops and says: ""ema
 
 Then these are counted and saved:
 
-1. For each column that is not masked or removed, also a less exact one: how many rows still show a value that is hidden elsewhere. That is a value of a column with "Mask", or of a column that looks private and has another choice than "Keep". It counts when it is the whole cell or whole words in it, in any letter case, and when it has a letter and at least 3 characters, or at least 5 digits. What stands between the words doesn't count, so "555-010-1234" is also found as "(555) 010-1234", and "Ann Lee" as "Lee, Ann". A birth date is also found in another order, with two digits for the year, or with the month as an English word. Values such as "yes", "unknown", "unassigned" and "TBD", and dates that aren't birth dates, are not looked for.
-   - **Several values in a cell** are looked for one by one: "4823917 - Ann Lee", "Ann Lee (Bo Yang)", "Home: 555-010-1234, Work: 555-010-9999". One ordinary word on its own, such as "Manager", isn't.
-   - **Other spellings** are the same value: accents, letters such as "ø" and "ł", other digits, "Street" and "St", with or without a title or a middle initial, zeros in front, and a phone number with or without its country code. "ann.lee@example.com" is also "Ann Lee".
-
-   While there is one, no copy can be made. A reason doesn't help here.
+1. For each column that is not masked or removed, also a less exact one: how many rows have a match without an answer (R12a).
 2. How many rows are the only one with their mix of values, in all columns that are kept or less exact, as they are in the copy. Masked columns don't count for this.
 3. For each of those columns: how many rows have a value that no other row has.
 4. For each column with a less exact choice: how many values could not be read.
@@ -225,13 +222,78 @@ Then these are counted and saved:
 - The lines about values that could not be read, and about columns that aren't in the file.
 - "This copy is masked, but it can still point to a person when someone combines it with what they already know."
 
-A heading or a made-up name with a hidden value in it would be in the copy. Then the check stops and says: "The heading "Ann Lee" has a value in it that you hide. Remove that column, or change its heading in the file and open it again." or "The made-up name for "customer" is also a value that you hide. Choose another word." With a hidden value in the title or in a reason there is no note, and the page says: "The name of this plan has a value in it that you hide. Give it another name." or "The reason for "city" has a value in it that you hide. Write it without that value."
+A heading with a whole hidden value in it would be in the copy, and so would a made-up name with a whole hidden value, a word of a hidden name or a username in it. Then the check stops and says: "The heading "Ann Lee" has a value in it that you hide. Remove that column, or change its heading in the file and open it again." or "The made-up name for "customer" is also a value that you hide. Choose another word." With a whole hidden value, a part of a name or a username in the title or in a reason there is no note. The page says which one, and it is only on the page: "The name of this plan has "Okonkwo" in it. That is something you hide, or part of it. Give the plan another name." or "The reason for "city" has "Okonkwo" in it. That is something you hide, or part of it. Write it without that word." For the rows that stand out it starts with "The reason for the rows that stand out". A short or common word doesn't count there. An answer to a match changes nothing there.
 
-Under the list it says: "This check looks for whole values. If you hide "Ann Lee", it won't find "Ann" by itself." With the copy it says: "The check looks for the values you hide in the other columns too. It can miss a nickname, a number of fewer than 5 digits, or a date in another language. Read the copy before you share it."
+Under the list, and again with the copy before the download, it says "This check can miss:", with this list, and then "Read the copy before you share it."
+
+- Nicknames, misspelled names and initials
+- Usernames that are shortened or made in another way
+- Names inside longer words, and names written without spaces
+- Numbers of fewer than 5 digits, and numbers inside longer numbers
+- The last digits of a number in the middle of a text
+- Part of an address or a birth date, and dates in another language
+- Text that is garbled or encoded
+- Anyone who isn't in a column you hide
 
 When a choice or the file changes while it checks, nothing is counted, and it says: "Something changed during the check. Check it again."
 
 The check is out of date when a name, a choice or a made-up name of a column has changed. A reason changes nothing in it.
+
+### R12a. The matches
+
+A match is something in a kept or less exact column that shows, or may show, what the copy hides. What the copy hides is every value of a column with "Mask", and of a column that looks private and has another choice than "Keep".
+
+**What counts as the same.** Letter case, accents, letters such as "ø" and "ł", other digits, wide letters, letters that nobody can see and what stands between words don't matter.
+
+| Kind | What is found | What is left alone |
+|---|---|---|
+| Whole value | The whole cell, or whole words in it, when it has a letter and at least 3 characters, or at least 5 digits. "555-010-1234" is also "(555) 010-1234", "Ann Lee" is also "Lee, Ann", and "123456789-old" has the whole value in it | "yes", "unknown", "unassigned", "TBD", and dates that aren't birth dates |
+| Birth date | In another order, with two digits for the year, or with the month as an English word | A month and a year alone |
+| Short or common word | A part of a name of 2 or 3 letters, such as "Bo" and "Lee", or one that is also an everyday word, such as "Will", "May", "Mark" and "Price" | One letter |
+| Part of a name | Any other word of a name, by itself, as a whole word. "Okonkwo" and "Mary" of "Mary Okonkwo", and each half of "Garcia-Lopez". "O'Brien" is one word, also written "OBrien". "Okonkwo's" has "Okonkwo" in it | A part of a longer word, such as "Maryland". Titles, such as "Dr." and "Jr.". Words that link names, such as "de", "van" and "bin" |
+| Username | Made from two parts of one name: the first letter of one and the whole other one, in both orders. "mokonkwo", "m.okonkwo", "m_okonkwo", "okonkwom" and "okonkwo.m". Also with the first letter of a middle name in between, and with a number behind it. A name with a number behind it, "okonkwo7". And the part of a hidden email address before the "@", when it has 5 letters or more. All of them have at least 4 letters | Shared mailboxes, such as "info", "sales" and "support". A longer word that only starts the same, such as "mokonkwoski" |
+| Last 4 digits | The last 4 digits of a hidden phone number, card number, or ID with 5 digits or more in a row at its end. In a column with mostly 4-digit values, and in any text behind "ending in", "ends in", "last 4", or marks such as "****" and "xxxx". A column has mostly 4-digit values when at least half of its filled cells are exactly 4 digits, also as "****6789", "x6789" or "ending in 6789". In such a column a shorter number is read with zeros in front, so "42" is also "0042" | The same digits anywhere else, and in a column with "Only the year" |
+| Number with text around it | A hidden number of 5 digits or more, stuck to letters on one side or both: "id123456789", "ref123456789x" | The same digits inside a longer number |
+
+- **Which names.** The values of a hidden column that looks like names. Also the values of two to four words with only letters in a masked column that looks like nothing, and in a hidden column of email addresses. And the name in a hidden email address, such as "mary.okonkwo@example.com". Of an address such as "m.okonkwo@example.com", each word of 4 letters or more is part of a name.
+- **A name in more columns.** "first_name" and "last_name" are put together for each row, to work out the whole name and the usernames. That also happens when only one of the two is hidden, and then the kept part is not looked for by itself. Columns belong together when their headings say first, middle or last name (also given name, surname, fname, lname and the like) and the other words in the headings are the same, such as "patient_first" and "patient_last".
+- **Everyday words** are a fixed list in the tool's folder. It has the months, and names that are also English words, such as Will, Mark, Grace, Rose, Hope, Young, Brown, King and Price.
+- **What is a whole email address, phone number or card number.** The value itself decides, not the column. With an "@" between two words, it's an email address. 13 to 19 digits that pass the check digit of cards are a card number, and so are 13 digits or more in a column of card numbers. A phone number is what R9 calls one, or 7 digits or more in a column of phone numbers.
+- **Several values in a cell** are looked for one by one: "4823917 - Ann Lee", "Ann Lee (Bo Yang)", "Home: 555-010-1234, Work: 555-010-9999". One ordinary word next to a name, such as "Manager" in "Ann Lee - Manager", isn't looked for.
+- **Other spellings** are the same value: "Street" and "St", with or without a title or a middle initial, zeros in front, and a phone number with or without its country code.
+- When something fits more kinds, the longest text that was found counts, so "m.okonkwo" is a username and not "Okonkwo". For the same text it is the first that fits: whole value, birth date, short or common word, part of a name, username, last 4 digits, number with text around it. A single word in a column of names, such as "Mary" under "first_name", is never a whole value. It is part of a name, or a short or common word.
+- The headings of columns that are not removed are looked at too, for short or common words, parts of names and usernames. That goes for masked columns as well. A heading counts as one row. A heading with a whole hidden value stops the check, as R12 says.
+
+"The matches" stands under "What the copy still gives away" when the check found any. It is grouped by column, in the order of the plan, and each different match is there once in its column:
+
+- What was found, in quotation marks, and what it is:
+  - "It's a whole email address that you hide." Or "phone number", "card number", "ID", "name", "address" or "value".
+  - "It's a birth date that you hide."
+  - "It's part of a name that you hide."
+  - "It could be a name that you hide. It's also a short or common word."
+  - "It looks like a username made from a name that you hide."
+  - "It's the last 4 digits of a number that you hide."
+  - "It's a number that you hide, with something around it."
+- The rows it is in: "Row 12", or "Rows 12, 40 and 77". The first 10 rows show, with a "Show all 1,204 rows" button. The numbers are those that a spreadsheet shows, so the row under the headings is 2. Empty rows count too. In a file without headings, the first row is 1. A heading is "The heading".
+- The text around it in the first of those rows, with at most 120 characters.
+- "In row 12, it's in the same row as the value you hide." or "In rows 12 and 40, it's in the same row as the value you hide." These come first within a column, because there it is hardly ever chance.
+- "It's a coincidence", which answers it. Then it says "You said it's a coincidence." with a "Change this answer" button. It stays in its place.
+
+For each column:
+
+- "Remove this column" gives the column the choice "Remove". The check is then out of date, as after any other choice.
+- "The rest is a coincidence" shows when there are at least 2 open matches that can be answered and aren't in the same row as the hidden value. It asks first: "Did you look at them? This answers 212 matches in "city". Matches in the same row as the value you hide stay open, and so do whole email addresses, phone numbers and card numbers." with "Yes, all are coincidences" and "Cancel".
+- The first 20 matches show, with a "Show 20 more" button.
+
+**What can't be a coincidence.** A whole email address, phone number or card number has no "It's a coincidence" button, and says: "This is never a coincidence. Mask or remove this column." That goes for a phone or card number with text around it as well. 
+
+While one match has no answer, there is no copy, no note and no list of real values.
+
+The matches and the answers are only on the page, never saved, exported, in the backup, or in the callout or a confirmation. After a refresh, when some were still open, the section says: "The matches are never saved. Open the file again and check the copy to see them." An answer still counts after the next check of the same file, as long as the match is of the same kind, has the same rows, and the same of them are in the same row as the hidden value. It never counts for something that can't be a coincidence. After another file it is gone.
+
+"What the copy still gives away" has a line for each column with an open match: "notes: 14 rows may still show something that you hide." With one: "notes: 1 row may still show something that you hide." With only the heading: "The heading "okonkwo_score" may show something that you hide." When there are answers on this page: "You called 3 matches a coincidence." or "You called 1 match a coincidence."
+
+A column that is removed and looks like nothing isn't looked for in the others, because it can have the same everyday words as they do. The page says so, with a line for each: ""payee" is removed and wasn't looked for in the other columns. If it has names in it, choose "Mask" and check the copy. Then you can remove it."
 
 ### R13. The copy
 
@@ -241,7 +303,7 @@ While the file is open and the status is Ready, "The masked copy" shows the firs
 
 1. The title.
 2. "This file is masked. That's not the same as anonymous. Someone who already knows a few facts could still work out who a row is about. Please don't try to find out who is in it."
-3. "What was done", with a point for each column: "email: made-up values, such as Email 1", "city: kept", "birth_date: only the year", "phone: removed". With a reason: "Our reason: ..." A column that isn't in the file is left out. One with a hidden value in its heading isn't named: "1 more column: removed".
+3. "What was done", with a point for each column: "email: made-up values, such as Email 1", "city: kept", "birth_date: only the year", "phone: removed". With a reason: "Our reason: ..." A column that isn't in the file is left out. One with a hidden value, a word of a hidden name or a username in its heading isn't named, unless it was called a coincidence: "1 more column: removed".
 4. "Good to know": the lines about rows that stand out, with the reason.
 
 That is the only place where the word "anonymous" is used about a copy. The note shows as soon as the status is Ready. For a plan with something under "File" it needs the check of this page too, because only that knows which values may not be in it. Until then it says: "The note comes with the copy."
@@ -340,7 +402,7 @@ An unfinished masking plan exports too. Fields without text are left out. Empty 
 Three columns as in `DESIGN.md`: tool list, "Your masking plans" with a New masking plan button, and the editor.
 
 - **Empty state:** "Share the file, not the people in it", then "Start a plan, open a CSV file and choose what happens with each column: keep it, mask it, remove it or make it less exact. You get a masked copy, and you see what it still gives away. Your file stays on this device, and its rows are never saved.", with "Start your first masking plan", "See it with sample masking plans", "Import masking plans" and "Restore backup".
-- **Editor:** title and exports, the callout when something is missing, "The file", "What we noticed", "The columns" with "Add a column" and "Add several at once", "What the copy still gives away", "Before you share it" with its field, "The masked copy", "The note to send along", "The list of real values", then "Duplicate masking plan", "Delete masking plan" and the agent instructions.
+- **Editor:** title and exports, the callout when something is missing, "The file", "What we noticed", "The columns" with "Add a column" and "Add several at once", "What the copy still gives away", "The matches", "Before you share it" with its field, "The masked copy", "The note to send along", "The list of real values", then "Duplicate masking plan", "Delete masking plan" and the agent instructions.
 - **Under 700px:** the list is the first screen. Opening a masking plan shows the editor with a back button. The phone's own back button also returns to the list, and going back again leaves the tool. A refresh keeps the masking plan open, and a new visit starts at the list.
 
 ## Acceptance criteria
@@ -378,17 +440,36 @@ Three columns as in `DESIGN.md`: tool list, "Your masking plans" with a New mask
 
 ### Checking
 
-- **AC-23 (refuses)** Given a masked name that is also in a kept column, alone or in a sentence, when I check the copy, then the status is "Hide the value in every column", and a reason doesn't help.
+- **AC-23 (refuses)** Given a masked name that is also in a kept column, alone or in a sentence, when I check the copy, then the status is "Look at the matches", and a reason under "Why it can stay" doesn't help.
 - **AC-24 (refuses)** Given rows that are the only one with their mix of kept values, when I check the copy, then the page says how many before any download, and the status is "Look at the rows that stand out" until there is a reason.
 - **AC-25 (refuses)** Given a checked copy, when I change a choice, then the check is out of date and the download is gone.
 - **AC-26 (refuses)** Given I deleted a column of the file from the plan, when I check the copy, then it says which one, and no copy can be made.
 - **AC-27 (allows)** Given a file of 100,000 rows, then the page can still be used while it checks, and "Stop" ends it.
+- **AC-64 (refuses)** Given a masked or removed name, when a kept column has one part of it as a whole word, then that is a match with its row, and there is no copy. "Maryland" is no match for "Mary".
+- **AC-65 (allows)** Given a hidden name with a short or common word in it, such as "Will" or "Bo", when a kept column has that word, then the page asks once for that word in that column, and "It's a coincidence" answers it for all its rows.
+- **AC-66 (refuses)** Given a hidden name, in one column or in two, when a kept column has a username made from it, then that is a match. A longer word that only starts the same isn't, and neither is a shared mailbox.
+- **AC-67 (refuses)** Given a hidden ID, phone or card number, when a kept column has mostly 4-digit values and one is the last 4 digits of it, then that is a match. In a column with other values it isn't.
+- **AC-68 (refuses)** Given a hidden number, when a kept column has it with letters or signs around it, then that is a match. Inside a longer number it isn't.
+- **AC-69 (allows)** Given matches, then each shows what was found, what it is, its rows as a spreadsheet counts them, and the text around it. Those in the same row as the hidden value come first.
+- **AC-70 (allows)** Given a match, when I say it's a coincidence, then it is answered, and I can change the answer. When all are answered, the copy can be made.
+- **AC-71 (refuses)** Given a whole email address, phone number or card number in a kept column, then it can't be called a coincidence, one by one or together.
+- **AC-72 (allows)** Given a match, when I choose "Remove this column", then the column has "Remove", and after the next check its matches are gone.
+- **AC-73 (allows)** Given many matches in a column, when I answer the rest at once, then it asks first, and the ones in the same row as the hidden value stay open.
+- **AC-74 (refuses)** Given matches and answers, when I look in what the browser saved, the backup, the CSV, the Markdown and the messages, then no match is in it. After a refresh the page says how to see them again.
+- **AC-75 (edge)** Given thousands of matches, then every match and every row can be reached, and the page can still be used.
+- **AC-76 (allows)** Given a checked copy, then the page says what the check can miss, before the download.
+- **AC-77 (refuses)** Given a word of a hidden name or a username in the heading of a column that isn't removed, then that is a match too, and there is no copy until it is answered or the column is removed.
+- **AC-78 (refuses)** Given a word of a hidden name or a username in the title, a reason or a made-up name, then the page says which word it is. There is no note, or for a made-up name no check, until I change it.
+- **AC-79 (edge)** Given answered matches, when I check the same file again, then the answers still count, unless a match has other rows or is of another kind. After another file they are gone.
+- **AC-80 (refuses)** Given a match without an answer, then there is no note and no list of real values either.
+- **AC-81 (allows)** Given "first_name" kept and "last_name" masked, then the first names are no match for themselves, and "mokonkwo" in another column is one.
+- **AC-82 (refuses)** Given a removed column that looks like nothing, then the page says that it wasn't looked for in the other columns.
 
 ### The copy
 
 - **AC-28 (allows)** Given everything is in order, then the status is "Ready", no callout shows, and "Download the masked copy" gives a CSV with every row, in which a cell that starts with "=" is safe.
 - **AC-29 (refuses)** Given a masked and downloaded copy, when I look in what the browser saved, the backup, the CSV and the Markdown of the plan, and the note, then no value from the rows and no name of the file is in it.
-- **AC-30 (refuses)** Given a masked copy, then no value of a masked or removed column is in it.
+- **AC-30 (refuses)** Given a masked copy, then no masked value and no removed column is in it. A hidden value is only in another column when I said that it's a coincidence.
 - **AC-31 (edge)** Given a refresh, then the plan is still there, the copy can't be downloaded, and the page asks for the file again.
 - **AC-32 (refuses)** Given the list of real values, then it takes a second press after a warning to download it, and it isn't saved.
 - **AC-33 (allows)** Given a Ready plan, when I choose "Copy the note", then it says "masked", what was done with each column, and that this isn't the same as anonymous.
@@ -447,22 +528,32 @@ Three columns as in `DESIGN.md`: tool list, "Your masking plans" with a New mask
 - Any AI on the site
 - Excel files. They have to be saved as CSV first
 - Calling a file anonymous, or saying that it follows a law
-- Finding names inside a text and masking only those
+- Masking only the names inside a text, and finding names that are in no other column
 - Made-up values that look real, such as a made-up name or a working email address
 - Moving dates or adding noise to numbers
 - Changing the order of the rows
 
 ## Decisions to confirm
 
-Chosen without the product owner, as the simplest option that fits `PRODUCT.md`.
+The product owner confirmed the first six on 2026-12-26, with the plan of milestone 60.
+
+The others were chosen without the product owner, as the simplest option that fits `PRODUCT.md`.
 
 | Question | Choice |
 |---|---|
+| Can a match be called a coincidence? | Yes, each one, except a whole email address, phone number or card number. Those are never there by chance |
+| Is a part of a hidden name found, such as "Ann"? | Yes, as a whole word. The page asks about short and common words, once for each word in a column |
+| When are the last 4 digits looked for? | In columns with mostly 4-digit values. In others, too many are chance |
+| Are the answers saved? | No. They would say which names are in the file. After a refresh, the visitor checks again |
+| Which rows come first? | Those where the match is next to its own hidden value. A birth year that equals the last 4 digits of someone else's phone number is chance. In the same row, it often isn't |
+| Can many be answered at once? | Yes, after a question, and not those in the same row as the hidden value. A column of cities can match hundreds of last names |
+| Is a number found inside a longer number? | No, that is mostly chance. The page says so |
+| What if only the first or the last name is hidden? | The whole name and the usernames are still looked for, but not the part that is kept. Otherwise every kept first name would be a match with itself |
+| Is "card ending in 6789" in a text found? | Yes. The words in front leave little to chance |
 | Is it open to visitors? | No, it says "Coming soon". The breaker found real values in a copy, and the product owner's rule for that case is to wait. Most of what it found is fixed, and a check like this can never find every spelling. It works in previews |
 | Is every removed column looked for in the kept ones? | Only one that looks private. A removed column can have the same everyday words as a kept one, such as "open", and then no copy could be made |
-| Is a part of a hidden value found, such as "Ann"? | No. The page says so. Names of two letters are not found either, because they are in too many words |
 | What happens with a column that looks private and is kept? | It needs a reason. The tool can be wrong about what a column is, so a reason is enough |
-| What can't be skipped? | A choice for every column, the check before a copy, and a hidden value that is still in a kept column |
+| What can't be skipped? | A choice for every column, the check before a copy, an answer to every match, and a whole email address, phone number or card number in a kept column |
 | Can rows that stand out be shared? | Yes, with a reason. In many files every row is different, and only a person can say if that matters |
 | Why ask about the first row? | Headings are saved. In a file without headings, the first row would be a real person |
 | Is the name of the file saved? | No. It can be the name of a person. The copy is called "masked.csv" |
