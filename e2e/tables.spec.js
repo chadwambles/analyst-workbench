@@ -288,3 +288,25 @@ test('a double tap on "Delete" deletes one row', async ({
   await expect(page.locator('[data-row]')).toHaveCount(3);
   await context.close();
 });
+
+test('a press on "Close" is not missed when a field of the row goes', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/tools/csv-masker/sample');
+  await items(page).first().click();
+  const number = page.getByRole('button', { name: /^Column 5(,|$)/ });
+  await number.click();
+  const named = (name) => page.locator(`[aria-label="${name}, column 5"]`);
+  await named('What to do with it').selectOption({ label: 'Mask' });
+  // It stays while it has text, and goes once it is empty and left.
+  await named('Why it can stay').fill('');
+  await expect(named('Why it can stay')).toBeVisible();
+  const close = page.getByRole('button', { name: 'Close column 5' });
+  await close.scrollIntoViewIfNeeded();
+  const { x, y, width, height } = await close.boundingBox();
+  await page.mouse.move(x + width / 2, y + height / 2);
+  await page.mouse.down();
+  await page.mouse.up();
+  await expect(number).toHaveAttribute('aria-expanded', 'false');
+});

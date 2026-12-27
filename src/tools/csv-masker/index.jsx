@@ -6,7 +6,6 @@ import { wordOf } from './mask.js';
 import Matches from './Matches.jsx';
 import skill from './SKILL.md?raw';
 
-// R7: the word that is used when there is none.
 const VIEW = {
   name: 'CSV masker',
   titleLabel: 'Name of the plan',

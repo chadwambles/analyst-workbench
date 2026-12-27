@@ -1,6 +1,6 @@
 # Status
 
-Updated 26 December 2026. Updated in the last commit of every milestone.
+Updated 27 December 2026. Updated in the last commit of every milestone.
 
 Analyst Workbench: free, browser-only tools for business analysts, data analysts and product owners. No account, and work stays on the device. Live at https://www.analystworkbench.app
 
@@ -10,7 +10,7 @@ User story writer, test case generator, traceability matrix, data profile querie
 
 ## Current milestone
 
-Milestone 60, which makes the CSV masker safe to open, on `milestone-60`. Milestones 13 to 59 are finished and on the live site. The product owner approved 37 to 59 on 26 December 2026.
+Milestone 61, a calmer look for every tool and page, on `milestone-61`. It has the work of milestone 60, the CSV masker, in it, up to 27 December. Not on the live site yet: both wait for the product owner, and so do the new approved pictures. Milestones 13 to 59 are finished and live. The target "at most half as many things to press or fill in" is not met on any of the seven counted screens. The site's own things went from 29 to 48 down to 17 to 26, and up from 36 to 44 in the table diagram, where 17 rows are in view instead of 6. `e2e/calm.spec.js` keeps the counts from rising.
 
 ## Built, not live (1)
 
@@ -18,8 +18,7 @@ The CSV masker stays "Coming soon", with a draft spec, and opens in previews onl
 
 ## Small things left. None loses work
 
-- **Every tool:** a double click on "New", "Duplicate" or the callout's "Add" makes two. After Undo by keyboard, Tab starts at the top of the page. The Undo message can cover the last button of a page. A second quick press on Undo presses what is under it, and one on "Duplicate" can press the "Add" button. A CSV with an empty last heading gives two messages. "Add several at once" reads a line of headings as a row when they are in another order. In some tools, a pasted number with seven or more spaces in front is cut.
-- **The menu on a phone:** Back, after a tool was chosen in the menu, shows the menu open again. Back can also lose the place of the keyboard in the list.
+- **The page moves:** at the first letter in a new category cleanup or story map, and in the process map when "Why nothing can go wrong" comes. After "Add several at once" with many rows, the focus is out of view by keyboard. Both were there before milestone 61. An amount that can't be read, such as "1 000" in the business case, is only named in the line at the bottom. On a phone, that line can fill half the screen when texts are at their limit without a space. A double click on "New", "Duplicate" or the callout's "Add" makes two. After Undo by keyboard, Tab starts at the top of the page. The Undo message can cover the last button of a page. A second quick press on Undo presses what is under it, and one on "Duplicate" can press the "Add" button. A CSV with an empty last heading gives two messages. "Add several at once" reads a line of headings as a row when they are in another order. In some tools, a pasted number with seven or more spaces in front is cut.
 - **Slow:** 100 forecasts of 50 periods open in 2 to 3 seconds. 200 mapped fields are slow in Safari. A story map with 200 stories has 40,000 choices in its "Place" dropdowns, which a slow phone may feel. The category cleaner takes 1.4 seconds with 500 spellings that are almost alike. The largest downloads of the test data maker stop the page for 2 to 4 seconds.
 - **Story splitter, interview planner:** some words are still flagged wrongly, and some bad questions pass. A reason closes them. With 50 questions, the callout can still offer "Add a question", which then says there is no room. **Field mapping, interview planner:** a pasted number and text that don't match, such as "2. Phone", go by the text, without a message.
 - **CSV inspector:** no drag and drop. A UTF-16 file without its mark is refused. On a phone, leaving while a file is read lets it finish without saying so. **Decision table, business case:** in the decision table's first sample, the last letter of "50 dollars or more" is hidden under the arrow of its dropdown. In the business case, a result less than half a unit below zero shows as 0.

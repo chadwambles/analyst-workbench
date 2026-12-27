@@ -183,7 +183,8 @@ const Row = memo(function Row({
   // A field that the visitor is in stays, also when it doesn't apply any more. It
   // goes once they have left it and a press is over.
   const [held, setHeld] = useState(null);
-  const afterPress = useAfterPress(rowRef);
+  // Also a press on this row: its buttons move up when the field goes.
+  const afterPress = useAfterPress();
   const isHidden = hidden.split(' ');
   const shows = ({ part }) => held === part || !isHidden.includes(part);
 

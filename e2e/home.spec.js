@@ -114,6 +114,7 @@ test('a chosen group stays chosen after a refresh and after "Back"', async ({
   await chooseGroup(page, 'Planning');
   await page.reload();
   await expect(grid(page, 'Planning')).toBeVisible();
+  await expect(page.getByText(/^Your work stays on this device/)).toBeVisible();
   await (
     await grid(page, 'Planning').getByRole('link', { name: /^Risk log/ })
   ).click();

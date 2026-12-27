@@ -581,7 +581,7 @@ The product owner picked Unfold on 26 December 2026, with two parts of Side by s
 | 61.12 ✅ | Each tool's own parts, and fields that don't apply | No field shows that does not apply. One with something in it always shows |
 | 61.13 ✅ | Home, Guides, Templates, About, guide pages, and the share picture if it shows the old look | They match `DESIGN.md` |
 | 61.14 ✅ | Take the direction pages and the switcher away. Bring the other documents and `/add-tool`'s starter files up to date | No unused code left |
-| 61.15 | `ui-designer`'s check, then `breaker`, then `reviewer`, each with a fresh context | Real findings are fixed and checked again |
+| 61.15 ✅ | `ui-designer`'s check, then `breaker`, then `reviewer`, each with a fresh context | Real findings are fixed and checked again |
 | 61.16 | New pictures, `STATUS.md`, `npm run milestone` | Its report is in the last message. Pictures wait for the product owner. Nothing is merged |
 
 Targets on the seven screens of 61.3, at 1440px and one screen tall: at most half as many things to press or fill in, one filled button, at most 4 text colors and 5 text styles, and no field that doesn't apply. When a target would hurt how a tool works, say so instead of forcing it.

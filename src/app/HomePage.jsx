@@ -124,6 +124,9 @@ export default function HomePage() {
             {chosen.name}
           </h1>
           <ToolLinks group={chosen} />
+          <p className={`${styles.about} ${styles.end}`}>
+            Your work stays on this device
+          </p>
         </div>
       </main>
     );

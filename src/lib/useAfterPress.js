@@ -3,7 +3,8 @@ import { useEffect, useRef } from 'react';
 // On a phone the click comes this long after the touch at most.
 const TOUCH_DELAY = 300;
 
-// Returns a function that calls back once a press outside the element is over, or
+// Returns a function that calls back once a press outside the element is over, or any
+// press when there is no element, or
 // at once when there is none. What the callback shows can move the page below the
 // element, and a press would then miss its button.
 export function useAfterPress(elementRef) {
@@ -11,7 +12,7 @@ export function useAfterPress(elementRef) {
   const waiting = useRef([]);
   useEffect(() => {
     const start = ({ target }) => {
-      if (!elementRef.current?.contains(target)) isPressed.current = true;
+      if (!elementRef?.current?.contains(target)) isPressed.current = true;
     };
     const end = ({ pointerType }) =>
       setTimeout(
