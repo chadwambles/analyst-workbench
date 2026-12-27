@@ -237,6 +237,8 @@ export default function HomePage() {
         )}
         <div className={styles.find}>
           <FindTool
+            label="What do you need to do?"
+            example="compare two versions of a file"
             under={
               hasWork &&
               'Your work stays on this device. There is no account and nothing is uploaded.'

@@ -48,7 +48,7 @@ src/
     questionWords.js                              Leading words, for the interview planner and the survey checker
     sqlNames.js                                   Names in SQL, for the data profile queries and the join checker
     useEditorScreen.js, useRowPlaces.js, useAfterPress.js, useWholeFocus.js   How the screens behave
-    findTools.js, cutText.js                      Finding a tool by its words, and cutting text to its limit
+    cutText.js                                    Cutting text to its limit
     back/                                         The backup of everything, what the home page remembers, and finding a tool by a need
     sheet/                                        The engine of the tools from the tenth on: saving, import, exports, undo and limits
   styles/         tokens.css, base.css

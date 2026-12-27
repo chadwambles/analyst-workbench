@@ -2,6 +2,12 @@
   display: block;
 }
 
+.label {
+  display: block;
+  margin-bottom: var(--space-1);
+  font-weight: 600;
+}
+
 .field {
   width: 100%;
   min-height: var(--press);
@@ -48,6 +54,17 @@ a.match:hover {
 
 .under {
   margin-top: var(--space-1);
+}
+
+/* What was there before stays under it. */
+.missing {
+  margin-bottom: var(--space-5);
+  padding-inline: var(--space-3);
+}
+
+.soon .name {
+  color: var(--ink-3);
+  font-weight: 400;
 }
 
 .under,

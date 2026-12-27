@@ -607,6 +607,8 @@ People use a tool once and don't find their way back, or lose everything when th
 | 62.9 | Works without the internet after the first visit | Every page opens offline. A new version never mixes with an old one, and no work is lost when it comes |
 | 62.10 | `ui-designer`'s check, then `breaker`, `first-timer`, `privacy-checker` and `reviewer`, each with a fresh context, and the full run | What they confirm has a test and is fixed. `npm run milestone` passes |
 
+**62.6 is built, but not ticked.** AC-35 asks for the right tool in the first three for at least 90 percent of needs that nobody read before. Four closed sets were each counted once before anyone read them, against the 54 tools and the two of milestones 63 and 65. Another 280 needs were open from the start. The counts: 43 of 56 (77 percent), 98 of 112 (88), 99 of 112 (88) and 82 of 112 (73). After each one the words were improved. What is missed are sentences that describe a situation in words no list has, such as a column name. More words help with what was seen, not reliably with what is new. Another way needs the product owner's yes, such as a lower number, or a language model in the browser.
+
 ## Milestone 63: Timeline builder and the three work layouts
 
 Brings the timeline part of Chronos, the product owner's own app, into the site, without accounts or anything social. A timeline should tell the truth about time: it flags dates that can't be right, things that overlap where they shouldn't, and long stretches where nothing is said. Tool id `timeline-builder`, under Planning. Spec: `specs/timeline-builder.md`, for this milestone and the next.

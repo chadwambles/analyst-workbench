@@ -73,7 +73,7 @@
 .yours {
   display: grid;
   gap: var(--space-5) var(--space-6);
-  min-height: 144px;
+  min-height: 120px;
   margin-top: var(--space-5);
 }
 

@@ -1,17 +1,25 @@
-import { findTools } from '../src/lib/findTools.js';
+import { find, makeIndex } from '../src/lib/back/find.js';
+import { needs } from '../src/tools/needs.js';
 import { tools } from '../src/tools/registry.js';
 import { GROUPS, NAMES } from './names.js';
 import { showTools } from './frame.js';
 import { expect, test } from './test.js';
 
 // More than one tool has this word, and new ones may have it too.
-const maps = findTools(tools, 'map').length;
+const maps = find(makeIndex(tools, needs), 'map').length;
 
-const field = (page) => page.getByRole('textbox', { name: 'Find a tool' });
+// The home page asks for a need, and the sidebar for a tool.
+const field = (page) =>
+  page.getByRole('textbox', {
+    name: /^(Find a tool|What do you need to do\?)$/,
+  });
 const matches = (page) =>
-  page.getByRole('list', { name: 'Matching tools' }).getByRole('link');
+  page.getByRole('list', { name: 'Matching tools' }).getByRole('listitem');
+const links = (page) => matches(page).getByRole('link');
 const none = (page) =>
-  page.getByText('No tools match. Try another word, such as story.');
+  page.getByText(
+    'No tool fits those words. Try others, or look through the list.',
+  );
 const isNarrow = (page) => page.viewportSize().width < 1100;
 const allTools = (page) =>
   page.getByRole('button', { name: 'All tools', exact: true });
@@ -36,9 +44,9 @@ test('tools are found by name and by description while typing', async ({
   await field(page).fill('data profile');
   await expect(matches(page)).toHaveCount(1);
   await expect(matches(page)).toContainText('Data profile queries');
-  await expect(page.getByText('1 tool matches.')).toBeAttached();
+  await expect(page.getByText('1 tool fits.')).toBeAttached();
   expect(await extraWidth(page)).toBeLessThanOrEqual(0);
-  await matches(page).click();
+  await links(page).click();
   await expect(page).toHaveURL('/tools/data-profile-queries');
   await expect(matches(page)).toHaveCount(0);
 });
@@ -65,7 +73,7 @@ test('focus moves to the page after a match is opened by keyboard', async ({
 }) => {
   await start(page, '/guides');
   await field(page).fill('data profile');
-  await matches(page).focus();
+  await links(page).focus();
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL('/tools/data-profile-queries');
   await expect(matches(page)).toHaveCount(0);
@@ -89,7 +97,7 @@ test('Escape empties the field, and a second one closes the sidebar over the pag
   await field(page).fill('map');
   await expect(matches(page)).toHaveCount(maps);
   await page.keyboard.press('Tab');
-  await expect(matches(page).first()).toBeFocused();
+  await expect(links(page).first()).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(matches(page)).toHaveCount(0);
   await expect(field(page)).toBeFocused();
@@ -129,8 +137,8 @@ test('all of many tools can be found, seen and reached by keyboard', async ({
   for (const { name } of GROUPS) {
     await list.getByRole('button', { name }).click();
   }
-  const links = list.getByRole('link');
-  await expect(links).toHaveCount(NAMES.length);
+  const all = list.getByRole('link');
+  await expect(all).toHaveCount(NAMES.length);
   expect(await extraWidth(page)).toBeLessThanOrEqual(0);
   await field(page).fill('tool');
   await field(page).press('Escape');
@@ -147,6 +155,7 @@ test('all of many tools can be found, seen and reached by keyboard', async ({
       await page.keyboard.press('Tab');
     }
   }
-  await field(page).fill(await links.last().textContent());
-  await expect(matches(page)).toHaveCount(1);
+  await field(page).fill(await all.last().textContent());
+  // The whole name of a tool puts it on top.
+  await expect(matches(page).first()).toContainText(NAMES.at(-1));
 });

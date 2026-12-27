@@ -905,3 +905,95 @@ test('AC-28 what the home page saves has no title and no word I typed', async ({
   expect(all[0]).toMatchObject({ tool: 'risk-log', item: first.id });
   expect((await storedIn(page))[HOME_KEY]).not.toMatch(/marmalade|peppermint/i);
 });
+
+const need = (page) =>
+  page.getByRole('textbox', { name: 'What do you need to do?' });
+const fitting = (page) =>
+  page.getByRole('list', { name: 'Matching tools' }).getByRole('listitem');
+const missing = (page) =>
+  page.getByRole('link', { name: "Tell me what's missing" });
+const NO_FIT =
+  'No tool fits those words. Try others, or look through the list.';
+
+test('AC-30 AC-31 a need in plain words puts the tool that fits on top', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(need(page)).toHaveAttribute(
+    'placeholder',
+    'compare two versions of a file',
+  );
+  for (const typed of [
+    'compare two versions of a file',
+    'I need to be comparing two vesrions of files',
+  ]) {
+    await need(page).fill(typed);
+    await expect(fitting(page).first()).toContainText('File comparer');
+  }
+  // Names of tools are tried one by one in find.test.js.
+  await need(page).fill('risk log');
+  await expect(fitting(page).first()).toContainText('Risk log');
+  await need(page).press('Enter');
+  await expect(page).toHaveURL('/tools/risk-log');
+});
+
+test('AC-32 words that fit nothing say so, and the list stays', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const groups = page.getByRole('main').getByRole('heading', { level: 2 });
+  const count = await groups.count();
+  // Only small words so far, so there is nothing to say yet.
+  await need(page).fill('I need to');
+  await expect(page.getByText(NO_FIT)).toHaveCount(0);
+  await expect(groups).toHaveCount(count);
+  await need(page).fill('repaint my kitchen');
+  await expect(page.getByText(NO_FIT)).toBeVisible();
+  await expect(missing(page)).toBeVisible();
+  await expect(fitting(page)).toHaveCount(0);
+  await expect(groups).toHaveCount(count);
+});
+
+test('AC-33 what I typed is not saved and not in an address', async ({
+  page,
+}) => {
+  const addresses = [];
+  page.on('request', (request) =>
+    addresses.push(request.url() + (request.postData() ?? '')),
+  );
+  await page.goto('/');
+  await need(page).fill('marmalade files compare');
+  await expect(fitting(page).first()).toBeVisible();
+  await fitting(page).first().getByRole('link').click();
+  await expect(page).toHaveURL(/\/tools\/[a-z-]+$/);
+  addresses.push(page.url());
+  expect(addresses.join(' ').toLowerCase()).not.toContain('marmalade');
+  expect(
+    await page.evaluate(() =>
+      JSON.stringify([
+        { ...localStorage },
+        { ...sessionStorage },
+        history.state,
+      ]),
+    ),
+  ).not.toContain('marmalade');
+  await page.goto('/');
+  await need(page).fill('marmalade');
+  await page.reload();
+  await expect(need(page)).toHaveValue('');
+});
+
+test('AC-34 a tool that is coming soon is found, and does not open', async ({
+  page,
+}) => {
+  const soon = tools.find(({ available }) => !available);
+  test.skip(!soon, 'Every tool is there');
+  await page.goto('/');
+  await need(page).fill(soon.name);
+  await expect(fitting(page).first()).toContainText(soon.name);
+  await expect(fitting(page).first()).toContainText('Coming soon');
+  await expect(fitting(page).first().getByRole('link')).toHaveCount(0);
+  await need(page).press('Enter');
+  await expect(page).toHaveURL('/');
+  await expect(fitting(page).first()).toBeVisible();
+});
