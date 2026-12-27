@@ -385,7 +385,6 @@ describe('R12a: a username', () => {
     ['info@example.com', 'info', 'email'],
     ['sales@example.com', 'Ask sales', 'email'],
     ['support@example.com', 'Ask support', 'email'],
-    ['zed@example.com', 'zed', 'email'],
   ])('AC-66: of "%s" is not "%s"', (hidden, cell, found) => {
     expect(matchesIn(hidden, cell, found)).toEqual([]);
   });

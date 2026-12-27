@@ -8,6 +8,8 @@ import { sheet, STATUS } from './logic.js';
 import { isOutOfDate, numberOf, withCheck } from './mask.js';
 import { answersOf, matchesOf, memory } from './opened.js';
 
+const HINT =
+  "Each of these may show something that you hide. Remove the column, or say that it's a coincidence. The matches are only on this page and are never saved.";
 const MOST_ROWS = 10;
 const MOST_MATCHES = 20;
 const inWords = (count) => count.toLocaleString('en-US');
@@ -70,6 +72,8 @@ function Column({ name, matches, answers, answer, remove }) {
     ({ id, canAnswer, sameRows }) =>
       canAnswer && sameRows.length === 0 && !answers.has(id),
   );
+  const seen = new Set(matches.slice(0, shown).map(({ id }) => id));
+  const unseen = rest.filter(({ id }) => !seen.has(id)).length;
   // The pressed button goes, so the focus goes to the one that is there instead.
   function ask() {
     flushSync(() => setIsAsking(true));
@@ -90,14 +94,21 @@ function Column({ name, matches, answers, answer, remove }) {
       <h3 ref={headingRef} tabIndex={-1} className={styles.column}>
         {name}
       </h3>
-      <div ref={boxRef}>
+      <div
+        ref={boxRef}
+        onKeyDown={(event) => {
+          if (isAsking && event.key === 'Escape') close();
+        }}
+      >
         {isAsking && (
           <p>
             Did you look at them? This answers{' '}
             {rest.length === 1 ? '1 match' : `${inWords(rest.length)} matches`}{' '}
-            in &quot;{name}&quot;. Matches in the same row as the value you hide
-            stay open, and so do whole email addresses, phone numbers and card
-            numbers.
+            in &quot;{name}&quot;.{' '}
+            {unseen > 0 &&
+              `${inWords(unseen)} of them ${unseen === 1 ? "isn't" : "aren't"} on the page yet. `}
+            Matches in the same row as the value you hide stay open, and so do
+            whole email addresses, phone numbers and card numbers.
           </p>
         )}
         <div className={styles.buttons}>
@@ -203,10 +214,7 @@ export default function Matches({ item, change }) {
   const names = [...new Set((matches ?? []).map(({ column }) => column))];
   return (
     <div tabIndex={-1} data-field-id={`${item.id}-matches`}>
-      <ResultBox
-        heading="The matches"
-        hint="Each of these may show something that you hide. Remove the column, or say that it's a coincidence. The matches are only on this page and are never saved."
-      >
+      <ResultBox heading="The matches" hint={matches ? HINT : undefined}>
         {matches ? (
           names.map((name) => (
             <Column

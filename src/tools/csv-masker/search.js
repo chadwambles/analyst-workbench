@@ -44,6 +44,7 @@ const MONTHS = 'jan feb mar apr may jun jul aug sep oct nov dec'.split(' ');
 const MONTH = `(${MONTHS.join('|')})[a-z]*`;
 const BETWEEN = '[\\s,./-]*';
 const YEAR = "'?(\\d{4}|\\d{2})(?!\\d)";
+const THE = '(?:the\\s+)?';
 const DAY = '(?<!\\d)(\\d{1,2})(?:st|nd|rd|th)?(?!\\d)';
 const DATES = [
   [/(?<!\d)(\d{4})[-/. ](\d{1,2})[-/. ](\d{1,2})(?!\d)/g, [1, 2, 3]],
@@ -62,12 +63,23 @@ const DATES = [
     new RegExp(`${DAY}${BETWEEN}(?:of\\s+)?${MONTH}${BETWEEN}${YEAR}`, 'g'),
     [3, 2, 1],
   ],
-  [new RegExp(`${MONTH}${BETWEEN}${DAY}${BETWEEN}${YEAR}`, 'g'), [3, 1, 2]],
+  [
+    new RegExp(`${MONTH}${BETWEEN}${THE}${DAY}${BETWEEN}${YEAR}`, 'g'),
+    [3, 1, 2],
+  ],
+  [
+    new RegExp(`(?<!\\d)(\\d{4})${BETWEEN}${MONTH}${BETWEEN}${DAY}`, 'g'),
+    [1, 2, 3],
+  ],
+  // 840307, 070384 and 030784.
+  [/(?<!\d)(\d{2})(\d{2})(\d{2})(?!\d)/g, [1, 2, 3]],
+  [/(?<!\d)(\d{2})(\d{2})(\d{2})(?!\d)/g, [3, 2, 1]],
+  [/(?<!\d)(\d{2})(\d{2})(\d{2})(?!\d)/g, [3, 1, 2]],
 ];
 // Every way to read the dates in a text. Of "3/4/1984" that is two. The year has two
 // digits, because some people write only those.
 export function datesIn(text) {
-  const small = plain(text);
+  const small = plain(text).replace(/[\u2010-\u2015]/g, '-');
   const all = [];
   for (const [pattern, [year, month, day]] of DATES) {
     for (const found of small.matchAll(pattern)) {
@@ -83,6 +95,7 @@ export function datesIn(text) {
 
 // The last digits of a phone number are the same with and without a country code.
 const PHONE_END = 9;
+const TAILS = [7, 8];
 export const endOf = (key) =>
   /^\d+$/.test(key) && key.length >= PHONE_END ? key.slice(-PHONE_END) : null;
 
@@ -100,9 +113,11 @@ const partedIn = (text, found) =>
     );
   });
 // "Home 555-010-1234" has the number in it, and "Badge 4823917" too.
+const PHONES = /\d(?:[\s().\-/\u2010-\u2013]{0,3}\d){6,}/g;
 const NUMBERS = {
-  phone: /\d(?:[\s().\-/\u2010-\u2013]{0,3}\d){6,}/g,
+  phone: PHONES,
   id: /\d{5,}/g,
+  name: /\d(?:[\s().\-/\u2010-\u2013]{0,3}\d){6,}|\d{5,}/g,
 };
 // "ann.lee" of ann.lee@example.com is a name too.
 const nameIn = (email) => {
@@ -119,7 +134,10 @@ const NOBODY = new Set(
 );
 // "Ann Lee <ann@example.com>; Bo Yang (VIP)" has three values in it.
 function piecesOf(text, found) {
-  const emails = text.match(EMAIL) ?? [];
+  const emails = (text.match(EMAIL) ?? []).flatMap((email) =>
+    // "ravi+work@example.com" is the same mailbox without "+work".
+    email.includes('+') ? [email, email.replace(/\+[^@]*/, '')] : [email],
+  );
   const without = text.replace(EMAIL, ' ').replace(/\([^)]*\)|<[^>]*>/g, ' ');
   const isList = found === 'name' || found === 'email' || found === 'phone';
   const pieces = isList ? without.split(/[;|\n/&]|\band\b/i) : [without];
@@ -158,7 +176,7 @@ const LAST = 4;
 const endsIn = (text, found) => {
   const all =
     found === 'phone'
-      ? (text.match(NUMBERS.phone) ?? [])
+      ? (text.match(PHONES) ?? [])
       : [text.trim().replace(/[\s.\-\u2010-\u2013]+/g, '')];
   return all
     .map((one) => plain(one).replace(/[^\p{L}\d]/gu, ''))
@@ -212,6 +230,7 @@ export const createHidden = () => ({
   keys: new Map(),
   dates: new Set(),
   ends: new Map(),
+  tails: new Set(),
   words: new Set(),
   usernames: new Set(),
   joined: new Set(),
@@ -250,6 +269,14 @@ const isEmpty = (text) => {
   return kind === 'none' || kind === 'yesno';
 };
 
+// "Müller" is also "Mueller", and "Søren" is also "Soeren".
+const IN_TWO = { ä: 'ae', ö: 'oe', ü: 'ue', ø: 'oe', å: 'aa' };
+function spellings(text) {
+  const small = text.normalize('NFC').toLowerCase();
+  const other = small.replace(/[äöüøå]/g, (letter) => IN_TWO[letter]);
+  return other === small ? [text] : [text, other];
+}
+
 // Adds one value that the copy hides. column: with use and found.
 export function addValue(hidden, text, { found }) {
   if (isEmpty(text)) return;
@@ -263,7 +290,11 @@ export function addValue(hidden, text, { found }) {
     addKey(hidden, parts, isOne ? word : value);
     if (found === 'phone') {
       const end = endOf(parts.join(''));
-      if (end) hidden.ends.set(end, 'phone');
+      if (end) {
+        hidden.ends.set(end, 'phone');
+        // "555-0142" and "7946 0958", without the area code.
+        TAILS.forEach((size) => hidden.tails.add(end.slice(-size)));
+      }
     }
     if (found === 'name') addName(hidden, parts);
   }
@@ -271,14 +302,16 @@ export function addValue(hidden, text, { found }) {
     endsIn(text, found).forEach((end) => hidden.lasts.add(end));
   }
   for (const email of text.match(EMAIL) ?? []) addAddress(email, hidden);
-  const isOther = found === 'email' || !found;
-  if (found !== 'name' && !isOther) return;
+  // Names in an address or in text that people typed can't be told from other words.
+  if (['address', 'text', 'birth'].includes(found)) return;
   // "Building 7 North" is no name.
-  if (isOther && /\d/.test(text.replace(EMAIL, ' '))) return;
-  for (const units of namesIn(text)) {
+  if (!found && /\d/.test(text.replace(EMAIL, ' '))) return;
+  // "Raj Patel 212-555-0143" in a column with phone numbers has a name in it too.
+  for (const units of spellings(text).flatMap(namesIn)) {
     if (found === 'name' || looksLikeNames(units)) {
       if (units.length > 1 || !NOBODY.has(units[0].join(''))) {
         addNames(units, hidden);
+        if (found !== 'name' && units.length > 1) addName(hidden, units.flat());
       }
     }
   }
@@ -295,6 +328,9 @@ export function addTogether(hidden, texts) {
   const units = namesIn(whole.replace(/[,;]/g, ' ')).flat();
   addNames(units, { words: new Set(), usernames, joined: new Set() });
 }
+
+export const isTail = (key, { tails }) =>
+  TAILS.includes(key.length) && tails.has(key);
 
 export const isHidden = ({ found, use }) =>
   use === 'mask' || (found !== '' && use !== 'keep');

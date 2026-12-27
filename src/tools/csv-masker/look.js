@@ -8,6 +8,9 @@ const IP =
   /(?<![\d.])(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)(?![\d.])/;
 const PHONE =
   /(?<![\p{L}\d])(?:\+|\(\+?)?\d(?:[\s().\-/\u2010-\u2013]{0,3}\d){8,14}(?![\p{L}\d])/gu;
+// "GB29 NWBK 6016 1331 9268 19".
+const IBAN =
+  /(?<![A-Z\d])[A-Z]{2}\d{2}(?: ?[A-Z\d]{4}){2,7}(?: ?[A-Z\d]{1,4})?(?![A-Z\d])/g;
 const STREET =
   /^\d+[a-z]?,? .*\b(?:st|street|ave|avenue|rd|road|blvd|boulevard|ln|lane|dr|drive|ct|court|pl|place|way|sq|square|hwy|highway|pkwy|parkway|ter|terrace|cir|circle)\b/i;
 
@@ -26,7 +29,7 @@ export function isCard(text) {
 const isDate = (text) => readValue(text).kind === 'date';
 
 export const hasPhone = (text) =>
-  (text.match(PHONE) ?? []).some((found) => {
+  (text.replace(IBAN, ' ').match(PHONE) ?? []).some((found) => {
     const number = found.trim();
     return (
       /[^\d]/.test(number) &&
@@ -132,7 +135,9 @@ export function kindOf(name, values) {
   if (IN_HEADING.phone(words) || filled.some(hasPhone)) return 'phone';
   if (
     IN_HEADING.id(words) ||
-    filled.some((text) => SOCIAL.test(text) || IP.test(text))
+    filled.some(
+      (text) => SOCIAL.test(text) || IP.test(text) || text.search(IBAN) !== -1,
+    )
   ) {
     return 'id';
   }

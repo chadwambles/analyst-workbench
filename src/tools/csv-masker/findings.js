@@ -29,13 +29,14 @@ function aboutUnique({ unique, file, columns }) {
 
 // What the check can miss. The page says it before any download.
 export const CAN_MISS = [
-  'Nicknames, misspelled names and initials',
+  'Nicknames, initials, and names spelled in another way',
   'Usernames that are shortened or made in another way',
   'Names inside longer words, and names written without spaces',
   'Numbers of fewer than 5 digits, and numbers inside longer numbers',
   'The last digits of a number in the middle of a text',
   'Part of an address or a birth date, and dates in another language',
   'Text that is garbled or encoded',
+  'Names that are only in text that people typed',
   "Anyone who isn't in a column you hide",
 ];
 
@@ -53,6 +54,7 @@ const WHAT = {
   part: "It's part of a name that you hide.",
   username: 'It looks like a username made from a name that you hide.',
   last4: "It's the last 4 digits of a number that you hide.",
+  tail: "It's a phone number that you hide, without its area code.",
   number: "It's a number that you hide, with something around it.",
 };
 export const whatItIs = ({ kind, value }) =>
@@ -119,6 +121,17 @@ export function linesOf(plan, names, answered = 0) {
       .map(
         ({ name, unread }) =>
           `In ${name.trim()}, ${inWords(numberOf(unread))} ${numberOf(unread) === 1 ? 'value' : 'values'} couldn't be read, so the copy says "(hidden)" instead.`,
+      ),
+    ...columns
+      .filter(
+        ({ name, use, found }) =>
+          (use === 'mask' || use === 'remove') &&
+          found === 'text' &&
+          !notInFile.includes(name.trim()),
+      )
+      .map(
+        ({ name }) =>
+          `People typed the text in ${inQuotes(name)}. Names in it weren't looked for in the other columns.`,
       ),
     ...columns
       .filter(

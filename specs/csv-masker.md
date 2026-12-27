@@ -226,13 +226,14 @@ A heading with a whole hidden value in it would be in the copy, and so would a m
 
 Under the list, and again with the copy before the download, it says "This check can miss:", with this list, and then "Read the copy before you share it."
 
-- Nicknames, misspelled names and initials
+- Nicknames, initials, and names spelled in another way
 - Usernames that are shortened or made in another way
 - Names inside longer words, and names written without spaces
 - Numbers of fewer than 5 digits, and numbers inside longer numbers
 - The last digits of a number in the middle of a text
 - Part of an address or a birth date, and dates in another language
 - Text that is garbled or encoded
+- Names that are only in text that people typed
 - Anyone who isn't in a column you hide
 
 When a choice or the file changes while it checks, nothing is counted, and it says: "Something changed during the check. Check it again."
@@ -248,21 +249,25 @@ A match is something in a kept or less exact column that shows, or may show, wha
 | Kind | What is found | What is left alone |
 |---|---|---|
 | Whole value | The whole cell, or whole words in it, when it has a letter and at least 3 characters, or at least 5 digits. "555-010-1234" is also "(555) 010-1234", "Ann Lee" is also "Lee, Ann", and "123456789-old" has the whole value in it | "yes", "unknown", "unassigned", "TBD", and dates that aren't birth dates |
-| Birth date | In another order, with two digits for the year, or with the month as an English word | A month and a year alone |
+| Birth date | In another order, with two digits for the year, as six digits, or with the month as an English word | A month and a year alone |
 | Short or common word | A part of a name of 2 or 3 letters, such as "Bo" and "Lee", or one that is also an everyday word, such as "Will", "May", "Mark" and "Price" | One letter |
 | Part of a name | Any other word of a name, by itself, as a whole word. "Okonkwo" and "Mary" of "Mary Okonkwo", and each half of "Garcia-Lopez". "O'Brien" is one word, also written "OBrien". "Okonkwo's" has "Okonkwo" in it | A part of a longer word, such as "Maryland". Titles, such as "Dr." and "Jr.". Words that link names, such as "de", "van" and "bin" |
-| Username | Made from two parts of one name: the first letter of one and the whole other one, in both orders. "mokonkwo", "m.okonkwo", "m_okonkwo", "okonkwom" and "okonkwo.m". Also with the first letter of a middle name in between, and with a number behind it. A name with a number behind it, "okonkwo7" or "maryokonkwo84". And the part of a hidden email address before the "@", when it has 5 letters or more. All of them have at least 4 letters | Shared mailboxes, such as "info", "sales" and "support". A longer word that only starts the same, such as "mokonkwoski" |
-| Last 4 digits | The last 4 digits of a hidden phone number, card number, or ID that ends with 5 digits or more. Spaces, periods and dashes between them don't count, so "123-45-6789" ends with 9 digits. In a column with mostly 4-digit values, and in any text behind "ending in", "ends in", "last 4", "last four", or marks such as "****" and "xxxx". A column has mostly 4-digit values when at least half of its filled cells are exactly 4 digits, also as "****6789", "x6789" or "ending in 6789". In such a column a shorter number is read with zeros in front, so "42" is also "0042" | The same digits anywhere else, and in a column with "Only the year" |
+| Username | Made from two parts of one name: the first letter of one and the whole other one, in both orders. "mokonkwo", "m.okonkwo", "m_okonkwo", "okonkwom" and "okonkwo.m". Also with the first letter of a middle name in between, and with a number behind it. A name with a number behind it, "okonkwo7" or "maryokonkwo84". And the part of a hidden email address before the "@", from 3 characters on. One word of 2 to 4 letters there, such as "anna", or an everyday word, is a word of a name. All others made from a name have at least 4 letters | Shared mailboxes, such as "info", "sales" and "support". A longer word that only starts the same, such as "mokonkwoski" |
+| Last 4 digits | The last 4 digits of a hidden phone number, card number, or ID that ends with 5 digits or more. Spaces, periods and dashes between them don't count, so "123-45-6789" ends with 9 digits. In a column with mostly 4-digit values, and in any text behind "ending in", "ends in", "last 4", "last four", or marks such as "****" and "xxxx". A column has mostly 4-digit values when at least half of its filled cells are exactly 4 digits, also as "****6789", "x6789" or "ending in 6789". In such a column a shorter number is read with zeros in front, so "42" is also "0042" | The same digits anywhere else, and in a column with "Only the year". In such a column a cell may also have a word or brackets around the digits: "Visa 6789", "(6789)" |
+| Phone number without its area code | The last 7 or 8 digits of a hidden phone number of 9 digits or more: "555-0142" of "(212) 555-0142" | The same digits at the end of somebody else's number, such as "305 555 0142" |
 | Number with text around it | A hidden number of 5 digits or more, stuck to letters on one side or both: "id123456789", "ref123456789x" | The same digits inside a longer number |
 
 - **Which names.** The values of a hidden column that looks like names. Also the values of two to four words with only letters in a masked column that looks like nothing, and in a hidden column of email addresses. And the name in a hidden email address, such as "mary.okonkwo@example.com". Of an address such as "m.okonkwo@example.com", each word of 4 letters or more is part of a name, when all of them have only letters.
-- **A name in more columns.** "first_name" and "last_name" are put together for each row, to work out the whole name and the usernames. That also happens when only one of the two is hidden, and then the kept part is not looked for by itself. Columns belong together when their headings say first, middle or last name (also given name, surname, fname, lname and the like) and the other words in the headings are the same, such as "patient_first" and "patient_last".
+- **A name in more columns.** "first_name" and "last_name" are put together for each row, to work out the whole name and the usernames. That also happens when only one of the two is hidden, and then the kept part is not looked for by itself. Columns belong together when their headings say first, middle or last name (also given name, preferred name, surname, fname, lname, and the words for them in the larger European languages) and the other words in the headings are the same, such as "patient_first" and "patient_last". Words such as "legal", "new" and "birth" don't count there. "Name" goes with "Surname".
 - **Everyday words** are a fixed list in the tool's folder. It has the months, and names that are also English words, such as Will, Mark, Grace, Rose, Hope, Young, Brown, King and Price.
 - **What is a whole email address, phone number or card number.** The value itself decides, not the column. With an "@" between two words, it's an email address. 13 to 19 digits that pass the check digit of cards are a card number, and so are 13 digits or more in a column of card numbers. A phone number is what R9 calls one, or 7 digits or more in a column of phone numbers.
 - **Several values in a cell** are looked for one by one: "4823917 - Ann Lee", "Ann Lee (Bo Yang)", "Home: 555-010-1234, Work: 555-010-9999". One word behind a dash, such as "Manager" in "Ann Lee - Manager", isn't looked for. One word behind a comma is, because "Garcia Lopez, Maria" is written that way.
+- **Names next to numbers.** A phone number, ID or card number in the same cell as a name doesn't hide the name, and the other way round: "Raj Patel 212-555-0143", "Priya Raman 4823917". "Ann and Raj Patel" are two people with one last name.
+- **Text that people typed** can't be told from names. For such a column that is masked or removed the page says: "People typed the text in "comments". Names in it weren't looked for in the other columns."
+- **Other spellings of a name:** "Mueller" for "Müller", "Soeren" for "Søren", "O Brien" for "O'Brien", "Mac Donald" for "MacDonald" and "vanderberg" for "van der Berg".
 - **Other spellings** are the same value: "Street" and "St", with or without a title or a middle initial, zeros in front, and a phone number with or without its country code.
 - When something fits more kinds, a whole email address, phone number or card number counts first, because it can't be called a coincidence. Then the longest text that was found counts, so "m.okonkwo" is a username and not "Okonkwo". For the same text it is the first that fits: whole value, birth date, short or common word, part of a name, username, last 4 digits, number with text around it. A single word in a column of names, such as "Mary" under "first_name", is never a whole value. It is part of a name, or a short or common word.
-- The headings of columns that are not removed are looked at too, for short or common words, parts of names and usernames. That goes for masked columns as well. "okonkwoScore" is read as two words. A heading counts as one row. So in a kept column, the callout and the line say "1 row" for a heading alone, and "The matches" says that it is the heading. A heading with a whole hidden value, or a hidden number with text around it, stops the check, as R12 says.
+- The headings of columns that are not removed are looked at too, for short or common words, parts of names, usernames, and last 4 digits behind words such as "ending". That goes for masked columns as well. "okonkwoScore" is read as two words. A heading counts as one row. So in a kept column, the callout and the line say "1 row" for a heading alone, and "The matches" says that it is the heading. A heading with a whole hidden value, or a hidden number with text around it, stops the check, as R12 says.
 
 "The matches" stands under "What the copy still gives away" when the check found any. It is grouped by column, in the order of the plan, and each different match is there once in its column:
 
@@ -273,6 +278,7 @@ A match is something in a kept or less exact column that shows, or may show, wha
   - "It could be a name that you hide. It's also a short or common word."
   - "It looks like a username made from a name that you hide."
   - "It's the last 4 digits of a number that you hide."
+  - "It's a phone number that you hide, without its area code."
   - "It's a number that you hide, with something around it."
 - The rows it is in: "Row 12", or "Rows 12, 40 and 77". The first 10 rows show, with a "Show all 1,204 rows" button. The numbers are those that a spreadsheet shows, so the row under the headings is 2. Empty rows count too. In a file without headings, the first row is 1. A heading is "The heading", or "The heading, and rows 4 and 9".
 - The text around it in the first of those rows, with at most 120 characters.
@@ -282,7 +288,7 @@ A match is something in a kept or less exact column that shows, or may show, wha
 For each column:
 
 - "Remove this column" gives the column the choice "Remove". The check is then out of date, as after any other choice.
-- "The rest is a coincidence" shows when there are at least 2 open matches that can be answered and aren't in the same row as the hidden value. It asks first: "Did you look at them? This answers 212 matches in "city". Matches in the same row as the value you hide stay open, and so do whole email addresses, phone numbers and card numbers." with "Yes, all are coincidences" and "Cancel".
+- "The rest is a coincidence" shows when there are at least 2 open matches that can be answered and aren't in the same row as the hidden value. It asks first: "Did you look at them? This answers 212 matches in "city". 192 of them aren't on the page yet. Matches in the same row as the value you hide stay open, and so do whole email addresses, phone numbers and card numbers." with "Yes, all are coincidences" and "Cancel".
 - The first 20 matches show, with a "Show 20 more" button.
 
 **What can't be a coincidence.** A whole email address, phone number or card number has no "It's a coincidence" button, and says: "This is never a coincidence. Mask or remove this column." That goes for a phone or card number with text around it as well. 

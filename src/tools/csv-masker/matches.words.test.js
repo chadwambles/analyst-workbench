@@ -348,13 +348,14 @@ describe('R12a: a match in words', () => {
 
 test('AC-76: what the check can miss', () => {
   expect(CAN_MISS).toEqual([
-    'Nicknames, misspelled names and initials',
+    'Nicknames, initials, and names spelled in another way',
     'Usernames that are shortened or made in another way',
     'Names inside longer words, and names written without spaces',
     'Numbers of fewer than 5 digits, and numbers inside longer numbers',
     'The last digits of a number in the middle of a text',
     'Part of an address or a birth date, and dates in another language',
     'Text that is garbled or encoded',
+    'Names that are only in text that people typed',
     "Anyone who isn't in a column you hide",
   ]);
 });
