@@ -5,8 +5,10 @@ import {
   dateWords,
   dayOf,
   firstDay,
+  hasYear,
   lastDay,
   readDate,
+  whenWords,
 } from './dates.js';
 
 const ok = (year, month = 0, day = 0) => ({ status: 'ok', year, month, day });
@@ -143,6 +145,7 @@ describe('R7: years', () => {
     '500 BC',
     '44 b.c.',
     'March 44 BC',
+    'Some time in 500 BC',
   ])('%s is before the year 1', (typed) => {
     expect(readDate(typed)).toEqual({ status: 'early' });
   });
@@ -252,3 +255,48 @@ test.each(['March 14, 45', 'January 5, 1', '5 January 45'])(
   '"%s" is not read, because it could stand for another year',
   (typed) => expect(readDate(typed).status).toBe('unknown'),
 );
+
+test.each([
+  ['spaces in between', 'March   14,  2027', ok(2027, 3, 14)],
+  ['the year 0', 'March 0000', { status: 'early' }],
+  ['the year 0', '0000-03-14', { status: 'early' }],
+  ['a minus and a whole date', '-500-03-15', { status: 'early' }],
+  ['a minus in front of something else', '-5 days', { status: 'unknown' }],
+  ['no space', '500BC', { status: 'early' }],
+  ['the other way to say it', '500 BCE', { status: 'early' }],
+  ['the other way to say it', 'March 500 b.c.e.', { status: 'early' }],
+  ['other letters after a number', 'Room 5 BCD', { status: 'unknown' }],
+])('R7: %s: %j', (_, typed, date) => {
+  expect(readDate(typed)).toEqual(date);
+});
+
+test('R7: a year under 100 has four digits next to a month, so it is never a day', () => {
+  expect(dateWords(ok(27))).toBe('27');
+  expect(dateWords(ok(27, 3))).toBe('March 0027');
+  expect(dateWords(ok(99, 3, 14))).toBe('March 14, 0099');
+  expect(dateWords(ok(100, 3))).toBe('March 100');
+  expect(readDate('March 0027')).toEqual(ok(27, 3));
+});
+
+test('a day is "on", and a month or a year is "in"', () => {
+  expect(whenWords(ok(2027, 3, 14))).toBe('on March 14, 2027');
+  expect(whenWords(ok(2027, 3))).toBe('in March 2027');
+  expect(whenWords(ok(2027))).toBe('in 2027');
+});
+
+// The callout asks for a year only when there is none.
+test.each([
+  ['14.3.2027', true],
+  ['March 14, 45', true],
+  ['March 14 45', true],
+  ['14 March 45', true],
+  ['  5 January, 45  ', true],
+  ['soon', false],
+  ['Q3', false],
+  ['Mar 27', false],
+  ['week 12', false],
+  // A day and a time.
+  ['March 14 10:30', false],
+])('whether there is a year in "%s": %s', (typed, expected) => {
+  expect(hasYear(typed)).toBe(expected);
+});

@@ -15,7 +15,14 @@ import {
   renameItem,
   restoreRow,
 } from '../../lib/sheet/work.js';
-import { counts, eitherAt, nextStep, sheet } from './logic.js';
+import {
+  counts,
+  eitherAt,
+  isInOrder,
+  nextStep,
+  openRows,
+  sheet,
+} from './logic.js';
 
 const NOW = '2027-05-20T09:00:00.000Z';
 
@@ -702,3 +709,191 @@ describe('a date with a year that is not read', () => {
     );
   });
 });
+
+describe('R3, R7: the words for a date that needs fixing', () => {
+  test.each([
+    [
+      { start: ' 3/4/2027 ' },
+      'start',
+      'starts on 3/4/2027. Is that March 4 or April 3?',
+    ],
+    [
+      { end: '3/4/2028' },
+      'end',
+      'ends on 3/4/2028. Is that March 4 or April 3?',
+    ],
+    [
+      { start: '2027-13' },
+      'start',
+      "starts in 2027-13. That month doesn't exist.",
+    ],
+    [
+      { start: '13/2027' },
+      'start',
+      "starts in 13/2027. That month doesn't exist.",
+    ],
+    [
+      { start: '2027-02-30' },
+      'start',
+      "starts on 2027-02-30. That day doesn't exist.",
+    ],
+    [{ end: '2/30/2028' }, 'end', "ends on 2/30/2028. That day doesn't exist."],
+    [
+      { start: '500 B.C.' },
+      'start',
+      'starts "500 B.C.". A timeline here can\'t go back before the year 1.',
+    ],
+    [
+      { end: ' soon ' },
+      'end',
+      'ends "soon". A timeline needs a year at least. Or say why it can stay.',
+    ],
+  ])('an event with %j', (dates, part, words) => {
+    const timeline = timelineOf([LEASE, { ...LAUNCH, ...dates }]);
+    expect(nextStep(timeline)).toEqual({
+      message: `"Launch" ${words}`,
+      action: 'Go to event 2',
+      goTo: { row: 'e2', part },
+    });
+  });
+
+  test.each([
+    [
+      { start: '' },
+      'start',
+      'When does "The move" start? An era needs a start and an end.',
+    ],
+    [
+      { end: ' ' },
+      'end',
+      'When does "The move" end? An era needs a start and an end.',
+    ],
+    [
+      { end: 'May 2026' },
+      'end',
+      '"The move" ends in May 2026, before it starts in August 2027.',
+    ],
+    [
+      { start: 'soon' },
+      'start',
+      '"The move" starts "soon". An era needs a year at least.',
+    ],
+    [
+      { end: 'March 14, 45' },
+      'end',
+      '"The move" ends "March 14, 45". That can\'t be read. Write it like "March 14, 2027".',
+    ],
+    [
+      { end: '-5' },
+      'end',
+      '"The move" ends "-5". A timeline here can\'t go back before the year 1.',
+    ],
+  ])('an era with %j', (dates, part, message) => {
+    const move = { name: 'The move', start: 'August 2027', end: '2028' };
+    const timeline = timelineOf([LEASE, FLOOR], {
+      eras: [
+        { name: 'Getting ready', start: '2027', end: 'July 2027' },
+        { ...move, ...dates },
+      ],
+    });
+    expect(nextStep(timeline)).toEqual({
+      message,
+      action: 'Go to era 2',
+      goTo: { row: 'r2', part },
+    });
+  });
+});
+
+test('R3: the button goes to the part that needs a look', () => {
+  const partOf = (events, parts) =>
+    nextStep(timelineOf(events, parts)).goTo.part;
+  const day = { ...LAUNCH, start: 'January 7, 2027', lane: 'l2' };
+  const lanes = [{ name: 'Office', one: 'yes' }, TEAM];
+  const eras = [{ name: 'Later', start: '2028', end: '2028' }];
+  expect(partOf([LEASE, { name: 'Launch' }])).toBe('start');
+  expect(partOf([LEASE, { ...LAUNCH, end: '2026' }])).toBe('end');
+  expect(partOf([day, { ...day, name: 'Test' }], { lanes })).toBe('start');
+  expect(partOf([LEASE], { eras })).toBe('start');
+  expect(partOf([LEASE, LEASE])).toBe('name');
+  // Gaps of 1, 1, 1 and 8 days.
+  const days = [5, 7, 9, 11, 20].map((number) => ({
+    name: `Day ${number}`,
+    start: `January ${number}, 2027`,
+  }));
+  expect(partOf(days)).toBe('why');
+});
+
+test('R3: two things at once names the lane that they are in', () => {
+  const day = { ...LAUNCH, start: 'January 7, 2027', lane: 'l2' };
+  const timeline = timelineOf([day, { ...day, name: 'Test' }], {
+    lanes: [{ name: 'Office', one: 'yes' }, TEAM],
+  });
+  expect(nextStep(timeline).message).toBe(
+    '"Launch" and "Test" are at the same time, and "Team A" does one thing at a time.',
+  );
+});
+
+test('R4: only the rows with something open have the sign', () => {
+  const timeline = timelineOf(
+    [
+      LEASE,
+      { ...FLOOR, start: 'February 30, 2027' },
+      { name: 'Party' },
+      { name: 'Clean up', start: 'soon', why: 'Nobody knows' },
+    ],
+    {
+      eras: [
+        { name: 'All', start: '2027', end: '2027' },
+        { name: 'After', start: '2028', end: '' },
+      ],
+    },
+  );
+  expect(openRows(timeline)).toEqual(['e2', 'e3', 'r2']);
+  expect(openRows(timelineOf([LEASE, FLOOR]))).toEqual([]);
+  // A date to fix in the first era says nothing about the first event.
+  const eras = [{ name: 'All', start: '2027', end: 'soon' }];
+  const other = timelineOf([LEASE, FLOOR], { eras });
+  expect(openRows(other)).toEqual(['r1']);
+  expect(numbersOf(other)).toEqual([2, 0, 0]);
+});
+
+test('AC-8: whether the events are in order by date already', () => {
+  const undated = { name: 'Party' };
+  expect(isInOrder(timelineOf([]))).toBe(true);
+  expect(isInOrder(timelineOf([LEASE, FLOOR, LAUNCH, undated]))).toBe(true);
+  // The first is in its place, and the others are not.
+  expect(isInOrder(timelineOf([LEASE, LAUNCH, FLOOR]))).toBe(false);
+  expect(isInOrder(timelineOf([undated, LEASE]))).toBe(false);
+});
+
+test('lanes and eras can be added several at once too', () => {
+  const add = (table, text) => {
+    let number = 0;
+    const makeId = () => `new${(number += 1)}`;
+    return addSeveral(sheet, timelineOf([]), table, text, makeId).item[table];
+  };
+  expect(add('lanes', 'Office\nIT\tYes')).toMatchObject([
+    { name: 'Office', one: 'no' },
+    { name: 'IT', one: 'yes' },
+  ]);
+  expect(add('eras', 'Getting ready\tMarch 2027\tJuly 2027')).toMatchObject([
+    { name: 'Getting ready', start: 'March 2027', end: 'July 2027' },
+  ]);
+});
+
+test.each([
+  ['events', 5],
+  ['lanes', 2],
+  ['eras', 3],
+])(
+  'AC-6: %s take %i cells on a line, and one more adds nothing',
+  (table, most) => {
+    const cells = Array(most).fill('').with(0, 'Launch');
+    const add = (row) =>
+      addSeveral(sheet, timelineOf([]), table, row.join('\t'), () => 'new1');
+    expect(add(cells).item[table]).toHaveLength(1);
+    expect(add([...cells, 'Red'])).toEqual({
+      problem: `Line 1: There are more than ${most} cells. Nothing was added.`,
+    });
+  },
+);

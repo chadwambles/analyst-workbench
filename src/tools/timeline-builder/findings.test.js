@@ -486,3 +486,137 @@ test('AC-8: in order by date, with those without a date last', () => {
   expect({ ...next, events: [] }).toEqual({ ...before, events: [] });
   expect(timeline).toEqual(before);
 });
+
+test('AC-12: an end that is no date is found, in the words that were typed', () => {
+  const timeline = timelineOf([
+    { start: 'March 2027', end: ' later ' },
+    { start: ' soon ', end: 'later' },
+  ]);
+  expect(findingsAt(timeline, 0)).toEqual([
+    { id: 'noDate', line: '"later" isn\'t a date.' },
+  ]);
+  // One line is enough for an event without a start.
+  expect(findingsAt(timeline, 1)).toEqual([
+    { id: 'noDate', line: '"soon" isn\'t a date.' },
+  ]);
+});
+
+test('R9: what is found is said in words', () => {
+  const day = { name: 'Launch', start: 'May 5, 2027', lane: 'l1' };
+  const timeline = timelineOf(
+    [
+      { name: 'Party', start: 'May 1, 2027' },
+      day,
+      { ...day, end: 'April 2027' },
+      { start: '  ' },
+    ],
+    { lanes: [{ one: 'yes' }], eras: [['May 1, 2027', 'May 2, 2027']] },
+  );
+  expect(findingsAt(timeline, 0)).toEqual([]);
+  expect(findingsAt(timeline, 2)).toEqual([
+    {
+      id: 'end',
+      line: 'It ends in April 2027, before it starts on May 5, 2027.',
+    },
+    { id: 'two', line: 'At the same time as "Launch".' },
+    { id: 'era', line: 'Not in any era.' },
+    { id: 'twin', line: 'The same as event 2.' },
+  ]);
+  expect(findingsAt(timeline, 3)).toEqual([{ id: 'noDate', line: 'No date.' }]);
+});
+
+describe('R9: a long gap next to an event with an end', () => {
+  test('its line names that end', () => {
+    // Gaps of 1, 1, 1 and 10 days, and no more after March 9 than that.
+    const events = [
+      { start: 'March 1, 2027' },
+      { start: 'March 3, 2027' },
+      { start: 'March 5, 2027' },
+      { start: 'March 7, 2027', end: 'March 9, 2027' },
+      { start: 'March 20, 2027' },
+    ];
+    expect(findingsAt(timelineOf(events), 4)).toEqual([
+      {
+        id: 'gap',
+        line: 'Nothing happens between March 9, 2027 and March 20, 2027.',
+      },
+    ]);
+  });
+
+  test('nothing is flagged while it goes on, however many come during it', () => {
+    // Five gaps of 9 days, one of 8, and one of 91.
+    const events = [
+      'January 1, 2027',
+      'January 11, 2027',
+      'January 21, 2027',
+      'January 31, 2027',
+      'February 10, 2027',
+      'February 20, 2027',
+      'March 1, 2027',
+      'June 1, 2027',
+    ].map((start) => ({ start }));
+    expect(found(timelineOf(events)).at(-1)).toBe('gap');
+    events[5].end = 'June 30, 2027';
+    expect(found(timelineOf(events))).toEqual(events.map(() => ''));
+  });
+
+  test('the gap after it starts at its end, not at what came during it', () => {
+    // From March 31 on: four gaps of 2 days, and one of 20.
+    const events = [
+      { start: 'January 1, 2027', end: 'March 31, 2027' },
+      { start: 'January 10, 2027' },
+      { start: 'April 3, 2027' },
+      { start: 'April 6, 2027' },
+      { start: 'April 9, 2027' },
+      { start: 'April 12, 2027' },
+      { start: 'May 3, 2027' },
+    ];
+    expect(found(timelineOf(events)).at(-1)).toBe('gap');
+  });
+});
+
+describe('AC-14: only what is certain is at the same time', () => {
+  const inLane = (...events) =>
+    found(
+      timelineOf(
+        events.map(([start, end = '']) => ({ start, end, lane: 'l1' })),
+        { lanes: [{ one: 'yes' }] },
+      ),
+    );
+
+  test('one day with the same end is still one day', () => {
+    expect(
+      inLane(['March 5, 2027', 'March 5, 2027'], ['March 5, 2027']),
+    ).toEqual(['', 'two']);
+  });
+
+  test.each([
+    // The first can start on March 31.
+    ['March 10, 2027', ''],
+    // And then they share that day only, the last of one and the first of the other.
+    ['March 31, 2027', ''],
+    ['April 1, 2027', 'two'],
+  ])('March to June, and March 5 to %s: "%s"', (end, finding) => {
+    expect(inLane(['March 2027', 'June 2027'], ['March 5, 2027', end])).toEqual(
+      ['', finding],
+    );
+  });
+});
+
+test('AC-16: without a title or a date, nothing is the same event twice', () => {
+  const day = { name: ' ', start: 'March 14, 2027' };
+  expect(found(timelineOf([day, day]))).toEqual(['', '']);
+  const undated = { name: 'Launch', start: 'soon' };
+  expect(found(timelineOf([undated, undated]))).toEqual(['noDate', 'noDate']);
+});
+
+test('AC-15: nothing is outside the eras until each era has its dates', () => {
+  const events = [{ start: '3/4/2027' }, { start: 'May 1, 2027' }];
+  const good = ['March 2027', 'April 2027'];
+  // A date to fix of an event makes no difference.
+  expect(found(timelineOf(events, { eras: [good] }))).toEqual(['', 'era']);
+  // Nobody knows yet whether May is in the second one.
+  expect(
+    found(timelineOf(events, { eras: [good, ['May 2027', 'soon']] })),
+  ).toEqual(['', '']);
+});

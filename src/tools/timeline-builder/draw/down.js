@@ -165,7 +165,7 @@ export function vertical(
     const { texts, bottom } = stack(
       isNarrow
         ? [
-            { kind: 'quiet', text: event.when },
+            { kind: 'quiet', isWhen: true, text: event.when },
             { kind: 'title', text: event.name || NO_TITLE },
             { kind: 'quiet', text: isBrief ? '' : lane },
             { kind: 'text', text: isBrief ? '' : event.detail, gap: 4 },
@@ -181,7 +181,11 @@ export function vertical(
     if (!isNarrow) {
       // Two dates are under each other.
       const beside = stack(
-        event.when.split(/(?<= to) /).map((text) => ({ kind: 'quiet', text })),
+        event.when.split(/(?<= to) /).map((text) => ({
+          kind: 'quiet',
+          isWhen: true,
+          text,
+        })),
         { x: pad + eraRoom, y: y + 1, width: 140, measure, isNarrow },
       );
       texts.push(...beside.texts);
@@ -259,7 +263,7 @@ export function lanesDown(scene, { width, today, measure, isNarrow }) {
       if (isDue && today < event.from) showToday();
       const { texts, bottom } = stack(
         [
-          { kind: 'quiet', text: event.when },
+          { kind: 'quiet', isWhen: true, text: event.when },
           { kind: 'title', text: event.name || NO_TITLE },
         ],
         { x: left, y, width: width - left - pad, measure, isNarrow },

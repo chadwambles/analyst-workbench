@@ -634,3 +634,248 @@ test('a letter that gets longer in lower case moves nothing', () => {
   ]);
   expect(value.events[0].detail).toBe('\u0130\u0130 city');
 });
+
+describe('R20: what a file from Chronos looks like', () => {
+  test('its JSON can start with the mark that some programs add', () => {
+    const text = `\uFEFF${fileOf([{}])}`;
+    expect(isChronos(text)).toBe(true);
+    expect(fromChronos(text).found[0].title).toBe('Office move');
+  });
+
+  test.each([
+    ['its columns in quotes', '"title","startYear"\nLaunch,2027'],
+    ['spaces after the commas', 'title, startYear\nLaunch,2027'],
+    ['the mark of Excel and the year first', '\uFEFFstartYear,title\n2027,A'],
+  ])('its CSV with %s', (_, text) => {
+    expect(isChronos(text)).toBe(true);
+    expect(fromChronos(text).found[0].value.events[0].start).toBe('2027');
+  });
+
+  test('a CSV without titles is not one', () => {
+    expect(isChronos('name,startYear\nLaunch,2027')).toBe(false);
+    expect(fromChronos('name,startYear\nLaunch,2027')).toEqual({
+      problem:
+        'There are no events in this file from Chronos. Nothing was added.',
+    });
+  });
+
+  test('a comma without quotes is said, and nothing comes in', () => {
+    expect(fromChronos('title,startYear\nPaint, red,2027')).toEqual({
+      found: [
+        {
+          title: 'Timeline from Chronos',
+          problem:
+            'Row 2 has text after its last column. Put quotes around a text with a comma in it.',
+        },
+      ],
+    });
+  });
+
+  test('what is no event or no era in its lists is passed over', () => {
+    const timeline = {
+      title: 'Office move',
+      events: [null, 'Launch', eventOf()],
+      colors: {
+        eras: [null, { label: 'All', startDate: '2027', endDate: '2027' }],
+      },
+    };
+    const { value, notes } = fromChronos(
+      JSON.stringify({ chronosExport: true, timeline }),
+    ).found[0];
+    expect(value.events.map(({ name }) => name)).toEqual(['Launch']);
+    expect(value.eras.map(({ name }) => name)).toEqual(['All']);
+    expect(notes).toEqual([]);
+  });
+
+  test('a title that is a number is a title', () => {
+    expect(read([{ title: 2027 }]).value.events[0].name).toBe('2027');
+  });
+});
+
+describe('R20: signs and colors', () => {
+  const detailOf = (description) =>
+    read([{ description }]).value.events[0].detail;
+
+  test.each([
+    ['It&#39;s &#8364;5', "It's \u20ac5"],
+    ['&#x20AC;5 and &#X20ac;6', '\u20ac5 and \u20ac6'],
+    ['&#x10FFFF;', '\u{10FFFF}'],
+    // There is no such sign, so it stays as it was.
+    ['&#0; &#x110000; &#9999999;', '&#0; &#x110000; &#9999999;'],
+    ['A --><!-- hidden -->B', 'A --> B'],
+  ])('%s is "%s"', (description, detail) => {
+    expect(detailOf(description)).toBe(detail);
+  });
+
+  test.each([
+    // f00 is ff0000. Red is 26, 57 and 53 away, and orange 4, 140 and 0.
+    ['#f00', 'red'],
+    [' #F00 ', 'red'],
+    ['Blue', 'blue'],
+    [' purple ', 'purple'],
+    ['the color #f00', ''],
+    ['pink', ''],
+  ])('the color "%s" is "%s"', (color, nearest) => {
+    expect(read([{ color }]).value.events[0].color).toBe(nearest);
+  });
+});
+
+describe('R20: dates', () => {
+  const inCsv = (names, cells) =>
+    fromChronos(`title,${names}\nPaint,${cells}`).found[0];
+
+  test.each([
+    ['102026-03', 'March 2027'],
+    ['102026', '2027'],
+    [' 102026-03-14 ', 'March 14, 2027'],
+  ])('"%s" in its JSON is "%s"', (startDate, start) => {
+    expect(read([{ startDate }]).value.events[0].start).toBe(start);
+  });
+
+  test.each([
+    ['startDate', '102026-03-14', 'March 14, 2027'],
+    ['startYear', '2027', '2027'],
+    // As Excel changed it.
+    ['startYear', '3/14/2027', 'March 14, 2027'],
+    ['startYear,startDate', ',2027-03-14', 'March 14, 2027'],
+    ['startYear,startMonth,startDay', '2027,3,14th ', 'March 14, 2027'],
+  ])('%s of %s in its CSV is "%s"', (names, cells, start) => {
+    expect(inCsv(names, cells).value.events[0].start).toBe(start);
+  });
+
+  test('spaces around the era before the year 1 make no difference', () => {
+    const { value, notes } = inCsv('startYear,startEra', '44, BC ');
+    expect(value.events).toEqual([]);
+    expect(notes).toEqual(['Left out, before the year 1: 1 event: "Paint".']);
+  });
+
+  test.each([
+    ['3/14/2027', '"March 14, 2027"', ''],
+    ['soon', 'soon ', ''],
+    ['3/14/2027', '3/15/2027', 'March 15, 2027'],
+  ])('from %s to %s in its CSV, the end is "%s"', (start, end, expected) => {
+    const { value } = inCsv('startDate,endDate', `${start},${end}`);
+    expect(value.events[0].end).toBe(expected);
+  });
+
+  test.each([
+    ['102027-03-14', 'March 14, 2028'],
+    ['102026-04-14', 'April 14, 2027'],
+    ['102026-03-15', 'March 15, 2027'],
+    ['102026-03-14', ''],
+  ])('from March 14, 2027 to %s, the end is "%s"', (endDate, end) => {
+    expect(read([{ endDate }]).value.events[0].end).toBe(end);
+  });
+
+  test('the year 1 comes in, and nothing is left out', () => {
+    const { value, notes } = read([{ startDate: '100000-01-01' }], {
+      colors: {
+        eras: [{ label: 'A', startDate: '100000-01-01', endDate: null }],
+      },
+    });
+    expect(readDate(value.events[0].start)).toEqual(day(1, 1, 1));
+    expect(readDate(value.eras[0].start)).toEqual(day(1, 1, 1));
+    expect(value.eras[0].end).toBe('');
+    expect(notes).toEqual([]);
+  });
+});
+
+test('R20: a chapter goes from its first date to its last, also when that is an end', () => {
+  const { value } = read(
+    [
+      { chapter: 'One', startDate: '102026-05-14' },
+      { chapter: 'One', startDate: '102026-05-02', endDate: '102026-05-20' },
+      { chapter: 'One', startDate: '102026-05-09', endDate: null },
+      { chapter: null, startDate: '102026-01-01' },
+    ],
+    { chapters: ['', 'One'] },
+  );
+  expect(value.eras).toMatchObject([
+    { name: 'One', start: 'May 2, 2027', end: 'May 20, 2027' },
+  ]);
+});
+
+test('R8: a lane is the same one in any letter case', () => {
+  const { value } = read([{ swimlane: 'IT' }, { swimlane: ' it' }]);
+  expect(value.lanes).toHaveLength(1);
+  const [{ id }] = value.lanes;
+  expect(value.events.map(({ lane }) => lane)).toEqual([id, id]);
+});
+
+describe('AC-57: the words for what is left out', () => {
+  const notesOf = (events, parts) => read(events, parts).notes;
+  const era = (label, startDate, endDate) => ({ label, startDate, endDate });
+
+  test('have the number and the titles', () => {
+    expect(
+      notesOf([
+        {
+          title: ' Paint ',
+          tags: ['work'],
+          location: { name: 'Utrecht', lat: null },
+        },
+        { title: 'Party', tags: ['work'], endDate: 'soon' },
+        { title: 'Launch', description: 'x'.repeat(1001) },
+        { title: '', startDate: null, endDate: null },
+        { title: 'Rome', startDate: '099999-03-15' },
+      ]),
+    ).toEqual([
+      'The detail is cut at 1,000 characters in 1 event: "Launch". All of it is still in Chronos.',
+      'Left out, before the year 1: 1 event: "Rome".',
+      'Left out, without a date: 1 event: an event without a title.',
+      'Places are left out of 1 event: "Paint".',
+      'Tags are left out of 2 events: "Paint" and "Party".',
+      'An end that can\'t be read is left out of 1 event: "Party".',
+    ]);
+  });
+
+  test('a link with more in it is still a link', () => {
+    const description = '<a target="_blank" href="https://example.com">x</a>';
+    expect(notesOf([{ description }])).toEqual([
+      'Links to web pages are left out of 1 event: "Launch".',
+    ]);
+  });
+
+  test('what belongs to the whole timeline is named too', () => {
+    expect(
+      notesOf([{}], { description: 'All about it', category: 'Work' }),
+    ).toEqual([
+      'The description of the whole timeline is left out.',
+      'The category of the whole timeline is left out.',
+    ]);
+  });
+
+  test('a date of an era before the year 1 is left empty, to be asked about', () => {
+    const eras = [
+      era('Rome', '099950-01-01', '102026-01-01'),
+      era('Now', '102026-01-01', '102026-12-31'),
+    ];
+    const { value, notes } = read([{}], { colors: { eras } });
+    expect(value.eras[0]).toMatchObject({ start: '', end: 'January 1, 2027' });
+    expect(notes).toEqual([
+      'A date before the year 1 is left out of 1 era: "Rome".',
+    ]);
+    const more = [...eras, era('Greece', '099500-01-01', '099900-01-01')];
+    expect(notesOf([{}], { colors: { eras: more } })).toEqual([
+      'A date before the year 1 is left out of 2 eras: "Rome" and "Greece".',
+    ]);
+  });
+
+  test('chapters are named only when the timeline has eras of its own', () => {
+    const eras = [era('Now', '102026-01-01', '102026-12-31')];
+    const events = [{ chapter: 'One' }, { title: 'Party', chapter: null }];
+    expect(notesOf(events, { colors: { eras }, chapters: ['One'] })).toEqual([
+      'The chapters are left out, because the timeline has eras of its own.',
+    ]);
+    expect(notesOf(events, { chapters: ['One'] })).toEqual([]);
+    expect(notesOf([{}], { colors: { eras } })).toEqual([]);
+  });
+});
+
+test('R19: a timeline that does not fit says why, and where', () => {
+  expect(read(Array.from({ length: 301 }, () => ({})))).toEqual({
+    title: 'Office move',
+    problem: 'There are 301 events. The limit is 300.',
+  });
+  expect(read([{}, { title: 'x'.repeat(121) }]).problem).toMatch(/^Event 2: /);
+});

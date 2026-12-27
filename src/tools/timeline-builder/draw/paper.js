@@ -53,7 +53,8 @@ function eventBox(event, { isNarrow, isGoing }) {
       titleBox && !inside && titleBox,
       ...texts.map((text) =>
         textBox(text, {
-          isHidden: text.kind === 'quiet' && text.isWhen,
+          // The button says both.
+          isHidden: text.isWhen === true || text.kind === 'title',
           isPale: name === '' && text.kind === 'title',
         }),
       ),

@@ -622,7 +622,7 @@ Brings the timeline part of Chronos, the product owner's own app, into the site,
 | 63.5 ✅ | Zoom, fit to screen, eras, today marker | Work by mouse, touch and keyboard. The page never scrolls sideways |
 | 63.6 ✅ | Colors: a theme for the timeline, a color for a lane or an event | Text is readable on every color. Color is never the only sign |
 | 63.7 ✅ | Import, export, samples, guide, template, agent instructions and skill | A timeline exported from Chronos opens here, and the tool says what was left out. `CLAUDE.md` and `PRODUCT.md` name this one exception to "a tool imports only its own format" |
-| 63.8 | `ui-designer`'s check, then `breaker`, `first-timer`, `privacy-checker` and `reviewer`, and the full run | What they confirm has a test and is fixed. `npm run milestone` passes |
+| 63.8 ✅ | `ui-designer`'s check, then `breaker`, `first-timer`, `privacy-checker` and `reviewer`, and the full run | What they confirm has a test and is fixed. `npm run milestone` passes |
 
 **Using the Chronos code.** It is a private repo and this one is public. It is cloned outside this project and only read. Never bring over a key, a password, an address of a server, an `.env` file or anything about its users, and search the change for those before each push. Take the ideas and the math of the layouts, and write them again in this project's way: pure functions, tokens for color, the shared drawing code, no new packages. Chronos itself doesn't change.
 

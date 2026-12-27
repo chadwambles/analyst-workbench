@@ -156,7 +156,7 @@ export function readDate(text) {
   if (typed === '') return { status: 'empty' };
   if (
     /^-\d{1,6}(-\d{1,2}){0,2}$/.test(typed) ||
-    /^([a-z]+ )?[\d ,]*\d ?b\.? ?c\.?( ?e\.?)?$/.test(typed)
+    /^([a-z]+ ){0,4}[\d ,]*\d ?b\.? ?c\.?( ?e\.?)?$/.test(typed)
   ) {
     return EARLY;
   }
