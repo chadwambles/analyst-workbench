@@ -232,13 +232,14 @@ Under the list, and again with the copy before the download, it says "This check
 - Numbers of fewer than 5 digits, such as an extension, and numbers inside longer numbers
 - Part of a number that you hide, such as its first digits or its last 6
 - The last digits of a number in a sentence, unless a word such as "ending" comes before them
-- Parts of an address, such as a street or a name
+- Parts of an address, such as a street or a name, and an address with other abbreviations
 - Part of a birth date, and birth dates saved as a plain number or with the month in another language
-- Birth dates, when the heading doesn't say that's what they are
+- Dates, unless the heading says that they're birth dates
 - Part of a hidden email address, such as the website after the "@"
 - Garbled text, and text that is coded or scrambled
 - Last names that are also a word for who someone is, such as "Parent" or "Driver"
 - People who are named only in notes and other typed text
+- The exact values of a column that you only make less exact
 - Anyone who isn't in a column you hide
 
 When a choice or the file changes while it checks, nothing is counted, and it says: "Something changed during the check. Check it again."
@@ -264,7 +265,7 @@ A match is something in a kept or less exact column that shows, or may show, wha
 | Number with text around it | A hidden number of 5 digits or more, stuck to letters on one side or both: "id123456789", "ref123456789x". A hidden ID is also each group of 6 digits or more in it, such as "884213009" of "XYZ-884213009-01" | The same digits inside a longer number |
 
 - **Which names.** The values of a hidden column that looks like names, or whose heading says so. One email address, phone number or ID in it changes nothing about that. The same goes for a heading that says birth dates, phone numbers, card numbers or IDs. When the same number is written as a phone number in one row and not in another, it's a phone number. Also the values of two to four words with only letters in a masked column that looks like nothing, also with only an initial or a title, as in "MR J THORNBURY", and in a hidden column of email addresses. And the name in a hidden email address, such as "mary.okonkwo@example.com", also with a space in it: "Ada Whitlock" of "adawhitlock@example.com". A hidden username, such as "jane_whitcombe84", is read the same way. Of an address such as "m.okonkwo@example.com", each word of 4 letters or more is part of a name, when all of them have only letters.
-- **A name in more columns.** "first_name" and "last_name" are put together for each row, to work out the whole name and the usernames. That also happens when only one of the two is hidden, and then the kept part is not looked for by itself. Columns belong together when their headings say first, middle or last name (also given name, preferred name, surname, fname, lname, and the words for them in the larger European languages) and the other words in the headings are the same, such as "patient_first" and "patient_last". Words such as "legal", "new" and "birth" don't count there. "Name" goes with "Surname".
+- **A name in more columns.** "first_name" and "last_name" are put together for each row, to work out the whole name and the usernames. That also happens when only one of the two is hidden, and then the kept part is not looked for by itself. Columns belong together when their headings say first, middle or last name (also given name, preferred name, surname, fname, lname, and the words for them in the larger European languages) and the other words in the headings are the same, such as "patient_first" and "patient_last". When nothing else goes with either, one of the two may have no other words: "Member first name" and "Last name". Words such as "legal", "new" and "birth" don't count there. "Name" goes with "Surname".
 - **Everyday words** are a fixed list in the tool's folder. It has the months, names that are also English words, such as Will, Mark, Grace, Rose, Hope, Young, Brown, King and Price, and names that are also large cities, such as Austin and Paris.
 - **What is a whole email address, phone number or card number.** The value itself decides, not the column. With an "@" between two words, it's an email address. In a link, "%40" is an "@". 13 to 19 digits that pass the check digit of cards are a card number, and so are 13 digits or more in a column of card numbers. A phone number is what R9 calls one, in the hidden cell or in the text where it was found, or 7 digits or more in a column of phone numbers. An extension may be stuck to it, as in "555-010-1234x22".
 - **Several values in a cell** are looked for one by one: "4823917 - Ann Lee", "Ann Lee (Bo Yang)", "Home: 555-010-1234, Work: 555-010-9999". One word behind a label, a dash or a comma, or in brackets, is looked for too: "mum: Sunita, dad: Vikram", "Rabinowitz (Dov)", "Garcia Lopez, Maria". Words that say who someone is or that nobody is there, such as "manager", "mother", "family", "desk" and "previous", are never part of a name. They are a fixed list in the tool's folder.

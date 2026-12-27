@@ -361,13 +361,14 @@ test('AC-76: what the check can miss', () => {
     'Numbers of fewer than 5 digits, such as an extension, and numbers inside longer numbers',
     'Part of a number that you hide, such as its first digits or its last 6',
     'The last digits of a number in a sentence, unless a word such as "ending" comes before them',
-    'Parts of an address, such as a street or a name',
+    'Parts of an address, such as a street or a name, and an address with other abbreviations',
     'Part of a birth date, and birth dates saved as a plain number or with the month in another language',
-    "Birth dates, when the heading doesn't say that's what they are",
+    "Dates, unless the heading says that they're birth dates",
     'Part of a hidden email address, such as the website after the "@"',
     'Garbled text, and text that is coded or scrambled',
     'Last names that are also a word for who someone is, such as "Parent" or "Driver"',
     'People who are named only in notes and other typed text',
+    'The exact values of a column that you only make less exact',
     "Anyone who isn't in a column you hide",
   ]);
 });

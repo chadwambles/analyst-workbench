@@ -224,18 +224,19 @@ export function addAddress(email, found) {
 const PARTS = [
   [
     'first',
-    /\b(?:(?:first|1st|given|fore|christian|preferred|f)(?: ?names?)?|known as|prenoms?|nombres?|voornaam|vorname|fornamn|fornavn|imie)\b/,
+    /\b(?:(?:first|1st|given|fore|christian|preferred|f)(?: ?names?)?|fn|rufname|known as|prenoms?|nombres?|voornaam|vorname|fornamn|fornavn|imie)\b/,
   ],
   ['middle', /\b(?:middle|m)(?: ?(?:names?|initials?))?\b/],
   [
     'last',
-    /\b(?:(?:last|family|sur|l|second|2nd)(?: ?names?)?|apellidos?|achternaam|nachname|familienname|cognome|sobrenome|apelido|efternamn|efternavn|etternavn|nazwisko)\b/,
+    /\b(?:(?:last|family|sur|l|second|2nd)(?: ?names?)?|ln|nom de famille|apellidos?|achternaam|nachname|familienname|cognome|sobrenome|apelido|efternamn|efternavn|etternavn|nazwisko)\b/,
   ],
 ];
 // The other part of a name, next to a heading that says which part it is.
 const ONLY_NAME = /^(?:names?|nome?|naam|namn|navn)$/;
+// "Forename(s)" is "Forename".
 const asWords = (heading) =>
-  plain(spaced(heading))
+  plain(spaced(heading.replace(/\(s\)/gi, '')))
     .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim()
     .replace(/^(f|m|l)(name)$/, '$1 $2');
@@ -255,7 +256,7 @@ export function partOfName(heading) {
 }
 // "Legal first name" and "last_name_new" say nothing about whose name it is.
 const OTHER_WORDS =
-  /\b(?:legal|official|preferred|full|new|old|current|former|birth|maiden|original|updated|text|value|\d+)\b/g;
+  /\b(?:legal|official|preferred|full|new|old|current|former|birth|maiden|original|updated|text|value|q?\d+)\b/g;
 const MOST_LOOSE = 4;
 // Lists of columns that make one name together, in the order first, middle, last.
 export function nameGroups(columns) {
@@ -283,12 +284,18 @@ export function nameGroups(columns) {
   const isWhole = ({ column }) => whole.some((group) => group.includes(column));
   loose.push(...all.filter((own) => !loose.includes(own) && !isWhole(own)));
   for (const one of loose.slice(0, MOST_LOOSE)) {
-    const others = all
-      .filter(
-        ({ part, rest }) =>
-          part !== one.part && part !== 'middle' && rest === one.rest,
-      )
-      .slice(0, MOST_LOOSE);
+    const partners = all.filter(
+      ({ part }) => part !== one.part && part !== 'middle',
+    );
+    const same = partners.filter(({ rest }) => rest === one.rest);
+    // "Member first name" and "Last name", when nothing else goes with either.
+    const others = (
+      same.length > 0
+        ? same
+        : partners.filter(
+            (other) => !isWhole(other) && (!other.rest || !one.rest),
+          )
+    ).slice(0, MOST_LOOSE);
     for (const other of others) {
       const isLast =
         one.part === 'last' || (one.part === 'other' && other.part === 'first');

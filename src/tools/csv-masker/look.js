@@ -94,7 +94,7 @@ const IN_HEADING = {
 const ALONE =
   /^ (?:(?:\p{L}+ )?(?:last|first|middle)(?: (?:nm|legal))?|noms?|nome|namn|navn|naam|nombres?) $/u;
 const IN_OTHER_LANGUAGES = hasWord(
-  'nachname | familienname | zuname | vorname | achternaam | voornaam | nom de famille | nom complet | prenoms? | apellidos? | cognome | sobrenome | apelidos? | nazwisko | imie | efternavn | etternavn | fornavn | efternamn | fornamn | soyad | soyadi | prijmeni | jmeno',
+  'rufname | nachname | familienname | zuname | vorname | achternaam | voornaam | nom de famille | nom complet | prenoms? | apellidos? | cognome | sobrenome | apelidos? | nazwisko | imie | efternavn | etternavn | fornavn | efternamn | fornamn | soyad | soyadi | prijmeni | jmeno',
 );
 const saysPerson = (words) =>
   IN_HEADING.name(words) || ALONE.test(words) || IN_OTHER_LANGUAGES(words);
@@ -174,8 +174,16 @@ export function kindOf(name, values) {
     filled.length === 0 ? 0 : filled.filter(test).length / filled.length;
   const isName = saysPerson(words) && !THING(words) && !IN_HEADING.text(words);
 
+  // One email address or phone number in a log doesn't make it a list of them. When the
+  // heading says that it's text, saysText tells that.
+  const isLog =
+    !IN_HEADING.text(words) &&
+    share((text) => STREET.test(text)) < 0.3 &&
+    isTyped(name, values);
+  const orText = (kind) => (isLog ? 'text' : kind);
+
   if (IN_HEADING.email(words) || filled.some((text) => EMAIL.test(text))) {
-    return 'email';
+    return orText('email');
   }
   if (IN_HEADING.card(words) || share(isCard) >= 0.5) return 'card';
   if (IN_HEADING.phone(words)) return 'phone';
@@ -184,7 +192,7 @@ export function kindOf(name, values) {
     filled.some(hasPhone) &&
     !(IN_HEADING.id(words) && share(hasPhone) < 0.5)
   ) {
-    return 'phone';
+    return orText('phone');
   }
   if (
     IN_HEADING.id(words) ||
@@ -192,7 +200,7 @@ export function kindOf(name, values) {
       (text) => SOCIAL.test(text) || IP.test(text) || text.search(IBAN) !== -1,
     )
   ) {
-    return 'id';
+    return orText('id');
   }
   if (IN_HEADING.birth(words)) return 'birth';
   if (IN_HEADING.address(words) || share((text) => STREET.test(text)) >= 0.3) {
