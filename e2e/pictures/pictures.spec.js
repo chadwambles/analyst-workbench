@@ -20,6 +20,23 @@ async function open(page, path) {
   await page.evaluate(() => document.fonts.ready);
 }
 
+// The window gets as tall as the page. The line at the bottom would otherwise be in
+// the middle of the picture, with a strip of the page hidden behind it.
+async function showWhole(page) {
+  const { width } = page.viewportSize();
+  const height = await page.evaluate(
+    () => document.documentElement.scrollHeight,
+  );
+  await page.setViewportSize({ width, height });
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () => document.documentElement.scrollHeight - window.innerHeight,
+      ),
+    )
+    .toBe(0);
+}
+
 for (const { id, name } of ready) {
   for (const [kind, path] of [
     ['sample', `/tools/${id}/sample`],
@@ -27,6 +44,7 @@ for (const { id, name } of ready) {
   ]) {
     test(`${name}, ${kind}`, async ({ page }) => {
       await open(page, path);
+      await showWhole(page);
       await expect(page).toHaveScreenshot(`${id}-${kind}.png`, {
         fullPage: true,
       });
@@ -67,6 +85,7 @@ test('CSV masker, matches', async ({ page }) => {
     .last()
     .click();
   await expect(page.getByRole('region', { name: 'The matches' })).toBeVisible();
+  await showWhole(page);
   await expect(page).toHaveScreenshot('csv-masker-matches.png', {
     fullPage: true,
   });
@@ -75,6 +94,7 @@ test('CSV masker, matches', async ({ page }) => {
 test('a button that moves by 10px is noticed', async ({ page }) => {
   const { id } = ready[0];
   await open(page, `/tools/${id}`);
+  await showWhole(page);
   await page
     .getByRole('main')
     .getByRole('button')
