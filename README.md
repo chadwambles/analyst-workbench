@@ -67,7 +67,8 @@ Each link opens the tool with sample data in it.
 | [Scope line](https://www.analystworkbench.app/tools/scope-line/sample) | Says what is in, out and undecided in a project, and flags things that are out without anyone being told |
 | [Quality requirements](https://www.analystworkbench.app/tools/quality-requirements/sample) | Goes through ten topics that nobody asks for, such as speed and privacy, and flags a need with no number |
 | [Data lineage map](https://www.analystworkbench.app/tools/data-lineage/sample) | Draws where the numbers in a report come from, and finds steps that nobody owns or that someone updates by hand |
-| [Data lineage map](https://www.analystworkbench.app/tools/data-lineage/sample) | Maps where the numbers in a report come from, and finds steps that nobody owns or that someone updates by hand |
+
+A 54th tool, the CSV masker, is built but not open yet. It hides private details in a CSV file, and it can still miss some.
 
 Every tool also has a short guide, a blank Excel template, import and export, and a skill to download for your own AI agent.
 
@@ -75,19 +76,19 @@ Every tool also has a short guide, a blank Excel template, import and export, an
 
 I'm Chad Wambles, and I was the product owner. The code was written with [Claude Code](https://claude.com/claude-code), one approved plan at a time.
 
-1. **A spec for each tool.** The specs in [`specs/`](specs) hold the rules, the wording and the acceptance criteria, 3,294 of them for the 53 tools. Each criterion says whether it allows something, refuses something or covers an edge case. I approved each of the first nine before its tool was built. Claude Code drafted the other 22 specs and built those tools while I was away. I then reviewed them, asked for changes and approved them. The specs after those are drafts I have not reviewed yet.
+1. **A spec for each tool.** The specs in [`specs/`](specs) hold the rules, the wording and the acceptance criteria, 3,294 of them for the 53 tools. Each criterion says whether it allows something, refuses something or covers an edge case. I approved each of the first nine before its tool was built. Claude Code drafted the other 44 and built those tools while I was away. I then reviewed the work, asked for changes and approved the specs.
 2. **A plan with a "Done when" for each step.** See [`PLAN.md`](PLAN.md).
 3. **Tests for the criteria.** The rules are plain functions with logic tests. Browser tests use the site the way a visitor does, at three screen widths, in Chromium, Firefox and WebKit, and are named after the criteria they cover.
 4. **A second look.** From the second tool on, a separate review agent read the changes to each tool before they were saved. There is also a done checklist, in [`CLAUDE.md`](CLAUDE.md).
 
-The last full run before this page was written, on December 24, 2026:
+The last full run before this page was written, on December 26, 2026:
 
 | Tests | Passed | Failed | Skipped |
 |---|---|---|---|
-| Logic tests | 1,597 | 0 | 0 |
-| Browser tests | 2,667 | 0 | 81 |
+| Logic tests | 15,663 | 0 | 2 |
+| Browser tests | 37,270 | 0 | 1,898 |
 
-A test is skipped at a screen width or in a browser it is not meant for. The whole suite runs again on every push. The badge at the top shows how the last run on `main` went.
+A browser test is skipped at a screen width or in a browser it is not meant for. The whole suite runs again on every push. The badge at the top shows how the last run on `main` went.
 
 ### Your work stays on this device
 

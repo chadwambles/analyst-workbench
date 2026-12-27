@@ -83,7 +83,7 @@ With the same parts as the others, which makes 31. `PLAN.md` has what each one i
 
 ## The next twenty-three tools
 
-With the same parts as the others. They are built one at a time, which makes 54 when all are done. `PLAN.md` has what each one insists on.
+With the same parts as the others, which makes 54. All of them are built, and all but the CSV masker are ready to open. The masker waits, because a check found hidden values that were still in a masked copy. `PLAN.md` has what each one insists on.
 
 | Order | Tool | What it does |
 |---|---|---|
