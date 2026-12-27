@@ -588,6 +588,77 @@ Targets on the seven screens of 61.3, at 1440px and one screen tall: at most hal
 
 A test may change only how it finds something. What it checks stays the same. Every changed test is listed in the report.
 
+Milestones 62 to 66 were asked for together on 27 December 2026, with one plan and one approval. Each has a branch of its own, built on the one before. The three specs come first, in step 62.1. After the approval there is no stop until all five are built: the safer choice is taken and written in `AWAY-REPORT.md`. A step that fails in three different ways is written down, left out safely, and the work goes on. So is a part that could lose saved work. Both new tools stay "Coming soon", and nothing is merged.
+
+## Milestone 62: Easy to come back to
+
+People use a tool once and don't find their way back, or lose everything when they change computers. This gives the site one backup of everything, the way back to what was open, plain words to find a tool, and use without the internet. The home page stays as calm as it is. Tools still don't pass work to each other, and nothing is uploaded. Spec: `specs/easy-to-come-back.md`.
+
+| # | Step | Done when |
+|---|---|---|
+| 62.1 | Milestones 62 to 66 in this file, the agents `first-timer` and `privacy-checker`, and the drafts of `specs/easy-to-come-back.md`, `specs/timeline-builder.md` and `specs/sql-translator.md` | The product owner has approved the plan and the three specs |
+| 62.2 | `ui-designer` designs the home page with and without work, the page "Your work", what shows while a file is dragged, and the place of the pin. Then `DESIGN.md` | A visitor without work sees no more to press or fill in than today, which is 21 |
+| 62.3 | One description for each tool of its saved work: how to check it, and how to add to it. In a file of its own in the tool's folder, tests first. Also, `npm run milestone` leaves out criteria whose step isn't ticked, as `specs.test.js` does | A test fails if a tool in `registry.js` has none. Every tool's samples go in and come out the same. The report still names every criterion of a finished step without a test |
+| 62.4 | One backup file of everything, and restoring it, which only adds | Work from every tool comes back on an empty browser with nothing lost. Restoring the same file twice adds nothing |
+| 62.5 | "Your work" on the home page: what was opened last, in any tool, and pinned tools | A test fails if a tool's work doesn't show there. Deleted work is gone from it too |
+| 62.6 | "What do you need to do?" on the home page, from written rules | An agent that never saw the rules writes needs for every tool. On the half that stays closed until the end, the right tool is in the first three for at least 90 percent. A test fails if a tool has no words |
+| 62.7 | "Tell me what's missing", a link to a new GitHub issue | The address is the same for everyone, and holds nothing from anyone's work |
+| 62.8 | Drag a file onto any tool to import it | Works in every tool. The preview comes first, and the button stays |
+| 62.9 | Works without the internet after the first visit | Every page opens offline. A new version never mixes with an old one, and no work is lost when it comes |
+| 62.10 | `ui-designer`'s check, then `breaker`, `first-timer`, `privacy-checker` and `reviewer`, each with a fresh context, and the full run | What they confirm has a test and is fixed. `npm run milestone` passes |
+
+## Milestone 63: Timeline builder and the three work layouts
+
+Brings the timeline part of Chronos, the product owner's own app, into the site, without accounts or anything social. A timeline should tell the truth about time: it flags dates that can't be right, things that overlap where they shouldn't, and long stretches where nothing is said. Tool id `timeline-builder`, under Planning. Spec: `specs/timeline-builder.md`, for this milestone and the next.
+
+| # | Step | Done when |
+|---|---|---|
+| 63.1 | Tests from the spec, by `spec-tester`, and the starter files | Every rule has a failing test |
+| 63.2 | Dates, lanes, eras and findings as pure functions | Every date form and finding in the spec has a passing test |
+| 63.3 | The events table, lanes and eras, on the shared engine, after `ui-designer` designed the screen | Adding, editing, deleting, Undo and saving work as in the other tools |
+| 63.4 | Horizontal, vertical and swimlane | 300 events in 10 lanes draw in under a second, and no labels overlap |
+| 63.5 | Zoom, fit to screen, eras, today marker | Work by mouse, touch and keyboard. The page never scrolls sideways |
+| 63.6 | Colors: a theme for the timeline, a color for a lane or an event | Text is readable on every color. Color is never the only sign |
+| 63.7 | Import, export, samples, guide, template, agent instructions and skill | A timeline exported from Chronos opens here, and the tool says what was left out. `CLAUDE.md` and `PRODUCT.md` name this one exception to "a tool imports only its own format" |
+| 63.8 | `ui-designer`'s check, then `breaker`, `first-timer`, `privacy-checker` and `reviewer`, and the full run | What they confirm has a test and is fixed. `npm run milestone` passes |
+
+**Using the Chronos code.** It is a private repo and this one is public. It is cloned outside this project and only read. Never bring over a key, a password, an address of a server, an `.env` file or anything about its users, and search the change for those before each push. Take the ideas and the math of the layouts, and write them again in this project's way: pure functions, tokens for color, the shared drawing code, no new packages. Chronos itself doesn't change.
+
+## Milestone 64: Timeline story layouts and sharing
+
+| # | Step | Done when |
+|---|---|---|
+| 64.1 | Zigzag, storyline and spine | Switching layout keeps the events, colors and place |
+| 64.2 | Download picture, of what is on screen or of the whole timeline | Sharp in a slide, with a title |
+| 64.3 | Download web page: one HTML file with zoom, layouts and details of each event | It opens without the internet, on a computer and a phone, and makes no request to any site. Nothing typed can run as code |
+| 64.4 | Download slides: a zip of PNG files, a cover and one for each event, 1080 x 1350 | Long text is made to fit or named as too long, never cut |
+| 64.5 | `ui-designer`'s check, then `breaker`, which tries to get code to run in the web page, `first-timer`, `privacy-checker` and `reviewer`, and the full run | What they confirm has a test and is fixed. `npm run milestone` passes |
+
+## Milestone 65: SQL translator, SQL to words
+
+SQL becomes plain words here, and a question becomes SQL in the next milestone. This half is the more certain one, and the other uses it to check itself. It works from written rules: nothing is sent, no query is run, and it is never called AI. It never guesses in silence. A wrong query that runs is worse than no query. Tool id `sql-translator`, under SQL. Spec: `specs/sql-translator.md`, for this milestone and the next.
+
+| # | Step | Done when |
+|---|---|---|
+| 65.1 | An agent that never sees the code writes the 200 questions of the accuracy test. Half stays closed until 66.6 | The questions are in the project before any code that reads them, with a fingerprint of the closed half |
+| 65.2 | Move the query checker's reader, `src/tools/query-checker/read.js`, to `src/lib/`, with its box and its lines, and build on it a reader for whole statements | The query checker's tests pass unchanged |
+| 65.3 | The starter files, with "Explained" and "SQL is ready" where `/add-tool` expects "Ready". Then the explanation, tests first, by `spec-tester` | Every part in the spec's table has at least five queries with the expected words |
+| 65.4 | The screen, on the shared engine, after `ui-designer` designed it: paste, explanation, and which line each part came from | Works at 390px and by keyboard |
+| 65.5 | Import, export, samples, guide, template, agent instructions and skill, for this direction | They match the other tools |
+| 65.6 | `ui-designer`'s check, then `breaker`, `first-timer` and `reviewer`, and the full run | What they confirm has a test and is fixed. `npm run milestone` passes |
+
+## Milestone 66: SQL translator, words to SQL
+
+| # | Step | Done when |
+|---|---|---|
+| 66.1 | "Your tables": columns with a type, and how tables link. The reader of `CREATE TABLE` moves from the data profile queries to `src/lib/` | The data profile queries' tests pass unchanged. Pasting `CREATE TABLE` statements or a list of names fills it in |
+| 66.2 | Reading the question, tests first, by `spec-tester` | Every shape in the spec's table gives the right rows on PostgreSQL. SQL Server and MySQL are run too where that is allowed, and otherwise the page says that they weren't |
+| 66.3 | "How I read it": each part of the question, and the column or rule it became | The visitor can change any of them, and the SQL follows |
+| 66.4 | Asking about what is unclear, and naming what wasn't understood | No question ever gives SQL while a word is unaccounted for |
+| 66.5 | "Copy a prompt for your own AI". Import, export, samples, guide, template and skill cover both directions | The visitor sees all of the prompt before copying it. It never asks for rows of data |
+| 66.6 | The accuracy test in the spec, exactly as written | Zero wrong answers. The other counts are in the report |
+| 66.7 | `ui-designer`'s check, then `breaker`, `first-timer`, `privacy-checker` and `reviewer`, and the full run. Then `AWAY-REPORT.md` | What they confirm has a test and is fixed. `npm run milestone` passes |
+
 ## Decisions already made
 
 | Decision | Choice |

@@ -49,13 +49,15 @@ Run `npm run check` and `npm run e2e`. Nothing on the site should have changed. 
 
 In order, without stopping, as "How we work" in `CLAUDE.md` says. One commit per step. Before each commit, the `reviewer` agent reads the change, as `CLAUDE.md` says.
 
-Three agents help. Each starts fresh, and gets the spec and the step:
+Five agents help. Each starts fresh, and gets the step and what the table says:
 
 | Agent | When | Give it |
 |---|---|---|
 | `spec-tester` | Before the code of a step. First for the rules, then for the screen | The spec, and the names of the functions with what each takes and gives back. Run its tests and see them fail before writing the code. Its list of criteria that can be read two ways goes to the product owner |
-| `reviewer` | Before each commit, and once more at the end | A file with the diff |
+| `reviewer` | Before each commit, and once more at the very end | A file with the diff |
 | `breaker` | Once, after the last build step | The address of a running build, and a folder for its scripts. Each fault it confirms becomes a failing test, and then gets fixed |
+| `first-timer` | Once, after `breaker`. It takes the place of the fresh reader | The address of a running build, the name of the tool, a real task and a folder for its scripts. Never the spec or the code |
+| `privacy-checker` | Once, after `first-timer`. Only when the tool masks, exports a web page, makes a backup, works offline, links out or copies a prompt | The address of a running build, the tool, its spec and a folder for its scripts. Each leak it confirms becomes a failing test, and then gets fixed |
 
 | Step | Done when |
 |---|---|
@@ -74,7 +76,7 @@ Three agents help. Each starts fresh, and gets the spec and the step:
 | Random work in `src/tools/random/<tool-id>.work.js` | 200 random cases go out and come back the same, for each check |
 | Mutation tests, with `npm run mutation -- <tool-id>` | At least 80 percent, and what is left is explained |
 | Guide and blank template | The template opens in Excel, and a filled-in copy saved as CSV imports |
-| `breaker`, then `reviewer`, on the whole milestone | What they confirm has a test and is fixed |
+| `breaker`, `first-timer`, `privacy-checker` if it applies, then `reviewer`, on the whole milestone | What they confirm has a test and is fixed |
 | Show it to visitors | The done checklist in `CLAUDE.md` passes on the live site |
 
 A tool with one thing to edit leaves out the list of items. Use the shared parts in `src/components/` and `src/lib/` before making anything new.

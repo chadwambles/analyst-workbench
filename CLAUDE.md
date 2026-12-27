@@ -80,7 +80,8 @@ scripts/          page-files.js writes a file for each page, the 404 page and th
                   mutation.js and milestone.js are the two long runs under Commands
                   count-screen.js counts what a screen shows, for ui-designer
 public/           robots.txt, icons and the picture for shared links
-.claude/          Settings, the reviewer, breaker, spec-tester and ui-designer agents, and the /add-tool skill
+.claude/          Settings, the reviewer, breaker, spec-tester, ui-designer, first-timer and
+                  privacy-checker agents, and the /add-tool skill
   hooks/          Check lint and format after each edit, and `npm run check` before a turn ends
 .github/          checks.yml runs the checks and the browser tests on every push
 docs/             The picture in README.md, and mutation-tests.md
@@ -124,7 +125,8 @@ A tool's `SKILL.md` is site content, not a skill for this project, so it stays o
 - Before stopping at the end of a milestone, run `npm run check` and the full browser test suite for the whole site. Take screenshots at 1280px and 390px and compare them with `DESIGN.md`. Go through the done checklist. Fix anything that fails and run it all again.
 - From milestone 14 on, once milestone 13 has made these:
   - For a new tool, `spec-tester` writes the tests first. Watch them fail, then write the code.
-  - After the last build step of a milestone, run `breaker`, then `reviewer`, each with a fresh context. `reviewer` still reads every step too.
+  - At the end of a milestone, after its last build step, run `breaker`, `first-timer`, `privacy-checker` and then `reviewer`, in that order and each with a fresh context. `first-timer` takes the place of the fresh reader. `reviewer` still reads every step too.
+  - `privacy-checker` runs only when something masks, exports a web page, makes a backup, works offline, links out or copies a prompt.
   - Run quick checks after each step, and the full run at the end. A milestone is finished when `npm run milestone` passes in this session. Paste its report in the final message.
 - Update `STATUS.md` in the last commit of every milestone. Keep it under 40 lines.
 - Then stop and give the product owner: the Vercel preview link, the number of tests passed and failed, any acceptance criterion without a test, a short list of things to test by hand, every choice made, and anything unfinished. Only report a test as passed if it ran in this session. Never merge to `main` until the product owner says so.
