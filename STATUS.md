@@ -1,6 +1,6 @@
 # Status
 
-Updated 26 December 2026. Updated in the last commit of every milestone.
+Updated 27 December 2026. Updated in the last commit of every milestone.
 
 Analyst Workbench: free, browser-only tools for business analysts, data analysts and product owners. No account, and work stays on the device. Live at https://www.analystworkbench.app
 
@@ -10,11 +10,11 @@ User story writer, test case generator, traceability matrix, data profile querie
 
 ## Current milestone
 
-Milestone 60, which makes the CSV masker safe to open, on `milestone-60`. Milestones 13 to 59 are finished and on the live site. The product owner approved 37 to 59 on 26 December 2026.
+None on `main`. Milestones 13 to 60 are finished and on the live site. Milestone 60 made the CSV masker safer. Milestone 61, a calmer look, is on `milestone-61`.
 
 ## Built, not live (1)
 
-The CSV masker stays "Coming soon", with a draft spec, and opens in previews only. The breaker found hidden values in a masked copy, twice. Those are fixed. These can still get through: numbers of fewer than 5 digits, names of two letters, nicknames and first names alone, birth dates with a month in another language or without a day, spoiled or encoded text, and amounts or departments that a kept column has too.
+The CSV masker stays "Coming soon", with a draft spec, and opens in previews only, until the product owner approves opening it. Its check now also finds parts of names, usernames, last 4 digits, and numbers with text around them. It shows each match with its row, and nothing can be downloaded while one is open. What it can still miss is on the page and in the spec, under R12.
 
 ## Small things left. None loses work
 
@@ -30,7 +30,7 @@ The CSV masker stays "Coming soon", with a draft spec, and opens in previews onl
 
 ## Open decisions
 
-- When the CSV masker opens
+- When the CSV masker opens. With it: whether a "Payee" column with shops should ask less, and whether phone numbers as plain digits under "From" and "To", as in call logs, should count as private
 - A license for the public repo
 - When Facilitator App, Persona Validator, ReviewLens and Chronos join the site
 

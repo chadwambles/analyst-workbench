@@ -436,7 +436,7 @@ describe('R12: the check in the plan', () => {
     ]);
     expect(isOutOfDate(plan)).toBe(true);
     expect(isOutOfDate(done)).toBe(false);
-    expect(sheet.status(done)).toBe('Hide the value in every column');
+    expect(sheet.status(done)).toBe('Look at the matches');
   });
 
   test('AC-29: no value of the file is in it', () => {
@@ -588,10 +588,10 @@ describe('R12: more ways for a value to come through', () => {
     const problem = (why, whyUnique = '') =>
       noteProblem(planOf({ whyUnique }, columns(why)), hiddenValues);
     expect(problem('Only Ann Lee is in it')).toBe(
-      'The reason for "boss" has a value in it that you hide. Write it without that value.',
+      'The reason for "boss" has "Ann Lee" in it. That is something you hide, or part of it. Write it without that word.',
     );
     expect(problem('Fine', 'Ann Lee said so')).toBe(
-      'The reason for the rows that stand out has a value in it that you hide. Write it without that value.',
+      'The reason for the rows that stand out has "Ann Lee" in it. That is something you hide, or part of it. Write it without that word.',
     );
     expect(problem('Fine', 'Fine')).toBe('');
     expect(
@@ -600,7 +600,7 @@ describe('R12: more ways for a value to come through', () => {
         hiddenValues,
       ),
     ).toBe(
-      'The name of this plan has a value in it that you hide. Give it another name.',
+      'The name of this plan has "ann lee" in it. That is something you hide, or part of it. Give the plan another name.',
     );
   });
 
@@ -690,7 +690,8 @@ describe('R12: the check in words', () => {
   });
 
   test('without a column that is shown', () => {
-    expect(lines({}, [mask('who'), { name: 'mail', use: 'remove' }])).toEqual([
+    const mail = { name: 'mail', use: 'remove', found: 'email' };
+    expect(lines({}, [mask('who'), mail])).toEqual([
       'Every column is masked or removed, so no row stands out by its values.',
     ]);
   });
@@ -710,12 +711,13 @@ describe('R12: the check in words', () => {
         { name: 'job', alone: '0', hidden: '1' },
         { name: 'city', alone: '0', hidden: '0' },
         mask('who', { hidden: '3' }),
-        { name: 'mail', use: 'remove', hidden: '3' },
+        { name: 'mail', use: 'remove', found: 'email', hidden: '3' },
       ]),
     ).toEqual([
       NO_ROW,
-      'notes: 1,400 rows still show a value that you hide in another column.',
-      'job: 1 row still shows a value that you hide in another column.',
+      'notes: 1,400 rows may still show something that you hide.',
+      'job: 1 row may still show something that you hide.',
+      'The heading "who" may show something that you hide.',
     ]);
   });
 
@@ -742,7 +744,7 @@ describe('R12: the check in words', () => {
         // Only a less exact choice has any.
         { name: 'city', alone: '0', unread: '2' },
         mask('who', { unread: '2' }),
-        { name: 'mail', use: 'remove', unread: '2' },
+        { name: 'mail', use: 'remove', found: 'email', unread: '2' },
       ]),
     ).toEqual([
       NO_ROW,

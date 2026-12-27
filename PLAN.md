@@ -519,6 +519,31 @@ One tool per milestone, in this order, built while the product owner is away. Ea
 - **Quality requirements.** The requirement checker looks at wording. This looks for topics nobody has thought about. Write the topics in plain words, and name the published model they come from in the spec.
 - **Data lineage map.** Reuse the shared drawing code. The table diagram shows how tables link, and this shows how numbers travel. Use the same size limit as the table diagram.
 
+## Milestone 60: Make the CSV masker safe to open
+
+Not a new tool. The check of the CSV masker finds more of what a masked copy still shows, and the visitor sees each match and decides. The tool stays "Coming soon" until the product owner approves opening it, whatever the tests say.
+
+In the columns that people keep or make less exact, the check must also find:
+
+| What | Example, when "Mary Okonkwo" or 123456789 is hidden | Leave alone |
+|---|---|---|
+| Each part of a masked or removed name by itself, as a whole word | "Okonkwo called back" | "Maryland" |
+| A short or common word that is also a name. It asks, once for each word | "Will", "May", "Bo" | |
+| A username made from a name | mokonkwo, m.okonkwo, okonkwom, mokonkwo2 | A word that only starts the same |
+| The last 4 digits of a hidden ID, phone or card number, in a column with mostly 4-digit values | 6789 | The same digits in a column of prices |
+| A hidden number with letters or other text around it | id123456789, 123456789-old | The same digits inside a longer number |
+
+| Step | What | Done when |
+|---|---|---|
+| 60.1 ✅ | The spec: the new rules, the list of matches, what the page says it can miss, and a criterion for each | The product owner has approved the plan. The spec stays a draft |
+| 60.2 ✅ | Tests from the spec, by `spec-tester`, before any code | Each row of the table above has at least three cases to find and three to leave alone, and they fail |
+| 60.3 ✅ | Parts of names, and usernames | Their tests pass, and every older test of the check still passes |
+| 60.4 ✅ | Last 4 digits, and numbers with text around them | Their tests pass. A file of 100,000 rows can still be checked and stopped, and the page doesn't freeze |
+| 60.5 ✅ | The list of matches, with the row of each. Remove the column, or confirm that it's a coincidence | No copy, note or list of real values while a match is open. Every match can be reached, also with thousands. Works by keyboard and at 390px. No match is saved, exported or in a message that is saved |
+| 60.6 ✅ | The words: the page, the guide, the note, the skill and the samples | The page says plainly what the check can still miss, before the download. A fresh reader finds nothing stiff or vague |
+| 60.7 ✅ | `breaker` with realistic files, then `reviewer` | Files such as a staff list, support tickets, clinic visits, school records and bank payments. What `breaker` finds becomes a failing test, and is fixed or named on the page. Then a fresh `breaker` tries again, until one finds nothing that the page doesn't name |
+| 60.8 ✅ | New pictures and `STATUS.md` | `npm run milestone` passes. The tool still says "Coming soon" |
+
 ## Decisions already made
 
 | Decision | Choice |

@@ -25,3 +25,29 @@
   gap: var(--space-2);
   margin-top: var(--space-3);
 }
+
+.column {
+  margin: var(--space-3) 0 var(--space-2);
+  font-size: inherit;
+  overflow-wrap: anywhere;
+}
+
+.matches {
+  margin: var(--space-3) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.match {
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+.match p {
+  margin: 0 0 var(--space-1);
+}
+
+.around {
+  color: var(--ink-3);
+}

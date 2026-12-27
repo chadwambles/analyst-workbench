@@ -7,7 +7,9 @@ import { typedNumber } from '../../lib/typedNumber.js';
 import { inQuotes } from '../../lib/words.js';
 import { valuesOf, withFound } from './file.js';
 import { lessExact } from './lessExact.js';
-import { kindOf } from './look.js';
+import { isTyped, kindOf } from './look.js';
+import { addGroups, hasWhole, matchesIn, openRows, wordIn } from './matches.js';
+import { spaced } from './plain.js';
 import { hiddenIn, showsOne } from './search.js';
 import { isLessExact } from './sheet.js';
 
@@ -58,24 +60,34 @@ function createMasks() {
   };
 }
 
-export const hidesNothingIn = (text, hiddenValues) =>
-  !showsOne(text, hiddenValues);
+// Whether the note can name a column that is removed.
+export const hidesNothingIn = (heading, hiddenValues) =>
+  [heading, spaced(heading)].every(
+    (text) =>
+      !showsOne(text, hiddenValues) && wordIn(text, hiddenValues, true) === '',
+  );
 
 // The title and the reasons go into the note, and can be typed after the check. Says
-// which one has a hidden value in it, or ''.
+// which one has something of a hidden value in it, or ''. Only for the page.
 export function noteProblem({ title, columns, whyUnique }, hiddenValues) {
-  if (showsOne(title, hiddenValues)) {
-    return 'The name of this plan has a value in it that you hide. Give it another name.';
+  const isPart = 'That is something you hide, or part of it.';
+  const inTitle = wordIn(title, hiddenValues);
+  if (inTitle) {
+    return `The name of this plan has ${inQuotes(inTitle)} in it. ${isPart} Give the plan another name.`;
   }
-  const column = columns.find(
-    ({ use, why }) =>
-      use !== 'mask' && use !== 'remove' && showsOne(why, hiddenValues),
-  );
-  if (!column && !showsOne(whyUnique, hiddenValues)) return '';
-  const which = column
-    ? `The reason for ${inQuotes(column.name)}`
-    : 'The reason for the rows that stand out';
-  return `${which} has a value in it that you hide. Write it without that value.`;
+  const reasons = [
+    ...columns
+      .filter(({ use }) => use !== 'mask' && use !== 'remove')
+      .map(({ name, why }) => [`The reason for ${inQuotes(name)}`, why]),
+    ['The reason for the rows that stand out', whyUnique],
+  ];
+  for (const [which, why] of reasons) {
+    const word = wordIn(why, hiddenValues);
+    if (word) {
+      return `${which} has ${inQuotes(word)} in it. ${isPart} Write it without that word.`;
+    }
+  }
+  return '';
 }
 
 const onlyOnce = (texts) => {
@@ -87,8 +99,12 @@ const onlyOnce = (texts) => {
 export const CHOOSE_FIRST = 'Choose what to do with every column first.';
 
 // Makes the copy a bit at a time. Yields now and then, and returns { problem } or
-// { headings, rows, links, found, check }. Nothing of it may be saved but the counts.
-export function* maskInSteps(plan, { names, rows }) {
+// { headings, rows, links, found, check, matches }. Nothing of it may be saved but the
+// counts. numbers: the row numbers that a spreadsheet shows.
+export function* maskInSteps(
+  plan,
+  { names, rows, numbers = rows.map((_, index) => index + 2) },
+) {
   const table = { names, rows };
   const byName = new Map(plan.columns.map((own) => [own.name.trim(), own]));
   const unknown = names.find((name) => !byName.has(name));
@@ -106,8 +122,11 @@ export function* maskInSteps(plan, { names, rows }) {
     yield;
     const column = byName.get(name);
     // Looked at again, for a column that was deleted and typed in once more.
-    found[name] = column.found || kindOf(name, valuesOf(table, place));
-    all.push({ ...column, name, place, found: found[name] });
+    const values = valuesOf(table, place);
+    found[name] = column.found || kindOf(name, values);
+    const typed =
+      ['email', 'phone', 'id'].includes(found[name]) && isTyped(name, values);
+    all.push({ ...column, name, place, found: found[name], typed });
   }
   const columns = all.filter(({ use }) => use !== 'remove');
   if (columns.length === 0) {
@@ -134,14 +153,15 @@ export function* maskInSteps(plan, { names, rows }) {
     ({ place }) => valuesOf(table, place),
     (text, { name }) => sameKey(text) === sameKey(name),
   );
+  yield* addGroups(hiddenValues, all, rows);
   // Headings and made-up names go into the copy.
   for (const { name, word, use } of columns) {
-    if (showsOne(name, hiddenValues)) {
+    if (hasWhole(name, hiddenValues)) {
       return {
         problem: `The heading ${inQuotes(name)} has a value in it that you hide. Remove that column, or change its heading in the file and open it again.`,
       };
     }
-    if (use === 'mask' && showsOne(word, hiddenValues)) {
+    if (use === 'mask' && !hidesNothingIn(word, hiddenValues)) {
       return {
         problem: `The made-up name for ${inQuotes(name)} is also a value that you hide. Choose another word.`,
       };
@@ -150,10 +170,6 @@ export function* maskInSteps(plan, { names, rows }) {
   // Also those that are less exact: "Ann" is the start of "Anna", and 45120 stays the
   // same when it is rounded down to 10s.
   const shown = columns.filter(({ use }) => use !== 'mask');
-  // Of a column that is less exact there is only a count when it isn't 0.
-  const hidden = Object.fromEntries(
-    shown.filter(({ use }) => use === 'keep').map(({ name }) => [name, 0]),
-  );
   const mixes = [];
   const copy = [];
   let work = 0;
@@ -172,11 +188,26 @@ export function* maskInSteps(plan, { names, rows }) {
     const row = new Map(columns.map((column) => [column.name, cellOf(column)]));
     copy.push([...row.values()]);
     mixes.push(JSON.stringify(shown.map(({ name }) => row.get(name))));
-    for (const { name } of shown) {
-      if (showsOne(row.get(name), hiddenValues))
-        hidden[name] = (hidden[name] ?? 0) + 1;
-    }
   }
+
+  const placeOf = new Map(columns.map(({ name }, place) => [name, place]));
+  // In the order of the plan, which can be another one than in the file.
+  const order = [...byName.keys()];
+  const inPlan = all.toSorted(
+    (a, b) => order.indexOf(a.name) - order.indexOf(b.name),
+  );
+  const matches = yield* matchesIn({
+    columns: inPlan,
+    rows,
+    numbers,
+    hidden: hiddenValues,
+    textsOf: ({ name }) => copy.map((cells) => cells[placeOf.get(name)]),
+  });
+  // Of a column that is less exact there is only a count when it isn't 0.
+  const hidden = Object.fromEntries([
+    ...shown.filter(({ use }) => use === 'keep').map(({ name }) => [name, 0]),
+    ...openRows(matches),
+  ]);
 
   const alone = {};
   for (const { name } of shown) {
@@ -190,6 +221,7 @@ export function* maskInSteps(plan, { names, rows }) {
     links: masks.links,
     found,
     hiddenValues,
+    matches,
     check: {
       unique: shown.length === 0 ? 0 : onlyOnce(mixes),
       alone,
@@ -236,7 +268,9 @@ export const choicesOf = ({ columns }) =>
     columns.map(({ name, use, word }) => [name.trim(), use, word.trim()]),
   );
 
-export function withCheck(plan, { found, check }) {
+// answers: the ids of the matches that were called a coincidence. They are never saved.
+export function withCheck(plan, { found, check, matches = [] }, answers) {
+  const open = answers ? openRows(matches, answers) : null;
   const countIn = (counts, name) =>
     Object.hasOwn(counts, name) ? String(counts[name]) : '';
   return withCode({
@@ -248,7 +282,10 @@ export function withCheck(plan, { found, check }) {
       return {
         ...withFound(column, found?.[name] ?? column.found),
         alone: countIn(check.alone, name),
-        hidden: countIn(check.hidden, name),
+        hidden:
+          open && countIn(check.hidden, name) !== ''
+            ? String(open.get(name) ?? 0)
+            : countIn(check.hidden, name),
         unread: countIn(check.unread, name),
       };
     }),

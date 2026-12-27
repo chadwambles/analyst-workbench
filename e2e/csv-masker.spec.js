@@ -1,3 +1,4 @@
+import { CAN_MISS } from '../src/tools/csv-masker/findings.js';
 import { sheet } from '../src/tools/csv-masker/logic.js';
 import {
   HEADER,
@@ -31,7 +32,7 @@ const tool = toolFor(sheet, {
     'Choose for every column',
     'Look at a column',
     'Check the copy',
-    'Hide the value in every column',
+    'Look at the matches',
     'Look at the rows that stand out',
     'Ready',
   ],
@@ -512,7 +513,7 @@ test('AC-17: one column without a choice, and there is no copy', async ({
     exactly(page, 'Choose what to do with every column first.'),
   ).toBeVisible();
   await expect(theCopy(page)).toContainText(
-    'You can download the copy here when the plan is ready. The next step is at the top of the page.',
+    'You can download the copy here when the plan is ready. The next step is at the top of the page. The buttons there save only your plan.',
   );
   await expectNoCopy(page);
   await expectStatus(page, 'Choose for every column');
@@ -650,7 +651,8 @@ test('AC-23: a masked name that is still in a kept column stops the copy, also w
   page,
 }) => {
   await tool.start(page, [{ title: 'Mine' }]);
-  // Once alone in another letter case, and once in a sentence. "Leeson" is no "Lee".
+  // Once alone in another letter case, once in a sentence, and once by one of its
+  // words. "Leeson" is no "Lee".
   await openFile(
     page,
     'last_name,city\nZqann Lee,Boston\nZqbo Yang,zqann lee\nCy Poe,Ask Zqbo Yang first\nDi Fox,Zqann Leeson\nEd Ray,Boston\n',
@@ -659,14 +661,14 @@ test('AC-23: a masked name that is still in a kept column stops the copy, also w
   await choose(page, ['Mask', 'Keep']);
   await checkCopy(page);
   const message =
-    'In "city", 2 rows still show a value that you hide in another column. Mask or remove "city" too.';
+    'In "city", 3 rows may still show something that you hide. Look at each match. Then mask or remove "city", or say that it\'s a coincidence.';
   await expectCallout(page, message);
-  await expectStatus(page, 'Hide the value in every column');
+  await expectStatus(page, 'Look at the matches');
   await expectNoCopy(page);
   await type(page, 'Why it can stay, column 2', REASON);
   await type(page, WHY_UNIQUE, REASON);
   await expectCallout(page, message);
-  await expectStatus(page, 'Hide the value in every column');
+  await expectStatus(page, 'Look at the matches');
   await expectNoCopy(page);
   // The messages name the column, never the value.
   await expect(callout(page)).not.toContainText(/zq/i);
@@ -722,6 +724,339 @@ async function startReady(page) {
   await checkCopy(page);
   await expectReady(page);
 }
+
+const theMatches = (page) => region(page, 'The matches');
+const matchesIn = (page, column) =>
+  theMatches(page).getByRole('group', { name: `Matches in ${column}` });
+const COINCIDENCE = /^It's a coincidence: /;
+const NEVER = 'This is never a coincidence. Mask or remove this column.';
+const LOOK = 'Look at the matches';
+const SEE_AGAIN =
+  'The matches are never saved. Open the file again and check the copy to see them.';
+// The first word is one that nobody else has. The rest has every kind of match.
+const CLINIC = `patient,phone,member_id,town,login,card_end,notes
+Mary Zqonkwo,555-010-6789,123456789,Austin,mzqonkwo,4821,"Mrs. Zqonkwo called, will be back"
+Will Zqcarter,555-010-4821,223456780,Maryland,staff,1987,ref id123456789
+Bo Zqyang,555-010-1987,323456781,Austin,info,6789,Will do
+`;
+const CLINIC_USES = [
+  'Mask',
+  'Remove',
+  'Remove',
+  'Keep',
+  'Keep',
+  'Keep',
+  'Keep',
+];
+// Opens a file, chooses, gives each reason that is asked for, and checks the copy.
+async function checkFile(page, content, size, choices) {
+  await openFile(page, content, size);
+  await choose(page, choices);
+  await checkCopy(page);
+  for (const [index, choice] of choices.entries()) {
+    const why = field(page, `Why it can stay, column ${index + 1}`);
+    if (choice === 'Keep' && (await why.count()) > 0) {
+      await type(page, `Why it can stay, column ${index + 1}`, REASON);
+    }
+  }
+  await type(page, WHY_UNIQUE, REASON);
+}
+async function startClinic(page) {
+  await tool.start(page, [{ title: 'Mine' }]);
+  await checkFile(page, CLINIC, '3 rows, 7 columns.', CLINIC_USES);
+}
+
+test('AC-64, AC-66, AC-67, AC-68 and AC-69: each match has its row, what it is and the text around it', async ({
+  page,
+}) => {
+  await startClinic(page);
+  await expectStatus(page, LOOK);
+  await expectNoCopy(page);
+  // "Maryland" is no "Mary", and "info" is a shared mailbox.
+  await expect(matchesIn(page, 'town')).toHaveCount(0);
+  await expect(matchesIn(page, 'login').getByRole('listitem')).toHaveCount(1);
+  await expect(matchesIn(page, 'login')).toContainText(
+    '"mzqonkwo" It looks like a username from a name or an email address that you hide.',
+  );
+  const ends = matchesIn(page, 'card_end').getByRole('listitem');
+  await expect(ends).toHaveCount(3);
+  await expect(ends.last()).toContainText(
+    `"6789" It's the last 4 digits of a number that you hide.`,
+  );
+  await expect(ends.last()).toContainText('Row 4.');
+  const notes = matchesIn(page, 'notes').getByRole('listitem');
+  await expect(notes.first()).toContainText(
+    `"Zqonkwo" It's part of a name that you hide.`,
+  );
+  await expect(notes.first()).toContainText(
+    'Row 2. In row 2, the value you hide is in the same row.',
+  );
+  await expect(notes.first()).toContainText(
+    'Mrs. Zqonkwo called, will be back',
+  );
+  await expect(
+    notes.filter({
+      hasText: `"id123456789" It's a number that you hide, with something around it.`,
+    }),
+  ).toContainText('Row 3.');
+  // The callout goes there.
+  await pressCallout(page, LOOK);
+  await expect(
+    page.locator('[data-field-id$="-matches"]').first(),
+  ).toBeFocused();
+});
+
+test('AC-65 and AC-70: a common word is asked about once, and an answer can be changed', async ({
+  page,
+}) => {
+  await tool.start(page, [{ title: 'Mine' }]);
+  await checkFile(
+    page,
+    'patient,plan\nWill Zqcarter,\nBo Zqyang,Will do\n,We will\n',
+    '3 rows, 2 columns.',
+    ['Mask', 'Keep'],
+  );
+  const match = theMatches(page).getByRole('listitem');
+  await expect(match).toHaveCount(1);
+  await expect(match).toContainText(
+    `It could be a name that you hide. It's also a short or common word.`,
+  );
+  await expect(match).toContainText('Rows 3 and 4.');
+  await expectNoCopy(page);
+  await match.getByRole('button', { name: COINCIDENCE }).click();
+  await expect(match).toContainText("You said it's a coincidence.");
+  await expect(givesAway(page)).toContainText(
+    'You called 1 match a coincidence.',
+  );
+  await expectReady(page);
+  const change = match.getByRole('button', { name: /^Change this answer: / });
+  await change.click();
+  await expectNoCopy(page);
+  await expectStatus(page, LOOK);
+});
+
+test('AC-71 and AC-73: the rest is answered after a question, but never a whole email address or a match in the same row', async ({
+  page,
+}) => {
+  await tool.start(page, [{ title: 'Mine' }]);
+  await checkFile(
+    page,
+    'patient,email,notes\nMary Zqonkwo,zq1@example.com,Zqonkwo called\nIvy Zqcarter,zq2@example.com,Ask Zqyang\nLena Zqyang,zq3@example.com,Ask Zqcarter\nOmar Zqpoe,zq4@example.com,See zq1@example.com\nEda Zqlin,zq5@example.com,Ivy Zqcarter rang\n',
+    '5 rows, 3 columns.',
+    ['Mask', 'Remove', 'Keep'],
+  );
+  const notes = matchesIn(page, 'notes');
+  await expect(notes.getByRole('listitem')).toHaveCount(5);
+  const email = notes.getByRole('listitem').filter({ hasText: NEVER });
+  await expect(email).toHaveCount(1);
+  await expect(email).toContainText(
+    `"zq1@example.com" It's a whole email address that you hide.`,
+  );
+  await expect(email.getByRole('button')).toHaveCount(0);
+
+  await notes.getByRole('button', { name: /^Answer [\d,]+ at once/ }).click();
+  await expect(notes).toContainText(
+    'Did you read them? This calls 2 matches in "notes" a coincidence.',
+  );
+  await expect(button(page, 'Cancel')).toBeFocused();
+  await press(page, 'Cancel');
+  await expect(notes.getByRole('heading')).toBeFocused();
+  await expect(notes.getByText("You said it's")).toHaveCount(0);
+  await notes.getByRole('button', { name: /^Answer [\d,]+ at once/ }).click();
+  await press(page, 'Yes, call these a coincidence');
+  await expect(notes.getByText("You said it's a coincidence.")).toHaveCount(2);
+  // The one in the same row and the whole name can only be answered by themselves.
+  const open = notes.getByRole('button', { name: COINCIDENCE });
+  await expect(open).toHaveCount(2);
+  await open.first().click();
+  await open.click();
+  await expect(notes.getByText("You said it's a coincidence.")).toHaveCount(4);
+  await expectNoCopy(page);
+  await expectStatus(page, LOOK);
+});
+
+test('AC-72: "Remove this column" removes it, and the next check has no match in it', async ({
+  page,
+}) => {
+  await startClinic(page);
+  for (const column of ['login', 'card_end', 'notes']) {
+    await matchesIn(page, column)
+      .getByRole('button', { name: `Remove this column: ${column}` })
+      .click();
+    await expect(theMatches(page)).toHaveCount(0);
+    await expect(checkButton(page)).toBeFocused();
+    await checkCopy(page);
+  }
+  await expectUses(page, [
+    'mask',
+    'remove',
+    'remove',
+    'keep',
+    'remove',
+    'remove',
+    'remove',
+  ]);
+  await expect(theMatches(page)).toHaveCount(0);
+  await expectReady(page);
+});
+
+test('AC-74 and AC-80: no match is saved or in a download, and there is no note while one is open', async ({
+  page,
+}) => {
+  await startClinic(page);
+  await expect(button(page, 'Copy the note')).toHaveCount(0);
+  await expect(button(page, 'Download this list')).toHaveCount(0);
+  await matchesIn(page, 'login')
+    .getByRole('button', { name: COINCIDENCE })
+    .click();
+  expect(await keptIn(page)).not.toMatch(/zq|123456789|6789/i);
+  await expect(callout(page)).not.toContainText(/zq/i);
+  await expect(givesAway(page)).not.toContainText(/zq/i);
+  // On a phone the backup is with the list.
+  const csv = await download(page, 'Download CSV');
+  await tool.showList(page);
+  const backup = await download(page, 'Download backup');
+  expect(csv.text + backup.text).not.toMatch(/zq|123456789|6789/i);
+  await tool.open(page, 'Mine');
+
+  await page.reload();
+  await expect(tool.title(page)).toHaveValue('Mine');
+  await expect(theMatches(page)).toContainText(SEE_AGAIN);
+  await expect(page.getByText(/zq/i)).toHaveCount(0);
+  await expectNoCopy(page);
+});
+
+test('AC-75: with thousands of matches each match and row can be reached', async ({
+  page,
+}) => {
+  const names = Array.from(
+    { length: 1000 },
+    (_, index) =>
+      `Zq${[100, 10, 1].map((by) => 'abcdefghij'[Math.floor(index / by) % 10]).join('')}`,
+  );
+  const rows = names.flatMap((name, index) => [
+    `Ivy ${name},`,
+    `,See ${names[(index + 1) % 1000]}`,
+    ...(index < 30 ? [',Ask Zqaaa'] : []),
+  ]);
+  await tool.start(page, [{ title: 'Mine' }]);
+  await checkFile(
+    page,
+    `patient,notes\n${rows.join('\n')}\n`,
+    '2,030 rows, 2 columns.',
+    ['Mask', 'Keep'],
+  );
+  const matches = matchesIn(page, 'notes').getByRole('listitem');
+  await expect(matches).toHaveCount(20);
+  await press(page, 'Show 20 more');
+  await expect(matches).toHaveCount(40);
+  await expect(matches.nth(20).getByRole('button').first()).toBeFocused();
+  const many = matches.filter({ hasText: 'and 21 more' });
+  await many.getByRole('button', { name: 'Show all 31 rows' }).click();
+  await expect(page.locator('li:focus')).toContainText('Rows 4, ');
+  await expect(many).toHaveCount(0);
+  await matchesIn(page, 'notes')
+    .getByRole('button', { name: /^Answer [\d,]+ at once/ })
+    .click();
+  await expect(matchesIn(page, 'notes')).toContainText(
+    'This calls 1,000 matches in "notes" a coincidence.',
+  );
+  await press(page, 'Yes, call these a coincidence');
+  await expectReady(page);
+});
+
+test('AC-76: the page says what the check can miss, before the download', async ({
+  page,
+}) => {
+  await startReady(page);
+  for (const part of [givesAway(page), theCopy(page)]) {
+    await expect(part).toContainText('This check can miss:');
+    for (const words of CAN_MISS) await expect(part).toContainText(words);
+    await expect(part).toContainText('Read the copy before you share it.');
+  }
+});
+
+test('AC-77 and AC-78: a hidden word in a heading, the title, a reason or a made-up name is named', async ({
+  page,
+}) => {
+  await tool.start(page, [{ title: 'Mine' }]);
+  await checkFile(
+    page,
+    'patient,zqonkwo_score\nMary Zqonkwo,5\nBo Zqyang,5\n',
+    '2 rows, 2 columns.',
+    ['Mask', 'Keep'],
+  );
+  const match = theMatches(page).getByRole('listitem');
+  await expect(match).toContainText(`"zqonkwo" It's part of a name`);
+  await expect(match).toContainText('The heading.');
+  await expectNoCopy(page);
+  await match.getByRole('button', { name: COINCIDENCE }).click();
+  await expect(button(page, DOWNLOAD)).toBeVisible();
+  await type(page, WHY_UNIQUE, 'Ask Zqyang');
+  await expect(
+    page.getByText(
+      'The reason for the rows that stand out has "Zqyang" in it.',
+    ),
+  ).toBeVisible();
+  await type(page, WHY_UNIQUE, REASON);
+  await type(page, 'Made-up name, column 1', 'Zqyang');
+  await checkButton(page).click();
+  await expect(
+    page.getByText(
+      'The made-up name for "patient" is also a value that you hide. Choose another word.',
+    ),
+  ).toBeVisible();
+  await expectNoCopy(page);
+});
+
+test('AC-79: the answers stay for another check of the same file, and go with another file', async ({
+  page,
+}) => {
+  const FILE = 'patient,notes\nMary Zqonkwo,\nBo Zqyang,Ask Zqonkwo\n';
+  await tool.start(page, [{ title: 'Mine' }]);
+  await checkFile(page, FILE, '2 rows, 2 columns.', ['Mask', 'Keep']);
+  const match = theMatches(page).getByRole('listitem');
+  await match.getByRole('button', { name: COINCIDENCE }).click();
+  await type(page, 'Made-up name, column 1', 'Client');
+  await checkCopy(page);
+  await expect(match).toContainText("You said it's a coincidence.");
+  await expectReady(page);
+  await openFile(page, FILE, '2 rows, 2 columns.');
+  await checkCopy(page);
+  await expect(match).toHaveCount(1);
+  await expect(match).not.toContainText("You said it's");
+  await expectNoCopy(page);
+});
+
+test('AC-81: a kept first name is no match for itself, but a username is one', async ({
+  page,
+}) => {
+  await tool.start(page, [{ title: 'Mine' }]);
+  await checkFile(
+    page,
+    'first_name,last_name,login\nMary,Zqonkwo,mzqonkwo\nLena,Zqyang,staff\n',
+    '2 rows, 3 columns.',
+    ['Keep', 'Mask', 'Keep'],
+  );
+  await expect(matchesIn(page, 'first_name')).toHaveCount(0);
+  await expect(matchesIn(page, 'login')).toContainText('"mzqonkwo"');
+});
+
+test('AC-82: a removed column that looks like nothing was not looked for, and the page says so', async ({
+  page,
+}) => {
+  await tool.start(page, [{ title: 'Mine' }]);
+  await openFile(
+    page,
+    'field_7,city\nZqonkwo,Boston\nZqyang,Boston\n',
+    '2 rows, 2 columns.',
+  );
+  await choose(page, ['Remove', 'Keep']);
+  await checkCopy(page);
+  await expect(givesAway(page)).toContainText(
+    `"field_7" is removed and wasn't looked for in the other columns. If it has names or numbers in it, choose "Mask" and check the copy. Then you can remove it.`,
+  );
+});
 
 test('AC-25: after another choice or name, the check is out of date and the copy is gone', async ({
   page,

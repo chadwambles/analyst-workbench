@@ -143,7 +143,8 @@ export function openCsv(file) {
 }
 
 // The table in a file, for a tool that needs its rows: { problem }, or { headings,
-// rows: [{ number, cells }] }. Every row has a cell for each heading. Rows without
+// rows: [{ number, cells }], headingsNumber }. The numbers are those that a
+// spreadsheet shows. Every row has a cell for each heading. Rows without
 // anything in them are left out. Yields how many rows were read, now and then.
 //
 // keepsTitle: the first row with something in it is the first one, also when only one
@@ -157,6 +158,7 @@ export function* tableInSteps(file, { keepsTitle = false } = {}) {
   let above = 0;
   let work = 0;
   let headings = null;
+  let headingsNumber = 0;
   let filled = [];
   const rows = [];
   for (const { cells, isUnclosed } of rowsOf(text, separator)) {
@@ -175,6 +177,7 @@ export function* tableInSteps(file, { keepsTitle = false } = {}) {
         continue;
       }
       headings = cells;
+      headingsNumber = number;
       filled = headings.map(isFilled);
       continue;
     }
@@ -192,6 +195,7 @@ export function* tableInSteps(file, { keepsTitle = false } = {}) {
   return {
     headings: wide(headings).map((text) => text.trim()),
     rows: rows.map((row) => ({ ...row, cells: wide(row.cells) })),
+    headingsNumber,
   };
 }
 
