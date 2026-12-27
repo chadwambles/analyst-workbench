@@ -77,7 +77,7 @@ scripts/          page-files.js writes a file for each page, the 404 page and th
                   as-published.js makes the local preview answer like Vercel, for the browser tests
                   mutation.js and milestone.js are the two long runs under Commands
 public/           robots.txt, icons and the picture for shared links
-.claude/          Settings, the reviewer, breaker and spec-tester agents, and the /add-tool skill
+.claude/          Settings, the reviewer, breaker, spec-tester and ui-designer agents, and the /add-tool skill
   hooks/          Check lint and format after each edit, and `npm run check` before a turn ends
 .github/          checks.yml runs the checks and the browser tests on every push
 docs/             The picture in README.md, and mutation-tests.md
@@ -112,6 +112,7 @@ A tool's `SKILL.md` is site content, not a skill for this project, so it stays o
 - Work one milestone from `PLAN.md` at a time. Start with one plan that covers every step in it, including any new dependencies and any questions about the spec. Wait for approval once.
 - After approval, do every step in order without stopping. Use one branch for the milestone and one commit per step, with a message that says what changed.
 - After each step, run `npm run check` and the browser tests that apply, and check it against its "Done when". Fix any failure before the next step. Never skip, weaken or delete a test to get past it. A failing test means the code is wrong until shown otherwise. Changing what a test expects needs a reason in the final report. Do not use a tool that repairs failing tests by itself. Tick the step off in `PLAN.md`.
+- `ui-designer` designs every new screen before it is built, and checks it after.
 - After building anything visible, look at it at 1280px and 390px wide and compare it with `DESIGN.md`.
 - Before committing a step, once the checks pass, have the `reviewer` agent read the change. Save the diff to a file outside the project, with new files included, and give it that path, the step and the spec. Check each finding, fix the real ones and run the checks again. Keep what it found and what was left for the end.
 - Stop early only if: the spec is wrong or contradicts itself, an unplanned dependency is needed, saved work could be lost or the saved data format has to change, or the same problem is still there after three tries.

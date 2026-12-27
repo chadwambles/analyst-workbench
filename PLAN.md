@@ -544,6 +544,44 @@ In the columns that people keep or make less exact, the check must also find:
 | 60.7 | `breaker` with realistic files, then `reviewer` | Files such as a staff list, support tickets, clinic visits, school records and bank payments. What `breaker` finds becomes a failing test, and is fixed or named on the page. Then a fresh `breaker` tries again, until one finds nothing that the page doesn't name |
 | 60.8 | New pictures and `STATUS.md` | `npm run milestone` passes. The tool still says "Coming soon" |
 
+## Milestone 61: A calmer look
+
+The tools stay as they are. This changes how they look and how much shows at once. The product owner likes Notion, iA Writer, Things and Apple Notes for the feeling, and none of them is copied. What they share: few things in view, quiet colors, type and spacing in place of boxes, and a lot of the visitor's own work at once. Nothing of today's look has to stay.
+
+### Part 1: show, then stop
+
+The directions are test pages in `src/app/test-pages/looks/`, in previews only. Each uses the real rules and samples of the tools. Nothing typed there is saved.
+
+| # | Step | Done when |
+|---|---|---|
+| 61.1 ✅ | Add the milestone to `PLAN.md`. Add to `CLAUDE.md`, "How we work", that `ui-designer` designs every new screen before it is built and checks it after. Name it in the file layout there. Commit `.claude/agents/ui-designer.md`, which isn't in git yet | Committed |
+| 61.2 | A script that counts a screen, `scripts/count-screen.js`, with the measures of `ui-designer`'s audit. The same script gives every before and after count | Two runs on one page give the same numbers |
+| 61.3 | `ui-designer` audits the home page, user story writer, risk log, vendor scorecard, capacity planner, process map and table diagram, with samples in them | A table of numbers, the five worst problems, and what must stay |
+| 61.4 | `ui-designer` writes a one-page brief for three directions, and I check that they differ in layout | Each has a name, an idea, what it gives up and who would like it |
+| 61.5 | Build the three directions as working pages: home, risk log, vendor scorecard and process map | You can type, add, delete, undo, choose and open details, with the sample work, at 1440, 1280 and 390px, by keyboard too |
+| 61.6 | The switcher page, the counts and the recommendation | Look and screen can be switched from one link, with the counts before and after, and pictures at both widths |
+| 61.7 | `reviewer`, `npm run check`, the browser tests that apply, push | The preview link opens and every switch works |
+
+Then stop, until the product owner picks a direction.
+
+### Part 2: after the pick
+
+| # | Step | Done when |
+|---|---|---|
+| 61.8 | `DESIGN.md` first, with every state and 390px, then `tokens.css`. The picked direction gets the changes you asked for | The token test passes |
+| 61.9 | Shared parts: `Shell`, `Header`, `ToolList`, `Workspace`, `ItemList`, `Panel`, `Button`, `Callout`, `ChecksTable`, `FormField`, `ResultBox`, `CountBar`, and any new one, such as a row menu or "Export" | The component page shows every state. Keyboard and accessibility tests pass |
+| 61.10 | `SheetTool`, `SheetFields` and `SheetTable`, which carry 45 of the 54 tools | Those tools' browser tests pass |
+| 61.11 | The 9 tools with screens of their own: user story writer, test case generator, traceability matrix, data profile queries, prioritization scorer, stakeholder map, process map, KPI cards, readout builder | Their browser tests pass |
+| 61.12 | Each tool's own parts, and fields that don't apply | No field shows that does not apply. One with something in it always shows |
+| 61.13 | Home, Guides, Templates, About, guide pages, and the share picture if it shows the old look | They match `DESIGN.md` |
+| 61.14 | Take the direction pages and the switcher away. Bring the other documents and `/add-tool`'s starter files up to date | No unused code left |
+| 61.15 | `ui-designer`'s check, then `breaker`, then `reviewer`, each with a fresh context | Real findings are fixed and checked again |
+| 61.16 | New pictures, `STATUS.md`, `npm run milestone` | Its report is in the last message. Pictures wait for your approval. Nothing is merged |
+
+Targets on the seven screens of 61.3, at 1440px and one screen tall: at most half as many things to press or fill in, one filled button, at most 4 text colors and 5 text styles, and no field that doesn't apply. When a target would hurt how a tool works, say so instead of forcing it.
+
+A test may change only how it finds something. What it checks stays the same. Every changed test is listed in the report.
+
 ## Decisions already made
 
 | Decision | Choice |
