@@ -29,7 +29,10 @@ function CanMiss() {
           <li key={one}>{one}</li>
         ))}
       </ul>
-      <p>Read the copy before you share it.</p>
+      <p>
+        Read the copy before you share it. If it&apos;s about health, money or
+        children, ask the person who handles privacy first.
+      </p>
     </>
   );
 }

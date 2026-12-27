@@ -1,6 +1,6 @@
 // R12a in specs/csv-masker.md: what the parts of a hidden name are, and which usernames
 // can be made from them.
-import { SHARED } from './everyday.js';
+import { EVERYDAY, NO_NAMES, SHARED } from './everyday.js';
 import { isJoined, plain, spaced, wordsIn } from './plain.js';
 
 export const TITLES = new Set(
@@ -19,6 +19,14 @@ const LINKS = new Set(
 const LINKS_BETWEEN = new Set('al ben do le lo san van'.split(' '));
 export const EMAIL = /[^\s<>()[\]:;,"']+@[^\s<>()[\]:;,"']+/g;
 const MOST_UNITS = 6;
+// "O Brien" is also O'Brien, and "Mac Donald" is also MacDonald.
+export const STARTS = new Set('o d l mc mac'.split(' '));
+// What stands next to a number or an address, and is no name.
+const LABELS = new Set(
+  'home work mobile cell phone office fax ext tel telephone number no main direct card visa mastercard amex account id mrn ref order email mail'.split(
+    ' ',
+  ),
+);
 
 // "O'Brien" is one word, and "Garcia-Lopez" is one word and two.
 const isWord = (text) => /^\p{L}+$/u.test(text);
@@ -31,7 +39,10 @@ const unitsIn = (text) =>
     .filter(
       (words) =>
         words.every(isWord) &&
-        !(words.length === 1 && (TITLES.has(words[0]) || ENDS.has(words[0]))),
+        !(
+          words.length === 1 &&
+          [TITLES, ENDS, NO_NAMES].some((all) => all.has(words[0]))
+        ),
     )
     .slice(0, MOST_UNITS);
 const isLong = (words) => words.join('').length > 1;
@@ -45,9 +56,25 @@ export function namesIn(text) {
   );
   const outside = text
     .replace(/<[^>]*>|\([^)]*\)|\[[^\]]*\]/g, ' ')
-    .replace(EMAIL, ' ');
-  const names = inBrackets.filter((units) => longOnes(units) > 1);
-  for (const one of outside.split(/[;|\n/&]|\band\b/i)) {
+    .replace(EMAIL, ' ')
+    // Numbers stand next to a name, and never in one.
+    .replace(
+      /(?<![\p{L}\d])[+\d][\d\s().\-/\u2010-\u2013]*(?![\p{L}\d])/gu,
+      ', ',
+    );
+  const names = inBrackets.filter((units) => longOnes(units) > 0);
+  const all = outside.split(/[;|\n/&]|\band\b/i);
+  // "Okonkwo/Ifeoma" is one name too.
+  const [, last, first] =
+    outside.trim().match(/^([^\s/]+)\s?\/\s?([^\s/]+)$/) ?? [];
+  if (last) names.push([...unitsIn(first), ...unitsIn(last)]);
+  for (const [at, one] of all.entries()) {
+    // "Ann and Raj Patel" are two people with one last name.
+    const alone = unitsIn(one);
+    const next = unitsIn(all[at + 1] ?? '');
+    if (alone.length === 1 && isLong(alone[0]) && next.length > 1) {
+      names.push([alone[0], next.at(-1)]);
+    }
     const pieces = one.split(/:|\s[-\u2013\u2014]\s|\s{3,}/);
     for (const piece of pieces) {
       const parts = piece
@@ -63,7 +90,8 @@ export function namesIn(text) {
       } else if (parts.length === 1 && pieces.length === 1) {
         names.push(first);
       } else {
-        names.push(...parts.filter((units) => longOnes(units) > 1));
+        // "mum: Sunita, dad: Vikram". Also one word, because it can be a name.
+        names.push(...parts.filter((units) => longOnes(units) > 0));
         // "Garcia Lopez, Maria". In "Ann Lee, Manager" the last word is no name, but
         // nobody can tell, so the visitor is asked about it.
         if (parts.length === 2 && pieces.length === 1) {
@@ -75,13 +103,25 @@ export function namesIn(text) {
   return names;
 }
 
-// Two to four words with only letters, in a column that may have names.
-export const looksLikeNames = (units) =>
-  longOnes(units) > 1 && units.length <= 4;
+const TITLED = /(?<!\p{L})(?:mr|mrs|ms|miss|mx|dr|prof)(?!\p{L})/iu;
+// Two to four words with only letters, in a column that may have names. Also "J
+// Thornbury" and "Mr Thornbury". text: where the units are from.
+export const looksLikeNames = (units, text) =>
+  longOnes(units) > (units.length > 1 || TITLED.test(text) ? 0 : 1) &&
+  units.length <= 4 &&
+  !units.some((words) => words.some((word) => LABELS.has(word)));
 
-// What to look for: { words, usernames, joined }. joined: names in a script without
+// "jwu" of Jenny Wu is only looked for as a whole cell.
+const SHORT = 3;
+const addUsername = (name, { usernames, shortNames }) => {
+  if (name.length > SHORT) usernames.add(name);
+  else if (name.length === SHORT) shortNames.add(name);
+};
+
+// What to look for: { words, usernames, shortNames, joined }. joined: names in a script without
 // spaces, which are looked for letter by letter.
-export function addNames(units, { words, usernames, joined }) {
+export function addNames(units, hidden) {
+  const { words, usernames, joined } = hidden;
   // One unit is also each of its words, and "van der Berg" is also "vanderberg".
   const all = [];
   let links = '';
@@ -95,12 +135,15 @@ export function addNames(units, { words, usernames, joined }) {
       continue;
     }
     if (isJoined(whole)) {
-      if (whole.length >= 3) joined.add(whole);
+      if (whole.length >= 2) joined.add(whole);
       continue;
     }
     const forms = new Set([whole, ...unit.filter((word) => word.length > 1)]);
     for (const form of forms) if (form.length > 1) words.add(form);
-    if (links) forms.add(links + whole);
+    if (links) {
+      forms.add(links + whole);
+      words.add(links + whole);
+    }
     all.push([...forms]);
     links = '';
   }
@@ -118,11 +161,21 @@ export function addNames(units, { words, usernames, joined }) {
               a + m + b[0],
               m && a + m + b,
             ]) {
-              if (name && name.length >= 4) usernames.add(name);
+              if (name) addUsername(name, hidden);
             }
           }
         }
       }
+    }
+  }
+  // "jgarcialopez" of José García López.
+  for (let at = 0; at < all.length - 1; at += 1) {
+    const both = all[at][0] + all[at + 1][0];
+    if (all.length > 2 && both.length > SHORT) usernames.add(both);
+    for (const [other, [one]] of all.entries()) {
+      if (other === at || other === at + 1) continue;
+      addUsername(one[0] + both, hidden);
+      addUsername(both + one[0], hidden);
     }
   }
 }
@@ -133,7 +186,14 @@ export function addAddress(email, found) {
   const parts = wordsIn(local);
   const whole = parts.join('').replace(/\d+$/, '');
   if (SHARED.has(whole) || parts.some((part) => SHARED.has(part))) return;
-  if (whole.length >= 5 && /\p{L}/u.test(whole)) found.usernames.add(whole);
+  const isName = parts.length === 1 && isWord(whole);
+  if (isName && (whole.length < 5 || EVERYDAY.has(whole))) {
+    if (whole.length > 1) found.words.add(whole);
+  } else if (whole.length >= 3 && /\p{L}/u.test(whole)) {
+    found.usernames.add(whole);
+  }
+  // "bo7" is too short without its number.
+  if (parts.join('').length >= 3) found.usernames.add(parts.join(''));
   const letters = parts
     .map((part) => part.replace(/\d+$/, ''))
     .filter((part) => part.length > 0);
@@ -152,20 +212,28 @@ export function addAddress(email, found) {
   }
 }
 
-// The headings of a name that is in more columns: { first: 'first', rest: 'patient' }.
+// The headings of a name that is in more columns: { part: 'first', rest: 'patient' }.
 const PARTS = [
-  ['first', /\b(?:first|given|fore|christian|f)(?: ?names?)?\b/],
+  [
+    'first',
+    /\b(?:(?:first|1st|given|fore|christian|preferred|f)(?: ?names?)?|known as|prenoms?|nombres?|voornaam|vorname|fornamn|fornavn|imie)\b/,
+  ],
   ['middle', /\b(?:middle|m)(?: ?(?:names?|initials?))?\b/],
-  ['last', /\b(?:last|family|sur|l|second)(?: ?names?)?\b/],
+  [
+    'last',
+    /\b(?:(?:last|family|sur|l|second|2nd)(?: ?names?)?|apellidos?|achternaam|nachname|familienname|cognome|sobrenome|apelido|efternamn|efternavn|etternavn|nazwisko)\b/,
+  ],
 ];
+// The other part of a name, next to a heading that says which part it is.
+const ONLY_NAME = /^(?:names?|nome?|naam|namn|navn)$/;
 const asWords = (heading) =>
-  spaced(heading)
-    .toLowerCase()
+  plain(spaced(heading))
     .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim()
     .replace(/^(f|m|l)(name)$/, '$1 $2');
 export function partOfName(heading) {
   const words = asWords(heading);
+  if (ONLY_NAME.test(words)) return { part: 'other', rest: '' };
   for (const [part, pattern] of PARTS) {
     if (!pattern.test(words)) continue;
     const rest = words
@@ -177,19 +245,51 @@ export function partOfName(heading) {
   }
   return null;
 }
+// "Legal first name" and "last_name_new" say nothing about whose name it is.
+const OTHER_WORDS =
+  /\b(?:legal|official|preferred|full|new|old|current|former|birth|maiden|original|updated|text|value|\d+)\b/g;
+const MOST_LOOSE = 4;
 // Lists of columns that make one name together, in the order first, middle, last.
 export function nameGroups(columns) {
   const groups = new Map();
-  for (const column of columns) {
-    const own = partOfName(column.name);
-    if (!own) continue;
+  const all = columns
+    .map((column) => ({ column, ...partOfName(column.name) }))
+    .filter(({ part }) => part)
+    .map((own) => ({
+      ...own,
+      rest: own.rest.replace(OTHER_WORDS, ' ').replace(/\s+/g, ' ').trim(),
+    }));
+  const loose = [];
+  for (const own of all) {
     if (!groups.has(own.rest)) groups.set(own.rest, {});
-    groups.get(own.rest)[own.part] ??= column;
+    const group = groups.get(own.rest);
+    if (own.part === 'other' || group[own.part]) loose.push(own);
+    else group[own.part] = own.column;
   }
-  return [...groups.values()]
-    .map(({ first, middle, last }) => [first, middle, last].filter(Boolean))
-    .filter(
-      (group) =>
-        group.length > 1 && group.some((column) => column.isHidden === true),
-    );
+  const whole = [];
+  for (const { first, middle, last } of groups.values()) {
+    if (first && last) whole.push([first, middle, last].filter(Boolean));
+  }
+  // "First name" and "Preferred name" both go with "Last name", and "Name" with
+  // "Surname".
+  const isWhole = ({ column }) => whole.some((group) => group.includes(column));
+  loose.push(...all.filter((own) => !loose.includes(own) && !isWhole(own)));
+  for (const one of loose.slice(0, MOST_LOOSE)) {
+    const others = all
+      .filter(
+        ({ part, rest }) =>
+          part !== one.part && part !== 'middle' && rest === one.rest,
+      )
+      .slice(0, MOST_LOOSE);
+    for (const other of others) {
+      const isLast =
+        one.part === 'last' || (one.part === 'other' && other.part === 'first');
+      whole.push(
+        isLast ? [other.column, one.column] : [one.column, other.column],
+      );
+    }
+  }
+  return whole.filter((group) =>
+    group.some((column) => column.isHidden === true),
+  );
 }

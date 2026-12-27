@@ -3,8 +3,15 @@
 import { STEP } from '../../lib/readCsv.js';
 import { shortCode } from '../../lib/shortCode.js';
 import { EVERYDAY } from './everyday.js';
-import { nameGroups } from './names.js';
-import { isJoined, plain, placesIn, spaced, wordsIn } from './plain.js';
+import { nameGroups, STARTS } from './names.js';
+import {
+  isJoined,
+  plain,
+  placesIn,
+  spaced,
+  withoutPoint,
+  wordsIn,
+} from './plain.js';
 import {
   addTogether,
   addValue,
@@ -13,8 +20,10 @@ import {
   endOf,
   isHidden,
   isSure,
+  isTail,
   runsIn,
   showsOne,
+  valueOf,
   withoutZeros,
 } from './search.js';
 
@@ -26,35 +35,48 @@ const KINDS = [
   'part',
   'username',
   'last4',
+  'tail',
   'number',
+  'end',
 ];
 const LEAST = 4;
+const LESS_EXACT = new Set(['year', 'tens', 'hundreds', 'thousands']);
 const isShortWord = (word) => word.length < LEAST || EVERYDAY.has(word);
 const kindOfWord = (word) => (isShortWord(word) ? 'common' : 'part');
 const isDigit = (letter) => letter >= '0' && letter <= '9';
+// "mokonkwo2" and "25mokonkwo".
 const withoutNumber = (word) =>
-  isDigit(word.at(-1)) ? word.replace(/(\p{L})\d+$/u, '$1') : word;
+  isDigit(word.at(-1))
+    ? word.replace(/(\p{L})\d+$/u, '$1')
+    : isDigit(word[0])
+      ? word.replace(/^\d+(?=\p{L})/u, '')
+      : word;
 
 const BETWEEN = {
   // "O'Brien" is one word.
   word: /^['\u2019\u02BC`\u00B4]?$/,
+  start: /^['\u2019\u02BC`\u00B4\s-]?$/,
   // "m.okonkwo" is one, and "for M Okonkwo" isn't.
   username: /^[._-]?$/,
 };
 
-// "****6789", "x6789", "ending in 6789" and "last 4 of the card: 6789".
+// "****6789", "x6789", "ending in 6789", "last 4 of the card: 6789" and "last4".
 const ENDING =
-  /(?:\bend(?:s|ing)?(?: in| with)?|\blast (?:4|four)|\*{2,}|x{2,}|\u2022{2,}|\.{3}|\u2026)[^\d]{0,20}(\d{4})(?!\d)/giu;
-const FOUR =
-  /^(?:[\s*x\u2022#.\u2026-]*|.*\bend(?:s|ing)?(?: in| with)?\s*)\d{4}\s*$/iu;
-const UP_TO_FOUR = /^[\s*x\u2022#.\u2026-]*(\d{1,4})\s*$/iu;
+  /(?:\bend(?:s|ing)?(?: in| with)?|(?<!\p{L})last[\s_-]?(?:4|four)(?!\d)|\*{2,}|x{2,}|\u2022{2,}|\.{3}|\u2026)[^\d]{0,20}(\d{4})(?!\d)/giu;
+// "CARD 6789" and "Visa #6789".
+const ON_CARD =
+  /(?<!\p{L})(?:card|visa|mastercard|amex)[\s#:.-]{1,3}(\d{4})(?!\d)/giu;
+const FOUR = /^\D{0,20}\d{4}\D{0,20}$/u;
+const UP_TO_FOUR =
+  /^(?:\D{0,20}(\d{4})\D{0,20}|[\s*x\u2022#.\u2026([-]*(\d{1,3})[\s.)\]]*)$/iu;
 
 // Whether at least half of the filled cells are 4 digits.
 export function hasFourDigits(texts) {
   const filled = texts.filter((text) => text.trim() !== '');
   return (
     filled.length > 0 &&
-    filled.filter((text) => FOUR.test(text)).length >= filled.length / 2
+    filled.filter((text) => FOUR.test(withoutPoint(text))).length >=
+      filled.length / 2
   );
 }
 
@@ -65,6 +87,15 @@ const joinedBy = (pattern, places, text, from, to) => {
   }
   return true;
 };
+
+// Whether two words are digits of one longer number, such as "305 555". One digit
+// is more often a room or a count.
+const isAfterDigits = (one, next, text) =>
+  one !== undefined &&
+  next !== undefined &&
+  /\d\d$/.test(one.word) &&
+  /^\d/.test(next.word) &&
+  /^[\s().\-/\u2010-\u2013]{0,3}$/.test(text.slice(one.to, next.from));
 
 const DIGITS = /^\d{5,}$/;
 // A number that is stuck to letters: id123456789, 123456789x.
@@ -94,21 +125,36 @@ export function findIn(text, hidden, isFour = false) {
       const value = keys.get(own) ?? ends.get(endOf(key));
       if (value === 'word') add(kindOfWord(own), own, ...at);
       else if (value !== undefined) {
-        add('whole', keys.has(own) ? own : endOf(key), ...at, value);
+        // "212-555-0142" is a phone number, whatever the hidden column looks like.
+        const seen = isSure(value) ? value : valueOf(text.slice(...at), value);
+        add('whole', keys.has(own) ? own : endOf(key), ...at, seen);
       }
       if (joined.has(key)) add(kindOfWord(key), key, ...at);
       const isOne = from === to;
       const real = isOne ? some[from].word : key;
       if (
         words.has(real) &&
-        joinedBy(BETWEEN.word, some, text, from, to) &&
+        joinedBy(
+          STARTS.has(some[from].word) ? BETWEEN.start : BETWEEN.word,
+          some,
+          text,
+          from,
+          to,
+        ) &&
         !isJoined(real)
       ) {
         add(kindOfWord(real), real, ...at);
       }
       const name = withoutNumber(real);
+      // "okonkwo_4823917" has a whole ID in it, which is no part of a username.
+      const number = name === real ? '' : real.replace(name, '');
+      const isOther =
+        valueOfNumber(number, hidden) !== undefined ||
+        (dates.size > 0 && datesIn(number).some((date) => dates.has(date)));
       if (
+        !isOther &&
         (usernames.has(name) ||
+          usernames.has(real) ||
           (name !== real &&
             name.length >= LEAST &&
             (words.has(name) || keys.get(name) === 'name'))) &&
@@ -116,11 +162,21 @@ export function findIn(text, hidden, isFour = false) {
       ) {
         add('username', real, ...at);
       }
+      if (
+        isTail(key, hidden) &&
+        !isAfterDigits(some[from - 1], some[from], text) &&
+        !isAfterDigits(some[to], some[to + 1], text)
+      ) {
+        add('tail', key, ...at);
+      }
+      if (hidden.numberEnds.has(key)) add('end', key, ...at);
       const isStuck = hasDigit[from] && hasDigit[to];
       const digits = isStuck ? numberIn(key) : null;
       const one = digits && valueOfNumber(digits, hidden);
       if (one !== null && one !== undefined && one !== 'word') {
         add('number', withoutZeros(digits), ...at, one);
+      } else if (digits && hidden.numberEnds.has(digits)) {
+        add('end', digits, ...at);
       }
     }
   };
@@ -140,17 +196,40 @@ export function findIn(text, hidden, isFour = false) {
   }
 
   if (dates.size > 0) {
-    const shown = datesIn(text).find((date) => dates.has(date));
-    if (shown) add('birth', shown, ...placeOfDate(text, shown, dates));
+    const shown = new Set(datesIn(text).filter((date) => dates.has(date)));
+    for (const date of shown) add('birth', date, ...placeOfDate(text, date));
   }
   if (lasts.size > 0) {
-    const small = isFour ? plain(text).match(UP_TO_FOUR)?.[1] : undefined;
+    const [, all, some] =
+      (isFour && plain(withoutPoint(text)).match(UP_TO_FOUR)) || [];
+    const small = all ?? some;
     const four = small?.padStart(LEAST, '0');
-    if (four && lasts.has(four)) add('last4', four, 0, text.length);
-    for (const one of text.matchAll(ENDING)) {
+    if (four && lasts.has(four)) {
+      const [from, to] = placeOfEnd(withoutPoint(text));
+      add('last4', four, from, to);
+    }
+    for (const one of [ENDING, ON_CARD].flatMap((some) => [
+      ...text.matchAll(some),
+    ])) {
       const end = one.index + one[0].length;
       if (lasts.has(one[1])) add('last4', one[1], end - LEAST, end);
     }
+  }
+  const cell = withoutPoint(text).trim();
+  // "jwu", "wei97" and "bo91". In a text these are in too many other words.
+  if (places.length === 1 && cell !== '') {
+    const [{ word, from, to }] = places;
+    const name = withoutNumber(word);
+    if (
+      hidden.shortNames.has(name) ||
+      (name !== word && name.length < LEAST && words.has(name))
+    ) {
+      add('username', word, from, to);
+    }
+  }
+  if (isFour && hidden.shorts.has(cell)) {
+    const from = text.indexOf(cell);
+    add('last4', cell, from, from + cell.length);
   }
   // Nothing that is there as a whole value may be lost. The same words give the same.
   if (
@@ -163,13 +242,20 @@ export function findIn(text, hidden, isFour = false) {
   return longestOf(found);
 }
 
-function placeOfDate(text, shown, dates) {
+// Of the last digits, without the words and marks around them.
+function placeOfEnd(text) {
+  const { from, to } = placesIn(text).findLast(({ word }) => /\d/.test(word));
+  const at = text.slice(from, to).search(/\d+$/);
+  return [from + Math.max(0, at), to];
+}
+
+function placeOfDate(text, date) {
   const pieces = placesIn(text);
   // The shortest run of words that still has the date in it.
   for (let size = 1; size <= Math.min(pieces.length, 6); size += 1) {
     for (let at = 0; at + size <= pieces.length; at += 1) {
       const [from, to] = [pieces[at].from, pieces[at + size - 1].to];
-      if (datesIn(text.slice(from, to)).some((date) => dates.has(date))) {
+      if (datesIn(text.slice(from, to)).includes(date)) {
         return [from, to];
       }
     }
@@ -212,9 +298,17 @@ export function aroundIn(text, from, to) {
   return `${start > 0 ? DOTS : ''}${whole.trim()}${end < letters.length ? DOTS : ''}`;
 }
 
+// "(212) 555-0188" with its first bracket.
+function textOf(text, { from, to }) {
+  const own = text.slice(from, to).trim();
+  const isOpen = own.includes(')') && !own.includes('(');
+  return isOpen && text[from - 1] === '(' ? `(${own}` : own;
+}
+
 const isInName = (kind) => ['common', 'part', 'username'].includes(kind);
+const isInHeading = (kind) => isInName(kind) || kind === 'last4';
 const inNames = (text, hidden) =>
-  findIn(text, hidden).filter(({ kind }) => isInName(kind));
+  findIn(text, hidden).filter(({ kind }) => isInHeading(kind));
 const keyOf = ({ kind, key }) => `${kind} ${key}`;
 
 // Adds what is only known with the other columns of the row.
@@ -252,6 +346,7 @@ export function* matchesIn({ columns, rows, numbers, hidden, textsOf }) {
     if (index !== last) {
       last = index;
       own = createHidden();
+      work += columns.length;
       for (const column of columns.filter(isHidden)) {
         addValue(own, rows[index][column.place], column);
       }
@@ -276,7 +371,7 @@ export function* matchesIn({ columns, rows, numbers, hidden, textsOf }) {
           kind: one.kind,
           key: one.key,
           value: one.value,
-          text: text.slice(one.from, one.to).trim(),
+          text: textOf(text, one),
           around: aroundIn(text, one.from, one.to),
           rows: [],
           sameRows: [],
@@ -284,18 +379,30 @@ export function* matchesIn({ columns, rows, numbers, hidden, textsOf }) {
           canAnswer: !isSure(one.value),
         });
       }
-      return all.get(id);
+      const match = all.get(id);
+      // The same number can be written as a phone number in one row, and not in another.
+      if (match.canAnswer && isSure(one.value)) {
+        Object.assign(match, {
+          value: one.value,
+          text: textOf(text, one),
+          around: aroundIn(text, one.from, one.to),
+          canAnswer: false,
+        });
+      }
+      return match;
     };
     // "okonkwoScore" is also two words.
     const headings = [column.name, spaced(column.name)];
-    const heading = headings.find((text) => inNames(text, hidden).length > 0);
-    for (const one of heading ? inNames(heading, hidden) : []) {
-      keep(one, heading).inHeading = true;
+    for (const heading of new Set(headings)) {
+      for (const one of inNames(heading, hidden)) {
+        keep(one, heading).inHeading = true;
+      }
     }
     if (column.use !== 'mask') {
       const texts = textsOf(column);
-      const isFour = column.use !== 'year' && hasFourDigits(texts);
-      const canEnd = column.use !== 'year';
+      // A year or a rounded amount has 4 digits by chance.
+      const canEnd = !LESS_EXACT.has(column.use);
+      const isFour = canEnd && hasFourDigits(texts);
       const known = new Map();
       for (const [index, text] of texts.entries()) {
         work += Math.max(1, text.length / 10);
@@ -369,9 +476,7 @@ export function openRows(matches, answers = new Set()) {
 // Whether a whole hidden value is in a heading. One word of a name isn't one.
 export const hasWhole = (heading, hidden) =>
   [heading, spaced(heading)].some((text) =>
-    findIn(text, hidden).some(
-      ({ kind }) => !isInName(kind) && kind !== 'last4',
-    ),
+    findIn(text, hidden).some(({ kind }) => !isInHeading(kind)),
   );
 
 // The first thing that a title, a reason or a made-up name may not have in it, or ''.

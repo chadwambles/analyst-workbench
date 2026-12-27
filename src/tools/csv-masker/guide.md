@@ -18,7 +18,7 @@ The list that says who Client 12 is can undo all of that. If you don't need it, 
 
 ## Make it less exact
 
-Nobody needs a birth date to see that older customers order more. The year is enough. An age can be "30" for everyone in their thirties, and an amount can be rounded down to hundreds.
+Nobody needs a birth date to see that older customers order more. The year is often enough. For very old people even the year can be too much, so remove it when there are only a few of them. An age can be "30" for everyone in their thirties, and an amount can be rounded down to hundreds.
 
 Less exact means that more people share the same values. That's what protects them.
 

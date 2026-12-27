@@ -294,7 +294,11 @@ describe('R12: names in the title, the reasons and the made-up names', () => {
 describe('R12a: a match in words', () => {
   test.each([
     ['whole', 'email', "It's a whole email address that you hide."],
-    ['whole', 'phone', "It's a whole phone number that you hide."],
+    [
+      'whole',
+      'phone',
+      "It's a whole phone number that you hide, or a number written like one.",
+    ],
     ['whole', 'card', "It's a whole card number that you hide."],
     ['whole', 'id', "It's a whole ID that you hide."],
     ['whole', 'name', "It's a whole name that you hide."],
@@ -310,7 +314,7 @@ describe('R12a: a match in words', () => {
     [
       'username',
       '',
-      'It looks like a username made from a name that you hide.',
+      'It looks like a username from a name or an email address that you hide.',
     ],
     ['last4', '', "It's the last 4 digits of a number that you hide."],
     ['number', 'id', "It's a number that you hide, with something around it."],
@@ -336,10 +340,13 @@ describe('R12a: a match in words', () => {
 
   test.each([
     [[], ''],
-    [[12], "In row 12, it's in the same row as the value you hide."],
+    [
+      [12],
+      'In row 12, the value you hide is in the same row. So this is probably the same person.',
+    ],
     [
       [12, 40],
-      "In rows 12 and 40, it's in the same row as the value you hide.",
+      'In rows 12 and 40, the value you hide is in the same row. So this is probably the same person.',
     ],
   ])('AC-69: in the same row, %j', (sameRows, words) => {
     expect(sameRowLine(at([12, 40, 77], sameRows))).toBe(words);
@@ -348,13 +355,18 @@ describe('R12a: a match in words', () => {
 
 test('AC-76: what the check can miss', () => {
   expect(CAN_MISS).toEqual([
-    'Nicknames, misspelled names and initials',
-    'Usernames that are shortened or made in another way',
-    'Names inside longer words, and names written without spaces',
-    'Numbers of fewer than 5 digits, and numbers inside longer numbers',
-    'The last digits of a number in the middle of a text',
-    'Part of an address or a birth date, and dates in another language',
-    'Text that is garbled or encoded',
+    'Nicknames, initials, and names that are cut off or spelled in another way',
+    'Some usernames, such as "rgarcial" for Raj Garcialopez, or one of 3 letters in a sentence',
+    'Names inside longer words, such as "Priyas-iPhone" for Priya, and names written without spaces',
+    'Numbers of fewer than 5 digits, such as an extension, and numbers inside longer numbers',
+    'Part of a number that you hide, such as its first digits or its last 6',
+    'The last digits of a number in a sentence, unless a word such as "ending" comes before them',
+    'Parts of an address, such as a street or a name',
+    'Part of a birth date, and birth dates with the month in another language',
+    "Birth dates, when the heading doesn't say that's what they are",
+    'Garbled text, and text that is coded or scrambled',
+    'Last names that are also a word for who someone is, such as "Parent" or "Driver"',
+    'People who are named only in notes and other typed text',
     "Anyone who isn't in a column you hide",
   ]);
 });
@@ -386,18 +398,23 @@ describe('R12a: the lines of what the copy still gives away', () => {
   });
 
   const missed = (columns) =>
-    lines(columns).filter((line) => line.includes("wasn't looked for"));
+    lines(columns).filter((line) => /(?:is|are) removed and/.test(line));
   const wordsFor = (name) =>
     `"${name}" is removed and wasn't looked for in the other columns. If it has names in it, choose "Mask" and check the copy. Then you can remove it.`;
 
-  test('AC-82: a line for each removed column that looks like nothing', () => {
+  test('AC-82: a line that names each removed column that looks like nothing', () => {
+    expect(missed([{ name: 'payee', use: 'remove' }, 'city'])).toEqual([
+      wordsFor('payee'),
+    ]);
     expect(
       missed([
         { name: 'payee', use: 'remove' },
         'city',
         { name: 'owner', use: 'remove' },
       ]),
-    ).toEqual([wordsFor('payee'), wordsFor('owner')]);
+    ).toEqual([
+      '"payee" and "owner" are removed and weren\'t looked for in the other columns. If one has names in it, choose "Mask" and check the copy. Then you can remove it.',
+    ]);
   });
 
   test('AC-82: not for one that looks private, is masked or is kept', () => {

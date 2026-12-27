@@ -379,13 +379,12 @@ describe('R12a: a username', () => {
     ['Mary Okonkwo', 'mokonkwoski'],
     ['Mary Okonkwo', 'smokonkwo'],
     ['Mary Okonkwo', 'bokonkwo'],
-    // Three letters, also with a number behind them.
-    ['Bo Lee', 'bol'],
-    ['Bo Lee', 'lee7'],
+    // Three letters count only as a whole cell, also with a number behind them.
+    ['Bo Lee', 'sent to bol'],
+    ['Bo Lee', 'sent to lee7'],
     ['info@example.com', 'info', 'email'],
     ['sales@example.com', 'Ask sales', 'email'],
     ['support@example.com', 'Ask support', 'email'],
-    ['zed@example.com', 'zed', 'email'],
   ])('AC-66: of "%s" is not "%s"', (hidden, cell, found) => {
     expect(matchesIn(hidden, cell, found)).toEqual([]);
   });

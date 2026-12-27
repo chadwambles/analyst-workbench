@@ -31,7 +31,7 @@ export const matchesOf = (plan, opened) =>
 // page did. A plan can come back ready from a backup or another tab.
 export function whyNoCopy(plan, opened) {
   if (sheet.status(plan) !== sheet.ready) {
-    return 'You can download the copy here when the plan is ready. The next step is at the top of the page.';
+    return 'You can download the copy here when the plan is ready. The next step is at the top of the page. The buttons there save only your plan.';
   }
   if (!tableOf(plan, opened)) return 'Open the file again to make the copy.';
   if (!opened.result || opened.code !== plan.settings) {

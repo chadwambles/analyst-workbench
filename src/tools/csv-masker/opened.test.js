@@ -22,7 +22,7 @@ test('there is a copy after the check of this page', () => {
 
 test.each([
   [
-    'You can download the copy here when the plan is ready. The next step is at the top of the page.',
+    'You can download the copy here when the plan is ready. The next step is at the top of the page. The buttons there save only your plan.',
     plan,
     opened,
   ],

@@ -44,6 +44,10 @@ export const wordsIn = (text) => plain(text).match(WORD) ?? [];
 const IS_JOINED = new RegExp(`[${JOINED}]`, 'u');
 export const isJoined = (word) => IS_JOINED.test(word);
 
+// Some programs save the number 4823917 as "4823917.0". "6789.00" is an
+// amount.
+export const withoutPoint = (text) => text.replace(/^(\s*\d+)\.0\s*$/, '$1');
+
 // "okonkwoScore" is also two words. For headings.
 export const spaced = (heading) =>
   heading.replace(/(\p{Ll}|\d)(\p{Lu})/gu, '$1 $2');
@@ -52,12 +56,16 @@ const TOKEN = new RegExp(
   `[${JOINED}][\\p{M}\\p{Cf}\\u0640]*|(?:(?![${JOINED}])[\\p{L}\\p{N}\\p{M}\\p{Cf}])+`,
   'gu',
 );
+// In a link, "%40" is an "@". It gives as many letters, so every place stays right.
+const inLink = (text) => text.replace(/%(?:2[0BCDEF]|3A|40|5F)/gi, '   ');
 // The words of a text with their place in it: [{ word, from, to }].
 export const placesIn = (text) =>
-  [...text.matchAll(TOKEN)].flatMap(({ 0: raw, index }) =>
-    wordsIn(raw).map((word) => ({
-      word,
-      from: index,
-      to: index + raw.length,
-    })),
-  );
+  [...inLink(text).matchAll(TOKEN)].flatMap(({ 0: raw, index }) => {
+    // "0111x22" is the end of a phone number with its extension.
+    const [, digits, rest] = raw.match(/^(\d{4,})((?:x|ext)\d+)$/i) ?? [];
+    const placed = (piece, from) =>
+      wordsIn(piece).map((word) => ({ word, from, to: from + piece.length }));
+    return digits
+      ? [...placed(digits, index), ...placed(rest, index + digits.length)]
+      : placed(raw, index);
+  });

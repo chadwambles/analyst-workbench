@@ -4,17 +4,17 @@ Updated 26 December 2026. Updated in the last commit of every milestone.
 
 Analyst Workbench: free, browser-only tools for business analysts, data analysts and product owners. No account, and work stays on the device. Live at https://www.analystworkbench.app
 
-## Live tools (31)
+## Live tools (53)
 
-User story writer, test case generator, traceability matrix, data profile queries, prioritization scorer, stakeholder map, process map, KPI cards, readout builder, requirement checker, decision table, status map, access matrix, release forecaster, story splitter, CSV inspector, field mapping, experiment planner, business case, interview planner, data dictionary, go or no-go checklist, risk log, RACI checker, story map, outcome roadmap, release notes, survey checker, join checker, metric tree, chart chooser.
+User story writer, test case generator, traceability matrix, data profile queries, prioritization scorer, stakeholder map, process map, KPI cards, readout builder, requirement checker, decision table, status map, access matrix, release forecaster, story splitter, CSV inspector, field mapping, experiment planner, business case, interview planner, data dictionary, go or no-go checklist, risk log, RACI checker, story map, outcome roadmap, release notes, survey checker, join checker, metric tree, chart chooser, data request form, dashboard planner, bug report writer, finding writer, use case writer, gap analysis, UAT planner, vendor scorecard, assumption tester, capacity planner, backlog health check, test result reader, category cleaner, file comparer, test data maker, table diagram, window function builder, query checker, definition of done, scope line, quality requirements, data lineage map.
 
 ## Current milestone
 
-None. Milestones 37 to 59, twenty-three more tools, are finished and all on `milestone-59`. The product owner reviewed them on 26 December 2026 and approved every spec except the CSV masker's. Nothing is merged. Milestones 13 to 36 are finished and on the live site. **The live site has two rare bugs in saving, and merging `milestone-59` fixes both.** Typing in the instant before a page has fully started can give a false message that the work was changed in another tab, and saving stops until it is answered. After a change in two tabs at almost the same time, "Load the newer work" can leave automatic saving off, without a message.
+Milestone 60, which makes the CSV masker safe to open, on `milestone-60`. Milestones 13 to 59 are finished and on the live site. The product owner approved 37 to 59 on 26 December 2026.
 
-## Built, not live (23)
+## Built, not live (1)
 
-Data request form, dashboard planner, bug report writer, finding writer, use case writer, gap analysis, UAT planner, vendor scorecard, assumption tester, capacity planner, backlog health check, test result reader, category cleaner, file comparer, test data maker, table diagram, window function builder, query checker, definition of done, scope line, quality requirements, data lineage map. They open when `milestone-59` is merged. The CSV masker stays "Coming soon", with a draft spec, and opens in previews only. The breaker found hidden values in a masked copy, twice. Those are fixed. These can still get through: numbers of fewer than 5 digits, names of two letters, nicknames and first names alone, birth dates with a month in another language or without a day, spoiled or encoded text, and amounts or departments that a kept column has too.
+The CSV masker stays "Coming soon", with a draft spec, and opens in previews only, until the product owner approves opening it. Its check now also finds parts of names, usernames, last 4 digits, and numbers with text around them. It shows each match with its row, and nothing can be downloaded while one is open. What it can still miss is on the page and in the spec, under R12.
 
 ## Small things left. None loses work
 
@@ -30,7 +30,7 @@ Data request form, dashboard planner, bug report writer, finding writer, use cas
 
 ## Open decisions
 
-- The new reference pictures of milestones 37 to 59, and when to merge
+- When the CSV masker opens
 - A license for the public repo
 - When Facilitator App, Persona Validator, ReviewLens and Chronos join the site
 

@@ -29,13 +29,18 @@ function aboutUnique({ unique, file, columns }) {
 
 // What the check can miss. The page says it before any download.
 export const CAN_MISS = [
-  'Nicknames, misspelled names and initials',
-  'Usernames that are shortened or made in another way',
-  'Names inside longer words, and names written without spaces',
-  'Numbers of fewer than 5 digits, and numbers inside longer numbers',
-  'The last digits of a number in the middle of a text',
-  'Part of an address or a birth date, and dates in another language',
-  'Text that is garbled or encoded',
+  'Nicknames, initials, and names that are cut off or spelled in another way',
+  'Some usernames, such as "rgarcial" for Raj Garcialopez, or one of 3 letters in a sentence',
+  'Names inside longer words, such as "Priyas-iPhone" for Priya, and names written without spaces',
+  'Numbers of fewer than 5 digits, such as an extension, and numbers inside longer numbers',
+  'Part of a number that you hide, such as its first digits or its last 6',
+  'The last digits of a number in a sentence, unless a word such as "ending" comes before them',
+  'Parts of an address, such as a street or a name',
+  'Part of a birth date, and birth dates with the month in another language',
+  "Birth dates, when the heading doesn't say that's what they are",
+  'Garbled text, and text that is coded or scrambled',
+  'Last names that are also a word for who someone is, such as "Parent" or "Driver"',
+  'People who are named only in notes and other typed text',
   "Anyone who isn't in a column you hide",
 ];
 
@@ -51,12 +56,16 @@ const WHAT = {
   birth: "It's a birth date that you hide.",
   common: "It could be a name that you hide. It's also a short or common word.",
   part: "It's part of a name that you hide.",
-  username: 'It looks like a username made from a name that you hide.',
+  username:
+    'It looks like a username from a name or an email address that you hide.',
   last4: "It's the last 4 digits of a number that you hide.",
+  end: "It's the end of a number that you hide.",
+  tail: "It's a phone number that you hide, without its area code.",
   number: "It's a number that you hide, with something around it.",
 };
 export const whatItIs = ({ kind, value }) =>
-  WHAT[kind] ?? `It's a whole ${VALUES[value] ?? 'value'} that you hide.`;
+  WHAT[kind] ??
+  `It's a whole ${VALUES[value] ?? 'value'} that you hide${value === 'phone' ? ', or a number written like one' : ''}.`;
 
 const numberList = (numbers) => {
   const all = numbers.map(inWords);
@@ -82,8 +91,33 @@ export const sameRowLine = ({ sameRows }, most = Infinity) => {
     more > 0
       ? `rows ${sameRows.slice(0, most).map(inWords).join(', ')} and ${inWords(more)} more`
       : `${sameRows.length === 1 ? 'row' : 'rows'} ${numberList(sameRows)}`;
-  return `In ${which}, it's in the same row as the value you hide.`;
+  return `In ${which}, the value you hide is in the same row. So this is probably the same person.`;
 };
+
+const quoted = (columns) => {
+  const all = columns.slice(0, MOST_NAMED).map(({ name }) => inQuotes(name));
+  const more = columns.length - all.length;
+  if (more > 0) return `${all.join(', ')} and ${more} more`;
+  return all.length < 2
+    ? all.join('')
+    : `${all.slice(0, -1).join(', ')} and ${all.at(-1)}`;
+};
+const typed = (columns) =>
+  columns.length === 0
+    ? []
+    : [
+        `People typed the text in ${quoted(columns)}. Names in it weren't looked for in the other columns.`,
+      ];
+function notLookedFor(columns) {
+  if (columns.length === 0) return [];
+  const [verb, has] =
+    columns.length === 1
+      ? ["is removed and wasn't", 'it has']
+      : ["are removed and weren't", 'one has'];
+  return [
+    `${quoted(columns)} ${verb} looked for in the other columns. If ${has} names in it, choose "Mask" and check the copy. Then you can remove it.`,
+  ];
+}
 
 // answered: how many matches were called a coincidence on this page.
 // names: the headings of the file that is open, or []. Null without a check that
@@ -94,6 +128,7 @@ export function linesOf(plan, names, answered = 0) {
   const notInFile = columns
     .map(({ name }) => name.trim())
     .filter((name) => names.length > 0 && !names.includes(name));
+  const isInFile = (name) => !notInFile.includes(name.trim());
   return [
     aboutUnique(plan),
     ...columns
@@ -120,15 +155,20 @@ export function linesOf(plan, names, answered = 0) {
         ({ name, unread }) =>
           `In ${name.trim()}, ${inWords(numberOf(unread))} ${numberOf(unread) === 1 ? 'value' : 'values'} couldn't be read, so the copy says "(hidden)" instead.`,
       ),
-    ...columns
-      .filter(
+    ...typed(
+      columns.filter(
         ({ name, use, found }) =>
-          use === 'remove' && found === '' && !notInFile.includes(name.trim()),
-      )
-      .map(
-        ({ name }) =>
-          `${inQuotes(name)} is removed and wasn't looked for in the other columns. If it has names in it, choose "Mask" and check the copy. Then you can remove it.`,
+          (use === 'mask' || use === 'remove') &&
+          found === 'text' &&
+          isInFile(name),
       ),
+    ),
+    ...notLookedFor(
+      columns.filter(
+        ({ name, use, found }) =>
+          use === 'remove' && found === '' && isInFile(name),
+      ),
+    ),
     ...(notInFile.length > 0 ? [`Not in this file: ${list(notInFile)}.`] : []),
   ];
 }
