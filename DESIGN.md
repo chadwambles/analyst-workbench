@@ -20,12 +20,12 @@ Define these once in `src/styles/tokens.css` as CSS custom properties. Never wri
 | `--ink` | `#22231f` | The visitor's words, headings, buttons, links |
 | `--ink-3` | `#62635b` | Everything else the site says: labels, hints, prompts, statuses, counts |
 | `--ink-on-accent` | `#ffffff` | Text on the filled button and on the `Toast` |
-| `--accent` | `#1c6b48` | The filled button, the focus ring, the chosen step in a diagram |
+| `--accent` | `#1c6b48` | The filled button, the focus ring, the chosen step in a diagram, the edge of the place where a dragged file lands |
 | `--accent-strong` | `#124a31` | Hover on the filled button |
 | `--warn-ink` | `#9c3a12` | Something is wrong |
 
 - A tool at rest has two text colors, `--ink` and `--ink-3`. The filled button adds one, and something wrong adds one. Never more than four.
-- **One filled button at a time:** the next step in the `NextBar`, the first button of an `EmptyState`, or the one that goes on in the `ImportPanel`.
+- **One filled button at a time:** the next step in the `NextBar`, the first button of an `EmptyState`, or the one that goes on in the `ImportPanel` or `RestorePanel`.
 - `--warn-ink` is for wrong: a number that can't be read, a finding without a reason, too much planned, a must-have that is missed. Not filled in yet is `--ink-3`.
 - Links are `--ink` and underlined. `--accent` is never a text color.
 - Text reaches 4.5 to 1, and `--field-line` and the focus ring 3 to 1, on all four backgrounds. `--line` is never the only sign of something to press.
@@ -88,7 +88,7 @@ No shadows, gradients or cards. A fill or a border needs a reason from the color
 1. "Analyst Workbench", a link home. 16px, 600.
 2. `FindTool`.
 3. The name of the tool in 600, and a button "All tools". It puts the `ToolList` in place of the items, and then says "Back to your logs". Choosing a tool, or leaving, puts the items back.
-4. "Your logs" with the count, "New", and a `Menu` with "Import logs", "Download backup" and "Restore backup". The full words of "New" for a screen reader are "New log".
+4. "Your logs" with the count, "New", and a `Menu` with "Import logs", "Download backup", "Restore backup", "Pin to the home page" and "Back up everything", see The pin. The full words of "New" for a screen reader are "New log".
 5. The `ItemList`. Only this part scrolls. The open item is in view when the page opens.
 6. At the foot, always in view, 13px: links to "Guides", "Templates" and "Made by Chad Wambles" (the About page), and "Your work stays on this device" in `--ink-3`.
 
@@ -103,25 +103,113 @@ No shadows, gradients or cards. A fill or a border needs a reason from the color
 | Under 700px | One column. The sidebar is a page of its own and comes first. Pressing an item opens its page. The line above the title has "Back to your logs" on the left, and "Export" and the menu on the right. That button and the phone's own back button both return |
 
 - Under 1100px, a page that belongs to no tool, and a guide, shows "All tools" on the line above its title, and that opens the sidebar the same way. A tool without items shows parts 1 to 3 on top, the `EmptyState`, and part 6 at the end.
-- The privacy line is on every screen: at the foot of the sidebar, in the `NextBar` when the sidebar is not beside the page, on the line above the title where a page has no `NextBar`, and in the introduction of the home page.
+- The privacy line is on every screen: at the foot of the sidebar, in the `NextBar` when the sidebar is not beside the page, on the line above the title where a page has no `NextBar`, and at the top of the home page.
 - The page itself never scrolls sideways. Rows of the visitor's work never do either, see Rows. A result table, a diagram, a map and code scroll inside their own box.
 - Stack things with a flex column, not a grid. Safari takes three times as long for each grid inside a grid, and six deep froze the KPI cards for seconds. A row may be a grid. What is in it may not.
 - What appears never moves what the visitor is typing in or pressing. It waits until a press is over (`useAfterPress`).
 
 ### The home page
 
-A line with "Analyst Workbench" on the left and "Guides", "Templates" and "Made by Chad Wambles" on the right. Under it, at most 1080px wide and in the middle:
+A line with "Analyst Workbench" on the left and "Your work", "Guides" and "Templates" on the right. The links are the same with and without work. Under it, at most 1080px wide and in the middle, one of two tops, then the groups, then at the very end, 32px lower, "Made by Chad Wambles" as a 13px link.
+
+**First visit,** and whenever nothing is pinned and nothing opened still exists:
 
 1. The heading, the two sentences on what this is, then in 600 "Your work stays on this device. There is no account and nothing is uploaded.", and in 13px how many tools are ready. `FindTool`, 320px wide, sits to the right of this from 900px up, and under it below that.
-2. The seven groups on the left, 240px wide, each with its count in 13px, and the tools of one group on the right. The first group is chosen at the start. The chosen one is on `--pick` in 600. The group's name is a heading above its tools. Each tool is a link as wide as the column, with its name in 600 and its description under it in 13px `--ink-3`, a `--line` between them, and `--ground` on hover.
+2. The groups.
 
-- The groups are a `tablist`. One Tab reaches the chosen group, the arrow keys, Home and End choose another, and the next Tab goes to its tools. So all tools are reached by keyboard.
+**With work,** the introduction steps back, so the visitor's titles are what stands out:
+
+1. `FindTool` on the left, at most 480px wide. Under it, in 13px `--ink-3`, "Your work stays on this device. There is no account and nothing is uploaded." The heading, the two sentences and the number of tools are not there. "Analyst Workbench" in the first line is the `h1`, and looks the same.
+2. 24px lower, two columns with 32px between them, at least 120px tall together, so the groups don't come up so far that more tools are in view:
+   - "Your work", a 16px heading, with the plain link "All your work" at the end of its line. Under it a `WorkList` with up to 5 items, the last opened first.
+   - "Pinned", a 16px heading, 240px wide, with up to 8 tools under each other in the order they were pinned: the name in 400, `--press` tall, `--ground` on hover.
+   - Without pins, "Your work" is as wide as the page. With only pins, "Pinned" is, and has "All your work" at the end of its line.
+3. The groups.
+
+**The groups:** seven on the left, 240px wide, each with its count in 13px, and the tools of one group on the right. The first group is chosen at the start. The chosen one is on `--pick` in 600. The group's name is a heading above its tools. Each tool is a link as wide as the column, with its name in 600 and its description under it in 13px `--ink-3`, a `--line` between them, and `--ground` on hover.
+
+- The groups are a `tablist`. One Tab reaches the chosen group, the arrow keys, Home and End choose another, and the next Tab goes to its tools. So all tools are reached by keyboard. With work, Tab goes from the field to "All your work", the items, the pins, and then the groups.
 - The chosen group is in the address, such as `/#planning`, so Back from a tool returns to it.
-- While something is typed in `FindTool`, the matching tools of all groups take the place of part 2.
+- While something is typed in `FindTool`, the tools it finds take the place of everything under it but the last link. When nothing fits, all of that stays, under the message.
 - A tool that is not ready is plain text in `--ink-3`, with "Coming soon" after its description. It counts in its group.
-- Under 700px: the line on top wraps, then part 1, then the groups as rows of at least 48px with "12 tools" at the end. A press opens that group as a page of its own with "All tools" above it to go back. The phone's back button does the same.
+- An item and a pin are the visitor's own, so they carry `data-own`. The site's own things to press are at most 21 in a screen of 1440 by 900, in every group and with any number of items and pins. With 5 items and 8 pins, the field and all seven groups are in that screen, also when every title takes two lines.
+- What is saved for the home page and can't be read shows nothing at all, as on a first visit. There is no message.
+- Under 700px: the line on top wraps, then the top, then the groups as rows of at least 48px with "12 tools" at the end. A press opens that group as a page of its own with "All tools" above it to go back. The phone's back button does the same. With work, "Your work" has 3 items, and "Pinned" comes under it in two columns, 44px a line, where a long name wraps.
 
 The groups are in `src/tools/registry.js`. They are headings only. No phases, no numbering, no order to follow.
+
+### The page "Your work"
+
+At `/your-work`, a page as Guides is, at most `--read` wide, with the sidebar beside it.
+
+| State | What shows |
+|---|---|
+| With work | "Your work" at 22px. "12 things in 5 tools. Press one to open it. You change and delete it in its tool." Two plain buttons, "Download a backup of everything" and "Restore from a backup". In 13px `--ink-3`: "The file holds everything you typed, so keep it where you keep your other work. It doesn't have the samples, what you opened last, or files that you opened in a tool." Then for each tool a 16px heading with its name and a `WorkList`, the last changed first. The tools are in the order of the sidebar. At the end `TellMissing`. No button is filled |
+| Nothing saved | An `EmptyState`: "Bring your work with you", then "Nothing is saved yet. Once you have work, this page lists it from every tool, and gives you one backup file of all of it. Do you have such a file from another computer? Restore it here. It is read in this browser and never uploaded." The filled button is "Restore from a backup", the plain one "See all tools", which goes home. Then `TellMissing` |
+| A file was chosen | The `RestorePanel` takes the place of the page |
+| Restored | The page again, with what was added in its place in the list, and a `Toast`: "Added 12 things." with "Undo". After Undo the page is as it was before |
+| Work in a tool can't be read | A `Notice` above the title, which doesn't take the focus: "The saved work of the story map can't be read, so it isn't in the backup. You can download its old file in the tool." with "Open the story map". For more tools, one `Notice` that names them all, with a button for each. The tool isn't in the list or the counts. When there is no other work, the page is as with nothing saved, and starts with "There is nothing else to back up." in place of "Nothing is saved yet." |
+| The browser blocks storage | As with nothing saved, with a `Notice`: "This browser is blocking storage, so nothing can be saved or restored here." |
+
+What goes wrong with a file is a `Notice` above the title with "Close". It takes the focus, and the page under it stays as it was:
+
+| File | Words |
+|---|---|
+| Not a backup, or broken | "This isn't a backup of Analyst Workbench. Nothing has changed." |
+| A tool's own backup | "This is a backup of one tool, the risk log. Open that tool and choose "Restore backup". Nothing has changed." with "Open the risk log" before "Close". When the tool can't be told: "This is a backup of one tool. Open that tool and choose "Restore backup". Nothing has changed." |
+| Over the limit | "That file is over the limit of 60 MB. Nothing has changed." |
+| Can't be opened | "That file could not be read. Nothing has changed." |
+| From a newer version | "This backup is from a newer version of the site. Refresh the page and try again. Nothing has changed." |
+
+Under 700px it is the same in one column. When something was changed is at the end of the row at both widths.
+
+### The pin
+
+"Pin to the home page" and "Back up everything" are the last two choices in the `Menu` above a tool's items, under what is there today. No button is added to any screen.
+
+- "Pin to the home page" says "Unpin from the home page" once it is pinned. The `Toast` says "Pinned to the home page." or "Unpinned from the home page.", without a button.
+- With 8 pins, a ninth gives a `Notice` with "Close": "You have 8 pinned tools. Unpin one first." The choice is never hidden or unavailable.
+- When it can't be saved: "The pin could not be saved." in a `Notice` with "Close".
+- "Back up everything" has a 13px line under it, "Your work from every tool, in one file", and goes to the page "Your work". It downloads nothing by itself.
+- A tool with samples in it has neither, because samples are never in the backup.
+
+### A file over the page
+
+While a file is dragged over a tool, the `DropLayer` lies over the page. Nothing says so before that. It takes no press and no focus, moves nothing, and goes when the file leaves the window, is dropped, or Escape is pressed. It is not read out, because nobody drags with a screen reader and the button "Import stories" does the same.
+
+| Part | At rest | With the file over it |
+|---|---|---|
+| The whole window | A 1px `--field-line` edge, 4px inside the window, with `--radius-panel` | A 2px `--accent` edge |
+| Its words, in a box in the middle of the page on `--panel` with a `--field-line` edge and `--radius-panel` | "Drop it to import stories" in 400 | The same in 600 |
+| A box that opens a data file, covered by a box of the same place and size, 8px larger on all sides, on `--panel` with `--radius-item` | A 1px `--field-line` edge, its words in 400 | A 2px `--accent` edge, its words in 600 |
+
+- In most tools there is one place, the window, so it always has the file over it. The words use the tool's own word.
+- The CSV inspector, CSV masker, category cleaner and backlog health check have a second place, their `OpenCsv`: "Drop it to open the file". The file comparer has two: "Drop it to open the old file" and "Drop it to open the new file". Only the place under the file has the `--accent` edge. A data box lies over the words of the window, where they meet.
+- With more than one file, where the browser says so in time, the only words are "Drop one file at a time", and no place gets the `--accent` edge.
+- A link, a picture from a page or a piece of text shows no layer.
+- After the drop: the preview of the `ImportPanel`, or the file is read as after the button. With a preview open, the new one takes its place.
+- Under 1100px the words are in the middle of the window, at most as wide as the window less `--page` on both sides, and wrap.
+
+What is refused is a `Notice` with "Close", as for any other file, and what was on the page stays:
+
+| Dropped | Words |
+|---|---|
+| More than one | "Drop one file at a time. Nothing was added." |
+| A folder | "That is a folder. Drop one CSV file. Nothing was added." |
+| Something else than a CSV or text | "That isn't a CSV file. Nothing was added." |
+| The tool's backup | "That is a backup. To restore it, choose "Restore backup" in the menu above your stories. Nothing has changed." In a tool without items: "That is a backup. To restore it, choose "Restore backup" on this page. Nothing has changed." |
+| A backup of everything | "That is a backup of everything. You can restore it on the page "Your work". Nothing has changed." with "Go to your work" before "Close" |
+| Over the limit | The words the button gives today |
+
+### A part that didn't load
+
+A `Notice` where the part would be, or alone on the page, with the sidebar, when the whole page didn't load. It doesn't take the focus.
+
+| When | Words and button |
+|---|---|
+| The visitor's work is on the page and saved | "Your work is saved. This part didn't load. Refresh the page to try again." with "Refresh the page" |
+| No work of the visitor is on the page | "This part didn't load. Refresh the page to try again." with "Refresh the page" |
+| Saving failed | "Your work could not be saved, so copy or download it first. This part didn't load. Refresh the page after that to try again." without a button, because refreshing would lose the work |
 
 ## Rows
 
@@ -204,7 +292,10 @@ Build each once in `src/components/` and reuse it. Hover always shows on focus t
 | `Workspace` | Places the page, the `NextBar` and the `Toast`, and under 700px switches between the list and the page. The focus follows, as now. The first screen has no bar |
 | `ItemList` | Each item is a button: the title, wrapped, and under it a mark and the status in 13px `--ink-3`. The mark is a check when ready and a hollow dot when not. At least 44px tall, 56px under 700px. Hover `--line`. The open one is on `--pick`, its title in 600. A new item goes on top, with its title ready to type over |
 | `ToolList` | The seven groups, each heading a 600 button with an arrow, 36px tall, 44px under 700px. The group of the open tool is open and can't be folded. The others open and close, and stay that way until the page loads again. Without an open tool all start closed. Current tool on `--pick` in 600, hover `--line`, not ready as on the home page. A group just opened stays in view, with the open tool when both fit. That can move the list, so a second press in the same place within a second is for the same heading. At the end "Every tool works on its own. Open one, use it, export, done." in 13px `--ink-3` |
-| `FindTool` | "Find a tool", with a `--field-line` border and `--radius-item`, `--press` tall. While typing, the tools with every typed word in their name or description take the place of what is under it, in the sidebar and on the home page: name in 600, description in 13px `--ink-3`, names first. It never lies over the work. Enter opens the first. Escape empties it, and a second one closes the sidebar if that lies over the page. A line tells a screen reader how many there are. Without a match: "No tools match. Try another word, such as story." |
+| `FindTool` | A field with a `--field-line` border and `--radius-item`, `--press` tall. In the sidebar its prompt is "Find a tool". On the home page it has a label above it in 14px, 600, "What do you need to do?", and the prompt "compare two versions of a file". While typing, up to 5 tools take the place of what is under it, the best first: name in 600, description in 13px `--ink-3`. No tool stands out from the others, and nothing says that one is right. One that is not ready is plain text with "Coming soon" after its description. While only common words are typed, such as "I need", nothing changes yet. It never lies over the work. Enter opens the first, and does nothing when that one is not ready. Escape empties it, and a second one closes the sidebar if that lies over the page. A line tells a screen reader how many there are. **When nothing fits:** "No tool fits those words. Try others, or look through the list.", under it `TellMissing`, and 24px lower what was there before, so there is a list to look through |
+| `WorkList` | New. Items of the visitor from any tool, on the home page and on "Your work". Each is a link as wide as the list, 8px above and below the words, `--ground` on hover, the focus ring 2px inside. The title is cut after two lines. **With the tool:** the title in 600, and under it in 13px `--ink-3` the name of the tool and when it was opened, 16px between them. **Without it,** under the heading of a tool: the title in 400, and when it was changed at the end of the line in 13px `--ink-3`. When is "Today", "Yesterday", "March 14", or "March 14, 2026" for another year. No line between rows |
+| `TellMissing` | New. The link "Tell me what's missing" in 600, `--press` tall, which opens in a new tab. Under it in 13px `--ink-3`, and read out with it: "Opens GitHub. You need an account there, and everyone can read what you write, so leave out anything from your work." Without internet that line starts with "This needs the internet, and there is none right now." On "Your work", at the end of About, and where `FindTool` finds nothing |
+| `DropLayer` | New. See A file over the page |
 | `NextBar` | New. It replaces `Callout` and `CountBar`. Sticks to the bottom of the page on `--panel` with a `--line` on top, at least 52px tall. Left: a hollow dot, the one sentence from the tool's `nextStep`, at most 80ch wide and never cut, and its button, filled. When nothing is missing: a check and the item's status, and no button. Right: the counts in 13px `--ink-3` and "Read the guide". It grows upward, so nothing on the page moves, and says how tall it is in `--foot`, for the `Toast` and for what gets the focus. Section label "What is missing", without `aria-live`. **Under 1100px** two lines: the next step, then the privacy line, the counts and the guide. **Under 700px** the button is under the sentence, and the counts are the last line of the page instead |
 | `SheetTool` | The whole screen of the 45 tools with fields and tables. The tool gives it words, columns and its own parts |
 
@@ -257,7 +348,24 @@ What a tool works out is under the rows, on the page, without a box. **It is alw
 | `SaveNotice` | The `Notice` for work that could not be saved or read, or that changed in another tab. Same wording on every tool |
 | `Toast` | A bar in the middle of the page, 16px above the `NextBar`: `--ink`, text `--ink-on-accent`, `--radius-panel`, its button underlined. It goes away after 8 seconds, and waits while the pointer or focus is on it. "Copied." stacks above an Undo and never replaces it. Ctrl+Z or Cmd+Z presses the button, except while typing |
 | `ImportPanel` | Takes the place of the page and its bar while open. File or paste, then a preview with one filled button with the count. Before the preview, "Preview the text" is the filled one. What cannot be added comes first, with the reason in `--warn-ink`. A column it does not know is named, and so is text under a column with no heading |
+| `RestorePanel` | New. Looks and takes the focus as the preview of the `ImportPanel`. The heading "Restore from a backup". "12 things can be added. 3 are here already." In 13px `--ink-3`: "This backup is from March 14, 2027. Nothing you have is changed or replaced." Then "Add 12 things", filled, "Choose another file" and "Cancel". Then "Cannot be added", with the reason in `--warn-ink`, and "Can be added", a line for each tool: "5 will be added, 2 are here already", and under it, when it is so, "2 of these are here in another version. You will have both." Pinned tools are the last line of each, and the ones that don't fit are named. See the words below |
 | `AgentInstructions` | One closed line at the very end of the page, 14px `--ink-3` with an arrow. It opens to "Copy instructions" and "Download skill", a 13px line under each, the link "How to add a skill", and the text in a box that scrolls |
+
+What the `RestorePanel` says in other cases:
+
+| When | Words |
+|---|---|
+| All of it is here | "Everything in this backup is here already." Only "Choose another file" and "Cancel", and no button is filled |
+| Only pins are new | The filled button is "Add 3 pins", or "Add 1 pin" |
+| Nothing can be added | "Nothing here can be added." Then the reasons. No filled button |
+| The backup is empty | "There is nothing in this backup." |
+| A tool this site doesn't have, by its id | "This site doesn't have this tool, so it is left out." |
+| An item that can't be read, as "Risk log: Office move", or "Risk log: number 3 in the file" without a title | "This one can't be read, so it is left out." |
+| Work of a tool from a newer version | "This was made by a newer version of the site, so it is left out." |
+| Work here that can't be read | "What is saved here can't be read, so nothing is added to it. Open this tool, download its old file and start again there. Then restore this backup once more." |
+| Pins that don't fit, as "Pinned tools: Story map and KPI cards" | "You can pin 8 tools, so these don't fit." |
+| No room, after the press | A `Notice` above the heading: "This browser has no room for all of it. Nothing was added." The preview stays |
+| Storage is blocked, after the press | A `Notice` above the heading: "This browser is blocking storage. Nothing was added." The preview stays |
 
 ### Parts in a tool's own folder
 
@@ -277,7 +385,7 @@ They sit in a `ResultBox`, and use hairlines and space, no fills.
 
 ### Pages
 
-Guides and Templates are lists under the seven headings, all open, at most `--read` wide: 22px title, 16px group headings, each entry a link in 600 with a 13px `--ink-3` line. About is the same without groups. `GuidePage` is a text at most `60ch` wide with a link back to the tool above and below, and ends with "When you can't use the site" and "Download a blank template".
+Guides and Templates are lists under the seven headings, all open, at most `--read` wide: 22px title, 16px group headings, each entry a link in 600 with a 13px `--ink-3` line. About is the same without groups, and ends with `TellMissing`. `GuidePage` is a text at most `60ch` wide with a link back to the tool above and below, and ends with "When you can't use the site" and "Download a blank template".
 
 ## Icon and share image
 
