@@ -13,6 +13,12 @@ export const ALL_BACKUP =
 export const toolBackup = (items, hasItems) =>
   `That is a backup. To restore it, choose "Restore backup" ${hasItems ? `in the menu above your ${items}` : 'on this page'}. Nothing has changed.`;
 
+export const OTHER_BACKUP =
+  "This tool can't read that backup. It may be of another tool. Nothing has changed.";
+// Of a file that is only read to see whether it is a backup.
+export const MOST_OTHER = 60 * 1024 * 1024;
+export const TOO_LARGE = `That file is over the limit of 60 MB. ${NOTHING}`;
+
 // Whether files come from outside the page. A link, a piece of text and a picture from
 // a page are something else. The browser calls that picture a file too, but it comes
 // with a piece of the page. An address alone says nothing: some computers give one with
@@ -39,8 +45,9 @@ export function kindOf({ name, type }) {
   return !hasEnding && /^text\/(plain|csv)$/.test(type) ? 'sheet' : 'other';
 }
 
-// Which backup it is: 'all', 'tool' or null.
-export function backupIn(text) {
+// Which backup it is: 'all', 'tool', 'other' or null. isOwn(text): whether the tool on
+// the page can read it. Many tools call their items the same, such as "maps".
+export function backupIn(text, isOwn = () => true) {
   let data;
   try {
     data = JSON.parse(text);
@@ -49,7 +56,8 @@ export function backupIn(text) {
   }
   if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
   if (data.analystWorkbench === 'backup') return 'all';
-  return 'selectedId' in data && Object.values(data).some(Array.isArray)
-    ? 'tool'
-    : null;
+  if (!('selectedId' in data && Object.values(data).some(Array.isArray))) {
+    return null;
+  }
+  return isOwn(text) ? 'tool' : 'other';
 }

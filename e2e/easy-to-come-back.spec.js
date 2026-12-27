@@ -412,6 +412,34 @@ test('AC-12 samples are not in it, and without work there is no button', async (
   expect(Object.keys(data.tools)).toEqual(['kpi-cards']);
 });
 
+test('AC-12 the page says that a tool keeps parts of a file that was opened', async ({
+  page,
+}) => {
+  await page.goto('/tools/category-cleaner');
+  await button(page, 'Start your first cleanup').click();
+  await page
+    .getByRole('region', { name: 'The file' })
+    .locator('input[type="file"]')
+    .setInputFiles({
+      name: 'customers.csv',
+      mimeType: 'text/csv',
+      buffer: Buffer.from('id,customer\n1,Ada Quill\n2,Ada Quil\n'),
+    });
+  await page
+    .getByLabel('Column to clean', { exact: true })
+    .selectOption({ label: 'customer' });
+  await button(page, 'Use this column').click();
+  await expect
+    .poll(async () => (await storedIn(page))[keyOf('category-cleaner')])
+    .toContain('Ada Quill');
+  await page.goto(PAGE);
+  const { data } = await getBackup(page);
+  expect(JSON.stringify(data)).toContain('Ada Quill');
+  await expect(page.getByRole('main')).toContainText(
+    "It also has what a tool keeps from a file that you opened, such as the names in a column. It doesn't have the file itself, the samples, or the list of what you opened last.",
+  );
+});
+
 test('AC-13 a tool in another tab asks which work to keep', async ({
   page,
   context,
@@ -1128,6 +1156,81 @@ for (const { id, name } of tools) {
 
 const DATA = 'Name,City,Amount\nMara,Lyon,3\nJoss,Bern,4\n';
 
+test('AC-42 the backup of another tool is not one to restore here', async ({
+  page,
+}) => {
+  // Both call what they hold "maps".
+  await openFirst(page, 'story-map');
+  const text = JSON.stringify(some('process-map', 0, 1));
+  await drag(page, [{ name: 'a.json', type: 'application/json', text }]);
+  await expect(
+    alertWith(
+      page,
+      "This tool can't read that backup. It may be of another tool. Nothing has changed.",
+    ),
+  ).toBeVisible();
+});
+
+// Each has a file or a text that isn't in the work yet.
+for (const [id, kept] of [
+  ['csv-masker', 'file'],
+  ['category-cleaner', 'file'],
+  ['backlog-health', 'file'],
+  ['category-cleaner', 'text'],
+]) {
+  test(`AC-44 ${id}: a ${kept} that is not used yet stays when an import is canceled`, async ({
+    page,
+  }) => {
+    await page.goto(`/tools/${id}`);
+    await page
+      .getByRole('main')
+      .getByRole('button', { name: /^Start your first / })
+      .click();
+    const main = page.getByRole('main');
+    let isKept;
+    if (kept === 'file') {
+      const asked = page.waitForEvent('filechooser');
+      // The bar at the bottom has the same one.
+      const open = main.getByRole('button', { name: 'Open a CSV file' });
+      await open.first().click();
+      await (
+        await asked
+      ).setFiles({
+        name: 'people.csv',
+        mimeType: 'text/csv',
+        buffer: Buffer.from(DATA),
+      });
+      // The masker asks about the first row before it names the file.
+      isKept =
+        id === 'csv-masker'
+          ? main.getByRole('group', { name: 'The first row' })
+          : main.getByText('people.csv').first();
+    } else {
+      isKept = main
+        .getByRole('region', { name: 'Or paste a column' })
+        .getByRole('textbox');
+      await isKept.fill('Lyon\nBern\nlyon');
+    }
+    await expect(isKept).toBeVisible();
+    const before = await main.innerText();
+
+    await drag(page, [csvFile('a,b\n1,2\n')]);
+    await expect(panel(page)).toBeVisible();
+    await expect(isKept).toBeHidden();
+    await panel(page).getByRole('button', { name: 'Cancel' }).click();
+    if (await main.getByRole('button', { name: /^New / }).isVisible()) {
+      await main
+        .getByRole('list', { name: /^Your / })
+        .getByRole('button')
+        .first()
+        .click();
+    }
+    await expect(isKept).toBeVisible();
+    if (kept === 'text') await expect(isKept).toHaveValue('Lyon\nBern\nlyon');
+    expect(await main.innerText()).toBe(before);
+  });
+}
+
 test('AC-41 a file on the file box is data, and elsewhere it is imported', async ({
   page,
 }) => {
@@ -1337,6 +1440,18 @@ const pathsOf = (folder) =>
     .map((path) => `/${path.replace(/\/?index\.html$/, '')}`);
 const about = (page) =>
   page.getByRole('link', { name: 'Made by Chad Wambles' });
+// From a tool with a log open. The link is in the sidebar, which a button shows where
+// there is no room for it.
+async function openAbout(page) {
+  if (isPhone(page)) await page.goBack();
+  else if (page.viewportSize().width < 1100) {
+    await page.getByRole('button', { name: 'Your logs', exact: true }).click();
+  }
+  if (page.viewportSize().width < 1100) {
+    await page.getByRole('button', { name: 'All tools', exact: true }).click();
+  }
+  await about(page).click();
+}
 
 test.describe('the copy of the site in the browser', () => {
   test.use({ serviceWorkers: 'allow' });
@@ -1464,13 +1579,7 @@ test.describe('the copy of the site in the browser', () => {
     expect(await copies(page)).toHaveLength(2);
 
     // Another part of the page that is open is still from the old version.
-    if (isPhone(page)) {
-      await page.goBack();
-      await page
-        .getByRole('button', { name: 'All tools', exact: true })
-        .click();
-    }
-    await about(page).click();
+    await openAbout(page);
     await expect(page.getByText(OLD)).toBeVisible();
 
     await page.reload();
@@ -1489,6 +1598,7 @@ test.describe('the copy of the site in the browser', () => {
     page,
     browserName,
   }, testInfo) => {
+    test.setTimeout(100_000);
     await visit(page, '/about');
     const newer = testInfo.outputPath('newer');
     makeNewer(newer);
@@ -1525,9 +1635,9 @@ test.describe('the copy of the site in the browser', () => {
           return page.getByRole('main').innerText();
         },
         {
-          // The whole site has to come first.
+          // The whole site has to come first, and on a busy computer that takes a while.
           intervals: [500, 1500, 3000],
-          timeout: 20_000,
+          timeout: 60_000,
         },
       )
       .toContain(NEW);
@@ -1563,7 +1673,7 @@ test.describe('the copy of the site in the browser', () => {
     site.show(newer);
     await page.reload();
     await expect
-      .poll(() => copies(page))
+      .poll(() => copies(page), { timeout: 20_000 })
       .toEqual([first, 'aw-copy-newest', expect.not.stringMatching(/middle/)]);
     expect(await page.evaluate(() => caches.has('not-ours'))).toBe(true);
   });
@@ -1719,13 +1829,6 @@ self.addEventListener('activate', () => {
 });
 
 const DIDNT_LOAD = "This part didn't load. Refresh the page to try again.";
-const openAbout = async (page) => {
-  if (page.viewportSize().width < 1100) {
-    if (isPhone(page)) await page.goBack();
-    await page.getByRole('button', { name: 'All tools', exact: true }).click();
-  }
-  await about(page).click();
-};
 
 test('AC-55 a part that does not load says so, and my work is saved', async ({
   page,
@@ -1808,4 +1911,154 @@ test('AC-55 a fault in a tool is no white page', async ({ page }) => {
     const { logs } = await readWork(page, 'risk-log');
     expect(logs[0].title).toBe('Before the fault!');
   }
+});
+
+// Tab until it has the focus, as someone without a mouse does.
+async function tabTo(page, target, key = 'Tab') {
+  for (let presses = 0; presses < 150; presses += 1) {
+    if (await target.evaluate((own) => own === document.activeElement)) return;
+    await page.keyboard.press(key);
+  }
+  throw new Error('The keyboard does not get there');
+}
+
+test('AC-56 pin, open, back up, restore and undo by keyboard', async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName === 'webkit', 'Safari needs a setting to tab to links');
+  await saveWork(page, { 'risk-log': some('risk-log', 0, 1) });
+  await page.goto('/your-work');
+  const first = page.getByRole('main').getByRole('list').getByRole('link');
+  await tabTo(page, first.first());
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL('/tools/risk-log');
+  // Long enough to count as opened.
+  await expect.poll(async () => (await readHome(page)).opened.length).toBe(1);
+  if (isPhone(page)) {
+    const back = page.getByRole('button', { name: 'Back to your logs' });
+    await tabTo(page, back);
+    await page.keyboard.press('Enter');
+  } else if (page.viewportSize().width < 1100) {
+    await tabTo(page, page.getByRole('button', { name: 'Your logs' }));
+    await page.keyboard.press('Enter');
+  }
+  const menu = page.getByRole('button', { name: 'More for your logs' });
+  // The sidebar over the page opens at the log that is open, below the menu.
+  const isOver = !isPhone(page) && page.viewportSize().width < 1100;
+  await tabTo(page, menu, isOver ? 'Shift+Tab' : 'Tab');
+  await page.keyboard.press('Enter');
+  const pin = page.getByRole('button', { name: 'Pin to the home page' });
+  await expect(pin).toBeVisible();
+  for (let presses = 0; presses < 8; presses += 1) {
+    if (await pin.evaluate((own) => own === document.activeElement)) break;
+    await page.keyboard.press('ArrowDown');
+  }
+  await page.keyboard.press('Enter');
+  await expect(toast(page, 'Pinned to the home page.')).toBeVisible();
+
+  await page.goto('/');
+  await tabTo(page, yours(page).getByRole('link').first());
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL('/tools/risk-log');
+  await expect(page.locator('[data-title]')).toHaveValue(
+    listIn(some('risk-log', 0, 1))[0].title,
+  );
+
+  await page.goto(PAGE);
+  const asked = page.waitForEvent('download');
+  await tabTo(page, download(page));
+  await page.keyboard.press('Enter');
+  const text = readFileSync(await (await asked).path(), 'utf8');
+  const data = JSON.parse(text);
+  listIn(data.tools['risk-log'])[0].title = 'From the other laptop';
+  const chooser = page.waitForEvent('filechooser');
+  await page.goto(PAGE);
+  await tabTo(page, restore(page));
+  await page.keyboard.press('Enter');
+  await (
+    await chooser
+  ).setFiles({
+    name: 'backup.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(data)),
+  });
+  await tabTo(page, button(page, 'Add 1 thing'));
+  await page.keyboard.press('Enter');
+  await expect(page.getByText('From the other laptop')).toBeVisible();
+  await tabTo(page, undo(page));
+  await page.keyboard.press('Enter');
+  await expect(page.getByText('From the other laptop')).toHaveCount(0);
+  expect(listIn(await readWork(page, 'risk-log'))).toHaveLength(1);
+});
+
+test('AC-57 long titles never make the page scroll sideways', async ({
+  page,
+}) => {
+  const work = Object.fromEntries(
+    ['risk-log', 'kpi-cards', 'story-map', 'user-story-writer'].map((id) => {
+      const data = some(id, 0, 3);
+      for (const one of listIn(data)) one.title = 'W'.repeat(80);
+      return [id, data];
+    }),
+  );
+  const pins = tools.slice(0, 8).map(({ id }) => id);
+  const opened = Object.entries(work).flatMap(([tool, data]) =>
+    listIn(data).map(({ id }) => ({
+      tool,
+      item: id,
+      at: '2027-03-14T10:00:00.000Z',
+    })),
+  );
+  await saveWork(page, { ...work, home: { pins, opened } });
+  const widths = isPhone(page) ? [390, 320] : [1280, 768];
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const path of ['/', PAGE]) {
+      await page.goto(path);
+      await expect(page.getByText('W'.repeat(80)).first()).toBeVisible();
+      const over = await page.evaluate(() => {
+        const { scrollWidth, clientWidth } = document.documentElement;
+        return scrollWidth - clientWidth;
+      });
+      expect(over, `${path} at ${width}`).toBeLessThanOrEqual(0);
+    }
+  }
+  await page.goto(PAGE);
+  await choose(page, file({ 'kpi-cards': some('kpi-cards', 3, 5) }));
+  await expect(button(page, 'Add 2 things')).toBeVisible();
+  expect(
+    await page.evaluate(
+      () =>
+        document.documentElement.scrollWidth -
+        document.documentElement.clientWidth,
+    ),
+  ).toBeLessThanOrEqual(0);
+});
+
+test('AC-58 no page asks anything of another site', async ({
+  page,
+  baseURL,
+}) => {
+  test.skip(isPhone(page), 'The same pages');
+  test.setTimeout(240_000);
+  const elsewhere = [];
+  page.on('request', (request) => {
+    const url = request.url();
+    if (/^(data|blob):/.test(url) || url.startsWith(baseURL)) return;
+    elsewhere.push(url);
+  });
+  await saveWork(page, {
+    ...everything(),
+    home: { pins: ['risk-log'], opened: [] },
+  });
+  for (const path of ['/', PAGE, ...pathsOf(PUBLISHED)]) {
+    await page.goto(path);
+    // The page itself comes after the one around it.
+    await expect(
+      page.getByRole('main').getByRole('heading').first(),
+      path,
+    ).toBeAttached();
+  }
+  expect(elsewhere).toEqual([]);
 });

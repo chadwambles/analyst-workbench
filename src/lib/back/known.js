@@ -11,7 +11,8 @@ export function isKnown(item, parts) {
   const allowed = [...ALWAYS, ...parts.own];
   return Object.entries(item).every(([name, value]) => {
     if (!allowed.includes(name)) return false;
-    if (!isObject(value)) return true;
+    // One of these that isn't text is damaged, in any version.
+    if (!isObject(value) || ALWAYS.includes(name)) return true;
     const inside = parts[name];
     if (!inside) return false;
     return [value]

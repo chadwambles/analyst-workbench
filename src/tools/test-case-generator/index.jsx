@@ -296,6 +296,7 @@ export default function TestCaseGenerator({ saveAs = TOOL_ID, samples }) {
   useDropPlace({
     words: 'Drop it to import test sets',
     items: 'test sets',
+    isOwn: (text) => Boolean(readBackup(text)),
     hasItems: data.sets.length > 0,
     limit: FILE_LIMIT,
     take(file) {

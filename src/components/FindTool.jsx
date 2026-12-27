@@ -66,7 +66,7 @@ export default function FindTool({
   return (
     <>
       <search
-        className={styles.find}
+        className={`${styles.find} ${label ? styles.onPage : ''}`}
         onKeyDown={pressKey}
         onFocus={() => setIsUsed(true)}
         onBlur={({ currentTarget, relatedTarget }) =>

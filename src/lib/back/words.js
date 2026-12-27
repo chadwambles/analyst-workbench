@@ -34,14 +34,15 @@ const REASONS = {
 //   cannot, here, can: [{ title, detail, note }], here for what is here already
 export function previewWords(plan, names) {
   const adds = countAdds(plan);
-  const { plans, unknown, pins, pinsLeft } = plan;
+  const { plans, unknown, pins, pinsLeft, unknownPins } = plan;
   const hereAll = plans.reduce((sum, { here }) => sum + here, 0);
   const pinNames = (ids) => listOf(ids.map((id) => names[id]));
+  const isNotHere = (title) => ({
+    title,
+    detail: "This site doesn't have this tool, so it is left out.",
+  });
   const cannot = [
-    ...unknown.map((id) => ({
-      title: id,
-      detail: "This site doesn't have this tool, so it is left out.",
-    })),
+    ...unknown.map(isNotHere),
     ...plans.flatMap(({ name, why, broken = [] }) =>
       why
         ? [{ title: name, detail: REASONS[why] }]
@@ -50,6 +51,7 @@ export function previewWords(plan, names) {
             detail: "This one can't be read, so it is left out.",
           })),
     ),
+    ...unknownPins.map((id) => isNotHere(`Pinned tool: ${id}`)),
     ...(pinsLeft.length > 0
       ? [
           {

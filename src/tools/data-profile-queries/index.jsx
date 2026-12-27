@@ -257,6 +257,7 @@ export default function DataProfileQueries({ saveAs = TOOL_ID, samples }) {
   useDropPlace({
     words: 'Drop it to import tables',
     items: 'tables',
+    isOwn: (text) => Boolean(readBackup(text)),
     hasItems: data.tables.length > 0,
     limit: FILE_LIMIT,
     take(file) {

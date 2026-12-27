@@ -6,11 +6,11 @@ const places = new Set();
 
 export const allPlaces = () => [...places].map(({ current }) => current);
 
-// place: { words, take, limit, box, items, hasItems }.
+// place: { words, take, limit, box, items, isOwn, hasItems }.
 // words: what the layer says there. take: gets { id, status, text, name }, as from a
 // FileButton. limit: the most bytes. box: a ref, for a place that is a part of the
-// page. Without it, it is the whole page. items, hasItems: for the message about a
-// backup, see toolBackup.
+// page. Without it, it is the whole page. items, isOwn, hasItems: for the message about a
+// backup, see toolBackup and backupIn.
 export function useDropPlace(place) {
   const latest = useRef(place);
   useEffect(() => {

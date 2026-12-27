@@ -296,6 +296,7 @@ export default function StakeholderMap({ saveAs = TOOL_ID, samples }) {
   useDropPlace({
     words: 'Drop it to import maps',
     items: 'maps',
+    isOwn: (text) => Boolean(readBackup(text)),
     hasItems: data.maps.length > 0,
     limit: FILE_LIMIT,
     take(file) {

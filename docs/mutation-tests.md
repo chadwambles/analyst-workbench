@@ -4,6 +4,16 @@
 
 Below is what no test notices, by tool, and why that is right. It names functions and not lines, because lines move. When a run lists something new, add a test for it, or a line here if a visitor could never see it.
 
+## The backup, "Your work" and "What do you need to do?" (back)
+
+- backup.js, planRestore, a tool whose part of the file holds nothing: the same words come from the check after it.
+- backup.js, planRestore, whether the file has pins: only used when there is nothing else in the file.
+- contents.js, an id that is not text: no tool lets such an item in.
+- find.js, isAlmost, the early answers: the comparison after them gives the same. Two letters in the other order are looked at once more by the last line.
+- find.js, the scores: how sure a guess is, and where the line is between shown and not shown. The sets of needs in needs-seen.json test the answers, and not each number.
+- find.js, words of three letters, and words of five with a letter wrong: they give the same tools for every need that was tried.
+- home.js, a tool without a list: an empty list and one with a wrong item both show nothing.
+
 ## User story writer
 
 - import.js 143 (splitBy), 181 (storyFromSection, 3 changes): the fallback for text that does not match. Any other fallback does not match either, so the same problem is shown.

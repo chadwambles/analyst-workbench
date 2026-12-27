@@ -257,6 +257,7 @@ export default function TraceabilityMatrix({ saveAs = TOOL_ID, samples }) {
   useDropPlace({
     words: 'Drop it to import matrices',
     items: 'matrices',
+    isOwn: (text) => Boolean(readBackup(text)),
     hasItems: data.matrices.length > 0,
     limit: FILE_LIMIT,
     take(file) {

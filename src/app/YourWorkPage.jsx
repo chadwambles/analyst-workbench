@@ -319,8 +319,10 @@ export default function YourWorkPage() {
         </div>
         <p className={styles.small}>
           The file holds everything you typed, so keep it where you keep your
-          other work. It doesn&apos;t have the samples, what you opened last, or
-          files that you opened in a tool.
+          other work. It also has what a tool keeps from a file that you opened,
+          such as the names in a column. It doesn&apos;t have the file itself,
+          the samples, or the list of what you opened last. After a restore,
+          everything is in this list, and on the home page once you open it.
         </p>
         {lists.map(({ id, name, items }) => (
           <section key={id} className={styles.group}>

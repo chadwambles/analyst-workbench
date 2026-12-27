@@ -7,7 +7,10 @@ import {
   hasFiles,
   kindOf,
   MANY,
+  MOST_OTHER,
   NO_CSV,
+  OTHER_BACKUP,
+  TOO_LARGE,
   toolBackup,
 } from '../lib/dropped.js';
 import { newId } from '../lib/ids.js';
@@ -157,7 +160,7 @@ export default function DropLayer({ say, closeNote }) {
       last = mine;
       const read = await decodeFile(
         file,
-        kind === 'sheet' ? over.limit : Infinity,
+        kind === 'sheet' ? over.limit : MOST_OTHER,
       );
       // Another file was dropped, or another page opened, while this one was read.
       if (last !== mine || path() !== mine.path) return;
@@ -166,12 +169,18 @@ export default function DropLayer({ say, closeNote }) {
         over.take({ ...read, id: newId() });
         return;
       }
-      const backup = backupIn(read.text);
+      if (read.status === 'large') {
+        refuse(TOO_LARGE);
+        return;
+      }
+      const tool = wholePage();
+      const backup = backupIn(read.text, tool?.isOwn);
       if (backup === 'all') {
         refuse(ALL_BACKUP, { to: '/your-work', words: 'Go to your work' });
       } else if (backup === 'tool') {
-        const tool = wholePage();
         refuse(tool ? toolBackup(tool.items, tool.hasItems) : NO_CSV);
+      } else if (backup === 'other') {
+        refuse(OTHER_BACKUP);
       } else refuse(NO_CSV);
     }
 

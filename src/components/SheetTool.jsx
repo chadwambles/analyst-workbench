@@ -40,6 +40,7 @@ import SampleNote from './SampleNote.jsx';
 import SaveNotice from './SaveNotice.jsx';
 import SheetFields from './SheetFields.jsx';
 import SheetTable from './SheetTable.jsx';
+import styles from './SheetTool.module.css';
 import TitleField from './TitleField.jsx';
 import Toast from './Toast.jsx';
 import Workspace from './Workspace.jsx';
@@ -313,6 +314,7 @@ export default function SheetTool({
   useDropPlace({
     words: `Drop it to import ${many}`,
     items: many,
+    isOwn: (text) => Boolean(readBackup(sheet, text)),
     hasItems: all.length > 0,
     limit: FILE_LIMIT,
     take(file) {
@@ -735,8 +737,11 @@ export default function SheetTool({
         }
         editorRef={editorRef}
         editor={
-          importPanel || (
-            <>
+          <>
+            {importPanel}
+            {/* It stays, so that a file or a text that isn't used yet is still there
+                after "Cancel". */}
+            <div className={styles.editor} hidden={Boolean(importPanel)}>
               <Fragment key={item.id}>
                 <FoundRowsContext value={foundRows}>
                   {view.layout.map(showPart)}
@@ -744,8 +749,8 @@ export default function SheetTool({
               </Fragment>
 
               {instructions}
-            </>
-          )
+            </div>
+          </>
         }
       />
       {toast}

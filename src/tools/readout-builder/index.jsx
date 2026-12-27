@@ -250,6 +250,7 @@ export default function ReadoutBuilder({ saveAs = TOOL_ID, samples }) {
   useDropPlace({
     words: 'Drop it to import readouts',
     items: 'readouts',
+    isOwn: (text) => Boolean(readBackup(text)),
     hasItems: data.readouts.length > 0,
     limit: FILE_LIMIT,
     take(file) {

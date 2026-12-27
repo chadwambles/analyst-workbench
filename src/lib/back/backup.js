@@ -14,8 +14,8 @@ const VERSION = 1;
 
 const isObject = (value) =>
   value !== null && typeof value === 'object' && !Array.isArray(value);
-const isListOfText = (value) =>
-  Array.isArray(value) && value.every((one) => typeof one === 'string');
+const textsIn = (value) =>
+  Array.isArray(value) ? value.filter((one) => typeof one === 'string') : [];
 
 export const emptyWork = ({ key }) => ({ [key]: [], selectedId: null });
 
@@ -89,7 +89,7 @@ export function readBackupFile(text) {
     backup: {
       madeAt: typeof data.madeAt === 'string' ? data.madeAt : '',
       tools: data.tools,
-      pins: isListOfText(data.pins) ? data.pins : [],
+      pins: textsIn(data.pins),
     },
   };
 }
@@ -165,14 +165,16 @@ function planTool(tool, inBackup) {
 }
 
 // tools: [{ id, name, saved, stored }], those that open on this site. Returns
-// { plans, unknown, pins, pinsLeft }. A plan has the items to add, how many are here
+// { plans, unknown, pins, pinsLeft, unknownPins }. A plan has the items to add, how many are here
 // already, how many of those to add are here in another version, which are broken, and
 // why the tool is left out, if it is: damaged, newer, or unread for the work that is
-// here. unknown: ids of tools that this site doesn't have.
+// here. unknown: ids of tools that this site doesn't have. unknownPins: those that are
+// pinned and have no work in the file.
 export function planRestore(backup, tools, pinsHere) {
   const ids = Object.keys(backup.tools);
   const known = new Map(tools.map((tool) => [tool.id, tool]));
-  const newPins = [...new Set(backup.pins)].filter(
+  const allPins = [...new Set(backup.pins)];
+  const newPins = allPins.filter(
     (id) => known.has(id) && !pinsHere.includes(id),
   );
   const room = Math.max(0, MOST_PINS - pinsHere.length);
@@ -183,6 +185,7 @@ export function planRestore(backup, tools, pinsHere) {
     unknown: ids.filter((id) => !known.has(id)),
     pins: newPins.slice(0, room),
     pinsLeft: newPins.slice(room),
+    unknownPins: allPins.filter((id) => !known.has(id) && !ids.includes(id)),
     hasPins: backup.pins.length > 0,
   };
 }

@@ -176,6 +176,9 @@ describe('readBackupFile', () => {
 
   test('pins that make no sense are left out, and the work is not', () => {
     const tools = { lists: {} };
+    expect(read({ analystWorkbench: 'backup', tools, pins: ['x', 5] })).toEqual(
+      { backup: { madeAt: '', tools, pins: ['x'] } },
+    );
     for (const pins of [undefined, 'a', [1]]) {
       expect(read({ analystWorkbench: 'backup', tools, pins })).toEqual({
         backup: { madeAt: '', tools, pins: [] },
@@ -314,6 +317,14 @@ describe('planRestore', () => {
       return [made.pins, made.pinsLeft];
     };
     expect(pinsOf(['a', 'b', 'b', 'gone'], ['b'])).toEqual([['a'], []]);
+    // One for a tool that this site doesn't have is named.
+    const pins = ['a', 'gone', 'gone'];
+    expect(planRestore({ tools: {}, pins }, tools, []).unknownPins).toEqual([
+      'gone',
+    ]);
+    // Once is enough, when its work is in the file too.
+    const both = { tools: { gone: {} }, pins };
+    expect(planRestore(both, tools, []).unknownPins).toEqual([]);
     expect(pinsOf(ids, ['a', 'b', 'c'])).toEqual([
       ['d', 'e', 'f', 'g', 'h'],
       ['i', 'j'],

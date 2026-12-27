@@ -58,7 +58,7 @@ The backup file is JSON, and is called `analyst-workbench-backup-2027-03-14.json
 ### R1. What is in the backup
 
 - Everything saved in every tool that opens on this site, and the pins. A tool that isn't on the live site yet is in it wherever the tool opens, such as in a preview.
-- Not in it: the samples, because every browser has them, what was opened last, because it is about this device, and files that were opened in a tool, because those are never saved. The page says so.
+- Not in it: the samples, because every browser has them, what was opened last, because it is about this device, and the files themselves that were opened in a tool, because those are never saved. Some tools do save parts of such a file, such as the names in a column that is cleaned, so those are in it. The page says all of this. (Corrected during the build: the first words said that nothing of an opened file is in it, which wasn't true.)
 - Saved work that can't be read is not in the backup. The page names the tool, and says that its old file can be downloaded in the tool itself. The rest is still in the backup.
 - With nothing saved in any tool there is nothing to download. The button isn't there, and a line says "Nothing is saved yet."
 - Before the button the page says how much it is, such as "12 things in 5 tools".

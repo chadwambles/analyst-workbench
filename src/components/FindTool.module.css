@@ -79,6 +79,31 @@ a.match:hover {
   padding: var(--space-2) var(--space-3);
 }
 
+/* On a white page, in line with what is around it. */
+.onPage .under ~ .list,
+.onPage .under ~ .none:not(:empty) {
+  margin-top: var(--space-4);
+}
+
+.onPage .match {
+  margin-inline: calc(-1 * var(--space-3));
+}
+
+.onPage a.match:hover {
+  background: var(--ground);
+}
+
+.onPage .none:not(:empty) {
+  padding-inline: 0;
+  color: var(--ink);
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.onPage .missing {
+  padding-inline: 0;
+}
+
 /* Read out, but not shown. */
 .unseen {
   position: absolute;

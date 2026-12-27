@@ -16,11 +16,14 @@ test('reads what it saved, and nothing else', () => {
   const home = { pins: ['a'], opened: [one('a', '1')] };
   expect(readHome({ status: 'ok', data: { ...home, more: 1 } })).toEqual(home);
   expect(readHome({ status: 'empty' })).toBe(EMPTY_HOME);
+  expect(readHome({ status: 'damaged', data: home })).toBe(EMPTY_HOME);
   for (const data of [
     null,
     'x',
     { pins: 'a', opened: [] },
     { pins: [1], opened: [] },
+    { pins: ['a', 1], opened: [] },
+    { pins: [], opened: [one('a', '1'), null] },
     { pins: [], opened: 'a' },
     { pins: [], opened: [null] },
     { pins: [], opened: [{ tool: 'a', item: 1, at: 'x' }] },
@@ -91,4 +94,22 @@ test('says when it was in words', () => {
   expect(said(2027, 2, 12)).toBe('March 12');
   expect(said(2026, 11, 31)).toBe('December 31, 2026');
   expect(whenOpened('no date', now)).toBe('');
+});
+
+test('the same id in another tool stays in the list', () => {
+  const home = { pins: [], opened: [one('a', '1'), one('a', '2')] };
+  expect(withOpened(home, 'b', '1', 'now').opened).toEqual([
+    one('b', '1', 'now'),
+    ...home.opened,
+  ]);
+});
+
+test('work that can not be read has nothing that was opened', () => {
+  const home = { pins: [], opened: [one('a', '1')] };
+  const data = { logs: [{ id: '1', title: 'One' }] };
+  const isOpen = () => true;
+  expect(
+    openedItems(home, () => ({ status: 'damaged', data }), isOpen),
+  ).toEqual([]);
+  expect(openedItems(home, () => ({ status: 'empty' }), isOpen)).toEqual([]);
 });

@@ -53,6 +53,8 @@ test.each([
   ['chart', 'chort', true],
   ['chart', 'hcart', true],
   ['chart', 'chartt', true],
+  ['chart', 'cahrs', false],
+  ['chart', 'chxry', false],
   ['chart', 'crhat', false],
   ['chart', 'choir', false],
   ['chart', 'charted', false],
@@ -212,4 +214,60 @@ test('a letter wrong is looked for in the words as they are written', () => {
 // it is not AC-35, which is not met.
 test('the needs that were learned from still find their tool', () => {
   expect(share(read('./needs-seen.json'))).toBeGreaterThanOrEqual(0.95);
+});
+
+describe('in a small site', () => {
+  const small = (needs) =>
+    makeIndex(
+      Object.keys(needs).map((id) => ({
+        id,
+        name: `Tool ${id}`,
+        description: '',
+      })),
+      needs,
+    );
+  const firstOf = (needs, typed) =>
+    find(small(needs), typed).map(({ id }) => id);
+
+  test('words that belong together say more than each by itself', () => {
+    const needs = {
+      a: 'late, orders, truck',
+      b: 'late orders, truck',
+      c: 'soap',
+      d: 'milk',
+    };
+    expect(firstOf(needs, 'orders that are late')).toEqual(['b', 'a']);
+  });
+
+  test('a need typed just as it is written goes first', () => {
+    const needs = { a: 'milk soap', b: 'soap milk', c: 'tea', d: 'salt' };
+    expect(firstOf(needs, 'soap milk')).toEqual(['b', 'a']);
+    expect(firstOf(needs, 'milk soap')).toEqual(['a', 'b']);
+  });
+
+  test('only small words find the need that has them, and nothing else', () => {
+    const needs = { a: 'as is, milk', b: 'soap', c: 'it' };
+    expect(firstOf(needs, 'what is it as is')).toEqual(['a']);
+    expect(firstOf(needs, 'it')).toEqual([]);
+  });
+
+  test('a short word is only the start of a longer one while it is typed', () => {
+    const needs = { a: 'milk', b: 'soap', c: 'orders' };
+    expect(firstOf(needs, 'mi')).toEqual(['a']);
+    expect(firstOf(needs, 'm')).toEqual([]);
+    expect(firstOf(needs, 'mi soap')).toEqual(['b']);
+    // Four letters are too few to guess that one is wrong.
+    expect(firstOf(needs, 'mlik tea')).toEqual([]);
+    expect(firstOf(needs, 'odrers tea')).toEqual(['c']);
+  });
+});
+
+test.each([
+  ['x', false],
+  ['x ', true],
+  ['x cake', true],
+  ['cake x', true],
+  ['xy', true],
+])('"%s" is something to look for: %s', (typed, expected) => {
+  expect(isSearch(typed)).toBe(expected);
 });

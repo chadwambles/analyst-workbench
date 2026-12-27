@@ -154,6 +154,11 @@
   cursor: pointer;
 }
 
+.group:focus-visible,
+.tool:focus-visible {
+  outline-offset: -2px;
+}
+
 .group:hover {
   background: var(--ground);
 }

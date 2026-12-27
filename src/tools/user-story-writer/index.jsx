@@ -182,6 +182,7 @@ export default function UserStoryWriter({ saveAs = TOOL_ID, samples }) {
   useDropPlace({
     words: 'Drop it to import stories',
     items: 'stories',
+    isOwn: (text) => Boolean(readBackup(text)),
     hasItems: data.stories.length > 0,
     limit: FILE_LIMIT,
     take(file) {

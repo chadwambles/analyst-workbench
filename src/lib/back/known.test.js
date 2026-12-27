@@ -20,6 +20,12 @@ test('an item with the parts of this site is known', () => {
   expect(isKnown({}, parts)).toBe(true);
 });
 
+test('a title that is no text is damaged, not newer', () => {
+  for (const title of [{ a: 1 }, [], 5, null]) {
+    expect(isKnown({ ...item, title }, parts)).toBe(true);
+  }
+});
+
 test.each([
   ['a part', { color: 'red' }],
   ['a list', { later: [] }],

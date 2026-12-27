@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import {
   backupIn,
+  OTHER_BACKUP,
   countFiles,
   hasFiles,
   kindOf,
@@ -55,6 +56,12 @@ test.each([
 test('a backup is known by what is in it', () => {
   expect(backupIn('{"analystWorkbench":"backup","version":1}')).toBe('all');
   expect(backupIn('{"stories":[],"selectedId":null}')).toBe('tool');
+  // One that this tool can't read.
+  expect(backupIn('{"stories":[],"selectedId":null}', () => false)).toBe(
+    'other',
+  );
+  expect(backupIn('{"stories":[],"selectedId":null}', () => true)).toBe('tool');
+  expect(OTHER_BACKUP).toContain('another tool');
   for (const text of [
     '',
     'x',

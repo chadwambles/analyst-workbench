@@ -7,6 +7,15 @@
   min-width: 0;
 }
 
+/* Its parts lie in the page as if this weren't there. */
+.editor {
+  display: contents;
+}
+
+.editor[hidden] {
+  display: none;
+}
+
 .heading {
   font-size: var(--text-heading);
   line-height: var(--text-heading-line);

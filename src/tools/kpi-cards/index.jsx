@@ -202,6 +202,7 @@ export default function KpiCards({ saveAs = TOOL_ID, samples }) {
   useDropPlace({
     words: 'Drop it to import cards',
     items: 'cards',
+    isOwn: (text) => Boolean(readBackup(text)),
     hasItems: data.cards.length > 0,
     limit: FILE_LIMIT,
     take(file) {

@@ -250,6 +250,7 @@ export default function PrioritizationScorer({ saveAs = TOOL_ID, samples }) {
   useDropPlace({
     words: 'Drop it to import rankings',
     items: 'rankings',
+    isOwn: (text) => Boolean(readBackup(text)),
     hasItems: data.rankings.length > 0,
     limit: FILE_LIMIT,
     take(file) {
