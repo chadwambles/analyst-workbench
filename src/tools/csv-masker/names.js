@@ -107,9 +107,17 @@ export const looksLikeNames = (units, text) =>
   units.length <= 4 &&
   !units.some((words) => words.some((word) => LABELS.has(word)));
 
-// What to look for: { words, usernames, joined }. joined: names in a script without
+// "jwu" of Jenny Wu is only looked for as a whole cell.
+const SHORT = 3;
+const addUsername = (name, { usernames, shortNames }) => {
+  if (name.length > SHORT) usernames.add(name);
+  else if (name.length === SHORT) shortNames.add(name);
+};
+
+// What to look for: { words, usernames, shortNames, joined }. joined: names in a script without
 // spaces, which are looked for letter by letter.
-export function addNames(units, { words, usernames, joined }) {
+export function addNames(units, hidden) {
+  const { words, usernames, joined } = hidden;
   // One unit is also each of its words, and "van der Berg" is also "vanderberg".
   const all = [];
   let links = '';
@@ -149,11 +157,21 @@ export function addNames(units, { words, usernames, joined }) {
               a + m + b[0],
               m && a + m + b,
             ]) {
-              if (name && name.length >= 4) usernames.add(name);
+              if (name) addUsername(name, hidden);
             }
           }
         }
       }
+    }
+  }
+  // "jgarcialopez" of José García López.
+  for (let at = 0; at < all.length - 1; at += 1) {
+    const both = all[at][0] + all[at + 1][0];
+    if (all.length > 2 && both.length > SHORT) usernames.add(both);
+    for (const [other, [one]] of all.entries()) {
+      if (other === at || other === at + 1) continue;
+      addUsername(one[0] + both, hidden);
+      addUsername(both + one[0], hidden);
     }
   }
 }

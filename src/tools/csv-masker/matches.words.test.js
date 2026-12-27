@@ -336,10 +336,13 @@ describe('R12a: a match in words', () => {
 
   test.each([
     [[], ''],
-    [[12], "In row 12, it's in the same row as the value you hide."],
+    [
+      [12],
+      'In row 12, the value you hide is in the same row. So this is probably the same person.',
+    ],
     [
       [12, 40],
-      "In rows 12 and 40, it's in the same row as the value you hide.",
+      'In rows 12 and 40, the value you hide is in the same row. So this is probably the same person.',
     ],
   ])('AC-69: in the same row, %j', (sameRows, words) => {
     expect(sameRowLine(at([12, 40, 77], sameRows))).toBe(words);
@@ -348,16 +351,17 @@ describe('R12a: a match in words', () => {
 
 test('AC-76: what the check can miss', () => {
   expect(CAN_MISS).toEqual([
-    'Nicknames, initials, and names spelled in another way',
-    'Usernames that are shortened or made in another way, such as "rgarcial" for Raj Garcialopez',
+    'Nicknames, initials, and names that are cut off or spelled in another way',
+    'Some usernames, such as "rgarcial" for Raj Garcialopez, or one of 3 letters in a sentence',
     'Names inside longer words, and names written without spaces',
     'Numbers of fewer than 5 digits, such as an extension, and numbers inside longer numbers',
-    'The last digits of a number in the middle of a text, unless a word such as "ending" is in front',
-    'Part of an address, also a name in it',
+    'Part of a number that you hide, such as its first digits or its last 6',
+    'The last digits of a number in a sentence, unless a word such as "ending" comes before them',
+    'Parts of an address, such as a street or a name',
     'Part of a birth date, and birth dates with the month in another language',
     "Birth dates, when the heading doesn't say that's what they are",
-    'Text with broken characters, and text in a code',
-    'Names that are only in text that people typed',
+    'Garbled text, and text that is coded or scrambled',
+    'People who are named only in notes and other typed text',
     "Anyone who isn't in a column you hide",
   ]);
 });

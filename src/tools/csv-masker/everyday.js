@@ -34,7 +34,7 @@ export const EVERYDAY = new Set(
 
 // What people type next to a name or in its place, and is no name.
 export const NO_NAMES = new Set(
-  `above applicable as assigned aunt brother carer caller colleague company
+  `automation billing escalation inactive roommate above applicable as assigned aunt brother carer caller colleague company
   contact customer dad daughter day department desk director driver duplicate
   employee emergency family father front gmbh grandfather grandma grandmother
   grandpa guardian home household husband inc llc ltd manager mom mother mum

@@ -30,8 +30,10 @@ const KINDS = [
   'last4',
   'tail',
   'number',
+  'end',
 ];
 const LEAST = 4;
+const LESS_EXACT = new Set(['year', 'tens', 'hundreds', 'thousands']);
 const isShortWord = (word) => word.length < LEAST || EVERYDAY.has(word);
 const kindOfWord = (word) => (isShortWord(word) ? 'common' : 'part');
 const isDigit = (letter) => letter >= '0' && letter <= '9';
@@ -150,11 +152,14 @@ export function findIn(text, hidden, isFour = false) {
       ) {
         add('tail', key, ...at);
       }
+      if (hidden.numberEnds.has(key)) add('end', key, ...at);
       const isStuck = hasDigit[from] && hasDigit[to];
       const digits = isStuck ? numberIn(key) : null;
       const one = digits && valueOfNumber(digits, hidden);
       if (one !== null && one !== undefined && one !== 'word') {
         add('number', withoutZeros(digits), ...at, one);
+      } else if (digits && hidden.numberEnds.has(digits)) {
+        add('end', digits, ...at);
       }
     }
   };
@@ -191,6 +196,17 @@ export function findIn(text, hidden, isFour = false) {
     }
   }
   const cell = text.trim();
+  // "jwu", "wei97" and "bo91". In a text these are in too many other words.
+  if (places.length === 1 && cell !== '') {
+    const [{ word, from, to }] = places;
+    const name = withoutNumber(word);
+    if (
+      hidden.shortNames.has(name) ||
+      (name !== word && name.length < LEAST && words.has(name))
+    ) {
+      add('username', word, from, to);
+    }
+  }
   if (isFour && hidden.shorts.has(cell)) {
     const from = text.indexOf(cell);
     add('last4', cell, from, from + cell.length);
@@ -352,8 +368,9 @@ export function* matchesIn({ columns, rows, numbers, hidden, textsOf }) {
     }
     if (column.use !== 'mask') {
       const texts = textsOf(column);
-      const isFour = column.use !== 'year' && hasFourDigits(texts);
-      const canEnd = column.use !== 'year';
+      // A year or a rounded amount has 4 digits by chance.
+      const canEnd = !LESS_EXACT.has(column.use);
+      const isFour = canEnd && hasFourDigits(texts);
       const known = new Map();
       for (const [index, text] of texts.entries()) {
         work += Math.max(1, text.length / 10);

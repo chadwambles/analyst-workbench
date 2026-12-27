@@ -2,6 +2,7 @@
 // It looks for whole values, in any spelling a computer can tell is the same.
 import { STEP } from '../../lib/readCsv.js';
 import { readValue } from '../../lib/readValue.js';
+import { NO_NAMES } from './everyday.js';
 import { hasPhone, isCard, saysNames } from './look.js';
 import {
   addAddress,
@@ -243,8 +244,12 @@ export const createHidden = () => ({
   tails: new Set(),
   words: new Set(),
   usernames: new Set(),
+  // Usernames of 3 letters. Only a whole cell is one.
+  shortNames: new Set(),
   joined: new Set(),
   lasts: new Set(),
+  // The last digits of long numbers, such as the account number in an IBAN.
+  numberEnds: new Set(),
   // IDs of 4 digits. Only the same whole cell is one, in a column with such numbers.
   shorts: new Set(),
   longest: 0,
@@ -253,6 +258,7 @@ export const createHidden = () => ({
 
 function addKey(hidden, parts, value) {
   if (parts.length === 1 && NOBODY.has(parts[0])) return;
+  if (parts.length === 1 && value === WORD && NO_NAMES.has(parts[0])) return;
   const key = withoutZeros(parts.join(''));
   if (!canTell(key)) return;
   const known = hidden.keys.get(key);
@@ -289,6 +295,36 @@ function spellings(text) {
   return other === small ? [text] : [text, other];
 }
 
+// "555-0146" of "(503) 555-0146" is no number of its own.
+const digitsOf = (text) => plain(text).replace(/\D/g, '');
+const isEndOfPhone = (piece, text) => {
+  const digits = digitsOf(piece);
+  return (
+    TAILS.includes(digits.length) &&
+    !/\p{L}/u.test(piece) &&
+    (text.match(PHONES) ?? []).some((phone) => {
+      const all = digitsOf(phone);
+      return all.length >= PHONE_END && all.endsWith(digits);
+    })
+  );
+};
+
+// 31926819 of GB29NWBK60161331926819, and 884213009 of XYZ-884213009-01. Fewer digits
+// are too often the same as somebody else's.
+const LEAST_END = 8;
+function addNumberParts(hidden, text, found) {
+  const small = plain(text);
+  // A policy number can look like a phone number, whose own parts are shorter.
+  const groups = found === 'phone' ? /\d{9,}/g : /\d{6,}/g;
+  for (const [group] of small.matchAll(groups)) addKey(hidden, [group], found);
+  if (found === 'phone') return;
+  const all = small.trim().replace(/[\s.\-\u2010-\u2013]+/g, '');
+  const digits = all.match(/\d+$/)?.[0] ?? '';
+  for (let size = LEAST_END; size < digits.length; size += 1) {
+    hidden.numberEnds.add(digits.slice(-size));
+  }
+}
+
 // Adds one value that the copy hides. column: with use and found.
 export function addValue(hidden, text, { name = '', found: looks }) {
   const isPeople = looks === 'name' || saysNames(name);
@@ -298,6 +334,7 @@ export function addValue(hidden, text, { name = '', found: looks }) {
   if (found === 'birth') datesIn(text).forEach((one) => hidden.dates.add(one));
   if (readValue(text).kind === 'date') return;
   for (const piece of piecesOf(text, found)) {
+    if (isEndOfPhone(piece, text)) continue;
     const parts = partsOf(piece);
     const value = valueOf(piece, found);
     const isOne = found === 'name' && parts.length === 1 && value === 'name';
@@ -326,6 +363,7 @@ export function addValue(hidden, text, { name = '', found: looks }) {
   if (isNumber || ONLY_LAST.test(name) || CUT.test(text.trim())) {
     endsIn(text, found, name).forEach((end) => hidden.lasts.add(end));
   }
+  if (found === 'id' || found === 'phone') addNumberParts(hidden, text, found);
   if (found === 'id' && /^\d{4}$/.test(text.trim())) {
     hidden.shorts.add(text.trim());
   }
@@ -353,9 +391,14 @@ export function addTogether(hidden, texts) {
   if (filled.length < 2) return;
   const whole = filled.join(' ');
   addName(hidden, partsOf(whole));
-  const { usernames } = hidden;
+  const { usernames, shortNames } = hidden;
   const units = namesIn(whole.replace(/[,;]/g, ' ')).flat();
-  addNames(units, { words: new Set(), usernames, joined: new Set() });
+  addNames(units, {
+    words: new Set(),
+    usernames,
+    shortNames,
+    joined: new Set(),
+  });
 }
 
 export const isTail = (key, { tails }) =>

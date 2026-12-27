@@ -9,7 +9,7 @@ import { isOutOfDate, numberOf, withCheck } from './mask.js';
 import { answersOf, matchesOf, memory } from './opened.js';
 
 const HINT =
-  "Each of these may show something that you hide. Remove the column, or say that it's a coincidence. The matches are only on this page and are never saved.";
+  "Each of these may give away something that you hide. If it does, remove the column. If it only looks the same, say that it's a coincidence. Rows are counted as in a spreadsheet, with the headings in row 1. The matches are only on this page and are never saved.";
 const MOST_ROWS = 10;
 const MOST_MATCHES = 20;
 const inWords = (count) => count.toLocaleString('en-US');
@@ -69,8 +69,11 @@ function Column({ name, matches, answers, answer, remove }) {
   const boxRef = useRef(null);
   const listRef = useRef(null);
   const rest = matches.filter(
-    ({ id, canAnswer, sameRows }) =>
-      canAnswer && sameRows.length === 0 && !answers.has(id),
+    ({ id, kind, canAnswer, sameRows }) =>
+      canAnswer &&
+      kind !== 'whole' &&
+      sameRows.length === 0 &&
+      !answers.has(id),
   );
   const seen = new Set(matches.slice(0, shown).map(({ id }) => id));
   const unseen = rest.filter(({ id }) => !seen.has(id)).length;
@@ -102,13 +105,13 @@ function Column({ name, matches, answers, answer, remove }) {
       >
         {isAsking && (
           <p>
-            Did you look at them? This answers{' '}
+            Did you read them? This calls{' '}
             {rest.length === 1 ? '1 match' : `${inWords(rest.length)} matches`}{' '}
-            in &quot;{name}&quot;.{' '}
+            in &quot;{name}&quot; a coincidence.{' '}
             {unseen > 0 &&
               `${inWords(unseen)} of them ${unseen === 1 ? "isn't" : "aren't"} on the page yet. `}
-            Matches in the same row as the value you hide stay open, and so do
-            whole email addresses, phone numbers and card numbers.
+            Whole values need an answer of their own, and so do matches in the
+            same row as the value you hide.
           </p>
         )}
         <div className={styles.buttons}>
@@ -127,7 +130,7 @@ function Column({ name, matches, answers, answer, remove }) {
                   close();
                 }}
               >
-                Yes, all are coincidences
+                Yes, call these a coincidence
               </Button>
             </>
           ) : (
@@ -142,10 +145,10 @@ function Column({ name, matches, answers, answer, remove }) {
               {rest.length > 1 && (
                 <Button
                   variant="quiet"
-                  aria-label={`The rest is a coincidence: ${name}`}
+                  aria-label={`Answer ${inWords(rest.length)} at once: ${name}`}
                   onClick={ask}
                 >
-                  The rest is a coincidence
+                  Answer {inWords(rest.length)} at once
                 </Button>
               )}
             </>

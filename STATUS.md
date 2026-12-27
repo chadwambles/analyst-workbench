@@ -14,7 +14,7 @@ Milestone 60, which makes the CSV masker safe to open, on `milestone-60`. Milest
 
 ## Built, not live (1)
 
-The CSV masker stays "Coming soon", with a draft spec, and opens in previews only. The breaker found hidden values in a masked copy, twice. Those are fixed. These can still get through: numbers of fewer than 5 digits, names of two letters, nicknames and first names alone, birth dates with a month in another language or without a day, spoiled or encoded text, and amounts or departments that a kept column has too.
+The CSV masker stays "Coming soon", with a draft spec, and opens in previews only, until the product owner approves opening it. Its check now also finds parts of names, usernames, last 4 digits, and numbers with text around them. It shows each match with its row, and nothing can be downloaded while one is open. What it can still miss is on the page and in the spec, under R12.
 
 ## Small things left. None loses work
 

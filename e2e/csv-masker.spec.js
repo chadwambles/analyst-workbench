@@ -513,7 +513,7 @@ test('AC-17: one column without a choice, and there is no copy', async ({
     exactly(page, 'Choose what to do with every column first.'),
   ).toBeVisible();
   await expect(theCopy(page)).toContainText(
-    'You can download the copy here when the plan is ready. The next step is at the top of the page.',
+    'You can download the copy here when the plan is ready. The next step is at the top of the page. The buttons there save only your plan.',
   );
   await expectNoCopy(page);
   await expectStatus(page, 'Choose for every column');
@@ -789,7 +789,7 @@ test('AC-64, AC-66, AC-67, AC-68 and AC-69: each match has its row, what it is a
     `"Zqonkwo" It's part of a name that you hide.`,
   );
   await expect(notes.first()).toContainText(
-    "Row 2. In row 2, it's in the same row as the value you hide.",
+    'Row 2. In row 2, the value you hide is in the same row.',
   );
   await expect(notes.first()).toContainText(
     'Mrs. Zqonkwo called, will be back',
@@ -841,12 +841,12 @@ test('AC-71 and AC-73: the rest is answered after a question, but never a whole 
   await tool.start(page, [{ title: 'Mine' }]);
   await checkFile(
     page,
-    'patient,email,notes\nMary Zqonkwo,zq1@example.com,Zqonkwo called\nIvy Zqcarter,zq2@example.com,Ask Zqyang\nLena Zqyang,zq3@example.com,Ask Zqcarter\nOmar Zqpoe,zq4@example.com,See zq1@example.com\n',
-    '4 rows, 3 columns.',
+    'patient,email,notes\nMary Zqonkwo,zq1@example.com,Zqonkwo called\nIvy Zqcarter,zq2@example.com,Ask Zqyang\nLena Zqyang,zq3@example.com,Ask Zqcarter\nOmar Zqpoe,zq4@example.com,See zq1@example.com\nEda Zqlin,zq5@example.com,Ivy Zqcarter rang\n',
+    '5 rows, 3 columns.',
     ['Mask', 'Remove', 'Keep'],
   );
   const notes = matchesIn(page, 'notes');
-  await expect(notes.getByRole('listitem')).toHaveCount(4);
+  await expect(notes.getByRole('listitem')).toHaveCount(5);
   const email = notes.getByRole('listitem').filter({ hasText: NEVER });
   await expect(email).toHaveCount(1);
   await expect(email).toContainText(
@@ -854,20 +854,23 @@ test('AC-71 and AC-73: the rest is answered after a question, but never a whole 
   );
   await expect(email.getByRole('button')).toHaveCount(0);
 
-  await notes.getByRole('button', { name: /^The rest is/ }).click();
+  await notes.getByRole('button', { name: /^Answer [\d,]+ at once/ }).click();
   await expect(notes).toContainText(
-    'Did you look at them? This answers 2 matches in "notes".',
+    'Did you read them? This calls 2 matches in "notes" a coincidence.',
   );
   await expect(button(page, 'Cancel')).toBeFocused();
   await press(page, 'Cancel');
   await expect(notes.getByRole('heading')).toBeFocused();
   await expect(notes.getByText("You said it's")).toHaveCount(0);
-  await notes.getByRole('button', { name: /^The rest is/ }).click();
-  await press(page, 'Yes, all are coincidences');
+  await notes.getByRole('button', { name: /^Answer [\d,]+ at once/ }).click();
+  await press(page, 'Yes, call these a coincidence');
   await expect(notes.getByText("You said it's a coincidence.")).toHaveCount(2);
-  // The one in the same row can only be answered by itself.
-  await notes.getByRole('button', { name: COINCIDENCE }).click();
-  await expect(notes.getByText("You said it's a coincidence.")).toHaveCount(3);
+  // The one in the same row and the whole name can only be answered by themselves.
+  const open = notes.getByRole('button', { name: COINCIDENCE });
+  await expect(open).toHaveCount(2);
+  await open.first().click();
+  await open.click();
+  await expect(notes.getByText("You said it's a coincidence.")).toHaveCount(4);
   await expectNoCopy(page);
   await expectStatus(page, LOOK);
 });
@@ -953,12 +956,12 @@ test('AC-75: with thousands of matches each match and row can be reached', async
   await expect(page.locator('li:focus')).toContainText('Rows 4, ');
   await expect(many).toHaveCount(0);
   await matchesIn(page, 'notes')
-    .getByRole('button', { name: /^The rest is/ })
+    .getByRole('button', { name: /^Answer [\d,]+ at once/ })
     .click();
   await expect(matchesIn(page, 'notes')).toContainText(
-    'This answers 1,000 matches in "notes".',
+    'This calls 1,000 matches in "notes" a coincidence.',
   );
-  await press(page, 'Yes, all are coincidences');
+  await press(page, 'Yes, call these a coincidence');
   await expectReady(page);
 });
 
