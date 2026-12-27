@@ -72,6 +72,7 @@ describe('usernames from two columns with a name', () => {
 test.each([
   "Dates, unless the heading says that they're birth dates",
   'The exact values of a column that you only make less exact',
+  "A name next to a number or other text, in a column that doesn't look like names",
   'Parts of an address, such as a street or a name, and an address with other abbreviations',
 ])('the page says that it can miss: %s', (line) => {
   expect(CAN_MISS).toContain(line);

@@ -43,22 +43,22 @@ const canTell = (key) =>
 
 const MONTHS = 'jan feb mar apr may jun jul aug sep oct nov dec'.split(' ');
 const MONTH = `(${MONTHS.join('|')})[a-z]*`;
-const BETWEEN = '[\\s,./-]*';
+const BETWEEN = '[\\s,./_-]*';
 const YEAR = "'?(\\d{4}|\\d{2})(?!\\d)";
 const THE = '(?:the\\s+)?';
 const DAY = '(?<!\\d)(\\d{1,2})(?:st|nd|rd|th)?(?!\\d)';
 const DATES = [
-  [/(?<!\d)(\d{2})[-/.](\d{2})[-/.](\d{2})(?!\d)/g, [1, 2, 3]],
-  [/(?<!\d)(\d{4})[-/. ](\d{1,2})[-/. ](\d{1,2})(?!\d)/g, [1, 2, 3]],
+  [/(?<!\d)(\d{2})[-/._](\d{2})[-/._](\d{2})(?!\d)/g, [1, 2, 3]],
+  [/(?<!\d)(\d{4})[-/. _,]+(\d{1,2})[-/. _,]+(\d{1,2})(?!\d)/g, [1, 2, 3]],
   [/(?<!\d)(\d{4})(\d{2})(\d{2})(?!\d)/g, [1, 2, 3]],
   [/(?<!\d)(\d{2})(\d{2})(\d{4})(?!\d)/g, [3, 1, 2]],
   [/(?<!\d)(\d{2})(\d{2})(\d{4})(?!\d)/g, [3, 2, 1]],
   [
-    new RegExp(`(?<!\\d)(\\d{1,2})[-/. ]+(\\d{1,2})[-/. ]+${YEAR}`, 'g'),
+    new RegExp(`(?<!\\d)(\\d{1,2})[-/. _,]+(\\d{1,2})[-/. _,]+${YEAR}`, 'g'),
     [3, 1, 2],
   ],
   [
-    new RegExp(`(?<!\\d)(\\d{1,2})[-/. ]+(\\d{1,2})[-/. ]+${YEAR}`, 'g'),
+    new RegExp(`(?<!\\d)(\\d{1,2})[-/. _,]+(\\d{1,2})[-/. _,]+${YEAR}`, 'g'),
     [3, 2, 1],
   ],
   [
@@ -144,6 +144,14 @@ function runsOf(number) {
   }
   return runs;
 }
+// 212-555-0142x204 and "212-555-0142 desk" are phone numbers, also among IDs.
+const STANDS_ALONE =
+  /(?<=^|[\s(+])\d(?:[\s().\-/\u2010-\u2013]{0,3}\d){6,}(?=$|[\s,;)]|x|ext)/gi;
+const phonesAmongIds = (text) =>
+  hasPhone(text) ? (text.match(STANDS_ALONE) ?? []).flatMap(runsOf) : [];
+// "4539 1104 3090 9134 12/27" under "Card number", also without the right check digit.
+const CARD_NUMBER =
+  /(?<!\d)(?:(?:\d{4}[ -]?){3}\d{4}|\d{4}[ -]?\d{6}[ -]?\d{5})(?!\d)/g;
 const phonesIn = (text) => (text.match(PHONES) ?? []).flatMap(runsOf);
 const numbersIn = (text, found) => [
   ...phonesIn(text).filter(
@@ -153,6 +161,8 @@ const numbersIn = (text, found) => [
       // Part of an ID can look like a phone number.
       (found !== 'id' && hasPhone(one)),
   ),
+  ...(found === 'id' ? phonesAmongIds(text).filter(hasPhone) : []),
+  ...(found === 'card' ? (text.match(CARD_NUMBER) ?? []) : []),
   ...(NUMBERS[found] ? [] : (text.match(/\d{6,}/g) ?? [])).filter(
     (one) => !DAY_NUMBER.test(one),
   ),
@@ -222,6 +232,7 @@ const endsCut = (text) => {
   const small = plain(text).trim();
   return CUT.test(small) || CARD_END.test(small);
 };
+const IN_GROUPS = /(?<!\d)\d+(?:-\d+)*(?![\p{L}\d])/gu;
 const endsIn = (text, found, name) => {
   const small = plain(text).trim();
   const cut = (small.match(CUT) ?? small.match(CARD_END))?.[1];
@@ -232,7 +243,13 @@ const endsIn = (text, found, name) => {
   const all =
     found === 'phone'
       ? [...(text.match(PHONES) ?? []), ...phonesIn(text).filter(hasPhone)]
-      : [text.trim().replace(/[\s.\-\u2010-\u2013]+/g, '')];
+      : [
+          text.trim().replace(/[\s.\-\u2010-\u2013]+/g, ''),
+          // "4539 1104 3090 9134 12/27" and "796-78-7442 (verified)".
+          ...(text.match(CARD_NUMBER) ?? []),
+          ...(text.match(IN_GROUPS) ?? []),
+          ...phonesIn(text).filter((one) => isCard(one.trim())),
+        ];
   return all
     .map((one) => plain(one).replace(/[^\p{L}\d]/gu, ''))
     .map((one) => one.match(/\d{5,}$/)?.[0].slice(-LAST))
@@ -302,7 +319,9 @@ export const createHidden = () => ({
   starts: new Set(),
 });
 
-function addKey(hidden, parts, value) {
+function addKey(hidden, parts, kind) {
+  // Part of a long number is no card number.
+  const value = kind === 'card' && parts.join('').length < 13 ? 'id' : kind;
   if (parts.length === 1 && NOBODY.has(parts[0])) return;
   if (parts.length === 1 && value === WORD && NO_NAMES.has(parts[0])) return;
   const key = withoutZeros(parts.join(''));
@@ -376,6 +395,44 @@ function addNumberParts(hidden, text, found) {
 const LOGIN =
   /^(?=.*[._-])(?=.*\p{L}{4})(?:\d+[._-])?\p{L}+(?:[._-]\p{L}+)*\d*$/u;
 
+// "Mary Okonkwo, 12 Elm Street", "28A Mary Okonkwo" and "Mary Okonkwo 4/26/1967".
+const NO_PERSON =
+  /^(?:st|street|ave|avenue|rd|road|blvd|boulevard|ln|lane|dr|drive|ct|court|pl|place|way|sq|square|hwy|highway|pkwy|parkway|suite|floor|room|building|unit|flat|apt|apartment|box|north|south|east|west|born|dob|birth|date|age|aged|years?|unknown|line)$/i;
+const BEFORE_STREET =
+  /^([^\d,\n]+)[,\n]\s*(?=(?:(?:flat|unit|apt|suite|no)\.?\s)?\d)/i;
+// "Mary" isn't March.
+const WHOLE_MONTH =
+  '(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
+const MONTH_NAME = new RegExp(
+  `(?<!\\p{L})${WHOLE_MONTH}\\.?(?=[\\s,./_-]*\\d)|(?<=\\d(?:st|nd|rd|th)?[\\s,./_-]*(?:of )?)${WHOLE_MONTH}(?!\\p{L})`,
+  'giu',
+);
+function addBeside(text, found, hidden) {
+  const some =
+    found === 'address'
+      ? (text.match(BEFORE_STREET)?.[1] ?? '')
+      : text.replace(MONTH_NAME, ' ');
+  // Everything with a digit in it stands next to a name, and never in one.
+  const pieces = some
+    .replace(EMAIL, ' ')
+    .split(/[^\s,;:()[\]]*\d[^\s,;:()[\]]*|[;:()[\]\n|]|\s[-\u2013\u2014]\s/);
+  for (const piece of pieces) {
+    const words = piece.match(/[\p{L}\p{M}'\u2019.-]+/gu) ?? [];
+    // "on the left side" is no name, and "Maria de la Cruz" is one.
+    if (!/^\P{Ll}/u.test(words[0] ?? '') || !/^\P{Ll}/u.test(words.at(-1))) {
+      continue;
+    }
+    if (words.some((word) => NO_PERSON.test(word))) continue;
+    for (const units of spellings(piece.replace(/[,\s]+$/, '')).flatMap(
+      namesIn,
+    )) {
+      if (units.length < 2 || !looksLikeNames(units, piece)) continue;
+      addNames(units, hidden);
+      addName(hidden, units.flat());
+    }
+  }
+}
+
 // Adds one value that the copy hides. column: with use and found.
 export function addValue(hidden, cell, { name = '', found: seems, typed }) {
   const looks = typed ? 'text' : seems;
@@ -432,11 +489,18 @@ export function addValue(hidden, cell, { name = '', found: seems, typed }) {
   if ((kinds.has('id') || !found) && LOGIN.test(text.trim())) {
     addAddress(text.trim().replace(/^\d+[._-]/, ''), hidden);
   }
-  // Names in an address or in text that people typed can't be told from other words.
-  if (['address', 'text', 'birth'].includes(found)) return;
+  // Names in text that people typed can't be told from other words.
+  if (found === 'text') return;
+  if (found === 'address' || found === 'birth') {
+    addBeside(text, found, hidden);
+    return;
+  }
   // "Building 7 North" is no name.
   const withoutNumbers = text.replace(EMAIL, ' ').replace(NUMBERS.name, ' ');
-  if (!found && /\d/.test(withoutNumbers)) return;
+  if (!found && /\d/.test(withoutNumbers)) {
+    addBeside(text, found, hidden);
+    return;
+  }
   // "Raj Patel 212-555-0143" in a column with phone numbers has a name in it too.
   for (const units of spellings(text).flatMap(namesIn)) {
     if (isPeople || looksLikeNames(units, text)) {

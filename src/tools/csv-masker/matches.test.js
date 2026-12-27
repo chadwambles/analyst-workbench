@@ -291,18 +291,20 @@ describe('R12a: which names', () => {
   test.each([
     ['two words', 'Zorba Quimby'],
     ['four words', 'Zorba Ilkka Tove Quimby'],
+    // A tenth breaker got such a name into the copy.
+    ['a digit next to them', 'Zorba Quimby 2'],
   ])('%s in a masked column that looks like nothing', (_, hidden) => {
     expect(kindAndText(matchesIn(hidden, 'Ask Quimby', ''))).toEqual([
       ['part', 'Quimby'],
     ]);
   });
 
-  test.each([
-    ['five words', 'Zorba Ilkka Tove Wim Quimby'],
-    ['a digit', 'Zorba Quimby 2'],
-  ])('not with %s', (_, hidden) => {
-    expect(matchesIn(hidden, 'Ask Quimby', '')).toEqual([]);
-  });
+  test.each([['five words', 'Zorba Ilkka Tove Wim Quimby']])(
+    'not with %s',
+    (_, hidden) => {
+      expect(matchesIn(hidden, 'Ask Quimby', '')).toEqual([]);
+    },
+  );
 
   test('one word there is a whole value, and in a column of names a part', () => {
     expect(kindAndText(matchesIn('Quimby', 'Ask Quimby', ''))).toEqual([

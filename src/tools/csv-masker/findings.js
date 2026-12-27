@@ -36,6 +36,7 @@ export const CAN_MISS = [
   'Numbers of fewer than 5 digits, such as an extension, and numbers inside longer numbers',
   'Part of a number that you hide, such as its first digits or its last 6',
   'The last digits of a number in a sentence, unless a word such as "ending" comes before them',
+  "A name next to a number or other text, in a column that doesn't look like names",
   'Parts of an address, such as a street or a name, and an address with other abbreviations',
   'Part of a birth date, and birth dates saved as a plain number or with the month in another language',
   "Dates, unless the heading says that they're birth dates",
