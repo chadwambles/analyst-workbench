@@ -1,7 +1,7 @@
 # Spec: Easy to come back to
 
 Part of the site, not a tool: `easy-to-come-back`
-Status: draft
+Status: approved 2026-12-27
 
 ## Purpose
 
@@ -248,7 +248,7 @@ A new tool gets the backup, "Your work" and "What do you need to do?" by being d
 
 ## Decisions
 
-Chosen as the simplest option that fits `PRODUCT.md`. They wait for the product owner.
+Chosen as the simplest option that fits `PRODUCT.md`. The product owner approved them on 2026-12-27.
 
 | Question | Choice |
 |---|---|
@@ -259,3 +259,6 @@ Chosen as the simplest option that fits `PRODUCT.md`. They wait for the product 
 | Does the search field say what somebody needs to a server? | No. It works from rules in the page |
 | Is there a message when a new version is there? | No. The next page that is loaded has it |
 | Where do the words on the issue live? | In a form in `.github/ISSUE_TEMPLATE`. GitHub shows it once it is on `main`. Until then the link opens an empty issue |
+| Is it fine that "Tell me what's missing" needs a GitHub account? | Yes. The page says so, and that everyone can read it |
+| May the first visit download 1.5 MB in the background? | Yes |
+| Does "Made by Chad Wambles" move? | Yes, to the end of the home page, so "Your work" can be in the first line |

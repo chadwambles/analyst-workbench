@@ -1,7 +1,7 @@
 # Spec: Timeline builder
 
 Tool id: `timeline-builder`
-Status: draft
+Status: approved 2026-12-27
 
 ## Purpose
 
@@ -526,7 +526,7 @@ The ideas and the math are taken, and written again here. No file, address, key,
 
 ## Decisions
 
-Chosen as the simplest option that fits `PRODUCT.md`. They wait for the product owner.
+Chosen as the simplest option that fits `PRODUCT.md`. The product owner approved them on 2026-12-27.
 
 | Question | Choice |
 |---|---|

@@ -1,7 +1,7 @@
 # Spec: SQL translator
 
 Tool id: `sql-translator`
-Status: draft
+Status: approved 2026-12-27
 
 ## Purpose
 
@@ -555,7 +555,7 @@ Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your translations
 
 ## Decisions
 
-Chosen as the simplest option that fits `PRODUCT.md`. They wait for the product owner.
+Chosen as the simplest option that fits `PRODUCT.md`. The product owner approved them on 2026-12-27.
 
 | Question | Choice |
 |---|---|
@@ -567,3 +567,4 @@ Chosen as the simplest option that fits `PRODUCT.md`. They wait for the product 
 | Does a new translation keep the tables of the last one? | No. "Duplicate translation" does |
 | When does a week start? | On Monday, and the page says so |
 | Is the SQL shown while something is unclear? | No, not in part either. People copy what they see |
+| Is the SQL tried on SQL Server? | Yes, on the one on the product owner's computer, in a test database with made-up data that is deleted afterward. MySQL needs a password, so it isn't tried, and the page says so |

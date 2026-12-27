@@ -596,7 +596,7 @@ People use a tool once and don't find their way back, or lose everything when th
 
 | # | Step | Done when |
 |---|---|---|
-| 62.1 | Milestones 62 to 66 in this file, the agents `first-timer` and `privacy-checker`, and the drafts of `specs/easy-to-come-back.md`, `specs/timeline-builder.md` and `specs/sql-translator.md` | The product owner has approved the plan and the three specs |
+| 62.1 ✅ | Milestones 62 to 66 in this file, the agents `first-timer` and `privacy-checker`, and the drafts of `specs/easy-to-come-back.md`, `specs/timeline-builder.md` and `specs/sql-translator.md` | The product owner has approved the plan and the three specs |
 | 62.2 | `ui-designer` designs the home page with and without work, the page "Your work", what shows while a file is dragged, and the place of the pin. Then `DESIGN.md` | A visitor without work sees no more to press or fill in than today, which is 21 |
 | 62.3 | One description for each tool of its saved work: how to check it, and how to add to it. In a file of its own in the tool's folder, tests first. Also, `npm run milestone` leaves out criteria whose step isn't ticked, as `specs.test.js` does | A test fails if a tool in `registry.js` has none. Every tool's samples go in and come out the same. The report still names every criterion of a finished step without a test |
 | 62.4 | One backup file of everything, and restoring it, which only adds | Work from every tool comes back on an empty browser with nothing lost. Restoring the same file twice adds nothing |
