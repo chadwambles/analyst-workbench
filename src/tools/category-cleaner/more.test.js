@@ -36,9 +36,15 @@ describe('what the page says about the SQL', () => {
   });
 
   test('all lines, with a space between them', () => {
-    expect(sqlNote(cleanupOf([], { database: 'mysql' }))).toBe(
-      'Fill in "Table" and "Column" above, and the SQL will use your names. Try it on a copy first. Values with a tab, a line break or an unusual space in them won\'t match, so they stay as they are. We haven\'t tested this SQL on a real MySQL database.',
+    expect(sqlNote(cleanupOf([], { database: 'sqlserver' }))).toBe(
+      'Fill in "Table" and "Column" above, and the SQL will use your names. Try it on a copy first. Values with a tab, a line break or an unusual space in them won\'t match, so they stay as they are. We haven\'t tested this SQL on a real SQL Server database.',
     );
+  });
+
+  test('only SQL Server was never tried', () => {
+    for (const database of ['postgresql', 'mysql']) {
+      expect(sqlNote(cleanupOf([], { database }))).not.toContain('tested');
+    }
   });
 
   // Two rules for comparing in one COALESCE stop the query in these databases.

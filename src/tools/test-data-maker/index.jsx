@@ -54,7 +54,7 @@ function TheRows({ item, copy, download }) {
           </>
         }
         hint="These are the first 10 rows. The downloads have all of them."
-        note="We tested the SQL on PostgreSQL, but not on SQL Server or MySQL. Try it on a test database first."
+        note="We tested the SQL on PostgreSQL and MySQL 8.0, but not on SQL Server. Try it on a test database first."
       >
         <ResultTable
           name="The first rows"

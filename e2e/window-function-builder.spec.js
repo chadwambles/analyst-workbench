@@ -528,9 +528,12 @@ test('AC-24, AC-25: names get the quotes of the database, with a line about what
     await expect(
       region(page, 'Good to know').getByRole('listitem').last(),
     ).toHaveText(
-      database === 'PostgreSQL'
-        ? 'We tested this SQL on PostgreSQL.'
-        : new RegExp(`^We haven't tested this SQL on ${database}\\. Try it`),
+      {
+        PostgreSQL: 'We tested this SQL on PostgreSQL.',
+        'SQL Server':
+          "We haven't tested this SQL on SQL Server. Try it on a few rows first.",
+        MySQL: 'We tested this SQL on MySQL 8.0. It needs MySQL 8 or later.',
+      }[database],
     );
   }
 });

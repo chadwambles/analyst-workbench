@@ -639,7 +639,7 @@ test('AC-29: the SQL has the same values as the page', async ({ page }) => {
   );
   await expect(
     page.getByText(
-      'We tested the SQL on PostgreSQL, but not on SQL Server or MySQL. Try it on a test database first.',
+      'We tested the SQL on PostgreSQL and MySQL 8.0, but not on SQL Server. Try it on a test database first.',
       { exact: true },
     ),
   ).toBeVisible();

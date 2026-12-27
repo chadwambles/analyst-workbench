@@ -80,16 +80,13 @@ LEFT JOIN ${lookup} AS g
 `;
 }
 
-const NOT_TRIED = {
-  sqlserver: "We haven't tested this SQL on a real SQL Server database.",
-  mysql: "We haven't tested this SQL on a real MySQL database.",
-};
 export const sqlNote = (cleanup) =>
   [
     !hasNames(cleanup) &&
       'Fill in "Table" and "Column" above, and the SQL will use your names.',
     "Try it on a copy first. Values with a tab, a line break or an unusual space in them won't match, so they stay as they are.",
-    NOT_TRIED[cleanup.database],
+    cleanup.database === 'sqlserver' &&
+      "We haven't tested this SQL on a real SQL Server database.",
   ]
     .filter(Boolean)
     .join(' ');

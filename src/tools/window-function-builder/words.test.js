@@ -239,10 +239,7 @@ describe('R14: good to know', () => {
       'sqlserver',
       "We haven't tested this SQL on SQL Server. Try it on a few rows first.",
     ],
-    [
-      'mysql',
-      "We haven't tested this SQL on MySQL. Try it on a few rows first. It needs MySQL 8 or later.",
-    ],
+    ['mysql', 'We tested this SQL on MySQL 8.0. It needs MySQL 8 or later.'],
   ])('AC-25: for %s it says last what was tested', (database, line) => {
     expect(goodToKnow(queryOf({ database })).at(-1)).toBe(line);
   });

@@ -1,9 +1,7 @@
 # Spec: Window function builder
 
 Tool id: `window-function-builder`
-Status: Draft, not approved
-
-Written while the product owner was away. What was decided without them is under "Decisions to confirm".
+Status: approved 2026-12-26
 
 ## Purpose
 
@@ -228,7 +226,7 @@ Under the SQL, "Good to know" has the lines that fit, in this order:
 - A moving average: "It counts rows, not days. If a day is missing, the average goes back further than you'd expect."
 - A rank that gives rows the same place, with "Keep only the first": "With ties, you can get more than 3 rows." With groups: "in a group" behind it.
 - A share: "Because of rounding, the shares may not add up to exactly 100."
-- Always last, for PostgreSQL: "We tested this SQL on PostgreSQL." For the others: "We haven't tested this SQL on MySQL. Try it on a few rows first." MySQL also has: "It needs MySQL 8 or later."
+- Always last, for PostgreSQL: "We tested this SQL on PostgreSQL." For MySQL: "We tested this SQL on MySQL 8.0. It needs MySQL 8 or later." For SQL Server: "We haven't tested this SQL on SQL Server. Try it on a few rows first."
 
 ### R15. An example
 
@@ -368,7 +366,7 @@ Three columns as in `DESIGN.md`: tool list, "Your queries" with a New query butt
 - **AC-22 (allows)** Given "Keep only the first" with 3, then the query keeps places 1 to 3 of each group.
 - **AC-23 (allows)** Given whole numbers, then an average and a share keep their decimals.
 - **AC-24 (edge)** Given a table called "order" and a column with a space, then the query still runs in PostgreSQL.
-- **AC-25 (allows)** Given SQL Server or MySQL, then names have that database's quotes, and a line says it wasn't tested there.
+- **AC-25 (allows)** Given SQL Server or MySQL, then names have that database's quotes. A line says that SQL Server wasn't tested, and that MySQL 8.0 was. The product owner ran the SQL for MySQL by hand.
 - **AC-26 (allows)** Given a query, when I choose "Copy SQL", then the clipboard holds it.
 - **AC-27 (refuses)** Given something is missing, then no SQL and no example show.
 
@@ -437,9 +435,9 @@ Three columns as in `DESIGN.md`: tool list, "Your queries" with a New query butt
 - Averages over days instead of rows
 - Checking a query that you already have. The query checker does that
 
-## Decisions to confirm
+## Decisions
 
-Chosen without the product owner, as the simplest option that fits `PRODUCT.md`.
+Chosen as the simplest option that fits `PRODUCT.md`. The product owner confirmed them on 2026-12-26.
 
 | Question | Choice |
 |---|---|
@@ -447,5 +445,5 @@ Chosen without the product owner, as the simplest option that fits `PRODUCT.md`.
 | How many results in one query? | One. Each has its own order and its own ties, and more would hide those questions |
 | What decides between rows that are alike? | The next column in the order. So one table asks for both |
 | Can the order be left to chance? | Yes, with a reason |
-| Where does the example come from? | Made-up rows, worked out in the browser. Tests run the same rows in a real PostgreSQL and compare |
+| Where does the example come from? | Made-up rows, worked out in the browser. Tests run the same rows in a real PostgreSQL and compare. The product owner ran the SQL by hand on MySQL 8.0. The SQL for SQL Server never ran |
 | Is a moving average over days there? | No. The databases do it in very different ways. A line warns that it counts rows |

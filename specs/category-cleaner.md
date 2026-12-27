@@ -1,9 +1,7 @@
 # Spec: Category cleaner
 
 Tool id: `category-cleaner`
-Status: Draft, not approved
-
-Written while the product owner was away. What was decided without them is under "Decisions to confirm".
+Status: approved 2026-12-26
 
 ## Purpose
 
@@ -229,7 +227,7 @@ LEFT JOIN city_groups AS g
 - A single quote in a text is written twice. For MySQL, a backslash is too.
 - For SQL Server, the texts are written as N'New York', the columns are NVARCHAR, "spelling" has COLLATE Latin1_General_100_BIN2 behind its type, and so do "group_name", TRIM(t.city) and the t.city inside COALESCE. For MySQL, "spelling" and "group_name" have CHARACTER SET utf8mb4 COLLATE utf8mb4_bin behind their types, and the column is read as CONVERT(TRIM(t.city) USING utf8mb4) COLLATE utf8mb4_bin, and inside COALESCE without the TRIM. Without that, those databases can see "ny" and "NY" as the same.
 - A spelling without a group isn't in it. It keeps its own spelling in the result. A double spelling is there once, the first time.
-- Under it: "Try it on a copy first. Values with a tab, a line break or an unusual space in them won't match, so they stay as they are." For SQL Server and MySQL also: "We haven't tested this SQL on a real SQL Server database." or "We haven't tested this SQL on a real MySQL database."
+- Under it: "Try it on a copy first. Values with a tab, a line break or an unusual space in them won't match, so they stay as they are." For SQL Server also: "We haven't tested this SQL on a real SQL Server database."
 
 ### R14. Adding several at once
 
@@ -369,7 +367,7 @@ Three columns as in `DESIGN.md`: tool list, "Your cleanups" with a New cleanup b
 - **AC-31 (allows)** Given groups, when I choose "Download lookup table", then the CSV has "spelling" and "group", and a cell that starts with "=" is safe.
 - **AC-32 (allows)** Given groups, when I choose "Copy SQL" and run it on PostgreSQL, then every row has the group of its spelling, and a value that isn't in the lookup table stays as it is.
 - **AC-33 (edge)** Given a spelling with a single quote, then the SQL still runs, and nothing in a spelling can end the text.
-- **AC-34 (allows)** Given SQL Server or MySQL, then the SQL has that database's quotes and rules for comparing, and a line says that it has not been tried there.
+- **AC-34 (allows)** Given SQL Server or MySQL, then the SQL has that database's quotes and rules for comparing. For SQL Server, a line says that it has not been tried there.
 - **AC-35 (refuses)** Given a name that can't be read, then the status is "Check the names for the SQL". Given no names, then the SQL has your_table and your_column, and says so.
 - **AC-36 (allows)** Given everything is grouped, then the status is "Ready", no callout shows, and the bottom bar shows "0 in no group".
 
@@ -431,9 +429,9 @@ Three columns as in `DESIGN.md`: tool list, "Your cleanups" with a New cleanup b
 - Numbers and dates
 - Reading your database, or running the SQL
 
-## Decisions to confirm
+## Decisions
 
-Chosen without the product owner, as the simplest option that fits `PRODUCT.md`.
+Chosen as the simplest option that fits `PRODUCT.md`. The product owner confirmed them on 2026-12-26.
 
 | Question | Choice |
 |---|---|
@@ -443,4 +441,4 @@ Chosen without the product owner, as the simplest option that fits `PRODUCT.md`.
 | How many spellings? | Up to 500. A column with more is hardly a list of categories. The most common ones are kept, and the page says so |
 | Does the SQL change the data? | No. It makes a table next to it and joins it. The original spelling stays |
 | What about spaces around a value? | They don't count, and the SQL takes them off before it compares |
-| Which databases? | The same three as the join checker. Only PostgreSQL is tested |
+| Which databases? | The same three as the join checker. A test runs the SQL on PostgreSQL. The product owner ran it by hand on MySQL 8.0. The SQL for SQL Server never ran |

@@ -6,6 +6,7 @@ import { sqlFor } from './sql.js';
 
 // The SQL runs on a real PostgreSQL, inside this test. SQL Server and MySQL can't run
 // here, so for those only the text is checked.
+// The product owner ran the SQL for MySQL by hand, on MySQL 8.0.
 
 // rows: [[spelling, group]].
 const cleanupOf = (rows, fields = {}) => ({

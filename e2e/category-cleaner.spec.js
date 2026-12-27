@@ -812,15 +812,17 @@ test('AC-34: each database has its own SQL, and a line about what was tried', as
         'FROM `order` AS t',
         'CONVERT(TRIM(t.city) USING utf8mb4) COLLATE utf8mb4_bin',
       ],
-      "We haven't tested this SQL on a real MySQL database.",
+      null,
     ],
   ]) {
     await choice(page, 'Database').selectOption({ label: database });
     for (const part of parts) {
       await expect(theSql(page)).toContainText(part);
     }
-    await expect(page.getByText(line)).toBeVisible();
-    await expect(page.getByText(/haven't tested this/)).toHaveCount(1);
+    if (line) await expect(page.getByText(line)).toBeVisible();
+    await expect(page.getByText(/haven't tested this/)).toHaveCount(
+      line ? 1 : 0,
+    );
   }
 });
 

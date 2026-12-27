@@ -1,9 +1,7 @@
 # Spec: Test data maker
 
 Tool id: `test-data-maker`
-Status: Draft, not approved
-
-Written while the product owner was away. What was decided without them is under "Decisions to confirm".
+Status: approved 2026-12-26
 
 ## Purpose
 
@@ -251,7 +249,7 @@ The SQL:
 - With "Create the table first", a "CREATE TABLE" comes first, with a type for each column, "NOT NULL" where it is always filled, and "UNIQUE" where it is never the same twice. It never deletes a table. "UNIQUE" is left out where the database can't keep it: a text of more than 768 characters in MySQL or 850 in SQL Server, and in MySQL a list with accents. In MySQL, texts become "TEXT" when a row is too wide otherwise.
 - Above it are two comment lines: "-- Invented data from analystworkbench.app. No real people." and "-- Written for PostgreSQL. Try it on a test database first."
 
-On the page it says: "We tested the SQL on PostgreSQL, but not on SQL Server or MySQL. Try it on a test database first."
+On the page it says: "We tested the SQL on PostgreSQL and MySQL 8.0, but not on SQL Server. Try it on a test database first."
 
 ### R14. Adding several at once
 
@@ -455,9 +453,9 @@ Three columns as in `DESIGN.md`: tool list, "Your data sets" with a New data set
 - Names and addresses of other countries, apart from the rows with accents and another alphabet
 - More than 10,000 rows
 
-## Decisions to confirm
+## Decisions
 
-Chosen without the product owner, as the simplest option that fits `PRODUCT.md`.
+Chosen as the simplest option that fits `PRODUCT.md`. The product owner confirmed them on 2026-12-26.
 
 | Question | Choice |
 |---|---|
@@ -468,5 +466,5 @@ Chosen without the product owner, as the simplest option that fits `PRODUCT.md`.
 | Are the last names real? | No. They are invented, so that a first and a last name together are not a real person |
 | Which phone numbers? | From 555-0100 to 555-0199, which are reserved for invented numbers |
 | Does the script delete an old table? | No. Nobody should lose a table to test data |
-| Is the SQL tried on all three databases? | Only on PostgreSQL. The page says so |
+| Is the SQL tried on all three databases? | No. A test runs it on PostgreSQL. The product owner ran it by hand on MySQL 8.0. SQL Server is untried, and the page says so |
 | Are there tables that belong together? | Not yet. Make them one by one, and use the same numbers for "Counts up" |

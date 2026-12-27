@@ -61,6 +61,14 @@ export function inWords(query) {
     .join(' ');
 }
 
+const TESTED = {
+  postgresql: 'We tested this SQL on PostgreSQL.',
+  sqlserver:
+    "We haven't tested this SQL on SQL Server. Try it on a few rows first.",
+  // The product owner ran it by hand.
+  mysql: 'We tested this SQL on MySQL 8.0. It needs MySQL 8 or later.',
+};
+
 export function goodToKnow(query) {
   if (!canWrite(query)) return [];
   const plan = planOf(query);
@@ -94,8 +102,6 @@ export function goodToKnow(query) {
       `With ties, you can get more than ${inDigits(number)} ${number === 1 ? 'row' : 'rows'}${groups.length > 0 ? ' in a group' : ''}.`,
     want === 'share' &&
       'Because of rounding, the shares may not add up to exactly 100.',
-    database === 'postgresql'
-      ? 'We tested this SQL on PostgreSQL.'
-      : `We haven't tested this SQL on ${words}. Try it on a few rows first.${database === 'mysql' ? ' It needs MySQL 8 or later.' : ''}`,
+    TESTED[database],
   ].filter(Boolean);
 }
