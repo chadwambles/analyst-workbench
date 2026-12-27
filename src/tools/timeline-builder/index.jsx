@@ -66,7 +66,7 @@ const VIEW = {
       },
       question: whichDay,
       pasteHint:
-        'One event per line, or rows from a spreadsheet: the event, its start, its end, its lane and a detail.',
+        'Rows copied from a spreadsheet: the event, its start, its end, its lane and a detail. Or only an event on each line.',
       more: {
         words: 'Put in order by date',
         isShown: (timeline) => !isInOrder(timeline),
@@ -79,6 +79,7 @@ const VIEW = {
       heading: 'The lanes',
       hints: [
         'A lane groups events, such as a team or a place. Leave this empty if you need none.',
+        'With "One thing at a time" on "Yes", the tool finds events in that lane that overlap.',
       ],
       columns: {
         name: { label: 'Lane', prompt: 'IT' },
@@ -91,7 +92,7 @@ const VIEW = {
       table: 'eras',
       heading: 'The eras',
       hints: [
-        'An era is a stretch of time with a name, such as "Before the merger".',
+        'An era is a stretch of time with a name, such as a phase or "Before the merger".',
       ],
       columns: {
         name: { label: 'Era', prompt: 'Getting ready' },

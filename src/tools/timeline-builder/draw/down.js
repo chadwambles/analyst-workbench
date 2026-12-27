@@ -1,5 +1,5 @@
 // The layouts where time runs down. Not to scale, but in order of time.
-import { inLanes, MARK, put, stack } from './text.js';
+import { NO_TITLE, inLanes, MARK, put, stack } from './text.js';
 
 const TOP = 16;
 const PAD = { wide: 24, narrow: 12 };
@@ -166,12 +166,12 @@ export function vertical(
       isNarrow
         ? [
             { kind: 'quiet', text: event.when },
-            { kind: 'title', text: event.name || ' ' },
+            { kind: 'title', text: event.name || NO_TITLE },
             { kind: 'quiet', text: isBrief ? '' : lane },
             { kind: 'text', text: isBrief ? '' : event.detail, gap: 4 },
           ]
         : [
-            { kind: 'title', text: event.name || ' ' },
+            { kind: 'title', text: event.name || NO_TITLE },
             { kind: 'quiet', text: lane },
             { kind: 'text', text: event.detail, gap: 2 },
           ],
@@ -260,7 +260,7 @@ export function lanesDown(scene, { width, today, measure, isNarrow }) {
       const { texts, bottom } = stack(
         [
           { kind: 'quiet', text: event.when },
-          { kind: 'title', text: event.name || ' ' },
+          { kind: 'title', text: event.name || NO_TITLE },
         ],
         { x: left, y, width: width - left - pad, measure, isNarrow },
       );

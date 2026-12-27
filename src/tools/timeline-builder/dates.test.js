@@ -247,3 +247,8 @@ describe('AC-9: a date in words', () => {
     );
   });
 });
+
+test.each(['March 14, 45', 'January 5, 1', '5 January 45'])(
+  '"%s" is not read, because it could stand for another year',
+  (typed) => expect(readDate(typed).status).toBe('unknown'),
+);

@@ -2,6 +2,7 @@
 // uses anything from elsewhere on the site: the downloaded web page has them too.
 
 export const NARROW = 700; // Under this, time runs down.
+export const NO_TITLE = 'No title';
 export const MARK = 12; // How large the mark of a day is.
 const MEASURED = 14; // The size that measure gives the width at.
 

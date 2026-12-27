@@ -402,7 +402,7 @@ The title, "The timeline", "The events", "The lanes", "The eras", the `AgentInst
 
 | Button | Notes |
 |---|---|
-| Go to today | Only when today is on the timeline and out of view. It is the first, so nothing else moves when it comes |
+| Go to today | Only when today is on the timeline and out of view. It is the first, so nothing else moves when it comes. Under 700px it is at the end of the line of "The timeline", and the others are on the next line |
 | Minus and plus | Drawn signs, `--press` square, named "Zoom out" and "Zoom in". At the end of the zoom that one is not available |
 | Fit | Named "Fit to screen". These three show only in a layout with zoom, and only when something is drawn |
 | The layout, such as "Horizontal" | A `Menu` with a check at the one that is on, and a 13px line under each |
@@ -434,7 +434,7 @@ The title, "The timeline", "The events", "The lanes", "The eras", the `AgentInst
 - "Put in order by date" is the third button under the events, only when they aren't in order.
 - "Download picture", "Download web page" and "Download slides" are in the "Export" `Menu` under the two that are always there. Without anything drawn they are left out.
 - Columns of the events: "Event" (text), "Start", "End" and "Lane" in the line. "Detail", "Color" and "Keep it because" wait. Empty, "Color" says "Same as its lane". Lanes: name, "One thing at a time", color. Eras: name, start, end, color. Colors are words in a dropdown.
-- **A date with two readings:** under the row, from its second column on, "Which day is 3/4/2027?" in 13px `--ink-3`, then "March 4, 2027" and "April 3, 2027", plain. For an end: "Which day does it end, 3/4/2027?". It comes when the visitor has left the field, and waits until a press is over. A press writes the date in the field and puts the focus there. Under 700px the question has a line of its own, and it shows on the closed row too. The row also has the "!".
+- **A date with two readings:** under the row, from its second column on, "Which day is 3/4/2027?" in 13px `--ink-3`, then "March 4, 2027" and "April 3, 2027", plain. For an end: "Which day does it end, 3/4/2027?". It comes when the visitor has left the field, and waits until a press is over. A press writes the date in the field and puts the focus there. Under 700px the question has a line of its own with the answers under it, and it shows on the closed row too. While the cursor is only in the field, the answers stay. The row also has the "!".
 
 ### Marks, bars and text
 
@@ -445,7 +445,7 @@ Everything is a soft fill, an edge in the full color, and text in the text color
 | One day | A circle of 12px, edge 2.5px |
 | A start and an end | A bar with 4px corners, edge 1.5px, at least 12px long |
 | Only a year or a month, without an end | The same bar over the whole stretch, filled with the paper, its edge dashed |
-| Title | `--text-body`, 600 |
+| Title | `--text-body`, 600. Without one: "No title" in the quiet color, 400 |
 | Dates, lane, words on the axis, names of eras | `--text-small`, 400. Dates and lane in the quiet color |
 | Detail | `--text-body`, 400, all of it |
 | Hover | The title is underlined |
@@ -467,7 +467,7 @@ At 1280px the paper is 952px wide. Every size here is before zooming, and zoomin
 | Part | Size |
 |---|---|
 | Axis | 28px at the top, on the paper with a line under it. It stays while the drawing scrolls down. Words 5px right of their mark, and a 1px mark in the line color down the whole drawing |
-| Marks on the axis | The smallest step that leaves 72px between them, or 88px for days: 1 or 7 days, 1 or 3 months, 1, 2, 5, 10, 25, 50, 100, 250, 500 or 1,000 years. "Mar 14", "Apr", "Jan 2028", "2030". The first and every January have the year. One within 58px of "Today" has no words |
+| Marks on the axis | The smallest step that leaves 72px between them, or 88px for days: 1 or 7 days, 1 or 3 months, 1, 2, 5, 10, 25, 50, 100, 250, 500 or 1,000 years. "Mar 14", "Apr", "Jan 2028", "2030". The first and every January have the year, and with marks for days the first in each month. One within 58px of "Today" has no words, and the next one gets its year |
 | Eras | Under the axis. A strip of 22px with the name in it, 8px from its start, 4px under it. Ones that overlap get a strip under each other. From each strip down, the band color of the theme lies behind the events. Two bands over each other look the same as one. A name longer than its strip goes on past it, and counts as part of it when strips are placed. The name stays in view while its era is |
 | The line | 2px in the quiet color, in the middle of what is left, as wide as the paper |
 | Marks and bars | 12px tall in three rows: on the line, 16px above it and 16px under it. The first row that is free, with events that only have a year or a month placed last. When none is free, the third |
@@ -503,7 +503,7 @@ A title is placed only where it crosses no other title, no line of another title
 
 ### The details of an event
 
-- **Horizontal and swimlane:** a box over the paper on `--panel` with a `--field-line` edge and `--radius-panel`, 320px wide, 16px inside, 8px from the top of the paper. It is on the half where the event isn't, so it never covers what was pressed. The title in 600, the dates, then in 13px `--ink-3` "Took 3 days", "Lane: IT", "Era: Getting ready", then the detail, and "Go to its row" and "Close", plain. It is at most as tall as the paper less 16px, and scrolls inside.
+- **Horizontal and swimlane:** a box over the paper on `--panel` with a `--field-line` edge and `--radius-panel`, 320px wide, 16px inside, 8px from the top of the paper. It is on the side where it doesn't cover the mark or its title. When both sides are free, it is on the one away from the mark. It lies over the axis and the names of the lanes, and menus lie over it. The title in 600, the dates, then in 13px `--ink-3` "Took 3 days", "Lane: IT", "Era: Getting ready", then the detail, and "Go to its row" and "Close", plain. It is at most as tall as the paper less 16px. A long text scrolls inside, and the two buttons stay in view under it.
 - Under 700px it is as wide as the paper less 8px on both sides, at most half its height less 8px, at the top or the bottom, on the half where the event isn't. An event in the middle scrolls out from under it.
 - It takes the focus. Escape and "Close" give it back to the event. A press on another event shows that one. Tab goes on to its buttons.
 - "Go to its row" closes it and puts the cursor in the title of the event in the table. The press itself doesn't move the page, or nobody would see the details.

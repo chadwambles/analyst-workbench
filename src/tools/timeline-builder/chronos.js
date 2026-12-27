@@ -85,14 +85,44 @@ export function isChronos(text) {
 }
 
 // The words in a description, which is HTML there. This is only ever shown as text.
-const SIGNS = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
-const inline = /<\/?(?:a|b|em|i|mark|s|span|strong|sub|sup|u)(?:\s[^>]*)?>/gi;
+const SIGNS = new Map(
+  Object.entries({
+    amp: '&',
+    lt: '<',
+    gt: '>',
+    quot: '"',
+    apos: "'",
+    nbsp: ' ',
+  }),
+);
+// None of these goes past the next "<", or a long text full of them would take minutes.
+const INLINE = /<\/?(?:a|b|em|i|mark|s|span|strong|sub|sup|u)(?:\s[^<>]*)?>/gi;
+const TAG = /<\/?[a-z][^<>]*>/gi;
+// What is between two marks, with the marks themselves.
+function without(text, open, close) {
+  // Some letters get longer in lower case, and then the places would be wrong.
+  const low = text.replace(/[A-Z]/g, (letter) => letter.toLowerCase());
+  let kept = '';
+  let at = 0;
+  for (;;) {
+    const from = low.indexOf(open, at);
+    const to = from === -1 ? -1 : low.indexOf(close, from + open.length);
+    if (to === -1) return kept + text.slice(at);
+    kept += `${text.slice(at, from)} `;
+    at = to + close.length;
+  }
+}
 const toText = (html) =>
-  html
-    .replace(inline, '')
-    .replace(/<!--.*?-->|<\/?[a-z][^>]*>/gis, ' ')
+  [
+    ['<!--', '-->'],
+    ['<script', '</script>'],
+    ['<style', '</style>'],
+  ]
+    .reduce((text, [open, close]) => without(text, open, close), html)
+    .replace(INLINE, '')
+    .replace(TAG, ' ')
     .replace(/&(#x[\da-f]{1,6}|#\d{1,7}|[a-z]+);/gi, (whole, name) => {
-      if (name[0] !== '#') return SIGNS[name.toLowerCase()] ?? whole;
+      if (name[0] !== '#') return SIGNS.get(name.toLowerCase()) ?? whole;
       const code = /^#x/i.test(name)
         ? parseInt(name.slice(2), 16)
         : Number(name.slice(1));
@@ -167,11 +197,20 @@ function columnDate(row, part) {
   if (!has(row[`${part}year`]) || Number.isNaN(year)) {
     return typedDate(row[`${part}date`] || row[`${part}year`]);
   }
-  const isEarly = (row[`${part}era`] ?? '').trim().toUpperCase() === 'BC';
+  const isEarly = /^b\.? ?c\.?( ?e\.?)?$/i.test(
+    (row[`${part}era`] ?? '').trim(),
+  );
+  const [day, month] = [row[`${part}day`], row[`${part}month`]];
+  const dayNumber = Number((day ?? '').trim().replace(/(st|nd|rd|th)$/i, ''));
+  // Asked about, with what was there.
+  if (!isEarly && Number.isNaN(dayNumber)) {
+    const typed = [month, day, row[`${part}year`]].filter(has).join(' ');
+    return { year, month: 0, day: 0, typed };
+  }
   return {
     year: isEarly ? 1 - year : year,
-    month: monthOf(row[`${part}month`]),
-    day: Number(row[`${part}day`]) || 0,
+    month: monthOf(month),
+    day: dayNumber || 0,
   };
 }
 // As this tool writes it. One that doesn't exist comes in as numbers, so that it is
@@ -193,14 +232,16 @@ function toWords(date) {
   return read.status === 'ok' ? dateWords(read) : typed;
 }
 
-const LAYOUTS = {
-  horizontal: 'horizontal',
-  swimlane: 'swimlane',
-  vertical: 'vertical',
-  zigzag: 'vertical',
-  storyline: 'vertical',
-  spine: 'vertical',
-};
+const LAYOUTS = new Map(
+  Object.entries({
+    horizontal: 'horizontal',
+    swimlane: 'swimlane',
+    vertical: 'vertical',
+    zigzag: 'vertical',
+    storyline: 'vertical',
+    spine: 'vertical',
+  }),
+);
 
 const IMAGE = /<img\b/i;
 const VIDEO = /<(?:iframe|video|embed|object)\b/i;
@@ -210,7 +251,7 @@ const LEFT_OUT = [
   ['Videos', (one) => has(one.videoUrl) || VIDEO.test(words(one.description))],
   [
     'Links to web pages',
-    (one) => /<a\s[^>]*href/i.test(words(one.description)),
+    (one) => /<a\s[^<>]*href/i.test(words(one.description)),
   ],
   ['Places', (one) => has(one.location)],
   ['Pins on the map', (one) => has(one.mapIcon) || has(one.mapMarkerSize)],
@@ -271,7 +312,12 @@ function erasOf(timeline, events) {
 }
 
 const isSame = (a, b) =>
-  a && b && a.year === b.year && a.month === b.month && a.day === b.day;
+  a &&
+  b &&
+  a.year === b.year &&
+  a.month === b.month &&
+  a.day === b.day &&
+  a.typed === b.typed;
 
 const WHERE = { events: 'Event', lanes: 'Lane', eras: 'Era' };
 
@@ -306,13 +352,16 @@ function toItem(timeline, events) {
         .filter(({ lane }) => isFilled(lane))
         .map(({ lane }) => [lane.trim().toLowerCase(), lane]),
     ).values(),
-  ].map((name) => ({ name, color: nearestColor(colors[name]) }));
+  ].map((name) => ({
+    name,
+    color: Object.hasOwn(colors, name) ? nearestColor(colors[name]) : '',
+  }));
   const earlyEras = ownEras(timeline).filter(({ startDate, endDate }) =>
     [startDate, endDate].some((key) => keyDate(key)?.year < 1),
   );
   const item = itemFrom(sheet, {
     title: words(timeline.title) || NAMELESS,
-    fields: { layout: LAYOUTS[timeline.orientation] ?? 'horizontal' },
+    fields: { layout: LAYOUTS.get(timeline.orientation) ?? 'horizontal' },
     rows: Object.fromEntries(
       Object.entries({ events: rows, lanes, eras }).map(([table, list]) => [
         table,

@@ -4,7 +4,7 @@ import styles from './Paper.module.css';
 
 function Box({ box, isNarrow, activeId, openId, on }) {
   const { look, kind, x, y, width, height, color, lines, kids, stick } = box;
-  const { event, isMark, isHidden, shift } = box;
+  const { event, isMark, isHidden, isPale, shift } = box;
   const inside = (more) =>
     kids?.map((kid) => (
       <Box
@@ -42,7 +42,7 @@ function Box({ box, isNarrow, activeId, openId, on }) {
   };
   if (stick) style.width = undefined;
   const props = {
-    className: `${styles[look]} ${kind ? styles[kind] : ''} ${stick ? styles.stick : ''}`,
+    className: `${styles[look]} ${kind ? styles[kind] : ''} ${stick ? styles.stick : ''} ${isPale ? styles.pale : ''}`,
     style,
     'data-color': color || undefined,
   };

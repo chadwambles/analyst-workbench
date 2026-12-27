@@ -4,7 +4,7 @@
 import { countOf, fromGaps } from '../../lib/sheet/gaps.js';
 import { isFilled } from '../../lib/sheet/work.js';
 import { inQuotes } from '../../lib/words.js';
-import { dateWords, readDate, whenWords } from './dates.js';
+import { dateWords, hasYear, readDate, whenWords } from './dates.js';
 import {
   badDates,
   datesAt,
@@ -42,6 +42,8 @@ const unnamed = (table, one) => ({
 const eitherWords = (options) =>
   options.map((date) => dateWords(date).replace(/, \d+$/, '')).join(' or ');
 
+const HOW = 'That can\'t be read. Write it like "March 14, 2027".';
+
 // What to say about a date that can't be used. isEra: an era needs both.
 function badDateWords(row, { part, kind }, isEra) {
   const name = inQuotes(row.name);
@@ -66,7 +68,9 @@ function badDateWords(row, { part, kind }, isEra) {
   if (kind === 'early') {
     return `${name} ${does} "${typed}". A timeline here can't go back before the year 1.`;
   }
-  return `${name} ${does} "${typed}". ${isEra ? 'An era' : 'A timeline'} needs a year at least.`;
+  return hasYear(typed)
+    ? `${name} ${does} "${typed}". ${HOW}`
+    : `${name} ${does} "${typed}". ${isEra ? 'An era' : 'A timeline'} needs a year at least.`;
 }
 
 const badDateIn = (table) => {
@@ -124,7 +128,7 @@ const { status, nextStep } = fromGaps(
       const typed = events[index][part].trim();
       return typed === ''
         ? `When was ${name}? Only events with a date are on the timeline.`
-        : `${name} ${part === 'start' ? 'starts' : 'ends'} "${typed}". A timeline needs a year at least. Or say why it can stay.`;
+        : `${name} ${part === 'start' ? 'starts' : 'ends'} "${typed}". ${hasYear(typed) ? HOW : 'A timeline needs a year at least.'} Or say why it can stay.`;
     }),
     found('end', 'end', (name, one, timeline, index) => {
       const { start, end } = datesAt(timeline, index);

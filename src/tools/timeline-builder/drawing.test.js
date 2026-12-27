@@ -1,5 +1,6 @@
 import * as fc from 'fast-check';
 import { describe, expect, test } from 'vitest';
+import { boxesOf } from './draw/paper.js';
 import { draw, hiddenWords } from './drawing.js';
 
 const LAYOUTS = ['horizontal', 'vertical', 'swimlane'];
@@ -453,6 +454,7 @@ describe('AC-25: titles without room', () => {
     expect(hiddenWords(12)).toBe(
       "12 titles don't fit. Zoom in, or use Vertical.",
     );
+    expect(hiddenWords(12, false)).toBe("12 titles don't fit. Use Vertical.");
   });
 });
 
@@ -612,6 +614,21 @@ describe('R11: the marks on the line', () => {
     }
   });
 
+  test('have the year once at the start, and at each January', () => {
+    const wordsIn = (...dates) =>
+      drawn(starts(...dates), 'horizontal').ticks.map(({ words }) => words);
+    expect(wordsIn('January 20, 2027', 'October 1, 2027').slice(0, 3)).toEqual([
+      'Feb 2027',
+      'Mar',
+      'Apr',
+    ]);
+    const long = wordsIn('October 5, 2026', 'December 1, 2028');
+    expect(long.filter((words) => /\d/.test(words))).toEqual([
+      'Jan 2027',
+      'Jan 2028',
+    ]);
+  });
+
   test.each(TO_SCALE)('are closer in time when %s is zoomed in', (layout) => {
     const daysBetween = (zoom) => {
       const drawing = drawn(starts(...YEAR), layout, { zoom });
@@ -619,6 +636,35 @@ describe('R11: the marks on the line', () => {
       return (b.x - a.x) / drawing.zoom;
     };
     expect(daysBetween(40)).toBeLessThan(daysBetween(null));
+  });
+});
+
+describe('R10: the title of an event', () => {
+  test('is under a bar that leaves no room for it', () => {
+    const drawing = drawn(
+      timelineOf([
+        { start: 'January 1, 2027' },
+        {
+          name: 'A long title that goes on '.repeat(6).trim(),
+          start: 'January 20, 2027',
+          end: 'December 10, 2027',
+        },
+        { start: 'December 31, 2027' },
+      ]),
+      'swimlane',
+      { width: 900 },
+    );
+    const { mark, title } = eventOf(drawing, 'e2');
+    expect(title.y).toBeGreaterThanOrEqual(mark.y + mark.height - NEAR);
+    expect(title.x).toBeGreaterThanOrEqual(mark.x - NEAR);
+    expect(drawing.height).toBeGreaterThanOrEqual(title.y + title.height);
+  });
+
+  test.each(LAYOUTS)('without one says so in %s', (layout) => {
+    const drawing = drawn(timelineOf([{ name: '', start: '2027' }]), layout);
+    const [{ title, texts }] = drawing.events;
+    const lines = [title, ...texts].filter(Boolean).flatMap((one) => one.lines);
+    expect(lines).toContain('No title');
   });
 });
 
@@ -661,7 +707,7 @@ describe('AC-33: the smallest timelines', () => {
   test.each([
     ['one event', starts(DAY), 1],
     ['all events on one day', starts(DAY, DAY, DAY), 3],
-    ['the first day there is', starts('January 1, 1'), 1],
+    ['the first day there is', starts('January 1, 0001'), 1],
     ['the last day there is', starts('December 31, 9999'), 1],
   ])('%s still draws, and fits', (_, timeline, number) => {
     for (const layout of LAYOUTS) {
@@ -720,4 +766,30 @@ describe('AC-24: 300 events in 10 lanes', () => {
     // Three drawings, so a second for each. It takes far less when nothing else runs.
     expect(performance.now() - start).toBeLessThan(3000);
   });
+});
+
+test('the words of the axis stay on the paper, and clear of "Today"', () => {
+  const lines = (box) => [
+    ...(box.lines ?? []),
+    ...(box.kids ?? []).flatMap(lines),
+  ];
+  for (const last of [5, 12, 19, 26]) {
+    const drawing = drawn(
+      starts('March 2, 2027', `May ${last}, 2027`),
+      'horizontal',
+      {
+        width: 1000,
+      },
+    );
+    const all = boxesOf(drawing, { view: { from: 0, to: 1000 } });
+    const words = drawing.ticks.map(({ long }) => long);
+    const said = all
+      .flatMap((box) => [box, ...(box.kids ?? [])])
+      .filter(
+        (box) =>
+          box.x !== undefined && lines(box).some((one) => words.includes(one)),
+      );
+    expect(said.length).toBeGreaterThan(0);
+    for (const { x } of said) expect(x + 11 * 6.5).toBeLessThanOrEqual(1000);
+  }
 });

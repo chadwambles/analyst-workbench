@@ -186,6 +186,8 @@ const Row = memo(function Row({
   // A field that the visitor is in stays, also when it doesn't apply any more. It
   // goes once they have left it and a press is over.
   const [held, setHeld] = useState(null);
+  // The one they are typing in. What is asked about it comes when they have left it.
+  const [typed, setTyped] = useState(null);
   // Also a press on this row: its buttons move up when the field goes.
   const afterPress = useAfterPress();
   const isHidden = hidden.split(' ');
@@ -207,7 +209,7 @@ const Row = memo(function Row({
       on={on}
     />
   );
-  const questions = JSON.parse(asked).filter(({ part }) => part !== held);
+  const questions = JSON.parse(asked).filter(({ part }) => part !== typed);
   const toggle = () => on.current.open(check.id, !isOpen);
   const says = [
     upper(name),
@@ -231,10 +233,16 @@ const Row = memo(function Row({
         before.current = target.value;
         setHeld(target.dataset.fieldId.slice(check.id.length + 1));
       }}
+      onInput={({ target }) => {
+        if (!target.dataset.fieldId) return;
+        setTyped(target.dataset.fieldId.slice(check.id.length + 1));
+      }}
       onBlur={({ target }) => {
         if (!target.dataset.fieldId) return;
         afterPress(() => {
-          if (document.activeElement !== target) setHeld(null);
+          if (document.activeElement === target) return;
+          setHeld(null);
+          setTyped(null);
         });
       }}
       onKeyDown={({ key, target, nativeEvent }) => {
@@ -435,7 +443,7 @@ function skipSecondClick(first) {
 // lineBreak: what a pasted line break turns into. exact: see GrowingField.
 // main: the column that a closed row shows on a phone, if that isn't the first.
 // question(check): what has to be asked about a row, as [{ part, ask, answers }], or
-// nothing. An answer goes in that part. It waits until the visitor has left the field.
+// nothing. An answer goes in that part. While they type in it, that waits until the visitor has left the field.
 // full: why no more rows can be added, or nothing.
 // newId: a row just added, so a cell of it is ready to type in: the first one,
 // or the one for focusPart.

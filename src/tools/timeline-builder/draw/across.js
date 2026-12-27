@@ -1,6 +1,6 @@
 // The layouts where time runs from left to right, to scale: horizontal and swimlane.
 import { marksOf, zoomRange } from './axis.js';
-import { inLanes, isOver, MARK, put } from './text.js';
+import { inLanes, isOver, MARK, NO_TITLE, put } from './text.js';
 
 const SIDE = 24; // Left and right of the first and last day.
 const AXIS = 28;
@@ -104,10 +104,10 @@ export const ticksIn = (drawing, left = 0, right = drawing.width) =>
       drawing.to,
       Math.ceil(drawing.from + (right - drawing.start) / drawing.zoom),
     ),
-  ).map(({ day, words }) => ({
+  ).map(({ day, ...words }) => ({
     x: drawing.start + (day - drawing.from) * drawing.zoom,
     y: 0,
-    words,
+    ...words,
   }));
 
 export function swimlane(scene, options) {
@@ -121,13 +121,14 @@ export function swimlane(scene, options) {
 
   // In its bar, or on a side of it where there is room.
   function titleOf(event, mark) {
-    const whole = put('title', event.name, { ...at, width: Infinity });
+    const words = event.name || NO_TITLE;
+    const whole = put('title', words, { ...at, width: Infinity });
     if (whole.width + 16 <= mark.width && !event.isDay) {
       return { ...whole, x: mark.x + 8, isInside: true };
     }
     const right = mark.x + mark.width + 8;
     const wraps = WIDTHS.map((wide) =>
-      put('title', event.name, { ...at, width: wide }),
+      put('title', words, { ...at, width: wide }),
     ).filter(
       ({ lines }, index) => index === WIDTHS.length - 1 || lines.length < 3,
     );
@@ -139,12 +140,18 @@ export function swimlane(scene, options) {
       const before = mark.x - 8 - title.width;
       if (fits(before, title.width)) return { ...title, x: before };
     }
-    // Over the line of today, then. There is always a place for one of 120.
+    // Over the line of today, then.
     const [narrow] = wraps;
-    const x = Math.min(right, width - EDGE - narrow.width);
-    return x >= right
-      ? { ...narrow, x }
-      : { ...narrow, x: Math.max(left + EDGE, mark.x - 8 - narrow.width) };
+    const before = mark.x - 8 - narrow.width;
+    if (right + narrow.width <= width - EDGE) return { ...narrow, x: right };
+    if (before >= left + EDGE) return { ...narrow, x: before };
+    // A bar that takes all the room has its title under it.
+    const under = put('title', words, {
+      ...at,
+      width: Math.min(WIDTHS.at(-1), width - left - 2 * EDGE),
+    });
+    const x = Math.min(mark.x, width - EDGE - under.width);
+    return { ...under, x: Math.max(left + EDGE, x), isUnder: true };
   }
 
   let y = top;
@@ -175,7 +182,10 @@ export function swimlane(scene, options) {
         rows.push(row);
       }
       row.taken.push({ start, end });
-      row.height = Math.max(row.height, title.height);
+      row.height = Math.max(
+        row.height,
+        title.height + (title.isUnder ? BAR : 0),
+      );
       row.all.push({ event, span, mark, title });
     }
     const laneTop = y;
@@ -190,7 +200,7 @@ export function swimlane(scene, options) {
           y: middle,
           height: tall,
           mark: { ...mark, y: middle, height: tall },
-          title: { ...title, y: y + (BAR - LINE) / 2 },
+          title: { ...title, y: y + (title.isUnder ? BAR : (BAR - LINE) / 2) },
           texts: [],
         });
       }
@@ -261,7 +271,12 @@ export function horizontal(scene, options) {
 
   const items = marks.map((one) => {
     const tries = WIDTHS.map((wide) =>
-      put('title', one.event.name, { x: 0, y: 0, width: wide, measure }),
+      put('title', one.event.name || NO_TITLE, {
+        x: 0,
+        y: 0,
+        width: wide,
+        measure,
+      }),
     ).filter(({ lines }, index) => lines.length <= (index === 3 ? 3 : 2));
     const from = one.mark.x + MARK / 2;
     const isLeft = tries.length > 0 && from + 8 + tries[0].width > width - EDGE;

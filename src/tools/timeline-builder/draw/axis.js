@@ -24,7 +24,9 @@ export function zoomRange(days, room) {
 
 const shortMonth = (day) => dateWords(dateOfDay(day)).slice(0, 3);
 
-// The marks between two days: [{ day, words }]. from and to are of the whole drawing,
+// The marks between two days: [{ day, words, long, isFirst }]. long: the words with the
+// year. isFirst: they have it already, as the first of the whole drawing, each January
+// and the first in a month of days. from and to are of the whole drawing,
 // and first and last of the part to give.
 export function marksOf({ from, to, zoom }, first = from, last = to) {
   const [many, unit] =
@@ -35,11 +37,10 @@ export function marksOf({ from, to, zoom }, first = from, last = to) {
     const start = from + Math.ceil(Math.max(0, first - from) / many) * many;
     for (let day = start; day <= last; day += many) {
       const { year, day: number } = dateOfDay(day);
-      const isFirst = day === from;
-      marks.push({
-        day,
-        words: `${shortMonth(day)} ${number}${isFirst ? `, ${year}` : ''}`,
-      });
+      const isFirst = day === from || number <= many;
+      const words = `${shortMonth(day)} ${number}`;
+      const long = `${words}, ${year}`;
+      marks.push({ day, words: isFirst ? long : words, long, isFirst });
     }
     return marks;
   }
@@ -51,11 +52,13 @@ export function marksOf({ from, to, zoom }, first = from, last = to) {
       const day = dayOf(year, month, 1);
       if (day > last) return marks;
       if (day >= from && day >= first) {
-        const isNamed = month === 1 || day - from < 31 * many;
-        marks.push({
-          day,
-          words: `${shortMonth(day)}${isNamed ? ` ${year}` : ''}`,
-        });
+        const before = dateOfDay(day - 1);
+        const last = before.month - many + 1;
+        const isFirst =
+          month === 1 || last < 1 || dayOf(before.year, last, 1) < from;
+        const words = shortMonth(day);
+        const long = `${words} ${year}`;
+        marks.push({ day, words: isFirst ? long : words, long, isFirst });
       }
       month += many;
       if (month > 12) {
@@ -68,7 +71,9 @@ export function marksOf({ from, to, zoom }, first = from, last = to) {
   for (;;) {
     const day = dayOf(year, 1, 1);
     if (day > last) return marks;
-    if (day >= from && day >= first) marks.push({ day, words: String(year) });
+    if (day >= from && day >= first) {
+      marks.push({ day, words: String(year), long: String(year) });
+    }
     // After the year 1 come 100 and 200, not 101.
     year = year === 1 && many > 1 ? many : year + many;
   }

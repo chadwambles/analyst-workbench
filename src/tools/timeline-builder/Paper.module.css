@@ -64,6 +64,11 @@
   font-size: var(--text-heading);
 }
 
+.pale.pale {
+  color: var(--t-quiet);
+  font-weight: 400;
+}
+
 .band {
   background: var(--t-band);
 }
@@ -168,6 +173,21 @@
   position: sticky;
   top: 0;
   grid-area: 1 / 1;
+}
+
+.canvas > .corner {
+  position: sticky;
+  z-index: 5;
+  top: 0;
+  left: 0;
+  grid-area: 1 / 1;
+}
+
+.corner,
+.cover {
+  background: var(--t-paper);
+  border-bottom: 1px solid var(--t-line);
+  pointer-events: none;
 }
 
 .lanes {

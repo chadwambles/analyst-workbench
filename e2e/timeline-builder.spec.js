@@ -576,6 +576,21 @@ test('AC-11: a date with two readings is asked about, and not drawn until then',
   await expectReady(page);
 });
 
+test('AC-11: the answers stay when the button takes me to the date', async ({
+  page,
+}) => {
+  await start(page, { events: [event('Launch', '3/4/2027', '3/11/2027')] });
+  await press(page, 'Go to event 1');
+  await expect(cell(page, 'Start', 1)).toBeFocused();
+  const asked = page.getByText('Which day is 3/4/2027?');
+  await expect(asked).toBeVisible();
+  // While I type another one, it waits.
+  await cell(page, 'Start', 1).fill('3/5/2027');
+  await expect(page.getByText(/^Which day is/)).toHaveCount(0);
+  await cell(page, 'End', 1).focus();
+  await expect(page.getByText('Which day is 3/5/2027?')).toBeVisible();
+});
+
 test('AC-11: after the answer the focus is in the field with the date', async ({
   page,
 }) => {
@@ -1830,6 +1845,150 @@ const inPaper = (page, locator) =>
     );
   }, locator);
 
+test('AC-32: "Go to today" fits on the smallest phone', async ({ page }) => {
+  test.skip(!isPhone(page), 'This is about a small screen');
+  await page.clock.setFixedTime(new Date(2027, 5, 15, 12));
+  await page.setViewportSize({ width: 320, height: 700 });
+  await start(page, {
+    events: Array.from({ length: 30 }, (_, index) =>
+      event(`Step ${index}`, `${1980 + 2 * index}`),
+    ),
+  });
+  await drawing(page).evaluate((box) => box.scrollTo(0, 0));
+  await expect(goToToday(page)).toBeVisible();
+  const wide = await page.evaluate(() => document.body.scrollWidth);
+  expect(wide).toBeLessThanOrEqual(320);
+  const { height } = await goToToday(page).boundingBox();
+  expect(height).toBeLessThan(50);
+});
+
+test('AC-27: typing another date with the details open keeps every key', async ({
+  page,
+}) => {
+  await start(page, {
+    events: [event('Launch', '2001-08-15'), event('After', 'March 1, 2030')],
+  });
+  await marks(page).first().click();
+  const box = page.getByRole('dialog', { name: 'Launch' });
+  await expect(box).toBeVisible();
+  const date = page.getByRole('textbox', { name: 'Start, event 1' });
+  await date.click();
+  await date.press('ControlOrMeta+A');
+  await date.pressSequentially('March 14, 2027', { delay: 60 });
+  await expect(date).toHaveValue('March 14, 2027');
+  await expect(date).toBeFocused();
+  await expect(box).toHaveCount(0);
+});
+
+test('AC-27: nothing of the drawing lies over the details', async ({
+  page,
+}) => {
+  await start(page, {
+    layout: isPhone(page) ? 'horizontal' : 'swimlane',
+    lanes: [lane('l1', 'Office', 'no', 'green')],
+    events: [
+      event('First', '2020', '', { lane: 'l1' }),
+      event('Launch', 'March 14, 2027', '', { lane: 'l1' }),
+    ],
+  });
+  for (let index = 0; index < 2; index += 1) {
+    await marks(page).nth(index).press('Enter');
+    const box = page.getByRole('dialog', {
+      name: ['First', 'Launch'][index],
+    });
+    await expect(box).toBeVisible();
+    const covered = await box.evaluate((own) => {
+      const style = document.createElement('style');
+      style.textContent = '* { pointer-events: auto !important; }';
+      document.head.append(style);
+      const { left, top, right, bottom } = own.getBoundingClientRect();
+      const over = [];
+      for (let x = left + 12; x < right - 8; x += 20) {
+        for (let y = top + 12; y < Math.min(bottom - 8, innerHeight); y += 12) {
+          const [found] = document.elementsFromPoint(x, y);
+          if (found && !own.contains(found) && found.closest('[data-paper]')) {
+            over.push(`${x} ${y} ${found.textContent.slice(0, 20)}`);
+          }
+        }
+      }
+      style.remove();
+      return over;
+    });
+    expect(covered).toEqual([]);
+    await box.getByRole('button', { name: 'Close' }).click();
+  }
+});
+
+test('AC-27: a menu lies over the details', async ({ page }) => {
+  await start(page, {
+    events: [event('Launch', 'March 14, 2027'), event('After', '2030')],
+  });
+  await marks(page).first().click();
+  await expect(page.getByRole('dialog', { name: 'Launch' })).toBeVisible();
+  await press(page, /^Layout: /);
+  // A press fails when something lies over it.
+  await page
+    .getByRole('button', { name: /^Vertical/ })
+    .click({ timeout: 5000 });
+  await expect(page.locator('[data-layout="vertical"]')).toBeVisible();
+});
+
+test('AC-29: zooming on a phone keeps the event in the middle', async ({
+  page,
+}) => {
+  test.skip(!isPhone(page), 'Wide screens keep the day under the middle');
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await start(page, {
+    layout: 'horizontal',
+    events: Array.from({ length: 60 }, (_, index) =>
+      event(`Event ${index + 1}`, byDay([2000, 0, 1], index * 120)),
+    ),
+  });
+  await drawing(page).evaluate((box) => box.scrollTo(0, 1500));
+  const inMiddle = () =>
+    drawing(page).evaluate((box) => {
+      const view = box.getBoundingClientRect();
+      const middle = view.top + view.height / 2;
+      const far = (one) => {
+        const at = one.getBoundingClientRect();
+        return Math.abs(at.top + at.height / 2 - middle);
+      };
+      return [...box.querySelectorAll('[data-event] > button')].sort(
+        (a, b) => far(a) - far(b),
+      )[0].parentElement.dataset.event;
+    });
+  await expect.poll(inMiddle).toBeTruthy();
+  await page.waitForTimeout(200);
+  const before = await inMiddle();
+  for (let left = 4; left > 0; left -= 1) {
+    await press(page, 'Zoom in');
+    await page.waitForTimeout(200);
+  }
+  expect(await inMiddle()).toBe(before);
+  await press(page, 'Back to your timelines');
+  await page.waitForTimeout(200);
+  expect(errors).toEqual([]);
+});
+
+test('AC-27: the buttons stay in view under a long detail', async ({
+  page,
+}) => {
+  await start(page, {
+    events: [
+      event('Launch', 'March 14, 2027', '', { detail: 'Long. '.repeat(160) }),
+    ],
+  });
+  await marks(page).first().click();
+  const box = page.getByRole('dialog', { name: 'Launch' });
+  await expect(box).toBeVisible();
+  const paper = await timeline(page).locator('[data-paper]').boundingBox();
+  for (const name of ['Go to its row', 'Close']) {
+    const own = await box.getByRole('button', { name }).boundingBox();
+    expect(own.y + own.height).toBeLessThanOrEqual(paper.y + paper.height + 1);
+  }
+});
+
 test('AC-32: today has a line, and "Go to today" goes there', async ({
   page,
 }) => {
@@ -2108,6 +2267,7 @@ for (const theme of Object.keys(PAPERS)) {
         }),
         event(`In lane ${color}`, '2028', '2033', { lane: `l${index}` }),
         event(`Year ${color}`, '2029', '', { color }),
+        event('', '2027', '2034', { color }),
       ]),
     });
     expect(await paperColor(page)).toBe(rgb(PAPERS[theme]));

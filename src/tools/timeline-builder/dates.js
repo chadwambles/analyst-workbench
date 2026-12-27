@@ -71,6 +71,10 @@ export function dateWords({ year, month, day }) {
 export const whenWords = (date) =>
   `${isDay(date) ? 'on' : 'in'} ${dateWords(date)}`;
 
+// Whether there is a year in a text that isn't a date, also a short one: "March 14, 45".
+export const hasYear = (text) =>
+  /\d{4}|^\s*(?:[a-z]+ \d{1,2}|\d{1,2} [a-z]+),? \d{1,2}\s*$/i.test(text);
+
 const IMPOSSIBLE = { status: 'impossible' };
 const EARLY = { status: 'early' };
 const UNKNOWN = { status: 'unknown' };
@@ -105,7 +109,7 @@ function fromNumbers(a, b, year) {
 const DAY = '(\\d{1,2})(?:st|nd|rd|th)?';
 const WORD = '([a-z]+)';
 const YEAR = '(\\d{3,4})';
-const AFTER_DAY = '(\\d|\\d{3,4})';
+
 const FORMS = [
   [/^\d{1,4}$/, ([year]) => (Number(year) ? yearOf(year) : EARLY)],
   [
@@ -113,11 +117,11 @@ const FORMS = [
     ([, word, year]) => named(year, word, undefined),
   ],
   [
-    new RegExp(`^${WORD} ${DAY},? ${AFTER_DAY}$`),
+    new RegExp(`^${WORD} ${DAY},? ${YEAR}$`),
     ([, word, day, year]) => named(year, word, Number(day)),
   ],
   [
-    new RegExp(`^${DAY} ${WORD},? ${AFTER_DAY}$`),
+    new RegExp(`^${DAY} ${WORD},? ${YEAR}$`),
     ([, day, word, year]) => named(year, word, Number(day)),
   ],
   [

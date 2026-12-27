@@ -27,7 +27,7 @@ export function useView(draw, layout) {
   // box was put by itself doesn't count, or it would drift.
   const middle = useRef(null);
   const put = useRef(null);
-  // { day, at } to keep in place in the next drawing, at so many pixels from the edge.
+  // { id } of the event to keep in the middle when it runs down, or { day, at } to keep in place in the next drawing, at so many pixels from the edge.
   const held = useRef(null);
 
   const drawing = useMemo(
@@ -99,6 +99,8 @@ export function useView(draw, layout) {
     const { left, top } = put.current ?? {};
     const isPut =
       Math.abs(box.scrollLeft - left) < 2 && Math.abs(box.scrollTop - top) < 2;
+    // The last one comes after the drawing went away.
+    if (!latest.current.drawing) return;
     if (!isPut) {
       put.current = null;
       middle.current = centerOf(latest.current.drawing, box);
@@ -112,10 +114,12 @@ export function useView(draw, layout) {
     const { drawing: now } = latest.current;
     if (now?.most === undefined) return;
     const next = to === null || to <= now.least ? null : Math.min(to, now.most);
-    if (!now.isDown) {
-      held.current = { day: dayAt(now, boxRef.current.scrollLeft + at), at };
-    }
+    held.current = now.isDown
+      ? { id: (middle.current ?? centerOf(now, boxRef.current)).id }
+      : { day: dayAt(now, boxRef.current.scrollLeft + at), at };
     flushSync(() => setZoom(next));
+    // With the same zoom there was no new drawing to use it.
+    held.current = null;
   }
   const zoomBy = (factor, at) =>
     changeZoom(latest.current.drawing.zoom * factor, at);

@@ -210,6 +210,32 @@ describe('AC-55: a JSON file', () => {
     expect(notes[0]).toContain('Paint');
   });
 
+  test.each(['<a ', '<!--', '<script', '&#', '<a href'])(
+    'a long description full of %j is read at once',
+    (part) => {
+      const from = performance.now();
+      read([{ description: part.repeat(200_000) }]);
+      expect(performance.now() - from).toBeLessThan(1000);
+    },
+  );
+
+  test('words that mean something in the code are only words', () => {
+    const { value } = read(
+      [{ description: 'Tom &constructor; Jo', swimlane: 'constructor' }],
+      { orientation: 'constructor' },
+    );
+    expect(value.layout).toBe('horizontal');
+    expect(value.events[0].detail).toBe('Tom &constructor; Jo');
+    expect(value.lanes).toMatchObject([{ name: 'constructor', color: '' }]);
+  });
+
+  test('a script or a style in a description is left out whole', () => {
+    const { value } = read([
+      { description: 'One<script>two()</script><STYLE>b{}</STYLE> three' },
+    ]);
+    expect(value.events[0].detail).toBe('One three');
+  });
+
   test('an era from before the year 1 is named', () => {
     const { notes } = read([{}], {
       colors: { eras: [{ ...ERA, startDate: '099950-01-01' }] },
@@ -565,4 +591,46 @@ describe('AC-56: a CSV file', () => {
     expect(notes[0]).toContain('Launch');
     expect(notes[0]).not.toContain('Party');
   });
+});
+
+describe('the columns of a date in its CSV', () => {
+  const readRow = (cells) =>
+    fromChronos(`${CSV_HEADER}\nLong ago,${cells}\n`).found[0];
+
+  test.each(['BC', 'BCE', 'b.c.', 'B.C.E.'])(
+    '"%s" is before the year 1',
+    (era) => {
+      const { value, notes } = readRow(`44,3,15,${era}`);
+      expect(value.events).toEqual([]);
+      expect(notes).toHaveLength(1);
+    },
+  );
+
+  test('an end that is no date is kept beside a start in the same year', () => {
+    const { value } = readRow('2020,March,abc,AD,2020,May,xyz,AD');
+    expect(value.events[0]).toMatchObject({
+      start: 'March abc 2020',
+      end: 'May xyz 2020',
+    });
+  });
+
+  test('a day with letters is read, and other words are kept to ask about', () => {
+    expect(readRow('2020,3,14th,AD').value.events[0].start).toBe(
+      'March 14, 2020',
+    );
+    expect(readRow('2020,March,abc,AD').value.events[0].start).toBe(
+      'March abc 2020',
+    );
+  });
+});
+
+test('a letter that gets longer in lower case moves nothing', () => {
+  const { value } = read([
+    {
+      title: 'A',
+      startDate: '2027',
+      description: '\u0130\u0130 <!-- x -->city',
+    },
+  ]);
+  expect(value.events[0].detail).toBe('\u0130\u0130 city');
 });

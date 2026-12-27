@@ -2,16 +2,30 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import Button from '../../components/Button.jsx';
 import styles from './Timeline.module.css';
 
-// R12. The details of an event, over the half of the paper where it isn't.
+const EDGE = 336; // How far the box comes from its side.
+
+// R12. The details of an event, over the part of the paper where it isn't.
 export default function Details({ event, scene, boxRef, onGo, onClose }) {
   const ref = useRef(null);
   const [side, setSide] = useState('');
-  const { name, when, took, detail, mark } = event;
+  const { name, when, took, detail, mark, title } = event;
+  const aboutRef = useRef(null);
+  // One that is cut off has to be reached to scroll it by keyboard.
+  const [isLong, setIsLong] = useState(false);
   useLayoutEffect(() => {
     const { scrollLeft, scrollTop, clientWidth, clientHeight } = boxRef.current;
-    const isRight = mark.x + mark.width / 2 - scrollLeft > clientWidth / 2;
+    // What was pressed is the mark with its title, as far as it is in view.
+    const both = title && !title.isInside ? [mark, title] : [mark];
+    const from = Math.min(...both.map(({ x }) => x)) - scrollLeft;
+    const to = Math.max(...both.map(({ x, width }) => x + width)) - scrollLeft;
+    const middle = mark.x + mark.width / 2 - scrollLeft;
+    const [isLeftFree, isRightFree] = [from >= EDGE, to <= clientWidth - EDGE];
+    const isRight =
+      isLeftFree === isRightFree ? middle > clientWidth / 2 : isLeftFree;
     const isLow = mark.y + mark.height / 2 - scrollTop > clientHeight / 2;
     setSide(`${isRight ? styles.left : ''} ${isLow ? '' : styles.low}`);
+    const { scrollHeight, clientHeight: tall } = aboutRef.current;
+    setIsLong(scrollHeight > tall);
     ref.current.focus({ preventScroll: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- Where it was when it opened.
   }, []);
@@ -30,7 +44,14 @@ export default function Details({ event, scene, boxRef, onGo, onClose }) {
         onClose();
       }}
     >
-      <div data-own className={styles.about}>
+      <div
+        ref={aboutRef}
+        data-own
+        className={styles.about}
+        role={isLong ? 'group' : undefined}
+        aria-label={isLong ? 'Details' : undefined}
+        tabIndex={isLong ? 0 : undefined}
+      >
         <p className={styles.name}>{name || 'No title'}</p>
         <p>{when}</p>
         <p className={styles.facts}>

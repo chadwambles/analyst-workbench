@@ -7,5 +7,6 @@ import { sceneOf } from './draw/scene.js';
 // measure(text, isBold): the width at 14 pixels. height: of the box it is in.
 export const draw = (timeline, options) => lay(sceneOf(timeline), options);
 
-export const hiddenWords = (count) =>
-  `${count === 1 ? "1 title doesn't" : `${count.toLocaleString('en-US')} titles don't`} fit. Zoom in, or use Vertical.`;
+// canZoomIn: whether zooming in can still make room.
+export const hiddenWords = (count, canZoomIn = true) =>
+  `${count === 1 ? "1 title doesn't" : `${count.toLocaleString('en-US')} titles don't`} fit. ${canZoomIn ? 'Zoom in, or use' : 'Use'} Vertical.`;

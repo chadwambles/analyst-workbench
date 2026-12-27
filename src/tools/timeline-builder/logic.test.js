@@ -687,3 +687,18 @@ test('AC-34: a layout and a theme are kept as chosen', () => {
     theme: 'night',
   });
 });
+
+describe('a date with a year that is not read', () => {
+  test.each([
+    '14.3.2027',
+    'Sept 2027',
+    'early Feb 2027',
+    '10000',
+    'March 14, 45',
+  ])('"%s" gets an example, not "needs a year"', (start) => {
+    const timeline = timelineOf([{ name: 'Launch', start }]);
+    expect(nextStep(timeline).message).toBe(
+      `"Launch" starts "${start}". That can't be read. Write it like "March 14, 2027". Or say why it can stay.`,
+    );
+  });
+});

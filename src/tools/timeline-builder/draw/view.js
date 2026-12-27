@@ -85,12 +85,17 @@ export function isInView(drawing, one, box) {
   return x >= 0 && x <= clear.width;
 }
 
-// Where a new drawing goes. held: { day, at }, a day that stays so far from the edge.
+// Where a new drawing goes. held: { day, at }, a day that stays so far from the edge, or
+// { id }, an event that stays in the middle.
 // middle: from centerOf. isOther: it is in another layout.
 export function placeOf(drawing, box, { held, middle, isOther }) {
   const xOf = (day) => drawing.start + (day - drawing.from) * drawing.zoom;
-  if (held && !drawing.isDown) {
+  if (held?.day !== undefined && !drawing.isDown) {
     return { left: xOf(held.day) - held.at, top: box.scrollTop };
+  }
+  if (held?.id && drawing.isDown) {
+    const event = drawing.events.find(({ id }) => id === held.id);
+    return scrollFor(drawing, event, box, true);
   }
   if (!middle) return null;
   const event = drawing.events.find(({ id }) => id === middle.id);

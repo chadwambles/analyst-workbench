@@ -24,6 +24,10 @@ import { useToday } from './useToday.js';
 import { useView } from './useView.js';
 
 const { layout: LAYOUTS, theme: THEMES } = sheet.fields;
+const ABOUT_NARROW = {
+  horizontal: 'Top to bottom on a small screen, to scale',
+  swimlane: 'One lane under the other, to scale',
+};
 const ABOUT = {
   horizontal: 'Left to right, to scale',
   vertical: 'Top to bottom, with all details',
@@ -95,6 +99,9 @@ function Drawn({ item: timeline, change, goTo }) {
 
   const events = drawing?.events ?? [];
   const opened = hasBox(layout) && events.find(({ id }) => id === openId);
+  // It closes when its event leaves the drawing, such as while its date is typed, and
+  // doesn't come back by itself, because it takes the focus.
+  if (openId && drawing && !opened) setOpenId(null);
   const active =
     events.find(({ id }) => id === lastId) ??
     events.find(({ id }) => id === firstId) ??
@@ -187,25 +194,30 @@ function Drawn({ item: timeline, change, goTo }) {
             data-fold
             aria-expanded={isOpen}
             aria-controls={bodyId}
-            onClick={() => flushSync(() => setIsOpen(!isOpen))}
+            onClick={() => {
+              setOpenId(null);
+              flushSync(() => setIsOpen(!isOpen));
+            }}
           >
             The timeline
             <Sign name="arrow" isOpen={isOpen} />
           </button>
         </h2>
+        {isOpen && hasEvents && drawing?.today && !isTodayIn && (
+          <span className={styles.today}>
+            <Button
+              variant="quiet"
+              onClick={() => {
+                boxRef.current.focus({ preventScroll: true });
+                show(drawing.today, true);
+              }}
+            >
+              Go to today
+            </Button>
+          </span>
+        )}
         {isOpen && (
           <div className={styles.controls}>
-            {hasEvents && drawing?.today && !isTodayIn && (
-              <Button
-                variant="quiet"
-                onClick={() => {
-                  boxRef.current.focus({ preventScroll: true });
-                  show(drawing.today, true);
-                }}
-              >
-                Go to today
-              </Button>
-            )}
             {canZoom && (
               <span className={styles.zoom}>
                 <Button
@@ -238,7 +250,7 @@ function Drawn({ item: timeline, change, goTo }) {
               name={`Layout: ${LAYOUTS.choices[layout]}`}
               choices={Object.entries(ABOUT).map(([name, hint]) => ({
                 words: LAYOUTS.choices[name],
-                hint,
+                hint: (isNarrow && ABOUT_NARROW[name]) || hint,
                 isOn: name === layout,
                 onPick() {
                   setOpenId(null);
@@ -322,7 +334,7 @@ function Drawn({ item: timeline, change, goTo }) {
         </div>
         <div className={styles.notes}>
           {hasEvents && drawing?.hidden > 0 && (
-            <span>{hiddenWords(drawing.hidden)}</span>
+            <span>{hiddenWords(drawing.hidden, canZoomIn)}</span>
           )}
           {hasEvents && drawing && !isScaled && (
             <span>In order of time, not to scale.</span>

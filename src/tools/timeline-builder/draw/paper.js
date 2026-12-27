@@ -5,10 +5,11 @@
 // { top }, how far from the edge it stays in view. event: { id, label }, for one that
 // can be pressed. A box without x is the first in the one around it.
 import { ticksIn } from './across.js';
-import { styleOf } from './text.js';
+import { NO_TITLE, styleOf } from './text.js';
 
-const MARK_WORDS = 58; // That "Today" needs on the axis.
-const LAST_WORDS = 50; // A mark so near the end has no room for its words.
+// About as wide as the words of a mark are, with some room.
+const widthOf = (words) => Math.max(50, words.length * 7);
+const APART = 8; // From "Today".
 const ERA_LEFT = 8;
 
 const textBox = (text, more) => ({
@@ -20,12 +21,14 @@ const textBox = (text, more) => ({
 
 function eventBox(event, { isNarrow, isGoing }) {
   const { id, name, when, color, mark, title, texts, area, isDay } = event;
-  const label = `${name || 'No title'}, ${when}${isGoing ? '. Go to its row' : ''}`;
+  const label = `${name || NO_TITLE}, ${when}${isGoing ? '. Go to its row' : ''}`;
   const inside = title?.isInside;
   const titleBox =
     title &&
     textBox(title, {
       isHidden: true, // The button says it.
+      // On its bar the quiet color can't be read well enough.
+      isPale: name === '' && !inside,
       ...(inside && {
         stick: { left: event.stick },
         x: undefined,
@@ -49,7 +52,10 @@ function eventBox(event, { isNarrow, isGoing }) {
       },
       titleBox && !inside && titleBox,
       ...texts.map((text) =>
-        textBox(text, { isHidden: text.kind === 'quiet' && text.isWhen }),
+        textBox(text, {
+          isHidden: text.kind === 'quiet' && text.isWhen,
+          isPale: name === '' && text.kind === 'title',
+        }),
       ),
     ].filter(Boolean),
     isNarrow,
@@ -63,9 +69,20 @@ function acrossBoxes(drawing, { from, to }) {
     ? drawing.ticks
     : ticksIn(drawing, Math.max(0, from), Math.min(width, to));
   const line = (key, look, box) => ({ key, look, ...box });
-  const wordsAt = ({ x }) =>
-    x < width - LAST_WORDS &&
-    !(today && x + MARK_WORDS > today.x - 18 && x < today.x + 26);
+  const hasRoom = ({ x }, words) =>
+    x + widthOf(words) < width &&
+    !(today && x + widthOf(words) + APART > today.x - 18 && x < today.x + 26);
+  // When "Today" is over the one that has the year, the next one gets it.
+  let isOwed = false;
+  const marked = ticks.flatMap((tick) => {
+    const words = isOwed ? tick.long : tick.words;
+    if (!hasRoom(tick, words)) {
+      isOwed ||= tick.isFirst;
+      return [];
+    }
+    isOwed = false;
+    return [{ x: tick.x, words }];
+  });
   const top = Math.max(axis, ...eras.map((era) => era.y + era.height + 10));
   return {
     back: [
@@ -131,22 +148,32 @@ function acrossBoxes(drawing, { from, to }) {
         x: 0,
         width: left,
         height,
-        kids: lanes.map(({ id, y, height: tall, name }) => ({
-          key: id || 'none',
-          look: 'lane',
-          x: 0,
-          y,
-          width: left,
-          height: tall,
-          kids: [
-            {
-              ...textBox(name),
-              x: undefined,
-              y: undefined,
-              stick: { top: axis + 12 },
-            },
-          ],
-        })),
+        kids: [
+          {
+            key: 'corner',
+            look: 'cover',
+            x: 0,
+            y: 0,
+            width: left,
+            height: lanes[0].y,
+          },
+          ...lanes.map(({ id, y, height: tall, name }) => ({
+            key: id || 'none',
+            look: 'lane',
+            x: 0,
+            y,
+            width: left,
+            height: tall,
+            kids: [
+              {
+                ...textBox(name),
+                x: undefined,
+                y: undefined,
+                stick: { top: axis + 12 },
+              },
+            ],
+          })),
+        ],
       },
       {
         key: 'axis',
@@ -155,7 +182,7 @@ function acrossBoxes(drawing, { from, to }) {
         width,
         height: axis,
         kids: [
-          ...ticks.filter(wordsAt).map(({ x, words }) => ({
+          ...marked.map(({ x, words }) => ({
             ...textBox({ kind: 'quiet', x: x + 5, y: 5, lines: [words] }),
             key: `${x}`,
           })),
@@ -164,6 +191,14 @@ function acrossBoxes(drawing, { from, to }) {
             key: 'today',
           },
         ].filter(Boolean),
+      },
+      // Over the axis, where the names of the lanes are.
+      left > 0 && {
+        key: 'corner',
+        look: 'corner',
+        x: 0,
+        width: left,
+        height: axis,
       },
     ],
   };
