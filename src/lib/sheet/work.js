@@ -14,7 +14,11 @@
 //   alsoReady: [words], more of those
 //   partsToPaste(item, table, width): the parts for "Add several at once", in
 //     order, when that is not simply all of them. width: how many columns were pasted
+//   nothing: { words, when(item) }, the line in Markdown for an item with nothing in it,
+//     when that is not "No rows yet."
 // }
+// A table can have code: { language, toText(rows), toRows(text) }. In Markdown it is a
+// code block then.
 // shape: one of
 //   { name, limit }           text on one line. isNumber: Excel may see a number
 //                             start: what a new one has. An import reads empty as that
@@ -27,6 +31,8 @@
 //                             they start again when another is chosen
 //                             isName: files have only its name, when that is enough
 //                             adds: a name that isn't there yet adds a row
+// isLater: another table has a column with this name too, and its place in the CSV is
+// there.
 // isNew: a part that came later. Work saved before it opens with it empty.
 // name: the column in the CSV, and the label in Markdown. column: the one in the CSV,
 // when tables share a column that has another label in Markdown. label: what the column is

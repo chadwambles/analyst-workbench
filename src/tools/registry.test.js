@@ -20,6 +20,7 @@ test('every tool is listed, in its place, and available', () => {
   expect(waiting.map(({ id }) => id)).toEqual([
     'timeline-builder',
     'csv-masker',
+    'sql-translator',
   ]);
   expect(inPreviews).toEqual(waiting);
   expect(tools.map(toolPath)).toEqual([
@@ -74,6 +75,7 @@ test('every tool is listed, in its place, and available', () => {
     '/tools/table-diagram',
     '/tools/window-function-builder',
     '/tools/query-checker',
+    '/tools/sql-translator',
     '/tools/definition-of-done',
     '/tools/scope-line',
     '/tools/quality-requirements',

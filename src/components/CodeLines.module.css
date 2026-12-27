@@ -1,0 +1,93 @@
+.code {
+  position: relative;
+  display: flex;
+  overflow: hidden;
+  background: var(--ground);
+  border-radius: var(--radius-item);
+  font-family: var(--font-code);
+  font-size: var(--text-small);
+  line-height: var(--text-small-line);
+}
+
+.typed {
+  background: var(--panel);
+  border: 1px solid var(--field-line);
+}
+
+.code:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.numbers {
+  flex: none;
+  width: 36px;
+  padding-top: var(--space-3);
+  color: var(--ink-3);
+  text-align: right;
+  user-select: none;
+}
+
+.number {
+  display: block;
+  padding-right: var(--space-2);
+}
+
+/* The band goes on behind the code. */
+.marked {
+  position: relative;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.marked::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0 auto 0 0;
+  width: 200vw;
+  background: var(--pick);
+  content: '';
+}
+
+.warn {
+  color: var(--warn-ink);
+  font-weight: 600;
+}
+
+/* Long lines scroll in here, so the page never does. */
+.text {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-1);
+  overflow: auto;
+  background: none;
+  border: 0;
+  outline: 0;
+  font: inherit;
+  white-space: pre;
+}
+
+.typed .text {
+  height: calc(
+    clamp(12, var(--rows) + 1, 28) * var(--text-small-line) + 2 * var(--space-3)
+  );
+  max-height: calc(100dvh - 160px);
+  resize: vertical;
+}
+
+@media (max-width: 699.98px) {
+  .typed .text {
+    height: calc(
+      clamp(6, var(--rows) + 1, 12) * var(--text-small-line) + 2 *
+        var(--space-3)
+    );
+  }
+}
+
+@media (forced-colors: active) {
+  .marked {
+    border-left: 4px solid;
+  }
+}

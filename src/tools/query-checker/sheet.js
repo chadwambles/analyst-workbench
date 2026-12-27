@@ -1,7 +1,7 @@
 // What a query holds: its lines, each with a reason why it's fine. logic.js adds
 // what is asked about it.
 import { DATABASES } from '../../lib/sqlNames.js';
-import { MOST_LETTERS, MOST_LINES } from './lines.js';
+import { MOST_LETTERS, MOST_LINES } from '../../lib/sql/lines.js';
 
 export const shape = {
   key: 'queries',

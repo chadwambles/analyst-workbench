@@ -556,6 +556,95 @@ Each of the three takes the place of the page and its bar, as the `ImportPanel` 
 
 **The web page** has the title at 22px, the same controls with "Show today" in place of "Look" and a dropdown of the device for the layout, and the paper with its legend and the lines under it, without "Not on the timeline". The paper is as tall as the window allows, at least 400px. It uses the values above, and the font of the device, so it measures the text again when it opens. There is no table, so the box has only "Close", and in the layouts with the details in view events are plain text. "Show today" is left out when today is outside the dates. On paper, and without scripts, it is a list on white: the dates at 160px, then the title, lane and detail, with a 3px line in the color of the event before each and the eras as headings on their color.
 
+## The SQL translator
+
+What someone gives is on the left, and what the tool makes of it on the right, in both directions. What to notice: first their query or question, then what it became, then the one thing that is next. It has no colors, sizes or styles of its own.
+
+### Starting one
+
+| Where | What shows |
+|---|---|
+| Empty state | "I have SQL", filled, and "I have a question", plain. Then the samples, import and restore, as in every tool |
+| Sidebar | "New", named "New translation", is a `Menu` with two choices: "I have SQL", with "Read what it does in plain words" under it, and "I have a question", with "Get the SQL" |
+| After either | The page of that direction, with the title ready to type over. The list shows no direction, because the status says it |
+
+### The two sides
+
+| Room for the page | Sides |
+|---|---|
+| 900px and up, so also in a window of 1280px | Two, 32px between them. From SQL: 9 parts query, 11 parts words. The query stays in view, 16px from the top, while the words scroll. From words: two equal sides, and neither stays |
+| Less | One column, in the order of the tables below, 24px between the parts |
+
+A side is there from the start, with a line in `--ink-3` while it is empty, so nothing moves when it fills.
+
+### From SQL
+
+| Part | How it looks |
+|---|---|
+| "The query" | `QueryBox` with its line numbers, 13px `--ink-3`, in a 36px column that scrolls along and isn't read out. As tall as its lines, from 12 to 28, or from 6 to 12 under 700px, and never taller than the window less the `NextBar`. Under it "It stays in this browser, and is never run.", then "Database", 200px wide |
+| "In plain words" | A `ResultBox`. Each thing it says is a line of 14px `--ink`, with its lines at the end, such as "Lines 4 to 5", as a 13px `Button`. 12px between them |
+| 1. "In one sentence" | A 13px `--ink-3` label, the sentence, and under it the one that starts with "One row is", without a label of its own |
+| 2. "Step by step" | A 13px label and a numbered list, its numbers 13px `--ink-3`. The steps of a query inside a step are under it without numbers, 16px in, with a `--line` on their left. With more than 12 steps in all they start folded, as "Its 4 steps" with an arrow, but not where a part can't be explained. Deeper than two levels they are always folded |
+| 3. "Easy to miss" | A 13px label and a list without marks. The line about the query checker is the note of the `ResultBox` |
+
+**Pressing "Lines 4 to 5"** puts a `--pick` band behind those lines, with their numbers in `--ink`, 600, and scrolls the box to them. The button is on `--pick` with `aria-pressed`, and its name is "Show lines 4 to 5 in the query". One press is marked at a time. The same press again, or a change to the query, takes it away. Text is never selected and the box doesn't get the focus, because that opens the keyboard of a phone.
+
+- With the box in view, the focus stays on the button, and "Lines 4 to 5 are marked in the query." is read out.
+- With the box out of view, as on a phone, the page goes to it. "Back to where you were", a plain button, takes the place of the line under the box and gets the focus. It goes back to the button that was pressed, and then the line is there again. The band stays.
+- "Go to line 4" in the `NextBar` marks the line too, but puts the cursor at its start, because that is a line to change.
+
+| State | What shows |
+|---|---|
+| No query | The example in the box. On the right: "Paste a query, and read here what it does." |
+| A quote, comment or parenthesis stays open | The number of its line in `--warn-ink`, 600. On the right only "Nothing can be explained until the quote on line 4 is closed." in `--ink-3` |
+| Not SQL | On the right: "Nothing can be explained, because this doesn't look like SQL." |
+| A part that can't be explained | In its place among the steps: the part in 13px code, and under it the "!" and "I can't explain this part." in `--warn-ink`. Where the sentence or "One row is" would be, one line in `--ink-3`: "The one sentence is left out, because line 7 could change it." |
+| A change without WHERE | First of all, above every label: the "!" and "This deletes every row of orders." in `--warn-ink`, 600, with its line. Not on a fill. It is there once for each such statement |
+| Several statements | Each has "Statement 2 of 3" as a 14px, 600 heading that folds, and under it its sentence, always in view. Only the first starts open. After 20, "Show 20 more" |
+| Typing | The words follow when typing rests for 400ms. Until then the old ones stay |
+| Too long | The line of the query checker, in `--warn-ink` under the box |
+
+### From words
+
+| Part | How it looks |
+|---|---|
+| "Question" | A `TextField` at the top over both sides, at most `--read` wide, with "Database", 200px, at the end of its line, or under it in one column. So one word can be changed without scrolling |
+| "How I read it", left | A `ResultBox` with a line for each part, a `--line` between them: the visitor's words, 34 percent wide, then what they became. An arrow means that it can be changed: a dropdown that shows its chosen words, first the tool's own reading, last "None of these". Without another reading it is plain text, without an arrow. A reason is in 13px `--ink-3` under it: "You call it that", "From March 1, 2027", "You chose this". At the end "Not needed: show me, the" in 13px `--ink-3` |
+| "What I decided for you", left | A 14px, 600 heading and a sentence on each line, `--ink`, without marks. Not there when nothing was decided |
+| "The SQL", right | A 16px heading that doesn't fold, "Copy SQL" on its line, and a `CodeBox` with line numbers. Under it, in 13px `--ink-3`, "Try it on a small part first. It was written from rules, and never run." and, where it holds, "This tool never tried its SQL on MySQL." |
+| "Explain this SQL", right | One closed line, 14px, 600, with an arrow. It opens to the words of "In plain words", with the lines marked in the SQL above it |
+| "A prompt for your own AI", right | The same kind of line. It opens to the line about names and values, "Copy a prompt for your own AI", plain, and the whole prompt, wrapped and as tall as it is, never in a box that scrolls. So nobody copies what they couldn't see. There with a question and a table |
+| "Your tables", under both sides | One line with the names of the tables, and an arrow. It starts open when the tables are missing or wrong as the translation opens, and otherwise folded. It never folds by itself. A "Go to" opens it |
+
+Without a question or a table with a column, "How I read it" and "The SQL" aren't there, and "Your tables" is right under the question.
+
+**"Your tables", open:** the hint "List the tables that the answer is in, or paste CREATE TABLE under "Add several at once". A few words are enough. Don't paste rows of data.", then two `SheetTable`s with 14px, 600 headings:
+
+| Table | Columns |
+|---|---|
+| "Tables" | Table, One row is, Also called |
+| "Columns", there once there is a table | Table (dropdown), Column, Type, Key, Links to, and with `below` Also called and Values it can have. All of them fit at 1280px. "Links to" doesn't apply to a date, a time or a yes or no, and "Values it can have" only to text and other. In stacked rows the column is first, and the quiet line has the table and the type |
+
+- Both "Add several at once" boxes take `CREATE TABLE`, and fill in both tables. The first takes a list of tables too, the second a list of columns, which go to the last table. Undo takes back all of it.
+- A new column starts with the table of the one above it.
+- A key of several columns is in a 13px `--ink-3` line under the columns: "order_lines has a key of two columns, order_id and line. They are unique only together. One of them alone can repeat."
+
+| State | What shows |
+|---|---|
+| It asks something | Above the list, one question at a time, on `--ground` with a 2px `--field-line` on its left, as a `Notice` that isn't an alert: the question, then its choices and "None of these" as plain buttons that wrap. In the list that part says "Asked above", and a later one "Asked next", in `--ink-3`. After an answer the focus goes to the next question, or else to that part in the list, which is a dropdown with the same choices |
+| A word isn't understood | In its line the "!" and "I don't know this word." in `--warn-ink`. After "None of these" the dropdown is there too, to choose again |
+| Too much | In its line the "!" and "The tool can't do this yet." in `--warn-ink`. On the right, under "The SQL", why, and what else it can't do. The prompt starts open. "Go to the prompt" in the `NextBar` is the filled button, and puts the focus on the plain "Copy a prompt for your own AI" |
+| No SQL for another reason | Under "The SQL" one line in `--ink-3`: "The SQL comes when every word is clear.", or why there is none. No box and no "Copy SQL" |
+| Typing the question | At the first letter the SQL goes and "Copy SQL" isn't available. The box keeps its height. When typing rests for 400ms, everything follows at once |
+| Typing in "Your tables" | What is above changes too. The page scrolls by the same amount, so the field stays where it is |
+
+### Keyboard and a phone
+
+- Tab goes as the page reads, the left side first: query, "Database", then the words with their lines. From words: question, "Database", "How I read it", "The SQL", "Your tables".
+- Enter in the question goes to "Database". In the query it is a new line, and Tab leaves the box.
+- At 390px a "Lines 4 to 5" stays at the end of its line and is 44px tall. The parts of a question stay in two columns. Code scrolls in its own box, with its numbers in place.
+- With `forced-colors` the marked lines have an edge.
+
 ## Icon and share image
 
 - The icon is a white workbench on an `--accent` square, drawn so its legs and crossbar also read as an "A". It lives in `public/icon.svg`, with PNG copies for browsers and phones that need them.

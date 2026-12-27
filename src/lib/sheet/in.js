@@ -6,6 +6,7 @@ import { cutText } from '../cutText.js';
 import {
   groupRows,
   insideCodeBlocks,
+  isFence,
   isHeading,
   lengthProblem,
   readCells,
@@ -493,7 +494,20 @@ function itemFromLines(sheet, heading, lines) {
   let underHeading = null;
   let isPart = false;
   for (const line of lines) {
-    if (isHeading(line)) {
+    if (line.code !== undefined) {
+      isPart = true;
+      header = null;
+      const [table, { code, item }] = codeTable(sheet);
+      if (rows[table]) problem ??= `There is more than one code block.`;
+      else {
+        // One empty line isn't the same as none.
+        const typed = line.isBlank ? [{}] : code.toRows(line.code);
+        rows[table] = typed.map((texts, index) => ({
+          where: `${toLabel(item)} ${index + 1}: `,
+          texts,
+        }));
+      }
+    } else if (isHeading(line)) {
       underHeading = tableNamed(sheet, line);
       header = null;
       isPart = true;
@@ -558,15 +572,90 @@ function tableNamed(sheet, line) {
   );
 }
 
+// The table that is a code block in Markdown, if there is one: [name, table].
+const codeTable = (sheet) => tablesOf(sheet).find(([, { code }]) => code);
+
+const markOf = (line) => /^\s*(`{3,}|~{3,})\s*(.*?)\s*$/.exec(line);
+// Where the block that starts at a line ends, or -1.
+function endOf(lines, at) {
+  const [, fence] = markOf(lines[at]);
+  const length = lines.slice(at + 1).findIndex((one) => {
+    const [, end, more] = markOf(one) ?? [];
+    return end?.[0] === fence[0] && end.length >= fence.length && !more;
+  });
+  return length === -1 ? -1 : at + 1 + length;
+}
+
+// AI agents put whole items in a longer block, with other text around it. Then only
+// what is in such a block counts.
+function insideLongBlocks(lines) {
+  const inside = [];
+  let leftOut = false;
+  for (let at = 0; at < lines.length; at += 1) {
+    const line = lines[at];
+    const end = /^\s*(?:`{4,}|~{4,})\s*$/.test(line) ? endOf(lines, at) : -1;
+    const own = end === -1 ? [] : lines.slice(at + 1, end);
+    if (own.some((one) => /^\s{0,3}#{1,2}\s/.test(one))) {
+      inside.push(...own);
+      at = end;
+    } else leftOut ||= isFilled(line);
+  }
+  return inside.length > 0
+    ? { lines: inside, leftOut }
+    : { lines, leftOut: false };
+}
+
+// The lines, where each code block is one { code: text }. A block around everything, as
+// AI agents write, only loses its fences.
+function withCode(lines, { language }) {
+  const all = [];
+  // Whether the item that is being read has no code yet.
+  let needsCode = false;
+  for (let at = 0; at < lines.length; at += 1) {
+    const line = lines[at];
+    if (!isFence(line)) {
+      if (/^\s{0,3}#{1,2}\s/.test(line)) needsCode = true;
+      all.push(line);
+      continue;
+    }
+    const [, , words] = markOf(line);
+    const isMine = lower(words) === language;
+    const end = endOf(lines, at);
+    const inside = end === -1 ? null : lines.slice(at + 1, end);
+    // Without a language it is the code too, unless it holds a whole item.
+    if (
+      inside &&
+      (isMine ||
+        (!words && needsCode && !inside.some((one) => /^\s*##\s/.test(one))))
+    ) {
+      all.push({
+        code: inside.join('\n'),
+        isBlank: inside.length === 1 && inside[0] === '',
+      });
+      needsCode = false;
+      at = end;
+    }
+  }
+  return all;
+}
+
 export function fromText(sheet, text) {
-  const read = insideCodeBlocks(text.replace(/\r\n?/g, '\n').split('\n'));
+  const typed = text.replace(/\r\n?/g, '\n').split('\n');
+  const own = codeTable(sheet);
+  const read = own ? insideLongBlocks(typed) : insideCodeBlocks(typed);
+  if (own) read.lines = withCode(read.lines, own[1].code);
   const sections = [];
   let { leftOut } = read;
   for (const line of read.lines) {
-    if (isHeading(line) && !(sections.length > 0 && tableNamed(sheet, line))) {
+    const isText = line.code === undefined;
+    if (
+      isText &&
+      isHeading(line) &&
+      !(sections.length > 0 && tableNamed(sheet, line))
+    ) {
       sections.push({ heading: line.replace(/^\s*#+\s+/, ''), lines: [] });
     } else if (sections.length > 0) sections.at(-1).lines.push(line);
-    else if (isFilled(line)) leftOut = true;
+    else if (!isText || isFilled(line)) leftOut = true;
   }
   const found = sections.map(({ heading, lines }) =>
     itemFromLines(sheet, heading, lines),

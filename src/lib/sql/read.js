@@ -1,9 +1,10 @@
 // Cuts a query into words, names, numbers, signs and texts, without comments, and
 // puts what is in brackets, and in a CASE, inside one piece. Rule R8 in
-// specs/query-checker.md.
+// specs/query-checker.md, and R11 in specs/sql-translator.md.
 //
-// A piece: { kind, text, line }. kind: 'word' (text is in capitals), 'name' (it had
+// A piece: { kind, text, line, at, end }. at and end: its place in the query. kind: 'word' (text is in capitals), 'name' (it had
 // quotes), 'number', 'text', 'sign', or 'group' and 'case', which have inside: [piece].
+// One that never closes has no end.
 
 const WORD = /[\p{L}_@#][\p{L}\p{M}\p{N}_@#$]*/uy;
 const NUMBER = /(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?/iy;
@@ -93,8 +94,9 @@ function cut(text, database) {
     for (; at < end; at += 1) if (text[at] === '\n') line += 1;
   };
   const add = (kind, words) => {
-    pieces.push({ kind, text: words, line });
-    goTo(at + words.length);
+    const end = at + words.length;
+    pieces.push({ kind, text: words, line, at, end });
+    goTo(end);
   };
   while (at < text.length) {
     if (/\s/.test(text[at])) {
@@ -108,6 +110,7 @@ function cut(text, database) {
       goTo(endOfLine(text, at));
       continue;
     }
+    const start = at;
     const prefix = matchAt(PREFIX, text, at);
     if (prefix) at += 1;
     const quoted = quotedAt(text, at, database);
@@ -118,15 +121,19 @@ function cut(text, database) {
           ? endOfQuote(text, from, "'", true)
           : closed;
       if (end === -1) return { pieces, open: { what, line } };
-      if (kind) pieces.push({ kind, text: text.slice(from, end - 1), line });
+      if (kind) {
+        const words = text.slice(from, end - 1);
+        pieces.push({ kind, text: words, line, at: start, end });
+      }
       goTo(end);
       continue;
     }
     const number = matchAt(NUMBER, text, at);
     const word = matchAt(WORD, text, at);
     if (word) {
-      pieces.push({ kind: 'word', text: word.toUpperCase(), line });
-      goTo(at + word.length);
+      const end = at + word.length;
+      pieces.push({ kind: 'word', text: word.toUpperCase(), line, at, end });
+      goTo(end);
     } else if (number) add('number', number);
     else add('sign', matchAt(SIGN, text, at));
   }
@@ -214,15 +221,16 @@ export function readQuery(text, database) {
       deeper += 1;
     } else if (isSign(')')) {
       endCases();
-      if (path.length > 1) path.pop();
+      if (path.length > 1) path.pop().end = piece.end;
       else closed.push(line);
     } else if (isWord('END') && path.at(-1).kind === 'case') {
-      path.pop();
+      path.pop().end = piece.end;
     } else if (isSign('(') || isWord('CASE')) {
       const group = {
         kind: isWord('CASE') ? 'case' : 'group',
         inside: [],
         line,
+        at: piece.at,
       };
       path.at(-1).inside.push(group);
       path.push(group);

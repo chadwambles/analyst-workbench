@@ -12,7 +12,8 @@ import { useShell } from './shellState.js';
 import Sign from './Sign.jsx';
 
 // The visitor's items, in the sidebar. items: [{ id, title, status, ready }].
-// menu: the choices about all the items, see Menu.
+// menu: the choices about all the items, see Menu. ways: the choices under "New", when
+// there is more than one way to start.
 export default function ItemList({
   heading,
   items,
@@ -20,6 +21,7 @@ export default function ItemList({
   onSelect,
   newLabel,
   onNew,
+  ways,
   menu,
 }) {
   const navigate = useNavigate();
@@ -78,9 +80,13 @@ export default function ItemList({
         <h2 className={styles.heading}>
           {heading} <span className={styles.count}>{items.length}</span>
         </h2>
-        <Button variant="quiet" aria-label={newLabel} onClick={onNew}>
-          New
-        </Button>
+        {ways ? (
+          <Menu label="New" name={newLabel} choices={ways} />
+        ) : (
+          <Button variant="quiet" aria-label={newLabel} onClick={onNew}>
+            New
+          </Button>
+        )}
         {menu && (
           <Menu
             name={`More for ${heading[0].toLowerCase()}${heading.slice(1)}`}

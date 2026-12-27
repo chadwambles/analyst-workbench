@@ -10,7 +10,7 @@ import { flushSync } from 'react-dom';
 import { focusPage } from '../lib/focusPage.js';
 import { FILE_LIMIT } from '../lib/import.js';
 import { copyText, downloadFile, toCsv } from '../lib/export.js';
-import { goToField } from '../lib/goToField.js';
+import { goToField, goToLine } from '../lib/goToField.js';
 import { newId } from '../lib/ids.js';
 import { isTyping } from '../lib/isTyping.js';
 import { showWhole } from '../lib/useWholeFocus.js';
@@ -61,7 +61,12 @@ const countWords = ({ item, items }, number) =>
 //   nextStep(item): { message, action, goTo } or null. goTo is 'title', the name
 //     of a table to add a row to, { add: table, parts } for a row that starts with
 //     those parts, { part } for a field, { row, part },
+//     { line, part } for a line in a field, whose place goes to Show as went,
 //     or { press } for the words on a button of the tool's own, or its data-press
+//   starts: [{ words, hint, parts }], the ways to start one, when a button that only
+//     says "Start your first list" isn't enough. parts: what it starts with
+//   exports: [{ words, text(item), what }], more to copy than Markdown. text gives null
+//     when there is nothing to copy, and then it isn't there
 //   counts(item): [{ id, count, words }]
 //   parts: { [part]: ... }, see SheetFields
 //   file: { words, accept, limit, about, isIt(text), read(text) } for a tool that also
@@ -74,7 +79,7 @@ const countWords = ({ item, items }, number) =>
 //     fields, { table, ... } for a table, see SheetTable, which can have
 //     isShown(item), or { Show } for a part of the tool's own. It gets item, change(change), changeAll(change, message), for a
 //     change to many rows at once that Undo takes back whole, addRows(table, [parts]),
-//     copy(text, what), download(name, content, type),
+//     copy(text, what), download(name, content, type), went,
 //     sayFailed(message), or with '' to take it away, and goTo(goTo), which goes
 //     there as the bar at the bottom does.
 // }
@@ -106,6 +111,8 @@ export default function SheetTool({
   const [importing, setImporting] = useState(false);
   // The download that has a page of its own, while it is open: { Show, was }.
   const [page, setPage] = useState(null);
+  // The line of a field that a button went to: { line }.
+  const [went, setWent] = useState(null);
 
   // The last delete, paste or import, while it can be undone: { id, message,
   // itemId, held, table, addedIds, deletedFrom, importedInto, importedIds }. held
@@ -244,6 +251,10 @@ export default function SheetTool({
     }
     const { row = item.id, part } = goTo;
     goToField(editorRef.current, `${row}-${part}`);
+    if (goTo.line) {
+      goToLine(document.activeElement, goTo.line);
+      setWent({ line: goTo.line });
+    }
   }
 
   function handleMoveRow(table, id, place) {
@@ -499,7 +510,9 @@ export default function SheetTool({
     </>
   );
 
-  const newItem = () => open(sheets.createItem(sheet, newId(), now()));
+  const newItem = (parts) =>
+    open({ ...sheets.createItem(sheet, newId(), now()), ...parts });
+  const starts = view.starts ?? [{ words: `Start your first ${one}` }];
 
   const restoreButton = (
     <FileButton accept=".json,application/json" onRead={handleBackupFile}>
@@ -574,7 +587,15 @@ export default function SheetTool({
                 more={instructions}
                 text={view.empty.text}
               >
-                <Button onClick={newItem}>Start your first {one}</Button>
+                {starts.map(({ words, parts }, index) => (
+                  <Button
+                    key={words}
+                    variant={index === 0 ? 'primary' : 'quiet'}
+                    onClick={() => newItem(parts)}
+                  >
+                    {words}
+                  </Button>
+                ))}
                 {samples ? (
                   <Button variant="quiet" onClick={handleBringBack}>
                     Bring back the sample {many}
@@ -626,6 +647,7 @@ export default function SheetTool({
           copy={handleCopy}
           download={handleDownload}
           sayFailed={sayFailed}
+          went={went}
           goTo={(goTo) => handleNextStep({ goTo })}
         />
       );
@@ -692,7 +714,15 @@ export default function SheetTool({
             })}
             selectedId={item.id}
             onSelect={handleSelect}
-            onNew={newItem}
+            onNew={() => newItem(starts[0].parts)}
+            ways={
+              starts.length > 1 &&
+              starts.map(({ words, hint, parts }) => ({
+                words,
+                hint,
+                onPick: () => newItem(parts),
+              }))
+            }
             menu={[
               { words: `Import ${many}`, onPick: handleImport },
               {
@@ -738,6 +768,12 @@ export default function SheetTool({
                       words: 'Copy as Markdown',
                       onPick: () => handleCopy(toMarkdown(sheet, item)),
                     },
+                    ...(view.exports ?? [])
+                      .filter(({ text }) => text(item) !== null)
+                      .map(({ words, text, what }) => ({
+                        words,
+                        onPick: () => handleCopy(text(item), what),
+                      })),
                     {
                       words: 'Download CSV',
                       onPick: () =>

@@ -83,6 +83,7 @@ test('the groups and their tools are in the order of the plan', () => {
         'table-diagram',
         'window-function-builder',
         'query-checker',
+        'sql-translator',
       ],
     ],
     [

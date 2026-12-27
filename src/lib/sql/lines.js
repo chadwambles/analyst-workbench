@@ -1,12 +1,12 @@
-// The query as text and as lines. Rule R7 in specs/query-checker.md.
+// A query as text and as lines, for the query checker and the SQL translator.
 export const MOST_LINES = 500;
 export const MOST_LETTERS = 5000;
 const MOST_SPACES = 999;
 
-// [{ text, indent }], or null when it is too much. No text is no lines.
-export function toLines(text) {
+// [{ text, indent }], however many. No text is no lines.
+export function splitLines(text) {
   if (text === '') return [];
-  const lines = text.split(/\r\n|\r|\n/).map((line) => {
+  return text.split(/\r\n|\r|\n/).map((line) => {
     const words = line.trim();
     const spaces = line
       .slice(0, line.length - line.trimStart().length)
@@ -16,6 +16,11 @@ export function toLines(text) {
       indent: words && spaces ? String(Math.min(spaces, MOST_SPACES)) : '',
     };
   });
+}
+
+// The same, or null when it is too much.
+export function toLines(text) {
+  const lines = splitLines(text);
   return lines.length > MOST_LINES ||
     lines.some((line) => line.text.length > MOST_LETTERS)
     ? null
@@ -32,7 +37,8 @@ export const toText = (lines) =>
 // The query with this text, or null when it is too much. A line that stays keeps its
 // id and its reason: first those that are the same from the top and from the bottom,
 // then the ones in between with the same words, wherever they went.
-// gone: lines with a reason that went away before, see goneFrom.
+// gone: lines with a reason that went away before, see goneFrom. null: these
+// lines have no reasons.
 export function withText(query, text, newId, gone = []) {
   const lines = toLines(text);
   if (!lines) return null;
@@ -64,11 +70,10 @@ export function withText(query, text, newId, gone = []) {
         const [before] = left.splice(place, 1, null);
         return keep(line, before);
       }
-      return {
-        id: isOneLine ? left[0].id : newId(),
-        why: gone.find((one) => line.text && isSame(one, line))?.why ?? '',
-        ...line,
-      };
+      const id = isOneLine ? left[0].id : newId();
+      if (!gone) return { id, ...line };
+      const before = gone.find((one) => line.text && isSame(one, line));
+      return { id, why: before?.why ?? '', ...line };
     }),
   };
 }

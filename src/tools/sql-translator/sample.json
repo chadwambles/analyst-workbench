@@ -1,0 +1,426 @@
+{
+  "translations": [
+    {
+      "id": "sample-1",
+      "title": "Paid orders by region",
+      "direction": "sql",
+      "database": "postgresql",
+      "question": "",
+      "lines": [
+        {
+          "id": "sample-1-line-1",
+          "text": "SELECT c.region, SUM(o.amount) AS total",
+          "indent": ""
+        },
+        {
+          "id": "sample-1-line-2",
+          "text": "FROM customers c",
+          "indent": ""
+        },
+        {
+          "id": "sample-1-line-3",
+          "text": "JOIN orders o ON o.customer_id = c.customer_id",
+          "indent": ""
+        },
+        {
+          "id": "sample-1-line-4",
+          "text": "WHERE o.status = 'paid'",
+          "indent": ""
+        },
+        {
+          "id": "sample-1-line-5",
+          "text": "AND o.ordered_on >= '2027-01-01'",
+          "indent": "2"
+        },
+        {
+          "id": "sample-1-line-6",
+          "text": "GROUP BY c.region",
+          "indent": ""
+        },
+        {
+          "id": "sample-1-line-7",
+          "text": "ORDER BY total DESC",
+          "indent": ""
+        },
+        {
+          "id": "sample-1-line-8",
+          "text": "LIMIT 10;",
+          "indent": ""
+        }
+      ],
+      "tables": [],
+      "columns": [],
+      "answers": [],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-2",
+      "title": "Customers without an order this year",
+      "direction": "sql",
+      "database": "postgresql",
+      "question": "",
+      "lines": [
+        {
+          "id": "sample-2-line-1",
+          "text": "SELECT c.name, c.city",
+          "indent": ""
+        },
+        {
+          "id": "sample-2-line-2",
+          "text": "FROM customers c",
+          "indent": ""
+        },
+        {
+          "id": "sample-2-line-3",
+          "text": "LEFT JOIN orders o",
+          "indent": ""
+        },
+        {
+          "id": "sample-2-line-4",
+          "text": "ON o.customer_id = c.customer_id",
+          "indent": "2"
+        },
+        {
+          "id": "sample-2-line-5",
+          "text": "AND o.ordered_on >= '2027-01-01'",
+          "indent": "2"
+        },
+        {
+          "id": "sample-2-line-6",
+          "text": "WHERE o.order_id IS NULL",
+          "indent": ""
+        },
+        {
+          "id": "sample-2-line-7",
+          "text": "ORDER BY c.name;",
+          "indent": ""
+        }
+      ],
+      "tables": [],
+      "columns": [],
+      "answers": [],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-3",
+      "title": "Latest visit of each member",
+      "direction": "sql",
+      "database": "sqlserver",
+      "question": "",
+      "lines": [
+        {
+          "id": "sample-3-line-1",
+          "text": "WITH numbered AS (",
+          "indent": ""
+        },
+        {
+          "id": "sample-3-line-2",
+          "text": "SELECT",
+          "indent": "2"
+        },
+        {
+          "id": "sample-3-line-3",
+          "text": "member_id,",
+          "indent": "4"
+        },
+        {
+          "id": "sample-3-line-4",
+          "text": "visited_at,",
+          "indent": "4"
+        },
+        {
+          "id": "sample-3-line-5",
+          "text": "ROW_NUMBER() OVER (",
+          "indent": "4"
+        },
+        {
+          "id": "sample-3-line-6",
+          "text": "PARTITION BY member_id",
+          "indent": "6"
+        },
+        {
+          "id": "sample-3-line-7",
+          "text": "ORDER BY visited_at DESC",
+          "indent": "6"
+        },
+        {
+          "id": "sample-3-line-8",
+          "text": ") AS place",
+          "indent": "4"
+        },
+        {
+          "id": "sample-3-line-9",
+          "text": "FROM visits",
+          "indent": "2"
+        },
+        {
+          "id": "sample-3-line-10",
+          "text": "WHERE visited_at >= DATEADD(day, -90, GETDATE())",
+          "indent": "2"
+        },
+        {
+          "id": "sample-3-line-11",
+          "text": ")",
+          "indent": ""
+        },
+        {
+          "id": "sample-3-line-12",
+          "text": "SELECT member_id, visited_at",
+          "indent": ""
+        },
+        {
+          "id": "sample-3-line-13",
+          "text": "FROM numbered",
+          "indent": ""
+        },
+        {
+          "id": "sample-3-line-14",
+          "text": "WHERE place = 1;",
+          "indent": ""
+        }
+      ],
+      "tables": [],
+      "columns": [],
+      "answers": [],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-4",
+      "title": "Response time by priority",
+      "direction": "sql",
+      "database": "mysql",
+      "question": "",
+      "lines": [
+        {
+          "id": "sample-4-line-1",
+          "text": "SELECT",
+          "indent": ""
+        },
+        {
+          "id": "sample-4-line-2",
+          "text": "priority,",
+          "indent": "2"
+        },
+        {
+          "id": "sample-4-line-3",
+          "text": "COUNT(*) AS tickets,",
+          "indent": "2"
+        },
+        {
+          "id": "sample-4-line-4",
+          "text": "AVG(response_minutes) AS average,",
+          "indent": "2"
+        },
+        {
+          "id": "sample-4-line-5",
+          "text": "SUM(CASE WHEN response_minutes > 60 THEN 1 ELSE 0 END) AS late",
+          "indent": "2"
+        },
+        {
+          "id": "sample-4-line-6",
+          "text": "FROM tickets",
+          "indent": ""
+        },
+        {
+          "id": "sample-4-line-7",
+          "text": "WHERE status <> 'spam'",
+          "indent": ""
+        },
+        {
+          "id": "sample-4-line-8",
+          "text": "GROUP BY priority",
+          "indent": ""
+        },
+        {
+          "id": "sample-4-line-9",
+          "text": "HAVING COUNT(*) >= 5",
+          "indent": ""
+        },
+        {
+          "id": "sample-4-line-10",
+          "text": "ORDER BY average DESC;",
+          "indent": ""
+        }
+      ],
+      "tables": [],
+      "columns": [],
+      "answers": [],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-5",
+      "title": "The report nobody dares to touch",
+      "direction": "sql",
+      "database": "sqlserver",
+      "question": "",
+      "lines": [
+        {
+          "id": "sample-5-line-1",
+          "text": "WITH recent AS (",
+          "indent": ""
+        },
+        {
+          "id": "sample-5-line-2",
+          "text": "SELECT customer_id, COUNT(*) AS orders",
+          "indent": "2"
+        },
+        {
+          "id": "sample-5-line-3",
+          "text": "FROM orders",
+          "indent": "2"
+        },
+        {
+          "id": "sample-5-line-4",
+          "text": "WHERE ordered_on >= '2027-01-01'",
+          "indent": "2"
+        },
+        {
+          "id": "sample-5-line-5",
+          "text": "GROUP BY customer_id",
+          "indent": "2"
+        },
+        {
+          "id": "sample-5-line-6",
+          "text": ")",
+          "indent": ""
+        },
+        {
+          "id": "sample-5-line-7",
+          "text": "SELECT c.name, r.orders",
+          "indent": ""
+        },
+        {
+          "id": "sample-5-line-8",
+          "text": "FROM customers c",
+          "indent": ""
+        },
+        {
+          "id": "sample-5-line-9",
+          "text": "LEFT JOIN recent r ON r.customer_id = c.customer_id",
+          "indent": ""
+        },
+        {
+          "id": "sample-5-line-10",
+          "text": "PIVOT (SUM(amount) FOR quarter IN (Q1, Q2))",
+          "indent": ""
+        },
+        {
+          "id": "sample-5-line-11",
+          "text": "ORDER BY c.name;",
+          "indent": ""
+        }
+      ],
+      "tables": [],
+      "columns": [],
+      "answers": [],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-6",
+      "title": "Clean up old carts",
+      "direction": "sql",
+      "database": "postgresql",
+      "question": "",
+      "lines": [
+        {
+          "id": "sample-6-line-1",
+          "text": "DELETE FROM carts",
+          "indent": ""
+        },
+        {
+          "id": "sample-6-line-2",
+          "text": "WHERE updated_on < '2026-01-01';",
+          "indent": ""
+        },
+        {
+          "id": "sample-6-line-3",
+          "text": "",
+          "indent": ""
+        },
+        {
+          "id": "sample-6-line-4",
+          "text": "DELETE FROM cart_lines;",
+          "indent": ""
+        }
+      ],
+      "tables": [],
+      "columns": [],
+      "answers": [],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-7",
+      "title": "Customers in Austin",
+      "direction": "sql",
+      "database": "postgresql",
+      "question": "",
+      "lines": [
+        {
+          "id": "sample-7-line-1",
+          "text": "SELECT name, city",
+          "indent": ""
+        },
+        {
+          "id": "sample-7-line-2",
+          "text": "FROM customers",
+          "indent": ""
+        },
+        {
+          "id": "sample-7-line-3",
+          "text": "WHERE city = 'Austin",
+          "indent": ""
+        },
+        {
+          "id": "sample-7-line-4",
+          "text": "AND joined_on >= '2027-01-01'",
+          "indent": "2"
+        },
+        {
+          "id": "sample-7-line-5",
+          "text": "ORDER BY name;",
+          "indent": ""
+        }
+      ],
+      "tables": [],
+      "columns": [],
+      "answers": [],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-8",
+      "title": "Notes from the meeting",
+      "direction": "sql",
+      "database": "postgresql",
+      "question": "",
+      "lines": [
+        {
+          "id": "sample-8-line-1",
+          "text": "Ask Priya which table holds the refunds.",
+          "indent": ""
+        },
+        {
+          "id": "sample-8-line-2",
+          "text": "Then count them by month.",
+          "indent": ""
+        }
+      ],
+      "tables": [],
+      "columns": [],
+      "answers": [],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-9",
+      "title": "Refunds by month",
+      "direction": "sql",
+      "database": "postgresql",
+      "question": "",
+      "lines": [],
+      "tables": [],
+      "columns": [],
+      "answers": [],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    }
+  ],
+  "selectedId": "sample-1"
+}

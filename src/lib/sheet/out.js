@@ -4,6 +4,7 @@
 // worked: {
 //   fields: { [name]: (item) => text }           in the CSV and in Markdown
 //   rows: { [table]: { [name]: (item, row) => text } }
+//   isOnlyInCsv: the fields are not in Markdown
 // }
 // Import knows these names and skips them.
 import { toMarkdownText } from '../export.js';
@@ -16,6 +17,7 @@ export const numberName = ({ item }) => `${item} number`;
 export const columnOf = ({ name, column = name }) => column;
 export const toLabel = (name) => name[0].toUpperCase() + name.slice(1);
 export const noRows = (sheet) =>
+  sheet.nothing?.words ??
   `No ${(sheet.tables[sheet.main] ?? Object.values(sheet.tables)[0]).items} yet.`;
 
 const tables = (sheet) => Object.entries(sheet.tables);
@@ -64,7 +66,8 @@ export function csvColumns(sheet) {
   ].map(([name]) => name);
   const columns = new Map();
   for (const shape of shapes) {
-    const { isNumber, isOurs } = shape;
+    const { isNumber, isOurs, isLater } = shape;
+    if (isLater) continue;
     const name = columnOf(shape);
     const old = columns.get(name);
     columns.set(name, {
@@ -152,8 +155,20 @@ export const toMarkdownTable = (names, rows, own = names.length) =>
     .map(tableLine)
     .join('\n');
 
+// Longer than any fence inside it.
+function codeText({ language, toText }, rows) {
+  const text = toText(rows);
+  const longest = Math.max(
+    2,
+    ...(text.match(/`{3,}/g) ?? []).map((one) => one.length),
+  );
+  const fence = '`'.repeat(longest + 1);
+  return `${fence}${language}\n${text}\n${fence}`;
+}
+
 function tableText(sheet, item, table) {
-  const { items, parts } = sheet.tables[table];
+  const { items, parts, code } = sheet.tables[table];
+  if (code) return codeText(code, item[table]);
   const worked = workedRows(sheet, table);
   const names = [
     ...Object.values(parts).map(({ name }) => name),
@@ -183,7 +198,12 @@ export function toMarkdown(sheet, item) {
       name,
       keepSpaces(words),
     ]),
-    ...workedFields(sheet).map(([name, work]) => [name, ownWords(work(item))]),
+    ...(sheet.worked?.isOnlyInCsv
+      ? []
+      : workedFields(sheet).map(([name, work]) => [
+          name,
+          ownWords(work(item)),
+        ])),
   ]
     .filter(([, words]) => isFilled(words))
     .map(([name, words]) => `- **${toLabel(name)}:** ${words}`);
@@ -195,7 +215,9 @@ export function toMarkdown(sheet, item) {
     fields.join('\n'),
     ...filled.map((table) => tableText(sheet, item, table)),
     // A title alone could be any heading, so import would leave it out.
-    filled.length === 0 && isUntouched(sheet, item) && noRows(sheet),
+    filled.length === 0 &&
+      (sheet.nothing?.when(item) ?? isUntouched(sheet, item)) &&
+      noRows(sheet),
   ];
   return `${blocks.filter(Boolean).join('\n\n')}\n`;
 }

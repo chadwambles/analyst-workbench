@@ -40,6 +40,7 @@ src/
     test-pages/   Design, components and layout pages. In previews only, never on the live site
   components/     Shared components (see DESIGN.md)
     SheetTool.jsx, SheetTable.jsx   The whole screen of a tool that uses lib/sheet/
+    QueryBox.jsx, CodeLines.jsx     A field for a query with line numbers, and lines of a query to read
     Sidebar.jsx, ToolList.jsx, FindTool.jsx     The sidebar: "Find a tool", the tools and the items
     NextBar.jsx                     The line at the bottom: what is next, and the counts
   lib/            Shared code without a screen
@@ -54,6 +55,7 @@ src/
     cutText.js                                    Cutting text to its limit
     back/                                         The backup of everything, what the home page remembers, and finding a tool by a need
     sheet/                                        The engine of the tools from the tenth on: saving, import, exports, undo and limits
+    sql/                                          Reading SQL: its pieces, its statements and its lines. For the query checker and the SQL translator
   styles/         tokens.css, base.css
   tools/
     registry.js   The list of tools shown in the sidebar

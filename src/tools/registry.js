@@ -354,6 +354,13 @@ export const tools = [
     available: true,
   },
   {
+    id: 'sql-translator',
+    name: 'SQL translator',
+    description: 'Read a query in plain words, or get SQL for a question',
+    available: false,
+    inPreviews: true,
+  },
+  {
     id: 'definition-of-done',
     name: 'Definition of done',
     description:
@@ -466,6 +473,7 @@ export const groups = [
       'table-diagram',
       'window-function-builder',
       'query-checker',
+      'sql-translator',
     ],
   },
   {

@@ -1,0 +1,147 @@
+.statement,
+.parts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.title {
+  margin-bottom: calc(-1 * var(--space-3));
+  font-size: var(--text-body);
+  line-height: var(--text-body-line);
+}
+
+.label {
+  color: var(--ink-3);
+  font-size: var(--text-small);
+  font-weight: 400;
+  line-height: var(--text-small-line);
+}
+
+.quiet {
+  color: var(--ink-3);
+}
+
+.said {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.said > p,
+.hole {
+  flex: 1;
+  min-width: 0;
+  padding-block: 6px;
+  overflow-wrap: anywhere;
+}
+
+.said > button {
+  flex: none;
+  margin-right: -10px;
+}
+
+.said > button[aria-pressed='true'] {
+  background: var(--pick);
+  color: var(--ink);
+}
+
+.said code {
+  font-family: var(--font-code);
+  font-size: var(--text-small);
+}
+
+.hole {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.wrong {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+  color: var(--warn-ink);
+}
+
+.wrong svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.stop {
+  font-weight: 600;
+}
+
+.steps,
+.inside,
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps {
+  counter-reset: step;
+}
+
+.steps > li {
+  position: relative;
+  padding-left: 24px;
+  counter-increment: step;
+}
+
+.steps > li::before {
+  position: absolute;
+  top: 7px;
+  left: 0;
+  color: var(--ink-3);
+  font-size: var(--text-small);
+  line-height: var(--text-small-line);
+  content: counter(step);
+}
+
+.inside {
+  padding-left: var(--space-4);
+  border-left: 1px solid var(--line);
+}
+
+.fold {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--press);
+  margin-left: calc(-1 * var(--space-2));
+  padding: 0 var(--space-2);
+  background: none;
+  border: 0;
+  border-radius: var(--radius-item);
+  color: inherit;
+  font-weight: inherit;
+  cursor: pointer;
+}
+
+.title .fold {
+  font-weight: 600;
+}
+
+.fold:hover {
+  background: var(--ground);
+}
+
+.more {
+  margin-left: -10px;
+}
+
+@media (max-width: 699.98px) {
+  .said > p,
+  .hole {
+    padding-block: 11px;
+  }
+
+  .steps > li::before {
+    top: 13px;
+  }
+}

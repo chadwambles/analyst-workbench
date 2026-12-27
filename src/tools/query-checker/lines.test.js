@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { goneFrom, toLines, toText, withText } from './lines.js';
+import { goneFrom, toLines, toText, withText } from '../../lib/sql/lines.js';
 import { queryOf } from './testQuery.js';
 
 const line = (text, indent = '') => ({ text, indent });

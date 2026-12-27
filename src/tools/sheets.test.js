@@ -41,7 +41,8 @@ test.each(all)(
       new URL(`./${id}/SKILL.md`, import.meta.url),
       'utf8',
     );
-    const [, example] = skill.match(/```\n(## [\s\S]*?)```/);
+    // A block with code in it has a longer fence.
+    const [, , example] = skill.match(/(`{3,})\n(## [\s\S]*?)\1/);
     const { found, notes = [] } = fromText(sheet, example);
     expect(found).toHaveLength(1);
     expect(notes).toEqual([]);
