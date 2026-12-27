@@ -212,7 +212,7 @@ function piecesOf(text, found) {
 // "John Q. Smith" is also "John Smith".
 const withoutInitials = (parts) => {
   const whole = parts.filter((part) => !/^[a-z]$/.test(part));
-  return whole.length > 1 ? whole : parts;
+  return whole.length > 1 && whole.length < parts.length ? whole : parts;
 };
 function withoutTitles(parts) {
   const from = TITLES.has(parts[0]) ? 1 : 0;
@@ -338,11 +338,13 @@ function addName(hidden, parts) {
   const name = withoutTitles(parts);
   const isNumber = name.length === 1 && /\d/.test(name[0]);
   const value = name.length > 1 ? 'name' : isNumber ? '' : WORD;
-  addKey(hidden, name, value);
-  addKey(hidden, withoutInitials(name), value);
-  if (name.length > 1) {
-    addKey(hidden, [name.at(-1), ...name.slice(0, -1)], value);
-    addKey(hidden, [...name.slice(1), name[0]], value);
+  const short = withoutInitials(name);
+  for (const one of short === name ? [name] : [name, short]) {
+    addKey(hidden, one, value);
+    if (one.length > 1) {
+      addKey(hidden, [one.at(-1), ...one.slice(0, -1)], value);
+      addKey(hidden, [...one.slice(1), one[0]], value);
+    }
   }
 }
 
@@ -433,14 +435,40 @@ function addBeside(text, found, hidden) {
   }
 }
 
+// How other systems write a login and a name: "CORP\\jwhitcombe", "WHITCOMBE^JANE^M"
+// and "Whitcombe; Jane".
+const WITH_DOMAIN = /^\s*[^\s\\:]{2,}\\([^\s\\]+)\s*$/;
+const IN_PARTS = /^\s*(\p{L}[^\d^]*)\^+([^\d]*\p{L}[^\d]*)$/u;
+const LAST_FIRST =
+  /^\s*((?!\p{Ll})\p{L}[\p{L}'\u2019-]+)\s*[;|]\s*((?!\p{Ll})\p{L}[\p{L}'\u2019-]+)\s*$/u;
+const NO_NAME = /^(?:dr|mr|mrs|ms|prof|md)\.?$/i;
+const asUsual = (text) =>
+  text.replace(WITH_DOMAIN, '$1').replace(IN_PARTS, (_, last, rest) => {
+    const others = rest.split(/\^+/).filter((one) => !NO_NAME.test(one.trim()));
+    return `${last}, ${others.join(' ').trim()}`;
+  });
+// "jwhitcombe;bpatel" and "jwhitcombe / 4823917" under "Usernames".
+function listIn(text) {
+  const all = text.split(/[;|\n]|\s\/\s/).map((one) => one.trim());
+  return all.length > 1 && all.every((one) => /^\S{4,}$/.test(one)) ? all : [];
+}
+
 // Adds one value that the copy hides. column: with use and found.
-export function addValue(hidden, cell, { name = '', found: seems, typed }) {
+export function addValue(hidden, cell, column) {
+  const { name = '', found: seems, typed } = column;
   const looks = typed ? 'text' : seems;
-  const text = withoutPoint(cell);
+  const text = asUsual(withoutPoint(cell));
   const isPeople = looks === 'name' || saysNames(name);
   // The names in it are looked for in any case.
   const found = looks || (isPeople ? 'name' : '');
   if (isEmpty(text)) return;
+  // "Whitcombe; Jane" can be one person, and also two.
+  if (LAST_FIRST.test(text)) {
+    addValue(hidden, text.replace(LAST_FIRST, '$1, $2'), column);
+  }
+  if (found === 'id') {
+    listIn(text).forEach((one) => addValue(hidden, one, column));
+  }
   // One odd cell makes the column look like something else, but not the other cells.
   const kinds = new Set([found, valueOf(text, found), ...saidBy(name)]);
   if (kinds.has('birth')) datesIn(text).forEach((one) => hidden.dates.add(one));

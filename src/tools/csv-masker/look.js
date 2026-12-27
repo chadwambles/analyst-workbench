@@ -29,6 +29,10 @@ export function isCard(text) {
   return sum % 10 === 0;
 }
 
+// Also with its expiry date: "4539 8637 5352 0553 12/28".
+const isCardCell = (text) =>
+  isCard(text.replace(/\s+(?:exp\.?\s*)?\d{1,2}\/\d{2,4}$/i, ''));
+
 const isDate = (text) => readValue(text).kind === 'date';
 
 export const hasPhone = (text) =>
@@ -78,10 +82,10 @@ const IN_HEADING = {
     'phones? | phone ?(?:number|no) | contact (?:number|no|nr) | telephone | tel | mobile | cell | cellphone | fax | whatsapp',
   ),
   id: hasWord(
-    'ids? | (?:member|employee|customer|client|patient|user|account|order|person|student|staff)id | uuid | guid | identifier | ssn ?4? | last ?(?:4|four)(?: digits)?(?= $) | social security | social | ein | tin | itin | tax (?:number|no) | passport | licen[sc]e | visa | accounts?(?! (?:holder|name|owner|manager)) | acct | iban | swift | bic | routing | user ?name | user | login | handle | nickname | password | pin | token | badge | mrn | nhs | medicare | payroll (?:number|no|nr|id) | bsn | upn | ni (?:number|no) | vat | ip | mac | device | vin | plate | (?:member|employee|customer|client|patient|staff|student|teacher|candidate|pupil|policy|case|claim|record|reference|ref|order|invoice|serial|tracking) (?:number|no|nr|code|key) | (?:member|employee|customer|client|patient|student)(?:number|no)',
+    'ids? | (?:member|employee|customer|client|patient|user|account|order|person|student|staff)id | uuid | guid | identifier | ssn ?4? | last ?(?:4|four)(?: digits)?(?= $) | social security | social | ein | tin | itin | tax (?:number|no) | passport | licen[sc]e | visa | accounts?(?! (?:holder|name|owner|manager)) | acct | iban | swift | bic | routing | user ?names? | user | login | handle | nickname | password | pin | token | badge | mrn | nhs | medicare | payroll (?:number|no|nr|id) | bsn | upn | ni (?:number|no) | vat | ip | mac | device | vin | plate | (?:member|employee|customer|client|patient|staff|student|teacher|candidate|pupil|policy|case|claim|record|reference|ref|order|invoice|serial|tracking) (?:number|no|nr|code|key) | (?:member|employee|customer|client|patient|student)(?:number|no)',
   ),
   birth: hasWord(
-    'birth | geb | births | birth ?da(?:y|te) | born | dob | d o b | do b | bday | b day | bdate | date of birth | geburtsdatum | geboortedatum | naissance | nacimiento | nascita | nascimento | fodelsedatum | fodselsdato | syntymaaika',
+    'birth | geb | births | birth ?da(?:y|te) | born | dob | d o b | d of b | do b | birth ?dt | bday | b day | bdate | date of birth | geburtsdatum | geboortedatum | naissance | nacimiento | nascita | nascimento | fodelsedatum | fodselsdato | syntymaaika',
   ),
   address: hasWord(
     'address(?:es)? | address ?(?:line)? ?\\d | street | addr | zip | zip ?code | post ?code | postal | postal ?code | apartment | apt | latitude | longitude | lat | lon | lng | gps | coordinates | geo | location',
@@ -95,7 +99,7 @@ const IN_HEADING = {
 };
 // "Last" and "Nom" by themselves, because "Last login" and "Nom du produit" are no names.
 const ALONE =
-  /^ (?:(?:\p{L}+ )?(?:last|first|middle)(?: (?:nm|legal))?|noms?|nome|namn|navn|naam|nombres?) $/u;
+  /^ (?:(?:\p{L}+ )?(?:last|first|middle)(?: (?:nm|legal))?|noms?|nome|namn|navn|naam|nombres?|pt) $/u;
 const IN_OTHER_LANGUAGES = hasWord(
   'nom de naissance | nom de jeune fille | geburtsname | geboortenaam | attendant | rufname | nachname | familienname | zuname | vorname | achternaam | voornaam | nom de famille | nom complet | prenoms? | apellidos? | cognome | sobrenome | apelidos? | nazwisko | imie | efternavn | etternavn | fornavn | efternamn | fornamn | soyad | soyadi | prijmeni | jmeno',
 );
@@ -220,7 +224,7 @@ export function kindOf(name, values) {
   if (IN_HEADING.email(words) || filled.some((text) => EMAIL.test(text))) {
     return orText('email');
   }
-  if (IN_HEADING.card(words) || share(isCard) >= 0.5) return 'card';
+  if (IN_HEADING.card(words) || share(isCardCell) >= 0.5) return 'card';
   if (IN_HEADING.phone(words)) return 'phone';
   // One odd ID can look like a phone number.
   if (
