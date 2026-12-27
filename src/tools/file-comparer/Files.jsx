@@ -165,6 +165,7 @@ export default function Files(props) {
           <div key={side} data-field-id={`${item.id}-${fieldOf[side]}`}>
             <OpenCsv
               heading={`The ${side} file`}
+              dropWords={`Drop it to open the ${side} file`}
               label={
                 isFilled(line)
                   ? `Open another ${side} file`

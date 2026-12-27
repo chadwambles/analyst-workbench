@@ -2,6 +2,7 @@ import { Fragment, useCallback, useRef, useState } from 'react';
 import AgentInstructions from '../../components/AgentInstructions.jsx';
 import Button from '../../components/Button.jsx';
 import ChecksTable from '../../components/ChecksTable.jsx';
+import { useDropPlace } from '../../components/dropPlaces.js';
 import EmptyState from '../../components/EmptyState.jsx';
 import FileButton from '../../components/FileButton.jsx';
 import ImportPanel from '../../components/ImportPanel.jsx';
@@ -16,6 +17,7 @@ import TitleField from '../../components/TitleField.jsx';
 import Toast from '../../components/Toast.jsx';
 import Workspace from '../../components/Workspace.jsx';
 import { focusPage } from '../../lib/focusPage.js';
+import { FILE_LIMIT } from '../../lib/import.js';
 import { copyText, downloadFile, toCsv } from '../../lib/export.js';
 import { goToField } from '../../lib/goToField.js';
 import { newId } from '../../lib/ids.js';
@@ -176,6 +178,17 @@ export default function UserStoryWriter({ saveAs = TOOL_ID, samples }) {
     showStory();
     setImporting(true);
   }
+
+  useDropPlace({
+    words: 'Drop it to import stories',
+    items: 'stories',
+    hasItems: data.stories.length > 0,
+    limit: FILE_LIMIT,
+    take(file) {
+      handleImport();
+      setImporting(file);
+    },
+  });
 
   function handleCancelImport() {
     setImporting(false);
@@ -344,6 +357,7 @@ export default function UserStoryWriter({ saveAs = TOOL_ID, samples }) {
       pasteHint='Stories in the "Copy as Markdown" layout. Each one starts with a heading.'
       readFile={storiesFromCsv}
       readText={storiesFromText}
+      dropped={importing}
       onAdd={handleAddImported}
       onCancel={handleCancelImport}
     />

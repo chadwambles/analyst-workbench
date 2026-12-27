@@ -1,6 +1,7 @@
 import { Fragment, useCallback, useRef, useState } from 'react';
 import AgentInstructions from '../../components/AgentInstructions.jsx';
 import Button from '../../components/Button.jsx';
+import { useDropPlace } from '../../components/dropPlaces.js';
 import EmptyState from '../../components/EmptyState.jsx';
 import FileButton from '../../components/FileButton.jsx';
 import ImportPanel from '../../components/ImportPanel.jsx';
@@ -14,6 +15,7 @@ import TitleField from '../../components/TitleField.jsx';
 import Toast from '../../components/Toast.jsx';
 import Workspace from '../../components/Workspace.jsx';
 import { focusPage } from '../../lib/focusPage.js';
+import { FILE_LIMIT } from '../../lib/import.js';
 import { copyText, downloadFile, toCsv } from '../../lib/export.js';
 import { goToField } from '../../lib/goToField.js';
 import { newId } from '../../lib/ids.js';
@@ -245,6 +247,17 @@ export default function ReadoutBuilder({ saveAs = TOOL_ID, samples }) {
     openEditor();
   }
 
+  useDropPlace({
+    words: 'Drop it to import readouts',
+    items: 'readouts',
+    hasItems: data.readouts.length > 0,
+    limit: FILE_LIMIT,
+    take(file) {
+      handleImport();
+      setImporting(file);
+    },
+  });
+
   function handleCancelImport() {
     setImporting(false);
     closeEditor();
@@ -434,6 +447,7 @@ export default function ReadoutBuilder({ saveAs = TOOL_ID, samples }) {
       pasteHint='Readouts in the "Copy as Markdown" layout. Each one starts with a heading, then a line for each part, then a numbered line for each fact.'
       readFile={readoutsFromCsv}
       readText={readoutsFromText}
+      dropped={importing}
       onAdd={handleAddImported}
       onCancel={handleCancelImport}
     />

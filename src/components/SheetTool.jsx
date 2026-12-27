@@ -7,6 +7,7 @@ import {
   useState,
 } from 'react';
 import { focusPage } from '../lib/focusPage.js';
+import { FILE_LIMIT } from '../lib/import.js';
 import { copyText, downloadFile, toCsv } from '../lib/export.js';
 import { goToField } from '../lib/goToField.js';
 import { newId } from '../lib/ids.js';
@@ -26,6 +27,7 @@ import { useEditorScreen } from '../lib/useEditorScreen.js';
 import { useSavedWork } from '../lib/useSavedWork.js';
 import AgentInstructions from './AgentInstructions.jsx';
 import Button from './Button.jsx';
+import { useDropPlace } from './dropPlaces.js';
 import EmptyState from './EmptyState.jsx';
 import { FoundRowsContext } from './foundRows.js';
 import FileButton from './FileButton.jsx';
@@ -308,6 +310,17 @@ export default function SheetTool({
     openEditor();
   }
 
+  useDropPlace({
+    words: `Drop it to import ${many}`,
+    items: many,
+    hasItems: all.length > 0,
+    limit: FILE_LIMIT,
+    take(file) {
+      handleImport();
+      setImporting(file);
+    },
+  });
+
   function handleCancelImport() {
     setImporting(false);
     closeEditor();
@@ -501,6 +514,7 @@ export default function SheetTool({
       pasteHint={view.pasteHint}
       readFile={(text) => fromCsv(sheet, text)}
       readText={(text) => fromText(sheet, text)}
+      dropped={importing}
       onAdd={handleAddImported}
       onCancel={handleCancelImport}
     />

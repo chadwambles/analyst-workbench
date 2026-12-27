@@ -17,6 +17,9 @@ const TOO_LARGE = 'That is over the limit of 1 MB. Nothing was added.';
 // text was not part of any item. unused: the names of columns in the file
 // that the tool does not have. unnamed: true when there is text under a
 // column with no name.
+// dropped: a file that was dropped on the page, { id, status, text }. It is previewed
+// as a chosen one, and a new id takes the place of what was there. What was typed
+// stays.
 // onAdd gets the values.
 export default function ImportPanel({
   item,
@@ -24,12 +27,14 @@ export default function ImportPanel({
   pasteHint,
   readFile,
   readText,
+  dropped,
   onAdd,
   onCancel,
 }) {
   const [text, setText] = useState('');
   const [problem, setProblem] = useState(null);
   const [preview, setPreview] = useState(null);
+  const [seenId, setSeenId] = useState();
   const boxRef = useRef(null);
   const pasteId = useId();
   const hintId = useId();
@@ -63,6 +68,11 @@ export default function ImportPanel({
       });
     }
     show(readFile(fileText));
+  }
+
+  if (dropped?.id !== seenId) {
+    setSeenId(dropped?.id);
+    if (dropped?.id) handleFile(dropped);
   }
 
   function handleText() {

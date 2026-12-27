@@ -47,6 +47,7 @@ src/
     drawing.js, picture.js                        Diagrams, and saving one as a picture
     questionWords.js                              Leading words, for the interview planner and the survey checker
     sqlNames.js                                   Names in SQL, for the data profile queries and the join checker
+    dropped.js                                    What a dragged file is, and what to say about it
     useEditorScreen.js, useRowPlaces.js, useAfterPress.js, useWholeFocus.js   How the screens behave
     cutText.js                                    Cutting text to its limit
     back/                                         The backup of everything, what the home page remembers, and finding a tool by a need

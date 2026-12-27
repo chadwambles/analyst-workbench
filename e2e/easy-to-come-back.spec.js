@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { countScreen } from '../scripts/count-screen.js';
 import { contentsOf } from '../src/lib/back/contents.js';
 import { tools } from '../src/tools/registry.js';
@@ -12,6 +12,7 @@ import {
   saveWork,
   storedIn,
 } from './allWork.js';
+import { drag, layer } from './drop.js';
 import { expect, test } from './test.js';
 
 const PAGE = '/your-work';
@@ -1054,4 +1055,260 @@ test('AC-39 the form asks three questions and keeps work out', () => {
   ]);
   expect(form).toContain('Everyone can read this');
   expect(form).toContain('leave out anything from your work');
+});
+
+const OVER = { steps: ['dragenter', 'dragover'] };
+const panel = (page) => page.getByRole('region', { name: /^Import / });
+const csvFile = (text, name = 'mine.csv') => ({ name, type: 'text/csv', text });
+// Through "Your work", because on a phone a tool opens with its list.
+async function openFirst(page, id) {
+  const one = some(id, 0, 1);
+  await saveWork(page, { [id]: one });
+  await page.goto(PAGE);
+  await page
+    .getByRole('main')
+    .locator(`a[href^="/tools/${id}#item="]`)
+    .first()
+    .click();
+  await expect(page.locator('[data-title]')).toBeVisible();
+}
+const titlesOf = async (page, id) =>
+  listIn(await readWork(page, id)).map(contentsOf);
+
+for (const { id, name } of tools) {
+  test(`AC-40 AC-42 ${name}: its own CSV can be dropped, and a backup can not`, async ({
+    page,
+  }) => {
+    await openFirst(page, id);
+    const asked = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Download CSV' }).click();
+    const text = readFileSync(await (await asked).path(), 'utf8');
+    const before = await titlesOf(page, id);
+
+    expect(await drag(page, [csvFile(text)], OVER)).toBe(false);
+    await expect(layer(page)).toContainText(/^Drop it to import /);
+    expect(await drag(page, [csvFile(text)])).toBe(false);
+    await expect(layer(page)).toHaveCount(0);
+    await expect(panel(page).getByRole('status')).toContainText(
+      /^1 .+ can be added\.$/,
+    );
+    expect(await titlesOf(page, id)).toEqual(before);
+    await panel(page)
+      .getByRole('button', { name: /^Add 1 / })
+      .click();
+    await expect.poll(async () => (await titlesOf(page, id)).length).toBe(2);
+
+    const backup = { name: 'backup.json', type: 'application/json' };
+    await drag(page, [{ ...backup, text: JSON.stringify(some(id, 0, 1)) }]);
+    await expect(
+      alertWith(
+        page,
+        'That is a backup. To restore it, choose "Restore backup"',
+      ),
+    ).toBeVisible();
+    expect(await titlesOf(page, id)).toHaveLength(2);
+  });
+}
+
+const DATA = 'Name,City,Amount\nMara,Lyon,3\nJoss,Bern,4\n';
+
+test('AC-41 a file on the file box is data, and elsewhere it is imported', async ({
+  page,
+}) => {
+  for (const [id, words] of [
+    ['csv-inspector', ['Drop it to open the file']],
+    ['csv-masker', ['Drop it to open the file']],
+    ['category-cleaner', ['Drop it to open the file']],
+    ['backlog-health', ['Drop it to open the file']],
+    [
+      'file-comparer',
+      ['Drop it to open the old file', 'Drop it to open the new file'],
+    ],
+  ]) {
+    await page.goto(`/tools/${id}`);
+    await page.getByRole('button', { name: /^Start your first / }).click();
+    const box = page
+      .getByRole('main')
+      .getByRole('button', { name: /^Open .*file/i })
+      .first();
+    const none = page.getByText('No file yet.', { exact: true });
+    await expect(none).toHaveCount(words.length);
+    await box.scrollIntoViewIfNeeded();
+    await drag(page, [csvFile(DATA)], { ...OVER, at: box });
+    // Every place says what it does.
+    await expect(layer(page).getByText(/^Drop it to import /)).toHaveCount(1);
+    for (const one of words) {
+      await expect(layer(page).getByText(one, { exact: true })).toHaveCount(1);
+    }
+    await drag(page, [csvFile(DATA, 'towns.csv')], { at: box });
+    await expect(panel(page)).toHaveCount(0);
+    // Read, and not refused. What comes next is the tool's own.
+    await expect(none).toHaveCount(words.length - 1);
+    await expect(page.getByRole('alert')).toHaveCount(0);
+  }
+});
+
+test('AC-42 what can not be taken says why, and changes nothing', async ({
+  page,
+}) => {
+  await saveWork(page, { 'risk-log': some('risk-log', 0, 1) });
+  const before = await storedIn(page);
+  await page.goto('/tools/risk-log');
+  const one = csvFile('a,b\n1,2\n');
+  const json = (data) => ({
+    name: 'x.json',
+    type: 'application/json',
+    text: JSON.stringify(data),
+  });
+  for (const [files, words, more] of [
+    [[one, one], 'Drop one file at a time. Nothing was added.'],
+    [
+      [{ name: 'work' }],
+      'That is a folder. Drop one CSV file. Nothing was added.',
+      { isFolder: true },
+    ],
+    [
+      [{ name: 'photo.png', type: 'image/png' }],
+      "That isn't a CSV file. Nothing was added.",
+    ],
+    [[json({ a: 1 })], "That isn't a CSV file. Nothing was added."],
+    [[json(file({}))], 'That is a backup of everything.'],
+  ]) {
+    expect(await drag(page, files, more)).toBe(false);
+    await expect(alertWith(page, words)).toBeVisible();
+    await expect(panel(page)).toHaveCount(0);
+  }
+  await expect(
+    page.getByRole('link', { name: 'Go to your work' }),
+  ).toHaveAttribute('href', PAGE);
+  // Over the limit, the import says so, as with its button.
+  await drag(page, [csvFile('x'.repeat(1024 * 1024 + 1))]);
+  await expect(
+    alertWith(page, 'That is over the limit of 1 MB. Nothing was added.'),
+  ).toBeVisible();
+  expect((await storedIn(page))[keyOf('risk-log')]).toBe(
+    before[keyOf('risk-log')],
+  );
+});
+
+test('AC-42 a link, a text or a picture from a page is no file', async ({
+  page,
+}) => {
+  await page.goto('/tools/risk-log');
+  for (const types of [['text/uri-list'], ['text/plain']]) {
+    expect(await drag(page, [], { ...OVER, types })).toBe(false);
+    await expect(layer(page)).toHaveCount(0);
+    expect(await drag(page, [], { types })).toBe(false);
+  }
+  const picture = [{ name: 'a.png', type: 'image/png' }];
+  await drag(page, picture, { types: ['text/uri-list', 'text/html'] });
+  await expect(page.getByRole('alert')).toHaveCount(0);
+});
+
+test('AC-43 a file on a page without a tool does nothing', async ({ page }) => {
+  for (const address of ['/', PAGE, '/about', '/tools/risk-log/guide']) {
+    await page.goto(address);
+    await expect(page.getByRole('heading').first()).toBeVisible();
+    const before = await page.getByRole('main').innerText();
+    expect(await drag(page, [csvFile('a\n1\n')], OVER)).toBe(false);
+    await expect(layer(page)).toHaveCount(0);
+    expect(await drag(page, [csvFile('a\n1\n')])).toBe(false);
+    await page.waitForTimeout(200);
+    await expect(page).toHaveURL(address);
+    expect(await page.getByRole('main').innerText()).toBe(before);
+  }
+});
+
+test('AC-40 a file on an open preview takes its place, and typed text stays', async ({
+  page,
+}) => {
+  await page.goto('/tools/risk-log');
+  await drag(page, [csvFile('nothing here')]);
+  const typed = panel(page).getByRole('textbox', { name: 'Or paste text' });
+  await typed.fill('My own words');
+  const head = 'Log,Risk';
+  await drag(page, [csvFile(`${head}\nFirst,One\n`)]);
+  await expect(panel(page).getByText('First', { exact: true })).toBeVisible();
+  await drag(page, [csvFile(`${head}\nSecond,Two\n`)]);
+  await expect(panel(page).getByText('Second', { exact: true })).toBeVisible();
+  await expect(panel(page).getByText('First', { exact: true })).toHaveCount(0);
+  await panel(page)
+    .getByRole('button', { name: 'Choose something else' })
+    .click();
+  await expect(typed).toHaveValue('My own words');
+});
+
+test('AC-44 AC-45 the layer comes and goes, what I type stays, and so does the button', async ({
+  page,
+}) => {
+  await openFirst(page, 'risk-log');
+  const title = page.locator('[data-title]');
+  await title.fill('Half a title');
+  const one = [csvFile('a\n1\n')];
+  await drag(page, one, OVER);
+  await expect(layer(page)).toBeVisible();
+  // Sooner than it goes by itself.
+  await page.keyboard.press('Escape');
+  await expect(layer(page)).toHaveCount(0, { timeout: 800 });
+  await drag(page, one, OVER);
+  await expect(layer(page)).toBeVisible();
+  await drag(page, one, { steps: ['dragover', 'dragleave'] });
+  await expect(layer(page)).toHaveCount(0, { timeout: 800 });
+  await drag(page, one, OVER);
+  await expect(layer(page)).toHaveCount(0, { timeout: 4000 });
+  await drag(page, [...one, ...one], OVER);
+  await expect(layer(page)).toHaveText('Drop one file at a time');
+  await expect(title).toHaveValue('Half a title');
+  await expect(title).toBeFocused();
+  await page.goto('/tools/risk-log');
+  await openItemsMenu(page);
+  await expect(page.getByRole('button', { name: 'Import logs' })).toBeVisible();
+});
+
+test('AC-41 a file box that is not in view takes nothing', async ({ page }) => {
+  await page.goto('/tools/csv-inspector');
+  await page.getByRole('button', { name: /^Start your first / }).click();
+  await drag(page, [csvFile(DATA)], OVER);
+  const words = layer(page).getByText('Drop it to open the file');
+  await expect(words).toHaveCount(1);
+  await page.keyboard.press('Escape');
+  if (!isPhone(page)) return;
+  await page.getByRole('button', { name: 'Back to your inspections' }).click();
+  await drag(page, [csvFile(DATA)], OVER);
+  await expect(layer(page)).toBeVisible();
+  await expect(words).toHaveCount(0);
+});
+
+// Chromium can drag real files, so nothing here depends on events made by a test.
+test('AC-40 AC-42 real files from the computer', async ({
+  page,
+  context,
+  browserName,
+}, testInfo) => {
+  test.skip(browserName !== 'chromium', 'Only Chromium can do this');
+  const at = (name) => testInfo.outputPath(name);
+  writeFileSync(at('one.csv'), 'Log,Risk\nReal log,One\n');
+  writeFileSync(at('two.csv'), 'Log,Risk\nOther log,Two\n');
+  mkdirSync(at('folder'));
+  await page.goto('/tools/risk-log');
+  const browser = await context.newCDPSession(page);
+  const dropReal = async (files) => {
+    for (const type of ['dragEnter', 'dragOver', 'drop']) {
+      await browser.send('Input.dispatchDragEvent', {
+        type,
+        x: 200,
+        y: 300,
+        data: { items: [], files, dragOperationsMask: 1 },
+      });
+    }
+  };
+  await dropReal([at('one.csv'), at('two.csv')]);
+  await expect(alertWith(page, 'Drop one file at a time.')).toBeVisible();
+  await dropReal([at('folder')]);
+  await expect(alertWith(page, 'That is a folder.')).toBeVisible();
+  await dropReal([at('one.csv')]);
+  await expect(
+    panel(page).getByText('Real log', { exact: true }),
+  ).toBeVisible();
+  await expect(page).toHaveURL('/tools/risk-log');
 });

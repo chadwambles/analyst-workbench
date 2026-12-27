@@ -2,6 +2,7 @@ import { Fragment, useCallback, useRef, useState } from 'react';
 import AgentInstructions from '../../components/AgentInstructions.jsx';
 import Button from '../../components/Button.jsx';
 import CodeBox from '../../components/CodeBox.jsx';
+import { useDropPlace } from '../../components/dropPlaces.js';
 import EmptyState from '../../components/EmptyState.jsx';
 import FileButton from '../../components/FileButton.jsx';
 import ImportPanel from '../../components/ImportPanel.jsx';
@@ -16,6 +17,7 @@ import Toast from '../../components/Toast.jsx';
 import Workspace from '../../components/Workspace.jsx';
 import ResultBox from '../../components/ResultBox.jsx';
 import { focusPage } from '../../lib/focusPage.js';
+import { FILE_LIMIT } from '../../lib/import.js';
 import { copyText, downloadFile, toCsv } from '../../lib/export.js';
 import { goToField } from '../../lib/goToField.js';
 import { newId } from '../../lib/ids.js';
@@ -252,6 +254,17 @@ export default function DataProfileQueries({ saveAs = TOOL_ID, samples }) {
     openEditor();
   }
 
+  useDropPlace({
+    words: 'Drop it to import tables',
+    items: 'tables',
+    hasItems: data.tables.length > 0,
+    limit: FILE_LIMIT,
+    take(file) {
+      handleImport();
+      setImporting(file);
+    },
+  });
+
   function handleCancelImport() {
     setImporting(false);
     closeEditor();
@@ -433,6 +446,7 @@ export default function DataProfileQueries({ saveAs = TOOL_ID, samples }) {
       pasteHint='Tables in the "Copy as Markdown" layout. Each one starts with a heading, then its name and database, then a line for each column.'
       readFile={tablesFromCsv}
       readText={tablesFromText}
+      dropped={importing}
       onAdd={handleAddImported}
       onCancel={handleCancelImport}
     />

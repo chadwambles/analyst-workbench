@@ -73,6 +73,11 @@ export default function Workspace({
   const notice = note?.isProblem ? (
     <>
       <Notice key={note.id} takeFocus message={note.message}>
+        {note.link && (
+          <Button variant="quiet" to={note.link.to} onClick={closeNote}>
+            {note.link.words}
+          </Button>
+        )}
         <Button variant="quiet" onClick={closeNote}>
           Close
         </Button>

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Outlet, useLocation } from 'react-router';
+import DropLayer from '../components/DropLayer.jsx';
 import { ShellContext } from '../components/shellState.js';
 import { newId } from '../lib/ids.js';
 import { useWholeFocus } from '../lib/useWholeFocus.js';
@@ -23,8 +24,9 @@ export default function Shell() {
   const shell = useMemo(
     () => ({
       note: said?.path === pathname ? said : null,
-      say: (message, isProblem = false) =>
-        setSaid({ id: newId(), message, isProblem, path: pathname }),
+      // link: { to, words }, for a problem that another page can help with.
+      say: (message, isProblem = false, link) =>
+        setSaid({ id: newId(), message, isProblem, link, path: pathname }),
       closeNote: () => setSaid(null),
       openGroups,
       toggleGroup: (id) =>
@@ -38,6 +40,7 @@ export default function Shell() {
   return (
     <ShellContext value={shell}>
       <Outlet />
+      <DropLayer say={shell.say} closeNote={shell.closeNote} />
     </ShellContext>
   );
 }
