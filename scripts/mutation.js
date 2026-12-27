@@ -14,16 +14,18 @@ const LOWEST = 80;
 const readJson = (path) =>
   existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : null;
 
-// What the newer tools share, tried as if it were one more tool.
+// What tools share, tried as if they were tools too: the engine of the newer ones, and
+// the backup and what the home page finds and remembers.
 const SHARED = 'sheet';
+const PARTS = [SHARED, 'back'];
 const folderOf = (tool) =>
-  tool === SHARED ? 'src/lib/sheet' : `src/tools/${tool}`;
+  PARTS.includes(tool) ? `src/lib/${tool}` : `src/tools/${tool}`;
 
 export const toolIds = () => [
   ...readdirSync('src/tools', { withFileTypes: true })
     .filter((entry) => entry.isDirectory() && entry.name !== 'random')
     .map(({ name }) => name),
-  SHARED,
+  ...PARTS,
 ];
 
 const filesIn = (folder) =>

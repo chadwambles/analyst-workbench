@@ -1,7 +1,9 @@
 import * as fc from 'fast-check';
 import { describe, expect, test } from 'vitest';
 import { toCsv } from '../../lib/export.js';
+import { isKnown } from '../../lib/back/known.js';
 import { inPreviews, tools } from '../registry.js';
+import { loadSaved } from '../saved.js';
 import { always, flat, readBack, tidy, trimmed, words } from './work.js';
 
 const files = import.meta.glob('./*.work.js', { eager: true });
@@ -26,6 +28,14 @@ describe.each(all)('%s', (id, tool) => {
       expect(tool.isSavedWork({ [tool.key]: own, selectedId: null })).toBe(
         true,
       );
+    });
+  });
+
+  test('the backup knows every part of it', async () => {
+    const { key, parts } = await loadSaved(id);
+    expect(key).toBe(tool.key);
+    await always(tool.item, (items) => {
+      expect(items.every((one) => isKnown(one, parts))).toBe(true);
     });
   });
 

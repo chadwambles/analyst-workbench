@@ -120,6 +120,7 @@ test('makes the starter files from the spec', () => {
     `${folder}/sample.json`,
     `${folder}/Sample.jsx`,
     `${folder}/Guide.jsx`,
+    `${folder}/saved.js`,
     `${folder}/resources.js`,
     `${folder}/SKILL.md`,
     `${folder}/guide.md`,

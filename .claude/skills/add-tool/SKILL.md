@@ -35,6 +35,7 @@ Run `node .claude/skills/add-tool/create.js $ARGUMENTS`. It never writes over a 
 | `src/tools/<tool-id>/index.jsx` | `VIEW`, with a column for each part. `SheetTool` shows the rest |
 | `src/tools/<tool-id>/sample.json`, `Sample.jsx` | Two samples, and their page |
 | `src/tools/<tool-id>/Guide.jsx`, `guide.md` | A starter guide, with "How to add a skill" ready |
+| `src/tools/<tool-id>/saved.js` | What it saves, for the backup of everything and "Your work". It is finished |
 | `src/tools/<tool-id>/resources.js` | What the Guides and Templates pages show |
 | `src/tools/<tool-id>/SKILL.md` | A starter with the parts every tool's skill has |
 | `e2e/<tool-id>.spec.js` | Every acceptance criterion, each waiting for its test |
@@ -86,6 +87,7 @@ A tool with one thing to edit leaves out the list of items. Use the shared parts
 - `src/tools/registry.js`: its name, one line about it and `available`, and its place in a group under `groups`. `src/tools/groups.test.js` and `src/tools/registry.test.js` list them too
 - `src/tools/resources.js`: its guide and template. `src/tools/templates.test.js` has the columns of the template
 - `src/app/meta.js`: the title and description of its three pages
+- `src/tools/needs.js`: the words people use for what it does, for "What do you need to do?"
 - `e2e/names.js`: its name, guide and template, in the order of the groups, and the number of tools in the group
 - `src/tools/random/<tool-id>.work.js`: its random work, as in `risk-log.work.js`
 

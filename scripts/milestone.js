@@ -13,6 +13,7 @@ import {
 } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { criteriaIn } from './criteria.js';
 import { floorOf, measure, toolIds } from './mutation.js';
 
 const REPORT = 'reports/milestone.md';
@@ -48,16 +49,17 @@ export function count(tests) {
 }
 
 // The numbers in a spec that no browser test of the tool has in its name and
-// passed. One that was skipped everywhere proves nothing.
-export function criteriaWithoutTest(spec, tests) {
+// passed. One that was skipped everywhere proves nothing. Those of a step that
+// isn't ticked in PLAN.md wait.
+export function criteriaWithoutTest(spec, tests, plan = '') {
   const passed = new Set(
     tests
       .filter(({ result }) => result === 'passed')
       .flatMap(({ title }) => title.match(/\bAC-\d+\b/g) ?? []),
   );
-  return [...spec.matchAll(/^- \*\*(AC-\d+)/gm)]
-    .map(([, number]) => number)
-    .filter((number) => !passed.has(number));
+  return criteriaIn(spec, plan)
+    .filter(({ number, waiting }) => !waiting && !passed.has(number))
+    .map(({ number }) => number);
 }
 
 const words = ({ passed, failed, skipped }) =>
@@ -184,6 +186,7 @@ async function main() {
       return criteriaWithoutTest(
         readFileSync(join('specs', name), 'utf8'),
         browser.filter(({ file }) => file.endsWith(`${tool}.spec.js`)),
+        readFileSync('PLAN.md', 'utf8'),
       ).map((number) => `${tool} ${number}`);
     });
   if (missing.length > 0) problems.push('a criterion has no test that passed');

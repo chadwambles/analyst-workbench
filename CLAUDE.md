@@ -49,11 +49,14 @@ src/
     sqlNames.js                                   Names in SQL, for the data profile queries and the join checker
     useEditorScreen.js, useRowPlaces.js, useAfterPress.js, useWholeFocus.js   How the screens behave
     findTools.js, cutText.js                      Finding a tool by its words, and cutting text to its limit
+    back/                                         The backup of everything, what the home page remembers, and finding a tool by a need
     sheet/                                        The engine of the tools from the tenth on: saving, import, exports, undo and limits
   styles/         tokens.css, base.css
   tools/
     registry.js   The list of tools shown in the sidebar
     resources.js  The guides and templates listed on their pages
+    saved.js      Finds how each tool describes its saved work
+    needs.js      The words people use for what each tool does
     *.test.js     Checks that hold for every tool, such as its spec, skill and template
     random/       Random work for every tool, sent out and read back in. One <tool-id>.work.js each
     <tool-id>/
@@ -68,6 +71,7 @@ src/
       sample.json     The invented samples. Sample.jsx opens the tool with them
       template.*      The blank template to download
       SKILL.md        What people copy or download for their own agent
+      saved.js        What it saves, for the backup of everything and "Your work"
       resources.js    The tool's guide and template, for the Guides and Templates pages
       (others)        Parts of this tool's screen and rules
 e2e/              One Playwright file per tool, and one for each shared part of the site
@@ -78,6 +82,7 @@ specs/            One spec per tool. The spec is the source of truth. New ones s
 scripts/          page-files.js writes a file for each page, the 404 page and the sitemap during the build.
                   as-published.js makes the local preview answer like Vercel, for the browser tests
                   mutation.js and milestone.js are the two long runs under Commands
+                  criteria.js finds the criteria in a spec, for the tests and the milestone report
                   count-screen.js counts what a screen shows, for ui-designer
 public/           robots.txt, icons and the picture for shared links
 .claude/          Settings, the reviewer, breaker, spec-tester, ui-designer, first-timer and
