@@ -342,11 +342,11 @@ describe('R12a: a match in words', () => {
     [[], ''],
     [
       [12],
-      'In row 12, the value you hide is in the same row. So this is probably the same person.',
+      "In row 12, the value you hide is in the same row. So it's probably no coincidence.",
     ],
     [
       [12, 40],
-      'In rows 12 and 40, the value you hide is in the same row. So this is probably the same person.',
+      "In rows 12 and 40, the value you hide is in the same row. So it's probably no coincidence.",
     ],
   ])('AC-69: in the same row, %j', (sameRows, words) => {
     expect(sameRowLine(at([12, 40, 77], sameRows))).toBe(words);
@@ -362,7 +362,7 @@ test('AC-76: what the check can miss', () => {
     'Part of a number that you hide, such as its first digits or its last 6',
     'The last digits of a number in a sentence, unless a word such as "ending" comes before them',
     'Parts of an address, such as a street or a name',
-    'Part of a birth date, and birth dates with the month in another language',
+    'Part of a birth date, and birth dates saved as a plain number or with the month in another language',
     "Birth dates, when the heading doesn't say that's what they are",
     'Garbled text, and text that is coded or scrambled',
     'Last names that are also a word for who someone is, such as "Parent" or "Driver"',

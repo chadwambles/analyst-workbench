@@ -3,7 +3,7 @@
 import { STEP } from '../../lib/readCsv.js';
 import { readValue } from '../../lib/readValue.js';
 import { NO_NAMES } from './everyday.js';
-import { hasPhone, isCard, saidBy, saysNames } from './look.js';
+import { hasPhone, isCard, saidBy, saysNames, SOCIAL } from './look.js';
 import {
   addAddress,
   addNames,
@@ -121,6 +121,21 @@ const NUMBERS = {
   id: /\d{5,}/g,
   name: /\d(?:[\s().\-/\u2010-\u2013]{0,3}\d){6,}|\d{5,}/g,
 };
+// The numbers in any other text: "call me on 212-555-0142", "my card is 4111 ...". A date
+// is in too many other columns.
+const DAY_NUMBER = /^(?:19|20)\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])$/;
+const numbersIn = (text, found) => [
+  ...(text.match(PHONES) ?? []).filter(
+    (one) =>
+      SOCIAL.test(one) ||
+      isCard(one.trim()) ||
+      // Part of an ID can look like a phone number.
+      (!NUMBERS[found] && hasPhone(one)),
+  ),
+  ...(NUMBERS[found] ? [] : (text.match(/\d{6,}/g) ?? [])).filter(
+    (one) => !DAY_NUMBER.test(one),
+  ),
+];
 // "ann.lee" of ann.lee@example.com is a name too.
 const nameIn = (email) => {
   const parts = partsOf(email.split('@')[0]);
@@ -160,6 +175,7 @@ function piecesOf(text, found) {
     ...partedIn(without, found),
     ...partedIn(text, found),
     ...(text.match(NUMBERS[found] ?? /$^/) ?? []),
+    ...numbersIn(text, found),
   ];
 }
 // "John Q. Smith" is also "John Smith".
@@ -244,6 +260,8 @@ export const createHidden = () => ({
   tails: new Set(),
   words: new Set(),
   usernames: new Set(),
+  // "adawhitlock" of an email address. It is also "Ada Whitlock".
+  oneWord: new Set(),
   // Usernames of 3 letters. Only a whole cell is one.
   shortNames: new Set(),
   joined: new Set(),
@@ -325,6 +343,9 @@ function addNumberParts(hidden, text, found) {
   }
 }
 
+const LOGIN =
+  /^(?=.*[._-])(?=.*\p{L}{4})(?:\d+[._-])?\p{L}+(?:[._-]\p{L}+)*\d*$/u;
+
 // Adds one value that the copy hides. column: with use and found.
 export function addValue(hidden, cell, { name = '', found: looks }) {
   const text = withoutPoint(cell);
@@ -374,6 +395,10 @@ export function addValue(hidden, cell, { name = '', found: looks }) {
     hidden.shorts.add(text.trim());
   }
   for (const email of text.match(EMAIL) ?? []) addAddress(email, hidden);
+  // "jane_whitcombe84" and "4823917-Okonkwo" have a name in them, like an address.
+  if ((kinds.has('id') || !found) && LOGIN.test(text.trim())) {
+    addAddress(text.trim().replace(/^\d+[._-]/, ''), hidden);
+  }
   // Names in an address or in text that people typed can't be told from other words.
   if (['address', 'text', 'birth'].includes(found)) return;
   // "Building 7 North" is no name.

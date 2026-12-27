@@ -1,5 +1,6 @@
 // R12 and R12a in specs/csv-masker.md: the check in words. The lines
 // about the matches are only for the page. The others have no value of the file in them.
+import { saysText } from './look.js';
 import { inQuotes } from '../../lib/words.js';
 import { isOutOfDate, numberOf } from './mask.js';
 import { isLessExact } from './sheet.js';
@@ -36,7 +37,7 @@ export const CAN_MISS = [
   'Part of a number that you hide, such as its first digits or its last 6',
   'The last digits of a number in a sentence, unless a word such as "ending" comes before them',
   'Parts of an address, such as a street or a name',
-  'Part of a birth date, and birth dates with the month in another language',
+  'Part of a birth date, and birth dates saved as a plain number or with the month in another language',
   "Birth dates, when the heading doesn't say that's what they are",
   'Garbled text, and text that is coded or scrambled',
   'Last names that are also a word for who someone is, such as "Parent" or "Driver"',
@@ -91,7 +92,7 @@ export const sameRowLine = ({ sameRows }, most = Infinity) => {
     more > 0
       ? `rows ${sameRows.slice(0, most).map(inWords).join(', ')} and ${inWords(more)} more`
       : `${sameRows.length === 1 ? 'row' : 'rows'} ${numberList(sameRows)}`;
-  return `In ${which}, the value you hide is in the same row. So this is probably the same person.`;
+  return `In ${which}, the value you hide is in the same row. So it's probably no coincidence.`;
 };
 
 const quoted = (columns) => {
@@ -159,7 +160,7 @@ export function linesOf(plan, names, answered = 0) {
       columns.filter(
         ({ name, use, found }) =>
           (use === 'mask' || use === 'remove') &&
-          found === 'text' &&
+          (found === 'text' || saysText(name)) &&
           isInFile(name),
       ),
     ),

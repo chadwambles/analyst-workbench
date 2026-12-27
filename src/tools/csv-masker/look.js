@@ -3,7 +3,7 @@ import { isFilled } from '../../lib/sheet/work.js';
 import { readValue } from '../../lib/readValue.js';
 
 const EMAIL = /[^\s@<>"',;:()]+@[^\s@<>"',;:()]+\.[^\s@<>"',;:()]{2,}/;
-const SOCIAL = /(?<!\d)\d{3}-\d{2}-\d{4}(?!\d)/;
+export const SOCIAL = /(?<!\d)\d{3}-\d{2}-\d{4}(?!\d)/;
 const IP =
   /(?<![\d.])(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)(?![\d.])/;
 const PHONE =
@@ -99,7 +99,7 @@ const saysPerson = (words) =>
   IN_HEADING.name(words) || ALONE.test(words) || IN_OTHER_LANGUAGES(words);
 // The name of a thing, not of a person.
 const THING = hasWord(
-  'product | file | company | item | city | country | state | table | column | field | event | campaign | plan | store | shop | brand | project | category | department | team | region | branch | game | host | domain | server | app | page | class | course | school | sheet | type | status | count | number of | total | segment | tier | satisfaction | group | size | since | score',
+  'product | file | company | item | city | country | state | table | column | field | event | campaign | plan | store | shop | brand | project | category | department | team | region | branch | game | host | domain | server | app | page | class | course | school | sheet | type | status | count | number of | total | segment | tier | satisfaction | group | size | since | score | method | premium',
 );
 
 const FIRST_NAMES = new Set(
@@ -149,6 +149,9 @@ export function saidBy(name) {
   const words = wordsOf(name);
   return SAID.filter((kind) => IN_HEADING[kind](words));
 }
+
+// Whether the heading says that people typed the text.
+export const saysText = (name) => IN_HEADING.text(wordsOf(name));
 
 // name: the heading. values: the cells of the column. '' when nothing looks private.
 export function kindOf(name, values) {

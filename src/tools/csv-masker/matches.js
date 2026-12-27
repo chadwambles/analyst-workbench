@@ -63,9 +63,19 @@ const BETWEEN = {
 // "****6789", "x6789", "ending in 6789", "last 4 of the card: 6789" and "last4".
 const ENDING =
   /(?:\bend(?:s|ing)?(?: in| with)?|(?<!\p{L})last[\s_-]?(?:4|four)(?!\d)|\*{2,}|x{2,}|\u2022{2,}|\.{3}|\u2026)[^\d]{0,20}(\d{4})(?!\d)/giu;
-// "CARD 6789" and "Visa #6789".
-const ON_CARD =
-  /(?<!\p{L})(?:card|visa|mastercard|amex)[\s#:.-]{1,3}(\d{4})(?!\d)/giu;
+// "CARD 6789", "VISA6789", "Card no 6789" and "Visa Debit *6789".
+const CARDS =
+  'card|carte|karte|tarjeta|visa|mastercard|maestro|discover|amex|debit|credit|mc|cb|digits';
+const ON_CARD = new RegExp(
+  `(?<!\\p{L})(?:${CARDS})(?:[\\s#:.,*(-]|x|no|nr|number|debit|credit|purchase){0,6}(\\d{4})(?!\\d)`,
+  'giu',
+);
+const BEFORE_CARD = new RegExp(
+  `(?<![\\p{L}\\d])(\\d{4})\\s(?:${CARDS})(?!\\p{L})`,
+  'giu',
+);
+// "x6789" and "*6789".
+const MARKED = /(?<![\p{L}\d*])[x*](\d{4})(?!\d)/giu;
 const FOUR = /^\D{0,20}\d{4}\D{0,20}$/u;
 const UP_TO_FOUR =
   /^(?:\D{0,20}(\d{4})\D{0,20}|[\s*x\u2022#.\u2026([-]*(\d{1,3})[\s.)\]]*)$/iu;
@@ -145,6 +155,7 @@ export function findIn(text, hidden, isFour = false) {
       ) {
         add(kindOfWord(real), real, ...at);
       }
+      if (!isOne && hidden.oneWord.has(real)) add('part', real, ...at);
       const name = withoutNumber(real);
       // "okonkwo_4823917" has a whole ID in it, which is no part of a username.
       const number = name === real ? '' : real.replace(name, '');
@@ -208,11 +219,11 @@ export function findIn(text, hidden, isFour = false) {
       const [from, to] = placeOfEnd(withoutPoint(text));
       add('last4', four, from, to);
     }
-    for (const one of [ENDING, ON_CARD].flatMap((some) => [
+    for (const one of [ENDING, ON_CARD, BEFORE_CARD, MARKED].flatMap((some) => [
       ...text.matchAll(some),
     ])) {
-      const end = one.index + one[0].length;
-      if (lasts.has(one[1])) add('last4', one[1], end - LEAST, end);
+      const start = one.index + one[0].indexOf(one[1]);
+      if (lasts.has(one[1])) add('last4', one[1], start, start + LEAST);
     }
   }
   const cell = withoutPoint(text).trim();

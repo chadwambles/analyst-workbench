@@ -125,6 +125,8 @@ export function addNames(units, hidden) {
   // One unit is also each of its words, and "van der Berg" is also "vanderberg".
   const all = [];
   let links = '';
+  // "avdberg" of Anna van der Berg.
+  let initials = '';
   for (const [at, unit] of units.entries()) {
     const whole = unit.join('');
     const isLink =
@@ -132,6 +134,7 @@ export function addNames(units, hidden) {
       (LINKS_BETWEEN.has(whole) && at > 0 && at < units.length - 1);
     if (unit.length === 1 && isLink) {
       links += whole;
+      initials += whole[0];
       continue;
     }
     if (isJoined(whole)) {
@@ -142,10 +145,12 @@ export function addNames(units, hidden) {
     for (const form of forms) if (form.length > 1) words.add(form);
     if (links) {
       forms.add(links + whole);
+      forms.add(initials + whole);
       words.add(links + whole);
     }
     all.push([...forms]);
     links = '';
+    initials = '';
   }
   for (const [at, some] of all.entries()) {
     for (let next = at + 1; next < all.length; next += 1) {
@@ -168,14 +173,16 @@ export function addNames(units, hidden) {
       }
     }
   }
-  // "jgarcialopez" of José García López.
+  // "jgarcialopez" of José García López, and "mdasilvasantos" of Marta da Silva Santos.
   for (let at = 0; at < all.length - 1; at += 1) {
-    const both = all[at][0] + all[at + 1][0];
-    if (all.length > 2 && both.length > SHORT) usernames.add(both);
-    for (const [other, [one]] of all.entries()) {
-      if (other === at || other === at + 1) continue;
-      addUsername(one[0] + both, hidden);
-      addUsername(both + one[0], hidden);
+    for (const one of all[at]) {
+      const both = one + all[at + 1][0];
+      if (all.length > 2 && both.length > SHORT) usernames.add(both);
+      for (const [other, [name]] of all.entries()) {
+        if (other === at || other === at + 1) continue;
+        addUsername(name[0] + both, hidden);
+        addUsername(both + name[0], hidden);
+      }
     }
   }
 }
@@ -187,6 +194,7 @@ export function addAddress(email, found) {
   const whole = parts.join('').replace(/\d+$/, '');
   if (SHARED.has(whole) || parts.some((part) => SHARED.has(part))) return;
   const isName = parts.length === 1 && isWord(whole);
+  if (isName && whole.length >= 8) found.oneWord.add(whole);
   if (isName && (whole.length < 5 || EVERYDAY.has(whole))) {
     if (whole.length > 1) found.words.add(whole);
   } else if (whole.length >= 3 && /\p{L}/u.test(whole)) {
