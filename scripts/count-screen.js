@@ -22,32 +22,37 @@ export const MEASURES = {
 };
 
 // Runs in the page. words: every text in the visitor's work, to tell it from the
-// site's own.
+// site's own. A page can also say so itself, with data-own around their words.
 export function countInPage(words) {
   const LEAST = 4; // Pixels in view before something counts.
   const plain = (text) => text.replace(/\s+/g, ' ').trim().toLowerCase();
-  const known = words.map(plain).filter((text) => text.length > 2);
+  const withoutNumber = (text) => text.replace(/^\d+[.)] /, '');
+  const known = [...new Set(words.map(plain).filter(Boolean))];
   // A line that is the visitor's, or a longer text with it inside. Short words, such
   // as "Tester", can be in the site's own sentences too.
   const isKnown = (text) => {
     const lines = text.split('\n').map(plain);
     const whole = plain(text);
     return known.some(
-      (one) => lines.includes(one) || (one.length > 12 && whole.includes(one)),
+      (one) =>
+        lines.some((line) => line === one || withoutNumber(line) === one) ||
+        (one.length > 12 && whole.includes(one)),
     );
   };
+  // A diagram is drawn from the visitor's words.
+  const isMarked = (element) => element.closest('[data-own], svg') !== null;
   const parentOf = (element) =>
     element.parentElement ?? element.getRootNode().host ?? null;
 
   // The part of a box that is in view, after every parent has cut it.
-  function inView(box, element) {
+  function inView(box, element, first = parentOf(element)) {
     let [left, top, right, bottom] = [
       Math.max(0, box.left),
       Math.max(0, box.top),
       Math.min(window.innerWidth, box.right),
       Math.min(window.innerHeight, box.bottom),
     ];
-    for (let one = parentOf(element); one; one = parentOf(one)) {
+    for (let one = first; one; one = parentOf(one)) {
       const { overflowX, overflowY } = getComputedStyle(one);
       const edge = one.getBoundingClientRect();
       if (one === document.documentElement || one === document.body) continue;
@@ -64,8 +69,7 @@ export function countInPage(words) {
     return isSeen ? { left, top, right, bottom } : null;
   }
 
-  const skipped = (element) =>
-    element.closest('[data-not-counted], [aria-hidden="true"], head, script');
+  const skipped = (element) => element.closest('[data-not-counted], script');
   const all = [...document.querySelectorAll('body *')].filter(
     (element) =>
       !skipped(element) &&
@@ -91,17 +95,31 @@ export function countInPage(words) {
     }
     return seen.get(color);
   }
-  const fillOf = (element) =>
-    toParts(getComputedStyle(element).backgroundColor);
+  const isDrawn = (element) =>
+    element.namespaceURI === 'http://www.w3.org/2000/svg';
+  const fillOf = (element) => {
+    const { backgroundColor, fill } = getComputedStyle(element);
+    if (!isDrawn(element) || element.matches('svg'))
+      return toParts(backgroundColor);
+    return fill === 'none' || !element.matches('rect, polygon, path')
+      ? [0, 0, 0, 0]
+      : toParts(fill);
+  };
+  // What a color looks like on top of another one.
+  const onTop = (color, under) => {
+    const share = color[3] / 255;
+    return [0, 1, 2].map((part) =>
+      Math.round(color[part] * share + under[part] * (1 - share)),
+    );
+  };
   function behind(element) {
-    for (let one = parentOf(element); one; one = parentOf(one)) {
-      const fill = fillOf(one);
-      if (fill[3] > 0) return fill;
-    }
-    return [255, 255, 255, 255];
+    const parent = parentOf(element);
+    if (!parent) return [255, 255, 255];
+    const fill = fillOf(parent);
+    return fill[3] === 255 ? fill.slice(0, 3) : onTop(fill, behind(parent));
   }
   const light = (parts) => {
-    const [r, g, b] = parts.slice(0, 3).map((part) => {
+    const [r, g, b] = parts.map((part) => {
       const share = part / 255;
       return share <= 0.04045
         ? share / 12.92
@@ -124,66 +142,142 @@ export function countInPage(words) {
   const textOf = (element) => {
     if (element.matches('select')) return chosen(element);
     if (element.matches(FIELD)) return element.value;
-    return element.innerText;
+    return element.innerText ?? element.textContent;
   };
-  const isOwn = (element) =>
-    element.matches(FIELD)
-      ? element.value.trim() !== ''
-      : isKnown(textOf(element));
+  const isTicked = (element) =>
+    element.matches('[type="checkbox"], [type="radio"]');
+  // The place of a row in a list is the site's number.
+  const isPlace = (element) =>
+    /^place\b/i.test(element.ariaLabel ?? element.labels?.[0]?.innerText ?? '');
+  function isOwn(element) {
+    if (element.matches(FIELD))
+      return (
+        !isTicked(element) && !isPlace(element) && element.value.trim() !== ''
+      );
+    return isMarked(element) || isKnown(textOf(element));
+  }
   const own = controls.filter(isOwn);
 
-  const isFilled = (element) => {
-    const fill = fillOf(element);
-    const back = behind(element);
-    return fill[3] > 0 && fill.slice(0, 3).join() !== back.slice(0, 3).join();
-  };
-  const shapes = all.filter((element) => isFilled(element) && boxOf(element));
+  const seenAs = (element) => onTop(fillOf(element), behind(element));
+  const isFilled = (element) =>
+    seenAs(element).join() !== behind(element).join();
+  const shapes = all.filter((element) => {
+    const box = boxOf(element);
+    if (!box || !isFilled(element)) return false;
+    // The point of an arrow is no shape.
+    return !isDrawn(element) || box.bottom - box.top >= 16;
+  });
   // A fill that stands out as much as the edge of a field has to.
   const filledButtons = controls.filter(
     (element) =>
       !element.matches(FIELD) &&
       isFilled(element) &&
-      contrast(fillOf(element), behind(element)) >= 3,
+      contrast(seenAs(element), behind(element)) >= 3,
   );
 
-  // Every piece of text in view: { text, element, style, boxes, isOwn }.
+  // Where the letters of a field are. The browser doesn't say, so the same text is
+  // laid out in the same place for a moment.
+  function lettersIn(field, text, style) {
+    const copy = document.createElement('div');
+    copy.textContent = text;
+    const own = getComputedStyle(field);
+    const edge = field.getBoundingClientRect();
+    const isLong = field.matches('textarea');
+    for (const name of [
+      'paddingTop',
+      'paddingRight',
+      'paddingBottom',
+      'paddingLeft',
+      'lineHeight',
+      'letterSpacing',
+      'textAlign',
+    ])
+      copy.style[name] = own[name];
+    copy.style.fontFamily = style.fontFamily;
+    copy.style.fontSize = style.fontSize;
+    copy.style.fontWeight = style.fontWeight;
+    copy.style.position = 'fixed';
+    copy.style.boxSizing = 'border-box';
+    copy.style.left = `${edge.left}px`;
+    copy.style.top = `${edge.top}px`;
+    copy.style.width = `${edge.width}px`;
+    copy.style.whiteSpace = isLong ? 'pre-wrap' : 'pre';
+    copy.style.overflowWrap = own.overflowWrap;
+    document.body.append(copy);
+    const range = document.createRange();
+    range.selectNodeContents(copy.firstChild);
+    const boxes = [...range.getClientRects()].map(
+      ({ left, top, right, bottom }) => ({
+        left: Math.max(left, edge.left),
+        top: Math.max(top, edge.top),
+        right: Math.min(right, edge.right),
+        bottom: Math.min(bottom, edge.bottom),
+      }),
+    );
+    copy.remove();
+    return boxes.map((box) => inView(box, field)).filter(Boolean);
+  }
+
+  // Words that the styles add, such as a label above a cell.
+  function addedWords(element, place) {
+    const style = getComputedStyle(element, place);
+    const [, text] = style.content.match(/^"(.*[\p{L}\p{N}].*)"$/u) ?? [];
+    if (!text || style.display === 'none') return [];
+    pen.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+    const { left, top } = element.getBoundingClientRect();
+    const box = inView(
+      {
+        left,
+        top,
+        right: left + pen.measureText(text).width,
+        bottom: top + Number.parseFloat(style.fontSize) * 1.2,
+      },
+      element,
+      element,
+    );
+    return box ? [{ text, style, boxes: [box], isOwn: false }] : [];
+  }
+
+  const isPart = (text) => {
+    const part = plain(text);
+    return part.length > 12 && known.some((one) => one.includes(part));
+  };
+  // Every piece of text in view: { text, style, boxes, isOwn }.
   const texts = all.flatMap((element) => {
-    if (element.matches('option, optgroup')) return [];
-    const box = boxOf(element);
-    if (!box) return [];
+    if (element.matches('option, optgroup') || !boxOf(element)) return [];
     if (element.matches(FIELD)) {
-      if (element.matches('[type="checkbox"], [type="radio"]')) return [];
+      if (isTicked(element)) return [];
       const isEmpty = !element.value.trim() && !element.matches('select');
       const text = isEmpty ? element.placeholder : textOf(element);
+      if (!text) return [];
       const style = getComputedStyle(element, isEmpty ? '::placeholder' : null);
-      return text ? [{ text, style, boxes: [box], isOwn: isOwn(element) }] : [];
+      const boxes = lettersIn(element, text, style);
+      return boxes.length > 0
+        ? [{ text, style, boxes, isOwn: isOwn(element) }]
+        : [];
     }
-    return [...element.childNodes]
+    const written = [...element.childNodes]
       .filter((node) => node.nodeType === Node.TEXT_NODE && node.data.trim())
       .flatMap((node) => {
         const range = document.createRange();
         range.selectNodeContents(node);
         const boxes = [...range.getClientRects()]
-          .map((one) => inView(one, element))
+          .map((one) => inView(one, element, element))
           .filter(Boolean);
-        // What the visitor wrote can be on the page in parts.
-        const isMine = isKnown(node.data) || isKnownPart(node.data);
-        return boxes.length === 0
-          ? []
-          : [
-              {
-                text: node.data,
-                style: getComputedStyle(element),
-                boxes,
-                isOwn: isMine,
-              },
-            ];
+        if (boxes.length === 0) return [];
+        const isMine =
+          isMarked(element) || isKnown(node.data) || isPart(node.data);
+        const style = getComputedStyle(element);
+        return [{ text: node.data, style, boxes, isOwn: isMine, element }];
       });
+    return [
+      ...written,
+      ...addedWords(element, '::before'),
+      ...addedWords(element, '::after'),
+    ];
   });
-  function isKnownPart(text) {
-    const part = plain(text);
-    return part.length > 12 && known.some((one) => one.includes(part));
-  }
+  const inkOf = ({ element, style }) =>
+    element && isDrawn(element) ? style.fill : style.color;
 
   const GRID = 8;
   function share(some) {
@@ -200,9 +294,14 @@ export function countInPage(words) {
   const actions = new Map();
   for (const element of controls) {
     if (element.matches(FIELD) || own.includes(element)) continue;
+    const spoken = known
+      .filter((one) => one.length > 2)
+      .reduce(
+        (text, one) => text.replaceAll(one, ''),
+        plain(element.ariaLabel ?? ''),
+      );
     const name =
-      plain(element.innerText) ||
-      plain(element.ariaLabel ?? '').replace(/\d+/g, '');
+      plain(element.innerText ?? '') || plain(spoken.replace(/\d+/g, ''));
     actions.set(name, (actions.get(name) ?? 0) + 1);
   }
   const [action = '', times = 0] =
@@ -220,14 +319,16 @@ export function countInPage(words) {
     site: controls.length - own.length,
     filledButtons: filledButtons.length,
     shapes: shapes.length,
-    colors: new Set(texts.map(({ style }) => toParts(style.color).join())).size,
+    colors: new Set(texts.map((one) => toParts(inkOf(one)).join())).size,
     styles: new Set(
       texts.map(({ style }) => `${style.fontSize} ${style.fontWeight}`),
     ).size,
     mostRepeated: times > 1 ? `${action}: ${times}` : 'none',
     emptyFields: empty.length,
     notNeeded: empty.filter((element) =>
-      /^(only (if|when|for)|optional)/i.test(element.placeholder ?? ''),
+      /^(only (if|when|for)|optional|not a question)/i.test(
+        element.matches('select') ? chosen(element) : element.placeholder,
+      ),
     ).length,
     ownShare: share(texts.filter((one) => one.isOwn)),
     siteShare: share(texts.filter((one) => !one.isOwn)),
@@ -256,14 +357,27 @@ async function main(args) {
   const tools = readdirSync('src/tools').filter((tool) =>
     existsSync(`src/tools/${tool}/sample.json`),
   );
-  const wordsFor = (path) =>
-    tools
-      .filter((tool) => path.split(/[/?]/).includes(tool))
-      .flatMap((tool) =>
-        wordsIn(
-          JSON.parse(readFileSync(`src/tools/${tool}/sample.json`, 'utf8')),
-        ),
-      );
+  // A choice is kept as a short code, and shows as words.
+  const choicesIn = (shape) =>
+    Object.values(shape ?? {}).flatMap(({ choices }) =>
+      Object.values(choices ?? {}),
+    );
+  async function wordsOf(tool) {
+    const sample = readFileSync(`src/tools/${tool}/sample.json`, 'utf8');
+    const { sheet } = await import(`../src/tools/${tool}/logic.js`);
+    return [
+      ...wordsIn(JSON.parse(sample)),
+      ...choicesIn(sheet?.fields),
+      ...Object.values(sheet?.tables ?? {}).flatMap(({ parts }) =>
+        choicesIn(parts),
+      ),
+    ];
+  }
+  async function wordsFor(path) {
+    const names = path.split(/[/?&=]/);
+    const found = tools.filter((tool) => names.includes(tool));
+    return (await Promise.all(found.map(wordsOf))).flat();
+  }
   const browser = await chromium.launch();
   async function countPath(path) {
     const context = await browser.newContext({
@@ -277,7 +391,7 @@ async function main(args) {
     await page.goto(new URL(path, address).href);
     await page.locator('main :is(h1, h2, h3, button, a)').first().waitFor();
     await page.waitForTimeout(300);
-    const counted = await countScreen(page, wordsFor(path));
+    const counted = await countScreen(page, await wordsFor(path));
     await context.close();
     return [path, counted];
   }

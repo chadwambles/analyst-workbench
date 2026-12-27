@@ -76,6 +76,7 @@ specs/            One spec per tool. The spec is the source of truth. New ones s
 scripts/          page-files.js writes a file for each page, the 404 page and the sitemap during the build.
                   as-published.js makes the local preview answer like Vercel, for the browser tests
                   mutation.js and milestone.js are the two long runs under Commands
+                  count-screen.js counts what a screen shows, for ui-designer
 public/           robots.txt, icons and the picture for shared links
 .claude/          Settings, the reviewer, breaker, spec-tester and ui-designer agents, and the /add-tool skill
   hooks/          Check lint and format after each edit, and `npm run check` before a turn ends
