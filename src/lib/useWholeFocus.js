@@ -3,6 +3,8 @@ import { useEffect } from 'react';
 // Safari scrolls to the cursor in a field a moment later, and on a busy device
 // that takes longer. For this many milliseconds a scroll is put right again.
 const SETTLE = 400;
+// Enter can open the next row first, so the focus moves twice after one key.
+const MOVES = 100;
 // Above and below it, for the focus ring. The same as scroll-padding in base.css,
 // which Safari leaves out for something that only just fits.
 const ROOM = 8;
@@ -48,13 +50,17 @@ export function showWhole(target) {
 }
 
 // Firefox, and at times Safari, leave what Tab reaches partly off the screen,
-// with part of its focus ring. This brings all of it into view.
+// with part of its focus ring. So does Safari with the field that Enter goes on to.
+// This brings all of it into view.
 export function useWholeFocus() {
   useEffect(() => {
-    let isTab = false;
+    let movesUntil = 0;
     let settling = null;
     const notePress = (event) => {
-      isTab = event.key === 'Tab';
+      const isMove =
+        event.key === 'Tab' ||
+        (event.key === 'Enter' && event.target.matches('textarea'));
+      movesUntil = isMove ? performance.now() + MOVES : 0;
       settling = null;
     };
     const settle = () => {
@@ -67,8 +73,7 @@ export function useWholeFocus() {
       settling = null;
     };
     const show = ({ target }) => {
-      if (!isTab) return;
-      isTab = false;
+      if (performance.now() > movesUntil) return;
       settling = { target, until: performance.now() + SETTLE };
       settle();
       requestAnimationFrame(settle);

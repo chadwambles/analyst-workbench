@@ -113,6 +113,8 @@ const tool = toolFor(sheet, {
     'Why someone has no time',
     'Why it still fits',
     'Why one person is fine',
+    // Anyone can do that one.
+    'Can someone else do it, task 4',
   ],
   heading: 'How much can the team really take on?',
   text: 'Plan the next two weeks, a month or a quarter. List who is on the team, with days off, meetings and other duties. The tool shows how many days are left for work, step by step. Then list the tasks. It flags a plan that is too full, too little room for surprises, and work that only one person can do.',

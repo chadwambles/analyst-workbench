@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from 'react';
 import { focusPage } from '../lib/focusPage.js';
+import { isTyping } from '../lib/isTyping.js';
 import styles from './Notice.module.css';
 
 // A problem or question the visitor needs to see. children: Buttons, if any.
@@ -17,7 +18,8 @@ export default function Notice({
   // A button here can make the notice go away, so focus moves to the page.
   useLayoutEffect(() => {
     const box = ref.current;
-    if (takeFocus) box.focus();
+    // Someone can start to type between the press and this message.
+    if (takeFocus && !isTyping()) box.focus();
     return () => {
       if (box.contains(document.activeElement)) focusPage();
     };

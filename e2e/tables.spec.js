@@ -257,3 +257,34 @@ test('a closed row on a phone says what tells it apart', async ({ page }) => {
     ).not.toHaveCount(0);
   }
 });
+
+test('a double tap on "Delete" deletes one row', async ({
+  browser,
+  browserName,
+  baseURL,
+}) => {
+  test.skip(browserName === 'firefox', 'It has no phones in Playwright');
+  const context = await browser.newContext({
+    baseURL,
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  const page = await context.newPage();
+  await page.goto('/tools/risk-log/sample');
+  await items(page).first().click();
+  // Risk 2 is open too, so its "Delete" takes the place of the first one.
+  for (const number of [2, 1]) {
+    await page
+      .getByRole('button', { name: new RegExp(`^Risk ${number}(,|$)`) })
+      .click();
+  }
+  const remove = page.getByRole('button', { name: 'Delete risk 1' });
+  await remove.scrollIntoViewIfNeeded();
+  const { x, y, width, height } = await remove.boundingBox();
+  for (let left = 2; left > 0; left -= 1) {
+    await page.touchscreen.tap(x + width / 2, y + height / 2);
+  }
+  await expect(page.locator('[data-row]')).toHaveCount(3);
+  await context.close();
+});

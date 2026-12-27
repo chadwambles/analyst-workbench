@@ -169,6 +169,8 @@ const VIEW = {
           below: true,
         },
         backup: {
+          // Anyone can do a task without a person.
+          applies: ({ person }) => person !== '',
           label: 'Can someone else do it',
           canEmpty: true,
           size: 'longer',

@@ -340,7 +340,7 @@ const Row = memo(function Row({
                 variant="quiet"
                 once
                 aria-label={`Delete ${name}`}
-                onClick={() => on.current.remove(check.id, index)}
+                onClick={(event) => on.current.remove(check.id, index, event)}
               >
                 Delete
               </Button>
@@ -362,10 +362,20 @@ const Row = memo(function Row({
 const PHONE = '(max-width: 699.98px)';
 
 // After a delete, something else is under the pointer, such as "Add a risk". The
-// second half of a double click does nothing there.
-function skipSecondClick() {
+// second half of a double click does nothing there. Safari on a phone counts two quick
+// taps as two single ones, so there the time and the place say it.
+const SOON = 400;
+const NEAR = 24;
+function skipSecondClick(first) {
+  const isTouch = window.matchMedia('(pointer: coarse)').matches;
+  const isSecondTap = (event) =>
+    isTouch &&
+    event.detail > 0 &&
+    event.timeStamp - first.timeStamp < SOON &&
+    Math.hypot(event.clientX - first.clientX, event.clientY - first.clientY) <
+      NEAR;
   const skip = (event) => {
-    if (event.detail <= 1) return;
+    if (event.detail <= 1 && !isSecondTap(event)) return;
     event.preventDefault();
     event.stopPropagation();
   };
@@ -522,8 +532,8 @@ export default function ChecksTable({
         chosen.current = { id, select };
         onChange(id, part, select.value);
       },
-      remove(id, index) {
-        skipSecondClick();
+      remove(id, index, event) {
+        skipSecondClick(event.nativeEvent);
         deletedRow.current = index;
         onDelete(id);
       },
