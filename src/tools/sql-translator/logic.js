@@ -18,7 +18,8 @@ export const STATUS = {
 
 // The explanation of the last few queries that were asked about, so that the status,
 // the counts and the screen work it out once.
-const MOST_KEPT = 40;
+// The list asks about each of them, so there has to be room for all.
+const MOST_KEPT = 1000;
 const kept = new Map();
 export function explanationOf({ lines, database }) {
   const text = toText(lines);

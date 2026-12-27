@@ -44,8 +44,10 @@ export function easyToMiss(query, what) {
     [table.alias || table.name].some(
       (name) => name?.toLowerCase() === column.names.at(-2).toLowerCase(),
     );
-  // Whether a later part reads a column of this table, or one that could be of it.
+  // Whether a later part reads a column of this table, or one that could be of it. The
+  // HAVING can leave out any group.
   const isUsed = (table, join) =>
+    Boolean(having) ||
     [
       ...passed.flatMap(everyValue),
       ...joins.flatMap((one) =>
@@ -86,7 +88,12 @@ export function easyToMiss(query, what) {
           `${without(right, left)} are kept, with nothing in the columns of ${left.all}.`,
           one,
         );
-      } else if (one.join === 'full' && isOnlyJoin && passed.length === 0) {
+      } else if (
+        one.join === 'full' &&
+        isOnlyJoin &&
+        passed.length === 0 &&
+        !having
+      ) {
         add(
           `${without(left, right)} are kept, with nothing in the columns of ${right.all}.`,
           one,

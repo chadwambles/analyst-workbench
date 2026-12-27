@@ -27,10 +27,18 @@ const TOTALS = {
   MIN: 'the lowest',
   MAX: 'the highest',
 };
+// Other functions that make one value of many rows. They are named as they are.
+const OTHER_TOTALS =
+  /^(?:STD|STDDEV|STDEVP?|STDDEV_(?:POP|SAMP)|VARIANCE|VARP?|VAR_(?:POP|SAMP)|CORR|COVAR_\w+|REGR_\w+|BOOL_(?:OR|AND)|EVERY|BIT_(?:AND|OR|XOR)|JSONB?_(?:OBJECT_)?AGG|JSON_(?:ARRAY|OBJECT)AGG|XMLAGG|PERCENTILE_(?:CONT|DISC)|MODE|MEDIAN|ANY_VALUE|APPROX_COUNT_DISTINCT|CHECKSUM_AGG|RANGE_AGG)$/;
+// And those that make one value of one row.
+const PER_ROW =
+  /^(?:TO_(?:CHAR|DATE|TIMESTAMP|NUMBER)|FORMAT|[LR]PAD|[LRB]TRIM|INITCAP|SPLIT_PART|STRPOS|POSITION|CHARINDEX|PATINDEX|INSTR|LOCATE|REVERSE|CONCAT_WS|SIGN|POW(?:ER)?|SQRT|EXP|LN|LOG(?:10|2)?|MOD|RANDOM|RAND|NEWID|UUID|GEN_RANDOM_UUID|AGE|DATE_FORMAT|DATENAME|STR_TO_DATE|MAKE_DATE|MAKEDATE|DATEFROMPARTS|WEEK|QUARTER|HOUR|MINUTE|SECOND|DAYNAME|MONTHNAME|WEEKDAY|DAYOF(?:WEEK|MONTH|YEAR)|TIMESTAMPDIFF|UNIX_TIMESTAMP|FROM_UNIXTIME|MD5|SHA[12]?|SHA256|HASHBYTES|JSON_(?:EXTRACT|VALUE|QUERY)|JSONB?_EXTRACT_PATH(?:_TEXT)?|REGEXP_(?:REPLACE|SUBSTR)|TRY_CONVERT|PARSE|TRY_PARSE|CHR|CHAR|ASCII|TRUNC|TRUNCATE|GETUTCDATE|SYSUTCDATETIME|CHOOSE|STUFF|REPLICATE|REPEAT|SPACE|TRANSLATE|QUOTENAME|DATALENGTH|OCTET_LENGTH|UTC_TIMESTAMP)$/;
 const LISTS = ['STRING_AGG', 'GROUP_CONCAT', 'LISTAGG', 'ARRAY_AGG'];
 export const isTotal = ({ kind, name }) =>
   kind === 'call' &&
-  (Boolean(TOTALS[name]) || ['COUNT', 'COUNT_BIG', ...LISTS].includes(name));
+  (Boolean(TOTALS[name]) ||
+    ['COUNT', 'COUNT_BIG', ...LISTS].includes(name) ||
+    OTHER_TOTALS.test(name));
 
 const RANKS = {
   ROW_NUMBER: 'the row number',
@@ -96,12 +104,12 @@ export const holds = (value, test) =>
   test(value) || insideOf(value).some((one) => holds(one, test));
 
 // raw(part): the query as it was typed there. tables: [{ name, alias }] that a column can
-// belong to, with those of a query around it. windows: { [name]: window }, those with a
+// belong to, with those of a query around it (around). windows: { [name]: window }, those with a
 // name. isTwice(name): whether a column with this name is there from two tables. Returns { value, condition, order, sortOf, isNumeric, isDate }.
 export function speaker(
   raw,
   tables,
-  { around = [], windows = {}, isTwice = () => false } = {},
+  { around = [], windows = {}, isTwice = () => false, database = '' } = {},
 ) {
   const isAlone = tables.length < 2;
   // The table behind o in o.total.
@@ -128,7 +136,8 @@ export function speaker(
     (one.kind === 'sum' &&
       (one.left.kind === 'span' ||
         one.right.kind === 'span' ||
-        isDate(one.left)) &&
+        // MySQL makes a number of a date there, such as 20270314.
+        (isDate(one.left) && database !== 'mysql')) &&
       !(isDate(one.left) && isDate(one.right))) ||
     (one.kind === 'call' &&
       (/^(?:DATE|DATE_TRUNC|DATETRUNC|DATEADD|DATE_ADD|DATE_SUB|EOMONTH|LAST_DAY)$/.test(
@@ -153,8 +162,14 @@ export function speaker(
       (Boolean(RANKS[one.call.name]) || isNumeric(one.call)));
 
   // The words, in parentheses when they are a sum in a larger one.
-  const inSum = (one) =>
-    one.isGrouped && one.kind === 'sum' ? `(${value(one)})` : value(one);
+  const inSum = (one) => {
+    const words = value(one);
+    const isLong =
+      one.kind === 'sum'
+        ? one.isGrouped
+        : / (?:plus|minus|times|divided by|when) /.test(words);
+    return isLong ? `(${words})` : words;
+  };
 
   function spanWords({ number, unit }) {
     return typeof number === 'string'
@@ -173,7 +188,12 @@ export function speaker(
     if (right.kind === 'span' && (sign === '-' || sign === '+')) {
       return moved(spanWords(right), sign === '-', left);
     }
-    if (isNumber(right) && isDate(left) && (sign === '-' || sign === '+')) {
+    if (
+      isNumber(right) &&
+      isDate(left) &&
+      database !== 'mysql' &&
+      (sign === '-' || sign === '+')
+    ) {
       return moved(many(right.text, 'day'), sign === '-', left);
     }
     return `${inSum(left)} ${SIGNS[sign]} ${inSum(right)}`;
@@ -196,6 +216,14 @@ export function speaker(
     return undefined;
   };
 
+  // A part of a date, without the larger ones. The month number of March is always 3.
+  const NUMBERS = {
+    month: 'month number',
+    quarter: 'quarter number',
+    week: 'week number',
+    day: 'day of the month',
+    hour: 'hour of the day',
+  };
   // Functions, by name. Each gives its words, or undefined when it is used in another
   // way than expected.
   const CALLS = {
@@ -224,16 +252,21 @@ export function speaker(
         return `the number of days from ${value(args[1])} to ${value(args[0])}`;
       }
       const unit = unitIn(args[0]);
-      return (
-        unit &&
-        args.length === 3 &&
-        `the number of ${unit}s from ${value(args[1])} to ${value(args[2])}`
-      );
+      if (!unit || args.length !== 3) return undefined;
+      const [from, to] = [value(args[1]), value(args[2])];
+      // December 31 to January 1 is one year there.
+      return ['day', 'hour', 'minute', 'second'].includes(unit)
+        ? `the number of ${unit}s from ${from} to ${to}`
+        : `how many times a new ${unit} starts from ${from} to ${to}`;
     },
     DATE: ([of]) => of && `the date of ${value(of)}`,
+    EXTRACT: ([unit, of]) =>
+      of &&
+      unitIn(unit) &&
+      `the ${NUMBERS[unitIn(unit)] ?? unitIn(unit)} of ${value(of)}`,
     YEAR: ([of]) => of && `the year of ${value(of)}`,
-    MONTH: ([of]) => of && `the month of ${value(of)}`,
-    DAY: ([of]) => of && `the day of ${value(of)}`,
+    MONTH: ([of]) => of && `the ${NUMBERS.month} of ${value(of)}`,
+    DAY: ([of]) => of && `the ${NUMBERS.day} of ${value(of)}`,
     EOMONTH: ([of, more]) =>
       of && !more && `the last day of the month of ${value(of)}`,
     COALESCE: (args) =>
@@ -246,7 +279,10 @@ export function speaker(
     LOWER: ([of]) => of && `${value(of)} in small letters`,
     TRIM: ([of, more]) =>
       of && !more && `${value(of)} without spaces around it`,
-    LENGTH: ([of]) => of && `the number of characters in ${value(of)}`,
+    CHAR_LENGTH: ([of]) => of && `the number of characters in ${value(of)}`,
+    LENGTH: ([of]) =>
+      of &&
+      `the number of ${database === 'mysql' ? 'bytes' : 'characters'} in ${value(of)}`,
     LEFT: ([of, number]) =>
       number && `the first ${many(value(number), 'character')} of ${value(of)}`,
     RIGHT: ([of, number]) =>
@@ -259,8 +295,9 @@ export function speaker(
       (to.kind === 'text' && to.text === ''
         ? `${value(of)} without ${quoted(from)}`
         : `${value(of)} with ${quoted(from)} replaced by ${quoted(to)}`),
-    ROUND: ([of, number]) => {
-      if (!of) return undefined;
+    ROUND: ([of, number, how]) => {
+      // With a third part, SQL Server can cut off instead of rounding.
+      if (!of || how) return undefined;
       const isWhole = !number || (isNumber(number) && number.text === '0');
       const to = isWhole ? 'a whole number' : many(value(number), 'decimal');
       return `${value(of)} rounded to ${to}`;
@@ -280,13 +317,12 @@ export function speaker(
     IFNULL: CALLS.COALESCE,
     NVL: CALLS.COALESCE,
     LEN: CALLS.LENGTH,
-    CHAR_LENGTH: CALLS.LENGTH,
+
     SUBSTR: CALLS.SUBSTRING,
     CEILING: CALLS.CEIL,
     DATETRUNC: CALLS.DATE_TRUNC,
-    EXTRACT: CALLS.DATE_TRUNC,
-    DATEPART: CALLS.DATE_TRUNC,
-    DATE_PART: CALLS.DATE_TRUNC,
+    DATEPART: CALLS.EXTRACT,
+    DATE_PART: CALLS.EXTRACT,
     LAST_DAY: CALLS.EOMONTH,
     IIF: CALLS.IF,
     CURRENT_TIMESTAMP: CALLS.NOW,
@@ -295,7 +331,8 @@ export function speaker(
     one.kind === 'text' && one.text ? `"${one.text}"` : value(one);
 
   // [the words before what is counted or added up, and what]
-  function totalWords({ name, args, isDistinct }) {
+  function totalWords(call) {
+    const { name, args, isDistinct, order } = call;
     const [of] = args;
     if (name === 'COUNT' || name === 'COUNT_BIG') {
       if (!of || of.kind === 'star' || isNumber(of)) {
@@ -306,7 +343,19 @@ export function speaker(
         ? `the number of different values of ${listOf(args.map(value))}`
         : `the number of rows with ${withA(value(of))}`;
     }
-    if (LISTS.includes(name)) return `all values of ${value(of)} in one text`;
+    if (LISTS.includes(name)) {
+      const isText = name !== 'ARRAY_AGG';
+      const isApart = name === 'STRING_AGG' || name === 'LISTAGG';
+      const separator = call.separator ?? (isApart ? args[1] : null);
+      const between = separator
+        ? `, with ${quoted(separator)} between them`
+        : '';
+      const sorted = order ? `, sorted by ${orderWords(order)}` : '';
+      const parts = isApart ? args.slice(0, 1) : args;
+      return `all ${isDistinct ? 'different ' : ''}values of ${listOf(parts.map(value))} in one ${isText ? 'text' : 'list'}${between}${sorted}`;
+    }
+    if (OTHER_TOTALS.test(name))
+      return `the result of ${inTicks(rawLine(call))}`;
     const words = isDate(of) && TIMES[name] ? TIMES[name] : TOTALS[name];
     // "The earliest ordered on" is no English.
     const isOdd = isDate(of) && TIMES[name] && / (?:on|at)$/.test(value(of));
@@ -320,7 +369,7 @@ export function speaker(
         call.filter && !isInWindow
           ? `, only where ${condition(call.filter)}`
           : '';
-      return totalWords(call) + only;
+      return totalWords(call) + (OTHER_TOTALS.test(call.name) ? '' : only);
     }
     const known =
       Object.hasOwn(CALLS, call.name) &&
@@ -331,7 +380,11 @@ export function speaker(
   }
   const rawLine = (part) => raw(part).replace(/\s+/g, ' ').trim();
 
-  function windowWords({ call, window: own, ...part }) {
+  function windowWords(one) {
+    const { filter } = one.call;
+    return `${windowOnly(one)}${filter ? `, only where ${condition(filter)}` : ''}`;
+  }
+  function windowOnly({ call, window: own, ...part }) {
     const { name, args } = call;
     const named = own.name && windows[own.name.toLowerCase()];
     if (own.name && !named) return `the result of ${inTicks(rawLine(part))}`;
@@ -357,15 +410,20 @@ export function speaker(
       return `which of ${value(args[0])} equal parts it is in${group && `,${group}`}${sorted}`;
     }
     if ((name === 'LAG' || name === 'LEAD') && args[0]) {
-      const [of, number] = args;
+      const [of, number, other] = args;
       const side = name === 'LAG' ? 'before' : 'after';
       const many_ =
         number && value(number) !== '1' ? `${value(number)} rows` : 'the row';
-      return `${value(of)} of ${many_} ${side} it${group}${sorted}`;
+      const none = other ? `, or ${value(other)} when there is none` : '';
+      return `${value(of)} of ${many_} ${side} it${group}${sorted}${none}`;
     }
     if ((name === 'FIRST_VALUE' || name === 'LAST_VALUE') && args[0]) {
       const which = name === 'FIRST_VALUE' ? 'first' : 'last';
-      return `the ${which} ${value(args[0])}${group}${sorted}`;
+      // By itself it looks no further than the row and those equal to it.
+      const far =
+        name === 'LAST_VALUE' && order.length > 0 && isSoFar ? ' so far' : '';
+      const rows = isSoFar || isAll ? '' : `, over ${inTicks(frame)}`;
+      return `the ${which} ${value(args[0])}${far}${group}${sorted}${rows}`;
     }
     const words = callWords(call, true);
     if (order.length === 0 || isAll) return words + (group || ' over all rows');
@@ -379,7 +437,11 @@ export function speaker(
 
   function caseWords({ of, whens, other }) {
     const parts = whens.map(({ when, then }) => {
-      const test = of ? `${value(of)} is ${value(when)}` : condition(when);
+      const test = !of
+        ? condition(when)
+        : when.kind === 'null'
+          ? never(`${value(of)} = NULL`)
+          : `${value(of)} is ${value(when)}`;
       return `${value(then)} when ${test}`;
     });
     return `${parts.join(', ')}, and otherwise ${other ? value(other) : 'empty'}`;
@@ -402,7 +464,9 @@ export function speaker(
       case 'number':
         return one.text;
       case 'minus':
-        return `-${value(one.value)}`;
+        return one.value.kind === 'sum'
+          ? `-(${value(one.value)})`
+          : `-${value(one.value)}`;
       case 'null':
         return 'empty';
       case 'truth':
@@ -463,13 +527,41 @@ export function speaker(
   }
   const isOr = (one) => one.kind === 'or';
 
+  // [what is before the text, the text, what is behind it], or [] when it is no plain
+  // text. A sign behind the escape sign is itself.
+  function partsOf(pattern, escape) {
+    if (pattern.kind !== 'text') return [];
+    const sign = escape || (database === 'sqlserver' ? '' : '\\');
+    const all = [];
+    for (let at = 0; at < pattern.text.length; at += 1) {
+      const letter = pattern.text[at];
+      if (sign && letter === sign) {
+        at += 1;
+        all.push({ letter: pattern.text[at] ?? '' });
+      } else {
+        const isAny =
+          '%_'.includes(letter) || (database === 'sqlserver' && letter === '[');
+        all.push({ letter, isAny });
+      }
+    }
+    const isMany = (one) => one?.isAny && one.letter === '%';
+    const [before, after] = [
+      isMany(all[0]),
+      all.length > 1 && isMany(all.at(-1)),
+    ];
+    const middle = all.slice(before ? 1 : 0, after ? -1 : undefined);
+    if (middle.length === 0 || middle.some(({ isAny }) => isAny)) return [];
+    return [before, middle.map(({ letter }) => letter).join(''), after];
+  }
+
   function likeWords({ value: of, pattern, isNot, escape }) {
     const words = value(of);
-    const text = pattern.kind === 'text' ? pattern.text : null;
-    const [, before, middle, after] =
-      (!escape && text !== null && /^(%?)([^%_]+)(%?)$/.exec(text)) || [];
+    const [before, middle, after] = partsOf(pattern, escape);
     if (!middle) {
-      return `${words} ${isNot ? "doesn't fit" : 'fits'} the pattern ${quoted(pattern)}`;
+      const sign = escape
+        ? `, where "${escape}" makes the next sign an ordinary one`
+        : '';
+      return `${words} ${isNot ? "doesn't fit" : 'fits'} the pattern ${quoted(pattern)}${sign}`;
     }
     const does = (yes, no) =>
       `${words} ${isNot ? `doesn't ${no}` : yes} "${middle}"`;
@@ -477,6 +569,28 @@ export function speaker(
     if (after) return does('starts with', 'start with');
     if (before) return does('ends with', 'end with');
     return `${words} ${isNot ? "isn't" : 'is'} "${middle}"`;
+  }
+
+  const never = (words) => `${words}, which is never true`;
+  // <= "January 31 at 00:00" has only the first moment of that day.
+  const momentWords = (one) =>
+    (one.kind === 'text' && dateWords(one.text, true)) || value(one);
+  // = ANY (...), with a query or a list in it.
+  function someWords({ sign, some, left, right }) {
+    const isQuery = right.kind === 'query';
+    const of = isQuery
+      ? 'the result of a query of its own'
+      : `the list ${value(right)}`;
+    const isEvery = some === 'ALL';
+    const what = value(left);
+    if (sign === '=' && !isEvery) return `${what} is in ${of}`;
+    if ((sign === '<>' || sign === '!=') && isEvery)
+      return `${what} isn't in ${of}`;
+    const each = `${isEvery ? 'every' : 'at least one'} value in ${of}`;
+    if (sign === '=') return `${what} is the same as ${each}`;
+    if (sign === '<>' || sign === '!=')
+      return `${what} is different from ${each}`;
+    return `${what} is ${SIDES[sign]} ${each}`;
   }
 
   function condition(one) {
@@ -505,26 +619,40 @@ export function speaker(
       }
       case 'compare': {
         const { sign, some, left, right } = one;
+        if (some !== '') return someWords(one);
+        if (sign !== '<=>' && (left.kind === 'null' || right.kind === 'null')) {
+          const said = (part) => (part.kind === 'null' ? 'NULL' : value(part));
+          return never(`${said(left)} ${sign} ${said(right)}`);
+        }
         const what =
-          some === ''
-            ? value(right)
-            : `${some === 'ALL' ? 'every' : 'any'} result of a query of its own`;
+          sign === '<=' || sign === '>' ? momentWords(right) : value(right);
         if (sign === '=' || sign === '<=>') return `${value(left)} is ${what}`;
         if (sign === '<>' || sign === '!=')
           return `${value(left)} isn't ${what}`;
         const isTime =
-          !some && (isDate(right) || (isDate(left) && right.kind !== 'number'));
+          isDate(right) || (isDate(left) && right.kind !== 'number');
         return `${value(left)} is ${(isTime ? DATE_SIDES : SIDES)[sign]} ${what}`;
       }
       case 'differs':
         // "IS NOT DISTINCT FROM" is the same as "=", also for empty values.
         return `${value(one.left)} ${one.isNot ? 'is' : "isn't"} ${value(one.right)}, and empty counts as a value`;
-      case 'in':
-        return one.query
-          ? `${value(one.value)} ${is} in the result of a query of its own`
-          : `${value(one.value)} ${is} ${listOf(one.list.map(value), 'or')}`;
+      case 'in': {
+        if (one.query) {
+          return `${value(one.value)} ${is} in the result of a query of its own`;
+        }
+        const filled = one.list.filter(({ kind }) => kind !== 'null');
+        const isOdd = filled.length < one.list.length;
+        const all = filled.map(value);
+        // Nothing equals NULL, and nothing is known to be different from it.
+        if (isOdd && (one.isNot || all.length === 0)) {
+          return never(
+            `${value(one.value)} ${one.isNot ? 'NOT IN' : 'IN'} (${[...all, 'NULL'].join(', ')})`,
+          );
+        }
+        return `${value(one.value)} ${is} ${listOf(all, 'or')}`;
+      }
       case 'between':
-        return `${value(one.value)} ${is} from ${value(one.low)} to ${value(one.high)}`;
+        return `${value(one.value)} ${is} from ${value(one.low)} to ${momentWords(one.high)}`;
       case 'like':
         return likeWords(one);
       case 'empty': {
@@ -543,7 +671,11 @@ export function speaker(
   }
 
   // "highest first", or null when it can't be known what is sorted.
-  function sortOf({ value: of, isDown }) {
+  function sortOf(one) {
+    const empty = one.nulls ? `empty ones ${one.nulls.toLowerCase()}` : null;
+    return [sideOf(one), empty].filter(Boolean).join(', ') || null;
+  }
+  function sideOf({ value: of, isDown }) {
     if (isDate(of)) return isDown ? 'latest first' : 'earliest first';
     if (isNumeric(of)) return isDown ? 'highest first' : 'lowest first';
     return isDown ? 'from last to first' : null;
@@ -556,9 +688,14 @@ export function speaker(
     return order.map(orderOne).join(', and then by ');
   }
 
+  // Whether it is known that a function gives one value for each row.
+  const isPerRow = ({ kind, name }) =>
+    kind !== 'call' || Object.hasOwn(CALLS, name) || PER_ROW.test(name);
+
   return {
     condition,
     isDate,
+    isPerRow,
     isNumeric,
     orderOne,
     orderWords,

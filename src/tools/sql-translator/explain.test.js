@@ -458,7 +458,7 @@ const PARTS = {
       'SELECT city FROM shops\nINTERSECT\nSELECT city FROM offices',
       [
         'Take the rows of the first query.',
-        'Keep only the rows that the next query gives too.',
+        'Keep only the rows that the next query gives too. Rows that are exactly alike are there once.',
       ],
     ],
     [
@@ -466,7 +466,7 @@ const PARTS = {
       'SELECT city FROM shops\nEXCEPT\nSELECT city FROM offices',
       [
         'Take the rows of the first query.',
-        'Take out the rows that the next query gives.',
+        'Take out the rows that the next query gives. Rows that are exactly alike are there once.',
       ],
     ],
     [
@@ -560,12 +560,21 @@ const PARTS = {
     [
       PG,
       "INSERT INTO orders (region, amount) VALUES\n  ('North', 10),\n  ('South', 20)",
-      ['Add 2 rows to orders, with values for region and amount.'],
+      [
+        'Add 2 rows to orders, with values for region and amount.',
+        'Row 1: region is North and amount is 10.',
+        'Row 2: region is South and amount is 20.',
+      ],
     ],
     [
       MS,
       "INSERT INTO orders (region, amount, status)\nVALUES (N'North', 10, 'new'), (N'South', 20, 'new'), (N'West', 5, 'new')",
-      ['Add 3 rows to orders, with values for region, amount and status.'],
+      [
+        'Add 3 rows to orders, with values for region, amount and status.',
+        'Row 1: region is North, amount is 10 and status is new.',
+        'Row 2: region is South, amount is 20 and status is new.',
+        'Row 3: region is West, amount is 5 and status is new.',
+      ],
     ],
     [
       PG,
@@ -663,8 +672,8 @@ describe('AC-6: each value in what is shown', () => {
     ],
     [PG, 'EXTRACT(YEAR FROM ordered_on)', 'the year of ordered on'],
     [MY, 'YEAR(ordered_on)', 'the year of ordered on'],
-    [MY, 'MONTH(ordered_on)', 'the month of ordered on'],
-    [MS, 'DATEPART(month, ordered_on)', 'the month of ordered on'],
+    [MY, 'MONTH(ordered_on)', 'the month number of ordered on'],
+    [MS, 'DATEPART(month, ordered_on)', 'the month number of ordered on'],
     [MY, 'DATE(created_at)', 'the date of created at'],
     [PG, 'created_at::date', 'the date of created at'],
     [MS, 'CAST(created_at AS date)', 'the date of created at'],
@@ -723,7 +732,11 @@ describe('AC-6: each value in what is shown', () => {
       "CASE priority WHEN 1 THEN 'high' ELSE 'low' END",
       'high when priority is 1, and otherwise low',
     ],
-    [PG, "STRING_AGG(name, ', ')", 'all values of name in one text'],
+    [
+      PG,
+      "STRING_AGG(name, ', ')",
+      'all values of name in one text, with ", " between them',
+    ],
     [MY, 'GROUP_CONCAT(name)', 'all values of name in one text'],
     [
       PG,
@@ -1756,5 +1769,253 @@ describe('AC-17: 500 lines take less than a second', () => {
     const start = performance.now();
     expect(explain(sql, PG).statements.at(-1).to).toBe(500);
     expect(performance.now() - start).toBeLessThan(1000);
+  });
+});
+
+describe('what is said is true', () => {
+  const stepsIn = (sql, database = PG) => words(first(sql, database).steps);
+  const sentenceIn = (sql, database = PG) =>
+    first(sql, database).sentence?.text;
+  const rowIn = (sql, database = PG) => first(sql, database).row?.text;
+
+  test.each([
+    [
+      'UPDATE c SET active = 0 FROM customers c JOIN orders o ON o.customer_id = c.id',
+      'Change in customers the rows where customer id is id, looking at orders too.',
+      null,
+    ],
+    [
+      'UPDATE c SET active = 0 FROM customers c',
+      'Change every row of customers.',
+      'This changes every row of customers.',
+    ],
+    [
+      'DELETE FROM orders OUTPUT deleted.id WHERE id = 3',
+      'Delete from orders the rows where id is 3.',
+      null,
+    ],
+    [
+      'DELETE FROM orders OUTPUT deleted.id',
+      'Delete every row of orders.',
+      'This deletes every row of orders.',
+    ],
+    [
+      'DELETE c FROM customers c LEFT JOIN orders o ON o.customer_id = c.id',
+      'Delete every row of customers, looking at orders too.',
+      'This deletes every row of customers.',
+    ],
+  ])('the rows that change: %s', (sql, step, danger) => {
+    const found = first(sql, MS);
+    expect(found.steps[0].text).toBe(step);
+    expect(found.danger?.text ?? null).toBe(danger);
+  });
+  test('a DELETE with a limit does not delete every row', () => {
+    const { steps, danger } = first(
+      'DELETE FROM orders ORDER BY id LIMIT 10',
+      MY,
+    );
+    expect(steps[0].text).toBe('Delete from orders some rows.');
+    expect(danger).toBeNull();
+  });
+
+  const LEFT = 'FROM customers c LEFT JOIN orders o ON o.customer_id = c.id';
+  test.each([
+    [
+      `SELECT c.name ${LEFT} WHERE o.id IS NULL`,
+      'The name of customers without orders.',
+      'One row is a customer without an order.',
+    ],
+    [
+      `SELECT c.name ${LEFT}`,
+      'The name of customers with or without orders.',
+      'One row is a customer with or without an order. If a customer can have several orders, that customer is there several times.',
+    ],
+    [
+      'SELECT DISTINCT o.* FROM orders o JOIN order_lines l ON l.order_id = o.id',
+      undefined,
+      'Each different row is there once.',
+    ],
+    [
+      'SELECT DISTINCT ON (customer_id) customer_id, total FROM orders ORDER BY customer_id, ordered_on DESC',
+      'The customer id and total of orders, sorted by customer id, and then by ordered on, latest first, only the first row for each customer id.',
+      'One row is a customer id. Each is there once.',
+    ],
+    [
+      'SELECT COUNT(*) FROM orders HAVING COUNT(*) > 5',
+      undefined,
+      'There is one row, or none when it is left out.',
+    ],
+    ['SELECT STDDEV(amount) FROM orders', undefined, 'There is one row.'],
+    ['SELECT score_v2(amount) FROM orders', undefined, undefined],
+    ['SELECT (ARRAY_AGG(name))[1] FROM orders', undefined, undefined],
+    [
+      'SELECT id FROM orders ORDER BY id LIMIT 10 OFFSET 20',
+      'The id of orders, sorted by id, only 10 after the first 20.',
+      'One row is an order.',
+    ],
+    [
+      'SELECT a FROM x UNION ALL SELECT a FROM y ORDER BY a LIMIT 10',
+      'The rows of 2 queries together, sorted by a, only the first 10.',
+      'One row is a row of one of the queries.',
+    ],
+    [
+      '(SELECT a FROM x UNION SELECT a FROM y) INTERSECT SELECT a FROM z',
+      'The rows of 3 queries, put together or taken out step by step.',
+      'One row is a row of one of the queries.',
+    ],
+    [
+      'SELECT a.x FROM a CROSS JOIN b WHERE a.id = b.id',
+      undefined,
+      'One row is a row of a with a row of b.',
+    ],
+    [
+      "SELECT DATE_TRUNC('month', created_at) AS created_at, COUNT(*) FROM orders GROUP BY created_at",
+      undefined,
+      'One row is a created at.',
+    ],
+    [
+      'SELECT EXTRACT(MONTH FROM ordered_on), COUNT(*) FROM orders GROUP BY 1',
+      undefined,
+      'One row is a month number.',
+    ],
+  ])('%s', (sql, sentence, row) => {
+    if (sentence) expect(sentenceIn(sql)).toBe(sentence);
+    expect(rowIn(sql)).toBe(row);
+  });
+
+  test('the sort comes before the first row is taken', () => {
+    const all = stepsIn(
+      'SELECT DISTINCT ON (region) region, total FROM orders ORDER BY region, total DESC',
+    );
+    expect(all.at(-1)).toBe('Keep only the first row for each region.');
+    expect(all.at(-2)).toMatch(/^Sort by /);
+  });
+  test('TOP in each query of a UNION is said', () => {
+    const all = stepsIn(
+      'SELECT TOP 10 a FROM x UNION ALL SELECT TOP 5 a FROM y',
+      MS,
+    );
+    const { steps } = first(
+      'SELECT TOP 10 a FROM x UNION ALL SELECT TOP 5 a FROM y',
+      MS,
+    );
+    expect(all).toHaveLength(2);
+    expect(words(steps[0].inside).at(-1)).toBe(
+      'Keep 10 rows, in no set order.',
+    );
+    expect(words(steps[1].inside).at(-1)).toBe('Keep 5 rows, in no set order.');
+  });
+  test('a query behind ANY has its steps', () => {
+    const { steps } = first(
+      'SELECT id FROM a WHERE id = ANY (SELECT id FROM b)',
+      PG,
+    );
+    expect(steps[1].text).toBe(
+      'Keep only the rows where id is in the result of a query of its own.',
+    );
+    expect(words(steps[1].inside)).toEqual(['Start with b.', 'Show id.']);
+  });
+  test('SQL Server repeats a query without a word for it', () => {
+    const sql =
+      'WITH tree AS (SELECT id FROM a UNION ALL SELECT a.id FROM a JOIN tree ON a.up = tree.id) SELECT id FROM tree';
+    expect(stepsIn(sql, MS)[0]).toContain('again and again');
+    expect(stepsIn(sql, PG)[0]).not.toContain('again and again');
+  });
+  test('groups that HAVING can leave out are not said to be kept', () => {
+    const { easy } = first(
+      `SELECT c.name, COUNT(o.id) ${LEFT} GROUP BY c.name HAVING COUNT(o.id) > 3`,
+    );
+    expect(easy.map(({ text }) => text).join()).not.toMatch(/are kept/);
+  });
+
+  test.each([
+    [PG, 'paid_on = NULL', 'paid on = NULL, which is never true'],
+    [PG, 'id NOT IN (1, NULL)', 'id NOT IN (1, NULL), which is never true'],
+    [PG, 'id IN (1, NULL)', 'id is 1'],
+    [
+      PG,
+      'id <> ALL (SELECT id FROM b)',
+      "id isn't in the result of a query of its own",
+    ],
+    [PG, 'id = ANY (ids)', 'id is in the list ids'],
+    [MS, "code LIKE '%[0-9]%'", 'code fits the pattern "%[0-9]%"'],
+    [PG, "code LIKE '10\\%'", 'code is "10%"'],
+    [PG, "code LIKE '%50!%%' ESCAPE '!'", 'code contains "50%"'],
+    [
+      PG,
+      "ordered_at <= '2027-01-31 00:00:00'",
+      'ordered at is on or before January 31, 2027 at 00:00',
+    ],
+    [
+      MY,
+      'ordered_on > CURRENT_DATE - 30',
+      'ordered on is after today minus 30',
+    ],
+    [PG, 'total > -(a + b)', 'total is more than -(a plus b)'],
+    [
+      PG,
+      'total > 1 - COALESCE(discount, 0)',
+      'total is more than 1 minus (discount, or 0 when it is empty)',
+    ],
+  ])('%s: %s', (database, condition, said) => {
+    const all = stepsIn(`SELECT id FROM orders WHERE ${condition}`, database);
+    expect(all[1]).toBe(`Keep only the rows where ${said}.`);
+  });
+
+  test.each([
+    [
+      PG,
+      'LAST_VALUE(x) OVER (PARTITION BY a ORDER BY b)',
+      'the last x so far in each a, by b',
+    ],
+    [
+      PG,
+      'LAG(total, 1, 0) OVER (ORDER BY id)',
+      'total of the row before it, by id, or 0 when there is none',
+    ],
+    [
+      PG,
+      "COUNT(*) FILTER (WHERE status = 'paid') OVER (PARTITION BY region)",
+      'the number of orders in each region, only where status is paid',
+    ],
+    [MS, 'ROUND(total, 2, 1)', 'the result of `ROUND(total, 2, 1)`'],
+    [
+      PG,
+      "STRING_AGG(DISTINCT name, '; ' ORDER BY name)",
+      'all different values of name in one text, with "; " between them, sorted by name',
+    ],
+    [MY, 'LENGTH(name)', 'the number of bytes in name'],
+    [
+      MS,
+      'DATEDIFF(year, born_on, GETDATE())',
+      'how many times a new year starts from born on to now',
+    ],
+  ])('%s shows %s', (database, value, said) => {
+    expect(stepsIn(`SELECT ${value} FROM orders`, database).at(-1)).toBe(
+      `Show ${said}.`,
+    );
+  });
+  test('where empty values go, and how a table is read, is said', () => {
+    expect(
+      stepsIn('SELECT id FROM orders ORDER BY total DESC NULLS LAST').at(-1),
+    ).toBe('Sort by total, highest first, empty ones last.');
+    expect(stepsIn('SELECT id FROM orders WITH (NOLOCK)', MS)[0]).toBe(
+      'Start with orders. It reads without waiting, so it can see changes that are undone later.',
+    );
+    const { unread } = first('SELECT id FROM orders WITH (INDEX(3))', MS);
+    expect(unread).toHaveLength(1);
+    expect(
+      first('SELECT 1 FROM a CROSS JOIN LATERAL (SELECT 2) b').unread,
+    ).toHaveLength(1);
+  });
+  test('a name with "time" can be an amount', () => {
+    expect(
+      stepsIn('SELECT id FROM calls ORDER BY response_time DESC').at(-1),
+    ).toBe('Sort by response time, from last to first.');
+  });
+  test('an INSERT with the usual values adds one row', () => {
+    expect(stepsIn('INSERT INTO orders DEFAULT VALUES')).toEqual([
+      'Add 1 row to orders, with the usual values of its columns.',
+    ]);
   });
 });

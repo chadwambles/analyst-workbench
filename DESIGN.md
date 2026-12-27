@@ -299,6 +299,8 @@ Build each once in `src/components/` and reuse it. Hover always shows on focus t
 | `DropLayer` | New. See A file over the page |
 | `NextBar` | New. It replaces `Callout` and `CountBar`. Sticks to the bottom of the page on `--panel` with a `--line` on top, at least 52px tall. Left: a hollow dot, the one sentence from the tool's `nextStep`, at most 80ch wide and never cut, and its button, filled. When nothing is missing: a check and the item's status, and no button. Right: the counts in 13px `--ink-3` and "Read the guide". It grows upward, so nothing on the page moves, and says how tall it is in `--foot`, for the `Toast` and for what gets the focus. Section label "What is missing", without `aria-live`. **Under 1100px** two lines: the next step, then the privacy line, the counts and the guide. **Under 700px** the button is under the sentence, and the counts are the last line of the page instead |
 | `SheetTool` | The whole screen of the 45 tools with fields and tables. The tool gives it words, columns and its own parts |
+| `QueryBox` | A field for a query, in the code font, with line numbers that scroll along. Used by the query checker and the SQL translator |
+| `CodeLines` | Lines of a query to read, with their numbers, and the ones that a sentence is about marked |
 
 ### Buttons and menus
 

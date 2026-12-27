@@ -42,14 +42,16 @@ export const oneRowOf = (table) => {
 const DAY =
   /^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?)?$/;
 
-// "January 31, 2027 at 13:30", or null when a text is no date.
-export function dateWords(text) {
+// "January 31, 2027 at 13:30", or null when a text is no date. isExact: also with 00:00.
+export function dateWords(text, isExact = false) {
   const [, year, month, day, hour, minute, second] =
     DAY.exec(text.trim()) ?? [];
   const words = year && formatDay(Number(year), Number(month), Number(day));
   if (!words) return null;
   const clock = [hour, minute, second].filter(Boolean);
-  if (clock.every((part) => part === '00')) return words;
+  if (clock.every((part) => part === '00')) {
+    return isExact && clock.length > 0 ? `${words} at 00:00` : words;
+  }
   if (second === '00') clock.pop();
   return `${words} at ${clock.join(':')}`;
 }
@@ -62,9 +64,10 @@ export function textWords(text) {
   );
 }
 
-// Whether a name is that of a date.
+// Whether a name is that of a date. One with "time" or "day" at the end can be an
+// amount, such as response_time.
 export const isDateName = (name) =>
-  /(?:^|_)(?:date|day|time|at|on|timestamp|datetime)$|(?:Date|Time|At|On)$/.test(
+  /(?:^|_)(?:date|at|on|timestamp|datetime)$|(?:Date|At|On)$/.test(
     name.toLowerCase() === name || name.toUpperCase() === name
       ? name.toLowerCase()
       : name,

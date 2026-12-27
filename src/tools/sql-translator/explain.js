@@ -13,12 +13,15 @@ import {
 
 const MOST_QUOTED = 60;
 const MOST_SHOWN = 4;
+const MOST_ROWS = 3; // Of an INSERT, with their values.
 const NOT_SURE = "A part I can't read could change this.";
 
 const isUnread = (part) => part?.kind === 'unread';
 
 // Every query directly inside a value.
 const queriesIn = (value) => [
+  // As in ANY (SELECT ...).
+  ...(value.kind === 'query' ? [{ query: value }] : []),
   ...(value.query
     ? [{ query: value.query, isExists: value.kind === 'exists' }]
     : []),
@@ -110,6 +113,7 @@ function explainer(text, lineAt, database) {
       around,
       windows,
       isTwice: twiceIn(select),
+      database,
     });
   }
 
@@ -126,12 +130,22 @@ function explainer(text, lineAt, database) {
       ? `a row of ${tableWords(table)}`
       : oneRowOf(table.name ?? table.call.called);
 
+  // The rest of what a table says, behind its name.
+  const columnsWords = ({ columns = [] }) =>
+    columns.length > 0
+      ? `, with ${listOf(columns.map((name) => `"${plain(name)}"`))} as its columns`
+      : '';
+  const hastyWords = ({ isHasty }) =>
+    isHasty
+      ? ' It reads without waiting, so it can see changes that are undone later.'
+      : '';
+
   function startStep(table, from) {
     if (isUnread(table)) return cannot(table);
     if (table.kind === 'made') {
       const called = table.alias ? `, called ${plain(table.alias)}` : '';
       return step(
-        `Start with the result of a query of its own${called}.`,
+        `Start with the result of a query of its own${called}${columnsWords(table)}.`,
         table,
         stepsOfQuery(table.query),
       );
@@ -142,7 +156,10 @@ function explainer(text, lineAt, database) {
         table,
       );
     }
-    return step(`Start with ${tableWords(table, from)}.`, table);
+    return step(
+      `Start with ${tableWords(table, from)}.${hastyWords(table)}`,
+      table,
+    );
   }
 
   function joinStep(one, from, voice, tables) {
@@ -152,7 +169,7 @@ function explainer(text, lineAt, database) {
     const name = tableWords(table, from);
     const result =
       table.kind === 'made'
-        ? `the result of a query of its own${table.alias ? `, called ${name}` : ''}`
+        ? `the result of a query of its own${table.alias ? `, called ${name}` : ''}${columnsWords(table)}`
         : name;
     const inside = [
       ...(table.kind === 'made' ? stepsOfQuery(table.query) : []),
@@ -160,7 +177,7 @@ function explainer(text, lineAt, database) {
     ];
     if (join === 'cross' || join === 'comma' || (!on && !using)) {
       return step(
-        `Add ${result}. Every row so far is put next to every row of ${name}.`,
+        `Add ${result}. Every row so far is put next to every row of ${name}.${hastyWords(table)}`,
         one,
         inside,
       );
@@ -177,7 +194,7 @@ function explainer(text, lineAt, database) {
       right: `${capital(name)} without a match stay, with nothing in the columns before them. ${capital(before)} without one are left out.`,
       full: 'Rows without a match stay on both sides, with nothing in the columns of the other.',
     }[join];
-    return step(`${add} ${after}`, one, inside);
+    return step(`${add} ${after}${hastyWords(table)}`, one, inside);
   }
 
   // What a number or a name behind ORDER BY or GROUP BY stands for.
@@ -196,6 +213,15 @@ function explainer(text, lineAt, database) {
       return item?.value ?? value;
     }
     return value;
+  }
+  // GROUP BY means the column when a column and an alias have the same name.
+  function meantInGroup(value, items) {
+    const real = meant(value, items);
+    if (real === value || value.kind !== 'column') return real;
+    const name = value.names.at(-1).toLowerCase();
+    const isSame = (one) =>
+      one.kind === 'column' && one.names.at(-1).toLowerCase() === name;
+    return holds(real, isSame) ? value : real;
   }
   // The words for it: its own name when it has one.
   function orderOf(order, items, voice) {
@@ -265,7 +291,7 @@ function explainer(text, lineAt, database) {
       (part) => `Keep only the rows where ${voice.condition(part)}.`,
     );
     clause(group, ({ all }) => {
-      const words = all.map((one) => voice.value(meant(one, items)));
+      const words = all.map((one) => voice.value(meantInGroup(one, items)));
       return words.length === 1
         ? `Make one group for each ${words[0].replace(/^the /, '')}.`
         : `Make one group for each combination of ${listOf(words)}.`;
@@ -298,15 +324,29 @@ function explainer(text, lineAt, database) {
         step('Take out rows that are exactly alike.', select.itemsSpot),
       );
     }
-    if (select.distinctOn) {
-      const each = listOf(select.distinctOn.map(voice.value));
-      steps.push(
-        step(`Keep only the first row for each ${each}.`, select.itemsSpot),
-      );
-    }
     return steps;
   }
 
+  // The sort decides which row is the first.
+  function firstStep(select, voice) {
+    if (!select.distinctOn) return [];
+    const each = listOf(select.distinctOn.map(voice.value));
+    return [
+      step(`Keep only the first row for each ${each}.`, select.itemsSpot),
+    ];
+  }
+
+  // One of the queries of a UNION. SQL Server can cut off each of them.
+  function stepsOfPart(body) {
+    if (body.kind !== 'select') return stepsOfBody(body);
+    const { top } = body;
+    const voice = voiceOf(body);
+    return [
+      ...stepsOfSelect(body),
+      ...firstStep(body, voice),
+      ...(top ? [step(cutWords(top, false, voice), top)] : []),
+    ];
+  }
   function stepsOfBody(body, isExists = false) {
     if (body.kind === 'query') return stepsOfQuery(body, isExists);
     if (body.kind !== 'set') return stepsOfSelect(body, isExists);
@@ -314,15 +354,15 @@ function explainer(text, lineAt, database) {
     const first =
       left.kind === 'set'
         ? stepsOfBody(left)
-        : [step('Take the rows of the first query.', left, stepsOfBody(left))];
+        : [step('Take the rows of the first query.', left, stepsOfPart(left))];
     const words = {
       UNION: `Put the rows of the next query under them${isAll ? '' : ', and take out rows that are exactly alike'}.`,
-      INTERSECT: 'Keep only the rows that the next query gives too.',
-      EXCEPT: 'Take out the rows that the next query gives.',
+      INTERSECT: `Keep only the rows that the next query gives too${isAll ? ', as often as both have them' : '. Rows that are exactly alike are there once'}.`,
+      EXCEPT: `Take out the rows that the next query gives${isAll ? ', one for one' : '. Rows that are exactly alike are there once'}.`,
     }[word];
     return [
       ...first,
-      step(words, { at: wordSpot.at, end: right.end }, stepsOfBody(right)),
+      step(words, { at: wordSpot.at, end: right.end }, stepsOfPart(right)),
     ];
   }
 
@@ -348,12 +388,15 @@ function explainer(text, lineAt, database) {
     const steps = [];
     for (const one of query.withs) {
       const name = `"${plain(one.name)}"`;
-      const isLoop = query.isLoop && usesItself(one);
+      // SQL Server has no word for it.
+      const isLoop =
+        (query.isLoop || database === 'sqlserver') && usesItself(one);
+      const columns = columnsWords(one);
       steps.push(
         step(
           isLoop
-            ? `First make ${name} with a query that uses its own result, again and again until nothing is added.`
-            : `First make ${name} with a query of its own.`,
+            ? `First make ${name}${columns} with a query that uses its own result, again and again until nothing is added.`
+            : `First make ${name}${columns} with a query of its own.`,
           one,
           stepsOfQuery(one.query),
         ),
@@ -382,6 +425,7 @@ function explainer(text, lineAt, database) {
         );
       }
     }
+    if (query.body.kind === 'select') steps.push(...firstStep(first, voice));
     if (offset) {
       const number = amount(offset, voice);
       if (number !== '0') {
@@ -410,16 +454,31 @@ function explainer(text, lineAt, database) {
 
   // Changes.
 
-  const changedTable = ({ table, target, tables, from }) => {
+  // The table that it changes, and the others that it looks at: { own, others }.
+  function tablesOf({ table, target, tables, from }) {
+    const nameOf = (one) => (one.alias || one.name || '').toLowerCase();
     if (target) {
-      const all = [...tables, ...from].map((one) => one.table);
-      const found = all.find(
-        (one) => one.alias?.toLowerCase() === target.toLowerCase(),
-      );
-      return plain(found?.name ?? target);
+      const all = [...tables, ...from];
+      const own = all.find((one) => nameOf(one.table) === target.toLowerCase());
+      return {
+        own: own?.table ?? { name: target },
+        others: all.filter((one) => one !== own),
+      };
     }
-    return isUnread(table) ? null : plain(table.name ?? '');
+    if (isUnread(table)) return { own: null, others: [] };
+    // SQL Server's UPDATE c SET ... FROM customers c.
+    const again = from.find((one) => nameOf(one.table) === nameOf(table));
+    return {
+      own: again?.table ?? table,
+      others: [...tables.slice(1), ...from].filter((one) => one !== again),
+    };
+  }
+  const changedTable = (change) => {
+    const { own } = tablesOf(change);
+    return own ? plain(own.name ?? '') : null;
   };
+  // OUTPUT and RETURNING only show what was changed.
+  const onlyShows = (part) => /^(?:returning|output)\b/i.test(raw(part));
 
   function stepsOfChange(change) {
     const { kind, where } = change;
@@ -436,31 +495,85 @@ function explainer(text, lineAt, database) {
         );
       } else {
         const { rows, columns } = change;
-        const number = rows.length === 1 ? '1 row' : `${rows.length} rows`;
-        const values =
-          columns.length > 0
+        const number =
+          rows.length === 1 || change.isDefault
+            ? '1 row'
+            : `${rows.length} rows`;
+        const values = change.isDefault
+          ? ', with the usual values of its columns'
+          : columns.length > 0
             ? `, with values for ${listOf(columns.map(plain))}`
             : '';
         steps.push(step(`Add ${number} to ${into}${values}.`, change));
+        const voice = speaker(raw, [], { database });
+        rows.forEach((row, index) => {
+          const inside = stepsInside([], ...row);
+          if (index >= MOST_ROWS && inside.length === 0) return;
+          const each = row.map((one, at) =>
+            columns[at]
+              ? `${plain(columns[at])} is ${voice.value(one)}`
+              : voice.value(one),
+          );
+          const spot = { at: row[0].at, end: row.at(-1).end };
+          steps.push(step(`Row ${index + 1}: ${listOf(each)}.`, spot, inside));
+        });
+        if (rows.length > MOST_ROWS) {
+          const more = rows.length - MOST_ROWS;
+          steps.push(
+            step(
+              more === 1
+                ? 'There is 1 more row like these.'
+                : `There are ${more} more rows like these.`,
+              { at: rows[MOST_ROWS][0].at, end: rows.at(-1).at(-1).end },
+            ),
+          );
+        }
       }
     } else {
       const all = [...change.tables, ...change.from];
       const tables = tableNames(all);
-      const voice = speaker(raw, tables, { isTwice: twiceIn([change]) });
+      const voice = speaker(raw, tables, {
+        isTwice: twiceIn([change]),
+        database,
+      });
+      const { others } = tablesOf(change);
       const name = changedTable(change);
       if (name === null) steps.push(cannot(change.table));
       else {
         const verb = kind === 'delete' ? 'Delete from' : 'Change in';
-        const isOdd = isUnread(where?.part);
-        const rows = !where
-          ? null
-          : isOdd
-            ? 'some rows'
-            : `the rows where ${voice.condition(where.part)}`;
-        const others = all
-          .slice(1)
-          .map(({ table }) => (isUnread(table) ? null : tableWords(table)));
-        const beside = others.filter(Boolean);
+        const isOdd =
+          isUnread(where?.part) ||
+          all.some(({ table }) => isUnread(table)) ||
+          (!where && change.rest.some((part) => !onlyShows(part)));
+        // A row without a match isn't changed, so what a join asks for counts too.
+        const asked = [
+          ...all
+            .filter(({ join }) => join !== 'left')
+            .flatMap(({ on, using }) =>
+              on
+                ? [voice.condition(on)]
+                : using
+                  ? [
+                      `${listOf(using.map(plain))} ${using.length === 1 ? 'is' : 'are'} the same`,
+                    ]
+                  : [],
+            ),
+          ...(where && !isUnread(where.part)
+            ? [
+                where.part.kind === 'or' && all.some(({ on }) => on)
+                  ? `(${voice.condition(where.part)})`
+                  : voice.condition(where.part),
+              ]
+            : []),
+        ];
+        const rows = isOdd
+          ? 'some rows'
+          : asked.length === 0
+            ? null
+            : `the rows where ${asked.join(', and ')}`;
+        const beside = others
+          .filter(({ table }) => !isUnread(table))
+          .map(({ table }) => tableWords(table));
         const using =
           beside.length > 0 ? `, looking at ${listOf(beside)} too` : '';
         steps.push(
@@ -469,12 +582,28 @@ function explainer(text, lineAt, database) {
               ? `${verb} ${name} ${rows}${using}.`
               : `${kind === 'delete' ? 'Delete' : 'Change'} every row of ${name}${using}.`,
             change,
-            isOdd || !where ? [] : stepsInside(tables, where.part),
+            [
+              ...others.flatMap(({ table }) =>
+                table.kind === 'made' ? stepsOfQuery(table.query) : [],
+              ),
+              ...stepsInside(
+                tables,
+                ...all.map(({ on }) => on),
+                isUnread(where?.part) ? null : where?.part,
+              ),
+            ],
           ),
         );
-        if (isOdd) steps.push(cannot(where));
-        for (const { table } of all.slice(1))
-          if (isUnread(table)) steps.push(cannot(table));
+        // What a join of another kind does to the rows.
+        for (const one of all) {
+          if (isUnread(one.table)) {
+            if (one !== change.tables[0]) steps.push(cannot(one.table));
+          } else if (one.join === 'left') {
+            steps.push(joinStep(one, all, voice, tables));
+          } else if (['right', 'full'].includes(one.join))
+            steps.push(cannot(one));
+        }
+        if (isUnread(where?.part)) steps.push(cannot(where));
       }
       for (const one of change.sets ?? []) {
         steps.push(
@@ -495,11 +624,15 @@ function explainer(text, lineAt, database) {
   function dangerOf(change) {
     if (!['update', 'delete'].includes(change.kind) || change.where)
       return null;
-    // A join in it chooses rows too.
-    if (change.tables.length > 1 || change.from.length > 0) return null;
+    // A join in it chooses rows too, unless it keeps those without a match.
+    const all = [...change.tables, ...change.from];
+    const choosing = all.filter(
+      ({ join, on, using, table }) =>
+        (join !== 'left' && Boolean(on || using)) || isUnread(table),
+    );
+    if (choosing.length > 0) return null;
     // What it can't read could be a WHERE of another kind.
-    if (change.rest.some((part) => !/^returning|^output/i.test(raw(part))))
-      return null;
+    if (change.rest.some((part) => !onlyShows(part))) return null;
     const name = changedTable(change);
     if (name === null) return null;
     const does = change.kind === 'delete' ? 'deletes' : 'changes';
@@ -532,9 +665,14 @@ function explainer(text, lineAt, database) {
     voice.isDate(one.right);
 
   // [the conditions, the date it starts at], both in words.
-  function whereWords(where, voice) {
+  function whereWords(select, voice) {
+    const { where, from } = select;
     if (!where) return ['', ''];
-    const all = where.part.kind === 'and' ? where.part.all : [where.part];
+    // "Without orders" is said with the tables.
+    const said = from.map((one) => missingOf(one, select));
+    const all = (
+      where.part.kind === 'and' ? where.part.all : [where.part]
+    ).filter((one) => !said.includes(one));
     const dates = all.filter((one) => holds(one, voice.isDate));
     const [since] = dates;
     const isSince =
@@ -549,11 +687,120 @@ function explainer(text, lineAt, database) {
 
   const capital = (words) => words[0].toUpperCase() + words.slice(1);
 
+  // "where o.id is empty", behind a LEFT JOIN of o: only rows without a match pass.
+  // Returns that condition, or undefined.
+  function missingOf({ join, on, table }, { where }) {
+    if (join !== 'left' || !on || !where) return undefined;
+    const name = (table.alias || table.name || '').toLowerCase();
+    const isOf = (one) =>
+      one.kind === 'column' &&
+      one.names.length > 1 &&
+      one.names.at(-2).toLowerCase() === name;
+    const isKey = (one) =>
+      isOf(one) &&
+      (/(?:^|_)id$|I[dD]$/i.test(one.names.at(-1)) ||
+        holds(
+          on,
+          (own) =>
+            isOf(own) &&
+            own.names.at(-1).toLowerCase() === one.names.at(-1).toLowerCase(),
+        ));
+    const all = where.part.kind === 'and' ? where.part.all : [where.part];
+    return all.find(
+      (one) => one.kind === 'empty' && !one.isNot && isKey(one.value),
+    );
+  }
+
+  // Its tables in words: "customers with or without orders".
+  // say(table): the words for one. one(table): for one of what is in it.
+  function besideWords(select, say, one) {
+    const { from } = select;
+    const [first, ...joins] = from;
+    if (joins.length === 1 && joins[0].join === 'right') {
+      return `${say(joins[0].table)} with or without ${one(first.table)}`;
+    }
+    if (joins.some(({ join }) => join === 'right' || join === 'full')) {
+      return `${listOf(from.map(({ table }) => tableWords(table, from)))}, together where they match`;
+    }
+    const by = (join, table) => {
+      const isGone = missingOf(join, select);
+      return `${isGone ? 'without' : join.join === 'left' ? 'with or without' : 'with'} ${one(table)}`;
+    };
+    const all = joins.map((join) => by(join, join.table));
+    // "With orders, lines and payments" says "with" once.
+    const parts = [];
+    for (const words of all) {
+      const [, how] = /^(with or without|without|with) /.exec(words);
+      if (parts.at(-1)?.how === how)
+        parts.at(-1).all.push(words.slice(how.length + 1));
+      else parts.push({ how, all: [words.slice(how.length + 1)] });
+    }
+    return [
+      say(first.table),
+      ...parts.map(({ how, all: own }) => `${how} ${listOf(own)}`),
+    ].join(' ');
+  }
+
+  // How it is sorted and where it is cut off. left: what it shows, or [] when that isn't
+  // said. items: the names that a sort can use.
+  function endWords({ order, limit, offset }, items, left, voice, first) {
+    let words = '';
+    if (order) {
+      const all = orderOf(order.part.all, items, voice);
+      const [own] = all;
+      const last = left.at(-1)?.value;
+      const isShownLast =
+        all.length === 1 &&
+        last &&
+        (last === own.real || voice.value(last) === voice.value(own.real));
+      words =
+        isShownLast && own.sort
+          ? `, ${own.sort}`
+          : `, sorted by ${all.map(({ words: by, sort }) => (sort ? `${by}, ${sort}` : by)).join(', and then by ')}`;
+    }
+    if (first) words += `, only the first row for each ${first}`;
+    const skipped = offset ? amount(offset, voice) : '0';
+    if (!limit) {
+      return skipped === '0' ? words : `${words}, without the first ${skipped}`;
+    }
+    const number = amount(limit, voice);
+    const rows = limit.isPercent ? `${number} percent` : number;
+    const ties = limit.isTies ? ', and any that are equal to the last one' : '';
+    if (skipped !== '0') {
+      return `${words}, only ${rows} after the first ${skipped}${ties}${order ? '' : ', in no set order'}`;
+    }
+    return order
+      ? `${words}, only the first ${rows === '1' ? 'one' : rows}${ties}`
+      : `${words}, only ${rows} of them, in no set order`;
+  }
+
+  const setsIn = (body) =>
+    body.kind === 'set'
+      ? [body, ...setsIn(body.left), ...setsIn(body.right)]
+      : body.kind === 'query'
+        ? setsIn(body.body)
+        : [];
+
   function sentenceOf(query) {
-    const { body, order, limit } = query;
-    if (body.kind === 'query') return sentenceOf(body);
+    const { body } = query;
+    if (body.kind === 'query' || body.kind === 'set') {
+      const [first] = selectsOf(body);
+      const words = body.kind === 'set' ? setSentence(body) : sentenceOf(body);
+      const end = endWords(query, first.items, [], voiceOf(first));
+      return words.replace(
+        /\.( Rows that are exactly alike are there once\.)?$/,
+        (dot) => end + dot,
+      );
+    }
+    return selectSentence(query);
+  }
+  function setSentence(body) {
     const count = selectsOf(body).length;
-    if (body.kind === 'set') {
+    const isMixed = setsIn(body).some(({ word }) => word !== body.word);
+    if (isMixed || (body.word === 'EXCEPT' && count > 2)) {
+      return `The rows of ${count} queries, put together or taken out step by step.`;
+    }
+    {
       if (body.word === 'INTERSECT')
         return `The rows that ${count} queries all give.`.replace(
           '2 queries all',
@@ -566,11 +813,13 @@ function explainer(text, lineAt, database) {
         : ' Rows that are exactly alike are there once.';
       return `The rows of ${count} queries together.${alike}`;
     }
-    const select = body;
+  }
+  function selectSentence(query) {
+    const select = query.body;
     const { from, group, items } = select;
     const voice = voiceOf(select);
     const tables = from.map(({ table }) => tableWords(table, from));
-    const groups = group?.part.all.map((one) => meant(one, items)) ?? [];
+    const groups = group?.part.all.map((one) => meantInGroup(one, items)) ?? [];
     const groupWords = groups.map(voice.value);
     const front =
       groups.length === 0
@@ -582,7 +831,9 @@ function explainer(text, lineAt, database) {
     );
     const shown = left.map(({ value }) => voice.value(value));
     const isAdded = groups.length > 0 || isTogether(select);
-    let what = `${shown.length} columns`;
+    let what = left.some(({ value }) => value.kind === 'star')
+      ? 'the columns it lists'
+      : `${shown.length} columns`;
     if (shown.length === 0) what = 'the groups that there are';
     else if (shown.length <= MOST_SHOWN) {
       what = select.isDistinct
@@ -606,41 +857,28 @@ function explainer(text, lineAt, database) {
     const ofTables =
       tables.length === 0 || isCounted
         ? ''
-        : ` ${isAdded ? 'for' : select.isDistinct ? 'in' : 'of'} ${tables[0]}${tables.length > 1 ? ` with ${listOf(tables.slice(1))}` : ''}`;
-    const [where, since] = whereWords(select.where, voice);
+        : ` ${isAdded ? 'for' : select.isDistinct ? 'in' : 'of'} ${besideWords(
+            select,
+            (table) => tableWords(table, from),
+            (table) => tableWords(table, from),
+          )}`;
+    const [where, since] = whereWords(select, voice);
     const having = select.having
       ? `, only where ${voice.condition(select.having.part)}`
       : '';
-    let sorted = '';
-    if (order) {
-      const all = orderOf(order.part.all, items, voice);
-      const [first] = all;
-      const last = left.at(-1)?.value;
-      const isShownLast =
-        all.length === 1 &&
-        last &&
-        (last === first.real || voice.value(last) === voice.value(first.real));
-      sorted =
-        isShownLast && first.sort
-          ? `, ${first.sort}`
-          : `, sorted by ${all.map(({ words, sort }) => (sort ? `${words}, ${sort}` : words)).join(', and then by ')}`;
-    }
-    let cut = '';
-    if (limit) {
-      const number = amount(limit, voice);
-      const rows = limit.isPercent ? `${number} percent` : number;
-      cut = order
-        ? `, only the first ${rows === '1' ? 'one' : rows}`
-        : `, only ${rows} of them, in no set order`;
-    }
-    return `${capital(front + what)}${ofTables}${where}${having}${since}${sorted}${cut}.`;
+    const each =
+      select.distinctOn && listOf(select.distinctOn.map(voice.value));
+    const end = endWords(query, items, left, voice, each);
+    return `${capital(front + what)}${ofTables}${where}${having}${since}${end}.`;
   }
 
   // Without what a function does to a date, so the month of ordered on is "a month".
   const groupThing = (value, voice) => {
     const words = voice.value(value);
     const [, unit] =
-      /^the (day|date|week|month|quarter|year) of /.exec(words) ?? [];
+      /^the (day of the month|hour of the day|day of the week|(?:month|quarter|week) number|day|date|week|month|quarter|year|hour) of /.exec(
+        words,
+      ) ?? [];
     return unit ?? words.replace(/^the /, '');
   };
 
@@ -648,20 +886,49 @@ function explainer(text, lineAt, database) {
     const { body } = query;
     if (body.kind === 'query') return rowOf(body);
     if (body.kind === 'set') return 'One row is a row of one of the queries.';
-    const { from, group, items, isDistinct } = body;
+    const { from, group, items, isDistinct, distinctOn } = body;
     const voice = voiceOf(body);
+    const isStar = items.some(({ value }) => value.kind === 'star');
     const combined = (all) =>
       all.length === 1 ? withA(all[0]) : `a combination of ${listOf(all)}`;
-    if (group) {
-      return `One row is ${combined(group.part.all.map((one) => groupThing(meant(one, items), voice)))}.`;
+    const keys = (group?.part.all ?? []).map((one) =>
+      voice.value(meantInGroup(one, items)),
+    );
+    const isShown = (words) =>
+      items.some(({ value }) => voice.value(value) === words);
+    // Groups that look the same are there once too, with DISTINCT.
+    if (group && (!isDistinct || keys.every(isShown))) {
+      return `One row is ${combined(group.part.all.map((one) => groupThing(meantInGroup(one, items), voice)))}.`;
     }
-    if (isTogether(body)) return 'There is one row.';
-    if (isDistinct && !items.some(({ value }) => value.kind === 'star')) {
+    if (isTogether(body)) {
+      return body.having
+        ? 'There is one row, or none when it is left out.'
+        : 'There is one row.';
+    }
+    if (distinctOn) {
+      return `One row is ${combined(distinctOn.map((one) => groupThing(one, voice)))}. Each is there once.`;
+    }
+    if (isDistinct && isStar) return 'Each different row is there once.';
+    if (isDistinct) {
       return `One row is ${combined(items.map(({ value }) => groupThing(value, voice)))}. Each is there once.`;
     }
-    if (from.length === 0) return 'There is one row.';
-    const [first, ...others] = from.map(({ table }) => table);
-    const start = `One row is ${listOf([oneIn(first), ...others.map(oneIn)]).replace(/, | and /, ' with ')}.`;
+    if (from.length === 0) {
+      return body.where
+        ? 'There is one row, or none when it is left out.'
+        : 'There is one row.';
+    }
+    const isTurned = from.length === 2 && from[1].join === 'right';
+    const [first] = isTurned ? [from[1].table] : [from[0].table];
+    const isOdd = from.some(
+      ({ join }) => join === 'full' || (join === 'right' && !isTurned),
+    );
+    if (isOdd) {
+      return `One row is a row of ${listOf(
+        from.map(({ table }) => tableWords(table, from)),
+        'or',
+      )}, or of several that match.`;
+    }
+    const start = `One row is ${besideWords(body, oneIn, oneIn)}.`;
     const nameOf = (table) =>
       oneOf(
         table.kind === 'made'
@@ -669,13 +936,13 @@ function explainer(text, lineAt, database) {
           : (table.name ?? table.call.called),
       );
     const mine = nameOf(first);
-    const more = from.slice(1).map(({ join, table, on, using }) => {
+    const more = from.slice(1).map((one) => {
+      const { join, on, using } = one;
+      const table = isTurned ? from[0].table : one.table;
+      if (missingOf(one, body)) return '';
       const words = tableWords(table);
-      if (
-        join === 'cross' ||
-        (join === 'comma' && !body.where) ||
-        (join !== 'comma' && !on && !using)
-      ) {
+      if (!on && !using && join !== 'comma' && body.where) return '';
+      if (!on && !using && !body.where) {
         return ` Every ${mine ?? 'row'} is there with every ${nameOf(table) ?? 'row'}.`;
       }
       return mine
@@ -683,6 +950,22 @@ function explainer(text, lineAt, database) {
         : ` If a row of ${tableWords(first)} can have several ${words}, that row is there several times.`;
     });
     return start + more.join('');
+  }
+
+  // A function that could add rows up or make more of them, or null.
+  function oddCallIn({ body }) {
+    if (body.kind === 'query') return oddCallIn(body);
+    if (body.kind !== 'select' || body.group || isTogether(body)) return null;
+    const { isPerRow } = voiceOf(body);
+    const look = (value) => {
+      if (value.kind !== 'window' && !isPerRow(value)) return value;
+      for (const one of insideOf(value)) {
+        const found = look(one);
+        if (found) return found;
+      }
+      return null;
+    };
+    return body.items.map(({ value }) => look(value)).find(Boolean) ?? null;
   }
 
   function explainStatement(statement) {
@@ -721,8 +1004,21 @@ function explainer(text, lineAt, database) {
             ]),
           );
         const isOddShown = isOddInside(statement);
-        if (isOdd) one.rowWhy = NOT_SURE;
-        else {
+        const odd = isOddInside(statement) ? null : oddCallIn(statement);
+        const isOddItem = selects.some(
+          ({ group, items }) =>
+            !group &&
+            items.some(
+              // It could be a total: (ARRAY_AGG(name))[1].
+              ({ value }) =>
+                isOddInside(value) &&
+                (!isUnread(value) || raw(value).includes('(')),
+            ),
+        );
+        if (isOdd || isOddItem) one.rowWhy = NOT_SURE;
+        else if (odd) {
+          one.rowWhy = `I don't know ${inTicks(odd.called)}, and it could change how many rows there are.`;
+        } else {
           const { body } = statement;
           one.row = {
             text: rowOf(statement),
@@ -735,7 +1031,7 @@ function explainer(text, lineAt, database) {
         one.easy = easyToMiss(statement, {
           voiceOf,
           tableWords,
-          meant,
+          meant: meantInGroup,
           isTogether,
           linesOf,
           orderOf,
