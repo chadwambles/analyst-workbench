@@ -109,6 +109,6 @@ test('columns that were not looked for are in one line', () => {
     'city',
   ]);
   expect(linesOf(plan, ['one', 'two', 'three', 'city'])).toContain(
-    '"one", "two" and "three" are removed and weren\'t looked for in the other columns. If one has names in it, choose "Mask" and check the copy. Then you can remove it.',
+    '"one", "two" and "three" are removed and weren\'t looked for in the other columns. If one has names or numbers in it, choose "Mask" and check the copy. Then you can remove it.',
   );
 });

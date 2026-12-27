@@ -167,6 +167,9 @@ export function toolFor(sheet, t) {
       timeout: LONG,
     });
     if (isPhone(page) && (await title(page).isVisible())) {
+      // Just after Tab, the page keeps that field in view, until the visitor scrolls.
+      // Playwright gets to this button without a wheel or a finger.
+      await page.evaluate(() => document.dispatchEvent(new Event('wheel')));
       await press(page, `Back to your ${items}`);
     } else if (!(await list(page).isVisible())) {
       // Without room for the sidebar, a button opens it.

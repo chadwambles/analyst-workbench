@@ -2,12 +2,15 @@
 import { isFilled } from '../../lib/sheet/work.js';
 import { readValue } from '../../lib/readValue.js';
 
-const EMAIL = /[^\s@<>"',;:()]+@[^\s@<>"',;:()]+\.[^\s@<>"',;:()]{2,}/;
-const SOCIAL = /(?<!\d)\d{3}-\d{2}-\d{4}(?!\d)/;
+// Only from the start of a word, because a long cell would take seconds otherwise.
+const EMAIL =
+  /(?<![^\s@<>"',;:()])[^\s@<>"',;:()]+@[^\s@<>"',;:()]+\.[^\s@<>"',;:()]{2,}/;
+export const SOCIAL = /(?<!\d)\d{3}-\d{2}-\d{4}(?!\d)/;
 const IP =
   /(?<![\d.])(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)(?![\d.])/;
+// Also with an extension stuck to it: 212-555-0142x204.
 const PHONE =
-  /(?<![\p{L}\d])(?:\+|\(\+?)?\d(?:[\s().\-/\u2010-\u2013]{0,3}\d){8,14}(?![\p{L}\d])/gu;
+  /(?<![\p{L}\d])(?:\+|\(\+?)?\d(?:[\s().\-/\u2010-\u2013]{0,3}\d){8,14}(?=[xX]\.?\s?\d|[eE][xX][tT]\.?\s?\d|[^\p{L}\d]|$)/gu;
 // "GB29 NWBK 6016 1331 9268 19".
 const IBAN =
   /(?<![A-Z\d])[A-Z]{2}\d{2}(?: ?[A-Z\d]{4}){2,7}(?: ?[A-Z\d]{1,4})?(?![A-Z\d])/g;
@@ -25,6 +28,10 @@ export function isCard(text) {
   }
   return sum % 10 === 0;
 }
+
+// Also with its expiry date: "4539 8637 5352 0553 12/28".
+const isCardCell = (text) =>
+  isCard(text.replace(/\s+(?:exp\.?\s*)?\d{1,2}\/\d{2,4}$/i, ''));
 
 const isDate = (text) => readValue(text).kind === 'date';
 
@@ -50,6 +57,9 @@ export const hasPhone = (text) =>
 // "customerEmail", "customer_email" and "Customer email" are the same words.
 const wordsOf = (heading) =>
   ` ${heading
+    // The way a ticket system writes a heading that somebody added.
+    .replace(/^Custom field \(/, '(')
+    .replace(/IDs\b/g, 'Ids')
     .replace(/(\p{Ll}|\d)(\p{Lu})/gu, '$1 $2')
     .replace(/(\p{Lu})(\p{Lu}\p{Ll})/gu, '$1 $2')
     .normalize('NFD')
@@ -68,38 +78,38 @@ const hasWord = (list) => {
 const IN_HEADING = {
   email: hasWord('e ?mails? | mail | email ?address(?:es)?'),
   card: hasWord(
-    '(?:credit|debit|bank|payment) ?cards? | card (?:number|no|nr) | cardnumber | card (?:last|ending|end) | cc (?:number|no|nr) | ccn | pan | cvv | cvc',
+    '(?:credit|debit|bank|payment) ?cards? | card (?:number|no|nr) | cardnumber | card (?:last|ending|end) | card ?last ?(?:4|four) | cards?(?= $) | cc (?:number|no|nr) | ccn | pan | cvv | cvc',
   ),
   phone: hasWord(
-    'phones? | phone ?(?:number|no) | contact (?:number|no|nr) | telephone | tel | mobile | cell | cellphone | fax | whatsapp',
+    'phones? | phone ?(?:number|no) | contact (?:number|no|nr) | telephone | tel | mobile | cell | cellphone | fax | whatsapp | msisdn | ani | cli | callback(?= $) | callback (?:number|no) | diall?ed(?! by) | (?:calling|called) (?:party(?! name)|number|no)',
   ),
   id: hasWord(
-    'ids? | (?:member|employee|customer|client|patient|user|account|order|person|student|staff)id | uuid | guid | identifier | ssn | social security | social | ein | tin | itin | tax (?:number|no) | passport | licen[sc]e | visa | accounts?(?! (?:holder|name|owner|manager)) | acct | iban | swift | bic | routing | user ?name | user | login | handle | nickname | password | pin | token | badge | mrn | nhs | medicare | payroll (?:number|no|nr|id) | bsn | upn | ni (?:number|no) | vat | ip | mac | device | vin | plate | (?:member|employee|customer|client|patient|staff|student|policy|case|claim|record|reference|ref|order|invoice|serial|tracking) (?:number|no|nr|code|key) | (?:member|employee|customer|client|patient|student)(?:number|no)',
+    'ids? | id ?numbers? | (?:member|employee|customer|client|patient|user|account|order|person|student|staff)id | uuid | guid | identifier | ssn ?4? | last ?(?:4|four)(?: digits)?(?= $) | social security | social | ein | tin | itin | tax (?:number|no) | passport | licen[sc]e | visa | accounts?(?! (?:holder|name|owner|manager)) | acct | iban | swift | bic | routing | user ?names? | user | login | handle | nickname | password | pin | token | badge | mrn | nhs | medicare | payroll (?:number|no|nr|id) | bsn | upn | ni (?:number|no) | vat | ip | mac | device | vin | plate | (?:member|employee|customer|client|patient|staff|student|teacher|candidate|pupil|policy|case|claim|record|reference|ref|order|invoice|serial|tracking) (?:number|no|nr|code|key) | (?:member|employee|customer|client|patient|student)(?:number|no)',
   ),
   birth: hasWord(
-    'birth | geb | births | birth ?da(?:y|te) | born | dob | d o b | do b | bday | b day | bdate | date of birth | geburtsdatum | geboortedatum | naissance | nacimiento | nascita | nascimento | fodelsedatum | fodselsdato | syntymaaika',
+    'birth | geb | births | birth ?da(?:y|te) | born | dob | d o b | d of b | do b | birth ?dt | bday | b day | bdate | date of birth | geburtsdatum | geboortedatum | naissance | nacimiento | nascita | nascimento | fodelsedatum | fodselsdato | syntymaaika',
   ),
   address: hasWord(
     'address(?:es)? | address ?(?:line)? ?\\d | street | addr | zip | zip ?code | post ?code | postal | postal ?code | apartment | apt | latitude | longitude | lat | lon | lng | gps | coordinates | geo | location',
   ),
   name: hasWord(
-    'names? | first ?name | last ?name | full ?name | middle ?name | surname | fname | lname | forename | customers? | clients? | patients? | employees? | staff | students? | teachers? | doctors? | nurses? | managers? | owners? | contacts? | members? | persons? | people | authors? | assignees? | assigned to | sales ?reps? | agents? | supervisors? | spouse | parents? | guardian | recipients? | senders? | receivers? | buyers? | sellers? | applicants? | candidates? | guests? | tenants? | drivers? | created by | updated by | modified by | approved by | signed by | reported by | reporter | requester | respondent | participants? | payees? | payers? | beneficiar(?:y|ies) | counterpart(?:y|ies) | card ?holders? | account (?:holder|name) | (?:raised|opened|closed|seen|booked|requested|sent|checked|handled|entered|reviewed|taken) by | approvers? | reports to | tutors? | carers? | mother | father | next of kin | clinicians? | consultants? | gp | physicians? | therapists? | callers? | watchers? | attendees? | passengers? | landlords? | residents? | donors? | volunteers? | pupils? | child | children | siblings? | handlers? | case ?workers? | technicians? | insured | policy ?holders? | partner | dependents? | known as | husband | wife',
+    'names? | first ?name | last ?name | full ?name | middle ?name | surname | fname | lname | forename | customers? | clients? | patients? | employees? | staff | students? | teachers? | doctors? | nurses? | managers? | owners? | contacts? | members? | persons? | people | authors? | assignees? | assigned to | sales ?reps? | agents? | supervisors? | spouse | parents? | guardian | recipients? | senders? | receivers? | buyers? | sellers? | applicants? | candidates? | guests? | tenants? | drivers? | created by | updated by | modified by | approved by | signed by | reported by | reporter | requester | respondent | participants? | payees? | payers? | beneficiar(?:y|ies) | counterpart(?:y|ies) | card ?holders? | account (?:holder|name) | (?:raised|diall?ed|opened|closed|seen|booked|requested|sent|checked|handled|entered|reviewed|taken) by | approvers? | reports to | tutors? | carers? | mother | father | next of kin | clinicians? | consultants? | gp | physicians? | therapists? | callers? | watchers? | attendees? | passengers? | landlords? | residents? | donors? | volunteers? | pupils? | child | children | siblings? | handlers? | case ?workers? | technicians? | insured | policy ?holders? | partner | dependents? | known as | husband | wife',
   ),
   text: hasWord(
-    'notes? | comments? | remarks? | messages? | feedback | description | details | reasons? | explanation | free text | body | answers? | reviews? ',
+    'notes? | comments? | remarks? | messages? | feedback | repl(?:y(?! to )|ies) | description | details | reasons? | explanation | free text | body | answers? | reviews? ',
   ),
 };
 // "Last" and "Nom" by themselves, because "Last login" and "Nom du produit" are no names.
 const ALONE =
-  /^ (?:(?:\p{L}+ )?(?:last|first|middle)(?: (?:nm|legal))?|noms?|nome|namn|navn|naam|nombres?) $/u;
+  /^ (?:(?:\p{L}+ )?(?:last|first|middle)(?: (?:nm|legal))?|noms?|nome|namn|navn|naam|nombres?|pt) $/u;
 const IN_OTHER_LANGUAGES = hasWord(
-  'nachname | familienname | zuname | vorname | achternaam | voornaam | nom de famille | nom complet | prenoms? | apellidos? | cognome | sobrenome | apelidos? | nazwisko | imie | efternavn | etternavn | fornavn | efternamn | fornamn | soyad | soyadi | prijmeni | jmeno',
+  'nom de naissance | nom de jeune fille | geburtsname | geboortenaam | attendant | rufname | creator | attending | attn | kunde | teller | requested for | ptnt | prvdr | (?:beg(?:ue|u)nstigter?|zahlungspflichtiger?|auftraggeber|kontoinhaber|empf(?:ae|a)nger)s? | nachname | familienname | zuname | vorname | achternaam | voornaam | nom de famille | nom complet | prenoms? | apellidos? | cognome | sobrenome | apelidos? | nazwisko | imie | efternavn | etternavn | fornavn | efternamn | fornamn | soyad | soyadi | prijmeni | jmeno',
 );
 const saysPerson = (words) =>
   IN_HEADING.name(words) || ALONE.test(words) || IN_OTHER_LANGUAGES(words);
 // The name of a thing, not of a person.
 const THING = hasWord(
-  'product | file | company | item | city | country | state | table | column | field | event | campaign | plan | store | shop | brand | project | category | department | team | region | branch | game | host | domain | server | app | page | class | course | school | sheet | type | status | count | number of | total | segment | tier | satisfaction | group | size | since | score',
+  'product | file | company | item | city | country | state | table | column | field | event | campaign | plan | store | shop | brand | project | category | department | team | region | branch | game | host | domain | server | app | page | class | course | school | sheet | type | status | count | number of | total | segment | tier | satisfaction | group | size | since | score | contact method | premium(?= $)',
 );
 
 const FIRST_NAMES = new Set(
@@ -120,7 +130,9 @@ function startsWithName(text) {
   return FIRST_NAMES.has(first?.match(/^["']?(\p{L}+)["',]?$/u)?.[1] ?? '');
 }
 
-const hasManyWords = (text) => text.trim().split(/\s+/).length >= 6;
+// The groups of a phone number or an IBAN are no words.
+const hasManyWords = (text) =>
+  text.split(/\s+/).filter((word) => /\p{L}/u.test(word)).length >= 6;
 const isMeasured = (text) => {
   const { kind } = readValue(text);
   return (
@@ -129,7 +141,15 @@ const isMeasured = (text) => {
     (kind === 'number' && !/^\d+$/.test(text))
   );
 };
+// A longer number can be somebody's.
+const isMeasuredOrShort = (text) => isMeasured(text) || /^\d{1,5}$/.test(text);
 const FEWEST = 20;
+
+// "Patient notes" is text, and "Comment author" and "Contact details" are people.
+const ENDS_IN_TEXT =
+  / (?:(?:notes?|comments?|remarks?|messages?|feedback|repl(?:y|ies)|description|explanation|body|reviews?|answers?|reasons?|free text)(?: (?:internal|external|private|public))?|(?:comments?|notes?|feedback|messages?|remarks?) (?:from|about|for) (?!.*(?:phone|mobile|cell|tel|fax|mail|name|number|no|nr|ids?|card|account|address) )[^]+) $/;
+const saysPeople = (words) =>
+  saysPerson(words) && !THING(words) && !ENDS_IN_TEXT.test(words);
 
 // Whether the heading says that people are in the column. One email address or phone
 // number in it makes it look like something else, but the names are still there.
@@ -137,17 +157,47 @@ export function saysNames(name) {
   const words = wordsOf(name);
   const { email, card, phone, id } = IN_HEADING;
   return (
-    saysPerson(words) &&
-    !THING(words) &&
-    ![email, card, phone, id].some((has) => has(words))
+    saysPeople(words) && ![email, card, phone, id].some((has) => has(words))
   );
 }
 
+// "Country of birth" and "Birth name" are no dates, and "Mother date of birth" is one.
+const NO_DATE = hasWord(
+  'place | country | city | town | state | region | weight | length | order | lieu | pays | ville | lugar | pais | names? | surname | nom | nombre | partner | parent | mother | father | attendant | cognome | apellidos?',
+);
+const SAYS_DATE =
+  / (?:\p{L}*(?:date|day|datum|dato|aika)|dob|d o b|d of b|birth ?dt|born|fecha|data) /u;
+const saysBirth = (words) =>
+  IN_HEADING.birth(words) && (SAYS_DATE.test(words) || !NO_DATE(words));
+// "Shipping address name" and "Location manager" are people. "Location name" isn't.
+const AT_ADDRESS =
+  /(?:(?<! (?:location|street|building|site|city)) names?| (?:recipient|manager|owner|contact)) $/;
 // What the heading says a column holds, whatever else is in a cell of it.
 const SAID = ['phone', 'id', 'card', 'birth'];
 export function saidBy(name) {
   const words = wordsOf(name);
   return SAID.filter((kind) => IN_HEADING[kind](words));
+}
+
+// Whether the heading says that people typed the text.
+export const saysText = (name) =>
+  IN_HEADING.text(wordsOf(name)) &&
+  // "User comments" is text, and "Message ID" isn't.
+  (ENDS_IN_TEXT.test(wordsOf(name)) ||
+    (!saysNames(name) && saidBy(name).length === 0));
+
+// Whether people typed the text of a column, also when it looks like something else
+// because of one email address or phone number in it.
+export function isTyped(name, values) {
+  const words = wordsOf(name);
+  if (saysText(name)) return true;
+  if (saysNames(name) || saidBy(name).length > 0) return false;
+  if (IN_HEADING.email(words) || IN_HEADING.address(words)) return false;
+  const filled = values.filter(isFilled);
+  return (
+    filled.length > 0 &&
+    filled.filter(hasManyWords).length >= filled.length / 10
+  );
 }
 
 // name: the heading. values: the cells of the column. '' when nothing looks private.
@@ -156,19 +206,33 @@ export function kindOf(name, values) {
   const filled = values.filter(isFilled).map((text) => text.trim());
   const share = (test) =>
     filled.length === 0 ? 0 : filled.filter(test).length / filled.length;
-  const isName = saysPerson(words) && !THING(words);
+  const isName = saysPeople(words);
+
+  // "Email opt in" with only "Yes" and "No" holds no email addresses.
+  if (
+    filled.length > 0 &&
+    share((text) => readValue(text).kind === 'yesno') === 1
+  )
+    return '';
+  // One email address or phone number in a log doesn't make it a list of them. When the
+  // heading says that it's text, saysText tells that.
+  const isLog =
+    !IN_HEADING.text(words) &&
+    share((text) => STREET.test(text)) < 0.3 &&
+    isTyped(name, values);
+  const orText = (kind) => (isLog ? 'text' : kind);
 
   if (IN_HEADING.email(words) || filled.some((text) => EMAIL.test(text))) {
-    return 'email';
+    return orText('email');
   }
-  if (IN_HEADING.card(words) || share(isCard) >= 0.5) return 'card';
+  if (IN_HEADING.card(words) || share(isCardCell) >= 0.5) return 'card';
   if (IN_HEADING.phone(words)) return 'phone';
   // One odd ID can look like a phone number.
   if (
     filled.some(hasPhone) &&
     !(IN_HEADING.id(words) && share(hasPhone) < 0.5)
   ) {
-    return 'phone';
+    return orText('phone');
   }
   if (
     IN_HEADING.id(words) ||
@@ -176,14 +240,27 @@ export function kindOf(name, values) {
       (text) => SOCIAL.test(text) || IP.test(text) || text.search(IBAN) !== -1,
     )
   ) {
-    return 'id';
+    return orText('id');
   }
-  if (IN_HEADING.birth(words)) return 'birth';
+  // "Parent birth" can be a date and a name.
+  if (saysBirth(words) || (IN_HEADING.birth(words) && share(isDate) > 0.5)) {
+    return 'birth';
+  }
+  const isNumbers = share((text) => /^#?\d+$/.test(text)) > 0.5;
+  if (isName && IN_HEADING.address(words) && AT_ADDRESS.test(words)) {
+    return isNumbers ? 'id' : 'name';
+  }
   if (IN_HEADING.address(words) || share((text) => STREET.test(text)) >= 0.3) {
     return 'address';
   }
+  // "Employee #" and "Parent" can also hold numbers.
+  if (isName && isNumbers) return 'id';
   if (isName || share(startsWithName) >= 0.3) return 'name';
-  if (IN_HEADING.text(words) || share(hasManyWords) >= 0.1) return 'text';
+  // "Reply count" and "Note date" hold no text.
+  if (share(hasManyWords) >= 0.1) return 'text';
+  if (IN_HEADING.text(words)) {
+    return share(isMeasuredOrShort) > 0.5 ? '' : 'text';
+  }
   if (
     filled.length >= FEWEST &&
     new Set(filled.map((text) => text.toLowerCase())).size === filled.length &&

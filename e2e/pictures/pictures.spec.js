@@ -6,7 +6,10 @@ import { tools } from '../../src/tools/registry.js';
 // this runs on GitHub only: see playwright.pictures.config.js. A new picture is
 // never approved without the product owner.
 
-const ready = tools.filter(({ available }) => available);
+// Also the ones that open in previews only, until the product owner approves them.
+const ready = tools.filter(
+  ({ available, inPreviews }) => available || inPreviews,
+);
 
 async function open(page, path) {
   await page.goto(path);
@@ -29,6 +32,42 @@ for (const { id, name } of ready) {
     });
   }
 }
+
+// All invented. It has a match of each kind that a visitor sees most.
+const CLINIC = `first_name,last_name,phone,town,login,card_end,notes
+Mary,Okonkwo,212-555-0142,Austin,mokonkwo,4821,"Mrs. Okonkwo called, will come back in May"
+Will,Carter,212-555-0187,Paris,front,0142,Call 212-555-0142 first
+Priya,Raman,212-555-0116,Austin,front,1987,Moved to Friday
+`;
+const USES = ['Mask', 'Mask', 'Remove', 'Keep', 'Keep', 'Keep', 'Keep'];
+
+test('CSV masker, matches', async ({ page }) => {
+  await open(page, '/tools/csv-masker');
+  await page
+    .getByRole('button', { name: 'Start your first masking plan' })
+    .click();
+  const file = page.getByRole('region', { name: 'The file', exact: true });
+  await file.locator('input[type=file]').setInputFiles({
+    name: 'clinic.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from(CLINIC),
+  });
+  await page.getByRole('button', { name: 'Yes, these are headings' }).click();
+  const choices = page.getByRole('combobox', { name: /What to do with it/ });
+  await expect(choices).toHaveCount(USES.length);
+  for (const [index, label] of USES.entries()) {
+    await choices.nth(index).selectOption({ label });
+  }
+  await page
+    .getByRole('main')
+    .getByRole('button', { name: 'Check the copy', exact: true })
+    .last()
+    .click();
+  await expect(page.getByRole('region', { name: 'The matches' })).toBeVisible();
+  await expect(page).toHaveScreenshot('csv-masker-matches.png', {
+    fullPage: true,
+  });
+});
 
 test('a button that moves by 10px is noticed', async ({ page }) => {
   const { id } = ready[0];

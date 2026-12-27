@@ -1073,7 +1073,7 @@ test('AC-82: a removed column that looks like nothing was not looked for, and th
   await choose(page, ['Remove', 'Keep']);
   await checkCopy(page);
   await expect(givesAway(page)).toContainText(
-    `"field_7" is removed and wasn't looked for in the other columns. If it has names in it, choose "Mask" and check the copy. Then you can remove it.`,
+    `"field_7" is removed and wasn't looked for in the other columns. If it has names or numbers in it, choose "Mask" and check the copy. Then you can remove it.`,
   );
 });
 

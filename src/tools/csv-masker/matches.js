@@ -21,6 +21,7 @@ import {
   isHidden,
   isSure,
   isTail,
+  partsOf,
   runsIn,
   showsOne,
   valueOf,
@@ -57,15 +58,28 @@ const BETWEEN = {
   word: /^['\u2019\u02BC`\u00B4]?$/,
   start: /^['\u2019\u02BC`\u00B4\s-]?$/,
   // "m.okonkwo" is one, and "for M Okonkwo" isn't.
-  username: /^[._-]?$/,
+  // "so'brien" is Siobhán O'Brien.
+  username: /^[._'\u2019-]?$/,
 };
 
 // "****6789", "x6789", "ending in 6789", "last 4 of the card: 6789" and "last4".
 const ENDING =
   /(?:\bend(?:s|ing)?(?: in| with)?|(?<!\p{L})last[\s_-]?(?:4|four)(?!\d)|\*{2,}|x{2,}|\u2022{2,}|\.{3}|\u2026)[^\d]{0,20}(\d{4})(?!\d)/giu;
-// "CARD 6789" and "Visa #6789".
-const ON_CARD =
-  /(?<!\p{L})(?:card|visa|mastercard|amex)[\s#:.-]{1,3}(\d{4})(?!\d)/giu;
+// "CARD 6789", "VISA6789", "Card no 6789" and "Visa Debit *6789".
+const CARDS =
+  'card|carte|karte|tarjeta|visa|mastercard|maestro|discover|amex|debit|credit|mc|cb|digits';
+const ON_CARD = new RegExp(
+  `(?<!\\p{L})(?:${CARDS})(?:[\\s#:.,*(-]|x|no|nr|number|debit|credit|purchase){0,6}(\\d{4})(?!\\d)`,
+  'giu',
+);
+const BEFORE_CARD = new RegExp(
+  `(?<![\\p{L}\\d])(\\d{4})\\s(?:${CARDS})(?!\\p{L})`,
+  'giu',
+);
+// "x6789" and "*6789".
+const MARKED = /(?<![\p{L}\d*])[x*](\d{4})(?!\d)/giu;
+const TAGGED =
+  /(?<![^\s<>()[\]:;,"'/=?&])([^\s<>()[\]:;,"'/=?&+@%]+)(?:\+|%2b)[^\s<>()[\]:;,"'/=?&@%]*(?:@|%40)([^\s<>()[\]:;,"'/=?&@%]+)/gi;
 const FOUR = /^\D{0,20}\d{4}\D{0,20}$/u;
 const UP_TO_FOUR =
   /^(?:\D{0,20}(\d{4})\D{0,20}|[\s*x\u2022#.\u2026([-]*(\d{1,3})[\s.)\]]*)$/iu;
@@ -97,6 +111,7 @@ const isAfterDigits = (one, next, text) =>
   /^\d/.test(next.word) &&
   /^[\s().\-/\u2010-\u2013]{0,3}$/.test(text.slice(one.to, next.from));
 
+const WRITTEN_DAY = /^\d{1,4}([-/.])\d{1,2}\1\d{1,4}$/;
 const DIGITS = /^\d{5,}$/;
 // A number that is stuck to letters: id123456789, 123456789x.
 function numberIn(key) {
@@ -116,6 +131,10 @@ export function findIn(text, hidden, isFour = false) {
   const add = (kind, key, from, to, value = '') =>
     found.push({ kind, key, value, from, to });
   const { keys, ends, words, usernames, joined, dates, lasts } = hidden;
+  // "2027-05-03" has the same digits as "+45 20 27 05 03". Without its country code
+  // is asked about, further down.
+  const isDayOfTail = (own, key) =>
+    WRITTEN_DAY.test(own) && hidden.tails.has(key);
 
   const search = (some) => {
     const all = some.map(({ word }) => word);
@@ -124,7 +143,7 @@ export function findIn(text, hidden, isFour = false) {
       const at = [some[from].from, some[to].to];
       const value = keys.get(own) ?? ends.get(endOf(key));
       if (value === 'word') add(kindOfWord(own), own, ...at);
-      else if (value !== undefined) {
+      else if (value !== undefined && !isDayOfTail(text.slice(...at), key)) {
         // "212-555-0142" is a phone number, whatever the hidden column looks like.
         const seen = isSure(value) ? value : valueOf(text.slice(...at), value);
         add('whole', keys.has(own) ? own : endOf(key), ...at, seen);
@@ -145,6 +164,7 @@ export function findIn(text, hidden, isFour = false) {
       ) {
         add(kindOfWord(real), real, ...at);
       }
+      if (!isOne && hidden.oneWord.has(real)) add('part', real, ...at);
       const name = withoutNumber(real);
       // "okonkwo_4823917" has a whole ID in it, which is no part of a username.
       const number = name === real ? '' : real.replace(name, '');
@@ -184,6 +204,16 @@ export function findIn(text, hidden, isFour = false) {
   const long = places.filter(({ word }) => !/^[a-z]$/.test(word));
   if (long.length > 1 && long.length < places.length) search(long);
 
+  // "mary.okonkwo+shop@example.com" is the mailbox of mary.okonkwo@example.com.
+  // In a link, "%2B" is a "+" and "%40" is an "@".
+  const tagged = /\+|%2b/i.test(text) ? text.matchAll(TAGGED) : [];
+  for (const { 0: all, 1: front, 2: back, index } of tagged) {
+    const key = withoutZeros(partsOf(`${front}@${back}`).join(''));
+    if (keys.get(key) === 'email') {
+      add('whole', key, index, index + all.length, 'email');
+    }
+  }
+
   // ab123456789cd12
   for (const { word, from, to } of places) {
     if (!/\p{L}/u.test(word)) continue;
@@ -197,7 +227,12 @@ export function findIn(text, hidden, isFour = false) {
 
   if (dates.size > 0) {
     const shown = new Set(datesIn(text).filter((date) => dates.has(date)));
-    for (const date of shown) add('birth', date, ...placeOfDate(text, date));
+    for (const date of shown) {
+      const [from, to] = placeOfDate(text, date);
+      // "160889" can be a coincidence, and "16 Aug 1989" not.
+      const written = wordsIn(text.slice(from, to)).join(' ');
+      add('birth', `${date} ${written}`, from, to);
+    }
   }
   if (lasts.size > 0) {
     const [, all, some] =
@@ -208,11 +243,11 @@ export function findIn(text, hidden, isFour = false) {
       const [from, to] = placeOfEnd(withoutPoint(text));
       add('last4', four, from, to);
     }
-    for (const one of [ENDING, ON_CARD].flatMap((some) => [
+    for (const one of [ENDING, ON_CARD, BEFORE_CARD, MARKED].flatMap((some) => [
       ...text.matchAll(some),
     ])) {
-      const end = one.index + one[0].length;
-      if (lasts.has(one[1])) add('last4', one[1], end - LEAST, end);
+      const start = one.index + one[0].indexOf(one[1]);
+      if (lasts.has(one[1])) add('last4', one[1], start, start + LEAST);
     }
   }
   const cell = withoutPoint(text).trim();

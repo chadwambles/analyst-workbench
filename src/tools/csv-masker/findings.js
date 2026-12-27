@@ -1,5 +1,6 @@
 // R12 and R12a in specs/csv-masker.md: the check in words. The lines
 // about the matches are only for the page. The others have no value of the file in them.
+import { saysText } from './look.js';
 import { inQuotes } from '../../lib/words.js';
 import { isOutOfDate, numberOf } from './mask.js';
 import { isLessExact } from './sheet.js';
@@ -35,12 +36,15 @@ export const CAN_MISS = [
   'Numbers of fewer than 5 digits, such as an extension, and numbers inside longer numbers',
   'Part of a number that you hide, such as its first digits or its last 6',
   'The last digits of a number in a sentence, unless a word such as "ending" comes before them',
-  'Parts of an address, such as a street or a name',
-  'Part of a birth date, and birth dates with the month in another language',
-  "Birth dates, when the heading doesn't say that's what they are",
+  "A name next to a number or other text, in a column that doesn't look like names",
+  'Parts of an address, such as a street or a name, and an address with other abbreviations',
+  'Part of a birth date, and birth dates saved as a plain number or with the month in another language',
+  "Dates, unless the heading says that they're birth dates",
+  'Part of a hidden email address, such as the website after the "@"',
   'Garbled text, and text that is coded or scrambled',
   'Last names that are also a word for who someone is, such as "Parent" or "Driver"',
   'People who are named only in notes and other typed text',
+  'The exact values of a column that you only make less exact',
   "Anyone who isn't in a column you hide",
 ];
 
@@ -91,7 +95,7 @@ export const sameRowLine = ({ sameRows }, most = Infinity) => {
     more > 0
       ? `rows ${sameRows.slice(0, most).map(inWords).join(', ')} and ${inWords(more)} more`
       : `${sameRows.length === 1 ? 'row' : 'rows'} ${numberList(sameRows)}`;
-  return `In ${which}, the value you hide is in the same row. So this is probably the same person.`;
+  return `In ${which}, the value you hide is in the same row. So it's probably no coincidence.`;
 };
 
 const quoted = (columns) => {
@@ -115,7 +119,7 @@ function notLookedFor(columns) {
       ? ["is removed and wasn't", 'it has']
       : ["are removed and weren't", 'one has'];
   return [
-    `${quoted(columns)} ${verb} looked for in the other columns. If ${has} names in it, choose "Mask" and check the copy. Then you can remove it.`,
+    `${quoted(columns)} ${verb} looked for in the other columns. If ${has} names or numbers in it, choose "Mask" and check the copy. Then you can remove it.`,
   ];
 }
 
@@ -159,7 +163,8 @@ export function linesOf(plan, names, answered = 0) {
       columns.filter(
         ({ name, use, found }) =>
           (use === 'mask' || use === 'remove') &&
-          found === 'text' &&
+          (found === 'text' ||
+            (!['', 'name'].includes(found) && saysText(name))) &&
           isInFile(name),
       ),
     ),

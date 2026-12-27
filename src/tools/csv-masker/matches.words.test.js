@@ -342,11 +342,11 @@ describe('R12a: a match in words', () => {
     [[], ''],
     [
       [12],
-      'In row 12, the value you hide is in the same row. So this is probably the same person.',
+      "In row 12, the value you hide is in the same row. So it's probably no coincidence.",
     ],
     [
       [12, 40],
-      'In rows 12 and 40, the value you hide is in the same row. So this is probably the same person.',
+      "In rows 12 and 40, the value you hide is in the same row. So it's probably no coincidence.",
     ],
   ])('AC-69: in the same row, %j', (sameRows, words) => {
     expect(sameRowLine(at([12, 40, 77], sameRows))).toBe(words);
@@ -361,12 +361,15 @@ test('AC-76: what the check can miss', () => {
     'Numbers of fewer than 5 digits, such as an extension, and numbers inside longer numbers',
     'Part of a number that you hide, such as its first digits or its last 6',
     'The last digits of a number in a sentence, unless a word such as "ending" comes before them',
-    'Parts of an address, such as a street or a name',
-    'Part of a birth date, and birth dates with the month in another language',
-    "Birth dates, when the heading doesn't say that's what they are",
+    "A name next to a number or other text, in a column that doesn't look like names",
+    'Parts of an address, such as a street or a name, and an address with other abbreviations',
+    'Part of a birth date, and birth dates saved as a plain number or with the month in another language',
+    "Dates, unless the heading says that they're birth dates",
+    'Part of a hidden email address, such as the website after the "@"',
     'Garbled text, and text that is coded or scrambled',
     'Last names that are also a word for who someone is, such as "Parent" or "Driver"',
     'People who are named only in notes and other typed text',
+    'The exact values of a column that you only make less exact',
     "Anyone who isn't in a column you hide",
   ]);
 });
@@ -400,7 +403,7 @@ describe('R12a: the lines of what the copy still gives away', () => {
   const missed = (columns) =>
     lines(columns).filter((line) => /(?:is|are) removed and/.test(line));
   const wordsFor = (name) =>
-    `"${name}" is removed and wasn't looked for in the other columns. If it has names in it, choose "Mask" and check the copy. Then you can remove it.`;
+    `"${name}" is removed and wasn't looked for in the other columns. If it has names or numbers in it, choose "Mask" and check the copy. Then you can remove it.`;
 
   test('AC-82: a line that names each removed column that looks like nothing', () => {
     expect(missed([{ name: 'payee', use: 'remove' }, 'city'])).toEqual([
@@ -413,7 +416,7 @@ describe('R12a: the lines of what the copy still gives away', () => {
         { name: 'owner', use: 'remove' },
       ]),
     ).toEqual([
-      '"payee" and "owner" are removed and weren\'t looked for in the other columns. If one has names in it, choose "Mask" and check the copy. Then you can remove it.',
+      '"payee" and "owner" are removed and weren\'t looked for in the other columns. If one has names or numbers in it, choose "Mask" and check the copy. Then you can remove it.',
     ]);
   });
 
