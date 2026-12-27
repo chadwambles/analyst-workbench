@@ -1,0 +1,246 @@
+[
+ {
+  "tool": "user-story-writer",
+  "need": "write a ticket with acceptance criteria for the developers"
+ },
+ {
+  "tool": "test-case-generator",
+  "need": "what should QA try, including wrong input and limits"
+ },
+ {
+  "tool": "traceability-matrix",
+  "need": "prove every requirement was actually tested"
+ },
+ {
+  "tool": "data-profile-queries",
+  "need": "sql to count nulls and duplicates in every column"
+ },
+ {
+  "tool": "prioritization-scorer",
+  "need": "20 feature requests and everyone says theirs is most important"
+ },
+ {
+  "tool": "stakeholder-map",
+  "need": "who do I need to keep happy on this project"
+ },
+ {
+  "tool": "process-map",
+  "need": "draw a flowchart of how an invoice gets approved"
+ },
+ {
+  "tool": "kpi-cards",
+  "need": "everyone calculates churn differently, need one agreed target and owner"
+ },
+ {
+  "tool": "readout-builder",
+  "need": "present the same results to my boss and to the devs"
+ },
+ {
+  "tool": "requirement-checker",
+  "need": "is this requirement too vague"
+ },
+ {
+  "tool": "decision-table",
+  "need": "discount depends on 4 conditions, did we cover every case"
+ },
+ {
+  "tool": "status-map",
+  "need": "can an order go from shipped back to pending"
+ },
+ {
+  "tool": "access-matrix",
+  "need": "user permissions for each role"
+ },
+ {
+  "tool": "release-forecaster",
+  "need": "when will we be done at the speed we're going"
+ },
+ {
+  "tool": "story-splitter",
+  "need": "this ticket wont fit in one sprint"
+ },
+ {
+  "tool": "csv-inspector",
+  "need": "someone sent me a spreadsheet export and it looks weird"
+ },
+ {
+  "tool": "field-mapping",
+  "need": "moving customers from old crm to new, which column goes where"
+ },
+ {
+  "tool": "experiment-planner",
+  "need": "how long do we need to run the ab test"
+ },
+ {
+  "tool": "business-case",
+  "need": "is it worth spending 50k on this"
+ },
+ {
+  "tool": "interview-planner",
+  "need": "talking to users next week, what do I ask"
+ },
+ {
+  "tool": "data-dictionary",
+  "need": "glossary of our business terms"
+ },
+ {
+  "tool": "go-no-go",
+  "need": "are we ready to go live on monday"
+ },
+ {
+  "tool": "risk-log",
+  "need": "what could go wrong with this project and who watches it"
+ },
+ {
+  "tool": "raci-checker",
+  "need": "nobody knows whose job this is"
+ },
+ {
+  "tool": "story-map",
+  "need": "see the whole user journey and pick what goes in the mvp"
+ },
+ {
+  "tool": "outcome-roadmap",
+  "need": "show leadership what we're working on without promising dates"
+ },
+ {
+  "tool": "release-notes",
+  "need": "tell customers whats new in this version"
+ },
+ {
+  "tool": "survey-checker",
+  "need": "are my questionnaire questions biased"
+ },
+ {
+  "tool": "join-checker",
+  "need": "my total doubled after combining two tables"
+ },
+ {
+  "tool": "metric-tree",
+  "need": "revenue dropped, which part of it is driving that"
+ },
+ {
+  "tool": "chart-chooser",
+  "need": "bar or line graph?"
+ },
+ {
+  "tool": "data-request",
+  "need": "ask the data team for some numbers"
+ },
+ {
+  "tool": "dashboard-planner",
+  "need": "what should go on the sales dashbord"
+ },
+ {
+  "tool": "bug-report",
+  "need": "the save button is broken, how do I tell the developers"
+ },
+ {
+  "tool": "finding-writer",
+  "need": "found something interesting in the numbers, how do I word it"
+ },
+ {
+  "tool": "use-case-writer",
+  "need": "main flow and alternate flows for withdrawing cash"
+ },
+ {
+  "tool": "gap-analysis",
+  "need": "as is vs to be"
+ },
+ {
+  "tool": "uat-planner",
+  "need": "get business users to try the system before sign off"
+ },
+ {
+  "tool": "vendor-scorecard",
+  "need": "choosing between three crm systems"
+ },
+ {
+  "tool": "assumption-tester",
+  "need": "we're guessing customers want this, what do we check first"
+ },
+ {
+  "tool": "capacity-planner",
+  "need": "how much can we commit to with two people on holiday"
+ },
+ {
+  "tool": "backlog-health",
+  "need": "jira is a mess, 400 old tickets"
+ },
+ {
+  "tool": "test-result-reader",
+  "need": "version B got 120 signups and A got 100, is that real"
+ },
+ {
+  "tool": "category-cleaner",
+  "need": "country column has USA, U.S. and United States"
+ },
+ {
+  "tool": "file-comparer",
+  "need": "whats different between last months export and this one"
+ },
+ {
+  "tool": "csv-masker",
+  "need": "remove personal info from a file before sending it out"
+ },
+ {
+  "tool": "test-data-maker",
+  "need": "need fake customers to fill a test database"
+ },
+ {
+  "tool": "table-diagram",
+  "need": "erd for our databse"
+ },
+ {
+  "tool": "window-function-builder",
+  "need": "cumulative sum by month in sql"
+ },
+ {
+  "tool": "query-checker",
+  "need": "whats wrong with my sql"
+ },
+ {
+  "tool": "definition-of-done",
+  "need": "devs say its finished but it never is"
+ },
+ {
+  "tool": "scope-line",
+  "need": "client keeps adding things, need to agree what we wont do"
+ },
+ {
+  "tool": "quality-requirements",
+  "need": "how fast should pages load and how much downtime is ok"
+ },
+ {
+  "tool": "data-lineage",
+  "need": "where does this figure in the monthly report actually come from"
+ },
+ {
+  "tool": "timeline-builder",
+  "need": "show the project milestones on a line by date"
+ },
+ {
+  "tool": "sql-translator",
+  "need": "I don't know sql but need customers who bought twice"
+ },
+ {
+  "tool": null,
+  "need": "book a holiday in spain"
+ },
+ {
+  "tool": null,
+  "need": "translate a letter into french"
+ },
+ {
+  "tool": null,
+  "need": "what should I cook tonight"
+ },
+ {
+  "tool": null,
+  "need": "edit a video for social media"
+ },
+ {
+  "tool": null,
+  "need": "file my personal tax return"
+ }
+]
