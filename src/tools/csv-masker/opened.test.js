@@ -60,7 +60,7 @@ const withWhy = (why) => ({
 test('the note needs the check of this page, and has no hidden value in it', () => {
   expect(whyNoNote(ready, opened)).toBe('');
   expect(whyNoNote(withWhy('Ask Ann Lee'), opened)).toBe(
-    'The reason for "city" has a value in it that you hide. Write it without that value.',
+    'The reason for "city" has "Ann Lee" in it. That is something you hide, or part of it. Write it without that word.',
   );
   // After a refresh nobody can tell.
   expect(whyNoNote(withWhy('Ask Ann Lee'), {})).toBe(
@@ -89,3 +89,23 @@ test('a removed column with a hidden value as its heading is not named', () => {
   expect(text).toContain('1 more column: removed');
   expect(text).toContain('city: kept');
 });
+
+test.each(['okonkwoScore', 'MaryOkonkwoScore'])(
+  'the note only counts a removed column called "%s"',
+  (heading) => {
+    const start = planOf({}, [
+      { name: 'who', use: 'mask', found: 'name' },
+      { name: heading, use: 'remove' },
+      'city',
+    ]);
+    const made = finish(
+      maskInSteps(
+        start,
+        tableFrom(`who,${heading},city\nMary Okonkwo,5,x\nBo Yang,6,x\n`),
+      ),
+    );
+    const text = notePlain(withCheck(start, made), made);
+    expect(text).not.toMatch(/okonkwo/i);
+    expect(text).toContain('1 more column: removed');
+  },
+);

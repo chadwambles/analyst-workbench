@@ -21,6 +21,7 @@ describe('R8: the first row', () => {
     expect(tableOf('city,,city,City\na,b,c,d\n')).toEqual({
       names: ['city', 'Column 2', 'city (2)', 'City'],
       rows: [['a', 'b', 'c', 'd']],
+      numbers: [2],
     });
   });
 
@@ -49,6 +50,7 @@ describe('R8: the first row', () => {
         ['Ann', 'Boston'],
         ['Bo', ''],
       ],
+      numbers: [1, 2],
     });
   });
 

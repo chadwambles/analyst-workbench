@@ -11,6 +11,7 @@ describe('the table in a file', () => {
         { number: 2, cells: ['Pay by card', 'Open'] },
         { number: 3, cells: ['Refund', 'Done'] },
       ],
+      headingsNumber: 1,
     });
   });
 
@@ -45,6 +46,7 @@ describe('the table in a file', () => {
         { number: 2, cells: ['1', '', ''] },
         { number: 3, cells: ['1', '2', '3'] },
       ],
+      headingsNumber: 1,
     });
   });
 

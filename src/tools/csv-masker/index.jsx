@@ -3,6 +3,7 @@ import { GivesAway, TheCopy } from './Copy.jsx';
 import File from './File.jsx';
 import { counts, nextStep, sheet, WHY_UNIQUE } from './logic.js';
 import { wordOf } from './mask.js';
+import Matches from './Matches.jsx';
 import skill from './SKILL.md?raw';
 
 // R7: the word that is used when there is none.
@@ -55,6 +56,7 @@ const VIEW = {
       },
     },
     { Show: GivesAway },
+    { Show: Matches },
     { heading: 'Before you share it', rows: [['whyUnique']] },
     { Show: TheCopy },
   ],

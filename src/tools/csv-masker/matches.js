@@ -1,0 +1,384 @@
+// R12a in specs/csv-masker.md: every place where a column that stays shows, or may
+// show, what the copy hides. Nothing of it may be saved.
+import { STEP } from '../../lib/readCsv.js';
+import { shortCode } from '../../lib/shortCode.js';
+import { EVERYDAY } from './everyday.js';
+import { nameGroups } from './names.js';
+import { isJoined, plain, placesIn, spaced, wordsIn } from './plain.js';
+import {
+  addTogether,
+  addValue,
+  createHidden,
+  datesIn,
+  endOf,
+  isHidden,
+  isSure,
+  runsIn,
+  showsOne,
+  withoutZeros,
+} from './search.js';
+
+// When the same text fits more of these, the first counts.
+const KINDS = [
+  'whole',
+  'birth',
+  'common',
+  'part',
+  'username',
+  'last4',
+  'number',
+];
+const LEAST = 4;
+const isShortWord = (word) => word.length < LEAST || EVERYDAY.has(word);
+const kindOfWord = (word) => (isShortWord(word) ? 'common' : 'part');
+const isDigit = (letter) => letter >= '0' && letter <= '9';
+const withoutNumber = (word) =>
+  isDigit(word.at(-1)) ? word.replace(/(\p{L})\d+$/u, '$1') : word;
+
+const BETWEEN = {
+  // "O'Brien" is one word.
+  word: /^['\u2019\u02BC`\u00B4]?$/,
+  // "m.okonkwo" is one, and "for M Okonkwo" isn't.
+  username: /^[._-]?$/,
+};
+
+// "****6789", "x6789", "ending in 6789" and "last 4 of the card: 6789".
+const ENDING =
+  /(?:\bend(?:s|ing)?(?: in| with)?|\blast (?:4|four)|\*{2,}|x{2,}|\u2022{2,}|\.{3}|\u2026)[^\d]{0,20}(\d{4})(?!\d)/giu;
+const FOUR =
+  /^(?:[\s*x\u2022#.\u2026-]*|.*\bend(?:s|ing)?(?: in| with)?\s*)\d{4}\s*$/iu;
+const UP_TO_FOUR = /^[\s*x\u2022#.\u2026-]*(\d{1,4})\s*$/iu;
+
+// Whether at least half of the filled cells are 4 digits.
+export function hasFourDigits(texts) {
+  const filled = texts.filter((text) => text.trim() !== '');
+  return (
+    filled.length > 0 &&
+    filled.filter((text) => FOUR.test(text)).length >= filled.length / 2
+  );
+}
+
+const joinedBy = (pattern, places, text, from, to) => {
+  for (let at = from; at < to; at += 1) {
+    const between = text.slice(places[at].to, places[at + 1].from);
+    if (!pattern.test(between)) return false;
+  }
+  return true;
+};
+
+const DIGITS = /^\d{5,}$/;
+// A number that is stuck to letters: id123456789, 123456789x.
+function numberIn(key) {
+  const digits = key.replace(/^\p{L}+/u, '').replace(/\p{L}+$/u, '');
+  return digits !== key && DIGITS.test(digits) ? digits : null;
+}
+
+function valueOfNumber(digits, { keys, ends }) {
+  return keys.get(withoutZeros(digits)) ?? ends.get(endOf(digits));
+}
+
+// All that a text shows: [{ kind, key, value, from, to }], without what is inside a
+// longer one. isFour: the column has mostly 4-digit values.
+export function findIn(text, hidden, isFour = false) {
+  const places = placesIn(text);
+  const found = [];
+  const add = (kind, key, from, to, value = '') =>
+    found.push({ kind, key, value, from, to });
+  const { keys, ends, words, usernames, joined, dates, lasts } = hidden;
+
+  const search = (some) => {
+    const all = some.map(({ word }) => word);
+    const hasDigit = all.map((word) => /\d/.test(word));
+    for (const { key, own, from, to } of runsIn(all, hidden)) {
+      const at = [some[from].from, some[to].to];
+      const value = keys.get(own) ?? ends.get(endOf(key));
+      if (value === 'word') add(kindOfWord(own), own, ...at);
+      else if (value !== undefined) {
+        add('whole', keys.has(own) ? own : endOf(key), ...at, value);
+      }
+      if (joined.has(key)) add(kindOfWord(key), key, ...at);
+      const isOne = from === to;
+      const real = isOne ? some[from].word : key;
+      if (
+        words.has(real) &&
+        joinedBy(BETWEEN.word, some, text, from, to) &&
+        !isJoined(real)
+      ) {
+        add(kindOfWord(real), real, ...at);
+      }
+      const name = withoutNumber(real);
+      if (
+        (usernames.has(name) ||
+          (name !== real &&
+            name.length >= LEAST &&
+            (words.has(name) || keys.get(name) === 'name'))) &&
+        joinedBy(BETWEEN.username, some, text, from, to)
+      ) {
+        add('username', real, ...at);
+      }
+      const isStuck = hasDigit[from] && hasDigit[to];
+      const digits = isStuck ? numberIn(key) : null;
+      const one = digits && valueOfNumber(digits, hidden);
+      if (one !== null && one !== undefined && one !== 'word') {
+        add('number', withoutZeros(digits), ...at, one);
+      }
+    }
+  };
+  search(places);
+  const long = places.filter(({ word }) => !/^[a-z]$/.test(word));
+  if (long.length > 1 && long.length < places.length) search(long);
+
+  // ab123456789cd12
+  for (const { word, from, to } of places) {
+    if (!/\p{L}/u.test(word)) continue;
+    for (const [digits] of word.matchAll(/\d{5,}/g)) {
+      const value = valueOfNumber(digits, hidden);
+      if (value !== undefined && value !== 'word') {
+        add('number', withoutZeros(digits), from, to, value);
+      }
+    }
+  }
+
+  if (dates.size > 0) {
+    const shown = datesIn(text).find((date) => dates.has(date));
+    if (shown) add('birth', shown, ...placeOfDate(text, shown, dates));
+  }
+  if (lasts.size > 0) {
+    const small = isFour ? plain(text).match(UP_TO_FOUR)?.[1] : undefined;
+    const four = small?.padStart(LEAST, '0');
+    if (four && lasts.has(four)) add('last4', four, 0, text.length);
+    for (const one of text.matchAll(ENDING)) {
+      const end = one.index + one[0].length;
+      if (lasts.has(one[1])) add('last4', one[1], end - LEAST, end);
+    }
+  }
+  // Nothing that is there as a whole value may be lost. The same words give the same.
+  if (
+    places.map(({ word }) => word).join(' ') !== wordsIn(text).join(' ') &&
+    !found.some(({ kind }) => kind !== 'last4' && kind !== 'username') &&
+    showsOne(text, hidden)
+  ) {
+    add('whole', plain(text).trim(), 0, text.length);
+  }
+  return longestOf(found);
+}
+
+function placeOfDate(text, shown, dates) {
+  const pieces = placesIn(text);
+  // The shortest run of words that still has the date in it.
+  for (let size = 1; size <= Math.min(pieces.length, 6); size += 1) {
+    for (let at = 0; at + size <= pieces.length; at += 1) {
+      const [from, to] = [pieces[at].from, pieces[at + size - 1].to];
+      if (datesIn(text.slice(from, to)).some((date) => dates.has(date))) {
+        return [from, to];
+      }
+    }
+  }
+  return [0, text.length];
+}
+
+const rankOf = ({ kind }) => KINDS.indexOf(kind);
+function longestOf(found) {
+  const sorted = found.toSorted(
+    (a, b) =>
+      // One that can't be called a coincidence is never lost in one that can.
+      Number(isSure(b.value)) - Number(isSure(a.value)) ||
+      b.to - b.from - (a.to - a.from) ||
+      rankOf(a) - rankOf(b) ||
+      a.from - b.from,
+  );
+  const kept = [];
+  for (const one of sorted) {
+    if (kept.every((other) => one.to <= other.from || one.from >= other.to)) {
+      kept.push(one);
+    }
+  }
+  return kept.sort((a, b) => a.from - b.from);
+}
+
+const MOST_AROUND = 120;
+const DOTS = '...';
+// The text around a match, with at most 120 characters.
+export function aroundIn(text, from, to) {
+  const letters = text.replace(/\s/g, ' ');
+  if (letters.length <= MOST_AROUND) return letters.trim();
+  const room = MOST_AROUND - 2 * DOTS.length;
+  const before = Math.max(0, Math.floor((room - (to - from)) / 2));
+  const start = Math.max(0, Math.min(from - before, letters.length - room));
+  const end = Math.min(letters.length, start + room);
+  // Never half of an emoji.
+  const cut = letters.slice(start, end).replace(/^[\uDC00-\uDFFF]/, '');
+  const whole = cut.replace(/[\uD800-\uDBFF]$/, '');
+  return `${start > 0 ? DOTS : ''}${whole.trim()}${end < letters.length ? DOTS : ''}`;
+}
+
+const isInName = (kind) => ['common', 'part', 'username'].includes(kind);
+const inNames = (text, hidden) =>
+  findIn(text, hidden).filter(({ kind }) => isInName(kind));
+const keyOf = ({ kind, key }) => `${kind} ${key}`;
+
+// Adds what is only known with the other columns of the row.
+function* withNames(hidden, groups, rows) {
+  let work = 0;
+  for (const cells of rows) {
+    work += groups.length;
+    if (work >= STEP) {
+      work = 0;
+      yield;
+    }
+    for (const group of groups) {
+      addTogether(
+        hidden,
+        group.map(({ place }) => cells[place]),
+      );
+    }
+  }
+}
+const groupsIn = (columns) =>
+  nameGroups(
+    columns.map((column) => ({ ...column, isHidden: isHidden(column) })),
+  );
+export const addGroups = (hidden, columns, rows) =>
+  withNames(hidden, groupsIn(columns), rows);
+
+// The matches, a bit at a time. columns: all, with place, use and found.
+// textsOf(column): what the copy shows of it, row by row. numbers: of the rows.
+export function* matchesIn({ columns, rows, numbers, hidden, textsOf }) {
+  const groups = groupsIn(columns);
+  // What the row itself hides.
+  let last = -1;
+  let own = null;
+  const hiddenOf = (index) => {
+    if (index !== last) {
+      last = index;
+      own = createHidden();
+      for (const column of columns.filter(isHidden)) {
+        addValue(own, rows[index][column.place], column);
+      }
+      for (const group of groups) {
+        addTogether(
+          own,
+          group.map(({ place }) => rows[index][place]),
+        );
+      }
+    }
+    return own;
+  };
+  const matches = [];
+  let work = 0;
+  for (const column of columns.filter(({ use }) => use !== 'remove')) {
+    const all = new Map();
+    const keep = (one, text) => {
+      const id = keyOf(one);
+      if (!all.has(id)) {
+        all.set(id, {
+          column: column.name,
+          kind: one.kind,
+          key: one.key,
+          value: one.value,
+          text: text.slice(one.from, one.to).trim(),
+          around: aroundIn(text, one.from, one.to),
+          rows: [],
+          sameRows: [],
+          inHeading: false,
+          canAnswer: !isSure(one.value),
+        });
+      }
+      return all.get(id);
+    };
+    // "okonkwoScore" is also two words.
+    const headings = [column.name, spaced(column.name)];
+    const heading = headings.find((text) => inNames(text, hidden).length > 0);
+    for (const one of heading ? inNames(heading, hidden) : []) {
+      keep(one, heading).inHeading = true;
+    }
+    if (column.use !== 'mask') {
+      const texts = textsOf(column);
+      const isFour = column.use !== 'year' && hasFourDigits(texts);
+      const canEnd = column.use !== 'year';
+      const known = new Map();
+      for (const [index, text] of texts.entries()) {
+        work += Math.max(1, text.length / 10);
+        if (work >= STEP / 5) {
+          work = 0;
+          yield;
+        }
+        if (!known.has(text)) {
+          // A column can hold a different text in every row.
+          if (known.size > 20000) known.clear();
+          known.set(text, findIn(text, hidden, isFour));
+        }
+        const found = known
+          .get(text)
+          .filter(({ kind }) => canEnd || kind !== 'last4');
+        if (found.length === 0) continue;
+        // By its place: a row can hide only a part of what is found.
+        const inRow = findIn(text, hiddenOf(index), isFour);
+        for (const one of found) {
+          const match = keep(one, text);
+          const number = numbers[index];
+          if (match.rows.at(-1) !== number) {
+            match.rows.push(number);
+            if (inRow.some(({ from, to }) => from < one.to && one.from < to)) {
+              match.sameRows.push(number);
+            }
+          }
+        }
+      }
+    }
+    const sorted = [...all.values()].sort(
+      (a, b) =>
+        Number(b.sameRows.length > 0) - Number(a.sameRows.length > 0) ||
+        (a.rows[0] ?? 0) - (b.rows[0] ?? 0),
+    );
+    // One by one, because there can be more than a browser takes at once.
+    for (const { key, ...match } of sorted) {
+      work += 1 + match.rows.length / 50;
+      if (work >= STEP / 5) {
+        work = 0;
+        yield;
+      }
+      const id = shortCode([
+        match.kind,
+        match.value,
+        key,
+        match.column,
+        match.inHeading,
+        match.rows,
+        match.sameRows,
+      ]);
+      matches.push({ id, ...match });
+    }
+  }
+  return matches;
+}
+
+// How many rows of each column have a match that isn't answered, by its name.
+export function openRows(matches, answers = new Set()) {
+  const rows = new Map();
+  for (const { id, column, rows: own, inHeading, canAnswer } of matches) {
+    if (canAnswer && answers.has(id)) continue;
+    if (!rows.has(column)) rows.set(column, new Set());
+    const all = rows.get(column);
+    own.forEach((row) => all.add(row));
+    if (inHeading) all.add('heading');
+  }
+  return new Map([...rows].map(([name, all]) => [name, all.size]));
+}
+
+// Whether a whole hidden value is in a heading. One word of a name isn't one.
+export const hasWhole = (heading, hidden) =>
+  [heading, spaced(heading)].some((text) =>
+    findIn(text, hidden).some(
+      ({ kind }) => !isInName(kind) && kind !== 'last4',
+    ),
+  );
+
+// The first thing that a title, a reason or a made-up name may not have in it, or ''.
+// hasCommon: also a short or common word.
+export function wordIn(text, hidden, hasCommon = false) {
+  const one = findIn(text, hidden).find(
+    ({ kind }) => hasCommon || kind !== 'common',
+  );
+  return one ? text.slice(one.from, one.to).trim() : '';
+}
