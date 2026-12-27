@@ -1258,6 +1258,7 @@ for (const layout of LAYOUTS) {
 test('AC-24: 300 events in 10 lanes are drawn in under a second', async ({
   page,
 }) => {
+  test.slow(); // Nine fresh pages. The time to draw is measured on each.
   await start(page, { ...CROWD, layout: 'horizontal' });
   await expect(marks(page).first()).toBeVisible();
   const best = {};

@@ -10,13 +10,13 @@ User story writer, test case generator, traceability matrix, data profile querie
 
 ## Current milestone
 
-Milestones 62 to 66, each on a branch of its own. 62 and 63 are built. 13 to 61 are finished and on the live site. Milestone 60 made the CSV masker safer. Milestone 61 gave every tool and page a calmer look, and the product owner approved its pictures on 27 December. In milestone 61, the target "at most half as many things to press or fill in" is not met on any of the seven counted screens. The site's own things went from 29 to 48 down to 17 to 26, and up from 36 to 44 in the table diagram, where 17 rows are in view instead of 6. `e2e/calm.spec.js` keeps the counts from rising.
+Milestones 62 to 66, each on a branch of its own. 62 to 64 are built. 13 to 61 are finished and on the live site. Milestone 60 made the CSV masker safer. Milestone 61 gave every tool and page a calmer look, and the product owner approved its pictures on 27 December. In milestone 61, the target "at most half as many things to press or fill in" is not met on any of the seven counted screens. The site's own things went from 29 to 48 down to 17 to 26, and up from 36 to 44 in the table diagram, where 17 rows are in view instead of 6. `e2e/calm.spec.js` keeps the counts from rising.
 
 ## Built, not live (3)
 
 Milestone 62, "Easy to come back to", on its branch: one backup of everything, "Your work" and pins, "What do you need to do?", "Tell me what's missing", dropping a file on a tool, and working without the internet. AC-35 is not met: the right tool is in the first three for 73 to 88 percent of needs that nobody read before, and the goal is 90. Step 62.6 stays open for the product owner to decide.
 
-The timeline builder, milestone 63, on its branch and "Coming soon", in previews only: events, lanes and eras in three layouts, with zoom, colors and today, and it opens a timeline from Chronos. Three more layouts, pictures, a web page and slides come with 64. The CSV masker stays "Coming soon", with a draft spec, and opens in previews only, until the product owner approves opening it. Its check now also finds parts of names, usernames, last 4 digits, and numbers with text around them. It shows each match with its row, and nothing can be downloaded while one is open. What it can still miss is on the page and in the spec, under R12.
+The timeline builder, milestones 63 and 64, on their branches and "Coming soon", in previews only: events, lanes and eras in six layouts, with zoom, colors and today. It opens a timeline from Chronos, and gives a picture, a web page that works without the internet, and slides. The CSV masker stays "Coming soon", with a draft spec, and opens in previews only, until the product owner approves opening it. Its check now also finds parts of names, usernames, last 4 digits, and numbers with text around them. It shows each match with its row, and nothing can be downloaded while one is open. What it can still miss is on the page and in the spec, under R12.
 
 ## Small things left. None loses work
 
