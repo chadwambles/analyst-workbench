@@ -5,6 +5,8 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { format, resolveConfig } from 'prettier';
+import { toMarkdown } from '../../../src/lib/sheet/out.js';
+import { createItem, newRow } from '../../../src/lib/sheet/work.js';
 import { tools } from '../../../src/tools/registry.js';
 
 const lower = (text) => text[0].toLowerCase() + text.slice(1);
@@ -20,6 +22,76 @@ const sectionsOf = (text, marks) =>
     };
   });
 
+// "wayOut" as "way out", and "stories" as "story".
+const inWords = (part) => part.replace(/[A-Z]/g, (c) => ` ${c.toLowerCase()}`);
+const singular = (words) => words.replace(/ies$/, 'y').replace(/s$/, '');
+
+// A part as the Data section has it: "string, up to 80 characters", or its
+// choices, such as "empty, low or high".
+function shapeOf(name, words) {
+  const limit = words.match(/up to (\d+)/)?.[1];
+  if (limit) return { name, limit: Number(limit) };
+  const choices = words
+    .split(/, | or /)
+    .filter((choice) => /^[a-z]\w*$/i.test(choice) && choice !== 'empty');
+  return choices.length > 1
+    ? {
+        name,
+        choices: Object.fromEntries(
+          choices.map((choice) => [choice, capital(inWords(choice))]),
+        ),
+      }
+    : { name, limit: 200 };
+}
+
+// The item of the Data section as { key, fields, tables }, or undefined.
+// columns: the CSV columns that are typed in, which name the parts in order.
+function dataOf(spec, columns = []) {
+  const text = spec.match(/^## Data$[^]*?^```\n([^]*?)^```/m)?.[1];
+  let data;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+  const key = Object.keys(data).find((name) => Array.isArray(data[name]));
+  const parts = (one = {}) =>
+    Object.entries(one).filter(
+      ([part]) => !['id', 'title', 'updatedAt'].includes(part),
+    );
+  const all = parts(data[key]?.[0]);
+  const isTable = ([, value]) => Array.isArray(value);
+  const tables = all.filter(isTable);
+  const fields = all.filter((one) => !isTable(one));
+  const count =
+    fields.length + tables.flatMap(([, [row]]) => parts(row)).length;
+  const isNamed = columns.length === count;
+  const names = isNamed ? [...columns] : [];
+  const shapesOf = (list) =>
+    Object.fromEntries(
+      list.map(([part, words]) => [
+        part,
+        shapeOf(names.shift() ?? inWords(part), String(words)),
+      ]),
+    );
+  return {
+    key,
+    isNamed,
+    fields: shapesOf(fields),
+    tables: Object.fromEntries(
+      tables.map(([name, [row]]) => [
+        name,
+        {
+          item: singular(inWords(name)),
+          items: inWords(name),
+          limit: 100,
+          parts: shapesOf(parts(row)),
+        },
+      ]),
+    ),
+  };
+}
+
 // Everything the starter files need from a spec. A part that is not found is
 // undefined.
 function readSpec(spec) {
@@ -27,16 +99,27 @@ function readSpec(spec) {
   const rules = [...spec.matchAll(/^### (R\d+\. .*)$/gm)].map(([, r]) => r);
   const statusTable = spec.match(/^### R1\.[^]*?(?=^##)/m)?.[0] ?? '';
   const columns = get(/^\| Download CSV \|.*Columns: ([^|.]+)/m);
-  const required = get(/Required columns: ([^.]+)\./);
+  const required = get(/Required columns?: ([^.]+)\./);
+  const worked = get(/because the tool works them out: ([^.]+)\./);
+  const all = columns && listOf(columns);
+  const ignored = worked?.split(/, (?:and )?| and /) ?? [];
+  const typed = all?.filter(
+    (name, index) =>
+      index > 0 &&
+      name !== 'row' &&
+      !name.endsWith(' number') &&
+      !ignored.includes(name),
+  );
   return {
+    name: get(/^# Spec: (.+)$/m),
     rules,
     item: get(/^### R1\. Status of an? (.+)$/m),
     items: get(/An "Import ([^"]+)" button/),
-    dataKey: get(/^ {2}"(\w+)": \[$/m),
+    data: dataOf(spec, typed),
     statuses: [...statusTable.matchAll(/^\| \d+ \|.*\| "([^"]+)" \|$/gm)].map(
       ([, words]) => words,
     ),
-    columns: columns && listOf(columns),
+    columns: all,
     required: required && listOf(required),
     task: get(/Teach your own AI agent to (.+?) the way this tool does/),
     skillName: get(/Downloads `([a-z0-9-]+)\.zip`/),
@@ -55,9 +138,10 @@ function criteriaOf(spec) {
 }
 
 const PARTS = {
+  name: 'the name of the tool in its first line, "# Spec: ..."',
   item: 'what one item is called, in the heading "R1. Status of a ..."',
   items: 'the "Import ..." button in the Import section',
-  dataKey: 'the list of items in the Data section',
+  data: 'the items in the Data section, in one block that can be read as JSON',
   columns: 'the CSV columns in the Exports table, after "Columns:"',
   required: 'the "Required columns:" in the Import section',
   task: 'the line "Teach your own AI agent to ... the way this tool does."',
@@ -67,13 +151,10 @@ const PARTS = {
 // Why the tool can't be started yet, in words. An empty list means it can.
 export function findProblems(id, { spec, plan }) {
   const tool = tools.find((one) => one.id === id);
-  if (!tool) {
-    return [`"${id}" is not in src/tools/registry.js. Check the spelling.`];
-  }
-  if (tool.available) return [`${tool.name} is already on the site.`];
+  if (tool?.available) return [`${tool.name} is already on the site.`];
   if (!spec) {
     return [
-      `There is no specs/${id}.md. Write one from specs/_template.md and have it approved.`,
+      `There is no specs/${id}.md. Check the spelling, or write one from specs/_template.md and have it approved.`,
     ];
   }
 
@@ -121,6 +202,11 @@ export function findProblems(id, { spec, plan }) {
   if (found.statuses.at(-1) !== 'Ready') {
     problems.push('The last status in R1 has to be "Ready".');
   }
+  if (found.data && Object.keys(found.data.tables).length === 0) {
+    problems.push(
+      'The items in the Data section hold no list of rows. The shared parts for a new tool need one.',
+    );
+  }
   const extra = found.required?.filter((c) => !found.columns?.includes(c));
   if (extra?.length) {
     problems.push(`Required, but not a CSV column: ${extra.join(', ')}.`);
@@ -128,99 +214,174 @@ export function findProblems(id, { spec, plan }) {
   return problems;
 }
 
-// The starter files, as { path: text }.
+// The starter files, as { path: text }. Together they are a small tool that
+// works, so every check passes from the start.
 export function starterFiles(id, spec) {
-  const { name } = tools.find((tool) => tool.id === id);
+  const { name, item, items, data, columns, skillName, task, rules, statuses } =
+    readSpec(spec);
   // "KPI cards" keeps its capitals in the middle of a sentence.
   const toolName = /^[A-Z]{2}/.test(name) ? name : lower(name);
-  const found = readSpec(spec);
-  const { item, items, dataKey, columns, required, skillName, task } = found;
-  const { rules, statuses } = found;
   const code = (value) => JSON.stringify(value);
+  const Name = id.split('-').map(capital).join('');
   const folder = `src/tools/${id}`;
-  const missing = required[0];
-  const header = columns.filter((column) => column !== missing).join(',');
+  const [table] = Object.keys(data.tables);
+  const { items: rows, parts } = data.tables[table];
+  const [first] = Object.keys(parts);
+  const labels = Object.fromEntries(
+    Object.entries(parts).map(([part, shape]) => [
+      part,
+      { label: capital(shape.name) },
+    ]),
+  );
+  const names = {
+    key: data.key,
+    item,
+    items,
+    untitled: `Untitled ${item}`,
+    column: columns[0],
+    example: 'My first one',
+    fields: data.fields,
+    tables: data.tables,
+  };
+  const [none, ...others] = statuses.slice(0, -1);
+  // Two items: one with a row, and an empty one.
+  const made = (number, title) => ({
+    ...createItem(names, `sample-${number}`, '2027-03-01T09:00:00.000Z'),
+    title,
+  });
+  const { choices } = parts[first];
+  const words = choices ? Object.keys(choices)[0] : 'Some words';
+  const example = {
+    ...made(1, names.example),
+    [table]: [newRow(names, table, 'sample-1-1', { [first]: words })],
+  };
+  const sample = {
+    [data.key]: [example, made(2, 'Empty one')],
+    selectedId: null,
+  };
 
   return {
-    [`${folder}/logic.js`]: `// The rules from specs/${id}.md. Nothing here changes the work it is given.
-// Functions that edit return a new copy.
-
-export const TITLE_LIMIT = 80;
-export const UNTITLED = ${code(`Untitled ${item}`)};
+    [`${folder}/logic.js`]: `// The rules from specs/${id}.md.
+// src/lib/sheet/ holds, saves, exports and imports the ${items}.
 
 // R1. In order. The first one that fits wins.
-export const STATUSES = ${code(statuses)};
+// TO WRITE: ${others.join('. ') || 'nothing more'}.
+export const STATUS = { none: ${code(none)}, ready: 'Ready' };
 
-// The whole tool's data: { ${dataKey}, selectedId }.
-export const EMPTY = { ${dataKey}: [], selectedId: null };
+// R3. What to do next, or null when it is Ready.
+export function nextStep(item) {
+  if (item.${table}.length > 0) return null;
+  return { message: ${code(none)}, action: ${code(none)}, goTo: ${code(table)} };
+}
 
-export const CSV_COLUMNS = ${code(columns)}.map((key) => ({ key, label: key }));
-`,
+// R4.
+export const counts = ({ ${table} }) => [
+  { id: 'all', count: ${table}.length, words: ${code(rows)} },
+];
+
+export const sheet = {
+  ...${code(names)},
+${data.isNamed ? '' : '  // TO WRITE: the name of each part, as the CSV columns of the spec have it.\n'}  // TO WRITE: worked, the columns that the tool works out. See lib/sheet/out.js.
+  ready: STATUS.ready,
+  status: (item) => (nextStep(item) ? STATUS.none : STATUS.ready),
+};
+`.replace(`...${code(names)},`, `${code(names).slice(1, -1)},`),
     [`${folder}/logic.test.js`]: `import { expect, test } from 'vitest';
-import { CSV_COLUMNS, STATUSES } from './logic.js';
+import { createItem } from '../../lib/sheet/work.js';
+import { nextStep, sheet, STATUS } from './logic.js';
 
-test('no status or column is there twice', () => {
-  const labels = CSV_COLUMNS.map(({ label }) => label);
-  expect(new Set(labels).size).toBe(labels.length);
-  expect(new Set(STATUSES).size).toBe(STATUSES.length);
-  expect(STATUSES.at(-1)).toBe('Ready');
+const empty = createItem(sheet, 'a', '2027-05-20T09:00:00.000Z');
+
+test('an empty one says what it needs', () => {
+  expect(sheet.status(empty)).toBe(STATUS.none);
+  expect(nextStep(empty).goTo).toBe(${code(table)});
 });
 
 // Write these first, then the code. Remove the ones that are not about logic.
 ${rules.map((rule) => `test.todo(${code(rule)});`).join('\n')}
 `,
-    [`${folder}/import.js`]: `import { readTable } from '../../lib/import.js';
-import { CSV_COLUMNS } from './logic.js';
+    [`${folder}/exchange.test.js`]: `import { expect, test } from 'vitest';
+import { toCsv } from '../../lib/export.js';
+import { fromCsv, fromText } from '../../lib/sheet/in.js';
+import { csvColumns, csvRows, toMarkdown } from '../../lib/sheet/out.js';
+import { sheet } from './logic.js';
+import sample from './sample.json';
 
-// Reads ${items} from a CSV file or pasted text, for ImportPanel. Nothing is
-// added here. One with any problem is left out as a whole.
+const titles = ({ found }) => found.map(({ title }) => title);
+const all = sample[sheet.key].map(({ title }) => title);
 
-export const REQUIRED = ${code(required)};
+test('a CSV and copied text come back', () => {
+  const csv = toCsv(csvColumns(sheet), csvRows(sheet, sample));
+  expect(titles(fromCsv(sheet, csv))).toEqual(all);
+  const text = sample[sheet.key].map((one) => toMarkdown(sheet, one)).join('\\n');
+  expect(titles(fromText(sheet, text))).toEqual(all);
+});
 
-// The rows of a CSV file as { rows }, or { problem } in words.
-export function readRows(text) {
-  const table = readTable(text, {
-    columns: CSV_COLUMNS.map(({ label }) => label),
-    required: REQUIRED,
-  });
-  if (table.status === 'missing') {
-    const names = table.missing.map((name) => \`"\${name}"\`).join(' or ');
-    return { problem: \`The file has no \${names} column. Nothing was added.\` };
-  }
-  if (table.rows.length === 0) {
-    return { problem: ${code(`There are no ${items} in the file. Nothing was added.`)} };
-  }
-  return { rows: table.rows };
-}
-
-// TO WRITE: turn rows and pasted text into { found }, as ImportPanel describes.
+test('the CSV has the columns of the spec, in order', () => {
+  expect(csvColumns(sheet)[0].label).toBe(${code(columns[0])});
+});
+test.todo(${code(`the columns are: ${columns.join(', ')}`)});
+test.todo('every limit, and one past it, is right');
 `,
-    [`${folder}/import.test.js`]: `import { expect, test } from 'vitest';
-import { readRows, REQUIRED } from './import.js';
-import { CSV_COLUMNS } from './logic.js';
+    [`${folder}/index.jsx`]: `import SheetTool from '../../components/SheetTool.jsx';
+import { counts, nextStep, sheet } from './logic.js';
+import skill from './SKILL.md?raw';
 
-const HEADER = CSV_COLUMNS.map(({ label }) => label).join(',');
+// See SheetTool for all it can have.
+const VIEW = {
+  name: ${code(name)},
+  titleLabel: ${code(`Name of the ${item}`)},
+  csvName: ${code(`${items.replace(/[^a-z]+/gi, '-')}.csv`)},
+  pasteHint:
+    'Paste text from "Copy as Markdown", or from an AI agent that used the instructions.',
+  empty: { heading: 'TO WRITE', text: 'TO WRITE' },
+  skill: { text: skill, task: ${code(task)}, item: ${code(`a ${item}`)} },
+  nextStep,
+  counts,
+  layout: [
+    // TO WRITE: the fields, the other tables and the tool's own parts.
+    {
+      table: ${code(table)},
+      heading: ${code(capital(rows))},
+      columns: ${code(labels)},
+    },
+  ],
+};
 
-test('reads a file with the columns from "Download CSV"', () => {
-  const { rows } = readRows(\`\${HEADER}\\nsome text\\n\`);
-  expect(rows).toHaveLength(1);
-});
+export default function ${Name}(props) {
+  return <SheetTool toolId=${code(id)} sheet={sheet} view={VIEW} {...props} />;
+}
+`,
+    [`${folder}/sample.json`]: `${JSON.stringify(sample, null, 2)}\n`,
+    [`${folder}/Sample.jsx`]: `import sample from './sample.json';
+import ${Name} from './index.jsx';
 
-test('says why a file cannot be used', () => {
-  expect(REQUIRED).toContain(${code(missing)});
-  expect(readRows(${code(`${header || 'other'}\nx\n`)}).problem).toContain(${code(`"${missing}"`)});
-  expect(readRows(HEADER).problem).toContain('no ${items}');
-});
+// The tool with invented ${items} in it, for trying things out. It is saved apart
+// from the visitor's own ${items}.
+// TO WRITE: about 12 in sample.json, a finished one first, and every status.
+export default function Sample() {
+  return <${Name} saveAs=${code(`${id}-sample`)} samples={sample} />;
+}
+`,
+    [`${folder}/Guide.jsx`]: `import GuidePage from '../../components/GuidePage.jsx';
+import resources from './resources.js';
 
-test.todo('a CSV from this tool comes back with nothing lost');
-test.todo('copied Markdown comes back');
-test.todo('the example in SKILL.md is ready, with no errors');
+export default function Guide() {
+  return (
+    <GuidePage
+      text={resources.guide}
+      toolName={resources.toolName}
+      toolPath=${code(`/tools/${id}`)}
+      template={resources.template}
+    />
+  );
+}
 `,
     [`${folder}/resources.js`]: `import guide from './guide.md?raw';
-// TO WRITE: make template.xlsx. Nothing uses this file until it is listed in
-// src/tools/resources.js.
+// TO WRITE: make template.xlsx, and use this line in place of the empty address.
 // Inline, because Vercel gives a separate file its own name on download.
-import template from './template.xlsx?url&inline';
+// import template from './template.xlsx?url&inline';
+const template = '';
 
 export default {
   toolId: ${code(id)},
@@ -261,8 +422,10 @@ TO WRITE: one or two sentences that tell the agent to ${task}, and what the work
 Put the ${items} in one code block, exactly like this, with nothing else inside it:
 
 \`\`\`
-TO WRITE: one complete example in the "Copy as Markdown" layout.
+${toMarkdown(names, example).trim()}
 \`\`\`
+
+TO WRITE: a better example. It has to be Ready.
 
 ## After the code block
 
@@ -290,7 +453,8 @@ ${readFileSync('src/tools/user-story-writer/guide.md', 'utf8')
     [`e2e/${id}.spec.js`]: `import { test } from '@playwright/test';
 
 // Every criterion in specs/${id}.md. When you write one, change test.fixme to
-// test and put what it checks after the number.
+// test and put what it checks after the number. What works the same in every tool
+// of this kind is in sheet.js, such as check.deleteItem(page).
 ${criteriaOf(spec)
   .map(
     ({ number, text }) =>
@@ -319,7 +483,7 @@ async function run([id = '', option]) {
   }
   if (option === '--check') return console.log('Ready to start.');
   for (const [path, text] of Object.entries(files)) {
-    const isCode = path.endsWith('.js');
+    const isCode = /\.jsx?$/.test(path);
     const settings = { ...(await resolveConfig(path)), filepath: path };
     mkdirSync(dirname(path), { recursive: true });
     writeFileSync(path, isCode ? await format(text, settings) : text);

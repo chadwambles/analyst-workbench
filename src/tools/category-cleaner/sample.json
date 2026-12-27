@@ -1,0 +1,532 @@
+{
+  "cleanups": [
+    {
+      "id": "sample-1",
+      "title": "Cities in the orders",
+      "table": "shop.orders",
+      "column": "city",
+      "database": "postgresql",
+      "twins": "",
+      "file": "Read from orders.csv, column city: 2,713 rows, 7 spellings. 12 empty cells were left out.",
+      "spellings": [
+        {
+          "id": "sample-1-1",
+          "spelling": "New York",
+          "count": "1204",
+          "group": "New York"
+        },
+        {
+          "id": "sample-1-2",
+          "spelling": "Boston",
+          "count": "886",
+          "group": "Boston"
+        },
+        {
+          "id": "sample-1-3",
+          "spelling": "NY",
+          "count": "412",
+          "group": "New York"
+        },
+        {
+          "id": "sample-1-4",
+          "spelling": "new york",
+          "count": "140",
+          "group": "New York"
+        },
+        {
+          "id": "sample-1-5",
+          "spelling": "N.Y.",
+          "count": "38",
+          "group": "New York"
+        },
+        {
+          "id": "sample-1-6",
+          "spelling": "Bostn",
+          "count": "12",
+          "group": "Boston"
+        },
+        {
+          "id": "sample-1-7",
+          "spelling": "Chicago",
+          "count": "9",
+          "group": "Chicago"
+        }
+      ],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-2",
+      "title": "Departments in the staff list",
+      "table": "staff",
+      "column": "department",
+      "database": "sqlserver",
+      "twins": "",
+      "file": "",
+      "spellings": [
+        {
+          "id": "sample-2-1",
+          "spelling": "Human Resources",
+          "count": "31",
+          "group": "Human Resources"
+        },
+        {
+          "id": "sample-2-2",
+          "spelling": "HR",
+          "count": "24",
+          "group": "Human Resources"
+        },
+        {
+          "id": "sample-2-3",
+          "spelling": "IT",
+          "count": "40",
+          "group": "IT"
+        },
+        {
+          "id": "sample-2-4",
+          "spelling": "I.T.",
+          "count": "6",
+          "group": "IT"
+        },
+        {
+          "id": "sample-2-5",
+          "spelling": "Tech support",
+          "count": "3",
+          "group": "IT"
+        }
+      ],
+      "updatedAt": "2027-03-27T09:00:00.000Z"
+    },
+    {
+      "id": "sample-3",
+      "title": "Coffee sizes",
+      "table": "sales",
+      "column": "size",
+      "database": "mysql",
+      "twins": "",
+      "file": "",
+      "spellings": [
+        {
+          "id": "sample-3-1",
+          "spelling": "Large",
+          "count": "510",
+          "group": "Large"
+        },
+        {
+          "id": "sample-3-2",
+          "spelling": "L",
+          "count": "95",
+          "group": "Large"
+        },
+        {
+          "id": "sample-3-3",
+          "spelling": "Medium",
+          "count": "430",
+          "group": "Medium"
+        },
+        {
+          "id": "sample-3-4",
+          "spelling": "Med",
+          "count": "61",
+          "group": "Medium"
+        },
+        {
+          "id": "sample-3-5",
+          "spelling": "Small",
+          "count": "220",
+          "group": "Small"
+        }
+      ],
+      "updatedAt": "2027-03-26T09:00:00.000Z"
+    },
+    {
+      "id": "sample-4",
+      "title": "Springfield",
+      "table": "stores",
+      "column": "store_name",
+      "database": "postgresql",
+      "twins": "One is the store in Illinois, and the other is the brand",
+      "file": "",
+      "spellings": [
+        {
+          "id": "sample-4-1",
+          "spelling": "Springfield",
+          "count": "64",
+          "group": "Springfield"
+        },
+        {
+          "id": "sample-4-2",
+          "spelling": "SPRINGFIELD",
+          "count": "12",
+          "group": "SPRINGFIELD"
+        }
+      ],
+      "updatedAt": "2027-03-25T09:00:00.000Z"
+    },
+    {
+      "id": "sample-5",
+      "title": "Countries from the sign-up form",
+      "table": "members",
+      "column": "country",
+      "database": "postgresql",
+      "twins": "",
+      "file": "Read from members.csv, column country: 1,618 rows, 7 spellings.",
+      "spellings": [
+        {
+          "id": "sample-5-1",
+          "spelling": "United States",
+          "count": "880",
+          "group": ""
+        },
+        {
+          "id": "sample-5-2",
+          "spelling": "united states",
+          "count": "61",
+          "group": ""
+        },
+        {
+          "id": "sample-5-3",
+          "spelling": "USA",
+          "count": "415",
+          "group": ""
+        },
+        {
+          "id": "sample-5-4",
+          "spelling": "U.S.A.",
+          "count": "22",
+          "group": ""
+        },
+        {
+          "id": "sample-5-5",
+          "spelling": "Canada",
+          "count": "140",
+          "group": ""
+        },
+        {
+          "id": "sample-5-6",
+          "spelling": "Cananda",
+          "count": "3",
+          "group": ""
+        },
+        {
+          "id": "sample-5-7",
+          "spelling": "Mexico",
+          "count": "97",
+          "group": ""
+        }
+      ],
+      "updatedAt": "2027-03-24T09:00:00.000Z"
+    },
+    {
+      "id": "sample-6",
+      "title": "Bike brands",
+      "table": "repairs",
+      "column": "brand",
+      "database": "postgresql",
+      "twins": "",
+      "file": "",
+      "spellings": [
+        {
+          "id": "sample-6-1",
+          "spelling": "Northwind",
+          "count": "18",
+          "group": "Northwind"
+        },
+        {
+          "id": "sample-6-2",
+          "spelling": "Hillcrest",
+          "count": "9",
+          "group": "Hillcrest"
+        },
+        {
+          "id": "sample-6-3",
+          "spelling": "north wind",
+          "count": "4",
+          "group": ""
+        }
+      ],
+      "updatedAt": "2027-03-23T09:00:00.000Z"
+    },
+    {
+      "id": "sample-7",
+      "title": "Payment types",
+      "table": "payments",
+      "column": "type",
+      "database": "postgresql",
+      "twins": "",
+      "file": "",
+      "spellings": [
+        {
+          "id": "sample-7-1",
+          "spelling": "Credit card",
+          "count": "340",
+          "group": "Card"
+        },
+        {
+          "id": "sample-7-2",
+          "spelling": "Debit card",
+          "count": "210",
+          "group": "Card"
+        },
+        {
+          "id": "sample-7-3",
+          "spelling": "Cash",
+          "count": "95",
+          "group": "Cash"
+        },
+        {
+          "id": "sample-7-4",
+          "spelling": "Other",
+          "count": "12",
+          "group": ""
+        }
+      ],
+      "updatedAt": "2027-03-22T09:00:00.000Z"
+    },
+    {
+      "id": "sample-8",
+      "title": "Reasons for a return",
+      "table": "",
+      "column": "reason",
+      "database": "postgresql",
+      "twins": "",
+      "file": "Pasted: 129 rows, 5 spellings.",
+      "spellings": [
+        {
+          "id": "sample-8-1",
+          "spelling": "Too small",
+          "count": "44",
+          "group": ""
+        },
+        {
+          "id": "sample-8-2",
+          "spelling": "Broken",
+          "count": "31",
+          "group": ""
+        },
+        {
+          "id": "sample-8-3",
+          "spelling": "Changed my mind",
+          "count": "28",
+          "group": ""
+        },
+        {
+          "id": "sample-8-4",
+          "spelling": "Wrong color",
+          "count": "17",
+          "group": ""
+        },
+        {
+          "id": "sample-8-5",
+          "spelling": "No longer needed",
+          "count": "9",
+          "group": ""
+        }
+      ],
+      "updatedAt": "2027-03-21T09:00:00.000Z"
+    },
+    {
+      "id": "sample-9",
+      "title": "Library branches",
+      "table": "loans",
+      "column": "branch",
+      "database": "postgresql",
+      "twins": "",
+      "file": "",
+      "spellings": [
+        {
+          "id": "sample-9-1",
+          "spelling": "Main Street",
+          "count": "71",
+          "group": "Main Street"
+        },
+        {
+          "id": "sample-9-2",
+          "spelling": "Main St",
+          "count": "20",
+          "group": "main street"
+        },
+        {
+          "id": "sample-9-3",
+          "spelling": "Riverside",
+          "count": "55",
+          "group": "Riverside"
+        }
+      ],
+      "updatedAt": "2027-03-20T09:00:00.000Z"
+    },
+    {
+      "id": "sample-10",
+      "title": "Vegetables",
+      "table": "harvest",
+      "column": "crop",
+      "database": "postgresql",
+      "twins": "",
+      "file": "",
+      "spellings": [
+        {
+          "id": "sample-10-1",
+          "spelling": "Tomato",
+          "count": "12",
+          "group": "Tomato"
+        },
+        {
+          "id": "sample-10-2",
+          "spelling": "Tomatoes",
+          "count": "8",
+          "group": "Tomato"
+        },
+        {
+          "id": "sample-10-3",
+          "spelling": "Tomato",
+          "count": "3",
+          "group": "Tomato"
+        }
+      ],
+      "updatedAt": "2027-03-19T09:00:00.000Z"
+    },
+    {
+      "id": "sample-11",
+      "title": "Types of appointments",
+      "table": "visits",
+      "column": "kind",
+      "database": "postgresql",
+      "twins": "",
+      "file": "",
+      "spellings": [
+        {
+          "id": "sample-11-1",
+          "spelling": "Checkup",
+          "count": "140",
+          "group": "Checkup"
+        },
+        {
+          "id": "sample-11-2",
+          "spelling": "Follow-up",
+          "count": "65",
+          "group": "Follow-up"
+        },
+        {
+          "id": "sample-11-3",
+          "spelling": "",
+          "count": "7",
+          "group": ""
+        }
+      ],
+      "updatedAt": "2027-03-18T09:00:00.000Z"
+    },
+    {
+      "id": "sample-12",
+      "title": "Car colors",
+      "table": "cars..stock",
+      "column": "color",
+      "database": "postgresql",
+      "twins": "",
+      "file": "",
+      "spellings": [
+        {
+          "id": "sample-12-1",
+          "spelling": "Gray",
+          "count": "33",
+          "group": "Gray"
+        },
+        {
+          "id": "sample-12-2",
+          "spelling": "Grey",
+          "count": "21",
+          "group": "Gray"
+        },
+        {
+          "id": "sample-12-3",
+          "spelling": "Black",
+          "count": "48",
+          "group": "Black"
+        }
+      ],
+      "updatedAt": "2027-03-17T09:00:00.000Z"
+    },
+    {
+      "id": "sample-13",
+      "title": "Bakery products",
+      "table": "bakery.sales",
+      "column": "item name",
+      "database": "postgresql",
+      "twins": "",
+      "file": "",
+      "spellings": [
+        {
+          "id": "sample-13-1",
+          "spelling": "Croissant",
+          "count": "90",
+          "group": "Croissant"
+        },
+        {
+          "id": "sample-13-2",
+          "spelling": "Baguette",
+          "count": "75",
+          "group": "Baguette"
+        },
+        {
+          "id": "sample-13-3",
+          "spelling": "Bagguete",
+          "count": "4",
+          "group": "Baguette"
+        }
+      ],
+      "updatedAt": "2027-03-16T09:00:00.000Z"
+    },
+    {
+      "id": "sample-14",
+      "title": "Languages",
+      "table": "",
+      "column": "skill",
+      "database": "postgresql",
+      "twins": "",
+      "file": "",
+      "spellings": [
+        {
+          "id": "sample-14-1",
+          "spelling": "C",
+          "count": "14",
+          "group": "C"
+        },
+        {
+          "id": "sample-14-2",
+          "spelling": "C++",
+          "count": "22",
+          "group": "C++"
+        },
+        {
+          "id": "sample-14-3",
+          "spelling": "C#",
+          "count": "19",
+          "group": "C#"
+        },
+        {
+          "id": "sample-14-4",
+          "spelling": "JavaScript",
+          "count": "51",
+          "group": "JavaScript"
+        },
+        {
+          "id": "sample-14-5",
+          "spelling": "JS",
+          "count": "30",
+          "group": "JavaScript"
+        }
+      ],
+      "updatedAt": "2027-03-15T09:00:00.000Z"
+    },
+    {
+      "id": "sample-15",
+      "title": "States from the old system",
+      "table": "",
+      "column": "",
+      "database": "postgresql",
+      "twins": "",
+      "file": "",
+      "spellings": [],
+      "updatedAt": "2027-03-14T09:00:00.000Z"
+    }
+  ],
+  "selectedId": null
+}

@@ -1,6 +1,7 @@
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { copyText, downloadFile, toCsv } from '../lib/export.js';
 import { newId } from '../lib/ids.js';
+import { isTyping } from '../lib/isTyping.js';
 import { showWhole } from '../lib/useWholeFocus.js';
 import { addSeveral, fromCsv, fromText, readBackup } from '../lib/sheet/in.js';
 import {
@@ -48,12 +49,13 @@ const countWords = ({ item, items }, number) =>
 //   nextStep(item): { message, action, goTo } or null. goTo is 'title', the name
 //     of a table to add a row to, { add: table, parts } for a row that starts with
 //     those parts, { part } for a field, { row, part },
-//     or { press } for the words on a button of the tool's own
+//     or { press } for the words on a button of the tool's own, or its data-press
 //   counts(item): [{ id, count, words }]
 //   parts: { [part]: ... }, see SheetFields
 //   layout: what the editor shows, in order. Each is { rows, heading, hint } for
-//     fields, { table, ... } for a table, see SheetTable, or { Show } for a part
-//     of the tool's own. It gets item, change(change), addRows(table, [parts]),
+//     fields, { table, ... } for a table, see SheetTable, which can have
+//     isShown(item), or { Show } for a part of the tool's own. It gets item, change(change), changeAll(change, message), for a
+//     change to many rows at once that Undo takes back whole, addRows(table, [parts]),
 //     copy(text, what), download(name, content, type),
 //     sayFailed(message), or with '' to take it away, and goTo(goTo), which goes
 //     there as the callout does.
@@ -104,8 +106,9 @@ export default function SheetTool({
     setUndoable(keepOthers);
     setDone(keepOthers);
   }, []);
-  // An export that failed, or a backup to ask about: { id, message, backup,
-  // about }. about: the item it is true for, as it was then.
+  // An export that failed, or a backup to ask about: { id, message, isQuiet,
+  // backup, about }. isQuiet: it came while the visitor was typing. about: the
+  // item it is true for, as it was then.
   const [asked, setAsk] = useState(null);
   // What is in the boxes for adding several rows, by item and table. A box
   // without text here is closed.
@@ -148,7 +151,8 @@ export default function SheetTool({
       sheets.updateItem(sheet, current, item.id, change, now()),
     );
     // Taking a paste or an import back would now lose what was just typed or chosen.
-    const { table, addedIds, importedIds } = undoable ?? {};
+    const { table, addedIds, importedIds, before } = undoable ?? {};
+    if (before && change(item) !== item) setUndoable(null);
     if (!addedIds && !importedIds?.includes(item.id)) return;
     const chosen = (own) =>
       JSON.stringify(
@@ -160,6 +164,11 @@ export default function SheetTool({
             ],
       );
     if (chosen(change(item)) !== chosen(item)) setUndoable(null);
+  }
+
+  function changeAll(change, message) {
+    edit(change);
+    setUndoable({ id: newId(), message, itemId: item.id, before: item });
   }
 
   const changeField = (part, value) =>
@@ -198,7 +207,7 @@ export default function SheetTool({
       return [...editorRef.current.querySelectorAll('button')]
         .find(
           (button) =>
-            button.textContent === goTo.press &&
+            (button.dataset.press ?? button.textContent) === goTo.press &&
             !button.closest('[data-surface="dark"]'),
         )
         ?.click();
@@ -324,11 +333,13 @@ export default function SheetTool({
       setUndoable(null);
       return closeEditor();
     }
-    const { itemId, held, table, addedIds, deletedFrom } = undoable;
-    const undo = (own) =>
-      held
+    const { itemId, held, table, addedIds, deletedFrom, before } = undoable;
+    const undo = (own) => {
+      if (before) return before;
+      return held
         ? sheets.restoreRow(sheet, own, held)
         : sheets.deleteRows(sheet, own, table, addedIds);
+    };
     work.update((current) =>
       deletedFrom
         ? sheets.restoreItem(sheet, current, deletedFrom, itemId)
@@ -347,7 +358,7 @@ export default function SheetTool({
   }
 
   const sayFailed = (message) =>
-    setAsk(message ? { id: newId(), message } : null);
+    setAsk(message ? { id: newId(), message, isQuiet: isTyping() } : null);
 
   // what: in a sentence, such as "list".
   async function handleCopy(text, what = one) {
@@ -436,7 +447,7 @@ export default function SheetTool({
         </Notice>
       )}
       {ask && !ask.backup && (
-        <Notice key={ask.id} takeFocus message={ask.message}>
+        <Notice key={ask.id} takeFocus={!ask.isQuiet} message={ask.message}>
           <Button variant="white" onClick={() => setAsk(null)}>
             Close
           </Button>
@@ -542,6 +553,7 @@ export default function SheetTool({
           key={index}
           item={item}
           change={edit}
+          changeAll={changeAll}
           addRows={handleAddWorked}
           copy={handleCopy}
           download={handleDownload}
@@ -550,6 +562,7 @@ export default function SheetTool({
         />
       );
     }
+    if (part.isShown?.(item) === false) return null;
     const box = `${item.id}-${table}`;
     return (
       <SheetTable
@@ -566,7 +579,7 @@ export default function SheetTool({
           if (undoable?.importedIds?.includes(item.id)) setUndoable(null);
           setPasted((boxes) => ({ ...boxes, [box]: text }));
         }}
-        onAdd={() => handleAddRow(table)}
+        onAdd={() => handleAddRow(table, part.newRow?.(item))}
         onAddSeveral={(text) => handleAddSeveral(table, text)}
         onChange={(id, name, value) => {
           // One that is chosen again is not one to bring back.

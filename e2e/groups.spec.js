@@ -74,7 +74,7 @@ test('without an open tool every group starts closed', async ({ page }) => {
 test('a group opens and closes by mouse, Enter and Space', async ({ page }) => {
   await page.goto('/tools/risk-log');
   await showList(page);
-  const data = heading(page, 'Data');
+  const data = heading(page, 'SQL');
   const presses = [
     () => data.click(),
     () => data.press('Enter'),
@@ -82,10 +82,10 @@ test('a group opens and closes by mouse, Enter and Space', async ({ page }) => {
   ];
   for (const press of presses) {
     await press();
-    await isOpen(page, 'Data', true);
+    await isOpen(page, 'SQL', true);
     await expect(link(page, 'Join checker')).toBeVisible();
     await press();
-    await isOpen(page, 'Data', false);
+    await isOpen(page, 'SQL', false);
     await expect(link(page, 'Join checker')).toBeHidden();
   }
   await expect(data).toBeFocused();
@@ -116,10 +116,19 @@ async function expectGroupInView(page, { name, tools: own }, open) {
   }
 }
 
+// Room for every heading and the longest group, and for little more: 40px each,
+// and the header and the edges.
+const LOW =
+  150 +
+  40 * (GROUPS.length + Math.max(...GROUPS.map((group) => group.tools.length)));
+
 test('the group I open or close stays in view, however many are open', async ({
   page,
 }) => {
-  if (!inMenu(page)) await page.setViewportSize({ width: 1280, height: 600 });
+  const { width } = page.viewportSize();
+  const most = Math.max(...GROUPS.map((group) => group.tools.length));
+  const height = inMenu(page) ? heightFor(page, GROUPS.length + most) : LOW;
+  await page.setViewportSize({ width, height });
   for (const [tool, others] of [
     ['User story writer', GROUPS.slice(1)],
     ['Release notes', GROUPS.slice(0, -1).reverse()],
@@ -138,12 +147,25 @@ test('the group I open or close stays in view, however many are open', async ({
   }
 });
 
+// A window with room for so many tools and headings, and for little more.
+const heightFor = (page, rows) =>
+  inMenu(page) ? 230 + 46 * rows : 180 + 40 * rows;
+
+// For the tests that press Planning, the third heading, with the first group open:
+// three headings and its tools.
+async function makeLow(page) {
+  const { width } = page.viewportSize();
+  const height = heightFor(page, GROUPS[0].tools.length + 3);
+  await page.setViewportSize({ width, height });
+}
+
 test('a heading stays under the pointer when its group is in view already', async ({
   page,
 }) => {
   // Too low for the first group and the last tool together.
   const { width } = page.viewportSize();
-  await page.setViewportSize({ width, height: inMenu(page) ? 600 : 500 });
+  const height = heightFor(page, GROUPS[0].tools.length + 1);
+  await page.setViewportSize({ width, height });
   await page.goto('/tools/release-notes');
   await showList(page);
   await page.evaluate(() => {
@@ -151,11 +173,11 @@ test('a heading stays under the pointer when its group is in view already', asyn
     document.querySelector('#tool-menu').lastElementChild.scrollTop = 0;
   });
   const first = heading(page, GROUPS[0].name);
-  const { x, y, height } = await first.boundingBox();
-  await page.mouse.click(x + 30, y + height / 2);
+  const { x, y, height: tall } = await first.boundingBox();
+  await page.mouse.click(x + 30, y + tall / 2);
   await expectGroupInView(page, GROUPS[0], true);
   expect((await first.boundingBox()).y).toBeCloseTo(y, 0);
-  await page.mouse.click(x + 30, y + height / 2);
+  await page.mouse.click(x + 30, y + tall / 2);
   await isOpen(page, GROUPS[0].name, false);
   await expect(page).toHaveURL('/tools/release-notes');
 });
@@ -171,8 +193,7 @@ async function pressHeading(page, name) {
 test('a quick second press closes the group, also when the list moved', async ({
   page,
 }) => {
-  const { width } = page.viewportSize();
-  await page.setViewportSize({ width, height: width < 700 ? 844 : 600 });
+  await makeLow(page);
   await page.goto('/tools/user-story-writer');
   await showList(page);
   const { place, y } = await pressHeading(page, 'Planning');
@@ -187,7 +208,7 @@ test('a quick second press closes the group, also when the list moved', async ({
 
 test('a quick press after scrolling opens the tool', async ({ page }) => {
   test.skip(inMenu(page), 'A phone has no wheel');
-  await page.setViewportSize({ width: 1280, height: 600 });
+  await makeLow(page);
   await page.goto('/tools/user-story-writer');
   const { place } = await pressHeading(page, 'Planning');
   await page.mouse.wheel(0, 1);
@@ -207,7 +228,7 @@ test('a tool under the pointer opens when I press it later', async ({
   page,
 }) => {
   test.skip(inMenu(page), 'The same code, and the list is in the menu');
-  await page.setViewportSize({ width: 1280, height: 600 });
+  await makeLow(page);
   await page.goto('/tools/user-story-writer');
   const { x, y, height } = await heading(page, 'Planning').boundingBox();
   await page.mouse.click(x + 40, y + height / 2);
@@ -240,10 +261,18 @@ test('on a very low screen the heading I press stays in view', async ({
 });
 
 test('the open tool stays in view too when both fit', async ({ page }) => {
-  if (!inMenu(page)) await page.setViewportSize({ width: 1280, height: 600 });
+  const [measuring, people] = ['Measuring', 'People and updates'].map((name) =>
+    GROUPS.find((group) => group.name === name),
+  );
+  if (!inMenu(page)) {
+    // Two headings, one group, and the other up to the open tool.
+    const rows =
+      3 + measuring.tools.length + people.tools.indexOf('Release notes');
+    const height = heightFor(page, rows);
+    await page.setViewportSize({ width: 1280, height });
+  }
   await page.goto('/tools/release-notes');
   await showList(page);
-  const measuring = GROUPS.find(({ name }) => name === 'Measuring');
   await heading(page, measuring.name).click();
   await expectGroupInView(page, measuring, true);
   await expectInView(page, 'Release notes');
@@ -266,7 +295,7 @@ test('groups stay as I left them until the page loads again', async ({
 }) => {
   await page.goto('/tools/risk-log');
   await showList(page);
-  await heading(page, 'Data').click();
+  await heading(page, 'SQL').click();
   await heading(page, 'Measuring').click();
   await link(page, 'Join checker').click();
   await expect(page).toHaveURL('/tools/join-checker');

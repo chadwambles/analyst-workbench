@@ -50,7 +50,12 @@ function splitCsv(text, separator) {
   return rows;
 }
 
-const plain = (text) => text.trim().toLowerCase();
+// Word processors and AI agents write a curly apostrophe.
+const plain = (text) =>
+  text
+    .trim()
+    .toLowerCase()
+    .replace(/[\u2018\u2019]/g, "'");
 const isText = (text) => text.trim() !== '';
 
 // Takes off the apostrophe that toCsv puts in front of a possible formula, and
@@ -195,13 +200,16 @@ export function readCells(text) {
   }
 }
 
-// The cells of a pasted row, without the mark in front of a line in a list. Word
-// puts a tab after it.
+// The cells of a pasted row, without the mark in front of a line in a list, or the
+// box of a task in Markdown. Word puts a tab after it.
 export function withoutMark(cells) {
   const isMark =
     cells.length > 1 && /^\s*[-*\u2022\u2013\u00b7]\s*$/.test(cells[0]);
   const [first, ...others] = isMark ? cells.slice(1) : cells;
-  return [first.replace(/^\s*[-*\u2022\u2013]\s+/, ''), ...others];
+  return [
+    first.replace(/^\s*[-*\u2022\u2013]\s+(?:\[[ xX]?\]\s+)?/, ''),
+    ...others,
+  ];
 }
 
 export const isHeading = (line) => /^\s{0,3}#{1,6}\s/.test(line);

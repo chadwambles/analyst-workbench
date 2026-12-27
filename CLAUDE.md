@@ -88,7 +88,7 @@ A tool's `SKILL.md` is site content, not a skill for this project, so it stays o
 ## Adding a tool
 
 1. Read `specs/<tool-id>.md`. If there is no spec, stop and ask for one. Every spec needs an Import section and an Agent instructions and skill section, each with its own acceptance criteria. If either is missing, stop and ask.
-2. Create `src/tools/<tool-id>/` with the files above. A new tool uses `src/lib/sheet/` and `SheetTool`, so it needs no `exports.js` or `import.js`. The product owner can type `/add-tool <tool-id>`, which checks the spec and makes the starter files. They are still of the older kind, with an `import.js`.
+2. Create `src/tools/<tool-id>/` with the files above. A new tool uses `src/lib/sheet/` and `SheetTool`, so it needs no `exports.js` or `import.js`. The product owner can type `/add-tool <tool-id>`, which checks the spec and makes the starter files. They use `src/lib/sheet/` and `SheetTool` too.
 3. Put every rule in `logic.js` as a pure function and test it there.
 4. Leave the tool as "Coming soon" in `src/tools/registry.js` until showing it is approved. Then make it available there, and add its guide and template to `src/tools/resources.js` and its page titles to `src/app/meta.js`. `App.jsx` and the tests find its pages by themselves.
 5. Add `e2e/<tool-id>.spec.js` covering the spec's acceptance criteria, and `src/tools/random/<tool-id>.work.js`.

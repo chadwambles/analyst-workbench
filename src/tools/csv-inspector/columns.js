@@ -1,6 +1,6 @@
 // What is odd in one column of a file: rules R8 and R9 in
 // specs/csv-inspector.md. A column takes one cell at a time, and keeps no rows.
-import { readValue } from './values.js';
+import { readValue } from '../../lib/readValue.js';
 
 const EXAMPLE = 40;
 const NAME = 80;

@@ -1,4 +1,4 @@
-import { GROUPS, NAMES } from './names.js';
+import { GROUPS, NAMES, SOON } from './names.js';
 import { expect, test } from './test.js';
 
 const toolList = (page) => page.getByRole('navigation', { name: 'Tools' });
@@ -24,7 +24,13 @@ test('the tool list shows every tool in order', async ({ page }) => {
   await page.goto('/');
   await openEveryGroup(page);
   const items = toolList(page).getByRole('listitem');
-  await expect(items).toHaveText(NAMES);
+  // One that can't be opened yet says so, in its own place.
+  const isSoon = (name) => SOON.some((tool) => tool.name === name);
+  await expect(items).toHaveText(
+    GROUPS.flatMap(({ shown }) =>
+      shown.map((name) => (isSoon(name) ? `${name}Coming soon` : name)),
+    ),
+  );
 });
 
 test('every tool is a link', async ({ page }) => {

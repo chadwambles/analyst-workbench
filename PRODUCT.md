@@ -63,7 +63,7 @@ With the same parts as the first nine, which makes 20. `PLAN.md` has what each o
 | 19 | Business case | Put a low, likely and high number on costs and benefits, and see when it pays back |
 | 20 | Interview planner | Turn what you need to learn into questions for a stakeholder |
 
-## The last eleven tools
+## The eleven tools after that
 
 With the same parts as the others, which makes 31. `PLAN.md` has what each one insists on.
 
@@ -80,6 +80,36 @@ With the same parts as the others, which makes 31. `PLAN.md` has what each one i
 | 29 | Join checker | Say how two tables link and what one row is in each. See whether rows will multiply, disappear or stay the same, with SQL to prove it |
 | 30 | Metric tree | Break one number into the parts that drive it, and see it as a diagram |
 | 31 | Chart chooser | Say what you want to show and what your data is like, and get a chart type with the reason |
+
+## The next twenty-three tools
+
+With the same parts as the others, which makes 54. All of them are built, and all but the CSV masker are ready to open. The masker waits, because a check found hidden values that were still in a masked copy. `PLAN.md` has what each one insists on.
+
+| Order | Tool | What it does |
+|---|---|---|
+| 32 | Data request form | Write down what someone wants to know before anyone pulls data: the question, the decision, who decides, by when, and what they already have |
+| 33 | Dashboard planner | List the charts for a dashboard, each with its question, who asks it, how often, and what they do when the number moves |
+| 34 | Bug report writer | Write what you did, what you expected and what happened, so someone else can see the same thing |
+| 35 | Finding writer | Write down what you found, with the facts behind it, what the data can't tell, why it matters and what to do |
+| 36 | Use case writer | Write how someone gets one thing done, step by step, and what else can happen at each step |
+| 37 | Gap analysis | Put how it works now next to how it should work, name what goes wrong in between, and close it or leave it |
+| 38 | UAT planner | Plan user acceptance testing: who tests what, when, with which data, whether it fits in the days, and who signs off |
+| 39 | Vendor scorecard | Compare two to four products against what you need, with proof for every score, and see the ties and the must-haves that are missing |
+| 40 | Assumption tester | List what has to be true for an idea to work, find out what to test first, and plan a test that can fail |
+| 41 | Capacity planner | Work out how much a team can take on, after days off, meetings and other duties, and see who everything depends on |
+| 42 | Backlog health check | Open the CSV of a backlog, or paste one, and see which items need attention. Suggests closing an item, and never does it for you |
+| 43 | Test result reader | Type the counts of an A/B test and see the difference, its range, and what you can and can't say. It never calls a result proven |
+| 44 | Category cleaner | Open a CSV file or paste a column, and group the spellings of the same thing. Suggests, and never groups by itself. Gives a lookup table and SQL |
+| 45 | File comparer | Open two CSV files and say what makes a row unique. Shows which rows were added, removed and changed, column by column. Never guesses which rows belong together |
+| 46 | CSV masker | Open a CSV file and choose for each column: keep, mask, remove or make less exact. Gives a masked copy, and shows what it still gives away. Never calls a masked file anonymous. Coming soon |
+| 47 | Test data maker | List the columns and get up to 10,000 made-up rows, as CSV or SQL, with the awkward ones mixed in. Never uses real people, and no email address in it can reach anyone |
+| 48 | Table diagram | List the columns of your tables, with their keys and links, and get the diagram. Finds tables without a key, links that go nowhere and tables that link to nothing |
+| 49 | Window function builder | Say what you want in plain words: a running total, a rank, the row before, a moving average or a share. Get the SQL and an example. Asks about the order, when it starts again and ties |
+| 50 | Query checker | Paste a query and see 13 common traps: the line, why it matters and what to check. Works from written rules, never runs the query, and never calls it correct |
+| 51 | Definition of done | Build the checklist that every piece of work has to pass, with who checks each thing. Flags a check you can't answer with yes or no, one for a single story, and a list too long to use |
+| 52 | Scope line | Say what is in, what is out and what is undecided, with a reason and who agreed. Flags what is out without anyone knowing, what is undecided without a date, and the same thing on both sides |
+| 53 | Quality requirements | Go through ten topics that people forget to ask for, such as speed, uptime and privacy. Flags a need with no number, a number that is very hard to reach, and a topic nobody has looked at |
+| 54 | Data lineage map | List a report, the steps behind it and the sources, and get the diagram. Finds a step nobody owns, a file someone updates by hand, a source nobody can name, a loop, and one step that every report depends on |
 
 ## Not in these tools
 

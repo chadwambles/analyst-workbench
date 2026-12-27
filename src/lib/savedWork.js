@@ -52,9 +52,13 @@ export function createSavedWork(
   const isWaiting = () =>
     ['damaged', 'changed'].includes(state.problem?.reason);
 
-  function write(options) {
+  function stopTimer() {
     clearTimeout(timer);
     timer = null;
+  }
+
+  function write(options) {
+    stopTimer();
     const { status } = save(toolId, state.data, options);
     if (status !== 'ok') return setState({ problem: { reason: status } });
     seen = state.data;
@@ -63,6 +67,8 @@ export function createSavedWork(
   }
 
   function saveNow() {
+    // First, because a timer that is left here keeps later changes from getting one.
+    stopTimer();
     if (isWaiting()) return;
     const stored = read();
     if (stored.status === 'damaged') {
@@ -85,6 +91,8 @@ export function createSavedWork(
   function handleOtherTab() {
     const stored = read();
     if (stored.status !== 'ok') return;
+    // Nobody saved. What differs was changed here, and is about to be saved.
+    if (!isWaiting() && isSame(stored.data, seen)) return;
     if (!isSame(stored.data, state.data)) {
       return setState({ problem: { reason: 'changed' } });
     }
@@ -113,8 +121,7 @@ export function createSavedWork(
         window.removeEventListener('pagehide', saveIfNeeded);
         document.removeEventListener('visibilitychange', saveWhenHidden);
         saveIfNeeded();
-        clearTimeout(timer);
-        timer = null;
+        stopTimer();
       };
     },
 
@@ -142,6 +149,7 @@ export function createSavedWork(
       if (stored.status === 'blocked') {
         return setState({ problem: { reason: 'blocked' } });
       }
+      stopTimer();
       seen = stored.status === 'ok' ? stored.data : empty;
       unsaved = false;
       setState({ data: seen, problem: null });

@@ -1,5 +1,6 @@
 // Every tool, in the order from PRODUCT.md. The pages show them in the groups below.
-// Set available to true to turn a tool into a link.
+// Set available to true to turn a tool into a link. One with inPreviews has its pages
+// in previews and in the browser tests, and is still "Coming soon" everywhere.
 export const tools = [
   {
     id: 'user-story-writer',
@@ -211,7 +212,173 @@ export const tools = [
       'Get one chart that fits your message, with the reason and what not to use',
     available: true,
   },
+  {
+    id: 'data-request',
+    name: 'Data request form',
+    description:
+      'Write down what you want to know, and why, before anyone pulls data',
+    available: true,
+  },
+  {
+    id: 'dashboard-planner',
+    name: 'Dashboard planner',
+    description:
+      'List the charts a dashboard needs, and what people will do with each',
+    available: true,
+  },
+  {
+    id: 'bug-report',
+    name: 'Bug report writer',
+    description:
+      'Write what you did, expected and saw, so others can see the same bug',
+    available: true,
+  },
+  {
+    id: 'finding-writer',
+    name: 'Finding writer',
+    description:
+      "Write one thing your data shows, how you know, and what it can't tell you",
+    available: true,
+  },
+  {
+    id: 'use-case-writer',
+    name: 'Use case writer',
+    description:
+      'Write how someone gets one thing done, and what else can happen on the way',
+    available: true,
+  },
+  {
+    id: 'gap-analysis',
+    name: 'Gap analysis',
+    description:
+      'Compare how the work goes now with how it should go, and decide what to do about each gap',
+    available: true,
+  },
+  {
+    id: 'uat-planner',
+    name: 'UAT planner',
+    description:
+      'Plan user acceptance testing: who tests what, when, with which data, and who signs off',
+    available: true,
+  },
+  {
+    id: 'vendor-scorecard',
+    name: 'Vendor scorecard',
+    description:
+      'Compare two to four products against what you need, with proof for every score',
+    available: true,
+  },
+  {
+    id: 'assumption-tester',
+    name: 'Assumption tester',
+    description:
+      'List what has to be true for an idea to work, and find out what to test first',
+    available: true,
+  },
+  {
+    id: 'capacity-planner',
+    name: 'Capacity planner',
+    description:
+      'See how much your team can really take on, after days off, meetings and surprises',
+    available: true,
+  },
+  {
+    id: 'backlog-health',
+    name: 'Backlog health check',
+    description:
+      'Open your backlog and see which items are old, vague, duplicated or too big',
+    available: true,
+  },
+  {
+    id: 'test-result-reader',
+    name: 'Test result reader',
+    description:
+      "Enter the counts of an A/B test and see what you can and can't say about it",
+    available: true,
+  },
+  {
+    id: 'category-cleaner',
+    name: 'Category cleaner',
+    description:
+      'Group the spellings of the same thing, and get a lookup table and SQL',
+    available: true,
+  },
+  {
+    id: 'file-comparer',
+    name: 'File comparer',
+    description:
+      'See which rows were added, removed or changed between two CSV files',
+    available: true,
+  },
+  {
+    id: 'csv-masker',
+    name: 'CSV masker',
+    description:
+      'Hide names, emails and other private values before you share a CSV file',
+    available: false,
+    inPreviews: true,
+  },
+  {
+    id: 'test-data-maker',
+    name: 'Test data maker',
+    description:
+      'Get made-up rows to test with, awkward ones included, as CSV or SQL',
+    available: true,
+  },
+  {
+    id: 'table-diagram',
+    name: 'Table diagram',
+    description:
+      'Draw your tables and how they link, and find the links that go nowhere',
+    available: true,
+  },
+  {
+    id: 'window-function-builder',
+    name: 'Window function builder',
+    description:
+      'Get the SQL for a running total, a rank or a share, with an example',
+    available: true,
+  },
+  {
+    id: 'query-checker',
+    name: 'Query checker',
+    description: 'Paste a query and see the common traps in it, line by line',
+    available: true,
+  },
+  {
+    id: 'definition-of-done',
+    name: 'Definition of done',
+    description:
+      'Build the checklist that every piece of work has to pass, with who checks what',
+    available: true,
+  },
+  {
+    id: 'scope-line',
+    name: 'Scope line',
+    description:
+      'Say what is in, what is out and what is undecided, with a reason and who agreed',
+    available: true,
+  },
+  {
+    id: 'quality-requirements',
+    name: 'Quality requirements',
+    description:
+      'Write what is needed for speed, uptime, privacy and other things nobody asked for',
+    available: true,
+  },
+  {
+    id: 'data-lineage',
+    name: 'Data lineage map',
+    description:
+      'Map where the numbers in a report come from, and find the weak spots',
+    available: true,
+  },
 ];
+
+// The tools whose pages exist in previews only.
+export const inPreviews = tools.filter(
+  (tool) => !tool.available && tool.inPreviews,
+);
 
 export function toolPath(tool) {
   return `/tools/${tool.id}`;
@@ -231,6 +398,12 @@ export const groups = [
       'story-map',
       'test-case-generator',
       'traceability-matrix',
+      'bug-report',
+      'use-case-writer',
+      'uat-planner',
+      'backlog-health',
+      'definition-of-done',
+      'quality-requirements',
     ],
   },
   {
@@ -242,6 +415,7 @@ export const groups = [
       'status-map',
       'access-matrix',
       'raci-checker',
+      'gap-analysis',
     ],
   },
   {
@@ -254,23 +428,47 @@ export const groups = [
       'release-forecaster',
       'risk-log',
       'go-no-go',
+      'vendor-scorecard',
+      'assumption-tester',
+      'capacity-planner',
+      'scope-line',
     ],
   },
   {
-    id: 'data',
-    name: 'Data',
+    id: 'files',
+    name: 'Data files',
     tools: [
-      'data-profile-queries',
       'csv-inspector',
       'data-dictionary',
       'field-mapping',
+      'category-cleaner',
+      'file-comparer',
+      'csv-masker',
+      'test-data-maker',
+      'data-lineage',
+    ],
+  },
+  {
+    id: 'sql',
+    name: 'SQL',
+    tools: [
+      'data-profile-queries',
       'join-checker',
+      'table-diagram',
+      'window-function-builder',
+      'query-checker',
     ],
   },
   {
     id: 'measuring',
     name: 'Measuring',
-    tools: ['kpi-cards', 'metric-tree', 'experiment-planner', 'chart-chooser'],
+    tools: [
+      'kpi-cards',
+      'metric-tree',
+      'experiment-planner',
+      'chart-chooser',
+      'test-result-reader',
+    ],
   },
   {
     id: 'people',
@@ -281,6 +479,9 @@ export const groups = [
       'survey-checker',
       'readout-builder',
       'release-notes',
+      'data-request',
+      'dashboard-planner',
+      'finding-writer',
     ],
   },
 ];
@@ -296,3 +497,6 @@ export const inGroups = (items, idOf) =>
       ),
     }))
     .filter((group) => group.items.length > 0);
+
+// Those that are open to visitors.
+export const readyTools = tools.filter(({ available }) => available);

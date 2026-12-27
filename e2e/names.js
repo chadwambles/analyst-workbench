@@ -39,6 +39,42 @@ const ALL = [
     'matrix-template.xlsx',
   ],
   [
+    'Bug report writer',
+    '"It doesn\'t work" is only the start',
+    'bug report template',
+    'bug-report-template.xlsx',
+  ],
+  [
+    'Use case writer',
+    'What if the card is declined?',
+    'use case template',
+    'use-case-template.xlsx',
+  ],
+  [
+    'UAT planner',
+    "The people who built it can't test it for you",
+    'UAT plan template',
+    'uat-plan-template.xlsx',
+  ],
+  [
+    'Backlog health check',
+    'Nobody will miss item 214',
+    'backlog template',
+    'backlog-template.xlsx',
+  ],
+  [
+    'Definition of done',
+    'Done, except for one thing',
+    'definition of done template',
+    'definition-of-done-template.xlsx',
+  ],
+  [
+    'Quality requirements',
+    'Nobody asked for it, and everyone expects it',
+    'quality requirements template',
+    'quality-requirements-template.xlsx',
+  ],
+  [
     'Process map',
     'Half the process is what happens when it goes wrong',
     'process map template',
@@ -67,6 +103,12 @@ const ALL = [
     'Two people in charge is nobody in charge',
     'RACI chart template',
     'raci-chart-template.xlsx',
+  ],
+  [
+    'Gap analysis',
+    '"We need a new system" is not a gap',
+    'gap analysis template',
+    'gap-analysis-template.xlsx',
   ],
   [
     'Prioritization scorer',
@@ -105,10 +147,28 @@ const ALL = [
     'go-no-go-template.xlsx',
   ],
   [
-    'Data profile queries',
-    'Why every column needs a rule that can fail',
-    'columns template',
-    'columns-template.xlsx',
+    'Vendor scorecard',
+    'Decide what you need before the demo',
+    'vendor scorecard template',
+    'vendor-scorecard-template.xlsx',
+  ],
+  [
+    'Assumption tester',
+    'Test the guess that scares you',
+    'assumption template',
+    'assumption-template.xlsx',
+  ],
+  [
+    'Capacity planner',
+    'Ten workdays are not ten days of work',
+    'capacity plan template',
+    'capacity-plan-template.xlsx',
+  ],
+  [
+    'Scope line',
+    'We thought that was included',
+    'scope template',
+    'scope-template.xlsx',
   ],
   [
     'CSV inspector',
@@ -129,10 +189,59 @@ const ALL = [
     'field-mapping-template.xlsx',
   ],
   [
+    'Category cleaner',
+    'NY, N.Y. and New York walk into a report',
+    'category cleanup template',
+    'category-cleanup-template.xlsx',
+  ],
+  [
+    'File comparer',
+    'The total is right. The rows are not.',
+    'file comparison template',
+    'file-comparison-template.xlsx',
+  ],
+  // The CSV masker is "Coming soon", so it has no links.
+  [
+    'Test data maker',
+    'It worked for John Smith',
+    'test data template',
+    'test-data-template.xlsx',
+  ],
+  [
+    'Data lineage map',
+    'Where does that number come from?',
+    'data lineage template',
+    'data-lineage-template.xlsx',
+  ],
+  [
+    'Data profile queries',
+    'Why every column needs a rule that can fail',
+    'columns template',
+    'columns-template.xlsx',
+  ],
+  [
     'Join checker',
     'Sales went up 40 percent overnight. Nobody had sold anything',
     'join check template',
     'join-check-template.xlsx',
+  ],
+  [
+    'Table diagram',
+    'Which table has the customer?',
+    'table diagram template',
+    'table-diagram-template.xlsx',
+  ],
+  [
+    'Window function builder',
+    'The answer was different on Tuesday',
+    'window function template',
+    'window-function-template.xlsx',
+  ],
+  [
+    'Query checker',
+    'It ran without an error',
+    'query check template',
+    'query-check-template.xlsx',
   ],
   [
     'KPI cards',
@@ -157,6 +266,12 @@ const ALL = [
     'Nobody ever said "I wish this pie had more slices"',
     'chart plan template',
     'chart-plan-template.xlsx',
+  ],
+  [
+    'Test result reader',
+    'It was ahead on Tuesday',
+    'test result template',
+    'test-result-template.xlsx',
   ],
   [
     'Stakeholder map',
@@ -188,29 +303,59 @@ const ALL = [
     'release notes template',
     'release-notes-template.xlsx',
   ],
+  [
+    'Data request form',
+    '"All the data" is not a question',
+    'data request template',
+    'data-request-template.xlsx',
+  ],
+  [
+    'Dashboard planner',
+    'Nobody needs a chart just to look at',
+    'dashboard plan template',
+    'dashboard-plan-template.xlsx',
+  ],
+  [
+    'Finding writer',
+    'Say what you saw, not what you think caused it',
+    'finding template',
+    'finding-template.xlsx',
+  ],
 ];
 
 export const NAMES = ALL.map(([name]) => name);
 
+// On the home page and in the left rail with "Coming soon", without a link.
+export const SOON = [{ name: 'CSV masker', after: 'File comparer' }];
+
 // The headings, each with how many of the tools above are under it.
 let before = 0;
 export const GROUPS = [
-  ['Stories and tests', 6],
-  ['Rules and processes', 5],
-  ['Planning', 6],
-  ['Data', 5],
-  ['Measuring', 4],
-  ['People and updates', 5],
+  ['Stories and tests', 12],
+  ['Rules and processes', 6],
+  ['Planning', 10],
+  ['Data files', 7],
+  ['SQL', 5],
+  ['Measuring', 5],
+  ['People and updates', 8],
 ].map(([name, count]) => {
   const start = before;
   before += count;
-  return { name, start, tools: NAMES.slice(start, before) };
+  const own = NAMES.slice(start, before);
+  const soon = SOON.filter(({ after }) => own.includes(after));
+  // All that a heading shows, in order. tools: those that open.
+  const shown = own.flatMap((one) => [
+    one,
+    ...soon.filter(({ after }) => after === one).map((tool) => tool.name),
+  ]);
+  return { name, start, tools: own, shown };
 });
 
 // The name as it reads in the middle of a sentence.
 const inSentence = (name) => {
   // The tool, and not the notes it makes.
   if (name === 'Release notes') return 'release notes tool';
+  if (name === 'Quality requirements') return 'quality requirements tool';
   return /^[A-Z]{3}/.test(name) ? name : name[0].toLowerCase() + name.slice(1);
 };
 

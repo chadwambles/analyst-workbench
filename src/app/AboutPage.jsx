@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from 'react';
 import { useNavigationType } from 'react-router';
 import Panel from '../components/Panel.jsx';
-import { tools } from '../tools/registry.js';
+import { readyTools } from '../tools/registry.js';
 import styles from './ListPage.module.css';
 
 const LINKS = [
@@ -47,7 +47,7 @@ export default function AboutPage() {
             About
           </h1>
           <p>
-            Analyst Workbench is {tools.length} free tools for business
+            Analyst Workbench is {readyTools.length} free tools for business
             analysts, data analysts and product owners. Your work stays on this
             device.
           </p>

@@ -834,7 +834,7 @@ test('AC-43: a refresh keeps the work and the open table', async ({ page }) => {
   );
   expect(await columns(page)).toEqual(before);
   await showList(page);
-  expect(await titles(page)).toEqual(['Second', 'Mine']);
+  await expect.poll(() => titles(page)).toEqual(['Second', 'Mine']);
   await expect(alert(page)).toHaveCount(0);
 });
 
@@ -930,12 +930,12 @@ test('AC-45: a deleted table comes back in its place with its columns', async ({
   await press(page, 'Delete table');
   await expect(status(page)).toContainText('Deleted.');
   await expect(list(page)).toBeVisible();
-  expect(await titles(page)).toEqual(['Top', 'Bottom']);
+  await expect.poll(() => titles(page)).toEqual(['Top', 'Bottom']);
   await undo(page).click();
   await expect(titleField(page)).toHaveValue('Middle');
   expect(await columns(page)).toEqual(before);
   await showList(page);
-  expect(await titles(page)).toEqual(['Top', 'Middle', 'Bottom']);
+  await expect.poll(() => titles(page)).toEqual(['Top', 'Middle', 'Bottom']);
 });
 
 test('the only table is deleted and brought back by keyboard', async ({
@@ -1012,7 +1012,7 @@ test('a copy has the same columns and can be changed on its own', async ({
   await expect(titleField(page)).toBeFocused();
   await cell(page, 'Column', 1).fill('changed');
   await showList(page);
-  expect(await titles(page)).toEqual(['Copy of First', 'First']);
+  await expect.poll(() => titles(page)).toEqual(['Copy of First', 'First']);
   await items(page).last().click();
   await expect(cell(page, 'Column', 1)).toHaveValue('one');
 });
@@ -1149,7 +1149,7 @@ test('AC-51: a restore asks first, and cancelling changes nothing', async ({
   );
   await press(page, 'Cancel');
   await expect(alert(page)).toHaveCount(0);
-  expect(await titles(page)).toEqual(['Newer', 'Changed']);
+  await expect.poll(() => titles(page)).toEqual(['Newer', 'Changed']);
 
   await restoreFile(page, backup.text);
   await press(page, 'Replace my tables');
@@ -1188,7 +1188,7 @@ test('AC-52: a file that is not a backup changes nothing', async ({ page }) => {
     await expect(alert(page)).toHaveText(
       'That file could not be read as a backup. Nothing has changed.',
     );
-    expect(await titles(page)).toEqual(['Mine']);
+    await expect.poll(() => titles(page)).toEqual(['Mine']);
     await press(page, 'Close');
     await expect(alert(page)).toHaveCount(0);
   }
@@ -1325,13 +1325,9 @@ test('AC-57, AC-64: an import adds to the end, and Undo takes it all back', asyn
   await expect(status(page)).toContainText('Added 3 tables.');
   await expect(titleField(page)).toHaveValue('One');
   await showList(page);
-  expect(await titles(page)).toEqual([
-    'Mine too',
-    'Mine',
-    'One',
-    'Two',
-    'Three',
-  ]);
+  await expect
+    .poll(() => titles(page))
+    .toEqual(['Mine too', 'Mine', 'One', 'Two', 'Three']);
   await expectSaved(page, 'Three');
   expect((await savedTables(page)).slice(0, 2)).toEqual(before);
   await undo(page).click();
@@ -1347,7 +1343,7 @@ test('AC-58: cancelling adds nothing', async ({ page }) => {
   await press(page, 'Cancel');
   await expect(importPanel(page)).toHaveCount(0);
   await expect(list(page)).toBeVisible();
-  expect(await titles(page)).toEqual(['Mine']);
+  await expect.poll(() => titles(page)).toEqual(['Mine']);
   await expectSaved(page, 'Mine');
   expect(await savedText(page)).not.toContain('Three');
 });
@@ -1366,7 +1362,7 @@ test('AC-59: a file that cannot be used says why and adds nothing', async ({
   await pasteText(page, 'just some words');
   await expect(alert(page)).toContainText('No tables were found.');
   await press(page, 'Cancel');
-  expect(await titles(page)).toEqual(['Mine']);
+  await expect.poll(() => titles(page)).toEqual(['Mine']);
 });
 
 test('AC-60, AC-61: one with a problem is named, and the good one is offered', async ({
@@ -1803,7 +1799,7 @@ test('the guide opens from the counts at its top, and the work is kept', async (
   await expect(page).toHaveURL(TOOL);
   // The way back is a new visit, so a phone shows the list.
   await expect(list(page)).toBeVisible();
-  expect(await titles(page)).toEqual(['Kept']);
+  await expect.poll(() => titles(page)).toEqual(['Kept']);
 });
 
 test('"How to add a skill" opens that part of the guide', async ({ page }) => {
@@ -1889,7 +1885,7 @@ test('AC-76, AC-77: samples leave my own tables alone, and I can go back to them
   await expect(page).toHaveURL(TOOL);
   await expect(page.getByText(NOTE)).toHaveCount(0);
   await expect(list(page)).toBeVisible();
-  expect(await titles(page)).toEqual(['My own']);
+  await expect.poll(() => titles(page)).toEqual(['My own']);
   await items(page).click();
   await expect(cell(page, 'Column', 1)).toHaveValue('mine');
   expect(await savedText(page)).toBe(mine);

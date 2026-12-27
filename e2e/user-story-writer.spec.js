@@ -803,7 +803,7 @@ test('AC-4: a deleted story comes back in its place with its checks', async ({
   await press(page, 'Delete story');
   await expect(page.getByRole('status')).toContainText('Deleted.');
   await expect(list(page)).toBeVisible();
-  expect(await titles(page)).toEqual(['Top', 'Bottom']);
+  await expect.poll(() => titles(page)).toEqual(['Top', 'Bottom']);
   await expect(list(page).locator('[aria-current="true"]')).toContainText(
     'Bottom',
   );
@@ -813,7 +813,7 @@ test('AC-4: a deleted story comes back in its place with its checks', async ({
   await expect(rows(page)).toHaveCount(2);
   await expect(cell(page, 'Then', 2)).toHaveValue('six');
   await showList(page);
-  expect(await titles(page)).toEqual(['Top', 'Middle', 'Bottom']);
+  await expect.poll(() => titles(page)).toEqual(['Top', 'Middle', 'Bottom']);
   await page.reload();
   await showList(page);
   await expect.poll(() => titles(page)).toEqual(['Top', 'Middle', 'Bottom']);
@@ -939,10 +939,9 @@ test('duplicating copies the story and opens the copy', async ({ page }) => {
   await expect(titleField(page)).toHaveValue('Copy of a clear story');
 
   await showList(page);
-  expect(await titles(page)).toEqual([
-    'Copy of a clear story',
-    'a clear story',
-  ]);
+  await expect
+    .poll(() => titles(page))
+    .toEqual(['Copy of a clear story', 'a clear story']);
   await list(page).getByRole('button').nth(1).click();
   await expect(what(page)).toHaveValue('a clear story');
   await expect(cell(page, 'Then', 1)).toHaveValue('three');
@@ -1069,7 +1068,7 @@ test('AC-20: a restore asks first, and cancelling changes nothing', async ({
   ).toBeFocused();
   await press(page, 'Cancel');
   await expect(notice(page)).toHaveCount(0);
-  expect(await titles(page)).toEqual(['Newer', 'Changed']);
+  await expect.poll(() => titles(page)).toEqual(['Newer', 'Changed']);
 
   await restoreFile(page, backup.text);
   await press(page, 'Replace my stories');
@@ -1103,7 +1102,7 @@ test('AC-21: a file that is not a backup changes nothing', async ({ page }) => {
     await expect(notice(page)).toHaveText(
       'That file could not be read as a backup. Nothing has changed.',
     );
-    expect(await titles(page)).toEqual(['Mine']);
+    await expect.poll(() => titles(page)).toEqual(['Mine']);
     await press(page, 'Close');
     await expect(notice(page)).toHaveCount(0);
   }
@@ -1433,7 +1432,7 @@ test('AC-40, AC-41: samples keep their edits and leave my own stories alone', as
   await expect(page).toHaveURL(TOOL);
   await expect(page.getByText(NOTE)).toHaveCount(0);
   await showList(page);
-  expect(await titles(page)).toEqual(['My own']);
+  await expect.poll(() => titles(page)).toEqual(['My own']);
 });
 
 test('deleted samples can be brought back', async ({ page }) => {
@@ -1568,19 +1567,15 @@ test('AC-26, AC-31: an import adds to the end, and Undo takes it all back', asyn
   await expect(page.getByRole('status')).toContainText('Added 3 stories.');
   await expect(titleField(page)).toHaveValue('One');
   await showList(page);
-  expect(await titles(page)).toEqual([
-    'Mine too',
-    'Mine',
-    'One',
-    'Two',
-    'Three',
-  ]);
+  await expect
+    .poll(() => titles(page))
+    .toEqual(['Mine too', 'Mine', 'One', 'Two', 'Three']);
   await undo(page).click();
   await expect.poll(() => titles(page)).toEqual(['Mine too', 'Mine']);
   await expectSaved(page, 'Mine too');
   await page.reload();
   await showList(page);
-  expect(await titles(page)).toEqual(['Mine too', 'Mine']);
+  await expect.poll(() => titles(page)).toEqual(['Mine too', 'Mine']);
 });
 
 test('AC-27: cancelling adds nothing', async ({ page }) => {
@@ -1594,7 +1589,7 @@ test('AC-27: cancelling adds nothing', async ({ page }) => {
   await press(page, 'Cancel');
   await expect(importPanel(page)).toHaveCount(0);
   await expect(list(page)).toBeVisible();
-  expect(await titles(page)).toEqual(['Mine']);
+  await expect.poll(() => titles(page)).toEqual(['Mine']);
 });
 
 test('AC-28: a file that cannot be used says why and adds nothing', async ({
@@ -1611,7 +1606,7 @@ test('AC-28: a file that cannot be used says why and adds nothing', async ({
   await pasteStories(page, 'just some words');
   await expect(notice(page)).toContainText('No stories were found.');
   await press(page, 'Cancel');
-  expect(await titles(page)).toEqual(['Mine']);
+  await expect.poll(() => titles(page)).toEqual(['Mine']);
 });
 
 test('a column that is not recognized is named', async ({ page }) => {
@@ -1863,7 +1858,7 @@ test('the guide opens from the counts at its top, and the work is kept', async (
   await back.last().click();
   await expect(page).toHaveURL(TOOL);
   await showList(page);
-  expect(await titles(page)).toEqual(['Kept']);
+  await expect.poll(() => titles(page)).toEqual(['Kept']);
 });
 
 test('"How to add a skill" opens that part of the guide', async ({ page }) => {

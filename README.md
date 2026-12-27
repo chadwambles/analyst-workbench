@@ -45,6 +45,30 @@ Each link opens the tool with sample data in it.
 | [Join checker](https://www.analystworkbench.app/tools/join-checker/sample) | Says which rows repeat or disappear, flags totals that count twice and filters that undo a left join, and writes the SQL to prove it |
 | [Metric tree](https://www.analystworkbench.app/tools/metric-tree/sample) | Breaks one number into the parts that make it up, checks the math, and draws the tree |
 | [Chart chooser](https://www.analystworkbench.app/tools/chart-chooser/sample) | Gives you one chart that fits your message and your data, and warns when a chart would mislead people |
+| [Data request form](https://www.analystworkbench.app/tools/data-request/sample) | Helps you write what you want to know before anyone pulls data, and finds requests for "all the data" or with no decision behind them |
+| [Dashboard planner](https://www.analystworkbench.app/tools/dashboard-planner/sample) | Helps you choose the charts for a dashboard, and finds ones nobody would act on, ones that ask the same thing and pages that are too full |
+| [Bug report writer](https://www.analystworkbench.app/tools/bug-report/sample) | Helps you write a bug report others can follow, and finds vague steps, two bugs in one, and private details that should not be in a ticket |
+| [Finding writer](https://www.analystworkbench.app/tools/finding-writer/sample) | Helps you write a finding with its facts, sources and limits, and flags "caused" without a test, claims that are too sure, and claims without a number |
+| [Use case writer](https://www.analystworkbench.app/tools/use-case-writer/sample) | Helps you write a use case step by step, with what else can happen, and flags steps that don't say who does them, screen details and paths that go nowhere |
+| [Gap analysis](https://www.analystworkbench.app/tools/gap-analysis/sample) | Helps you compare how work goes now with how it should go, and flags a "now" without a source, a gap that is only a solution, and a gap that nobody owns |
+| [UAT planner](https://www.analystworkbench.app/tools/uat-planner/sample) | Helps you plan user acceptance testing, adds up the time for each tester, and flags areas no real user tests, testers who helped build it, and a plan that doesn't fit |
+| [Vendor scorecard](https://www.analystworkbench.app/tools/vendor-scorecard/sample) | Helps you compare two to four products against what you need, and flags a score without proof, a missing must-have, and totals too close to call |
+| [Assumption tester](https://www.analystworkbench.app/tools/assumption-tester/sample) | Helps you find the guess your idea depends on most, and flags a guess written as a fact, a test that can't fail, and a test with no line that says when to stop |
+| [Capacity planner](https://www.analystworkbench.app/tools/capacity-planner/sample) | Helps you see how many days your team really has, and flags a plan that is too full, too little room for surprises, and work that only one person can do |
+| [Backlog health check](https://www.analystworkbench.app/tools/backlog-health/sample) | Reads the CSV of your backlog and flags items that are old, vague, duplicated or too big, that have no reason, or that have been in progress too long |
+| [Test result reader](https://www.analystworkbench.app/tools/test-result-reader/sample) | Turns the counts of an A/B test into a difference with a 95 percent range, in plain words, and checks how the test was run |
+| [Category cleaner](https://www.analystworkbench.app/tools/category-cleaner/sample) | Finds the spellings of the same thing in one column, lets you group them, and writes a lookup table and the SQL to use it |
+| [File comparer](https://www.analystworkbench.app/tools/file-comparer/sample) | Compares two CSV files by a column that makes a row unique, and shows which rows were added, removed and changed, column by column |
+| [Test data maker](https://www.analystworkbench.app/tools/test-data-maker/sample) | Makes up to 10,000 made-up rows as CSV or SQL, with the awkward ones mixed in |
+| [Table diagram](https://www.analystworkbench.app/tools/table-diagram/sample) | Draws tables and their links from a list of columns, and finds what is missing |
+| [Window function builder](https://www.analystworkbench.app/tools/window-function-builder/sample) | Writes the SQL for running totals, ranks and shares, and shows what it returns |
+| [Query checker](https://www.analystworkbench.app/tools/query-checker/sample) | Points to 13 common traps in a SQL query, with the line, why it matters and what to check |
+| [Definition of done](https://www.analystworkbench.app/tools/definition-of-done/sample) | Builds the checklist that every piece of work has to pass, and flags checks you can't answer with yes or no |
+| [Scope line](https://www.analystworkbench.app/tools/scope-line/sample) | Says what is in, out and undecided in a project, and flags things that are out without anyone being told |
+| [Quality requirements](https://www.analystworkbench.app/tools/quality-requirements/sample) | Goes through ten topics that nobody asks for, such as speed and privacy, and flags a need with no number |
+| [Data lineage map](https://www.analystworkbench.app/tools/data-lineage/sample) | Draws where the numbers in a report come from, and finds steps that nobody owns or that someone updates by hand |
+
+A 54th tool, the CSV masker, is built but not open yet. It hides private details in a CSV file, and it can still miss some.
 
 Every tool also has a short guide, a blank Excel template, import and export, and a skill to download for your own AI agent.
 
@@ -52,19 +76,19 @@ Every tool also has a short guide, a blank Excel template, import and export, an
 
 I'm Chad Wambles, and I was the product owner. The code was written with [Claude Code](https://claude.com/claude-code), one approved plan at a time.
 
-1. **A spec for each tool.** The specs in [`specs/`](specs) hold the rules, the wording and the acceptance criteria, 1,983 of them for the 31 tools. Each criterion says whether it allows something, refuses something or covers an edge case. I approved each of the first nine before its tool was built. Claude Code drafted the other 22 specs and built those tools while I was away. I then reviewed them, asked for changes and approved them.
+1. **A spec for each tool.** The specs in [`specs/`](specs) hold the rules, the wording and the acceptance criteria, 3,294 of them for the 53 tools. Each criterion says whether it allows something, refuses something or covers an edge case. I approved each of the first nine before its tool was built. Claude Code drafted the other 44 and built those tools while I was away. I then reviewed the work, asked for changes and approved the specs.
 2. **A plan with a "Done when" for each step.** See [`PLAN.md`](PLAN.md).
 3. **Tests for the criteria.** The rules are plain functions with logic tests. Browser tests use the site the way a visitor does, at three screen widths, in Chromium, Firefox and WebKit, and are named after the criteria they cover.
 4. **A second look.** From the second tool on, a separate review agent read the changes to each tool before they were saved. There is also a done checklist, in [`CLAUDE.md`](CLAUDE.md).
 
-The last full run before this page was written, on December 25, 2026:
+The last full run before this page was written, on December 26, 2026:
 
 | Tests | Passed | Failed | Skipped |
 |---|---|---|---|
-| Logic tests | 8,637 | 0 | 2 |
-| Browser tests | 22,198 | 0 | 1,148 |
+| Logic tests | 15,663 | 0 | 2 |
+| Browser tests | 37,270 | 0 | 1,898 |
 
-A test is skipped at a screen width or in a browser it is not meant for. The whole suite runs again on every push. The badge at the top shows how the last run on `main` went.
+A browser test is skipped at a screen width or in a browser it is not meant for. The whole suite runs again on every push. The badge at the top shows how the last run on `main` went.
 
 ### Your work stays on this device
 

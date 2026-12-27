@@ -4,12 +4,14 @@ import * as fc from 'fast-check';
 import { line, oneOf, title } from '../../tools/random/work.js';
 import { fromCsv, fromText } from './in.js';
 import { csvColumns, csvRows, toMarkdown } from './out.js';
-import { createItem, isSavedWork, newRow } from './work.js';
+import { createItem, isFilled, isSavedWork, newRow } from './work.js';
 
 const valueOf = ({ limit, choices, start = '', rowOf }) => {
   if (choices) return oneOf([start, ...Object.keys(choices)]);
   // Which row, or none. It becomes an id once the rows are there.
-  return rowOf ? fc.nat(5) : line(limit);
+  if (rowOf) return fc.nat(5);
+  // Empty comes back as what a new one starts with.
+  return line(limit).map((text) => (isFilled(text) ? text : start));
 };
 
 const partsOf = (shapes) =>

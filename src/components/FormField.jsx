@@ -68,8 +68,10 @@ export function ChoiceField({
   fieldId,
   empty = 'Choose',
   canEmpty = false,
+  hint,
   onChange,
 }) {
+  const hintId = useId();
   const isGone = Boolean(value) && !canEmpty;
   const id = useId();
   return (
@@ -83,6 +85,7 @@ export function ChoiceField({
           data-field-id={fieldId}
           className={`${styles.select} ${value ? '' : styles.empty}`}
           value={value}
+          aria-describedby={hint ? hintId : undefined}
           onChange={(event) => onChange(event.target.value)}
         >
           {empty !== null && (
@@ -97,6 +100,11 @@ export function ChoiceField({
           ))}
         </select>
       </span>
+      {hint && (
+        <p id={hintId} className={styles.hint}>
+          {hint}
+        </p>
+      )}
     </div>
   );
 }

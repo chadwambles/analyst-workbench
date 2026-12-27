@@ -33,8 +33,9 @@ const hidden = (page) =>
       }),
     );
 
-// KPI cards have no table.
-for (const { id, name } of tools.filter((tool) => tool.id !== 'kpi-cards')) {
+// These have no table.
+const WITHOUT = ['kpi-cards', 'query-checker'];
+for (const { id, name } of tools.filter((tool) => !WITHOUT.includes(tool.id))) {
   for (const width of [1280, 1440, 1920]) {
     test(`${name}: nothing in a table is out of view at ${width}px`, async ({
       page,

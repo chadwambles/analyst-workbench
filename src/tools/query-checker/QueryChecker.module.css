@@ -1,0 +1,99 @@
+.box,
+.field,
+.about {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.box {
+  gap: var(--space-2);
+}
+
+.field {
+  gap: var(--space-1);
+}
+
+.heading {
+  font-size: 17px;
+}
+
+.label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.note {
+  color: var(--ink-3);
+  font-size: 13px;
+}
+
+.problem {
+  color: var(--refuse-ink);
+  font-size: 13px;
+}
+
+/* Long lines scroll in here, so the page never does. */
+.query {
+  width: 100%;
+  padding: var(--space-3);
+  overflow: auto;
+  background: var(--panel-quiet);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-item);
+  font-family: var(--font-code);
+  font-size: 13px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.line {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.number {
+  flex: 0 0 28px;
+  color: var(--ink-3);
+  font-weight: 600;
+}
+
+.about {
+  flex: 1;
+  gap: var(--space-2);
+}
+
+.words {
+  font-family: var(--font-code);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.name {
+  color: var(--warn-ink);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.kept,
+.kept .name {
+  color: var(--ink-3);
+}
+
+.text {
+  background: var(--panel);
+}
+
+.joins {
+  margin-top: var(--space-4);
+}

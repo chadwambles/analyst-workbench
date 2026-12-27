@@ -29,6 +29,28 @@ import surveyChecker from './survey-checker/resources.js';
 import joinChecker from './join-checker/resources.js';
 import metricTree from './metric-tree/resources.js';
 import chartChooser from './chart-chooser/resources.js';
+import dataRequest from './data-request/resources.js';
+import dashboardPlanner from './dashboard-planner/resources.js';
+import bugReport from './bug-report/resources.js';
+import findingWriter from './finding-writer/resources.js';
+import useCaseWriter from './use-case-writer/resources.js';
+import gapAnalysis from './gap-analysis/resources.js';
+import uatPlanner from './uat-planner/resources.js';
+import vendorScorecard from './vendor-scorecard/resources.js';
+import assumptionTester from './assumption-tester/resources.js';
+import capacityPlanner from './capacity-planner/resources.js';
+import backlogHealth from './backlog-health/resources.js';
+import testResultReader from './test-result-reader/resources.js';
+import categoryCleaner from './category-cleaner/resources.js';
+import fileComparer from './file-comparer/resources.js';
+import testDataMaker from './test-data-maker/resources.js';
+import tableDiagram from './table-diagram/resources.js';
+import windowFunctionBuilder from './window-function-builder/resources.js';
+import queryChecker from './query-checker/resources.js';
+import definitionOfDone from './definition-of-done/resources.js';
+import scopeLine from './scope-line/resources.js';
+import qualityRequirements from './quality-requirements/resources.js';
+import dataLineage from './data-lineage/resources.js';
 
 // The guide and template of every available tool, in the order of the
 // registry. The Guides and Templates pages list what is here.
@@ -64,4 +86,26 @@ export const resources = [
   joinChecker,
   metricTree,
   chartChooser,
+  dataRequest,
+  dashboardPlanner,
+  bugReport,
+  findingWriter,
+  useCaseWriter,
+  gapAnalysis,
+  uatPlanner,
+  vendorScorecard,
+  assumptionTester,
+  capacityPlanner,
+  backlogHealth,
+  testResultReader,
+  categoryCleaner,
+  fileComparer,
+  testDataMaker,
+  tableDiagram,
+  windowFunctionBuilder,
+  queryChecker,
+  definitionOfDone,
+  scopeLine,
+  qualityRequirements,
+  dataLineage,
 ];

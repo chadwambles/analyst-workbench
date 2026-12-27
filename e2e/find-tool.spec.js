@@ -1,6 +1,6 @@
 import { findTools } from '../src/lib/findTools.js';
 import { tools } from '../src/tools/registry.js';
-import { GROUPS } from './names.js';
+import { GROUPS, NAMES } from './names.js';
 import { expect, test } from './test.js';
 
 // More than one tool has this word, and new ones may have it too.
@@ -30,7 +30,7 @@ test('tools are found by name and by description while typing', async ({
   await expect(matches(page)).toHaveCount(0);
   await field(page).pressSequentially('sto');
   await expect(matches(page).first()).toContainText('User story writer');
-  await field(page).fill('sql');
+  await field(page).fill('data profile');
   await expect(matches(page)).toHaveCount(1);
   await expect(matches(page)).toContainText('Data profile queries');
   await expect(page.getByText('1 tool matches.')).toBeAttached();
@@ -67,7 +67,7 @@ test('focus stays in the header after a match is opened by keyboard', async ({
 }) => {
   test.skip(inMenu(page), 'The menu closes, as after any tool in it');
   await start(page);
-  await field(page).fill('sql');
+  await field(page).fill('data profile');
   await matches(page).focus();
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL('/tools/data-profile-queries');
@@ -131,7 +131,7 @@ test('all of many tools can be found, seen and reached by keyboard', async ({
     await list.getByRole('button', { name }).click();
   }
   const links = list.getByRole('link');
-  await expect(links).toHaveCount(tools.length);
+  await expect(links).toHaveCount(NAMES.length);
   expect(await extraWidth(page)).toBeLessThanOrEqual(0);
   await field(page).fill('tool');
   await field(page).press('Escape');

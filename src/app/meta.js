@@ -1,7 +1,7 @@
 // The title and description of every public page. The build also writes them
 // into a file for each page, because sites that preview links don't run it.
 
-import { tools } from '../tools/registry.js';
+import { readyTools } from '../tools/registry.js';
 
 export const SITE = 'Analyst Workbench';
 export const ADDRESS = 'https://www.analystworkbench.app';
@@ -580,6 +580,402 @@ export const pageMeta = [
       'Try the chart chooser with 14 sample charts already in it. Change anything you like. Nothing is uploaded.',
   },
   {
+    path: '/tools/data-request',
+    title: titled('Data request form'),
+    description:
+      'Write a data request that starts with a question. Finds "all the data", two questions in one, and requests with no decision behind them. Free and private.',
+  },
+  {
+    path: '/tools/data-request/guide',
+    title: titled('"All the data" is not a question'),
+    description:
+      'A four-minute read on why "all the data" never helps, and what to ask before anyone pulls a number.',
+  },
+  {
+    path: '/tools/data-request/sample',
+    title: titled('Data request form with sample requests'),
+    description:
+      'Try the data request form with 13 sample requests already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
+    path: '/tools/dashboard-planner',
+    title: titled('Dashboard planner'),
+    description:
+      'Plan a dashboard before you build it. Finds charts nobody would act on, two charts with the same question, and pages with too much on them.',
+  },
+  {
+    path: '/tools/dashboard-planner/guide',
+    title: titled('Nobody needs a chart just to look at'),
+    description:
+      'A four-minute read on choosing the charts for a dashboard, and on the one question that can cut the list in half.',
+  },
+  {
+    path: '/tools/dashboard-planner/sample',
+    title: titled('Dashboard planner with sample dashboards'),
+    description:
+      'Try the dashboard planner with 13 sample dashboards already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
+    path: '/tools/bug-report',
+    title: titled('Bug report writer'),
+    description:
+      'Write a bug report others can follow, with steps, what you expected and what happened. Finds vague steps, two bugs in one and private details.',
+  },
+  {
+    path: '/tools/bug-report/guide',
+    title: titled('"It doesn\'t work" is only the start'),
+    description:
+      'A four-minute read on writing a bug report that someone can act on, without a single "it doesn\'t work".',
+  },
+  {
+    path: '/tools/bug-report/sample',
+    title: titled('Bug report writer with sample reports'),
+    description:
+      'Try the bug report writer with 14 sample reports already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
+    path: '/tools/finding-writer',
+    title: titled('Finding writer'),
+    description:
+      'Write a finding people can trust, with facts, sources and limits. Flags "caused" without a test, claims that are too sure, and claims without a number.',
+  },
+  {
+    path: '/tools/finding-writer/guide',
+    title: titled('Say what you saw, not what you think caused it'),
+    description:
+      'A four-minute read on writing a finding that holds up when someone asks a hard question.',
+  },
+  {
+    path: '/tools/finding-writer/sample',
+    title: titled('Finding writer with sample findings'),
+    description:
+      'Try the finding writer with 14 sample findings already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
+    path: '/tools/use-case-writer',
+    title: titled('Use case writer'),
+    description:
+      "Write a use case with its main path and what else can happen at each step. Flags screen details and steps that don't say who does them.",
+  },
+  {
+    path: '/tools/use-case-writer/guide',
+    title: titled('What if the card is declined?'),
+    description:
+      'A three-minute read on writing a use case: the way it goes when all goes well, and all the ways it can go otherwise.',
+  },
+  {
+    path: '/tools/use-case-writer/sample',
+    title: titled('Use case writer with sample use cases'),
+    description:
+      'Try the use case writer with 16 sample use cases already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
+    path: '/tools/gap-analysis',
+    title: titled('Gap analysis'),
+    description:
+      'Compare how work goes now with how it should go. Flags a gap that is really a solution, a "now" with no source, and a gap with no owner.',
+  },
+  {
+    path: '/tools/gap-analysis/guide',
+    title: titled('"We need a new system" is not a gap'),
+    description:
+      'A three-minute read on gap analysis: see how the work really goes, name what goes wrong, and decide which gaps to leave.',
+  },
+  {
+    path: '/tools/gap-analysis/sample',
+    title: titled('Gap analysis with sample gap analyses'),
+    description:
+      'Try the gap analysis with 15 sample gap analyses already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
+    path: '/tools/uat-planner',
+    title: titled('UAT planner'),
+    description:
+      'Plan user acceptance testing: who tests what, when and with which data. Adds up the time, and flags areas that no real user tests.',
+  },
+  {
+    path: '/tools/uat-planner/guide',
+    title: titled("The people who built it can't test it for you"),
+    description:
+      'A three-minute read on planning user acceptance testing with real users, real data and enough time.',
+  },
+  {
+    path: '/tools/uat-planner/sample',
+    title: titled('UAT planner with sample test plans'),
+    description:
+      'Try the UAT planner with 19 sample test plans already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
+    path: '/tools/vendor-scorecard',
+    title: titled('Vendor scorecard'),
+    description:
+      'Compare two to four products against what you need, with proof for each score. Shows missing must-haves, and totals too close to call.',
+  },
+  {
+    path: '/tools/vendor-scorecard/guide',
+    title: titled('Decide what you need before the demo'),
+    description:
+      'A three-minute read on comparing products by what you need, with proof, and without fooling yourself.',
+  },
+  {
+    path: '/tools/vendor-scorecard/sample',
+    title: titled('Vendor scorecard with sample scorecards'),
+    description:
+      'Try the vendor scorecard with 14 sample scorecards already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
+    path: '/tools/assumption-tester',
+    title: titled('Assumption tester'),
+    description:
+      "List what has to be true for an idea to work, and see what to test first. Flags guesses written as facts, and tests that can't fail.",
+  },
+  {
+    path: '/tools/assumption-tester/guide',
+    title: titled('Test the guess that scares you'),
+    description:
+      'A three-minute read on finding the guess that can sink your idea, and testing it before you build.',
+  },
+  {
+    path: '/tools/assumption-tester/sample',
+    title: titled('Assumption tester with sample ideas'),
+    description:
+      'Try the assumption tester with 16 sample ideas already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
+    path: '/tools/capacity-planner',
+    title: titled('Capacity planner'),
+    description:
+      'Work out how much your team can take on, after days off, meetings and surprises. Flags a plan that is too full, and work only one person can do.',
+  },
+  {
+    path: '/tools/capacity-planner/guide',
+    title: titled('Ten workdays are not ten days of work'),
+    description:
+      'A three-minute read on planning how much a team can take on, with room for sick days, questions and surprises.',
+  },
+  {
+    path: '/tools/capacity-planner/sample',
+    title: titled('Capacity planner with sample capacity plans'),
+    description:
+      'Try the capacity planner with 21 sample capacity plans already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
+    path: '/tools/backlog-health',
+    title: titled('Backlog health check'),
+    description:
+      "Check a backlog for items that are old, vague, duplicated, too big or stuck, or that don't say why they matter. Your file stays on your device.",
+  },
+  {
+    path: '/tools/backlog-health/guide',
+    title: titled('Nobody will miss item 214'),
+    description:
+      'A three-minute read on cleaning up a backlog: what to close, what to split and what to ask.',
+  },
+  {
+    path: '/tools/backlog-health/sample',
+    title: titled('Backlog health check with sample backlogs'),
+    description:
+      'Try the backlog health check with 16 sample backlogs already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
+    path: '/tools/test-result-reader',
+    title: titled('Test result reader'),
+    description:
+      "Type the counts of an A/B test. See the difference, its 95 percent range, what you can and can't say, and whether the test was run well.",
+  },
+  {
+    path: '/tools/test-result-reader/guide',
+    title: titled('It was ahead on Tuesday'),
+    description:
+      'A three-minute read on reading an A/B test: the range, the size of the groups, stopping early and picking a winner.',
+  },
+  {
+    path: '/tools/test-result-reader/sample',
+    title: titled('Test result reader with sample test results'),
+    description:
+      'Try the test result reader with 20 sample test results already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
+    path: '/tools/category-cleaner',
+    title: titled('Category cleaner'),
+    description:
+      'Group the spellings of the same thing in one column, such as "NY" and "New York". Get a lookup table and SQL. Your file stays on your device.',
+  },
+  {
+    path: '/tools/category-cleaner/guide',
+    title: titled('NY, N.Y. and New York walk into a report'),
+    description:
+      'A three-minute read on cleaning up a column with many spellings: what to group, what to keep apart and where to keep the result.',
+  },
+  {
+    path: '/tools/category-cleaner/sample',
+    title: titled('Category cleaner with sample cleanups'),
+    description:
+      'Try the category cleaner with 15 sample cleanups already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
+    path: '/tools/file-comparer',
+    title: titled('File comparer'),
+    description:
+      "Compare two CSV files, such as last month's export and this month's. See which rows were added, removed or changed. Your files stay on your device.",
+  },
+  {
+    path: '/tools/file-comparer/guide',
+    title: titled('The total is right. The rows are not.'),
+    description:
+      'A three-minute read on comparing two exports: what makes a row unique, which differences are real and what to tell people.',
+  },
+  {
+    path: '/tools/file-comparer/sample',
+    title: titled('File comparer with sample comparisons'),
+    description:
+      'Try the file comparer with 15 sample comparisons already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
+    path: '/tools/test-data-maker',
+    title: titled('Test data maker'),
+    description:
+      'Make test data as a CSV file or SQL: up to 10,000 made-up rows, with empty values, very long text, accents and quotes mixed in. No real people. No account.',
+  },
+  {
+    path: '/tools/test-data-maker/guide',
+    title: titled('It worked for John Smith'),
+    description:
+      'A three-minute read on test data: why neat rows hide bugs, which rows to always try and why real customer data is a bad idea.',
+  },
+  {
+    path: '/tools/test-data-maker/sample',
+    title: titled('Test data maker with sample data sets'),
+    description:
+      'Try the test data maker with 15 sample data sets already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
+    path: '/tools/table-diagram',
+    title: titled('Table diagram'),
+    description:
+      'Draw a diagram of database tables from a list of columns. Finds tables without a key and links that go nowhere. Save it as a picture. No account.',
+  },
+  {
+    path: '/tools/table-diagram/guide',
+    title: titled('Which table has the customer?'),
+    description:
+      'A three-minute read on table diagrams: what a key is, how many rows go with each row, and the in-between table that people forget.',
+  },
+  {
+    path: '/tools/table-diagram/sample',
+    title: titled('Table diagram with sample diagrams'),
+    description:
+      'Try the table diagram with 17 sample diagrams already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
+    path: '/tools/window-function-builder',
+    title: titled('Window function builder'),
+    description:
+      'Build SQL for a running total, a rank, the row before, a moving average or a share of the total. See what it returns. No account.',
+  },
+  {
+    path: '/tools/window-function-builder/guide',
+    title: titled('The answer was different on Tuesday'),
+    description:
+      'A three-minute read on running totals and ranks in SQL: the three questions to ask first, and why the same query can give two answers.',
+  },
+  {
+    path: '/tools/window-function-builder/sample',
+    title: titled('Window function builder with sample queries'),
+    description:
+      'Try the window function builder with 17 sample queries already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
+    path: '/tools/query-checker',
+    title: titled('Query checker'),
+    description:
+      'Paste a SQL query and see the common traps in it: the line, why it matters and what to check. It is never run. No account.',
+  },
+  {
+    path: '/tools/query-checker/guide',
+    title: titled('It ran without an error'),
+    description:
+      'A three-minute read on SQL that runs fine and gives the wrong number: empty values, last days, joins, and a habit that catches them.',
+  },
+  {
+    path: '/tools/query-checker/sample',
+    title: titled('Query checker with sample queries'),
+    description:
+      'Try the query checker with 16 sample queries already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
+    path: '/tools/definition-of-done',
+    title: titled('Definition of done'),
+    description:
+      'Build a definition of done: the checklist every piece of work has to pass, and who checks it. Flags vague checks and long lists. No account.',
+  },
+  {
+    path: '/tools/definition-of-done/guide',
+    title: titled('Done, except for one thing'),
+    description:
+      'A two-minute read on writing a definition of done that a team really uses: yes or no, one person who looks, and ten checks at most.',
+  },
+  {
+    path: '/tools/definition-of-done/sample',
+    title: titled('Definition of done with sample checklists'),
+    description:
+      'Try the definition of done with 16 sample checklists already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
+    path: '/tools/scope-line',
+    title: titled('Scope line'),
+    description:
+      'Write down what is in scope, what is out and what is undecided, with a reason and who agreed. Points out what is out without anyone being told. No account.',
+  },
+  {
+    path: '/tools/scope-line/guide',
+    title: titled('We thought that was included'),
+    description:
+      'A two-minute read on project scope: why the list of what is out matters most, and who has to hear about it.',
+  },
+  {
+    path: '/tools/scope-line/sample',
+    title: titled('Scope line with sample scopes'),
+    description:
+      'Try the scope line with 17 sample scopes already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
+    path: '/tools/quality-requirements',
+    title: titled('Quality requirements'),
+    description:
+      'Go through speed, uptime, security, privacy and six more topics. Write what is needed for each, or why nothing is. Flags a need with no number. No account.',
+  },
+  {
+    path: '/tools/quality-requirements/guide',
+    title: titled('Nobody asked for it, and everyone expects it'),
+    description:
+      'A two-minute read on quality requirements: ten topics that people forget to ask for, and how to put a number on them.',
+  },
+  {
+    path: '/tools/quality-requirements/sample',
+    title: titled('Quality requirements with sample products'),
+    description:
+      'Try the quality requirements tool with 18 sample products already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
+    path: '/tools/data-lineage',
+    title: titled('Data lineage map'),
+    description:
+      'Map where the numbers in a report come from. Find steps nobody owns, files updated by hand and sources nobody can name. Save it as a picture. No account.',
+  },
+  {
+    path: '/tools/data-lineage/guide',
+    title: titled('Where does that number come from?'),
+    description:
+      'A two-minute read on data lineage: how to trace a report back to its sources, and which weak spots to look for on the way.',
+  },
+  {
+    path: '/tools/data-lineage/sample',
+    title: titled('Data lineage map with sample maps'),
+    description:
+      'Try the data lineage map with 20 sample maps already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
     path: '/guides',
     title: titled('Guides'),
     description:
@@ -594,7 +990,7 @@ export const pageMeta = [
   {
     path: '/about',
     title: titled('About'),
-    description: `${tools.length} free tools for analysts and product owners, made by Chad Wambles. Your work stays on your device.`,
+    description: `${readyTools.length} free tools for analysts and product owners, made by Chad Wambles. Your work stays on your device.`,
   },
 ];
 

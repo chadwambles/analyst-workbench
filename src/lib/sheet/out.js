@@ -125,12 +125,18 @@ const tableLine = (cells) => `| ${cells.join(' | ')} |`;
 // In a cell "1." starts no list.
 const inCell = (text) => keepSpaces(text).replace(/^(\d+)\\(?=[.)])/, '$1');
 
-// A table of the tool's own, such as one it worked out.
-export const toMarkdownTable = (names, rows) =>
+// What the tool worked out. -400 is a number there, and never starts a list.
+const ownWords = (words) => keepSpaces(words).replace(/^\\(?=-\d)/, '');
+
+// A table of the tool's own, such as one it worked out. From the place in own on,
+// the cells are worked out too.
+export const toMarkdownTable = (names, rows, own = names.length) =>
   [
     names.map(inCell),
     names.map(() => '---'),
-    ...rows.map((row) => row.map(inCell)),
+    ...rows.map((row) =>
+      row.map((text, index) => (index < own ? inCell : ownWords)(text)),
+    ),
   ]
     .map(tableLine)
     .join('\n');
@@ -148,6 +154,7 @@ function tableText(sheet, item, table) {
       ...named(sheet, item, parts, row).map(([, words]) => words),
       ...worked.map(([, work]) => work(item, row)),
     ]),
+    Object.keys(parts).length,
   );
   return tables(sheet).length > 1 ? `### ${toLabel(items)}\n\n${lines}` : lines;
 }
@@ -157,9 +164,6 @@ const isUntouched = ({ fields }, item) =>
   Object.entries(fields).every(
     ([part, { start = '' }]) => item[part].trim() === start,
   );
-
-// What the tool worked out. -400 is a number there, and never starts a list.
-const ownWords = (words) => keepSpaces(words).replace(/^\\(?=-\d)/, '');
 
 // One item, for the clipboard, also when it is not ready.
 export function toMarkdown(sheet, item) {

@@ -8,125 +8,19 @@ import {
   headingOf,
   newColumn,
 } from './columns.js';
-import { readValue } from './values.js';
+import {
+  finish,
+  MOST_COLUMNS,
+  MOST_ROWS,
+  openCsv,
+  PROBLEMS,
+  rowsOf,
+  STEP,
+} from '../../lib/readCsv.js';
+import { isFilled } from '../../lib/sheet/work.js';
+import { readValue } from '../../lib/readValue.js';
 
-export const MOST_BYTES = 10 * 1024 * 1024;
-export const MOST_ROWS = 100000;
-export const MOST_COLUMNS = 100;
-// The page gets a turn after about this many cells.
-const STEP = 5000;
-// When two give as many, the comma is the one that is in a text as well.
-const SEPARATORS = ['\t', ';', '|', ','];
-// This many rows tell how the file is made.
-const FIRST = 10;
-
-// The start of a PDF, a web page or JSON.
-const OTHER_FILE =
-  /^\uFEFF?\s*(?:%PDF|<!doctype|<html|<\?xml|\{\s*"|\[\s*[[{])/i;
-
-export const PROBLEMS = {
-  large: 'This file is over 10 MB. Nothing was read.',
-  notText:
-    'This is not a CSV file. In a spreadsheet, choose Save as, and then CSV.',
-  noRows: 'This file has no rows under its headings.',
-  rows: 'This file has more than 100,000 rows. Nothing was kept.',
-  columns: 'This file has more than 100 columns. Nothing was kept.',
-  failed: 'This file could not be read.',
-};
-
-// The rows of the file, one by one: { cells, isUnclosed }. isUnclosed: a quote
-// that starts in this row has no end.
-function* rowsOf(text, separator) {
-  let at = 0;
-  while (at < text.length) {
-    const cells = [];
-    let isUnclosed = false;
-    let isOpen = true;
-    while (isOpen) {
-      let cell = '';
-      // Some programs write a space between the comma and the quote.
-      let quote = at;
-      while (text[quote] === ' ') quote += 1;
-      if (text[quote] === '"') {
-        at = quote + 1;
-        for (;;) {
-          const end = text.indexOf('"', at);
-          if (end === -1) {
-            cell += text.slice(at);
-            at = text.length;
-            isUnclosed = true;
-            break;
-          }
-          cell += text.slice(at, end);
-          at = end + 1;
-          if (text[at] !== '"') break;
-          cell += '"';
-          at += 1;
-        }
-      }
-      let end = at;
-      while (
-        end < text.length &&
-        text[end] !== separator &&
-        text[end] !== '\n'
-      ) {
-        end += 1;
-      }
-      cells.push(cell + text.slice(at, end));
-      isOpen = text[end] === separator;
-      at = end + 1;
-      // A separator at the very end of the file has an empty cell after it.
-      if (isOpen && at >= text.length) {
-        cells.push('');
-        isOpen = false;
-      }
-    }
-    yield { cells, isUnclosed };
-  }
-}
-
-const isFilled = (cell) => cell.trim() !== '';
-
-// How many cells the first rows have with a separator: the one in the middle, and
-// the most. A title, or a comma in a text, would count too much with the most alone.
-function cellsWith(text, separator) {
-  const counts = [];
-  for (const { cells } of rowsOf(text, separator)) {
-    if (cells.some(isFilled)) counts.push(cells.length);
-    if (counts.length === FIRST) break;
-  }
-  counts.sort((a, b) => a - b);
-  return {
-    separator,
-    middle: counts[Math.floor(counts.length / 2)],
-    most: counts.at(-1),
-  };
-}
-
-const separatorOf = (text) =>
-  SEPARATORS.map((one) => cellsWith(text, one)).reduce((best, one) =>
-    one.middle > best.middle ||
-    (one.middle === best.middle && one.most > best.most)
-      ? one
-      : best,
-  ).separator;
-
-// How many rows are above the headings, such as a title: those with one filled
-// cell, when most of the first rows have more.
-function rowsAbove(text, separator) {
-  const filled = [];
-  let above = 0;
-  for (const { cells } of rowsOf(text, separator)) {
-    const times = cells.filter(isFilled).length;
-    if (times > 0) filled.push(times);
-    if (filled.length === FIRST) break;
-  }
-  const middle = filled.toSorted((a, b) => a - b)[
-    Math.floor(filled.length / 2)
-  ];
-  while (middle > 1 && filled[above] === 1) above += 1;
-  return above;
-}
+export { MOST_BYTES, MOST_COLUMNS, MOST_ROWS } from '../../lib/readCsv.js';
 
 const plain = (text) => text.trim().toLowerCase();
 const rowsWord = (number) =>
@@ -201,18 +95,12 @@ const are = (number) => (number === 1 ? 'is' : 'are');
 // Returns { problem } or { rows, columns, questions }. Yields how many rows were
 // read, every now and then.
 export function* inspectInSteps(file) {
-  if (file.includes('\0') || OTHER_FILE.test(file.slice(0, 500))) {
-    return { problem: PROBLEMS.notText };
-  }
-  const whole = file.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
-  // Excel writes and reads this line, to say what stands between the cells.
-  const [said = '', named] = /^sep=(.)\n/i.exec(whole) ?? [];
-  const text = whole.slice(said.length);
-  const separator = named ?? separatorOf(text);
+  const opened = openCsv(file);
+  if (opened.problem) return opened;
+  const { text, separator, title, first } = opened;
   const above = { times: 0 };
-  const title = rowsAbove(text, separator);
   const lines = rowsOf(text, separator);
-  let number = said ? 1 : 0;
+  let number = first;
   let rows = 0;
   let unclosed = 0;
   let work = 0;
@@ -297,9 +185,4 @@ export function* inspectInSteps(file) {
   return { rows, columns: closed, questions };
 }
 
-export function inspect(text) {
-  const steps = inspectInSteps(text);
-  let step = steps.next();
-  while (!step.done) step = steps.next();
-  return step.value;
-}
+export const inspect = (text) => finish(inspectInSteps(text));

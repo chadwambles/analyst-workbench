@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, vi } from 'vitest';
+import { fromText } from '../src/lib/sheet/in.js';
+import { isSavedWork } from '../src/lib/sheet/work.js';
 import { skillProblem } from '../src/lib/skill.js';
 import {
   findProblems,
@@ -28,6 +30,7 @@ function fillIn(text) {
   let number = 0;
   return text
     .replace(/^>.*\n/gm, '')
+    .replace('[Tool name]', 'KPI cards')
     .replace('Status: draft', 'Status: approved 2026-01-01')
     .replace('| "[Plain words for it]" |', '| "Needs a target" |')
     .replace('Required columns: [columns]', 'Required columns: card, target')
@@ -92,9 +95,18 @@ test.each([
   expect(problems(changed)).toContain(reason);
 });
 
-test('stops at a tool that is unknown or already on the site', () => {
-  expect(problems(spec, 'no-such-tool')).toContain('not in');
+test('stops at a tool with no spec, or already on the site', () => {
+  expect(problems('', 'no-such-tool')).toContain('Check the spelling');
   expect(problems(spec, 'user-story-writer')).toContain('already on the site');
+});
+
+test('stops when the items hold no rows, or cannot be read', () => {
+  const rows = /,?\n {6}"something": \[[^]*?\n {6}\]/;
+  expect(spec).toMatch(rows);
+  expect(problems(spec.replace(rows, ''))).toContain('no list of rows');
+  expect(problems(spec.replace('"selectedId"', 'selectedId'))).toContain(
+    'read as JSON',
+  );
 });
 
 test('makes the starter files from the spec', () => {
@@ -103,15 +115,17 @@ test('makes the starter files from the spec', () => {
   expect(Object.keys(files)).toEqual([
     `${folder}/logic.js`,
     `${folder}/logic.test.js`,
-    `${folder}/import.js`,
-    `${folder}/import.test.js`,
+    `${folder}/exchange.test.js`,
+    `${folder}/index.jsx`,
+    `${folder}/sample.json`,
+    `${folder}/Sample.jsx`,
+    `${folder}/Guide.jsx`,
     `${folder}/resources.js`,
     `${folder}/SKILL.md`,
     `${folder}/guide.md`,
     `e2e/${ID}.spec.js`,
   ]);
-  expect(files[`${folder}/logic.js`]).toContain('["Needs a target","Ready"]');
-  expect(files[`${folder}/import.js`]).toContain('["card","target"]');
+  expect(files[`${folder}/logic.js`]).toContain('none: "Needs a target"');
   expect(files[`${folder}/resources.js`]).toContain('"KPI cards"');
   expect(skillProblem(files[`${folder}/SKILL.md`])).toBeNull();
   expect(files[`${folder}/guide.md`]).toContain('- [Claude](https://');
@@ -119,4 +133,57 @@ test('makes the starter files from the spec', () => {
   const criteria = spec.match(/^- \*\*AC-\d+/gm).length;
   const waiting = files[`e2e/${ID}.spec.js`].match(/test\.fixme\('AC-/g);
   expect(waiting).toHaveLength(criteria);
+});
+
+// What src/tools/sheets.test.js asks of every tool of this kind, so that the
+// checks pass from the start.
+test('the starter is a small tool that works', async () => {
+  const files = starterFiles(ID, spec);
+  const read = (name) => files[`src/tools/${ID}/${name}`];
+  const { sheet, STATUS } = await import(
+    `data:text/javascript,${encodeURIComponent(read('logic.js'))}`
+  );
+  expect(sheet).toMatchObject({ key: 'cards', item: 'card', column: 'card' });
+  expect(Object.keys(sheet.tables)).toEqual(['something']);
+
+  const sample = JSON.parse(read('sample.json'));
+  expect(isSavedWork(sheet, sample)).toBe(true);
+  expect(sample.cards.map(sheet.status)).toEqual([STATUS.ready, STATUS.none]);
+
+  const [, example] = read('SKILL.md').match(/```\n(## [^]*?)```/);
+  const { found, notes = [] } = fromText(sheet, example);
+  expect(notes).toEqual([]);
+  expect(found.map(({ status }) => status)).toEqual(['Ready']);
+});
+
+test('a new tool does not have to be in the registry yet', () => {
+  const other = spec.replaceAll(ID, 'new-tool');
+  expect(problems(other, 'new-tool')).toBe('');
+});
+
+const logicOf = (changed) =>
+  starterFiles(ID, changed)[`src/tools/${ID}/logic.js`];
+
+test('the parts are named as in the CSV, or it says they are not', () => {
+  expect(logicOf(spec)).toContain('TO WRITE: the name of each part');
+  const named = spec
+    .replace(
+      'Columns: card, target, status',
+      'Columns: card, row, and then, how much, status, missing',
+    )
+    .replace('works them out: status', 'works them out: status and missing');
+  expect(logicOf(named)).not.toContain('TO WRITE: the name of each part');
+  expect(logicOf(named)).toContain('"name":"and then"');
+  expect(logicOf(named)).toContain('"name":"how much"');
+});
+
+test('a first part with choices gets one of them in the sample', () => {
+  const changed = spec.replace(
+    /(within a card",\n +"card": )"[^"]+"/,
+    '$1"empty, low or high"',
+  );
+  expect(changed).not.toBe(spec);
+  const files = starterFiles(ID, changed);
+  const sample = JSON.parse(files[`src/tools/${ID}/sample.json`]);
+  expect(sample.cards[0].something[0].card).toBe('low');
 });

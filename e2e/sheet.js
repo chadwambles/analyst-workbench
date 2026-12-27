@@ -24,11 +24,18 @@ import { expect, test } from './test.js';
 //     and "Duplicate". dark: those with the yellow ring
 //   heading, text: of the first screen. samples: how many
 //   csvName
+//   cell(page): where the rows are typed, when they are no table on the page
 // }
 
 export const isPhone = (page) => page.viewportSize().width < 700;
-export const press = (page, name) =>
-  page.getByRole('button', { name, exact: true }).click();
+// On a new page the site's font takes the place of another one, and a button can
+// move away right when it is pressed. So this waits for the fonts first.
+export async function press(page, name) {
+  const button = page.getByRole('button', { name, exact: true });
+  await button.waitFor();
+  await page.evaluate(() => document.fonts.ready.then(() => {}));
+  await button.click();
+}
 export const field = (page, name) =>
   page.getByRole('textbox', { name, exact: true });
 export const choice = (page, name) =>
@@ -106,7 +113,7 @@ export function toolFor(sheet, t) {
     entries(page).locator('span:first-child').allTextContents();
   const title = (page) => field(page, t.titleLabel);
   const cell = (page, number, label = t.label) =>
-    field(page, `${label}, ${row} ${number}`);
+    t.cell?.(page) ?? field(page, `${label}, ${row} ${number}`);
   const addRow = (page) =>
     page
       .getByRole('button', {
@@ -166,10 +173,11 @@ export function toolFor(sheet, t) {
 
   // Items with these rows: [{ title, rows: [text or parts], ...fields }].
   const make = (all) =>
-    all.map(({ title: name, rows: own = [], ...rest }, index) => ({
+    all.map(({ title: name, ...rest }, index) => ({
       ...createItem(sheet, `i${index}`, '2027-05-20T09:00:00.000Z'),
       title: name,
-      [t.table]: own.map((one, at) =>
+      // The test data maker has a field that is called "rows" too.
+      [t.table]: (Array.isArray(rest.rows) ? rest.rows : []).map((one, at) =>
         newRow(
           sheet,
           t.table,
@@ -177,7 +185,11 @@ export function toolFor(sheet, t) {
           typeof one === 'string' ? { [first]: one } : one,
         ),
       ),
-      ...rest,
+      ...Object.fromEntries(
+        Object.entries(rest).filter(
+          ([part, value]) => part !== 'rows' || !Array.isArray(value),
+        ),
+      ),
     }));
   // Opens the tool with this work saved, at the first item.
   async function start(page, all) {
@@ -679,7 +691,7 @@ export function toolFor(sheet, t) {
       await openImport(page);
       await pasteText(page, `${t.good.text}\nAsk them on Monday.\n`);
       await expect(cannotAdd(page)).toHaveText([
-        `${t.good.title}This is not part of ${/^[aeiou]/.test(item) ? 'an' : 'a'} ${item}: "Ask them on Monday."`,
+        `${t.good.title}This is not part of ${/^(?!use\b)[aeiou]/.test(item) ? 'an' : 'a'} ${item}: "Ask them on Monday."`,
       ]);
       await expect(canAdd(page)).toHaveCount(0);
     },

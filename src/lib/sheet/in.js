@@ -38,7 +38,12 @@ import {
 const quote = (text) =>
   `"${text.length > 60 ? `${cutText(text, 60)}...` : text}"`;
 const oneLine = (text) => text.trim().replace(/\s*[\r\n]+\s*/g, ' ');
-const lower = (text) => text.trim().toLowerCase();
+// Word processors and AI agents write a curly apostrophe.
+const lower = (text) =>
+  text
+    .trim()
+    .toLowerCase()
+    .replace(/[\u2018\u2019]/g, "'");
 const listWords = (words) => {
   const quoted = words.map((one) => `"${one}"`);
   return quoted.length > 1
@@ -65,13 +70,16 @@ function readChoice({ name, choices, start = '', also = {} }, text) {
 
 // The row that "2. Approved", "2" or "Approved" means. Rows may have been
 // sorted since, so a name that fits only one row counts for more than a number.
-function readRow({ tables }, { rowOf }, text, rows) {
+function readRow({ tables }, { rowOf, empty }, text, rows) {
   if (!isFilled(text)) return { value: '' };
   const { item, items, parts } = tables[rowOf];
   const [part] = Object.keys(parts);
   const isNamed = (name) => rows.filter((row) => isSameText(row[part], name));
   const [, number, dot, name = ''] =
-    text.trim().match(/^(\d+)(?:(\.)(?:\s+(.*))?)?$/) ?? [];
+    text
+      .trim()
+      .replace(new RegExp(`^${item} (?=\\d+$)`, 'i'), '')
+      .match(/^(\d+)(?:(\.)(?:\s+(.*))?)?$/) ?? [];
   const byNumber = rows[Number(number) - 1];
   // Exactly as the tool writes it, so that comes before a row with this name.
   if (byNumber && dot && isSameText(byNumber[part], name)) {
@@ -82,6 +90,9 @@ function readRow({ tables }, { rowOf }, text, rows) {
   if (byNumber && !name) return { value: byNumber.id };
   const byName = name ? isNamed(name) : [];
   if (byName.length === 1) return { value: byName[0].id };
+  if (whole.length === 0 && empty && isSameText(text, empty)) {
+    return { value: '' };
+  }
   return {
     problem:
       whole.length > 1
@@ -104,7 +115,9 @@ function readParts(shapes, texts) {
       },
     ]);
     if (problem) return { problem };
-    if (!shape.choices) parts[part] = text;
+    // Empty in a file: what a new one starts with.
+    if (!shape.choices)
+      parts[part] = isFilled(text) ? text : (shape.start ?? '');
     else {
       const read = readChoice(shape, text);
       if (read.problem) return read;
@@ -238,8 +251,9 @@ function tableOfRow(sheet, values) {
       };
 }
 
+// "Use case" sounds as if it starts with a y.
 const withArticle = (words) =>
-  `${/^[aeiou]/i.test(words) ? 'an' : 'a'} ${words}`;
+  `${/^(?!use\b)[aeiou]/i.test(words) ? 'an' : 'a'} ${words}`;
 
 // Text in a column that only another table has: a problem in words, or null.
 function strayCell(sheet, table, values) {
@@ -251,6 +265,23 @@ function strayCell(sheet, table, values) {
   return stray
     ? `${quote(values[stray])} is under "${toLabel(stray)}", which is not for ${withArticle(sheet.tables[table].item)}.`
     : null;
+}
+
+// Other rows can point to these by number, so they go in the order of their own
+// numbers when a spreadsheet has sorted them. Rows without a number, or with one
+// that is there twice, stay as they are.
+function inOwnOrder(sheet, table, rows) {
+  const isLinked = tablesOf(sheet).some(([, { parts }]) =>
+    Object.values(parts).some(({ rowOf }) => rowOf === table),
+  );
+  const numbers = rows.map(({ said }) => Number(said.match(/\d+$/)?.[0]));
+  return isLinked &&
+    !numbers.some(Number.isNaN) &&
+    new Set(numbers).size === rows.length
+    ? rows.toSorted(
+        (a, b) => numbers[rows.indexOf(a)] - numbers[rows.indexOf(b)],
+      )
+    : rows;
 }
 
 function itemFromRows(sheet, group) {
@@ -292,11 +323,15 @@ function itemFromRows(sheet, group) {
     rows[own.table] ??= [];
     rows[own.table].push({
       where,
+      said: (row.values[ROW] ?? '').trim(),
       texts: partsOf(
         sheet.tables[own.table].parts,
         (name) => row.values[name] ?? '',
       ),
     });
+  }
+  for (const table of Object.keys(rows)) {
+    rows[table] = inOwnOrder(sheet, table, rows[table]);
   }
   return toFound(sheet, { title, fields, rows, problem });
 }
@@ -392,7 +427,7 @@ function itemFromLines(sheet, heading, lines) {
   const field =
     names.length > 0 &&
     new RegExp(
-      `^\\s*(?:[-*+]\\s+)?\\*{0,2}(${names.map(([name]) => escapeForRegex(name)).join('|')})\\*{0,2}:\\*{0,2}(?:\\s+(.*))?$`,
+      `^\\s*(?:[-*+]\\s+)?\\*{0,2}(${names.map(([name]) => escapeForRegex(name).replaceAll("'", "['\u2018\u2019]")).join('|')})\\*{0,2}:\\*{0,2}(?:\\s+(.*))?$`,
       'i',
     );
   const fields = {};

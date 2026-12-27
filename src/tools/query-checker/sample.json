@@ -1,0 +1,499 @@
+{
+  "queries": [
+    {
+      "id": "sample-1",
+      "title": "Orders in May",
+      "database": "postgresql",
+      "lines": [
+        {
+          "id": "sample-1-1",
+          "text": "SELECT id, total",
+          "indent": "",
+          "why": ""
+        },
+        {
+          "id": "sample-1-2",
+          "text": "FROM orders",
+          "indent": "",
+          "why": ""
+        },
+        {
+          "id": "sample-1-3",
+          "text": "WHERE ordered_on BETWEEN '2027-05-01' AND '2027-05-31'",
+          "indent": "",
+          "why": "ordered_on has no time"
+        }
+      ],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-2",
+      "title": "Refunds for each store",
+      "database": "postgresql",
+      "lines": [
+        {
+          "id": "sample-2-1",
+          "text": "-- For the monthly report",
+          "indent": "",
+          "why": ""
+        },
+        {
+          "id": "sample-2-2",
+          "text": "SELECT s.name, SUM(r.amount) AS refunds",
+          "indent": "",
+          "why": ""
+        },
+        {
+          "id": "sample-2-3",
+          "text": "FROM stores s",
+          "indent": "",
+          "why": ""
+        },
+        {
+          "id": "sample-2-4",
+          "text": "JOIN refunds r ON r.store_id = s.id",
+          "indent": "",
+          "why": ""
+        },
+        {
+          "id": "sample-2-5",
+          "text": "WHERE r.refunded_at >= '2027-05-01'",
+          "indent": "",
+          "why": ""
+        },
+        {
+          "id": "sample-2-6",
+          "text": "AND r.refunded_at < '2027-06-01'",
+          "indent": "2",
+          "why": ""
+        },
+        {
+          "id": "sample-2-7",
+          "text": "GROUP BY s.name",
+          "indent": "",
+          "why": ""
+        },
+        {
+          "id": "sample-2-8",
+          "text": "ORDER BY refunds DESC",
+          "indent": "",
+          "why": ""
+        }
+      ],
+      "updatedAt": "2027-03-27T09:00:00.000Z"
+    },
+    {
+      "id": "sample-3",
+      "title": "Customers without an order",
+      "database": "postgresql",
+      "lines": [
+        {
+          "id": "sample-3-1",
+          "text": "SELECT c.name",
+          "indent": "",
+          "why": ""
+        },
+        {
+          "id": "sample-3-2",
+          "text": "FROM customers c",
+          "indent": "",
+          "why": ""
+        },
+        {
+          "id": "sample-3-3",
+          "text": "WHERE NOT EXISTS (",
+          "indent": "",
+          "why": ""
+        },
+        {
+          "id": "sample-3-4",
+          "text": "SELECT 1 FROM orders o WHERE o.customer_id = c.id",
+          "indent": "2",
+          "why": ""
+        },
+        {
+          "id": "sample-3-5",
+          "text": ")",
+          "indent": "",
+          "why": ""
+        }
+      ],
+      "updatedAt": "2027-03-26T09:00:00.000Z"
+    },
+    {
+      "id": "sample-4",
+      "title": "Newest ten tickets",
+      "database": "sqlserver",
+      "lines": [
+        {
+          "id": "sample-4-1",
+          "text": "SELECT TOP 10 id, subject, opened_at",
+          "indent": "",
+          "why": ""
+        },
+        {
+          "id": "sample-4-2",
+          "text": "FROM tickets",
+          "indent": "",
+          "why": ""
+        },
+        {
+          "id": "sample-4-3",
+          "text": "ORDER BY opened_at DESC, id DESC",
+          "indent": "",
+          "why": ""
+        }
+      ],
+      "updatedAt": "2027-03-25T09:00:00.000Z"
+    },
+    {
+      "id": "sample-5",
+      "title": "Clear the test table",
+      "database": "postgresql",
+      "lines": [
+        {
+          "id": "sample-5-1",
+          "text": "DELETE FROM import_test;",
+          "indent": "",
+          "why": "It only holds test rows, and we fill it again each night"
+        }
+      ],
+      "updatedAt": "2027-03-24T09:00:00.000Z"
+    },
+    {
+      "id": "sample-6",
+      "title": "Raise the price of coffee",
+      "database": "postgresql",
+      "lines": [
+        {
+          "id": "sample-6-1",
+          "text": "UPDATE products",
+          "indent": "",
+          "why": ""
+        },
+        {
+          "id": "sample-6-2",
+          "text": "SET price = price * 1.05;",
+          "indent": "",
+          "why": ""
+        },
+        {
+          "id": "sample-6-3",
+          "text": "",
+          "indent": "",
+          "why": ""
+        },
+        {
+          "id": "sample-6-4",
+          "text": "SELECT name, price",
+          "indent": "",
+          "why": ""
+        },
+        {
+          "id": "sample-6-5",
+          "text": "FROM products",
+          "indent": "",
+          "why": ""
+        },
+        {
+          "id": "sample-6-6",
+          "text": "WHERE category = 'coffee'",
+          "indent": "",
+          "why": ""
+        }
+      ],
+      "updatedAt": "2027-03-23T09:00:00.000Z"
+    },
+    {
+      "id": "sample-7",
+      "title": "Products nobody bought",
+      "database": "postgresql",
+      "lines": [
+        {
+          "id": "sample-7-1",
+          "text": "SELECT name",
+          "indent": "",
+          "why": ""
+        },
+        {
+          "id": "sample-7-2",
+          "text": "FROM products",
+          "indent": "",
+          "why": ""
+        },
+        {
+          "id": "sample-7-3",
+          "text": "WHERE id NOT IN (",
+          "indent": "",
+          "why": ""
+        },
+        {
+          "id": "sample-7-4",
+          "text": "SELECT product_id FROM order_lines",
+          "indent": "2",
+          "why": ""
+        },
+        {
+          "id": "sample-7-5",
+          "text": ")",
+          "indent": "",
+          "why": ""
+        }
+      ],
+      "updatedAt": "2027-03-22T09:00:00.000Z"
+    },
+    {
+      "id": "sample-8",
+      "title": "Members without a phone number",
+      "database": "postgresql",
+      "lines": [
+        {
+          "id": "sample-8-1",
+          "text": "SELECT name, email",
+          "indent": "",
+          "why": ""
+        },
+        {
+          "id": "sample-8-2",
+          "text": "FROM members",
+          "indent": "",
+          "why": ""
+        },
+        {
+          "id": "sample-8-3",
+          "text": "WHERE phone = NULL",
+          "indent": "",
+          "why": ""
+        }
+      ],
+      "updatedAt": "2027-03-21T09:00:00.000Z"
+    },
+    {
+      "id": "sample-9",
+      "title": "Stores and their sales in May",
+      "database": "postgresql",
+      "lines": [
+        {
+          "id": "sample-9-1",
+          "text": "SELECT s.name, SUM(o.total) AS sales",
+          "indent": "",
+          "why": ""
+        },
+        {
+          "id": "sample-9-2",
+          "text": "FROM stores s",
+          "indent": "",
+          "why": ""
+        },
+        {
+          "id": "sample-9-3",
+          "text": "LEFT JOIN orders o ON o.store_id = s.id",
+          "indent": "",
+          "why": ""
+        },
+        {
+          "id": "sample-9-4",
+          "text": "WHERE o.ordered_at >= '2027-05-01'",
+          "indent": "",
+          "why": ""
+        },
+        {
+          "id": "sample-9-5",
+          "text": "GROUP BY s.name",
+          "indent": "",
+          "why": ""
+        }
+      ],
+      "updatedAt": "2027-03-20T09:00:00.000Z"
+    },
+    {
+      "id": "sample-10",
+      "title": "Open or urgent tickets",
+      "database": "postgresql",
+      "lines": [
+        {
+          "id": "sample-10-1",
+          "text": "SELECT id, subject",
+          "indent": "",
+          "why": ""
+        },
+        {
+          "id": "sample-10-2",
+          "text": "FROM tickets",
+          "indent": "",
+          "why": ""
+        },
+        {
+          "id": "sample-10-3",
+          "text": "WHERE status = 'open' OR priority = 'urgent'",
+          "indent": "",
+          "why": ""
+        },
+        {
+          "id": "sample-10-4",
+          "text": "AND team = 'billing'",
+          "indent": "2",
+          "why": ""
+        },
+        {
+          "id": "sample-10-5",
+          "text": "LIMIT 20",
+          "indent": "",
+          "why": ""
+        }
+      ],
+      "updatedAt": "2027-03-19T09:00:00.000Z"
+    },
+    {
+      "id": "sample-11",
+      "title": "Share of late deliveries",
+      "database": "postgresql",
+      "lines": [
+        {
+          "id": "sample-11-1",
+          "text": "SELECT region,",
+          "indent": "",
+          "why": ""
+        },
+        {
+          "id": "sample-11-2",
+          "text": "COUNT(late_at) / COUNT(*) AS late_share,",
+          "indent": "2",
+          "why": ""
+        },
+        {
+          "id": "sample-11-3",
+          "text": "SUM(cost) / SUM(boxes) AS cost_per_box",
+          "indent": "2",
+          "why": "Every delivery has at least one box"
+        },
+        {
+          "id": "sample-11-4",
+          "text": "FROM deliveries",
+          "indent": "",
+          "why": ""
+        },
+        {
+          "id": "sample-11-5",
+          "text": "GROUP BY region",
+          "indent": "",
+          "why": ""
+        }
+      ],
+      "updatedAt": "2027-03-18T09:00:00.000Z"
+    },
+    {
+      "id": "sample-12",
+      "title": "Cities with a customer or a store",
+      "database": "postgresql",
+      "lines": [
+        {
+          "id": "sample-12-1",
+          "text": "SELECT city FROM customers",
+          "indent": "",
+          "why": ""
+        },
+        {
+          "id": "sample-12-2",
+          "text": "UNION",
+          "indent": "",
+          "why": "We want each city once"
+        },
+        {
+          "id": "sample-12-3",
+          "text": "SELECT city FROM stores",
+          "indent": "",
+          "why": ""
+        }
+      ],
+      "updatedAt": "2027-03-17T09:00:00.000Z"
+    },
+    {
+      "id": "sample-13",
+      "title": "Everyone who ordered twice",
+      "database": "mysql",
+      "lines": [
+        {
+          "id": "sample-13-1",
+          "text": "SELECT DISTINCT c.*",
+          "indent": "",
+          "why": ""
+        },
+        {
+          "id": "sample-13-2",
+          "text": "FROM customers c, orders o",
+          "indent": "",
+          "why": ""
+        }
+      ],
+      "updatedAt": "2027-03-16T09:00:00.000Z"
+    },
+    {
+      "id": "sample-14",
+      "title": "Visits last week",
+      "database": "postgresql",
+      "lines": [
+        {
+          "id": "sample-14-1",
+          "text": "SELECT page, COUNT(*)",
+          "indent": "",
+          "why": ""
+        },
+        {
+          "id": "sample-14-2",
+          "text": "FROM visits",
+          "indent": "",
+          "why": ""
+        },
+        {
+          "id": "sample-14-3",
+          "text": "WHERE source = 'newsletter",
+          "indent": "",
+          "why": ""
+        },
+        {
+          "id": "sample-14-4",
+          "text": "AND visited_on > '2027-05-03'",
+          "indent": "2",
+          "why": ""
+        },
+        {
+          "id": "sample-14-5",
+          "text": "GROUP BY page",
+          "indent": "",
+          "why": ""
+        }
+      ],
+      "updatedAt": "2027-03-15T09:00:00.000Z"
+    },
+    {
+      "id": "sample-15",
+      "title": "Average order value",
+      "database": "postgresql",
+      "lines": [
+        {
+          "id": "sample-15-1",
+          "text": "Total sales divided by the number of orders, for each month",
+          "indent": "",
+          "why": ""
+        }
+      ],
+      "updatedAt": "2027-03-14T09:00:00.000Z"
+    },
+    {
+      "id": "sample-16",
+      "title": "Late invoices",
+      "database": "postgresql",
+      "lines": [
+        {
+          "id": "sample-16-1",
+          "text": "",
+          "indent": "",
+          "why": ""
+        }
+      ],
+      "updatedAt": "2027-03-13T09:00:00.000Z"
+    }
+  ],
+  "selectedId": null
+}

@@ -108,7 +108,7 @@ const RESERVED = new Set(
   within write writetext xor year_month zerofill`.split(/\s+/),
 );
 
-const isPlainName = (name) => /^[\p{L}_][\p{L}\p{Nd}_]*$/u.test(name);
+export const isPlainName = (name) => /^[\p{L}_][\p{L}\p{Nd}_]*$/u.test(name);
 
 export const isReserved = (word) => RESERVED.has(word.toLowerCase());
 

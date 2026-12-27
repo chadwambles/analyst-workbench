@@ -273,3 +273,144 @@ The rules for names in SQL moved to src/lib/sqlNames.js. The tests of the data p
 - needs.js, a chart with no columns: the message is the same either way.
 - logic.js, the names of the counts: only React uses them.
 - advice.js, the start of a chart's name: the names come from a fixed list.
+
+## Data request form
+
+- findings.js, spaces around the parts of a question: the check for two questions in one trims them itself.
+- logic.js, the names of the counts: only React uses them.
+
+The rules for "what comes first" are in src/lib/sheet/gaps.js, and the word lists of the new tools are read by src/lib/words.js.
+
+## Dashboard planner
+
+- findings.js, how the words of two questions are put together to compare them: any way that is the same for both works.
+- logic.js, spaces around a name in the callout, and the names of the counts: only React uses them.
+- plan.js, spaces around the name of a reader or a source: the page shows them as one space.
+
+## Bug report writer
+
+- findings.js, spaces and marks around a password or a word in quotes: what is found is the same either way.
+- logic.js, spaces around a name in the callout: the page shows them as one space.
+
+## Finding writer
+
+- logic.js, spaces around a text in the callout, and the names of the counts: only React uses them.
+
+## Use case writer
+
+- logic.js, spaces around a text in the callout, and the names of the counts: only React uses them.
+
+## Gap analysis
+
+- findings.js, a text with only small words: comparing the words or the whole text gives the same answer.
+- logic.js, the names of the counts, and summary.js, spaces around a name: only React uses the first, and the shared text tool trims the second.
+
+## UAT planner
+
+- logic.js, the names of the counts, and spaces around a name: only React uses the first, and the page shows the second as one space.
+- time.js, the time there is while a number is missing: the page shows nothing either way.
+
+## Vendor scorecard
+
+- logic.js, the names of the counts: only React uses them.
+- points.js and summary.js, spaces around a name: the page shows them as one space, and the shared text tool trims them.
+
+## Assumption tester
+
+- logic.js, the names of the counts: only React uses them.
+- plan.js, spaces around a text: the shared text tool trims them.
+- order.js, the word for something that turned out wrong: the page has a test for it.
+
+## Capacity planner
+
+- logic.js, the names of the counts: only React uses them.
+- logic.js and sum.js, one day or many in rare sentences: a wrong "is" or "are" there is not tested for each case.
+- plan.js, spaces around a text: the shared text tool trims them.
+
+## Backlog health check
+
+- logic.js, the names of the counts: only React uses them.
+- findings.js, keeping what was found: working it out again gives the same, only slower.
+- columns.js and list.js, spaces around a text: the shared text tools trim them too.
+
+## Test result reader
+
+- stats.js, the shortcuts for a count of 0 or of everyone: the sum gives the same without them.
+- read.js, a missing number checked twice: the next step finds it too.
+- logic.js, the names of the counts: only React uses them.
+- result.js, a value exactly on a limit: rounding makes both sentences true there.
+
+## Category cleaner
+
+- suggest.js, what is kept of a text that was read before: without it, only slower.
+- suggest.js, the difference in length and the first letters that are the same: the comparison of the letters finds it too.
+- sql.js and spellings.js, spaces around a text: the shared text tools trim them too.
+- logic.js, the names of the counts: only React uses them.
+
+## File comparer
+
+- compare.js, when the page gets a turn: a little sooner or later is the same.
+- compare.js, a row without a key in the first pass: the second pass leaves it out as well.
+- compare.js and files.js, spaces around a text: the shared reading trims it too.
+- logic.js, the names of the counts: only React uses them.
+- same.js, capitals instead of small letters: both make two texts the same.
+
+## CSV masker
+
+- logic.js, the names of the counts: only React uses them.
+- logic.js and sheet.js, a column without a choice: the tool asks for the choice first.
+- look.js, a check digit below zero, and a date with nine digits: neither can happen.
+- look.js, mask.js and search.js, spaces, letter case and what is used for an empty text: the next step gives the same answer.
+- mask.js and note.js, when the page gets a turn: a little sooner or later is the same.
+- search.js, stopping early at a long text and short names of the lists: the same answer, only slower.
+
+## Test data maker
+
+- chance.js, awkward.js and kinds.js, how a made-up value is picked: another way to mix gives other rows that are just as good.
+- kinds.js, what is kept of a list that was made before: without it, only slower.
+- rows.js, how often it tries again for a new value, and the shortcuts before that: the next try finds one too.
+- logic.js, the names of the counts: only React uses them.
+- logic.js and rows.js, spaces around a name: the shared text tools trim them too.
+
+## Table diagram
+
+- diagram.js, linkWords.js and tables.js, spaces around a name: the shared text tools trim them too.
+- diagram.js, small distances such as 16 or 20 where a box is measured: another number still gives a diagram that can be read.
+- tables.js, the order of the links: the lists that use them sort again.
+- logic.js, the names of the counts: only React uses them.
+
+## Window function builder
+
+- example.js, which made-up rows are shown and how many there are: other rows show the same thing.
+- found.js, logic.js and sql.js, spaces around a name: the shared text tools trim them too.
+- logic.js, the names of the counts: only React uses them.
+
+## Query checker
+
+- check.js, single words out of a list, such as FULL or ONLY: each list has tests, but not each word in it.
+- check.js and read.js, more than 200 parentheses inside each other: nobody writes that by hand, and the test only asks that it doesn't stop the page.
+- read.js, where a comment or a quote ends at the last letter: one step further finds nothing either.
+- logic.js, the names of the counts: only React uses them.
+
+## Definition of done
+
+- findings.js, more than one sign at the end of a check: the words in front of it are found either way.
+- findings.js, spaces around a role: the shared text tools trim them too.
+- logic.js, the names of the counts: only React uses them.
+
+## Scope line
+
+- findings.js, more than one sign at the end of a name: the name is found either way.
+- logic.js, a side that isn't chosen yet: the tool asks for the side first.
+- logic.js, the names of the counts: only React uses them.
+
+## Quality requirements
+
+- logic.js, the names of the counts: only React uses them.
+
+## Data lineage map
+
+- behind.js and diagram.js, spaces around a name: the shared text tools trim them too.
+- diagram.js, how boxes in the same column are ordered: another order still gives a diagram that can be read.
+- flow.js and logic.js, what is kept of a map that was read before: without it, only slower.
+- logic.js, the names of the counts: only React uses them.

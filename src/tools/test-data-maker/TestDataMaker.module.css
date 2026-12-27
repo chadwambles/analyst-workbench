@@ -1,0 +1,8 @@
+.list {
+  margin: 0;
+  padding-left: var(--space-5);
+}
+
+.list li {
+  overflow-wrap: anywhere;
+}

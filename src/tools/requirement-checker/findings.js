@@ -1,5 +1,6 @@
 // What makes a requirement hard to test. Rules R7 to R11 and R13 in
 // specs/requirement-checker.md. It compares words, and understands nothing.
+import { VAGUE } from '../../lib/vagueWords.js';
 import {
   DONE,
   DUTY,
@@ -9,7 +10,6 @@ import {
   NOT_DONE,
   NUMBERS,
   PRONOUNS,
-  VAGUE,
   VERBS,
 } from './words.js';
 

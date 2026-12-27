@@ -1,0 +1,1084 @@
+{
+  "maps": [
+    {
+      "id": "sample-1",
+      "title": "Monthly sales report",
+      "steps": [
+        {
+          "id": "sample-1-1",
+          "name": "Cash register",
+          "kind": "source",
+          "from": "",
+          "does": "",
+          "who": "Store managers",
+          "way": "auto",
+          "keep": ""
+        },
+        {
+          "id": "sample-1-2",
+          "name": "Store list",
+          "kind": "source",
+          "from": "",
+          "does": "Says which region a store is in",
+          "who": "Sales team",
+          "way": "hand",
+          "keep": "Two people check it on the first of the month"
+        },
+        {
+          "id": "sample-1-3",
+          "name": "Sales by store",
+          "kind": "step",
+          "from": "Cash register, Store list",
+          "does": "Adds up each day's sales",
+          "who": "Data team",
+          "way": "auto",
+          "keep": ""
+        },
+        {
+          "id": "sample-1-4",
+          "name": "Monthly sales report",
+          "kind": "report",
+          "from": "Sales by store",
+          "does": "One page for each region",
+          "who": "Finance",
+          "way": "auto",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-28T09:00:00.000Z"
+    },
+    {
+      "id": "sample-2",
+      "title": "Hospital beds",
+      "steps": [
+        {
+          "id": "sample-2-1",
+          "name": "Patient system",
+          "kind": "source",
+          "from": "",
+          "does": "",
+          "who": "IT department",
+          "way": "auto",
+          "keep": "When it is down, the head nurse calls each ward"
+        },
+        {
+          "id": "sample-2-2",
+          "name": "Bed list",
+          "kind": "source",
+          "from": "",
+          "does": "",
+          "who": "Head nurse",
+          "way": "auto",
+          "keep": ""
+        },
+        {
+          "id": "sample-2-3",
+          "name": "Beds in use",
+          "kind": "step",
+          "from": "Patient system, Bed list",
+          "does": "Counts the beds every hour",
+          "who": "Data team",
+          "way": "auto",
+          "keep": ""
+        },
+        {
+          "id": "sample-2-4",
+          "name": "Bed board",
+          "kind": "report",
+          "from": "Beds in use",
+          "does": "",
+          "who": "Head nurse",
+          "way": "auto",
+          "keep": ""
+        },
+        {
+          "id": "sample-2-5",
+          "name": "Weekly bed report",
+          "kind": "report",
+          "from": "Beds in use, Patient system",
+          "does": "Average for each ward",
+          "who": "Hospital manager",
+          "way": "auto",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-27T09:00:00.000Z"
+    },
+    {
+      "id": "sample-3",
+      "title": "Website visitors",
+      "steps": [
+        {
+          "id": "sample-3-1",
+          "name": "Visit counter",
+          "kind": "source",
+          "from": "",
+          "does": "",
+          "who": "Web team",
+          "way": "auto",
+          "keep": ""
+        },
+        {
+          "id": "sample-3-2",
+          "name": "Ad costs",
+          "kind": "source",
+          "from": "",
+          "does": "One file from each ad company",
+          "who": "Marketing",
+          "way": "auto",
+          "keep": ""
+        },
+        {
+          "id": "sample-3-3",
+          "name": "Visits by page",
+          "kind": "step",
+          "from": "Visit counter",
+          "does": "",
+          "who": "Web team",
+          "way": "auto",
+          "keep": ""
+        },
+        {
+          "id": "sample-3-4",
+          "name": "Cost per visit",
+          "kind": "step",
+          "from": "Visits by page, Ad costs",
+          "does": "",
+          "who": "Marketing",
+          "way": "auto",
+          "keep": ""
+        },
+        {
+          "id": "sample-3-5",
+          "name": "Marketing dashboard",
+          "kind": "report",
+          "from": "Cost per visit, Visits by page",
+          "does": "",
+          "who": "Marketing",
+          "way": "auto",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-26T09:00:00.000Z"
+    },
+    {
+      "id": "sample-4",
+      "title": "Payroll costs",
+      "steps": [
+        {
+          "id": "sample-4-1",
+          "name": "Time clock",
+          "kind": "source",
+          "from": "",
+          "does": "",
+          "who": "HR",
+          "way": "auto",
+          "keep": ""
+        },
+        {
+          "id": "sample-4-2",
+          "name": "Pay rates",
+          "kind": "source",
+          "from": "",
+          "does": "Changes once a year",
+          "who": "HR",
+          "way": "hand",
+          "keep": "HR changes it in January, and finance checks every line"
+        },
+        {
+          "id": "sample-4-3",
+          "name": "Hours by team",
+          "kind": "step",
+          "from": "Time clock",
+          "does": "",
+          "who": "HR",
+          "way": "auto",
+          "keep": ""
+        },
+        {
+          "id": "sample-4-4",
+          "name": "Pay by team",
+          "kind": "step",
+          "from": "Hours by team, Pay rates",
+          "does": "",
+          "who": "Finance",
+          "way": "auto",
+          "keep": ""
+        },
+        {
+          "id": "sample-4-5",
+          "name": "Payroll report",
+          "kind": "report",
+          "from": "Pay by team",
+          "does": "",
+          "who": "Finance",
+          "way": "auto",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-25T09:00:00.000Z"
+    },
+    {
+      "id": "sample-5",
+      "title": "Library loans",
+      "steps": [
+        {
+          "id": "sample-5-1",
+          "name": "Loan system",
+          "kind": "source",
+          "from": "",
+          "does": "",
+          "who": "Head librarian",
+          "way": "auto",
+          "keep": ""
+        },
+        {
+          "id": "sample-5-2",
+          "name": "Loans by branch",
+          "kind": "report",
+          "from": "Loan system, Branch list",
+          "does": "",
+          "who": "Head librarian",
+          "way": "auto",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-24T09:00:00.000Z"
+    },
+    {
+      "id": "sample-6",
+      "title": "Energy use",
+      "steps": [
+        {
+          "id": "sample-6-1",
+          "name": "Power meters",
+          "kind": "source",
+          "from": "",
+          "does": "",
+          "who": "Building manager",
+          "way": "auto",
+          "keep": ""
+        },
+        {
+          "id": "sample-6-2",
+          "name": "Use by floor",
+          "kind": "step",
+          "from": "Power meters, Unknown",
+          "does": "Splits the energy use by floor",
+          "who": "Building manager",
+          "way": "auto",
+          "keep": ""
+        },
+        {
+          "id": "sample-6-3",
+          "name": "Energy report",
+          "kind": "report",
+          "from": "Use by floor",
+          "does": "",
+          "who": "Building manager",
+          "way": "auto",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-23T09:00:00.000Z"
+    },
+    {
+      "id": "sample-7",
+      "title": "Stock levels",
+      "steps": [
+        {
+          "id": "sample-7-1",
+          "name": "Warehouse counts",
+          "kind": "source",
+          "from": "",
+          "does": "",
+          "who": "Shift lead",
+          "way": "auto",
+          "keep": ""
+        },
+        {
+          "id": "sample-7-2",
+          "name": "Stock by item",
+          "kind": "step",
+          "from": "Warehouse counts, Order plan",
+          "does": "",
+          "who": "Data team",
+          "way": "auto",
+          "keep": ""
+        },
+        {
+          "id": "sample-7-3",
+          "name": "Order plan",
+          "kind": "step",
+          "from": "Stock by item",
+          "does": "",
+          "who": "Buyers",
+          "way": "auto",
+          "keep": ""
+        },
+        {
+          "id": "sample-7-4",
+          "name": "Stock report",
+          "kind": "report",
+          "from": "Stock by item",
+          "does": "",
+          "who": "Buyers",
+          "way": "auto",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-22T09:00:00.000Z"
+    },
+    {
+      "id": "sample-8",
+      "title": "Course sign-ups",
+      "steps": [
+        {
+          "id": "sample-8-1",
+          "name": "Sign-up form",
+          "kind": "source",
+          "from": "",
+          "does": "",
+          "who": "Course office",
+          "way": "auto",
+          "keep": ""
+        },
+        {
+          "id": "sample-8-2",
+          "name": "Sign-ups by week",
+          "kind": "step",
+          "from": "Sign-up form",
+          "does": "",
+          "who": "nobody",
+          "way": "auto",
+          "keep": ""
+        },
+        {
+          "id": "sample-8-3",
+          "name": "Course report",
+          "kind": "report",
+          "from": "Sign-ups by week",
+          "does": "",
+          "who": "Course office",
+          "way": "auto",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-21T09:00:00.000Z"
+    },
+    {
+      "id": "sample-9",
+      "title": "Delivery times",
+      "steps": [
+        {
+          "id": "sample-9-1",
+          "name": "Driver app",
+          "kind": "source",
+          "from": "",
+          "does": "",
+          "who": "Head of delivery",
+          "way": "auto",
+          "keep": ""
+        },
+        {
+          "id": "sample-9-2",
+          "name": "Late deliveries",
+          "kind": "step",
+          "from": "Driver app",
+          "does": "",
+          "who": "Head of delivery",
+          "way": "",
+          "keep": ""
+        },
+        {
+          "id": "sample-9-3",
+          "name": "Delivery report",
+          "kind": "report",
+          "from": "Late deliveries",
+          "does": "",
+          "who": "Head of delivery",
+          "way": "auto",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-20T09:00:00.000Z"
+    },
+    {
+      "id": "sample-10",
+      "title": "Membership numbers",
+      "steps": [
+        {
+          "id": "sample-10-1",
+          "name": "Member list",
+          "kind": "source",
+          "from": "",
+          "does": "",
+          "who": "Gym manager",
+          "way": "auto",
+          "keep": ""
+        },
+        {
+          "id": "sample-10-2",
+          "name": "Old members",
+          "kind": "source",
+          "from": "",
+          "does": "Who left, and when",
+          "who": "Front desk",
+          "way": "hand",
+          "keep": ""
+        },
+        {
+          "id": "sample-10-3",
+          "name": "Members each month",
+          "kind": "report",
+          "from": "Member list, Old members",
+          "does": "",
+          "who": "Gym manager",
+          "way": "auto",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-19T09:00:00.000Z"
+    },
+    {
+      "id": "sample-11",
+      "title": "All store reports",
+      "steps": [
+        {
+          "id": "sample-11-1",
+          "name": "Sales system",
+          "kind": "source",
+          "from": "",
+          "does": "",
+          "who": "IT department",
+          "way": "auto",
+          "keep": ""
+        },
+        {
+          "id": "sample-11-2",
+          "name": "Data warehouse",
+          "kind": "step",
+          "from": "Sales system",
+          "does": "Copies everything each night",
+          "who": "Data team",
+          "way": "auto",
+          "keep": ""
+        },
+        {
+          "id": "sample-11-3",
+          "name": "Sales report",
+          "kind": "report",
+          "from": "Data warehouse",
+          "does": "",
+          "who": "Finance",
+          "way": "auto",
+          "keep": ""
+        },
+        {
+          "id": "sample-11-4",
+          "name": "Returns report",
+          "kind": "report",
+          "from": "Data warehouse",
+          "does": "",
+          "who": "Customer service",
+          "way": "auto",
+          "keep": ""
+        },
+        {
+          "id": "sample-11-5",
+          "name": "Staff report",
+          "kind": "report",
+          "from": "Data warehouse",
+          "does": "",
+          "who": "HR",
+          "way": "auto",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-18T09:00:00.000Z"
+    },
+    {
+      "id": "sample-12",
+      "title": "Museum tickets",
+      "steps": [
+        {
+          "id": "sample-12-1",
+          "name": "Ticket desk",
+          "kind": "source",
+          "from": "",
+          "does": "",
+          "who": "Front desk",
+          "way": "auto",
+          "keep": ""
+        },
+        {
+          "id": "sample-12-2",
+          "name": "Tickets by day",
+          "kind": "",
+          "from": "Ticket desk",
+          "does": "",
+          "who": "Front desk",
+          "way": "auto",
+          "keep": ""
+        },
+        {
+          "id": "sample-12-3",
+          "name": "Visitor report",
+          "kind": "report",
+          "from": "Tickets by day",
+          "does": "",
+          "who": "Museum director",
+          "way": "auto",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-17T09:00:00.000Z"
+    },
+    {
+      "id": "sample-13",
+      "title": "Survey answers",
+      "steps": [
+        {
+          "id": "sample-13-1",
+          "name": "Survey tool",
+          "kind": "source",
+          "from": "",
+          "does": "",
+          "who": "Research team",
+          "way": "auto",
+          "keep": ""
+        },
+        {
+          "id": "sample-13-2",
+          "name": "Answers by question",
+          "kind": "step",
+          "from": "Survey tool",
+          "does": "",
+          "who": "Research team",
+          "way": "auto",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-16T09:00:00.000Z"
+    },
+    {
+      "id": "sample-14",
+      "title": "Bus delays",
+      "steps": [
+        {
+          "id": "sample-14-1",
+          "name": "Bus trackers",
+          "kind": "source",
+          "from": "",
+          "does": "",
+          "who": "Head of planning",
+          "way": "auto",
+          "keep": ""
+        },
+        {
+          "id": "sample-14-2",
+          "name": "Delay report",
+          "kind": "report",
+          "from": "",
+          "does": "",
+          "who": "Head of planning",
+          "way": "auto",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-15T09:00:00.000Z"
+    },
+    {
+      "id": "sample-15",
+      "title": "Clinic visits",
+      "steps": [
+        {
+          "id": "sample-15-1",
+          "name": "Appointment book",
+          "kind": "source",
+          "from": "",
+          "does": "",
+          "who": "Clinic manager",
+          "way": "auto",
+          "keep": ""
+        },
+        {
+          "id": "sample-15-2",
+          "name": "",
+          "kind": "report",
+          "from": "Appointment book",
+          "does": "",
+          "who": "Clinic manager",
+          "way": "auto",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-14T09:00:00.000Z"
+    },
+    {
+      "id": "sample-16",
+      "title": "Seed orders",
+      "steps": [
+        {
+          "id": "sample-16-1",
+          "name": "Web orders",
+          "kind": "source",
+          "from": "",
+          "does": "",
+          "who": "Garden manager",
+          "way": "auto",
+          "keep": ""
+        },
+        {
+          "id": "sample-16-2",
+          "name": "Phone orders",
+          "kind": "source",
+          "from": "",
+          "does": "",
+          "who": "Front desk",
+          "way": "auto",
+          "keep": ""
+        },
+        {
+          "id": "sample-16-3",
+          "name": "web orders",
+          "kind": "source",
+          "from": "",
+          "does": "",
+          "who": "Garden manager",
+          "way": "auto",
+          "keep": ""
+        },
+        {
+          "id": "sample-16-4",
+          "name": "Order report",
+          "kind": "report",
+          "from": "Web orders, Phone orders",
+          "does": "",
+          "who": "Garden manager",
+          "way": "auto",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-13T09:00:00.000Z"
+    },
+    {
+      "id": "sample-17",
+      "title": "Every table we have",
+      "steps": [
+        {
+          "id": "sample-17-1",
+          "name": "Table 1",
+          "kind": "source",
+          "from": "",
+          "does": "",
+          "who": "Data team",
+          "way": "auto",
+          "keep": ""
+        },
+        {
+          "id": "sample-17-2",
+          "name": "Table 2",
+          "kind": "source",
+          "from": "",
+          "does": "",
+          "who": "Data team",
+          "way": "auto",
+          "keep": ""
+        },
+        {
+          "id": "sample-17-3",
+          "name": "Table 3",
+          "kind": "source",
+          "from": "",
+          "does": "",
+          "who": "Data team",
+          "way": "auto",
+          "keep": ""
+        },
+        {
+          "id": "sample-17-4",
+          "name": "Table 4",
+          "kind": "source",
+          "from": "",
+          "does": "",
+          "who": "Data team",
+          "way": "auto",
+          "keep": ""
+        },
+        {
+          "id": "sample-17-5",
+          "name": "Table 5",
+          "kind": "source",
+          "from": "",
+          "does": "",
+          "who": "Data team",
+          "way": "auto",
+          "keep": ""
+        },
+        {
+          "id": "sample-17-6",
+          "name": "Table 6",
+          "kind": "source",
+          "from": "",
+          "does": "",
+          "who": "Data team",
+          "way": "auto",
+          "keep": ""
+        },
+        {
+          "id": "sample-17-7",
+          "name": "Table 7",
+          "kind": "source",
+          "from": "",
+          "does": "",
+          "who": "Data team",
+          "way": "auto",
+          "keep": ""
+        },
+        {
+          "id": "sample-17-8",
+          "name": "Table 8",
+          "kind": "source",
+          "from": "",
+          "does": "",
+          "who": "Data team",
+          "way": "auto",
+          "keep": ""
+        },
+        {
+          "id": "sample-17-9",
+          "name": "Table 9",
+          "kind": "source",
+          "from": "",
+          "does": "",
+          "who": "Data team",
+          "way": "auto",
+          "keep": ""
+        },
+        {
+          "id": "sample-17-10",
+          "name": "Table 10",
+          "kind": "source",
+          "from": "",
+          "does": "",
+          "who": "Data team",
+          "way": "auto",
+          "keep": ""
+        },
+        {
+          "id": "sample-17-11",
+          "name": "Table 11",
+          "kind": "source",
+          "from": "",
+          "does": "",
+          "who": "Data team",
+          "way": "auto",
+          "keep": ""
+        },
+        {
+          "id": "sample-17-12",
+          "name": "Table 12",
+          "kind": "source",
+          "from": "",
+          "does": "",
+          "who": "Data team",
+          "way": "auto",
+          "keep": ""
+        },
+        {
+          "id": "sample-17-13",
+          "name": "Table 13",
+          "kind": "source",
+          "from": "",
+          "does": "",
+          "who": "Data team",
+          "way": "auto",
+          "keep": ""
+        },
+        {
+          "id": "sample-17-14",
+          "name": "Table 14",
+          "kind": "source",
+          "from": "",
+          "does": "",
+          "who": "Data team",
+          "way": "auto",
+          "keep": ""
+        },
+        {
+          "id": "sample-17-15",
+          "name": "Table 15",
+          "kind": "source",
+          "from": "",
+          "does": "",
+          "who": "Data team",
+          "way": "auto",
+          "keep": ""
+        },
+        {
+          "id": "sample-17-16",
+          "name": "Table 16",
+          "kind": "source",
+          "from": "",
+          "does": "",
+          "who": "Data team",
+          "way": "auto",
+          "keep": ""
+        },
+        {
+          "id": "sample-17-17",
+          "name": "Table 17",
+          "kind": "source",
+          "from": "",
+          "does": "",
+          "who": "Data team",
+          "way": "auto",
+          "keep": ""
+        },
+        {
+          "id": "sample-17-18",
+          "name": "Table 18",
+          "kind": "source",
+          "from": "",
+          "does": "",
+          "who": "Data team",
+          "way": "auto",
+          "keep": ""
+        },
+        {
+          "id": "sample-17-19",
+          "name": "Table 19",
+          "kind": "source",
+          "from": "",
+          "does": "",
+          "who": "Data team",
+          "way": "auto",
+          "keep": ""
+        },
+        {
+          "id": "sample-17-20",
+          "name": "Table 20",
+          "kind": "source",
+          "from": "",
+          "does": "",
+          "who": "Data team",
+          "way": "auto",
+          "keep": ""
+        },
+        {
+          "id": "sample-17-21",
+          "name": "Table 21",
+          "kind": "source",
+          "from": "",
+          "does": "",
+          "who": "Data team",
+          "way": "auto",
+          "keep": ""
+        },
+        {
+          "id": "sample-17-22",
+          "name": "Table 22",
+          "kind": "source",
+          "from": "",
+          "does": "",
+          "who": "Data team",
+          "way": "auto",
+          "keep": ""
+        },
+        {
+          "id": "sample-17-23",
+          "name": "Table 23",
+          "kind": "source",
+          "from": "",
+          "does": "",
+          "who": "Data team",
+          "way": "auto",
+          "keep": ""
+        },
+        {
+          "id": "sample-17-24",
+          "name": "Table 24",
+          "kind": "source",
+          "from": "",
+          "does": "",
+          "who": "Data team",
+          "way": "auto",
+          "keep": ""
+        },
+        {
+          "id": "sample-17-25",
+          "name": "Table 25",
+          "kind": "source",
+          "from": "",
+          "does": "",
+          "who": "Data team",
+          "way": "auto",
+          "keep": ""
+        },
+        {
+          "id": "sample-17-26",
+          "name": "Table 26",
+          "kind": "source",
+          "from": "",
+          "does": "",
+          "who": "Data team",
+          "way": "auto",
+          "keep": ""
+        },
+        {
+          "id": "sample-17-27",
+          "name": "Table 27",
+          "kind": "source",
+          "from": "",
+          "does": "",
+          "who": "Data team",
+          "way": "auto",
+          "keep": ""
+        },
+        {
+          "id": "sample-17-28",
+          "name": "Table 28",
+          "kind": "source",
+          "from": "",
+          "does": "",
+          "who": "Data team",
+          "way": "auto",
+          "keep": ""
+        },
+        {
+          "id": "sample-17-29",
+          "name": "Table 29",
+          "kind": "source",
+          "from": "",
+          "does": "",
+          "who": "Data team",
+          "way": "auto",
+          "keep": ""
+        },
+        {
+          "id": "sample-17-30",
+          "name": "Table 30",
+          "kind": "source",
+          "from": "",
+          "does": "",
+          "who": "Data team",
+          "way": "auto",
+          "keep": ""
+        },
+        {
+          "id": "sample-17-31",
+          "name": "Table 31",
+          "kind": "source",
+          "from": "",
+          "does": "",
+          "who": "Data team",
+          "way": "auto",
+          "keep": ""
+        },
+        {
+          "id": "sample-17-32",
+          "name": "Everything",
+          "kind": "report",
+          "from": "Table 1, Table 2, Table 3",
+          "does": "",
+          "who": "Data team",
+          "way": "auto",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-12T09:00:00.000Z"
+    },
+    {
+      "id": "sample-18",
+      "title": "Donations",
+      "steps": [
+        {
+          "id": "sample-18-1",
+          "name": "Bank file",
+          "kind": "source",
+          "from": "",
+          "does": "",
+          "who": "Treasurer",
+          "way": "auto",
+          "keep": ""
+        },
+        {
+          "id": "sample-18-2",
+          "name": "Cash box",
+          "kind": "source",
+          "from": "",
+          "does": "",
+          "who": "Treasurer",
+          "way": "hand",
+          "keep": "Two people count it together"
+        },
+        {
+          "id": "sample-18-3",
+          "name": "Gifts by month",
+          "kind": "step",
+          "from": "Bank file, Cash box, A spreadsheet",
+          "does": "",
+          "who": "Treasurer",
+          "way": "auto",
+          "keep": "The old spreadsheet was lost in a move. The totals from before 2020 stay as they are"
+        },
+        {
+          "id": "sample-18-4",
+          "name": "Yearly letter",
+          "kind": "report",
+          "from": "Gifts by month",
+          "does": "",
+          "who": "Board secretary",
+          "way": "auto",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-11T09:00:00.000Z"
+    },
+    {
+      "id": "sample-19",
+      "title": "School grades",
+      "steps": [
+        {
+          "id": "sample-19-1",
+          "name": "Grade book",
+          "kind": "source",
+          "from": "",
+          "does": "",
+          "who": "Teachers",
+          "way": "auto",
+          "keep": ""
+        },
+        {
+          "id": "sample-19-2",
+          "name": "Grades by class",
+          "kind": "step",
+          "from": "Grade book",
+          "does": "",
+          "who": "School office",
+          "way": "auto",
+          "keep": ""
+        },
+        {
+          "id": "sample-19-3",
+          "name": "Report cards",
+          "kind": "report",
+          "from": "Grades by class",
+          "does": "",
+          "who": "Principal",
+          "way": "auto",
+          "keep": ""
+        }
+      ],
+      "updatedAt": "2027-03-10T09:00:00.000Z"
+    },
+    {
+      "id": "sample-20",
+      "title": "New dashboard, first ideas",
+      "steps": [],
+      "updatedAt": "2027-03-09T09:00:00.000Z"
+    }
+  ],
+  "selectedId": null
+}
