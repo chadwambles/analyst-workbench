@@ -31,25 +31,11 @@ import { downloadFile } from '../lib/export.js';
 import { newId } from '../lib/ids.js';
 import { keyFor, load, putBack, readText, save } from '../lib/storage.js';
 import { changeHome } from '../lib/useHome.js';
-import { openTools } from '../tools/open.js';
-import { inGroups, toolPath } from '../tools/registry.js';
-import { loadSaved } from '../tools/saved.js';
+import { toolPath } from '../tools/registry.js';
+import { describe, TOOLS } from './described.js';
 import styles from './ListPage.module.css';
 
-// In the order of the sidebar.
-const TOOLS = inGroups(openTools, ({ id }) => id).flatMap(({ items }) => items);
 const NAMES = Object.fromEntries(TOOLS.map(({ id, name }) => [id, name]));
-
-// Asked for once. The page waits for it as for its own code.
-let described;
-const describe = () =>
-  (described ??= Promise.all(
-    TOOLS.map(async ({ id, name }) => ({
-      id,
-      name,
-      saved: await loadSaved(id),
-    })),
-  ));
 
 const readTools = (tools) =>
   tools.map((tool) => ({ ...tool, stored: load(tool.id) }));

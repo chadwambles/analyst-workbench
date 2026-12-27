@@ -1,4 +1,11 @@
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import {
+  cpSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from 'node:fs';
+import { remover } from '../scripts/offline/write.js';
 import { countScreen } from '../scripts/count-screen.js';
 import { contentsOf } from '../src/lib/back/contents.js';
 import { tools } from '../src/tools/registry.js';
@@ -13,6 +20,15 @@ import {
   storedIn,
 } from './allWork.js';
 import { drag, layer } from './drop.js';
+import {
+  copies,
+  hasCopy,
+  makeNewer,
+  NEW,
+  OLD,
+  PUBLISHED,
+  startSite,
+} from './ownSite.js';
 import { expect, test } from './test.js';
 
 const PAGE = '/your-work';
@@ -1268,6 +1284,7 @@ test('AC-44 AC-45 the layer comes and goes, what I type stays, and so does the b
 test('AC-41 a file box that is not in view takes nothing', async ({ page }) => {
   await page.goto('/tools/csv-inspector');
   await page.getByRole('button', { name: /^Start your first / }).click();
+  await expect(page.getByText('No file yet.', { exact: true })).toBeVisible();
   await drag(page, [csvFile(DATA)], OVER);
   const words = layer(page).getByText('Drop it to open the file');
   await expect(words).toHaveCount(1);
@@ -1311,4 +1328,484 @@ test('AC-40 AC-42 real files from the computer', async ({
     panel(page).getByText('Real log', { exact: true }),
   ).toBeVisible();
   await expect(page).toHaveURL('/tools/risk-log');
+});
+
+const pathsOf = (folder) =>
+  readdirSync(folder, { recursive: true })
+    .map((path) => path.replaceAll('\\', '/'))
+    .filter((path) => path.endsWith('index.html'))
+    .map((path) => `/${path.replace(/\/?index\.html$/, '')}`);
+const about = (page) =>
+  page.getByRole('link', { name: 'Made by Chad Wambles' });
+
+test.describe('the copy of the site in the browser', () => {
+  test.use({ serviceWorkers: 'allow' });
+  let site;
+  test.beforeEach(async () => {
+    site = await startSite();
+  });
+  test.afterEach(() => site.close());
+
+  // Loads a page and waits until the browser has everything.
+  async function visit(page, path = '/') {
+    await page.goto(site.address + path);
+    await hasCopy(page);
+  }
+  // From a page that isn't of the site's own code, so nothing has read what is saved.
+  async function keep(page, work) {
+    await page.goto(`${site.address}/robots.txt`);
+    await page.evaluate(
+      (all) => {
+        for (const [key, text] of all) localStorage.setItem(key, text);
+      },
+      Object.entries(work).map(([id, data]) => [
+        keyOf(id),
+        JSON.stringify(data),
+      ]),
+    );
+  }
+
+  test('AC-46 after one visit every page opens without the internet', async ({
+    page,
+    browserName,
+  }) => {
+    test.setTimeout(240_000);
+    const failed = [];
+    page.on('pageerror', ({ message }) => failed.push(message));
+    await visit(page);
+    await site.stop();
+    const all = pathsOf(PUBLISHED);
+    expect(all.length).toBeGreaterThan(150);
+    // It is the same copy everywhere, so once is enough for all of them.
+    const isShort = isPhone(page) || browserName !== 'chromium';
+    const some = isShort ? all.filter((_, at) => at % 12 === 0) : all;
+    for (const path of some) {
+      await page.goto(site.address + path);
+      await expect(
+        page.getByRole('main').getByRole('heading').first(),
+        path,
+      ).toBeAttached();
+      await expect(page.getByText("This part didn't load")).toHaveCount(0);
+    }
+    expect(failed).toEqual([]);
+  });
+
+  test('AC-46 AC-47 without the internet I can work, import and export', async ({
+    page,
+  }) => {
+    await visit(page);
+    await site.stop();
+    await page.goto(`${site.address}/tools/risk-log`);
+    await page.getByRole('button', { name: /^Start your first / }).click();
+    const title = page.locator('[data-title]');
+    await title.fill('Written on a train');
+    await page.waitForTimeout(500);
+    await page.reload();
+    await expect(title).toHaveValue('Written on a train');
+
+    const csv = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Download CSV' }).click();
+    const text = readFileSync(await (await csv).path(), 'utf8');
+    await drag(page, [csvFile(text)]);
+    await panel(page).getByRole('button', { name: 'Add 1 log' }).click();
+    await expect(toast(page, 'Added 1 log.')).toBeVisible();
+
+    await page.goto(`${site.address}/templates`);
+    const template = page.waitForEvent('download');
+    await page.getByRole('main').getByRole('link').first().click();
+    expect((await template).suggestedFilename()).toContain('template');
+
+    await page.goto(`${site.address}/tools/table-diagram/sample`);
+    if (isPhone(page)) {
+      await page
+        .getByRole('main')
+        .getByRole('listitem')
+        .first()
+        .getByRole('button')
+        .click();
+    }
+    const picture = page.waitForEvent('download');
+    await page
+      .getByRole('button', { name: /^Download (PNG|SVG|picture)/ })
+      .first()
+      .click();
+    expect((await picture).suggestedFilename()).toMatch(/\.(png|svg)$/);
+  });
+
+  test('AC-48 AC-49 a newer version waits for the next page that is loaded', async ({
+    page,
+  }, testInfo) => {
+    await visit(page, '/tools/risk-log');
+    const [old] = await copies(page);
+    await page.getByRole('button', { name: /^Start your first / }).click();
+    const title = page.locator('[data-title]');
+    await page.evaluate(() => {
+      window.isSamePage = true;
+    });
+    await title.fill('Half');
+
+    const newer = testInfo.outputPath('newer');
+    makeNewer(newer);
+    site.show(newer);
+    // As another tab would, while I type here.
+    const isNew = page.evaluate(
+      () =>
+        new Promise((resolve) => {
+          navigator.serviceWorker.addEventListener('controllerchange', resolve);
+          navigator.serviceWorker.ready.then((copy) => copy.update());
+        }),
+    );
+    await title.focus();
+    await page.keyboard.press('End');
+    await page.keyboard.type(' of a sentence', { delay: 40 });
+    await isNew;
+    expect(await page.evaluate(() => window.isSamePage)).toBe(true);
+    await expect(title).toHaveValue('Half of a sentence');
+    expect(await copies(page)).toHaveLength(2);
+
+    // Another part of the page that is open is still from the old version.
+    if (isPhone(page)) {
+      await page.goBack();
+      await page
+        .getByRole('button', { name: 'All tools', exact: true })
+        .click();
+    }
+    await about(page).click();
+    await expect(page.getByText(OLD)).toBeVisible();
+
+    await page.reload();
+    await expect(page.getByText(NEW)).toBeVisible();
+    await expect(page.getByText(OLD)).toHaveCount(0);
+    const { logs } = await readWork(page, 'risk-log');
+    expect(logs[0].title).toBe('Half of a sentence');
+    // Both are whole, so this page is also there without the internet.
+    await site.stop();
+    await page.reload();
+    await expect(page.getByText(NEW)).toBeVisible();
+    expect((await copies(page))[0]).toBe(old);
+  });
+
+  test('AC-50 a newer version that came halfway is not used', async ({
+    page,
+    browserName,
+  }, testInfo) => {
+    await visit(page, '/about');
+    const newer = testInfo.outputPath('newer');
+    makeNewer(newer);
+    site.show(newer);
+    site.breakAfter(60);
+    const state = () =>
+      page.evaluate(async () => {
+        const copy = await navigator.serviceWorker.ready;
+        await copy.update().catch(() => {});
+        const coming = copy.installing;
+        if (!coming) return 'none';
+        return new Promise((resolve) => {
+          coming.addEventListener('statechange', () => resolve(coming.state));
+        });
+      });
+    expect(await state()).toBe('redundant');
+    await site.stop();
+    for (const path of ['/about', '/guides', '/tools/risk-log', '/about']) {
+      await page.goto(site.address + path);
+      await expect(
+        page.getByRole('main').getByRole('heading').first(),
+      ).toBeAttached();
+    }
+    await expect(page.getByText(OLD)).toBeVisible();
+
+    // With the internet back, the next page that is loaded gets it as a whole.
+    await site.start();
+    site.show(newer);
+    site.asked.length = 0;
+    await expect
+      .poll(
+        async () => {
+          await page.reload();
+          return page.getByRole('main').innerText();
+        },
+        {
+          // The whole site has to come first.
+          intervals: [500, 1500, 3000],
+          timeout: 20_000,
+        },
+      )
+      .toContain(NEW);
+    // It goes on where it was. Other browsers can throw away what came before.
+    const parts = site.asked.filter((path) => path.startsWith('/assets/'));
+    if (browserName === 'chromium') {
+      expect(parts.length).toBeLessThan(
+        readdirSync(`${newer}/assets`).length - 30,
+      );
+    }
+  });
+
+  test('AC-48 only the last three versions are kept', async ({
+    page,
+  }, testInfo) => {
+    await visit(page);
+    const [first] = await copies(page);
+    await page.evaluate(async () => {
+      // The number is when it was used. One without a number never became whole.
+      for (const [name, used] of [
+        ['aw-copy-newest', String(Date.now() + 1e6)],
+        ['aw-copy-oldest', '10'],
+        ['aw-copy-middle', '20'],
+        ['aw-copy-half'],
+        ['not-ours'],
+      ]) {
+        const one = await caches.open(name);
+        if (used) await one.put('/aw-whole', new Response(used));
+      }
+    });
+    const newer = testInfo.outputPath('newer');
+    makeNewer(newer);
+    site.show(newer);
+    await page.reload();
+    await expect
+      .poll(() => copies(page))
+      .toEqual([first, 'aw-copy-newest', expect.not.stringMatching(/middle/)]);
+    expect(await page.evaluate(() => caches.has('not-ours'))).toBe(true);
+  });
+
+  test('AC-51 nothing that I typed is in the copy', async ({ page }) => {
+    test.setTimeout(120_000);
+    const planted = 'marmalade7391';
+    const work = Object.fromEntries(
+      Object.entries(everything()).map(([id, data]) => [
+        id,
+        JSON.parse(
+          JSON.stringify(data).replace(/"title":"/g, `"title":"${planted} `),
+        ),
+      ]),
+    );
+    await keep(page, work);
+    await visit(page);
+    await need(page).fill(`compare ${planted}`);
+    await page.goto(`${site.address}${PAGE}`);
+    await expect(page.getByText(planted).first()).toBeVisible();
+    await page.goto(`${site.address}/nothing-here-${planted}`);
+    const found = await page.evaluate(async (word) => {
+      const bad = [];
+      const names = [];
+      for (const name of await caches.keys()) {
+        const copy = await caches.open(name);
+        for (const { url } of await copy.keys()) {
+          names.push(new URL(url).pathname);
+          const text = await (await copy.match(url)).text();
+          if (url.includes(word) || text.includes(word)) bad.push(url);
+        }
+      }
+      return { bad, names };
+    }, planted);
+    expect(found.bad).toEqual([]);
+    expect(found.names.length).toBeGreaterThan(300);
+    for (const path of found.names) {
+      expect(path).toMatch(
+        /^\/(assets\/[\w.-]+|404\.html|aw-whole|(apple-touch-)?icon\.(png|svg))?$/,
+      );
+    }
+  });
+
+  test('AC-52 a browser that allows no copy has the site as before', async ({
+    page,
+  }) => {
+    const failed = [];
+    page.on('pageerror', ({ message }) => failed.push(message));
+    await page.addInitScript(() => {
+      ServiceWorkerContainer.prototype.register = async () => {
+        throw new DOMException('Not here', 'SecurityError');
+      };
+    });
+    await page.goto(`${site.address}/about`);
+    await expect(page.getByText(OLD)).toBeVisible();
+    await page.waitForTimeout(300);
+    expect(await copies(page)).toEqual([]);
+    expect(failed).toEqual([]);
+  });
+
+  test('AC-52 a copy that the browser threw away is made again', async ({
+    page,
+  }) => {
+    await visit(page);
+    const [name] = await copies(page);
+    await page.evaluate((one) => caches.delete(one), name);
+    await page.goto(`${site.address}/about`);
+    await expect(page.getByText(OLD)).toBeVisible();
+    await expect
+      .poll(() =>
+        page.evaluate(async () => Boolean(await caches.match('/aw-whole'))),
+      )
+      .toBe(true);
+    await site.stop();
+    await page.goto(`${site.address}/about`);
+    await expect(page.getByText(OLD)).toBeVisible();
+  });
+
+  test('AC-52 when the storage of the browser fails, the internet answers', async ({
+    page,
+  }, testInfo) => {
+    const broken = testInfo.outputPath('broken');
+    cpSync(PUBLISHED, broken, { recursive: true });
+    const worker = readFileSync(`${broken}/sw.js`, 'utf8');
+    // It fails as soon as the copy is there.
+    writeFileSync(
+      `${broken}/sw.js`,
+      `${worker}
+self.addEventListener('activate', () => {
+  const fail = async () => {
+    throw new DOMException('Broken', 'UnknownError');
+  };
+  for (const name of ['open', 'match', 'keys']) {
+    Object.defineProperty(caches, name, { value: fail });
+  }
+});`,
+    );
+    site.show(broken);
+    await visit(page);
+    site.asked.length = 0;
+    await page.goto(`${site.address}/about`);
+    await expect(page.getByText(OLD)).toBeVisible();
+    expect(site.asked).toContain('/about');
+  });
+
+  test('AC-53 switched off, the copy goes and my work stays', async ({
+    page,
+  }, testInfo) => {
+    await keep(page, { 'risk-log': some('risk-log', 0, 1) });
+    await visit(page);
+    const before = await readWork(page, 'risk-log');
+    const off = testInfo.outputPath('off');
+    cpSync(PUBLISHED, off, { recursive: true });
+    writeFileSync(`${off}/sw.js`, remover());
+    site.show(off);
+    await page.reload();
+    await expect.poll(() => copies(page)).toEqual([]);
+    await expect
+      .poll(() =>
+        page.evaluate(
+          async () => (await navigator.serviceWorker.getRegistrations()).length,
+        ),
+      )
+      .toBe(0);
+    expect(await readWork(page, 'risk-log')).toEqual(before);
+    await page.goto(`${site.address}/about`);
+    await expect(page.getByText(OLD)).toBeVisible();
+  });
+
+  test('AC-54 an address that does not exist, with and without the internet', async ({
+    page,
+  }) => {
+    await visit(page);
+    for (const isOn of [true, false]) {
+      if (!isOn) await site.stop();
+      for (const path of [
+        '/nothing',
+        '/nothing.html',
+        '/tools/nothing',
+        '/tools/risk-log/x',
+      ]) {
+        const answer = await page.goto(site.address + path);
+        expect(answer.status(), path).toBe(404);
+        await expect(
+          page.getByRole('heading', { name: 'Page not found' }),
+        ).toBeVisible();
+        await expect(page).toHaveTitle(/^Page not found/);
+      }
+    }
+    await page.goto(`${site.address}/about`);
+    await expect(missing(page)).toBeVisible();
+  });
+});
+
+const DIDNT_LOAD = "This part didn't load. Refresh the page to try again.";
+const openAbout = async (page) => {
+  if (page.viewportSize().width < 1100) {
+    if (isPhone(page)) await page.goBack();
+    await page.getByRole('button', { name: 'All tools', exact: true }).click();
+  }
+  await about(page).click();
+};
+
+test('AC-55 a part that does not load says so, and my work is saved', async ({
+  page,
+}) => {
+  await openFirst(page, 'risk-log');
+  await page.locator('[data-title]').fill('Typed before it went wrong');
+  await page.route('**/assets/AboutPage-*', (route) => route.abort());
+  await openAbout(page);
+  await expect(page.getByText(DIDNT_LOAD, { exact: true })).toBeVisible();
+  const { logs } = await readWork(page, 'risk-log');
+  expect(logs[0].title).toBe('Typed before it went wrong');
+  await page.unroute('**/assets/AboutPage-*');
+  await page.getByRole('button', { name: 'Refresh the page' }).click();
+  await expect(page.getByText(OLD)).toBeVisible();
+});
+
+test('AC-55 work that is not saved stays on the page', async ({ page }) => {
+  // On a phone the way to another page goes past the list.
+  test.skip(isPhone(page), 'The same rule, from the list');
+  await openFirst(page, 'risk-log');
+  await page.evaluate(() => {
+    Storage.prototype.setItem = () => {
+      throw new DOMException('Full', 'QuotaExceededError');
+    };
+  });
+  const title = page.locator('[data-title]');
+  await title.fill('Only on this page');
+  await page.route('**/assets/AboutPage-*', (route) => route.abort());
+  await openAbout(page);
+  await expect(
+    alertWith(
+      page,
+      "Your work could not be saved, so copy or download it first. This part didn't load.",
+    ),
+  ).toBeVisible();
+  await expect(page.getByText('Your work is saved')).toHaveCount(0);
+  await expect(title).toHaveValue('Only on this page');
+  await expect(page).toHaveURL('/tools/risk-log');
+  // And at the second press.
+  await openAbout(page);
+  await page.waitForTimeout(500);
+  await expect(title).toHaveValue('Only on this page');
+});
+
+test('AC-55 a list that does not load says so too', async ({ page }) => {
+  await page.route('**/assets/saved-*', (route) => route.abort());
+  await page.goto(PAGE);
+  await expect(page.getByText(DIDNT_LOAD, { exact: true })).toBeVisible();
+});
+
+test('AC-55 a fault in a tool is no white page', async ({ page }) => {
+  for (const isFull of [false, true]) {
+    await openFirst(page, 'risk-log');
+    const title = page.locator('[data-title]');
+    await title.fill('Before the fault');
+    await page.evaluate((full) => {
+      if (full) {
+        Storage.prototype.setItem = () => {
+          throw new DOMException('Full', 'QuotaExceededError');
+        };
+      }
+      // Only the tool looks for its open item in this way.
+      const { find } = Array.prototype;
+      Array.prototype.find = function (...args) {
+        if (/\.selectedId/.test(String(args[0]))) throw new Error('A fault');
+        return find.apply(this, args);
+      };
+    }, isFull);
+    await title.press('End');
+    await page.keyboard.type('!');
+    await expect(
+      page.getByText(
+        isFull ? DIDNT_LOAD : `Your work is saved. ${DIDNT_LOAD}`,
+        {
+          exact: true,
+        },
+      ),
+    ).toBeVisible();
+    if (isFull) continue;
+    const { logs } = await readWork(page, 'risk-log');
+    expect(logs[0].title).toBe('Before the fault!');
+  }
 });

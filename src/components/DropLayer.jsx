@@ -73,19 +73,19 @@ export default function DropLayer({ say, closeNote }) {
   // While a file is over the page: { isMany, over, parts }.
   const [drag, setDrag] = useState(null);
   const latest = useRef(null);
-  const isShown = useRef(false);
   useEffect(() => {
     latest.current = { say, closeNote };
-    isShown.current = drag !== null;
   });
 
   useEffect(() => {
     let timer;
+    let isShown = false;
     // The last file that was dropped, so that a slow one doesn't come after it.
     let last;
     const path = () => window.location.pathname;
     const end = () => {
       clearTimeout(timer);
+      isShown = false;
       setDrag(null);
     };
 
@@ -108,6 +108,7 @@ export default function DropLayer({ say, closeNote }) {
       clearTimeout(timer);
       if (!over) return;
       timer = setTimeout(end, GONE_AFTER);
+      isShown = true;
       // Every time, because the page can scroll under the file.
       const next = { over, isMany, parts };
       setDrag((now) => (isSame(now, next) ? now : next));
@@ -176,7 +177,7 @@ export default function DropLayer({ say, closeNote }) {
 
     // It closes the layer, and not also what someone is typing in under it.
     function handleKeyDown(event) {
-      if (event.key !== 'Escape' || !isShown.current) return;
+      if (event.key !== 'Escape' || !isShown) return;
       event.stopPropagation();
       end();
     }

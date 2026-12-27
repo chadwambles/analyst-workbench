@@ -1,9 +1,10 @@
-import { lazy, Suspense } from 'react';
+import { Suspense } from 'react';
 import { Route, Routes } from 'react-router';
 import { openTools } from '../tools/open.js';
 import { toolPath } from '../tools/registry.js';
 import HomePage from './HomePage.jsx';
 import NotFoundPage from './NotFoundPage.jsx';
+import { page } from './page.js';
 import Shell from './Shell.jsx';
 
 // The page of every tool, its guide, and the tool with samples in it. A tool is
@@ -16,25 +17,29 @@ const toolRoutes = openTools.flatMap((tool) =>
     ['Sample', '/sample'],
   ].map(([file, end]) => ({
     path: `${toolPath(tool)}${end}`,
-    Page: lazy(files[`../tools/${tool.id}/${file}.jsx`]),
+    Page: page(files[`../tools/${tool.id}/${file}.jsx`]),
   })),
 );
 
-const YourWorkPage = lazy(() => import('./YourWorkPage.jsx'));
-const GuidesPage = lazy(() => import('./GuidesPage.jsx'));
-const TemplatesPage = lazy(() => import('./TemplatesPage.jsx'));
-const AboutPage = lazy(() => import('./AboutPage.jsx'));
+const YourWorkPage = page(async () => {
+  const { describe } = await import('./described.js');
+  const [file] = await Promise.all([import('./YourWorkPage.jsx'), describe()]);
+  return file;
+});
+const GuidesPage = page(() => import('./GuidesPage.jsx'));
+const TemplatesPage = page(() => import('./TemplatesPage.jsx'));
+const AboutPage = page(() => import('./AboutPage.jsx'));
 
 // Set in vite.config.js. The live site's build leaves these pages out.
 const DesignPage = import.meta.env.SHOW_TEST_PAGES
-  ? lazy(() => import('./test-pages/DesignPage.jsx'))
+  ? page(() => import('./test-pages/DesignPage.jsx'))
   : null;
 const ComponentsPage = import.meta.env.SHOW_TEST_PAGES
-  ? lazy(() => import('./test-pages/ComponentsPage.jsx'))
+  ? page(() => import('./test-pages/ComponentsPage.jsx'))
   : null;
 
 const LayoutPage = import.meta.env.SHOW_TEST_PAGES
-  ? lazy(() => import('./test-pages/LayoutPage.jsx'))
+  ? page(() => import('./test-pages/LayoutPage.jsx'))
   : null;
 
 export default function App() {

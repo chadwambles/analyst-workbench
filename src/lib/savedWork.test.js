@@ -1,5 +1,10 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { createSavedWork, SAVE_DELAY, saveAll } from './savedWork.js';
+import {
+  createSavedWork,
+  isAllSaved,
+  SAVE_DELAY,
+  saveAll,
+} from './savedWork.js';
 
 const KEY = 'aw:sample-tool:v1';
 const EMPTY = { items: [], open: null };
@@ -346,5 +351,20 @@ describe('saveAll, before leaving for the backup', () => {
     work.update(add('a'));
     stop();
     expect(saveAll()).toBe(true);
+  });
+
+  test('it is known whether the last work that left was saved', () => {
+    open();
+    work.update(add('a'));
+    stop();
+    expect(isAllSaved()).toBe(true);
+    open();
+    localStorage.setItem = () => {
+      throw new DOMException('Full', 'QuotaExceededError');
+    };
+    work.update(add('b'));
+    expect(isAllSaved()).toBe(false);
+    stop();
+    expect(isAllSaved()).toBe(false);
   });
 });

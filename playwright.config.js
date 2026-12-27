@@ -30,6 +30,9 @@ export default defineConfig({
   use: {
     baseURL: url,
     trace: 'retain-on-failure',
+    // Only one part of easy-to-come-back.spec.js is about the copy of the site. In the
+    // other tests it would answer what a test wants to answer itself.
+    serviceWorkers: 'block',
   },
   projects,
   webServer: {

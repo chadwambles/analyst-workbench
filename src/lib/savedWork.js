@@ -13,6 +13,10 @@ export function saveAll() {
   return waiting.size === 0;
 }
 
+// Whether the last work that left the page was saved by then.
+let wasSaved = true;
+export const isAllSaved = () => wasSaved && saveAll();
+
 // Holds one tool's work, saves it shortly after each change, and never saves
 // over work it has not seen.
 //
@@ -138,6 +142,7 @@ export function createSavedWork(
         document.removeEventListener('visibilitychange', saveWhenHidden);
         saveIfNeeded();
         stopTimer();
+        wasSaved = !unsaved;
         waiting.delete(saveNow);
       };
     },

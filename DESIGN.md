@@ -209,7 +209,7 @@ A `Notice` where the part would be, or alone on the page, with the sidebar, when
 |---|---|
 | The visitor's work is on the page and saved | "Your work is saved. This part didn't load. Refresh the page to try again." with "Refresh the page" |
 | No work of the visitor is on the page | "This part didn't load. Refresh the page to try again." with "Refresh the page" |
-| Saving failed | "Your work could not be saved, so copy or download it first. This part didn't load. Refresh the page after that to try again." without a button, because refreshing would lose the work |
+| Saving failed. The page with the work stays, and the part that was asked for is not shown | "Your work could not be saved, so copy or download it first. This part didn't load. Refresh the page after that to try again." without a button, because refreshing would lose the work |
 
 ## Rows
 

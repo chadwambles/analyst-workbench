@@ -35,6 +35,8 @@ src/
     App.jsx       Every route
     meta.js       Every page's title and description
     pages.js      The links to Guides and Templates
+    offline.js    Asks the browser to keep a copy of the site. The switch is in vite.config.js
+    page.js, NotLoaded.jsx   A page that is loaded when it is opened, and what shows when that fails
     test-pages/   Design, components and layout pages. In previews only, never on the live site
   components/     Shared components (see DESIGN.md)
     SheetTool.jsx, SheetTable.jsx   The whole screen of a tool that uses lib/sheet/
@@ -82,6 +84,7 @@ e2e/              One Playwright file per tool, and one for each shared part of 
 specs/            One spec per tool. The spec is the source of truth. New ones start from _template.md
 scripts/          page-files.js writes a file for each page, the 404 page and the sitemap during the build.
                   as-published.js makes the local preview answer like Vercel, for the browser tests
+                  offline/ writes sw.js, the copy of the site that a browser keeps
                   mutation.js and milestone.js are the two long runs under Commands
                   criteria.js finds the criteria in a spec, for the tests and the milestone report
                   count-screen.js counts what a screen shows, for ui-designer
