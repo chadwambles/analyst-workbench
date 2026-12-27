@@ -7,6 +7,8 @@ export async function drag(
   files,
   { at, steps = ['dragenter', 'dragover', 'drop'], isFolder, types = [] } = {},
 ) {
+  // Before the page has started, it takes nothing.
+  await page.getByRole('heading').first().waitFor();
   const box = await at?.boundingBox();
   const { width, height } = page.viewportSize();
   // Not in the middle, where a box of the tool itself can be.

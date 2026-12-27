@@ -1944,9 +1944,9 @@ test('AC-56 pin, open, back up, restore and undo by keyboard', async ({
     await page.keyboard.press('Enter');
   }
   const menu = page.getByRole('button', { name: 'More for your logs' });
-  // The sidebar over the page opens at the log that is open, below the menu.
-  const isOver = !isPhone(page) && page.viewportSize().width < 1100;
-  await tabTo(page, menu, isOver ? 'Shift+Tab' : 'Tab');
+  // The sidebar is before the work, where the focus is. Going on past the end isn't
+  // the same: Firefox without a window never comes back from there.
+  await tabTo(page, menu, isPhone(page) ? 'Tab' : 'Shift+Tab');
   await page.keyboard.press('Enter');
   const pin = page.getByRole('button', { name: 'Pin to the home page' });
   await expect(pin).toBeVisible();
