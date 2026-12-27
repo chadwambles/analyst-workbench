@@ -54,10 +54,12 @@ const TOKEN = new RegExp(
 );
 // The words of a text with their place in it: [{ word, from, to }].
 export const placesIn = (text) =>
-  [...text.matchAll(TOKEN)].flatMap(({ 0: raw, index }) =>
-    wordsIn(raw).map((word) => ({
-      word,
-      from: index,
-      to: index + raw.length,
-    })),
-  );
+  [...text.matchAll(TOKEN)].flatMap(({ 0: raw, index }) => {
+    // "0111x22" is the end of a phone number with its extension.
+    const [, digits, rest] = raw.match(/^(\d{4,})((?:x|ext)\d+)$/i) ?? [];
+    const placed = (piece, from) =>
+      wordsIn(piece).map((word) => ({ word, from, to: from + piece.length }));
+    return digits
+      ? [...placed(digits, index), ...placed(rest, index + digits.length)]
+      : placed(raw, index);
+  });

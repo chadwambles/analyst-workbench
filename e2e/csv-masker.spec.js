@@ -776,7 +776,7 @@ test('AC-64, AC-66, AC-67, AC-68 and AC-69: each match has its row, what it is a
   await expect(matchesIn(page, 'town')).toHaveCount(0);
   await expect(matchesIn(page, 'login').getByRole('listitem')).toHaveCount(1);
   await expect(matchesIn(page, 'login')).toContainText(
-    '"mzqonkwo" It looks like a username made from a name that you hide.',
+    '"mzqonkwo" It looks like a username from a name or an email address that you hide.',
   );
   const ends = matchesIn(page, 'card_end').getByRole('listitem');
   await expect(ends).toHaveCount(3);

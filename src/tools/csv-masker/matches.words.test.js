@@ -310,7 +310,7 @@ describe('R12a: a match in words', () => {
     [
       'username',
       '',
-      'It looks like a username made from a name that you hide.',
+      'It looks like a username from a name or an email address that you hide.',
     ],
     ['last4', '', "It's the last 4 digits of a number that you hide."],
     ['number', 'id', "It's a number that you hide, with something around it."],
@@ -353,7 +353,8 @@ test('AC-76: what the check can miss', () => {
     'Names inside longer words, and names written without spaces',
     'Numbers of fewer than 5 digits, and numbers inside longer numbers',
     'The last digits of a number in the middle of a text',
-    'Part of an address or a birth date, and dates in another language',
+    'Part of an address, also a name in it',
+    'Part of a birth date, dates in another language, and dates under a heading that says nothing about birth',
     'Text that is garbled or encoded',
     'Names that are only in text that people typed',
     "Anyone who isn't in a column you hide",

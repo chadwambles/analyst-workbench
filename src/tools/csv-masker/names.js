@@ -1,6 +1,6 @@
 // R12a in specs/csv-masker.md: what the parts of a hidden name are, and which usernames
 // can be made from them.
-import { EVERYDAY, SHARED } from './everyday.js';
+import { EVERYDAY, NO_NAMES, SHARED } from './everyday.js';
 import { isJoined, plain, spaced, wordsIn } from './plain.js';
 
 export const TITLES = new Set(
@@ -39,7 +39,10 @@ const unitsIn = (text) =>
     .filter(
       (words) =>
         words.every(isWord) &&
-        !(words.length === 1 && (TITLES.has(words[0]) || ENDS.has(words[0]))),
+        !(
+          words.length === 1 &&
+          [TITLES, ENDS, NO_NAMES].some((all) => all.has(words[0]))
+        ),
     )
     .slice(0, MOST_UNITS);
 const isLong = (words) => words.join('').length > 1;
@@ -59,7 +62,7 @@ export function namesIn(text) {
       /(?<![\p{L}\d])[+\d][\d\s().\-/\u2010-\u2013]*(?![\p{L}\d])/gu,
       ', ',
     );
-  const names = inBrackets.filter((units) => longOnes(units) > 1);
+  const names = inBrackets.filter((units) => longOnes(units) > 0);
   const all = outside.split(/[;|\n/&]|\band\b/i);
   for (const [at, one] of all.entries()) {
     // "Ann and Raj Patel" are two people with one last name.
@@ -83,7 +86,8 @@ export function namesIn(text) {
       } else if (parts.length === 1 && pieces.length === 1) {
         names.push(first);
       } else {
-        names.push(...parts.filter((units) => longOnes(units) > 1));
+        // "mum: Sunita, dad: Vikram". Also one word, because it can be a name.
+        names.push(...parts.filter((units) => longOnes(units) > 0));
         // "Garcia Lopez, Maria". In "Ann Lee, Manager" the last word is no name, but
         // nobody can tell, so the visitor is asked about it.
         if (parts.length === 2 && pieces.length === 1) {
@@ -188,12 +192,12 @@ export function addAddress(email, found) {
 const PARTS = [
   [
     'first',
-    /\b(?:(?:first|given|fore|christian|preferred|f)(?: ?names?)?|prenoms?|nombres?|voornaam|vorname|fornamn|fornavn|imie)\b/,
+    /\b(?:(?:first|1st|given|fore|christian|preferred|f)(?: ?names?)?|known as|prenoms?|nombres?|voornaam|vorname|fornamn|fornavn|imie)\b/,
   ],
   ['middle', /\b(?:middle|m)(?: ?(?:names?|initials?))?\b/],
   [
     'last',
-    /\b(?:(?:last|family|sur|l|second)(?: ?names?)?|apellidos?|achternaam|nachname|familienname|cognome|sobrenome|apelido|efternamn|efternavn|etternavn|nazwisko)\b/,
+    /\b(?:(?:last|family|sur|l|second|2nd)(?: ?names?)?|apellidos?|achternaam|nachname|familienname|cognome|sobrenome|apelido|efternamn|efternavn|etternavn|nazwisko)\b/,
   ],
 ];
 // The other part of a name, next to a heading that says which part it is.

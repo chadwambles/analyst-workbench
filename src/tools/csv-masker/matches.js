@@ -16,6 +16,7 @@ import {
   isTail,
   runsIn,
   showsOne,
+  valueOf,
   withoutZeros,
 } from './search.js';
 
@@ -48,9 +49,9 @@ const BETWEEN = {
 // "****6789", "x6789", "ending in 6789" and "last 4 of the card: 6789".
 const ENDING =
   /(?:\bend(?:s|ing)?(?: in| with)?|\blast (?:4|four)|\*{2,}|x{2,}|\u2022{2,}|\.{3}|\u2026)[^\d]{0,20}(\d{4})(?!\d)/giu;
-const FOUR = /^\D{0,20}\d{4}[\s.)\]]*$/u;
+const FOUR = /^\D{0,20}\d{4}\D{0,20}$/u;
 const UP_TO_FOUR =
-  /^(?:\D{0,20}(\d{4})|[\s*x\u2022#.\u2026([-]*(\d{1,3}))[\s.)\]]*$/iu;
+  /^(?:\D{0,20}(\d{4})\D{0,20}|[\s*x\u2022#.\u2026([-]*(\d{1,3})[\s.)\]]*)$/iu;
 
 // Whether at least half of the filled cells are 4 digits.
 export function hasFourDigits(texts) {
@@ -69,11 +70,12 @@ const joinedBy = (pattern, places, text, from, to) => {
   return true;
 };
 
-// Whether two words are digits of one longer number, such as "305 555".
+// Whether two words are digits of one longer number, such as "305 555". One digit
+// is more often a room or a count.
 const isAfterDigits = (one, next, text) =>
   one !== undefined &&
   next !== undefined &&
-  /\d$/.test(one.word) &&
+  /\d\d$/.test(one.word) &&
   /^\d/.test(next.word) &&
   /^[\s().\-/\u2010-\u2013]{0,3}$/.test(text.slice(one.to, next.from));
 
@@ -105,7 +107,9 @@ export function findIn(text, hidden, isFour = false) {
       const value = keys.get(own) ?? ends.get(endOf(key));
       if (value === 'word') add(kindOfWord(own), own, ...at);
       else if (value !== undefined) {
-        add('whole', keys.has(own) ? own : endOf(key), ...at, value);
+        // "212-555-0142" is a phone number, whatever the hidden column looks like.
+        const seen = isSure(value) ? value : valueOf(text.slice(...at), value);
+        add('whole', keys.has(own) ? own : endOf(key), ...at, seen);
       }
       if (joined.has(key)) add(kindOfWord(key), key, ...at);
       const isOne = from === to;
@@ -126,6 +130,7 @@ export function findIn(text, hidden, isFour = false) {
       const name = withoutNumber(real);
       if (
         (usernames.has(name) ||
+          usernames.has(real) ||
           (name !== real &&
             name.length >= LEAST &&
             (words.has(name) || keys.get(name) === 'name'))) &&

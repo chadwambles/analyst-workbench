@@ -2,7 +2,7 @@
 // It looks for whole values, in any spelling a computer can tell is the same.
 import { STEP } from '../../lib/readCsv.js';
 import { readValue } from '../../lib/readValue.js';
-import { hasPhone, isCard } from './look.js';
+import { hasPhone, isCard, saysNames } from './look.js';
 import {
   addAddress,
   addNames,
@@ -47,6 +47,7 @@ const YEAR = "'?(\\d{4}|\\d{2})(?!\\d)";
 const THE = '(?:the\\s+)?';
 const DAY = '(?<!\\d)(\\d{1,2})(?:st|nd|rd|th)?(?!\\d)';
 const DATES = [
+  [/(?<!\d)(\d{2})[-/.](\d{2})[-/.](\d{2})(?!\d)/g, [1, 2, 3]],
   [/(?<!\d)(\d{4})[-/. ](\d{1,2})[-/. ](\d{1,2})(?!\d)/g, [1, 2, 3]],
   [/(?<!\d)(\d{4})(\d{2})(\d{2})(?!\d)/g, [1, 2, 3]],
   [/(?<!\d)(\d{2})(\d{2})(\d{4})(?!\d)/g, [3, 1, 2]],
@@ -186,7 +187,7 @@ const endsIn = (text, found) => {
 
 // What a hidden value is. The value decides, not the column it is in.
 const isEmail = (text) => /[^\s@]+@[^\s@]+/.test(text);
-function valueOf(text, found) {
+export function valueOf(text, found) {
   if (isEmail(text)) return 'email';
   const digits = plain(text).replace(/\D/g, '');
   if (digits.length >= 13 && (found === 'card' || isCard(text.trim()))) {
@@ -278,7 +279,10 @@ function spellings(text) {
 }
 
 // Adds one value that the copy hides. column: with use and found.
-export function addValue(hidden, text, { found }) {
+export function addValue(hidden, text, { name = '', found: looks }) {
+  const isPeople = looks === 'name' || saysNames(name);
+  // The names in it are looked for in any case.
+  const found = looks || (isPeople ? 'name' : '');
   if (isEmpty(text)) return;
   if (found === 'birth') datesIn(text).forEach((one) => hidden.dates.add(one));
   if (readValue(text).kind === 'date') return;
@@ -288,7 +292,7 @@ export function addValue(hidden, text, { found }) {
     const isOne = found === 'name' && parts.length === 1 && value === 'name';
     const word = /\d/.test(parts[0] ?? '') ? '' : WORD;
     addKey(hidden, parts, isOne ? word : value);
-    if (found === 'phone') {
+    if (found === 'phone' || value === 'phone') {
       const end = endOf(parts.join(''));
       if (end) {
         hidden.ends.set(end, 'phone');
@@ -296,7 +300,16 @@ export function addValue(hidden, text, { found }) {
         TAILS.forEach((size) => hidden.tails.add(end.slice(-size)));
       }
     }
-    if (found === 'name') addName(hidden, parts);
+    if (isPeople) addName(hidden, parts);
+  }
+  // "AC-774123-7" is also 7741237.
+  const digits = plain(text).replace(/\D/g, '');
+  if (
+    (found === 'id' || !found) &&
+    digits.length >= 5 &&
+    !/\s/.test(text.trim())
+  ) {
+    addKey(hidden, [digits], found);
   }
   if (['phone', 'id', 'card'].includes(found)) {
     endsIn(text, found).forEach((end) => hidden.lasts.add(end));
@@ -308,10 +321,10 @@ export function addValue(hidden, text, { found }) {
   if (!found && /\d/.test(text.replace(EMAIL, ' '))) return;
   // "Raj Patel 212-555-0143" in a column with phone numbers has a name in it too.
   for (const units of spellings(text).flatMap(namesIn)) {
-    if (found === 'name' || looksLikeNames(units)) {
+    if (isPeople || looksLikeNames(units)) {
       if (units.length > 1 || !NOBODY.has(units[0].join(''))) {
         addNames(units, hidden);
-        if (found !== 'name' && units.length > 1) addName(hidden, units.flat());
+        if (!isPeople && units.length > 1) addName(hidden, units.flat());
       }
     }
   }

@@ -52,7 +52,10 @@ const wordsOf = (heading) =>
   ` ${heading
     .replace(/(\p{Ll}|\d)(\p{Lu})/gu, '$1 $2')
     .replace(/(\p{Lu})(\p{Lu}\p{Ll})/gu, '$1 $2')
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
     .toLowerCase()
+    .replace(/ø/g, 'o')
     .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim()} `;
 const hasWord = (list) => {
@@ -68,13 +71,13 @@ const IN_HEADING = {
     '(?:credit|debit|bank|payment) ?cards? | card (?:number|no|nr) | cardnumber | cc | ccn | pan | cvv | cvc',
   ),
   phone: hasWord(
-    'phones? | phone ?(?:number|no) | telephone | tel | mobile | cell | cellphone | fax | whatsapp',
+    'phones? | phone ?(?:number|no) | contact (?:number|no|nr) | telephone | tel | mobile | cell | cellphone | fax | whatsapp',
   ),
   id: hasWord(
-    'ids? | (?:member|employee|customer|client|patient|user|account|order|person|student|staff)id | uuid | guid | identifier | ssn | social security | social | ein | tin | itin | tax (?:number|no) | passport | licen[sc]e | visa | accounts? | acct | iban | swift | bic | routing | user ?name | user | login | handle | nickname | password | pin | token | badge | mrn | nhs | vat | ip | mac | device | vin | plate | (?:member|employee|customer|client|patient|staff|student|policy|case|claim|record|reference|ref|order|invoice|serial|tracking) (?:number|no|nr|code|key) | (?:member|employee|customer|client|patient|student)(?:number|no)',
+    'ids? | (?:member|employee|customer|client|patient|user|account|order|person|student|staff)id | uuid | guid | identifier | ssn | social security | social | ein | tin | itin | tax (?:number|no) | passport | licen[sc]e | visa | accounts? | acct | iban | swift | bic | routing | user ?name | user | login | handle | nickname | password | pin | token | badge | mrn | nhs | medicare | payroll (?:number|no|nr|id) | bsn | upn | ni (?:number|no) | vat | ip | mac | device | vin | plate | (?:member|employee|customer|client|patient|staff|student|policy|case|claim|record|reference|ref|order|invoice|serial|tracking) (?:number|no|nr|code|key) | (?:member|employee|customer|client|patient|student)(?:number|no)',
   ),
   birth: hasWord(
-    'birth | births | birth ?da(?:y|te) | born | dob | bday | date of birth',
+    'birth | births | birth ?da(?:y|te) | born | dob | d o b | do b | bday | b day | bdate | date of birth | geburtsdatum | geboortedatum | naissance | nacimiento | nascita | nascimento | fodelsedatum | fodselsdato | syntymaaika',
   ),
   address: hasWord(
     'address(?:es)? | address ?(?:line)? ?\\d | street | addr | zip | zip ?code | post ?code | postal | postal ?code | apartment | apt | latitude | longitude | lat | lon | lng | gps | coordinates | geo | location',
@@ -120,6 +123,18 @@ const isMeasured = (text) => {
 };
 const FEWEST = 20;
 
+// Whether the heading says that people are in the column. One email address or phone
+// number in it makes it look like something else, but the names are still there.
+export function saysNames(name) {
+  const words = wordsOf(name);
+  const { email, card, phone, id } = IN_HEADING;
+  return (
+    IN_HEADING.name(words) &&
+    !THING(words) &&
+    ![email, card, phone, id].some((has) => has(words))
+  );
+}
+
 // name: the heading. values: the cells of the column. '' when nothing looks private.
 export function kindOf(name, values) {
   const words = wordsOf(name);
@@ -132,7 +147,14 @@ export function kindOf(name, values) {
     return 'email';
   }
   if (IN_HEADING.card(words) || share(isCard) >= 0.5) return 'card';
-  if (IN_HEADING.phone(words) || filled.some(hasPhone)) return 'phone';
+  if (IN_HEADING.phone(words)) return 'phone';
+  // One odd ID can look like a phone number.
+  if (
+    filled.some(hasPhone) &&
+    !(IN_HEADING.id(words) && share(hasPhone) < 0.5)
+  ) {
+    return 'phone';
+  }
   if (
     IN_HEADING.id(words) ||
     filled.some(
