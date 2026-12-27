@@ -10,7 +10,7 @@ User story writer, test case generator, traceability matrix, data profile querie
 
 ## Current milestone
 
-Milestone 60, which makes the CSV masker safe to open, on `milestone-60`. Milestones 13 to 59 are finished and on the live site. The product owner approved 37 to 59 on 26 December 2026.
+None on `main`. Milestones 13 to 60 are finished and on the live site. Milestone 60 made the CSV masker safer. Milestone 61, a calmer look, is on `milestone-61`.
 
 ## Built, not live (1)
 
