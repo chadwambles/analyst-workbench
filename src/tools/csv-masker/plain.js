@@ -57,7 +57,17 @@ const TOKEN = new RegExp(
   'gu',
 );
 // In a link, "%40" is an "@". It gives as many letters, so every place stays right.
-const inLink = (text) => text.replace(/%(?:2[0BCDEF]|3A|40|5F)/gi, '   ');
+const inLink = (text) =>
+  text
+    .replace(/%(?:2[0BCDEF]|3A|40|5F)/gi, '   ')
+    // "Jos%C3%A9" is José. What is left of the place is a letter that nobody can see.
+    .replace(/%[C-F][0-9A-F](?:%[89AB][0-9A-F]){1,3}/gi, (code) => {
+      try {
+        return decodeURIComponent(code).padEnd(code.length, '\u2060');
+      } catch {
+        return code;
+      }
+    });
 // The words of a text with their place in it: [{ word, from, to }].
 export const placesIn = (text) =>
   [...inLink(text).matchAll(TOKEN)].flatMap(({ 0: raw, index }) => {

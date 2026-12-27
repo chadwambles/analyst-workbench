@@ -39,6 +39,7 @@ export const CAN_MISS = [
   'Parts of an address, such as a street or a name',
   'Part of a birth date, and birth dates saved as a plain number or with the month in another language',
   "Birth dates, when the heading doesn't say that's what they are",
+  'Part of a hidden email address, such as the website after the "@"',
   'Garbled text, and text that is coded or scrambled',
   'Last names that are also a word for who someone is, such as "Parent" or "Driver"',
   'People who are named only in notes and other typed text',
@@ -116,7 +117,7 @@ function notLookedFor(columns) {
       ? ["is removed and wasn't", 'it has']
       : ["are removed and weren't", 'one has'];
   return [
-    `${quoted(columns)} ${verb} looked for in the other columns. If ${has} names in it, choose "Mask" and check the copy. Then you can remove it.`,
+    `${quoted(columns)} ${verb} looked for in the other columns. If ${has} names or numbers in it, choose "Mask" and check the copy. Then you can remove it.`,
   ];
 }
 

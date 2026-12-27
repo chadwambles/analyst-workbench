@@ -364,6 +364,7 @@ test('AC-76: what the check can miss', () => {
     'Parts of an address, such as a street or a name',
     'Part of a birth date, and birth dates saved as a plain number or with the month in another language',
     "Birth dates, when the heading doesn't say that's what they are",
+    'Part of a hidden email address, such as the website after the "@"',
     'Garbled text, and text that is coded or scrambled',
     'Last names that are also a word for who someone is, such as "Parent" or "Driver"',
     'People who are named only in notes and other typed text',
@@ -400,7 +401,7 @@ describe('R12a: the lines of what the copy still gives away', () => {
   const missed = (columns) =>
     lines(columns).filter((line) => /(?:is|are) removed and/.test(line));
   const wordsFor = (name) =>
-    `"${name}" is removed and wasn't looked for in the other columns. If it has names in it, choose "Mask" and check the copy. Then you can remove it.`;
+    `"${name}" is removed and wasn't looked for in the other columns. If it has names or numbers in it, choose "Mask" and check the copy. Then you can remove it.`;
 
   test('AC-82: a line that names each removed column that looks like nothing', () => {
     expect(missed([{ name: 'payee', use: 'remove' }, 'city'])).toEqual([
@@ -413,7 +414,7 @@ describe('R12a: the lines of what the copy still gives away', () => {
         { name: 'owner', use: 'remove' },
       ]),
     ).toEqual([
-      '"payee" and "owner" are removed and weren\'t looked for in the other columns. If one has names in it, choose "Mask" and check the copy. Then you can remove it.',
+      '"payee" and "owner" are removed and weren\'t looked for in the other columns. If one has names or numbers in it, choose "Mask" and check the copy. Then you can remove it.',
     ]);
   });
 

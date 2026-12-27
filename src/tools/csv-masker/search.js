@@ -191,12 +191,19 @@ function withoutTitles(parts) {
 
 // Numbers with their last 4 digits, as in "ending in 6789".
 const LAST = 4;
+// "Visa 7014".
+const CARD_END =
+  /^(?:card|visa|mastercard|maestro|discover|amex|debit|credit)[\s\p{L}#:.*-]*(\d{4})$/u;
 // "**** 7014", "XXXX-7014", or only "7014" under "Card last 4".
 const CUT = /(?:[*x\u2022#]{2,}|\.{3}|\u2026)[\s.-]*(\d{4})$/iu;
-const ONLY_LAST = /\b(?:last|ending|end)\b/i;
+const ONLY_LAST = /(?<!\p{L})(?:last|ending|end|cards?|ssn)(?!\p{L})/iu;
+const endsCut = (text) => {
+  const small = plain(text).trim();
+  return CUT.test(small) || CARD_END.test(small);
+};
 const endsIn = (text, found, name) => {
   const small = plain(text).trim();
-  const cut = small.match(CUT)?.[1];
+  const cut = (small.match(CUT) ?? small.match(CARD_END))?.[1];
   if (cut) return [cut];
   if (/^\d{4}$/.test(small) && ONLY_LAST.test(name)) {
     return [small];
@@ -212,7 +219,7 @@ const endsIn = (text, found, name) => {
 };
 
 // What a hidden value is. The value decides, not the column it is in.
-const isEmail = (text) => /[^\s@]+@[^\s@]+/.test(text);
+const isEmail = (text) => /[^\s@]+@[^\s@]*[\p{L}\p{N}]/u.test(text);
 export function valueOf(text, found) {
   if (isEmail(text)) return 'email';
   const digits = plain(text).replace(/\D/g, '');
@@ -334,7 +341,9 @@ function addNumberParts(hidden, text, found) {
   const small = plain(text);
   // A policy number can look like a phone number, whose own parts are shorter.
   const groups = found === 'phone' ? /\d{9,}/g : /\d{6,}/g;
-  for (const [group] of small.matchAll(groups)) addKey(hidden, [group], found);
+  for (const [group] of small.matchAll(groups)) {
+    if (!DAY_NUMBER.test(group)) addKey(hidden, [group], found);
+  }
   if (found === 'phone') return;
   const all = small.trim().replace(/[\s.\-\u2010-\u2013]+/g, '');
   const digits = all.match(/\d+$/)?.[0] ?? '';
@@ -347,7 +356,8 @@ const LOGIN =
   /^(?=.*[._-])(?=.*\p{L}{4})(?:\d+[._-])?\p{L}+(?:[._-]\p{L}+)*\d*$/u;
 
 // Adds one value that the copy hides. column: with use and found.
-export function addValue(hidden, cell, { name = '', found: looks }) {
+export function addValue(hidden, cell, { name = '', found: seems, typed }) {
+  const looks = typed ? 'text' : seems;
   const text = withoutPoint(cell);
   const isPeople = looks === 'name' || saysNames(name);
   // The names in it are looked for in any case.
@@ -386,10 +396,11 @@ export function addValue(hidden, cell, { name = '', found: looks }) {
   const numbers = ['card', 'phone', 'id'].filter((kind) => kinds.has(kind));
   // "**** 7014" can be under any heading.
   for (const kind of numbers.length > 0 ? numbers : ['']) {
-    if (kind || ONLY_LAST.test(name) || CUT.test(text.trim())) {
+    if (kind || ONLY_LAST.test(name) || endsCut(text)) {
       endsIn(text, kind, name).forEach((end) => hidden.lasts.add(end));
     }
-    if (kind === 'id' || kind === 'phone') addNumberParts(hidden, text, kind);
+    if (kind === 'id' || (kind === 'phone' && found === 'phone'))
+      addNumberParts(hidden, text, kind);
   }
   if (kinds.has('id') && /^\d{4}$/.test(text.trim())) {
     hidden.shorts.add(text.trim());

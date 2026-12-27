@@ -7,7 +7,7 @@ import { typedNumber } from '../../lib/typedNumber.js';
 import { inQuotes } from '../../lib/words.js';
 import { valuesOf, withFound } from './file.js';
 import { lessExact } from './lessExact.js';
-import { kindOf } from './look.js';
+import { isTyped, kindOf } from './look.js';
 import { addGroups, hasWhole, matchesIn, openRows, wordIn } from './matches.js';
 import { spaced } from './plain.js';
 import { hiddenIn, showsOne } from './search.js';
@@ -122,8 +122,11 @@ export function* maskInSteps(
     yield;
     const column = byName.get(name);
     // Looked at again, for a column that was deleted and typed in once more.
-    found[name] = column.found || kindOf(name, valuesOf(table, place));
-    all.push({ ...column, name, place, found: found[name] });
+    const values = valuesOf(table, place);
+    found[name] = column.found || kindOf(name, values);
+    const typed =
+      ['email', 'phone', 'id'].includes(found[name]) && isTyped(name, values);
+    all.push({ ...column, name, place, found: found[name], typed });
   }
   const columns = all.filter(({ use }) => use !== 'remove');
   if (columns.length === 0) {
