@@ -136,6 +136,8 @@ describe('AC-29, AC-30: on PostgreSQL', () => {
   let db;
   beforeAll(async () => {
     db = new PGlite();
+    // Starting it takes seconds, which belong here and not to the first test.
+    await db.waitReady;
   }, 60_000);
   afterAll(() => db?.close());
 
