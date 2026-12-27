@@ -3,7 +3,7 @@ import { sheet } from './logic.js';
 
 // A diagram for the tests of this folder. columns: [[table, name, other parts]].
 // Their ids are c1, c2.
-export const diagramOf = (columns, title = 'Web shop') => ({
+export const diagramOf = (columns, title = 'Online store') => ({
   ...createItem(sheet, title, '2027-05-20T09:00:00.000Z'),
   title,
   columns: columns.map(([table, name, parts = {}], index) =>

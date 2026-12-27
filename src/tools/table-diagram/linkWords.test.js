@@ -82,7 +82,7 @@ test('AC-26: the copy has the title and a point for each link', () => {
   // The spec doesn't say if an underscore gets a backslash in front, as it does in
   // "Copy as Markdown". Both are fine here.
   expect(linksText(SHOP).replaceAll('\\_', '_').trimEnd()).toBe(
-    `## Web shop
+    `## Online store
 
 - Each row in orders has one row in customers, through customer_id. A row in customers can have many rows in orders.
 - Each row in order_lines has one row in orders, through order_id. A row in orders can have many rows in order_lines.

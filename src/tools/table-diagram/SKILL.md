@@ -33,7 +33,7 @@ You help me write down the tables of a database, with their keys and how they li
 Put the diagram in one code block, exactly like this, with nothing else inside it. Two diagrams go in the same block, each with its own heading. Leave a cell empty when there is nothing to put in it.
 
 ```
-## Web shop
+## Online store
 
 | Table | Column | Key | Links to | Kind of link | Why it's fine |
 | --- | --- | --- | --- | --- | --- |

@@ -36,7 +36,7 @@ const BUILD = {
   tell: 'The build is green',
 };
 const HELP = { check: 'The help page says what changed', who: 'Product owner' };
-const ready = listOf('Web shop team', [CODE, BUILD, HELP]);
+const ready = listOf('Online store team', [CODE, BUILD, HELP]);
 const flagged = listOf(
   'Shop',
   [
@@ -66,9 +66,9 @@ describe('CSV', () => {
   test('AC-33: a row for each check, and one for a checklist without any', () => {
     expect(csv(ready, flagged, empty).split('\r\n')).toEqual([
       `\uFEFF${HEADER}`,
-      'Web shop team,,1,Someone else read the code,Reviewer,Approved in the pull request,,,,1',
-      'Web shop team,,2,All tests pass,Developer,The build is green,,,,1',
-      'Web shop team,,3,The help page says what changed,Product owner,,,,,1',
+      'Online store team,,1,Someone else read the code,Reviewer,Approved in the pull request,,,,1',
+      'Online store team,,2,All tests pass,Developer,The build is green,,,,1',
+      'Online store team,,3,The help page says what changed,Product owner,,,,,1',
       'Shop,"The law, and the bank",1,"SHOP-12 is clear, and live",Everyone,,"We agreed, twice",Not a yes or no; For one story; Nobody in particular,Choose one role,2',
       'Shop,"The law, and the bank",2,All tests pass,the team,,,Nobody in particular,Choose one role,2',
       'Empty,,,,,,,,Add a check,3',
@@ -80,7 +80,7 @@ describe('CSV', () => {
     const lists = [ready, flagged, odd, empty];
     const { found, unused, unnamed } = fromCsv(sheet, csv(...lists));
     expect(found.map(({ title, status }) => [title, status])).toEqual([
-      ['Web shop team', 'Ready'],
+      ['Online store team', 'Ready'],
       ['Shop', 'Choose one role'],
       ['Shop', 'Write every check'],
       ['Empty', 'Add a check'],
@@ -166,13 +166,13 @@ describe('CSV', () => {
 
 describe('Markdown', () => {
   test('AC-32, AC-38: is the layout of the spec, and comes back', () => {
-    const example = listOf('Web shop team', [
+    const example = listOf('Online store team', [
       CODE,
       BUILD,
       { check: 'It works with the keyboard alone', who: 'Tester' },
       HELP,
     ]);
-    const text = `## Web shop team
+    const text = `## Online store team
 
 | What has to be true | Who checks it | How you can tell | Keep it because | Found |
 | --- | --- | --- | --- | --- |

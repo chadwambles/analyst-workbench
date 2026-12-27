@@ -30,7 +30,7 @@ You help my team write one short checklist that every piece of work has to pass 
 Put the checklist in one code block, exactly like this, with nothing else inside it. Two checklists go in the same block, each with its own heading. Leave a cell empty when there is nothing to put in it.
 
 ```
-## Web shop team
+## Online store team
 
 | What has to be true | Who checks it | How you can tell | Keep it because | Found |
 | --- | --- | --- | --- | --- |

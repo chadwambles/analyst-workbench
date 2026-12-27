@@ -108,7 +108,7 @@ export const sheet = {
   items: 'checklists',
   untitled: 'Untitled checklist',
   column: 'checklist',
-  example: 'Web shop team',
+  example: 'Online store team',
   fields: { long: { name: "why it's this long", limit: 200 } },
   tables: {
     checks: {

@@ -1,9 +1,7 @@
 # Spec: Definition of done
 
 Tool id: `definition-of-done`
-Status: Draft, not approved
-
-Written while the product owner was away. What was decided without them is under "Decisions to confirm".
+Status: approved 2026-12-26
 
 ## Purpose
 
@@ -245,7 +243,7 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 "Copy as Markdown" is for keeping the work, and can be imported. "Copy checklist" is for the team.
 
 ```
-## Web shop team
+## Online store team
 
 | What has to be true | Who checks it | How you can tell | Keep it because | Found |
 | --- | --- | --- | --- | --- |
@@ -367,9 +365,9 @@ Three columns as in `DESIGN.md`: tool list, "Your checklists" with a New checkli
 - A list of its own for when work can start
 - Ready-made checklists to pick from
 
-## Decisions to confirm
+## Decisions
 
-Chosen without the product owner, as the simplest option that fits `PRODUCT.md`.
+Chosen as the simplest option that fits `PRODUCT.md`. The product owner confirmed them on 2026-12-26.
 
 | Question | Choice |
 |---|---|

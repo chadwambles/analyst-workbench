@@ -1,9 +1,7 @@
 # Spec: Table diagram
 
 Tool id: `table-diagram`
-Status: Draft, not approved
-
-Written while the product owner was away. What was decided without them is under "Decisions to confirm".
+Status: approved 2026-12-26
 
 ## Purpose
 
@@ -234,7 +232,7 @@ Under the table, "Add several at once" opens a box that takes a list or cells co
 "missing" is the status of the diagram, or empty when it is Ready.
 
 ```
-## Web shop
+## Online store
 
 | Table | Column | Key | Links to | Kind of link | Why it's fine |
 | --- | --- | --- | --- | --- | --- |
@@ -357,9 +355,9 @@ Three columns as in `DESIGN.md`: tool list, "Your diagrams" with a New diagram b
 - More than 30 tables in one picture
 - Checking whether the links hold in the data. The join checker writes a query for that
 
-## Decisions to confirm
+## Decisions
 
-Chosen without the product owner, as the simplest option that fits `PRODUCT.md`.
+Chosen as the simplest option that fits `PRODUCT.md`. The product owner confirmed them on 2026-12-26.
 
 | Question | Choice |
 |---|---|

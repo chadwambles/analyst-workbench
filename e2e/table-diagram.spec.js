@@ -15,7 +15,7 @@ import { expect, test } from './test.js';
 
 // The example under "Exports" in the spec. An underscore gets a backslash in front,
 // as in every tool's Markdown.
-const GOOD = `## Web shop
+const GOOD = `## Online store
 
 | Table | Column | Key | Links to | Kind of link | Why it's fine |
 | --- | --- | --- | --- | --- | --- |
@@ -49,7 +49,7 @@ const tool = toolFor(sheet, {
   table: 'columns',
   label: 'Table',
   other: { part: 'to', value: 'customers' },
-  good: { title: 'Web shop', text: GOOD },
+  good: { title: 'Online store', text: GOOD },
   csv: {
     name: 'table-diagrams.csv',
     header:
@@ -83,7 +83,7 @@ const tool = toolFor(sheet, {
     'only when I agree',
   ],
   // The example under "Exports" in the spec.
-  example: { title: 'Web shop', detail: '8 columns.' },
+  example: { title: 'Online store', detail: '8 columns.' },
   stops: [
     ...[1, 2, 3, 4, 5, 6, 7, 8].flatMap((number) => [
       ...[

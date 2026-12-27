@@ -33,16 +33,16 @@ describe('CSV', () => {
   test('AC-32: a row for each column, and one for a diagram without any', () => {
     expect(csv(SHOP, unfinished, empty).split('\r\n')).toEqual([
       "\uFEFFdiagram,row,table,column,key,links to,kind of link,why it's fine,missing,diagram number",
-      'Web shop,1,customers,customer_id,Key,,Many to one,,,1',
-      'Web shop,2,customers,email,No,,Many to one,,,1',
-      'Web shop,3,orders,order_id,Key,,Many to one,,,1',
-      'Web shop,4,orders,customer_id,No,customers,Many to one,,,1',
-      'Web shop,5,order_lines,order_id,Key,orders,Many to one,,,1',
-      'Web shop,6,order_lines,line,Key,,Many to one,,,1',
-      'Web shop,7,order_lines,product_id,No,products.product_id,Many to one,,,1',
-      'Web shop,8,products,product_id,Key,,Many to one,,,1',
-      `Web shop,1,orders,"order, old",No,'=x,One to one,"Only ""old"" rows",Name every table,2`,
-      'Web shop,2,,,No,,Many to many,,Name every table,2',
+      'Online store,1,customers,customer_id,Key,,Many to one,,,1',
+      'Online store,2,customers,email,No,,Many to one,,,1',
+      'Online store,3,orders,order_id,Key,,Many to one,,,1',
+      'Online store,4,orders,customer_id,No,customers,Many to one,,,1',
+      'Online store,5,order_lines,order_id,Key,orders,Many to one,,,1',
+      'Online store,6,order_lines,line,Key,,Many to one,,,1',
+      'Online store,7,order_lines,product_id,No,products.product_id,Many to one,,,1',
+      'Online store,8,products,product_id,Key,,Many to one,,,1',
+      `Online store,1,orders,"order, old",No,'=x,One to one,"Only ""old"" rows",Name every table,2`,
+      'Online store,2,,,No,,Many to many,,Name every table,2',
       'Empty,,,,,,,,Add a column,3',
       '',
     ]);
@@ -52,9 +52,9 @@ describe('CSV', () => {
     const all = [SHOP, unfinished, odd, empty];
     const { found, unused, unnamed } = fromCsv(sheet, csv(...all));
     expect(found.map(({ title, status }) => [title, status])).toEqual([
-      ['Web shop', 'Ready'],
-      ['Web shop', 'Name every table'],
-      ['Web shop', 'Name every column'],
+      ['Online store', 'Ready'],
+      ['Online store', 'Name every table'],
+      ['Online store', 'Name every column'],
       ['Empty', 'Add a column'],
     ]);
     expect(found.map(({ value }) => partsOf(value))).toEqual(all.map(partsOf));
@@ -66,7 +66,7 @@ describe('CSV', () => {
   test('R13: missing is skipped, and what is not there is as in a new one', () => {
     const { found, unused } = fromCsv(
       sheet,
-      'MISSING,Column,Table,Diagram\nReady,page,visits,Web shop\n',
+      'MISSING,Column,Table,Diagram\nReady,page,visits,Online store\n',
     );
     expect(unused).toEqual([]);
     expect(found[0]).toMatchObject({
@@ -141,7 +141,7 @@ describe('CSV', () => {
 
 describe('Markdown', () => {
   test('AC-31, AC-37: is the layout of the spec, and comes back', () => {
-    const text = `## Web shop
+    const text = `## Online store
 
 | Table | Column | Key | Links to | Kind of link | Why it's fine |
 | --- | --- | --- | --- | --- | --- |

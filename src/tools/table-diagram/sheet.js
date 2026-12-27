@@ -11,7 +11,7 @@ export const shape = {
   items: 'diagrams',
   untitled: 'Untitled diagram',
   column: 'diagram',
-  example: 'Web shop',
+  example: 'Online store',
   fields: {},
   tables: {
     columns: {

@@ -6,7 +6,7 @@ import { expect, test } from './test.js';
 // in every tool of this kind is checked by sheet.js.
 
 // The example under "Exports" in the spec.
-const GOOD = `## Web shop team
+const GOOD = `## Online store team
 
 | What has to be true | Who checks it | How you can tell | Keep it because | Found |
 | --- | --- | --- | --- | --- |
@@ -33,7 +33,7 @@ const tool = toolFor(sheet, {
   table: 'checks',
   label: 'What has to be true',
   other: { part: 'who', value: 'Reviewer' },
-  good: { title: 'Web shop team', text: GOOD },
+  good: { title: 'Online store team', text: GOOD },
   csv: {
     name: 'checklists.csv',
     header:
@@ -68,7 +68,7 @@ const tool = toolFor(sheet, {
     "Never make up a check that I didn't agree to",
   ],
   // The example under "Exports" in the spec.
-  example: { title: 'Web shop team', detail: '4 checks.' },
+  example: { title: 'Online store team', detail: '4 checks.' },
   stops: [
     ...[1, 2, 3, 4].flatMap((number) => [
       `What has to be true, check ${number}`,

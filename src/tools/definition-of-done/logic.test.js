@@ -18,7 +18,7 @@ const REASON = 'The law uses this word';
 // The ids of the checks are c1, c2.
 const listOf = (rows, fields = {}) => ({
   ...createItem(sheet, 'mine', '2027-05-20T09:00:00.000Z'),
-  title: 'Web shop team',
+  title: 'Online store team',
   ...fields,
   checks: rows.map((row, index) =>
     newRow(sheet, 'checks', `c${index + 1}`, row),
@@ -534,7 +534,7 @@ describe('R13: the checklist', () => {
   test('AC-25, AC-26: each check with text has a box to check', () => {
     expect(linesOf(listText(listOf(ROWS, { long: REASON })))).toEqual([
       // The spec does not say which mark the title has.
-      expect.stringMatching(/^(#+ )?Web shop team$/),
+      expect.stringMatching(/^(#+ )?Online store team$/),
       INTRO,
       ...POINTS.map((point) => `- [ ] ${point}`),
     ]);
@@ -542,7 +542,7 @@ describe('R13: the checklist', () => {
 
   test('AC-26: as plain text it has no marks', () => {
     expect(linesOf(listPlain(listOf(ROWS, { long: REASON })))).toEqual([
-      'Web shop team',
+      'Online store team',
       INTRO,
       ...POINTS.map((point) => `- ${point}`),
     ]);
