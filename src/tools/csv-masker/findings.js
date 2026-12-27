@@ -1,4 +1,6 @@
-// R12 in specs/csv-masker.md: the check in words. None of them has a value in it.
+// R12 and R12a in specs/csv-masker.md: the check in words. The lines
+// about the matches are only for the page. The others have no value of the file in them.
+import { inQuotes } from '../../lib/words.js';
 import { isOutOfDate, numberOf } from './mask.js';
 import { isLessExact } from './sheet.js';
 
@@ -25,25 +27,87 @@ function aboutUnique({ unique, file, columns }) {
   return `${inWords(count)}${of} ${count === 1 ? 'has' : 'have'} a mix of values that no other row has: ${names}.`;
 }
 
+// What the check can miss. The page says it before any download.
+export const CAN_MISS = [
+  'Nicknames, misspelled names and initials',
+  'Usernames that are shortened or made in another way',
+  'Names inside longer words, and names written without spaces',
+  'Numbers of fewer than 5 digits, and numbers inside longer numbers',
+  'The last digits of a number in the middle of a text',
+  'Part of an address or a birth date, and dates in another language',
+  'Text that is garbled or encoded',
+  "Anyone who isn't in a column you hide",
+];
+
+const VALUES = {
+  email: 'email address',
+  phone: 'phone number',
+  card: 'card number',
+  id: 'ID',
+  name: 'name',
+  address: 'address',
+};
+const WHAT = {
+  birth: "It's a birth date that you hide.",
+  common: "It could be a name that you hide. It's also a short or common word.",
+  part: "It's part of a name that you hide.",
+  username: 'It looks like a username made from a name that you hide.',
+  last4: "It's the last 4 digits of a number that you hide.",
+  number: "It's a number that you hide, with something around it.",
+};
+export const whatItIs = ({ kind, value }) =>
+  WHAT[kind] ?? `It's a whole ${VALUES[value] ?? 'value'} that you hide.`;
+
+const numberList = (numbers) => {
+  const all = numbers.map(inWords);
+  return all.length < 2
+    ? all.join('')
+    : `${all.slice(0, -1).join(', ')} and ${all.at(-1)}`;
+};
+// most: how many rows to name.
+export function rowsOf({ rows: all, inHeading }, most = Infinity) {
+  if (all.length === 0) return 'The heading';
+  const more = all.length - most;
+  const some = more > 0 ? all.slice(0, most) : all;
+  const words =
+    more > 0
+      ? `Rows ${some.map(inWords).join(', ')} and ${inWords(more)} more`
+      : `${all.length === 1 ? 'Row' : 'Rows'} ${numberList(some)}`;
+  return inHeading ? `The heading, and ${words.toLowerCase()}` : words;
+}
+export const sameRowLine = ({ sameRows }, most = Infinity) => {
+  if (sameRows.length === 0) return '';
+  const more = sameRows.length - most;
+  const which =
+    more > 0
+      ? `rows ${sameRows.slice(0, most).map(inWords).join(', ')} and ${inWords(more)} more`
+      : `${sameRows.length === 1 ? 'row' : 'rows'} ${numberList(sameRows)}`;
+  return `In ${which}, it's in the same row as the value you hide.`;
+};
+
+// answered: how many matches were called a coincidence on this page.
 // names: the headings of the file that is open, or []. Null without a check that
 // still fits the choices.
-export function linesOf(plan, names) {
+export function linesOf(plan, names, answered = 0) {
   if (isOutOfDate(plan)) return null;
   const { columns } = plan;
   const notInFile = columns
     .map(({ name }) => name.trim())
-    .filter((name) => !names.includes(name));
+    .filter((name) => names.length > 0 && !names.includes(name));
   return [
     aboutUnique(plan),
     ...columns
-      .filter(
-        ({ use, hidden }) =>
-          use !== 'mask' && use !== 'remove' && numberOf(hidden) > 0,
-      )
-      .map(
-        ({ name, hidden }) =>
-          `${name.trim()}: ${rows(numberOf(hidden))} still ${numberOf(hidden) === 1 ? 'shows' : 'show'} a value that you hide in another column.`,
+      .filter(({ use, hidden }) => use !== 'remove' && numberOf(hidden) > 0)
+      .map(({ name, use, hidden }) =>
+        use === 'mask'
+          ? `The heading ${inQuotes(name)} may show something that you hide.`
+          : `${name.trim()}: ${rows(numberOf(hidden))} may still show something that you hide.`,
       ),
+    ...(answered > 0
+      ? [
+          `You called ${answered === 1 ? '1 match' : `${inWords(answered)} matches`} a coincidence.`,
+        ]
+      : []),
     ...columns
       .filter(({ alone }) => numberOf(alone) > 0)
       .map(
@@ -56,8 +120,15 @@ export function linesOf(plan, names) {
         ({ name, unread }) =>
           `In ${name.trim()}, ${inWords(numberOf(unread))} ${numberOf(unread) === 1 ? 'value' : 'values'} couldn't be read, so the copy says "(hidden)" instead.`,
       ),
-    ...(names.length > 0 && notInFile.length > 0
-      ? [`Not in this file: ${list(notInFile)}.`]
-      : []),
+    ...columns
+      .filter(
+        ({ name, use, found }) =>
+          use === 'remove' && found === '' && !notInFile.includes(name.trim()),
+      )
+      .map(
+        ({ name }) =>
+          `${inQuotes(name)} is removed and wasn't looked for in the other columns. If it has names in it, choose "Mask" and check the copy. Then you can remove it.`,
+      ),
+    ...(notInFile.length > 0 ? [`Not in this file: ${list(notInFile)}.`] : []),
   ];
 }

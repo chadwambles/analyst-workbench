@@ -45,7 +45,9 @@ function columnsOf({ columns }, result) {
   const inFile = columns.filter(
     ({ name }) => !result.check.notInFile.includes(name.trim()),
   );
-  const canName = ({ name }) => hidesNothingIn(name, result.hiddenValues);
+  // The heading of a column that stays is in the copy too, and was looked at there.
+  const canName = ({ name, use }) =>
+    use !== 'remove' || hidesNothingIn(name, result.hiddenValues);
   const others = inFile.filter((column) => !canName(column)).length;
   return [
     ...inFile.filter(canName).map(doneWith),

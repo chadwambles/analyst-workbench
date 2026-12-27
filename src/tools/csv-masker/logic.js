@@ -15,7 +15,7 @@ export const STATUS = {
   noUse: 'Choose for every column',
   private: 'Look at a column',
   toCheck: 'Check the copy',
-  hidden: 'Hide the value in every column',
+  hidden: 'Look at the matches',
   unique: 'Look at the rows that stand out',
   ready: 'Ready',
 };
@@ -100,16 +100,20 @@ const GAPS = [
     goTo: { press: STATUS.toCheck },
   },
   {
-    // Never closed by a reason: it is a value that the visitor wants to hide.
+    // Never closed by a reason: each match needs an answer of its own.
     status: STATUS.hidden,
     table: 'columns',
-    when: ({ use, hidden }) =>
-      use !== 'mask' && use !== 'remove' && numberOf(hidden) > 0,
-    ask: ({ name, hidden }) => {
+    when: ({ use, hidden }) => use !== 'remove' && numberOf(hidden) > 0,
+    ask: ({ name, use, hidden }) => {
+      // Of a masked column only the heading can show something.
+      if (use === 'mask') {
+        return `The heading ${inQuotes(name)} may show something that you hide. Look at the match. Then remove the column, or say that it's a coincidence.`;
+      }
       const count = numberOf(hidden);
-      return `In ${inQuotes(name)}, ${inWords(count)} ${count === 1 ? 'row still shows' : 'rows still show'} a value that you hide in another column. Mask or remove ${inQuotes(name)} too.`;
+      return `In ${inQuotes(name)}, ${inWords(count)} ${count === 1 ? 'row' : 'rows'} may still show something that you hide. Look at each match. Then mask or remove ${inQuotes(name)}, or say that it's a coincidence.`;
     },
-    part: 'use',
+    action: STATUS.hidden,
+    goTo: { part: 'matches' },
   },
   {
     status: STATUS.unique,

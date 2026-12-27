@@ -11,9 +11,11 @@ export const looksLikeData = (raw) =>
   hasContact(raw) ||
   raw.headings.some((heading) => readValue(heading).kind === 'number');
 
-// { names, rows: [[cell]] }. Without headings, the first row is one of the rows.
-export function tableWith({ headings, rows }, hasHeadings) {
+// { names, rows: [[cell]], numbers }. Without headings, the first row is one of the
+// rows. numbers: the row numbers that a spreadsheet shows.
+export function tableWith({ headings, rows, headingsNumber = 1 }, hasHeadings) {
   const cells = rows.map((row) => row.cells);
+  const numbers = rows.map(({ number }) => number);
   const names = namesOf({
     headings: hasHeadings ? headings : headings.map(() => ''),
   });
@@ -21,6 +23,7 @@ export function tableWith({ headings, rows }, hasHeadings) {
     // One that is cut can end with a space, and the plan has none there.
     names: names.map((name) => name.trim()),
     rows: hasHeadings ? cells : [headings, ...cells],
+    numbers: hasHeadings ? numbers : [headingsNumber, ...numbers],
   };
 }
 

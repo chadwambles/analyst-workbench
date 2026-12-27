@@ -26,7 +26,13 @@ Less exact means that more people share the same values. That's what protects th
 
 You masked the column "customer". Then someone typed "Ann Lee called twice" in the notes.
 
-Text that people type can have anything in it: names, phone numbers, a diagnosis. A computer can look for names it knows from another column. It can't find the ones it has never seen. The safest choice for such a column is to remove it.
+Text that people type can have anything in it: names, phone numbers, a diagnosis. The safest choice for such a column is to remove it.
+
+Names hide in other columns too. A login such as "mokonkwo" is Mary Okonkwo. The last 4 digits of a card number can be enough to find the customer. So look for parts of what you hide, not only for the whole value.
+
+A computer can do most of that search, but it can't tell what a word means. "Will" can be a person or just a word. Look at each one it finds, with the row it's in, and decide. If a column has many, remove the column.
+
+And it can't find everything. It misses nicknames, misspelled names, initials, and anyone who isn't in a column you hide. So read the copy yourself before you send it.
 
 ## Count the rows that stand out
 

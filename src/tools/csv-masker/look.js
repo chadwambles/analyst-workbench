@@ -12,7 +12,7 @@ const STREET =
   /^\d+[a-z]?,? .*\b(?:st|street|ave|avenue|rd|road|blvd|boulevard|ln|lane|dr|drive|ct|court|pl|place|way|sq|square|hwy|highway|pkwy|parkway|ter|terrace|cir|circle)\b/i;
 
 // The check digit that all cards have.
-function isCard(text) {
+export function isCard(text) {
   const digits = text.replace(/[ -]/g, '');
   if (!/^\d{13,19}$/.test(digits)) return false;
   let sum = 0;
@@ -25,7 +25,7 @@ function isCard(text) {
 
 const isDate = (text) => readValue(text).kind === 'date';
 
-const hasPhone = (text) =>
+export const hasPhone = (text) =>
   (text.match(PHONE) ?? []).some((found) => {
     const number = found.trim();
     return (

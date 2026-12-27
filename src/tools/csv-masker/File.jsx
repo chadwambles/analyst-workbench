@@ -18,7 +18,7 @@ import {
   withSuggestions,
 } from './logic.js';
 import { choicesOf, maskInSteps, withCheck } from './mask.js';
-import { memory, tableOf } from './opened.js';
+import { answersOf, memory, tableOf } from './opened.js';
 import { short } from './short.js';
 
 const MOST_CELLS = 100;
@@ -116,7 +116,8 @@ function Noticed({ item, latest, sayFailed }) {
     // The visitor may have gone on with something else meanwhile. Safari gives a
     // pressed button no focus, so this looks for a field.
     const goesOn = isTyping();
-    const next = withCheck(own, result);
+    const answers = answersOf(memory.get(item.id));
+    const next = withCheck(own, result, answers);
     memory.keep(item.id, { result, code: next.settings });
     flushSync(() => latest.current.change(() => next));
     if (!goesOn) {
@@ -141,7 +142,7 @@ function Noticed({ item, latest, sayFailed }) {
   );
   if (item.columns.length === 0) return null;
   return (
-    <div ref={boxRef}>
+    <div ref={boxRef} data-field-id={`${item.id}-noticed`}>
       <ResultBox
         heading="What we noticed"
         actions={
@@ -230,7 +231,12 @@ function TheFile(props) {
       setRaw(null);
       if (problem) sayFailed(problem);
       else {
-        memory.keep(item.id, { line: plan.file, table, result: null });
+        memory.keep(item.id, {
+          line: plan.file,
+          table,
+          result: null,
+          answers: undefined,
+        });
         latest.current.changeAll(() => plan, 'File opened.');
       }
     });

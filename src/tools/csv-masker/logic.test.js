@@ -17,7 +17,7 @@ const ALL = [
   'Choose for every column',
   'Look at a column',
   'Check the copy',
-  'Hide the value in every column',
+  'Look at the matches',
   'Look at the rows that stand out',
   'Ready',
 ];
@@ -211,28 +211,30 @@ describe('R1 and R3: the status and the callout', () => {
       },
     ],
     [
-      'Hide the value in every column',
+      'Look at the matches',
       { unique: '3' },
       [
-        { name: 'email', use: 'mask', hidden: '4' },
+        { name: 'email', use: 'remove', hidden: '4' },
         'city',
         { name: 'notes', hidden: '14' },
         { name: 'job', hidden: '1' },
       ],
       {
         message:
-          'In "notes", 14 rows still show a value that you hide in another column. Mask or remove "notes" too.',
-        ...inColumn(3),
+          'In "notes", 14 rows may still show something that you hide. Look at each match. Then mask or remove "notes", or say that it\'s a coincidence.',
+        action: 'Look at the matches',
+        goTo: { part: 'matches' },
       },
     ],
     [
-      'Hide the value in every column',
+      'Look at the matches',
       { whyUnique: 'It is fine' },
       [{ name: 'notes', hidden: '1', why: 'It is fine' }],
       {
         message:
-          'In "notes", 1 row still shows a value that you hide in another column. Mask or remove "notes" too.',
-        ...inColumn(1),
+          'In "notes", 1 row may still show something that you hide. Look at each match. Then mask or remove "notes", or say that it\'s a coincidence.',
+        action: 'Look at the matches',
+        goTo: { part: 'matches' },
       },
     ],
     [
@@ -287,7 +289,7 @@ describe('R1 and R3: the status and the callout', () => {
     expect(after({ whyUnique: 'x' }, { unique: 2 })).toBe('Ready');
     expect(after({}, { unique: 2 })).toBe('Look at the rows that stand out');
     expect(after({ whyUnique: 'x' }, { hidden: { city: 1 } })).toBe(
-      'Hide the value in every column',
+      'Look at the matches',
     );
   });
 

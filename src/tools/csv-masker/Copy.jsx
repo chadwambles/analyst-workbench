@@ -7,27 +7,44 @@ import TextResult from '../../components/TextResult.jsx';
 import { isFilled } from '../../lib/sheet/work.js';
 import { linksCsv, maskedCsv } from './copy.js';
 import styles from './CsvMasker.module.css';
-import { linesOf } from './findings.js';
+import { CAN_MISS, linesOf } from './findings.js';
 import { noteOf, notePlain, noteText } from './note.js';
-import { memory, tableOf, whyNoCopy, whyNoNote } from './opened.js';
+import {
+  countAnswered,
+  memory,
+  tableOf,
+  whyNoCopy,
+  whyNoNote,
+} from './opened.js';
 import { short } from './short.js';
 
 const SHOWN = 5;
+
+function CanMiss() {
+  return (
+    <>
+      <p>This check can miss:</p>
+      <ul className={styles.list}>
+        {CAN_MISS.map((one) => (
+          <li key={one}>{one}</li>
+        ))}
+      </ul>
+      <p>Read the copy before you share it.</p>
+    </>
+  );
+}
 
 // R12. What the check found is saved with the plan, so it is there without the file.
 export function GivesAway({ item }) {
   const opened = memory.useKept(item.id);
   const { names = [] } = tableOf(item, opened) ?? {};
-  const lines = linesOf(item, names);
+  const { result, answers } = opened;
+  const answered = countAnswered(result, answers);
+  const lines = linesOf(item, names, answered);
   if (!lines) return null;
   return (
     <div tabIndex={-1} data-field-id={`${item.id}-check`}>
-      <ResultBox
-        heading="What the copy still gives away"
-        note={
-          'This check looks for whole values. If you hide "Ann Lee", it won\'t find "Ann" by itself.'
-        }
-      >
+      <ResultBox heading="What the copy still gives away">
         <ul className={styles.list}>
           {lines.map((line) => (
             <li key={line}>{line}</li>
@@ -37,6 +54,7 @@ export function GivesAway({ item }) {
           This copy is masked, but it can still point to a person when someone
           combines it with what they already know.
         </p>
+        <CanMiss />
       </ResultBox>
     </div>
   );
@@ -130,7 +148,6 @@ export function TheCopy({ item, copy, download }) {
               ? `The first ${SHOWN} of ${result.rows.length.toLocaleString('en-US')} rows. The download has them all.`
               : undefined
           }
-          note="The check looks for the values you hide in the other columns too. It can miss a nickname, a number of fewer than 5 digits, or a date in another language. Read the copy before you share it."
         >
           <ResultTable
             name="The masked copy"
@@ -139,6 +156,7 @@ export function TheCopy({ item, copy, download }) {
               .slice(0, SHOWN)
               .map((cells, id) => ({ id, cells: cells.map(short) }))}
           />
+          <CanMiss />
         </ResultBox>
       )}
       {noNote && (
