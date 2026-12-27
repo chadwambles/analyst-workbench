@@ -1,6 +1,6 @@
 # Status
 
-Updated 25 December 2026. Updated in the last commit of every milestone.
+Updated 26 December 2026. Updated in the last commit of every milestone.
 
 Analyst Workbench: free, browser-only tools for business analysts, data analysts and product owners. No account, and work stays on the device. Live at https://www.analystworkbench.app
 
@@ -10,7 +10,7 @@ User story writer, test case generator, traceability matrix, data profile querie
 
 ## Current milestone
 
-37 to 59, twenty-three more tools, one at a time on `milestone-37` and up. Each branch starts from the one before. The product owner is away: `AWAY-REPORT.md` has the rules of this run at its end, and what is done. `PLAN.md` shows which steps are ticked. Each finished one is listed below. New pictures wait for the product owner's approval. Milestones 13 to 36 are finished and on the live site.
+None. 37 to 59, twenty-three more tools, are finished on `milestone-37` to `milestone-59`, and `npm run milestone` passed for each. Each branch starts from the one before, so `milestone-59` has them all. Nothing is merged. `AWAY-REPORT.md` has the results and the decisions for the product owner, who still has to approve the specs and the new pictures. The live site has two rare bugs in saving that `milestone-49` fixes: see that entry in the report. Milestones 13 to 36 are finished and on the live site.
 
 ## Built, waiting for the product owner (not live)
 

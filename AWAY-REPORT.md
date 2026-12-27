@@ -1,6 +1,8 @@
 # Away report: milestones 37 to 59
 
-Started 25 December 2026. Updated after every milestone. Nothing here is on the live site, and nothing is merged.
+Started 25 December 2026. Finished 26 December 2026: `npm run milestone` passed for all 23. Nothing here is on the live site, and nothing is merged. `milestone-59` has everything.
+
+The work also found two rare bugs in saving that the live site has now. They are fixed in `milestone-49` and up, and described there under "Shared code".
 
 ## The five decisions that matter most
 
@@ -720,6 +722,43 @@ The page says that the check can miss things, and tells people to read the copy 
 **About the full run**
 
 - In the first one, 1 of 36,610 browser tests failed, in the status map. The site was right. The test pressed something in the instant that the font changed and everything moved a little. Every test now waits for that after it opens a page.
+
+### 59. Data lineage map: passed
+
+**Preview:** https://analyst-workbench-git-milestone-59-chadwambles.vercel.app/tools/data-lineage/sample
+
+**Tests:** `npm run milestone` passed for commit `daa4bab` ([run on GitHub](https://github.com/chadwambles/analyst-workbench/actions/runs/52024676027)). Logic tests: 15,662 passed, 0 failed, 2 skipped. Browser tests: 37,270 passed, 0 failed, 1,898 skipped. Pictures: 214 passed, 0 failed, 0 skipped. Criteria without a test: none.
+
+**Mutation score:** 93.3 percent. The floor is 89.
+
+**Bugs found and fixed**
+
+- The boxes for a missing step and an unknown source were black, with text nobody could read. A test now checks that every color in the diagram exists.
+- A report listed above a loop was drawn on the wrong side.
+- In a loop, arrows ended where others started.
+- A name with a comma in it was split in two when it stood next to another name.
+- A reason for an update by hand also hid the one step that every report needs.
+
+**Decisions to confirm**
+
+- One table of steps. Each says what it gets its numbers from, by name.
+- "Unknown" is a fine answer. The diagram shows it, and the tool asks until there is a reason.
+- An update by hand is always flagged, and a reason such as "two people check it" closes it.
+- One step that every report needs is only looked for with two or more reports.
+- At most 30 boxes in a diagram, the same as in the table diagram.
+
+**Unfinished**
+
+- The boxes can't be moved.
+
+**Shared code**
+
+- The drawing of the table diagram can now also place boxes from left to right.
+
+**Changed tests, and why**
+
+- The button says "Copy list", like the other tools, and not "Copy the list".
+- A name with commas now also works next to other names. The test expected two missing steps.
 
 ## Rules of this run
 
