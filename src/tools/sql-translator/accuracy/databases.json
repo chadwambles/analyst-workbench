@@ -1,0 +1,825 @@
+[
+  {
+    "id": "shop",
+    "seed": "CREATE TABLE customers (\n  customer_id integer,\n  name text,\n  city text,\n  state text,\n  segment text,\n  signup_date date,\n  newsletter boolean,\n  PRIMARY KEY (customer_id)\n);\nINSERT INTO customers VALUES\n  (1, 'Dana Whitlock', 'Austin', 'Texas', 'Retail', '2023-11-14', true),\n  (2, 'Moira O''Dell', 'Boise', 'Idaho', 'Retail', '2024-04-22', false),\n  (3, 'Tobin Marsh', 'Houston', 'Texas', 'Wholesale', '2024-10-19', false),\n  (4, 'Ines Calloway', 'Coeur d''Alene', 'Idaho', 'School', '2025-03-18', true),\n  (5, 'Rufus Pell', 'Dallas', 'Texas', 'Retail', '2025-06-16', false),\n  (6, 'Greta Lindqvist', 'Denver', 'Colorado', 'Wholesale', '2025-07-26', false),\n  (7, 'Omar Tennant', 'Portland', 'Oregon', 'School', '2025-09-14', true),\n  (8, 'Pia Rosswell', NULL, 'Texas', 'Retail', '2025-10-14', false),\n  (9, 'Dana Whitlock', 'Salem', 'Oregon', 'Retail', '2025-11-03', false),\n  (10, 'Silas Quarrie', 'Austin', 'Texas', 'Wholesale', '2025-12-03', true),\n  (11, 'Nell Abernott', 'Coeur d''Alene', 'Idaho', 'School', '2025-12-23', false),\n  (12, 'Yusuf Kettering', 'Dallas', 'Texas', 'Retail', '2025-12-31', false),\n  (13, 'Bram Holloway', 'Denver', 'Colorado', 'Wholesale', '2026-01-22', true),\n  (14, 'Lottie Vance', NULL, NULL, 'School', '2026-03-03', false),\n  (15, 'Cato Finch', 'Tampa', 'Florida', 'Retail', '2026-04-02', false),\n  (16, 'Willa Brandt', 'Salem', 'Oregon', NULL, '2026-05-02', true),\n  (17, 'Hugo Sperling', 'Austin', 'Texas', 'Wholesale', '2026-06-01', false),\n  (18, 'Tess Marlowe', 'Boise', 'Idaho', 'School', '2026-07-01', false),\n  (19, 'Arlo Bexley', 'Houston', 'Texas', 'Retail', '2026-08-10', true),\n  (20, 'June Hathersage', 'Coeur d''Alene', 'Idaho', 'Wholesale', '2026-09-09', false),\n  (21, 'Ravi Castell', 'Dallas', 'Texas', 'School', '2026-10-04', false),\n  (22, 'Edda Norling', 'Tampa', NULL, 'Retail', '2026-10-29', true),\n  (23, 'Felix Dunmore', 'Portland', 'Oregon', 'Retail', '2026-10-31', false),\n  (24, 'Opal Renwick', 'Tampa', 'Florida', 'Wholesale', '2026-11-13', false);\nCREATE TABLE products (\n  product_id integer,\n  name text,\n  category text,\n  price numeric,\n  stock integer,\n  PRIMARY KEY (product_id)\n);\nINSERT INTO products VALUES\n  (1, 'Copper Kettle', 'Kitchen', 45, 7),\n  (2, 'Bread Knife', 'Kitchen', 18, 40),\n  (3, 'Oven Mitt', 'Kitchen', 10, 120),\n  (4, 'Salad Bowl', 'Kitchen', 25, 9),\n  (5, 'Garden Trowel', 'Garden', 12, 65),\n  (6, 'Watering Can', 'Garden', 25, 3),\n  (7, 'Solar Lamp', 'Garden', 30, 22),\n  (8, 'Hose Reel', 'Garden', 60, 14),\n  (9, 'Desk Lamp', 'Office', 40, 31),\n  (10, 'Stapler', 'Office', 12, 88),\n  (11, 'Paper Tray', 'Office', 18, 54),\n  (12, 'Office Chair', 'Office', 150, 2),\n  (13, 'Wooden Train', 'Kids'' Toys', 35, 17),\n  (14, 'Jack''s Puzzle', 'Kids'' Toys', 10, 73),\n  (15, 'Kite', 'Kids'' Toys', 20, 0),\n  (16, 'Mystery Box', NULL, NULL, 5);\nCREATE TABLE orders (\n  order_id integer,\n  customer_id integer REFERENCES customers,\n  order_date date,\n  ship_date date,\n  status text,\n  region text,\n  shipping_fee numeric,\n  total numeric,\n  PRIMARY KEY (order_id)\n);\nINSERT INTO orders VALUES\n  (1001, 1, '2025-11-22', '2025-11-28', NULL, 'North', NULL, 50),\n  (1002, 13, '2025-12-26', '2026-01-03', 'paid', 'North', 7.5, 120),\n  (1003, 2, '2026-01-29', NULL, 'cancelled', 'South', 0, 120),\n  (1004, 1, '2026-01-31', '2026-02-06', 'paid', 'North', 5, 100),\n  (1005, 15, '2026-02-11', NULL, 'refunded', 'East', 7.5, 20),\n  (1006, NULL, '2026-02-28', NULL, 'paid', 'West', 15, 120),\n  (1007, 2, '2026-03-03', NULL, 'cancelled', 'East', 0, 420),\n  (1008, 2, '2026-03-07', '2026-03-15', NULL, 'East', 5, NULL),\n  (1009, 1, '2026-03-14', '2026-03-20', 'pending', 'East', 12, 420),\n  (1010, 10, '2026-03-16', '2026-03-19', 'paid', 'East', 0, 200),\n  (1011, 9, '2026-03-25', '2026-03-29', 'pending', 'East', 12, 420),\n  (1012, 5, '2026-04-04', '2026-04-06', 'refunded', 'East', 0, 80),\n  (1013, 13, '2026-04-13', '2026-04-23', 'pending', 'North', 12, 355.5),\n  (1014, 8, '2026-05-04', NULL, 'cancelled', 'East', 12, 100),\n  (1015, 15, '2026-05-05', NULL, 'paid', 'North', 5, 240),\n  (1016, 2, '2026-05-31', '2026-06-10', 'paid', 'West', 7.5, 150),\n  (1017, NULL, '2026-06-08', NULL, 'cancelled', 'East', 15, 150),\n  (1018, 17, '2026-06-30', '2026-07-06', 'paid', 'West', 5, 35),\n  (1019, 4, '2026-07-12', '2026-07-17', 'paid', 'East', 5, 310),\n  (1020, 9, '2026-08-06', '2026-08-11', 'paid', 'North', 5, 310),\n  (1021, 15, '2026-08-07', '2026-08-17', NULL, 'North', 5, 20),\n  (1022, 16, '2026-08-18', NULL, 'cancelled', 'West', 5, 120),\n  (1023, 1, '2026-08-21', NULL, 'cancelled', 'West', 0, NULL),\n  (1024, 6, '2026-08-22', NULL, 'cancelled', 'West', 5, 355.5),\n  (1025, 11, '2026-08-24', '2026-08-27', 'paid', 'West', 0, 120),\n  (1026, 10, '2026-09-02', '2026-09-06', 'paid', 'West', 15, 100),\n  (1027, 16, '2026-09-04', NULL, 'paid', 'North', 5, 20),\n  (1028, NULL, '2026-09-04', '2026-09-12', 'pending', 'East', 5, 100),\n  (1029, 9, '2026-09-05', NULL, 'paid', 'East', 5, 80),\n  (1030, 11, '2026-09-07', '2026-09-10', 'paid', 'South', 0, 20),\n  (1031, 16, '2026-09-08', NULL, 'cancelled', 'North', 15, 355.5),\n  (1032, 17, '2026-09-08', '2026-09-20', 'pending', 'East', 15, 420),\n  (1033, 9, '2026-09-10', NULL, 'cancelled', 'West', 0, 35),\n  (1034, 7, '2026-09-13', '2026-09-25', 'paid', 'East', 7.5, 150),\n  (1035, 3, '2026-09-16', '2026-09-21', 'paid', 'East', 5, 20),\n  (1036, 16, '2026-09-23', '2026-09-26', 'pending', 'East', 5, 35),\n  (1037, 3, '2026-09-30', NULL, 'paid', 'North', 0, 420),\n  (1038, 1, '2026-10-01', '2026-10-05', 'refunded', 'West', 12, NULL),\n  (1039, NULL, '2026-10-31', '2026-11-03', 'paid', 'West', 0, 150),\n  (1040, 18, '2026-10-31', '2026-11-01', 'paid', 'East', 12, 100),\n  (1041, 10, '2026-11-01', NULL, 'paid', 'North', 0, 100),\n  (1042, 13, '2026-11-13', NULL, 'paid', 'North', 5, 100),\n  (1043, 3, '2026-11-17', NULL, 'pending', 'North', 0, 20),\n  (1044, 1, '2026-11-18', NULL, 'refunded', 'West', 5, 80),\n  (1045, 3, '2026-11-18', NULL, 'refunded', 'North', 5, 310);\nCREATE TABLE order_lines (\n  order_id integer REFERENCES orders,\n  line_no integer,\n  product_id integer REFERENCES products,\n  quantity integer,\n  line_total numeric,\n  PRIMARY KEY (order_id, line_no)\n);\nINSERT INTO order_lines VALUES\n  (1001, 1, 6, 1, 25),\n  (1002, 1, 2, 1, 18),\n  (1002, 2, 5, 1, 12),\n  (1003, 1, 13, 1, 35),\n  (1004, 1, 2, 5, 90),\n  (1005, 1, 7, 2, 60),\n  (1005, 2, 7, 3, 90),\n  (1005, 3, 7, 1, 30),\n  (1006, 1, 7, 5, 150),\n  (1007, 1, 2, 5, 90),\n  (1007, 2, 8, 5, 300),\n  (1008, 1, 14, 1, NULL),\n  (1009, 1, 4, 1, 25),\n  (1009, 2, 1, 2, 90),\n  (1011, 1, 6, 3, 75),\n  (1012, 1, 9, 5, 200),\n  (1013, 1, 14, 2, 20),\n  (1013, 2, 5, 2, 24),\n  (1014, 1, 14, 1, 10),\n  (1014, 2, 14, 1, 10),\n  (1015, 1, 7, 5, 150),\n  (1015, 2, 6, 1, 25),\n  (1016, 1, 7, 5, 150),\n  (1017, 1, 6, 5, 125),\n  (1017, 2, 6, 1, 25),\n  (1018, 1, 10, 3, 36),\n  (1019, 1, 7, 2, 60),\n  (1020, 1, 4, 2, 50),\n  (1021, 1, 14, 1, 10),\n  (1022, 1, 13, 5, NULL),\n  (1022, 2, 14, 1, 10),\n  (1023, 1, 14, 1, 10),\n  (1023, 2, 2, 5, 90),\n  (1024, 1, 7, 5, 150),\n  (1025, 1, 9, 2, 80),\n  (1025, 2, 3, 2, 20),\n  (1026, 1, 14, 2, 20),\n  (1027, 1, 1, 3, 135),\n  (1028, 1, 3, 2, 20),\n  (1028, 2, 5, 2, 24),\n  (1029, 1, 6, 3, 75),\n  (1029, 2, 6, 1, 25),\n  (1030, 1, 8, 2, 120),\n  (1032, 1, 2, 2, 36),\n  (1032, 2, 9, 1, 40),\n  (1033, 1, 2, 5, 90),\n  (1034, 1, 5, 3, 36),\n  (1035, 1, 14, 2, 20),\n  (1035, 2, 6, 2, 50),\n  (1036, 1, 14, 5, 50),\n  (1037, 1, 7, 2, 60),\n  (1038, 1, 4, 2, 50),\n  (1039, 1, 7, 1, 30),\n  (1040, 1, 9, 5, 200),\n  (1041, 1, 4, 3, 75),\n  (1041, 2, 4, 1, 25),\n  (1042, 1, 6, 1, 25),\n  (1043, 1, 5, 2, 24),\n  (1043, 2, 4, 3, 75),\n  (1044, 1, 13, 1, 35);",
+    "tables": [
+      {
+        "name": "customers",
+        "row": "one customer",
+        "also": "client, buyer, shopper"
+      },
+      {
+        "name": "products",
+        "row": "one product we sell",
+        "also": "item, article"
+      },
+      {
+        "name": "orders",
+        "row": "one order",
+        "also": "purchase"
+      },
+      {
+        "name": "order_lines",
+        "row": "one product on an order",
+        "also": "line, line item"
+      }
+    ],
+    "columns": [
+      {
+        "table": "customers",
+        "name": "customer_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "customers",
+        "name": "name",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "customer name",
+        "values": ""
+      },
+      {
+        "table": "customers",
+        "name": "city",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "customers",
+        "name": "state",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "customers",
+        "name": "segment",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "customer type",
+        "values": "Retail, Wholesale, School"
+      },
+      {
+        "table": "customers",
+        "name": "signup_date",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "signed up, registered",
+        "values": ""
+      },
+      {
+        "table": "customers",
+        "name": "newsletter",
+        "type": "yesno",
+        "key": false,
+        "to": "",
+        "also": "subscribed",
+        "values": ""
+      },
+      {
+        "table": "products",
+        "name": "product_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "products",
+        "name": "name",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "product name",
+        "values": ""
+      },
+      {
+        "table": "products",
+        "name": "category",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": "Kitchen, Garden, Office, Kids' Toys"
+      },
+      {
+        "table": "products",
+        "name": "price",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "list price, cost",
+        "values": ""
+      },
+      {
+        "table": "products",
+        "name": "stock",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "in stock, inventory",
+        "values": ""
+      },
+      {
+        "table": "orders",
+        "name": "order_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "orders",
+        "name": "customer_id",
+        "type": "number",
+        "key": false,
+        "to": "customers",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "orders",
+        "name": "order_date",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "ordered, placed",
+        "values": ""
+      },
+      {
+        "table": "orders",
+        "name": "ship_date",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "shipped, sent",
+        "values": ""
+      },
+      {
+        "table": "orders",
+        "name": "status",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": "paid, pending, cancelled, refunded"
+      },
+      {
+        "table": "orders",
+        "name": "region",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "territory",
+        "values": "North, South, East, West"
+      },
+      {
+        "table": "orders",
+        "name": "shipping_fee",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "shipping cost, freight",
+        "values": ""
+      },
+      {
+        "table": "orders",
+        "name": "total",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "order total, order value, revenue, spent, amount",
+        "values": ""
+      },
+      {
+        "table": "order_lines",
+        "name": "order_id",
+        "type": "number",
+        "key": true,
+        "to": "orders",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "order_lines",
+        "name": "line_no",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "order_lines",
+        "name": "product_id",
+        "type": "number",
+        "key": false,
+        "to": "products",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "order_lines",
+        "name": "quantity",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "qty, units, units sold",
+        "values": ""
+      },
+      {
+        "table": "order_lines",
+        "name": "line_total",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "sales, amount",
+        "values": ""
+      }
+    ]
+  },
+  {
+    "id": "gym",
+    "seed": "CREATE TABLE members (\n  member_id integer,\n  full_name text,\n  city text,\n  plan text,\n  joined_on date,\n  birth_date date,\n  monthly_fee numeric,\n  PRIMARY KEY (member_id)\n);\nINSERT INTO members VALUES\n  (1, 'Ada Thornbury', 'Boulder', 'Basic', '2022-10-10', '1958-01-01', 25),\n  (2, 'Milo Vantreight', 'Boulder', 'Basic', '2023-04-08', '1969-06-08', 25),\n  (3, 'Suri Pemberley', 'Longmont', 'Plus', '2023-11-14', '1980-11-15', 45),\n  (4, 'Jonah Crake', 'Lafayette', 'Premium', '2024-03-13', '1991-04-22', 70),\n  (5, 'Lena Ostrow', 'Boulder', 'Basic', '2024-06-01', '2002-09-01', 25),\n  (6, 'Kit Ravensby', NULL, 'Plus', '2024-08-29', '1966-02-08', 40),\n  (7, 'Bea Lindholm', 'Boulder', 'Basic', '2024-12-18', '1977-07-15', 25),\n  (8, 'Finn O''Shaw', 'Boulder', 'Premium', '2025-02-16', '1988-12-22', 60),\n  (9, 'Mara Dovetail', 'Longmont', 'Plus', '2025-05-07', '1999-05-01', 45),\n  (10, 'Otis Grantham', 'Lafayette', 'Basic', '2025-07-06', NULL, 25),\n  (11, 'Priya Selwyn', 'Boulder', 'Basic', '2025-09-04', '1974-03-15', 25),\n  (12, 'Theo Marchbank', 'Golden', 'Plus', '2025-10-14', '1985-08-22', 40),\n  (13, 'Zara Whitcombe', 'Boulder', NULL, '2025-11-13', '1996-01-01', 30),\n  (14, 'Ivo Pellgrin', 'Boulder', 'Basic', '2025-12-31', '1960-06-08', 25),\n  (15, 'Nora Fairclough', 'Longmont', 'Plus', '2026-02-01', '1971-11-15', 45),\n  (16, 'Lena Ostrow', 'Lafayette', 'Basic', '2026-03-01', '1982-04-22', 25),\n  (17, 'Gus Tarrow', 'Boulder', 'Premium', '2026-03-02', '1993-09-01', 70),\n  (18, 'Cleo Banbridge', 'Golden', 'Plus', '2026-03-23', '2004-02-08', NULL),\n  (19, 'Emil Hartsook', 'Boulder', 'Basic', '2026-05-02', '1968-07-15', 25),\n  (20, 'Vera Coldwell', NULL, 'Basic', '2026-06-06', '1979-12-22', 25),\n  (21, 'Pax Underhill', 'Boulder', 'Plus', '2026-07-11', '1990-05-01', 45),\n  (22, 'Rosa Meadham', 'Lafayette', 'Premium', '2026-08-20', '2001-10-08', 70),\n  (23, 'Ned Farrow', 'Boulder', NULL, '2026-09-19', '1965-03-15', 30),\n  (24, 'Isla Brookmyre', 'Golden', 'Plus', '2026-10-02', '1976-08-22', 40),\n  (25, 'Dov Kestrel', 'Boulder', 'Basic', '2026-10-19', '1987-01-01', 25),\n  (26, 'Hattie Loom', 'Boulder', 'Premium', '2026-10-31', '1998-06-08', 70),\n  (27, 'Sol Winterby', 'Longmont', 'Plus', '2026-11-12', '1962-11-15', 45),\n  (28, 'Una Greaves', 'Lafayette', 'Basic', '2026-11-16', '1973-04-22', 25);\nCREATE TABLE trainers (\n  trainer_id integer,\n  trainer_name text,\n  specialty text,\n  hourly_rate numeric,\n  PRIMARY KEY (trainer_id)\n);\nINSERT INTO trainers VALUES\n  (1, 'Corin Ashdown', 'Yoga', 40),\n  (2, 'Petra Vance', 'Strength', 55),\n  (3, 'Lev Maddox', 'Cardio', 35),\n  (4, 'Shay Kirkbride', 'Swimming', 45),\n  (5, 'Nia D''Arbel', 'Yoga', 35),\n  (6, 'Rolf Eastley', 'Strength', 35),\n  (7, 'Juno Bellweather', 'Cardio', 50),\n  (8, 'Tam Orchard', 'Swimming', 38),\n  (9, 'Wes Lockridge', NULL, NULL),\n  (10, 'Fay Summerlin', 'Yoga', 60);\nCREATE TABLE classes (\n  class_id integer,\n  title text,\n  trainer_id integer REFERENCES trainers,\n  level text,\n  room text,\n  capacity integer,\n  PRIMARY KEY (class_id)\n);\nINSERT INTO classes VALUES\n  (1, 'Morning Flow', 1, 'Beginner', 'Studio A', 20),\n  (2, 'Power Yoga', 1, 'Advanced', 'Studio A', 16),\n  (3, 'Barbell Basics', 2, 'Beginner', 'Weight Room', 12),\n  (4, 'Heavy Lift', 2, 'Advanced', 'Weight Room', 8),\n  (5, 'Spin 45', 3, 'Intermediate', 'Studio B', 25),\n  (6, 'Lane Swim', 4, 'Intermediate', 'Pool', 18),\n  (7, 'Aqua Start', 4, 'Beginner', 'Pool', 14),\n  (8, 'Slow Stretch', 5, 'Beginner', 'Studio A', 22),\n  (9, 'Kettle Circuit', 6, 'Intermediate', 'Weight Room', 10),\n  (10, 'Sprint Club', 7, 'Advanced', 'Track', 30),\n  (11, 'Dance Cardio', 7, 'Beginner', 'Studio B', 28),\n  (12, 'Open Water Prep', 4, 'Advanced', 'Pool', 6),\n  (13, 'Quiet Hour', NULL, NULL, 'Studio B', 35),\n  (14, 'Core Express', 3, 'Beginner', NULL, 24);\nCREATE TABLE visits (\n  visit_id integer,\n  member_id integer REFERENCES members,\n  checked_in_at timestamp,\n  minutes integer,\n  with_guest boolean,\n  PRIMARY KEY (visit_id)\n);\nINSERT INTO visits VALUES\n  (1, 2, '2026-04-12 07:30:00', NULL, false),\n  (2, 2, '2026-04-21 10:00:00', 45, false),\n  (3, 1, '2026-04-29 09:00:00', 60, false),\n  (4, 8, '2026-05-02 10:47:00', 30, false),\n  (5, 1, '2026-05-03 18:30:00', 60, false),\n  (6, 18, '2026-06-30 23:59:00', 120, false),\n  (7, 2, '2026-07-01 00:00:00', 120, true),\n  (8, 12, '2026-06-03 12:00:00', 90, false),\n  (9, 24, '2026-06-16 14:30:00', 45, false),\n  (10, 5, '2026-06-16 15:30:00', 60, false),\n  (11, 1, '2026-06-17 19:30:00', 100, false),\n  (12, 10, '2026-06-22 11:00:00', 100, false),\n  (13, 17, '2026-06-26 08:30:00', 90, false),\n  (14, 10, '2026-06-30 20:00:00', 100, false),\n  (15, 18, '2026-07-04 06:47:00', 90, true),\n  (16, 12, '2026-07-06 06:15:00', 75, false),\n  (17, 4, '2026-07-08 20:00:00', 45, false),\n  (18, 5, '2026-07-13 08:00:00', 60, false),\n  (19, 3, '2026-07-31 09:47:00', 120, false),\n  (20, 8, '2026-08-01 16:15:00', 30, true),\n  (21, NULL, '2026-08-01 14:47:00', 90, false),\n  (22, 7, '2026-08-03 06:47:00', 100, true),\n  (23, 2, '2026-08-05 20:15:00', 100, false),\n  (24, 1, '2026-08-12 07:15:00', 120, true),\n  (25, 11, '2026-08-22 11:15:00', 120, false),\n  (26, 21, '2026-08-24 18:47:00', 100, true),\n  (27, 13, '2026-08-24 15:30:00', 100, false),\n  (28, 2, '2026-08-28 16:15:00', 90, true),\n  (29, 11, '2026-08-29 18:00:00', 90, false),\n  (30, 21, '2026-08-31 13:30:00', 100, false),\n  (31, 1, '2026-10-31 23:59:00', 100, false),\n  (32, 3, '2026-10-31 23:59:45', 75, false),\n  (33, 7, '2026-11-01 00:00:00', 45, false),\n  (34, 17, '2026-10-01 00:00:00', 30, false),\n  (35, 8, '2026-10-30 07:15:00', 45, true),\n  (36, 3, '2026-10-20 00:00:00', NULL, true),\n  (37, 8, '2026-10-19 23:59:00', 120, false),\n  (38, 1, '2026-09-24 08:30:00', 90, false),\n  (39, 8, '2026-09-30 18:00:00', 90, false),\n  (40, 3, '2026-10-07 08:47:00', 90, false),\n  (41, 23, '2026-10-08 09:47:00', 90, false),\n  (42, 17, '2026-10-09 18:47:00', 60, false),\n  (43, 1, '2026-10-13 17:00:00', 30, false),\n  (44, 6, '2026-10-15 19:00:00', 60, false),\n  (45, NULL, '2026-10-24 07:15:00', 120, true),\n  (46, 3, '2026-11-03 12:47:00', 60, false),\n  (47, 3, '2026-11-04 07:30:00', 100, false),\n  (48, 7, '2026-11-05 11:00:00', 90, true),\n  (49, 8, '2026-11-05 16:30:00', 120, false),\n  (50, 11, '2026-11-07 13:47:00', 45, true),\n  (51, 1, '2026-11-10 07:47:00', 60, false),\n  (52, 2, '2026-11-10 13:47:00', 30, false),\n  (53, 5, '2026-11-11 11:30:00', 60, false),\n  (54, 7, '2026-11-12 09:00:00', 60, false),\n  (55, 3, '2026-11-13 06:00:00', 45, false),\n  (56, 11, '2026-11-16 17:30:00', 60, false),\n  (57, 7, '2026-11-17 11:30:00', 120, false),\n  (58, 16, '2026-11-17 14:30:00', NULL, false),\n  (59, 3, '2026-11-18 07:47:00', 60, false),\n  (60, 5, '2026-11-18 18:30:00', 120, false);\nCREATE TABLE bookings (\n  member_id integer REFERENCES members,\n  class_id integer REFERENCES classes,\n  booked_on date,\n  attended boolean,\n  rating numeric,\n  price_paid numeric,\n  PRIMARY KEY (member_id, class_id)\n);\nINSERT INTO bookings VALUES\n  (13, 2, '2026-06-27', false, NULL, 8),\n  (7, 5, '2026-04-11', true, 2, 8),\n  (3, 6, '2026-09-16', false, NULL, 15),\n  (3, 4, '2026-07-30', false, NULL, 15),\n  (13, 4, '2026-09-24', true, 1, 12),\n  (12, 6, '2026-10-20', true, 3, 15),\n  (22, 2, '2026-11-16', true, 2, 10),\n  (5, 2, '2026-11-18', true, 3, 10),\n  (6, 10, '2026-11-06', true, NULL, 8),\n  (12, 1, '2026-07-29', true, 5, 10),\n  (13, 3, '2026-10-25', true, NULL, 10),\n  (1, 10, '2026-08-26', true, 2, 15),\n  (4, 5, '2026-11-11', true, 2, 12),\n  (7, 6, '2026-07-08', true, 5, 8),\n  (17, 1, '2026-03-20', false, NULL, 8),\n  (4, 8, '2026-06-27', false, NULL, 10),\n  (1, 2, '2026-05-04', false, NULL, 15),\n  (4, 6, '2026-03-23', false, NULL, 10),\n  (3, 12, '2026-03-17', true, NULL, 15),\n  (8, 6, '2026-07-15', true, 4, 10),\n  (1, 1, '2026-04-24', false, NULL, 15),\n  (7, 3, '2026-09-09', true, 3, 15),\n  (8, 10, '2026-10-30', true, NULL, 15),\n  (6, 7, '2026-07-07', true, 5, 12),\n  (18, 2, '2026-07-15', true, 2, 12),\n  (1, 5, '2026-04-23', false, NULL, 10),\n  (1, 8, '2026-11-17', false, NULL, 8),\n  (8, 9, '2026-07-17', true, 3, 12),\n  (9, 4, '2026-09-13', true, 2, 15),\n  (1, 6, '2026-09-23', true, 5, 15),\n  (4, 7, '2026-07-14', true, NULL, 15),\n  (7, 10, '2026-09-02', true, 1, 15),\n  (4, 1, '2026-04-29', false, NULL, NULL),\n  (22, 12, '2026-06-10', true, 3, NULL),\n  (7, 7, '2026-10-16', false, NULL, 10),\n  (18, 3, '2026-05-07', false, NULL, 10),\n  (22, 8, '2026-10-29', false, NULL, 10),\n  (7, 2, '2026-06-05', true, NULL, 8),\n  (4, 3, '2026-06-23', false, NULL, 10),\n  (3, 1, '2026-09-14', true, 4, 10),\n  (12, 12, '2026-09-16', true, 2, 8),\n  (7, 12, '2026-10-23', true, NULL, 8),\n  (15, 10, '2026-06-12', false, NULL, 15),\n  (15, 8, '2026-07-26', true, 5, 12),\n  (22, 7, '2026-09-11', true, 4, 15),\n  (15, 2, '2026-10-26', true, 1, 15),\n  (19, 6, '2026-11-18', true, 5, 10),\n  (2, 9, '2026-06-01', true, 5, 10),\n  (18, 4, '2026-10-11', true, 4, NULL),\n  (18, 5, '2026-08-23', false, NULL, 8),\n  (11, 6, '2026-10-30', true, 2, 8),\n  (16, 4, '2026-05-22', false, NULL, 12);",
+    "tables": [
+      {
+        "name": "members",
+        "row": "one person with a membership",
+        "also": "gym member"
+      },
+      {
+        "name": "trainers",
+        "row": "one trainer",
+        "also": "coach, instructor"
+      },
+      {
+        "name": "classes",
+        "row": "one class on the timetable",
+        "also": "course, lesson"
+      },
+      {
+        "name": "visits",
+        "row": "one time a member checked in",
+        "also": "check-in"
+      },
+      {
+        "name": "bookings",
+        "row": "one member booked on one class",
+        "also": "reservation"
+      }
+    ],
+    "columns": [
+      {
+        "table": "members",
+        "name": "member_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "members",
+        "name": "full_name",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "name",
+        "values": ""
+      },
+      {
+        "table": "members",
+        "name": "city",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "members",
+        "name": "plan",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "membership",
+        "values": "Basic, Plus, Premium"
+      },
+      {
+        "table": "members",
+        "name": "joined_on",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "joined, signed up",
+        "values": ""
+      },
+      {
+        "table": "members",
+        "name": "birth_date",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "born, birthday",
+        "values": ""
+      },
+      {
+        "table": "members",
+        "name": "monthly_fee",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "fee, dues, payment",
+        "values": ""
+      },
+      {
+        "table": "trainers",
+        "name": "trainer_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "trainers",
+        "name": "trainer_name",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "name",
+        "values": ""
+      },
+      {
+        "table": "trainers",
+        "name": "specialty",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": "Yoga, Strength, Cardio, Swimming"
+      },
+      {
+        "table": "trainers",
+        "name": "hourly_rate",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "rate, pay",
+        "values": ""
+      },
+      {
+        "table": "classes",
+        "name": "class_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "classes",
+        "name": "title",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "class name",
+        "values": ""
+      },
+      {
+        "table": "classes",
+        "name": "trainer_id",
+        "type": "number",
+        "key": false,
+        "to": "trainers",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "classes",
+        "name": "level",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "difficulty",
+        "values": "Beginner, Intermediate, Advanced"
+      },
+      {
+        "table": "classes",
+        "name": "room",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "classes",
+        "name": "capacity",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "spots, places",
+        "values": ""
+      },
+      {
+        "table": "visits",
+        "name": "visit_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "visits",
+        "name": "member_id",
+        "type": "number",
+        "key": false,
+        "to": "members",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "visits",
+        "name": "checked_in_at",
+        "type": "time",
+        "key": false,
+        "to": "",
+        "also": "checked in, came, visited",
+        "values": ""
+      },
+      {
+        "table": "visits",
+        "name": "minutes",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "duration, length",
+        "values": ""
+      },
+      {
+        "table": "visits",
+        "name": "with_guest",
+        "type": "yesno",
+        "key": false,
+        "to": "",
+        "also": "guest, brought a guest",
+        "values": ""
+      },
+      {
+        "table": "bookings",
+        "name": "member_id",
+        "type": "number",
+        "key": true,
+        "to": "members",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "bookings",
+        "name": "class_id",
+        "type": "number",
+        "key": true,
+        "to": "classes",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "bookings",
+        "name": "booked_on",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "booked",
+        "values": ""
+      },
+      {
+        "table": "bookings",
+        "name": "attended",
+        "type": "yesno",
+        "key": false,
+        "to": "",
+        "also": "showed up",
+        "values": ""
+      },
+      {
+        "table": "bookings",
+        "name": "rating",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "stars",
+        "values": ""
+      },
+      {
+        "table": "bookings",
+        "name": "price_paid",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "paid, income, payment",
+        "values": ""
+      }
+    ]
+  },
+  {
+    "id": "desk",
+    "seed": "CREATE TABLE teams (\n  team_id integer,\n  team_name text,\n  office text,\n  PRIMARY KEY (team_id)\n);\nINSERT INTO teams VALUES\n  (1, 'Billing', 'Leeds'),\n  (2, 'Hardware', 'Leeds'),\n  (3, 'Networks', 'Ghent'),\n  (4, 'Accounts', 'Ghent'),\n  (5, 'Mobile', 'Porto'),\n  (6, 'Escalations', 'Porto'),\n  (7, 'Onboarding', 'Leeds'),\n  (8, 'Night Shift', NULL),\n  (9, 'Training', 'Porto'),\n  (10, 'Field Support', 'Ghent');\nCREATE TABLE agents (\n  agent_id integer,\n  agent_name text,\n  team_id integer REFERENCES teams,\n  hired_on date,\n  active boolean,\n  PRIMARY KEY (agent_id)\n);\nINSERT INTO agents VALUES\n  (1, 'Perrin Holt', 1, '2020-04-23', true),\n  (2, 'Saskia Dunn', 1, '2021-02-17', true),\n  (3, 'Emeka Farrant', 2, '2021-12-14', true),\n  (4, 'Liv Sorrel', 2, '2022-10-10', true),\n  (5, 'Quentin Ames', 3, '2023-04-28', false),\n  (6, 'Tilda Rook', 3, '2023-09-25', true),\n  (7, 'Bo Carraway', 3, '2024-06-01', true),\n  (8, 'Aoife O''Mara', 4, '2024-09-09', true),\n  (9, 'Marek Stroud', 4, '2024-11-28', true),\n  (10, 'Hana Wexley', 5, '2025-03-28', true),\n  (11, 'Colm Drayton', 5, '2025-07-26', false),\n  (12, 'Ines Tolland', 6, '2025-10-24', true),\n  (13, 'Rex Fallow', 6, '2026-01-01', true),\n  (14, 'Dilys Crane', 1, '2026-03-13', false),\n  (15, 'Noor Hadleigh', 2, '2026-05-22', true),\n  (16, 'Sten Ackroyd', 7, '2026-07-31', true),\n  (17, 'Mina Purcell', 8, '2026-10-09', true),\n  (18, 'Joss Tidewell', NULL, '2026-11-09', true);\nCREATE TABLE companies (\n  company_id integer,\n  company_name text,\n  industry text,\n  country text,\n  employees integer,\n  PRIMARY KEY (company_id)\n);\nINSERT INTO companies VALUES\n  (1, 'Brightwell Dental', 'Health', 'Germany', 120),\n  (2, 'Harbor & Pine', 'Retail', 'Canada', 640),\n  (3, 'Kestrel Air', 'Travel', 'Germany', 2100),\n  (4, 'Lumen Credit', 'Finance', 'Ireland', 900),\n  (5, 'Moss Pharmacy', 'Health', 'Canada', 75),\n  (6, 'Nettle''s Outfitters', 'Retail', 'Ireland', 310),\n  (7, 'Orbit Rail', 'Travel', 'Portugal', 1500),\n  (8, 'Pinnacle Loans', 'Finance', 'Germany', 260),\n  (9, 'Quayside Hotels', 'Travel', 'Portugal', 480),\n  (10, 'Redfern Clinic', 'Health', 'Ireland', 55),\n  (11, 'Sable Books', 'Retail', 'Canada', 640),\n  (12, 'Tarn Insurance', 'Finance', NULL, 1800),\n  (13, 'Umber Foods', 'Retail', 'Germany', 1200),\n  (14, 'Verity Bank', 'Finance', 'Belgium', 3400),\n  (15, 'Willow Care', 'Health', 'Belgium', 410),\n  (16, 'Yarrow Tours', 'Travel', 'Canada', 35),\n  (17, 'Zephyr Lines', 'Travel', NULL, NULL),\n  (18, 'Alder Studio', NULL, 'Belgium', 12),\n  (19, 'Copperfield Mart', 'Retail', 'Portugal', 510),\n  (20, 'Drift Fitness', 'Health', 'Germany', 90);\nCREATE TABLE tickets (\n  ticket_id integer,\n  company_id integer REFERENCES companies,\n  agent_id integer REFERENCES agents,\n  subject text,\n  priority text,\n  status text,\n  channel text,\n  opened_at timestamp,\n  closed_at timestamp,\n  satisfaction numeric,\n  PRIMARY KEY (ticket_id)\n);\nINSERT INTO tickets VALUES\n  (500, 11, 10, 'Printer offline', 'normal', 'spam', 'phone', '2025-12-27 17:41:00', '2026-01-04 09:10:00', NULL),\n  (501, 5, 6, 'Invoice is wrong', 'normal', 'resolved', 'chat', '2026-01-13 15:41:00', '2026-01-17 15:10:00', 5),\n  (502, 1, 6, 'Printer offline', 'normal', 'waiting', 'phone', '2026-01-23 19:41:00', NULL, NULL),\n  (503, 11, 8, 'Can''t open report', 'normal', NULL, 'email', '2026-02-01 07:05:00', NULL, NULL),\n  (504, 18, 14, 'Printer offline', 'normal', 'resolved', 'chat', '2026-02-01 10:20:00', '2026-02-08 17:10:00', NULL),\n  (505, 6, 6, 'refund not received', 'normal', 'resolved', 'chat', '2026-02-19 09:20:00', '2026-02-22 16:10:00', 5),\n  (506, 3, 2, 'Printer offline', 'normal', 'waiting', 'chat', '2026-03-03 17:20:00', NULL, NULL),\n  (507, 13, NULL, 'Slow connection', NULL, 'waiting', 'email', '2026-03-03 19:20:00', NULL, NULL),\n  (508, 1, 6, 'Password reset', 'urgent', 'open', 'email', '2026-03-03 15:05:00', NULL, NULL),\n  (509, 13, 1, 'refund not received', 'normal', 'resolved', 'email', '2026-03-09 20:05:00', '2026-03-12 15:35:00', 2),\n  (510, 9, 6, 'Cannot log in', NULL, 'resolved', 'email', '2026-03-23 13:05:00', '2026-03-30 12:35:00', 5),\n  (511, 3, NULL, 'refund not received', 'high', 'resolved', 'email', '2026-03-30 15:05:00', '2026-04-01 14:35:00', 2),\n  (512, 4, 3, 'Slow connection', 'high', 'open', 'email', '2026-04-03 20:05:00', NULL, NULL),\n  (513, 5, 4, 'Password reset', 'high', 'spam', 'phone', '2026-04-09 19:41:00', '2026-04-16 18:35:00', NULL),\n  (514, 15, 2, 'refund not received', NULL, 'resolved', 'chat', '2026-04-09 09:05:00', '2026-04-16 08:10:00', NULL),\n  (515, 1, 2, 'New user setup', 'high', 'resolved', 'phone', '2026-04-14 12:20:00', '2026-04-18 11:10:00', 3),\n  (516, 3, 1, 'Printer offline', 'high', 'resolved', 'chat', '2026-04-18 09:20:00', '2026-04-22 19:10:00', 2),\n  (517, 14, 8, 'Invoice is wrong', 'high', NULL, 'chat', '2026-04-20 14:41:00', NULL, NULL),\n  (518, 3, 2, 'refund not received', 'urgent', 'resolved', 'email', '2026-04-25 12:41:00', '2026-05-02 17:10:00', 3),\n  (519, 8, 6, 'Cannot log in', NULL, 'resolved', 'phone', '2026-05-01 19:20:00', '2026-05-10 18:35:00', NULL),\n  (520, 13, 4, 'refund not received', 'low', 'resolved', 'email', '2026-09-30 23:59:00', '2026-10-31 23:59:00', 3),\n  (521, 18, 9, 'Cannot log in', 'low', 'resolved', 'chat', '2026-10-01 00:00:00', '2026-10-05 10:00:00', 5),\n  (522, 15, 15, 'New user setup', NULL, 'resolved', 'phone', '2026-06-02 08:20:00', '2026-06-09 14:10:00', 3),\n  (523, 19, NULL, 'Cannot log in', 'urgent', 'open', 'email', '2026-06-07 11:41:00', NULL, NULL),\n  (524, 11, 1, 'Password reset', 'high', 'waiting', 'phone', '2026-06-19 17:41:00', NULL, NULL),\n  (525, 2, 12, 'Asking for a refund', 'normal', 'resolved', 'chat', '2026-07-19 07:05:00', '2026-07-23 12:35:00', 4),\n  (526, 13, 3, 'New user setup', NULL, 'waiting', 'chat', '2026-07-21 13:41:00', NULL, NULL),\n  (527, 19, 2, 'Password reset', 'low', 'resolved', 'chat', '2026-07-29 09:20:00', '2026-08-06 16:35:00', 1),\n  (528, 2, 16, 'Asking for a refund', 'normal', 'spam', 'email', '2026-08-01 19:20:00', '2026-08-02 18:10:00', NULL),\n  (529, 6, NULL, 'Invoice is wrong', 'normal', 'resolved', 'phone', '2026-08-06 15:20:00', '2026-08-15 13:35:00', 4),\n  (530, 1, 5, 'Password reset', 'low', 'resolved', 'email', '2026-08-10 16:41:00', '2026-08-13 13:10:00', 2),\n  (531, 2, 5, 'refund not received', 'normal', NULL, 'phone', '2026-08-18 13:05:00', NULL, NULL),\n  (532, 13, 16, 'Can''t open report', 'low', 'resolved', 'chat', '2026-08-25 18:05:00', '2026-08-27 08:10:00', 4),\n  (533, 1, NULL, 'Printer offline', 'high', 'resolved', 'chat', '2026-10-31 23:59:00', '2026-11-02 09:00:00', 4),\n  (534, 1, 7, 'Printer offline', 'urgent', 'resolved', 'chat', '2026-10-31 23:59:50', '2026-11-03 09:00:00', 1),\n  (535, 18, 15, 'Asking for a refund', 'urgent', 'resolved', 'phone', '2026-11-01 00:00:00', '2026-11-04 09:00:00', 5),\n  (536, 7, NULL, 'Can''t open report', 'high', 'open', 'chat', '2026-09-12 17:05:00', NULL, NULL),\n  (537, 14, NULL, 'New user setup', 'high', 'resolved', 'email', '2026-09-12 19:05:00', '2026-09-17 10:35:00', 2),\n  (538, 2, NULL, 'Printer offline', 'low', 'open', 'phone', '2026-09-15 08:20:00', NULL, NULL),\n  (539, 13, 5, 'Phone keeps dropping calls', 'high', 'resolved', 'email', '2026-09-19 08:05:00', '2026-09-25 14:10:00', NULL),\n  (540, 3, 1, 'Invoice is wrong', 'high', 'resolved', 'email', '2026-10-07 19:20:00', '2026-10-07 22:35:00', 4),\n  (541, 13, NULL, 'New user setup', 'high', 'resolved', 'phone', '2026-10-10 08:05:00', '2026-10-13 18:10:00', 5),\n  (542, 7, 2, 'Slow connection', 'low', 'waiting', 'chat', '2026-10-11 20:05:00', NULL, NULL),\n  (543, 1, 6, 'Invoice is wrong', 'normal', 'resolved', 'email', '2026-10-20 16:41:00', '2026-10-23 14:35:00', 4),\n  (544, 9, 5, 'Printer offline', 'high', 'new', 'phone', '2026-10-26 09:41:00', NULL, NULL),\n  (545, 18, 5, 'Phone keeps dropping calls', 'high', NULL, 'chat', '2026-10-28 07:41:00', NULL, NULL),\n  (546, 3, 9, 'New user setup', 'urgent', 'resolved', 'email', '2026-10-28 14:41:00', '2026-11-05 18:35:00', 5),\n  (547, 14, 14, 'Asking for a refund', 'urgent', 'open', 'chat', '2026-10-29 20:20:00', NULL, NULL),\n  (548, 6, 10, 'Invoice is wrong', 'high', 'new', 'email', '2026-10-30 09:41:00', NULL, NULL),\n  (549, 13, 14, 'Phone keeps dropping calls', 'urgent', 'open', 'chat', '2026-11-13 20:05:00', NULL, NULL),\n  (550, 13, 8, 'Password reset', 'low', 'resolved', 'email', '2026-11-14 10:20:00', '2026-11-17 08:10:00', NULL),\n  (551, 13, 3, 'Cannot log in', 'normal', 'resolved', 'chat', '2026-11-16 11:41:00', '2026-11-18 17:10:00', 5),\n  (552, 6, 1, 'Printer offline', 'low', 'resolved', 'chat', '2026-11-16 10:20:00', '2026-11-17 23:59:00', NULL),\n  (553, 8, NULL, 'Can''t open report', 'low', 'open', 'phone', '2026-11-18 17:20:00', NULL, NULL),\n  (554, 14, 3, 'Cannot log in', 'normal', 'waiting', 'email', '2026-11-18 14:20:00', NULL, NULL);\nCREATE TABLE time_entries (\n  entry_id integer,\n  ticket_id integer REFERENCES tickets,\n  agent_id integer REFERENCES agents,\n  work_date date,\n  hours numeric,\n  PRIMARY KEY (entry_id)\n);\nINSERT INTO time_entries VALUES\n  (1, 530, 5, '2026-08-15', 0.5),\n  (2, 510, 7, '2026-03-24', 0.5),\n  (3, 530, 5, '2026-08-13', 3),\n  (4, 516, 1, '2026-04-18', 0.25),\n  (5, 506, 12, '2026-03-07', NULL),\n  (6, 521, 9, '2026-10-07', 4.75),\n  (7, 529, 15, '2026-08-07', 0.5),\n  (8, 548, 10, '2026-11-05', 4.75),\n  (9, 513, 4, '2026-04-15', 1),\n  (10, 527, 15, '2026-07-31', 1),\n  (11, 505, 8, '2026-02-25', 0.25),\n  (12, 516, 1, '2026-04-18', 3),\n  (13, 532, 16, '2026-08-29', 1),\n  (14, 506, 2, '2026-03-07', 1.5),\n  (15, 512, 3, '2026-04-05', 0.25),\n  (16, 539, 5, '2026-09-24', 3),\n  (17, 521, 9, '2026-10-06', 4.75),\n  (18, 501, 6, '2026-01-16', 0.5),\n  (19, 527, 2, '2026-08-01', 2),\n  (20, 515, 1, '2026-04-15', 0.5),\n  (21, 510, 6, '2026-03-23', 1),\n  (22, 505, 6, '2026-02-19', 1),\n  (23, 513, 14, '2026-04-12', 4.75),\n  (24, 534, 7, '2026-11-05', 0.25),\n  (25, 501, 6, '2026-01-17', 0.5),\n  (26, 517, 8, '2026-04-25', 1),\n  (27, 507, 14, '2026-03-09', 1),\n  (28, 531, 5, '2026-08-19', 1),\n  (29, 517, 8, '2026-04-24', 0.25),\n  (30, 519, 6, '2026-05-06', 1.5),\n  (31, 526, 3, '2026-07-25', 1.5),\n  (32, 548, 10, '2026-11-03', 2),\n  (33, 520, 14, '2026-10-06', 1),\n  (34, 508, 14, '2026-03-09', 0.5),\n  (35, 531, 15, '2026-08-20', 1.5),\n  (36, 520, 4, '2026-10-06', 0.5),\n  (37, 516, 1, '2026-04-23', 0.25),\n  (38, 538, 7, '2026-09-18', 0.5),\n  (39, 520, 4, '2026-10-03', 0.5),\n  (40, 535, 15, '2026-11-05', 2),\n  (41, 530, 5, '2026-08-15', 0.25),\n  (42, 500, 10, '2025-12-27', 2),\n  (43, 514, 3, '2026-04-11', 1.5),\n  (44, 511, 4, '2026-03-31', 4.75),\n  (45, 508, 6, '2026-03-07', NULL),\n  (46, 516, 12, '2026-04-22', 0.5),\n  (47, 536, 9, '2026-09-13', 0.5),\n  (48, 509, 1, '2026-03-11', 0.5),\n  (49, 535, 15, '2026-11-01', 4.75),\n  (50, 538, 14, '2026-09-19', 2),\n  (51, 520, 4, '2026-10-02', 0.5),\n  (52, 510, 6, '2026-03-25', 0.5),\n  (53, 542, 2, '2026-10-11', 4.75),\n  (54, 538, 8, '2026-09-18', 0.5),\n  (55, 521, 9, '2026-10-03', 3),\n  (56, 540, 1, '2026-10-07', 1.25),\n  (57, 526, 3, '2026-07-21', 1.5),\n  (58, 535, 15, '2026-11-06', 0.5);",
+    "tables": [
+      {
+        "name": "teams",
+        "row": "one support team",
+        "also": "squad, department"
+      },
+      {
+        "name": "agents",
+        "row": "one support agent",
+        "also": "rep, support rep"
+      },
+      {
+        "name": "companies",
+        "row": "one company we support",
+        "also": "client, account"
+      },
+      {
+        "name": "tickets",
+        "row": "one support ticket",
+        "also": "case, issue"
+      },
+      {
+        "name": "time_entries",
+        "row": "one piece of work on a ticket",
+        "also": "work log, timesheet"
+      }
+    ],
+    "columns": [
+      {
+        "table": "teams",
+        "name": "team_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "teams",
+        "name": "team_name",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "name",
+        "values": ""
+      },
+      {
+        "table": "teams",
+        "name": "office",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "location",
+        "values": ""
+      },
+      {
+        "table": "agents",
+        "name": "agent_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "agents",
+        "name": "agent_name",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "name",
+        "values": ""
+      },
+      {
+        "table": "agents",
+        "name": "team_id",
+        "type": "number",
+        "key": false,
+        "to": "teams",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "agents",
+        "name": "hired_on",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "hired, started",
+        "values": ""
+      },
+      {
+        "table": "agents",
+        "name": "active",
+        "type": "yesno",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "companies",
+        "name": "company_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "companies",
+        "name": "company_name",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "name",
+        "values": ""
+      },
+      {
+        "table": "companies",
+        "name": "industry",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "sector",
+        "values": "Retail, Health, Finance, Travel"
+      },
+      {
+        "table": "companies",
+        "name": "country",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "location",
+        "values": ""
+      },
+      {
+        "table": "companies",
+        "name": "employees",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "headcount, staff size",
+        "values": ""
+      },
+      {
+        "table": "tickets",
+        "name": "ticket_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "tickets",
+        "name": "company_id",
+        "type": "number",
+        "key": false,
+        "to": "companies",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "tickets",
+        "name": "agent_id",
+        "type": "number",
+        "key": false,
+        "to": "agents",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "tickets",
+        "name": "subject",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "topic",
+        "values": ""
+      },
+      {
+        "table": "tickets",
+        "name": "priority",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "urgency",
+        "values": "low, normal, high, urgent"
+      },
+      {
+        "table": "tickets",
+        "name": "status",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": "new, open, waiting, resolved, spam"
+      },
+      {
+        "table": "tickets",
+        "name": "channel",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "source",
+        "values": "email, phone, chat"
+      },
+      {
+        "table": "tickets",
+        "name": "opened_at",
+        "type": "time",
+        "key": false,
+        "to": "",
+        "also": "opened, created, came in",
+        "values": ""
+      },
+      {
+        "table": "tickets",
+        "name": "closed_at",
+        "type": "time",
+        "key": false,
+        "to": "",
+        "also": "closed, finished",
+        "values": ""
+      },
+      {
+        "table": "tickets",
+        "name": "satisfaction",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "csat, score",
+        "values": ""
+      },
+      {
+        "table": "time_entries",
+        "name": "entry_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "time_entries",
+        "name": "ticket_id",
+        "type": "number",
+        "key": false,
+        "to": "tickets",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "time_entries",
+        "name": "agent_id",
+        "type": "number",
+        "key": false,
+        "to": "agents",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "time_entries",
+        "name": "work_date",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "worked, logged",
+        "values": ""
+      },
+      {
+        "table": "time_entries",
+        "name": "hours",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "time logged, effort",
+        "values": ""
+      }
+    ]
+  }
+]
