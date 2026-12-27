@@ -58,7 +58,7 @@ export const hasPhone = (text) =>
 const wordsOf = (heading) =>
   ` ${heading
     // The way a ticket system writes a heading that somebody added.
-    .replace(/^Custom field /, '')
+    .replace(/^Custom field \(/, '(')
     .replace(/IDs\b/g, 'Ids')
     .replace(/(\p{Ll}|\d)(\p{Lu})/gu, '$1 $2')
     .replace(/(\p{Lu})(\p{Lu}\p{Ll})/gu, '$1 $2')
@@ -81,7 +81,7 @@ const IN_HEADING = {
     '(?:credit|debit|bank|payment) ?cards? | card (?:number|no|nr) | cardnumber | card (?:last|ending|end) | card ?last ?(?:4|four) | cards?(?= $) | cc (?:number|no|nr) | ccn | pan | cvv | cvc',
   ),
   phone: hasWord(
-    'phones? | phone ?(?:number|no) | contact (?:number|no|nr) | telephone | tel | mobile | cell | cellphone | fax | whatsapp',
+    'phones? | phone ?(?:number|no) | contact (?:number|no|nr) | telephone | tel | mobile | cell | cellphone | fax | whatsapp | msisdn | ani | cli | callback(?= $) | callback (?:number|no) | diall?ed(?! by) | (?:calling|called) (?:party(?! name)|number|no)',
   ),
   id: hasWord(
     'ids? | id ?numbers? | (?:member|employee|customer|client|patient|user|account|order|person|student|staff)id | uuid | guid | identifier | ssn ?4? | last ?(?:4|four)(?: digits)?(?= $) | social security | social | ein | tin | itin | tax (?:number|no) | passport | licen[sc]e | visa | accounts?(?! (?:holder|name|owner|manager)) | acct | iban | swift | bic | routing | user ?names? | user | login | handle | nickname | password | pin | token | badge | mrn | nhs | medicare | payroll (?:number|no|nr|id) | bsn | upn | ni (?:number|no) | vat | ip | mac | device | vin | plate | (?:member|employee|customer|client|patient|staff|student|teacher|candidate|pupil|policy|case|claim|record|reference|ref|order|invoice|serial|tracking) (?:number|no|nr|code|key) | (?:member|employee|customer|client|patient|student)(?:number|no)',
@@ -93,7 +93,7 @@ const IN_HEADING = {
     'address(?:es)? | address ?(?:line)? ?\\d | street | addr | zip | zip ?code | post ?code | postal | postal ?code | apartment | apt | latitude | longitude | lat | lon | lng | gps | coordinates | geo | location',
   ),
   name: hasWord(
-    'names? | first ?name | last ?name | full ?name | middle ?name | surname | fname | lname | forename | customers? | clients? | patients? | employees? | staff | students? | teachers? | doctors? | nurses? | managers? | owners? | contacts? | members? | persons? | people | authors? | assignees? | assigned to | sales ?reps? | agents? | supervisors? | spouse | parents? | guardian | recipients? | senders? | receivers? | buyers? | sellers? | applicants? | candidates? | guests? | tenants? | drivers? | created by | updated by | modified by | approved by | signed by | reported by | reporter | requester | respondent | participants? | payees? | payers? | beneficiar(?:y|ies) | counterpart(?:y|ies) | card ?holders? | account (?:holder|name) | (?:raised|opened|closed|seen|booked|requested|sent|checked|handled|entered|reviewed|taken) by | approvers? | reports to | tutors? | carers? | mother | father | next of kin | clinicians? | consultants? | gp | physicians? | therapists? | callers? | watchers? | attendees? | passengers? | landlords? | residents? | donors? | volunteers? | pupils? | child | children | siblings? | handlers? | case ?workers? | technicians? | insured | policy ?holders? | partner | dependents? | known as | husband | wife',
+    'names? | first ?name | last ?name | full ?name | middle ?name | surname | fname | lname | forename | customers? | clients? | patients? | employees? | staff | students? | teachers? | doctors? | nurses? | managers? | owners? | contacts? | members? | persons? | people | authors? | assignees? | assigned to | sales ?reps? | agents? | supervisors? | spouse | parents? | guardian | recipients? | senders? | receivers? | buyers? | sellers? | applicants? | candidates? | guests? | tenants? | drivers? | created by | updated by | modified by | approved by | signed by | reported by | reporter | requester | respondent | participants? | payees? | payers? | beneficiar(?:y|ies) | counterpart(?:y|ies) | card ?holders? | account (?:holder|name) | (?:raised|diall?ed|opened|closed|seen|booked|requested|sent|checked|handled|entered|reviewed|taken) by | approvers? | reports to | tutors? | carers? | mother | father | next of kin | clinicians? | consultants? | gp | physicians? | therapists? | callers? | watchers? | attendees? | passengers? | landlords? | residents? | donors? | volunteers? | pupils? | child | children | siblings? | handlers? | case ?workers? | technicians? | insured | policy ?holders? | partner | dependents? | known as | husband | wife',
   ),
   text: hasWord(
     'notes? | comments? | remarks? | messages? | feedback | repl(?:y(?! to )|ies) | description | details | reasons? | explanation | free text | body | answers? | reviews? ',
@@ -103,7 +103,7 @@ const IN_HEADING = {
 const ALONE =
   /^ (?:(?:\p{L}+ )?(?:last|first|middle)(?: (?:nm|legal))?|noms?|nome|namn|navn|naam|nombres?|pt) $/u;
 const IN_OTHER_LANGUAGES = hasWord(
-  'nom de naissance | nom de jeune fille | geburtsname | geboortenaam | attendant | rufname | creator | requested for | ptnt | prvdr | (?:beg(?:ue|u)nstigter?|zahlungspflichtiger?|auftraggeber|kontoinhaber|empf(?:ae|a)nger)s? | nachname | familienname | zuname | vorname | achternaam | voornaam | nom de famille | nom complet | prenoms? | apellidos? | cognome | sobrenome | apelidos? | nazwisko | imie | efternavn | etternavn | fornavn | efternamn | fornamn | soyad | soyadi | prijmeni | jmeno',
+  'nom de naissance | nom de jeune fille | geburtsname | geboortenaam | attendant | rufname | creator | attending | attn | kunde | teller | requested for | ptnt | prvdr | (?:beg(?:ue|u)nstigter?|zahlungspflichtiger?|auftraggeber|kontoinhaber|empf(?:ae|a)nger)s? | nachname | familienname | zuname | vorname | achternaam | voornaam | nom de famille | nom complet | prenoms? | apellidos? | cognome | sobrenome | apelidos? | nazwisko | imie | efternavn | etternavn | fornavn | efternamn | fornamn | soyad | soyadi | prijmeni | jmeno',
 );
 const saysPerson = (words) =>
   IN_HEADING.name(words) || ALONE.test(words) || IN_OTHER_LANGUAGES(words);
@@ -147,7 +147,7 @@ const FEWEST = 20;
 
 // "Patient notes" is text, and "Comment author" and "Contact details" are people.
 const ENDS_IN_TEXT =
-  / (?:(?:notes?|comments?|remarks?|messages?|feedback|repl(?:y|ies)|description|explanation|body|reviews?|answers?|reasons?|free text)(?: (?:internal|external|private|public))?|(?:comments?|notes?|feedback|messages?|remarks?) (?:from|about|for) .*) $/;
+  / (?:(?:notes?|comments?|remarks?|messages?|feedback|repl(?:y|ies)|description|explanation|body|reviews?|answers?|reasons?|free text)(?: (?:internal|external|private|public))?|(?:comments?|notes?|feedback|messages?|remarks?) (?:from|about|for) (?!.*(?:phone|mobile|cell|tel|fax|mail|name|number|no|nr|ids?|card|account|address) )[^]+) $/;
 const saysPeople = (words) =>
   saysPerson(words) && !THING(words) && !ENDS_IN_TEXT.test(words);
 

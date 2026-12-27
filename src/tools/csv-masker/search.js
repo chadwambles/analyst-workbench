@@ -180,6 +180,7 @@ const NOBODY = new Set(
     ' ',
   ),
 );
+const HOST = /https?:\/\/[^\s/?#]+/gi;
 const LINK = /https?:\/\/[^\s;|,<>"]+/gi;
 // "Ann Lee <ann@example.com>; Bo Yang (VIP)" has three values in it.
 function piecesOf(text, found) {
@@ -205,6 +206,10 @@ function piecesOf(text, found) {
   return [
     text,
     ...links,
+    // "jwhitcombe" of https://example.com/in/jwhitcombe.
+    ...links.flatMap(
+      (link) => link.match(/(?<=[^/]\/)[^/?#.]+(?=\/?(?:[?#].*)?$)/) ?? [],
+    ),
     ...emails,
     ...emails.flatMap(nameIn),
     ...pieces,
@@ -239,7 +244,7 @@ const endsCut = (text) => {
   return CUT.test(small) || CARD_END.test(small);
 };
 const DAY_IN_TEXT =
-  /(?<!\d)(?:19|20)\d{2}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])(?!\d)/g;
+  /(?<!\d)(?:19|20)\d{2}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])(?!\d|-\d)/g;
 const IN_GROUPS = /(?<!\d)\d+(?:-\d+)*(?![\p{L}\d])/gu;
 const endsIn = (text, found, name) => {
   const small = plain(text).trim();
@@ -248,7 +253,7 @@ const endsIn = (text, found, name) => {
   if (/^\d{4}$/.test(small) && ONLY_LAST.test(spaced(name))) {
     return [small];
   }
-  // "Visit 2027-05-03" doesn't end in 0503.
+  // "Visit 2027-05-03" doesn't end in 0503, and "INV-2027-05-03-4471" ends in 4471.
   const withoutDay = text.replace(DAY_IN_TEXT, ' ');
   const all =
     found === 'phone'
@@ -400,9 +405,14 @@ function addNumberParts(hidden, text, found) {
   const all = small.trim().replace(/[\s.\-\u2010-\u2013]+/g, '');
   const digits = all.match(/\d+$/)?.[0] ?? '';
   for (let size = LEAST_END; size <= digits.length; size += 1) {
-    hidden.numberEnds.add(digits.slice(-size));
+    const end = digits.slice(-size);
+    if (!DAY_NUMBER.test(end)) hidden.numberEnds.add(end);
   }
 }
+
+// In these countries, 8 digits are the whole number: "+45 12 34 56 71" is 12345671.
+const OF_EIGHT =
+  /(?:\+|(?<!\d)00)(?:4[57]|65|216|37[012]|50[2-7]|85[23]|96[58]|97[34])\)?((?:[\s.-]?\d){8})(?!\d)/g;
 
 const LOGIN =
   /^(?=.*[._-])(?=.*\p{L}{4})(?:\d+[._-])?\p{L}+(?:[._-]\p{L}+)*\d*$/u;
@@ -410,9 +420,11 @@ const LOGIN =
 // "Mary Okonkwo, 12 Elm Street", "28A Mary Okonkwo" and "Mary Okonkwo 4/26/1967".
 const NO_PERSON =
   /^(?:st|street|ave|avenue|rd|road|blvd|boulevard|ln|lane|dr|drive|ct|court|pl|place|way|sq|square|hwy|highway|pkwy|parkway|suite|floor|room|building|unit|flat|apt|apartment|box|north|south|east|west|unknown|line)$/i;
+// With a period only these, because "Dr." and "St." are in names too.
+const ROAD = /^(ave|rd|blvd|ln|ct|pl|sq|hwy|pkwy|apt)\.$/i;
 // These stand next to a birth date, and next to a name too.
 const BESIDE_DATE =
-  /(?<!\p{L})(?:born|dob|d\.o\.b\.?|birth ?(?:date|day)?|date of birth|age|aged|years?(?: old)?)(?!\p{L})/giu;
+  /(?<!\p{L})(?:born|dob|d\.o\.b\.?|birth ?(?:date|day)?|date|date of birth|age|aged|years?(?: old)?)(?!\p{L})/giu;
 const WHOLE_DATE = /\d{1,4}[-/.]\d{1,2}[-/.]\d{2,4}/;
 const BEFORE_STREET =
   /^([^\d,\n]+)[,\n]\s*(?=(?:(?:flat|unit|apt|suite|no)\.?\s)?\d)/i;
@@ -423,7 +435,13 @@ const MONTH_NAME = new RegExp(
   `(?<!\\p{L})${WHOLE_MONTH}\\.?(?=[\\s,./_-]*\\d)|(?<=\\d(?:st|nd|rd|th)?[\\s,./_-]*(?:of )?)${WHOLE_MONTH}(?!\\p{L})`,
   'giu',
 );
-function addBeside(text, found, hidden) {
+// "12 Elm St. Springfield" is a street, and "Mary St. Clair" is a name.
+const HOUSE =
+  /(?<![\d/.-])(?!(?:19|20)\d\d\s)(\d{1,5}\p{L}?\s{1,3}(?:\p{L}{1,20}\s{1,3}){1,3})(?:st|dr)\.(?=\s)/giu;
+// "12-May-2027" and "2027-05-12T10" next to a name.
+const DATE_ONLY = new RegExp(`^[\\d._-]*(?:${WHOLE_MONTH}|t)[\\d._-]*$`, 'i');
+function addBeside(cell, found, hidden) {
+  const text = cell.replace(HOUSE, '$1street ');
   const some =
     found === 'address'
       ? (text.match(BEFORE_STREET)?.[1] ?? '')
@@ -437,7 +455,9 @@ function addBeside(text, found, hidden) {
     .replace(EMAIL, ' ')
     .split(/[^\s,;:()[\]]*\d[^\s,;:()[\]]*|[;:()[\]\n|]|\s[-\u2013\u2014]\s/);
   const hasNoPerson = (piece) =>
-    piece.split(/[^\p{L}]+/u).some((word) => NO_PERSON.test(word));
+    piece
+      .split(/[\s,()]+/)
+      .some((word) => NO_PERSON.test(word.replace(ROAD, '$1')));
   // "Elm Street, Mary Okonkwo".
   const people = pieces.flatMap((piece) =>
     hasNoPerson(piece)
@@ -517,6 +537,9 @@ export function addValue(hidden, cell, column) {
   if (LAST_FIRST.test(text)) {
     addValue(hidden, text.replace(LAST_FIRST, '$1, $2'), column);
   }
+  // "CORP\\Jwhitcombe", where the front can be a value too.
+  const login = text.match(WITH_DOMAIN)?.[2];
+  if (login) addValue(hidden, login, column);
   if (found === 'id') {
     listIn(text).forEach((one) => addValue(hidden, one, column));
   }
@@ -541,9 +564,18 @@ export function addValue(hidden, cell, column) {
     }
     if (isPeople) addName(hidden, parts);
   }
+  for (const [all, own] of plain(text).matchAll(OF_EIGHT)) {
+    const number = own.replace(/\D/g, '');
+    // "004500012345" is an order number with zeros in front.
+    const isPadded = !/^\+|[\s.)-]/.test(all) && !kinds.has('phone') && !typed;
+    if (!isPadded && !number.startsWith('0')) addKey(hidden, [number], 'phone');
+  }
   if (isPeople) {
     for (const login of text.match(NEXT_TO_NAME) ?? []) {
-      addKey(hidden, partsOf(login), 'id');
+      const isDay = /^\d+(?:st|nd|rd|th)$/i.test(login);
+      if (!isDay && !(DATE_ONLY.test(login) && datesIn(login).length > 0)) {
+        addKey(hidden, partsOf(login), 'id');
+      }
     }
   }
   // "AC-774123-7" is also 7741237.
@@ -586,8 +618,12 @@ export function addValue(hidden, cell, column) {
     return;
   }
   // "Raj Patel 212-555-0143" in a column with phone numbers has a name in it too.
+  // "born 26 Apr 1967 Okonkwo, Mary" under "Owner".
+  if (isPeople && text.length <= MOST_LETTERS && /\d/.test(text)) {
+    addBeside(text, found, hidden);
+  }
   // In a column of names, a web address can be somebody's page.
-  const own = isPeople ? text : text.replace(LINK, ' ');
+  const own = isPeople ? text : text.replace(HOST, ' ');
   for (const units of spellings(own).flatMap(namesIn)) {
     if (isPeople || looksLikeNames(units, text)) {
       if (units.length > 1 || !NOBODY.has(units[0].join(''))) {

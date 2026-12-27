@@ -132,6 +132,12 @@ export function addNames(units, hidden) {
   let initials = '';
   for (const [at, unit] of units.entries()) {
     const whole = unit.join('');
+    // "bzhang" of Bin Zhang, and "dvries" of De Vries.
+    if (at === 0 && units.length === 2 && LINKS.has(whole)) {
+      const last = units[1].join('');
+      addUsername(whole[0] + last, hidden);
+      addUsername(last + whole[0], hidden);
+    }
     const isLink =
       (LINKS.has(whole) && at < units.length - 1) ||
       (LINKS_BETWEEN.has(whole) && at > 0 && at < units.length - 1);

@@ -111,6 +111,7 @@ const isAfterDigits = (one, next, text) =>
   /^\d/.test(next.word) &&
   /^[\s().\-/\u2010-\u2013]{0,3}$/.test(text.slice(one.to, next.from));
 
+const WRITTEN_DAY = /^\d{1,4}([-/.])\d{1,2}\1\d{1,4}$/;
 const DIGITS = /^\d{5,}$/;
 // A number that is stuck to letters: id123456789, 123456789x.
 function numberIn(key) {
@@ -130,6 +131,10 @@ export function findIn(text, hidden, isFour = false) {
   const add = (kind, key, from, to, value = '') =>
     found.push({ kind, key, value, from, to });
   const { keys, ends, words, usernames, joined, dates, lasts } = hidden;
+  // "2027-05-03" has the same digits as "+45 20 27 05 03". Without its country code
+  // is asked about, further down.
+  const isDayOfTail = (own, key) =>
+    WRITTEN_DAY.test(own) && hidden.tails.has(key);
 
   const search = (some) => {
     const all = some.map(({ word }) => word);
@@ -138,7 +143,7 @@ export function findIn(text, hidden, isFour = false) {
       const at = [some[from].from, some[to].to];
       const value = keys.get(own) ?? ends.get(endOf(key));
       if (value === 'word') add(kindOfWord(own), own, ...at);
-      else if (value !== undefined) {
+      else if (value !== undefined && !isDayOfTail(text.slice(...at), key)) {
         // "212-555-0142" is a phone number, whatever the hidden column looks like.
         const seen = isSure(value) ? value : valueOf(text.slice(...at), value);
         add('whole', keys.has(own) ? own : endOf(key), ...at, seen);
@@ -222,7 +227,12 @@ export function findIn(text, hidden, isFour = false) {
 
   if (dates.size > 0) {
     const shown = new Set(datesIn(text).filter((date) => dates.has(date)));
-    for (const date of shown) add('birth', date, ...placeOfDate(text, date));
+    for (const date of shown) {
+      const [from, to] = placeOfDate(text, date);
+      // "160889" can be a coincidence, and "16 Aug 1989" not.
+      const written = wordsIn(text.slice(from, to)).join(' ');
+      add('birth', `${date} ${written}`, from, to);
+    }
   }
   if (lasts.size > 0) {
     const [, all, some] =
