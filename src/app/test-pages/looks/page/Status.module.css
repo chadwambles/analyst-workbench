@@ -1,0 +1,15 @@
+.status {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--gap-2);
+  color: var(--quiet);
+  font: var(--text-site);
+}
+
+.sign {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  transform: translateY(1px);
+}

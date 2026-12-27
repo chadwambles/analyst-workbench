@@ -1,0 +1,141 @@
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table :is(th, td) {
+  padding: var(--space-2) var(--space-4) var(--space-2) 0;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+  text-align: left;
+  vertical-align: top;
+}
+
+.table th {
+  padding-block: var(--space-1);
+  color: var(--quiet);
+  font-size: var(--text-small);
+  font-weight: 400;
+  line-height: var(--line-small);
+}
+
+.table :is(th, td).number {
+  width: 88px;
+  padding-right: var(--space-6);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.table td.quiet,
+.quiet {
+  color: var(--quiet);
+}
+
+.narrow {
+  align-self: flex-start;
+  width: auto;
+  min-width: min(560px, 100%);
+}
+
+.found {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.name {
+  font-size: var(--text-body);
+  font-weight: var(--strong);
+  line-height: var(--line-body);
+}
+
+h4.name {
+  margin: 0;
+}
+
+.points li {
+  position: relative;
+  padding-left: var(--space-4);
+}
+
+.points li::before {
+  position: absolute;
+  top: calc(var(--line-body) / 2 - 2px);
+  left: var(--space-1);
+  width: 4px;
+  height: 4px;
+  background: var(--quiet);
+  border-radius: 50%;
+  content: '';
+}
+
+.instructions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  scroll-margin-block: var(--head) calc(var(--foot) + var(--space-4));
+  outline: none;
+}
+
+.heading {
+  font-size: var(--text-heading);
+  line-height: var(--line-body);
+}
+
+.ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+}
+
+.ways > div {
+  max-width: 44ch;
+}
+
+.ways button {
+  margin-left: -10px;
+}
+
+/* Each row is a short list, with the name of a column in front of its words. */
+@media (max-width: 699.98px) {
+  .table,
+  .table tbody,
+  .table tr {
+    display: block;
+  }
+
+  .table thead {
+    display: none;
+  }
+
+  .table tr {
+    padding: var(--space-2) 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .table td,
+  .table td.number {
+    display: flex;
+    gap: var(--space-2);
+    width: auto;
+    padding: 0;
+    border: 0;
+    text-align: left;
+  }
+
+  .table td.nothing {
+    display: none;
+  }
+
+  .table td::before {
+    flex: 0 0 116px;
+    color: var(--quiet);
+    font-size: var(--text-small);
+    content: attr(data-label);
+  }
+}

@@ -1,0 +1,112 @@
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+}
+
+.numbers {
+  width: 40px;
+}
+
+.table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: var(--space-2);
+  background: var(--paper);
+  border-bottom: var(--field-edge);
+  font: var(--text-small-strong);
+  text-align: left;
+  vertical-align: bottom;
+}
+
+.table td {
+  height: 36px;
+  padding: var(--space-2);
+  border-bottom: var(--hairline);
+  vertical-align: top;
+}
+
+.table tbody tr {
+  cursor: pointer;
+  /* Clear of the headings, which stay in view. */
+  scroll-margin: 60px 0 var(--space-5);
+}
+
+.table tbody tr:hover {
+  background: var(--wash);
+}
+
+.table tbody tr.chosen {
+  background: var(--pick);
+}
+
+.chosen td:nth-child(2) {
+  font: var(--text-strong);
+}
+
+.table td:first-child {
+  padding: 3px 2px;
+}
+
+.number {
+  width: 36px;
+  height: 30px;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: var(--radius);
+  color: var(--quiet);
+  font: var(--text-small);
+  font-variant-numeric: tabular-nums;
+  scroll-margin: 60px 0 var(--space-5);
+  cursor: pointer;
+}
+
+.number:hover {
+  background: var(--line);
+}
+
+.number[aria-current] {
+  color: var(--ink);
+  font: var(--text-small-strong);
+}
+
+.cell {
+  display: flex;
+  gap: 6px;
+}
+
+.words {
+  display: -webkit-box;
+  flex: 1;
+  min-width: 0;
+  max-height: 40px;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+
+.score {
+  flex: none;
+  min-width: 1ch;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.missing {
+  flex: none;
+  padding-top: 1px;
+}
+
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

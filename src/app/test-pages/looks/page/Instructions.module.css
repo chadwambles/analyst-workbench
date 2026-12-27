@@ -1,0 +1,23 @@
+.box {
+  outline: none;
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gap-3) var(--gap-5);
+}
+
+.press {
+  margin-left: -10px;
+}
+
+.hint {
+  color: var(--quiet);
+}
+
+@media (max-width: 699.98px) {
+  .choices {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

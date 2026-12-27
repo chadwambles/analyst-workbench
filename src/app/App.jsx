@@ -49,9 +49,14 @@ const LookPage = import.meta.env.SHOW_TEST_PAGES
   ? lazy(() => import('./test-pages/looks/LookPage.jsx'))
   : null;
 
+const LooksBar = import.meta.env.SHOW_TEST_PAGES
+  ? lazy(() => import('./test-pages/looks/LooksBar.jsx'))
+  : null;
+
 export default function App() {
   return (
     <Suspense fallback={null}>
+      {LooksBar && <LooksBar />}
       <Routes>
         <Route element={<Shell />}>
           <Route path="/" element={<HomePage />} />

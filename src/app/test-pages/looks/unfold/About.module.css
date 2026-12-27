@@ -1,0 +1,100 @@
+.heading {
+  margin-bottom: var(--space-1);
+  font-size: var(--text-heading);
+  line-height: var(--line-body);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  margin: 0 calc(-1 * var(--space-2));
+  border-radius: var(--radius);
+}
+
+.closed {
+  cursor: text;
+}
+
+.closed:hover,
+.open {
+  background: var(--wash);
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 0 0 var(--space-2);
+  background: none;
+  border: 0;
+  border-radius: var(--radius);
+  color: var(--quiet);
+  cursor: pointer;
+}
+
+.toggle:hover {
+  background: var(--line);
+}
+
+.words {
+  padding: var(--space-2);
+  overflow-wrap: anywhere;
+}
+
+/* Four products fit in the first line. What comes later goes under them, so
+   nothing that is being typed in moves. */
+.fields {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-1) 0;
+  align-items: start;
+  padding: var(--space-2) 0;
+}
+
+.offer {
+  padding-top: var(--space-4);
+}
+
+.order {
+  grid-column: 1;
+}
+
+.late {
+  grid-column: 2 / -1;
+}
+
+.tie {
+  grid-column: 1 / -1;
+}
+
+/* A dropdown that stands alone needs no more room than its words. */
+.end {
+  grid-column: 1 / -1;
+  justify-self: end;
+}
+
+@media (max-width: 899.98px) {
+  .fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .late,
+  .order {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 699.98px) {
+  .fields {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+  }
+
+  .toggle {
+    height: 44px;
+  }
+
+  .offer {
+    padding-top: 0;
+  }
+}

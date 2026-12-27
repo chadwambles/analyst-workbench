@@ -558,9 +558,9 @@ The directions are test pages in `src/app/test-pages/looks/`, in previews only. 
 | 61.2 ✅ | A script that counts a screen, `scripts/count-screen.js`, with the measures of `ui-designer`'s audit. The same script gives every before and after count | Two runs on one page give the same numbers |
 | 61.3 ✅ | `ui-designer` audits the home page, user story writer, risk log, vendor scorecard, capacity planner, process map and table diagram, with samples in them | A table of numbers, the five worst problems, and what must stay |
 | 61.4 ✅ | `ui-designer` writes a one-page brief for three directions, and I check that they differ in layout | Each has a name, an idea, what it gives up and who would like it |
-| 61.5 | Build the three directions as working pages: home, risk log, vendor scorecard and process map | You can type, add, delete, undo, choose and open details, with the sample work, at 1440, 1280 and 390px, by keyboard too |
-| 61.6 | The switcher page, the counts and the recommendation | Look and screen can be switched from one link, with the counts before and after, and pictures at both widths |
-| 61.7 | `reviewer`, `npm run check`, the browser tests that apply, push | The preview link opens and every switch works |
+| 61.5 ✅ | Build the three directions as working pages: home, risk log, vendor scorecard and process map | You can type, add, delete, undo, choose and open details, with the sample work, at 1440, 1280 and 390px, by keyboard too |
+| 61.6 ✅ | The switcher page, the counts and the recommendation | Look and screen can be switched from one link, with the counts before and after, and pictures at both widths |
+| 61.7 ✅ | `reviewer`, `npm run check`, the browser tests that apply, push | The preview link opens and every switch works |
 
 Then stop, until the product owner picks a direction.
 

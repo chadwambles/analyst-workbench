@@ -1,0 +1,52 @@
+.fields {
+  --name: 200px;
+
+  display: flex;
+  flex-direction: column;
+  margin-bottom: calc(var(--gap-5) - var(--gap-6));
+}
+
+/* So that the arrow of the dropdown is near its words. */
+.short {
+  max-width: 440px;
+}
+
+.in {
+  --filled-edge: var(--edge);
+}
+
+.products {
+  --name: 64px;
+
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0 var(--gap-3);
+}
+
+.offer {
+  justify-self: start;
+  align-self: start;
+  margin-left: -10px;
+}
+
+@media (max-width: 1099.98px) {
+  .products {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 699.98px) {
+  .fields {
+    margin-bottom: 0;
+  }
+
+  .products {
+    --name: 88px;
+
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .offer {
+    margin-left: -2px;
+  }
+}

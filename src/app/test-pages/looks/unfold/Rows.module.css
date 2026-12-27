@@ -1,0 +1,16 @@
+.heading {
+  margin-bottom: 2px;
+  font-size: var(--text-heading);
+  line-height: var(--line-body);
+}
+
+.table {
+  margin-top: var(--space-1);
+}
+
+@media (max-width: 699.98px) {
+  .table {
+    margin-top: var(--space-3);
+    border-top: 1px solid var(--line);
+  }
+}

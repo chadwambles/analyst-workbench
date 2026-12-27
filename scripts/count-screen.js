@@ -389,7 +389,10 @@ async function main(args) {
     const page = await context.newPage();
     // Without the first slash, Git Bash leaves the path alone.
     await page.goto(new URL(path, address).href);
-    await page.locator('main :is(h1, h2, h3, button, a)').first().waitFor();
+    await page
+      .locator('main :is(h1, h2, h3, button, a)')
+      .first()
+      .waitFor({ timeout: 10000 });
     await page.waitForTimeout(300);
     const counted = await countScreen(page, await wordsFor(path));
     await context.close();

@@ -1,0 +1,70 @@
+.editor {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+  padding: var(--space-4) var(--page) var(--space-6);
+}
+
+.note {
+  margin-bottom: calc(-1 * var(--space-4));
+}
+
+.top {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+  margin-right: var(--space-2);
+}
+
+.privacy {
+  display: none;
+}
+
+/* The words of a button at the edge start or end where the text does. */
+.top > :last-child {
+  margin-right: -10px;
+}
+
+.backArrow {
+  display: inline-flex;
+  transform: rotate(180deg);
+}
+
+.lone {
+  max-width: 720px;
+  margin: 0 calc(-1 * var(--space-2));
+}
+
+@media (max-width: 1099.98px) {
+  .top {
+    flex-wrap: wrap;
+  }
+
+  .title {
+    flex: 1 0 100%;
+    order: 1;
+    margin-right: 0;
+  }
+
+  .lead {
+    margin-right: auto;
+    margin-left: -10px;
+  }
+
+  .privacy {
+    display: block;
+  }
+}
+
+@media (max-width: 699.98px) {
+  .editor {
+    padding-top: var(--space-2);
+  }
+}

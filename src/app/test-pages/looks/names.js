@@ -14,6 +14,14 @@ export const screens = [
   { id: 'process-map', name: 'Process map' },
 ];
 
+// Where each screen is on the site as it is now.
+export const TODAY = {
+  home: '/',
+  'risk-log': '/tools/risk-log/sample',
+  'vendor-scorecard': '/tools/vendor-scorecard/sample',
+  'process-map': '/tools/process-map/sample',
+};
+
 export const lookPath = (look, screen) => `/looks/${look}/${screen}`;
 
 export const lookPaths = [

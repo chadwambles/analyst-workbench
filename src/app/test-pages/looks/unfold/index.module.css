@@ -1,0 +1,31 @@
+.look {
+  position: relative;
+  min-height: 100vh;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: var(--text-body);
+  line-height: var(--line-body);
+  /* A row that opens keeps its own place, see useUnfold.js. */
+  overflow-anchor: none;
+}
+
+.look :is(h1, h2, h3) {
+  font-family: inherit;
+  font-weight: var(--strong);
+}
+
+.look :is(a, a:hover) {
+  color: var(--ink);
+}
+
+.look :where(ul, ol) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* What gets the focus stays clear of the headings and the bar at the bottom. */
+.look :is(a, button, input, select, textarea, [data-row]) {
+  scroll-margin-block: calc(var(--head) + var(--space-2))
+    calc(var(--foot) + var(--space-2));
+}

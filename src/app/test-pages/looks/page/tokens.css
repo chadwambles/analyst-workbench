@@ -1,0 +1,93 @@
+/* The values of the look "Page". Nothing else in this folder has a raw color or
+   radius in it. */
+[data-look='page'] {
+  /* Color */
+  --paper: #ffffff;
+  --wash: #f3f3f1;
+  --pick: #f3f3f1;
+  --line: #e6e6e3;
+  --ink: #1b1b19;
+  --quiet: #63635e;
+  --edge: #85857f;
+  --accent: #1d5fbf;
+  --button: #1b1b19;
+  --on-accent: #ffffff;
+  --warn: #a1360f;
+
+  /* Type. The visitor's words are in a book typeface, the site's are not. */
+  --font-own: Charter, 'Sitka Text', Cambria, Georgia, serif;
+  --font-site: var(--font-body);
+  --text-title: 700 28px/36px var(--font-own);
+  --text-home: 600 28px/36px var(--font-site);
+  --text-heading: 600 18px/26px var(--font-site);
+  --text-own: 400 16px/26px var(--font-own);
+  --text-intro: 400 16px/26px var(--font-site);
+  --text-site: 400 13px/20px var(--font-site);
+  --text-label: 600 13px/20px var(--font-site);
+  /* A prompt is small, in a line as tall as the words that replace it. */
+  --text-prompt: 400 13px/26px var(--font-site);
+
+  /* Space */
+  --gap-1: 4px;
+  --gap-2: 8px;
+  --gap-3: 12px;
+  --gap-4: 20px;
+  --gap-5: 32px;
+  --gap-6: 56px;
+
+  /* Shape and sizes */
+  --radius-field: 4px;
+  --radius-menu: 8px;
+  --column: 960px;
+  --column-home: 720px;
+  --column-wide: 1200px;
+  --bar: 48px;
+  --press: 32px;
+  --number: 28px;
+  --more: 32px;
+  --name: 116px;
+
+  /* The line under a field with words in it. Nothing at rest. It is there on the
+     field under the mouse, in the whole row that the visitor is in, and always on a
+     touch screen, which can't point at something to find out. */
+  --filled-edge: transparent;
+
+  /* What the shared parts ask for, by today's names. */
+  --ground: var(--wash);
+  --panel: var(--paper);
+  --panel-quiet: var(--paper);
+  --ink-inverse: var(--on-accent);
+  --highlight: var(--on-accent);
+  --accent-strong: var(--ink);
+  --prompt-ink: var(--quiet);
+  --radius-chip: var(--radius-field);
+  --radius-item: var(--radius-field);
+  --space-1: var(--gap-1);
+  --space-2: var(--gap-2);
+  --space-3: var(--gap-3);
+  --space-4: var(--gap-3);
+  --space-5: var(--gap-4);
+}
+
+@media (hover: none) {
+  [data-look='page'] {
+    --filled-edge: var(--edge);
+  }
+}
+
+/* For comparing: ?lines=on shows them always. */
+[data-look='page'][data-lines='on'] {
+  --filled-edge: var(--edge);
+}
+
+@media (max-width: 699.98px) {
+  [data-look='page'] {
+    --press: 44px;
+  }
+}
+
+/* What Tab reaches stops below the bar on top, which stays in view, and below the
+   headings of a list. */
+html:has([data-look='page']) {
+  scroll-padding-top: 92px;
+}

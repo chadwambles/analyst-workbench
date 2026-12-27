@@ -1,0 +1,65 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-6);
+  padding: var(--gap-5) var(--gap-4) calc(2 * var(--gap-6));
+}
+
+/* One column in the middle. Only the diagram is wider. */
+.page > * {
+  width: 100%;
+  max-width: var(--column);
+  margin-inline: auto;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--gap-3);
+  margin-bottom: calc(var(--gap-3) - var(--gap-6));
+}
+
+h1.tool {
+  font: var(--text-label);
+}
+
+.note {
+  color: var(--quiet);
+}
+
+.privacy {
+  display: none;
+  color: var(--quiet);
+}
+
+/* The message about what just happened, in the colors of this look. */
+.toast button {
+  min-height: var(--press);
+  padding: 0 10px;
+  background: none;
+  border-radius: var(--radius-field);
+  color: var(--on-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.toast button:hover {
+  background: none;
+  color: var(--on-accent);
+  text-decoration-thickness: 2px;
+}
+
+@media (max-width: 699.98px) {
+  .page {
+    gap: var(--gap-5);
+    padding-top: var(--gap-4);
+  }
+
+  .head {
+    margin-bottom: calc(var(--gap-2) - var(--gap-5));
+  }
+
+  .privacy {
+    display: block;
+  }
+}

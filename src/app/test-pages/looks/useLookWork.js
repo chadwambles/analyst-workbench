@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react';
 import { newId } from '../../../lib/ids.js';
 import { lookTools } from './tools.js';
 
-// The work of one tool in a trial look, which lasts until the page is refreshed.
+// The work of one tool in a trial look, which lasts until the visitor leaves the screen.
 // Nothing is saved. toolId: risk-log, vendor-scorecard or process-map. Returns
 //
 //   tool      see tools.js: name, words, heading, hints, titleLabel, titleLimit ...

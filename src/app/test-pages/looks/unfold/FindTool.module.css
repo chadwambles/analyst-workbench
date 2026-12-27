@@ -1,0 +1,63 @@
+.find {
+  position: relative;
+  display: block;
+}
+
+.field {
+  width: 100%;
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  background: var(--paper);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  font-size: var(--text-body);
+}
+
+.field::placeholder {
+  color: var(--quiet);
+  opacity: 1;
+}
+
+.found {
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  left: 0;
+  z-index: 30;
+  width: max(100%, min(400px, 100vw - 2 * var(--page)));
+  max-height: 60vh;
+  padding: var(--space-1);
+  overflow-y: auto;
+  background: var(--paper);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-menu);
+}
+
+.match {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-2) 10px;
+  border-radius: var(--radius);
+  text-decoration: none;
+}
+
+.match:hover {
+  background: var(--wash);
+}
+
+.match:focus-visible {
+  outline-offset: -2px;
+}
+
+.name {
+  font-weight: var(--strong);
+}
+
+.none {
+  padding: var(--space-2) 10px;
+}
+
+@media (max-width: 699.98px) {
+  .field {
+    min-height: 44px;
+  }
+}
