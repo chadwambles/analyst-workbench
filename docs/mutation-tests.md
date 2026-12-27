@@ -357,6 +357,7 @@ The rules for "what comes first" are in src/lib/sheet/gaps.js, and the word list
 
 ## CSV masker
 
+- matches.test.js, the 75,000 rows of AC-75 and the page that keeps answering with long texts: these two measure time, and changed code is too slow for that, so the mutation run leaves them out. `npm run check` runs both.
 - logic.js, the names of the counts: only React uses them.
 - logic.js and sheet.js, a column without a choice: the tool asks for the choice first.
 - look.js, a check digit below zero, and a date with nine digits: neither can happen.

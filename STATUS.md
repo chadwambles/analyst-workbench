@@ -29,7 +29,7 @@ The CSV masker stays "Coming soon", with a draft spec, and opens in previews onl
 
 ## Open decisions
 
-- When the CSV masker opens
+- When the CSV masker opens. With it: whether a "Payee" column with shops should ask less, and whether phone numbers as plain digits under "From" and "To", as in call logs, should count as private
 - A license for the public repo
 - When Facilitator App, Persona Validator, ReviewLens and Chronos join the site
 

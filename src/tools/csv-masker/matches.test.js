@@ -1,3 +1,4 @@
+import process from 'node:process';
 import { describe, expect, test } from 'vitest';
 import { finish } from '../../lib/readCsv.js';
 import { maskInSteps } from './mask.js';
@@ -1109,22 +1110,29 @@ describe('what the reviewer found', () => {
     expect(matches).toMatchObject([{ kind: 'whole', sameRows: [2] }]);
   });
 
-  test('AC-75: every row can have a match of its own', () => {
-    const LETTERS = 'bcdfghjklm';
-    const nameOf = (index) =>
-      `zq${[...String(index).padStart(6, '0')].map((one) => LETTERS[one]).join('')}`;
-    const rows = Array.from(
-      { length: 75000 },
-      (_, index) =>
-        `${nameOf(index)},${nameOf(index + 75000)},${nameOf(index)} and ${nameOf(index + 75000)}`,
-    );
-    const { matches } = maskText(`who,boss,notes\n${rows.join('\n')}\n`, [
-      WHO,
-      { ...WHO, name: 'boss' },
-      TEXT,
-    ]);
-    expect(matches).toHaveLength(150000);
-  }, 30000);
+  // Not in the mutation tests, which set TOOL. They run it again for nearly every
+  // change to the code, and each time takes half a minute there. It is about size:
+  // the test with 5,000 matches notices a wrong rule.
+  test.skipIf(process.env.TOOL)(
+    'AC-75: every row can have a match of its own',
+    () => {
+      const LETTERS = 'bcdfghjklm';
+      const nameOf = (index) =>
+        `zq${[...String(index).padStart(6, '0')].map((one) => LETTERS[one]).join('')}`;
+      const rows = Array.from(
+        { length: 75000 },
+        (_, index) =>
+          `${nameOf(index)},${nameOf(index + 75000)},${nameOf(index)} and ${nameOf(index + 75000)}`,
+      );
+      const { matches } = maskText(`who,boss,notes\n${rows.join('\n')}\n`, [
+        WHO,
+        { ...WHO, name: 'boss' },
+        TEXT,
+      ]);
+      expect(matches).toHaveLength(150000);
+    },
+    30000,
+  );
 
   test('a long hidden text is found inside a longer one', () => {
     const long = 'The visitor called about the parking near the clinic '.repeat(
@@ -1137,7 +1145,8 @@ describe('what the reviewer found', () => {
     expect(matches).toMatchObject([{ kind: 'whole', rows: [3] }]);
   });
 
-  test('long texts do not stop the page', () => {
+  // The mutation tests put counters in the code, so a time says nothing there.
+  test.skipIf(process.env.TOOL)('long texts do not stop the page', () => {
     const cell = (seed) =>
       Array.from(
         { length: 400 },
