@@ -3,7 +3,7 @@
 import { STEP } from '../../lib/readCsv.js';
 import { shortCode } from '../../lib/shortCode.js';
 import { EVERYDAY } from './everyday.js';
-import { nameGroups, STARTS } from './names.js';
+import { EMAIL, nameGroups, STARTS } from './names.js';
 import {
   isJoined,
   plain,
@@ -21,6 +21,7 @@ import {
   isHidden,
   isSure,
   isTail,
+  partsOf,
   runsIn,
   showsOne,
   valueOf,
@@ -57,7 +58,8 @@ const BETWEEN = {
   word: /^['\u2019\u02BC`\u00B4]?$/,
   start: /^['\u2019\u02BC`\u00B4\s-]?$/,
   // "m.okonkwo" is one, and "for M Okonkwo" isn't.
-  username: /^[._-]?$/,
+  // "so'brien" is Siobhán O'Brien.
+  username: /^[._'\u2019-]?$/,
 };
 
 // "****6789", "x6789", "ending in 6789", "last 4 of the card: 6789" and "last4".
@@ -194,6 +196,24 @@ export function findIn(text, hidden, isFour = false) {
   search(places);
   const long = places.filter(({ word }) => !/^[a-z]$/.test(word));
   if (long.length > 1 && long.length < places.length) search(long);
+
+  // "mary.okonkwo+shop@example.com" is the mailbox of mary.okonkwo@example.com.
+  const tagged = text.includes('+') ? text.matchAll(EMAIL) : [];
+  for (const { 0: all, index } of tagged) {
+    // Without the address of a link in front of it.
+    const own = all.replace(/^.*[/=?&](?=[^@]*@)/, '');
+    if (!own.includes('+')) continue;
+    const key = withoutZeros(partsOf(own.replace(/\+[^@]*/, '')).join(''));
+    if (keys.get(key) === 'email') {
+      add(
+        'whole',
+        key,
+        index + all.length - own.length,
+        index + all.length,
+        'email',
+      );
+    }
+  }
 
   // ab123456789cd12
   for (const { word, from, to } of places) {

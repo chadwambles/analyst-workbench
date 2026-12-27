@@ -162,7 +162,8 @@ export function linesOf(plan, names, answered = 0) {
       columns.filter(
         ({ name, use, found }) =>
           (use === 'mask' || use === 'remove') &&
-          (found === 'text' || saysText(name)) &&
+          (found === 'text' ||
+            (!['', 'name'].includes(found) && saysText(name))) &&
           isInFile(name),
       ),
     ),

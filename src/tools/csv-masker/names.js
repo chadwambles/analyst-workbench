@@ -17,7 +17,9 @@ const LINKS = new Set(
 );
 // These are names too, so they only link words in the middle: "Van Nguyen".
 const LINKS_BETWEEN = new Set('al ben do le lo san van'.split(' '));
-export const EMAIL = /[^\s<>()[\]:;,"']+@[^\s<>()[\]:;,"']+/g;
+// Only from the start of a word, because a long cell would take seconds otherwise.
+export const EMAIL =
+  /(?<![^\s<>()[\]:;,"'])[^\s<>()[\]:;,"']+@[^\s<>()[\]:;,"']+/g;
 const MOST_UNITS = 6;
 // "O Brien" is also O'Brien, and "Mac Donald" is also MacDonald.
 export const STARTS = new Set('o d l mc mac'.split(' '));
@@ -229,7 +231,7 @@ const PARTS = [
   ['middle', /\b(?:middle|m)(?: ?(?:names?|initials?))?\b/],
   [
     'last',
-    /\b(?:(?:last|family|sur|l|second|2nd)(?: ?names?)?|ln|nom de famille|apellidos?|achternaam|nachname|familienname|cognome|sobrenome|apelido|efternamn|efternavn|etternavn|nazwisko)\b/,
+    /\b(?:(?:last|family|sur|l|second|2nd)(?: ?names?)?|ln|(?:birth|maiden) names?|names? at birth|nom de (?:famille|naissance|jeune fille)|geburtsname|geboortenaam|apellidos?|achternaam|nachname|familienname|cognome|sobrenome|apelido|efternamn|efternavn|etternavn|nazwisko)\b/,
   ],
 ];
 // The other part of a name, next to a heading that says which part it is.

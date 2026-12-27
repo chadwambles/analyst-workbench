@@ -13,7 +13,7 @@ import {
   namesIn,
   TITLES,
 } from './names.js';
-import { plain, withoutPoint, wordsIn } from './plain.js';
+import { plain, spaced, withoutPoint, wordsIn } from './plain.js';
 
 // "12 Main Street" is also "12 Main St".
 const SHORT = {
@@ -30,7 +30,7 @@ const SHORT = {
 // word: from plain.js.
 export const shortOf = (word) =>
   Object.hasOwn(SHORT, word) ? SHORT[word] : word;
-const partsOf = (text) => wordsIn(text).map(shortOf);
+export const partsOf = (text) => wordsIn(text).map(shortOf);
 
 // 0012345 is also 12345, and 0012345A is also 12345A.
 export const withoutZeros = (key) => key.replace(/^0+(?=\d[\p{L}\d]{4})/u, '');
@@ -124,13 +124,34 @@ const NUMBERS = {
 // The numbers in any other text: "call me on 212-555-0142", "my card is 4111 ...". A date
 // is in too many other columns.
 const DAY_NUMBER = /^(?:19|20)\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])$/;
+// "212-555-0142 24/7" and "4111 1111 1111 1111 12/27" are two numbers, and nobody can
+// tell where the first one ends. So these are all runs of its groups.
+const MOST_GROUPS = 12;
+function runsOf(number) {
+  const groups = number.split(/\s+/).slice(0, MOST_GROUPS);
+  if (groups.length === 1) return groups;
+  const runs = [];
+  for (let from = 0; from < groups.length; from += 1) {
+    let run = '';
+    let digits = 0;
+    for (const group of groups.slice(from)) {
+      run = run ? `${run} ${group}` : group;
+      digits += group.replace(/\D/g, '').length;
+      // A card number has at most 19.
+      if (digits > 19) break;
+      if (digits >= PHONE_END) runs.push(run);
+    }
+  }
+  return runs;
+}
+const phonesIn = (text) => (text.match(PHONES) ?? []).flatMap(runsOf);
 const numbersIn = (text, found) => [
-  ...(text.match(PHONES) ?? []).filter(
+  ...phonesIn(text).filter(
     (one) =>
       SOCIAL.test(one) ||
       isCard(one.trim()) ||
       // Part of an ID can look like a phone number.
-      (!NUMBERS[found] && hasPhone(one)),
+      (found !== 'id' && hasPhone(one)),
   ),
   ...(NUMBERS[found] ? [] : (text.match(/\d{6,}/g) ?? [])).filter(
     (one) => !DAY_NUMBER.test(one),
@@ -205,12 +226,12 @@ const endsIn = (text, found, name) => {
   const small = plain(text).trim();
   const cut = (small.match(CUT) ?? small.match(CARD_END))?.[1];
   if (cut) return [cut];
-  if (/^\d{4}$/.test(small) && ONLY_LAST.test(name)) {
+  if (/^\d{4}$/.test(small) && ONLY_LAST.test(spaced(name))) {
     return [small];
   }
   const all =
     found === 'phone'
-      ? (text.match(PHONES) ?? [])
+      ? [...(text.match(PHONES) ?? []), ...phonesIn(text).filter(hasPhone)]
       : [text.trim().replace(/[\s.\-\u2010-\u2013]+/g, '')];
   return all
     .map((one) => plain(one).replace(/[^\p{L}\d]/gu, ''))
@@ -219,7 +240,7 @@ const endsIn = (text, found, name) => {
 };
 
 // What a hidden value is. The value decides, not the column it is in.
-const isEmail = (text) => /[^\s@]+@[^\s@]*[\p{L}\p{N}]/u.test(text);
+const isEmail = (text) => /(?<![^\s@])[^\s@]+@[^\s@]*[\p{L}\p{N}]/u.test(text);
 export function valueOf(text, found) {
   if (isEmail(text)) return 'email';
   const digits = plain(text).replace(/\D/g, '');
@@ -396,10 +417,11 @@ export function addValue(hidden, cell, { name = '', found: seems, typed }) {
   const numbers = ['card', 'phone', 'id'].filter((kind) => kinds.has(kind));
   // "**** 7014" can be under any heading.
   for (const kind of numbers.length > 0 ? numbers : ['']) {
-    if (kind || ONLY_LAST.test(name) || endsCut(text)) {
+    if (kind || ONLY_LAST.test(spaced(name)) || endsCut(text)) {
       endsIn(text, kind, name).forEach((end) => hidden.lasts.add(end));
     }
-    if (kind === 'id' || (kind === 'phone' && found === 'phone'))
+    // Not for one phone number in a text, because it has order numbers too.
+    if (kind === 'id' || found === 'phone' || saidBy(name).includes('phone'))
       addNumberParts(hidden, text, kind);
   }
   if (kinds.has('id') && /^\d{4}$/.test(text.trim())) {
