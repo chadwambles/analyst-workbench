@@ -15,6 +15,7 @@ import {
   withoutMark,
 } from '../import.js';
 import {
+  columnOf,
   csvColumns,
   noRows,
   numberName,
@@ -127,6 +128,44 @@ function readParts(shapes, texts) {
   return { parts };
 }
 
+// Adds a row to another table for each name that a part with adds has and that isn't
+// there yet. In the order they come. A number means a row that was there before: with
+// none, "Lane 1" and "2027" are names. Returns the item, or { problem }.
+function withNewRows(sheet, item, table, rows, makeId) {
+  let next = item;
+  for (const [part, { rowOf, adds }] of Object.entries(
+    sheet.tables[table].parts,
+  )) {
+    if (!adds) continue;
+    const own = sheet.tables[rowOf];
+    const [name] = Object.keys(own.parts);
+    const before = item[rowOf];
+    for (const [index, { [part]: text }] of rows.entries()) {
+      const read = readRow(sheet, { rowOf }, text, before);
+      if (!read.problem) continue;
+      if (next[rowOf].some((row) => isSameText(row[name], text))) continue;
+      // One that is written as a number and isn't there is a mistake.
+      if (before.length > 0 && /^\d+(\.|$)/.test(text.trim())) {
+        return { problem: read.problem, index };
+      }
+      const long = lengthProblem([
+        {
+          name: `"${toLabel(own.parts[name].name)}"`,
+          text,
+          limit: own.parts[name].limit,
+        },
+      ]);
+      if (long) return { problem: long };
+      next = addRows(next, rowOf, [
+        newRow(sheet, rowOf, makeId(), { [name]: text }),
+      ]);
+    }
+    const many = tooMany(sheet, rowOf, next[rowOf].length);
+    if (many) return { problem: many };
+  }
+  return { item: next };
+}
+
 // Puts the ids of rows where their names were typed. Returns { rows } or { problem }.
 function linkRows(sheet, table, rows, rowsOf, where) {
   const links = Object.entries(sheet.tables[table].parts).filter(
@@ -157,7 +196,7 @@ const settled = ({ settle }, item) => (settle ? settle(item) : item);
 
 // title and texts of the fields, and rows: { [table]: [{ texts, where }] }, where
 // where is where it was in the file, in words. Returns what ImportPanel shows.
-function toFound(sheet, { title: typed, fields, rows, problem }) {
+export function itemFrom(sheet, { title: typed, fields, rows, problem }) {
   const title = oneLine(typed) || sheet.untitled;
   const sayNo = (reason) => ({ title, problem: reason });
   if (problem) return sayNo(problem);
@@ -190,6 +229,18 @@ function toFound(sheet, { title: typed, fields, rows, problem }) {
         newRow(sheet, table, `${table}-${index + 1}`, parts),
       ),
     );
+  }
+  let added = 0;
+  for (const [table] of tablesOf(sheet)) {
+    const more = withNewRows(sheet, item, table, item[table], () => {
+      added += 1;
+      return `added-${added}`;
+    });
+    if (more.problem) {
+      const where = rows[table]?.[more.index]?.where ?? '';
+      return sayNo(`${where}${more.problem}`);
+    }
+    item = more.item;
   }
   for (const [table] of tablesOf(sheet)) {
     const linked = linkRows(
@@ -225,7 +276,7 @@ function tableOfRow(sheet, values) {
   if (byName) return { table: byName[0] };
   const filled = all.flatMap(([, { parts }]) =>
     Object.values(parts)
-      .map(({ name }) => name)
+      .map(columnOf)
       .filter((name) => isFilled(values[name] ?? '')),
   );
   if (said) {
@@ -241,11 +292,13 @@ function tableOfRow(sheet, values) {
   if (filled.length === 0) return {};
   const fits = all.filter(([, { parts }]) =>
     filled.every((name) =>
-      Object.values(parts).some((shape) => shape.name === name),
+      Object.values(parts).some((shape) => columnOf(shape) === name),
     ),
   );
-  return fits.length === 1
-    ? { table: fits[0][0] }
+  const [fit] =
+    fits.length === 1 ? fits : fits.filter(([name]) => name === sheet.usual);
+  return fit
+    ? { table: fit[0] }
     : {
         problem: `Say in "${toLabel(ROW)}" what it is, such as "${all[0][1].item} 1".`,
       };
@@ -257,7 +310,7 @@ const withArticle = (words) =>
 
 // Text in a column that only another table has: a problem in words, or null.
 function strayCell(sheet, table, values) {
-  const namesOf = ({ parts }) => Object.values(parts).map(({ name }) => name);
+  const namesOf = ({ parts }) => Object.values(parts).map(columnOf);
   const own = namesOf(sheet.tables[table]);
   const stray = Object.values(sheet.tables)
     .flatMap(namesOf)
@@ -287,7 +340,10 @@ function inOwnOrder(sheet, table, rows) {
 function itemFromRows(sheet, group) {
   const partsOf = (shapes, get) =>
     Object.fromEntries(
-      Object.entries(shapes).map(([part, { name }]) => [part, get(name)]),
+      Object.entries(shapes).map(([part, shape]) => [
+        part,
+        get(columnOf(shape)),
+      ]),
     );
   const rows = {};
   // A comma without quotes moves the cells after it, so this comes first.
@@ -333,7 +389,7 @@ function itemFromRows(sheet, group) {
   for (const table of Object.keys(rows)) {
     rows[table] = inOwnOrder(sheet, table, rows[table]);
   }
-  return toFound(sheet, { title, fields, rows, problem });
+  return itemFrom(sheet, { title, fields, rows, problem });
 }
 
 export function fromCsv(sheet, text) {
@@ -484,7 +540,7 @@ function itemFromLines(sheet, heading, lines) {
   // Any other heading, with text under it or not.
   if (!isPart)
     return { title: toPlainText(heading), problem: '', isOther: true };
-  return toFound(sheet, {
+  return itemFrom(sheet, {
     title: toPlainText(heading),
     fields,
     rows,
@@ -623,19 +679,27 @@ export function addSeveral(sheet, item, table, text, makeId) {
       problem: `That would make ${total} ${names.items}. The limit is ${names.limit}. Nothing was added.`,
     };
   }
+  const more = withNewRows(sheet, item, table, added, makeId);
+  if (more.problem) {
+    const where = more.index === undefined ? '' : `Line ${lines[more.index]}: `;
+    return { problem: `${where}${more.problem} Nothing was added.` };
+  }
   const linked = linkRows(
     sheet,
     table,
     added,
-    addRows(item, table, added),
+    addRows(more.item, table, added),
     (index) => `Line ${lines[index]}: `,
   );
   if (linked.problem)
     return { problem: `${linked.problem} Nothing was added.` };
   // Only what is new. The rows that were there stay as they are.
-  const { [table]: rows } = settled(sheet, { ...item, [table]: linked.rows });
+  const { [table]: rows } = settled(sheet, {
+    ...more.item,
+    [table]: linked.rows,
+  });
   return {
-    item: addRows(item, table, rows),
+    item: addRows(more.item, table, rows),
     ids: added.map(({ id }) => id),
     message: `Added ${count(names, added.length)}.${note}`,
   };

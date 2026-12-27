@@ -9,6 +9,7 @@
 //   fields: { [part]: shape }, the parts there is one of
 //   tables: { [name]: { item, items, limit, parts: { [part]: shape } } }
 //   main: the table that an empty item says it has nothing in. Or the first
+//   usual: the table that a row of a CSV is for, when it doesn't say and could be more
 //   status(item): in words. ready: the words for nothing missing
 //   alsoReady: [words], more of those
 //   partsToPaste(item, table, width): the parts for "Add several at once", in
@@ -24,8 +25,11 @@
 //                             empty: the words for none, when an import can have them
 //                             clears: [part], what was said about the old one, so
 //                             they start again when another is chosen
+//                             isName: files have only its name, when that is enough
+//                             adds: a name that isn't there yet adds a row
 // isNew: a part that came later. Work saved before it opens with it empty.
-// name: the column in the CSV, and the label in Markdown. label: what the column is
+// name: the column in the CSV, and the label in Markdown. column: the one in the CSV,
+// when tables share a column that has another label in Markdown. label: what the column is
 // called on the screen, when a pasted heading can be that too.
 //
 // Nothing here changes the work it is given. Functions that edit return a copy.
