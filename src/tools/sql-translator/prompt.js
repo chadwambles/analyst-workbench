@@ -6,7 +6,26 @@ import { quote } from './ask/words.js';
 import { TYPES } from './sheet.js';
 
 // What the visitor typed is one line behind a mark, so it can't pass for an order.
-const quoted = (text) => `> ${text.replace(/\s+/g, ' ').trim()}`;
+// And without the signs that nobody sees, which could hold a text for the AI. The two
+// that join letters and pictures stay.
+const quoted = (text) =>
+  `> ${text
+    .replace(/[\p{Cf}\p{Co}\p{Cn}]/gu, (sign) =>
+      /[\u200c\u200d]/.test(sign) ? sign : '',
+    )
+    .replace(/[\s\p{Cc}]+/gu, ' ')
+    .trim()}`;
+
+// An answer about words that are still in the question, and a column that is still there.
+function isInUse({ question, tables, columns }, { words, means }) {
+  if (!question.toLowerCase().includes(words.toLowerCase())) return false;
+  const [, name] = /^([\p{L}\p{N}_]+)\.[\p{L}\p{N}_]+$/u.exec(means) ?? [];
+  if (!name) return true;
+  return columns.some(({ table, name: column }) => {
+    const own = tables.find(({ id }) => id === table);
+    return own && `${own.name.trim()}.${column.trim()}` === means;
+  });
+}
 
 const columnWords = ({ name, type, key, to, also, values }) =>
   [
@@ -36,13 +55,15 @@ export function promptText(item, { asks, again, cant }) {
     ];
   });
   if (tables.at(-1) === '>') tables.pop();
-  const answers = item.answers.map(({ words, means }) =>
-    quoted(
-      means === 'none'
-        ? `${quote(words)} means none of the readings that were offered`
-        : `${quote(words)} means ${means}`,
-    ),
-  );
+  const answers = item.answers
+    .filter((one) => isInUse(item, one))
+    .map(({ words, means }) =>
+      quoted(
+        means === 'none'
+          ? `${quote(words)} means none of the readings that were offered`
+          : `${quote(words)} means ${means}`,
+      ),
+    );
   const open = [...cant, ...again, ...asks].map(({ words, text }) =>
     quoted(`${quote(words)}: ${text}`),
   );

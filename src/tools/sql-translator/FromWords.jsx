@@ -20,6 +20,7 @@ import { MOST_QUESTION } from './sheet.js';
 import { linesWords } from './shown.js';
 import { useMark } from './useMark.js';
 import { useRest } from './useRest.js';
+import { useStill } from './useStill.js';
 
 const EXAMPLE = 'total sales by region since March';
 const REST = 400;
@@ -38,6 +39,7 @@ export default function FromWords({ item, change, copy }) {
   const question = useRest(item.question, REST);
   const isTyping = question !== item.question;
   const boxRef = useRef(null);
+  useStill(boxRef);
   const reading = askedOf({ ...item, question });
   const isThere = isFilled(question) && hasTables(item);
 
@@ -46,9 +48,15 @@ export default function FromWords({ item, change, copy }) {
     flushSync(() =>
       change((own) => ({
         ...own,
-        answers: withAnswer(own.answers, words, means, newId).slice(
-          -sheet.tables.answers.limit,
-        ),
+        // Those of an earlier question go.
+        answers: withAnswer(
+          own.answers.filter((one) =>
+            own.question.toLowerCase().includes(one.words.toLowerCase()),
+          ),
+          words,
+          means,
+          newId,
+        ).slice(-sheet.tables.answers.limit),
       })),
     );
     const next =
@@ -98,9 +106,14 @@ export default function FromWords({ item, change, copy }) {
           <div className={styles.side}>
             <ResultBox heading="How I read it" place="reading">
               <Asked asks={reading.asks} onAnswer={answer} />
+              {reading.state === 'nothing' && (
+                <p className={styles.note}>
+                  Nothing is read until &quot;Your tables&quot; is right.
+                </p>
+              )}
               <Reading reading={reading} onAnswer={answer} />
             </ResultBox>
-            {reading.decided.length > 0 && !isTyping && (
+            {reading.decided.length > 0 && (
               <section className={styles.decided} aria-label="Decided for you">
                 <h2 className={styles.small}>What I decided for you</h2>
                 <ul className={styles.list}>
@@ -123,6 +136,7 @@ export default function FromWords({ item, change, copy }) {
               key={`prompt-${reading.state === 'cant'}`}
               item={{ ...item, question }}
               reading={reading}
+              isTyping={isTyping}
               copy={copy}
             />
           </div>
@@ -172,19 +186,20 @@ function TheSql({ item, reading, isTyping, copy }) {
               )}
             </CodeLines>
           </div>
-          {goBack && (
+          {goBack ? (
             <div className={styles.back}>
               <Button ref={backRef} variant="quiet" onClick={goBack}>
                 Back to where you were
               </Button>
             </div>
+          ) : (
+            <p className={styles.note}>
+              Try it on a small part first. It was written from rules, and never
+              run.
+              {UNTRIED.includes(item.database) &&
+                ` This tool never tried its SQL on ${DATABASES[item.database].words}.`}
+            </p>
           )}
-          <p className={styles.note}>
-            Try it on a small part first. It was written from rules, and never
-            run.
-            {UNTRIED.includes(item.database) &&
-              ` This tool never tried its SQL on ${DATABASES[item.database].words}.`}
-          </p>
           <Folded heading="Explain this SQL">
             <Explanation of={found} mark={{ marked, onMark }} />
             <p aria-live="polite" className={styles.unseen}>
@@ -199,13 +214,20 @@ function TheSql({ item, reading, isTyping, copy }) {
           {cant.map(({ words, text }) => (
             <p key={words}>{text}</p>
           ))}
+          {state === 'cant' && (
+            <p className={styles.note}>
+              It also can&apos;t compare two periods, add up along the way, work
+              out a share, or rank inside a group. The window function builder
+              does some of that. It never changes or deletes data.
+            </p>
+          )}
         </>
       )}
     </section>
   );
 }
 
-function Prompt({ item, reading, copy }) {
+function Prompt({ item, reading, isTyping, copy }) {
   const text = promptText(item, reading);
   if (!text) return null;
   return (
@@ -215,12 +237,14 @@ function Prompt({ item, reading, copy }) {
     >
       <p className={styles.note}>
         The names of your tables and columns are in it, and the values you
-        listed. Check what your workplace allows.
+        listed. Check what your workplace allows. Your question and the other
+        words you gave are in it too.
       </p>
       <div className={styles.back}>
         <Button
           variant="quiet"
           data-place="prompt"
+          disabled={isTyping}
           onClick={() => copy(text, 'prompt')}
         >
           Copy a prompt for your own AI

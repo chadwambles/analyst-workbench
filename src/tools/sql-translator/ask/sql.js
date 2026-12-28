@@ -190,9 +190,11 @@ export function toSql(query, database) {
         case 'empty':
           return `${name} IS ${isNot ? 'NOT ' : ''}NULL`;
         case 'like': {
-          const safe = value.replace(/[\\%_[]/g, (sign) => `!${sign}`);
+          const isSpecial = /[\\%_[]/.test(value);
+          const safe = isSpecial
+            ? value.replace(/[!\\%_[]/g, (sign) => `!${sign}`)
+            : value;
           const pattern = `${how === 'start' ? '' : '%'}${safe}${how === 'end' ? '' : '%'}`;
-          const isSpecial = safe !== value;
           return `${name} ${dialect.like} ${text(pattern)}${isSpecial ? " ESCAPE '!'" : ''}`;
         }
         default: {

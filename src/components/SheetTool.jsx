@@ -67,7 +67,8 @@ const countWords = ({ item, items }, number) =>
 //     or { press } for the words on a button of the tool's own, or its data-press
 //   starts: [{ words, hint, parts }], the ways to start one, when a button that only
 //     says "Start your first list" isn't enough. parts: what it starts with
-//   exports: [{ words, text(item), what }], more to copy than Markdown. text gives null
+//   exports: [{ words, text(item), what, goTo }], more to copy than Markdown. With goTo
+//     it goes to where that is copied. text gives null
 //     when there is nothing to copy, and then it isn't there
 //   counts(item): [{ id, count, words }]
 //   parts: { [part]: ... }, see SheetFields
@@ -793,9 +794,12 @@ export default function SheetTool({
                     },
                     ...(view.exports ?? [])
                       .filter(({ text }) => text(item) !== null)
-                      .map(({ words, text, what }) => ({
+                      .map(({ words, text, what, goTo }) => ({
                         words,
-                        onPick: () => handleCopy(text(item), what),
+                        onPick: () =>
+                          goTo
+                            ? handleNextStep({ goTo })
+                            : handleCopy(text(item), what),
                       })),
                     {
                       words: 'Download CSV',

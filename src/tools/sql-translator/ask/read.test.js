@@ -471,3 +471,28 @@ describe('AC-61: what was decided', () => {
     expect(decided.join(' ')).not.toContain('Capitals');
   });
 });
+
+describe('what is typed is asked for exactly', () => {
+  test('a number too long to keep as it is gives no SQL', () => {
+    for (const question of [
+      'customer 12345678901234567890',
+      `the ${'9'.repeat(30)} highest orders by total`,
+      'orders with a total over 12345678901234567890',
+    ]) {
+      expect(read(question).sql, question).toBe(null);
+    }
+  });
+
+  test('a number of 15 digits is kept', () => {
+    expect(read('customer 123456789012345').sql).toContain('= 123456789012345');
+  });
+
+  test('a "!" beside a sign with a meaning of its own is escaped too', () => {
+    expect(read('customers whose name contains "a!b_c"').sql).toContain(
+      "'%a!!b!_c%' ESCAPE '!'",
+    );
+    const { sql } = read('customers whose name contains "a!b"');
+    expect(sql).toContain("'%a!b%'");
+    expect(sql).not.toContain('ESCAPE');
+  });
+});

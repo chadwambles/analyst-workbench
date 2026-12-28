@@ -1872,6 +1872,37 @@ test('AC-68: the whole prompt shows before it is copied', async ({ page }) => {
   expect(await copied(page, 'Copy a prompt for your own AI')).toBe(text);
 });
 
+test('AC-60: an answer with one choice keeps the focus, and can be taken back', async ({
+  page,
+}) => {
+  await startWords(page, 'customers in Boise');
+  await expect(asked(page)).toBeVisible();
+  const choices = asked(page).getByRole('button');
+  await expect(choices).not.toHaveCount(0);
+  await choices.first().focus();
+  await page.keyboard.press('Enter');
+  await expect(readAs(page).getByRole('combobox')).toBeFocused();
+  await expect(sqlBox(page)).toBeVisible();
+});
+
+test('AC-68: the menu goes to the prompt, and copies nothing unseen', async ({
+  page,
+}) => {
+  await startWords(page, 'the 5 highest orders by total');
+  await expect(sqlBox(page)).toBeVisible();
+  await expect(promptBox(page)).toBeHidden();
+  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  await page
+    .getByRole('button', { name: 'Copy a prompt for your own AI' })
+    .first()
+    .click();
+  await expect(promptBox(page)).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Copy a prompt for your own AI' }),
+  ).toBeFocused();
+  await expect(status(page)).not.toContainText('Copied');
+});
+
 test('AC-69: copying the prompt asks for no data and sends nothing', async ({
   page,
 }) => {

@@ -6,7 +6,13 @@ export default function Asked({ asks, onAnswer }) {
   const [one] = asks;
   if (!one) return null;
   return (
-    <div className={styles.asked} data-asked role="group" aria-label="Question">
+    <div
+      className={styles.asked}
+      data-asked
+      data-on-ground
+      role="group"
+      aria-label="Question"
+    >
       <p>{one.text}</p>
       <div className={styles.choices}>
         {one.choices.map(({ means, words }) => (

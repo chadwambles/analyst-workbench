@@ -93,6 +93,11 @@ export function tokensOf(question) {
     } else if (/^[$\u20ac\u00a3]?\d/.test(word)) {
       const digits = word.replace(/[$\u20ac\u00a3,]|(?:st|nd|rd|th|k)$/g, '');
       const number = Number(digits) * (word.endsWith('k') ? 1000 : 1);
+      // A longer one can't be kept as it is.
+      if (digits.replace('.', '').length > 15) {
+        add(text, word, at, end, {});
+        continue;
+      }
       add(text, word, at, end, {
         number,
         isPlace: /(?:st|nd|rd|th)$/.test(word),

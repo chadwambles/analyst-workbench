@@ -65,6 +65,8 @@ const VIEW = {
       words: 'Copy a prompt for your own AI',
       what: 'prompt',
       text: (item) => (isWords(item) ? promptText(item, askedOf(item)) : null),
+      // Everything in it is seen before it is copied.
+      goTo: { place: 'prompt' },
     },
   ],
   parts: {},

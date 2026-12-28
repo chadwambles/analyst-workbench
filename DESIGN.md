@@ -626,7 +626,7 @@ Without a question or a table with a column, "How I read it" and "The SQL" aren'
 | Table | Columns |
 |---|---|
 | "Tables" | Table, One row is, Also called |
-| "Columns", there once there is a table | Table (dropdown), Column, Type, Key, Links to, and with `below` Also called and Values it can have. All of them fit at 1280px. "Links to" doesn't apply to a date, a time or a yes or no, and "Values it can have" only to text and other. In stacked rows the column is first, and the quiet line has the table and the type |
+| "Columns", there once there is a table | Table (dropdown), Column, Type, Key, Links to, and with `below` Also called and Values it can have. From 1440px all of them fit. In less room "Values it can have" is a quiet line under the row. "Links to" doesn't apply to a date, a time or a yes or no, and "Values it can have" only to text and other. In stacked rows the column is first, and the quiet line has the table and the type |
 
 - Both "Add several at once" boxes take `CREATE TABLE`, and fill in both tables. The first takes a list of tables too, the second a list of columns, which go to the last table. Undo takes back all of it.
 - A new column starts with the table of the one above it.
@@ -635,9 +635,10 @@ Without a question or a table with a column, "How I read it" and "The SQL" aren'
 | State | What shows |
 |---|---|
 | It asks something | Above the list, one question at a time, on `--ground` with a 2px `--field-line` on its left, as a `Notice` that isn't an alert: the question, then its choices and "None of these" as plain buttons that wrap. In the list that part says "Asked above", and a later one "Asked next", in `--ink-3`. After an answer the focus goes to the next question, or else to that part in the list, which is a dropdown with the same choices |
-| A word isn't understood | In its line the "!" and "I don't know this word." in `--warn-ink`. After "None of these" the dropdown is there too, to choose again |
+| A word isn't understood | In its line the "!" and "I don't know this word." in `--warn-ink`. After "None of these" the dropdown is there too, to choose again. A word that needs a choice the tool can't offer says "Say this another way." |
+| "Your tables" isn't right | "How I read it" has one line in `--ink-3`: "Nothing is read until "Your tables" is right." |
 | Too much | In its line the "!" and "The tool can't do this yet." in `--warn-ink`. On the right, under "The SQL", why, and what else it can't do. The prompt starts open. "Go to the prompt" in the `NextBar` is the filled button, and puts the focus on the plain "Copy a prompt for your own AI" |
-| No SQL for another reason | Under "The SQL" one line in `--ink-3`: "The SQL comes when every word is clear.", or why there is none. No box and no "Copy SQL" |
+| No SQL for another reason | Under "The SQL" one line in `--ink-3`: "The SQL comes when every word is clear.", or why there is none. No box, and "Copy SQL" isn't available |
 | Typing the question | At the first letter the SQL goes and "Copy SQL" isn't available. The box keeps its height. When typing rests for 400ms, everything follows at once |
 | Typing in "Your tables" | What is above changes too. The page scrolls by the same amount, so the field stays where it is |
 

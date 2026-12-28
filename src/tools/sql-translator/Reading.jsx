@@ -10,7 +10,8 @@ function Means({ line, isFirst, onAnswer }) {
     again: "I don't know this word.",
     cant: "The tool can't do this yet.",
   }[state];
-  const canChoose = choices.length > 1 || means === NONE;
+  const canChoose =
+    choices.length > 1 || means === NONE || (isChosen && choices.length > 0);
   const chosen = choices.find((one) => one.means === means)?.words;
   // A time says more than its column.
   const text = line.isWhole ? reads : (chosen ?? reads);

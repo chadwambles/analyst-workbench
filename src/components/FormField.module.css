@@ -63,6 +63,13 @@
   background: var(--ground);
 }
 
+@media (forced-colors: active) {
+  .text::after,
+  .choice::before {
+    background: CanvasText;
+  }
+}
+
 /* Lines the text up with the padding of the box. */
 .text textarea {
   top: 2px;

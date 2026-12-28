@@ -184,6 +184,7 @@
   padding: var(--space-3);
   background: var(--ground);
   border-left: 2px solid var(--field-line);
+  border-radius: var(--radius-item);
   overflow-wrap: anywhere;
 }
 
