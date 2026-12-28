@@ -494,8 +494,9 @@ export function readStatement(pieces, text, database) {
         order,
         separator,
         filter,
+        ...spot(from),
       };
-      if (!skip('OVER')) return { ...one, ...spot(from) };
+      if (!skip('OVER')) return one;
       const window =
         peek()?.kind === 'group' ? inside().windowOf() : { name: name_() };
       return { kind: 'window', call: one, window, ...spot(from) };
@@ -941,6 +942,17 @@ export function readStatement(pieces, text, database) {
       const output = () => {
         if (isWord(peek(), 'OUTPUT')) one.rest.push(unread(place, endsPart));
       };
+      // These say how MySQL does it, not what.
+      while (
+        (database === 'mysql' &&
+          verb !== 'INSERT' &&
+          isWord(peek(), 'LOW_PRIORITY', 'IGNORE')) ||
+        (database === 'mysql' &&
+          verb === 'DELETE' &&
+          isWord(peek(), 'QUICK') &&
+          isWord(peek(1), 'FROM', 'IGNORE'))
+      )
+        place += 1;
       if (verb === 'INSERT') {
         need('INTO');
         one.table = { name: names().at(-1) };

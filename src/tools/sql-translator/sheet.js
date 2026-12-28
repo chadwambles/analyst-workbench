@@ -44,7 +44,12 @@ export const shape = {
       code: { language: 'sql', toText, toRows: splitLines },
       parts: {
         text: { name: 'line', limit: MOST_LETTERS },
-        indent: { name: 'spaces in front', limit: 3, isNumber: true },
+        indent: {
+          name: 'spaces in front',
+          limit: 3,
+          isNumber: true,
+          isWhole: true,
+        },
       },
     },
     tables: {

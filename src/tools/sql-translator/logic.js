@@ -50,7 +50,7 @@ const askClosed = (line) =>
 const gap = (status, find, lineOf, ask) => ({
   status,
   when: (item) => find(item) !== undefined,
-  ask: (item) => ask(find(item)),
+  ask: (item) => ask(find(item), item),
   action: (item) => `Go to line ${lineOf(find(item))}`,
   goTo: (item) => ({ line: lineOf(find(item)), part: 'query' }),
 });
@@ -81,8 +81,10 @@ const rules = fromGaps(
       STATUS.notSql,
       (item) => (explanationOf(item).isSql ? undefined : 1),
       () => 1,
-      () =>
-        "This doesn't look like SQL. There is no SELECT, INSERT, UPDATE or DELETE in it.",
+      (_, item) =>
+        /\b(?:select|insert|update|delete)\b/i.test(toText(item.lines))
+          ? "This doesn't start like SQL. Take out what is in front of the query."
+          : "This doesn't look like SQL. There is no SELECT, INSERT, UPDATE or DELETE in it.",
     ),
     gap(
       STATUS.stop,

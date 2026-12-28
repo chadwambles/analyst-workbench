@@ -2054,3 +2054,189 @@ describe('AC-12: a word between a table and its ON', () => {
     },
   );
 });
+
+// What a visitor who pasted 330 queries found: [database, query, its sentence].
+describe('AC-9, AC-11, AC-12: a sentence is never false', () => {
+  const FROM = 'SELECT c.name FROM customers c';
+  const LEFT = `${FROM} LEFT JOIN orders o ON o.customer_id = c.id`;
+  test.each([
+    [
+      PG,
+      `${LEFT} AND o.status = 'paid' WHERE o.id IS NULL`,
+      'The name of customers without orders (where status is paid).',
+    ],
+    [
+      PG,
+      "SELECT c.region, SUM(o.total) FROM customers c JOIN orders o ON o.customer_id = c.id AND o.status = 'paid' GROUP BY c.region",
+      'For each region, the total of total for customers with orders (where status is paid).',
+    ],
+    [
+      PG,
+      `${LEFT} WHERE o.id IS NOT NULL`,
+      'The name of customers with orders where id of orders is filled in.',
+    ],
+    [
+      PG,
+      `${LEFT} JOIN lines l ON l.order_id = o.id`,
+      'The name of customers with orders and lines.',
+    ],
+    [
+      PG,
+      `${LEFT} LEFT JOIN calls k ON k.order_id = o.id WHERE k.minutes > 5`,
+      'The name of customers with orders and calls where minutes is more than 5.',
+    ],
+    [
+      PG,
+      `${LEFT} WHERE o.total > 5 OR o.status = 'paid'`,
+      'The name of customers with orders where total is more than 5 or status is paid.',
+    ],
+    [
+      PG,
+      `${LEFT} WHERE o.total > 5 OR c.city = 'Ede'`,
+      'The name of customers with or without orders where total is more than 5 or city is Ede.',
+    ],
+    [
+      PG,
+      `${LEFT} WHERE status = 'paid'`,
+      'The name of customers with orders (or maybe without) where status is paid.',
+    ],
+    [
+      PG,
+      `${FROM} RIGHT JOIN orders o ON o.customer_id = c.id WHERE c.country = 'US'`,
+      'The name of orders with customers where country is US.',
+    ],
+    [
+      MY,
+      'DELETE FROM orders WHERE total > 5--3 AND id = 7',
+      'Delete from orders the rows where total is more than 5 minus -3 and id is 7.',
+    ],
+    [MY, 'DELETE LOW_PRIORITY FROM orders', 'Delete every row of orders.'],
+    [
+      MY,
+      'DELETE QUICK FROM orders WHERE id = 5',
+      'Delete from orders the rows where id is 5.',
+    ],
+    [
+      MY,
+      'UPDATE IGNORE orders SET a = 1 WHERE id = 5',
+      'Change in orders the rows where id is 5.',
+    ],
+    [
+      PG,
+      "SELECT id FROM orders WHERE (created_at, id) > ('2027-01-05', 900)",
+      'The id of orders where the combination of created at and id comes after January 5, 2027 and 900, looking at the first one first.',
+    ],
+    [
+      PG,
+      'SELECT id FROM t WHERE city = "Paris"',
+      'The id of t where city is the same as the column Paris.',
+    ],
+    [
+      PG,
+      "SELECT id FROM t WHERE status = 'empty'",
+      'The id of t where status is "empty".',
+    ],
+    [
+      MY,
+      "SELECT id FROM t WHERE a = 'it\\'s'",
+      'The id of t where a is "it\'s".',
+    ],
+    [
+      PG,
+      "SELECT id FROM t WHERE a = E'it\\'s' AND b = $$it's$$",
+      'The id of t where a is "it\'s" and b is "it\'s".',
+    ],
+  ])('%s: %s', (database, sql, sentence) => {
+    expect(first(sql, database).sentence.text).toBe(sentence);
+  });
+
+  test('a comment that MySQL runs is a part that is not explained', () => {
+    for (const sql of [
+      'SELECT a FROM t /*!50000 WHERE b = 1 */',
+      'UPDATE t SET a = 1 /*! WHERE b = 1 */',
+    ]) {
+      const { sentence, steps, danger } = first(sql, MY);
+      expect(sentence).toBeNull();
+      expect(danger).toBeNull();
+      expect(words(steps).join(' ')).toContain("I can't explain this part");
+      // It is a comment in the others.
+      expect(first(sql, PG).sentence).not.toBeNull();
+    }
+  });
+
+  test.each([
+    [
+      PG,
+      'SUM(price) * qty, SUM(price * qty)',
+      '(the total of price) times qty and the total of price times qty',
+    ],
+    [
+      PG,
+      'a + ROUND(b, 2), ROUND(a + b, 2)',
+      'a plus (b rounded to 2 decimals) and (a plus b) rounded to 2 decimals',
+    ],
+    [
+      PG,
+      'AVG(COALESCE(score, 0)), COALESCE(AVG(score), 0)',
+      'the average of (score, or 0 when it is empty) and the average of score, or 0 when it is empty',
+    ],
+    [
+      PG,
+      "CASE WHEN a = 1 THEN CASE WHEN b = 2 THEN 'x' ELSE 'y' END ELSE 'z' END",
+      '(x when b is 2, and otherwise y) when a is 1, and otherwise z',
+    ],
+    [
+      PG,
+      'EXTRACT(DAY FROM shipped_on - ordered_on)',
+      'the number of whole days in shipped on minus ordered on',
+    ],
+    [
+      PG,
+      'EXTRACT(HOUR FROM ended_at - started_at)',
+      'the result of `EXTRACT(HOUR FROM ended_at - started_at)`',
+    ],
+    [
+      PG,
+      "DATE_TRUNC('month', d) + INTERVAL '14 days'",
+      '14 days after the start of the month of d',
+    ],
+    [
+      MS,
+      'DATEDIFF(hour, a, b)',
+      'how many times a new hour starts from a to b',
+    ],
+    [
+      PG,
+      'STDDEV(total) OVER (PARTITION BY region)',
+      'the result of `STDDEV(total)` in each region',
+    ],
+  ])('%s: %s', (database, value, said) => {
+    expect(stepsOf(`SELECT ${value} FROM t`, database)).toContain(
+      `Show ${said}.`,
+    );
+  });
+
+  test('after the start of a month is not after the month', () => {
+    expect(
+      stepsOf(
+        "SELECT id FROM orders WHERE ordered_on > DATE_TRUNC('month', CURRENT_DATE)",
+      ),
+    ).toContain(
+      'Keep only the rows where ordered on is after the start of the month of today.',
+    );
+  });
+
+  test('what is easy to miss is not undone by the query', () => {
+    expect(
+      easyOf("SELECT COALESCE(CASE WHEN a = 1 THEN 'x' END, 'y') FROM t"),
+    ).not.toContain('left empty');
+    const both = easyOf("SELECT id FROM t WHERE a LIKE 'A%' AND b ILIKE 'b%'");
+    expect(both).toContain('Capitals count in a: "a" doesn\'t find "A".');
+    expect(both).toContain("Capitals don't count in b.");
+    for (const end of ['OFFSET 1', 'LIMIT 0']) {
+      expect(first(`SELECT COUNT(*) FROM t ${end}`).row.text).toBe(
+        'There would be one row, but it is skipped.',
+      );
+    }
+  });
+});

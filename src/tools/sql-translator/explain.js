@@ -480,6 +480,9 @@ function explainer(text, lineAt, database) {
   };
   // OUTPUT and RETURNING only show what was changed.
   const onlyShows = (part) => /^(?:returning|output)\b/i.test(raw(part));
+  // MySQL runs what is in such a comment, so a WHERE can be in it.
+  const hidesMore = ({ sets = [] }) =>
+    sets.some((one) => isUnread(one) && raw(one).includes('/*!'));
 
   function stepsOfChange(change) {
     const { kind, where } = change;
@@ -544,6 +547,7 @@ function explainer(text, lineAt, database) {
         const verb = kind === 'delete' ? 'Delete from' : 'Change in';
         const isOdd =
           isUnread(where?.part) ||
+          hidesMore(change) ||
           all.some(({ table }) => isUnread(table)) ||
           (!where && change.rest.some((part) => !onlyShows(part)));
         // A row without a match isn't changed, so what a join asks for counts too.
@@ -634,6 +638,7 @@ function explainer(text, lineAt, database) {
     if (choosing.length > 0) return null;
     // What it can't read could be a WHERE of another kind.
     if (change.rest.some((part) => !onlyShows(part))) return null;
+    if (hidesMore(change)) return null;
     const name = changedTable(change);
     if (name === null) return null;
     const does = change.kind === 'delete' ? 'deletes' : 'changes';
@@ -719,37 +724,104 @@ function explainer(text, lineAt, database) {
     );
   }
 
-  // Whether the WHERE leaves out the rows that a LEFT JOIN kept without a match.
-  function isNeeded({ table }, { where }) {
-    if (!where || isUnread(where.part)) return false;
+  // What the ON of a join asks for besides the link: " (where status is paid)", or "".
+  function onlyOf({ on }, voice) {
+    if (!on || isUnread(on)) return '';
+    const isLink = ({ kind, sign, some, left, right }) =>
+      kind === 'compare' &&
+      sign === '=' &&
+      !some &&
+      left.kind === 'column' &&
+      right.kind === 'column' &&
+      left.names.slice(0, -1).join('.').toLowerCase() !==
+        right.names.slice(0, -1).join('.').toLowerCase();
+    const all = (on.kind === 'and' ? on.all : [on]).filter(
+      (one) => !isLink(one),
+    );
+    if (all.length === 0) return '';
+    return ` (where ${voice.condition(all.length === 1 ? all[0] : { kind: 'and', all })})`;
+  }
+
+  // Whether a condition can only pass with a row of this table: true, false, or null
+  // when it can't be known from the query.
+  function needsRow(one, table) {
     const name = (table.alias || table.name || '').toLowerCase();
-    const all = where.part.kind === 'and' ? where.part.all : [where.part];
-    return all.some((one) => {
-      const of = one.value ?? one.left;
-      return (
-        COMPARES.includes(one.kind) &&
-        one.sign !== '<=>' &&
-        of?.kind === 'column' &&
-        of.names.length > 1 &&
-        of.names.at(-2).toLowerCase() === name
-      );
-    });
+    const isOf = (own) =>
+      own?.kind === 'column' &&
+      own.names.length > 1 &&
+      own.names.at(-2).toLowerCase() === name;
+    if (one.kind === 'and' || one.kind === 'or') {
+      const all = one.all.map((part) => needsRow(part, table));
+      const [strong, weak] = one.kind === 'and' ? [true, false] : [false, true];
+      if (all.includes(strong)) return strong;
+      return all.includes(null) ? null : weak;
+    }
+    if (COMPARES.includes(one.kind) && one.sign !== '<=>') {
+      if ([one.value, one.left, one.right].some(isOf)) return true;
+    }
+    if (one.kind === 'empty' && one.value.kind === 'column') {
+      if (!one.isNot) return false;
+      if (isOf(one.value)) return true;
+    }
+    // One without a table in front can be of this one too.
+    const isMaybe = (own) =>
+      isOf(own) || (own.kind === 'column' && own.names.length === 1);
+    const hasQuery = (own) =>
+      Boolean(own.query) || own.kind === 'exists' || own.kind === 'query';
+    if (holds(one, isMaybe)) return null;
+    const isNamed = raw(one)
+      .toLowerCase()
+      .split(/[^\p{L}\p{N}_$#@]+/u)
+      .includes(name);
+    return holds(one, hasQuery) && isNamed ? null : false;
+  }
+
+  // Whether a WHERE or a later join leaves out the rows that a join kept without a match.
+  function isNeeded(table, { where, from }) {
+    if (isUnread(where?.part)) return null;
+    const at = from.findIndex((one) => one.table === table);
+    const all = [where ? needsRow(where.part, table) : false];
+    for (const later of from.slice(Math.max(at, 0) + 1)) {
+      if (!later.on && !later.using) continue;
+      const isKept =
+        later.join === 'left' ? isNeeded(later.table, { where, from }) : true;
+      if (isKept === false) continue;
+      if (later.using || isUnread(later.on)) all.push(null);
+      else if (at > -1) {
+        const own = needsRow(later.on, table);
+        all.push(own && isKept);
+      }
+    }
+    if (all.includes(true)) return true;
+    return all.includes(null) ? null : false;
   }
 
   // Its tables in words: "customers with or without orders".
   // say(table): the words for one. one(table): for one of what is in it.
   function besideWords(select, say, one) {
-    const { from } = select;
+    const { from, where } = select;
     const [first, ...joins] = from;
+    // Where it can't be known whether those without one are left out, it says so.
+    const withWords = (needed, words) =>
+      needed === null
+        ? `with ${words} (or maybe without)`
+        : `${needed ? 'with' : 'with or without'} ${words}`;
     if (joins.length === 1 && joins[0].join === 'right') {
-      return `${say(joins[0].table)} with or without ${one(first.table)}`;
+      const [own] = joins;
+      const only = onlyOf(own, voiceOf(select));
+      const needed = where ? needsRow(where.part, first.table) : false;
+      return `${say(own.table)} ${withWords(needed, `${one(first.table)}${only}`)}`;
     }
     if (joins.some(({ join }) => join === 'right' || join === 'full')) {
       return `${listOf(from.map(({ table }) => tableWords(table, from)))}, together where they match`;
     }
     const by = (join, table) => {
-      const isGone = missingOf(join, select);
-      return `${isGone ? 'without' : join.join === 'left' && !isNeeded(join, select) ? 'with or without' : 'with'} ${one(table)}`;
+      const words = `${one(table)}${onlyOf(join, voiceOf(select))}`;
+      if (missingOf(join, select)) return `without ${words}`;
+      return withWords(
+        join.join === 'left' ? isNeeded(table, select) : true,
+        words,
+      );
     };
     const all = joins.map((join) => by(join, join.table));
     // "With orders, lines and payments" says "with" once.
@@ -867,7 +939,7 @@ function explainer(text, lineAt, database) {
             shown.map((words, index) =>
               isAdded ||
               left[index].value.kind === 'star' ||
-              /^(?:the|every|all|which) /.test(words)
+              /^(?:the|every|all|which|how) /.test(words)
                 ? words
                 : `the ${words}`,
             ),
@@ -910,6 +982,12 @@ function explainer(text, lineAt, database) {
   function rowOf(query) {
     const { body } = query;
     if (body.kind === 'query') return rowOf(body);
+    const isNone =
+      query.limit?.value.text === '0' ||
+      (query.offset &&
+        amount(query.offset, voiceOf(selectsOf(body)[0])) !== '0');
+    if (body.kind === 'select' && isTogether(body) && isNone)
+      return 'There would be one row, but it is skipped.';
     if (body.kind === 'set') return 'One row is a row of one of the queries.';
     const { from, group, items, isDistinct, distinctOn } = body;
     const voice = voiceOf(body);
@@ -1061,7 +1139,7 @@ function explainer(text, lineAt, database) {
         else one.sentence = part(sentenceOf(statement));
         const helpers = {
           ...{ voiceOf, tableWords, meant: meantInGroup, isTogether },
-          ...{ linesOf, orderOf, database },
+          ...{ linesOf, onlyOf, orderOf, database },
         };
         // What a query in front leaves out is gone from its own list only.
         one.easy = [

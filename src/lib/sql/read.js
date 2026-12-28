@@ -50,6 +50,9 @@ const endOfLine = (text, from) => {
   return end === -1 ? text.length : end;
 };
 
+// MySQL and E'...' have a sign in front of a quote that belongs to the text.
+const withoutSigns = (words) => words.replace(/\\(['"\\])/g, '$1');
+
 // The kind of thing in quotes that starts here: { kind, what, end, from }.
 function quotedAt(text, at, database) {
   const isMySql = database === 'mysql';
@@ -61,7 +64,10 @@ function quotedAt(text, at, database) {
     end: endOfQuote(text, at + 1, close, backslash),
   });
   if (text.startsWith('/*', at)) {
+    // MySQL runs what is in this one, so it is a part that nothing here can read.
+    const isRun = isMySql && text[at + 2] === '!';
     return {
+      ...(isRun && { kind: 'sign', from: at }),
       what: 'comment',
       end: endOfComment(text, at + 2, !isMySql),
     };
@@ -77,7 +83,8 @@ function quotedAt(text, at, database) {
     return {
       kind: 'text',
       what: 'quote',
-      from: at + 1,
+      from: at + tag.length,
+      close: tag.length,
       end: close === -1 ? -1 : close + tag.length,
     };
   }
@@ -104,7 +111,9 @@ function cut(text, database) {
       continue;
     }
     if (
-      text.startsWith('--', at) ||
+      (database === 'mysql'
+        ? /^--(?:[\s\p{Cc}]|$)/u.test(text.slice(at, at + 3))
+        : text.startsWith('--', at)) ||
       (database === 'mysql' && text[at] === '#')
     ) {
       goTo(endOfLine(text, at));
@@ -115,14 +124,14 @@ function cut(text, database) {
     if (prefix) at += 1;
     const quoted = quotedAt(text, at, database);
     if (quoted) {
-      const { kind, what, from, end: closed } = quoted;
-      const end =
-        prefix?.toUpperCase() === 'E' && database === 'postgresql'
-          ? endOfQuote(text, from, "'", true)
-          : closed;
+      const { kind, what, from, close = 1, end: closed } = quoted;
+      const isE = prefix?.toUpperCase() === 'E' && database === 'postgresql';
+      const end = isE ? endOfQuote(text, from, "'", true) : closed;
       if (end === -1) return { pieces, open: { what, line } };
       if (kind) {
-        const words = text.slice(from, end - 1);
+        const inside = text.slice(from, kind === 'sign' ? end : end - close);
+        const hasSigns = kind === 'text' && (isE || database === 'mysql');
+        const words = hasSigns ? withoutSigns(inside) : inside;
         pieces.push({ kind, text: words, line, at: start, end });
       }
       goTo(end);

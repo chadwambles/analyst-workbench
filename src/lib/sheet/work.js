@@ -20,7 +20,8 @@
 // A table can have code: { language, toText(rows), toRows(text) }. In Markdown it is a
 // code block then.
 // shape: one of
-//   { name, limit }           text on one line. isNumber: Excel may see a number
+//   { name, limit }           text on one line. isWhole: import takes only a whole number.
+//                             isNumber: Excel may see a number
 //                             start: what a new one has. An import reads empty as that
 //                             canStartWithNumber: "29. March" is no numbered list
 //   { name, choices, start }  one of { [value]: words }. start: the first value,

@@ -56,11 +56,17 @@ export function dateWords(text, isExact = false) {
   return `${words} at ${clock.join(':')}`;
 }
 
+// Words that say something else in these sentences.
+const LIKE_OURS = /^(?:empty|null|true|false|today|now|yes|no|or|and)$/i;
+
 // A text in the query, as it reads in a sentence.
 export function textWords(text) {
   if (text === '') return 'an empty text';
   return (
-    dateWords(text) ?? (/^[\p{L}\p{N}-]+$/u.test(text) ? text : `"${text}"`)
+    dateWords(text) ??
+    (!LIKE_OURS.test(text) && /^[\p{L}\p{N}-]+$/u.test(text)
+      ? text
+      : `"${text}"`)
   );
 }
 

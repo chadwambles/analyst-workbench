@@ -133,6 +133,12 @@ describe('AC-18: the status and the callout', () => {
       "This doesn't look like SQL. There is no SELECT, INSERT, UPDATE or DELETE in it.",
     ],
     [
+      '```sql\nSELECT a FROM t\n```',
+      'Check that it is SQL',
+      1,
+      "This doesn't start like SQL. Take out what is in front of the query.",
+    ],
+    [
       "UPDATE customers\nSET status = 'new'",
       'Stop before you run it',
       1,

@@ -117,6 +117,11 @@ function readParts(shapes, texts) {
       },
     ]);
     if (problem) return { problem };
+    if (shape.isWhole && isFilled(text) && !/^\d+$/.test(text.trim())) {
+      return {
+        problem: `${quote(text.trim())} is not a whole number, and "${toLabel(shape.name)}" needs one.`,
+      };
+    }
     // Empty in a file: what a new one starts with.
     if (!shape.choices)
       parts[part] = isFilled(text) ? text : (shape.start ?? '');
@@ -639,6 +644,15 @@ function withCode(lines, { language }) {
   return all;
 }
 
+function hasOpenBlock(lines) {
+  for (let at = 0; at < lines.length; at += 1) {
+    if (!isFence(lines[at])) continue;
+    at = endOf(lines, at);
+    if (at === -1) return true;
+  }
+  return false;
+}
+
 export function fromText(sheet, text) {
   const typed = text.replace(/\r\n?/g, '\n').split('\n');
   const own = codeTable(sheet);
@@ -661,6 +675,12 @@ export function fromText(sheet, text) {
     itemFromLines(sheet, heading, lines),
   );
   if (found.every(({ isOther }) => isOther)) {
+    if (own && sections.length > 0 && hasOpenBlock(typed)) {
+      return {
+        problem:
+          "A code block isn't closed. Put ``` on a line of its own under the code. Nothing was added.",
+      };
+    }
     return {
       problem: `No ${sheet.items} were found. Each one starts with a heading, such as "## ${sheet.example}". Nothing was added.`,
     };

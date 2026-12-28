@@ -66,15 +66,17 @@ export function easyToMiss(query, what) {
   const isOnlyJoin = joins.length === 1;
   const capital = (words) => words[0].toUpperCase() + words.slice(1);
   const without = (a, b) =>
-    `${capital(a.all)} without ${b.one ? withA(b.one) : b.all}`;
+    `${capital(a.all)} without ${b.one ? withA(b.one) : b.all}${b.only ?? ''}`;
   if (!isOddRow && left) {
     for (const one of joins) {
       const right = hasWord(one.table);
+      if (right) right.only = what.onlyOf(one, voice);
       if (!right || (!one.on && !one.using)) continue;
       if (one.join === 'inner') {
         add(`${without(left, right)} are left out.`, one);
         // Another join could bring them back or need them.
-        if (isOnlyJoin) add(`${without(right, left)} are left out.`, one);
+        if (isOnlyJoin && !right.only)
+          add(`${without(right, left)} are left out.`, one);
       } else if (one.join === 'left' && !isUsed(one.table, one)) {
         const later = joins.slice(joins.indexOf(one) + 1);
         if (later.every(({ join }) => join === 'left')) {
@@ -86,6 +88,7 @@ export function easyToMiss(query, what) {
       } else if (
         one.join === 'right' &&
         isOnlyJoin &&
+        !right.only &&
         !isUsed(first.table, one)
       ) {
         add(
@@ -95,6 +98,7 @@ export function easyToMiss(query, what) {
       } else if (
         one.join === 'full' &&
         isOnlyJoin &&
+        !right.only &&
         passed.length === 0 &&
         !having
       ) {
@@ -141,6 +145,11 @@ export function easyToMiss(query, what) {
     .filter((one) => !isUnread(one))
     .flatMap(everyValue);
   const conditions = joins.flatMap(({ on }) => (on ? everyValue(on) : []));
+  const likes = [...values, ...conditions].filter(
+    ({ kind }) => kind === 'like',
+  );
+  const isMixed =
+    new Set(likes.map(({ isAnyCase }) => Boolean(isAnyCase))).size > 1;
   for (const one of values) {
     const [of] = one.args ?? [];
     if (!isTotal(one) || !of || of.kind === 'star' || of.kind === 'number')
@@ -164,6 +173,13 @@ export function easyToMiss(query, what) {
       add(`Empty values of ${words} are skipped.${average}`, one);
     }
   }
+  // COALESCE(CASE ... END, 'y') fills it.
+  const filled = values.flatMap((one) =>
+    one.kind === 'call' &&
+    ['COALESCE', 'IFNULL', 'ISNULL', 'NVL'].includes(one.name)
+      ? one.args
+      : [],
+  );
   if (
     isTogether(body) &&
     !having &&
@@ -175,7 +191,7 @@ export function easyToMiss(query, what) {
   for (const one of [...values, ...conditions]) {
     if (one.kind === 'like') {
       add(likeWords(one), one);
-    } else if (one.kind === 'case' && !one.other) {
+    } else if (one.kind === 'case' && !one.other && !filled.includes(one)) {
       add('Anything else is left empty.', one);
     }
   }
@@ -214,9 +230,10 @@ export function easyToMiss(query, what) {
   return found;
 
   function likeWords(one) {
-    if (one.isAnyCase) return "Capitals don't count.";
+    const of = isMixed ? ` in ${voice.value(one.value)}` : '';
+    if (one.isAnyCase) return `Capitals don't count${of}.`;
     return what.database === 'postgresql'
-      ? 'Capitals count: "a" doesn\'t find "A".'
+      ? `Capitals count${of}: "a" doesn't find "A".`
       : "Capitals mostly don't count here. It depends on how the database was set up.";
   }
 }

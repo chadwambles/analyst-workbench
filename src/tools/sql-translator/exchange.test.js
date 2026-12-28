@@ -303,3 +303,18 @@ ORDER BY total DESC;
     expect(fromText(sheet, 'Dear team, here it is').found).toBeUndefined();
   });
 });
+
+describe('AC-33: what is wrong is named', () => {
+  test.each(['abc', '-3', '1.5', '1e9'])('%s spaces in front', (spaces) => {
+    const read = fromCsv(
+      sheet,
+      `translation,line,spaces in front\r\nA,SELECT 1,${spaces}`,
+    );
+    expect(JSON.stringify(read)).toContain('is not a whole number');
+  });
+  test('a code block that never closes', () => {
+    expect(fromText(sheet, '## A\n\n```sql\nSELECT 1').problem).toBe(
+      "A code block isn't closed. Put ``` on a line of its own under the code. Nothing was added.",
+    );
+  });
+});
