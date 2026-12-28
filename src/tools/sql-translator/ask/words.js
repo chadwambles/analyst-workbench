@@ -17,6 +17,10 @@ const CANT = {
   every: 'This is about all of them, and not about at least one.',
   only: 'This is about rows that have only this and nothing else.',
   not: 'This leaves something out in a way that can mean two things.',
+  notwhich:
+    'This can mean that there is no such row, or that there is one where this is empty.',
+  open: 'There is a day on which it was opened, and nothing here says that it is still open.',
+  two: 'This asks two things. Ask them one at a time.',
   nottime: 'This leaves out a period.',
   undated: 'What this is about has no date of its own.',
   twotimes: 'This has two times for the same date.',
@@ -219,6 +223,10 @@ export function decisionsOf(query, { database, today }) {
   for (const { table } of query.groups) {
     if (!table || query.isZero || table === query.base) continue;
     add(`A row of ${table.name} without any ${query.base.name} isn't there.`);
+  }
+  for (const { test, isNot, column } of filters) {
+    if (test !== 'empty') continue;
+    add(`Only rows ${isNot ? 'with' : 'without'} ${nameOf(column)} count.`);
   }
   if (query.isZero) add('The ones without any are there too, with 0.');
   if (!query.order && (query.groups.length > 0 || !isTotal)) {

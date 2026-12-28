@@ -254,6 +254,18 @@ export function composed(plan, schema, { choose, problems }) {
       }
     }
     if (no?.column && !isDated(no.column)) return cant(no.column.name, 'not');
+    // "Never ordered" is no order. "Without a first reply" is no ticket, or one that
+    // nobody answered.
+    if (no?.column) {
+      const { table } = no.column;
+      const isOnly = table.columns.filter(isDated).length === 1;
+      const [stem] = phraseOf(no.column.name).split(' ');
+      const isItsOwn = phraseOf(table.name)
+        .split(' ')
+        .some((one) => one.slice(0, 4) === stem.slice(0, 4));
+      if (!isItsOwn && (no.isThing || !isOnly))
+        return cant(nameOf(no.column), 'notwhich');
+    }
 
     for (const filter of filters) {
       if (own(filter)) continue;

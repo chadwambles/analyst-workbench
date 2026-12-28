@@ -40,6 +40,8 @@ const NOTHING = {
   decided: [],
   sql: null,
 };
+// Words that need a column with numbers.
+const IS_SUM = /^(?:average|avg|mean|median|total|sum)$/i;
 const quiet = ({ kind }) => ['noise', 'glue'].includes(kind);
 
 // Whether the words are what the visitor listed under "Also called".
@@ -89,7 +91,9 @@ export function readingOf(item, today = todayIs()) {
       if (!isIn(again)) {
         again.push({
           words,
-          text: `I don't know ${quote(words)}. Say it another way, or add it under "Also called".`,
+          text: IS_SUM.test(words)
+            ? `I don't know what to take ${quote(words)} of. Name one column with numbers. This tool can't work out the time between two dates.`
+            : `I don't know ${quote(words)}. Say it another way, or add it under "Also called".`,
         });
       }
     } else if (one.choices.length === 0) {

@@ -218,7 +218,8 @@ export function readQuestion(question, schema, { answers = [], today }) {
     );
   // "How many tickets has each agent had" is one row for each.
   const isPer =
-    /^has each$/i.test(ALL?.[0]) && /^\W*how (?:many|much)\b/i.test(question);
+    /^(?:has|have|did|do|does) each$/i.test(ALL?.[0]) &&
+    /^\W*how (?:many|much)\b/i.test(question);
   const isAfterTable =
     ALL &&
     !isPer &&
@@ -226,6 +227,15 @@ export function readQuestion(question, schema, { answers = [], today }) {
   if (isAfterTable) {
     problems.push({ kind: 'cant', words: ALL[0], why: 'every' });
   }
+  // Two questions in one.
+  const TWO =
+    /(?:,|;|\band\b)\s*(?:and\s+)?(?:which|what|who|how many|how much)\b/i.exec(
+      question,
+    );
+  if (TWO && /^\W*(?:which|what|who|how|show|list|give)\b/i.test(question)) {
+    problems.push({ kind: 'cant', words: TWO[0].trim(), why: 'two' });
+  }
+
   // "How many books were borrowed": the books, or each time.
   const DONE = /\bhow many (\w+) (?:were|was|got|are|have been)\b/i.exec(
     question,
@@ -1794,7 +1804,12 @@ export function readQuestion(question, schema, { answers = [], today }) {
             ),
         });
       } else {
-        plan.nots.push({ at: chunk.at, column, isNever });
+        plan.nots.push({
+          at: chunk.at,
+          column,
+          isNever,
+          isThing: isNone && !isNever,
+        });
       }
     }
   }
@@ -2103,6 +2118,11 @@ export function readQuestion(question, schema, { answers = [], today }) {
       if (kind === 'thing' && columns.length > 0) {
         const isWhen = columns.every(isDated);
         const isFlag = columns.every(({ type }) => type === 'yesno');
+        // "Open tickets" aren't all those that have a day on which they were opened.
+        if (isWhen && /^open$/i.test(chunk.text)) {
+          problems.push({ kind: 'cant', words: chunk.text, why: 'open' });
+          continue;
+        }
         const column = pick(chunk, () => true);
         used.add(chunk);
         if (!column) continue;
