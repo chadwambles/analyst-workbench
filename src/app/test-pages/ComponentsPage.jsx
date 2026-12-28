@@ -4,6 +4,7 @@ import AgentInstructions from '../../components/AgentInstructions.jsx';
 import Button from '../../components/Button.jsx';
 import ChecksTable from '../../components/ChecksTable.jsx';
 import EmptyState from '../../components/EmptyState.jsx';
+import Folded from '../../components/Folded.jsx';
 import ImportPanel from '../../components/ImportPanel.jsx';
 import ItemList from '../../components/ItemList.jsx';
 import Menu from '../../components/Menu.jsx';
@@ -235,6 +236,10 @@ export default function ComponentsPage() {
       <Notice message="Something went wrong, in plain words.">
         <Button variant="quiet">Do something about it</Button>
       </Notice>
+
+      <Folded heading="Folded" summary="Two things">
+        <p>What is there when somebody wants it.</p>
+      </Folded>
 
       <div className={styles.section}>
         <h2>Sentence builder</h2>
