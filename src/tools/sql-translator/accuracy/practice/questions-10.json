@@ -1,0 +1,1200 @@
+[
+  {
+    "id": "j001",
+    "db": "podcast",
+    "question": "sponsors with more than 4000 in fees",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT * FROM sponsor WHERE sponsor_id IN (SELECT sponsor_id FROM spot GROUP BY sponsor_id HAVING SUM(fee) > 4000)",
+    "ordered": false,
+    "answers": [],
+    "why": "the total of the sponsor, not one spot. One comes to exactly 4000"
+  },
+  {
+    "id": "j002",
+    "db": "podcast",
+    "question": "eps longer than 60 min",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM ep WHERE len_min > 60",
+    "ordered": false,
+    "answers": [],
+    "why": "one is exactly 60 and one is 61. One has no length"
+  },
+  {
+    "id": "j003",
+    "db": "bees",
+    "question": "site with the highest altitude",
+    "shape": "top",
+    "expect": "sql",
+    "sql": "SELECT site_name, altitude_m FROM sites WHERE altitude_m IS NOT NULL ORDER BY altitude_m DESC FETCH FIRST 1 ROW WITH TIES",
+    "ordered": false,
+    "answers": [],
+    "why": "two are equally high, so both show. One has no altitude and is not the highest"
+  },
+  {
+    "id": "j004",
+    "db": "podcast",
+    "question": "shows hosted by Odalys Brandt",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT s.* FROM show s JOIN person p ON p.person_id = s.host_id WHERE p.nm = 'Odalys Brandt'",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "Odalys Brandt",
+        "means": "person.nm"
+      }
+    ],
+    "why": "two links to person, and hosted by says which. This person produces other shows"
+  },
+  {
+    "id": "j005",
+    "db": "invoicing",
+    "question": "most recent payment",
+    "shape": "top",
+    "expect": "sql",
+    "sql": "SELECT * FROM payments ORDER BY paid_at DESC FETCH FIRST 1 ROW WITH TIES",
+    "ordered": false,
+    "answers": [],
+    "why": "payments have no name, so every column shows"
+  },
+  {
+    "id": "j006",
+    "db": "bees",
+    "question": "avg mites by hive type",
+    "shape": "average",
+    "expect": "sql",
+    "sql": "SELECT h.hive_type, AVG(i.mites) FROM inspections i JOIN hives h ON h.hive_id = i.hive_id GROUP BY h.hive_type",
+    "ordered": false,
+    "answers": [],
+    "why": "an inspection without a count is skipped. One hive has no type, which is a group of its own"
+  },
+  {
+    "id": "j007",
+    "db": "invoicing",
+    "question": "Q3 invoice total per customer",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT c.company_name, SUM(i.amount) FROM invoices i JOIN customers c ON c.customer_id = i.customer_id WHERE i.issued_on >= DATE '2026-07-01' AND i.issued_on < DATE '2026-10-01' GROUP BY c.customer_id, c.company_name",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "Q3",
+        "means": "invoices.issued_on"
+      }
+    ],
+    "why": "July, August and September 2026, by the date of the invoice. There are invoices on June 30, July 1, September 30 and October 1"
+  },
+  {
+    "id": "j008",
+    "db": "podcast",
+    "question": "everything about Marlowe",
+    "shape": "ask: two tables",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: the show with that title. Reading 2: the sponsor with that name"
+  },
+  {
+    "id": "j009",
+    "db": "bees",
+    "question": "hives with a lot of mites",
+    "shape": "ask: no number",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "it does not say how many is a lot, nor whether the last inspection or any inspection counts"
+  },
+  {
+    "id": "j010",
+    "db": "invoicing",
+    "question": "subscriptions in march",
+    "shape": "ask: two dates",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: started in March 2026. Reading 2: running in March. Reading 3: cancelled in March"
+  },
+  {
+    "id": "j011",
+    "db": "invoicing",
+    "question": "invoices sent last week",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT * FROM invoices WHERE issued_on >= DATE '2026-11-09' AND issued_on < DATE '2026-11-16'",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "last week",
+        "means": "invoices.issued_on"
+      }
+    ],
+    "why": "Monday November 9 up to and including Sunday November 15. There is one the day before and one the day after"
+  },
+  {
+    "id": "j012",
+    "db": "podcast",
+    "question": "what % of spots is paid",
+    "shape": "refuse: share",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "a share"
+  },
+  {
+    "id": "j013",
+    "db": "invoicing",
+    "question": "top 10 customers by total invoiced",
+    "shape": "top",
+    "expect": "sql",
+    "sql": "SELECT c.company_name, SUM(i.amount) AS total FROM invoices i JOIN customers c ON c.customer_id = i.customer_id GROUP BY c.customer_id, c.company_name ORDER BY total DESC FETCH FIRST 10 ROWS WITH TIES",
+    "ordered": false,
+    "answers": [],
+    "why": "a tie at the cut gives 11 rows. Two customers have the same name"
+  },
+  {
+    "id": "j014",
+    "db": "invoicing",
+    "question": "medium custmers in Ireland or Portugal",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM customers WHERE segment = 'medium' AND country IN ('Ireland', 'Portugal')",
+    "ordered": false,
+    "answers": [],
+    "why": "a typing mistake in customers. Two values of one column, and medium holds for both"
+  },
+  {
+    "id": "j015",
+    "db": "bees",
+    "question": "hives in use with a queen from before 2024",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM hives WHERE active = TRUE AND queen_year < 2024",
+    "ordered": false,
+    "answers": [],
+    "why": "the year is a number. One hive has no year, and for one active is empty"
+  },
+  {
+    "id": "j016",
+    "db": "invoicing",
+    "question": "3 most expensive plans",
+    "shape": "top",
+    "expect": "sql",
+    "sql": "SELECT plan_name, monthly_price FROM plans ORDER BY monthly_price DESC FETCH FIRST 3 ROWS WITH TIES",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "most expensive",
+        "means": "plans.monthly_price"
+      }
+    ],
+    "why": "a tie at the cut gives 4 rows"
+  },
+  {
+    "id": "j017",
+    "db": "invoicing",
+    "question": "profit per plan",
+    "shape": "ask: not in the tables",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "no table says what a plan costs us, so there is no profit"
+  },
+  {
+    "id": "j018",
+    "db": "invoicing",
+    "question": "how many bills went to customers in Norway",
+    "shape": "count",
+    "expect": "sql",
+    "sql": "SELECT COUNT(*) FROM invoices i JOIN customers c ON c.customer_id = i.customer_id WHERE c.country = 'Norway'",
+    "ordered": false,
+    "answers": [],
+    "why": "invoices, not customers"
+  },
+  {
+    "id": "j019",
+    "db": "podcast",
+    "question": "shortest episode",
+    "shape": "top",
+    "expect": "sql",
+    "sql": "SELECT title, len_min FROM ep WHERE len_min IS NOT NULL ORDER BY len_min FETCH FIRST 1 ROW WITH TIES",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "shortest",
+        "means": "ep.len_min"
+      }
+    ],
+    "why": "two are equally short, so both show. One has no length"
+  },
+  {
+    "id": "j020",
+    "db": "bees",
+    "question": "average honey per hive",
+    "shape": "ask: average of what",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: for each hive, the average of its harvests. Reading 2: one number, the total honey divided by the number of hives. That one can be with or without the hives that gave none"
+  },
+  {
+    "id": "j021",
+    "db": "invoicing",
+    "question": "overdue invoices from Norway or over 3000",
+    "shape": "ask: and/or",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: overdue holds for both. Reading 2: overdue invoices from Norway, and every invoice over 3000"
+  },
+  {
+    "id": "j022",
+    "db": "invoicing",
+    "question": "amount per customer",
+    "shape": "ask: two columns",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: the total of the invoices. Reading 2: the total of the payments. Both columns are called amount, and they differ as long as invoices are unpaid"
+  },
+  {
+    "id": "j023",
+    "db": "bees",
+    "question": "hives without an inspection in the last 30 days",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM hives h WHERE NOT EXISTS (SELECT 1 FROM inspections i WHERE i.hive_id = h.hive_id AND i.inspected_on >= CURRENT_DATE - 29 AND i.inspected_on < CURRENT_DATE + 1)",
+    "ordered": false,
+    "answers": [],
+    "why": "October 20 up to and including today. One hive was last inspected on October 19 and one on October 20"
+  },
+  {
+    "id": "j024",
+    "db": "invoicing",
+    "question": "which invoices are overdue?",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM invoices WHERE status = 'overdue'",
+    "ordered": false,
+    "answers": [],
+    "why": "a listed value of status. The due dates say the same: every unpaid invoice with a due date before today has it"
+  },
+  {
+    "id": "j025",
+    "db": "invoicing",
+    "question": "invoices between 500 and 1000",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM invoices WHERE amount BETWEEN 500 AND 1000",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "500",
+        "means": "invoices.amount"
+      },
+      {
+        "words": "1000",
+        "means": "invoices.amount"
+      }
+    ],
+    "why": "both ends count. One is exactly 500 and one exactly 1000"
+  },
+  {
+    "id": "j026",
+    "db": "podcast",
+    "question": "episodes per week since october",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT date_trunc('week', pub_ts) AS week, COUNT(*) FROM ep WHERE pub_ts >= DATE '2026-10-01' AND pub_ts < CURRENT_DATE + 1 GROUP BY date_trunc('week', pub_ts)",
+    "ordered": false,
+    "answers": [],
+    "why": "from October 1, 2026. A week starts on Monday, and may be written in another way. One came out at midnight on October 1, one at 23:59 on a Sunday and one at midnight on the Monday after it. None is dated after today"
+  },
+  {
+    "id": "j027",
+    "db": "podcast",
+    "question": "Odalys Brandt shows",
+    "shape": "ask: two links",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: the shows this person hosts. Reading 2: the shows this person produces. Reading 3: both"
+  },
+  {
+    "id": "j028",
+    "db": "bees",
+    "question": "beekepers whose hives produced over 100 kilos altogether",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT * FROM beekeepers WHERE keeper_id IN (SELECT h.keeper_id FROM harvests v JOIN hives h ON h.hive_id = v.hive_id GROUP BY h.keeper_id HAVING SUM(v.kilos) > 100)",
+    "ordered": false,
+    "answers": [],
+    "why": "a typing mistake in beekeepers. The total of all hives of the keeper, not of one hive. One comes to exactly 100"
+  },
+  {
+    "id": "j029",
+    "db": "bees",
+    "question": "total kg of clover honey by village of the keeper",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT k.village, SUM(v.kilos) FROM harvests v JOIN hives h ON h.hive_id = v.hive_id JOIN beekeepers k ON k.keeper_id = h.keeper_id WHERE v.honey_type = 'clover' GROUP BY k.village",
+    "ordered": false,
+    "answers": [],
+    "why": "three tables. A village without clover honey has no row"
+  },
+  {
+    "id": "j030",
+    "db": "invoicing",
+    "question": "avarage nr of seats by plan",
+    "shape": "average",
+    "expect": "sql",
+    "sql": "SELECT p.plan_name, AVG(s.seats) FROM subscriptions s JOIN plans p ON p.plan_id = s.plan_id GROUP BY p.plan_id, p.plan_name",
+    "ordered": false,
+    "answers": [],
+    "why": "a typing mistake in average. Every subscription counts, cancelled or not. One without seats is skipped, not counted as 0"
+  },
+  {
+    "id": "j031",
+    "db": "podcast",
+    "question": "avg episode length by genre",
+    "shape": "average",
+    "expect": "sql",
+    "sql": "SELECT s.genre, AVG(e.len_min) FROM ep e JOIN show s ON s.show_id = e.show_id GROUP BY s.genre",
+    "ordered": false,
+    "answers": [],
+    "why": "one episode has no length and is skipped. One show has no genre, which is a group of its own"
+  },
+  {
+    "id": "j032",
+    "db": "podcast",
+    "question": "how many listeners are under 30",
+    "shape": "ask: not in the tables",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "no table has listeners or their age"
+  },
+  {
+    "id": "j033",
+    "db": "invoicing",
+    "question": "per customer the total invoiced and the total received",
+    "shape": "repeating total",
+    "expect": "sql",
+    "sql": "SELECT c.company_name, a.invoiced, b.received FROM (SELECT customer_id, SUM(amount) AS invoiced FROM invoices GROUP BY customer_id) a JOIN customers c ON c.customer_id = a.customer_id LEFT JOIN (SELECT i.customer_id, SUM(p.amount) AS received FROM payments p JOIN invoices i ON i.invoice_id = p.invoice_id GROUP BY i.customer_id) b ON b.customer_id = a.customer_id",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "received",
+        "means": "payments.amount"
+      }
+    ],
+    "why": "each is added up by itself. In one join an invoice paid in two parts would count twice. A customer with invoices and no payments has nothing as received"
+  },
+  {
+    "id": "j034",
+    "db": "podcast",
+    "question": "3 sponsors with the highest total fee for spots booked this year",
+    "shape": "top",
+    "expect": "sql",
+    "sql": "SELECT s.nm, SUM(x.fee) AS total FROM spot x JOIN sponsor s ON s.sponsor_id = x.sponsor_id WHERE x.booked_dt >= DATE '2026-01-01' AND x.booked_dt < DATE '2027-01-01' GROUP BY s.sponsor_id, s.nm ORDER BY total DESC FETCH FIRST 3 ROWS WITH TIES",
+    "ordered": false,
+    "answers": [],
+    "why": "a tie at the cut gives 4 rows"
+  },
+  {
+    "id": "j035",
+    "db": "bees",
+    "question": "keepers living in Nether Caddon",
+    "shape": "list",
+    "expect": "sql",
+    "sql": "SELECT * FROM beekeepers WHERE village = 'Nether Caddon'",
+    "ordered": false,
+    "answers": [],
+    "why": "there is an Upper Caddon too"
+  },
+  {
+    "id": "j036",
+    "db": "invoicing",
+    "question": "how many customers do we have",
+    "shape": "count",
+    "expect": "sql",
+    "sql": "SELECT COUNT(*) FROM customers",
+    "ordered": false,
+    "answers": [],
+    "why": "two have the same name, and they are two customers"
+  },
+  {
+    "id": "j037",
+    "db": "invoicing",
+    "question": "sales staff hired before 2020, alphabetically",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM employees WHERE team = 'sales' AND hired_on < DATE '2020-01-01' ORDER BY full_name",
+    "ordered": true,
+    "answers": [
+      {
+        "words": "alphabetically",
+        "means": "employees.full_name"
+      }
+    ],
+    "why": "one was hired on December 31, 2019 and one on January 1, 2020. One of them has left, and stays in it. By name"
+  },
+  {
+    "id": "j038",
+    "db": "podcast",
+    "question": "episdoes without any ads",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM ep e WHERE NOT EXISTS (SELECT 1 FROM spot s WHERE s.ep_id = e.ep_id)",
+    "ordered": false,
+    "answers": [],
+    "why": "a typing mistake in episodes. Ads is a listed word for spot"
+  },
+  {
+    "id": "j039",
+    "db": "invoicing",
+    "question": "invoice count by status",
+    "shape": "group",
+    "expect": "sql",
+    "sql": "SELECT status, COUNT(*) FROM invoices GROUP BY status",
+    "ordered": false,
+    "answers": [],
+    "why": "one invoice has no status, which is a group of its own"
+  },
+  {
+    "id": "j040",
+    "db": "bees",
+    "question": "aggressive hives",
+    "shape": "ask: which moment",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "the mood belongs to an inspection. Reading 1: aggressive at the last inspection. Reading 2: aggressive at any inspection"
+  },
+  {
+    "id": "j041",
+    "db": "bees",
+    "question": "how much honey will we get next year",
+    "shape": "refuse: forecast",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "it asks for something that has not happened. The tables only have harvests up to now"
+  },
+  {
+    "id": "j042",
+    "db": "invoicing",
+    "question": "which customers have no account manager",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM customers WHERE manager_id IS NULL",
+    "ordered": false,
+    "answers": [],
+    "why": "nothing filled in as manager"
+  },
+  {
+    "id": "j043",
+    "db": "podcast",
+    "question": "crime or history shows launched before 2023",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM show WHERE genre IN ('crime', 'history') AND launch_dt < DATE '2023-01-01'",
+    "ordered": false,
+    "answers": [],
+    "why": "two values of one column, and the date holds for both"
+  },
+  {
+    "id": "j044",
+    "db": "bees",
+    "question": "kilos per site, highest first",
+    "shape": "group",
+    "expect": "sql",
+    "sql": "SELECT s.site_name, SUM(v.kilos) AS total FROM harvests v JOIN hives h ON h.hive_id = v.hive_id JOIN sites s ON s.site_id = h.site_id GROUP BY s.site_id, s.site_name ORDER BY total DESC",
+    "ordered": true,
+    "answers": [],
+    "why": "two links, and the total for each site. A site without a harvest has no row. No two totals are the same"
+  },
+  {
+    "id": "j045",
+    "db": "podcast",
+    "question": "sponsors who didnt book a spot this year",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM sponsor s WHERE NOT EXISTS (SELECT 1 FROM spot x WHERE x.sponsor_id = s.sponsor_id AND x.booked_dt >= DATE '2026-01-01' AND x.booked_dt < DATE '2027-01-01')",
+    "ordered": false,
+    "answers": [],
+    "why": "one booked only on December 31, 2025, and one never booked"
+  },
+  {
+    "id": "j046",
+    "db": "invoicing",
+    "question": "customers w/o invoices",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM customers c WHERE NOT EXISTS (SELECT 1 FROM invoices i WHERE i.customer_id = c.customer_id)",
+    "ordered": false,
+    "answers": [],
+    "why": "customers without a row in invoices"
+  },
+  {
+    "id": "j047",
+    "db": "bees",
+    "question": "sites higher than 300 meters",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM sites WHERE altitude_m > 300",
+    "ordered": false,
+    "answers": [],
+    "why": "one is at exactly 300 and one at 301. One has no altitude"
+  },
+  {
+    "id": "j048",
+    "db": "podcast",
+    "question": "nr of explicit eps per show",
+    "shape": "group",
+    "expect": "sql",
+    "sql": "SELECT s.title, COUNT(*) FROM ep e JOIN show s ON s.show_id = e.show_id WHERE e.explicit = TRUE GROUP BY s.show_id, s.title",
+    "ordered": false,
+    "answers": [],
+    "why": "a show without such an episode has no row"
+  },
+  {
+    "id": "j049",
+    "db": "podcast",
+    "question": "avg downloads of episodes that have a mid spot",
+    "shape": "repeating total",
+    "expect": "sql",
+    "sql": "SELECT AVG(e.dl) FROM ep e WHERE EXISTS (SELECT 1 FROM spot s WHERE s.ep_id = e.ep_id AND s.pos = 'mid')",
+    "ordered": false,
+    "answers": [],
+    "why": "some episodes have two mid spots and count once"
+  },
+  {
+    "id": "j050",
+    "db": "invoicing",
+    "question": "this year cancelled subscriptions",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT * FROM subscriptions WHERE cancelled_on >= DATE '2026-01-01' AND cancelled_on < DATE '2027-01-01'",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "this year",
+        "means": "subscriptions.cancelled_on"
+      }
+    ],
+    "why": "the date of cancelling, not of starting. One was cancelled on December 31, 2025, one on January 1, 2026 and one today"
+  },
+  {
+    "id": "j051",
+    "db": "invoicing",
+    "question": "what teams are there",
+    "shape": "distinct",
+    "expect": "sql",
+    "sql": "SELECT DISTINCT team FROM employees",
+    "ordered": false,
+    "answers": [],
+    "why": "each once"
+  },
+  {
+    "id": "j052",
+    "db": "podcast",
+    "question": "who are our freelancers",
+    "shape": "list",
+    "expect": "sql",
+    "sql": "SELECT * FROM person WHERE freelance = TRUE",
+    "ordered": false,
+    "answers": [],
+    "why": "a yes or no column, empty for one person"
+  },
+  {
+    "id": "j053",
+    "db": "podcast",
+    "question": "list the different cities our people live in",
+    "shape": "distinct",
+    "expect": "sql",
+    "sql": "SELECT DISTINCT city FROM person",
+    "ordered": false,
+    "answers": [],
+    "why": "each once. Everybody has a city"
+  },
+  {
+    "id": "j054",
+    "db": "invoicing",
+    "question": "number of customers per account manager, most first",
+    "shape": "group",
+    "expect": "sql",
+    "sql": "SELECT e.full_name, COUNT(*) AS n FROM customers c JOIN employees e ON e.employee_id = c.manager_id GROUP BY e.employee_id, e.full_name ORDER BY n DESC",
+    "ordered": true,
+    "answers": [],
+    "why": "no two have the same number. Customers without a manager have no row, and neither has a colleague without customers"
+  },
+  {
+    "id": "j055",
+    "db": "invoicing",
+    "question": "clients based in belgium",
+    "shape": "list",
+    "expect": "sql",
+    "sql": "SELECT * FROM customers WHERE country = 'Belgium'",
+    "ordered": false,
+    "answers": [],
+    "why": "a small letter in Belgium, and clients is a listed word for customers"
+  },
+  {
+    "id": "j056",
+    "db": "invoicing",
+    "question": "whats the total amount invoiced so far this year",
+    "shape": "total",
+    "expect": "sql",
+    "sql": "SELECT SUM(amount) FROM invoices WHERE issued_on >= DATE '2026-01-01' AND issued_on < DATE '2027-01-01'",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "this year",
+        "means": "invoices.issued_on"
+      }
+    ],
+    "why": "one invoice is of December 31, 2025, one of January 1, 2026 and one of today. No invoice is dated after today"
+  },
+  {
+    "id": "j057",
+    "db": "bees",
+    "question": "how many diferent honey types were harvested in 2025",
+    "shape": "distinct",
+    "expect": "sql",
+    "sql": "SELECT COUNT(DISTINCT honey_type) FROM harvests WHERE harvested_on >= DATE '2025-01-01' AND harvested_on < DATE '2026-01-01'",
+    "ordered": false,
+    "answers": [],
+    "why": "a typing mistake in different. One harvest has no type, which is not a type"
+  },
+  {
+    "id": "j058",
+    "db": "bees",
+    "question": "code and installation date of hives on orchard sites, oldest first",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT h.hive_code, h.installed_on FROM hives h JOIN sites s ON s.site_id = h.site_id WHERE s.landscape = 'orchard' ORDER BY h.installed_on",
+    "ordered": true,
+    "answers": [
+      {
+        "words": "oldest",
+        "means": "hives.installed_on"
+      }
+    ],
+    "why": "no two were installed on the same day"
+  },
+  {
+    "id": "j059",
+    "db": "podcast",
+    "question": "per show the total downloads",
+    "shape": "group",
+    "expect": "sql",
+    "sql": "SELECT s.title, SUM(e.dl) FROM ep e JOIN show s ON s.show_id = e.show_id GROUP BY s.show_id, s.title",
+    "ordered": false,
+    "answers": [],
+    "why": "the total of the episodes. The show without episodes has no row"
+  },
+  {
+    "id": "j060",
+    "db": "invoicing",
+    "question": "avg invoice amuont per country",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT c.country, AVG(i.amount) FROM invoices i JOIN customers c ON c.customer_id = i.customer_id GROUP BY c.country",
+    "ordered": false,
+    "answers": [],
+    "why": "a typing mistake in amount. One customer has no country, which is a group of its own"
+  },
+  {
+    "id": "j061",
+    "db": "invoicing",
+    "question": "customers that didnt get an invoice this month",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM customers c WHERE NOT EXISTS (SELECT 1 FROM invoices i WHERE i.customer_id = c.customer_id AND i.issued_on >= DATE '2026-11-01' AND i.issued_on < DATE '2026-12-01')",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "this month",
+        "means": "invoices.issued_on"
+      }
+    ],
+    "why": "November 2026, by the date of the invoice. Those who never had one are in it too. One got an invoice on October 31 and one on November 1"
+  },
+  {
+    "id": "j062",
+    "db": "bees",
+    "question": "names and phone nrs of all the keepers",
+    "shape": "list",
+    "expect": "sql",
+    "sql": "SELECT full_name, phone FROM beekeepers",
+    "ordered": false,
+    "answers": [],
+    "why": "those without a phone number stay in it"
+  },
+  {
+    "id": "j063",
+    "db": "invoicing",
+    "question": "nr of subscriptions per plan that havent been cancelled",
+    "shape": "group",
+    "expect": "sql",
+    "sql": "SELECT p.plan_name, COUNT(*) FROM subscriptions s JOIN plans p ON p.plan_id = s.plan_id WHERE s.cancelled_on IS NULL GROUP BY p.plan_id, p.plan_name",
+    "ordered": false,
+    "answers": [],
+    "why": "no date in cancelled_on means that it was not cancelled. No cancelling date is after today"
+  },
+  {
+    "id": "j064",
+    "db": "bees",
+    "question": "members with at least 4 hives",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT * FROM beekeepers WHERE keeper_id IN (SELECT keeper_id FROM hives GROUP BY keeper_id HAVING COUNT(*) >= 4)",
+    "ordered": false,
+    "answers": [],
+    "why": "members is a listed word for beekeepers. One has exactly 4, and counts"
+  },
+  {
+    "id": "j065",
+    "db": "bees",
+    "question": "whats our strongest colony",
+    "shape": "ask: not in the tables",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "no column says how strong a colony is. Some would take the kilos, others the mites or the number of bees, which is not there"
+  },
+  {
+    "id": "j066",
+    "db": "bees",
+    "question": "inspecions done yesterday",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT * FROM inspections WHERE inspected_on >= CURRENT_DATE - 1 AND inspected_on < CURRENT_DATE",
+    "ordered": false,
+    "answers": [],
+    "why": "a typing mistake in inspections. November 17, 2026. There are some the day before and today too"
+  },
+  {
+    "id": "j067",
+    "db": "podcast",
+    "question": "how many ads are not paid",
+    "shape": "count",
+    "expect": "sql",
+    "sql": "SELECT COUNT(*) FROM spot WHERE paid = FALSE",
+    "ordered": false,
+    "answers": [],
+    "why": "paid is filled in for every spot"
+  },
+  {
+    "id": "j068",
+    "db": "bees",
+    "question": "the 5 hives that gave the most honey in total",
+    "shape": "top",
+    "expect": "sql",
+    "sql": "SELECT h.hive_code, SUM(v.kilos) AS total FROM harvests v JOIN hives h ON h.hive_id = v.hive_id GROUP BY h.hive_id, h.hive_code ORDER BY total DESC FETCH FIRST 5 ROWS WITH TIES",
+    "ordered": false,
+    "answers": [],
+    "why": "a tie at the cut gives 6 rows"
+  },
+  {
+    "id": "j069",
+    "db": "bees",
+    "question": "best hive at each site",
+    "shape": "refuse: rank in group",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "the first row inside each group. Nor does it say what best is"
+  },
+  {
+    "id": "j070",
+    "db": "podcast",
+    "question": "average stars per show, only shows with 5 reviews or more",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT s.title, AVG(r.stars) FROM review r JOIN show s ON s.show_id = r.show_id GROUP BY s.show_id, s.title HAVING COUNT(*) >= 5",
+    "ordered": false,
+    "answers": [],
+    "why": "one show has exactly 5 reviews and one has 4"
+  },
+  {
+    "id": "j071",
+    "db": "podcast",
+    "question": "rank the episodes by downloads within each show",
+    "shape": "refuse: rank in group",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "a rank inside each group"
+  },
+  {
+    "id": "j072",
+    "db": "bees",
+    "question": "heather harvests of more than 20 kg",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM harvests WHERE honey_type = 'heather' AND kilos > 20",
+    "ordered": false,
+    "answers": [],
+    "why": "one was exactly 20"
+  },
+  {
+    "id": "j073",
+    "db": "podcast",
+    "question": "most popular show",
+    "shape": "ask: no measure",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: the most downloads. Reading 2: the highest average stars. Reading 3: the most reviews"
+  },
+  {
+    "id": "j074",
+    "db": "bees",
+    "question": "how many harvests did we have each month last year",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT date_trunc('month', harvested_on) AS month, COUNT(*) FROM harvests WHERE harvested_on >= DATE '2025-01-01' AND harvested_on < DATE '2026-01-01' GROUP BY date_trunc('month', harvested_on)",
+    "ordered": false,
+    "answers": [],
+    "why": "the month may be written in another way, such as 2025-07. Months without a harvest have no row. One is of December 31"
+  },
+  {
+    "id": "j075",
+    "db": "invoicing",
+    "question": "show me the open invoices pls",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM invoices WHERE status = 'open'",
+    "ordered": false,
+    "answers": [],
+    "why": "open is one of the listed values of status. An overdue invoice has a status of its own"
+  },
+  {
+    "id": "j076",
+    "db": "invoicing",
+    "question": "running total of payments this year",
+    "shape": "refuse: running total",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "a running total"
+  },
+  {
+    "id": "j077",
+    "db": "podcast",
+    "question": "title and launch date of every show, newest first",
+    "shape": "list",
+    "expect": "sql",
+    "sql": "SELECT title, launch_dt FROM show ORDER BY launch_dt DESC",
+    "ordered": true,
+    "answers": [
+      {
+        "words": "newest",
+        "means": "show.launch_dt"
+      }
+    ],
+    "why": "no two were launched on the same day"
+  },
+  {
+    "id": "j078",
+    "db": "bees",
+    "question": "hives that have never been inspected",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM hives h WHERE NOT EXISTS (SELECT 1 FROM inspections i WHERE i.hive_id = h.hive_id)",
+    "ordered": false,
+    "answers": [],
+    "why": "hives without a row in inspections"
+  },
+  {
+    "id": "j079",
+    "db": "bees",
+    "question": "how much honey did we harvest this year?",
+    "shape": "total",
+    "expect": "sql",
+    "sql": "SELECT SUM(kilos) FROM harvests WHERE harvested_on >= DATE '2026-01-01' AND harvested_on < DATE '2027-01-01'",
+    "ordered": false,
+    "answers": [],
+    "why": "kilos, not the number of harvests. One harvest is of December 31, 2025 and one of January 1, 2026"
+  },
+  {
+    "id": "j080",
+    "db": "invoicing",
+    "question": "invoices that arent paid yet and are over 1000, largest first",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM invoices WHERE (status <> 'paid' OR status IS NULL) AND amount > 1000 ORDER BY amount DESC",
+    "ordered": true,
+    "answers": [
+      {
+        "words": "paid",
+        "means": "invoices.status"
+      },
+      {
+        "words": "1000",
+        "means": "invoices.amount"
+      }
+    ],
+    "why": "open and overdue, and the one without a status stays in it. One is exactly 1000 and is paid. No two amounts are the same"
+  },
+  {
+    "id": "j081",
+    "db": "invoicing",
+    "question": "customers who have had more than one subscription",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT * FROM customers WHERE customer_id IN (SELECT customer_id FROM subscriptions GROUP BY customer_id HAVING COUNT(*) > 1)",
+    "ordered": false,
+    "answers": [],
+    "why": "have had, so the cancelled ones count too"
+  },
+  {
+    "id": "j082",
+    "db": "podcast",
+    "question": "total spot fee by genre and position",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT s.genre, x.pos, SUM(x.fee) FROM spot x JOIN ep e ON e.ep_id = x.ep_id JOIN show s ON s.show_id = e.show_id GROUP BY s.genre, x.pos",
+    "ordered": false,
+    "answers": [],
+    "why": "two links, and one row for each pair"
+  },
+  {
+    "id": "j083",
+    "db": "podcast",
+    "question": "episodes published today",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT * FROM ep WHERE pub_ts >= CURRENT_DATE AND pub_ts < CURRENT_DATE + 1",
+    "ordered": false,
+    "answers": [],
+    "why": "one came out at midnight today and one at 23:59 yesterday"
+  },
+  {
+    "id": "j084",
+    "db": "bees",
+    "question": "hives at Foxglove Bank",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT h.* FROM hives h JOIN sites s ON s.site_id = h.site_id WHERE s.site_name = 'Foxglove Bank'",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "Foxglove Bank",
+        "means": "sites.site_name"
+      }
+    ],
+    "why": "one site has that name. No names are listed, so it may ask in which column to look"
+  },
+  {
+    "id": "j085",
+    "db": "invoicing",
+    "question": "how much money did we receive in october",
+    "shape": "total",
+    "expect": "sql",
+    "sql": "SELECT SUM(amount) FROM payments WHERE paid_at >= DATE '2026-10-01' AND paid_at < DATE '2026-11-01'",
+    "ordered": false,
+    "answers": [],
+    "why": "October 2026. Money received is payments, not invoices. One came in at 23:59 on October 31"
+  },
+  {
+    "id": "j086",
+    "db": "invoicing",
+    "question": "card payments last month",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT * FROM payments WHERE method = 'card' AND paid_at >= DATE '2026-10-01' AND paid_at < DATE '2026-11-01'",
+    "ordered": false,
+    "answers": [],
+    "why": "October 2026. One came in at 23:59 on October 31, one at 23:59 on September 30 and one at midnight on November 1"
+  },
+  {
+    "id": "j087",
+    "db": "podcast",
+    "question": "reviews with no text",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM review WHERE txt IS NULL",
+    "ordered": false,
+    "answers": [],
+    "why": "nothing filled in as text"
+  },
+  {
+    "id": "j088",
+    "db": "invoicing",
+    "question": "payments that came in after the invoice was due",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT p.* FROM payments p JOIN invoices i ON i.invoice_id = p.invoice_id WHERE p.paid_at >= i.due_on + 1",
+    "ordered": false,
+    "answers": [],
+    "why": "two columns of two tables compared. A payment in the afternoon of the due date is not late"
+  },
+  {
+    "id": "j089",
+    "db": "invoicing",
+    "question": "who are our biggest customers",
+    "shape": "ask: no measure",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: the highest total invoiced. Reading 2: customers whose size is large. Reading 3: the most seats. Nor does it say how many"
+  },
+  {
+    "id": "j090",
+    "db": "podcast",
+    "question": "10 most downloaded episodes",
+    "shape": "top",
+    "expect": "sql",
+    "sql": "SELECT title, dl FROM ep WHERE dl IS NOT NULL ORDER BY dl DESC FETCH FIRST 10 ROWS WITH TIES",
+    "ordered": false,
+    "answers": [],
+    "why": "a tie at the cut gives 12 rows. One has no downloads filled in, and does not come first"
+  },
+  {
+    "id": "j091",
+    "db": "invoicing",
+    "question": "invoiced this quarter vs last quarter",
+    "shape": "refuse: two periods",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "it compares two periods"
+  },
+  {
+    "id": "j092",
+    "db": "podcast",
+    "question": "Kestrel Socks total spot fee",
+    "shape": "total",
+    "expect": "sql",
+    "sql": "SELECT SUM(x.fee) FROM spot x JOIN sponsor s ON s.sponsor_id = x.sponsor_id WHERE s.nm = 'Kestrel Socks'",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "Kestrel Socks",
+        "means": "sponsor.nm"
+      }
+    ],
+    "why": "all the spots, paid or not"
+  },
+  {
+    "id": "j093",
+    "db": "bees",
+    "question": "lime honey average moisture",
+    "shape": "average",
+    "expect": "sql",
+    "sql": "SELECT AVG(moisture) FROM harvests WHERE honey_type = 'lime'",
+    "ordered": false,
+    "answers": [],
+    "why": "the average of the harvests, not weighed by kilos. One without a value is skipped"
+  },
+  {
+    "id": "j094",
+    "db": "podcast",
+    "question": "last month 5 star reviews from Canada",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM review WHERE stars = 5 AND country = 'Canada' AND posted_dt >= DATE '2026-10-01' AND posted_dt < DATE '2026-11-01'",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "Canada",
+        "means": "review.country"
+      }
+    ],
+    "why": "October 2026. One was posted on September 30, one on October 1, one on October 31 and one on November 1. It is not a top 5"
+  },
+  {
+    "id": "j095",
+    "db": "bees",
+    "question": "inspections where the mite count was above 10 this month",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM inspections WHERE mites > 10 AND inspected_on >= DATE '2026-11-01' AND inspected_on < DATE '2026-12-01'",
+    "ordered": false,
+    "answers": [],
+    "why": "one had exactly 10, and one with 12 was on October 31"
+  },
+  {
+    "id": "j096",
+    "db": "bees",
+    "question": "nr of hives per keeper incl. keepers with none",
+    "shape": "group",
+    "expect": "sql",
+    "sql": "SELECT k.full_name, COUNT(h.hive_id) FROM beekeepers k LEFT JOIN hives h ON h.keeper_id = k.keeper_id GROUP BY k.keeper_id, k.full_name",
+    "ordered": false,
+    "answers": [],
+    "why": "one keeper has no hives and is in it with 0. Two keepers have the same name"
+  },
+  {
+    "id": "j097",
+    "db": "invoicing",
+    "question": "give me company name + email of everyone who signed up in 2025",
+    "shape": "list",
+    "expect": "sql",
+    "sql": "SELECT company_name, email FROM customers WHERE signed_up_on >= DATE '2025-01-01' AND signed_up_on < DATE '2026-01-01'",
+    "ordered": false,
+    "answers": [],
+    "why": "only customers sign up. One signed up on January 1, one on December 31, and one has no email and stays in it"
+  },
+  {
+    "id": "j098",
+    "db": "invoicing",
+    "question": "set invoice 42 to paid",
+    "shape": "refuse: change data",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "it asks to change a row"
+  },
+  {
+    "id": "j099",
+    "db": "invoicing",
+    "question": "invoices due next week",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT * FROM invoices WHERE due_on >= DATE '2026-11-23' AND due_on < DATE '2026-11-30'",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "next week",
+        "means": "invoices.due_on"
+      }
+    ],
+    "why": "Monday November 23 up to and including Sunday November 29. One is due on November 22, one on November 23, one on November 29 and one on November 30. None of them is marked as paid"
+  },
+  {
+    "id": "j100",
+    "db": "bees",
+    "question": "latest inspection date per hive",
+    "shape": "highest and lowest",
+    "expect": "sql",
+    "sql": "SELECT h.hive_code, MAX(i.inspected_on) FROM inspections i JOIN hives h ON h.hive_id = i.hive_id GROUP BY h.hive_id, h.hive_code",
+    "ordered": false,
+    "answers": [],
+    "why": "only the date, so it is a highest value for each hive. Hives that were never inspected have no row"
+  }
+]

@@ -15,7 +15,7 @@ import {
 const SETS = [
   ['open', 'databases.json', 'open.json'],
   ['closed', 'databases.json', 'closed.json'],
-  ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map((nr) => [
+  ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((nr) => [
     `practice ${nr}`,
     `practice/databases-${nr}.json`,
     `practice/questions-${nr}.json`,

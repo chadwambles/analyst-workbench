@@ -1264,7 +1264,7 @@ export function readQuestion(question, schema, { answers = [], today }) {
             take(one, nameOf(column));
           }
         } else if (table) {
-          plan.groups.push({ table });
+          plan.groups.push({ table, isPer: /^per$/i.test(chunk.text) });
           take(one, `one row for each row of ${table.name}`);
         } else if (columns.length > 0) {
           const column = pick(one, test);
@@ -1461,7 +1461,7 @@ export function readQuestion(question, schema, { answers = [], today }) {
     used.add(one);
     for (const own of lead) {
       take(own, FNS[own.fn]);
-      if (column) plan.measures.push({ fn: own.fn, column });
+      if (column) plan.measures.push({ fn: own.fn, column, said: one.text });
     }
     if (column) take(one, nameOf(column));
     if (lead.some(({ fn }) => fn === 'sum') && column && !adds(column)) {

@@ -496,3 +496,15 @@ describe('what is typed is asked for exactly', () => {
     expect(sql).not.toContain('ESCAPE');
   });
 });
+
+test('"average quantity per product" asks which average is meant', () => {
+  const vague = read('average quantity per product');
+  expect(vague.state).toBe('again');
+  expect(vague.again[0].text).toContain('"for each" in place of "per"');
+  for (const question of [
+    'average quantity for each product',
+    'average quantity of order lines per product',
+  ]) {
+    expect(read(question).sql, question).toContain('AVG(');
+  }
+});

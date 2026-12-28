@@ -84,6 +84,8 @@ const AGAIN = {
   both: 'Say "or" when one of them is enough, or "both" when each has to be there.',
   fnper:
     'Say whether you want the average of all rows, or the total for each and then the average of those.',
+  avgper:
+    'It can be the average of the rows of each one, or everything divided by how many there are. For the first, write "for each" in place of "per". This tool can\'t do the second.',
   orscope:
     'It can belong to one side of "or", or to both. Ask it in two questions.',
   different:

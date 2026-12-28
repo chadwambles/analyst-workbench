@@ -7,6 +7,7 @@ import {
   labelOf,
   linking,
   pathTo,
+  isRate,
   phraseOf,
   reaches,
 } from './links.js';
@@ -620,6 +621,26 @@ export function composed(plan, schema, { choose, problems }) {
         groups.some(({ table }) => table && table !== column.table),
     );
     if (isEach) return ask(one.column.name, 'fnper');
+    // "Average honey per hive": of its harvests, or all honey divided by the hives.
+    // "Average order total per customer" names the rows, so that is clear.
+    const isNamed = ({ column, said }) => {
+      const row = phraseOf(column.table.name);
+      return (
+        phraseOf(said ?? '').includes(row) ||
+        plan.tables.some(({ table }) => table === column.table)
+      );
+    };
+    const vague = measures.find(
+      (own) =>
+        own.fn === 'avg' &&
+        own.column &&
+        !isRate(own.column) &&
+        groups.some(
+          ({ table, isPer }) => isPer && table && table !== own.column.table,
+        ) &&
+        !isNamed(own),
+    );
+    if (vague) return ask(vague.said ?? vague.column.name, 'avgper');
     query.measures = measures.map(({ fn, column, isDifferent }) => ({
       fn,
       column: column ?? null,

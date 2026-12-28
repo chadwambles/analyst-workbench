@@ -291,5 +291,12 @@ export function labelOf(table) {
 // Numbers that can be added up. "Hours by agent" is a total, "price by product" isn't.
 const ADDS =
   /\b(?:sales?|revenue|income|quantity|qty|units?|hours?|minutes?|amount|total|spent|spend|earnings?|cost|costs|paid|payments?|profit|turnover|effort|points?|duration)\b/;
+// Numbers of which nobody wants the total, so their average can only be of the rows.
+const ONLY_AVERAGE =
+  /\b(?:ratings?|scores?|stars?|grades?|marks?|severity|prices?|rates?|rent|fares?|salary|salaries|wages?|pay|age|years?|percent|percentage|pct|share|ratio|margin|temperature|humidity|moisture|speed|height|size|area|level|delay|balance)\b/;
+export const isRate = (column) =>
+  [column.name, ...column.also].some((name) =>
+    ONLY_AVERAGE.test(phraseOf(name)),
+  );
 export const adds = (column) =>
   [column.name, ...column.also].some((name) => ADDS.test(phraseOf(name)));
