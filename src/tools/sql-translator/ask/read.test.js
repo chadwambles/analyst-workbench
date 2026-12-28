@@ -578,3 +578,33 @@ describe('no word that changes the answer is passed over', () => {
     );
   });
 });
+
+describe('what the last set of questions found', () => {
+  test('"not based in Texas" is about Texas', () => {
+    const { sql } = read('customers whose state is not Texas');
+    expect(sql).toContain("state <> 'Texas'");
+    expect(read('customers not in state Texas').sql).not.toMatch(
+      /state IS NULL\n\s+AND state =/,
+    );
+  });
+
+  test('the number of different ones is one number', () => {
+    const { sql } = read('from how many different cities do customers come');
+    expect(sql).not.toMatch(/GROUP BY/);
+    expect(sql).toMatch(/COUNT\(DISTINCT city\)/);
+  });
+
+  test('the most expensive of every kind is turned down', () => {
+    expect(read('highest total of every state').sql).not.toBe(undefined);
+    expect(read('the order with the highest total of every state').sql).toBe(
+      null,
+    );
+  });
+
+  test('one average of two kinds is asked about', () => {
+    const { again, sql } = read('average fee of paid and open orders');
+    expect(sql).toBe(null);
+    expect(again[0].text).toContain('Say "or"');
+    expect(read('average fee of paid or open orders').sql).toContain('AVG(');
+  });
+});

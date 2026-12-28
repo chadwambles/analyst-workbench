@@ -115,7 +115,7 @@ const PHRASES = new Map([
   ...list('distinct', 'different, unique, distinct'),
   ...list(
     'per',
-    'per, each, for each, for every, in each, in every, by each, broken down by, grouped by, group by, split by, of each, from each, to each, on each',
+    'per, each, for each, for every, in each, in every, by each, broken down by, grouped by, group by, split by, of each, from each, to each, on each, on every, at every, from every, to every, at each',
   ),
   ...list('by', 'by'),
   ...list(

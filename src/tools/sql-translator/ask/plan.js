@@ -800,7 +800,14 @@ export function composed(plan, schema, { choose, problems }) {
       query.base = subject.table;
       // "10 most recent deliveries" names no column, so all of them show, when there is
       // no name to know it by.
-      const isAll = top.isRecent && !labelOf(subject.table);
+      // The name of a guest is no name of a booking.
+      const label = labelOf(subject.table);
+      const [start] = phraseOf(label?.name ?? '').split(' ');
+      const isOwnName =
+        label &&
+        (/^(?:name|nm|title|full|display)$/.test(start) ||
+          phraseOf(subject.table.name).includes(start));
+      const isAll = top.isRecent && !isOwnName;
       query.show =
         plan.shown.length > 0 || isAll
           ? plan.shown

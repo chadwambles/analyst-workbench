@@ -1629,6 +1629,26 @@ export function readQuestion(question, schema, { answers = [], today }) {
       if (!isFree(chunk)) continue;
       let one = after(chunk);
       while (one?.kind === 'distinct') one = after(one);
+      // "Not based in Denmark" is about Denmark.
+      const what = one && after(one);
+      const isLead =
+        isFree(one) &&
+        !tableIn(one) &&
+        things(one, 'value').length === 0 &&
+        columnsIn(one).length > 0 &&
+        isFree(what) &&
+        !tableIn(what) &&
+        things(what, 'value').some(({ column }) =>
+          columnsIn(one).includes(column),
+        );
+      if (isLead) {
+        const [{ column }] = things(what, 'value').filter((own) =>
+          columnsIn(one).includes(own.column),
+        );
+        what.meanings = what.meanings.filter((own) => own.column === column);
+        take(one, nameOf(column));
+        one = what;
+      }
       if (!isFree(one)) {
         cant(chunk, 'not');
         continue;
@@ -2192,6 +2212,31 @@ export function readQuestion(question, schema, { answers = [], today }) {
     if (new Set(plan.shown).size < plan.shown.length) {
       problems.push({ kind: 'cant', words: question.trim(), why: 'two' });
     }
+    // "From how many cities do they come": the number, and not each city.
+    plan.shown = plan.shown.filter(
+      (column) =>
+        !plan.measures.some((one) => one.isDifferent && one.column === column),
+    );
+    // "The average price of bowls and plates" can be one number or two.
+    const both = plan.filters.find(
+      ({ test, isAnd, isNot, values }) =>
+        test === 'value' && isAnd && !isNot && values.length > 1,
+    );
+    const isOne =
+      plan.groups.length === 0 &&
+      plan.measures.some(({ fn }) => ['avg', 'min', 'max'].includes(fn));
+    if (both && isOne) {
+      const words = both.words ?? both.values.join(' and ');
+      problems.push({ kind: 'ask', words, ask: 'oneof', choices: [] });
+    }
+    // The same column can't be empty and have a value.
+    for (const { column } of plan.nots) {
+      if (column && plan.filters.some((one) => one.column === column)) {
+        problems.push({ kind: 'cant', words: nameOf(column), why: 'not' });
+      }
+    }
+    const [every] = /\bof every\b/i.exec(question) ?? [];
+    if (every && plan.top) cant({ text: every }, 'rank');
     readTwoPeriods();
     readTwoNumbers();
     readWho();
