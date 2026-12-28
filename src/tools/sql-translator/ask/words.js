@@ -231,8 +231,8 @@ export function decisionsOf(query, { database, today }) {
     if (test === 'number' && MARKED.includes(op) && !column.isKey) {
       add(`Rows without ${nameOf(column)} are left out.`);
     }
-    if (test === 'yes' && isNot && !isAny) {
-      add(`Rows without ${nameOf(column)} are left out.`);
+    if (test === 'yes' && isNot) {
+      add(`Rows without ${nameOf(column)} are ${isAny ? 'kept' : 'left out'}.`);
     }
     if (test === 'like') add('Capitals make no difference in this search.');
   }

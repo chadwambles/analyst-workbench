@@ -173,7 +173,7 @@ const rules = fromGaps(
         isWords(item) && columnProblem(row, index, rows, item) !== null,
       ask: (row, number, item) =>
         columnProblem(row, number - 1, item.columns, item),
-      part: (row, number, item) => columnPart(row, item),
+      part: (row, number, item) => columnPart(row, number - 1, item),
     },
     asked(STATUS.tooMuch, 'cant', 'Go to the prompt', 'prompt'),
     asked(STATUS.again, 'again', 'Go to "How I read it"', 'reading'),
@@ -205,12 +205,13 @@ const countsOfSql = (item) => [
 ];
 
 // The part of a column that is wrong.
-function columnPart({ name, table }, item) {
+function columnPart({ name, table }, index, item) {
   if (!isFilled(name)) return 'name';
   if (!item.tables.some(({ id }) => id === table)) return 'table';
-  const own = { ...item, columns: item.columns };
-  const alone = { id: '', name, table, to: '' };
-  return columnProblem(alone, 0, [alone], own) === null ? 'to' : 'name';
+  const alone = { name, table, to: '' };
+  return columnProblem(alone, index, item.columns, item) === null
+    ? 'to'
+    : 'name';
 }
 
 // R9, as text for a message.

@@ -1,0 +1,608 @@
+[
+  {
+    "question": "Please show me the clients in Texas",
+    "answers": {},
+    "database": "postgresql",
+    "state": "again",
+    "notNeeded": ["please", "show", "me", "the", "in"],
+    "asks": [],
+    "again": [
+      {
+        "words": "clients",
+        "text": "I don't know \"clients\". Say it another way, or add it under \"Also called\"."
+      }
+    ],
+    "cant": [],
+    "decided": [],
+    "sql": null,
+    "lines": [
+      "clients |  | again |  |  |  |  |  | ",
+      "Texas | \"Texas\" in customers.state |  |  |  |  |  |  | "
+    ]
+  },
+  {
+    "question": "orders over 100",
+    "answers": {},
+    "database": "postgresql",
+    "state": "ask",
+    "notNeeded": [],
+    "asks": [
+      {
+        "words": "over 100",
+        "text": "\"over 100\" can be orders.total or orders.fee. Which one?",
+        "choices": [
+          { "means": "orders.total", "words": "orders.total" },
+          { "means": "orders.fee", "words": "orders.fee" }
+        ]
+      }
+    ],
+    "again": [],
+    "cant": [],
+    "decided": [],
+    "sql": null,
+    "lines": [
+      "orders | orders |  |  |  |  |  |  | ",
+      "over 100 |  | ask |  | orders.total: orders.total / orders.fee: orders.fee |  |  |  | "
+    ]
+  },
+  {
+    "question": "orders over 100",
+    "answers": { "over 100": "orders.total" },
+    "database": "postgresql",
+    "state": "ready",
+    "notNeeded": [],
+    "asks": [],
+    "again": [],
+    "cant": [],
+    "decided": [
+      "You didn't say which columns, so it shows every column you listed for orders.",
+      "Rows without orders.total are left out.",
+      "The rows come in no set order."
+    ],
+    "sql": "SELECT order_id, customer_id, ordered_on, ship_date, status, total, fee\nFROM orders\nWHERE total > 100;",
+    "lines": [
+      "orders | orders |  |  |  |  |  |  | ",
+      "over 100 | orders.total, more than 100 |  | orders.total | orders.total: orders.total / orders.fee: orders.fee |  | chosen |  | "
+    ]
+  },
+  {
+    "question": "orders over 100",
+    "answers": { "over 100": "none" },
+    "database": "postgresql",
+    "state": "again",
+    "notNeeded": [],
+    "asks": [],
+    "again": [
+      {
+        "words": "over 100",
+        "text": "I don't know \"over 100\". Say it another way, or add it under \"Also called\"."
+      }
+    ],
+    "cant": [],
+    "decided": [],
+    "sql": null,
+    "lines": [
+      "orders | orders |  |  |  |  |  |  | ",
+      "over 100 |  | again | none | orders.total: orders.total / orders.fee: orders.fee |  | chosen |  | "
+    ]
+  },
+  {
+    "question": "orders OVER 100",
+    "answers": { "over 100": "orders.fee" },
+    "database": "mysql",
+    "state": "ready",
+    "notNeeded": [],
+    "asks": [],
+    "again": [],
+    "cant": [],
+    "decided": [
+      "You didn't say which columns, so it shows every column you listed for orders.",
+      "Rows without orders.fee are left out.",
+      "The rows come in no set order."
+    ],
+    "sql": "SELECT order_id, customer_id, ordered_on, ship_date, status, total, fee\nFROM orders\nWHERE fee > 100;",
+    "lines": [
+      "orders | orders |  |  |  |  |  |  | ",
+      "OVER 100 | orders.fee, more than 100 |  | orders.fee | orders.total: orders.total / orders.fee: orders.fee |  | chosen |  | "
+    ]
+  },
+  {
+    "question": "revenue per status, highest first",
+    "answers": {},
+    "database": "postgresql",
+    "state": "ready",
+    "notNeeded": [],
+    "asks": [],
+    "again": [],
+    "cant": [],
+    "decided": ["Rows without orders.total are skipped."],
+    "sql": "SELECT status, SUM(total) AS sum_total\nFROM orders\nGROUP BY status\nORDER BY SUM(total) DESC;",
+    "lines": [
+      "revenue | the sum of orders.total |  |  |  |  |  |  | You call it that",
+      "per | for each |  |  |  |  |  |  | ",
+      "status | one row for each orders.status |  |  |  |  |  |  | ",
+      ", | and |  |  |  |  |  |  | ",
+      "highest first | the order |  |  |  |  |  |  | "
+    ]
+  },
+  {
+    "question": "average of the paid orders",
+    "answers": {},
+    "database": "postgresql",
+    "state": "again",
+    "notNeeded": ["the"],
+    "asks": [],
+    "again": [
+      {
+        "words": "average of",
+        "text": "I don't know \"average of\". Say it another way, or add it under \"Also called\"."
+      }
+    ],
+    "cant": [],
+    "decided": [],
+    "sql": null,
+    "lines": [
+      "average of |  | again |  |  |  |  |  | ",
+      "paid | \"paid\" in orders.status |  |  |  |  |  |  | ",
+      "orders | orders |  |  |  |  |  |  | "
+    ]
+  },
+  {
+    "question": "churned customers",
+    "answers": {},
+    "database": "postgresql",
+    "state": "again",
+    "notNeeded": [],
+    "asks": [],
+    "again": [
+      {
+        "words": "churned",
+        "text": "I don't know \"churned\". Say it another way, or add it under \"Also called\"."
+      }
+    ],
+    "cant": [],
+    "decided": [],
+    "sql": null,
+    "lines": [
+      "churned |  | again |  |  |  |  |  | ",
+      "customers | customers |  |  |  |  |  |  | "
+    ]
+  },
+  {
+    "question": "churned customers and grumpy customers",
+    "answers": {},
+    "database": "postgresql",
+    "state": "again",
+    "notNeeded": [],
+    "asks": [
+      {
+        "words": "grumpy",
+        "text": "I don't know \"grumpy\". It isn't among the values you listed. Which column is it in?",
+        "choices": [
+          { "means": "customers.name", "words": "customers.name" },
+          { "means": "customers.city", "words": "customers.city" },
+          { "means": "products.name", "words": "products.name" }
+        ]
+      }
+    ],
+    "again": [
+      {
+        "words": "churned",
+        "text": "I don't know \"churned\". Say it another way, or add it under \"Also called\"."
+      }
+    ],
+    "cant": [],
+    "decided": [],
+    "sql": null,
+    "lines": [
+      "churned |  | again |  |  |  |  |  | ",
+      "customers | customers |  |  |  |  |  |  | ",
+      "and | and |  |  |  |  |  |  | ",
+      "grumpy |  | ask |  | customers.name: customers.name / customers.city: customers.city / products.name: products.name |  |  |  | ",
+      "customers | customers |  |  |  |  |  |  | "
+    ]
+  },
+  {
+    "question": "share of paid orders over 100",
+    "answers": {},
+    "database": "postgresql",
+    "state": "cant",
+    "notNeeded": ["of"],
+    "asks": [],
+    "again": [],
+    "cant": [
+      { "words": "share", "text": "This asks for a share or a percentage." }
+    ],
+    "decided": [],
+    "sql": null,
+    "lines": [
+      "share |  | cant |  |  |  |  |  | ",
+      "paid |  |  |  |  |  |  |  | ",
+      "orders |  |  |  |  |  |  |  | ",
+      "over 100 |  |  |  |  |  |  |  | "
+    ]
+  },
+  {
+    "question": "delete all open orders",
+    "answers": {},
+    "database": "postgresql",
+    "state": "cant",
+    "notNeeded": ["all"],
+    "asks": [],
+    "again": [],
+    "cant": [
+      {
+        "words": "delete",
+        "text": "This asks to change something, and the SQL here only reads."
+      }
+    ],
+    "decided": [],
+    "sql": null,
+    "lines": [
+      "delete |  | cant |  |  |  |  |  | ",
+      "open |  |  |  |  |  |  |  | ",
+      "orders |  |  |  |  |  |  |  | "
+    ]
+  },
+  {
+    "question": "custmers in Texas or Ohio",
+    "answers": {},
+    "database": "postgresql",
+    "state": "ready",
+    "notNeeded": ["in"],
+    "asks": [],
+    "again": [],
+    "cant": [],
+    "decided": [
+      "You didn't say which columns, so it shows every column you listed for customers.",
+      "Capitals count: \"Texas\" and \"texas\" are two values there.",
+      "The rows come in no set order."
+    ],
+    "sql": "SELECT customer_id, name, city, state, newsletter\nFROM customers\nWHERE state IN ('Texas', 'Ohio');",
+    "lines": [
+      "custmers | customers |  |  |  |  |  |  | Read as \"customer\"",
+      "Texas | \"Texas\" in customers.state |  |  |  |  |  |  | ",
+      "or | one of them |  |  |  |  |  |  | ",
+      "Ohio | \"Ohio\" in customers.state |  |  |  |  |  |  | "
+    ]
+  },
+  {
+    "question": "orders placed last month",
+    "answers": {},
+    "database": "sqlserver",
+    "state": "ready",
+    "notNeeded": [],
+    "asks": [],
+    "again": [],
+    "cant": [],
+    "decided": [
+      "You didn't say which columns, so it shows every column you listed for orders.",
+      "Rows without orders.ordered_on are left out.",
+      "The rows come in no set order."
+    ],
+    "sql": "SELECT order_id, customer_id, ordered_on, ship_date, status, total, fee\nFROM orders\nWHERE ordered_on >= DATEADD(month, DATEDIFF(month, 0, GETDATE()) - 1, 0)\n  AND ordered_on < DATEADD(month, DATEDIFF(month, 0, GETDATE()), 0);",
+    "lines": [
+      "orders | orders |  |  |  |  |  |  | ",
+      "placed | orders.ordered_on |  |  |  |  |  |  | You call it that",
+      "last month | orders.ordered_on from October 1, 2027 to October 31, 2027 |  |  |  | whole |  |  | "
+    ]
+  },
+  {
+    "question": "orders since march",
+    "answers": {},
+    "database": "postgresql",
+    "state": "ask",
+    "notNeeded": [],
+    "asks": [
+      {
+        "words": "since march",
+        "text": "\"since march\" can be orders.ordered_on or orders.ship_date. Which one?",
+        "choices": [
+          { "means": "orders.ordered_on", "words": "orders.ordered_on" },
+          { "means": "orders.ship_date", "words": "orders.ship_date" }
+        ]
+      }
+    ],
+    "again": [],
+    "cant": [],
+    "decided": [],
+    "sql": null,
+    "lines": [
+      "orders | orders |  |  |  |  |  |  | ",
+      "since march |  | ask |  | orders.ordered_on: orders.ordered_on / orders.ship_date: orders.ship_date |  |  |  | "
+    ]
+  },
+  {
+    "question": "orders since march",
+    "answers": { "since march": "orders.ship_date" },
+    "database": "postgresql",
+    "state": "ready",
+    "notNeeded": [],
+    "asks": [],
+    "again": [],
+    "cant": [],
+    "decided": [
+      "You didn't say which columns, so it shows every column you listed for orders.",
+      "A date without a year is the last one that has begun, so this is about March 1, 2027.",
+      "Rows without orders.ship_date are left out.",
+      "The rows come in no set order."
+    ],
+    "sql": "SELECT order_id, customer_id, ordered_on, ship_date, status, total, fee\nFROM orders\nWHERE ship_date >= DATE '2027-03-01';",
+    "lines": [
+      "orders | orders |  |  |  |  |  |  | ",
+      "since march | orders.ship_date from March 1, 2027 |  | orders.ship_date | orders.ordered_on: orders.ordered_on / orders.ship_date: orders.ship_date | whole | chosen |  | "
+    ]
+  },
+  {
+    "question": "customers in Ghent",
+    "answers": {},
+    "database": "postgresql",
+    "state": "ask",
+    "notNeeded": ["in"],
+    "asks": [
+      {
+        "words": "Ghent",
+        "text": "I don't know \"Ghent\". It isn't among the values you listed. Which column is it in?",
+        "choices": [
+          { "means": "customers.name", "words": "customers.name" },
+          { "means": "customers.city", "words": "customers.city" },
+          { "means": "products.name", "words": "products.name" }
+        ]
+      }
+    ],
+    "again": [],
+    "cant": [],
+    "decided": [],
+    "sql": null,
+    "lines": [
+      "customers | customers |  |  |  |  |  |  | ",
+      "Ghent |  | ask |  | customers.name: customers.name / customers.city: customers.city / products.name: products.name |  |  |  | "
+    ]
+  },
+  {
+    "question": "customers in Ghent",
+    "answers": { "Ghent": "customers.city" },
+    "database": "sqlserver",
+    "state": "ready",
+    "notNeeded": ["in"],
+    "asks": [],
+    "again": [],
+    "cant": [],
+    "decided": [
+      "You didn't say which columns, so it shows every column you listed for customers.",
+      "The rows come in no set order."
+    ],
+    "sql": "SELECT customer_id, name, city, state, newsletter\nFROM customers\nWHERE city = 'Ghent';",
+    "lines": [
+      "customers | customers |  |  |  |  |  |  | ",
+      "Ghent | \"Ghent\" in customers.city |  | customers.city | customers.name: customers.name / customers.city: customers.city / products.name: products.name |  | chosen |  | "
+    ]
+  },
+  {
+    "question": "number of orders per customer in 2026 placed",
+    "answers": {},
+    "database": "postgresql",
+    "state": "ready",
+    "notNeeded": [],
+    "asks": [],
+    "again": [],
+    "cant": [],
+    "decided": [
+      "Rows without orders.ordered_on are left out.",
+      "Two rows of customers with the same name are kept apart.",
+      "Rows of orders without orders.customer_id are left out, because customers is used too.",
+      "A row of customers without any orders isn't there.",
+      "The rows come in no set order."
+    ],
+    "sql": "SELECT customers.name, COUNT(*) AS number\nFROM orders\nJOIN customers ON customers.customer_id = orders.customer_id\nWHERE orders.ordered_on >= DATE '2026-01-01'\n  AND orders.ordered_on < DATE '2027-01-01'\nGROUP BY customers.name, customers.customer_id;",
+    "lines": [
+      "number of | the number of |  |  |  |  |  |  | ",
+      "orders | the rows of orders |  |  |  |  |  |  | ",
+      "per | for each |  |  |  |  |  |  | ",
+      "customer | one row for each row of customers |  |  |  |  |  |  | ",
+      "in 2026 | orders.ordered_on from January 1, 2026 to December 31, 2026 |  |  |  | whole |  |  | ",
+      "placed | orders.ordered_on |  |  |  |  |  |  | You call it that"
+    ]
+  },
+  {
+    "question": "the 5 highest orders by total",
+    "answers": {},
+    "database": "mysql",
+    "state": "ready",
+    "notNeeded": ["the"],
+    "asks": [],
+    "again": [],
+    "cant": [],
+    "decided": [
+      "When several share place 5, you get all of them, so there can be more than 5.",
+      "Only rows with orders.total count."
+    ],
+    "sql": "SELECT order_id, total\nFROM (\n  SELECT order_id, total, RANK() OVER (ORDER BY total DESC) AS place\n  FROM orders\n  WHERE total IS NOT NULL\n) AS ranked\nWHERE place <= 5\nORDER BY place;",
+    "lines": [
+      "5 | 5 of them |  |  |  |  |  |  | ",
+      "highest | the highest |  |  |  |  |  |  | ",
+      "orders | orders |  |  |  |  |  |  | ",
+      "by | measured by |  |  |  |  |  |  | ",
+      "total | orders.total |  |  |  |  |  |  | "
+    ]
+  },
+  {
+    "question": "customers who never ordered",
+    "answers": {},
+    "database": "postgresql",
+    "state": "ready",
+    "notNeeded": ["who"],
+    "asks": [],
+    "again": [],
+    "cant": [],
+    "decided": [
+      "You didn't say which columns, so it shows every column you listed for customers.",
+      "The rows come in no set order."
+    ],
+    "sql": "SELECT\n  customers.customer_id,\n  customers.name,\n  customers.city,\n  customers.state,\n  customers.newsletter\nFROM customers\nWHERE NOT EXISTS (\n  SELECT 1\n  FROM orders\n  WHERE orders.customer_id = customers.customer_id\n);",
+    "lines": [
+      "customers | customers |  |  |  |  |  |  | ",
+      "never | not |  |  |  |  |  |  | ",
+      "ordered | orders.ordered_on |  |  |  |  |  |  | You call it that"
+    ]
+  },
+  {
+    "question": "customers without the newsletter",
+    "answers": {},
+    "database": "postgresql",
+    "state": "ask",
+    "notNeeded": ["the"],
+    "asks": [
+      {
+        "words": "newsletter",
+        "text": "\"newsletter\" can be read in more than one way. What does \"not\" mean here?",
+        "choices": [
+          { "means": "no", "words": "customers.newsletter is no" },
+          { "means": "any", "words": "customers.newsletter is no or empty" }
+        ]
+      }
+    ],
+    "again": [],
+    "cant": [],
+    "decided": [],
+    "sql": null,
+    "lines": [
+      "customers | customers |  |  |  |  |  |  | ",
+      "without | not |  |  |  |  |  |  | ",
+      "newsletter | customers.newsletter | ask |  | no: customers.newsletter is no / any: customers.newsletter is no or empty |  |  |  | "
+    ]
+  },
+  {
+    "question": "customers without the newsletter",
+    "answers": { "newsletter": "any" },
+    "database": "postgresql",
+    "state": "ready",
+    "notNeeded": ["the"],
+    "asks": [],
+    "again": [],
+    "cant": [],
+    "decided": [
+      "You didn't say which columns, so it shows every column you listed for customers.",
+      "Rows without customers.newsletter are kept.",
+      "The rows come in no set order."
+    ],
+    "sql": "SELECT customer_id, name, city, state, newsletter\nFROM customers\nWHERE (newsletter = FALSE OR newsletter IS NULL);",
+    "lines": [
+      "customers | customers |  |  |  |  |  |  | ",
+      "without | not |  |  |  |  |  |  | ",
+      "newsletter | customers.newsletter |  | any | no: customers.newsletter is no / any: customers.newsletter is no or empty |  | chosen |  | "
+    ]
+  },
+  {
+    "question": "sales sales",
+    "answers": {},
+    "database": "postgresql",
+    "state": "cant",
+    "notNeeded": [],
+    "asks": [],
+    "again": [],
+    "cant": [
+      {
+        "words": "sales sales",
+        "text": "This asks two things. Ask them one at a time."
+      }
+    ],
+    "decided": [],
+    "sql": null,
+    "lines": [
+      "sales | orders.total |  |  |  |  |  |  | You call it that",
+      "sales | orders.total |  |  |  |  |  |  | You call it that",
+      "sales sales |  | cant |  |  |  |  |  | "
+    ]
+  },
+  {
+    "question": "orders with a fee",
+    "answers": {},
+    "database": "postgresql",
+    "state": "again",
+    "notNeeded": ["with", "a"],
+    "asks": [],
+    "again": [
+      {
+        "words": "fee",
+        "text": "\"fee\" can be read in more than one way. To see it, put it in front, such as \"names of customers\". To keep only the rows that have it, say \"where it is filled in\".",
+        "isAsk": true
+      }
+    ],
+    "cant": [],
+    "decided": [],
+    "sql": null,
+    "lines": [
+      "orders | orders |  |  |  |  |  |  | ",
+      "fee | orders.fee | again |  |  |  |  | ask | "
+    ]
+  },
+  {
+    "question": "which customer has the most revenue",
+    "answers": {},
+    "database": "postgresql",
+    "state": "ready",
+    "notNeeded": ["which", "has"],
+    "asks": [],
+    "again": [],
+    "cant": [],
+    "decided": [
+      "When several share the first place, you get all of them.",
+      "orders.total is added up for each one.",
+      "Two rows of customers with the same name are kept apart.",
+      "Rows without orders.total are skipped.",
+      "Rows of orders without orders.customer_id are left out, because customers is used too.",
+      "A row of customers without any orders isn't there."
+    ],
+    "sql": "SELECT customers.name, SUM(orders.total) AS sum_total\nFROM orders\nJOIN customers ON customers.customer_id = orders.customer_id\nGROUP BY customers.name, customers.customer_id\nHAVING SUM(orders.total) IS NOT NULL\nORDER BY SUM(orders.total) DESC\nFETCH FIRST 1 ROW WITH TIES;",
+    "lines": [
+      "customer | customers |  |  |  |  |  |  | ",
+      "the most | the highest |  |  |  |  |  |  | ",
+      "revenue | orders.total |  |  |  |  |  |  | You call it that"
+    ]
+  },
+  {
+    "question": "orders with a total between 100 and 200 and a fee over 5",
+    "answers": {},
+    "database": "postgresql",
+    "state": "ready",
+    "notNeeded": ["with", "a"],
+    "asks": [],
+    "again": [],
+    "cant": [],
+    "decided": [
+      "You didn't say which columns, so it shows every column you listed for orders.",
+      "Rows without orders.total are left out.",
+      "Rows without orders.fee are left out.",
+      "The rows come in no set order."
+    ],
+    "sql": "SELECT order_id, customer_id, ordered_on, ship_date, status, total, fee\nFROM orders\nWHERE total BETWEEN 100 AND 200\n  AND fee > 5;",
+    "lines": [
+      "orders | orders |  |  |  |  |  |  | ",
+      "total | orders.total |  |  |  |  |  |  | ",
+      "between 100 and 200 | from 100 to 200 |  |  |  |  |  |  | ",
+      "and | and |  |  |  |  |  |  | ",
+      "fee | orders.fee |  |  |  |  |  |  | ",
+      "over 5 | more than 5 |  |  |  |  |  |  | "
+    ]
+  },
+  {
+    "question": "the the the",
+    "answers": {},
+    "database": "postgresql",
+    "state": "again",
+    "notNeeded": ["the"],
+    "asks": [],
+    "again": [
+      {
+        "words": "the the the",
+        "text": "\"the the the\" can be read in more than one way. Say what you want to see first, such as \"customers in Texas\".",
+        "isAsk": true
+      }
+    ],
+    "cant": [],
+    "decided": [],
+    "sql": null,
+    "lines": ["the the the |  | again |  |  |  |  | ask | "]
+  }
+]
