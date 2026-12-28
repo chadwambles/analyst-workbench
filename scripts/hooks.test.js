@@ -8,7 +8,10 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, beforeEach, expect, test } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+
+// Each test starts programs of its own, which takes long on a busy computer.
+vi.setConfig({ testTimeout: 60_000 });
 
 const hook = (name) => join(import.meta.dirname, '../.claude/hooks', name);
 const run = (name, input, { words = [], env = {} } = {}) =>

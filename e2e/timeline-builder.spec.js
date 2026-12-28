@@ -2872,6 +2872,8 @@ test('AC-65: the arrow keys reach every event, and Enter opens it', async ({
 }) => {
   await start(page, { ...MIXED, layout: 'horizontal' });
   const { keyboard } = page;
+  // Tab goes to the first one in view, so the drawing has to be in its place.
+  await expect(mark(page, 4)).toHaveAttribute('tabindex', '0');
   await drawing(page).focus();
   await keyboard.press('Tab');
   // In order of time: 4, 2, 6, 1, 5.
