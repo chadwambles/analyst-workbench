@@ -2017,7 +2017,19 @@ export function readQuestion(question, schema, { answers = [], today }) {
     if (who && !isBeside(first)) mention(first, who);
   }
 
+  // "Didn't sell" is no word to skip when a lot can be "sold".
+  function readSales() {
+    const [words] = /\bsells?\b/i.exec(question) ?? [];
+    const isValue = schema.tables.some(({ columns }) =>
+      columns.some(({ values }) =>
+        values.some((value) => value.toLowerCase() === 'sold'),
+      ),
+    );
+    if (words && isValue) problems.push({ kind: 'unknown', words });
+  }
+
   function readRest() {
+    readSales();
     const isList = plan.measures.length === 0;
     for (const chunk of chunks) {
       if (!isFree(chunk)) continue;
@@ -2112,6 +2124,7 @@ export function readQuestion(question, schema, { answers = [], today }) {
         } else if (isList || isInFront(chunk)) {
           plan.shown.push(column);
           plan.isPlural = chunk.isPlural;
+          plan.shownAt = chunk.at;
         } else problems.push({ kind: 'unknown', words: chunk.text });
         continue;
       }

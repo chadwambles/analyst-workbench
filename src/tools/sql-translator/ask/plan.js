@@ -130,7 +130,7 @@ export function composed(plan, schema, { choose, problems }) {
   }
 
   // The column that a time is about, when its words don't say so.
-  function whenOf({ column, words }) {
+  function whenOf({ column, words, at }) {
     if (column) return column;
     const { base } = query;
     const verbs = [...new Set(hints.map(({ verb }) => verb))];
@@ -149,6 +149,14 @@ export function composed(plan, schema, { choose, problems }) {
       .map(({ table, column: own }) => table ?? own.table);
     const datesOf = (tables) =>
       [...new Set(tables)].flatMap(({ columns }) => columns.filter(isDated));
+    // "Sellers without a lot this year", where a lot has no date of its own.
+    const isUndated = [...named, ...nots].some(
+      (one) =>
+        one.at < at &&
+        far.includes(one.table) &&
+        datesOf([one.table]).length === 0,
+    );
+    if (isUndated) return cant(words, 'undated');
     let all = datesOf([base, ...far, ...counted]);
     if (all.length === 0) {
       all = datesOf(schema.tables.filter((table) => reaches(base, table)));
@@ -511,7 +519,11 @@ export function composed(plan, schema, { choose, problems }) {
     const isKinds =
       only?.values.length > 0 ||
       /\b(?:kinds?|types?|categor(?:y|ies))\b/i.test(only?.name) ||
-      /\b(?:are there|exist|do we have)\W*$/i.test(plan.question);
+      /\b(?:are there|exist|do we have)\W*$/i.test(plan.question) ||
+      // "What regions do we have ports in"
+      /^\W*(?:what|which)\W+(?:\p{L}+\W+)?$/iu.test(
+        plan.question.slice(0, plan.shownAt),
+      );
     const isEachOnce =
       (named.length === 0 || isKinds) &&
       plan.shown.length === 1 &&

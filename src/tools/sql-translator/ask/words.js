@@ -18,6 +18,7 @@ const CANT = {
   only: 'This is about rows that have only this and nothing else.',
   not: 'This leaves something out in a way that can mean two things.',
   nottime: 'This leaves out a period.',
+  undated: 'What this is about has no date of its own.',
   twotimes: 'This has two times for the same date.',
   including: 'This also wants the ones that have none.',
   notnumber: 'This turns a number around, or counts different ones.',

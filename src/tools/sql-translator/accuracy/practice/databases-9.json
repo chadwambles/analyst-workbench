@@ -1,0 +1,604 @@
+[
+  {
+    "id": "auction",
+    "seed": "CREATE TABLE sellers (\n  seller_id integer,\n  full_name text,\n  town text,\n  email text,\n  joined_on date,\n  PRIMARY KEY (seller_id)\n);\nINSERT INTO sellers VALUES\n  (1, 'Edmund Pryor', 'Thornby', 'edmund1@example.com', '2021-03-04'),\n  (2, 'Mabel Styche', 'Wexcombe', 'mabel2@example.com', '2022-06-19'),\n  (3, 'Casimir Dole', 'Harstead', 'casimir3@example.com', '2020-11-02'),\n  (4, 'Philippa Garrow', 'Thornby', NULL, '2023-01-30'),\n  (5, 'Lorcan Tebbit', NULL, 'lorcan5@example.com', '2023-09-12'),\n  (6, 'Honor Quill', 'Little Orme', 'honor6@example.com', '2024-02-08'),\n  (7, 'Mabel Styche', 'Harstead', 'mabel7@example.com', '2024-05-21'),\n  (8, 'Rufus Annable', 'Wexcombe', 'rufus8@example.com', '2024-10-15'),\n  (9, 'Isolde Marchant', 'Thornby', 'isolde9@example.com', '2025-04-11'),\n  (10, 'Bertram Voss', 'Little Orme', NULL, '2026-02-17'),\n  (11, 'Greta Nuttall', 'Thornby', 'greta11@example.com', '2026-09-03');\nCREATE TABLE bidders (\n  bidder_id integer,\n  full_name text,\n  town text,\n  registered_on date,\n  vip boolean,\n  PRIMARY KEY (bidder_id)\n);\nINSERT INTO bidders VALUES\n  (1, 'Iris Colebrook', 'Thornby', '2024-01-15', true),\n  (2, 'Magnus Thwaite', 'Little Orme', '2024-03-22', false),\n  (3, 'Delphine Orchard', 'Harstead', '2024-08-09', true),\n  (4, 'Silas Penrose', 'Wexcombe', '2025-01-01', false),\n  (5, 'Tabitha Lowe', 'Thornby', '2025-02-14', false),\n  (6, 'Conrad Fisk', 'Little Orme', '2025-05-30', true),\n  (7, 'Nerys Haldane', 'Harstead', '2025-07-07', NULL),\n  (8, 'Oswin Blythe', NULL, '2025-09-18', false),\n  (9, 'Verity Stroud', 'Thornby', '2025-12-31', true),\n  (10, 'Leopold Crane', 'Little Orme', '2026-01-01', false),\n  (11, 'Araminta Fox', 'Harstead', '2026-02-20', true),\n  (12, 'Silas Penrose', 'Wexcombe', '2026-04-04', false),\n  (13, 'Dilys Rowntree', 'Thornby', '2026-06-13', false),\n  (14, 'Barnaby Ketch', 'Little Orme', '2026-08-25', true),\n  (15, 'Cordelia Snape', 'Harstead', '2026-10-31', false),\n  (16, 'Emrys Vaughn', 'Wexcombe', '2026-11-01', false),\n  (17, 'Flora Tidmarsh', 'Thornby', '2026-11-18', false),\n  (18, 'Giles Umpleby', 'Little Orme', '2025-11-18', false);\nCREATE TABLE auctions (\n  auction_id integer,\n  title text,\n  held_on date,\n  venue text,\n  PRIMARY KEY (auction_id)\n);\nINSERT INTO auctions VALUES\n  (1, 'Winter Sale', '2025-11-26', 'main hall'),\n  (2, 'Year End Sale', '2025-12-31', 'garden room'),\n  (3, 'New Year Sale', '2026-01-01', 'main hall'),\n  (4, 'Spring Sale', '2026-03-18', 'gallery'),\n  (5, 'Country House Sale', '2026-05-13', 'main hall'),\n  (6, 'Summer Sale', '2026-07-08', 'garden room'),\n  (7, 'Country House Sale', '2026-09-30', 'main hall'),\n  (8, 'Collectors Evening', '2026-10-19', 'gallery'),\n  (9, 'Autumn Sale', '2026-10-20', 'main hall'),\n  (10, 'November Sale', '2026-11-18', 'gallery'),\n  (11, 'Christmas Sale', '2026-12-09', NULL);\nCREATE TABLE lots (\n  lot_id integer,\n  auction_id integer REFERENCES auctions,\n  seller_id integer REFERENCES sellers,\n  title text,\n  category text,\n  reserve_price numeric,\n  hammer_price numeric,\n  status text,\n  PRIMARY KEY (lot_id)\n);\nINSERT INTO lots VALUES\n  (1, 1, 8, 'Atlas of the coast', 'books', 600, 2100, 'sold'),\n  (2, 1, 1, 'Herbal in two volumes', 'books', 1850, 2100, 'sold'),\n  (3, 1, 9, 'Oak dresser', 'furniture', 350, 2100, 'sold'),\n  (4, 1, 8, 'Portrait of a miller', 'paintings', 1650, 2060, 'sold'),\n  (5, 1, 5, 'Elm coffer', 'furniture', 1150, 2100, 'sold'),\n  (6, 1, 4, 'Still life with pears', 'paintings', 700, 120, 'sold'),\n  (7, 1, 8, 'Snow over the moor', 'paintings', 350, 2580, 'sold'),\n  (8, 2, 1, 'Herbal in two volumes', 'books', 1450, 520, 'sold'),\n  (9, 2, 7, 'Snow over the moor', 'paintings', 450, 1220, 'sold'),\n  (10, 2, 6, 'Pine settle', 'furniture', 950, 2320, 'sold'),\n  (11, 2, 7, 'Oak dresser', 'furniture', 1450, 480, 'sold'),\n  (12, 2, 9, 'Book of sea tales', 'books', NULL, 700, 'sold'),\n  (13, 2, 8, 'Harbor at dusk', 'paintings', 1800, 660, 'sold'),\n  (14, 2, 9, 'Still life with pears', 'paintings', 1000, 740, 'sold'),\n  (15, 3, 3, 'Snow over the moor', 'paintings', 1550, 1940, 'sold'),\n  (16, 3, 2, 'Opal ring', 'jewellery', 1750, 1520, 'sold'),\n  (17, 3, 3, 'Mahogany table', 'furniture', NULL, NULL, 'unsold'),\n  (18, 3, 8, 'Snow over the moor', 'paintings', 1300, NULL, 'unsold'),\n  (19, 3, 5, 'Silver locket', 'jewellery', 1950, NULL, 'unsold'),\n  (20, 3, 6, 'Elm coffer', 'furniture', 2000, 1960, 'sold'),\n  (21, 3, 1, 'Atlas of the coast', 'books', 700, NULL, 'withdrawn'),\n  (22, 4, 1, 'Two horses', 'paintings', 700, 1060, 'sold'),\n  (23, 4, 3, 'Box of oddments', NULL, 850, 1760, 'sold'),\n  (24, 4, 2, 'Pine settle', 'furniture', 150, 160, 'sold'),\n  (25, 4, 7, 'Gold bangle', 'jewellery', 450, 1640, 'sold'),\n  (26, 4, 1, 'Two horses', 'paintings', 1050, 1820, 'sold'),\n  (27, 4, 7, 'Bound almanacs', 'books', NULL, NULL, 'unsold'),\n  (28, 4, 2, 'Gold bangle', 'jewellery', 550, NULL, 'unsold'),\n  (29, 5, 4, 'Still life with pears', 'paintings', 450, 1420, 'sold'),\n  (30, 5, 10, 'Garnet brooch', 'jewellery', 950, NULL, 'unsold'),\n  (31, 5, 9, 'Garnet brooch', 'jewellery', 1600, NULL, 'unsold'),\n  (32, 5, 8, 'Mahogany table', 'furniture', 800, 1920, 'sold'),\n  (33, 5, 4, 'Snow over the moor', 'paintings', NULL, 1100, 'sold'),\n  (34, 5, 5, 'Bound almanacs', 'books', 150, NULL, 'unsold'),\n  (35, 5, 4, 'Oak dresser', 'furniture', 850, NULL, 'unsold'),\n  (36, 6, 8, 'Herbal in two volumes', 'books', 1650, 2240, 'sold'),\n  (37, 6, 8, 'Two horses', 'paintings', 1000, 2100, 'sold'),\n  (38, 6, 2, 'Elm coffer', 'furniture', 1700, 2280, 'sold'),\n  (39, 6, 8, 'Book of sea tales', 'books', 900, 2220, 'sold'),\n  (40, 6, 1, 'Portrait of a miller', 'paintings', 400, 1380, 'sold'),\n  (41, 6, 8, 'Pearl necklace', 'jewellery', 600, 920, 'sold'),\n  (42, 6, 7, 'Mahogany table', 'furniture', 700, 1280, 'sold'),\n  (43, 7, 4, 'Atlas of the coast', 'books', 440, 440, 'sold'),\n  (44, 7, 8, 'Opal ring', 'jewellery', 550, 1560, 'sold'),\n  (45, 7, 4, 'Atlas of the coast', 'books', 150, 400, 'sold'),\n  (46, 7, 1, 'Oak dresser', 'furniture', 100, 1960, 'sold'),\n  (47, 7, 6, 'Silver locket', 'jewellery', NULL, 100, 'sold'),\n  (48, 7, 5, 'Elm coffer', 'furniture', 800, NULL, 'withdrawn'),\n  (49, 7, 8, 'Oak dresser', 'furniture', 700, NULL, 'unsold'),\n  (50, 8, 2, 'Elm coffer', 'furniture', 750, 2100, 'sold'),\n  (51, 8, 8, 'Gold bangle', 'jewellery', 1350, 2100, 'sold'),\n  (52, 8, 3, 'Book of sea tales', 'books', 1850, 2100, 'sold'),\n  (53, 8, 8, 'Set of six chairs', 'furniture', 1350, 1000, 'sold'),\n  (54, 8, 7, 'Atlas of the coast', 'books', NULL, NULL, 'unsold'),\n  (55, 8, 7, 'Gold bangle', 'jewellery', 1900, 480, 'sold'),\n  (56, 8, 4, 'Pearl necklace', 'jewellery', NULL, 2220, 'sold'),\n  (57, 9, 6, 'Portrait of a miller', 'paintings', 550, 2100, 'sold'),\n  (58, 9, 2, 'Gold bangle', 'jewellery', NULL, 2100, 'sold'),\n  (59, 9, 3, 'Atlas of the coast', 'books', 200, 2100, 'sold'),\n  (60, 9, 6, 'Bound almanacs', 'books', 100, 2100, 'sold'),\n  (61, 9, 5, 'Herbal in two volumes', 'books', 1800, 680, 'sold'),\n  (62, 9, 4, 'Walnut bureau', 'furniture', NULL, 760, 'sold'),\n  (63, 9, 4, 'Book of sea tales', 'books', 200, 1400, 'sold'),\n  (64, 10, 6, 'Silver locket', 'jewellery', NULL, 360, 'sold'),\n  (65, 10, 1, 'Pearl necklace', 'jewellery', 900, NULL, 'unsold'),\n  (66, 10, 3, 'Gold bangle', 'jewellery', NULL, 1520, 'sold'),\n  (67, 10, 1, 'Garnet brooch', 'jewellery', 1600, NULL, 'unsold'),\n  (68, 10, 3, 'Atlas of the coast', 'books', 800, 1400, 'sold'),\n  (69, 10, 8, 'Walnut bureau', 'furniture', 750, 1640, 'sold'),\n  (70, 10, 3, 'Bound almanacs', 'books', NULL, 1360, 'sold');\nCREATE TABLE bids (\n  bid_id integer,\n  lot_id integer REFERENCES lots,\n  bidder_id integer REFERENCES bidders,\n  amount numeric,\n  placed_at timestamp,\n  channel text,\n  PRIMARY KEY (bid_id)\n);\nINSERT INTO bids VALUES\n  (1, 1, 8, 1400, '2025-11-26 12:30:00', 'in person'),\n  (2, 1, 14, 1750, '2025-11-23 13:00:00', 'online'),\n  (3, 1, 3, 2100, '2025-11-26 14:15:00', 'phone'),\n  (4, 2, 14, 1680, '2025-11-26 16:30:00', 'phone'),\n  (5, 2, 5, 2100, '2025-11-20 20:30:00', 'online'),\n  (6, 3, 15, 1400, '2025-11-26 11:45:00', 'in person'),\n  (7, 3, 15, 1750, '2025-11-26 20:15:00', 'in person'),\n  (8, 3, 9, 2100, '2025-11-26 15:15:00', 'phone'),\n  (9, 4, 11, 1650, '2025-11-17 19:15:00', 'online'),\n  (10, 4, 14, 2060, '2025-11-24 14:30:00', 'online'),\n  (11, 5, 11, 1200, '2025-11-26 16:15:00', 'in person'),\n  (12, 5, 1, 1500, '2025-11-26 16:00:00', 'in person'),\n  (13, 5, 10, 1800, '2025-11-26 09:15:00', 'phone'),\n  (14, 5, 11, 2100, '2025-11-26 15:15:00', 'in person'),\n  (15, 6, 8, 70, '2025-11-26 10:45:00', 'in person'),\n  (16, 6, 3, 90, '2025-11-26 20:45:00', 'in person'),\n  (17, 6, 9, 100, '2025-11-20 14:00:00', 'online'),\n  (18, 6, 9, 120, '2025-11-26 14:45:00', 'in person'),\n  (19, 7, 1, 2060, '2025-11-22 17:45:00', 'online'),\n  (20, 7, 9, 2580, '2025-11-26 16:45:00', 'in person'),\n  (21, 8, 8, 350, '2025-12-31 18:45:00', 'phone'),\n  (22, 8, 1, 430, '2025-12-31 10:00:00', 'in person'),\n  (23, 8, 13, 520, '2025-12-31 11:15:00', 'phone'),\n  (24, 9, 2, 700, '2025-12-31 17:15:00', 'in person'),\n  (25, 9, 4, 870, '2025-12-31 17:15:00', 'in person'),\n  (26, 9, 2, 1050, '2025-12-31 15:00:00', 'in person'),\n  (27, 9, 10, 1220, '2025-12-31 20:00:00', 'in person'),\n  (28, 10, 3, 1550, '2025-12-31 14:45:00', 'in person'),\n  (29, 10, 4, 1930, '2025-12-20 17:30:00', 'online'),\n  (30, 10, 9, 2320, '2025-12-31 19:15:00', 'phone'),\n  (31, 11, 14, 380, '2025-12-31 11:45:00', 'in person'),\n  (32, 11, 7, 480, '2025-12-21 20:45:00', 'online'),\n  (33, 12, 9, 700, '2025-12-30 13:00:00', 'online'),\n  (34, 13, 2, 530, '2025-12-20 09:30:00', 'online'),\n  (35, 13, 8, 660, '2025-12-26 14:30:00', 'online'),\n  (36, 14, 14, 420, '2025-12-31 15:45:00', 'in person'),\n  (37, 14, 2, 530, '2025-12-31 17:15:00', 'in person'),\n  (38, 14, 8, 630, '2025-12-31 14:30:00', 'online'),\n  (39, 14, 5, 740, '2025-12-31 20:15:00', 'in person'),\n  (40, 15, 12, 1550, '2026-01-01 16:45:00', 'in person'),\n  (41, 15, 5, 1940, '2025-12-30 19:45:00', 'online'),\n  (42, 16, 2, 1520, '2025-12-28 14:30:00', 'online'),\n  (43, 17, 11, 160, '2026-01-01 11:00:00', 'phone'),\n  (44, 18, 10, 830, '2026-01-01 14:15:00', 'phone'),\n  (45, 18, 8, 1040, '2026-01-01 15:45:00', 'phone'),\n  (46, 20, 4, 1570, '2026-01-01 19:15:00', 'phone'),\n  (47, 20, 14, 1960, '2026-01-01 11:45:00', 'online'),\n  (48, 22, 12, 850, '2026-03-18 16:45:00', 'in person'),\n  (49, 22, 2, 1060, '2026-03-15 16:15:00', 'online'),\n  (50, 23, 14, 1170, '2026-03-18 16:15:00', 'in person'),\n  (51, 23, 6, 1470, '2026-03-18 20:00:00', 'phone'),\n  (52, 23, 8, 1760, '2026-03-18 12:15:00', 'in person'),\n  (53, 24, 6, 90, '2026-03-18 17:00:00', 'in person'),\n  (54, 24, 3, 110, '2026-03-18 18:30:00', 'in person'),\n  (55, 24, 2, 140, '2026-03-18 17:15:00', 'in person'),\n  (56, 24, 13, 160, '2026-03-18 17:45:00', 'phone'),\n  (57, 25, 11, 1640, '2026-03-18 18:45:00', 'online'),\n  (58, 26, 5, 1820, '2026-03-18 13:00:00', 'phone'),\n  (59, 27, 2, 160, '2026-03-18 16:45:00', 'in person'),\n  (60, 29, 4, 810, '2026-05-05 10:15:00', 'online'),\n  (61, 29, 10, 1010, '2026-05-10 13:00:00', 'online'),\n  (62, 29, 7, 1220, '2026-05-13 20:45:00', 'in person'),\n  (63, 29, 15, 1420, '2026-04-30 14:30:00', 'online'),\n  (64, 30, 6, 760, '2026-05-13 14:30:00', 'in person'),\n  (65, 31, 5, 1020, '2026-05-13 11:00:00', 'phone'),\n  (66, 31, 7, 1280, '2026-05-13 11:15:00', 'in person'),\n  (67, 32, 10, 1540, '2026-05-13 11:45:00', 'in person'),\n  (68, 32, 3, 1920, '2026-05-13 09:15:00', 'phone'),\n  (69, 33, 13, 880, '2026-05-13 17:15:00', 'in person'),\n  (70, 33, 11, 1100, '2026-05-13 12:15:00', 'in person'),\n  (71, 34, 15, 120, '2026-05-13 09:15:00', 'online'),\n  (72, 35, 7, 540, '2026-05-13 19:15:00', 'in person'),\n  (73, 35, 14, 680, '2026-05-13 18:45:00', 'in person'),\n  (74, 36, 12, 2240, '2026-07-05 10:30:00', 'online'),\n  (75, 37, 1, 2100, '2026-07-08 11:15:00', 'phone'),\n  (76, 38, 11, 1520, '2026-07-08 13:00:00', 'in person'),\n  (77, 38, 12, 1900, '2026-07-08 10:00:00', 'in person'),\n  (78, 38, 12, 2280, '2026-07-08 19:00:00', 'in person'),\n  (79, 39, 13, 1780, '2026-07-06 13:30:00', 'online'),\n  (80, 39, 1, 2220, '2026-07-08 11:45:00', 'in person'),\n  (81, 40, 3, 920, '2026-07-08 14:45:00', 'in person'),\n  (82, 40, 2, 1150, '2026-07-01 15:30:00', 'online'),\n  (83, 40, 2, 1380, '2026-07-08 20:45:00', 'phone'),\n  (84, 41, 1, 920, '2026-07-08 12:30:00', 'in person'),\n  (85, 42, 4, 1020, '2026-07-08 17:00:00', 'in person'),\n  (86, 42, 4, 1280, '2026-07-08 13:00:00', 'phone'),\n  (87, 43, 11, 350, '2026-09-30 19:15:00', 'in person'),\n  (88, 43, 2, 440, '2026-09-30 10:45:00', 'phone'),\n  (89, 44, 13, 1040, '2026-09-20 10:15:00', 'online'),\n  (90, 44, 12, 1300, '2026-09-30 10:15:00', 'phone'),\n  (91, 44, 13, 1560, '2026-09-30 20:30:00', 'in person'),\n  (92, 45, 5, 320, '2026-09-30 15:00:00', 'phone'),\n  (93, 45, 12, 400, '2026-09-30 12:30:00', 'in person'),\n  (94, 46, 10, 1960, '2026-09-30 20:30:00', 'in person'),\n  (95, 47, 9, 80, '2026-09-30 12:15:00', 'in person'),\n  (96, 47, 4, 100, '2026-09-30 20:15:00', 'phone'),\n  (97, 49, 13, 560, '2026-09-30 11:30:00', 'in person'),\n  (98, 50, 3, 2100, '2026-10-19 19:15:00', 'in person'),\n  (99, 51, 15, 2100, '2026-10-19 19:15:00', 'phone'),\n  (100, 52, 1, 1400, '2026-10-05 15:15:00', 'online'),\n  (101, 52, 7, 1750, '2026-10-07 11:15:00', 'online'),\n  (102, 52, 14, 2100, '2026-10-19 10:00:00', 'in person'),\n  (103, 53, 2, 670, '2026-10-11 11:45:00', 'online'),\n  (104, 53, 4, 830, '2026-10-19 16:30:00', 'in person'),\n  (105, 53, 7, 1000, '2026-10-19 16:30:00', 'in person'),\n  (106, 54, 13, 160, '2026-10-19 11:00:00', 'in person'),\n  (107, 55, 11, 320, '2026-10-19 14:45:00', 'in person'),\n  (108, 55, 13, 400, '2026-10-18 10:15:00', 'online'),\n  (109, 55, 6, 480, '2026-10-17 17:00:00', 'online'),\n  (110, 56, 8, 1480, '2026-10-19 17:15:00', 'in person'),\n  (111, 56, 5, 1850, '2026-10-19 10:15:00', 'phone'),\n  (112, 56, 15, 2220, '2026-10-19 18:45:00', 'in person'),\n  (113, 57, 15, 2100, '2026-10-20 20:00:00', 'in person'),\n  (114, 58, 4, 1680, '2026-10-20 09:45:00', 'in person'),\n  (115, 58, 6, 2100, '2026-10-20 20:00:00', 'in person'),\n  (116, 59, 1, 2100, '2026-10-08 20:45:00', 'online'),\n  (117, 60, 3, 1200, '2026-10-20 13:45:00', 'phone'),\n  (118, 60, 6, 1500, '2026-10-20 14:00:00', 'phone'),\n  (119, 60, 8, 1800, '2026-10-20 11:45:00', 'phone'),\n  (120, 60, 14, 2100, '2026-10-20 20:30:00', 'phone'),\n  (121, 61, 8, 540, '2026-10-20 15:15:00', 'in person'),\n  (122, 61, 4, 680, '2026-10-20 12:30:00', 'phone'),\n  (123, 62, 4, 760, '2026-10-20 18:30:00', 'in person'),\n  (124, 63, 2, 1400, '2026-10-20 12:00:00', 'phone'),\n  (125, 64, 7, 290, '2026-11-18 16:00:00', 'in person'),\n  (126, 64, 3, 360, '2026-11-18 13:15:00', 'in person'),\n  (127, 66, 9, 1520, '2026-11-18 12:30:00', 'in person'),\n  (128, 67, 4, 1280, '2026-11-04 10:00:00', 'online'),\n  (129, 68, 13, 930, '2026-11-18 13:00:00', 'in person'),\n  (130, 68, 12, 1170, '2026-11-07 15:30:00', 'online'),\n  (131, 68, 8, 1400, '2026-11-18 14:30:00', 'phone'),\n  (132, 69, 1, 1640, '2026-11-08 09:00:00', 'online'),\n  (133, 70, 8, 1360, '2026-11-08 20:00:00', 'online'),\n  (134, 64, 1, 100, '2026-11-08 23:59:00', 'online'),\n  (135, 66, 3, 110, '2026-11-09 00:00:00', 'online'),\n  (136, 68, 4, 120, '2026-11-12 14:20:00', 'online'),\n  (137, 69, 12, 130, '2026-11-15 23:59:00', 'online'),\n  (138, 64, 1, 140, '2026-11-16 00:00:00', 'online'),\n  (139, 66, 6, 160, '2026-11-10 09:40:00', 'online'),\n  (140, 68, 9, 170, '2026-11-15 18:05:00', 'online'),\n  (141, 64, 5, 90, '2026-11-13 11:00:00', 'phone'),\n  (142, 1, 2, 500, '2025-11-26 11:05:00', 'phone');\n",
+    "tables": [
+      {
+        "name": "sellers",
+        "row": "one person who brings things in to be sold",
+        "also": "consignor"
+      },
+      {
+        "name": "bidders",
+        "row": "one person who is registered to bid",
+        "also": ""
+      },
+      {
+        "name": "auctions",
+        "row": "one auction on one day",
+        "also": "sale day"
+      },
+      {
+        "name": "lots",
+        "row": "one thing up for auction",
+        "also": "item"
+      },
+      {
+        "name": "bids",
+        "row": "one bid by one bidder on one lot",
+        "also": "offer"
+      }
+    ],
+    "columns": [
+      {
+        "table": "sellers",
+        "name": "seller_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "sellers",
+        "name": "full_name",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "name, seller name",
+        "values": ""
+      },
+      {
+        "table": "sellers",
+        "name": "town",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "from, lives in",
+        "values": "Thornby, Wexcombe, Harstead, Little Orme"
+      },
+      {
+        "table": "sellers",
+        "name": "email",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "email address, mail",
+        "values": ""
+      },
+      {
+        "table": "sellers",
+        "name": "joined_on",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "joined",
+        "values": ""
+      },
+      {
+        "table": "bidders",
+        "name": "bidder_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "bidders",
+        "name": "full_name",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "name, bidder name",
+        "values": ""
+      },
+      {
+        "table": "bidders",
+        "name": "town",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "from, lives in",
+        "values": "Thornby, Wexcombe, Harstead, Little Orme"
+      },
+      {
+        "table": "bidders",
+        "name": "registered_on",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "registered, registration date, signed up",
+        "values": ""
+      },
+      {
+        "table": "bidders",
+        "name": "vip",
+        "type": "yesno",
+        "key": false,
+        "to": "",
+        "also": "vip bidder",
+        "values": ""
+      },
+      {
+        "table": "auctions",
+        "name": "auction_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "auctions",
+        "name": "title",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "name, auction name",
+        "values": ""
+      },
+      {
+        "table": "auctions",
+        "name": "held_on",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "held, auction date",
+        "values": ""
+      },
+      {
+        "table": "auctions",
+        "name": "venue",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "place",
+        "values": "main hall, garden room, gallery"
+      },
+      {
+        "table": "lots",
+        "name": "lot_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "lot number",
+        "values": ""
+      },
+      {
+        "table": "lots",
+        "name": "auction_id",
+        "type": "number",
+        "key": false,
+        "to": "auctions",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "lots",
+        "name": "seller_id",
+        "type": "number",
+        "key": false,
+        "to": "sellers",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "lots",
+        "name": "title",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "name, lot name",
+        "values": ""
+      },
+      {
+        "table": "lots",
+        "name": "category",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "kind",
+        "values": "furniture, jewellery, paintings, books"
+      },
+      {
+        "table": "lots",
+        "name": "reserve_price",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "reserve, minimum price",
+        "values": ""
+      },
+      {
+        "table": "lots",
+        "name": "hammer_price",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "sold for, sale price",
+        "values": ""
+      },
+      {
+        "table": "lots",
+        "name": "status",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": "sold, unsold, withdrawn"
+      },
+      {
+        "table": "bids",
+        "name": "bid_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "bids",
+        "name": "lot_id",
+        "type": "number",
+        "key": false,
+        "to": "lots",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "bids",
+        "name": "bidder_id",
+        "type": "number",
+        "key": false,
+        "to": "bidders",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "bids",
+        "name": "amount",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "bid amount",
+        "values": ""
+      },
+      {
+        "table": "bids",
+        "name": "placed_at",
+        "type": "time",
+        "key": false,
+        "to": "",
+        "also": "placed, came in",
+        "values": ""
+      },
+      {
+        "table": "bids",
+        "name": "channel",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "how the bid came in",
+        "values": "in person, phone, online"
+      }
+    ]
+  },
+  {
+    "id": "ferry",
+    "seed": "CREATE TABLE port (\n  port_id integer,\n  port_nm text,\n  region text,\n  PRIMARY KEY (port_id)\n);\nINSERT INTO port VALUES\n  (1, 'Saltmere', 'north'),\n  (2, 'Port Harrow', 'north'),\n  (3, 'Gullwick', 'west'),\n  (4, 'Dunmouth', 'south'),\n  (5, 'Tern Island', 'west');\nCREATE TABLE vessel (\n  vessel_id integer,\n  vessel_nm text,\n  built_yr integer,\n  capacity integer,\n  car_deck boolean,\n  PRIMARY KEY (vessel_id)\n);\nINSERT INTO vessel VALUES\n  (1, 'Grey Heron', 1988, 220, true),\n  (2, 'Lady Maud', 1995, 340, true),\n  (3, 'Kittiwake', 2011, 90, false),\n  (4, 'Morning Tide', 1988, 180, NULL),\n  (5, 'Sea Bramble', 1994, 260, true),\n  (6, 'Curlew', 2019, 120, false),\n  (7, 'Northern Lass', 2026, 400, true);\nCREATE TABLE crossing (\n  crossing_id integer,\n  vessel_id integer REFERENCES vessel,\n  from_port integer REFERENCES port,\n  to_port integer REFERENCES port,\n  dep_ts timestamp,\n  status text,\n  delay_min integer,\n  PRIMARY KEY (crossing_id)\n);\nINSERT INTO crossing VALUES\n  (1, 4, 3, 4, '2026-04-22 12:20:00', 'sailed', NULL),\n  (2, 4, 1, 2, '2026-06-12 19:00:00', 'sailed', 0),\n  (3, 1, 1, 4, '2026-07-03 15:20:00', 'sailed', 5),\n  (4, 1, 5, 3, '2026-02-18 20:20:00', 'sailed', 5),\n  (5, 3, 2, 4, '2026-04-06 11:20:00', 'sailed', 10),\n  (6, 3, 4, 5, '2026-09-25 13:00:00', 'sailed', 15),\n  (7, 2, 3, 1, '2026-04-26 20:20:00', 'sailed', 0),\n  (8, 2, 1, 3, '2026-10-02 09:40:00', 'sailed', 0),\n  (9, 1, 2, 3, '2026-05-03 19:00:00', 'sailed', 15),\n  (10, 5, 1, 2, '2026-02-24 14:40:00', 'sailed', 0),\n  (11, 4, 1, 5, '2025-11-13 14:40:00', 'sailed', 45),\n  (12, 5, 4, 2, '2025-12-04 21:40:00', 'sailed', NULL),\n  (13, 4, 5, 1, '2026-01-02 14:00:00', 'sailed', 45),\n  (14, 5, 4, 2, '2026-05-20 16:20:00', 'sailed', 10),\n  (15, 2, 4, 1, '2026-01-11 21:20:00', 'sailed', 45),\n  (16, 1, 4, 2, '2026-05-30 09:00:00', 'sailed', 0),\n  (17, 1, 4, 2, '2026-02-28 20:20:00', 'sailed', 5),\n  (18, 3, 3, 4, '2026-03-25 18:20:00', 'sailed', NULL),\n  (19, 1, 3, 1, '2025-11-14 16:40:00', 'sailed', 5),\n  (20, 1, 4, 2, '2026-09-27 12:20:00', 'sailed', 45),\n  (21, 2, 4, 2, '2026-04-22 18:20:00', 'sailed', 5),\n  (22, 1, 3, 2, '2026-02-20 13:00:00', 'sailed', 0),\n  (23, 1, 3, 5, '2026-09-18 12:20:00', 'sailed', 15),\n  (24, 2, 1, 3, '2026-01-24 18:20:00', 'sailed', 80),\n  (25, 4, 3, 5, '2026-08-23 13:40:00', 'sailed', 25),\n  (26, 5, 5, 3, '2026-10-28 12:40:00', 'sailed', 5),\n  (27, 6, 1, 5, '2026-09-11 09:40:00', 'sailed', 15),\n  (28, 6, 4, 3, '2026-04-22 14:40:00', 'sailed', 25),\n  (29, 3, 1, 4, '2026-06-30 20:20:00', 'sailed', 80),\n  (30, 5, 5, 1, '2026-06-10 13:00:00', 'cancelled', NULL),\n  (31, 6, 3, 2, '2026-05-24 12:40:00', 'sailed', 15),\n  (32, 2, 2, 3, '2026-07-03 13:00:00', 'sailed', 5),\n  (33, 1, 2, 5, '2025-12-10 07:40:00', 'sailed', 5),\n  (34, 6, 2, 5, '2025-11-17 18:20:00', 'sailed', 15),\n  (35, 5, 2, 1, '2025-10-19 07:20:00', 'sailed', 10),\n  (36, 3, 1, 2, '2026-10-03 13:40:00', 'sailed', 10),\n  (37, 5, 4, 2, '2025-11-29 18:00:00', 'sailed', 0),\n  (38, 2, 4, 3, '2025-10-17 11:40:00', 'sailed', 0),\n  (39, 6, 5, 4, '2026-07-31 21:00:00', 'sailed', 25),\n  (40, 4, 2, 4, '2026-08-22 07:40:00', 'sailed', NULL),\n  (41, 2, 1, 2, '2026-02-09 14:20:00', 'sailed', NULL),\n  (42, 2, 3, 5, '2026-09-20 15:20:00', 'sailed', 10),\n  (43, 4, 3, 2, '2025-12-15 19:20:00', 'sailed', 0),\n  (44, 2, 5, 1, '2025-11-24 13:00:00', 'sailed', 0),\n  (45, 2, 1, 2, '2026-02-01 15:00:00', 'sailed', 10),\n  (46, 2, 3, 4, '2026-10-22 11:40:00', 'sailed', 0),\n  (47, 6, 3, 4, '2026-07-04 20:40:00', 'cancelled', NULL),\n  (48, 2, 3, 4, '2026-06-04 07:40:00', 'sailed', 80),\n  (49, 2, 3, 4, '2026-03-01 18:20:00', 'sailed', 45),\n  (50, 2, 1, 2, '2026-09-20 07:00:00', 'sailed', NULL),\n  (51, 3, 2, 4, '2026-07-08 10:20:00', 'sailed', 0),\n  (52, 1, 4, 1, '2026-09-09 10:20:00', 'sailed', NULL),\n  (53, 2, 4, 2, '2026-07-26 18:40:00', 'sailed', NULL),\n  (54, 4, 4, 2, '2026-09-17 13:20:00', 'sailed', 25),\n  (55, 1, 4, 1, '2025-12-09 11:20:00', 'cancelled', NULL),\n  (56, 6, 4, 1, '2026-06-14 21:40:00', 'sailed', 0),\n  (57, 1, 5, 3, '2025-12-15 06:40:00', 'sailed', 10),\n  (58, 1, 1, 5, '2025-11-16 06:00:00', 'sailed', 0),\n  (59, 1, 5, 1, '2026-05-29 14:00:00', 'sailed', 5),\n  (60, 6, 1, 4, '2025-12-24 13:40:00', 'sailed', 5),\n  (61, 4, 4, 2, '2026-01-19 21:00:00', 'sailed', 0),\n  (62, 1, 5, 3, '2026-01-24 14:00:00', 'sailed', 0),\n  (63, 6, 5, 4, '2026-04-15 19:20:00', 'sailed', 5),\n  (64, 5, 2, 5, '2026-08-29 09:00:00', 'sailed', 80),\n  (65, 5, 1, 2, '2026-06-06 18:00:00', 'sailed', 0),\n  (66, 1, 1, 4, '2025-12-07 20:00:00', 'sailed', 10),\n  (67, 5, 1, 2, '2026-06-30 17:00:00', 'sailed', 45),\n  (68, 1, 2, 1, '2026-09-27 19:00:00', 'sailed', NULL),\n  (69, 1, 1, 2, '2026-06-03 13:40:00', 'sailed', 25),\n  (70, 1, 1, 4, '2025-12-13 09:40:00', 'sailed', NULL),\n  (71, 6, 3, 5, '2026-10-15 15:00:00', 'sailed', 15),\n  (72, 6, 2, 5, '2026-05-31 11:40:00', 'sailed', 0),\n  (73, 1, 5, 1, '2026-02-23 21:20:00', 'sailed', 5),\n  (74, 2, 4, 3, '2026-06-19 13:00:00', 'sailed', 5),\n  (75, 3, 1, 2, '2025-11-07 20:00:00', 'sailed', 15),\n  (76, 6, 1, 2, '2026-08-31 16:00:00', 'sailed', 80),\n  (77, 5, 5, 1, '2026-07-10 16:00:00', 'sailed', 0),\n  (78, 5, 1, 3, '2026-06-17 16:00:00', 'sailed', 0),\n  (79, 1, 1, 2, '2025-12-31 23:59:00', 'sailed', 5),\n  (80, 2, 2, 1, '2026-01-01 00:00:00', 'sailed', 0),\n  (81, 3, 3, 5, '2026-10-31 23:59:00', 'sailed', 10),\n  (82, 5, 1, 2, '2026-11-01 00:00:00', 'sailed', NULL),\n  (83, 4, 1, 2, '2026-11-16 23:59:00', 'sailed', 0),\n  (84, 4, 2, 1, '2026-11-17 00:00:00', 'sailed', 15),\n  (85, 1, 1, 4, '2026-11-17 13:20:00', 'cancelled', NULL),\n  (86, 6, 5, 3, '2026-11-17 23:59:00', 'sailed', 30),\n  (87, 2, 1, 2, '2026-11-18 00:00:00', 'sailed', 5);\nCREATE TABLE passenger (\n  passenger_id integer,\n  psgr_nm text,\n  town text,\n  birth_dt date,\n  PRIMARY KEY (passenger_id)\n);\nINSERT INTO passenger VALUES\n  (1, 'Alma Birket', 'Pellow', '1954-04-16'),\n  (2, 'Ned Farraday', 'Coldbrook', '1974-05-15'),\n  (3, 'Una Stannard', 'Pellow', '1949-04-14'),\n  (4, 'Jory Pascoe', 'Marlhythe', '1997-09-12'),\n  (5, 'Beatrix Holm', 'Coldbrook', NULL),\n  (6, 'Ned Farraday', 'Pellow', '1952-04-15'),\n  (7, 'Wilf Santer', NULL, '1977-06-10'),\n  (8, 'Oonagh Reeve', 'Marlhythe', '1961-01-10'),\n  (9, 'Clement Dyce', 'Ashfold', '1964-03-14'),\n  (10, 'Pearl Hibbert', 'Coldbrook', '1998-05-14'),\n  (11, 'Tobias Gant', 'Inverlees', '1998-09-19'),\n  (12, 'Mina Roscoe', 'Pellow', '1958-07-11'),\n  (13, 'Hester Vole', 'Marlhythe', '1993-06-17'),\n  (14, 'Kester Bray', 'Ashfold', '1949-05-10');\nCREATE TABLE booking (\n  booking_id integer,\n  crossing_id integer REFERENCES crossing,\n  passenger_id integer REFERENCES passenger,\n  booked_dt date,\n  seats integer,\n  fare numeric,\n  paid boolean,\n  PRIMARY KEY (booking_id)\n);\nINSERT INTO booking VALUES\n  (1, 75, 1, '2025-10-15', 1, 14.5, true),\n  (2, 30, 10, '2026-05-12', 3, 36, true),\n  (3, 2, 13, '2026-05-13', 6, 87, true),\n  (4, 87, 4, '2026-10-20', 1, 22, false),\n  (5, 78, 2, '2026-06-12', 2, 44, true),\n  (6, 27, 3, '2026-08-21', 4, 88, true),\n  (7, 9, 1, '2026-04-10', 3, NULL, false),\n  (8, 17, 4, '2026-02-11', 2, 29, true),\n  (9, 50, 13, '2026-09-09', 4, 58, true),\n  (10, 32, 13, '2026-07-02', 3, 54, true),\n  (11, 43, 4, '2025-11-24', 4, 88, true),\n  (12, 72, 6, '2026-05-04', 4, 58, true),\n  (13, 68, 3, '2026-08-30', 1, 18, true),\n  (14, 33, 6, '2025-12-06', 5, 72.5, false),\n  (15, 29, 5, '2026-06-06', 1, 22, true),\n  (16, 87, 3, '2026-11-15', 1, 12, true),\n  (17, 77, 1, '2026-07-03', 4, 88, true),\n  (18, 68, 3, '2026-09-20', 6, 72, true),\n  (19, 63, 6, '2026-03-19', 4, 88, true),\n  (20, 2, 1, '2026-05-30', 3, 66, true),\n  (21, 54, 13, '2026-08-21', 3, 43.5, false),\n  (22, 84, 3, '2026-10-22', 1, 12, true),\n  (23, 7, 5, '2026-04-02', 6, 72, true),\n  (24, 45, 3, '2026-01-20', 4, NULL, false),\n  (25, 84, 3, '2026-11-02', 5, 72.5, true),\n  (26, 64, 3, '2026-08-12', 3, 43.5, true),\n  (27, 4, 4, '2026-01-22', 2, 29, true),\n  (28, 86, 8, '2026-11-15', 3, 54, true),\n  (29, 53, 1, '2026-07-04', 1, 14.5, true),\n  (30, 70, 3, '2025-12-06', 6, 132, false),\n  (31, 11, 2, '2025-10-18', 3, 36, false),\n  (32, 42, 4, '2026-08-23', 3, 36, true),\n  (33, 33, 4, '2025-11-23', 5, 110, true),\n  (34, 49, 5, '2026-01-31', 3, NULL, true),\n  (35, 49, 10, '2026-02-20', 5, 72.5, false),\n  (36, 34, 10, '2025-10-21', 1, 18, false),\n  (37, 79, 10, '2025-12-05', 5, NULL, true),\n  (38, 37, 3, '2025-11-01', 4, NULL, true),\n  (39, 82, 3, '2026-10-05', 4, NULL, false),\n  (40, 24, 3, '2026-01-20', 4, 72, true),\n  (41, 69, 10, '2026-05-14', 6, 132, true),\n  (42, 5, 4, '2026-04-03', 4, 48, true),\n  (43, 60, 8, '2025-12-19', 2, 36, true),\n  (44, 30, 3, '2026-05-24', 3, 54, true),\n  (45, 53, 1, '2026-07-08', 3, 43.5, true),\n  (46, 58, 8, '2025-11-01', 1, 12, true),\n  (47, 28, 1, '2026-03-30', 3, 66, true),\n  (48, 58, 3, '2025-11-04', 1, 12, true),\n  (49, 59, 13, '2026-05-29', 3, 54, true),\n  (50, 50, 8, '2026-09-12', 4, 58, true),\n  (51, 62, 3, '2026-01-06', 1, 14.5, true),\n  (52, 61, 3, '2026-01-11', 4, 88, true),\n  (53, 17, 1, '2026-02-13', 4, 72, true),\n  (54, 19, 8, '2025-10-19', 5, NULL, true),\n  (55, 82, 13, '2026-10-29', 2, 36, true),\n  (56, 46, 3, '2026-10-07', 4, 88, true),\n  (57, 69, 1, '2026-05-24', 4, 88, true),\n  (58, 5, 3, '2026-03-27', 3, NULL, true),\n  (59, 87, 4, '2026-11-13', 6, 72, true),\n  (60, 79, 10, '2025-12-13', 2, NULL, false),\n  (61, 8, 1, '2026-09-02', 4, 72, true),\n  (62, 82, 10, '2026-10-24', 1, NULL, false),\n  (63, 7, 1, '2026-04-19', 1, 22, true),\n  (64, 69, 3, '2026-05-11', 2, 44, true),\n  (65, 27, 13, '2026-09-11', 3, 43.5, true),\n  (66, 24, 10, '2026-01-09', 2, 29, true),\n  (67, 58, 3, '2025-10-23', 2, 29, true),\n  (68, 46, 3, '2026-10-15', 2, NULL, true),\n  (69, 87, 2, '2026-10-29', 5, 60, true),\n  (70, 46, 3, '2026-09-29', 2, 36, false),\n  (71, 52, 5, '2026-08-19', 5, 72.5, true),\n  (72, 14, 4, '2026-04-29', 6, 132, true),\n  (73, 4, 1, '2026-02-14', 2, 44, true),\n  (74, 85, 2, '2026-11-16', 1, 14.5, true),\n  (75, 73, 1, '2026-01-30', 3, 54, false),\n  (76, 59, 1, '2026-05-10', 2, 24, true),\n  (77, 75, 13, '2025-10-26', 6, 108, true),\n  (78, 84, 10, '2026-11-02', 2, 44, true),\n  (79, 30, 3, '2026-05-26', 1, 14.5, true),\n  (80, 3, 10, '2026-07-03', 4, 72, true),\n  (81, 11, 2, '2025-11-06', 4, 88, false),\n  (82, 3, 1, '2026-06-28', 6, 87, true),\n  (83, 40, 6, '2026-07-25', 5, 110, true),\n  (84, 22, 6, '2026-02-02', 4, 72, false),\n  (85, 17, 5, '2026-02-22', 1, 22, true),\n  (86, 35, 1, '2025-10-02', 4, 72, true),\n  (87, 45, 2, '2026-01-10', 2, 44, false),\n  (88, 53, 1, '2026-07-23', 1, 12, false),\n  (89, 53, 5, '2026-07-19', 1, 14.5, true),\n  (90, 22, 6, '2026-02-03', 3, 43.5, true),\n  (91, 42, 10, '2026-08-22', 6, 87, true),\n  (92, 59, 4, '2026-05-17', 6, 132, true),\n  (93, 3, 7, '2026-01-05', 2, 24, true),\n  (94, 9, 7, '2026-02-05', 1, 90, false),\n  (95, 12, 9, '2026-03-05', 2, 36, true),\n  (96, 15, 9, '2026-04-05', 3, NULL, false),\n  (97, 18, 9, '2026-05-05', 1, 22, true),\n  (98, 21, 11, '2026-06-05', 2, 44, true),\n  (99, 24, 11, '2026-07-05', 1, 12, true),\n  (100, 81, 1, '2026-09-30', 2, 29, true),\n  (101, 81, 2, '2026-10-01', 2, 29, false),\n  (102, 82, 3, '2026-10-31', 4, 72, true),\n  (103, 87, 4, '2026-11-01', 1, 18, true);\nCREATE TABLE complaint (\n  complaint_id integer,\n  booking_id integer REFERENCES booking,\n  topic text,\n  sent_dt date,\n  resolved_dt date,\n  PRIMARY KEY (complaint_id)\n);\nINSERT INTO complaint VALUES\n  (1, 15, 'staff', '2026-07-04', '2026-07-22'),\n  (2, 23, 'price', '2026-05-07', '2026-05-27'),\n  (3, 1, 'price', '2025-10-20', NULL),\n  (4, 7, 'dirty cabin', '2026-05-14', NULL),\n  (5, 7, 'staff', '2026-04-16', NULL),\n  (6, 5, 'dirty cabin', '2026-07-19', NULL),\n  (7, 31, 'price', '2025-10-31', '2025-11-26'),\n  (8, 31, 'price', '2025-10-24', '2025-10-26'),\n  (9, 6, 'price', '2026-08-29', NULL),\n  (10, 13, 'staff', '2026-09-17', '2026-10-02'),\n  (11, 13, 'delay', '2026-09-20', '2026-09-26'),\n  (12, 12, 'staff', '2026-05-09', '2026-05-18'),\n  (13, 12, 'dirty cabin', '2026-05-31', '2026-06-16'),\n  (14, 4, 'delay', '2026-11-17', NULL),\n  (15, 28, 'staff', '2026-11-17', NULL),\n  (16, 95, 'dirty cabin', '2026-03-15', '2026-04-11'),\n  (17, 2, 'lost luggage', '2026-05-31', NULL);\n",
+    "tables": [
+      {
+        "name": "port",
+        "row": "a port we sail to",
+        "also": "harbour"
+      },
+      {
+        "name": "vessel",
+        "row": "one of our ferries",
+        "also": "ship, boat, ferry"
+      },
+      {
+        "name": "crossing",
+        "row": "one crossing by one vessel",
+        "also": "sailing, trip"
+      },
+      {
+        "name": "passenger",
+        "row": "somebody who books",
+        "also": ""
+      },
+      {
+        "name": "booking",
+        "row": "a booking for one crossing",
+        "also": ""
+      },
+      {
+        "name": "complaint",
+        "row": "a complaint about a booking",
+        "also": ""
+      }
+    ],
+    "columns": [
+      {
+        "table": "port",
+        "name": "port_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "port",
+        "name": "port_nm",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "port name, name",
+        "values": ""
+      },
+      {
+        "table": "port",
+        "name": "region",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "vessel",
+        "name": "vessel_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "vessel",
+        "name": "vessel_nm",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "vessel name, name",
+        "values": ""
+      },
+      {
+        "table": "vessel",
+        "name": "built_yr",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "built, year built",
+        "values": ""
+      },
+      {
+        "table": "vessel",
+        "name": "capacity",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "vessel",
+        "name": "car_deck",
+        "type": "yesno",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "crossing",
+        "name": "crossing_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "crossing",
+        "name": "vessel_id",
+        "type": "number",
+        "key": false,
+        "to": "vessel",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "crossing",
+        "name": "from_port",
+        "type": "number",
+        "key": false,
+        "to": "port",
+        "also": "from",
+        "values": ""
+      },
+      {
+        "table": "crossing",
+        "name": "to_port",
+        "type": "number",
+        "key": false,
+        "to": "port",
+        "also": "to",
+        "values": ""
+      },
+      {
+        "table": "crossing",
+        "name": "dep_ts",
+        "type": "time",
+        "key": false,
+        "to": "",
+        "also": "departed, left",
+        "values": ""
+      },
+      {
+        "table": "crossing",
+        "name": "status",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": "sailed, cancelled"
+      },
+      {
+        "table": "crossing",
+        "name": "delay_min",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "delay",
+        "values": ""
+      },
+      {
+        "table": "passenger",
+        "name": "passenger_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "passenger",
+        "name": "psgr_nm",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "passenger name, name",
+        "values": ""
+      },
+      {
+        "table": "passenger",
+        "name": "town",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "passenger",
+        "name": "birth_dt",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "booking",
+        "name": "booking_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "booking",
+        "name": "crossing_id",
+        "type": "number",
+        "key": false,
+        "to": "crossing",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "booking",
+        "name": "passenger_id",
+        "type": "number",
+        "key": false,
+        "to": "passenger",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "booking",
+        "name": "booked_dt",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "booked, made",
+        "values": ""
+      },
+      {
+        "table": "booking",
+        "name": "seats",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "booking",
+        "name": "fare",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "booking",
+        "name": "paid",
+        "type": "yesno",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "complaint",
+        "name": "complaint_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "complaint",
+        "name": "booking_id",
+        "type": "number",
+        "key": false,
+        "to": "booking",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "complaint",
+        "name": "topic",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "complaint",
+        "name": "sent_dt",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "sent",
+        "values": ""
+      },
+      {
+        "table": "complaint",
+        "name": "resolved_dt",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "resolved",
+        "values": ""
+      }
+    ]
+  }
+]
