@@ -38,7 +38,7 @@ const hidden = (page) =>
     );
 
 // These have no table.
-const WITHOUT = ['kpi-cards', 'query-checker'];
+const WITHOUT = ['kpi-cards', 'query-checker', 'sql-translator'];
 for (const { id, name } of tools.filter((tool) => !WITHOUT.includes(tool.id))) {
   for (const width of [1280, 1440, 1920]) {
     test(`${name}: nothing in a table is out of view at ${width}px`, async ({

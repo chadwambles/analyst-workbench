@@ -31,7 +31,7 @@ jobs:
     name: Browser tests, part ${{ matrix.part }} of 36
     runs-on: ubuntu-latest
     # Downloading the browsers alone can take 18 on a slow day.
-    timeout-minutes: 45
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:

@@ -472,6 +472,8 @@ test('AC-8: marked lines of a long query are in view in the box, and the way bac
     .boundingBox();
   expect(frame.height).toBeLessThan(field.height + 4);
   const button = lineButton(page, 'lines 64 to 66');
+  // On a phone the box is out of view then. Browsers differ in how far they scroll.
+  await button.evaluate((one) => one.scrollIntoView({ block: 'start' }));
   await button.click();
   for (const one of await marked(page).all())
     await expect(one).toBeInViewport();
