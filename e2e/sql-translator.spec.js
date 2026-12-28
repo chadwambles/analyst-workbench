@@ -8,6 +8,12 @@ import {
   rowsQuery,
 } from '../src/tools/data-profile-queries/sql.js';
 import { allSql } from '../src/tools/join-checker/sql.js';
+import {
+  asked as askedInTest,
+  listed,
+  readJson,
+  TODAY as TESTED_ON,
+} from '../src/tools/sql-translator/accuracy/run.js';
 import { SHOP } from '../src/tools/sql-translator/ask/testShop.js';
 import { sheet } from '../src/tools/sql-translator/logic.js';
 import { sqlOf as rowsSql } from '../src/tools/test-data-maker/sql.js';
@@ -1965,3 +1971,117 @@ for (const [what, question] of [
     expect(await extraWidth(page)).toBeLessThanOrEqual(0);
   });
 }
+
+test('AC-52: a number over a join that repeats rows is turned down', async ({
+  page,
+}) => {
+  // An order has as many lines as products, so its total would count more than once.
+  await startWords(page, 'total sales by category');
+  await expectNoSql(page);
+  await expect(theSql(page)).toContainText('count more than once');
+});
+
+test('AC-54: a tie for the last place is in the result, and the page says so', async ({
+  page,
+}) => {
+  await startWords(page, 'the 5 highest orders by total');
+  await expect(sqlBox(page)).toContainText('FETCH FIRST 5 ROWS WITH TIES');
+  await expect(decided(page)).toContainText(
+    'When several share place 5, you get all of them',
+  );
+  await choice(page, 'Database').selectOption({ label: 'SQL Server' });
+  await expect(sqlBox(page)).toContainText('TOP (5) WITH TIES');
+});
+
+test('AC-56: an apostrophe and a name that is a word of SQL are quoted', async ({
+  page,
+}) => {
+  await startWords(page, "customers in Coeur d'Alene");
+  await expect(sqlBox(page)).toContainText("state = 'Coeur d''Alene'");
+  await startWords(page, 'number of order', {
+    tables: [{ id: 't1', name: 'order', row: '', also: '' }],
+    columns: [
+      {
+        id: 'c1',
+        ...{ table: 't1', name: 'group', type: 'text', key: 'no' },
+        ...{ to: '', also: '', values: '' },
+      },
+    ],
+  });
+  await expect(sqlBox(page)).toContainText('FROM "order"');
+});
+
+test('AC-58: the SQL has only tables and columns that I listed', async ({
+  page,
+}) => {
+  await startWords(page, 'number of orders per customer in Texas');
+  await expect(sqlBox(page)).toContainText('SELECT');
+  const known = [...SHOP.tables, ...SHOP.columns].map(({ name }) => name);
+  const names = (await sqlBox(page).textContent())
+    .replaceAll(/'[^']*'/g, '')
+    .match(/\b[a-z_]+\b/g);
+  // "number" is the name that the tool gives to a count.
+  expect(names.filter((name) => ![...known, 'number'].includes(name))).toEqual(
+    [],
+  );
+});
+
+// accuracy.test.js runs every question on a database. These show that the page gives
+// what was tested there.
+const CLOSED = readJson('closed.json');
+const TESTED = readJson('databases.json').map((one) => [one.id, listed(one)]);
+const askedOnPage = async (page, { db, question }) => {
+  const [, tables] = TESTED.find(([id]) => id === db);
+  await startWords(page, question, tables);
+  await expect(theSql(page)).toBeVisible();
+  return tables;
+};
+const TO_ANSWER = CLOSED.filter(
+  ({ expect: kind, answers }) => kind === 'sql' && answers.length === 0,
+).slice(0, 8);
+
+test('AC-72: closed questions give the SQL that was tested, or none', async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date(`${TESTED_ON}T10:00:00`));
+  let many = 0;
+  for (const one of TO_ANSWER) {
+    const tables = await askedOnPage(page, one);
+    const { sql } = askedInTest(one, tables, 'postgresql');
+    if (!sql) {
+      await expectNoSql(page);
+      continue;
+    }
+    many += 1;
+    const lines = sql.split('\n').map((line) => line.trim());
+    for (const line of lines) await expect(sqlBox(page)).toContainText(line);
+  }
+  expect(many).toBeGreaterThan(3);
+});
+
+test('AC-73: the SQL, explained in the tool, is about the same table and values', async ({
+  page,
+}) => {
+  await startWords(page, 'number of orders per customer in Texas');
+  await expect(sqlBox(page)).toContainText('COUNT(*)');
+  await theSql(page).getByText('Explain this SQL').click();
+  await expect(theSql(page)).toContainText('Start with orders.');
+  await expect(theSql(page)).toContainText(
+    'Keep only the rows where state is Texas.',
+  );
+});
+
+test('AC-74: closed questions to ask about or turn down give no SQL', async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date(`${TESTED_ON}T10:00:00`));
+  const others = CLOSED.filter(({ expect: kind }) => kind !== 'sql').slice(
+    0,
+    8,
+  );
+  expect(others).toHaveLength(8);
+  for (const one of others) {
+    await askedOnPage(page, one);
+    await expectNoSql(page);
+  }
+});
