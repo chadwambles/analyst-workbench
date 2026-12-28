@@ -81,7 +81,12 @@ export function composed(plan, schema, { choose, problems }) {
   if (isListed && odd) return stop('unknown', plan.shownWords ?? odd.name);
   const groups = isListed ? groupsOf(plan.shown) : plan.groups;
   if (isListed) plan.shown = [];
-  const named = plan.tables.filter(({ isHint }) => !isHint);
+  const whole = plan.tables.filter(({ isHint }) => !isHint);
+  // "Customer 5" is one of them, so what is asked for is something else.
+  const named = [
+    ...whole.filter(({ isOne }) => !isOne),
+    ...whole.filter(({ isOne }) => isOne),
+  ];
   const hints = plan.tables.filter(({ verb }) => verb);
   const query = {
     base: null,
@@ -114,8 +119,8 @@ export function composed(plan, schema, { choose, problems }) {
     filters.length === 2 &&
     nots.length === 0 &&
     filters.every(({ isNot }) => !isNot);
-  if (same.length > 0 && !isSplit) return cant(same[0].values[0], 'or');
-  if (plan.isBoth && !isSplit) return cant('both', 'or');
+  if (same.length > 0 && !isSplit) return cant(same[0].values[0], 'bothvalues');
+  if (plan.isBoth && !isSplit) return cant('both', 'bothvalues');
 
   // Tables that are meant through another one: "doctors" through "visits".
   const through = new Map();
@@ -312,8 +317,12 @@ export function composed(plan, schema, { choose, problems }) {
     }
     for (const one of plan.tables) {
       if (isNear(one)) continue;
+      // "With orders but no paid orders": those in front of "no" are there.
+      const isAhead = (own) => Boolean(no) && own.at < no.at;
       const isThere = far.some(
-        ({ table, column }) => (table ?? column.table) === one.table,
+        (own) =>
+          (own.table ?? own.column.table) === one.table &&
+          isAhead(own) === isAhead(one),
       );
       if (!isThere) far.push({ at: one.at, table: one.table, isMention: true });
     }

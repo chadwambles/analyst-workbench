@@ -46,7 +46,7 @@ function tokenize(text, database) {
 }
 
 const START =
-  /^[ \t]*create\s+(?:or\s+replace\s+)?(?:(?:global|local|temporary|temp|unlogged|external|foreign)\s+)*table\b/im;
+  /(?:^|;)[ \t]*create\s+(?:or\s+replace\s+)?(?:(?:global|local|temporary|temp|unlogged|external|foreign)\s+)*table\b/im;
 export const isStatement = (text) => START.test(text);
 const STARTS = () => new RegExp(START, 'gim');
 
@@ -264,7 +264,18 @@ export function readTables(text, database) {
       own + text.slice(start, starts[index + 1]),
       database,
     );
-    if (read.problem) return read;
+    if (read.problem) {
+      // Of several, the one that it is about.
+      const line = own.length + 1;
+      return starts.length > 1
+        ? {
+            problem: read.problem.replace(
+              /^The (end of the )?statement/,
+              (words) => `${words} on line ${line}`,
+            ),
+          }
+        : read;
+    }
     const later = readLater(all, read.name);
     const links = [...read.links];
     for (const words of later) {

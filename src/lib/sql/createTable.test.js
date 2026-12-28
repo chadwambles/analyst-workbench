@@ -123,9 +123,34 @@ ALTER TABLE ab ADD PRIMARY KEY (id);`).tables,
     ]);
   });
 
+  test('two on one line are both read', () => {
+    const { tables } = readTables(
+      'CREATE TABLE a (id int); create table b (id int, x text);',
+      'postgresql',
+    );
+    expect(
+      tables.map(({ name, columns }) => [
+        name,
+        ...columns.map((column) => column.name),
+      ]),
+    ).toEqual([
+      ['a', 'id'],
+      ['b', 'id', 'x'],
+    ]);
+  });
+
   test('a statement that stops halfway gives nothing, with its line', () => {
     expect(short('CREATE TABLE a (id int);\nCREATE TABLE b (id int,')).toEqual({
+      problem: 'The end of the statement on line 2 is missing.',
+    });
+    // Alone it needs no line.
+    expect(short('CREATE TABLE b (id int,')).toEqual({
       problem: 'The end of the statement is missing.',
+    });
+    expect(
+      short('CREATE TABLE a (id int);\n\nCREATE TABLE b AS SELECT 1'),
+    ).toEqual({
+      problem: 'The statement on line 3 has no list of columns.',
     });
     expect(
       short("CREATE TABLE a (id int);\nCREATE TABLE b (\n'x' int)"),

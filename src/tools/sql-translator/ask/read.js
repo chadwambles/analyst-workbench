@@ -25,6 +25,10 @@ const FNS = {
 };
 const COUNTS =
   /\b(?:quantity|qty|units?|hours?|minutes?|pieces?|days?|points?|spots?|places?)\b/;
+// What somebody makes, does or places. The date of one is the day that it was done.
+const EVENTS =
+  /\b(?:order|booking|reservation|visit|appointment|payment|inspection|donation|sale|purchase|game|match|call|test|procedure|review|transaction|repair|treatment|delivery|loan|refund|request|complaint|claim|trip|ride|lesson|job|service|checkup|survey|bid|entry|deposit|change|adoption|interview|photo|decision)s?$/;
+const HOLDS = /\b(?:with|without|have|has|had|having)\b/i;
 const isNumber = ({ type }) => type === 'number';
 const isText = ({ type }) => type === 'text' || type === 'other';
 const isPlainNumber = (column) =>
@@ -292,6 +296,7 @@ export function readQuestion(question, schema, { answers = [], today }) {
   readValues();
   readSubject();
   readRest();
+  readDoubts();
   if (problems.length > 0) return done(null);
   // "Films that got a vote", so each film once.
   // "Student or staff members that are blocked": which of them are blocked?
@@ -678,7 +683,12 @@ export function readQuestion(question, schema, { answers = [], today }) {
       let own = null;
       if (!isWith && isFree(left) && columnsIn(left, isPlainNumber).length > 0)
         own = left;
-      else if (isFree(right) && columnsIn(right, isPlainNumber).length > 0) {
+      else if (
+        isFree(right) &&
+        columnsIn(right, isPlainNumber).length > 0 &&
+        // "Over 100 with a discount" is about two things.
+        !HOLDS.test(question.slice(chunk.at + chunk.text.length, right.at))
+      ) {
         own = right;
       }
       if (own) {
@@ -880,7 +890,8 @@ export function readQuestion(question, schema, { answers = [], today }) {
       const table = chunks[at - 1] === left ? tableIn(left) : null;
       const key = table?.keys.length === 1 ? table.keys[0] : null;
       if (key && isNumber(key) && !left.isPlural) {
-        mention(left, table);
+        // "Orders for customer 5" are orders.
+        mention(left, table, { isOne: true });
         take(left, table.name);
         take(chunk, `${nameOf(key)} is ${chunk.number}`);
         plan.filters.push({
@@ -2142,11 +2153,140 @@ export function readQuestion(question, schema, { answers = [], today }) {
           plan.isPlural = chunk.isPlural;
           plan.shownAt = chunk.at;
           plan.shownWords = chunk.text;
+          plan.shownChunks = [...(plan.shownChunks ?? []), chunk];
         } else problems.push({ kind: 'unknown', words: chunk.text });
         continue;
       }
       problems.push({ kind: 'unknown', words: chunk.text });
     }
+  }
+  // What reads well and could still be the answer to another question.
+  function readDoubts() {
+    const { shownChunks = [] } = plan;
+    const isDone = (one) => used.has(one) && !shownChunks.includes(one);
+    for (const one of shownChunks) {
+      // "Orders with a discount", "products in stock": only those that have it.
+      const before = question.slice(0, one.at);
+      if (
+        /\b(?:(?:with|have|has|had|having) (?:an?|any|some)|in)\s+$/i.test(
+          before,
+        )
+      ) {
+        problems.push({
+          kind: 'ask',
+          words: one.text,
+          ask: 'has',
+          choices: [],
+        });
+      }
+      // "Sorted by region then name", "by price and stock"
+      const at = chunks.indexOf(one);
+      const last = chunks[at - 2];
+      const isNext =
+        /^(?:and|then|,)$/i.test(chunks[at - 1]?.text ?? '') &&
+        last?.kind === 'thing' &&
+        isDone(last) &&
+        ['by', 'order'].includes(chunks[at - 3]?.kind);
+      if (isNext) cant(one, 'twosorts');
+    }
+    if (new Set(plan.shown).size < plan.shown.length) {
+      problems.push({ kind: 'cant', words: question.trim(), why: 'two' });
+    }
+    readTwoPeriods();
+    readTwoNumbers();
+    readWho();
+    readVerbs();
+  }
+  // "In March and April" is no day at all when both have to be true.
+  function readTwoPeriods() {
+    const whole = plan.filters.filter(
+      ({ test, time }) => test === 'time' && time.from && time.to,
+    );
+    whole.forEach((one, index) => {
+      const isTwice = whole
+        .slice(0, index)
+        .some(({ column }) => column === one.column);
+      if (isTwice)
+        problems.push({ kind: 'cant', words: one.words, why: 'twotimes' });
+    });
+  }
+  // "The number of paid orders and the number of orders": the condition is for one.
+  function readTwoNumbers() {
+    const says = chunks.filter(({ kind }) =>
+      ['count', 'fn', 'sup', 'howmuch'].includes(kind),
+    );
+    if (plan.measures.length < 2 || says.length < 2) return;
+    const between = [...plan.filters, ...plan.nots].some(
+      ({ at }) => at > says[0].at && at < says.at(-1).at,
+    );
+    if (between) {
+      problems.push({ kind: 'cant', words: question.trim(), why: 'two' });
+    }
+  }
+  // "Who has the highest limit" wants somebody, and doesn't say from which table.
+  function readWho() {
+    const [who] = /^\W*who(?:m|se)?\b/i.exec(question) ?? [];
+    if (!who) return;
+    const isTold =
+      /^\W*who(?:'s| is| are| was| were)(?: (?:the|our|my|all|your))* /i.exec(
+        question,
+      );
+    const next = isTold && chunks.find((one) => one.at >= isTold[0].length - 1);
+    if (next && (tableIn(next) || whoIn(next))) return;
+    problems.push({ kind: 'ask', words: who.trim(), ask: 'who', choices: [] });
+  }
+  // "Sold houses" aren't all houses, and the day a house was listed isn't the day that
+  // it was sold. With a second table, or an amount, the word only says how they belong
+  // together: "products sold in March", "money made".
+  function readVerbs() {
+    const VERB =
+      /\b(?:sold|sells?|bought|buys?|made|makes|making|done|used|using|charged|earned|worked|placed|taught|taken|took)\b/i;
+    const [verb] = VERB.exec(question) ?? [];
+    if (!verb) return;
+    const tables = new Set(
+      [
+        ...plan.tables.map(({ table }) => table),
+        ...plan.shown.map(({ table }) => table),
+        ...plan.groups.map(({ table, column }) => table ?? column?.table),
+        ...plan.measures.map(({ table, column }) => table ?? column.table),
+        ...[...plan.filters, ...plan.nots].map(
+          ({ table, column }) => table ?? column?.table,
+        ),
+        plan.top?.subject?.table ?? plan.top?.subject?.column?.table,
+        plan.top?.measure?.table ?? plan.top?.measure?.column?.table,
+      ].filter(Boolean),
+    );
+    const isAmount = [...plan.measures, plan.top?.measure].some(
+      (one) => one?.column,
+    );
+    if (tables.size > 1 || isAmount) return;
+    // "Orders placed in May" are the orders of May, and "lots sold in May" have a sale
+    // date.
+    const [table] = tables;
+    const isEvent =
+      !/sold|sell|bought|buy|used|using/i.test(verb) &&
+      EVENTS.test(phraseOf(table?.name ?? ''));
+    const isSale =
+      /sold|sell|bought|buy/i.test(verb) &&
+      plan.filters.some(({ test, column }) =>
+        (column
+          ? [column]
+          : test === 'time'
+            ? (table?.columns.filter(isDated) ?? [])
+            : [null]
+        ).every(
+          (own) =>
+            own &&
+            [own.name, ...own.also].some((name) =>
+              // A lot with a hammer price was sold.
+              /\b(?:sale|sold|purchase|bought|order|hammer)/.test(
+                phraseOf(name),
+              ),
+            ),
+        ),
+      );
+    if (isEvent || isSale) return;
+    problems.push({ kind: 'unknown', words: verb });
   }
   // Whether the condition right in front of it is about the same column.
   function isOfFilter(chunk, column) {

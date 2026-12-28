@@ -508,3 +508,73 @@ test('"average quantity per product" asks which average is meant', () => {
     expect(read(question).sql, question).toContain('AVG(');
   }
 });
+
+// Each of these had SQL for another question once, and nothing said so.
+describe('no word that changes the answer is passed over', () => {
+  const sqlOf = (question) => read(question).sql;
+
+  test.each([
+    'orders in March and April 2026',
+    'orders yesterday and today',
+    'number of paid orders and number of orders',
+    'total sales in 2026 and total sales',
+    'orders with a fee',
+    'customers with a city',
+    'who has the highest total',
+    'who ordered Kitchen products',
+    'customers sorted by state then name',
+    'products sorted by category and name',
+    'sold customers',
+    'customers made in 1990',
+    'products done',
+  ])('there is no SQL for "%s"', (question) => {
+    expect(sqlOf(question)).toBe(null);
+  });
+
+  test('"over 100 with a fee" asks which number is over 100', () => {
+    const { asks, sql } = read('orders over 100 with a fee');
+    expect(sql).toBe(null);
+    expect(asks.map(({ words }) => words)).toEqual(['over 100']);
+  });
+
+  test('"with orders but no paid orders" is about both', () => {
+    for (const link of ['but', 'and']) {
+      const sql = sqlOf(`customers with orders ${link} no paid orders`);
+      expect(sql).toMatch(/WHERE EXISTS \([^]*AND NOT EXISTS \([^]*'paid'/);
+    }
+    expect(sqlOf('customers without paid orders')).not.toMatch(
+      /(?<!NOT )EXISTS/,
+    );
+  });
+
+  test('"orders for customer 5" lists the orders', () => {
+    for (const question of ['orders for customer 5', 'customer 5 orders']) {
+      expect(sqlOf(question)).toMatch(/FROM orders\n/);
+    }
+    expect(sqlOf('products in order 12')).toMatch(/FROM products\n/);
+    expect(sqlOf('customer 5')).toMatch(/FROM customers\n/);
+  });
+
+  test('"orders placed in May" are the orders of May', () => {
+    expect(
+      read('orders placed in May', {
+        answers: { 'in May': 'orders.ordered_on' },
+      }).sql,
+    ).toContain('ordered_on >=');
+  });
+
+  test('a top for each says which ones are not there', () => {
+    expect(read('which state has the fewest orders').decided).toContain(
+      "A customers.state without any orders isn't there.",
+    );
+  });
+
+  test('rows without a date are said once, and one way', () => {
+    const { decided } = read('number of orders per month since June', {
+      answers: { 'since June': 'orders.ordered_on' },
+    });
+    expect(decided.filter((one) => /ordered_on/.test(one))).toHaveLength(
+      decided.filter((one) => /ordered_on are left out/.test(one)).length,
+    );
+  });
+});

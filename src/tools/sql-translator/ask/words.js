@@ -24,6 +24,8 @@ const CANT = {
   nottime: 'This leaves out a period.',
   undated: 'What this is about has no date of its own.',
   twotimes: 'This has two times for the same date.',
+  twosorts: 'This sorts or measures by two things at once.',
+  bothvalues: 'One row can only have one of these at a time.',
   including: 'This also wants the ones that have none.',
   notnumber: 'This turns a number around, or counts different ones.',
   twotops: 'This asks for two tops at once.',
@@ -91,6 +93,8 @@ const AGAIN = {
   different:
     'Say "different" to count each one once, or name the rows to count.',
   none: 'Say whether the ones without any count too.',
+  has: 'To see it, put it in front, such as "names of customers". To keep only the rows that have it, say "where it is filled in".',
+  who: 'Name the table that they are in, such as "which customers".',
   key: 'Mark the key of that table in "Your tables", so rows can be told apart.',
   howmany: 'Say how many you want, such as "top 5".',
   sold: 'Say whether you mean the number of rows or the number of pieces.',
@@ -177,9 +181,12 @@ export function decisionsOf(query, { database, today }) {
     }
     add(`Rows without ${nameOf(column)} are left out.`);
   }
+  const isTimed = (column) =>
+    filters.some((one) => one.test === 'time' && one.column === column);
   for (const { unit, table, column } of query.groups) {
     if (unit === 'week') add('A week starts on Monday.');
-    if (unit) add(`Rows without ${nameOf(column)} are together in one row.`);
+    if (unit && !isTimed(column))
+      add(`Rows without ${nameOf(column)} are together in one row.`);
     const label = table && labelOf(table);
     if (label && !table.keys.includes(label)) {
       add(
@@ -225,6 +232,11 @@ export function decisionsOf(query, { database, today }) {
   for (const { table } of query.groups) {
     if (!table || query.isZero || table === query.base) continue;
     add(`A row of ${table.name} without any ${query.base.name} isn't there.`);
+  }
+  for (const { column, table } of query.groups) {
+    if (table || !column || query.isZero || column.table === query.base)
+      continue;
+    add(`A ${nameOf(column)} without any ${query.base.name} isn't there.`);
   }
   for (const { test, isNot, column } of filters) {
     if (test !== 'empty') continue;
