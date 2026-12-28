@@ -456,7 +456,7 @@ function explainer(text, lineAt, database) {
   // Changes.
 
   // The table that it changes, and the others that it looks at: { own, others }.
-  function tablesOf({ table, target, tables, from }) {
+  function tablesOf({ table, target, tables, from, sets = [] }) {
     const nameOf = (one) => (one.alias || one.name || '').toLowerCase();
     if (target) {
       const all = [...tables, ...from];
@@ -467,6 +467,18 @@ function explainer(text, lineAt, database) {
       };
     }
     if (isUnread(table)) return { own: null, others: [] };
+    // MySQL's UPDATE orders o JOIN customers c ON ... SET c.vip = 1 changes customers.
+    if (sets.some((one) => one.table) || tables.length > 1) {
+      const names = new Set(sets.map((one) => one.table?.toLowerCase()));
+      const own = [...tables, ...from].find((one) =>
+        names.has(nameOf(one.table)),
+      );
+      if (names.size > 1 || !own) return { own: null, others: [] };
+      return {
+        own: own.table,
+        others: [...tables, ...from].filter((one) => one !== own),
+      };
+    }
     // SQL Server's UPDATE c SET ... FROM customers c.
     const again = from.find((one) => nameOf(one.table) === nameOf(table));
     return {
@@ -663,10 +675,16 @@ function explainer(text, lineAt, database) {
     typeof value === 'object' &&
     (isUnread(value) || Object.values(value).some(isOddInside));
 
+  // "Contracts since today" doesn't say that it is about when they end.
+  const BEGINS =
+    /(?:ed|paid|sold|sent|made|held|start|order|sale|invoice)_?(?:on|at|date)$|^(?:date|day)$/i;
+  const LATER = /due|plan|expect|schedul|expir|end|deadline/i;
   const isDateSince = (one, voice) =>
     one.kind === 'compare' &&
     !one.some &&
     one.left.kind === 'column' &&
+    BEGINS.test(one.left.names.at(-1)) &&
+    !LATER.test(one.left.names.at(-1)) &&
     ['text', 'now', 'sum', 'call', 'cast'].includes(one.right.kind) &&
     voice.isDate(one.right);
 
@@ -700,6 +718,16 @@ function explainer(text, lineAt, database) {
 
   const capital = (words) => words[0].toUpperCase() + words.slice(1);
 
+  // "id", and "order_id" or "OrderID" of orders. Another one, such as coupon_id, can be
+  // empty in a row that is there.
+  function isIdOf(name, { name: table }) {
+    const own = name.replaceAll('_', '').toLowerCase();
+    const all = [table, oneOf(table ?? '')].map((one) =>
+      (one ?? '').replace(/[_\s]/g, '').toLowerCase(),
+    );
+    return own === 'id' || all.some((one) => own === `${one}id`);
+  }
+
   // "where o.id is empty", behind a LEFT JOIN of o: only rows without a match pass.
   // Returns that condition, or undefined.
   function missingOf({ join, on, table }, { where }) {
@@ -711,7 +739,7 @@ function explainer(text, lineAt, database) {
       one.names.at(-2).toLowerCase() === name;
     const isKey = (one) =>
       isOf(one) &&
-      (/(?:^|_)id$|I[dD]$/i.test(one.names.at(-1)) ||
+      (isIdOf(one.names.at(-1), table) ||
         holds(
           on,
           (own) =>
@@ -893,7 +921,13 @@ function explainer(text, lineAt, database) {
   }
   function setSentence(body) {
     const count = selectsOf(body).length;
-    const isMixed = setsIn(body).some(({ word }) => word !== body.word);
+    const isMixed = setsIn(body).some(
+      ({ word, isAll }) => word !== body.word || isAll !== body.isAll,
+    );
+    const isUnions = setsIn(body).every(({ word }) => word === 'UNION');
+    if (isMixed && isUnions) {
+      return `The rows of ${count} queries together. Some that are exactly alike are taken out on the way.`;
+    }
     if (isMixed || (body.word === 'EXCEPT' && count > 2)) {
       return `The rows of ${count} queries, put together or taken out step by step.`;
     }
@@ -1177,7 +1211,9 @@ const hasVerb = (pieces) =>
   );
 
 export function explain(text, database) {
-  const { statements, open, closed } = readQuery(text, database);
+  const { statements, open, closed } = readQuery(text, database, {
+    keepsRun: true,
+  });
   const isEmpty = statements.length === 0 && open.length === 0;
   const isSql = statements.some(hasVerb);
   const found = { isEmpty, isSql, open, closed, statements: [] };

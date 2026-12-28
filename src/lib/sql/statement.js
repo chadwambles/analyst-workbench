@@ -382,7 +382,7 @@ export function readStatement(pieces, text, database) {
         if (!own.skipSign(',')) own.stop();
         const cast = { value: own.value(), type };
         // How a date is written.
-        if (own.skipSign(',')) own.value();
+        if (own.skipSign(',')) cast.style = raw(own.value());
         if (!own.isDone()) own.stop();
         return { kind: 'cast', ...cast, ...spot(from) };
       }
@@ -419,7 +419,12 @@ export function readStatement(pieces, text, database) {
       const [, number, unit] =
         /^\s*(-?\d+(?:\.\d+)?)\s*([a-z]*)\s*$/i.exec(amount ?? '') ?? [];
       if (unit)
-        return { kind: 'span', number, unit: unitOf(unit), ...spot(from) };
+        return {
+          kind: 'span',
+          number,
+          unit: SHORT_UNITS[unit.toUpperCase()] ?? unitOf(unit) ?? stop(),
+          ...spot(from),
+        };
       if (amount !== null && !number) stop();
       const value = number === undefined ? single() : null;
       const own = next();
@@ -713,7 +718,23 @@ export function readStatement(pieces, text, database) {
       }
       need('SELECT');
       const one = { kind: 'select', isDistinct: false, distinctOn: null };
-      if (skip('DISTINCT')) {
+      // These say how MySQL does it, not what.
+      while (
+        database === 'mysql' &&
+        isWord(
+          peek(),
+          'SQL_CALC_FOUND_ROWS',
+          'SQL_NO_CACHE',
+          'SQL_SMALL_RESULT',
+          'SQL_BIG_RESULT',
+          'SQL_BUFFER_RESULT',
+          'HIGH_PRIORITY',
+          'STRAIGHT_JOIN',
+        )
+      )
+        place += 1;
+      if (database === 'mysql' && skip('DISTINCTROW')) one.isDistinct = true;
+      else if (skip('DISTINCT')) {
         if (skip('ON'))
           one.distinctOn = whole(inside(), (own) => own.commas(own.value));
         else one.isDistinct = true;
@@ -907,7 +928,8 @@ export function readStatement(pieces, text, database) {
       const from = place;
       const all = names();
       if (!skipSign('=')) stop();
-      return { name: all.at(-1), value: either(), ...spot(from) };
+      const own = { name: all.at(-1), table: all.at(-2) };
+      return { ...own, value: either(), ...spot(from) };
     };
 
     function change() {
@@ -1064,6 +1086,18 @@ export function readStatement(pieces, text, database) {
   return { kind: 'unread', ...spot, why: first };
 }
 
+// Those in the text of an INTERVAL. An M is a month everywhere else.
+const SHORT_UNITS = {
+  M: 'minute',
+  MIN: 'minute',
+  MINS: 'minute',
+  H: 'hour',
+  HR: 'hour',
+  HRS: 'hour',
+  S: 'second',
+  SEC: 'second',
+  SECS: 'second',
+};
 const UNITS = {
   D: 'day',
   DD: 'day',

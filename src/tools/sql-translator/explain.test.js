@@ -716,7 +716,7 @@ describe('AC-6: each value in what is shown', () => {
     [PG, 'ABS(amount)', 'amount without its minus sign'],
     [PG, 'CAST(code AS int)', 'code as a whole number'],
     [PG, 'code::numeric', 'code as a number'],
-    [MS, 'CAST(code AS decimal(10, 2))', 'code as a number'],
+    [MS, 'CAST(code AS decimal(10, 2))', 'code as a number with 2 decimals'],
     [MS, 'CAST(id AS varchar(20))', 'id as text'],
     [PG, 'id::text', 'id as text'],
     [PG, 'CAST(code AS timestamp)', 'code as a date and time'],
@@ -2238,5 +2238,97 @@ describe('AC-9, AC-11, AC-12: a sentence is never false', () => {
         'There would be one row, but it is skipped.',
       );
     }
+  });
+});
+
+// What a second reading of the code found.
+describe('AC-6, AC-9, AC-11: said as it is', () => {
+  const LEFT =
+    'SELECT c.name FROM customers c LEFT JOIN orders o ON o.customer_id = c.id WHERE';
+  test.each([
+    [
+      PG,
+      `${LEFT} o.paid IS NULL`,
+      'The name of customers with or without orders where paid is empty.',
+    ],
+    [
+      PG,
+      `${LEFT} o.coupon_id IS NULL`,
+      'The name of customers with or without orders where coupon id is empty.',
+    ],
+    [PG, `${LEFT} o.order_id IS NULL`, 'The name of customers without orders.'],
+    [
+      MY,
+      'UPDATE orders o JOIN customers c ON o.customer_id = c.id SET c.vip = 1',
+      'Change in customers the rows where customer id is id, looking at orders too.',
+    ],
+    [
+      PG,
+      'SELECT id FROM contracts WHERE expires_on >= CURRENT_DATE',
+      'The id of contracts where expires on is on or after today.',
+    ],
+    [MY, 'SELECT SQL_CALC_FOUND_ROWS id FROM t', 'The id of t.'],
+    [
+      MY,
+      'SELECT DISTINCTROW name FROM t',
+      'The different values of name in t.',
+    ],
+    [
+      PG,
+      'SELECT a FROM t UNION SELECT a FROM u UNION ALL SELECT a FROM v',
+      'The rows of 3 queries together. Some that are exactly alike are taken out on the way.',
+    ],
+  ])('%s: %s', (database, sql, sentence) => {
+    expect(first(sql, database).sentence.text).toBe(sentence);
+  });
+
+  test('an UPDATE that never says whose column it sets names no table', () => {
+    const { steps, danger } = first(
+      'UPDATE orders o, customers c SET vip = 1',
+      MY,
+    );
+    expect(danger).toBeNull();
+    expect(steps[0].text).toMatch(/^I can't explain this part/);
+  });
+
+  test.each([
+    [
+      PG,
+      'SUM(price) - SUM(discount) + SUM(tax)',
+      '(the total of price) minus (the total of discount) plus the total of tax',
+    ],
+    [
+      PG,
+      'CAST(paid / total AS decimal(5,2))',
+      '(paid divided by total) as a number with 2 decimals',
+    ],
+    [PG, 'CAST(price AS decimal(10,0))', 'price as a whole number'],
+    [PG, '-COALESCE(discount, fee)', '-(discount, or fee when it is empty)'],
+    [
+      MS,
+      'CONVERT(varchar(7), ordered_on, 120)',
+      'ordered on as text of up to 7 characters, in style 120',
+    ],
+    [PG, "NOW() - INTERVAL '30 min'", '30 minutes before now'],
+    [
+      PG,
+      'EXTRACT(DAY FROM NOW() - last_login)',
+      'the number of whole days in now minus last login',
+    ],
+    [
+      PG,
+      'SUM(x) OVER (ROWS BETWEEN 1 PRECEDING AND CURRENT ROW)',
+      'the total of x, over `ROWS BETWEEN 1 PRECEDING AND CURRENT ROW`',
+    ],
+  ])('%s: %s', (database, value, said) => {
+    expect(stepsOf(`SELECT ${value} FROM t`, database)).toContain(
+      `Show ${said}.`,
+    );
+  });
+
+  test('a length of time that it does not know is not explained', () => {
+    expect(
+      stepsOf("SELECT NOW() - INTERVAL '1 decade' FROM t").join(' '),
+    ).toMatch(/I can't explain this part: `NOW\(\) - INTERVAL '1 decade'`/);
   });
 });

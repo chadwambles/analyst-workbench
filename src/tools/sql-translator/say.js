@@ -164,11 +164,12 @@ export function speaker(
   // The words, in parentheses when they are a sum in a larger one. isLeft: more words
   // come behind it, and "the total of price times qty" could be the total of all that.
   const inSum = (one, isLeft) => {
-    const words = value(one);
+    const words =
+      one.kind === 'sum' && !one.isGrouped ? sumWords(one, isLeft) : value(one);
     const isOpen =
       isLeft &&
-      (one.kind === 'call' || one.kind === 'window') &&
-      / (?:of|in|from|to|for|by) /.test(words) &&
+      ['call', 'cast', 'window'].includes(one.kind) &&
+      / (?:of|in|from|to|for|by|as) /.test(words) &&
       !/^the number of \S+$/.test(words);
     const isLong =
       one.kind === 'sum'
@@ -200,7 +201,8 @@ export function speaker(
     `${span} ${isBack ? 'before' : 'after'} ${value(from)}`;
 
   const SIGNS = { '+': 'plus', '-': 'minus', '*': 'times', '/': 'divided by' };
-  function sumWords({ sign, left, right }) {
+  // isLeft: more of the sum comes behind it.
+  function sumWords({ sign, left, right }, isLeft) {
     if (sign === '||') return `${putTogether([left, right])}`;
     if (sign === '%') {
       return `what is left of ${inSum(left, true)} divided by ${inSum(right)}`;
@@ -216,7 +218,7 @@ export function speaker(
     ) {
       return moved(many(right.text, 'day'), sign === '-', left);
     }
-    return `${inSum(left, true)} ${SIGNS[sign]} ${inSum(right)}`;
+    return `${inSum(left, true)} ${SIGNS[sign]} ${inSum(right, isLeft)}`;
   }
   // a || ' ' || b is one list.
   const putTogether = (parts) => {
@@ -285,6 +287,10 @@ export function speaker(
       // The time between two dates has no month, but it has days.
       if (
         (of.kind === 'sum' && !isDate(of)) ||
+        (of.kind === 'sum' &&
+          of.sign === '-' &&
+          of.right.kind !== 'span' &&
+          !isNumeric(of.right)) ||
         of.kind === 'span' ||
         (of.kind === 'call' && of.name === 'AGE')
       ) {
@@ -421,7 +427,11 @@ export function speaker(
     const named = own.name && windows[own.name.toLowerCase()];
     if (own.name && !named) return `the result of ${inTicks(rawLine(part))}`;
     const window = named
-      ? { ...named, ...(own.order?.length > 0 && { order: own.order }) }
+      ? {
+          ...named,
+          ...(own.order?.length > 0 && { order: own.order }),
+          ...(own.frame && { frame: own.frame }),
+        }
       : own;
     const { by = [], order = [], frame = '' } = window;
     const group =
@@ -458,7 +468,9 @@ export function speaker(
       return `the ${which} ${value(args[0])}${far}${group}${sorted}${rows}`;
     }
     const words = callWords(call, true);
-    if (order.length === 0 || isAll) return words + (group || ' over all rows');
+    if ((order.length === 0 && frame === '') || isAll)
+      return words + (group || ' over all rows');
+    if (order.length === 0) return `${words}${group}, over ${inTicks(frame)}`;
     if (back) {
       const rows = back[1] === '1' ? 'the one' : `the ${back[1]}`;
       return `${words} over the row and ${rows} before it${group}${sorted}`;
@@ -482,12 +494,28 @@ export function speaker(
   const inCase = (one) =>
     holds(one, ({ kind }) => kind === 'case') ? `(${value(one)})` : value(one);
 
-  function castWords({ value: of, type }) {
+  // A longer text is seldom cut off.
+  const MOST_CUT = 10;
+  function castWords({ value: of, type, style }) {
     if (/^date\b/.test(type)) {
       const isDay = of.kind === 'call' && /^DATE_?TRUNC$/.test(of.name);
       return isDay ? value(of) : `the date of ${value(of)}`;
     }
-    return `${value(of)} as ${typeWords(type)}`;
+    const words = `${whole(of)} as ${typeWords(type)}`;
+    // varchar(7) cuts off, and decimal(10, 0) rounds.
+    const [, first, second] = /\((\d+)(?:\s*,\s*(\d+))?\)/.exec(type) ?? [];
+    if (first && typeWords(type) === 'text') {
+      const how = style ? `, in style ${style}` : '';
+      return Number(first) <= MOST_CUT
+        ? `${words} of up to ${many(first, 'character')}${how}`
+        : words + how;
+    }
+    if (first && typeWords(type) === 'a number') {
+      return second && second !== '0'
+        ? `${words} with ${many(second, 'decimal')}`
+        : `${whole(of)} as a whole number`;
+    }
+    return style ? `${words}, in style ${style}` : words;
   }
 
   // As a column or a group: "the month of ordered on" holds the whole month there. In a
@@ -510,9 +538,7 @@ export function speaker(
       case 'number':
         return one.text;
       case 'minus':
-        return one.value.kind === 'sum'
-          ? `-(${value(one.value)})`
-          : `-${value(one.value)}`;
+        return `-${whole(one.value)}`;
       case 'null':
         return 'empty';
       case 'truth':

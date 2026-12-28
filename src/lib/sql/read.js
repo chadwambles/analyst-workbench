@@ -54,7 +54,7 @@ const endOfLine = (text, from) => {
 const withoutSigns = (words) => words.replace(/\\(['"\\])/g, '$1');
 
 // The kind of thing in quotes that starts here: { kind, what, end, from }.
-function quotedAt(text, at, database) {
+function quotedAt(text, at, database, keepsRun) {
   const isMySql = database === 'mysql';
   const char = text[at];
   const quoted = (kind, close, backslash = false) => ({
@@ -65,7 +65,7 @@ function quotedAt(text, at, database) {
   });
   if (text.startsWith('/*', at)) {
     // MySQL runs what is in this one, so it is a part that nothing here can read.
-    const isRun = isMySql && text[at + 2] === '!';
+    const isRun = keepsRun && isMySql && text[at + 2] === '!';
     return {
       ...(isRun && { kind: 'sign', from: at }),
       what: 'comment',
@@ -92,7 +92,7 @@ function quotedAt(text, at, database) {
 }
 
 // { pieces, open }. open: { what, line } for a quote or a comment that never closes.
-function cut(text, database) {
+function cut(text, database, keepsRun) {
   const pieces = [];
   let line = 1;
   let at = 0;
@@ -122,7 +122,7 @@ function cut(text, database) {
     const start = at;
     const prefix = matchAt(PREFIX, text, at);
     if (prefix) at += 1;
-    const quoted = quotedAt(text, at, database);
+    const quoted = quotedAt(text, at, database, keepsRun);
     if (quoted) {
       const { kind, what, from, close = 1, end: closed } = quoted;
       const isE = prefix?.toUpperCase() === 'E' && database === 'postgresql';
@@ -203,8 +203,9 @@ function apart(pieces) {
 
 // The statements, each a list of pieces: { statements, open: [{ what, line }],
 // closed: [line] }.
-export function readQuery(text, database) {
-  const { pieces, open } = cut(text, database);
+// keepsRun: what is in MySQL's /*! ... */ is a part too.
+export function readQuery(text, database, { keepsRun = false } = {}) {
+  const { pieces, open } = cut(text, database, keepsRun);
   const statements = [[]];
   const closed = [];
   const opened = [];
