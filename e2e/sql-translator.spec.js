@@ -1237,7 +1237,10 @@ test('AC-44: long names in an explanation do not widen the page', async ({
   );
   await expect(part(page, 'Step by step').first()).toBeVisible();
   expect(await extraWidth(page)).toBeLessThanOrEqual(0);
-  await words(page).getByRole('button', { name: 'Statement 2 of 2' }).click();
+  // One with a part that can't be explained is open from the start.
+  await expect(
+    words(page).getByRole('button', { name: 'Statement 2 of 2' }),
+  ).toHaveAttribute('aria-expanded', 'true');
   await expect(says(page, "I can't explain this part.").first()).toBeVisible();
   expect(await extraWidth(page)).toBeLessThanOrEqual(0);
 });
