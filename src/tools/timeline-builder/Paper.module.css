@@ -7,6 +7,8 @@
   align-content: start;
   justify-content: start;
   overflow: clip;
+  /* Each letter as wide as it was measured, in any size. */
+  text-rendering: geometricPrecision;
 }
 
 .canvas > *,

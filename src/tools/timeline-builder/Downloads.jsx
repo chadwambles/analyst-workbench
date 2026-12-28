@@ -4,7 +4,7 @@ import Notice from '../../components/Notice.jsx';
 import {
   fontFor,
   loadFont,
-  measureText,
+  measureExactly,
   token,
   useFont,
 } from '../../lib/drawing.js';
@@ -146,7 +146,7 @@ export function DownloadPicture({ item: timeline, was, onClose, onDone }) {
   const plans = useMemo(() => {
     const plan = (kind) =>
       pictureOf({
-        ...{ scene, layout, kind, today, measure: measureText },
+        ...{ scene, layout, kind, today, measure: measureExactly },
         was: was ?? { width: 0 },
       });
     return { view: was && plan('view'), whole: plan('whole') };
@@ -335,13 +335,13 @@ export function DownloadSlides({ item: timeline, onClose, onDone }) {
   const numberOf = (id) =>
     timeline.events.findIndex((event) => event.id === id) + 1;
   const slides = useMemo(
-    () => slidesOf(scene, { measure: measureText, without, numberOf }),
+    () => slidesOf(scene, { measure: measureExactly, without, numberOf }),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- Measures again with the font.
     [scene, without, font, isLoaded],
   );
   // The ones that don't fit with their detail, also after it is left off.
   const whole = useMemo(
-    () => slidesOf(scene, { measure: measureText, numberOf }),
+    () => slidesOf(scene, { measure: measureExactly, numberOf }),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- Measures again with the font.
     [scene, font, isLoaded],
   );

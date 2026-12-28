@@ -88,11 +88,19 @@ let context = null;
 let widths = new Map();
 
 // The width of a text at FONT_SIZE.
-export function measureText(text, isBold = false) {
-  const key = `${isBold ? 'b' : ' '}${text}`;
+export const measureText = (text, isBold = false) =>
+  widthOf(text, isBold, 'auto');
+// The same, for a drawing that has text in other sizes too. On Linux, a browser may round
+// each letter to a whole pixel, and then a width can't be scaled. The text itself needs
+// text-rendering: geometricPrecision.
+export const measureExactly = (text, isBold = false) =>
+  widthOf(text, isBold, 'geometricPrecision');
+function widthOf(text, isBold, rendering) {
+  const key = `${rendering}${isBold ? 'b' : ' '}${text}`;
   if (!widths.has(key)) {
     context ??= document.createElement('canvas').getContext('2d');
     context.font = fontFor(isBold);
+    context.textRendering = rendering;
     // Typing makes new texts all the time.
     if (widths.size > 20_000) widths = new Map();
     widths.set(key, context.measureText(text).width);

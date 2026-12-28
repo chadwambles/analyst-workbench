@@ -25,6 +25,8 @@ export function colorsOf(theme, token) {
 
 // A pen for one canvas. fontOf(size, isBold) gives a font.
 export function penFor(context, { colors, fontOf, isNarrow = false }) {
+  // As wide as it was measured, in any size.
+  context.textRendering = 'geometricPrecision';
   const fill = (color, x, y, width, height, radius = 0) => {
     context.fillStyle = color;
     context.beginPath();

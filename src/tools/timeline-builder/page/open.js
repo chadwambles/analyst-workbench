@@ -37,6 +37,8 @@ function measure(text, isBold) {
   const key = `${isBold ? 'b' : ' '}${text}`;
   if (!widths.has(key)) {
     pen.font = `${isBold ? 600 : 400} 14px ${getComputedStyle(document.body).fontFamily}`;
+    // As wide in any size. The style of the page draws it like this too.
+    pen.textRendering = 'geometricPrecision';
     widths.set(key, pen.measureText(text).width);
   }
   return widths.get(key);

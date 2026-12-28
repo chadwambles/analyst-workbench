@@ -3743,7 +3743,8 @@ test('AC-80: slides are a cover and a picture for each event, in order', async (
     ),
   ).toBeVisible();
   const { name, bytes } = await saved(page, 'Download 4 slides');
-  expect(name).toBe('Mine slides.zip');
+  // On Linux, Playwright's WebKit gives an underscore for the space.
+  expect(name.replace('_', ' ')).toBe('Mine slides.zip');
   const files = filesIn(bytes);
   expect(files.map((file) => file.name)).toEqual([
     '01-cover.png',

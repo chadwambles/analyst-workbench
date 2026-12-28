@@ -12,7 +12,7 @@ import Button from '../../components/Button.jsx';
 import { useReportFound } from '../../components/foundRows.js';
 import Menu from '../../components/Menu.jsx';
 import Sign from '../../components/Sign.jsx';
-import { measureText, useFont } from '../../lib/drawing.js';
+import { measureExactly, useFont } from '../../lib/drawing.js';
 import Details from './Details.jsx';
 import { lay } from './draw/lay.js';
 import { HAS_BOX, notesOf, zoomOf } from './draw/notes.js';
@@ -78,7 +78,7 @@ function Drawn({ item: timeline, change, goTo }) {
   const hasEvents = scene.events.length > 0;
   const draw = useCallback(
     (room, zoom) =>
-      lay(scene, { ...room, layout, zoom, today, measure: measureText }),
+      lay(scene, { ...room, layout, zoom, today, measure: measureExactly }),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- Measures again with the font.
     [scene, layout, today, font],
   );
