@@ -42,7 +42,7 @@ describe.each(SETS)('the questions of %s', (name, databases, questions) => {
   }, 120_000);
   afterAll(() => Promise.all(Object.values(own).map(({ close }) => close())));
 
-  test('AC-51: no answer is wrong', () => {
+  test('AC-51, AC-72: no answer is wrong', () => {
     const wrong = results
       .filter(({ result }) => result === 'wrong')
       .map(({ question }) => question.id);

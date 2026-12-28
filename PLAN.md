@@ -653,13 +653,13 @@ SQL becomes plain words here, and a question becomes SQL in the next milestone. 
 
 | # | Step | Done when |
 |---|---|---|
-| 66.1 | "Your tables": columns with a type, and how tables link. The reader of `CREATE TABLE` moves from the data profile queries to `src/lib/` | The data profile queries' tests pass unchanged. Pasting `CREATE TABLE` statements or a list of names fills it in |
-| 66.2 | Reading the question, tests first, by `spec-tester` | Every shape in the spec's table gives the right rows on PostgreSQL. SQL Server and MySQL are run too where that is allowed, and otherwise the page says that they weren't |
-| 66.3 | "How I read it": each part of the question, and the column or rule it became | The visitor can change any of them, and the SQL follows |
-| 66.4 | Asking about what is unclear, and naming what wasn't understood | No question ever gives SQL while a word is unaccounted for |
-| 66.5 | "Copy a prompt for your own AI". Import, export, samples, guide, template and skill cover both directions | The visitor sees all of the prompt before copying it. It never asks for rows of data |
-| 66.6 | The accuracy test in the spec, exactly as written | Zero wrong answers. The other counts are in the report |
-| 66.7 | `ui-designer`'s check, then `breaker`, `first-timer`, `privacy-checker` and `reviewer`, and the full run. Then `AWAY-REPORT.md` | What they confirm has a test and is fixed. `npm run milestone` passes |
+| 66.1 | "Your tables": columns with a type, and how tables link. The reader of `CREATE TABLE` moves from the data profile queries to `src/lib/` | The data profile queries' tests pass unchanged. Pasting `CREATE TABLE` statements or a list of names fills it in ✅ |
+| 66.2 | Reading the question, tests first, by `spec-tester` | Every shape in the spec's table gives the right rows on PostgreSQL. SQL Server and MySQL are run too where that is allowed, and otherwise the page says that they weren't ✅ |
+| 66.3 | "How I read it": each part of the question, and the column or rule it became | The visitor can change any of them, and the SQL follows ✅ |
+| 66.4 | Asking about what is unclear, and naming what wasn't understood | No question ever gives SQL while a word is unaccounted for ✅ |
+| 66.5 | "Copy a prompt for your own AI". Import, export, samples, guide, template and skill cover both directions | The visitor sees all of the prompt before copying it. It never asks for rows of data ✅ |
+| 66.6 | The accuracy test in the spec, exactly as written | Zero wrong answers. The other counts are in the report ✅ |
+| 66.7 | `ui-designer`'s check, then `breaker`, `first-timer`, `privacy-checker` and `reviewer`, and the full run. Then `AWAY-REPORT.md` | What they confirm has a test and is fixed. `npm run milestone` passes ✅ |
 
 ## Decisions already made
 

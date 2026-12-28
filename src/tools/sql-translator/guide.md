@@ -63,7 +63,7 @@ Try the SQL on a small part first. The tool never runs it, so it can't see your 
 
 ## What it can't do
 
-It can't compare two periods, add up along the way, work out a share, or make a top inside each group. It says so, and gives you a prompt for your own AI instead. The names of your tables are in that prompt, so check what your workplace allows. Never add rows of data to it.
+It can't compare two periods, add up along the way, work out a share, or make a top inside each group. It says so, and gives you a prompt for your own AI instead. Your question, the names of your tables and the other words you typed are in that prompt, so check what your workplace allows. Never add rows of data to it.
 
 ## Words it leaves out
 
@@ -74,6 +74,8 @@ please, show, send, give, get, find, see, display, tell, me, us, i, we, you, wan
 These only tie the other words together:
 
 in, on, at, from, of, for, with, that, who, whose, where, have, has, had, having, to, it, they, them, those, these, their, its, belong, belongs, belonging, live, lives, living, based, located, come, comes, came, go, going, used, use, using, took, take, happen, happened, happening, sold, sell, sells, bought, buy, buys, made, making, placed, got, gets, as, so, then, under, yet, been, something, anything, by, one, ones, kind, charged, charge, earned, earn, worked, works, working, done, within, appear, appears, appearing, stay, stays, staying, teach, teaches, teaching, taught, through, via, went.
+
+When a word such as "sold", "made" or "who" could change the answer, it isn't left out. The tool says that it doesn't know it, or asks what you mean.
 
 Any other word is used, asked about, or named as one it doesn't know. While there is one, you get no SQL.
 
