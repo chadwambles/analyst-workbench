@@ -1,6 +1,7 @@
 // Puts what was read in a question together: the table it starts from, how the others are
 // reached, and what would count twice. Rules R14 to R17 in specs/sql-translator.md.
 import {
+  adds,
   between,
   isDated,
   labelOf,
@@ -12,6 +13,9 @@ import {
 
 const SUMS =
   /\b(?:sales?|revenue|income|quantity|qty|units?|hours?|spent|earnings|turnover)\b/;
+// Numbers that people make groups of.
+const IN_KINDS =
+  /\b(?:years?|yr|floors?|ratings?|levels?|grades?|stars?|sizes?|ages?|numbers?|nr|no|weeks?|months?|versions?|stories|rooms?|seats?|scores?|beds?|bedrooms?)\b/;
 const ADDED = /\b(?:cost|amount|fine|fee|donation|paid|spent)s?\b/;
 const nameOf = (column) => `${column.table.name}.${column.name}`;
 const choiceOf = (column) => ({
@@ -64,6 +68,16 @@ export function composed(plan, schema, { choose, problems }) {
   // "Customer names with the number of orders" has a row for each name.
   const isListed =
     measures.length > 0 && plan.groups.length === 0 && plan.shown.length > 0;
+  // "Lime honey average moisture", where the kilos are called honey: a row for each
+  // number of kilos is what nobody asks for.
+  const odd = plan.shown.find(
+    (one) =>
+      one.type === 'number' &&
+      one.values.length === 0 &&
+      !one.isKey &&
+      (adds(one) || !IN_KINDS.test(phraseOf(one.name))),
+  );
+  if (isListed && odd) return stop('unknown', plan.shownWords ?? odd.name);
   const groups = isListed ? groupsOf(plan.shown) : plan.groups;
   if (isListed) plan.shown = [];
   const named = plan.tables.filter(({ isHint }) => !isHint);

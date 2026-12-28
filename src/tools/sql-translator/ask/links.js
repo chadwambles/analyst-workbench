@@ -287,3 +287,9 @@ export function labelOf(table) {
     null
   );
 }
+
+// Numbers that can be added up. "Hours by agent" is a total, "price by product" isn't.
+const ADDS =
+  /\b(?:sales?|revenue|income|quantity|qty|units?|hours?|minutes?|amount|total|spent|spend|earnings?|cost|costs|paid|payments?|profit|turnover|effort|points?|duration)\b/;
+export const adds = (column) =>
+  [column.name, ...column.also].some((name) => ADDS.test(phraseOf(name)));

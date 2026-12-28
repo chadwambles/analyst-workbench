@@ -4,6 +4,7 @@
 // over, there is no plan, so there is no SQL.
 import { chunksOf } from './chunks.js';
 import {
+  adds,
   between,
   isDated,
   labelOf,
@@ -22,9 +23,6 @@ const FNS = {
   min: 'the lowest',
   max: 'the highest',
 };
-// Numbers that can be added up. "Hours by agent" is a total, "price by product" isn't.
-const ADDS =
-  /\b(?:sales?|revenue|income|quantity|qty|units?|hours?|minutes?|amount|total|spent|spend|earnings?|cost|costs|paid|payments?|profit|turnover|effort|points?|duration)\b/;
 const COUNTS =
   /\b(?:quantity|qty|units?|hours?|minutes?|pieces?|days?|points?|spots?|places?)\b/;
 const isNumber = ({ type }) => type === 'number';
@@ -32,8 +30,6 @@ const isText = ({ type }) => type === 'text' || type === 'other';
 const isPlainNumber = (column) =>
   isNumber(column) && !column.isKey && !column.target;
 const nameOf = (column) => `${column.table.name}.${column.name}`;
-const adds = (column) =>
-  [column.name, ...column.also].some((name) => ADDS.test(phraseOf(name)));
 
 // answers: [{ words, means }]. today: 'YYYY-MM-DD'. Returns { parts, problems, plan }.
 // parts: [{ words, reads }]. A problem is { kind: 'ask', words, ask, choices } or
@@ -2125,6 +2121,7 @@ export function readQuestion(question, schema, { answers = [], today }) {
           plan.shown.push(column);
           plan.isPlural = chunk.isPlural;
           plan.shownAt = chunk.at;
+          plan.shownWords = chunk.text;
         } else problems.push({ kind: 'unknown', words: chunk.text });
         continue;
       }
