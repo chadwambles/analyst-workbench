@@ -329,6 +329,7 @@ export const NAMES = ALL.map(([name]) => name);
 export const SOON = [
   { name: 'Timeline builder', after: 'Outcome roadmap' },
   { name: 'CSV masker', after: 'File comparer' },
+  { name: 'SQL translator', after: 'Query checker' },
 ];
 
 // The headings, each with how many of the tools above are under it.
