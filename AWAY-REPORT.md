@@ -8,7 +8,9 @@ All five milestones are built, each on its own branch, one on top of the other. 
 | 63. Timeline builder and three work layouts | `milestone-63` | Passed |
 | 64. Timeline story layouts and sharing | `milestone-64` | Passed |
 | 65. SQL to words | `milestone-65` | Passed |
-| 66. Words to SQL | `milestone-66` | Runs last. Its result comes here when it ends |
+| 66. Words to SQL | `milestone-66` | Passed |
+
+The last full run, of milestone 66: 19,376 logic tests and 41,488 browser tests passed, none failed. All 228 pictures match, the eight new ones included. Every goal in the specs that is built has a test. After that run, only this report changed.
 
 ## Preview
 
@@ -112,6 +114,7 @@ The SQL ran on PostgreSQL for every question, and on your SQL Server for 318 que
 - **The full runs found faults that my own checks had missed**, mostly in tools that share parts with the new ones. Each was fixed and the run repeated. One of them only GitHub could show: a long title ran off the paper on Linux.
 - **One wrong button:** with a column that is in the list twice, it went to the wrong field. Fixed.
 - **Speed of SQL to words:** the spec says a tenth of a second. The browser test allows two tenths, because GitHub's computers vary.
+- **The CSV masker is tested less well than its score says.** The tool is from milestone 60, and I didn't change it. Its mutation score is about 94 on a busy computer and 84 on a quiet one, where the floor is 92. The difference is 337 small changes that no test notices: they only make slow tests run out of time, and that counts as noticed. I left the tool and its floor alone. Add tests before you open it, because it masks private data.
 - **Not tried by anyone:** a real phone, real Safari, a screen reader, real Excel, a real Chronos file, MySQL and a real AI with the copied prompt.
 
 ## What I decided for you
