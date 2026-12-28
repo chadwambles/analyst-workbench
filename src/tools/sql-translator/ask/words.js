@@ -146,6 +146,11 @@ export function decisionsOf(query, { database, today }) {
       `You didn't say which columns, so it shows every column you listed for ${query.base.name}.`,
     );
   }
+  if (query.isDistinct) {
+    add(
+      `Each ${listOf(query.show.map(nameOf)).replace(/ or /, ' and ')} is there once.`,
+    );
+  }
   for (const { time, column, test } of filters) {
     if (test !== 'time') continue;
     if (time.isGuessed) {

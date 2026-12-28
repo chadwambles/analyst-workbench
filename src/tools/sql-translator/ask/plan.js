@@ -107,9 +107,27 @@ export function composed(plan, schema, { choose, problems }) {
   const own = plan.shown.find((column) => column.target === column.table);
   if (own) return cant(own.name, 'self');
 
-  if (top) return readTop();
-  if (measures.length > 0) return readMeasures();
-  return readList();
+  if (top) return linked(readTop());
+  if (measures.length > 0) return linked(readMeasures());
+  return linked(readList());
+
+  // Every table in it has to belong to the first one, or there is no SQL.
+  function linked(made) {
+    if (!made) return null;
+    const { base } = made;
+    const apart = [
+      ...made.where.flatMap(({ column, other }) => [column, other]),
+      ...made.show,
+      ...made.groups.map(({ column, table }) => column ?? { table }),
+      ...made.measures.map(({ column }) => column),
+      ...(made.order ?? []).map(({ column }) => column),
+    ].find((column) => column && !reaches(base, column.table));
+    const inner = [...made.exists, ...made.counts].find(
+      ({ table }) => !(pathTo(table, base)?.path.length > 0),
+    );
+    if (!apart && !inner) return made;
+    return ask((apart?.table ?? inner.table).name, 'link');
+  }
 
   // The column that a time is about, when its words don't say so.
   function whenOf({ column, words }) {
@@ -487,6 +505,21 @@ export function composed(plan, schema, { choose, problems }) {
       return cant(plan.shown.find((column) => !isNear(column)).name, 'repeat');
     }
     query.show = plan.shown;
+    // "What districts are there" wants each district, and not one for each street.
+    const [only] = plan.shown;
+    // "What kinds of policies are there"
+    const isKinds =
+      only?.values.length > 0 ||
+      /\b(?:kinds?|types?|categor(?:y|ies))\b/i.test(only?.name) ||
+      /\b(?:are there|exist|do we have)\W*$/i.test(plan.question);
+    const isEachOnce =
+      (named.length === 0 || isKinds) &&
+      plan.shown.length === 1 &&
+      plan.isPlural &&
+      only.type === 'text' &&
+      !only.isKey &&
+      only !== labelOf(base);
+    if (isEachOnce) query.isDistinct = true;
     if (plan.isDistinct) {
       if (plan.shown.length === 0) return ask(aboutWords(), 'different');
       query.isDistinct = true;

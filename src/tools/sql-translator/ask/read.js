@@ -147,6 +147,17 @@ export function readQuestion(question, schema, { answers = [], today }) {
   }
   const isLinked = (a, b) => reaches(a, b) || reaches(b, a);
 
+  // The key of a table that the question names, and not the links to it.
+  function keyIn(all) {
+    const named = new Set(chunks.map(tableIn).filter(Boolean));
+    const own = all.filter(({ isKey, target }) => isKey && !target);
+    const isIt =
+      own.length === 1 &&
+      named.has(own[0].table) &&
+      all.every((one) => one === own[0] || one.target === own[0].table);
+    return isIt ? own[0] : null;
+  }
+
   // The one column that a chunk means, or null when that is asked.
   function pick(chunk, test, ask = 'column') {
     const all = columnsIn(chunk, test);
@@ -166,6 +177,8 @@ export function readQuestion(question, schema, { answers = [], today }) {
         all.map(choiceOf).find((one) => one.column === column),
       )?.column ?? null;
     if (isSure) return known(own[0]);
+    const key = keyIn(all);
+    if (key) return known(key);
     // "Adopters since August, with their name", with one table in the question.
     const named = new Set(chunks.map(tableIn).filter(Boolean));
     if (named.size === 1 && phraseOf(chunk.text) === 'name') {
@@ -227,7 +240,14 @@ export function readQuestion(question, schema, { answers = [], today }) {
     const at = chunks.indexOf(chunk);
     const isStart = !chunks.slice(0, at).some((one) => tableIn(one));
     const isNew = ['and', 'per'].includes(chunks[at - 1]?.kind);
-    if (isStart || isNew) chunk.kind = 'noise';
+    // "Protected trees only"
+    const [lead, last] = chunks.slice(at - 2, at);
+    const isAside =
+      at > 1 &&
+      tableIn(last) &&
+      (things(lead, 'value').length > 0 ||
+        columnsIn(lead).some(({ type }) => type === 'yesno'));
+    if (isStart || isNew || isAside) chunk.kind = 'noise';
     else readOnly(chunk);
   }
   for (const chunk of chunks) {
@@ -423,9 +443,10 @@ export function readQuestion(question, schema, { answers = [], today }) {
         (column) =>
           isPlainNumber(column) &&
           unit &&
-          phraseOf(column.name).endsWith(` ${unit}`),
+          (phraseOf(column.name).endsWith(` ${unit}`) ||
+            phraseOf(column.name) === unit),
       );
-      if (own.length === 1 && next.kind === 'unknown') {
+      if (own.length === 1 && !['cmp', 'number'].includes(next.kind)) {
         const { op, a, b } = chunk;
         plan.filters.push({
           ...{ test: 'number', column: own[0], fn: null, op, a, b },
@@ -452,6 +473,22 @@ export function readQuestion(question, schema, { answers = [], today }) {
 
   function dated(chunk) {
     return columnsIn(chunk, isDated).length > 0;
+  }
+
+  // "Students with more than 3 lessons in 2026": when the lessons were, if a lesson has
+  // one date.
+  function dateOfLast(chunk) {
+    const last = prior(chunk);
+    const table = tableIn(last);
+    const other = chunks.findLast((one) => one.at < last?.at && tableIn(one));
+    if (!table || !other || tableIn(other) === table) return null;
+    const between = question.slice(other.at + other.text.length, last.at);
+    const isHeld =
+      /^\W*(?:that |who )?(?:with|without|had|have|has|having)\b/i.test(
+        between,
+      );
+    const dates = table.columns.filter(isDated);
+    return isHeld && dates.length === 1 ? dates[0] : null;
   }
 
   function readTimes() {
@@ -499,6 +536,7 @@ export function readQuestion(question, schema, { answers = [], today }) {
         left = dated(right) && isFirstTable(chunk) ? right : null;
       }
       let column = null;
+      if (!left) column = dateOfLast(chunk);
       if (left) {
         if (used.has(left)) {
           cant(chunk, 'twotimes');
@@ -527,18 +565,28 @@ export function readQuestion(question, schema, { answers = [], today }) {
   // "With how many orders, 0 if none"
   function readZero() {
     const chunk = chunks.find(({ kind }) => kind === 'zero');
-    if (!chunk) return;
+    const also = alsoNone();
+    if (!chunk && !also) return;
     const count = chunks.find(({ kind }) => kind === 'count');
     const counted = count && tableIn(after(count));
     if (!counted) return;
     plan.isZero = true;
     plan.zeroOf = null;
     plan.zeroTable = counted;
-    take(chunk, 'also the ones with none');
+    const all = chunk ? [chunk] : chunks.filter(({ at }) => at >= also.index);
+    for (const one of all) take(one, 'also the ones with none');
+  }
+
+  // "Jobs per client, also the clients with 0"
+  function alsoNone() {
+    return /\b(?:also|including|incl\.?|even) (?:(?:the|those|ones) )*(?:\p{L}+ )?with (?:0|zero|none)\s*$/iu.exec(
+      question,
+    );
   }
 
   // "Including customers without orders"
   function readIncluding() {
+    if (alsoNone()) return;
     for (const chunk of chunks.filter(({ kind }) => kind === 'including')) {
       const run = [];
       for (let one = after(chunk); one && run.length < 4; one = step(one, 1)) {
@@ -817,6 +865,9 @@ export function readQuestion(question, schema, { answers = [], today }) {
       const left = prior(chunk);
       const right = chunks[at + 1];
       if (left?.kind === 'neg' || ['or', 'and'].includes(right?.kind)) continue;
+      // "The price of the 3 most expensive lessons"
+      if (['sup', 'most', 'best', 'recent', 'dear'].includes(right?.kind))
+        continue;
       const table = chunks[at - 1] === left ? tableIn(left) : null;
       const key = table?.keys.length === 1 ? table.keys[0] : null;
       if (key && isNumber(key) && !left.isPlural) {
@@ -914,7 +965,7 @@ export function readQuestion(question, schema, { answers = [], today }) {
       const isOf =
         chunk.kind === 'dear' &&
         (tableIn(next) || things(next, 'value').length > 0) &&
-        /\bof (?:the |our )?$/i.test(question.slice(0, chunk.at));
+        /\bof (?:the |our )?(?:\d+ )?$/i.test(question.slice(0, chunk.at));
       const isHead =
         isOf ||
         !chunks.some(
@@ -1012,6 +1063,7 @@ export function readQuestion(question, schema, { answers = [], today }) {
             (tableIn(one) || columnsIn(one, isText).length > 0),
         );
         setSubject(top, who);
+        if (!top.subject) continue;
         const before = chunks[chunks.indexOf(who) - 1];
         if (before?.kind === 'number' && isFree(before)) {
           top.n = before.number;
@@ -1176,6 +1228,7 @@ export function readQuestion(question, schema, { answers = [], today }) {
       const isWho =
         chunk.kind === 'by' &&
         (one?.kind === 'cmp' ||
+          (one?.kind === 'unknown' && /^\p{Lu}/u.test(one.text)) ||
           (things(one, 'value').length > 0 && !tableIn(one)));
       if (isWho) {
         chunk.kind = 'glue';
@@ -1265,6 +1318,13 @@ export function readQuestion(question, schema, { answers = [], today }) {
             isFree(one) &&
             columnsIn(one, isPlainNumber).length > 0,
         );
+        const whole = own ? null : amountOf(chunk);
+        if (whole) {
+          take(chunk, 'the sum');
+          take(whole.chunk, nameOf(whole.column));
+          plan.measures.push({ fn: 'sum', column: whole.column });
+          continue;
+        }
         const column = own && pick(own, isPlainNumber);
         take(chunk, 'the sum');
         if (own) used.add(own);
@@ -1305,7 +1365,9 @@ export function readQuestion(question, schema, { answers = [], today }) {
       plan.measures.length === 0 &&
       lone.length === 1 &&
       lone[0].isPlural &&
-      after(lone[0])?.kind === 'per'
+      [after(lone[0]), dated(after(lone[0])) && after(after(lone[0]))].some(
+        (one) => one && one.kind === 'per',
+      )
     ) {
       const table = tableIn(lone[0]);
       plan.measures.push({ fn: 'count', table });
@@ -1320,6 +1382,18 @@ export function readQuestion(question, schema, { answers = [], today }) {
       });
     }
   }
+  // The one number of a table that adds up: { chunk, column }, or null.
+  function amountOf(chunk) {
+    const own = chunks.find(
+      (one) => one.at > chunk.at && isFree(one) && tableIn(one),
+    );
+    const all = (own ? tableIn(own).columns : []).filter((column) =>
+      isPlainNumber(column),
+    );
+    return all.length === 1 && adds(all[0])
+      ? { chunk: own, column: all[0] }
+      : null;
+  }
   function readFunction(chunk) {
     const lead = [chunk];
     let one = after(chunk);
@@ -1327,6 +1401,14 @@ export function readQuestion(question, schema, { answers = [], today }) {
       take(one, 'and');
       lead.push(after(one));
       one = after(after(one));
+    }
+    // "The sum of payments"
+    const whole = /^sum/i.test(chunk.text) ? amountOf(chunk) : null;
+    if (whole && whole.chunk === one) {
+      take(chunk, FNS.sum);
+      take(one, nameOf(whole.column));
+      plan.measures.push({ fn: 'sum', column: whole.column });
+      return;
     }
     if (one && tableIn(one) && chunk.fn === 'sum') {
       used.add(chunk);
@@ -1583,8 +1665,12 @@ export function readQuestion(question, schema, { answers = [], today }) {
       }
       if (things(one, 'value').length > 0 && !table) {
         const between = question.slice(chunk.at, one.at);
+        const lead = prior(chunk);
         const read = valuesFrom(one);
         take(chunk, 'not');
+        // "Whose goal isn't private"
+        if (read && isFree(lead) && columnsIn(lead).includes(read.column))
+          take(lead, nameOf(read.column));
         const isAll =
           /^(?:except|other than|besides|apart|outside|excluding|neither)/i.test(
             says,
@@ -1949,6 +2035,18 @@ export function readQuestion(question, schema, { answers = [], today }) {
         take(chunk, 'each one once');
         continue;
       }
+      // "Still open" is open. "Still here" says something that the tables may not have.
+      if (kind === 'still') {
+        const next = after(chunk);
+        const says =
+          things(next, 'value').length > 0 ||
+          columnsIn(next).length > 0 ||
+          ['neg', 'empty', 'filled'].includes(next?.kind);
+        if (says) {
+          take(chunk, 'as it is now');
+          continue;
+        }
+      }
       if (kind === 'intotal') {
         const isSum =
           plan.measures.some(({ fn }) => ['sum', 'count'].includes(fn)) ||
@@ -2003,8 +2101,13 @@ export function readQuestion(question, schema, { answers = [], today }) {
         } else if (isWhen && !isDateName(chunk, column)) {
           mention(chunk, column.table, { isHint: true, verb: column });
         } else if (plan.groups.some((own) => own.column === column)) continue;
-        else if (isList || isInFront(chunk)) plan.shown.push(column);
-        else problems.push({ kind: 'unknown', words: chunk.text });
+        else if (/\bwhose (?:\p{L}+ )?$/iu.test(question.slice(0, chunk.at))) {
+          // It belongs to a condition, so it isn't something to show.
+          problems.push({ kind: 'unknown', words: chunk.text });
+        } else if (isList || isInFront(chunk)) {
+          plan.shown.push(column);
+          plan.isPlural = chunk.isPlural;
+        } else problems.push({ kind: 'unknown', words: chunk.text });
         continue;
       }
       problems.push({ kind: 'unknown', words: chunk.text });

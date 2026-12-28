@@ -1,0 +1,621 @@
+[
+  {
+    "id": "g01",
+    "db": "flying",
+    "question": "names and towns of students without a medical certificate",
+    "shape": "list",
+    "expect": "sql",
+    "sql": "SELECT full_name, town FROM students WHERE has_medical = FALSE",
+    "ordered": false,
+    "answers": [],
+    "why": "no student has an empty value there"
+  },
+  {
+    "id": "g02",
+    "db": "claims",
+    "question": "hw many claims were rejected",
+    "shape": "count",
+    "expect": "sql",
+    "sql": "SELECT COUNT(*) FROM claim WHERE state = 'rejected'",
+    "ordered": false,
+    "answers": [],
+    "why": "every year counts"
+  },
+  {
+    "id": "g03",
+    "db": "flying",
+    "question": "planes in repair",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM aircraft WHERE condition = 'in repair'",
+    "ordered": false,
+    "answers": [],
+    "why": "one aircraft has no condition"
+  },
+  {
+    "id": "g04",
+    "db": "claims",
+    "question": "claims over 5000 filed since september",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT * FROM claim WHERE amt_claimed > 5000 AND dt_filed >= DATE '2026-09-01'",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "over 5000",
+        "means": "claim.amt_claimed"
+      }
+    ],
+    "why": "one is exactly 5000, one was filed on August 31"
+  },
+  {
+    "id": "g05",
+    "db": "flying",
+    "question": "who are our best students",
+    "shape": "ask: no measure",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: the highest exam scores. Reading 2: the most exams passed. Reading 3: the most lessons"
+  },
+  {
+    "id": "g06",
+    "db": "flying",
+    "question": "avg lesson price per instructor",
+    "shape": "average",
+    "expect": "sql",
+    "sql": "SELECT i.full_name, AVG(l.price) FROM lessons l JOIN instructors i ON i.instructor_id = l.instructor_id GROUP BY i.instructor_id, i.full_name",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "price",
+        "means": "lessons.price"
+      }
+    ],
+    "why": "lessons without an instructor belong to nobody. An empty price is skipped"
+  },
+  {
+    "id": "g07",
+    "db": "claims",
+    "question": "claim id and amount claimed of the 5 highest claims",
+    "shape": "top",
+    "expect": "sql",
+    "sql": "SELECT claim_id, amt_claimed FROM claim WHERE amt_claimed IS NOT NULL ORDER BY amt_claimed DESC FETCH FIRST 5 ROWS WITH TIES",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "highest",
+        "means": "claim.amt_claimed"
+      }
+    ],
+    "why": "a tie at the cut, and some claims have no amount"
+  },
+  {
+    "id": "g08",
+    "db": "flying",
+    "question": "studens who never took an exam",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM students s WHERE NOT EXISTS (SELECT 1 FROM exams e WHERE e.student_id = s.student_id)",
+    "ordered": false,
+    "answers": [],
+    "why": "students without a row in exams"
+  },
+  {
+    "id": "g09",
+    "db": "claims",
+    "question": "nr of policies per kind",
+    "shape": "group",
+    "expect": "sql",
+    "sql": "SELECT kind, COUNT(*) FROM policy GROUP BY kind",
+    "ordered": false,
+    "answers": [],
+    "why": "policies that ended count too"
+  },
+  {
+    "id": "g10",
+    "db": "flying",
+    "question": "how much did we recieve in payments each month this year",
+    "shape": "group",
+    "expect": "sql",
+    "sql": "SELECT date_trunc('month', paid_on) AS month, SUM(amount) FROM payments WHERE paid_on >= date_trunc('year', CURRENT_DATE) AND paid_on < date_trunc('year', CURRENT_DATE) + INTERVAL '1 year' GROUP BY date_trunc('month', paid_on)",
+    "ordered": false,
+    "answers": [],
+    "why": "the month may be written in another way, such as 2026-10. One was paid on December 31, 2025"
+  },
+  {
+    "id": "g11",
+    "db": "flying",
+    "question": "lessons longer than 90 min in the last 14 days",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT * FROM lessons WHERE minutes > 90 AND lesson_at >= CURRENT_DATE - 13 AND lesson_at < CURRENT_DATE + 1",
+    "ordered": false,
+    "answers": [],
+    "why": "today and the 13 days before it. One was 14 days ago at 23:59, some are planned for later"
+  },
+  {
+    "id": "g12",
+    "db": "flying",
+    "question": "flown lessons or lessons over 200 without an instructor",
+    "shape": "ask: and/or",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: no instructor holds for both. Reading 2: only for the lessons over 200"
+  },
+  {
+    "id": "g13",
+    "db": "flying",
+    "question": "exams with a score between 60 and 75",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM exams WHERE score BETWEEN 60 AND 75",
+    "ordered": false,
+    "answers": [],
+    "why": "both ends are in it. One is exactly 60 and one exactly 75"
+  },
+  {
+    "id": "g14",
+    "db": "claims",
+    "question": "customers with more than 2 policies",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT * FROM holder WHERE holder_id IN (SELECT holder_id FROM policy GROUP BY holder_id HAVING COUNT(*) > 2)",
+    "ordered": false,
+    "answers": [],
+    "why": "two itself does not count"
+  },
+  {
+    "id": "g15",
+    "db": "flying",
+    "question": "which instructors work full time?",
+    "shape": "list",
+    "expect": "sql",
+    "sql": "SELECT * FROM instructors WHERE full_time = TRUE",
+    "ordered": false,
+    "answers": [],
+    "why": "a yes or no column"
+  },
+  {
+    "id": "g16",
+    "db": "claims",
+    "question": "total payouts by region",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT h.region, SUM(y.amt) FROM payout y JOIN claim c ON c.claim_id = y.claim_id JOIN policy p ON p.policy_id = c.policy_id JOIN holder h ON h.holder_id = p.holder_id GROUP BY h.region",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "payouts",
+        "means": "payout.amt"
+      }
+    ],
+    "why": "three links. The money, not the number of payouts"
+  },
+  {
+    "id": "g17",
+    "db": "flying",
+    "question": "how many different students had a flown lesson in october",
+    "shape": "distinct",
+    "expect": "sql",
+    "sql": "SELECT COUNT(DISTINCT student_id) FROM lessons WHERE status = 'flown' AND lesson_at >= DATE '2026-10-01' AND lesson_at < DATE '2026-11-01'",
+    "ordered": false,
+    "answers": [],
+    "why": "one was flown at 23:59 on October 31, and one student only had a cancelled lesson"
+  },
+  {
+    "id": "g18",
+    "db": "claims",
+    "question": "4 most recent payouts",
+    "shape": "top",
+    "expect": "sql",
+    "sql": "SELECT * FROM payout WHERE ts_paid IS NOT NULL ORDER BY ts_paid DESC FETCH FIRST 4 ROWS WITH TIES",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "recent",
+        "means": "payout.ts_paid"
+      }
+    ],
+    "why": "a tie at the cut"
+  },
+  {
+    "id": "g19",
+    "db": "flying",
+    "question": "cancelled lessons per aircraft model, most first",
+    "shape": "group",
+    "expect": "sql",
+    "sql": "SELECT a.model, COUNT(*) AS n FROM lessons l JOIN aircraft a ON a.aircraft_id = l.aircraft_id WHERE l.status = 'cancelled' GROUP BY a.model ORDER BY n DESC",
+    "ordered": true,
+    "answers": [],
+    "why": "several aircraft are of the same model"
+  },
+  {
+    "id": "g20",
+    "db": "flying",
+    "question": "payments this month compared to last month",
+    "shape": "refuse: two periods",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "comparing two periods"
+  },
+  {
+    "id": "g21",
+    "db": "claims",
+    "question": "claims in review w/o an adjuster",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM claim WHERE state = 'in review' AND adj_id IS NULL",
+    "ordered": false,
+    "answers": [],
+    "why": "new claims have no adjuster either"
+  },
+  {
+    "id": "g22",
+    "db": "flying",
+    "question": "lowest and highest score for navigation exams",
+    "shape": "highest and lowest",
+    "expect": "sql",
+    "sql": "SELECT MIN(score), MAX(score) FROM exams WHERE subject = 'navigation'",
+    "ordered": false,
+    "answers": [],
+    "why": "one row with two numbers"
+  },
+  {
+    "id": "g23",
+    "db": "claims",
+    "question": "average amount claimed for boat policies",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT AVG(c.amt_claimed) FROM claim c JOIN policy p ON p.policy_id = c.policy_id WHERE p.kind = 'boat'",
+    "ordered": false,
+    "answers": [],
+    "why": "the average of the claims. A claim without an amount is skipped"
+  },
+  {
+    "id": "g24",
+    "db": "flying",
+    "question": "email of students who failed a meteorology exam",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT s.email FROM students s WHERE EXISTS (SELECT 1 FROM exams e WHERE e.student_id = s.student_id AND e.subject = 'meteorology' AND e.passed = FALSE)",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "failed",
+        "means": "exams.passed"
+      }
+    ],
+    "why": "a student who failed twice shows once, also when a later exam was passed"
+  },
+  {
+    "id": "g25",
+    "db": "claims",
+    "question": "policyholders from the south or west",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM holder WHERE region IN ('south', 'west')",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "south",
+        "means": "holder.region"
+      },
+      {
+        "words": "west",
+        "means": "holder.region"
+      }
+    ],
+    "why": "one holder has no region"
+  },
+  {
+    "id": "g26",
+    "db": "flying",
+    "question": "instructors who started before 2022",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT * FROM instructors WHERE started_on < DATE '2022-01-01'",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "started",
+        "means": "instructors.started_on"
+      }
+    ],
+    "why": "one started on the last day of 2021, one on the first of 2022"
+  },
+  {
+    "id": "g27",
+    "db": "claims",
+    "question": "policies of last year",
+    "shape": "ask: two dates",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: started in 2025. Reading 2: ended in 2025. Reading 3: running at some time in 2025"
+  },
+  {
+    "id": "g28",
+    "db": "flying",
+    "question": "top 3 instructors by nr of lessons",
+    "shape": "top",
+    "expect": "sql",
+    "sql": "SELECT i.full_name, COUNT(*) AS n FROM lessons l JOIN instructors i ON i.instructor_id = l.instructor_id GROUP BY i.instructor_id, i.full_name ORDER BY n DESC FETCH FIRST 3 ROWS WITH TIES",
+    "ordered": false,
+    "answers": [],
+    "why": "every lesson counts, whatever its status. Lessons without an instructor belong to nobody"
+  },
+  {
+    "id": "g29",
+    "db": "claims",
+    "question": "adjusters with no claims this year",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM adjuster a WHERE NOT EXISTS (SELECT 1 FROM claim c WHERE c.adj_id = a.adj_id AND c.dt_filed >= date_trunc('year', CURRENT_DATE) AND c.dt_filed < date_trunc('year', CURRENT_DATE) + INTERVAL '1 year')",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "this year",
+        "means": "claim.dt_filed"
+      }
+    ],
+    "why": "one had claims last year only, one never had any"
+  },
+  {
+    "id": "g30",
+    "db": "flying",
+    "question": "sum of payments by card or cash since july",
+    "shape": "total",
+    "expect": "sql",
+    "sql": "SELECT SUM(amount) FROM payments WHERE method IN ('card', 'cash') AND paid_on >= DATE '2026-07-01'",
+    "ordered": false,
+    "answers": [],
+    "why": "one number. One was paid on June 30, one has no method"
+  },
+  {
+    "id": "g31",
+    "db": "claims",
+    "question": "what kinds of policies are there",
+    "shape": "distinct",
+    "expect": "sql",
+    "sql": "SELECT DISTINCT kind FROM policy",
+    "ordered": false,
+    "answers": [],
+    "why": "each once"
+  },
+  {
+    "id": "g32",
+    "db": "flying",
+    "question": "students in Dunlow with more than 3 lessons in 2026",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT * FROM students WHERE town = 'Dunlow' AND student_id IN (SELECT student_id FROM lessons WHERE lesson_at >= DATE '2026-01-01' AND lesson_at < DATE '2027-01-01' GROUP BY student_id HAVING COUNT(*) > 3)",
+    "ordered": false,
+    "answers": [],
+    "why": "every lesson of 2026 counts, whatever its status. One student has exactly three"
+  },
+  {
+    "id": "g33",
+    "db": "flying",
+    "question": "what percentage of lessons got cancelled",
+    "shape": "refuse: share",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "a share"
+  },
+  {
+    "id": "g34",
+    "db": "flying",
+    "question": "lesson id, minutes and price of the 3 most expensive flown lessons",
+    "shape": "top",
+    "expect": "sql",
+    "sql": "SELECT lesson_id, minutes, price FROM lessons WHERE status = 'flown' AND price IS NOT NULL ORDER BY price DESC FETCH FIRST 3 ROWS WITH TIES",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "expensive",
+        "means": "lessons.price"
+      }
+    ],
+    "why": "a tie at the cut. The most expensive lesson of all was cancelled"
+  },
+  {
+    "id": "g35",
+    "db": "claims",
+    "question": "how much did we pay out on home policies last quarter",
+    "shape": "total",
+    "expect": "sql",
+    "sql": "SELECT SUM(y.amt) FROM payout y JOIN claim c ON c.claim_id = y.claim_id JOIN policy p ON p.policy_id = c.policy_id WHERE p.kind = 'home' AND y.ts_paid >= DATE '2026-07-01' AND y.ts_paid < DATE '2026-10-01'",
+    "ordered": false,
+    "answers": [],
+    "why": "July up to and including September. One was paid at 23:59 on September 30, one at midnight on October 1"
+  },
+  {
+    "id": "g36",
+    "db": "flying",
+    "question": "planes with no lesson since august",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM aircraft a WHERE NOT EXISTS (SELECT 1 FROM lessons l WHERE l.aircraft_id = a.aircraft_id AND l.lesson_at >= DATE '2026-08-01')",
+    "ordered": false,
+    "answers": [],
+    "why": "one was used at 23:59 on July 31, one was never used"
+  },
+  {
+    "id": "g37",
+    "db": "claims",
+    "question": "avg amount claimed by kind of policy, only kinds with an average over 3000",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT p.kind, AVG(c.amt_claimed) FROM claim c JOIN policy p ON p.policy_id = c.policy_id GROUP BY p.kind HAVING AVG(c.amt_claimed) > 3000",
+    "ordered": false,
+    "answers": [],
+    "why": "the average of the kind, not one claim"
+  },
+  {
+    "id": "g38",
+    "db": "claims",
+    "question": "delete all rejected claims from 2025",
+    "shape": "refuse: change data",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "it asks to delete rows"
+  },
+  {
+    "id": "g39",
+    "db": "flying",
+    "question": "number of exams per student incl. students with none",
+    "shape": "group",
+    "expect": "sql",
+    "sql": "SELECT s.full_name, COUNT(e.exam_id) FROM students s LEFT JOIN exams e ON e.student_id = s.student_id GROUP BY s.student_id, s.full_name",
+    "ordered": false,
+    "answers": [],
+    "why": "students without an exam are in it with 0"
+  },
+  {
+    "id": "g40",
+    "db": "claims",
+    "question": "claims filed per week since 1 october",
+    "shape": "group",
+    "expect": "sql",
+    "sql": "SELECT date_trunc('week', dt_filed) AS week, COUNT(*) FROM claim WHERE dt_filed >= DATE '2026-10-01' GROUP BY date_trunc('week', dt_filed)",
+    "ordered": false,
+    "answers": [],
+    "why": "weeks start on Monday. October 1 is a Thursday, and one was filed the day before. The week may be written in another way"
+  },
+  {
+    "id": "g41",
+    "db": "flying",
+    "question": "yesterdays lessons without an instructor",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT * FROM lessons WHERE instructor_id IS NULL AND lesson_at >= CURRENT_DATE - 1 AND lesson_at < CURRENT_DATE",
+    "ordered": false,
+    "answers": [],
+    "why": "one was at 23:59 yesterday, one is today and one was the day before"
+  },
+  {
+    "id": "g42",
+    "db": "claims",
+    "question": "holder name, kind and premium for policies with a premium of at least 1200, cheapest first",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT h.hldr_nm, p.kind, p.premium FROM policy p JOIN holder h ON h.holder_id = p.holder_id WHERE p.premium >= 1200 ORDER BY p.premium",
+    "ordered": true,
+    "answers": [
+      {
+        "words": "cheapest",
+        "means": "policy.premium"
+      }
+    ],
+    "why": "one is exactly 1200, one is 1199"
+  },
+  {
+    "id": "g43",
+    "db": "flying",
+    "question": "students younger than 18",
+    "shape": "ask: not in the tables",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "no table has the age or the birth date of a student"
+  },
+  {
+    "id": "g44",
+    "db": "claims",
+    "question": "total amount per adjuster",
+    "shape": "ask: two columns",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: the amount claimed. Reading 2: the amount paid out"
+  },
+  {
+    "id": "g45",
+    "db": "claims",
+    "question": "total premium and total payouts per region",
+    "shape": "repeating total",
+    "expect": "sql",
+    "sql": "SELECT a.region, a.premium, b.paid FROM (SELECT h.region, SUM(p.premium) AS premium FROM policy p JOIN holder h ON h.holder_id = p.holder_id GROUP BY h.region) a LEFT JOIN (SELECT h.region, SUM(y.amt) AS paid FROM payout y JOIN claim c ON c.claim_id = y.claim_id JOIN policy p ON p.policy_id = c.policy_id JOIN holder h ON h.holder_id = p.holder_id GROUP BY h.region) b ON b.region = a.region",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "payouts",
+        "means": "payout.amt"
+      }
+    ],
+    "why": "each total is added up by itself. In one join a policy with two payouts would count twice"
+  },
+  {
+    "id": "g46",
+    "db": "claims",
+    "question": "policies that ended this year and never had a claim",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM policy p WHERE p.end_dt >= date_trunc('year', CURRENT_DATE) AND p.end_dt < date_trunc('year', CURRENT_DATE) + INTERVAL '1 year' AND NOT EXISTS (SELECT 1 FROM claim c WHERE c.policy_id = p.policy_id)",
+    "ordered": false,
+    "answers": [],
+    "why": "one ended on December 31, 2025. No policy ends later this year"
+  },
+  {
+    "id": "g47",
+    "db": "claims",
+    "question": "highest claim of each region and who filed it",
+    "shape": "refuse: rank in group",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "the first row inside each group"
+  },
+  {
+    "id": "g48",
+    "db": "flying",
+    "question": "students from Averby whose licence goal isnt private",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM students WHERE town = 'Averby' AND licence_goal IS DISTINCT FROM 'private'",
+    "ordered": false,
+    "answers": [],
+    "why": "a student without a goal stays in it"
+  },
+  {
+    "id": "g49",
+    "db": "claims",
+    "question": "the oldest claim that is still new",
+    "shape": "top",
+    "expect": "sql",
+    "sql": "SELECT * FROM claim WHERE state = 'new' AND dt_filed IS NOT NULL ORDER BY dt_filed FETCH FIRST 1 ROW WITH TIES",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "oldest",
+        "means": "claim.dt_filed"
+      }
+    ],
+    "why": "two were filed on the same day, so both show"
+  },
+  {
+    "id": "g50",
+    "db": "claims",
+    "question": "total premium by claim state",
+    "shape": "repeating total",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "a policy with two claims counts twice. Reading 1: each policy once for a state. Reading 2: once for each claim"
+  }
+]

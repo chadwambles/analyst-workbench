@@ -3,7 +3,7 @@
 import { arranged } from './forms.js';
 import { phraseOf } from './links.js';
 import { timeAt, UNITS } from './time.js';
-import { nearest, stem, tokensOf } from './tokens.js';
+import { distance, nearest, stem, tokensOf } from './tokens.js';
 
 // The words that change nothing in the answer. The guide shows them.
 export const NOT_NEEDED =
@@ -12,7 +12,7 @@ export const NOT_NEEDED =
   );
 // Words that only tie the others together.
 export const GLUE =
-  'in on at from of for with that who whose where have has had having to it they them those these their its belong belongs belonging live lives living based located come comes came go going used use using took take happen happened happening sold sell sells bought buy buys made making placed got gets as so then under still yet been something anything by one ones kind charged charge earned earn worked works working done within appear appears appearing stay stays staying teach teaches teaching taught through via went'.split(
+  'in on at from of for with that who whose where have has had having to it they them those these their its belong belongs belonging live lives living based located come comes came go going used use using took take happen happened happening sold sell sells bought buy buys made making placed got gets as so then under yet been something anything by one ones kind charged charge earned earn worked works working done within appear appears appearing stay stays staying teach teaches teaching taught through via went'.split(
     ' ',
   );
 
@@ -159,6 +159,7 @@ const PHRASES = new Map([
     'in total, altogether, combined, all together, overall, summed up, summed, added up',
   ),
   ...list('including', 'including, incl, even'),
+  ...list('still', 'still'),
   ...list(
     'zero',
     '0 if none, zero if none, 0 if it has none, 0 if they have none, 0 if there are none, 0 when there are none, zero if there are none',
@@ -316,9 +317,21 @@ export function chunksOf(question, { find }, { today, answers = [] }) {
           : [...SAID, ...TIMES, ...UNITS].filter((one) => one[0] === word[0])),
       ]);
       const nearStem = nearest(token.stem, own);
-      const all = [...new Set([...near, ...nearStem].map(stem))];
+      // The closest ones of both: "translatrs" is "translator", and not "translated".
+      const farOf = (one) =>
+        Math.min(distance(word, one), distance(token.stem, one));
+      const least = Math.min(...[...near, ...nearStem].map(farOf));
+      const all = [
+        ...new Set(
+          [...near, ...nearStem]
+            .filter((one) => farOf(one) === least)
+            .map(stem),
+        ),
+      ];
       if (all.length === 1) {
-        const right = near[0] ?? nearStem[0];
+        const right = [...near, ...nearStem].find(
+          (one) => stem(one) === all[0],
+        );
         // One letter in a short word makes another word, such as "custs" and "costs".
         if (isAnother(word, right)) return doubt(token, [right]);
         return { ...token, word: right, stem: stem(right), wrote: right };

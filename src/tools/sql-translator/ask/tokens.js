@@ -114,7 +114,11 @@ export function tokensOf(question) {
       add(text, word.replace(/'?s$/, ''), at, end, {});
       add(text, 'is', at, end, { isSame: true });
     } else {
-      const own = SHORT[word] ?? word.replace(/'s$|'$/, '');
+      // "90 min" is a time, and "min price" the lowest.
+      const isTime = word === 'min' && all.at(-1)?.number !== undefined;
+      const own = isTime
+        ? 'minutes'
+        : (SHORT[word] ?? word.replace(/'s$|'$/, ''));
       const number = NUMBERS.indexOf(own);
       add(text, own, at, end, {
         ...(number > -1 && { number }),

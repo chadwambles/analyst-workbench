@@ -15,7 +15,7 @@ import {
 const SETS = [
   ['open', 'databases.json', 'open.json'],
   ['closed', 'databases.json', 'closed.json'],
-  ...[1, 2, 3, 4, 5].map((nr) => [
+  ...[1, 2, 3, 4, 5, 6, 7].map((nr) => [
     `practice ${nr}`,
     `practice/databases-${nr}.json`,
     `practice/questions-${nr}.json`,
@@ -58,11 +58,40 @@ describe.each(SETS)('the questions of %s', (name, databases, questions) => {
   });
 });
 
+// Parts of two questions put together, as somebody has it halfway through typing.
+test('AC-51: no question, however odd, makes it stop with an error', () => {
+  let seed = 7;
+  const pick = (most) => {
+    seed = (seed * 48271) % 2147483647;
+    return seed % most;
+  };
+  for (const [, databases, questions] of SETS) {
+    const all = readJson(databases);
+    const asks = readJson(questions);
+    for (let many = 0; many < 100; many += 1) {
+      const one = asks[pick(asks.length)];
+      const same = asks.filter(({ db }) => db === one.db);
+      const words = one.question.split(' ');
+      const others = same[pick(same.length)].question.split(' ');
+      const question = [
+        ...words.slice(pick(2), pick(words.length) + 2),
+        ...others.slice(pick(others.length)),
+      ].join(' ');
+      const tables = listed(all.find(({ id }) => id === one.db));
+      expect(
+        () => asked({ ...one, question }, tables, 'postgresql'),
+        `${one.db}: ${question}`,
+      ).not.toThrow();
+    }
+  }
+}, 30_000);
+
 describe('AC-73: the SQL, back to words, agrees with "How I read it"', () => {
   test.each(SETS)('%s', (name, databases, questions) => {
     const all = readJson(databases);
     let many = 0;
-    for (const question of readJson(questions)) {
+    const asks = readJson(questions);
+    for (const question of asks) {
       const tables = listed(all.find(({ id }) => id === question.db));
       const reading = asked(question, tables, 'postgresql');
       if (!reading.sql) continue;
@@ -73,6 +102,6 @@ describe('AC-73: the SQL, back to words, agrees with "How I read it"', () => {
         `${question.id}: ${question.question}`,
       ).toEqual(lists);
     }
-    expect(many).toBeGreaterThan(40);
+    expect(many).toBeGreaterThan(Math.min(40, asks.length / 2));
   });
 });

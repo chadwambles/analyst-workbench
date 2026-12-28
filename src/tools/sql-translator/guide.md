@@ -73,7 +73,7 @@ please, show, send, give, get, find, see, display, tell, me, us, i, we, you, wan
 
 These only tie the other words together:
 
-in, on, at, from, of, for, with, that, who, whose, where, have, has, had, having, to, it, they, them, those, these, their, its, belong, belongs, belonging, live, lives, living, based, located, come, comes, came, go, going, used, use, using, took, take, happen, happened, happening, sold, sell, sells, bought, buy, buys, made, making, placed, got, gets, as, so, then, under, still, yet, been, something, anything, by, one, ones, kind, charged, charge, earned, earn, worked, works, working, done, within, appear, appears, appearing, stay, stays, staying, teach, teaches, teaching, taught, through, via, went.
+in, on, at, from, of, for, with, that, who, whose, where, have, has, had, having, to, it, they, them, those, these, their, its, belong, belongs, belonging, live, lives, living, based, located, come, comes, came, go, going, used, use, using, took, take, happen, happened, happening, sold, sell, sells, bought, buy, buys, made, making, placed, got, gets, as, so, then, under, yet, been, something, anything, by, one, ones, kind, charged, charge, earned, earn, worked, works, working, done, within, appear, appears, appearing, stay, stays, staying, teach, teaches, teaching, taught, through, via, went.
 
 Any other word is used, asked about, or named as one it doesn't know. While there is one, you get no SQL.
 

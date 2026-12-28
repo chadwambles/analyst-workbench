@@ -60,7 +60,8 @@ const TYPES = [16, 20, 21, 23, 25, 700, 701, 1082, 1114, 1184, 1700, 3802];
 const parsers = Object.fromEntries(TYPES.map((type) => [type, (text) => text]));
 const cell = (value) => {
   if (value === null) return '-';
-  if (!/^-?\d+(\.\d+)?$/.test(value)) return value.replace(/ 00:00:00$/, '');
+  if (!/^-?\d+(\.\d+)?$/.test(value))
+    return value.replace(/ 00:00:00(?:\+00)?$/, '');
   return String(Math.round(Number(value) * 1e4) / 1e4);
 };
 export async function databasesOf(all) {
