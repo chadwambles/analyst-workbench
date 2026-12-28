@@ -448,3 +448,60 @@ describe('parts that are about the row that another part points to', () => {
     expect(work.restoreRow(tool, next, held)).toEqual(moving);
   });
 });
+
+describe('rows that go with the row they belong to', () => {
+  const sheet = {
+    ...plans,
+    tables: {
+      rooms: { limit: 2, parts: { name: {} } },
+      things: {
+        limit: 4,
+        parts: { what: {}, room: { rowOf: 'rooms', goesToo: true } },
+      },
+      notes: { limit: 9, parts: { text: {}, room: { rowOf: 'rooms' } } },
+    },
+  };
+  const thing = (id, room) => ({ id, what: id, room });
+  const item = {
+    id: 'a',
+    title: 'Mine',
+    rooms: [
+      { id: 'attic', name: 'Attic' },
+      { id: 'hall', name: 'Hall' },
+    ],
+    things: [
+      thing('t1', 'attic'),
+      thing('t2', 'hall'),
+      thing('t3', 'attic'),
+      thing('t4', ''),
+    ],
+    notes: [{ id: 'n1', text: 'Dusty', room: 'attic' }],
+  };
+  const held = work.holdRow(sheet, item, 'rooms', 'attic');
+  const without = work.deleteRows(sheet, item, 'rooms', ['attic']);
+
+  test('they go, and others only lose the room', () => {
+    expect(without.things.map(({ id }) => id)).toEqual(['t2', 't4']);
+    expect(without.notes).toEqual([{ id: 'n1', text: 'Dusty', room: '' }]);
+  });
+
+  test('and come back in their places', () => {
+    expect(work.canRestoreRow(sheet, without, held)).toBe(true);
+    expect(work.restoreRow(sheet, without, held)).toEqual(item);
+  });
+
+  test('not when there is no room for all of them', () => {
+    const more = (count) =>
+      work.addRows(
+        without,
+        'things',
+        Array.from({ length: count }, (_, at) => thing(`new${at}`, 'hall')),
+      );
+    expect(work.canRestoreRow(sheet, more(1), held)).toBe(false);
+    expect(work.restoreRow(sheet, more(1), held)).toEqual(more(1));
+  });
+
+  test('a row that nothing belongs to has nothing that comes back', () => {
+    expect(work.holdRow(sheet, item, 'things', 't1').gone).toEqual([]);
+  });
+});

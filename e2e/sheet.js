@@ -130,6 +130,11 @@ export function toolFor(sheet, t) {
       })
       // The callout can have one too, above it.
       .last();
+  // t.start: what to choose where there is more than one way to start.
+  async function pressNew(page) {
+    await press(page, `New ${item}`);
+    if (t.start) await press(page, t.start);
+  }
   const deleteRow = (page, number) => press(page, `Delete ${row} ${number}`);
   const savedText = (page) =>
     page.evaluate((name) => localStorage.getItem(name) ?? '', saved);
@@ -298,7 +303,7 @@ export function toolFor(sheet, t) {
     async newOnTop(page) {
       await start(page, [{ title: 'Mine' }]);
       await showList(page);
-      await press(page, `New ${item}`);
+      await pressNew(page);
       await expect(title(page)).toHaveValue(untitled);
       await showList(page);
       expect(await titles(page)).toEqual([untitled, 'Mine']);
@@ -544,7 +549,7 @@ export function toolFor(sheet, t) {
       await open(page, t.good.title);
       await rename(page, 'Changed');
       await showList(page);
-      await press(page, `New ${item}`);
+      await pressNew(page);
       await rename(page, 'Newer');
       await showList(page);
       await restore(page, backup.text);
