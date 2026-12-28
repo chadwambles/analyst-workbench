@@ -1,0 +1,1763 @@
+[
+  {
+    "id": "t001",
+    "db": "theater",
+    "question": "are ticket sales growing month by month",
+    "shape": "refuse: compare",
+    "expect": "refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "compares periods"
+  },
+  {
+    "id": "t002",
+    "db": "kitchen",
+    "question": "money made per ingredient",
+    "shape": "repeating total",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "the price of a meal repeats for each ingredient of the dish"
+  },
+  {
+    "id": "t003",
+    "db": "theater",
+    "question": "tickets sold on the day of the show itself",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT t.* FROM ticket t JOIN show s ON s.show_id = t.show_id WHERE CAST(t.ts_sold AS date) = CAST(s.ts_show AS date)",
+    "ordered": false,
+    "answers": [],
+    "why": "days of two tables"
+  },
+  {
+    "id": "t004",
+    "db": "garage",
+    "question": "finished jobs for which no parts were needed",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM jobs j WHERE j.state = 'finished' AND NOT EXISTS (SELECT 1 FROM job_parts x WHERE x.job_id = j.job_id)",
+    "ordered": false,
+    "answers": [],
+    "why": "no rows in job_parts"
+  },
+  {
+    "id": "t005",
+    "db": "theater",
+    "question": "shows nobody has a ticket for",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM show s WHERE NOT EXISTS (SELECT 1 FROM ticket t WHERE t.show_id = s.show_id)",
+    "ordered": false,
+    "answers": [],
+    "why": ""
+  },
+  {
+    "id": "t006",
+    "db": "garage",
+    "question": "mechanics whose mentor is a master",
+    "shape": "self link",
+    "expect": "sql",
+    "sql": "SELECT m.* FROM mechanics m JOIN mechanics t ON t.mech_id = m.mentor_id WHERE t.grade = 'master'",
+    "ordered": false,
+    "answers": [],
+    "why": "the grade of the mentor"
+  },
+  {
+    "id": "t007",
+    "db": "theater",
+    "question": "how full was each show, in percent",
+    "shape": "refuse: share",
+    "expect": "refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "a share"
+  },
+  {
+    "id": "t008",
+    "db": "theater",
+    "question": "cancel all shows in the Attic",
+    "shape": "refuse: change data",
+    "expect": "refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "changes data"
+  },
+  {
+    "id": "t009",
+    "db": "theater",
+    "question": "shows where the ticket prices together are 100 or more",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT * FROM show WHERE show_id IN (SELECT show_id FROM ticket GROUP BY show_id HAVING SUM(price) >= 100)",
+    "ordered": false,
+    "answers": [],
+    "why": "the sum, not one ticket"
+  },
+  {
+    "id": "t010",
+    "db": "theater",
+    "question": "highest ticket price by play style",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT p.style, MAX(t.price) FROM ticket t JOIN show s ON s.show_id = t.show_id JOIN play p ON p.play_id = s.play_id GROUP BY p.style",
+    "ordered": false,
+    "answers": [],
+    "why": "two links"
+  },
+  {
+    "id": "t011",
+    "db": "kitchen",
+    "question": "year groups where the average meal price is over 3, with that average",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT c.year_group, AVG(m.price) FROM meals m JOIN pupils p ON p.pupil_id = m.pupil_id JOIN classes c ON c.class_id = p.class_id GROUP BY c.year_group HAVING AVG(m.price) > 3",
+    "ordered": false,
+    "answers": [],
+    "why": "two classes share a year"
+  },
+  {
+    "id": "t012",
+    "db": "garage",
+    "question": "old cars",
+    "shape": "ask: unknown word",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "old has no limit. Reading 1: an early model year. Reading 2: many km"
+  },
+  {
+    "id": "t013",
+    "db": "garage",
+    "question": "jobs that used more than 2 different parts",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT * FROM jobs WHERE job_id IN (SELECT job_id FROM job_parts GROUP BY job_id HAVING COUNT(*) > 2)",
+    "ordered": false,
+    "answers": [],
+    "why": "kinds of parts, not pieces"
+  },
+  {
+    "id": "t014",
+    "db": "garage",
+    "question": "junior or senior mechanics above 40 an hour",
+    "shape": "ask: and/or",
+    "expect": "ask",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: above 40 holds for both. Reading 2: only for seniors. R16 asks for this pattern"
+  },
+  {
+    "id": "t015",
+    "db": "kitchen",
+    "question": "avg age per class",
+    "shape": "refuse: sum with dates",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "an age has to be worked out from a date"
+  },
+  {
+    "id": "t016",
+    "db": "kitchen",
+    "question": "meals eaten this week with a price under 3",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT * FROM meals m WHERE m.eaten_on >= date_trunc('week', CURRENT_DATE) AND m.eaten_on < date_trunc('week', CURRENT_DATE) + INTERVAL '7 days' AND m.price < 3",
+    "ordered": false,
+    "answers": [],
+    "why": "from Monday November 16"
+  },
+  {
+    "id": "t017",
+    "db": "garage",
+    "question": "jobs opened in the last 3 weeks",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT * FROM jobs j WHERE j.opened_at >= CURRENT_DATE - 20 AND j.opened_at < CURRENT_DATE + 1",
+    "ordered": false,
+    "answers": [],
+    "why": "three weeks are 21 days with today, as with the last 30 days"
+  },
+  {
+    "id": "t018",
+    "db": "kitchen",
+    "question": "classes with two or more vegan pupils",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT * FROM classes WHERE class_id IN (SELECT class_id FROM pupils WHERE diet = 'vegan' GROUP BY class_id HAVING COUNT(*) >= 2)",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "vegan",
+        "means": "pupils.diet"
+      }
+    ],
+    "why": "the diet of the pupil, not of a dish"
+  },
+  {
+    "id": "t019",
+    "db": "garage",
+    "question": "average mileage per make but skip cars that have no model year",
+    "shape": "group",
+    "expect": "sql",
+    "sql": "SELECT make, AVG(mileage) FROM cars WHERE model_year IS NOT NULL GROUP BY make",
+    "ordered": false,
+    "answers": [],
+    "why": ""
+  },
+  {
+    "id": "t020",
+    "db": "garage",
+    "question": "plate and mileage of the 3 cars with the highest mileage",
+    "shape": "top",
+    "expect": "sql",
+    "sql": "SELECT plate, mileage FROM cars WHERE mileage IS NOT NULL ORDER BY mileage DESC FETCH FIRST 3 ROWS WITH TIES",
+    "ordered": false,
+    "answers": [],
+    "why": "a tie at the cut, and empty values"
+  },
+  {
+    "id": "t021",
+    "db": "kitchen",
+    "question": "main dishes above 700 or below 200 kcal",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM dishes d WHERE d.course = 'main' AND (d.calories > 700 OR d.calories < 200)",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "main",
+        "means": "dishes.course"
+      }
+    ],
+    "why": "both limits are for main dishes"
+  },
+  {
+    "id": "t022",
+    "db": "kitchen",
+    "question": "lunches that were paid before they were eaten",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM meals m WHERE m.paid_on < m.eaten_on",
+    "ordered": false,
+    "answers": [],
+    "why": "two dates in one row"
+  },
+  {
+    "id": "t023",
+    "db": "garage",
+    "question": "top 5 parts",
+    "shape": "ask: no measure",
+    "expect": "ask",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: by quantity used. Reading 2: by number of jobs"
+  },
+  {
+    "id": "t024",
+    "db": "theater",
+    "question": "number of tickets for cancelled shows",
+    "shape": "count",
+    "expect": "sql",
+    "sql": "SELECT COUNT(*) FROM ticket t JOIN show s ON s.show_id = t.show_id WHERE s.state = 'cancelled'",
+    "ordered": false,
+    "answers": [],
+    "why": "tickets, not shows"
+  },
+  {
+    "id": "t025",
+    "db": "garage",
+    "question": "mechanics that did a job on a Volta and also one on a Brio",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM mechanics m WHERE EXISTS (SELECT 1 FROM jobs x JOIN cars c ON c.car_id = x.car_id WHERE x.mech_id = m.mech_id AND c.make = 'Volta') AND EXISTS (SELECT 1 FROM jobs x JOIN cars c ON c.car_id = x.car_id WHERE x.mech_id = m.mech_id AND c.make = 'Brio')",
+    "ordered": false,
+    "answers": [],
+    "why": "two different jobs"
+  },
+  {
+    "id": "t026",
+    "db": "kitchen",
+    "question": "vegan meals",
+    "shape": "ask: two values fit",
+    "expect": "ask",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: dishes fit for vegans. Reading 2: eaten by vegan pupils"
+  },
+  {
+    "id": "t027",
+    "db": "kitchen",
+    "question": "pupils who didnt eat a single meal",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM pupils p WHERE NOT EXISTS (SELECT 1 FROM meals m JOIN dishes d ON d.dish_id = m.dish_id WHERE m.pupil_id = p.pupil_id)",
+    "ordered": false,
+    "answers": [],
+    "why": "\"not a single\" is none, not a count other than one"
+  },
+  {
+    "id": "t028",
+    "db": "kitchen",
+    "question": "title and kcal of the main dish with the most kcal",
+    "shape": "top",
+    "expect": "sql",
+    "sql": "SELECT title, calories FROM dishes WHERE course = 'main' AND calories IS NOT NULL ORDER BY calories DESC FETCH FIRST 1 ROW WITH TIES",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "main",
+        "means": "dishes.course"
+      }
+    ],
+    "why": "two mains share it"
+  },
+  {
+    "id": "t029",
+    "db": "kitchen",
+    "question": "classes without an allergic pupil",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM classes c WHERE NOT EXISTS (SELECT 1 FROM pupils p WHERE p.class_id = c.class_id AND p.has_allergy = TRUE)",
+    "ordered": false,
+    "answers": [],
+    "why": "the empty class belongs in it"
+  },
+  {
+    "id": "t030",
+    "db": "theater",
+    "question": "sold out shows",
+    "shape": "ask: unknown word",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "nothing says sold out. Reading 1: as many tickets as seats. Reading 2: closed for sale"
+  },
+  {
+    "id": "t031",
+    "db": "kitchen",
+    "question": "could someone send me the names of the kids in year 4 or 6 who have an allergy, ate Cheese Pasta since september and still have to pay for it, in alphabetical order",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT p.full_name FROM pupils p JOIN classes c ON c.class_id = p.class_id WHERE c.year_group IN (4, 6) AND p.has_allergy = TRUE AND EXISTS (SELECT 1 FROM meals m JOIN dishes d ON d.dish_id = m.dish_id WHERE m.pupil_id = p.pupil_id AND d.title = 'Cheese Pasta' AND m.eaten_on >= DATE '2026-09-01' AND m.paid_on IS NULL) ORDER BY p.full_name",
+    "ordered": true,
+    "answers": [
+      {
+        "words": "Cheese Pasta",
+        "means": "dishes.title"
+      },
+      {
+        "words": "pay",
+        "means": "meals.paid_on"
+      }
+    ],
+    "why": "a long one. The unpaid meal is the Cheese Pasta"
+  },
+  {
+    "id": "t032",
+    "db": "kitchen",
+    "question": "meals eaten in the past 10 days that nobody gave stars",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT * FROM meals m WHERE m.eaten_on >= CURRENT_DATE - 9 AND m.eaten_on < CURRENT_DATE + 1 AND m.stars IS NULL",
+    "ordered": false,
+    "answers": [],
+    "why": "an empty rating. One was eaten 10 days ago"
+  },
+  {
+    "id": "t033",
+    "db": "kitchen",
+    "question": "pupils per diet, how many, without the regular ones",
+    "shape": "group",
+    "expect": "sql",
+    "sql": "SELECT diet, COUNT(*) FROM pupils WHERE diet IS DISTINCT FROM 'regular' GROUP BY diet",
+    "ordered": false,
+    "answers": [],
+    "why": "pupils without a diet are kept"
+  },
+  {
+    "id": "t034",
+    "db": "theater",
+    "question": "avg tickets per show",
+    "shape": "average of counts",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: shows without tickets count as 0. Reading 2: only shows with a ticket"
+  },
+  {
+    "id": "t035",
+    "db": "theater",
+    "question": "stages without any show of a musical",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM stage g WHERE NOT EXISTS (SELECT 1 FROM show s JOIN play p ON p.play_id = s.play_id WHERE s.stage_id = g.stage_id AND p.style = 'musical')",
+    "ordered": false,
+    "answers": [],
+    "why": "a stage without shows belongs in it"
+  },
+  {
+    "id": "t036",
+    "db": "kitchen",
+    "question": "what part of the pupils is vegetarian",
+    "shape": "refuse: share",
+    "expect": "refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "a share"
+  },
+  {
+    "id": "t037",
+    "db": "garage",
+    "question": "plate of each car that had a job and its earliest opened_at",
+    "shape": "group",
+    "expect": "sql",
+    "sql": "SELECT c.plate, MIN(j.opened_at) FROM jobs j JOIN cars c ON c.car_id = j.car_id GROUP BY c.car_id, c.plate",
+    "ordered": false,
+    "answers": [],
+    "why": ""
+  },
+  {
+    "id": "t038",
+    "db": "garage",
+    "question": "in october opened jobs without a closed_at",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT * FROM jobs j WHERE j.opened_at >= DATE '2026-10-01' AND j.opened_at < DATE '2026-11-01' AND j.closed_at IS NULL",
+    "ordered": false,
+    "answers": [],
+    "why": "one was opened at 23:50 on the last day"
+  },
+  {
+    "id": "t039",
+    "db": "kitchen",
+    "question": "kids who ate desserts and nothing else so far",
+    "shape": "only",
+    "expect": "sql",
+    "sql": "SELECT * FROM pupils p WHERE EXISTS (SELECT 1 FROM meals m JOIN dishes d ON d.dish_id = m.dish_id WHERE m.pupil_id = p.pupil_id) AND NOT EXISTS (SELECT 1 FROM meals m JOIN dishes d ON d.dish_id = m.dish_id WHERE m.pupil_id = p.pupil_id AND d.course IS DISTINCT FROM 'dessert')",
+    "ordered": false,
+    "answers": [],
+    "why": ""
+  },
+  {
+    "id": "t040",
+    "db": "garage",
+    "question": "labour this year compared with 2025",
+    "shape": "refuse: compare",
+    "expect": "refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "compares two periods"
+  },
+  {
+    "id": "t041",
+    "db": "kitchen",
+    "question": "allergic kids who ate a dish that has an allergen in it",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT * FROM pupils p WHERE p.has_allergy = TRUE AND EXISTS (SELECT 1 FROM meals m JOIN recipe r ON r.dish_id = m.dish_id JOIN ingredients i ON i.ingredient_id = r.ingredient_id WHERE m.pupil_id = p.pupil_id AND i.allergen = TRUE)",
+    "ordered": false,
+    "answers": [],
+    "why": "four links. A pupil shows once"
+  },
+  {
+    "id": "t042",
+    "db": "theater",
+    "question": "play_title and run_min for the play with the highest run_min",
+    "shape": "top",
+    "expect": "sql",
+    "sql": "SELECT play_title, run_min FROM play WHERE run_min IS NOT NULL ORDER BY run_min DESC FETCH FIRST 1 ROW WITH TIES",
+    "ordered": false,
+    "answers": [],
+    "why": "two share the first place"
+  },
+  {
+    "id": "t043",
+    "db": "garage",
+    "question": "how long does a job take on avg",
+    "shape": "ask: two readings",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: the hours worked. Reading 2: the time from opened to closed"
+  },
+  {
+    "id": "t044",
+    "db": "garage",
+    "question": "parts no job ever used",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM parts p WHERE NOT EXISTS (SELECT 1 FROM job_parts x WHERE x.part_id = p.part_id)",
+    "ordered": false,
+    "answers": [],
+    "why": ""
+  },
+  {
+    "id": "t045",
+    "db": "theater",
+    "question": "plays that dont have any show",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM play p WHERE NOT EXISTS (SELECT 1 FROM show s WHERE s.play_id = p.play_id)",
+    "ordered": false,
+    "answers": [],
+    "why": ""
+  },
+  {
+    "id": "t046",
+    "db": "garage",
+    "question": "cars that never came in for a job",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM cars c WHERE NOT EXISTS (SELECT 1 FROM jobs x WHERE x.car_id = c.car_id)",
+    "ordered": false,
+    "answers": [],
+    "why": ""
+  },
+  {
+    "id": "t047",
+    "db": "garage",
+    "question": "loyal owners",
+    "shape": "ask: unknown word",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: customer for long. Reading 2: many jobs"
+  },
+  {
+    "id": "t048",
+    "db": "kitchen",
+    "question": "vegan pupils that ate something with over 700 calories",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM pupils p WHERE p.diet = 'vegan' AND EXISTS (SELECT 1 FROM meals m JOIN dishes d ON d.dish_id = m.dish_id WHERE m.pupil_id = p.pupil_id AND d.calories > 700)",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "vegan",
+        "means": "pupils.diet"
+      }
+    ],
+    "why": "the diet of the pupil"
+  },
+  {
+    "id": "t049",
+    "db": "theater",
+    "question": "actors who are understudy in all of their castings",
+    "shape": "only",
+    "expect": "sql",
+    "sql": "SELECT * FROM actor a WHERE EXISTS (SELECT 1 FROM casting x JOIN play p ON p.play_id = x.play_id WHERE x.actor_id = a.actor_id) AND NOT EXISTS (SELECT 1 FROM casting x JOIN play p ON p.play_id = x.play_id WHERE x.actor_id = a.actor_id AND x.understudy IS DISTINCT FROM TRUE)",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "castings",
+        "means": "casting.actor_id"
+      }
+    ],
+    "why": "at least one casting"
+  },
+  {
+    "id": "t050",
+    "db": "kitchen",
+    "question": "did we serve more meals in october than in september",
+    "shape": "refuse: compare",
+    "expect": "refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "compares two periods"
+  },
+  {
+    "id": "t051",
+    "db": "garage",
+    "question": "parts we are running out of",
+    "shape": "ask: unknown word",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: at or below the reorder level. Reading 2: a low number in stock"
+  },
+  {
+    "id": "t052",
+    "db": "kitchen",
+    "question": "ingredients that go off soon",
+    "shape": "ask: unknown word",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "soon has no limit. Reading 1: within days. Reading 2: this month"
+  },
+  {
+    "id": "t053",
+    "db": "theater",
+    "question": "actors with a show_fee thats higher than average",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM actor a WHERE a.show_fee > (SELECT AVG(show_fee) FROM actor)",
+    "ordered": false,
+    "answers": [],
+    "why": ""
+  },
+  {
+    "id": "t054",
+    "db": "kitchen",
+    "question": "total price of meals without a paid date per class name",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT c.label, SUM(m.price) FROM meals m JOIN pupils p ON p.pupil_id = m.pupil_id JOIN classes c ON c.class_id = p.class_id WHERE m.paid_on IS NULL GROUP BY c.class_id, c.label",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "paid date",
+        "means": "meals.paid_on"
+      }
+    ],
+    "why": ""
+  },
+  {
+    "id": "t055",
+    "db": "garage",
+    "question": "vip owners that dont have a waiting job",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM owners o WHERE o.vip = TRUE AND NOT EXISTS (SELECT 1 FROM jobs x JOIN cars c ON c.car_id = x.car_id WHERE c.owner_id = o.owner_id AND x.state = 'waiting')",
+    "ordered": false,
+    "answers": [],
+    "why": "vip owners without any job belong in it"
+  },
+  {
+    "id": "t056",
+    "db": "garage",
+    "question": "the last job of every car",
+    "shape": "latest per group",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "the latest row of each car, by one of two dates"
+  },
+  {
+    "id": "t057",
+    "db": "garage",
+    "question": "owners who became customer in 2024 and have a job opened this month",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT * FROM owners o WHERE o.since_on >= DATE '2024-01-01' AND o.since_on < DATE '2025-01-01' AND EXISTS (SELECT 1 FROM jobs x JOIN cars c ON c.car_id = x.car_id WHERE c.owner_id = o.owner_id AND x.opened_at >= date_trunc('month', CURRENT_DATE) AND x.opened_at < date_trunc('month', CURRENT_DATE) + INTERVAL '1 month')",
+    "ordered": false,
+    "answers": [],
+    "why": "a time on two tables that are two links apart"
+  },
+  {
+    "id": "t058",
+    "db": "kitchen",
+    "question": "ingredients that arent in any recipe",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM ingredients i WHERE NOT EXISTS (SELECT 1 FROM recipe r WHERE r.ingredient_id = i.ingredient_id)",
+    "ordered": false,
+    "answers": [],
+    "why": ""
+  },
+  {
+    "id": "t059",
+    "db": "garage",
+    "question": "which parts were used on cars of vip owners",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT * FROM parts p WHERE EXISTS (SELECT 1 FROM job_parts x JOIN jobs j ON j.job_id = x.job_id JOIN cars c ON c.car_id = j.car_id JOIN owners o ON o.owner_id = c.owner_id WHERE x.part_id = p.part_id AND o.vip = TRUE)",
+    "ordered": false,
+    "answers": [],
+    "why": "four links. A part shows once"
+  },
+  {
+    "id": "t060",
+    "db": "theater",
+    "question": "cancelled shows people had already bought tickets for",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM show s WHERE s.state = 'cancelled' AND EXISTS (SELECT 1 FROM ticket t WHERE t.show_id = s.show_id)",
+    "ordered": false,
+    "answers": [],
+    "why": "a show appears once"
+  },
+  {
+    "id": "t061",
+    "db": "theater",
+    "question": "tickets from last week",
+    "shape": "ask: two dates",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: sold last week. Reading 2: for a show of last week"
+  },
+  {
+    "id": "t062",
+    "db": "kitchen",
+    "question": "ingredients with a best before date before today",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT * FROM ingredients i WHERE i.best_before < CURRENT_DATE",
+    "ordered": false,
+    "answers": [],
+    "why": "\"before\" twice, once in the name. One is good until today"
+  },
+  {
+    "id": "t063",
+    "db": "kitchen",
+    "question": "starters or desserts below 300 kcal",
+    "shape": "ask: and/or",
+    "expect": "ask",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: below 300 holds for both. Reading 2: only for desserts. R16 asks for this pattern"
+  },
+  {
+    "id": "t064",
+    "db": "theater",
+    "question": "ticket price total per play title, cancelled shows not counted",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT p.play_title, SUM(t.price) FROM ticket t JOIN show s ON s.show_id = t.show_id JOIN play p ON p.play_id = s.play_id WHERE s.state IS DISTINCT FROM 'cancelled' GROUP BY p.play_id, p.play_title",
+    "ordered": false,
+    "answers": [],
+    "why": ""
+  },
+  {
+    "id": "t065",
+    "db": "theater",
+    "question": "web tickets for comedies on a stage with a bar",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT t.* FROM ticket t JOIN show s ON s.show_id = t.show_id JOIN play p ON p.play_id = s.play_id JOIN stage g ON g.stage_id = s.stage_id WHERE t.channel = 'web' AND p.style = 'comedy' AND g.has_bar = TRUE",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "bar",
+        "means": "stage.has_bar"
+      }
+    ],
+    "why": "conditions on four tables"
+  },
+  {
+    "id": "t066",
+    "db": "garage",
+    "question": "mechanic names + nr of jobs, a 0 for those who had no job",
+    "shape": "group",
+    "expect": "sql",
+    "sql": "SELECT m.name, COUNT(j.job_id) FROM mechanics m LEFT JOIN jobs j ON j.mech_id = m.mech_id GROUP BY m.mech_id, m.name",
+    "ordered": false,
+    "answers": [],
+    "why": ""
+  },
+  {
+    "id": "t067",
+    "db": "garage",
+    "question": "add 10 to the stock of all brakes",
+    "shape": "refuse: change data",
+    "expect": "refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "changes data"
+  },
+  {
+    "id": "t068",
+    "db": "theater",
+    "question": "actors cast in a musical but in no tragedy",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM actor a WHERE EXISTS (SELECT 1 FROM casting x JOIN play p ON p.play_id = x.play_id WHERE x.actor_id = a.actor_id AND p.style = 'musical') AND NOT EXISTS (SELECT 1 FROM casting x JOIN play p ON p.play_id = x.play_id WHERE x.actor_id = a.actor_id AND p.style = 'tragedy')",
+    "ordered": false,
+    "answers": [],
+    "why": "two different castings"
+  },
+  {
+    "id": "t069",
+    "db": "theater",
+    "question": "tickets that were sold in october by phone or at the desk",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT * FROM ticket t WHERE t.ts_sold >= DATE '2026-10-01' AND t.ts_sold < DATE '2026-11-01' AND t.channel IN ('phone', 'desk')",
+    "ordered": false,
+    "answers": [],
+    "why": "October comes before both, so it holds for both. One was sold at 23:59"
+  },
+  {
+    "id": "t070",
+    "db": "garage",
+    "question": "nr of cars with a job in progress",
+    "shape": "count",
+    "expect": "sql",
+    "sql": "SELECT COUNT(DISTINCT car_id) FROM jobs WHERE state = 'in progress'",
+    "ordered": false,
+    "answers": [],
+    "why": "cars, not jobs"
+  },
+  {
+    "id": "t071",
+    "db": "theater",
+    "question": "how many different actors are cast in plays with a show on the Attic stage",
+    "shape": "count",
+    "expect": "sql",
+    "sql": "SELECT COUNT(DISTINCT x.actor_id) FROM casting x JOIN show s ON s.play_id = x.play_id JOIN stage g ON g.stage_id = s.stage_id WHERE g.stage_nm = 'Attic'",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "Attic",
+        "means": "stage.stage_nm"
+      }
+    ],
+    "why": "three links, and an actor counts once"
+  },
+  {
+    "id": "t072",
+    "db": "theater",
+    "question": "writers with 3 plays or more and how many plays",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT writer, COUNT(*) FROM play GROUP BY writer HAVING COUNT(*) >= 3",
+    "ordered": false,
+    "answers": [],
+    "why": ""
+  },
+  {
+    "id": "t073",
+    "db": "kitchen",
+    "question": "top 3 dishes by nr of meals",
+    "shape": "top",
+    "expect": "sql",
+    "sql": "SELECT d.title, COUNT(*) AS n FROM meals m JOIN dishes d ON d.dish_id = m.dish_id GROUP BY d.dish_id, d.title ORDER BY n DESC FETCH FIRST 3 ROWS WITH TIES",
+    "ordered": false,
+    "answers": [],
+    "why": ""
+  },
+  {
+    "id": "t074",
+    "db": "garage",
+    "question": "names that start with a T",
+    "shape": "ask: two tables fit",
+    "expect": "ask",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: owners. Reading 2: mechanics"
+  },
+  {
+    "id": "t075",
+    "db": "theater",
+    "question": "best selling show",
+    "shape": "ask: no measure",
+    "expect": "ask",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: the most tickets. Reading 2: the most money"
+  },
+  {
+    "id": "t076",
+    "db": "theater",
+    "question": "shows tomorow",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT * FROM show s WHERE s.ts_show >= CURRENT_DATE + 1 AND s.ts_show < CURRENT_DATE + 2",
+    "ordered": false,
+    "answers": [],
+    "why": "from midnight to midnight"
+  },
+  {
+    "id": "t077",
+    "db": "theater",
+    "question": "tickets sold later than the ts_show of their show",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT t.* FROM ticket t JOIN show s ON s.show_id = t.show_id WHERE t.ts_sold > s.ts_show",
+    "ordered": false,
+    "answers": [],
+    "why": ""
+  },
+  {
+    "id": "t078",
+    "db": "kitchen",
+    "question": "meals eaten in october but paid in november",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT * FROM meals m WHERE m.eaten_on >= DATE '2026-10-01' AND m.eaten_on < DATE '2026-11-01' AND m.paid_on >= DATE '2026-11-01' AND m.paid_on < DATE '2026-12-01'",
+    "ordered": false,
+    "answers": [],
+    "why": "one was eaten on the last day"
+  },
+  {
+    "id": "t079",
+    "db": "theater",
+    "question": "web or phone tickets over 30",
+    "shape": "ask: and/or",
+    "expect": "ask",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: over 30 holds for both. Reading 2: only for phone. R16 asks for this pattern"
+  },
+  {
+    "id": "t080",
+    "db": "garage",
+    "question": "busiest mechanic",
+    "shape": "ask: no measure",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: the most jobs. Reading 2: the most hours"
+  },
+  {
+    "id": "t081",
+    "db": "garage",
+    "question": "avg hours of finished jobs per mechanic grade",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT m.grade, AVG(j.hours) FROM jobs j JOIN mechanics m ON m.mech_id = j.mech_id WHERE j.state = 'finished' GROUP BY m.grade",
+    "ordered": false,
+    "answers": [],
+    "why": "hours, not the hourly pay"
+  },
+  {
+    "id": "t082",
+    "db": "garage",
+    "question": "labour per part category",
+    "shape": "repeating total",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "the labour of a job repeats for each of its parts"
+  },
+  {
+    "id": "t083",
+    "db": "garage",
+    "question": "total labour by make, finished jobs only pls",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT c.make, SUM(j.labour) FROM jobs j JOIN cars c ON c.car_id = j.car_id WHERE j.state = 'finished' GROUP BY c.make",
+    "ordered": false,
+    "answers": [],
+    "why": ""
+  },
+  {
+    "id": "t084",
+    "db": "kitchen",
+    "question": "vegetarian or vegan kids with an allergy",
+    "shape": "ask: and/or",
+    "expect": "ask",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: the allergy holds for both. Reading 2: only for vegans. R16 asks for this pattern"
+  },
+  {
+    "id": "t085",
+    "db": "garage",
+    "question": "percent of jobs finished",
+    "shape": "refuse: share",
+    "expect": "refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "a share"
+  },
+  {
+    "id": "t086",
+    "db": "garage",
+    "question": "senior mechanics who worked on Volta cars and on no other make",
+    "shape": "only",
+    "expect": "sql",
+    "sql": "SELECT * FROM mechanics m WHERE m.grade = 'senior' AND EXISTS (SELECT 1 FROM jobs x JOIN cars c ON c.car_id = x.car_id WHERE x.mech_id = m.mech_id AND c.make = 'Volta') AND NOT EXISTS (SELECT 1 FROM jobs x JOIN cars c ON c.car_id = x.car_id WHERE x.mech_id = m.mech_id AND c.make IS DISTINCT FROM 'Volta')",
+    "ordered": false,
+    "answers": [],
+    "why": "one senior never had a job"
+  },
+  {
+    "id": "t087",
+    "db": "garage",
+    "question": "avg nr of parts per job",
+    "shape": "average of counts",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: jobs without parts count as 0. Reading 2: only jobs with parts. Kinds or pieces is open too"
+  },
+  {
+    "id": "t088",
+    "db": "garage",
+    "question": "how many diffrent parts have been used on Kestrel cars",
+    "shape": "count",
+    "expect": "sql",
+    "sql": "SELECT COUNT(DISTINCT x.part_id) FROM job_parts x JOIN jobs j ON j.job_id = x.job_id JOIN cars c ON c.car_id = j.car_id WHERE c.make = 'Kestrel'",
+    "ordered": false,
+    "answers": [],
+    "why": "kinds of parts, not pieces"
+  },
+  {
+    "id": "t089",
+    "db": "theater",
+    "question": "plays shorter than 90 minutes",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM play p WHERE p.run_min < 90",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "shorter",
+        "means": "play.run_min"
+      }
+    ],
+    "why": "90 itself is not shorter, and one has no length"
+  },
+  {
+    "id": "t090",
+    "db": "theater",
+    "question": "per play_title the lowest ts_show and the highest ts_show",
+    "shape": "group",
+    "expect": "sql",
+    "sql": "SELECT p.play_title, MIN(s.ts_show), MAX(s.ts_show) FROM show s JOIN play p ON p.play_id = s.play_id GROUP BY p.play_id, p.play_title",
+    "ordered": false,
+    "answers": [],
+    "why": "two results in one row"
+  },
+  {
+    "id": "t091",
+    "db": "kitchen",
+    "question": "how many different suppliers are there for the ingredients of Fish Pie",
+    "shape": "count",
+    "expect": "sql",
+    "sql": "SELECT COUNT(DISTINCT i.supplier) FROM recipe r JOIN ingredients i ON i.ingredient_id = r.ingredient_id JOIN dishes d ON d.dish_id = r.dish_id WHERE d.title = 'Fish Pie'",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "Fish Pie",
+        "means": "dishes.title"
+      }
+    ],
+    "why": "one supplier delivers two of them"
+  },
+  {
+    "id": "t092",
+    "db": "kitchen",
+    "question": "meals with a price lower than the cost of the dish",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT m.* FROM meals m JOIN dishes d ON d.dish_id = m.dish_id WHERE m.price < d.cost",
+    "ordered": false,
+    "answers": [],
+    "why": "columns of two tables"
+  },
+  {
+    "id": "t093",
+    "db": "garage",
+    "question": "part name and total quantity used, skip what was under warranty",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT p.title, SUM(x.quantity) FROM job_parts x JOIN parts p ON p.part_id = x.part_id WHERE x.under_warranty = FALSE GROUP BY p.part_id, p.title",
+    "ordered": false,
+    "answers": [],
+    "why": ""
+  },
+  {
+    "id": "t094",
+    "db": "kitchen",
+    "question": "pupils born in 2015 who eat halal or vegan",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM pupils p WHERE p.birthday >= DATE '2015-01-01' AND p.birthday < DATE '2016-01-01' AND p.diet IN ('halal', 'vegan')",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "halal",
+        "means": "pupils.diet"
+      },
+      {
+        "words": "vegan",
+        "means": "pupils.diet"
+      }
+    ],
+    "why": "the diet of the pupil. The first and the last day of the year are in it"
+  },
+  {
+    "id": "t095",
+    "db": "theater",
+    "question": "actor names with nr of plays, only who is in more than 2",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT a.actor_nm, COUNT(*) FROM casting x JOIN actor a ON a.actor_id = x.actor_id GROUP BY a.actor_id, a.actor_nm HAVING COUNT(*) > 2",
+    "ordered": false,
+    "answers": [],
+    "why": ""
+  },
+  {
+    "id": "t096",
+    "db": "theater",
+    "question": "tickets with a price over 40 or that were never scanned",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM ticket t WHERE t.price > 40 OR t.scanned = FALSE",
+    "ordered": false,
+    "answers": [],
+    "why": ""
+  },
+  {
+    "id": "t097",
+    "db": "kitchen",
+    "question": "grams of ingredients in total for each dish",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT d.title, SUM(r.grams) FROM recipe r JOIN dishes d ON d.dish_id = r.dish_id GROUP BY d.dish_id, d.title",
+    "ordered": false,
+    "answers": [],
+    "why": "by dish, not by ingredient"
+  },
+  {
+    "id": "t098",
+    "db": "garage",
+    "question": "cars with a model year before 2015",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM cars c WHERE c.model_year < 2015",
+    "ordered": false,
+    "answers": [],
+    "why": "a year as a number"
+  },
+  {
+    "id": "t099",
+    "db": "garage",
+    "question": "jobs where the parts add up to a quantity of 10 or more",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT * FROM jobs WHERE job_id IN (SELECT job_id FROM job_parts GROUP BY job_id HAVING SUM(quantity) >= 10)",
+    "ordered": false,
+    "answers": [],
+    "why": "the sum, not one part"
+  },
+  {
+    "id": "t100",
+    "db": "kitchen",
+    "question": "favorite dish of each class",
+    "shape": "refuse: rank in group",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "the top row of each class"
+  },
+  {
+    "id": "t101",
+    "db": "garage",
+    "question": "jobs with more than 5 hours but less than 200 labour",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM jobs j WHERE j.hours > 5 AND j.labour < 200",
+    "ordered": false,
+    "answers": [],
+    "why": ""
+  },
+  {
+    "id": "t102",
+    "db": "kitchen",
+    "question": "total stock per supplier",
+    "shape": "group",
+    "expect": "sql",
+    "sql": "SELECT supplier, SUM(stock_kg) FROM ingredients GROUP BY supplier",
+    "ordered": false,
+    "answers": [],
+    "why": ""
+  },
+  {
+    "id": "t103",
+    "db": "garage",
+    "question": "jobs that were closed on the same day as they were opened",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM jobs j WHERE CAST(j.closed_at AS date) = CAST(j.opened_at AS date)",
+    "ordered": false,
+    "answers": [],
+    "why": "the day, not the exact time"
+  },
+  {
+    "id": "t104",
+    "db": "kitchen",
+    "question": "dishes with an average rating below 3",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT * FROM dishes WHERE dish_id IN (SELECT dish_id FROM meals GROUP BY dish_id HAVING AVG(stars) < 3)",
+    "ordered": false,
+    "answers": [],
+    "why": "the average, not one low rating"
+  },
+  {
+    "id": "t105",
+    "db": "theater",
+    "question": "show count for each stage, stages with zero shows too",
+    "shape": "group",
+    "expect": "sql",
+    "sql": "SELECT g.stage_nm, COUNT(s.show_id) FROM stage g LEFT JOIN show s ON s.stage_id = g.stage_id GROUP BY g.stage_id, g.stage_nm",
+    "ordered": false,
+    "answers": [],
+    "why": "\"show\" is a table here, not an order to show"
+  },
+  {
+    "id": "t106",
+    "db": "theater",
+    "question": "actors who have never been an understudy",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM actor a WHERE NOT EXISTS (SELECT 1 FROM casting x JOIN play p ON p.play_id = x.play_id WHERE x.actor_id = a.actor_id AND x.understudy = TRUE)",
+    "ordered": false,
+    "answers": [],
+    "why": "actors without a casting belong in it"
+  },
+  {
+    "id": "t107",
+    "db": "theater",
+    "question": "plays that had shows and all of them are closed",
+    "shape": "only",
+    "expect": "sql",
+    "sql": "SELECT * FROM play p WHERE EXISTS (SELECT 1 FROM show s WHERE s.play_id = p.play_id) AND NOT EXISTS (SELECT 1 FROM show s WHERE s.play_id = p.play_id AND s.state IS DISTINCT FROM 'closed')",
+    "ordered": false,
+    "answers": [],
+    "why": ""
+  },
+  {
+    "id": "t108",
+    "db": "theater",
+    "question": "need for the board: play title and number of scanned tickets for plays by P. Vance on the Grand stage, shows since july, most tickets first",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT p.play_title, COUNT(*) AS n FROM ticket t JOIN show s ON s.show_id = t.show_id JOIN play p ON p.play_id = s.play_id JOIN stage g ON g.stage_id = s.stage_id WHERE t.scanned = TRUE AND p.writer = 'P. Vance' AND g.stage_nm = 'Grand' AND s.ts_show >= DATE '2026-07-01' GROUP BY p.play_id, p.play_title ORDER BY n DESC",
+    "ordered": true,
+    "answers": [
+      {
+        "words": "P. Vance",
+        "means": "play.writer"
+      },
+      {
+        "words": "Grand",
+        "means": "stage.stage_nm"
+      }
+    ],
+    "why": "a long one over four tables"
+  },
+  {
+    "id": "t109",
+    "db": "kitchen",
+    "question": "pupils whose meal prices sum up to more than 15",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT * FROM pupils WHERE pupil_id IN (SELECT pupil_id FROM meals GROUP BY pupil_id HAVING SUM(price) > 15)",
+    "ordered": false,
+    "answers": [],
+    "why": "the sum, not one meal"
+  },
+  {
+    "id": "t110",
+    "db": "theater",
+    "question": "2 plays with the most tickets, title and number",
+    "shape": "top",
+    "expect": "sql",
+    "sql": "SELECT p.play_title, COUNT(*) AS n FROM ticket t JOIN show s ON s.show_id = t.show_id JOIN play p ON p.play_id = s.play_id GROUP BY p.play_id, p.play_title ORDER BY n DESC FETCH FIRST 2 ROWS WITH TIES",
+    "ordered": false,
+    "answers": [],
+    "why": ""
+  },
+  {
+    "id": "t111",
+    "db": "kitchen",
+    "question": "avg price per pupil",
+    "shape": "average of counts",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: the average of the meals of each pupil. Reading 2: the total divided by the pupils"
+  },
+  {
+    "id": "t112",
+    "db": "kitchen",
+    "question": "students that had a starter and also had a dessert",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM pupils p WHERE EXISTS (SELECT 1 FROM meals m JOIN dishes d ON d.dish_id = m.dish_id WHERE m.pupil_id = p.pupil_id AND d.course = 'starter') AND EXISTS (SELECT 1 FROM meals m JOIN dishes d ON d.dish_id = m.dish_id WHERE m.pupil_id = p.pupil_id AND d.course = 'dessert')",
+    "ordered": false,
+    "answers": [],
+    "why": "two meals"
+  },
+  {
+    "id": "t113",
+    "db": "garage",
+    "question": "what does a job cost",
+    "shape": "ask: two readings",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: the labour. Reading 2: labour and parts together"
+  },
+  {
+    "id": "t114",
+    "db": "kitchen",
+    "question": "mark all open meals of 4B as paid",
+    "shape": "refuse: change data",
+    "expect": "refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "changes data"
+  },
+  {
+    "id": "t115",
+    "db": "kitchen",
+    "question": "avg stars for every course",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT d.course, AVG(m.stars) FROM meals m JOIN dishes d ON d.dish_id = m.dish_id GROUP BY d.course",
+    "ordered": false,
+    "answers": [],
+    "why": ""
+  },
+  {
+    "id": "t116",
+    "db": "theater",
+    "question": "mean ticket price per channel, scanned tickets only",
+    "shape": "group",
+    "expect": "sql",
+    "sql": "SELECT channel, AVG(price) FROM ticket WHERE scanned = TRUE GROUP BY channel",
+    "ordered": false,
+    "answers": [],
+    "why": "empty prices are skipped"
+  },
+  {
+    "id": "t117",
+    "db": "garage",
+    "question": "owners that have 3 cars or more",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT * FROM owners WHERE owner_id IN (SELECT owner_id FROM cars GROUP BY owner_id HAVING COUNT(*) >= 3)",
+    "ordered": false,
+    "answers": [],
+    "why": ""
+  },
+  {
+    "id": "t118",
+    "db": "theater",
+    "question": "union actors that joined before 2020 and arent cast in anything",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM actor a WHERE a.in_union = TRUE AND a.dt_joined < DATE '2020-01-01' AND NOT EXISTS (SELECT 1 FROM casting x JOIN play p ON p.play_id = x.play_id WHERE x.actor_id = a.actor_id)",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "union",
+        "means": "actor.in_union"
+      }
+    ],
+    "why": ""
+  },
+  {
+    "id": "t119",
+    "db": "garage",
+    "question": "hello, i am looking for the name and phone nr of all vip customers with a car that has more than 100000 km and at least one job that is not finished, sorted by name",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT o.name, o.phone FROM owners o WHERE o.vip = TRUE AND EXISTS (SELECT 1 FROM jobs x JOIN cars c ON c.car_id = x.car_id WHERE c.owner_id = o.owner_id AND c.mileage > 100000 AND x.state IS DISTINCT FROM 'finished') ORDER BY o.name",
+    "ordered": true,
+    "answers": [
+      {
+        "words": "name",
+        "means": "owners.name"
+      }
+    ],
+    "why": "a long one. The car with the km is the car with the job"
+  },
+  {
+    "id": "t120",
+    "db": "kitchen",
+    "question": "rank the pupils within their class by number of meals",
+    "shape": "refuse: rank in group",
+    "expect": "refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "a rank inside groups"
+  },
+  {
+    "id": "t121",
+    "db": "garage",
+    "question": "jobs in september",
+    "shape": "ask: two dates",
+    "expect": "ask",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: opened in September. Reading 2: closed in September"
+  },
+  {
+    "id": "t122",
+    "db": "kitchen",
+    "question": "popular dishes",
+    "shape": "ask: no measure",
+    "expect": "ask",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: many meals. Reading 2: many stars"
+  },
+  {
+    "id": "t123",
+    "db": "theater",
+    "question": "what do the actors of tonight cost",
+    "shape": "ask: two readings",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: the fees of everybody cast. Reading 2: without the understudies"
+  },
+  {
+    "id": "t124",
+    "db": "theater",
+    "question": "weekend shows",
+    "shape": "refuse: day of week",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "days of the week are not in the list of shapes"
+  },
+  {
+    "id": "t125",
+    "db": "kitchen",
+    "question": "meals paid too late",
+    "shape": "not in the tables",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "nothing says when a meal has to be paid. Reading 1: after the day it was eaten. Reading 2: after some number of days"
+  },
+  {
+    "id": "t126",
+    "db": "theater",
+    "question": "shows that start after 8 pm",
+    "shape": "refuse: time of day",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "a time of day, not the eighth of a month"
+  },
+  {
+    "id": "t127",
+    "db": "theater",
+    "question": "famous actors",
+    "shape": "ask: unknown word",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: a high fee. Reading 2: many plays"
+  },
+  {
+    "id": "t128",
+    "db": "theater",
+    "question": "ticket income per actor",
+    "shape": "repeating total",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "a ticket repeats for each actor of the play"
+  },
+  {
+    "id": "t129",
+    "db": "theater",
+    "question": "ticket sales added up day by day",
+    "shape": "refuse: running total",
+    "expect": "refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "a running total"
+  },
+  {
+    "id": "t130",
+    "db": "theater",
+    "question": "shows with more tickets than the stage has seats",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT s.* FROM show s JOIN stage g ON g.stage_id = s.stage_id WHERE (SELECT COUNT(*) FROM ticket t WHERE t.show_id = s.show_id) > g.seats_cnt",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "seats",
+        "means": "stage.seats_cnt"
+      }
+    ],
+    "why": "a count against a column of another table. One show is exactly full"
+  },
+  {
+    "id": "t131",
+    "db": "kitchen",
+    "question": "dishes that have no allergen ingredient",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM dishes d WHERE NOT EXISTS (SELECT 1 FROM recipe r JOIN ingredients i ON i.ingredient_id = r.ingredient_id WHERE r.dish_id = d.dish_id AND i.allergen = TRUE)",
+    "ordered": false,
+    "answers": [],
+    "why": "two links. A dish without a recipe has none either"
+  },
+  {
+    "id": "t132",
+    "db": "kitchen",
+    "question": "pupil name with the count of different dishes they ate",
+    "shape": "distinct",
+    "expect": "sql",
+    "sql": "SELECT p.full_name, COUNT(DISTINCT m.dish_id) FROM meals m JOIN pupils p ON p.pupil_id = m.pupil_id GROUP BY p.pupil_id, p.full_name",
+    "ordered": false,
+    "answers": [],
+    "why": ""
+  },
+  {
+    "id": "t133",
+    "db": "theater",
+    "question": "plays with over 3 actors not counting understudies",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT * FROM play WHERE play_id IN (SELECT play_id FROM casting WHERE understudy = FALSE GROUP BY play_id HAVING COUNT(*) > 3)",
+    "ordered": false,
+    "answers": [],
+    "why": "understudies leave the count, the plays stay"
+  },
+  {
+    "id": "t134",
+    "db": "kitchen",
+    "question": "dishes made of 4 or more ingredients",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT * FROM dishes WHERE dish_id IN (SELECT dish_id FROM recipe GROUP BY dish_id HAVING COUNT(*) >= 4)",
+    "ordered": false,
+    "answers": [],
+    "why": ""
+  },
+  {
+    "id": "t135",
+    "db": "garage",
+    "question": "vehicles with more than 1 job opened in 2026",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT * FROM cars WHERE car_id IN (SELECT car_id FROM jobs WHERE opened_at >= DATE '2026-01-01' AND opened_at < DATE '2027-01-01' GROUP BY car_id HAVING COUNT(*) > 1)",
+    "ordered": false,
+    "answers": [],
+    "why": "only the jobs of 2026 are counted"
+  },
+  {
+    "id": "t136",
+    "db": "theater",
+    "question": "comedies or musicals of more than 100 minutes",
+    "shape": "ask: and/or",
+    "expect": "ask",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: the minutes hold for both. Reading 2: only for musicals. R16 asks for this pattern"
+  },
+  {
+    "id": "t137",
+    "db": "garage",
+    "question": "which part has the highest total quantity on jobs",
+    "shape": "top",
+    "expect": "sql",
+    "sql": "SELECT p.title, SUM(x.quantity) AS n FROM job_parts x JOIN parts p ON p.part_id = x.part_id GROUP BY p.part_id, p.title ORDER BY n DESC FETCH FIRST 1 ROW WITH TIES",
+    "ordered": false,
+    "answers": [],
+    "why": ""
+  },
+  {
+    "id": "t138",
+    "db": "theater",
+    "question": "plays that are still open",
+    "shape": "ask: value or column",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "open is a state of a show. Reading 1: some show is open. Reading 2: the play has a show still to come"
+  },
+  {
+    "id": "t139",
+    "db": "garage",
+    "question": "clients w/o a car",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM owners o WHERE NOT EXISTS (SELECT 1 FROM cars c WHERE c.owner_id = o.owner_id)",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "clients",
+        "means": "owners.owner_id"
+      }
+    ],
+    "why": "no car, not no job"
+  },
+  {
+    "id": "t140",
+    "db": "kitchen",
+    "question": "healthy dishes",
+    "shape": "ask: unknown word",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: few calories. Reading 2: vegetarian or vegan"
+  },
+  {
+    "id": "t141",
+    "db": "garage",
+    "question": "owners who had a Brio in for a job that is finished",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT * FROM owners o WHERE EXISTS (SELECT 1 FROM jobs x JOIN cars c ON c.car_id = x.car_id WHERE c.owner_id = o.owner_id AND c.make = 'Brio' AND x.state = 'finished')",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "Brio",
+        "means": "cars.make"
+      }
+    ],
+    "why": "the same car. An owner shows once"
+  },
+  {
+    "id": "t142",
+    "db": "garage",
+    "question": "jobs that are too late",
+    "shape": "not in the tables",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "nothing says when a job has to be done"
+  },
+  {
+    "id": "t143",
+    "db": "garage",
+    "question": "jobs closed on 31 oct",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT * FROM jobs j WHERE j.closed_at >= DATE '2026-10-31' AND j.closed_at < DATE '2026-11-01'",
+    "ordered": false,
+    "answers": [],
+    "why": "a whole day with times"
+  },
+  {
+    "id": "t144",
+    "db": "garage",
+    "question": "parts where stock is equal to or below the reorder level",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM parts p WHERE p.stock <= p.reorder_at",
+    "ordered": false,
+    "answers": [],
+    "why": "two columns, one pair is equal and one level is empty"
+  },
+  {
+    "id": "t145",
+    "db": "kitchen",
+    "question": "every class with its number of pupils also if thats 0",
+    "shape": "group",
+    "expect": "sql",
+    "sql": "SELECT c.label, COUNT(p.pupil_id) FROM classes c LEFT JOIN pupils p ON p.class_id = c.class_id GROUP BY c.class_id, c.label",
+    "ordered": false,
+    "answers": [],
+    "why": ""
+  },
+  {
+    "id": "t146",
+    "db": "theater",
+    "question": "next show of every play",
+    "shape": "refuse: rank in group",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "the first row from today on of each play"
+  },
+  {
+    "id": "t147",
+    "db": "kitchen",
+    "question": "meals in september",
+    "shape": "ask: two dates",
+    "expect": "ask",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: eaten in September. Reading 2: paid in September"
+  },
+  {
+    "id": "t148",
+    "db": "theater",
+    "question": "plays with a show on stage Attic as well as on stage Grand",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM play p WHERE EXISTS (SELECT 1 FROM show s JOIN stage g ON g.stage_id = s.stage_id WHERE s.play_id = p.play_id AND g.stage_nm = 'Attic') AND EXISTS (SELECT 1 FROM show s JOIN stage g ON g.stage_id = s.stage_id WHERE s.play_id = p.play_id AND g.stage_nm = 'Grand')",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "Attic",
+        "means": "stage.stage_nm"
+      },
+      {
+        "words": "Grand",
+        "means": "stage.stage_nm"
+      }
+    ],
+    "why": "two different shows"
+  },
+  {
+    "id": "t149",
+    "db": "kitchen",
+    "question": "dishes noone has eaten",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM dishes d WHERE NOT EXISTS (SELECT 1 FROM meals m WHERE m.dish_id = d.dish_id)",
+    "ordered": false,
+    "answers": [],
+    "why": ""
+  },
+  {
+    "id": "t150",
+    "db": "garage",
+    "question": "part categories with less than 50 in stock all together, with that total",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT category, SUM(stock) FROM parts GROUP BY category HAVING SUM(stock) < 50",
+    "ordered": false,
+    "answers": [],
+    "why": "the total, not single parts"
+  }
+]

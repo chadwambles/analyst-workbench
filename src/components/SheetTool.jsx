@@ -10,7 +10,7 @@ import { flushSync } from 'react-dom';
 import { focusPage } from '../lib/focusPage.js';
 import { FILE_LIMIT } from '../lib/import.js';
 import { copyText, downloadFile, toCsv } from '../lib/export.js';
-import { goToField, goToLine } from '../lib/goToField.js';
+import { goToField, goToLine, goToPlace } from '../lib/goToField.js';
 import { newId } from '../lib/ids.js';
 import { isTyping } from '../lib/isTyping.js';
 import { showWhole } from '../lib/useWholeFocus.js';
@@ -32,6 +32,7 @@ import { useDropPlace } from './dropPlaces.js';
 import EmptyState from './EmptyState.jsx';
 import { FoundRowsContext } from './foundRows.js';
 import FileButton from './FileButton.jsx';
+import Folded from './Folded.jsx';
 import ImportPanel from './ImportPanel.jsx';
 import ItemList from './ItemList.jsx';
 import Menu from './Menu.jsx';
@@ -62,6 +63,7 @@ const countWords = ({ item, items }, number) =>
 //     of a table to add a row to, { add: table, parts } for a row that starts with
 //     those parts, { part } for a field, { row, part },
 //     { line, part } for a line in a field, whose place goes to Show as went,
+//     { place } for something that isn't a field, by its data-place,
 //     or { press } for the words on a button of the tool's own, or its data-press
 //   starts: [{ words, hint, parts }], the ways to start one, when a button that only
 //     says "Start your first list" isn't enough. parts: what it starts with
@@ -75,7 +77,7 @@ const countWords = ({ item, items }, number) =>
 //   downloads: [{ words, isShown(item), before(item), Show }], for a download with a
 //     page of its own. Show gets item, was, what before gave when it was chosen,
 //     onClose and onDone
-//   layout: what the editor shows, in order. Each is { rows, heading, hint } for
+//   layout: what the editor shows, in order. Each can have isShown(item), and is { rows, heading, hint } for
 //     fields, { table, ... } for a table, see SheetTable, which can have
 //     isShown(item), or { Show } for a part of the tool's own. It gets item, change(change), changeAll(change, message), for a
 //     change to many rows at once that Undo takes back whole, addRows(table, [parts]),
@@ -249,6 +251,7 @@ export default function SheetTool({
         )
         ?.click();
     }
+    if (goTo.place) return goToPlace(editorRef.current, goTo.place);
     const { row = item.id, part } = goTo;
     goToField(editorRef.current, `${row}-${part}`);
     if (goTo.line) {
@@ -282,9 +285,16 @@ export default function SheetTool({
   }
 
   // Returns a problem in words, or null.
-  function handleAddSeveral(table, text) {
-    const result = addSeveral(sheet, item, table, text, newId);
+  function handleAddSeveral({ table, addPasted }, text) {
+    const result = addPasted
+      ? addPasted(item, table, text, newId)
+      : addSeveral(sheet, item, table, text, newId);
     if (result.problem) return result.problem;
+    // More than one table changed, so Undo takes back the whole.
+    if (!result.ids) {
+      changeAll(() => result.item, result.message);
+      return null;
+    }
     edit(() => result.item);
     // Rows can bring one of another table with them, such as a new lane.
     const isMore = Object.keys(sheet.tables).some(
@@ -623,7 +633,21 @@ export default function SheetTool({
   const next = view.nextStep(item);
 
   function showPart(part, index) {
-    const { rows, table, Show } = part;
+    const { rows, table, Show, fold } = part;
+    if (part.isShown?.(item) === false) return null;
+    if (fold) {
+      return (
+        <Folded
+          key={fold}
+          heading={fold}
+          place={part.place}
+          summary={part.summary?.(item)}
+          startsOpen={part.startsOpen?.(item)}
+        >
+          {part.parts.map(showPart)}
+        </Folded>
+      );
+    }
     if (rows) {
       return (
         <SheetFields
@@ -652,7 +676,6 @@ export default function SheetTool({
         />
       );
     }
-    if (part.isShown?.(item) === false) return null;
     const box = `${item.id}-${table}`;
     return (
       <SheetTable
@@ -670,7 +693,7 @@ export default function SheetTool({
           setPasted((boxes) => ({ ...boxes, [box]: text }));
         }}
         onAdd={() => handleAddRow(table, part.newRow?.(item))}
-        onAddSeveral={(text) => handleAddSeveral(table, text)}
+        onAddSeveral={(text) => handleAddSeveral(part, text)}
         onChangeAll={changeAll}
         onChange={(id, name, value) => {
           // One that is chosen again is not one to bring back.

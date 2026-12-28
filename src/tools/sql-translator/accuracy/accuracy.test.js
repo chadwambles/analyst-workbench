@@ -1,0 +1,76 @@
+import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import {
+  asked,
+  databasesOf,
+  listed,
+  listsOfReading,
+  listsOfWords,
+  readJson,
+  resultsOf,
+} from './run.js';
+
+// Rule R19 in specs/sql-translator.md. The questions were written by somebody who never
+// saw the code. "open" is for building with, and so are the practice sets that came later.
+const SETS = [
+  ['open', 'databases.json', 'open.json'],
+  ...[1, 2, 3, 4].map((nr) => [
+    `practice ${nr}`,
+    `practice/databases-${nr}.json`,
+    `practice/questions-${nr}.json`,
+  ]),
+];
+// Where the answer that came with the question can be argued with.
+const DISPUTED = {
+  // The answer has a count beside each region. The question asks for the regions.
+  'practice 1': ['p068'],
+  // It should ask which date, and "signed up" is the name of one of them.
+  'practice 2': ['r076'],
+  // Only one table in the question has a date. The average of the rows of each pupil.
+  'practice 4': ['t061', 't111'],
+};
+
+describe.each(SETS)('the questions of %s', (name, databases, questions) => {
+  const all = readJson(databases);
+  let own = {};
+  let results = [];
+
+  beforeAll(async () => {
+    own = await databasesOf(all);
+    results = await resultsOf(readJson(questions), own);
+  }, 120_000);
+  afterAll(() => Promise.all(Object.values(own).map(({ close }) => close())));
+
+  test('AC-51: no answer is wrong', () => {
+    const wrong = results
+      .filter(({ result }) => result === 'wrong')
+      .map(({ question }) => question.id);
+    expect(wrong).toEqual(DISPUTED[name] ?? []);
+  });
+
+  test('AC-74: none that should be asked about or turned down gives SQL', () => {
+    const given = results
+      .filter(({ question }) => question.expect !== 'sql')
+      .filter(({ reading }) => reading.sql !== null)
+      .map(({ question }) => question.id);
+    expect(given.filter((id) => !DISPUTED[name]?.includes(id))).toEqual([]);
+  });
+});
+
+describe('AC-73: the SQL, back to words, agrees with "How I read it"', () => {
+  test.each(SETS)('%s', (name, databases, questions) => {
+    const all = readJson(databases);
+    let many = 0;
+    for (const question of readJson(questions)) {
+      const tables = listed(all.find(({ id }) => id === question.db));
+      const reading = asked(question, tables, 'postgresql');
+      if (!reading.sql) continue;
+      many += 1;
+      const lists = listsOfReading(reading);
+      expect(
+        listsOfWords(reading.sql, 'postgresql', tables, lists),
+        `${question.id}: ${question.question}`,
+      ).toEqual(lists);
+    }
+    expect(many).toBeGreaterThan(40);
+  });
+});

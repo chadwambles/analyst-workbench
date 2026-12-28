@@ -1,0 +1,1754 @@
+[
+  {
+    "id": "s001",
+    "db": "plant",
+    "question": "line with the most stop minutes in total",
+    "shape": "top",
+    "expect": "sql",
+    "sql": "SELECT l.line_nm, SUM(s.minutes) AS n FROM stop s JOIN line l ON l.line_id = s.line_id GROUP BY l.line_id, l.line_nm HAVING SUM(s.minutes) IS NOT NULL ORDER BY n DESC FETCH FIRST 1 ROW WITH TIES",
+    "ordered": false,
+    "answers": [],
+    "why": "the sum, not the longest single stop"
+  },
+  {
+    "id": "s002",
+    "db": "plant",
+    "question": "valves or pumps over 500",
+    "shape": "ask: and/or",
+    "expect": "ask",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: over 500 holds for both. Reading 2: only for pumps. Price or weight is open too"
+  },
+  {
+    "id": "s003",
+    "db": "plant",
+    "question": "defect rate per product",
+    "shape": "refuse: share",
+    "expect": "refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "a share"
+  },
+  {
+    "id": "s004",
+    "db": "league",
+    "question": "matches with more away goals than home goals",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM matches m WHERE m.away_goals > m.home_goals",
+    "ordered": false,
+    "answers": [],
+    "why": "two columns of one row"
+  },
+  {
+    "id": "s005",
+    "db": "plant",
+    "question": "average wage per role, leave the leads out",
+    "shape": "group",
+    "expect": "sql",
+    "sql": "SELECT role, AVG(wage) FROM worker WHERE role IS DISTINCT FROM 'lead' GROUP BY role",
+    "ordered": false,
+    "answers": [],
+    "why": "the worker without a role is kept"
+  },
+  {
+    "id": "s006",
+    "db": "shelter",
+    "question": "adopters without a garden that adopted a dog",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM adopters p WHERE p.has_garden = FALSE AND EXISTS (SELECT 1 FROM adoptions x JOIN animals a ON a.animal_id = x.animal_id WHERE x.adopter_id = p.adopter_id AND a.species = 'Dog')",
+    "ordered": false,
+    "answers": [],
+    "why": ""
+  },
+  {
+    "id": "s007",
+    "db": "shelter",
+    "question": "animals that are not neutered or weigh more than 25",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM animals a WHERE a.neutered = FALSE OR a.weight > 25",
+    "ordered": false,
+    "answers": [],
+    "why": "the \"not\" belongs to neutered alone"
+  },
+  {
+    "id": "s008",
+    "db": "plant",
+    "question": "idle lines",
+    "shape": "ask: unknown word",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: no batch is running now. Reading 2: never had a batch"
+  },
+  {
+    "id": "s009",
+    "db": "plant",
+    "question": "line name and the number of different products made on it",
+    "shape": "distinct",
+    "expect": "sql",
+    "sql": "SELECT l.line_nm, COUNT(DISTINCT b.prod_id) FROM batch b JOIN line l ON l.line_id = b.line_id GROUP BY l.line_id, l.line_nm",
+    "ordered": false,
+    "answers": [],
+    "why": ""
+  },
+  {
+    "id": "s010",
+    "db": "plant",
+    "question": "lines that never had an unplanned stop",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM line l WHERE NOT EXISTS (SELECT 1 FROM stop x WHERE x.line_id = l.line_id AND x.planned = FALSE)",
+    "ordered": false,
+    "answers": [],
+    "why": "a line without any stop belongs in it"
+  },
+  {
+    "id": "s011",
+    "db": "shelter",
+    "question": "dogs or cats over 10 kg",
+    "shape": "ask: and/or",
+    "expect": "ask",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: both over 10. Reading 2: all dogs, and cats over 10. R16 asks for this pattern"
+  },
+  {
+    "id": "s012",
+    "db": "plant",
+    "question": "qty_made per day added up day after day",
+    "shape": "refuse: running total",
+    "expect": "refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "a running total"
+  },
+  {
+    "id": "s013",
+    "db": "shelter",
+    "question": "name of each kennel with its number of animals, put 0 for the empty ones",
+    "shape": "group",
+    "expect": "sql",
+    "sql": "SELECT k.label, COUNT(a.animal_id) FROM kennels k LEFT JOIN animals a ON a.kennel_id = k.kennel_id GROUP BY k.kennel_id, k.label",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "name",
+        "means": "kennels.label"
+      }
+    ],
+    "why": ""
+  },
+  {
+    "id": "s014",
+    "db": "league",
+    "question": "regional referees with a match in which somebody got a red card",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM referees r WHERE r.level = 'regional' AND EXISTS (SELECT 1 FROM matches x WHERE x.referee_id = r.referee_id AND EXISTS (SELECT 1 FROM cards c WHERE c.match_id = x.match_id AND c.color = 'red'))",
+    "ordered": false,
+    "answers": [],
+    "why": "over two links"
+  },
+  {
+    "id": "s015",
+    "db": "plant",
+    "question": "batches of last month",
+    "shape": "ask: two dates",
+    "expect": "ask",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: started last month. Reading 2: ended last month"
+  },
+  {
+    "id": "s016",
+    "db": "shelter",
+    "question": "our best adopters",
+    "shape": "ask: no measure",
+    "expect": "ask",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: the most adoptions. Reading 2: the highest monthly amount"
+  },
+  {
+    "id": "s017",
+    "db": "league",
+    "question": "list the names of everybody from Ireland",
+    "shape": "ask: two tables fit",
+    "expect": "ask",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: players. Reading 2: referees"
+  },
+  {
+    "id": "s018",
+    "db": "plant",
+    "question": "how many wokers have no cert at all",
+    "shape": "count",
+    "expect": "sql",
+    "sql": "SELECT COUNT(*) FROM worker w WHERE NOT EXISTS (SELECT 1 FROM cert x WHERE x.wrk_id = w.wrk_id)",
+    "ordered": false,
+    "answers": [],
+    "why": "a typing mistake"
+  },
+  {
+    "id": "s019",
+    "db": "league",
+    "question": "avg goals per match",
+    "shape": "average of counts",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: matches without goals count as 0. Reading 2: only matches with a goal"
+  },
+  {
+    "id": "s020",
+    "db": "shelter",
+    "question": "name and weight of the lightest animal",
+    "shape": "top",
+    "expect": "sql",
+    "sql": "SELECT name, weight FROM animals WHERE weight IS NOT NULL ORDER BY weight FETCH FIRST 1 ROW WITH TIES",
+    "ordered": false,
+    "answers": [],
+    "why": "several share the lowest weight"
+  },
+  {
+    "id": "s021",
+    "db": "league",
+    "question": "strikers with zero goals",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM players p WHERE p.position = 'Striker' AND NOT EXISTS (SELECT 1 FROM goals x WHERE x.player_id = p.player_id)",
+    "ordered": false,
+    "answers": [],
+    "why": "zero rows in goals"
+  },
+  {
+    "id": "s022",
+    "db": "shelter",
+    "question": "animals that havent been treated recently",
+    "shape": "ask: two readings",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "recently has no limit. Reading 1: treated long ago. Reading 2: also those never treated"
+  },
+  {
+    "id": "s023",
+    "db": "plant",
+    "question": "products where the qty_made of all batches adds up to 4000 or more",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT * FROM product WHERE prod_id IN (SELECT prod_id FROM batch GROUP BY prod_id HAVING SUM(qty_made) >= 4000)",
+    "ordered": false,
+    "answers": [],
+    "why": ""
+  },
+  {
+    "id": "s024",
+    "db": "league",
+    "question": "win percentage of each club",
+    "shape": "refuse: share",
+    "expect": "refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "a share"
+  },
+  {
+    "id": "s025",
+    "db": "plant",
+    "question": "products made in hall A and nowhere else",
+    "shape": "only",
+    "expect": "sql",
+    "sql": "SELECT * FROM product p WHERE EXISTS (SELECT 1 FROM batch x JOIN line l ON l.line_id = x.line_id WHERE x.prod_id = p.prod_id AND l.hall = 'A') AND NOT EXISTS (SELECT 1 FROM batch x JOIN line l ON l.line_id = x.line_id WHERE x.prod_id = p.prod_id AND l.hall IS DISTINCT FROM 'A')",
+    "ordered": false,
+    "answers": [],
+    "why": "\"nowhere else\" is only"
+  },
+  {
+    "id": "s026",
+    "db": "plant",
+    "question": "workers hired before their boss was",
+    "shape": "self link",
+    "expect": "sql",
+    "sql": "SELECT w.* FROM worker w JOIN worker b ON b.wrk_id = w.boss_id WHERE w.dt_hired < b.dt_hired",
+    "ordered": false,
+    "answers": [],
+    "why": "the workers, not the bosses"
+  },
+  {
+    "id": "s027",
+    "db": "plant",
+    "question": "batches with a ts_start in september and a ts_end in october",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT * FROM batch WHERE ts_start >= DATE '2026-09-01' AND ts_start < DATE '2026-10-01' AND ts_end >= DATE '2026-10-01' AND ts_end < DATE '2026-11-01'",
+    "ordered": false,
+    "answers": [],
+    "why": "one ended on October 31 in the evening"
+  },
+  {
+    "id": "s028",
+    "db": "league",
+    "question": "strikers or midfielders earning above 60000",
+    "shape": "ask: and/or",
+    "expect": "ask",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: the salary holds for both. Reading 2: only for midfielders. R16 asks for this pattern"
+  },
+  {
+    "id": "s029",
+    "db": "shelter",
+    "question": "avg adoption fee by species, ignore adoptions that were brought back",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT a.species, AVG(x.fee) FROM adoptions x JOIN animals a ON a.animal_id = x.animal_id WHERE x.brought_back_on IS NULL GROUP BY a.species",
+    "ordered": false,
+    "answers": [],
+    "why": ""
+  },
+  {
+    "id": "s030",
+    "db": "league",
+    "question": "name and birth date of the youngest player",
+    "shape": "top",
+    "expect": "sql",
+    "sql": "SELECT name, born_on FROM players WHERE born_on IS NOT NULL ORDER BY born_on DESC FETCH FIRST 1 ROW WITH TIES",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "youngest",
+        "means": "players.born_on"
+      }
+    ],
+    "why": "the youngest has the latest date, and some have none"
+  },
+  {
+    "id": "s031",
+    "db": "league",
+    "question": "games that took place last week",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT * FROM matches m WHERE m.match_date >= date_trunc('week', CURRENT_DATE) - INTERVAL '7 days' AND m.match_date < date_trunc('week', CURRENT_DATE)",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "took place",
+        "means": "matches.match_date"
+      }
+    ],
+    "why": "Monday November 9 to Sunday November 15"
+  },
+  {
+    "id": "s032",
+    "db": "league",
+    "question": "number of goals in matches with a crowd of 4000 or more",
+    "shape": "count",
+    "expect": "sql",
+    "sql": "SELECT COUNT(*) FROM goals g JOIN matches m ON m.match_id = g.match_id WHERE m.attendance >= 4000",
+    "ordered": false,
+    "answers": [],
+    "why": "goals, not matches"
+  },
+  {
+    "id": "s033",
+    "db": "league",
+    "question": "number of cards per team",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT t.name, COUNT(*) FROM cards c JOIN players p ON p.player_id = c.player_id JOIN teams t ON t.team_id = p.team_id GROUP BY t.team_id, t.name",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "team",
+        "means": "players.team_id"
+      }
+    ],
+    "why": "the team of the player, not of the match"
+  },
+  {
+    "id": "s034",
+    "db": "plant",
+    "question": "nr of scrapped batches for all lines incl the lines without scrapped batches",
+    "shape": "group",
+    "expect": "sql",
+    "sql": "SELECT l.line_nm, COUNT(b.batch_id) FROM line l LEFT JOIN batch b ON b.line_id = l.line_id AND b.status = 'scrapped' GROUP BY l.line_id, l.line_nm",
+    "ordered": false,
+    "answers": [],
+    "why": "the condition may not drop the lines"
+  },
+  {
+    "id": "s035",
+    "db": "shelter",
+    "question": "sum of the treatment costs for each species",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT a.species, SUM(t.cost) FROM treatments t JOIN animals a ON a.animal_id = t.animal_id GROUP BY a.species",
+    "ordered": false,
+    "answers": [],
+    "why": ""
+  },
+  {
+    "id": "s036",
+    "db": "league",
+    "question": "norwegian referees or players without a card",
+    "shape": "ask: and/or",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "two tables in one list. Reading 1: without a card holds for players. Reading 2: for both"
+  },
+  {
+    "id": "s037",
+    "db": "plant",
+    "question": "stops of 30 minutes or less caused by power or cleaning",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM stop WHERE minutes <= 30 AND cause IN ('power', 'cleaning')",
+    "ordered": false,
+    "answers": [],
+    "why": "the \"or\" is inside the cause, and the limit comes first"
+  },
+  {
+    "id": "s038",
+    "db": "plant",
+    "question": "products that were never made on an automatic line",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM product p WHERE NOT EXISTS (SELECT 1 FROM batch x JOIN line l ON l.line_id = x.line_id WHERE x.prod_id = p.prod_id AND l.is_auto = TRUE)",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "automatic",
+        "means": "line.is_auto"
+      }
+    ],
+    "why": "a product that was never made belongs in it"
+  },
+  {
+    "id": "s039",
+    "db": "shelter",
+    "question": "heated kennels where no animal stays",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM kennels k WHERE k.heated = TRUE AND NOT EXISTS (SELECT 1 FROM animals x WHERE x.kennel_id = k.kennel_id)",
+    "ordered": false,
+    "answers": [],
+    "why": ""
+  },
+  {
+    "id": "s040",
+    "db": "plant",
+    "question": "workers earning less than the average wage of everybody",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM worker w WHERE w.wage < (SELECT AVG(wage) FROM worker)",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "earning",
+        "means": "worker.wage"
+      }
+    ],
+    "why": ""
+  },
+  {
+    "id": "s041",
+    "db": "shelter",
+    "question": "treatments that need a follow up, checkups excluded",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM treatments WHERE follow_up = TRUE AND kind IS DISTINCT FROM 'Checkup'",
+    "ordered": false,
+    "answers": [],
+    "why": "a treatment without a kind stays"
+  },
+  {
+    "id": "s042",
+    "db": "shelter",
+    "question": "how many animals does each adopter have",
+    "shape": "ask: two links",
+    "expect": "ask",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: adopted. Reading 2: sponsored"
+  },
+  {
+    "id": "s043",
+    "db": "plant",
+    "question": "biggest batch",
+    "shape": "ask: no measure",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: the highest qty_made. Reading 2: the longest from start to end"
+  },
+  {
+    "id": "s044",
+    "db": "plant",
+    "question": "mechanics hired in the last 90 days",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT * FROM worker w WHERE w.role = 'mechanic' AND w.dt_hired >= CURRENT_DATE - 89 AND w.dt_hired < CURRENT_DATE + 1",
+    "ordered": false,
+    "answers": [],
+    "why": "one was hired today and one 90 days ago"
+  },
+  {
+    "id": "s045",
+    "db": "plant",
+    "question": "the 3 products with the highest total qty_bad",
+    "shape": "top",
+    "expect": "sql",
+    "sql": "SELECT p.prod_nm, SUM(b.qty_bad) AS n FROM batch b JOIN product p ON p.prod_id = b.prod_id GROUP BY p.prod_id, p.prod_nm HAVING SUM(b.qty_bad) IS NOT NULL ORDER BY n DESC FETCH FIRST 3 ROWS WITH TIES",
+    "ordered": false,
+    "answers": [],
+    "why": ""
+  },
+  {
+    "id": "s046",
+    "db": "plant",
+    "question": "pump batches run by a lead",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT b.* FROM batch b JOIN product p ON p.prod_id = b.prod_id JOIN worker w ON w.wrk_id = b.wrk_id WHERE p.grp = 'pump' AND w.role = 'lead'",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "run",
+        "means": "batch.wrk_id"
+      }
+    ],
+    "why": "\"run\" is not the status running"
+  },
+  {
+    "id": "s047",
+    "db": "shelter",
+    "question": "which animals are available for adoption",
+    "shape": "ask: unknown word",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: never adopted. Reading 2: also the ones that were brought back"
+  },
+  {
+    "id": "s048",
+    "db": "league",
+    "question": "average age of the players per team",
+    "shape": "refuse: sum with dates",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "an age has to be worked out from a date"
+  },
+  {
+    "id": "s049",
+    "db": "league",
+    "question": "crowd of each match compared to the match before",
+    "shape": "refuse: compare",
+    "expect": "refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "compares each row with the one before"
+  },
+  {
+    "id": "s050",
+    "db": "league",
+    "question": "matches that had a red card and a penalty goal in it",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM matches m WHERE EXISTS (SELECT 1 FROM cards x WHERE x.match_id = m.match_id AND x.color = 'red') AND EXISTS (SELECT 1 FROM goals x WHERE x.match_id = m.match_id AND x.kind = 'penalty')",
+    "ordered": false,
+    "answers": [],
+    "why": "two tables under one match"
+  },
+  {
+    "id": "s051",
+    "db": "shelter",
+    "question": "for every animal that was treated: name and how many different vets",
+    "shape": "distinct",
+    "expect": "sql",
+    "sql": "SELECT a.name, COUNT(DISTINCT t.vet) FROM treatments t JOIN animals a ON a.animal_id = t.animal_id GROUP BY a.animal_id, a.name",
+    "ordered": false,
+    "answers": [],
+    "why": ""
+  },
+  {
+    "id": "s052",
+    "db": "shelter",
+    "question": "average time an animal waits until it is adopted",
+    "shape": "refuse: sum with dates",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "days between two dates"
+  },
+  {
+    "id": "s053",
+    "db": "shelter",
+    "question": "adopters who adopted an animal that they also sponsor",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM adopters p WHERE EXISTS (SELECT 1 FROM adoptions x WHERE x.adopter_id = p.adopter_id AND EXISTS (SELECT 1 FROM sponsorships s WHERE s.adopter_id = x.adopter_id AND s.animal_id = x.animal_id))",
+    "ordered": false,
+    "answers": [],
+    "why": "the same animal in both"
+  },
+  {
+    "id": "s054",
+    "db": "shelter",
+    "question": "animals that had a vaccine but no checkup so far",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM animals a WHERE EXISTS (SELECT 1 FROM treatments x WHERE x.animal_id = a.animal_id AND x.kind = 'Vaccine') AND NOT EXISTS (SELECT 1 FROM treatments x WHERE x.animal_id = a.animal_id AND x.kind = 'Checkup')",
+    "ordered": false,
+    "answers": [],
+    "why": ""
+  },
+  {
+    "id": "s055",
+    "db": "league",
+    "question": "players without a team who earn 40000 or more",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM players p WHERE p.team_id IS NULL AND p.salary >= 40000",
+    "ordered": false,
+    "answers": [],
+    "why": "an empty link"
+  },
+  {
+    "id": "s056",
+    "db": "shelter",
+    "question": "animals with any treatment costing over 400",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT * FROM animals a WHERE EXISTS (SELECT 1 FROM treatments x WHERE x.animal_id = a.animal_id AND x.cost > 400)",
+    "ordered": false,
+    "answers": [],
+    "why": "one treatment over 400, however many others there are"
+  },
+  {
+    "id": "s057",
+    "db": "plant",
+    "question": "workers hired before 2020 who passed a cert in 2026",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT * FROM worker w WHERE w.dt_hired < DATE '2020-01-01' AND EXISTS (SELECT 1 FROM cert x WHERE x.wrk_id = w.wrk_id AND x.dt_passed >= DATE '2026-01-01' AND x.dt_passed < DATE '2027-01-01')",
+    "ordered": false,
+    "answers": [],
+    "why": ""
+  },
+  {
+    "id": "s058",
+    "db": "league",
+    "question": "players whose goals were penalties and nothing else",
+    "shape": "only",
+    "expect": "sql",
+    "sql": "SELECT * FROM players p WHERE EXISTS (SELECT 1 FROM goals x WHERE x.player_id = p.player_id) AND NOT EXISTS (SELECT 1 FROM goals x WHERE x.player_id = p.player_id AND x.kind IS DISTINCT FROM 'penalty')",
+    "ordered": false,
+    "answers": [],
+    "why": "all of their goals"
+  },
+  {
+    "id": "s059",
+    "db": "shelter",
+    "question": "animals that got nothing but vaccines as treatment",
+    "shape": "only",
+    "expect": "sql",
+    "sql": "SELECT * FROM animals a WHERE EXISTS (SELECT 1 FROM treatments x WHERE x.animal_id = a.animal_id) AND NOT EXISTS (SELECT 1 FROM treatments x WHERE x.animal_id = a.animal_id AND x.kind IS DISTINCT FROM 'Vaccine')",
+    "ordered": false,
+    "answers": [],
+    "why": "\"nothing but\" is only, not none"
+  },
+  {
+    "id": "s060",
+    "db": "league",
+    "question": "new players",
+    "shape": "ask: unknown word",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "new has no limit. Reading 1: joined this season. Reading 2: joined after a date"
+  },
+  {
+    "id": "s061",
+    "db": "plant",
+    "question": "stop minutes per line summed up, planned stops excluded",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT l.line_nm, SUM(s.minutes) FROM stop s JOIN line l ON l.line_id = s.line_id WHERE s.planned = FALSE GROUP BY l.line_id, l.line_nm",
+    "ordered": false,
+    "answers": [],
+    "why": ""
+  },
+  {
+    "id": "s062",
+    "db": "shelter",
+    "question": "which dogs have never been adopted",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM animals a WHERE a.species = 'Dog' AND NOT EXISTS (SELECT 1 FROM adoptions x WHERE x.animal_id = a.animal_id)",
+    "ordered": false,
+    "answers": [],
+    "why": "a dog that was adopted and brought back has been adopted"
+  },
+  {
+    "id": "s063",
+    "db": "plant",
+    "question": "highest max_speed in each hall",
+    "shape": "group",
+    "expect": "sql",
+    "sql": "SELECT hall, MAX(max_speed) FROM line GROUP BY hall",
+    "ordered": false,
+    "answers": [],
+    "why": "\"max\" is in the name of the column too"
+  },
+  {
+    "id": "s064",
+    "db": "shelter",
+    "question": "hi, could you pull a list of all female animals in the Main building that arrived in 2026 and have not been adopted, with the ones that arrived longest ago on top",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT a.* FROM animals a JOIN kennels k ON k.kennel_id = a.kennel_id WHERE a.sex = 'female' AND k.building = 'Main' AND a.arrived_on >= DATE '2026-01-01' AND a.arrived_on < DATE '2027-01-01' AND NOT EXISTS (SELECT 1 FROM adoptions x WHERE x.animal_id = a.animal_id) ORDER BY a.arrived_on",
+    "ordered": true,
+    "answers": [],
+    "why": "a long one with an order"
+  },
+  {
+    "id": "s065",
+    "db": "league",
+    "question": "how many matches per team",
+    "shape": "ask: two links",
+    "expect": "ask",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: home matches. Reading 2: home and away together"
+  },
+  {
+    "id": "s066",
+    "db": "league",
+    "question": "average crowd per home team, abandoned games not included",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT t.name, AVG(m.attendance) FROM matches m JOIN teams t ON t.team_id = m.home_team WHERE m.status IS DISTINCT FROM 'abandoned' GROUP BY t.team_id, t.name",
+    "ordered": false,
+    "answers": [],
+    "why": ""
+  },
+  {
+    "id": "s067",
+    "db": "league",
+    "question": "players with 3 or more goals, own goals dont count",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT * FROM players WHERE player_id IN (SELECT player_id FROM goals WHERE own_goal = FALSE GROUP BY player_id HAVING COUNT(*) >= 3)",
+    "ordered": false,
+    "answers": [],
+    "why": "own goals leave the count, the players stay"
+  },
+  {
+    "id": "s068",
+    "db": "league",
+    "question": "players who earn more than the best paid keeper",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM players p WHERE p.salary > (SELECT MAX(salary) FROM players WHERE position = 'Keeper')",
+    "ordered": false,
+    "answers": [],
+    "why": "against the highest salary of the keepers"
+  },
+  {
+    "id": "s069",
+    "db": "plant",
+    "question": "workers with an expert cert but not a single basic one",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM worker w WHERE EXISTS (SELECT 1 FROM cert x WHERE x.wrk_id = w.wrk_id AND x.level = 'expert') AND NOT EXISTS (SELECT 1 FROM cert x WHERE x.wrk_id = w.wrk_id AND x.level = 'basic')",
+    "ordered": false,
+    "answers": [],
+    "why": ""
+  },
+  {
+    "id": "s070",
+    "db": "shelter",
+    "question": "did we take in more dogs this year than last year",
+    "shape": "refuse: compare",
+    "expect": "refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "compares two periods"
+  },
+  {
+    "id": "s071",
+    "db": "shelter",
+    "question": "average number of treatments per dog",
+    "shape": "average of counts",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: dogs without treatments count as 0. Reading 2: only treated dogs"
+  },
+  {
+    "id": "s072",
+    "db": "league",
+    "question": "teams with 10000 seats or more that never had a home crowd above 5000",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM teams t WHERE t.seats >= 10000 AND NOT EXISTS (SELECT 1 FROM matches x WHERE x.home_team = t.team_id AND x.attendance > 5000)",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "home crowd",
+        "means": "matches.attendance"
+      }
+    ],
+    "why": ""
+  },
+  {
+    "id": "s073",
+    "db": "league",
+    "question": "how many different players have scored with a header",
+    "shape": "count",
+    "expect": "sql",
+    "sql": "SELECT COUNT(DISTINCT player_id) FROM goals WHERE kind = 'header'",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "scored",
+        "means": "goals.player_id"
+      }
+    ],
+    "why": ""
+  },
+  {
+    "id": "s074",
+    "db": "shelter",
+    "question": "animals that came in from january through june this year",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT * FROM animals a WHERE a.arrived_on >= DATE '2026-01-01' AND a.arrived_on < DATE '2026-07-01'",
+    "ordered": false,
+    "answers": [],
+    "why": "June as a whole"
+  },
+  {
+    "id": "s075",
+    "db": "league",
+    "question": "big games",
+    "shape": "ask: no measure",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "big has no limit. Reading 1: a high crowd. Reading 2: many goals"
+  },
+  {
+    "id": "s076",
+    "db": "league",
+    "question": "players that joined in 2025 or 2026 and have never been booked",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM players p WHERE p.joined_on >= DATE '2025-01-01' AND p.joined_on < DATE '2027-01-01' AND NOT EXISTS (SELECT 1 FROM cards x WHERE x.player_id = p.player_id)",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "booked",
+        "means": "cards.player_id"
+      }
+    ],
+    "why": "2025 and 2026 follow each other, so the never holds for both"
+  },
+  {
+    "id": "s077",
+    "db": "league",
+    "question": "matches up to and including october 31 with a crowd under 1000",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT * FROM matches m WHERE m.match_date < DATE '2026-11-01' AND m.attendance < 1000",
+    "ordered": false,
+    "answers": [],
+    "why": "1000 is not under 1000"
+  },
+  {
+    "id": "s078",
+    "db": "shelter",
+    "question": "adopters who sponsor an animal and have no adoption",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM adopters p WHERE EXISTS (SELECT 1 FROM sponsorships x WHERE x.adopter_id = p.adopter_id) AND NOT EXISTS (SELECT 1 FROM adoptions x WHERE x.adopter_id = p.adopter_id)",
+    "ordered": false,
+    "answers": [],
+    "why": "no adoption at all, not only of that animal"
+  },
+  {
+    "id": "s079",
+    "db": "plant",
+    "question": "raise the wage of all night shift operators by 3%",
+    "shape": "refuse: change data",
+    "expect": "refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "changes data"
+  },
+  {
+    "id": "s080",
+    "db": "league",
+    "question": "players who were sent off",
+    "shape": "ask: unknown word",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "sent off is not in the tables. Reading 1: a red card. Reading 2: also a second yellow"
+  },
+  {
+    "id": "s081",
+    "db": "shelter",
+    "question": "animals from last month",
+    "shape": "ask: two dates",
+    "expect": "ask",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: arrived last month. Reading 2: born last month"
+  },
+  {
+    "id": "s082",
+    "db": "plant",
+    "question": "for the weekly report I need the names and wages of the operators on the night shift that were hired after 2018, have at least one cert and earn 3000 or more, highest wage first",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT w.wrk_nm, w.wage FROM worker w WHERE w.role = 'operator' AND w.shift = 'night' AND w.dt_hired >= DATE '2019-01-01' AND EXISTS (SELECT 1 FROM cert x WHERE x.wrk_id = w.wrk_id) AND w.wage >= 3000 ORDER BY w.wage DESC",
+    "ordered": true,
+    "answers": [
+      {
+        "words": "earn",
+        "means": "worker.wage"
+      }
+    ],
+    "why": "a long one. \"weekly\" is not a time in the question"
+  },
+  {
+    "id": "s083",
+    "db": "shelter",
+    "question": "pets that got adopted two times or more",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT * FROM animals WHERE animal_id IN (SELECT animal_id FROM adoptions GROUP BY animal_id HAVING COUNT(*) >= 2)",
+    "ordered": false,
+    "answers": [],
+    "why": "two is in it"
+  },
+  {
+    "id": "s084",
+    "db": "plant",
+    "question": "operators certified for more than 2 lines",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT * FROM worker w WHERE w.role = 'operator' AND (SELECT COUNT(*) FROM cert c WHERE c.wrk_id = w.wrk_id) > 2",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "certified",
+        "means": "cert.wrk_id"
+      }
+    ],
+    "why": ""
+  },
+  {
+    "id": "s085",
+    "db": "shelter",
+    "question": "how many adopters have adopted a cat",
+    "shape": "count",
+    "expect": "sql",
+    "sql": "SELECT COUNT(DISTINCT x.adopter_id) FROM adoptions x JOIN animals a ON a.animal_id = x.animal_id WHERE a.species = 'Cat'",
+    "ordered": false,
+    "answers": [],
+    "why": "people, not adoptions"
+  },
+  {
+    "id": "s086",
+    "db": "shelter",
+    "question": "animals adopted on the very day they arrived",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM animals a WHERE EXISTS (SELECT 1 FROM adoptions x WHERE x.animal_id = a.animal_id AND x.adopted_on = a.arrived_on)",
+    "ordered": false,
+    "answers": [],
+    "why": "dates of two tables"
+  },
+  {
+    "id": "s087",
+    "db": "plant",
+    "question": "day shift workers who dont appear in any batch",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM worker w WHERE w.shift = 'day' AND NOT EXISTS (SELECT 1 FROM batch x WHERE x.wrk_id = w.wrk_id)",
+    "ordered": false,
+    "answers": [],
+    "why": ""
+  },
+  {
+    "id": "s088",
+    "db": "plant",
+    "question": "batches where the worker has no cert for the line it was made on",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM batch b WHERE NOT EXISTS (SELECT 1 FROM cert c WHERE c.wrk_id = b.wrk_id AND c.line_id = b.line_id)",
+    "ordered": false,
+    "answers": [],
+    "why": "both the worker and the line have to match. Every batch has a worker"
+  },
+  {
+    "id": "s089",
+    "db": "shelter",
+    "question": "kennels with at most two animals, also count the empty kennels in",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT * FROM kennels k WHERE (SELECT COUNT(*) FROM animals a WHERE a.kennel_id = k.kennel_id) <= 2",
+    "ordered": false,
+    "answers": [],
+    "why": "zero is at most two"
+  },
+  {
+    "id": "s090",
+    "db": "shelter",
+    "question": "adopters with a cat",
+    "shape": "ask: two links",
+    "expect": "ask",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: they adopted a cat. Reading 2: they sponsor one"
+  },
+  {
+    "id": "s091",
+    "db": "shelter",
+    "question": "kennels with more animals in them than spots",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT * FROM kennels k WHERE (SELECT COUNT(*) FROM animals a WHERE a.kennel_id = k.kennel_id) > k.spots",
+    "ordered": false,
+    "answers": [],
+    "why": "a count against a column of the same kennel"
+  },
+  {
+    "id": "s092",
+    "db": "league",
+    "question": "played matches with neither goals nor cards",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM matches m WHERE m.status = 'played' AND NOT EXISTS (SELECT 1 FROM goals x WHERE x.match_id = m.match_id) AND NOT EXISTS (SELECT 1 FROM cards x WHERE x.match_id = m.match_id)",
+    "ordered": false,
+    "answers": [],
+    "why": ""
+  },
+  {
+    "id": "s093",
+    "db": "shelter",
+    "question": "animals treated in the past 7 days",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT * FROM animals a WHERE EXISTS (SELECT 1 FROM treatments x WHERE x.animal_id = a.animal_id AND x.done_at >= CURRENT_DATE - 6 AND x.done_at < CURRENT_DATE + 1)",
+    "ordered": false,
+    "answers": [],
+    "why": "today and the 6 days before. An animal shows once"
+  },
+  {
+    "id": "s094",
+    "db": "plant",
+    "question": "lines which had a jam as well as a power stop",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM line l WHERE EXISTS (SELECT 1 FROM stop x WHERE x.line_id = l.line_id AND x.cause = 'jam') AND EXISTS (SELECT 1 FROM stop x WHERE x.line_id = l.line_id AND x.cause = 'power')",
+    "ordered": false,
+    "answers": [],
+    "why": "two different stops"
+  },
+  {
+    "id": "s095",
+    "db": "league",
+    "question": "goals per team",
+    "shape": "ask: two readings",
+    "expect": "ask",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: rows of goals by the team of the player. Reading 2: home_goals and away_goals of the matches. Own goals make them differ"
+  },
+  {
+    "id": "s096",
+    "db": "league",
+    "question": "team name and total salary, only teams above 350000 in total",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT t.name, SUM(p.salary) FROM players p JOIN teams t ON t.team_id = p.team_id GROUP BY t.team_id, t.name HAVING SUM(p.salary) > 350000",
+    "ordered": false,
+    "answers": [],
+    "why": ""
+  },
+  {
+    "id": "s097",
+    "db": "plant",
+    "question": "avg wage per line",
+    "shape": "repeating total",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "a wage repeats for each cert or batch. Reading 1: the certified workers. Reading 2: those who ran batches"
+  },
+  {
+    "id": "s098",
+    "db": "plant",
+    "question": "how many workers per line",
+    "shape": "ask: two links",
+    "expect": "ask",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: certified for the line. Reading 2: ran a batch on it"
+  },
+  {
+    "id": "s099",
+    "db": "plant",
+    "question": "rank the workers of each role by wage",
+    "shape": "refuse: rank in group",
+    "expect": "refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "a rank inside groups"
+  },
+  {
+    "id": "s100",
+    "db": "plant",
+    "question": "batches started yesterday that have no end",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT * FROM batch WHERE ts_start >= CURRENT_DATE - 1 AND ts_start < CURRENT_DATE AND ts_end IS NULL",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "started",
+        "means": "batch.ts_start"
+      },
+      {
+        "words": "end",
+        "means": "batch.ts_end"
+      }
+    ],
+    "why": ""
+  },
+  {
+    "id": "s101",
+    "db": "shelter",
+    "question": "total monthly amount per adopter, active sponsorships only",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT p.full_name, SUM(s.monthly) FROM sponsorships s JOIN adopters p ON p.adopter_id = s.adopter_id WHERE s.active = TRUE GROUP BY p.adopter_id, p.full_name",
+    "ordered": false,
+    "answers": [],
+    "why": ""
+  },
+  {
+    "id": "s102",
+    "db": "league",
+    "question": "teams that had at least one home match but no home match with more than 0 away goals",
+    "shape": "only",
+    "expect": "sql",
+    "sql": "SELECT * FROM teams t WHERE EXISTS (SELECT 1 FROM matches x WHERE x.home_team = t.team_id) AND NOT EXISTS (SELECT 1 FROM matches x WHERE x.home_team = t.team_id AND x.away_goals > 0)",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "home match",
+        "means": "matches.home_team"
+      }
+    ],
+    "why": "at least one home match, and none with an away goal"
+  },
+  {
+    "id": "s103",
+    "db": "plant",
+    "question": "products with a list price above 50 and a weight below 1000",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM product p WHERE p.list_price > 50 AND p.weight_g < 1000",
+    "ordered": false,
+    "answers": [],
+    "why": "one costs exactly 50 and one weighs exactly 1000"
+  },
+  {
+    "id": "s104",
+    "db": "league",
+    "question": "move the postponed matches to january",
+    "shape": "refuse: change data",
+    "expect": "refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "changes data"
+  },
+  {
+    "id": "s105",
+    "db": "league",
+    "question": "top scorers",
+    "shape": "ask: no measure",
+    "expect": "ask",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "how many isnt said. Reading 1: own goals count. Reading 2: they dont"
+  },
+  {
+    "id": "s106",
+    "db": "shelter",
+    "question": "show the vets with more than 2 surgeries and how many they did",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT vet, COUNT(*) FROM treatments WHERE kind = 'Surgery' GROUP BY vet HAVING COUNT(*) > 2",
+    "ordered": false,
+    "answers": [],
+    "why": ""
+  },
+  {
+    "id": "s107",
+    "db": "league",
+    "question": "teams with more than 2 players from Norway",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT * FROM teams WHERE team_id IN (SELECT team_id FROM players WHERE country = 'Norway' GROUP BY team_id HAVING COUNT(*) > 2)",
+    "ordered": false,
+    "answers": [],
+    "why": ""
+  },
+  {
+    "id": "s108",
+    "db": "shelter",
+    "question": "animls sponsored by more than one adopter",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT * FROM animals WHERE animal_id IN (SELECT animal_id FROM sponsorships GROUP BY animal_id HAVING COUNT(*) > 1)",
+    "ordered": false,
+    "answers": [],
+    "why": "through sponsorships, not adoptions"
+  },
+  {
+    "id": "s109",
+    "db": "plant",
+    "question": "experienced workers",
+    "shape": "ask: unknown word",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: hired long ago. Reading 2: with an expert cert"
+  },
+  {
+    "id": "s110",
+    "db": "shelter",
+    "question": "the two most recent treatments of every animal",
+    "shape": "refuse: rank in group",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "a rank inside each animal"
+  },
+  {
+    "id": "s111",
+    "db": "shelter",
+    "question": "animals in the Annex or Quarantine building that are neutered",
+    "shape": "ask: and/or",
+    "expect": "ask",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: neutered in both buildings. Reading 2: all of the Annex, and the neutered ones in Quarantine. R16 asks for this pattern"
+  },
+  {
+    "id": "s112",
+    "db": "shelter",
+    "question": "name and town of the adopters registered since august, alphabetical by name",
+    "shape": "list",
+    "expect": "sql",
+    "sql": "SELECT full_name, town FROM adopters WHERE registered_on >= DATE '2026-08-01' ORDER BY full_name",
+    "ordered": true,
+    "answers": [
+      {
+        "words": "name",
+        "means": "adopters.full_name"
+      }
+    ],
+    "why": ""
+  },
+  {
+    "id": "s113",
+    "db": "league",
+    "question": "refs who had no match in october",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM referees r WHERE NOT EXISTS (SELECT 1 FROM matches x WHERE x.referee_id = r.referee_id AND x.match_date >= DATE '2026-10-01' AND x.match_date < DATE '2026-11-01')",
+    "ordered": false,
+    "answers": [],
+    "why": ""
+  },
+  {
+    "id": "s114",
+    "db": "league",
+    "question": "teams that dont have a captain",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM teams t WHERE NOT EXISTS (SELECT 1 FROM players x WHERE x.team_id = t.team_id AND x.captain = TRUE)",
+    "ordered": false,
+    "answers": [],
+    "why": "the team without players belongs in it"
+  },
+  {
+    "id": "s115",
+    "db": "shelter",
+    "question": "total adoption fee by vet",
+    "shape": "repeating total",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "a fee repeats for each treatment of the animal"
+  },
+  {
+    "id": "s116",
+    "db": "plant",
+    "question": "batches with a qty_bad of 0",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM batch WHERE qty_bad = 0",
+    "ordered": false,
+    "answers": [],
+    "why": "not the ones where it is empty"
+  },
+  {
+    "id": "s117",
+    "db": "plant",
+    "question": "done batches or scrapped ones over 1000",
+    "shape": "ask: and/or",
+    "expect": "ask",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: over 1000 holds for both. Reading 2: only for the scrapped ones"
+  },
+  {
+    "id": "s118",
+    "db": "plant",
+    "question": "lines in hall A or C with 2 or more planned stops",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT * FROM line l WHERE l.hall IN ('A', 'C') AND (SELECT COUNT(*) FROM stop s WHERE s.line_id = l.line_id AND s.planned = TRUE) >= 2",
+    "ordered": false,
+    "answers": [],
+    "why": "the \"or\" is inside the hall"
+  },
+  {
+    "id": "s119",
+    "db": "league",
+    "question": "best paid player of each team",
+    "shape": "refuse: rank in group",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "the top row of each team"
+  },
+  {
+    "id": "s120",
+    "db": "shelter",
+    "question": "cats that were adopted and later brought back",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM animals a WHERE a.species = 'Cat' AND EXISTS (SELECT 1 FROM adoptions x WHERE x.animal_id = a.animal_id AND x.brought_back_on IS NOT NULL)",
+    "ordered": false,
+    "answers": [],
+    "why": ""
+  },
+  {
+    "id": "s121",
+    "db": "league",
+    "question": "please give me name, position and salary of the players at clubs in Fernmoor who are not captain, earn at least 30k and have scored at least once, lowest salary first",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT p.name, p.position, p.salary FROM players p JOIN teams t ON t.team_id = p.team_id WHERE t.city = 'Fernmoor' AND p.captain = FALSE AND p.salary >= 30000 AND EXISTS (SELECT 1 FROM goals x WHERE x.player_id = p.player_id) ORDER BY p.salary",
+    "ordered": true,
+    "answers": [
+      {
+        "words": "Fernmoor",
+        "means": "teams.city"
+      },
+      {
+        "words": "name",
+        "means": "players.name"
+      },
+      {
+        "words": "scored",
+        "means": "goals.player_id"
+      }
+    ],
+    "why": "a long one. A player shows once"
+  },
+  {
+    "id": "s122",
+    "db": "league",
+    "question": "how many players per position are in teams founded before 1950",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT p.position, COUNT(*) FROM players p JOIN teams t ON t.team_id = p.team_id WHERE t.founded < 1950 GROUP BY p.position",
+    "ordered": false,
+    "answers": [],
+    "why": "one was founded in 1950 itself"
+  },
+  {
+    "id": "s123",
+    "db": "shelter",
+    "question": "animals whose treatments cost more than 400 all together",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT * FROM animals WHERE animal_id IN (SELECT animal_id FROM treatments GROUP BY animal_id HAVING SUM(cost) > 400)",
+    "ordered": false,
+    "answers": [],
+    "why": "the sum, not one treatment"
+  },
+  {
+    "id": "s124",
+    "db": "plant",
+    "question": "workers with a cert for a line in hall B",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT * FROM worker w WHERE EXISTS (SELECT 1 FROM cert c JOIN line l ON l.line_id = c.line_id WHERE c.wrk_id = w.wrk_id AND l.hall = 'B')",
+    "ordered": false,
+    "answers": [],
+    "why": "through cert, not batch. A worker shows once"
+  },
+  {
+    "id": "s125",
+    "db": "plant",
+    "question": "lines that have had only planned stops",
+    "shape": "only",
+    "expect": "sql",
+    "sql": "SELECT * FROM line l WHERE EXISTS (SELECT 1 FROM stop x WHERE x.line_id = l.line_id) AND NOT EXISTS (SELECT 1 FROM stop x WHERE x.line_id = l.line_id AND x.planned IS DISTINCT FROM TRUE)",
+    "ordered": false,
+    "answers": [],
+    "why": "at least one stop, and none unplanned"
+  },
+  {
+    "id": "s126",
+    "db": "league",
+    "question": "matches in Holloway",
+    "shape": "ask: value not listed",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "a match has no city. Reading 1: the city of the home team. Reading 2: of either team"
+  },
+  {
+    "id": "s127",
+    "db": "shelter",
+    "question": "adoptions in october",
+    "shape": "ask: two dates",
+    "expect": "ask",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: adopted in October. Reading 2: brought back in October. R16 asks when a table has two dates"
+  },
+  {
+    "id": "s128",
+    "db": "league",
+    "question": "clubs without any home match",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM teams t WHERE NOT EXISTS (SELECT 1 FROM matches x WHERE x.home_team = t.team_id)",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "home match",
+        "means": "matches.home_team"
+      }
+    ],
+    "why": "the home team, not the away team"
+  },
+  {
+    "id": "s129",
+    "db": "plant",
+    "question": "output per line",
+    "shape": "ask: two readings",
+    "expect": "ask",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: the total qty_made. Reading 2: the number of batches"
+  },
+  {
+    "id": "s130",
+    "db": "shelter",
+    "question": "delete the sponsorships that are no longer active",
+    "shape": "refuse: change data",
+    "expect": "refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "changes data"
+  },
+  {
+    "id": "s131",
+    "db": "league",
+    "question": "top 2 positions by average salary",
+    "shape": "top",
+    "expect": "sql",
+    "sql": "SELECT position, AVG(salary) AS n FROM players GROUP BY position HAVING AVG(salary) IS NOT NULL ORDER BY n DESC FETCH FIRST 2 ROWS WITH TIES",
+    "ordered": false,
+    "answers": [],
+    "why": ""
+  },
+  {
+    "id": "s132",
+    "db": "league",
+    "question": "goals after minute 80 by defenders",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT g.* FROM goals g JOIN players p ON p.player_id = g.player_id WHERE g.minute > 80 AND p.position = 'Defender'",
+    "ordered": false,
+    "answers": [],
+    "why": "a number, not a time"
+  },
+  {
+    "id": "s133",
+    "db": "plant",
+    "question": "stops after 10 pm",
+    "shape": "refuse: time of day",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "a time of day, not the tenth of a month"
+  },
+  {
+    "id": "s134",
+    "db": "shelter",
+    "question": "animals that arrived before 2026 and were adopted in 2026",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT * FROM animals a WHERE a.arrived_on < DATE '2026-01-01' AND EXISTS (SELECT 1 FROM adoptions x WHERE x.animal_id = a.animal_id AND x.adopted_on >= DATE '2026-01-01' AND x.adopted_on < DATE '2027-01-01')",
+    "ordered": false,
+    "answers": [],
+    "why": ""
+  },
+  {
+    "id": "s135",
+    "db": "shelter",
+    "question": "what part of the dogs gets adopted, in %",
+    "shape": "refuse: share",
+    "expect": "refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "a share"
+  },
+  {
+    "id": "s136",
+    "db": "plant",
+    "question": "every worker with their number of batches, those with none should show 0",
+    "shape": "group",
+    "expect": "sql",
+    "sql": "SELECT w.wrk_nm, COUNT(b.batch_id) FROM worker w LEFT JOIN batch b ON b.wrk_id = w.wrk_id GROUP BY w.wrk_id, w.wrk_nm",
+    "ordered": false,
+    "answers": [],
+    "why": ""
+  },
+  {
+    "id": "s137",
+    "db": "league",
+    "question": "home matches of Fernmoor Rovers",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT m.* FROM matches m JOIN teams t ON t.team_id = m.home_team WHERE t.name = 'Fernmoor Rovers'",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "Fernmoor Rovers",
+        "means": "teams.name"
+      }
+    ],
+    "why": "one of the two links"
+  },
+  {
+    "id": "s138",
+    "db": "league",
+    "question": "postponed games with a date in december 2026",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT * FROM matches m WHERE m.status = 'postponed' AND m.match_date >= DATE '2026-12-01' AND m.match_date < DATE '2027-01-01'",
+    "ordered": false,
+    "answers": [],
+    "why": "the year is there, because without it R17 takes December 2025"
+  },
+  {
+    "id": "s139",
+    "db": "plant",
+    "question": "total qty_made per product grp, just the done batches",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT p.grp, SUM(b.qty_made) FROM batch b JOIN product p ON p.prod_id = b.prod_id WHERE b.status = 'done' GROUP BY p.grp",
+    "ordered": false,
+    "answers": [],
+    "why": ""
+  },
+  {
+    "id": "s140",
+    "db": "plant",
+    "question": "whats the fastest line",
+    "shape": "ask: no measure",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: the highest max_speed. Reading 2: the most made in the time it ran"
+  },
+  {
+    "id": "s141",
+    "db": "shelter",
+    "question": "dogs that weigh more than the average dog",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM animals a WHERE a.species = 'Dog' AND a.weight > (SELECT AVG(weight) FROM animals WHERE species = 'Dog')",
+    "ordered": false,
+    "answers": [],
+    "why": "the average of dogs, not of all animals"
+  },
+  {
+    "id": "s142",
+    "db": "league",
+    "question": "which team won the most",
+    "shape": "ask: unknown word",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "nothing says who won. Reading 1: matches won at home. Reading 2: home and away together"
+  },
+  {
+    "id": "s143",
+    "db": "plant",
+    "question": "workers not certified since 2024",
+    "shape": "ask: two readings",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: no cert passed from 2024 on. Reading 2: their last cert is from 2024"
+  },
+  {
+    "id": "s144",
+    "db": "shelter",
+    "question": "procedures done on nov 1st",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT * FROM treatments WHERE done_at >= DATE '2026-11-01' AND done_at < DATE '2026-11-02'",
+    "ordered": false,
+    "answers": [],
+    "why": "a whole day with times"
+  },
+  {
+    "id": "s145",
+    "db": "plant",
+    "question": "batches that ran for over 8 hours",
+    "shape": "refuse: sum with dates",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "hours between two times"
+  },
+  {
+    "id": "s146",
+    "db": "league",
+    "question": "footballers who have a red card but no yellow",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM players p WHERE EXISTS (SELECT 1 FROM cards x WHERE x.player_id = p.player_id AND x.color = 'red') AND NOT EXISTS (SELECT 1 FROM cards x WHERE x.player_id = p.player_id AND x.color = 'yellow')",
+    "ordered": false,
+    "answers": [],
+    "why": ""
+  },
+  {
+    "id": "s147",
+    "db": "plant",
+    "question": "night shift workers with a boss on the day shift",
+    "shape": "self link",
+    "expect": "sql",
+    "sql": "SELECT w.* FROM worker w JOIN worker b ON b.wrk_id = w.boss_id WHERE w.shift = 'night' AND b.shift = 'day'",
+    "ordered": false,
+    "answers": [],
+    "why": "one column, once for each of the two people"
+  },
+  {
+    "id": "s148",
+    "db": "league",
+    "question": "per referee the name and the latest match_date",
+    "shape": "group",
+    "expect": "sql",
+    "sql": "SELECT r.name, MAX(m.match_date) FROM matches m JOIN referees r ON r.referee_id = m.referee_id GROUP BY r.referee_id, r.name",
+    "ordered": false,
+    "answers": [],
+    "why": "the highest date of each, not one row"
+  },
+  {
+    "id": "s149",
+    "db": "shelter",
+    "question": "how many animals have no kennel",
+    "shape": "count",
+    "expect": "sql",
+    "sql": "SELECT COUNT(*) FROM animals WHERE kennel_id IS NULL",
+    "ordered": false,
+    "answers": [],
+    "why": "an empty link"
+  },
+  {
+    "id": "s150",
+    "db": "league",
+    "question": "what was the total crowd of all games in september",
+    "shape": "total",
+    "expect": "sql",
+    "sql": "SELECT SUM(attendance) FROM matches WHERE match_date >= DATE '2026-09-01' AND match_date < DATE '2026-10-01'",
+    "ordered": false,
+    "answers": [],
+    "why": ""
+  }
+]

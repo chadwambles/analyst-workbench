@@ -5,8 +5,16 @@ import Sign from './Sign.jsx';
 
 // What a tool worked out from the visitor's work: a heading that folds it, a button
 // or two, and the result. It is always open at first. hint: a line above the result.
-// note: a line under it, for what the visitor should know about it.
-export default function ResultBox({ heading, hint, actions, note, children }) {
+// note: a line under it, for what the visitor should know about it. place: a name that
+// "Go to" finds it by, see goTo in SheetTool.
+export default function ResultBox({
+  heading,
+  hint,
+  actions,
+  note,
+  place,
+  children,
+}) {
   const [isOpen, setIsOpen] = useState(true);
   const bodyId = useId();
   return (
@@ -17,6 +25,7 @@ export default function ResultBox({ heading, hint, actions, note, children }) {
             type="button"
             className={styles.fold}
             data-fold
+            data-place={place}
             aria-expanded={isOpen}
             aria-controls={bodyId}
             // At once, so goToField can go on to what is in it.

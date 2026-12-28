@@ -32,6 +32,7 @@
 //                             they start again when another is chosen
 //                             isName: files have only its name, when that is enough
 //                             adds: a name that isn't there yet adds a row
+//                             goesToo: the row goes when that other row is deleted
 // isLater: another table has a column with this name too, and its place in the CSV is
 // there.
 // isNew: a part that came later. Work saved before it opens with it empty.
@@ -158,6 +159,10 @@ export function deleteRows(sheet, item, table, ids) {
     [table]: item[table].filter(({ id }) => !ids.includes(id)),
   };
   for (const { name, part } of partsWithRowOf(sheet, table)) {
+    if (sheet.tables[name].parts[part].goesToo) {
+      next[name] = next[name].filter((row) => !ids.includes(row[part]));
+      continue;
+    }
     next[name] = next[name].map((row) =>
       ids.includes(row[part])
         ? { ...row, ...clearedParts(sheet, name, part), [part]: '' }
@@ -200,6 +205,13 @@ export const holdRow = (sheet, item, table, id) => {
     index,
     row: item[table][index],
     pointers: pointersTo(sheet, item, table, [id]),
+    gone: partsWithRowOf(sheet, table)
+      .filter(({ name, part }) => sheet.tables[name].parts[part].goesToo)
+      .flatMap(({ name, part }) =>
+        item[name].flatMap((row, place) =>
+          row[part] === id ? [{ name, row, index: place }] : [],
+        ),
+      ),
   };
 };
 
@@ -211,16 +223,29 @@ export const withoutPointer = (held, table, id, part) => ({
   ),
 });
 
-export const canRestoreRow = (sheet, item, { table, row }) =>
-  !isFull(sheet, item, table) && !item[table].some(({ id }) => id === row.id);
+export const canRestoreRow = (sheet, item, { table, row, gone = [] }) =>
+  !isFull(sheet, item, table) &&
+  !item[table].some(({ id }) => id === row.id) &&
+  gone.every(
+    ({ name }) =>
+      item[name].length + gone.filter((one) => one.name === name).length <=
+      sheet.tables[name].limit,
+  );
 
 export function restoreRow(sheet, item, held) {
   if (!canRestoreRow(sheet, item, held)) return item;
-  const { table, index, row, pointers } = held;
+  const { table, index, row, pointers, gone = [] } = held;
   const next = {
     ...item,
     [table]: [...item[table].slice(0, index), row, ...item[table].slice(index)],
   };
+  for (const { name, row: one, index: place } of gone) {
+    next[name] = [
+      ...next[name].slice(0, place),
+      one,
+      ...next[name].slice(place),
+    ];
+  }
   // One that has been changed since stays as it is.
   for (const { name, part, id, kept } of pointers) {
     next[name] = next[name].map((one) =>

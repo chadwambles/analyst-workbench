@@ -4,8 +4,10 @@
 import { countOf, fromGaps } from '../../lib/sheet/gaps.js';
 import { isFilled } from '../../lib/sheet/work.js';
 import { toText } from '../../lib/sql/lines.js';
+import { hasTables, readingOf, todayIs } from './asking.js';
 import { explain } from './explain.js';
 import { shape } from './sheet.js';
+import { columnProblem, tableProblem } from './tables.js';
 
 export const STATUS = {
   empty: 'Paste a query',
@@ -14,7 +16,16 @@ export const STATUS = {
   stop: 'Stop before you run it',
   unread: 'Read one part yourself',
   explained: 'Explained',
+  noQuestion: 'Write your question',
+  noTables: 'List your tables',
+  wrongTables: 'Fix your tables',
+  tooMuch: 'Too much for this tool',
+  again: 'Say it another way',
+  ask: 'Answer a question',
+  ready: 'SQL is ready',
 };
+
+export const isWords = ({ direction }) => direction === 'words';
 
 // The explanation of the last few queries that were asked about, so that the status,
 // the counts and the screen work it out once.
@@ -28,6 +39,26 @@ export function explanationOf({ lines, database }) {
   kept.delete(key);
   kept.set(key, found);
   if (kept.size > MOST_KEPT) kept.delete(kept.keys().next().value);
+  return found;
+}
+
+// The reading of the last questions, kept in the same way. It changes with the day.
+const read = new Map();
+export function askedOf(item) {
+  const { question, database, tables, columns, answers } = item;
+  const today = todayIs();
+  const key = JSON.stringify([
+    today,
+    database,
+    question,
+    tables,
+    columns,
+    answers,
+  ]);
+  const found = read.get(key) ?? readingOf(item, today);
+  read.delete(key);
+  read.set(key, found);
+  if (read.size > MOST_KEPT) read.delete(read.keys().next().value);
   return found;
 }
 
@@ -49,10 +80,24 @@ const askClosed = (line) =>
 // A gap about a line of the query. find(item): what it is about, or undefined.
 const gap = (status, find, lineOf, ask) => ({
   status,
-  when: (item) => find(item) !== undefined,
+  when: (item) => !isWords(item) && find(item) !== undefined,
   ask: (item) => ask(find(item), item),
   action: (item) => `Go to line ${lineOf(find(item))}`,
   goTo: (item) => ({ line: lineOf(find(item)), part: 'query' }),
+});
+
+// A gap in what the reading found: which of its lists, and whether it is there.
+const asked = (status, list, action, place) => ({
+  status,
+  when: (item) => isWords(item) && askedOf(item)[list].length > 0,
+  ask: (item) =>
+    `${askedOf(item)[list][0].text}${
+      list === 'cant'
+        ? " The tool can't do that yet. You can copy a prompt for your own AI."
+        : ''
+    }`,
+  action,
+  goTo: { place },
 });
 
 // R1 and R3.
@@ -60,7 +105,7 @@ const rules = fromGaps(
   [
     {
       status: STATUS.empty,
-      when: hasNoWords,
+      when: (item) => !isWords(item) && hasNoWords(item),
       ask: "Paste the query you want in plain words. It's never run.",
       action: 'Go to "Query"',
       goTo: { part: 'query' },
@@ -99,16 +144,74 @@ const rules = fromGaps(
       ({ quote, from }) =>
         `I can't explain "${quote}" on line ${from}. Read that part yourself.`,
     ),
+    {
+      status: STATUS.noQuestion,
+      when: (item) => isWords(item) && !isFilled(item.question),
+      ask: 'What do you want to know?',
+      action: 'Go to "Question"',
+      goTo: { part: 'question' },
+    },
+    {
+      status: STATUS.noTables,
+      when: (item) => isWords(item) && !hasTables(item),
+      ask: 'Which tables is the answer in? List their columns, or paste CREATE TABLE.',
+      action: 'Go to "Your tables"',
+      goTo: { place: 'tables' },
+    },
+    {
+      status: STATUS.wrongTables,
+      table: 'tables',
+      when: (row, index, rows, item) =>
+        isWords(item) && tableProblem(row, index, rows) !== null,
+      ask: (row, number, item) => tableProblem(row, number - 1, item.tables),
+      part: 'name',
+    },
+    {
+      status: STATUS.wrongTables,
+      table: 'columns',
+      when: (row, index, rows, item) =>
+        isWords(item) && columnProblem(row, index, rows, item) !== null,
+      ask: (row, number, item) =>
+        columnProblem(row, number - 1, item.columns, item),
+      part: (row, number, item) => columnPart(row, item),
+    },
+    asked(STATUS.tooMuch, 'cant', 'Go to the prompt', 'prompt'),
+    asked(STATUS.again, 'again', 'Go to "How I read it"', 'reading'),
+    asked(STATUS.ask, 'asks', 'Go to "How I read it"', 'reading'),
   ],
-  { rowNames: {}, ready: STATUS.explained },
+  { rowNames: { tables: 'table', columns: 'column' }, ready: STATUS.explained },
 );
 export const { nextStep } = rules;
+// Both say that nothing is missing.
+const statusOf = (item) => {
+  const status = rules.status(item);
+  return status === STATUS.explained && isWords(item) ? STATUS.ready : status;
+};
 
 // R4.
-export const counts = (item) => [
+export const counts = (item) =>
+  isWords(item) ? countsOfWords(item) : countsOfSql(item);
+function countsOfWords(item) {
+  const { asks, again } = askedOf(item);
+  return [
+    countOf('tables', item.tables.length, 'table'),
+    countOf('asks', asks.length, 'to answer', 'to answer'),
+    countOf('again', again.length, 'not understood', 'not understood'),
+  ];
+}
+const countsOfSql = (item) => [
   countOf('lines', item.lines.length, 'line'),
   countOf('unread', unreadIn(item).length, 'not explained', 'not explained'),
 ];
+
+// The part of a column that is wrong.
+function columnPart({ name, table }, item) {
+  if (!isFilled(name)) return 'name';
+  if (!item.tables.some(({ id }) => id === table)) return 'table';
+  const own = { ...item, columns: item.columns };
+  const alone = { id: '', name, table, to: '' };
+  return columnProblem(alone, 0, [alone], own) === null ? 'to' : 'name';
+}
 
 // R9, as text for a message.
 export function explanationText(item) {
@@ -137,7 +240,8 @@ export function explanationText(item) {
 export const sheet = {
   ...shape,
   ready: STATUS.explained,
-  status: rules.status,
+  alsoReady: [STATUS.ready],
+  status: statusOf,
   nothing: {
     words: 'Nothing to translate yet.',
     when: (item) =>

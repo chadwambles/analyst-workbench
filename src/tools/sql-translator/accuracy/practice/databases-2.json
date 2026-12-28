@@ -1,0 +1,1083 @@
+[
+  {
+    "id": "library",
+    "seed": "CREATE TABLE branches (\n  branch_id integer,\n  name text,\n  city text,\n  open_sunday boolean,\n  opened_on date,\n  PRIMARY KEY (branch_id)\n);\nINSERT INTO branches VALUES\n  (1, 'Central', 'Brackwater', true, '1998-04-01'),\n  (2, 'Riverside', 'Fernmoor', false, '2006-09-12'),\n  (3, 'Hilltop', 'Holloway', true, '2015-01-05'),\n  (4, 'Old Mill', 'Brackwater', false, '2015-01-05'),\n  (5, 'Harbor', 'Osterby', false, '2026-03-02');\nCREATE TABLE members (\n  member_id integer,\n  full_name text,\n  city text,\n  kind text,\n  joined_on date,\n  birth_date date,\n  blocked boolean,\n  home_branch integer REFERENCES branches,\n  PRIMARY KEY (member_id)\n);\nINSERT INTO members VALUES\n  (1, 'Oona Marchetti', 'Osterby', 'Student', '2023-06-14', '1983-03-31', false, 2),\n  (2, 'Pell Lowther', 'Osterby', 'Adult', '2021-01-17', '1983-08-12', false, 4),\n  (3, 'Runa Drummle', 'Fernmoor', 'Adult', '2022-11-30', '2012-12-15', false, 4),\n  (4, 'Silas Tindle', 'Brackwater', 'Adult', '2022-02-05', '2000-11-12', false, 1),\n  (5, 'Tamsin Brandvold', 'Osterby', 'Adult', '2022-02-25', '1975-05-09', true, 1),\n  (6, 'Ugo Castellan', 'Fernmoor', 'Child', '2021-01-24', '1987-02-23', false, 3),\n  (7, 'Vesna Harrowby', 'Osterby', 'Adult', '2022-07-06', '2017-12-02', false, 3),\n  (8, 'Wilf Oakes', 'Osterby', 'Student', '2023-03-11', '1965-01-08', true, NULL),\n  (9, 'Ysolde Pinnock', NULL, 'Student', '2023-10-19', '2009-12-03', true, 2),\n  (10, 'Zora Solvang', 'Holloway', 'Adult', '2023-09-21', '1973-07-30', false, 4),\n  (11, 'Abel Marchetti', 'Brackwater', 'Adult', '2024-07-19', NULL, false, 4),\n  (12, 'Birgit Lowther', 'Holloway', 'Adult', '2024-04-10', '1990-11-13', false, 4),\n  (13, 'Corin Drummle', 'Brackwater', 'Student', '2024-12-18', '1954-11-16', false, 3),\n  (14, 'Delia Tindle', 'Brackwater', 'Staff', '2024-04-26', '1975-10-18', false, 1),\n  (15, 'Emil Brandvold', 'Holloway', 'Student', '2025-12-11', '2016-06-07', true, 2),\n  (16, 'Freya Castellan', 'Brackwater', 'Adult', '2025-10-17', '1999-08-29', true, NULL),\n  (17, 'Gideon Harrowby', 'Fernmoor', 'Adult', '2025-11-05', '1983-01-15', false, 3),\n  (18, 'Hedda Oakes', NULL, 'Staff', '2024-11-10', '1995-09-04', false, 3),\n  (19, 'Ivo Pinnock', 'Fernmoor', 'Adult', '2025-07-08', '1984-09-04', false, 4),\n  (20, 'Jorun Solvang', 'Holloway', 'Adult', '2025-03-27', '1977-12-23', false, 3),\n  (21, 'Kasper Marchetti', 'Holloway', 'Student', '2026-01-01', '2012-08-14', false, 1),\n  (22, 'Linnea Lowther', 'Holloway', 'Student', '2026-03-30', NULL, false, 1),\n  (23, 'Milo Drummle', 'Holloway', 'Adult', '2026-03-15', '2016-06-19', false, 1),\n  (24, 'Nell Tindle', 'Fernmoor', 'Staff', '2026-06-10', '2017-10-12', false, NULL),\n  (25, 'Otis Brandvold', 'Osterby', 'Adult', '2026-11-03', '2016-05-20', false, 4),\n  (26, 'Petra Castellan', 'Brackwater', 'Student', '2026-09-10', '1955-01-27', false, 3),\n  (27, 'Quentin Harrowby', NULL, 'Adult', '2026-09-10', '2016-02-29', false, 3),\n  (28, 'Rosalind Oakes', 'Fernmoor', 'Student', '2026-09-26', '1955-10-24', false, 2),\n  (29, 'Stig Pinnock', 'Brackwater', 'Adult', '2026-11-12', '1977-10-05', false, 4),\n  (30, 'Thea Solvang', 'Osterby', 'Adult', '2026-11-12', '1995-11-11', false, 3);\nCREATE TABLE books (\n  book_id integer,\n  title text,\n  author text,\n  genre text,\n  language text,\n  pages integer,\n  published integer,\n  price numeric,\n  PRIMARY KEY (book_id)\n);\nINSERT INTO books VALUES\n  (1, 'Paper Harbor', 'L. Marchetti', 'Fiction', 'English', 320, 1994, 15),\n  (2, 'The Salt Road', 'T. Brandvold', 'Fiction', 'French', 512, 2012, 19),\n  (3, 'Small Machines', 'Ada Pinnock', 'Science', 'German', 210, 2018, 24),\n  (4, 'A Winter Atlas', 'C. Lowther', 'History', 'English', 640, 1989, 35),\n  (5, 'Lanterns at Noon', 'C. Lowther', 'Children', 'French', 96, 1990, 15),\n  (6, 'The Quiet Engine', 'L. Marchetti', 'Fiction', 'German', 300, 1999, 24),\n  (7, 'Nine Bridges', 'T. Brandvold', 'History', 'French', 640, 2000, NULL),\n  (8, 'Under Glass', 'R. Oakes', 'Science', 'English', 480, 2021, 35),\n  (9, 'The Clockmaker', 'R. Oakes', 'Fiction', 'English', NULL, 2015, 24),\n  (10, 'Wild Orchard', 'R. Oakes', 'Children', 'English', 150, 2010, 35),\n  (11, 'Stone and Tide', 'Ada Pinnock', 'History', 'German', 640, 2024, 19),\n  (12, 'Letters to Ada', 'L. Marchetti', 'Children', 'French', 32, 2016, 12.5),\n  (13, 'The Last Ferry', 'L. Marchetti', 'Fiction', 'French', 505, 1995, 15),\n  (14, 'Counting Sparrows', 'T. Brandvold', 'Fiction', 'English', 350, 2011, NULL),\n  (15, 'Iron Gardens', 'R. Oakes', 'Science', NULL, 275, 2005, 12.5),\n  (16, 'Moonfish', 'C. Lowther', 'Children', 'German', 48, 2022, 15),\n  (17, 'The Paper King', 'Ada Pinnock', 'Fiction', 'English', 410, 2013, 15),\n  (18, 'History of Bread', 'L. Marchetti', 'History', 'English', 380, 1978, 15),\n  (19, 'Blue Kettle', 'R. Oakes', 'Children', 'English', 24, 2020, 24),\n  (20, 'Far Meadows', 'T. Brandvold', 'Fiction', 'German', 720, 2008, 12.5),\n  (21, 'The Hollow Oak', 'Ada Pinnock', 'Science', 'French', 330, 1999, NULL),\n  (22, 'North by Lamp', 'L. Marchetti', 'History', 'English', 500, 2026, 12.5);\nCREATE TABLE loans (\n  loan_id integer,\n  member_id integer REFERENCES members,\n  book_id integer REFERENCES books,\n  branch_id integer REFERENCES branches,\n  loaned_on date,\n  due_on date,\n  returned_on date,\n  renewals integer,\n  PRIMARY KEY (loan_id)\n);\nINSERT INTO loans VALUES\n  (1, 22, 7, 4, '2026-09-04', '2026-10-02', '2026-09-16', 1),\n  (2, 3, 16, 4, '2025-07-12', '2025-08-02', '2025-07-28', 0),\n  (3, 17, 1, 5, '2025-11-18', '2025-12-23', NULL, 2),\n  (4, 8, 18, 3, '2025-07-10', '2025-07-31', '2025-08-17', NULL),\n  (5, 8, 11, 3, '2026-03-18', '2026-04-29', '2026-04-30', 3),\n  (6, 2, 5, 5, '2025-10-26', '2025-11-30', '2025-10-31', 2),\n  (7, 22, 8, 4, '2026-06-20', '2026-07-11', '2026-07-22', 0),\n  (8, 18, 4, 3, '2025-07-24', '2025-08-14', '2025-08-10', NULL),\n  (9, 14, 7, 1, '2025-11-03', '2025-12-15', '2025-11-17', 3),\n  (10, 7, 10, 3, '2026-08-20', '2026-09-24', '2026-09-05', 2),\n  (11, 8, 3, 3, '2026-01-29', '2026-03-05', '2026-02-16', 2),\n  (12, 6, 13, 3, '2025-10-06', '2025-11-17', '2025-11-05', 3),\n  (13, 1, 2, 2, '2025-08-13', '2025-09-10', '2025-08-22', 1),\n  (14, 1, 8, 1, '2026-08-08', '2026-08-29', NULL, 0),\n  (15, 9, 17, 4, '2025-07-07', '2025-07-28', '2025-07-24', NULL),\n  (16, 1, 5, 2, '2026-09-29', '2026-10-20', NULL, 0),\n  (17, 7, 7, 3, '2025-06-20', '2025-07-18', '2025-08-04', 1),\n  (18, 21, 10, 5, '2026-10-11', '2026-11-08', '2026-10-21', 1),\n  (19, 18, 18, 3, '2026-06-15', '2026-07-06', NULL, NULL),\n  (20, 21, 13, 4, '2026-06-18', '2026-07-23', '2026-07-21', 2),\n  (21, 4, 9, 2, '2025-06-04', '2025-06-25', '2025-06-11', NULL),\n  (22, 3, 10, 4, '2026-09-23', '2026-11-04', NULL, 3),\n  (23, 7, 14, 3, '2026-06-30', '2026-07-28', '2026-08-03', 1),\n  (24, 7, 4, 3, '2026-02-08', '2026-03-01', '2026-02-25', NULL),\n  (25, 22, 7, 1, '2026-07-07', '2026-08-11', NULL, 2),\n  (26, 14, 1, 5, '2025-09-20', '2025-10-18', '2025-10-22', 1),\n  (27, 2, 3, 4, '2026-02-26', '2026-03-26', NULL, 1),\n  (28, 6, 7, 3, '2025-06-25', '2025-07-16', '2025-07-10', NULL),\n  (29, 2, 9, 2, '2026-03-26', '2026-04-16', '2026-04-21', 0),\n  (30, 8, 19, 3, '2025-11-01', '2025-11-29', '2025-11-14', 1),\n  (31, 7, 1, 5, '2026-01-17', '2026-02-07', '2026-02-01', 0),\n  (32, 18, 15, 3, '2025-06-08', '2025-07-06', '2025-06-23', 1),\n  (33, 3, 11, 4, '2026-11-13', '2026-12-04', NULL, 0),\n  (34, 21, 7, 2, '2026-07-09', '2026-08-06', '2026-08-10', 1),\n  (35, 6, 17, 1, '2025-08-10', '2025-08-31', '2025-09-05', 0),\n  (36, 15, 6, 2, '2026-11-11', '2026-12-02', NULL, 0),\n  (37, 14, 5, 1, '2025-09-05', '2025-09-26', '2025-09-27', NULL),\n  (38, 12, 6, 4, '2026-06-11', '2026-07-09', '2026-07-24', 1),\n  (39, 11, 4, 1, '2026-01-19', '2026-02-09', '2026-03-05', NULL),\n  (40, 6, 11, 3, '2026-03-10', '2026-04-14', '2026-04-06', 2),\n  (41, 14, 9, 5, '2026-04-22', '2026-05-20', '2026-06-02', 1),\n  (42, 14, 14, 1, '2026-11-13', '2026-12-11', NULL, 1),\n  (43, 9, 3, 4, '2025-06-12', '2025-07-10', NULL, 1),\n  (44, 3, 6, 3, '2026-06-07', '2026-06-28', '2026-07-03', 0),\n  (45, 22, 19, 4, '2026-05-10', '2026-06-07', '2026-05-19', 1),\n  (46, 10, 11, 4, '2025-08-21', '2025-09-18', '2025-08-24', 1),\n  (47, 18, 14, 1, '2025-07-05', '2025-08-09', '2025-07-20', 2),\n  (48, 18, 10, 4, '2026-04-14', '2026-05-05', NULL, 0),\n  (49, 3, 16, 4, '2025-10-07', '2025-11-11', '2025-11-05', 2),\n  (50, 9, 7, 2, '2025-07-19', '2025-08-23', '2025-08-22', 2),\n  (51, 10, 11, 4, '2025-06-28', '2025-08-02', '2025-07-05', 2),\n  (52, 22, 9, 1, '2026-04-10', '2026-05-01', '2026-05-06', NULL),\n  (53, 16, 14, 4, '2026-01-26', '2026-03-09', '2026-03-03', 3),\n  (54, 7, 18, 3, '2026-01-30', '2026-03-06', '2026-02-14', 2),\n  (55, 9, 15, 2, '2026-06-09', '2026-07-07', '2026-07-21', 1),\n  (56, 3, 9, 1, '2026-01-02', '2026-01-23', '2026-01-06', 0),\n  (57, 14, 8, 1, '2026-08-17', '2026-09-21', '2026-09-10', 2),\n  (58, 8, 19, 1, '2026-09-08', '2026-09-29', '2026-10-02', 0),\n  (59, 21, 9, 1, '2026-06-21', '2026-07-12', '2026-06-26', NULL),\n  (60, 9, 15, 5, '2026-01-16', '2026-02-06', '2026-01-26', 0),\n  (61, 3, 1, 1, '2026-09-14', '2026-10-12', '2026-10-23', 1),\n  (62, 11, 14, 4, '2026-03-12', '2026-04-23', NULL, 3),\n  (63, 15, 7, 3, '2026-07-26', '2026-08-16', '2026-08-16', NULL),\n  (64, 6, 4, 2, '2026-02-23', '2026-03-16', '2026-03-24', NULL),\n  (65, 19, 4, 1, '2026-05-04', '2026-05-25', '2026-05-20', 0),\n  (66, 19, 7, 2, '2026-06-04', '2026-07-02', '2026-06-20', 1),\n  (67, 20, 18, 1, '2026-02-04', '2026-02-25', '2026-02-20', 0),\n  (68, 23, 1, 3, '2026-11-02', '2026-11-23', NULL, 0),\n  (69, 23, 1, 3, '2026-09-02', '2026-09-23', '2026-09-20', 0),\n  (70, 23, 1, 3, '2026-10-05', '2026-10-26', '2026-10-26', 0),\n  (71, 24, 2, 1, '2026-10-29', '2026-11-19', NULL, 0),\n  (72, 3, 2, 1, '2026-10-29', '2026-11-19', '2026-11-12', 0),\n  (73, 5, 7, 4, '2026-10-11', '2026-11-01', NULL, 0),\n  (74, 6, 11, 4, '2026-10-25', '2026-11-15', NULL, 0),\n  (75, 6, 12, 4, '2026-10-31', '2026-11-21', '2026-11-05', 0),\n  (76, 7, 12, 4, '2026-10-01', '2026-10-22', '2026-11-05', 0);\nCREATE TABLE holds (\n  member_id integer REFERENCES members,\n  book_id integer REFERENCES books,\n  placed_on date,\n  status text,\n  PRIMARY KEY (member_id, book_id)\n);\nINSERT INTO holds VALUES\n  (26, 3, '2026-11-01', 'waiting'),\n  (27, 3, '2026-11-03', 'waiting'),\n  (13, 20, '2026-10-20', 'expired'),\n  (2, 4, '2026-10-28', 'ready'),\n  (8, 13, '2026-09-26', NULL),\n  (21, 3, '2026-07-30', 'expired'),\n  (12, 12, '2026-07-18', NULL),\n  (16, 7, '2026-09-21', 'ready'),\n  (23, 4, '2026-08-29', 'expired'),\n  (7, 7, '2026-11-18', 'waiting'),\n  (9, 13, '2026-07-02', 'waiting'),\n  (5, 13, '2026-09-28', 'expired'),\n  (2, 12, '2026-08-05', 'expired'),\n  (21, 12, '2026-11-13', 'waiting'),\n  (19, 12, '2026-07-07', 'expired'),\n  (20, 4, '2026-09-14', 'ready'),\n  (10, 2, '2026-09-24', 'waiting'),\n  (3, 11, '2026-10-15', 'waiting'),\n  (19, 14, '2026-08-01', 'expired'),\n  (4, 8, '2026-10-18', 'expired'),\n  (6, 6, '2026-07-16', 'waiting'),\n  (10, 17, '2026-10-24', NULL),\n  (24, 16, '2026-09-04', 'expired'),\n  (11, 5, '2026-08-17', 'expired'),\n  (18, 17, '2026-10-11', 'ready'),\n  (5, 3, '2026-07-16', 'expired'),\n  (5, 5, '2026-09-04', 'waiting'),\n  (15, 4, '2026-11-10', 'expired'),\n  (5, 2, '2026-08-31', 'expired'),\n  (10, 15, '2026-10-14', 'expired'),\n  (12, 14, '2026-11-14', 'waiting'),\n  (1, 6, '2026-10-11', 'waiting');\nCREATE TABLE fines (\n  fine_id integer,\n  loan_id integer REFERENCES loans,\n  amount numeric,\n  reason text,\n  issued_on date,\n  paid_on date,\n  PRIMARY KEY (fine_id)\n);\nINSERT INTO fines VALUES\n  (1, 28, 6, 'late', '2026-10-01', NULL),\n  (2, 53, 2, NULL, '2026-11-07', NULL),\n  (3, 15, 8, 'late', '2025-09-03', NULL),\n  (4, 2, 5, 'damaged', '2025-11-22', '2026-07-23'),\n  (5, 24, 5, 'lost', '2026-03-02', '2026-05-01'),\n  (6, 5, 25, 'late', '2026-10-02', '2026-11-17'),\n  (7, 54, 5, 'lost', '2026-04-06', '2026-04-08'),\n  (8, 12, 8, 'late', '2026-11-05', '2026-11-11'),\n  (9, 56, 2, 'damaged', '2026-10-14', NULL),\n  (10, 45, 2, NULL, '2026-09-18', NULL),\n  (11, 9, 2, 'late', '2026-02-14', NULL),\n  (12, 27, 3.5, 'lost', '2026-04-05', '2026-09-18'),\n  (13, 16, 2, 'late', '2026-10-18', '2026-11-09'),\n  (14, 58, 6, 'late', '2026-10-16', '2026-11-13'),\n  (15, 37, 12, 'lost', '2026-10-03', '2026-10-19'),\n  (16, 47, 2, 'late', '2026-07-16', '2026-10-29'),\n  (17, 61, 5, 'damaged', '2026-11-08', '2026-11-14'),\n  (18, 1, 12, 'late', '2026-10-02', NULL),\n  (19, 7, 8, NULL, '2026-09-16', NULL),\n  (20, 23, 8, 'late', '2026-08-07', '2026-10-22'),\n  (21, 3, 4, 'late', '2026-11-04', NULL),\n  (22, 3, 4, 'damaged', '2026-11-05', NULL),\n  (23, 3, 4, 'damaged', '2026-11-18', NULL),\n  (24, 65, 10, 'late', '2026-06-21', '2026-06-30');\n",
+    "tables": [
+      {
+        "name": "branches",
+        "row": "one branch of the library",
+        "also": "location"
+      },
+      {
+        "name": "members",
+        "row": "one member",
+        "also": "reader, borrower"
+      },
+      {
+        "name": "books",
+        "row": "one book title",
+        "also": "title"
+      },
+      {
+        "name": "loans",
+        "row": "one book borrowed by one member",
+        "also": "checkout"
+      },
+      {
+        "name": "holds",
+        "row": "one book reserved by one member",
+        "also": "reservation"
+      },
+      {
+        "name": "fines",
+        "row": "one fine for a loan",
+        "also": "penalty"
+      }
+    ],
+    "columns": [
+      {
+        "table": "branches",
+        "name": "branch_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "branches",
+        "name": "name",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "branch name",
+        "values": ""
+      },
+      {
+        "table": "branches",
+        "name": "city",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "branches",
+        "name": "open_sunday",
+        "type": "yesno",
+        "key": false,
+        "to": "",
+        "also": "open on sunday, open on sundays",
+        "values": ""
+      },
+      {
+        "table": "branches",
+        "name": "opened_on",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "opened",
+        "values": ""
+      },
+      {
+        "table": "members",
+        "name": "member_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "members",
+        "name": "full_name",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "member name",
+        "values": ""
+      },
+      {
+        "table": "members",
+        "name": "city",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "lives in",
+        "values": ""
+      },
+      {
+        "table": "members",
+        "name": "kind",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "member type",
+        "values": "Adult, Child, Student, Staff"
+      },
+      {
+        "table": "members",
+        "name": "joined_on",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "joined",
+        "values": ""
+      },
+      {
+        "table": "members",
+        "name": "birth_date",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "born",
+        "values": ""
+      },
+      {
+        "table": "members",
+        "name": "blocked",
+        "type": "yesno",
+        "key": false,
+        "to": "",
+        "also": "suspended",
+        "values": ""
+      },
+      {
+        "table": "members",
+        "name": "home_branch",
+        "type": "number",
+        "key": false,
+        "to": "branches",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "books",
+        "name": "book_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "books",
+        "name": "title",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "book name",
+        "values": ""
+      },
+      {
+        "table": "books",
+        "name": "author",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "writer",
+        "values": ""
+      },
+      {
+        "table": "books",
+        "name": "genre",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": "Fiction, History, Children, Science"
+      },
+      {
+        "table": "books",
+        "name": "language",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": "English, French, German"
+      },
+      {
+        "table": "books",
+        "name": "pages",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "length",
+        "values": ""
+      },
+      {
+        "table": "books",
+        "name": "published",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "published in",
+        "values": ""
+      },
+      {
+        "table": "books",
+        "name": "price",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "cost",
+        "values": ""
+      },
+      {
+        "table": "loans",
+        "name": "loan_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "loans",
+        "name": "member_id",
+        "type": "number",
+        "key": false,
+        "to": "members",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "loans",
+        "name": "book_id",
+        "type": "number",
+        "key": false,
+        "to": "books",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "loans",
+        "name": "branch_id",
+        "type": "number",
+        "key": false,
+        "to": "branches",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "loans",
+        "name": "loaned_on",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "borrowed, taken out",
+        "values": ""
+      },
+      {
+        "table": "loans",
+        "name": "due_on",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "due",
+        "values": ""
+      },
+      {
+        "table": "loans",
+        "name": "returned_on",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "returned, brought back",
+        "values": ""
+      },
+      {
+        "table": "loans",
+        "name": "renewals",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "renewed, extensions",
+        "values": ""
+      },
+      {
+        "table": "holds",
+        "name": "member_id",
+        "type": "number",
+        "key": true,
+        "to": "members",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "holds",
+        "name": "book_id",
+        "type": "number",
+        "key": true,
+        "to": "books",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "holds",
+        "name": "placed_on",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "reserved",
+        "values": ""
+      },
+      {
+        "table": "holds",
+        "name": "status",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": "waiting, ready, expired"
+      },
+      {
+        "table": "fines",
+        "name": "fine_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "fines",
+        "name": "loan_id",
+        "type": "number",
+        "key": false,
+        "to": "loans",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "fines",
+        "name": "amount",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "fines",
+        "name": "reason",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": "late, damaged, lost"
+      },
+      {
+        "table": "fines",
+        "name": "issued_on",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "issued",
+        "values": ""
+      },
+      {
+        "table": "fines",
+        "name": "paid_on",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "paid",
+        "values": ""
+      }
+    ]
+  },
+  {
+    "id": "letting",
+    "seed": "CREATE TABLE building (\n  bldg_id integer,\n  bldg_nm text,\n  area text,\n  floors integer,\n  built_year integer,\n  has_lift boolean,\n  PRIMARY KEY (bldg_id)\n);\nINSERT INTO building VALUES\n  (1, 'Alder Court', 'north', 5, 1968, true),\n  (2, 'Beacon House', 'north', 3, 1974, false),\n  (3, 'Cooper Yard', 'south', 4, 1999, true),\n  (4, 'Dock Nine', 'harbor', 9, 2016, true),\n  (5, 'Elm Terrace', 'south', 2, 1952, false),\n  (6, 'Foundry Lofts', 'harbor', 6, 1980, false),\n  (7, 'Granary', NULL, 3, 1952, NULL),\n  (8, 'Hazel Row', 'north', 2, 2024, true);\nCREATE TABLE unit (\n  unit_id integer,\n  bldg_id integer REFERENCES building,\n  door_no text,\n  kind text,\n  rooms integer,\n  asking_rent numeric,\n  furnished boolean,\n  PRIMARY KEY (unit_id)\n);\nINSERT INTO unit VALUES\n  (1, 1, '1A', 'flat', 4, 800, true),\n  (2, 1, '1B', 'flat', 4, 780, false),\n  (3, 1, '1C', 'studio', 1, 780, false),\n  (4, 1, '1D', 'flat', 1, 950, false),\n  (5, 1, '1E', 'shop', 2, 1100, NULL),\n  (6, 1, '1F', 'studio', 2, 950, true),\n  (7, 2, '2A', 'flat', 2, 1100, true),\n  (8, 2, '2B', 'flat', 2, 1400, true),\n  (9, 2, '2C', 'studio', 2, 1400, true),\n  (10, 2, '2D', 'flat', 1, 1400, true),\n  (11, 2, '2E', 'flat', 3, 950, true),\n  (12, 3, '3A', 'flat', 3, 950, false),\n  (13, 3, '3B', 'studio', 2, 780, true),\n  (14, 3, '3C', 'flat', 2, 1100, false),\n  (15, 3, '3D', 'flat', 4, 1100, true),\n  (16, 4, '4A', 'studio', 1, 1400, true),\n  (17, 4, '4B', 'studio', 2, 780, false),\n  (18, 4, '4C', 'flat', 3, 1100, true),\n  (19, 4, '4D', 'flat', 2, 650, true),\n  (20, 4, '4E', 'flat', 4, 1100, false),\n  (21, 4, '4F', 'studio', 1, 1400, false),\n  (22, 5, '5A', 'studio', 1, 780, true),\n  (23, 5, '5B', 'flat', 1, 1400, true),\n  (24, 6, '6A', 'flat', 2, 1400, true),\n  (25, 6, '6B', 'studio', 2, 650, false),\n  (26, 6, '6C', 'shop', 4, 1400, false),\n  (27, 6, '6D', 'studio', 1, 1400, false),\n  (28, 6, '6E', 'flat', 2, 650, false),\n  (29, 7, '7A', 'flat', 1, 1400, false);\nCREATE TABLE tenant (\n  tenant_id integer,\n  tenant_nm text,\n  dt_birth date,\n  email text,\n  has_pet boolean,\n  PRIMARY KEY (tenant_id)\n);\nINSERT INTO tenant VALUES\n  (1, 'Ugo Castellan', '1984-11-08', 'tenant1@example.com', false),\n  (2, 'Vesna Harrowby', '2001-10-13', 'tenant2@example.com', false),\n  (3, 'Wilf Oakes', '1973-09-14', 'tenant3@example.com', true),\n  (4, 'Ysolde Pinnock', '1980-01-01', 'tenant4@example.com', false),\n  (5, 'Zora Solvang', '1989-12-31', 'tenant5@example.com', false),\n  (6, 'Abel Marchetti', '1966-10-02', NULL, true),\n  (7, 'Birgit Lowther', '1987-09-10', 'tenant7@example.com', true),\n  (8, 'Corin Drummle', '1990-01-01', 'tenant8@example.com', true),\n  (9, 'Delia Tindle', '1993-04-23', 'tenant9@example.com', false),\n  (10, 'Emil Brandvold', NULL, 'tenant10@example.com', true),\n  (11, 'Freya Castellan', '1983-04-17', 'tenant11@example.com', true),\n  (12, 'Gideon Harrowby', '1969-01-02', NULL, true),\n  (13, 'Hedda Oakes', '1970-05-05', 'tenant13@example.com', false),\n  (14, 'Ivo Pinnock', '1975-08-07', 'tenant14@example.com', false),\n  (15, 'Jorun Solvang', '1962-02-23', 'tenant15@example.com', true),\n  (16, 'Kasper Marchetti', '1962-04-16', 'tenant16@example.com', true),\n  (17, 'Linnea Lowther', '1969-06-05', 'tenant17@example.com', true),\n  (18, 'Milo Drummle', '1962-01-26', NULL, true),\n  (19, 'Nell Tindle', '1984-03-31', 'tenant19@example.com', true),\n  (20, 'Otis Brandvold', NULL, 'tenant20@example.com', false),\n  (21, 'Petra Castellan', '1973-06-19', 'tenant21@example.com', false),\n  (22, 'Quentin Harrowby', '1967-12-13', 'tenant22@example.com', false),\n  (23, 'Rosalind Oakes', '1961-01-08', 'tenant23@example.com', true),\n  (24, 'Stig Pinnock', '1990-08-26', NULL, true),\n  (25, 'Thea Solvang', '1995-11-25', 'tenant25@example.com', false),\n  (26, 'Viggo Marchetti', '1959-05-31', 'tenant26@example.com', false),\n  (27, 'Marek Lowther', '1994-01-30', 'tenant27@example.com', false),\n  (28, 'Oona Drummle', '1981-08-04', 'tenant28@example.com', false),\n  (29, 'Pell Tindle', '1985-05-09', 'tenant29@example.com', false),\n  (30, 'Runa Brandvold', NULL, NULL, false),\n  (31, 'Silas Castellan', '1983-11-22', 'tenant31@example.com', true),\n  (32, 'Tamsin Harrowby', '1997-07-20', 'tenant32@example.com', true);\nCREATE TABLE lease (\n  lease_id integer,\n  unit_id integer REFERENCES unit,\n  dt_start date,\n  dt_end date,\n  rent numeric,\n  deposit numeric,\n  status text,\n  PRIMARY KEY (lease_id)\n);\nINSERT INTO lease VALUES\n  (1, 1, '2021-04-12', '2022-01-01', 780, NULL, 'ended'),\n  (2, 1, '2022-02-04', '2027-01-10', 800, 1500, 'running'),\n  (3, 2, '2022-09-18', '2023-10-12', 780, 500, 'ended'),\n  (4, 2, '2023-10-24', '2027-05-12', 780, NULL, 'running'),\n  (5, 4, '2021-07-25', '2027-08-01', 930, 1500, 'running'),\n  (6, 5, '2022-05-11', '2027-05-14', 1100, 500, 'running'),\n  (7, 6, '2023-01-13', '2024-09-23', 950, 1000, 'ended'),\n  (8, 6, '2024-11-05', '2027-04-03', 950, 1500, 'running'),\n  (9, 7, '2023-10-11', NULL, 1100, NULL, 'running'),\n  (10, 8, '2021-03-21', '2027-05-09', 1350, 1000, 'running'),\n  (11, 9, '2024-03-12', '2025-06-18', 1440, 500, 'ended'),\n  (12, 9, '2025-06-30', '2027-02-12', 1500, 800, 'running'),\n  (13, 10, '2021-11-24', '2023-02-07', 1380, 1500, 'ended'),\n  (14, 10, '2023-02-20', '2027-02-17', 1400, 1000, 'running'),\n  (15, 11, '2022-01-13', NULL, 950, NULL, 'running'),\n  (16, 13, '2021-09-28', '2022-08-18', 880, 1000, 'ended'),\n  (17, 13, '2022-09-26', '2024-01-05', 880, NULL, 'ended'),\n  (18, 14, '2022-03-28', '2023-06-22', 1140, 500, 'ended'),\n  (19, 14, '2023-08-19', NULL, 1200, NULL, 'running'),\n  (20, 15, '2023-01-24', '2026-12-22', 1140, NULL, 'running'),\n  (21, 16, '2022-12-17', '2027-05-29', 1400, 1000, 'running'),\n  (22, 17, '2021-04-07', '2022-07-09', 780, 800, 'ended'),\n  (23, 17, '2022-09-05', NULL, 880, 1500, 'running'),\n  (24, 18, '2022-04-15', '2023-08-26', 1080, 800, 'ended'),\n  (25, 19, '2023-08-25', '2026-12-22', 650, NULL, 'running'),\n  (26, 20, '2022-03-29', '2023-07-04', 1140, 1000, 'ended'),\n  (27, 20, '2023-08-08', '2027-03-21', 1050, 1000, 'running'),\n  (28, 22, '2021-09-19', '2023-03-05', 880, 500, 'ended'),\n  (29, 23, '2021-08-26', '2023-07-15', 1500, NULL, 'ended'),\n  (30, 23, '2023-08-12', '2027-07-15', 1440, 1000, 'running'),\n  (31, 24, '2022-09-17', '2027-08-15', 1400, 1500, 'running'),\n  (32, 25, '2021-02-21', '2022-03-03', 650, 500, 'ended'),\n  (33, 25, '2022-03-20', '2023-07-03', 750, 1000, 'ended'),\n  (34, 26, '2022-04-18', '2023-07-02', 1500, 1000, 'ended'),\n  (35, 26, '2023-07-13', '2027-02-12', 1380, NULL, 'running'),\n  (36, 27, '2024-05-07', '2025-10-06', 1500, 1000, 'ended'),\n  (37, 27, '2025-11-15', '2027-06-25', 1440, 1500, 'running'),\n  (38, 28, '2023-03-13', '2024-09-24', 750, 1000, 'ended'),\n  (39, 28, '2024-11-08', NULL, 600, NULL, 'running'),\n  (40, 21, '2026-12-01', NULL, 990, 1000, 'draft'),\n  (41, 12, '2026-01-01', '2026-12-31', 1000, 2000, 'running'),\n  (42, 29, '2027-01-01', '2027-12-31', 800, NULL, 'draft'),\n  (43, 12, '2025-01-01', '2025-12-31', 1000, 2000, NULL),\n  (44, 3, '2024-02-01', '2025-01-31', 700, 800, 'ended'),\n  (45, 22, '2026-02-01', '2026-12-01', 1000, 900, 'running');\nCREATE TABLE lease_tenant (\n  lease_id integer REFERENCES lease,\n  tenant_id integer REFERENCES tenant,\n  is_main boolean,\n  PRIMARY KEY (lease_id, tenant_id)\n);\nINSERT INTO lease_tenant VALUES\n  (1, 5, true),\n  (1, 24, false),\n  (1, 7, false),\n  (2, 26, true),\n  (2, 17, false),\n  (3, 19, true),\n  (3, 6, false),\n  (4, 24, false),\n  (4, 15, false),\n  (5, 21, true),\n  (6, 2, true),\n  (6, 20, false),\n  (8, 14, true),\n  (8, 26, false),\n  (9, 15, true),\n  (10, 25, true),\n  (10, 1, false),\n  (10, 2, false),\n  (11, 18, true),\n  (11, 14, false),\n  (12, 4, true),\n  (12, 7, false),\n  (13, 19, false),\n  (13, 17, false),\n  (13, 12, false),\n  (14, 24, true),\n  (14, 17, false),\n  (15, 13, true),\n  (15, 23, false),\n  (16, 10, true),\n  (16, 13, false),\n  (17, 6, true),\n  (17, 11, false),\n  (17, 12, false),\n  (18, 22, true),\n  (18, 1, false),\n  (18, 5, false),\n  (19, 2, true),\n  (19, 13, false),\n  (19, 12, false),\n  (20, 13, true),\n  (20, 9, false),\n  (20, 28, false),\n  (21, 4, true),\n  (21, 13, false),\n  (22, 21, false),\n  (22, 10, false),\n  (23, 4, true),\n  (23, 21, false),\n  (23, 2, false),\n  (24, 3, true),\n  (25, 17, true),\n  (25, 4, false),\n  (26, 8, true),\n  (26, 16, false),\n  (26, 26, false),\n  (27, 12, true),\n  (27, 17, false),\n  (27, 13, false),\n  (28, 19, true),\n  (28, 15, false),\n  (29, 23, true),\n  (30, 21, true),\n  (31, 24, false),\n  (32, 20, true),\n  (32, 24, false),\n  (33, 11, true),\n  (34, 9, true),\n  (34, 28, false),\n  (35, 8, true),\n  (35, 20, false),\n  (35, 16, false),\n  (36, 25, true),\n  (36, 28, false),\n  (37, 6, true),\n  (38, 19, true),\n  (38, 21, false),\n  (39, 10, true),\n  (39, 23, false),\n  (40, 2, false),\n  (40, 1, false),\n  (41, 9, true),\n  (43, 10, true),\n  (44, 15, true),\n  (44, 2, false),\n  (45, 14, true),\n  (45, 26, false),\n  (45, 9, false);\nCREATE TABLE repair (\n  repair_id integer,\n  unit_id integer REFERENCES unit,\n  kind text,\n  dt_reported date,\n  dt_fixed date,\n  cost numeric,\n  urgent boolean,\n  status text,\n  PRIMARY KEY (repair_id)\n);\nINSERT INTO repair VALUES\n  (1, 14, 'heating', '2026-07-15', NULL, NULL, true, NULL),\n  (2, 24, 'electric', '2026-07-31', '2026-07-31', 200, true, 'fixed'),\n  (3, 5, 'plumbing', '2026-10-27', NULL, NULL, true, NULL),\n  (4, 3, 'heating', '2026-02-12', '2026-02-12', 80, true, 'fixed'),\n  (5, 13, 'electric', '2025-10-31', '2025-11-02', NULL, false, 'open'),\n  (6, 29, NULL, '2025-12-31', '2026-01-02', 120, false, 'fixed'),\n  (7, 18, NULL, '2026-10-31', '2026-11-01', NULL, false, 'fixed'),\n  (8, 17, 'plumbing', '2026-10-01', '2026-11-12', NULL, false, 'fixed'),\n  (9, 23, 'plumbing', '2026-10-31', NULL, NULL, false, 'open'),\n  (10, 7, 'heating', '2026-11-12', NULL, 80, true, 'fixed'),\n  (11, 1, 'heating', '2026-02-18', NULL, NULL, true, NULL),\n  (12, 14, 'heating', '2026-08-14', '2026-08-14', 0, false, 'fixed'),\n  (13, 24, 'plumbing', '2026-11-13', '2026-11-13', 260, true, 'fixed'),\n  (14, 5, 'lock', '2026-04-05', NULL, NULL, false, 'planned'),\n  (15, 12, 'electric', '2026-08-22', '2026-08-23', 900, false, 'fixed'),\n  (16, 22, 'plumbing', '2026-03-12', NULL, 150, true, 'open'),\n  (17, 22, 'plumbing', '2026-05-02', '2026-05-11', 900, false, 'fixed'),\n  (18, 10, 'plumbing', '2026-11-17', NULL, NULL, false, 'open'),\n  (19, 1, 'lock', '2026-02-26', NULL, NULL, false, NULL),\n  (20, 4, 'plumbing', '2026-10-25', NULL, 0, true, 'fixed'),\n  (21, 24, 'plumbing', '2026-01-20', NULL, 150, false, 'planned'),\n  (22, 8, 'plumbing', '2026-03-21', NULL, NULL, false, 'open'),\n  (23, 29, 'plumbing', '2026-03-16', NULL, NULL, false, NULL),\n  (24, 5, NULL, '2026-04-08', '2026-04-17', 80, false, 'fixed'),\n  (25, 17, 'plumbing', '2026-11-03', '2026-11-06', 80, false, 'fixed'),\n  (26, 27, 'lock', '2026-11-13', '2026-11-13', 80, false, 'fixed'),\n  (27, 4, 'heating', '2026-10-01', '2026-10-02', 200, false, 'fixed'),\n  (28, 5, 'plumbing', '2026-09-08', NULL, NULL, false, 'open'),\n  (29, 18, 'electric', '2026-01-17', '2026-01-17', 450, true, 'fixed'),\n  (30, 23, 'plumbing', '2026-04-19', NULL, 150, true, 'open'),\n  (31, 14, 'plumbing', '2026-02-10', NULL, NULL, false, NULL),\n  (32, 3, 'electric', '2026-08-08', NULL, NULL, true, 'planned'),\n  (33, 25, NULL, '2026-08-02', '2026-08-02', 80, true, 'fixed'),\n  (34, 3, 'electric', '2026-04-11', '2026-04-12', 200, false, 'fixed'),\n  (35, 18, 'heating', '2026-08-17', '2026-08-18', 0, true, 'fixed'),\n  (36, 14, NULL, '2026-08-31', '2026-08-31', 900, false, 'fixed'),\n  (37, 23, 'electric', '2026-07-21', NULL, NULL, false, NULL),\n  (38, 7, NULL, '2026-11-09', NULL, NULL, true, NULL),\n  (39, 1, 'heating', '2026-11-07', NULL, NULL, false, NULL),\n  (40, 18, NULL, '2026-05-10', '2026-05-26', 80, false, 'fixed'),\n  (41, 12, 'plumbing', '2026-04-11', '2026-04-12', 200, false, 'fixed'),\n  (42, 7, 'plumbing', '2026-02-07', NULL, NULL, true, 'open'),\n  (43, 23, 'electric', '2026-08-30', '2026-09-29', 80, false, 'fixed'),\n  (44, 25, 'lock', '2026-10-19', NULL, NULL, false, NULL),\n  (45, 1, 'electric', '2026-03-14', '2026-03-14', 260, false, 'fixed'),\n  (46, 4, 'plumbing', '2026-08-09', NULL, 150, false, 'open'),\n  (47, 14, 'plumbing', '2026-06-02', NULL, NULL, false, 'open'),\n  (48, 2, 'heating', '2026-10-15', NULL, NULL, false, NULL),\n  (49, 1, 'plumbing', '2026-01-25', NULL, 150, true, 'open'),\n  (50, 12, NULL, '2026-10-12', '2026-10-15', 900, false, 'fixed'),\n  (51, 26, 'plumbing', '2026-07-06', NULL, 90, false, 'open'),\n  (52, 26, 'electric', '2026-07-07', NULL, 90, false, 'open'),\n  (53, 26, 'lock', '2026-07-08', NULL, 90, false, 'open');\n",
+    "tables": [
+      {
+        "name": "building",
+        "row": "one building",
+        "also": ""
+      },
+      {
+        "name": "unit",
+        "row": "one unit in a building",
+        "also": ""
+      },
+      {
+        "name": "tenant",
+        "row": "one tenant",
+        "also": ""
+      },
+      {
+        "name": "lease",
+        "row": "one lease of a unit",
+        "also": ""
+      },
+      {
+        "name": "lease_tenant",
+        "row": "one tenant on one lease",
+        "also": ""
+      },
+      {
+        "name": "repair",
+        "row": "one repair in a unit",
+        "also": ""
+      }
+    ],
+    "columns": [
+      {
+        "table": "building",
+        "name": "bldg_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "building",
+        "name": "bldg_nm",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "building",
+        "name": "area",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": "north, south, harbor"
+      },
+      {
+        "table": "building",
+        "name": "floors",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "building",
+        "name": "built_year",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "building",
+        "name": "has_lift",
+        "type": "yesno",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "unit",
+        "name": "unit_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "unit",
+        "name": "bldg_id",
+        "type": "number",
+        "key": false,
+        "to": "building",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "unit",
+        "name": "door_no",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "unit",
+        "name": "kind",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": "studio, flat, shop"
+      },
+      {
+        "table": "unit",
+        "name": "rooms",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "unit",
+        "name": "asking_rent",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "unit",
+        "name": "furnished",
+        "type": "yesno",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "tenant",
+        "name": "tenant_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "tenant",
+        "name": "tenant_nm",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "tenant",
+        "name": "dt_birth",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "tenant",
+        "name": "email",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "tenant",
+        "name": "has_pet",
+        "type": "yesno",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "lease",
+        "name": "lease_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "lease",
+        "name": "unit_id",
+        "type": "number",
+        "key": false,
+        "to": "unit",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "lease",
+        "name": "dt_start",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "lease",
+        "name": "dt_end",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "lease",
+        "name": "rent",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "lease",
+        "name": "deposit",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "lease",
+        "name": "status",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": "draft, running, ended"
+      },
+      {
+        "table": "lease_tenant",
+        "name": "lease_id",
+        "type": "number",
+        "key": true,
+        "to": "lease",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "lease_tenant",
+        "name": "tenant_id",
+        "type": "number",
+        "key": true,
+        "to": "tenant",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "lease_tenant",
+        "name": "is_main",
+        "type": "yesno",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "repair",
+        "name": "repair_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "repair",
+        "name": "unit_id",
+        "type": "number",
+        "key": false,
+        "to": "unit",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "repair",
+        "name": "kind",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": "plumbing, heating, electric, lock"
+      },
+      {
+        "table": "repair",
+        "name": "dt_reported",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "repair",
+        "name": "dt_fixed",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "repair",
+        "name": "cost",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "repair",
+        "name": "urgent",
+        "type": "yesno",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "repair",
+        "name": "status",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": "open, planned, fixed"
+      }
+    ]
+  },
+  {
+    "id": "charity",
+    "seed": "CREATE TABLE donors (\n  donor_id integer,\n  name text,\n  country text,\n  type text,\n  signed_up date,\n  newsletter boolean,\n  referred_by integer REFERENCES donors,\n  PRIMARY KEY (donor_id)\n);\nINSERT INTO donors VALUES\n  (1, 'Marek Solvang', 'Norway', 'person', '2025-08-27', true, NULL),\n  (2, 'Corin Pinnock', 'Ireland', 'person', '2025-06-17', false, NULL),\n  (3, 'Delia Solvang', 'Norway', 'person', '2025-03-25', true, NULL),\n  (4, 'Emil Marchetti', 'Ireland', 'person', '2024-03-11', true, NULL),\n  (5, 'Harrowby Works', 'Spain', 'company', '2024-10-14', true, NULL),\n  (6, 'Gideon Drummle', 'Norway', 'person', '2025-01-07', false, NULL),\n  (7, 'Pinnock Academy', 'Ireland', 'school', '2024-11-03', true, 1),\n  (8, 'Ivo Brandvold', 'Ireland', 'person', '2026-03-02', false, NULL),\n  (9, 'Jorun Castellan', 'Norway', 'person', '2024-12-12', false, 4),\n  (10, 'Tindle Works', 'Spain', 'company', '2026-04-05', false, NULL),\n  (11, 'Linnea Oakes', 'Norway', 'person', '2024-07-19', true, NULL),\n  (12, 'Milo Pinnock', NULL, 'person', '2026-02-25', true, 4),\n  (13, 'Nell Solvang', 'Norway', NULL, '2025-08-03', false, NULL),\n  (14, 'Oakes Academy', 'Norway', 'school', '2024-03-23', true, 5),\n  (15, 'Marchetti Trading', 'Ireland', 'company', '2024-06-14', true, NULL),\n  (16, 'Quentin Drummle', 'Spain', 'person', '2025-05-06', true, 4),\n  (17, 'Rosalind Tindle', 'Spain', 'person', '2026-03-05', true, 3),\n  (18, 'Stig Brandvold', 'Spain', 'person', '2024-11-02', true, NULL),\n  (19, 'Thea Castellan', 'Norway', 'person', '2024-05-02', false, NULL),\n  (20, 'Oakes Bakery', 'Spain', 'company', '2025-11-15', false, NULL),\n  (21, 'Harrowby Academy', 'Ireland', 'school', '2025-06-18', false, NULL),\n  (22, 'Oona Pinnock', 'Spain', 'person', '2026-03-29', false, 4),\n  (23, 'Pell Solvang', 'Ireland', 'person', '2025-06-09', true, NULL),\n  (24, 'Runa Marchetti', NULL, 'person', '2025-10-30', false, 3),\n  (25, 'Brandvold Works', 'Spain', 'company', '2025-07-14', false, NULL),\n  (26, 'Tamsin Drummle', 'Ireland', NULL, '2025-09-17', true, NULL),\n  (27, 'Ugo Tindle', 'Ireland', 'person', '2025-11-30', false, 6),\n  (28, 'Castellan Academy', 'Norway', 'school', '2025-09-26', true, NULL),\n  (29, 'Wilf Castellan', 'Norway', 'person', '2025-12-26', false, NULL),\n  (30, 'Lowther Trading', 'Norway', 'company', '2025-07-04', false, 5),\n  (31, 'Zora Oakes', 'Ireland', 'person', '2025-09-30', true, 1),\n  (32, 'Abel Pinnock', 'Spain', 'person', '2026-01-29', false, NULL);\nCREATE TABLE campaigns (\n  campaign_id integer,\n  name text,\n  theme text,\n  goal numeric,\n  starts_on date,\n  ends_on date,\n  PRIMARY KEY (campaign_id)\n);\nINSERT INTO campaigns VALUES\n  (1, 'Clean Wells', 'Water', 6000, '2025-03-01', '2025-12-31'),\n  (2, 'River Watch', 'Water', 2500, '2026-01-15', '2026-10-31'),\n  (3, 'Desks for All', 'Schools', 4000, '2026-02-01', '2026-09-30'),\n  (4, 'Reading Bus', 'Schools', 1500, '2026-08-01', NULL),\n  (5, 'Warm Clinics', 'Health', 9000, '2025-09-01', '2026-11-30'),\n  (6, 'First Aid Kits', 'Health', 800, '2026-05-10', '2026-08-31'),\n  (7, 'Rain Barrels', 'Water', 3000, '2026-12-01', '2027-03-31'),\n  (8, 'Winter Coats', NULL, NULL, '2026-11-18', NULL),\n  (9, 'Open Roof', 'Schools', 5000, '2027-02-01', NULL);\nCREATE TABLE donations (\n  donation_id integer,\n  donor_id integer REFERENCES donors,\n  campaign_id integer REFERENCES campaigns,\n  given_at timestamp,\n  amount numeric,\n  method text,\n  status text,\n  anonymous boolean,\n  thanked_on date,\n  PRIMARY KEY (donation_id)\n);\nINSERT INTO donations VALUES\n  (1, 20, 2, '2026-09-15 07:15', 25, 'cash', 'received', false, NULL),\n  (2, 14, 5, '2026-02-09 21:45', 50, NULL, NULL, false, NULL),\n  (3, 1, 2, '2026-09-15 10:10', 10, NULL, 'received', false, NULL),\n  (4, 6, 1, '2025-09-15 15:10', 75, 'card', 'pending', false, NULL),\n  (5, 21, 5, '2026-01-02 08:10', 100, 'bank transfer', 'pending', false, NULL),\n  (6, 6, 4, '2025-09-13 12:00', 50, 'cash', 'received', false, '2026-03-25'),\n  (7, 2, NULL, '2026-02-12 08:15', 150, 'card', 'failed', false, NULL),\n  (8, 1, 1, '2026-07-16 13:30', 250, NULL, 'pending', false, NULL),\n  (9, 5, 3, '2026-10-26 08:10', 50, NULL, 'refunded', true, NULL),\n  (10, 4, 6, '2026-02-10 15:45', 150, 'card', 'received', false, '2026-09-13'),\n  (11, 11, 4, '2026-10-30 16:15', 100, 'bank transfer', NULL, false, NULL),\n  (12, 1, 5, '2026-05-04 20:10', 100, 'cash', 'failed', false, NULL),\n  (13, 7, 1, '2026-09-25 10:15', 1000, NULL, NULL, false, NULL),\n  (14, 18, 6, '2025-06-05 13:30', 75, NULL, 'failed', true, NULL),\n  (15, 1, NULL, '2026-04-23 21:00', 1000, 'card', 'received', false, '2026-05-26'),\n  (16, 21, 5, '2025-07-15 22:45', 150, 'cash', 'refunded', false, NULL),\n  (17, 15, 1, '2026-03-04 08:15', 10, 'cash', 'pending', false, NULL),\n  (18, 6, 5, '2025-09-04 15:00', 50, 'cash', 'received', false, '2026-10-31'),\n  (19, 15, 5, '2026-04-21 08:15', 1000, 'card', 'received', false, NULL),\n  (20, 3, 5, '2026-02-15 07:10', 50, 'cash', 'refunded', true, NULL),\n  (21, 15, 5, '2026-08-23 17:00', 50, 'card', 'failed', true, NULL),\n  (22, 1, 3, '2026-06-24 22:00', 50, 'cash', 'received', false, '2026-09-17'),\n  (23, 17, 2, '2026-11-14 08:30', 25, 'card', 'received', false, NULL),\n  (24, 8, 2, '2026-09-01 13:10', 75, NULL, 'pending', false, NULL),\n  (25, 4, 4, '2025-08-05 12:30', 100, 'card', 'received', false, NULL),\n  (26, 18, 1, '2026-03-18 10:45', 25, 'cash', NULL, false, NULL),\n  (27, 7, 4, '2026-05-17 15:30', 500, 'cash', 'received', false, NULL),\n  (28, 4, 3, '2026-05-19 10:00', 100, 'cash', 'refunded', false, NULL),\n  (29, 1, 4, '2026-11-17 15:00', 25, 'card', NULL, false, NULL),\n  (30, 20, 3, '2026-10-03 07:45', 10, 'bank transfer', 'pending', true, NULL),\n  (31, 22, 6, '2026-09-12 21:00', 500, 'card', 'received', true, NULL),\n  (32, 1, 2, '2025-10-11 19:30', 50, 'bank transfer', 'received', true, '2026-08-10'),\n  (33, 15, 5, '2026-01-04 14:45', 10, 'cash', 'received', false, '2026-03-30'),\n  (34, 6, 6, '2026-02-20 11:30', 150, 'card', NULL, false, NULL),\n  (35, 16, 1, '2026-01-11 15:10', 50, 'card', 'received', true, '2026-11-15'),\n  (36, 14, 2, '2026-05-26 10:00', 100, 'card', 'received', false, NULL),\n  (37, 12, 5, '2026-10-07 19:30', 150, 'card', 'pending', false, NULL),\n  (38, 14, 2, '2026-09-23 17:45', 250, 'cash', 'received', true, '2026-09-24'),\n  (39, 3, 1, '2026-11-03 22:00', 50, 'card', 'pending', false, NULL),\n  (40, 10, 5, '2026-10-11 07:30', 50, 'bank transfer', 'received', false, NULL),\n  (41, 4, 2, '2026-04-26 07:10', 500, NULL, NULL, false, NULL),\n  (42, 7, 5, '2026-06-01 22:10', 500, 'cash', 'failed', false, NULL),\n  (43, 16, 1, '2025-12-01 13:15', 50, 'card', 'received', false, '2026-06-06'),\n  (44, 20, 1, '2026-10-30 08:00', 150, 'card', 'pending', false, NULL),\n  (45, 9, 6, '2026-08-15 21:00', 50, 'bank transfer', 'received', false, '2026-09-27'),\n  (46, 15, 5, '2026-10-09 21:10', 50, 'cash', 'pending', false, NULL),\n  (47, 13, 1, '2026-07-20 10:00', 100, 'card', 'refunded', false, NULL),\n  (48, 20, 4, '2026-04-08 08:15', 25, 'bank transfer', 'failed', true, NULL),\n  (49, 10, 2, '2026-05-16 17:45', 1000, 'bank transfer', 'failed', true, NULL),\n  (50, 3, 2, '2026-10-08 21:30', 10, 'cash', 'received', true, NULL),\n  (51, 9, 5, '2025-10-08 17:15', 150, 'card', 'received', true, '2026-10-10'),\n  (52, 18, NULL, '2026-05-12 19:30', 500, 'cash', 'received', false, '2026-10-14'),\n  (53, 16, 5, '2025-10-02 16:45', 250, 'card', 'received', false, '2026-06-18'),\n  (54, 20, 6, '2026-11-11 07:10', 150, NULL, 'refunded', false, NULL),\n  (55, 13, 2, '2026-06-13 21:00', 150, 'card', 'received', true, '2026-10-05'),\n  (56, 16, 3, '2025-10-09 15:15', 25, 'card', 'received', true, '2026-03-17'),\n  (57, 7, 3, '2026-04-25 11:15', 1000, 'card', NULL, false, NULL),\n  (58, 12, 2, '2026-05-03 22:00', 1000, 'card', 'received', false, NULL),\n  (59, 4, 5, '2025-10-29 14:10', 150, 'cash', 'refunded', false, NULL),\n  (60, 20, 6, '2026-01-13 07:30', 50, 'card', 'received', true, '2026-03-29'),\n  (61, 15, 2, '2026-09-02 18:45', 50, NULL, 'received', false, NULL),\n  (62, 9, 2, '2026-01-08 15:00', 500, 'card', NULL, true, NULL),\n  (63, 15, 5, '2026-03-28 14:45', 75, 'bank transfer', 'received', true, NULL),\n  (64, 5, 6, '2026-05-10 07:30', 150, 'card', NULL, false, NULL),\n  (65, 11, 3, '2026-10-15 14:10', 100, NULL, 'received', false, '2026-10-24'),\n  (66, 18, NULL, '2026-07-28 12:00', 10, NULL, 'received', false, NULL),\n  (67, 5, 5, '2025-07-25 18:45', 50, 'bank transfer', 'received', false, '2026-02-03'),\n  (68, 2, 5, '2025-10-30 09:10', 150, NULL, 'received', false, '2026-08-24'),\n  (69, 13, 1, '2026-03-07 12:10', 150, 'card', NULL, false, NULL),\n  (70, 9, 4, '2025-11-19 22:15', 1000, 'card', 'received', false, '2026-10-21'),\n  (71, 17, 1, '2026-05-04 09:00', 1000, NULL, 'pending', true, NULL),\n  (72, 17, NULL, '2026-07-10 08:30', 100, 'bank transfer', 'received', false, '2026-08-21'),\n  (73, 12, 3, '2026-08-16 07:00', 1000, 'cash', 'received', false, '2026-08-24'),\n  (74, 7, 3, '2026-03-21 08:45', 75, 'card', 'pending', false, NULL),\n  (75, 19, 2, '2026-10-31 23:59', 40, 'cash', 'received', false, NULL),\n  (76, 19, 6, '2026-08-31 18:20', 40, 'cash', 'received', false, '2026-09-02'),\n  (77, 23, 3, '2026-09-30 23:30', 1000, 'card', 'received', false, NULL),\n  (78, 24, 1, '2025-12-31 23:15', 30, 'card', 'received', true, NULL),\n  (79, 26, 5, '2026-11-18 08:15', 60, 'card', 'pending', false, NULL),\n  (80, 3, 4, '2026-11-18 00:00', 50, 'card', 'pending', false, NULL),\n  (81, 4, 4, '2026-11-17 23:40', 100, 'cash', 'received', false, NULL),\n  (82, 26, 5, '2026-09-01 00:00', 1000, 'bank transfer', 'received', false, NULL),\n  (83, 5, 2, '2026-10-31 09:10', NULL, 'card', 'pending', false, NULL),\n  (84, 28, 4, '2026-08-19 10:00', 700, 'card', 'received', false, '2026-08-20'),\n  (85, 28, 4, '2026-10-19 10:00', 900, 'card', 'received', false, NULL),\n  (86, 27, 8, '2026-11-18 11:30', 45, 'cash', 'failed', false, NULL),\n  (87, 2, 6, '2026-04-28 11:30', 45, 'cash', 'received', false, NULL),\n  (88, 19, 5, '2026-02-10 12:00', 300, 'cash', 'received', false, NULL),\n  (89, 19, 5, '2026-03-10 12:00', 250, 'cash', 'received', false, NULL);\nCREATE TABLE events (\n  event_id integer,\n  title text,\n  city text,\n  held_on date,\n  capacity integer,\n  campaign_id integer REFERENCES campaigns,\n  PRIMARY KEY (event_id)\n);\nINSERT INTO events VALUES\n  (1, 'Spring Run', 'Brackwater', '2026-04-18', 120, 2),\n  (2, 'Quiz Night', 'Fernmoor', '2026-06-05', 12, 3),\n  (3, 'Book Fair', 'Holloway', '2026-09-12', 80, 3),\n  (4, 'River Clean Up', 'Brackwater', '2026-10-03', 10, 2),\n  (5, 'Open Day', 'Osterby', '2025-10-11', 150, 5),\n  (6, 'Gala Dinner', 'Fernmoor', '2026-11-18', 60, 5),\n  (7, 'Winter Market', 'Holloway', '2026-12-05', 200, 8),\n  (8, 'Bake Sale', 'Osterby', '2026-11-17', 8, NULL),\n  (9, 'New Year Swim', 'Brackwater', '2027-01-01', 101, NULL),\n  (10, 'Garden Party', NULL, '2026-07-04', 100, 6);\nCREATE TABLE signups (\n  event_id integer REFERENCES events,\n  donor_id integer REFERENCES donors,\n  signed_on date,\n  seats integer,\n  attended boolean,\n  PRIMARY KEY (event_id, donor_id)\n);\nINSERT INTO signups VALUES\n  (4, 9, '2026-09-30', 3, true),\n  (1, 5, '2026-03-15', 4, true),\n  (4, 30, '2026-10-01', 4, true),\n  (2, 5, '2026-05-01', 3, true),\n  (2, 3, '2026-05-26', 3, true),\n  (3, 7, '2026-08-04', 2, true),\n  (2, 16, '2026-06-02', 1, true),\n  (6, 2, '2026-10-14', 1, NULL),\n  (5, 3, '2025-10-05', 1, true),\n  (4, 8, '2026-09-18', 3, false),\n  (4, 5, '2026-08-25', 1, true),\n  (5, 30, '2025-10-09', 3, true),\n  (2, 10, '2026-06-03', 2, true),\n  (5, 2, '2025-09-20', 3, true),\n  (6, 10, '2026-11-13', 1, NULL),\n  (2, 11, '2026-06-03', 1, true),\n  (5, 6, '2025-10-08', 4, true),\n  (1, 8, '2026-03-10', 4, true),\n  (4, 7, '2026-10-01', 4, true),\n  (8, 20, '2026-11-14', 2, true),\n  (4, 3, '2026-09-03', 3, true),\n  (8, 29, '2026-10-28', 4, true),\n  (2, 2, '2026-05-12', 1, false),\n  (8, 12, '2026-10-23', 3, true),\n  (6, 20, '2026-10-18', 1, NULL),\n  (2, 30, '2026-05-23', 2, true),\n  (3, 9, '2026-08-05', 2, true),\n  (4, 11, '2026-09-14', 4, true),\n  (1, 11, '2026-03-21', 3, true),\n  (5, 5, '2025-10-10', 1, true),\n  (4, 10, '2026-09-03', 4, true),\n  (2, 1, '2026-05-20', 4, false),\n  (2, 9, '2026-05-27', 3, false),\n  (4, 25, '2026-09-10', 4, true),\n  (1, 6, '2026-04-05', 3, false),\n  (1, 10, '2026-04-06', 4, true),\n  (2, 8, '2026-06-04', 2, true),\n  (1, 3, '2026-03-24', 4, true),\n  (2, 4, '2026-05-13', 4, false),\n  (2, 6, '2026-05-03', 2, true),\n  (7, 7, '2026-10-14', 3, NULL),\n  (3, 6, '2026-08-31', 4, true),\n  (4, 29, '2026-09-15', 4, true),\n  (6, 14, '2026-11-02', 4, NULL);\n",
+    "tables": [
+      {
+        "name": "donors",
+        "row": "one donor",
+        "also": "giver, supporter"
+      },
+      {
+        "name": "campaigns",
+        "row": "one campaign",
+        "also": "appeal"
+      },
+      {
+        "name": "donations",
+        "row": "one donation",
+        "also": "gift, contribution"
+      },
+      {
+        "name": "events",
+        "row": "one event",
+        "also": ""
+      },
+      {
+        "name": "signups",
+        "row": "one donor who signed up for one event",
+        "also": ""
+      }
+    ],
+    "columns": [
+      {
+        "table": "donors",
+        "name": "donor_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "donors",
+        "name": "name",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "donor name",
+        "values": ""
+      },
+      {
+        "table": "donors",
+        "name": "country",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": "Norway, Spain, Ireland"
+      },
+      {
+        "table": "donors",
+        "name": "type",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "kind of donor",
+        "values": "person, company, school"
+      },
+      {
+        "table": "donors",
+        "name": "signed_up",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "registered",
+        "values": ""
+      },
+      {
+        "table": "donors",
+        "name": "newsletter",
+        "type": "yesno",
+        "key": false,
+        "to": "",
+        "also": "gets the newsletter",
+        "values": ""
+      },
+      {
+        "table": "donors",
+        "name": "referred_by",
+        "type": "number",
+        "key": false,
+        "to": "donors",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "campaigns",
+        "name": "campaign_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "campaigns",
+        "name": "name",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "campaign name",
+        "values": ""
+      },
+      {
+        "table": "campaigns",
+        "name": "theme",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": "Water, Schools, Health"
+      },
+      {
+        "table": "campaigns",
+        "name": "goal",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "target",
+        "values": ""
+      },
+      {
+        "table": "campaigns",
+        "name": "starts_on",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "starts, started",
+        "values": ""
+      },
+      {
+        "table": "campaigns",
+        "name": "ends_on",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "ends, ended",
+        "values": ""
+      },
+      {
+        "table": "donations",
+        "name": "donation_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "donations",
+        "name": "donor_id",
+        "type": "number",
+        "key": false,
+        "to": "donors",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "donations",
+        "name": "campaign_id",
+        "type": "number",
+        "key": false,
+        "to": "campaigns",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "donations",
+        "name": "given_at",
+        "type": "time",
+        "key": false,
+        "to": "",
+        "also": "given, gave, donated",
+        "values": ""
+      },
+      {
+        "table": "donations",
+        "name": "amount",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "value",
+        "values": ""
+      },
+      {
+        "table": "donations",
+        "name": "method",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "payment method",
+        "values": "card, cash, bank transfer"
+      },
+      {
+        "table": "donations",
+        "name": "status",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": "received, pending, failed, refunded"
+      },
+      {
+        "table": "donations",
+        "name": "anonymous",
+        "type": "yesno",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "donations",
+        "name": "thanked_on",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "thanked",
+        "values": ""
+      },
+      {
+        "table": "events",
+        "name": "event_id",
+        "type": "number",
+        "key": true,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "events",
+        "name": "title",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "event name",
+        "values": ""
+      },
+      {
+        "table": "events",
+        "name": "city",
+        "type": "text",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "events",
+        "name": "held_on",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "held, takes place",
+        "values": ""
+      },
+      {
+        "table": "events",
+        "name": "capacity",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "events",
+        "name": "campaign_id",
+        "type": "number",
+        "key": false,
+        "to": "campaigns",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "signups",
+        "name": "event_id",
+        "type": "number",
+        "key": true,
+        "to": "events",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "signups",
+        "name": "donor_id",
+        "type": "number",
+        "key": true,
+        "to": "donors",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "signups",
+        "name": "signed_on",
+        "type": "date",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "signups",
+        "name": "seats",
+        "type": "number",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      },
+      {
+        "table": "signups",
+        "name": "attended",
+        "type": "yesno",
+        "key": false,
+        "to": "",
+        "also": "",
+        "values": ""
+      }
+    ]
+  }
+]

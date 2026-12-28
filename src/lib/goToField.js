@@ -9,6 +9,15 @@ export function unfoldAround(field) {
     ?.click();
 }
 
+// Goes to a button of a tool, or to a folded section, by its data-place. It opens.
+export function goToPlace(page, place) {
+  const button = page.querySelector(`[data-place="${CSS.escape(place)}"]`);
+  unfoldAround(button);
+  if (button.matches('[data-fold][aria-expanded="false"]')) button.click();
+  button.focus();
+  showWhole(button);
+}
+
 // Puts the cursor at the start of a line of a field with several, and scrolls to it.
 export function goToLine(field, line) {
   const before = field.value.split('\n').slice(0, line - 1);

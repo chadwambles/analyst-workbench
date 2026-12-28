@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { fromText } from '../lib/sheet/in.js';
-import { isSavedWork } from '../lib/sheet/work.js';
+import { isReady, isSavedWork } from '../lib/sheet/work.js';
 
 // Holds for every tool that works with src/lib/sheet: its samples show each
 // status, and the example in its skill can be imported.
@@ -44,8 +44,11 @@ test.each(all)(
     // A block with code in it has a longer fence.
     const [, , example] = skill.match(/(`{3,})\n(## [\s\S]*?)\1/);
     const { found, notes = [] } = fromText(sheet, example);
-    expect(found).toHaveLength(1);
+    // The SQL translator has one for each direction.
+    expect(found).toHaveLength(id === 'sql-translator' ? 2 : 1);
     expect(notes).toEqual([]);
-    expect(sheet.status(found[0].value)).toBe(sheet.ready);
+    for (const { value } of found) {
+      expect(isReady(sheet, sheet.status(value))).toBe(true);
+    }
   },
 );

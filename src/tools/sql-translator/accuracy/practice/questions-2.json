@@ -1,0 +1,1761 @@
+[
+  {
+    "id": "r001",
+    "db": "letting",
+    "question": "flats with no more than 2 rooms and no repairs",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM unit u WHERE u.kind = 'flat' AND u.rooms <= 2 AND NOT EXISTS (SELECT 1 FROM repair r WHERE r.unit_id = u.unit_id)",
+    "ordered": false,
+    "answers": [],
+    "why": "\"no more than\" and \"no\" mean different things"
+  },
+  {
+    "id": "r002",
+    "db": "library",
+    "question": "date of the first loan for each member",
+    "shape": "group",
+    "expect": "sql",
+    "sql": "SELECT m.full_name, MIN(l.loaned_on) FROM members m JOIN loans l ON l.member_id = m.member_id GROUP BY m.member_id, m.full_name",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "date",
+        "means": "loans.loaned_on"
+      }
+    ],
+    "why": "the lowest date of each member. The date is when it was borrowed"
+  },
+  {
+    "id": "r003",
+    "db": "charity",
+    "question": "how many donors gave something in october",
+    "shape": "count",
+    "expect": "sql",
+    "sql": "SELECT COUNT(DISTINCT donor_id) FROM donations WHERE given_at >= DATE '2026-10-01' AND given_at < DATE '2026-11-01'",
+    "ordered": false,
+    "answers": [],
+    "why": "donors, not donations"
+  },
+  {
+    "id": "r004",
+    "db": "letting",
+    "question": "units with more than 2 repairs, not counting lock repairs",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT * FROM unit WHERE unit_id IN (SELECT unit_id FROM repair WHERE kind IS DISTINCT FROM 'lock' GROUP BY unit_id HAVING COUNT(*) > 2)",
+    "ordered": false,
+    "answers": [],
+    "why": "the lock repairs drop out of the count, the units with one stay"
+  },
+  {
+    "id": "r005",
+    "db": "letting",
+    "question": "units without a running lease",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM unit u WHERE NOT EXISTS (SELECT 1 FROM lease l WHERE l.unit_id = u.unit_id AND l.status = 'running')",
+    "ordered": false,
+    "answers": [],
+    "why": "units without any lease, and units with an ended or a draft lease only"
+  },
+  {
+    "id": "r006",
+    "db": "library",
+    "question": "cheapest book in each genre",
+    "shape": "refuse: rank in group",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "the lowest row of each group"
+  },
+  {
+    "id": "r007",
+    "db": "charity",
+    "question": "donors who gave to more than one campaign",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT * FROM donors WHERE donor_id IN (SELECT donor_id FROM donations GROUP BY donor_id HAVING COUNT(DISTINCT campaign_id) > 1)",
+    "ordered": false,
+    "answers": [],
+    "why": "different campaigns, not donations"
+  },
+  {
+    "id": "r008",
+    "db": "library",
+    "question": "books that were borrowed more than once by staff",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT * FROM books WHERE book_id IN (SELECT l.book_id FROM loans l JOIN members m ON m.member_id = l.member_id WHERE m.kind = 'Staff' GROUP BY l.book_id HAVING COUNT(*) > 1)",
+    "ordered": false,
+    "answers": [],
+    "why": "only loans by staff are counted"
+  },
+  {
+    "id": "r009",
+    "db": "library",
+    "question": "student or staff members that are blocked",
+    "shape": "ask: and/or",
+    "expect": "ask",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "does blocked hold for the students too"
+  },
+  {
+    "id": "r010",
+    "db": "letting",
+    "question": "tenants who were never the main tenant",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM tenant t WHERE NOT EXISTS (SELECT 1 FROM lease_tenant lt WHERE lt.tenant_id = t.tenant_id AND lt.is_main = TRUE)",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "main tenant",
+        "means": "lease_tenant.is_main"
+      }
+    ],
+    "why": "a tenant can be the main one on one lease and not on another"
+  },
+  {
+    "id": "r011",
+    "db": "charity",
+    "question": "donors who referred more than one other donor",
+    "shape": "self link",
+    "expect": "sql",
+    "sql": "SELECT * FROM donors WHERE donor_id IN (SELECT referred_by FROM donors GROUP BY referred_by HAVING COUNT(*) > 1)",
+    "ordered": false,
+    "answers": [],
+    "why": "the ones who referred, not the ones who were"
+  },
+  {
+    "id": "r012",
+    "db": "letting",
+    "question": "total deposit instead of total rent of the leases per unit kind",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT u.kind, SUM(l.deposit) FROM lease l JOIN unit u ON u.unit_id = l.unit_id GROUP BY u.kind",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "unit kind",
+        "means": "unit.kind"
+      }
+    ],
+    "why": "what comes after \"instead of\" is not shown"
+  },
+  {
+    "id": "r013",
+    "db": "library",
+    "question": "members who joined this year but havent borrowed a book yet",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM members m WHERE m.joined_on >= date_trunc('year', CURRENT_DATE) AND m.joined_on < date_trunc('year', CURRENT_DATE) + INTERVAL '1 year' AND NOT EXISTS (SELECT 1 FROM loans l WHERE l.member_id = m.member_id)",
+    "ordered": false,
+    "answers": [],
+    "why": "\"this year\" belongs to joining"
+  },
+  {
+    "id": "r014",
+    "db": "library",
+    "question": "how many books were borrowed in october",
+    "shape": "ask: two readings",
+    "expect": "ask",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "loans, or different books"
+  },
+  {
+    "id": "r015",
+    "db": "library",
+    "question": "who is the newest member",
+    "shape": "ask: two readings",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "joined last, or the youngest. \"newest\" needs a date"
+  },
+  {
+    "id": "r016",
+    "db": "library",
+    "question": "fines by branch",
+    "shape": "ask: two links",
+    "expect": "ask",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "number or total, and the branch of the loan or of the member"
+  },
+  {
+    "id": "r017",
+    "db": "letting",
+    "question": "average cost of all repairs except heating",
+    "shape": "average",
+    "expect": "sql",
+    "sql": "SELECT AVG(cost) FROM repair WHERE kind IS DISTINCT FROM 'heating'",
+    "ordered": false,
+    "answers": [],
+    "why": "repairs without a kind are kept"
+  },
+  {
+    "id": "r018",
+    "db": "library",
+    "question": "children books in french",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM books WHERE genre = 'Children' AND language = 'French'",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "children",
+        "means": "books.genre"
+      }
+    ],
+    "why": "the genre, not books borrowed by a child"
+  },
+  {
+    "id": "r019",
+    "db": "charity",
+    "question": "gifts given on october 31",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT * FROM donations WHERE given_at >= DATE '2026-10-31' AND given_at < DATE '2026-11-01'",
+    "ordered": false,
+    "answers": [],
+    "why": "the whole day, also 23:59"
+  },
+  {
+    "id": "r020",
+    "db": "library",
+    "question": "membrs who took out a fiction book but never a history one",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM members m WHERE EXISTS (SELECT 1 FROM loans l JOIN books b ON b.book_id = l.book_id WHERE l.member_id = m.member_id AND b.genre = 'Fiction') AND NOT EXISTS (SELECT 1 FROM loans l JOIN books b ON b.book_id = l.book_id WHERE l.member_id = m.member_id AND b.genre = 'History')",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "took out",
+        "means": "loans.loaned_on"
+      }
+    ],
+    "why": "two conditions on different loans"
+  },
+  {
+    "id": "r021",
+    "db": "letting",
+    "question": "leases where the end date is next month",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT * FROM lease WHERE dt_end >= date_trunc('month', CURRENT_DATE) + INTERVAL '1 month' AND dt_end < date_trunc('month', CURRENT_DATE) + INTERVAL '2 months'",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "end date",
+        "means": "lease.dt_end"
+      }
+    ],
+    "why": "December from its first to its last day"
+  },
+  {
+    "id": "r022",
+    "db": "charity",
+    "question": "donors with no donations since june",
+    "shape": "ask: two dates",
+    "expect": "ask",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "given or thanked since June, and whether those who never gave count"
+  },
+  {
+    "id": "r023",
+    "db": "library",
+    "question": "how many members have a loan that isnt returned",
+    "shape": "count",
+    "expect": "sql",
+    "sql": "SELECT COUNT(DISTINCT member_id) FROM loans WHERE returned_on IS NULL",
+    "ordered": false,
+    "answers": [],
+    "why": "members, not loans"
+  },
+  {
+    "id": "r024",
+    "db": "library",
+    "question": "members with more than 10 in fines in total",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT * FROM members WHERE member_id IN (SELECT l.member_id FROM fines f JOIN loans l ON l.loan_id = f.loan_id GROUP BY l.member_id HAVING SUM(f.amount) > 10)",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "in fines",
+        "means": "fines.amount"
+      }
+    ],
+    "why": "the sum of the fines, not one fine over 10 and not more than 10 fines"
+  },
+  {
+    "id": "r025",
+    "db": "letting",
+    "question": "units with a running lease and at least one urgent repair",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM unit u WHERE EXISTS (SELECT 1 FROM lease l WHERE l.unit_id = u.unit_id AND l.status = 'running') AND EXISTS (SELECT 1 FROM repair r WHERE r.unit_id = u.unit_id AND r.urgent = TRUE)",
+    "ordered": false,
+    "answers": [],
+    "why": "a unit shows once"
+  },
+  {
+    "id": "r026",
+    "db": "charity",
+    "question": "school donors that gave to a campaign with the theme schools",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM donors d WHERE d.type = 'school' AND EXISTS (SELECT 1 FROM donations g JOIN campaigns c ON c.campaign_id = g.campaign_id WHERE g.donor_id = d.donor_id AND c.theme = 'Schools')",
+    "ordered": false,
+    "answers": [],
+    "why": "a value of two tables that looks alike"
+  },
+  {
+    "id": "r027",
+    "db": "letting",
+    "question": "leases with a rent lower than the asking rent of the unit",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT l.* FROM lease l JOIN unit u ON u.unit_id = l.unit_id WHERE l.rent < u.asking_rent",
+    "ordered": false,
+    "answers": [],
+    "why": "a column of one table against a column of the other"
+  },
+  {
+    "id": "r028",
+    "db": "library",
+    "question": "members with a reservation but without a loan",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM members m WHERE EXISTS (SELECT 1 FROM holds h WHERE h.member_id = m.member_id) AND NOT EXISTS (SELECT 1 FROM loans l WHERE l.member_id = m.member_id)",
+    "ordered": false,
+    "answers": [],
+    "why": ""
+  },
+  {
+    "id": "r029",
+    "db": "letting",
+    "question": "set the asking rent of unit 12 to 950",
+    "shape": "refuse: change data",
+    "expect": "refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "changes data"
+  },
+  {
+    "id": "r030",
+    "db": "library",
+    "question": "percentage of loans brought back on time",
+    "shape": "refuse: share",
+    "expect": "refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "a share"
+  },
+  {
+    "id": "r031",
+    "db": "library",
+    "question": "members who didnt borrow anything in october",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM members m WHERE NOT EXISTS (SELECT 1 FROM loans l WHERE l.member_id = m.member_id AND l.loaned_on >= DATE '2026-10-01' AND l.loaned_on < DATE '2026-11-01')",
+    "ordered": false,
+    "answers": [],
+    "why": "those who never borrowed anything belong in it"
+  },
+  {
+    "id": "r032",
+    "db": "charity",
+    "question": "what share of the donations is anonymous",
+    "shape": "refuse: share",
+    "expect": "refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "a share"
+  },
+  {
+    "id": "r033",
+    "db": "library",
+    "question": "how many loans were extended at least twice",
+    "shape": "count",
+    "expect": "sql",
+    "sql": "SELECT COUNT(*) FROM loans WHERE renewals >= 2",
+    "ordered": false,
+    "answers": [],
+    "why": "two or more extensions of one loan"
+  },
+  {
+    "id": "r034",
+    "db": "library",
+    "question": "members who live in the same city as their home branch",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT m.* FROM members m JOIN branches b ON b.branch_id = m.home_branch WHERE m.city = b.city",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "home branch",
+        "means": "members.home_branch"
+      }
+    ],
+    "why": "the city of their own branch, not of any branch"
+  },
+  {
+    "id": "r035",
+    "db": "library",
+    "question": "number of members per kind, without the blocked ones",
+    "shape": "group",
+    "expect": "sql",
+    "sql": "SELECT kind, COUNT(*) FROM members WHERE blocked = FALSE GROUP BY kind",
+    "ordered": false,
+    "answers": [],
+    "why": ""
+  },
+  {
+    "id": "r036",
+    "db": "charity",
+    "question": "total seats for each event, highest total first",
+    "shape": "group",
+    "expect": "sql",
+    "sql": "SELECT e.title, SUM(s.seats) AS n FROM signups s JOIN events e ON e.event_id = s.event_id GROUP BY e.event_id, e.title ORDER BY n DESC",
+    "ordered": true,
+    "answers": [],
+    "why": "the seats that were taken, not the capacity and not the signups"
+  },
+  {
+    "id": "r037",
+    "db": "library",
+    "question": "readers who never borrowed a french book",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM members m WHERE NOT EXISTS (SELECT 1 FROM loans l JOIN books b ON b.book_id = l.book_id WHERE l.member_id = m.member_id AND b.language = 'French')",
+    "ordered": false,
+    "answers": [],
+    "why": "members without any loan belong in it"
+  },
+  {
+    "id": "r038",
+    "db": "charity",
+    "question": "donors referred by Marek Solvang",
+    "shape": "self link",
+    "expect": "sql",
+    "sql": "SELECT d.* FROM donors d JOIN donors r ON r.donor_id = d.referred_by WHERE r.name = 'Marek Solvang'",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "Marek Solvang",
+        "means": "donors.name"
+      }
+    ],
+    "why": "the donors, not Marek"
+  },
+  {
+    "id": "r039",
+    "db": "library",
+    "question": "members with a fine amount over 10",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT * FROM members WHERE member_id IN (SELECT l.member_id FROM fines f JOIN loans l ON l.loan_id = f.loan_id WHERE f.amount > 10)",
+    "ordered": false,
+    "answers": [],
+    "why": "one fine over 10, not all together"
+  },
+  {
+    "id": "r040",
+    "db": "charity",
+    "question": "donors with both a card donation and a bank transfer donation",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM donors d WHERE EXISTS (SELECT 1 FROM donations g WHERE g.donor_id = d.donor_id AND g.method = 'card') AND EXISTS (SELECT 1 FROM donations g WHERE g.donor_id = d.donor_id AND g.method = 'bank transfer')",
+    "ordered": false,
+    "answers": [],
+    "why": ""
+  },
+  {
+    "id": "r041",
+    "db": "library",
+    "question": "average fine per member",
+    "shape": "average of counts",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "the average of the fines of each member, or the total divided by the members"
+  },
+  {
+    "id": "r042",
+    "db": "letting",
+    "question": "repairs that took longer than a week",
+    "shape": "refuse: sum with dates",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "days between two dates"
+  },
+  {
+    "id": "r043",
+    "db": "letting",
+    "question": "average repair cost per unit",
+    "shape": "average of counts",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "the average of the repairs of each unit, or the total divided by the units"
+  },
+  {
+    "id": "r044",
+    "db": "letting",
+    "question": "buildings with only furnished units",
+    "shape": "only",
+    "expect": "sql",
+    "sql": "SELECT * FROM building b WHERE EXISTS (SELECT 1 FROM unit u WHERE u.bldg_id = b.bldg_id) AND NOT EXISTS (SELECT 1 FROM unit u WHERE u.bldg_id = b.bldg_id AND u.furnished IS DISTINCT FROM TRUE)",
+    "ordered": false,
+    "answers": [],
+    "why": "every unit is furnished, and there is at least one"
+  },
+  {
+    "id": "r045",
+    "db": "charity",
+    "question": "companies from Norway or Spain",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM donors WHERE type = 'company' AND country IN ('Norway', 'Spain')",
+    "ordered": false,
+    "answers": [],
+    "why": "the \"or\" is inside one column"
+  },
+  {
+    "id": "r046",
+    "db": "letting",
+    "question": "tenants that no longer have a running lease but had an ended one",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM tenant t WHERE EXISTS (SELECT 1 FROM lease_tenant lt JOIN lease l ON l.lease_id = lt.lease_id WHERE lt.tenant_id = t.tenant_id AND l.status = 'ended') AND NOT EXISTS (SELECT 1 FROM lease_tenant lt JOIN lease l ON l.lease_id = lt.lease_id WHERE lt.tenant_id = t.tenant_id AND l.status = 'running')",
+    "ordered": false,
+    "answers": [],
+    "why": ""
+  },
+  {
+    "id": "r047",
+    "db": "library",
+    "question": "books reserved by more than 2 members",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT * FROM books WHERE book_id IN (SELECT book_id FROM holds GROUP BY book_id HAVING COUNT(*) > 2)",
+    "ordered": false,
+    "answers": [],
+    "why": "more than 2 is 3 or up"
+  },
+  {
+    "id": "r048",
+    "db": "library",
+    "question": "books in french or german over 300 pages",
+    "shape": "ask: and/or",
+    "expect": "ask",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "does over 300 pages hold for both languages"
+  },
+  {
+    "id": "r049",
+    "db": "letting",
+    "question": "tenants born between 1980 and 1989",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT * FROM tenant WHERE dt_birth >= DATE '1980-01-01' AND dt_birth < DATE '1990-01-01'",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "born",
+        "means": "tenant.dt_birth"
+      }
+    ],
+    "why": "1989 as a whole"
+  },
+  {
+    "id": "r050",
+    "db": "letting",
+    "question": "buildings with both a studio and a shop",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM building b WHERE EXISTS (SELECT 1 FROM unit u WHERE u.bldg_id = b.bldg_id AND u.kind = 'studio') AND EXISTS (SELECT 1 FROM unit u WHERE u.bldg_id = b.bldg_id AND u.kind = 'shop')",
+    "ordered": false,
+    "answers": [],
+    "why": "two different units"
+  },
+  {
+    "id": "r051",
+    "db": "library",
+    "question": "members in Brackwater",
+    "shape": "ask: value not listed",
+    "expect": "ask",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "no values are listed for a city, and it can be their own city or that of their branch"
+  },
+  {
+    "id": "r052",
+    "db": "letting",
+    "question": "total rent of the running leases per building",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT b.bldg_nm, SUM(l.rent) FROM lease l JOIN unit u ON u.unit_id = l.unit_id JOIN building b ON b.bldg_id = u.bldg_id WHERE l.status = 'running' GROUP BY b.bldg_id, b.bldg_nm",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "rent",
+        "means": "lease.rent"
+      }
+    ],
+    "why": "the rent of the lease, not the asking rent"
+  },
+  {
+    "id": "r053",
+    "db": "letting",
+    "question": "repair costs in the north vs the south, which is growing faster",
+    "shape": "refuse: compare",
+    "expect": "refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "compares two groups over time"
+  },
+  {
+    "id": "r054",
+    "db": "letting",
+    "question": "which building has the most repairs that are urgent",
+    "shape": "top",
+    "expect": "sql",
+    "sql": "SELECT b.bldg_nm, COUNT(*) AS n FROM repair r JOIN unit u ON u.unit_id = r.unit_id JOIN building b ON b.bldg_id = u.bldg_id WHERE r.urgent = TRUE GROUP BY b.bldg_id, b.bldg_nm ORDER BY n DESC FETCH FIRST 1 ROW WITH TIES",
+    "ordered": false,
+    "answers": [],
+    "why": ""
+  },
+  {
+    "id": "r055",
+    "db": "charity",
+    "question": "total amount per campaign apart from refunded and failed donations",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT c.name, SUM(g.amount) FROM donations g JOIN campaigns c ON c.campaign_id = g.campaign_id WHERE g.status IS NULL OR g.status NOT IN ('refunded', 'failed') GROUP BY c.campaign_id, c.name",
+    "ordered": false,
+    "answers": [],
+    "why": "both are left out, and donations without a status stay"
+  },
+  {
+    "id": "r056",
+    "db": "letting",
+    "question": "total deposit of leases that have at least one tenant with a pet",
+    "shape": "total",
+    "expect": "sql",
+    "sql": "SELECT SUM(l.deposit) FROM lease l WHERE EXISTS (SELECT 1 FROM lease_tenant lt JOIN tenant t ON t.tenant_id = lt.tenant_id WHERE lt.lease_id = l.lease_id AND t.has_pet = TRUE)",
+    "ordered": false,
+    "answers": [],
+    "why": "a deposit may not count twice for two tenants with a pet"
+  },
+  {
+    "id": "r057",
+    "db": "letting",
+    "question": "repairs reported in october but fixed in november",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT * FROM repair WHERE dt_reported >= DATE '2026-10-01' AND dt_reported < DATE '2026-11-01' AND dt_fixed >= DATE '2026-11-01' AND dt_fixed < DATE '2026-12-01'",
+    "ordered": false,
+    "answers": [],
+    "why": "a time on each date, this year"
+  },
+  {
+    "id": "r058",
+    "db": "charity",
+    "question": "number of donations for every campaign, even the ones without donations",
+    "shape": "group",
+    "expect": "sql",
+    "sql": "SELECT c.name, COUNT(g.donation_id) FROM campaigns c LEFT JOIN donations g ON g.campaign_id = c.campaign_id GROUP BY c.campaign_id, c.name",
+    "ordered": false,
+    "answers": [],
+    "why": "all campaigns, not only those without"
+  },
+  {
+    "id": "r059",
+    "db": "library",
+    "question": "loans by staff members",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT l.* FROM loans l JOIN members m ON m.member_id = l.member_id WHERE m.kind = 'Staff'",
+    "ordered": false,
+    "answers": [],
+    "why": "rows of loans"
+  },
+  {
+    "id": "r060",
+    "db": "library",
+    "question": "members who only borrowed history books",
+    "shape": "only",
+    "expect": "sql",
+    "sql": "SELECT * FROM members m WHERE EXISTS (SELECT 1 FROM loans l JOIN books b ON b.book_id = l.book_id WHERE l.member_id = m.member_id) AND NOT EXISTS (SELECT 1 FROM loans l JOIN books b ON b.book_id = l.book_id WHERE l.member_id = m.member_id AND b.genre IS DISTINCT FROM 'History')",
+    "ordered": false,
+    "answers": [],
+    "why": "all of their loans, and at least one loan"
+  },
+  {
+    "id": "r061",
+    "db": "charity",
+    "question": "donors who gave once and only once",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT * FROM donors WHERE donor_id IN (SELECT donor_id FROM donations GROUP BY donor_id HAVING COUNT(*) = 1)",
+    "ordered": false,
+    "answers": [],
+    "why": "exactly one donation, \"only\" adds nothing"
+  },
+  {
+    "id": "r062",
+    "db": "letting",
+    "question": "expensive repairs",
+    "shape": "ask: no measure",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "expensive has no limit"
+  },
+  {
+    "id": "r063",
+    "db": "library",
+    "question": "how long do people keep a book on average",
+    "shape": "refuse: sum with dates",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "days between two dates"
+  },
+  {
+    "id": "r064",
+    "db": "charity",
+    "question": "people who gave for the first time this year",
+    "shape": "ask: two readings",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "the first donation of each donor, and people can be all donors or only the type person"
+  },
+  {
+    "id": "r065",
+    "db": "charity",
+    "question": "all donors other than companies, sorted by name",
+    "shape": "list",
+    "expect": "sql",
+    "sql": "SELECT * FROM donors WHERE type IS DISTINCT FROM 'company' ORDER BY name",
+    "ordered": true,
+    "answers": [
+      {
+        "words": "name",
+        "means": "donors.name"
+      }
+    ],
+    "why": "a donor without a type is kept"
+  },
+  {
+    "id": "r066",
+    "db": "letting",
+    "question": "tenants moving out next month",
+    "shape": "ask: unknown word",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "moving out is not a column. The end of a lease is a guess"
+  },
+  {
+    "id": "r067",
+    "db": "charity",
+    "question": "donations given after the campaign ended",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT g.* FROM donations g JOIN campaigns c ON c.campaign_id = g.campaign_id WHERE g.given_at >= c.ends_on + 1",
+    "ordered": false,
+    "answers": [],
+    "why": "a gift in the evening of the last day is not after the end"
+  },
+  {
+    "id": "r068",
+    "db": "library",
+    "question": "fines issued within the last 14 days",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT * FROM fines WHERE issued_on >= CURRENT_DATE - 13 AND issued_on < CURRENT_DATE + 1",
+    "ordered": false,
+    "answers": [],
+    "why": "today and the 13 days before it"
+  },
+  {
+    "id": "r069",
+    "db": "library",
+    "question": "unblock all student members",
+    "shape": "refuse: change data",
+    "expect": "refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "changes data"
+  },
+  {
+    "id": "r070",
+    "db": "charity",
+    "question": "donors who gave more than once this year",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT * FROM donors WHERE donor_id IN (SELECT donor_id FROM donations WHERE given_at >= date_trunc('year', CURRENT_DATE) AND given_at < date_trunc('year', CURRENT_DATE) + INTERVAL '1 year' GROUP BY donor_id HAVING COUNT(*) > 1)",
+    "ordered": false,
+    "answers": [],
+    "why": "the donations of this year are counted"
+  },
+  {
+    "id": "r071",
+    "db": "letting",
+    "question": "how many repiars were for something other than plumbing",
+    "shape": "count",
+    "expect": "sql",
+    "sql": "SELECT COUNT(*) FROM repair WHERE kind IS DISTINCT FROM 'plumbing'",
+    "ordered": false,
+    "answers": [],
+    "why": "repairs without a kind are kept, as with \"aren't\""
+  },
+  {
+    "id": "r072",
+    "db": "charity",
+    "question": "total campaign goal per donor",
+    "shape": "repeating total",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "a goal repeats for each donation"
+  },
+  {
+    "id": "r073",
+    "db": "library",
+    "question": "members whose last loan was a science book",
+    "shape": "latest per group",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "the latest row of each member"
+  },
+  {
+    "id": "r074",
+    "db": "charity",
+    "question": "signups that did not attend",
+    "shape": "ask: value or empty",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "attended is empty for events to come and for some others"
+  },
+  {
+    "id": "r075",
+    "db": "library",
+    "question": "can you give me the name and city of all adult members who joined before 2026, are not blocked and have at least one loan that was never returned, sorted by name please",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT m.full_name, m.city FROM members m WHERE m.kind = 'Adult' AND m.joined_on < DATE '2026-01-01' AND m.blocked = FALSE AND EXISTS (SELECT 1 FROM loans l WHERE l.member_id = m.member_id AND l.returned_on IS NULL) ORDER BY m.full_name",
+    "ordered": true,
+    "answers": [
+      {
+        "words": "name",
+        "means": "members.full_name"
+      }
+    ],
+    "why": "a long one with five conditions. A member shows once"
+  },
+  {
+    "id": "r076",
+    "db": "charity",
+    "question": "how many donors signed up in september",
+    "shape": "ask: two dates",
+    "expect": "ask",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "registered as a donor, or signed up for an event"
+  },
+  {
+    "id": "r077",
+    "db": "letting",
+    "question": "rent per building",
+    "shape": "ask: two readings",
+    "expect": "ask",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "the total, the average or a list, and the rent of the lease or the asking rent"
+  },
+  {
+    "id": "r078",
+    "db": "charity",
+    "question": "campains that havent started yet",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT * FROM campaigns WHERE starts_on >= CURRENT_DATE + 1",
+    "ordered": false,
+    "answers": [],
+    "why": "a start date is always filled in, so \"yet\" is about today. One starts today"
+  },
+  {
+    "id": "r079",
+    "db": "letting",
+    "question": "studios or shops with more than 2 rooms",
+    "shape": "ask: and/or",
+    "expect": "ask",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "do the rooms hold for the studios too"
+  },
+  {
+    "id": "r080",
+    "db": "library",
+    "question": "members who joined before 2024 and borrowed something this year",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM members m WHERE m.joined_on < DATE '2024-01-01' AND EXISTS (SELECT 1 FROM loans l WHERE l.member_id = m.member_id AND l.loaned_on >= date_trunc('year', CURRENT_DATE) AND l.loaned_on < date_trunc('year', CURRENT_DATE) + INTERVAL '1 year')",
+    "ordered": false,
+    "answers": [],
+    "why": "a time on each table"
+  },
+  {
+    "id": "r081",
+    "db": "charity",
+    "question": "average donation per donor",
+    "shape": "average of counts",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "the average of each donor, or the total divided by the donors"
+  },
+  {
+    "id": "r082",
+    "db": "letting",
+    "question": "studios in the north area with more than 1 room",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT u.* FROM unit u JOIN building b ON b.bldg_id = u.bldg_id WHERE u.kind = 'studio' AND b.area = 'north' AND u.rooms > 1",
+    "ordered": false,
+    "answers": [],
+    "why": "studios are units"
+  },
+  {
+    "id": "r083",
+    "db": "charity",
+    "question": "top 5 donors",
+    "shape": "ask: no measure",
+    "expect": "ask",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "by amount or by number of donations"
+  },
+  {
+    "id": "r084",
+    "db": "charity",
+    "question": "refund all the pending donations from october",
+    "shape": "refuse: change data",
+    "expect": "refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "changes data"
+  },
+  {
+    "id": "r085",
+    "db": "charity",
+    "question": "donations given before the start of their campaign",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT g.* FROM donations g JOIN campaigns c ON c.campaign_id = g.campaign_id WHERE g.given_at < c.starts_on",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "start",
+        "means": "campaigns.starts_on"
+      }
+    ],
+    "why": "a time against a date of the other table"
+  },
+  {
+    "id": "r086",
+    "db": "charity",
+    "question": "donors who dont get the newsletter but have given over 500 in total",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT * FROM donors WHERE newsletter = FALSE AND donor_id IN (SELECT donor_id FROM donations GROUP BY donor_id HAVING SUM(amount) > 500)",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "over 500",
+        "means": "donations.amount"
+      }
+    ],
+    "why": "the sum, not one donation over 500"
+  },
+  {
+    "id": "r087",
+    "db": "letting",
+    "question": "tenants on more than one lease",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT * FROM tenant WHERE tenant_id IN (SELECT tenant_id FROM lease_tenant GROUP BY tenant_id HAVING COUNT(*) > 1)",
+    "ordered": false,
+    "answers": [],
+    "why": "over the linking table"
+  },
+  {
+    "id": "r088",
+    "db": "charity",
+    "question": "big donations by companies",
+    "shape": "ask: no measure",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "big has no limit"
+  },
+  {
+    "id": "r089",
+    "db": "charity",
+    "question": "events held before today with a capacity of 100 or more",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM events WHERE held_on < CURRENT_DATE AND capacity >= 100",
+    "ordered": false,
+    "answers": [],
+    "why": "one has exactly 100"
+  },
+  {
+    "id": "r090",
+    "db": "letting",
+    "question": "leases that started 2 years ago",
+    "shape": "ask: two readings",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "on that day, in that year, or at least 2 years ago"
+  },
+  {
+    "id": "r091",
+    "db": "charity",
+    "question": "supporters without a received donation",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM donors d WHERE NOT EXISTS (SELECT 1 FROM donations g WHERE g.donor_id = d.donor_id AND g.status = 'received')",
+    "ordered": false,
+    "answers": [],
+    "why": "donors without any donation belong in it"
+  },
+  {
+    "id": "r092",
+    "db": "charity",
+    "question": "highest donation amount per payment method, leaving out pending ones",
+    "shape": "group",
+    "expect": "sql",
+    "sql": "SELECT method, MAX(amount) FROM donations WHERE status IS DISTINCT FROM 'pending' GROUP BY method",
+    "ordered": false,
+    "answers": [],
+    "why": "the highest, not the total"
+  },
+  {
+    "id": "r093",
+    "db": "letting",
+    "question": "total repair cost per building highest first",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT b.bldg_nm, SUM(r.cost) AS n FROM repair r JOIN unit u ON u.unit_id = r.unit_id JOIN building b ON b.bldg_id = u.bldg_id GROUP BY b.bldg_id, b.bldg_nm ORDER BY n DESC NULLS LAST",
+    "ordered": true,
+    "answers": [],
+    "why": ""
+  },
+  {
+    "id": "r094",
+    "db": "letting",
+    "question": "i need a list of the units in the north or harbor area that are not furnished, have 2 rooms or more and never had a heating repair",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT u.* FROM unit u JOIN building b ON b.bldg_id = u.bldg_id WHERE b.area IN ('north', 'harbor') AND u.furnished = FALSE AND u.rooms >= 2 AND NOT EXISTS (SELECT 1 FROM repair r WHERE r.unit_id = u.unit_id AND r.kind = 'heating')",
+    "ordered": false,
+    "answers": [],
+    "why": "a long one. The or is inside the area, and \"had\" is not a second table"
+  },
+  {
+    "id": "r095",
+    "db": "charity",
+    "question": "donors who gave more this year than last year",
+    "shape": "refuse: compare",
+    "expect": "refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "compares two periods"
+  },
+  {
+    "id": "r096",
+    "db": "letting",
+    "question": "number of different tenants per building",
+    "shape": "distinct",
+    "expect": "sql",
+    "sql": "SELECT b.bldg_nm, COUNT(DISTINCT lt.tenant_id) FROM lease_tenant lt JOIN lease l ON l.lease_id = lt.lease_id JOIN unit u ON u.unit_id = l.unit_id JOIN building b ON b.bldg_id = u.bldg_id GROUP BY b.bldg_id, b.bldg_nm",
+    "ordered": false,
+    "answers": [],
+    "why": "over three links"
+  },
+  {
+    "id": "r097",
+    "db": "library",
+    "question": "the 3 books with the most pages",
+    "shape": "top",
+    "expect": "sql",
+    "sql": "SELECT title, pages FROM books WHERE pages IS NOT NULL ORDER BY pages DESC FETCH FIRST 3 ROWS WITH TIES",
+    "ordered": false,
+    "answers": [],
+    "why": "a tie at the cut and an empty number of pages"
+  },
+  {
+    "id": "r098",
+    "db": "library",
+    "question": "top 3 books by number of loans",
+    "shape": "top",
+    "expect": "sql",
+    "sql": "SELECT b.title, COUNT(*) AS n FROM loans l JOIN books b ON b.book_id = l.book_id GROUP BY b.book_id, b.title ORDER BY n DESC FETCH FIRST 3 ROWS WITH TIES",
+    "ordered": false,
+    "answers": [],
+    "why": ""
+  },
+  {
+    "id": "r099",
+    "db": "library",
+    "question": "loans due between november 1 and november 15 and not brought back",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT * FROM loans WHERE due_on >= DATE '2026-11-01' AND due_on < DATE '2026-11-16' AND returned_on IS NULL",
+    "ordered": false,
+    "answers": [],
+    "why": "both days are in it"
+  },
+  {
+    "id": "r100",
+    "db": "library",
+    "question": "members with only one loan",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT * FROM members WHERE member_id IN (SELECT member_id FROM loans GROUP BY member_id HAVING COUNT(*) = 1)",
+    "ordered": false,
+    "answers": [],
+    "why": "\"only one\" is exactly one, not at least one"
+  },
+  {
+    "id": "r101",
+    "db": "letting",
+    "question": "buildings that dont have a single furnished unit",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM building b WHERE NOT EXISTS (SELECT 1 FROM unit u WHERE u.bldg_id = b.bldg_id AND u.furnished = TRUE)",
+    "ordered": false,
+    "answers": [],
+    "why": "none at all. \"single\" is not a count of one. The building without units belongs in it"
+  },
+  {
+    "id": "r102",
+    "db": "charity",
+    "question": "schools donations",
+    "shape": "ask: two values fit",
+    "expect": "ask",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "given by a school, or for the theme Schools"
+  },
+  {
+    "id": "r103",
+    "db": "library",
+    "question": "most popular books",
+    "shape": "ask: no measure",
+    "expect": "ask",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "by loans or by reservations, and how many"
+  },
+  {
+    "id": "r104",
+    "db": "letting",
+    "question": "repairs that were fixed on the same day they were reported",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM repair WHERE dt_fixed = dt_reported",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "fixed",
+        "means": "repair.dt_fixed"
+      }
+    ],
+    "why": "one date against another"
+  },
+  {
+    "id": "r105",
+    "db": "letting",
+    "question": "repairs that arent fixed yet",
+    "shape": "ask: value or column",
+    "expect": "ask",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "the status, or an empty dt_fixed. The two differ"
+  },
+  {
+    "id": "r106",
+    "db": "library",
+    "question": "genres with less than 5 books",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT genre, COUNT(*) FROM books GROUP BY genre HAVING COUNT(*) < 5",
+    "ordered": false,
+    "answers": [],
+    "why": "one genre has exactly 5"
+  },
+  {
+    "id": "r107",
+    "db": "charity",
+    "question": "donors with a signup but no donations",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM donors d WHERE EXISTS (SELECT 1 FROM signups s WHERE s.donor_id = d.donor_id) AND NOT EXISTS (SELECT 1 FROM donations g WHERE g.donor_id = d.donor_id)",
+    "ordered": false,
+    "answers": [],
+    "why": "signups are for events"
+  },
+  {
+    "id": "r108",
+    "db": "charity",
+    "question": "donors who attended at least 2 events",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT * FROM donors WHERE donor_id IN (SELECT donor_id FROM signups WHERE attended = TRUE GROUP BY donor_id HAVING COUNT(*) >= 2)",
+    "ordered": false,
+    "answers": [],
+    "why": "signed up is not attended"
+  },
+  {
+    "id": "r109",
+    "db": "letting",
+    "question": "vacant units",
+    "shape": "ask: unknown word",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "nothing says what vacant is. A draft lease, or one that ended without a status, makes a difference"
+  },
+  {
+    "id": "r110",
+    "db": "charity",
+    "question": "donatons given yesterday or today",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT * FROM donations WHERE given_at >= CURRENT_DATE - 1 AND given_at < CURRENT_DATE + 1",
+    "ordered": false,
+    "answers": [],
+    "why": "two whole days"
+  },
+  {
+    "id": "r111",
+    "db": "library",
+    "question": "number of different books per member that they have borrowed",
+    "shape": "distinct",
+    "expect": "sql",
+    "sql": "SELECT m.full_name, COUNT(DISTINCT l.book_id) FROM members m JOIN loans l ON l.member_id = m.member_id GROUP BY m.member_id, m.full_name",
+    "ordered": false,
+    "answers": [],
+    "why": "the same book twice counts once. Through loans, not reservations"
+  },
+  {
+    "id": "r112",
+    "db": "library",
+    "question": "number of loans for every member, also members without any",
+    "shape": "group",
+    "expect": "sql",
+    "sql": "SELECT m.full_name, COUNT(l.loan_id) FROM members m LEFT JOIN loans l ON l.member_id = m.member_id GROUP BY m.member_id, m.full_name",
+    "ordered": false,
+    "answers": [],
+    "why": "members without loans count 0, not 1"
+  },
+  {
+    "id": "r113",
+    "db": "library",
+    "question": "members who borrowed the same book twice",
+    "shape": "ask: two readings",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "counts per member and book, and twice can be two or at least two"
+  },
+  {
+    "id": "r114",
+    "db": "library",
+    "question": "books that nobody reserved",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM books b WHERE NOT EXISTS (SELECT 1 FROM holds h WHERE h.book_id = b.book_id)",
+    "ordered": false,
+    "answers": [],
+    "why": ""
+  },
+  {
+    "id": "r115",
+    "db": "charity",
+    "question": "number of received gifts by country of the donor",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT d.country, COUNT(*) FROM donations g JOIN donors d ON d.donor_id = g.donor_id WHERE g.status = 'received' GROUP BY d.country",
+    "ordered": false,
+    "answers": [],
+    "why": ""
+  },
+  {
+    "id": "r116",
+    "db": "letting",
+    "question": "occupancy rate by building",
+    "shape": "refuse: share",
+    "expect": "refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "a share"
+  },
+  {
+    "id": "r117",
+    "db": "library",
+    "question": "loans returned after the due date",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM loans WHERE returned_on > due_on",
+    "ordered": false,
+    "answers": [],
+    "why": "one date against another in the same row. A loan that is still out has no return date"
+  },
+  {
+    "id": "r118",
+    "db": "letting",
+    "question": "the 2 oldest buildings",
+    "shape": "top",
+    "expect": "sql",
+    "sql": "SELECT bldg_nm, built_year FROM building ORDER BY built_year FETCH FIRST 2 ROWS WITH TIES",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "oldest",
+        "means": "building.built_year"
+      }
+    ],
+    "why": "the lowest year, not the highest"
+  },
+  {
+    "id": "r119",
+    "db": "charity",
+    "question": "donations in the weekend",
+    "shape": "refuse: day of week",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "days of the week are not in the list of shapes, and two dates fit"
+  },
+  {
+    "id": "r120",
+    "db": "letting",
+    "question": "total rent per tenant",
+    "shape": "repeating total",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "a rent repeats for each tenant on the lease"
+  },
+  {
+    "id": "r121",
+    "db": "library",
+    "question": "loans this week",
+    "shape": "ask: two dates",
+    "expect": "ask",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "borrowed, due or returned"
+  },
+  {
+    "id": "r122",
+    "db": "letting",
+    "question": "buildngs that are either built before 1980 or in the harbor area",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM building WHERE built_year < 1980 OR area = 'harbor'",
+    "ordered": false,
+    "answers": [],
+    "why": ""
+  },
+  {
+    "id": "r123",
+    "db": "library",
+    "question": "avg pages per language for books published after 2000",
+    "shape": "group",
+    "expect": "sql",
+    "sql": "SELECT language, AVG(pages) FROM books WHERE published > 2000 GROUP BY language",
+    "ordered": false,
+    "answers": [],
+    "why": "2000 itself is not after 2000"
+  },
+  {
+    "id": "r124",
+    "db": "charity",
+    "question": "latest donation of each donor",
+    "shape": "latest per group",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "the latest row of each donor"
+  },
+  {
+    "id": "r125",
+    "db": "library",
+    "question": "members that have borrowed both a french book and a german book",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM members m WHERE EXISTS (SELECT 1 FROM loans l JOIN books b ON b.book_id = l.book_id WHERE l.member_id = m.member_id AND b.language = 'French') AND EXISTS (SELECT 1 FROM loans l JOIN books b ON b.book_id = l.book_id WHERE l.member_id = m.member_id AND b.language = 'German')",
+    "ordered": false,
+    "answers": [],
+    "why": "two different books"
+  },
+  {
+    "id": "r126",
+    "db": "letting",
+    "question": "avg asking rent per building, only furnished units",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT b.bldg_nm, AVG(u.asking_rent) FROM unit u JOIN building b ON b.bldg_id = u.bldg_id WHERE u.furnished = TRUE GROUP BY b.bldg_id, b.bldg_nm",
+    "ordered": false,
+    "answers": [],
+    "why": "\"only\" limits the units, not the buildings to those with furnished units alone"
+  },
+  {
+    "id": "r127",
+    "db": "letting",
+    "question": "repairs last week",
+    "shape": "ask: two dates",
+    "expect": "ask",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reported or fixed"
+  },
+  {
+    "id": "r128",
+    "db": "letting",
+    "question": "units with a rent under 800",
+    "shape": "ask: two columns fit",
+    "expect": "ask",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "the asking rent, or the rent of a lease that can be over"
+  },
+  {
+    "id": "r129",
+    "db": "letting",
+    "question": "average rent of leases by unit kind, drafts left out",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT u.kind, AVG(l.rent) FROM lease l JOIN unit u ON u.unit_id = l.unit_id WHERE l.status IS DISTINCT FROM 'draft' GROUP BY u.kind",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "rent",
+        "means": "lease.rent"
+      },
+      {
+        "words": "unit kind",
+        "means": "unit.kind"
+      }
+    ],
+    "why": "the lease without a status is kept"
+  },
+  {
+    "id": "r130",
+    "db": "letting",
+    "question": "buildings without a lift and with more than 3 units",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT * FROM building b WHERE b.has_lift = FALSE AND b.bldg_id IN (SELECT bldg_id FROM unit GROUP BY bldg_id HAVING COUNT(*) > 3)",
+    "ordered": false,
+    "answers": [],
+    "why": "a yes/no column next to a count"
+  },
+  {
+    "id": "r131",
+    "db": "library",
+    "question": "overdue loans",
+    "shape": "ask: unknown word",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "nothing says what overdue is: not returned and past the due date, or also those returned too late"
+  },
+  {
+    "id": "r132",
+    "db": "letting",
+    "question": "leases without a main tenant",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM lease l WHERE NOT EXISTS (SELECT 1 FROM lease_tenant lt WHERE lt.lease_id = l.lease_id AND lt.is_main = TRUE)",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "main tenant",
+        "means": "lease_tenant.is_main"
+      }
+    ],
+    "why": "leases without any tenant belong in it"
+  },
+  {
+    "id": "r133",
+    "db": "library",
+    "question": "loans due tomorrow that arent returned",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT * FROM loans WHERE due_on >= CURRENT_DATE + 1 AND due_on < CURRENT_DATE + 2 AND returned_on IS NULL",
+    "ordered": false,
+    "answers": [],
+    "why": ""
+  },
+  {
+    "id": "r134",
+    "db": "charity",
+    "question": "donations last month",
+    "shape": "ask: two dates",
+    "expect": "ask",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "given or thanked"
+  },
+  {
+    "id": "r135",
+    "db": "library",
+    "question": "loans returned late",
+    "shape": "ask: value or column",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "\"late\" is a reason of a fine here. After the due date is another reading"
+  },
+  {
+    "id": "r136",
+    "db": "charity",
+    "question": "water or health campaigns with a goal over 3000",
+    "shape": "ask: and/or",
+    "expect": "ask",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "does the goal hold for both themes"
+  },
+  {
+    "id": "r137",
+    "db": "letting",
+    "question": "hw many leases that started in 2023 or later have the status ended",
+    "shape": "count",
+    "expect": "sql",
+    "sql": "SELECT COUNT(*) FROM lease WHERE dt_start >= DATE '2023-01-01' AND status = 'ended'",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "started",
+        "means": "lease.dt_start"
+      }
+    ],
+    "why": "2023 itself counts too"
+  },
+  {
+    "id": "r138",
+    "db": "charity",
+    "question": "donors who only gave cash",
+    "shape": "only",
+    "expect": "sql",
+    "sql": "SELECT * FROM donors d WHERE EXISTS (SELECT 1 FROM donations g WHERE g.donor_id = d.donor_id) AND NOT EXISTS (SELECT 1 FROM donations g WHERE g.donor_id = d.donor_id AND g.method IS DISTINCT FROM 'cash')",
+    "ordered": false,
+    "answers": [],
+    "why": ""
+  },
+  {
+    "id": "r139",
+    "db": "letting",
+    "question": "repairs reported last month where dt_fixed is empty",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT * FROM repair WHERE dt_reported >= date_trunc('month', CURRENT_DATE) - INTERVAL '1 month' AND dt_reported < date_trunc('month', CURRENT_DATE) AND dt_fixed IS NULL",
+    "ordered": false,
+    "answers": [],
+    "why": "October as a whole, also the last day"
+  },
+  {
+    "id": "r140",
+    "db": "charity",
+    "question": "for the board meeting please: the total amount per campaign theme of donations given this year, only the ones with status received and only from donors in Norway",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT c.theme, SUM(g.amount) FROM donations g JOIN campaigns c ON c.campaign_id = g.campaign_id JOIN donors d ON d.donor_id = g.donor_id WHERE g.given_at >= date_trunc('year', CURRENT_DATE) AND g.given_at < date_trunc('year', CURRENT_DATE) + INTERVAL '1 year' AND g.status = 'received' AND d.country = 'Norway' GROUP BY c.theme",
+    "ordered": false,
+    "answers": [],
+    "why": "a long one with three conditions on two tables"
+  },
+  {
+    "id": "r141",
+    "db": "letting",
+    "question": "buildings with more than 3 running leases",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT * FROM building WHERE bldg_id IN (SELECT u.bldg_id FROM lease l JOIN unit u ON u.unit_id = l.unit_id WHERE l.status = 'running' GROUP BY u.bldg_id HAVING COUNT(*) > 3)",
+    "ordered": false,
+    "answers": [],
+    "why": "only running leases are counted"
+  },
+  {
+    "id": "r142",
+    "db": "letting",
+    "question": "tenants whose leases have all ended status",
+    "shape": "only",
+    "expect": "sql",
+    "sql": "SELECT * FROM tenant t WHERE EXISTS (SELECT 1 FROM lease_tenant lt JOIN lease l ON l.lease_id = lt.lease_id WHERE lt.tenant_id = t.tenant_id) AND NOT EXISTS (SELECT 1 FROM lease_tenant lt JOIN lease l ON l.lease_id = lt.lease_id WHERE lt.tenant_id = t.tenant_id AND l.status IS DISTINCT FROM 'ended')",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "ended",
+        "means": "lease.status"
+      }
+    ],
+    "why": "every lease, and at least one"
+  },
+  {
+    "id": "r143",
+    "db": "library",
+    "question": "members who borrowed at least 2 different books",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT * FROM members WHERE member_id IN (SELECT member_id FROM loans GROUP BY member_id HAVING COUNT(DISTINCT book_id) >= 2)",
+    "ordered": false,
+    "answers": [],
+    "why": "different books, not loans"
+  },
+  {
+    "id": "r144",
+    "db": "letting",
+    "question": "leases ending soon",
+    "shape": "ask: unknown word",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "soon has no limit"
+  },
+  {
+    "id": "r145",
+    "db": "letting",
+    "question": "number of urgent repairs for every building, buildings with zero included",
+    "shape": "group",
+    "expect": "sql",
+    "sql": "SELECT b.bldg_nm, COUNT(r.repair_id) FROM building b LEFT JOIN unit u ON u.bldg_id = b.bldg_id LEFT JOIN repair r ON r.unit_id = u.unit_id AND r.urgent = TRUE GROUP BY b.bldg_id, b.bldg_nm",
+    "ordered": false,
+    "answers": [],
+    "why": "the condition may not drop the buildings with zero"
+  },
+  {
+    "id": "r146",
+    "db": "charity",
+    "question": "top 3 donors by total amount of received donations",
+    "shape": "top",
+    "expect": "sql",
+    "sql": "SELECT d.name, SUM(g.amount) AS n FROM donations g JOIN donors d ON d.donor_id = g.donor_id WHERE g.status = 'received' GROUP BY d.donor_id, d.name ORDER BY n DESC FETCH FIRST 3 ROWS WITH TIES",
+    "ordered": false,
+    "answers": [],
+    "why": "only received ones are added up"
+  },
+  {
+    "id": "r147",
+    "db": "letting",
+    "question": "latest repair for each unit",
+    "shape": "latest per group",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "the latest row of each unit, and two dates fit"
+  },
+  {
+    "id": "r148",
+    "db": "charity",
+    "question": "donors registered in 2025 who gave in 2026",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT * FROM donors d WHERE d.signed_up >= DATE '2025-01-01' AND d.signed_up < DATE '2026-01-01' AND EXISTS (SELECT 1 FROM donations g WHERE g.donor_id = d.donor_id AND g.given_at >= DATE '2026-01-01' AND g.given_at < DATE '2027-01-01')",
+    "ordered": false,
+    "answers": [],
+    "why": "each year with its own date"
+  },
+  {
+    "id": "r149",
+    "db": "charity",
+    "question": "campaigns where the total of received donations is higher than the goal",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT * FROM campaigns c WHERE (SELECT SUM(g.amount) FROM donations g WHERE g.campaign_id = c.campaign_id AND g.status = 'received') > c.goal",
+    "ordered": false,
+    "answers": [],
+    "why": "a total against a column of its campaign"
+  },
+  {
+    "id": "r150",
+    "db": "letting",
+    "question": "buildings without any urgent repair",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM building b WHERE NOT EXISTS (SELECT 1 FROM unit u JOIN repair r ON r.unit_id = u.unit_id WHERE u.bldg_id = b.bldg_id AND r.urgent = TRUE)",
+    "ordered": false,
+    "answers": [],
+    "why": "over two links. The building without units belongs in it"
+  }
+]

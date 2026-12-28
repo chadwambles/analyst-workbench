@@ -6,4 +6,4 @@ playwright-report
 package-lock.json
 *.md
 src/lib/back/needs-*.json
-src/tools/sql-translator/accuracy/*.json
+src/tools/sql-translator/accuracy/**/*.json

@@ -1,0 +1,239 @@
+.frame {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  container-type: inline-size;
+  min-width: 0;
+}
+
+.top,
+.sides,
+.side,
+.sql,
+.decided {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.top {
+  gap: var(--space-3);
+}
+
+.question {
+  flex: 1;
+  max-width: var(--read);
+}
+
+.database {
+  width: 200px;
+}
+
+.sides {
+  gap: var(--space-5);
+}
+
+.side {
+  gap: var(--space-4);
+}
+
+.side > section {
+  margin-top: 0;
+}
+
+.sql {
+  gap: var(--space-2);
+}
+
+.decided {
+  gap: var(--space-1);
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.line button {
+  flex: none;
+  margin-right: -10px;
+}
+
+.heading {
+  font-size: var(--text-heading);
+  line-height: var(--text-heading-line);
+}
+
+.small {
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: var(--text-body-line);
+}
+
+.list,
+.reading {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.reading > div {
+  display: grid;
+  grid-template-columns: minmax(0, 34fr) minmax(0, 66fr);
+  gap: var(--space-3);
+  padding-block: var(--space-2);
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+.reading > div:first-child {
+  border-top: 0;
+}
+
+.reading dt {
+  color: var(--ink);
+}
+
+.reading dd {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  margin: 0;
+}
+
+.quiet,
+.note,
+.reason {
+  color: var(--ink-3);
+}
+
+.note,
+.reason {
+  font-size: var(--text-small);
+  line-height: var(--text-small-line);
+}
+
+.note {
+  max-width: var(--read);
+  overflow-wrap: anywhere;
+}
+
+.wrong {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+  color: var(--warn-ink);
+}
+
+.wrong svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+/* The words show whole, and the dropdown lies over them. */
+.choice {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--space-1);
+  max-width: 100%;
+  min-height: var(--press);
+  margin-block: -6px;
+  border-radius: var(--radius-item);
+}
+
+.choice:hover {
+  background: var(--ground);
+}
+
+.choice svg {
+  flex: none;
+}
+
+.chosen {
+  min-width: 0;
+}
+
+.choice select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.choice:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.asked {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  background: var(--ground);
+  border-left: 2px solid var(--field-line);
+  overflow-wrap: anywhere;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  margin-left: -10px;
+}
+
+.waiting pre {
+  visibility: hidden;
+}
+
+.back {
+  margin-left: -10px;
+}
+
+.prompt {
+  margin: 0;
+  padding: var(--space-3);
+  background: var(--ground);
+  border-radius: var(--radius-item);
+  font-family: var(--font-code);
+  font-size: var(--text-small);
+  line-height: var(--text-small-line);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@container (min-width: 900px) {
+  .sides {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: var(--space-6);
+  }
+}
+
+@container (min-width: 640px) {
+  .top {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: var(--space-5);
+  }
+}

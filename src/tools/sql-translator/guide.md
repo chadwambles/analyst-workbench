@@ -41,11 +41,48 @@ Send the sentence, not the SQL. "This counts paid orders since January, and leav
 
 People who would never open a query will answer that in a minute. What a query does and what someone wanted are two things. Only a person can compare them.
 
+## The other way round: from a question
+
+Now you're the one who asks. "Total sales by region since March." It sounds clear, until someone has to answer it.
+
+Which sales, the ones ordered since March or the ones shipped? Which March? And does an order that was cancelled count?
+
+A person would fill that in without telling you. This tool asks. It works from written rules, and it isn't AI.
+
+1. **List your tables.** Paste the CREATE TABLE statements, or type the names. Only the tables the answer is in.
+2. **Say what your words mean.** Your colleagues say "clients", and the table says "customers". Put that under "Also called". It helps more than anything else you can do here.
+3. **Say which column links to which table.** Without that, no two tables can be put together.
+4. **List the values** of columns such as a status, so "paid" is found.
+5. **Ask one thing at a time,** in short words: a number, for each what, and which ones count.
+
+Then read "How I read it" before you look at the SQL. That's where a mistake shows. If a line is wrong, change it there, and the SQL follows.
+
+"What I decided for you" has the rest: ties, empty values, rows that are left out. Each of those is a choice that someone could ask you about.
+
+Try the SQL on a small part first. The tool never runs it, so it can't see your data. An answer that looks right can still be the answer to another question.
+
+## What it can't do
+
+It can't compare two periods, add up along the way, work out a share, or make a top inside each group. It says so, and gives you a prompt for your own AI instead. The names of your tables are in that prompt, so check what your workplace allows. Never add rows of data to it.
+
+## Words it leaves out
+
+These change nothing in the answer, so you find them under "Not needed":
+
+please, show, give, get, find, see, display, tell, me, us, i, we, you, want, need, would, like, could, can, the, a, an, hi, hello, hey, thanks, thank, what, which, who, are, is, was, were, be, been, do, did, does, our, my, your, all, any, every, there, here, list, know, ever, also, pull, dollars, dollar, euros, euro, pounds, usd, eur.
+
+These only tie the other words together:
+
+in, on, at, from, of, for, with, that, who, whose, where, have, has, had, having, to, it, they, them, those, these, their, its, belong, belongs, belonging, live, lives, living, based, located, come, comes, came, go, going, used, use, using, took, take, happen, happened, happening, sold, sell, sells, bought, buy, buys, made, making, placed, got, gets, as, so, then, under, still, yet, been, something, anything, by, one, ones, kind, charged, charge, earned, earn, worked, works, working, done, within, appear, appears, appearing, stay, stays, staying.
+
+Any other word is used, asked about, or named as one it doesn't know. While there is one, you get no SQL.
+
 ## Keeping your work
 
-- **"Copy as Markdown"** gives you the query and what you filled in, to keep or to import again.
+- **"Copy as Markdown"** gives you the query, or the question with its tables, to keep or to import again.
 - **"Copy explanation"** gives you the words, to paste in a message.
-- **"Download CSV"** gives you every translation, for a spreadsheet, with a row for each line of a query.
+- **"Copy SQL"** gives you the SQL that a question became. It isn't in the other files, because the tool works it out again.
+- **"Download CSV"** gives you every translation, for a spreadsheet, with a row for each line of a query, each table, each column and each answer.
 
 To move translations to another computer, use "Download backup", then "Restore backup" on the other one. It keeps everything exactly as it is, and it replaces the translations already there.
 

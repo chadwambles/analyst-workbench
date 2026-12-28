@@ -7,6 +7,7 @@ import {
   toText,
 } from '../../lib/sql/lines.js';
 
+export const MOST_QUESTION = 500;
 export const DIRECTIONS = { sql: 'SQL', words: 'A question' };
 export const TYPES = {
   text: 'Text',
@@ -34,7 +35,7 @@ export const shape = {
       ),
       start: 'postgresql',
     },
-    question: { name: 'question', limit: 500 },
+    question: { name: 'question', limit: MOST_QUESTION },
   },
   tables: {
     lines: {
@@ -67,7 +68,12 @@ export const shape = {
       items: 'columns',
       limit: 300,
       parts: {
-        table: { name: 'table', rowOf: 'tables', isName: true },
+        table: {
+          name: 'table',
+          rowOf: 'tables',
+          isName: true,
+          goesToo: true,
+        },
         name: { name: 'column', limit: 100 },
         type: { name: 'type', choices: TYPES, start: 'text' },
         key: { name: 'key', choices: { no: 'No', key: 'Key' }, start: 'no' },
