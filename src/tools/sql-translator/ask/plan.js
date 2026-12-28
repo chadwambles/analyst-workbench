@@ -256,6 +256,14 @@ export function composed(plan, schema, { choose, problems }) {
       else {
         const path = pathTo(base, table)?.path;
         if (!path || path.length !== 1) return cant(table.name, 'not');
+        // "Excluding customers in Texas" isn't about orders without a customer.
+        const isAbout = filters.some(
+          (own) =>
+            own.column &&
+            own.at > one.at &&
+            (own.column.table === table || reaches(table, own.column.table)),
+        );
+        if (isAbout) return cant(table.name, 'not');
         query.where.push({ test: 'empty', column: path[0] });
       }
     }
@@ -380,6 +388,10 @@ export function composed(plan, schema, { choose, problems }) {
       return addExists([one], false) && addExists([other], false);
     }
 
+    const apart = partsOf(far, no);
+    if (!apart) return cant(aboutWords(), 'bothvalues');
+    if (apart.length > 1) return apart.every((own) => addExists(own, false));
+
     // Those after "without" are about what isn't there.
     // "Without a loan but with a reservation": the reservation is there.
     const NEW =
@@ -422,6 +434,39 @@ export function composed(plan, schema, { choose, problems }) {
         false,
       ),
     );
+  }
+  // "More than 3 orders and a paid order": the table is named twice, so each has
+  // conditions of its own. Null when nobody can tell which belong to which.
+  function partsOf(far, no) {
+    const ats = new Map();
+    for (const { table, at, isHint } of [
+      ...plan.tables,
+      ...filters.filter(({ test }) => test === 'count'),
+    ]) {
+      if (isHint || at === undefined || isNear({ table })) continue;
+      ats.set(
+        table,
+        [...(ats.get(table) ?? []), at].sort((a, b) => a - b),
+      );
+    }
+    const cuts = [...ats.values()].flatMap((all) =>
+      all.slice(1).flatMap((at, index) => {
+        const start = all[index];
+        const link = [
+          ...plan.question.slice(start, at).matchAll(/\b(?:and|but)\b/gi),
+        ].at(-1);
+        return link ? [start + link.index] : [];
+      }),
+    );
+    if (cuts.length === 0) return [far];
+    if (cuts.length > 1) return null;
+    const [cut] = cuts;
+    const sides = [
+      far.filter(({ at }) => at < cut),
+      far.filter(({ at }) => at > cut),
+    ].filter((own) => own.length > 0);
+    if (sides.length < 2) return [far];
+    return no ? (no.at > cut ? [far] : null) : sides;
   }
   // "Who only gave cash": at least one of those, and none of another kind.
   function placeOnly(far, no) {
@@ -622,14 +667,14 @@ export function composed(plan, schema, { choose, problems }) {
       if (isUnit) return ask(base.name, 'sold');
     }
     // An average per customer can also be the total divided by all customers.
-    const isEach = measures.some(
+    const each = measures.find(
       ({ fn, column }) =>
         fn === 'avg' &&
         column &&
         ADDED.test(phraseOf(column.name)) &&
         groups.some(({ table }) => table && table !== column.table),
     );
-    if (isEach) return ask(one.column.name, 'fnper');
+    if (each) return ask(each.column.name, 'fnper');
     // "Average honey per hive": of its harvests, or all honey divided by the hives.
     // "Average order total per customer" names the rows, so that is clear.
     const isNamed = ({ column, said }) => {
@@ -644,8 +689,11 @@ export function composed(plan, schema, { choose, problems }) {
         own.fn === 'avg' &&
         own.column &&
         !isRate(own.column) &&
-        groups.some(
-          ({ table, isPer }) => isPer && table && table !== own.column.table,
+        groups.some(({ table, isPer }) =>
+          table
+            ? isPer && table !== own.column.table
+            : // "Average sales per month": of the orders, or of the months?
+              isPer && SUMS.test(phraseOf(own.said ?? '')),
         ) &&
         !isNamed(own),
     );
@@ -684,7 +732,8 @@ export function composed(plan, schema, { choose, problems }) {
           (own) => own.table ?? own.column?.table ?? base,
         );
         const witness = witnessOf([base, ...goals]);
-        if (!witness) return ask(to.name, 'link');
+        // Its own rows can't say how they belong to the others.
+        if (!witness || witness === one.table) return ask(to.name, 'link');
         query.base = witness;
         query.measures = [
           { fn: 'count', isDistinct: true, table: one.table, column: null },
@@ -732,6 +781,21 @@ export function composed(plan, schema, { choose, problems }) {
         )
       );
     };
+    // "Per city, for customers with more than 3 orders" is about the customers.
+    const isOfRow = filters.filter(isOnResult).find((filter) => {
+      const last = named
+        .filter(
+          ({ table, at }) =>
+            at < filter.at && table !== base && table !== one.table,
+        )
+        .sort((a, b) => b.at - a.at)[0];
+      return (
+        filter.test === 'count' &&
+        last &&
+        !groups.some(({ table }) => table === last.table)
+      );
+    });
+    if (isOfRow) return cant(isOfRow.words, 'which');
     for (const filter of filters.filter(isOnResult)) {
       query.having.push({
         ...filter,
@@ -825,15 +889,19 @@ export function composed(plan, schema, { choose, problems }) {
     }
     let { fn } = measure;
     if (!fn) {
+      // "The biggest sale" is one of them.
+      const isOne = /\b(?:sale|unit|hour)$/i.test(measure.words ?? '');
       const isSum =
         measure.isSum ||
-        SUMS.test(phraseOf(measure.words ?? '')) ||
-        SUMS.test(phraseOf(column.name));
+        (!isOne && SUMS.test(phraseOf(measure.words ?? ''))) ||
+        (!isOne && SUMS.test(phraseOf(column.name)));
       if (!isSum) return ask(measure.words ?? top.words, 'fn');
       fn = 'sum';
     }
     // The fewest can be none at all, and those aren't in the other table.
-    if (dir === 'asc' && subject.table) return ask(top.words, 'none');
+    if (dir === 'asc' && subject.table && fn !== 'min') {
+      return ask(top.words, 'none');
+    }
     if (subject.table && subject.table.keys.length === 0) {
       return ask(subject.table.name, 'key');
     }

@@ -830,6 +830,39 @@ export function readQuestion(question, schema, { answers = [], today }) {
         /\b(?:year|yr|built|published|released?|publish|vintage)\b/.test(
           phraseOf([column.name, ...column.also].join(' ')),
         );
+      // "With a price of 2000", or between 1950 and 2050, is an amount.
+      const amount =
+        /^(?:of|between|from)\s+(\d{4})(?:\s+(?:and|to)\s+(\d{4}))?$/i.exec(
+          chunk.text,
+        );
+      const numbers = isFree(left) ? columnsIn(left, isPlainNumber) : [];
+      if (amount && numbers.length > 0 && !tableIn(left)) {
+        const isWith =
+          /\b(?:with|whose|where|having|has|have)(?: an?| the)?\s*$/i.test(
+            question.slice(0, left.at),
+          );
+        const isMoney = /^(?:sales|revenue|turnover|income)$/i.test(left.text);
+        if (isWith && !columnsIn(left, isYear).length) {
+          const column = pick(left, isPlainNumber);
+          used.add(left);
+          used.add(chunk);
+          if (!column) continue;
+          const [a, b] = amount.slice(1).map((one) => one && Number(one));
+          const what = b
+            ? { op: 'between', a: Math.min(a, b), b: Math.max(a, b) }
+            : { op: '=', a };
+          plan.filters.push({
+            ...{ test: 'number', column, fn: null, ...what },
+            ...{ words: chunk.text, at: chunk.at },
+          });
+          take(left, nameOf(column));
+          take(chunk, amountWords(what));
+          continue;
+        }
+        if (!isMoney && !columnsIn(left, isYear).length) {
+          problems.push({ kind: 'unknown', words: chunk.text });
+        }
+      }
       const own = isFree(left) ? columnsIn(left, isYear) : [];
       if (own.length === 0 || columnsIn(left).length !== own.length) continue;
       const { from, to } = chunk.time;
@@ -1124,17 +1157,30 @@ export function readQuestion(question, schema, { answers = [], today }) {
     top.isMany = chunk.isPlural;
     take(chunk, table ? table.name : nameOf(column));
   }
-  function latest({ subject }, chunk) {
-    const all = subject.table?.columns.filter(isDated) ?? [];
+  // "Which customer has the most recent order" is about the date of the order.
+  function tableAfter({ subject }, chunk) {
+    const next = after(chunk);
+    const table = isFree(next) ? tableIn(next) : null;
+    return table && table !== subject.table ? table : null;
+  }
+  function latest(top, chunk) {
+    const other = tableAfter(top, chunk);
+    const all = (other ?? top.subject.table)?.columns.filter(isDated) ?? [];
     if (all.length === 0) return null;
     const column =
       all.length === 1
         ? all[0]
         : choose(chunk.text, 'date', all.map(choiceOf))?.column;
-    return column ? { fn: null, column } : null;
+    if (column && other) take(after(chunk), nameOf(column));
+    return column ? { fn: fnOf(other, chunk), column } : null;
   }
-  function price({ subject }, chunk) {
-    const all = (subject.table?.columns ?? []).filter(
+  function fnOf(other, { dir }) {
+    if (!other) return null;
+    return dir === 'asc' ? 'min' : 'max';
+  }
+  function price(top, chunk) {
+    const other = tableAfter(top, chunk);
+    const all = ((other ?? top.subject.table)?.columns ?? []).filter(
       (column) =>
         (isPlainNumber(column) || isDated(column)) &&
         [column.name, ...column.also].some((name) =>
@@ -1146,7 +1192,8 @@ export function readQuestion(question, schema, { answers = [], today }) {
       all.length === 1
         ? all[0]
         : choose(chunk.text, 'number', all.map(choiceOf))?.column;
-    return column ? { fn: null, column } : null;
+    if (column && other) take(after(chunk), nameOf(column));
+    return column ? { fn: fnOf(other, chunk), column } : null;
   }
 
   function readOrder() {
@@ -1264,7 +1311,10 @@ export function readQuestion(question, schema, { answers = [], today }) {
           (!isPlainNumber(column) || (chunk.kind === 'per' && !adds(column)));
         const columns = columnsIn(one, test);
         if (one.kind === 'unit') {
-          plan.groups.push({ unit: one.unit, column: null, words: one.text });
+          plan.groups.push({
+            ...{ unit: one.unit, column: null, words: one.text },
+            isPer: /^per$/i.test(chunk.text),
+          });
           take(one, `one row for each ${one.unit}`);
         } else if (undatedUnit() && dated(one)) {
           // "Monthly revenue by order date"
@@ -1281,7 +1331,7 @@ export function readQuestion(question, schema, { answers = [], today }) {
           const column = pick(one, test);
           used.add(one);
           if (column) {
-            plan.groups.push({ column });
+            plan.groups.push({ column, isPer: /^per$/i.test(chunk.text) });
             take(one, `one row for each ${nameOf(column)}`);
           }
         } else break;
@@ -2286,7 +2336,12 @@ export function readQuestion(question, schema, { answers = [], today }) {
   function readVerbs() {
     const VERB =
       /\b(?:sold|sells?|bought|buys?|made|makes|making|done|used|using|charged|earned|worked|placed|taught|taken|took)\b/i;
-    const [verb] = VERB.exec(question) ?? [];
+    // "Employees working in March" aren't the ones who were hired then.
+    const STAY =
+      /\b(?:comes?|came|coming|go(?:es|ing)?|went|works?|working|earns?|stay(?:s|ed|ing)?|teach(?:es|ing)?|gets?|got|took place)\b/i;
+    const isTimed = plan.filters.some(({ test }) => test === 'time');
+    const [verb] =
+      VERB.exec(question) ?? (isTimed ? STAY.exec(question) : null) ?? [];
     if (!verb) return;
     const tables = new Set(
       [

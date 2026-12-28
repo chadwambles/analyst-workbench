@@ -380,15 +380,22 @@ export function toSql(query, database) {
     ...(showParts.length > 0 ? shown.map(columnName) : []),
     ...measures.map(({ name }) => name),
   ];
-  items.push(`RANK() OVER (ORDER BY ${order.join(', ')}) AS place`);
+  // A name that isn't among the columns.
+  let place = 'place';
+  while (
+    names.some((name) => name.replaceAll('`', '').toLowerCase() === place)
+  ) {
+    place = `top_${place}`;
+  }
+  items.push(`RANK() OVER (ORDER BY ${order.join(', ')}) AS ${place}`);
   const inside = [select(), ...middle].join('\n');
   return [
     `SELECT ${names.join(', ')}`,
     'FROM (',
     ...inside.split('\n').map((line) => `  ${line}`),
     ') AS ranked',
-    `WHERE place <= ${top.n}`,
-    'ORDER BY place;',
+    `WHERE ${place} <= ${top.n}`,
+    `ORDER BY ${place};`,
   ].join('\n');
 
   function zeroSql() {

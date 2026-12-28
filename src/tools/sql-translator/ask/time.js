@@ -238,6 +238,20 @@ export function timeAt(tokens, at, today) {
     if (!last) return null;
     if (last.isTwoWays) return { problem: 'date', length: length + 2 };
     let { from } = point;
+    // "Between March 3, 2026 and March 9" is about one year too.
+    if (!point.isGuessed && last.isGuessed && from.day && last.to.day) {
+      const [year] = partsOf(from.day);
+      const [then] = partsOf(last.from.day);
+      const moved = ({ day }, by) => {
+        const [own, month, date] = partsOf(day);
+        return { day: iso(own + by, month, date) };
+      };
+      const isLater = moved(last.from, year - then).day >= from.day;
+      const by = year - then + (isLater ? 0 : 1);
+      return done({ from, to: moved(last.to, by) }, length + 1 + last.length, {
+        isGuessed: false,
+      });
+    }
     // "from October to November 2025" is about one year.
     if (point.isGuessed && last.to.day && from.day) {
       const [year] = partsOf(last.from.day ?? today);

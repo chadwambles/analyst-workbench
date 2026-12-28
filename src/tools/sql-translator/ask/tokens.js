@@ -82,7 +82,7 @@ export function tokensOf(question) {
   const add = (text, word, at, end, more) =>
     all.push({ text, word, stem: stem(word), at, end, ...more });
   const FORM =
-    /\d{4}-\d{1,2}-\d{1,2}|\d{1,2}\/\d{1,2}\/\d{4}|[$\u20ac\u00a3]?\d+(?:,\d{3})*(?:\.\d+)?(?:st|nd|rd|th|k)?\b|w\/o?(?![a-z])|[\p{L}][\p{L}\p{N}_]*(?:['\u2019][\p{L}]+)*['\u2019]?|[%#,;<>=]+|"[^"]*"|[^\s.?!:()-]/giu;
+    /\d{4}-\d{1,2}-\d{1,2}|\d{1,2}\/\d{1,2}\/\d{4}|(?<![^\s(,=<>])-?[$\u20ac\u00a3]?(?:\d+(?:,\d{3})*(?:\.\d+)?|\.\d+)(?:st|nd|rd|th|k)?\b|[$\u20ac\u00a3]?\d+(?:,\d{3})*(?:\.\d+)?(?:st|nd|rd|th|k)?\b|!=+|w\/o?(?![a-z])|[\p{L}][\p{L}\p{N}_]*(?:['\u2019][\p{L}]+)*['\u2019]?|[%#,;<>=]+|"[^"]*"|[^\s.?!:()-]/giu;
   for (const match of question.matchAll(FORM)) {
     const [text] = match;
     const at = match.index;
@@ -90,7 +90,7 @@ export function tokensOf(question) {
     const word = text.toLowerCase().replace(/\u2019/g, "'");
     if (/^\d{4}-|\//.test(word) && /^\d/.test(word)) {
       add(text, word, at, end, { isDate: true });
-    } else if (/^[$\u20ac\u00a3]?\d/.test(word)) {
+    } else if (/^-?[$\u20ac\u00a3]?\.?\d/.test(word)) {
       const digits = word.replace(/[$\u20ac\u00a3,]|(?:st|nd|rd|th|k)$/g, '');
       const number = Number(digits) * (word.endsWith('k') ? 1000 : 1);
       // A longer one can't be kept as it is.

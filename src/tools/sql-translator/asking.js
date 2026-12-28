@@ -119,6 +119,14 @@ export function readingOf(item, today = todayIs()) {
       ['again', again],
       ['ask', asks],
     ].find(([, all]) => all.some((one) => same(one.words, words)))?.[0];
+  // A word that was read as another one, such as "custmers".
+  const fixedIn = (words) => {
+    const own = read.fixed.find(
+      ({ text, wrote }) =>
+        words.split(/\s+/).includes(text) && !same(text, wrote),
+    );
+    return own ? `Read as ${quote(own.wrote)}` : '';
+  };
   const lineOf = (words, reads, when) => {
     const own = options.find((one) => same(one.words, words));
     return {
@@ -128,7 +136,9 @@ export function readingOf(item, today = todayIs()) {
       means: own?.means ?? '',
       isChosen: answers.some((one) => same(one.words, words)),
       isAsk: again.some((one) => one.isAsk && same(one.words, words)),
-      reason: calledSo(schema, words, reads) ? 'You call it that' : '',
+      reason: calledSo(schema, words, reads)
+        ? 'You call it that'
+        : fixedIn(words),
     };
   };
   const lines = parts

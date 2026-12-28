@@ -46,7 +46,7 @@ function tokenize(text, database) {
 }
 
 const START =
-  /(?:^|;)[ \t]*create\s+(?:or\s+replace\s+)?(?:(?:global|local|temporary|temp|unlogged|external|foreign)\s+)*table\b/im;
+  /(?:^|(?<=^(?:(?!--).)*);)[ \t]*create\s+(?:or\s+replace\s+)?(?:(?:global|local|temporary|temp|unlogged|external|foreign)\s+)*table\b/im;
 export const isStatement = (text) => START.test(text);
 const STARTS = () => new RegExp(START, 'gim');
 

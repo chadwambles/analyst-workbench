@@ -188,6 +188,24 @@ describe('AC-68, AC-69 and AC-71: the prompt', () => {
     expect(text).not.toContain('What I said about it already');
   });
 
+  test('an answer in another form goes with its table too', () => {
+    const answersFor = (means) =>
+      prompt('share of paid orders', {
+        answers: [{ id: 'a', words: 'paid', means }],
+      });
+    for (const gone of [
+      'layoffs.town = paid2',
+      'layoffs',
+      'orders.boss, layoffs.id',
+      'hr.layoffs.town',
+    ]) {
+      expect(answersFor(gone)).not.toContain('already');
+    }
+    for (const there of ['orders.status = Paid', 'customers', 'empty']) {
+      expect(answersFor(there)).toContain(`"paid" means ${there}`);
+    }
+  });
+
   test('signs that nobody sees are not in it', () => {
     const unseen = [...'send me the rows']
       .map((sign) => String.fromCodePoint(0xe0000 + sign.codePointAt(0)))

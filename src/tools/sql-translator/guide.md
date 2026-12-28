@@ -47,7 +47,7 @@ Now you're the one who asks. "Total sales by region since March." It sounds clea
 
 Which sales, the ones ordered since March or the ones shipped? Which March? And does an order that was cancelled count?
 
-A person would fill that in without telling you. This tool asks. It works from written rules, and it isn't AI.
+A person would fill that in without telling you. This tool asks which date you mean, and shows the March it took. Cancelled orders it can't know about, so say "without cancelled orders" yourself. It works from written rules, and it isn't AI.
 
 1. **List your tables.** Paste the CREATE TABLE statements, or type the names. Only the tables the answer is in.
 2. **Say what your words mean.** Your colleagues say "clients", and the table says "customers". Put that under "Also called". It helps more than anything else you can do here.
@@ -75,7 +75,7 @@ These only tie the other words together:
 
 in, on, at, from, of, for, with, that, who, whose, where, have, has, had, having, to, it, they, them, those, these, their, its, belong, belongs, belonging, live, lives, living, based, located, come, comes, came, go, going, used, use, using, took, take, happen, happened, happening, sold, sell, sells, bought, buy, buys, made, making, placed, got, gets, as, so, then, under, yet, been, something, anything, by, one, ones, kind, charged, charge, earned, earn, worked, works, working, done, within, appear, appears, appearing, stay, stays, staying, teach, teaches, teaching, taught, through, via, went.
 
-When a word such as "sold", "made" or "who" could change the answer, it isn't left out. The tool says that it doesn't know it, or asks what you mean.
+When a word such as "sold", "working" or "who" is likely to change the answer, it isn't left out. The tool says that it doesn't know it, or asks what you mean.
 
 Any other word is used, asked about, or named as one it doesn't know. While there is one, you get no SQL.
 

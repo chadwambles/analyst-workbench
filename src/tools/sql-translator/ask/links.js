@@ -217,20 +217,32 @@ export function pathTo(from, to) {
   let edge = [{ table: from, path: [] }];
   const seen = new Set([from]);
   while (edge.length > 0) {
-    const next = edge.flatMap(({ table, path }) =>
+    const next = edge.flatMap(({ table, path, isTwice }) =>
       outOf(table)
         // One key column points to one row. Several together don't yet.
         .filter(({ target }) => target.keys.length === 1 && !seen.has(target))
-        .map((column) => ({ table: column.target, path: [...path, column] })),
+        .map((column) => ({
+          table: column.target,
+          path: [...path, column],
+          isTwice,
+        })),
     );
     const found = next.filter(({ table }) => table === to);
-    if (found.length > 1) return { isTwice: true };
+    // A flight has two airports, so it has two cities as well.
+    if (found.length > 1 || found[0]?.isTwice) return { isTwice: true };
     if (found.length === 1) return found[0];
     for (const { table } of next) seen.add(table);
-    edge = next.filter(
-      ({ table }, index) =>
-        next.findIndex((one) => one.table === table) === index,
-    );
+    edge = next
+      .filter(
+        ({ table }, index) =>
+          next.findIndex((one) => one.table === table) === index,
+      )
+      .map((one) => ({
+        ...one,
+        isTwice:
+          one.isTwice ||
+          next.filter(({ table }) => table === one.table).length > 1,
+      }));
   }
   return null;
 }

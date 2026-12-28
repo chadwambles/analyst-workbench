@@ -34,6 +34,7 @@ const CANT = {
   notanumber: 'This adds up something that is not a number.',
   or: 'This has "or" between two different things.',
   self: 'This looks up a row in the same table.',
+  which: 'This can be about each row of the answer, or about what it counts.',
   than: 'This compares two columns that are not in the same table.',
   twonots: 'This leaves out two things at once.',
   twotables: 'This adds up two tables at once.',
@@ -121,7 +122,7 @@ const OPS = {
 export const amountWords = ({ op, a, b }) =>
   op === 'between' ? `from ${a} to ${b}` : `${OPS[op]} ${a}`;
 
-const MARKED = ['>', '<', '>=', '<=', '='];
+const MARKED = ['>', '<', '>=', '<=', '=', 'between'];
 const allFilters = ({ where, exists, counts }) => [
   ...where,
   ...[...exists, ...counts].flatMap((one) => one.where),
@@ -153,6 +154,10 @@ export function decisionsOf(query, { database, today }) {
         ? 'When several share the first place, you get all of them.'
         : `When several share place ${n}, you get all of them, so there can be more than ${n}.`,
     );
+    const [one] = query.measures;
+    if (one?.fn === 'sum') {
+      add(`${nameOf(one.column)} is added up for each one.`);
+    }
   }
   if (!isTotal && query.groups.length === 0 && query.show.length === 0) {
     add(
@@ -204,7 +209,7 @@ export function decisionsOf(query, { database, today }) {
       add(`Rows without ${nameOf(column)} are not counted.`);
     }
   }
-  for (const { test, isNot, column, op, values } of filters) {
+  for (const { test, isNot, isAny, column, op, values } of filters) {
     if (test === 'value') {
       if (isNot) add(`Rows without ${nameOf(column)} are kept.`);
       if (database === 'postgresql') {
@@ -222,6 +227,9 @@ export function decisionsOf(query, { database, today }) {
       }
     }
     if (test === 'number' && MARKED.includes(op) && !column.isKey) {
+      add(`Rows without ${nameOf(column)} are left out.`);
+    }
+    if (test === 'yes' && isNot && !isAny) {
       add(`Rows without ${nameOf(column)} are left out.`);
     }
     if (test === 'like') add('Capitals make no difference in this search.');

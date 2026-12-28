@@ -2,7 +2,8 @@
 import { isFilled } from '../../lib/sheet/work.js';
 import { DATABASES } from '../../lib/sqlNames.js';
 import { hasTables } from './asking.js';
-import { quote } from './ask/words.js';
+import { schemaOf } from './ask/links.js';
+import { nameOf, quote } from './ask/words.js';
 import { TYPES } from './sheet.js';
 
 // What the visitor typed is one line behind a mark, so it can't pass for an order.
@@ -16,15 +17,25 @@ const quoted = (text) =>
     .replace(/[\s\p{Cc}]+/gu, ' ')
     .trim()}`;
 
+// Answers that name nothing of the tables.
+const KINDS = ['none', 'empty', 'later', 'no', 'any', '0'];
+
 // An answer about words that are still in the question, and a column that is still there.
 function isInUse({ question, tables, columns }, { words, means }) {
   if (!question.toLowerCase().includes(words.toLowerCase())) return false;
-  const [, name] = /^([\p{L}\p{N}_]+)\.[\p{L}\p{N}_]+$/u.exec(means) ?? [];
-  if (!name) return true;
-  return columns.some(({ table, name: column }) => {
-    const own = tables.find(({ id }) => id === table);
-    return own && `${own.name.trim()}.${column.trim()}` === means;
-  });
+  if (KINDS.includes(means)) return true;
+  // "customers.state = Texas", or the two columns that two tables belong together by.
+  const [names] = means.split(' = ');
+  const schema = schemaOf({ tables, columns });
+  const known = schema.tables.flatMap((table) => [
+    table.name,
+    ...table.columns.flatMap((column) => [nameOf(column), ...column.values]),
+  ]);
+  return (
+    known.includes(names) ||
+    names.split(', ').every((one) => known.includes(one)) ||
+    question.toLowerCase().includes(means.toLowerCase())
+  );
 }
 
 const columnWords = ({ name, type, key, to, also, values }) =>

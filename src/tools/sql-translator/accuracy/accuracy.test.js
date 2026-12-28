@@ -60,6 +60,18 @@ describe.each(SETS)('the questions of %s', (name, databases, questions) => {
 
 // Parts of two questions put together, as somebody has it halfway through typing.
 test('AC-51: no question, however odd, makes it stop with an error', () => {
+  // These did once.
+  const twice = 'does each doctor have patients does each doctor have';
+  for (const [nr, db, question, answers] of [
+    [...[1, 'clinic', twice], [{ words: 'doctors', means: 'appointments' }]],
+    [2, 'letting', 'how many repiars average repair cost per unit', []],
+  ]) {
+    const all = readJson(`practice/databases-${nr}.json`);
+    const own = all.find(({ id }) => id === db);
+    expect(() =>
+      asked({ question, answers }, listed(own), 'postgresql'),
+    ).not.toThrow();
+  }
   let seed = 7;
   const pick = (most) => {
     seed = (seed * 48271) % 2147483647;

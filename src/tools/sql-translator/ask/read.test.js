@@ -365,7 +365,7 @@ describe('typing mistakes', () => {
 describe('two rows, or one', () => {
   test('a paid order and also an open one are two orders', () => {
     const { sql } = read('customers with a paid order and also an open order');
-    expect(sql === null || sql.split('EXISTS').length === 3).toBe(true);
+    expect(sql.split('EXISTS').length).toBe(3);
   });
 
   test('"don\'t have a paid order" is about the orders', () => {
@@ -606,5 +606,145 @@ describe('what the last set of questions found', () => {
     expect(sql).toBe(null);
     expect(again[0].text).toContain('Say "or"');
     expect(read('average fee of paid or open orders').sql).toContain('AVG(');
+  });
+});
+
+describe('what the last review found', () => {
+  // { table: { column: type } }. A key ends in _id and is the first one.
+  const listedAs = (all) => {
+    const tables = Object.keys(all).map((name) => ({
+      ...{ id: name, name, row: '', also: '' },
+    }));
+    const columns = Object.entries(all).flatMap(([table, own]) =>
+      Object.entries(own).map(([name, type], index) => ({
+        ...{ id: `${table}.${name}`, table, name, also: '', values: '' },
+        type: type.startsWith('>') ? 'number' : type,
+        key: index === 0 ? 'key' : 'no',
+        to: type.startsWith('>') ? type.slice(1) : '',
+      })),
+    );
+    return { tables, columns };
+  };
+  const of = (tables, question, more) =>
+    read(question, { ...listedAs(tables), ...more });
+  const ACCOUNTS = { accounts: { account_id: 'number', balance: 'number' } };
+
+  test('a sign and a decimal point belong to the number', () => {
+    expect(of(ACCOUNTS, 'accounts with a balance below -100').sql).toContain(
+      'balance < -100',
+    );
+    expect(of(ACCOUNTS, 'accounts with a balance over .5').sql).toContain(
+      'balance > 0.5',
+    );
+    for (const sign of ['!=', '<>']) {
+      expect(of(ACCOUNTS, `accounts where balance ${sign} 100`).sql).toBe(null);
+    }
+  });
+
+  test.each([
+    'total sales excluding customers in Texas',
+    'orders not from customers in Texas',
+    'number of orders per city for customers in Texas with more than 3 orders',
+    'which customer had the biggest sale',
+    'average sales per state',
+    'products price between 1950 and 2050',
+  ])('there is no SQL for "%s"', (question) => {
+    expect(read(question).sql).toBe(null);
+  });
+
+  test('"more than 3 orders and a paid order" are two conditions', () => {
+    const { sql } = read('customers with more than 3 orders and a paid order');
+    const [exists, count] = sql.split('SELECT COUNT(*)');
+    expect(exists).toContain("orders.status = 'paid'");
+    expect(count).not.toContain('paid');
+    expect(count).toContain('> 3');
+  });
+
+  test('the most recent order goes by the date of the order', () => {
+    const tables = {
+      customers: { customer_id: 'number', name: 'text', signup_date: 'date' },
+      orders: { order_id: 'number', customer: '>customers', day: 'date' },
+    };
+    const { sql } = of(tables, 'which customer has the most recent order');
+    expect(sql).toContain('MAX(orders.day)');
+    expect(sql).not.toContain('signup_date');
+    expect(of(tables, 'which customer has the oldest order').sql).toContain(
+      'MIN(orders.day)',
+    );
+    expect(of(tables, 'newest customer').sql).toContain('signup_date');
+  });
+
+  test('two ways that share a table in between are two ways', () => {
+    const tables = {
+      cities: { city_id: 'number', name: 'text' },
+      airports: { airport_id: 'number', city: '>cities' },
+      flights: {
+        ...{ flight_id: 'number', origin: '>airports', goal: '>airports' },
+      },
+    };
+    expect(of(tables, 'number of flights per city').sql).toBe(null);
+  });
+
+  test('a total says that it is one', () => {
+    expect(read('which customer has the most revenue').decided).toContain(
+      'orders.total is added up for each one.',
+    );
+  });
+
+  test('a price of 2000 is no year', () => {
+    const tables = {
+      products: { product_id: 'number', price: 'number', added: 'date' },
+    };
+    expect(of(tables, 'products with price of 2000').sql).toContain(
+      'price = 2000',
+    );
+    expect(
+      of(tables, 'products with price between 1950 and 2050').sql,
+    ).toContain('price BETWEEN 1950 AND 2050');
+    expect(of(tables, 'products added in 2025').sql).toContain('2025-01-01');
+  });
+
+  test('working in March is not being hired in March', () => {
+    const tables = { employees: { employee_id: 'number', hired_on: 'date' } };
+    const asks = (words) => of(tables, `how many employees ${words}`).sql;
+    expect(asks('were working in March')).toBe(null);
+    expect(asks('came in March')).toBe(null);
+    expect(asks('were hired in March')).toContain('hired_on');
+  });
+
+  test('a "no" and a range say which rows are left out', () => {
+    expect(read('customers without the newsletter').decided).toContain(
+      'Rows without customers.newsletter are left out.',
+    );
+    expect(read('orders with a total between 100 and 200').decided).toContain(
+      'Rows without orders.total are left out.',
+    );
+  });
+
+  test('a year on the first day is about the last one too', () => {
+    const { sql, decided } = read(
+      'orders placed between March 3, 2026 and March 9',
+    );
+    expect(sql).toContain("ordered_on < DATE '2026-03-10'");
+    expect(decided.join(' ')).not.toContain('A date without a year');
+    expect(
+      read('orders placed between December 3, 2025 and January 9').sql,
+    ).toContain("ordered_on < DATE '2026-01-10'");
+  });
+
+  test('MySQL gets no second column called "place"', () => {
+    const tables = {
+      results: { result_id: 'number', place: 'number', run_on: 'date' },
+    };
+    const { sql } = of(tables, '10 most recent results', { database: 'mysql' });
+    expect(sql).toContain('AS top_place');
+    expect(sql).toContain('WHERE top_place <= 10');
+  });
+
+  test('a word that was read as another one says so', () => {
+    const line = read('custmers in Texas').lines.find(
+      ({ words }) => words === 'custmers',
+    );
+    expect(line.reason).toBe('Read as "customer"');
   });
 });
