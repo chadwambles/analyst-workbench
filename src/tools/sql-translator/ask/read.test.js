@@ -503,7 +503,7 @@ test('"average quantity per product" asks which average is meant', () => {
   expect(vague.again[0].text).toContain('"for each" in place of "per"');
   for (const question of [
     'average quantity for each product',
-    'average quantity of order lines per product',
+    'average units of order lines per product',
   ]) {
     expect(read(question).sql, question).toContain('AVG(');
   }
