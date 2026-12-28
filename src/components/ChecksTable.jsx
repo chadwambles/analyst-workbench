@@ -235,6 +235,9 @@ const Row = memo(function Row({
       }}
       onInput={({ target }) => {
         if (!target.dataset.fieldId) return;
+        // Drawing the row again before the browser says "change" would put a dropdown
+        // back.
+        if (target.tagName === 'SELECT') return;
         setTyped(target.dataset.fieldId.slice(check.id.length + 1));
       }}
       onBlur={({ target }) => {

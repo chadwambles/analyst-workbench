@@ -1585,6 +1585,15 @@ test('AC-29: the keyboard zooms, fits and moves along the timeline', async ({
   await expect.poll(() => placeOf(page)).toBe(0);
   await keyboard.press(isPhone(page) ? 'ArrowDown' : 'ArrowRight');
   await expect.poll(() => placeOf(page)).toBeGreaterThan(10);
+  // It glides. Going back while it still moves ends somewhere else in Safari.
+  let before = -1;
+  await expect
+    .poll(async () => {
+      const isStill = before === (await placeOf(page));
+      before = await placeOf(page);
+      return isStill;
+    })
+    .toBe(true);
   await keyboard.press(isPhone(page) ? 'ArrowUp' : 'ArrowLeft');
   await expect.poll(() => placeOf(page)).toBe(0);
   await keyboard.press('0');
