@@ -20,7 +20,10 @@
 }
 
 .numbers {
+  /* As tall as the code beside it, and never as all its lines. */
   flex: none;
+  height: 0;
+  min-height: 100%;
   width: 36px;
   padding-top: var(--space-3);
   color: var(--ink-3);

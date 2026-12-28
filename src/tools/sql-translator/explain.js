@@ -1,7 +1,7 @@
 // What a query does, in words. Rules R8 to R11 in specs/sql-translator.md.
 import { readQuery } from '../../lib/sql/read.js';
 import { readStatement } from '../../lib/sql/statement.js';
-import { easyToMiss } from './easy.js';
+import { COMPARES, easyToMiss, leftOut } from './easy.js';
 import { inTicks, listOf, oneOf, oneRowOf, plain, withA } from './names.js';
 import {
   holds,
@@ -175,6 +175,7 @@ function explainer(text, lineAt, database) {
       ...(table.kind === 'made' ? stepsOfQuery(table.query) : []),
       ...stepsInside(tables, on),
     ];
+    if (one.isCut) return step(`Add ${result}.`, one, inside);
     if (join === 'cross' || join === 'comma' || (!on && !using)) {
       return step(
         `Add ${result}. Every row so far is put next to every row of ${name}.${hastyWords(table)}`,
@@ -675,8 +676,15 @@ function explainer(text, lineAt, database) {
     ).filter((one) => !said.includes(one));
     const dates = all.filter((one) => holds(one, voice.isDate));
     const [since] = dates;
+    // The first order of a list made before it is no "orders since January 1".
+    const isMade = from.some(
+      ({ table }) => table.query || made.has(table.name?.toLowerCase()),
+    );
     const isSince =
-      dates.length === 1 && since.sign === '>=' && isDateSince(since, voice);
+      !isMade &&
+      dates.length === 1 &&
+      since.sign === '>=' &&
+      isDateSince(since, voice);
     const others = isSince ? all.filter((one) => one !== since) : all;
     const words =
       others.length === 0
@@ -711,6 +719,23 @@ function explainer(text, lineAt, database) {
     );
   }
 
+  // Whether the WHERE leaves out the rows that a LEFT JOIN kept without a match.
+  function isNeeded({ table }, { where }) {
+    if (!where || isUnread(where.part)) return false;
+    const name = (table.alias || table.name || '').toLowerCase();
+    const all = where.part.kind === 'and' ? where.part.all : [where.part];
+    return all.some((one) => {
+      const of = one.value ?? one.left;
+      return (
+        COMPARES.includes(one.kind) &&
+        one.sign !== '<=>' &&
+        of?.kind === 'column' &&
+        of.names.length > 1 &&
+        of.names.at(-2).toLowerCase() === name
+      );
+    });
+  }
+
   // Its tables in words: "customers with or without orders".
   // say(table): the words for one. one(table): for one of what is in it.
   function besideWords(select, say, one) {
@@ -724,7 +749,7 @@ function explainer(text, lineAt, database) {
     }
     const by = (join, table) => {
       const isGone = missingOf(join, select);
-      return `${isGone ? 'without' : join.join === 'left' ? 'with or without' : 'with'} ${one(table)}`;
+      return `${isGone ? 'without' : join.join === 'left' && !isNeeded(join, select) ? 'with or without' : 'with'} ${one(table)}`;
     };
     const all = joins.map((join) => by(join, join.table));
     // "With orders, lines and payments" says "with" once.
@@ -968,7 +993,13 @@ function explainer(text, lineAt, database) {
     return body.items.map(({ value }) => look(value)).find(Boolean) ?? null;
   }
 
+  // The names of the queries that are made in front with WITH.
+  let made = new Set();
+
   function explainStatement(statement) {
+    made = new Set(
+      (statement.withs ?? []).map(({ name }) => name.toLowerCase()),
+    );
     const spot = linesOf(statement);
     const before = unread.length;
     const one = {
@@ -1028,15 +1059,22 @@ function explainer(text, lineAt, database) {
         }
         if (isOddShown) one.sentenceWhy = NOT_SURE;
         else one.sentence = part(sentenceOf(statement));
-        one.easy = easyToMiss(statement, {
-          voiceOf,
-          tableWords,
-          meant: meantInGroup,
-          isTogether,
-          linesOf,
-          orderOf,
-          database,
-        });
+        const helpers = {
+          ...{ voiceOf, tableWords, meant: meantInGroup, isTogether },
+          ...{ linesOf, orderOf, database },
+        };
+        // What a query in front leaves out is gone from its own list only.
+        one.easy = [
+          ...statement.withs.flatMap(({ name, query: own }) =>
+            isUnread(own) || own?.kind !== 'query'
+              ? []
+              : leftOut(own, helpers).map((found) => ({
+                  ...found,
+                  text: `In "${plain(name)}": ${found.text[0].toLowerCase()}${found.text.slice(1)}`,
+                })),
+          ),
+          ...easyToMiss(statement, helpers),
+        ];
       } else {
         one.danger = dangerOf(statement);
         const [first] = one.steps.filter(

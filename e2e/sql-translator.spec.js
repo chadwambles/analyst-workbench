@@ -456,6 +456,32 @@ test('AC-8: each part says its lines, and a press marks them in the query', asyn
   await expectSaid(page, 'Lines 4 to 5 are marked in the query.');
 });
 
+test('AC-8: marked lines of a long query are in view in the box, and the way back goes with the mark', async ({
+  page,
+}) => {
+  const many = Array.from({ length: 60 }, (_, at) => `  column_${at + 1},`);
+  await startQuery(
+    page,
+    `SELECT\n${many.join('\n')}\n  id\nFROM orders\nWHERE status = 'paid'\n  AND city = 'Paris'\n  AND total > 5`,
+  );
+  // The numbers of the lines don't make it taller than its field.
+  const box = query(page).getByRole('textbox').first();
+  const field = await box.boundingBox();
+  const frame = await box
+    .locator('xpath=ancestor::*[contains(@class, "code")][1]')
+    .boundingBox();
+  expect(frame.height).toBeLessThan(field.height + 4);
+  const button = lineButton(page, 'lines 64 to 66');
+  await button.click();
+  for (const one of await marked(page).all())
+    await expect(one).toBeInViewport();
+  const back = page.getByRole('button', { name: 'Back to where you were' });
+  if (!isPhone(page)) return;
+  await expect(back).toBeVisible();
+  await button.click();
+  await expect(back).toHaveCount(0);
+});
+
 test('AC-9: a join says who is left out, or who is kept with nothing beside them', async ({
   page,
 }) => {

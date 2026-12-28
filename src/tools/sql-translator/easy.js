@@ -3,9 +3,13 @@
 import { oneOf, withA } from './names.js';
 import { insideOf, isTotal } from './say.js';
 
-const COMPARES = ['compare', 'in', 'between', 'like'];
+export const COMPARES = ['compare', 'in', 'between', 'like'];
 
 const everyValue = (value) => [value, ...insideOf(value).flatMap(everyValue)];
+
+// Only the rows that a comparison leaves out.
+export const leftOut = (query, what) =>
+  easyToMiss(query, what).filter(({ isLeftOut }) => isLeftOut);
 
 // what: the helpers of explain.js.
 export function easyToMiss(query, what) {
@@ -15,9 +19,9 @@ export function easyToMiss(query, what) {
   const { voiceOf, tableWords, isTogether, linesOf, orderOf } = what;
   const voice = voiceOf(body);
   const { from, where, items, group, having } = body;
-  const add = (text, part) => {
+  const add = (text, part, more) => {
     if (!found.some((one) => one.text === text)) {
-      found.push({ text, ...linesOf(part) });
+      found.push({ text, ...linesOf(part), ...more });
     }
   };
   const isUnread = (part) => part?.kind === 'unread';
@@ -124,6 +128,7 @@ export function easyToMiss(query, what) {
           ? `If ${words} is empty in a row, that row is left out.`
           : `If a row has no ${words}, it is left out.`,
         one,
+        { isLeftOut: true },
       );
     }
   }

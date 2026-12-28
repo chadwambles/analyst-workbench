@@ -602,7 +602,7 @@ A side is there from the start, with a line in `--ink-3` while it is empty, so n
 | Not SQL | On the right: "Nothing can be explained, because this doesn't look like SQL." |
 | A part that can't be explained | In its place among the steps: the part in 13px code, and under it the "!" and "I can't explain this part." in `--warn-ink`. Where the sentence or "One row is" would be, one line in `--ink-3`: "The one sentence is left out, because line 7 could change it." |
 | A change without WHERE | First of all, above every label: the "!" and "This deletes every row of orders." in `--warn-ink`, 600, with its line. Not on a fill. It is there once for each such statement |
-| Several statements | Each has "Statement 2 of 3" as a 14px, 600 heading that folds, and under it its sentence, always in view. Only the first starts open. After 20, "Show 20 more" |
+| Several statements | Each has "Statement 2 of 3" as a 14px, 600 heading that folds, and under it its sentence, always in view. The first starts open, and one with a part that can't be explained. After 20, "Show 20 more" |
 | Typing | The words follow when typing rests for 400ms. Until then the old ones stay |
 | Too long | The line of the query checker, in `--warn-ink` under the box |
 

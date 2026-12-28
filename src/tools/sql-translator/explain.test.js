@@ -2019,3 +2019,38 @@ describe('what is said is true', () => {
     ]);
   });
 });
+
+// What the first people who used it got wrong.
+describe('AC-7, AC-9: a list that is made in front', () => {
+  const FIRSTS =
+    "WITH firsts AS (SELECT customer_id, MIN(ordered_on) AS first_order FROM orders WHERE status <> 'cancelled' GROUP BY customer_id)";
+  const sql = `${FIRSTS} SELECT f.customer_id FROM firsts f LEFT JOIN regions r ON r.id = f.region_id WHERE f.first_order >= '2027-01-01' AND r.name <> 'Test'`;
+
+  test('its first order is no "since", and what the WHERE drops is no "or without"', () => {
+    expect(first(sql).sentence.text).toBe(
+      "The customer id of firsts with regions where first order is on or after January 1, 2027 and name isn't Test.",
+    );
+  });
+  test('says who is left out in that list too, and where', () => {
+    expect(words(first(sql).easy)[0]).toBe(
+      'In "firsts": if a row has no status, it is left out.',
+    );
+  });
+});
+
+describe('AC-12: a word between a table and its ON', () => {
+  test.each([
+    [MY, 'USE INDEX (i) ON u.a = t.a', 'JOIN u USE INDEX (i) ON u.a = t.a'],
+    [MY, 'FORCE KEY (i) ON u.a = t.a', 'JOIN u FORCE KEY (i) ON u.a = t.a'],
+    [PG, 'MATCH_RECOGNIZE (ORDER BY a)', 'JOIN u MATCH_RECOGNIZE (ORDER BY a)'],
+  ])(
+    '%s: %s is named, and nothing is said about the match',
+    (database, odd, join) => {
+      const steps = stepsOf(`SELECT * FROM t ${join}`, database);
+      expect(steps).toContain('Add u.');
+      expect(steps.join(' ')).toContain(odd);
+      expect(steps.join(' ')).not.toMatch(/every row of|without a match/);
+      expect(first(`SELECT * FROM t ${join}`, database).sentence).toBeNull();
+    },
+  );
+});

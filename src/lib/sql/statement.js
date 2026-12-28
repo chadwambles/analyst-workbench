@@ -624,7 +624,12 @@ export function readStatement(pieces, text, database) {
         const made = call(all, from);
         return { kind: 'called', call: made, alias: alias(), ...spot(from) };
       }
-      const called = alias();
+      // MATCH_RECOGNIZE (...) and the like aren't another name for the table.
+      const isHint =
+        isWord(peek(), 'USE', 'FORCE', 'IGNORE') &&
+        isWord(peek(1), 'INDEX', 'KEY');
+      const isOther = isHint || (isName(peek()) && peek(1)?.kind === 'group');
+      const called = isOther ? '' : alias();
       // WITH (NOLOCK). Other hints are left over, so they are named.
       const isHasty =
         isWord(peek(), 'WITH') &&
@@ -674,7 +679,14 @@ export function readStatement(pieces, text, database) {
               !on && skip('USING')
                 ? whole(inside(), (own) => own.commas(own.name))
                 : null;
-            return { join, table: joined, on, using, ...spot(from) };
+            // Something that can't be read is between the table and its ON.
+            const isCut =
+              !on &&
+              !using &&
+              !['cross', 'comma'].includes(join) &&
+              Boolean(peek()) &&
+              !isEnd(peek());
+            return { join, table: joined, on, using, isCut, ...spot(from) };
           },
           isEnd,
           addRest,

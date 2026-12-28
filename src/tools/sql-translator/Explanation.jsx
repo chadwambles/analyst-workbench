@@ -85,7 +85,7 @@ function leftOut({ sentenceWhy, rowWhy, unread }) {
 // Rule R9, for one statement. number and count: when there are several.
 function Statement({ of, mark, number, count, isFirst }) {
   const id = useId();
-  const [isOpen, setIsOpen] = useState(isFirst);
+  const [isOpen, setIsOpen] = useState(isFirst || of.unread.length > 0);
   const isAlone = count === 1;
   const { sentence, row, steps, easy } = of;
   const why = leftOut(of);
