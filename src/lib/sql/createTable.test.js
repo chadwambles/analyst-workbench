@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import { readTables } from './createTable.js';
+import { isStatement, readStatement, readTables } from './createTable.js';
+import statements from './testStatements.json';
 
 const short = (text, database = 'postgresql') => {
   const read = readTables(text, database);
@@ -155,5 +156,47 @@ ALTER TABLE ab ADD PRIMARY KEY (id);`).tables,
     expect(
       short("CREATE TABLE a (id int);\nCREATE TABLE b (\n'x' int)"),
     ).toEqual({ problem: "Line 3 can't be read as a column." });
+  });
+});
+
+// Each result was read by hand.
+describe('One statement', () => {
+  test.each(statements)('$sql', ({ database, sql, ...expected }) => {
+    const { columns, problem, ...rest } = readStatement(sql, database);
+    expect(
+      problem
+        ? { problem }
+        : {
+            ...rest,
+            columns: columns.map(({ name, type, needed, typeName, to }) =>
+              [
+                ...[name, type, needed, typeName],
+                to && `${to.table}|${to.column}`,
+              ]
+                .filter(Boolean)
+                .join(', '),
+            ),
+          },
+    ).toEqual(expected);
+  });
+
+  test('a statement is found wherever it starts', () => {
+    for (const text of [
+      'create table a (id int)',
+      '  CREATE  UNLOGGED TABLE a',
+      'select 1; create table a',
+      'x\ncreate global temporary table a',
+    ]) {
+      expect(isStatement(text)).toBe(true);
+    }
+    for (const text of [
+      'I create table a',
+      'recreate table a',
+      '-- x; create table a',
+      'create tables',
+      'create view a',
+    ]) {
+      expect(isStatement(text)).toBe(false);
+    }
   });
 });

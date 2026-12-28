@@ -344,7 +344,7 @@ export function readStatement(text, database) {
   const open = tokens.findIndex(({ word }, i) => i >= at && word === '(');
   const nameTokens = tokens.slice(at, open === -1 ? undefined : open);
   const isNamed =
-    nameTokens.length > 0 &&
+    nameTokens.length % 2 === 1 &&
     nameTokens.every((token) => isName(token) || token.word === '.') &&
     nameTokens.every((token, i) => (token.word === '.') === (i % 2 === 1));
   if (open === -1 || !isNamed) {

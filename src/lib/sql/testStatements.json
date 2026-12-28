@@ -1,0 +1,732 @@
+[
+  {
+    "database": "postgresql",
+    "sql": "-- the orders\ncreate table if not exists sales.\"Orders\" (\n  order_id serial primary key, -- the key, of course\n  placed_at timestamp with time zone not null default now(),\n  total numeric(10, 2) CHECK (total > 0 AND total IS NOT NULL),\n  tags text[],\n  spot geography(Point, 4326) NOT NULL\n);",
+    "name": "sales.\"Orders\"",
+    "columns": [
+      "order_id, number, key, serial",
+      "placed_at, datetime, required, timestamp with time zone",
+      "total, number, optional, numeric(10,2)",
+      "tags, other, optional, text[]",
+      "spot, other, required, geography(Point,4326)"
+    ],
+    "skipped": true,
+    "links": [],
+    "kinds": ["default values", "checks"]
+  },
+  {
+    "database": "sqlserver",
+    "sql": "USE [Shop]\nGO\nCREATE TABLE [dbo].[Order Lines](\n\t[order_id] [int] IDENTITY(1,1) NOT NULL,\n\t[line] [smallint] NOT NULL,\n\t[note] [nvarchar](max) NULL DEFAULT 'C:\\',\n\t[2024] [decimal](10, 2) DEFAULT ('x'),\n\t[version] [timestamp] NOT NULL,\n\t[is_paid] [bit] NULL,\n\t[code] [dbo].[CodeType] NULL,\n\t[double] AS ([line]*(2)),\n CONSTRAINT [PK_Lines] PRIMARY KEY CLUSTERED\n(\n\t[order_id] ASC,\n\t[line] ASC\n)WITH (PAD_INDEX = OFF) ON [PRIMARY]\n) ON [PRIMARY]\nGO",
+    "name": "[dbo].[Order Lines]",
+    "columns": [
+      "[order_id], number, key, int",
+      "[line], number, key, smallint",
+      "[note], text, optional, nvarchar(max)",
+      "[2024], number, optional, decimal(10,2)",
+      "[version], other, required, timestamp",
+      "[is_paid], yesno, optional, bit",
+      "[code], other, optional, CodeType",
+      "[double], other, optional"
+    ],
+    "skipped": true,
+    "links": [],
+    "kinds": ["default values", "worked out columns"]
+  },
+  {
+    "database": "mysql",
+    "sql": "DROP TABLE IF EXISTS `orders`;\nCREATE TABLE `orders` (\n  `id` int unsigned NOT NULL AUTO_INCREMENT,\n  `kind` enum('a','it''s, (b)') CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT 'a',\n  `ok` tinyint(1) DEFAULT NULL COMMENT 'yes, no',\n  folder varchar(9) DEFAULT 'C:\\\\',\n  key varchar(5),\n  `at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,\n  PRIMARY KEY (`kind`(10), `id`),\n  INDEX date (date),\n  FULLTEXT KEY ft (`kind`),\n  UNIQUE KEY `k` (`kind`(10)),\n  KEY `at` (`at`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;",
+    "name": "`orders`",
+    "columns": [
+      "`id`, number, key, int unsigned",
+      "`kind`, text, key, enum('a','it''s,(b)')",
+      "`ok`, yesno, optional, tinyint(1)",
+      "folder, text, optional, varchar(9)",
+      "key, text, optional, varchar(5)",
+      "`at`, datetime, required, timestamp"
+    ],
+    "skipped": true,
+    "links": [],
+    "kinds": [
+      "the order of letters",
+      "default values",
+      "comments",
+      "indexes",
+      "rules that values are unique"
+    ]
+  },
+  {
+    "database": "postgresql",
+    "sql": "CREATE TABLE public.orders (\n    order_id integer NOT NULL,\n    period daterange NOT NULL,\n    key my_type\n);\nALTER TABLE public.orders OWNER TO me;\nALTER TABLE ONLY public.orders_old ADD CONSTRAINT o PRIMARY KEY (period);\nALTER TABLE ONLY public.orders\n    ADD CONSTRAINT orders_pkey PRIMARY KEY (order_id);",
+    "name": "public.orders",
+    "columns": [
+      "order_id, number, key, integer",
+      "period, other, required, daterange",
+      "key, other, optional, my_type"
+    ],
+    "skipped": true,
+    "links": [],
+    "kinds": []
+  },
+  {
+    "database": "postgresql",
+    "sql": "CREATE TABLE s.a (id int, no int);\nALTER TABLE s.a ADD COLUMN x int;\nALTER TABLE IF EXISTS ONLY s.a ADD PRIMARY KEY (id);",
+    "name": "s.a",
+    "columns": ["id, number, key, int", "no, number, optional, int"],
+    "skipped": true,
+    "links": [],
+    "kinds": []
+  },
+  {
+    "database": "postgresql",
+    "sql": "CREATE TABLE a (id int); ALTER TABLE a ADD PRIMARY KEY (id)",
+    "name": "a",
+    "columns": ["id, number, key, int"],
+    "skipped": true,
+    "links": [],
+    "kinds": []
+  },
+  {
+    "database": "postgresql",
+    "sql": "CREATE TABLE a (id int);",
+    "name": "a",
+    "columns": ["id, number, optional, int"],
+    "skipped": false,
+    "links": [],
+    "kinds": []
+  },
+  {
+    "database": "postgresql",
+    "sql": "CREATE TABLE a (id int) ENGINE=InnoDB",
+    "name": "a",
+    "columns": ["id, number, optional, int"],
+    "skipped": true,
+    "links": [],
+    "kinds": []
+  },
+  {
+    "database": "postgresql",
+    "sql": "CREATE TABLE a (id int);;",
+    "name": "a",
+    "columns": ["id, number, optional, int"],
+    "skipped": false,
+    "links": [],
+    "kinds": []
+  },
+  {
+    "database": "postgresql",
+    "sql": "CREATE TABLE a (`at` date, KEY `at` (`at`), INDEX (`at`))",
+    "name": "a",
+    "columns": ["`at`, date, optional, date"],
+    "skipped": true,
+    "links": [],
+    "kinds": ["indexes"]
+  },
+  {
+    "database": "postgresql",
+    "sql": "CREATE TABLE a (order_id int, line int NOT NULL, PRIMARY KEY (order_id, line))",
+    "name": "a",
+    "columns": ["order_id, number, key, int", "line, number, key, int"],
+    "skipped": false,
+    "links": [],
+    "kinds": []
+  },
+  {
+    "database": "postgresql",
+    "sql": "CREATE TABLE a (id int NULL)",
+    "name": "a",
+    "columns": ["id, number, optional, int"],
+    "skipped": false,
+    "links": [],
+    "kinds": []
+  },
+  {
+    "database": "postgresql",
+    "sql": "CREATE TABLE a (id int NOT NULL PRIMARY KEY)",
+    "name": "a",
+    "columns": ["id, number, key, int"],
+    "skipped": false,
+    "links": [],
+    "kinds": []
+  },
+  {
+    "database": "postgresql",
+    "sql": "CREATE TABLE a (id int PRIMARY KEY)",
+    "name": "a",
+    "columns": ["id, number, key, int"],
+    "skipped": false,
+    "links": [],
+    "kinds": []
+  },
+  {
+    "database": "postgresql",
+    "sql": "CREATE TABLE a (id int UNIQUE)",
+    "name": "a",
+    "columns": ["id, number, optional, int"],
+    "skipped": true,
+    "links": [],
+    "kinds": ["rules that values are unique"]
+  },
+  {
+    "database": "postgresql",
+    "sql": "CREATE TABLE a (id int NULL UNIQUE)",
+    "name": "a",
+    "columns": ["id, number, optional, int"],
+    "skipped": true,
+    "links": [],
+    "kinds": ["rules that values are unique"]
+  },
+  {
+    "database": "postgresql",
+    "sql": "CREATE TABLE a (id int NOT)",
+    "name": "a",
+    "columns": ["id, number, optional, int"],
+    "skipped": true,
+    "links": [],
+    "kinds": []
+  },
+  {
+    "database": "postgresql",
+    "sql": "CREATE TABLE a (id int, UNIQUE (id))",
+    "name": "a",
+    "columns": ["id, number, optional, int"],
+    "skipped": true,
+    "links": [],
+    "kinds": ["rules that values are unique"]
+  },
+  {
+    "database": "postgresql",
+    "sql": "CREATE TABLE a (id int, KEY by_id USING BTREE (id))",
+    "name": "a",
+    "columns": ["id, number, optional, int"],
+    "skipped": true,
+    "links": [],
+    "kinds": ["indexes"]
+  },
+  {
+    "database": "postgresql",
+    "sql": "CREATE TABLE a (id int, KEY k2 (id2))",
+    "name": "a",
+    "columns": ["id, number, optional, int"],
+    "skipped": true,
+    "links": [],
+    "kinds": ["indexes"]
+  },
+  {
+    "database": "postgresql",
+    "sql": "CREATE TABLE a (id int, KEY (2))",
+    "name": "a",
+    "columns": ["id, number, optional, int", "KEY, other, optional, (2)"],
+    "skipped": false,
+    "links": [],
+    "kinds": []
+  },
+  {
+    "database": "postgresql",
+    "sql": "CREATE TABLE a (key varchar(5))",
+    "name": "a",
+    "columns": ["key, text, optional, varchar(5)"],
+    "skipped": false,
+    "links": [],
+    "kinds": []
+  },
+  {
+    "database": "postgresql",
+    "sql": "CREATE TABLE a (key varchar(5), index int, unique_id int)",
+    "name": "a",
+    "columns": [
+      "key, text, optional, varchar(5)",
+      "index, number, optional, int",
+      "unique_id, number, optional, int"
+    ],
+    "skipped": false,
+    "links": [],
+    "kinds": []
+  },
+  {
+    "database": "postgresql",
+    "sql": "CREATE TABLE a (index (id))",
+    "name": "a",
+    "columns": [],
+    "skipped": true,
+    "links": [],
+    "kinds": ["indexes"]
+  },
+  {
+    "database": "postgresql",
+    "sql": "CREATE TABLE a (index a b (id))",
+    "name": "a",
+    "columns": ["index, other, optional, a b(id)"],
+    "skipped": false,
+    "links": [],
+    "kinds": []
+  },
+  {
+    "database": "postgresql",
+    "sql": "CREATE TABLE a (key int4 (3))",
+    "name": "a",
+    "columns": ["key, number, optional, int4(3)"],
+    "skipped": false,
+    "links": [],
+    "kinds": []
+  },
+  {
+    "database": "postgresql",
+    "sql": "CREATE TABLE a (id int, PERIOD FOR SYSTEM_TIME (id, id))",
+    "name": "a",
+    "columns": ["id, number, optional, int"],
+    "skipped": true,
+    "links": [],
+    "kinds": ["periods"]
+  },
+  {
+    "database": "postgresql",
+    "sql": "CREATE TABLE a (id int, period, b xml, c json)",
+    "name": "a",
+    "columns": [
+      "id, number, optional, int",
+      "period, other, optional",
+      "b, other, optional, xml",
+      "c, other, optional, json"
+    ],
+    "skipped": false,
+    "links": [],
+    "kinds": []
+  },
+  {
+    "database": "postgresql",
+    "sql": "CREATE TABLE a (period date, id int)",
+    "name": "a",
+    "columns": ["period, date, optional, date", "id, number, optional, int"],
+    "skipped": false,
+    "links": [],
+    "kinds": []
+  },
+  {
+    "database": "sqlserver",
+    "sql": "CREATE TABLE a (kind [dbo].[Flag])",
+    "name": "a",
+    "columns": ["kind, other, optional, Flag"],
+    "skipped": false,
+    "links": [],
+    "kinds": []
+  },
+  {
+    "database": "postgresql",
+    "sql": "CREATE TABLE a (tags int[3])",
+    "name": "a",
+    "columns": ["tags, other, optional, int[3]"],
+    "skipped": false,
+    "links": [],
+    "kinds": []
+  },
+  {
+    "database": "postgresql",
+    "sql": "CREATE TABLE a (a national character varying(20))",
+    "name": "a",
+    "columns": ["a, text, optional, national character varying(20)"],
+    "skipped": false,
+    "links": [],
+    "kinds": []
+  },
+  {
+    "database": "postgresql",
+    "sql": "CREATE TABLE a (a national character)",
+    "name": "a",
+    "columns": ["a, text, optional, national character"],
+    "skipped": false,
+    "links": [],
+    "kinds": []
+  },
+  {
+    "database": "postgresql",
+    "sql": "CREATE TABLE a (a character set utf8)",
+    "name": "a",
+    "columns": ["a, other, optional, character set utf8"],
+    "skipped": false,
+    "links": [],
+    "kinds": []
+  },
+  {
+    "database": "mysql",
+    "sql": "CREATE TABLE a (a varchar(5) character set utf8, b int)",
+    "name": "a",
+    "columns": ["a, text, optional, varchar(5)", "b, number, optional, int"],
+    "skipped": true,
+    "links": [],
+    "kinds": []
+  },
+  {
+    "database": "postgresql",
+    "sql": "CREATE TABLE a (character character varying(3))",
+    "name": "a",
+    "columns": ["character, text, optional, character varying(3)"],
+    "skipped": false,
+    "links": [],
+    "kinds": []
+  },
+  {
+    "database": "postgresql",
+    "sql": "CREATE TABLE a (a pg_catalog.int4)",
+    "name": "a",
+    "columns": ["a, number, optional, int4"],
+    "skipped": false,
+    "links": [],
+    "kinds": []
+  },
+  {
+    "database": "sqlserver",
+    "sql": "CREATE TABLE a (a [dbo].[int])",
+    "name": "a",
+    "columns": ["a, number, optional, int"],
+    "skipped": false,
+    "links": [],
+    "kinds": []
+  },
+  {
+    "database": "postgresql",
+    "sql": "CREATE TABLE a (a int REFERENCES b NOT DEFERRABLE)",
+    "name": "a",
+    "columns": ["a, number, optional, int, b|"],
+    "skipped": true,
+    "links": [],
+    "kinds": []
+  },
+  {
+    "database": "postgresql",
+    "sql": "CREATE TABLE a (key varchar CHECK (key <> ''))",
+    "name": "a",
+    "columns": ["key, text, optional, varchar"],
+    "skipped": true,
+    "links": [],
+    "kinds": ["checks"]
+  },
+  {
+    "database": "postgresql",
+    "sql": "CREATE TABLE a (a text DEFAULT E'it\\'s, b' NOT NULL)",
+    "name": "a",
+    "columns": ["a, text, required, text"],
+    "skipped": true,
+    "links": [],
+    "kinds": ["default values"]
+  },
+  {
+    "database": "postgresql",
+    "sql": "CREATE TABLE a (a text DEFAULT 'it\\', b text)",
+    "name": "a",
+    "columns": ["a, text, optional, text", "b, text, optional, text"],
+    "skipped": true,
+    "links": [],
+    "kinds": ["default values"]
+  },
+  {
+    "database": "mysql",
+    "sql": "CREATE TABLE a (a int COMMENT 'it\\'s, x' NOT NULL, b int)",
+    "name": "a",
+    "columns": ["a, number, required, int", "b, number, optional, int"],
+    "skipped": true,
+    "links": [],
+    "kinds": ["comments"]
+  },
+  {
+    "database": "postgresql",
+    "sql": "CREATE TABLE a (a text DEFAULT e'it\\\\', b text)",
+    "name": "a",
+    "columns": ["a, text, optional, text", "b, text, optional, text"],
+    "skipped": true,
+    "links": [],
+    "kinds": ["default values"]
+  },
+  {
+    "database": "postgresql",
+    "sql": "CREATE TABLE a (id int, no int, PRIMARY KEY (\"ID\"))",
+    "name": "a",
+    "columns": ["id, number, key, int", "no, number, optional, int"],
+    "skipped": false,
+    "links": [],
+    "kinds": []
+  },
+  {
+    "database": "postgresql",
+    "sql": "CREATE TABLE a (id int, PRIMARY KEY)",
+    "name": "a",
+    "columns": ["id, number, optional, int"],
+    "skipped": false,
+    "links": [],
+    "kinds": []
+  },
+  {
+    "database": "sqlserver",
+    "sql": "CREATE TABLE a ([2024] int, b int)",
+    "name": "a",
+    "columns": ["[2024], number, optional, int", "b, number, optional, int"],
+    "skipped": false,
+    "links": [],
+    "kinds": []
+  },
+  {
+    "database": "postgresql",
+    "sql": "CREATE TABLE a (a int REFERENCES s.b (c))",
+    "name": "a",
+    "columns": ["a, number, optional, int, s.b|c"],
+    "skipped": true,
+    "links": [],
+    "kinds": []
+  },
+  {
+    "database": "postgresql",
+    "sql": "CREATE TABLE a (a int REFERENCES b)",
+    "name": "a",
+    "columns": ["a, number, optional, int, b|"],
+    "skipped": true,
+    "links": [],
+    "kinds": []
+  },
+  {
+    "database": "postgresql",
+    "sql": "CREATE TABLE a (a int NOT NULL REFERENCES \"b x\" (\"c d\") ON DELETE CASCADE)",
+    "name": "a",
+    "columns": ["a, number, required, int, \"b x\"|\"c d\""],
+    "skipped": true,
+    "links": [],
+    "kinds": []
+  },
+  {
+    "database": "postgresql",
+    "sql": "CREATE TABLE a (a int, b int, FOREIGN KEY (a) REFERENCES t (x), FOREIGN KEY (a, b) REFERENCES u (x, y))",
+    "name": "a",
+    "columns": ["a, number, optional, int", "b, number, optional, int"],
+    "skipped": true,
+    "links": [
+      { "table": "t", "columns": ["x"], "own": ["a"] },
+      { "table": "u", "columns": ["x", "y"], "own": ["a", "b"] }
+    ],
+    "kinds": []
+  },
+  {
+    "database": "postgresql",
+    "sql": "CREATE TABLE a (a int, CONSTRAINT f FOREIGN KEY (a) REFERENCES t)",
+    "name": "a",
+    "columns": ["a, number, optional, int"],
+    "skipped": true,
+    "links": [{ "table": "t", "columns": [], "own": ["a"] }],
+    "kinds": []
+  },
+  {
+    "database": "postgresql",
+    "sql": "CREATE TABLE a (a int, CONSTRAINT p PRIMARY KEY (a), CONSTRAINT c CHECK (a > 0), CONSTRAINT u UNIQUE (a))",
+    "name": "a",
+    "columns": ["a, number, key, int"],
+    "skipped": true,
+    "links": [],
+    "kinds": ["checks", "rules that values are unique"]
+  },
+  {
+    "database": "postgresql",
+    "sql": "CREATE TABLE a (a int CHECK (a > 0) DEFAULT 3 UNIQUE)",
+    "name": "a",
+    "columns": ["a, number, optional, int"],
+    "skipped": true,
+    "links": [],
+    "kinds": ["checks", "default values", "rules that values are unique"]
+  },
+  {
+    "database": "postgresql",
+    "sql": "CREATE TABLE a (a int GENERATED ALWAYS AS (b * 2) STORED, b int)",
+    "name": "a",
+    "columns": ["a, number, optional, int", "b, number, optional, int"],
+    "skipped": true,
+    "links": [],
+    "kinds": ["worked out columns"]
+  },
+  {
+    "database": "postgresql",
+    "sql": "CREATE TABLE a (a int COLLATE x)",
+    "name": "a",
+    "columns": ["a, number, optional, int"],
+    "skipped": true,
+    "links": [],
+    "kinds": ["the order of letters"]
+  },
+  {
+    "database": "postgresql",
+    "sql": "CREATE TABLE a (a grid(on, 4))",
+    "name": "a",
+    "columns": ["a, other, optional, grid(on,4)"],
+    "skipped": false,
+    "links": [],
+    "kinds": []
+  },
+  {
+    "database": "postgresql",
+    "sql": "CREATE TABLE a (a double precision, b numeric ( 10 , 2 ))",
+    "name": "a",
+    "columns": [
+      "a, number, optional, double precision",
+      "b, number, optional, numeric(10,2)"
+    ],
+    "skipped": false,
+    "links": [],
+    "kinds": []
+  },
+  {
+    "database": "postgresql",
+    "sql": "CREATE TABLE a (a)",
+    "name": "a",
+    "columns": ["a, other, optional"],
+    "skipped": false,
+    "links": [],
+    "kinds": []
+  },
+  {
+    "database": "postgresql",
+    "sql": "CREATE TABLE a (a, b)",
+    "name": "a",
+    "columns": ["a, other, optional", "b, other, optional"],
+    "skipped": false,
+    "links": [],
+    "kinds": []
+  },
+  {
+    "database": "postgresql",
+    "sql": "CREATE TABLE a (a int,, b int)",
+    "name": "a",
+    "columns": ["a, number, optional, int", "b, number, optional, int"],
+    "skipped": false,
+    "links": [],
+    "kinds": []
+  },
+  {
+    "database": "postgresql",
+    "sql": "CREATE TABLE a ()",
+    "name": "a",
+    "columns": [],
+    "skipped": false,
+    "links": [],
+    "kinds": []
+  },
+  {
+    "database": "postgresql",
+    "sql": "CREATE TABLE dbo.[2024] (a int)",
+    "name": "dbo.[2024]",
+    "columns": ["a, number, optional, int"],
+    "skipped": false,
+    "links": [],
+    "kinds": []
+  },
+  {
+    "database": "postgresql",
+    "sql": "CREATE TEMPORARY TABLE x (a int)",
+    "name": "x",
+    "columns": ["a, number, optional, int"],
+    "skipped": false,
+    "links": [],
+    "kinds": []
+  },
+  {
+    "database": "postgresql",
+    "sql": "CREATE OR REPLACE TABLE x (a int)",
+    "name": "x",
+    "columns": ["a, number, optional, int"],
+    "skipped": false,
+    "links": [],
+    "kinds": []
+  },
+  {
+    "database": "postgresql",
+    "sql": "CREATE TABLE IF NOT EXISTS x.y.z (a int)",
+    "name": "x.y.z",
+    "columns": ["a, number, optional, int"],
+    "skipped": false,
+    "links": [],
+    "kinds": []
+  },
+  {
+    "database": "postgresql",
+    "sql": "CREATE TABLE a AS SELECT 1",
+    "problem": "The statement has no list of columns."
+  },
+  {
+    "database": "postgresql",
+    "sql": "CREATE TABLE a AS SELECT count(*) FROM b",
+    "problem": "The statement has no list of columns."
+  },
+  {
+    "database": "postgresql",
+    "sql": "CREATE TABLE a (id int,",
+    "problem": "The end of the statement is missing."
+  },
+  {
+    "database": "postgresql",
+    "sql": "CREATE TABLE a (id numeric(3,",
+    "problem": "The end of the statement is missing."
+  },
+  {
+    "database": "postgresql",
+    "sql": "CREATE TABLE a (\n id int,\n = 4)",
+    "problem": "Line 3 can't be read as a column."
+  },
+  {
+    "database": "postgresql",
+    "sql": "-- x\n\nCREATE TABLE a (\n id int,\n = 4)",
+    "problem": "Line 5 can't be read as a column."
+  },
+  {
+    "database": "postgresql",
+    "sql": "CREATE TABLE a (id int);\nCREATE TABLE b (id int);",
+    "problem": "Paste one CREATE TABLE statement at a time."
+  },
+  {
+    "database": "postgresql",
+    "sql": "CREATE TABLE a (id int); CREATE TABLE b (id int);",
+    "problem": "Paste one CREATE TABLE statement at a time."
+  },
+  {
+    "database": "postgresql",
+    "sql": "-- old; create table x\nCREATE TABLE a (id int)",
+    "name": "a",
+    "columns": ["id, number, optional, int"],
+    "skipped": false,
+    "links": [],
+    "kinds": []
+  },
+  {
+    "database": "postgresql",
+    "sql": "CREATE TABLE",
+    "problem": "The statement has no list of columns."
+  },
+  {
+    "database": "postgresql",
+    "sql": "CREATE TABLE a",
+    "problem": "The statement has no list of columns."
+  },
+  {
+    "database": "postgresql",
+    "sql": "CREATE TABLE (id int)",
+    "problem": "The statement has no list of columns."
+  },
+  {
+    "database": "postgresql",
+    "sql": "CREATE TABLE = (id int)",
+    "problem": "The statement has no list of columns."
+  },
+  {
+    "database": "postgresql",
+    "sql": "CREATE TABLE a.= (id int)",
+    "problem": "The statement has no list of columns."
+  },
+  {
+    "database": "postgresql",
+    "sql": "CREATE TABLE a. (id int)",
+    "problem": "The statement has no list of columns."
+  },
+  {
+    "database": "postgresql",
+    "sql": "CREATE TABLE a b (id int)",
+    "problem": "The statement has no list of columns."
+  },
+  {
+    "database": "postgresql",
+    "sql": "CREATE TABLE .a (id int)",
+    "problem": "The statement has no list of columns."
+  }
+]
