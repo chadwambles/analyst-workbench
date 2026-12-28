@@ -16,6 +16,7 @@ const SHORT = {
   amt: 'amount',
   approx: 'about',
   thx: 'thanks',
+  diff: 'different',
   jan: 'january',
   feb: 'february',
   mar: 'march',

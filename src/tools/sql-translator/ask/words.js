@@ -64,6 +64,9 @@ export function askWords({ ask, words, choices }) {
   const say = `${quote(words)} can be read in more than one way.`;
   if (['column', 'date', 'number', 'value'].includes(ask) && choices.length < 5)
     return `${quote(words)} can be ${listOf(choices.map((one) => one.words))}. ${choices.length > 1 ? 'Which one?' : 'Is that right?'}`;
+  if (ask === 'typo' && choices.length === 1) {
+    return `I don't know ${quote(words)}. Do you mean ${choices[0].words}?`;
+  }
   if (ask === 'where') return `I don't know ${quote(words)}. ${ASK.where}`;
   return `${say} ${ASK[ask] ?? 'Which one is it?'}`;
 }

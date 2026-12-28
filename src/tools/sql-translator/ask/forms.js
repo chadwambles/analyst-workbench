@@ -12,11 +12,41 @@ function moved(chunks, chunk, place) {
 }
 
 export function arranged(chunks) {
-  let all = numbered(chunks);
+  let all = inName(numbered(chunks));
   for (const chunk of all) {
     if (chunk.kind === 'leave') all = left(all, chunk);
     else if (chunk.kind === 'excluded') all = excluded(all, chunk);
     else if (chunk.kind === 'else') all = nothingElse(all, chunk);
+  }
+  return all;
+}
+
+// "With lamp in the name" is "with a name containing lamp".
+function inName(chunks) {
+  const all = [...chunks];
+  for (let index = 1; index < all.length - 2; index += 1) {
+    const [lead, what, link] = all.slice(index - 1, index + 2);
+    const isIt =
+      /^(?:with|have|has|having)$/i.test(lead.text) &&
+      what.kind === 'unknown' &&
+      /^in$/i.test(link.text);
+    let to = index + 2;
+    while (/^(?:the|its|their)$/i.test(all[to]?.text ?? '')) to += 1;
+    const column = all[to];
+    const isText =
+      column?.kind === 'thing' &&
+      column.meanings.every(
+        (one) => one.kind === 'column' && one.column.type === 'text',
+      );
+    if (!isIt || !isText) continue;
+    all.splice(
+      index,
+      to - index + 1,
+      { ...column, at: what.at - 0.4 },
+      { ...link, kind: 'like', how: 'in', at: what.at - 0.2 },
+      what,
+      ...all.slice(index + 2, to),
+    );
   }
   return all;
 }

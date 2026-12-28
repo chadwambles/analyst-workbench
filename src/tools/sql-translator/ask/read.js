@@ -207,8 +207,13 @@ export function readQuestion(question, schema, { answers = [], today }) {
     /\b(?:have|has|had|are|is|were|was|\w+ed|bought|got|did) (?:all|every|always|each)\b|\b(?:all|always|each) (?:have|has|had|are|is|were|was)\b/i.exec(
       question,
     );
+  // "How many tickets has each agent had" is one row for each.
+  const isPer =
+    /^has each$/i.test(ALL?.[0]) && /^\W*how (?:many|much)\b/i.test(question);
   const isAfterTable =
-    ALL && chunks.some((one) => one.at < ALL.index + 1 && tableIn(one));
+    ALL &&
+    !isPer &&
+    chunks.some((one) => one.at < ALL.index + 1 && tableIn(one));
   if (isAfterTable) {
     problems.push({ kind: 'cant', words: ALL[0], why: 'every' });
   }
@@ -227,6 +232,14 @@ export function readQuestion(question, schema, { answers = [], today }) {
   }
   for (const chunk of chunks) {
     if (chunk.kind !== 'write') continue;
+    // "How many visits did they make"
+    if (
+      /^make$/i.test(chunk.text) &&
+      /\b(?:did|do|does)\b/i.test(question.slice(0, chunk.at))
+    ) {
+      chunk.kind = 'glue';
+      continue;
+    }
     if (chunk === first || !chunk.meanings) cant(chunk, 'write');
     else problems.push({ kind: 'unknown', words: chunk.text });
   }
@@ -630,8 +643,18 @@ export function readQuestion(question, schema, { answers = [], today }) {
       // "Orders over 100"
       let near = null;
       for (let one = left; one && !near; one = prior(one)) near = tableIn(one);
-      const all = near?.columns.filter(isPlainNumber) ?? [];
+      // "Count companies by country, only countries with at least 4": the number of
+      // companies, or a number that each company has.
+      const isCounted = chunks.some(({ kind }) => ['by', 'per'].includes(kind));
+      const all =
+        (isCounted ? null : near?.columns.filter(isPlainNumber)) ?? [];
       used.add(chunk);
+      const counted = isCounted && readCounted(chunk, left);
+      if (counted) {
+        plan.filters.push({ test: 'count', table: counted, ...base });
+        take(chunk, amountWords(chunk));
+        continue;
+      }
       if (all.length === 0) {
         problems.push({ kind: 'unknown', words: chunk.text });
         continue;
@@ -644,6 +667,26 @@ export function readQuestion(question, schema, { answers = [], today }) {
       take(chunk, `${nameOf(column)}, ${amountWords(chunk)}`);
       plan.filters.push({ test: 'number', column, fn: null, ...base });
     }
+  }
+
+  // The table whose rows are counted for each group, when a number can only be about
+  // that. The group is named again right in front of it.
+  function readCounted(chunk, left) {
+    const between = question.slice(left?.at, chunk.at);
+    const isAgain =
+      things(left, 'column').length + things(left, 'table').length > 0 &&
+      /\b(?:with|have|has|having)\b/i.test(between) &&
+      chunks.some(
+        (one) =>
+          ['by', 'per'].includes(one.kind) &&
+          after(one) !== left &&
+          phraseOf(after(one)?.text ?? '') === phraseOf(left.text),
+      );
+    const count = chunks.find(({ kind }) => kind === 'count');
+    const isOnly = !chunks.some(({ kind }) => ['fn', 'sup'].includes(kind));
+    if (!isAgain || !isOnly) return null;
+    take(left, 'each group');
+    return tableIn(after(count));
   }
 
   // "Gave more than once": the rows of the table that says when.
@@ -1028,6 +1071,11 @@ export function readQuestion(question, schema, { answers = [], today }) {
           take(one, nameOf(column));
         } else measure = measureAt(one);
         one = after(one);
+        // "Sorted by stock, lowest first"
+        if (one?.isComma && after(one)?.kind === 'dir') {
+          take(one, 'the order');
+          one = after(one);
+        }
       } else if (['count', 'fn'].includes(one?.kind)) {
         measure = measureAt(one);
         one = after(
@@ -1084,6 +1132,14 @@ export function readQuestion(question, schema, { answers = [], today }) {
         if (one.kind === 'unit') {
           plan.groups.push({ unit: one.unit, column: null, words: one.text });
           take(one, `one row for each ${one.unit}`);
+        } else if (undatedUnit() && dated(one)) {
+          // "Monthly revenue by order date"
+          const column = pick(one, isDated);
+          used.add(one);
+          if (column) {
+            undatedUnit().column = column;
+            take(one, nameOf(column));
+          }
         } else if (table) {
           plan.groups.push({ table });
           take(one, `one row for each row of ${table.name}`);
@@ -1123,6 +1179,10 @@ export function readQuestion(question, schema, { answers = [], today }) {
       else if (chunk.kind === 'per') cant(chunk, 'group');
       else problems.push({ kind: 'unknown', words: chunk.text });
     }
+  }
+
+  function undatedUnit() {
+    return plan.groups.find((own) => own.unit && !own.column);
   }
 
   function readMeasures() {
@@ -1177,6 +1237,18 @@ export function readQuestion(question, schema, { answers = [], today }) {
       }
       plan.measures.push({ fn: 'sum', column });
       take(one, `the sum of ${nameOf(column)}`);
+    }
+    // "Orders per customer" can only be their number.
+    const lone = chunks.filter((one) => isFree(one) && tableIn(one));
+    if (
+      plan.measures.length === 0 &&
+      lone.length === 1 &&
+      lone[0].isPlural &&
+      after(lone[0])?.kind === 'per'
+    ) {
+      const table = tableIn(lone[0]);
+      plan.measures.push({ fn: 'count', table });
+      take(lone[0], `the number of rows of ${table.name}`);
     }
     if (plan.measures.length === 0 && problems.length === 0) {
       problems.push({

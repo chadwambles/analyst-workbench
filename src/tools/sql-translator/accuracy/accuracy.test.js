@@ -11,8 +11,10 @@ import {
 
 // Rule R19 in specs/sql-translator.md. The questions were written by somebody who never
 // saw the code. "open" is for building with, and so are the practice sets that came later.
+// "closed" was opened once, when the rules were done. README.md has how that went.
 const SETS = [
   ['open', 'databases.json', 'open.json'],
+  ['closed', 'databases.json', 'closed.json'],
   ...[1, 2, 3, 4].map((nr) => [
     `practice ${nr}`,
     `practice/databases-${nr}.json`,

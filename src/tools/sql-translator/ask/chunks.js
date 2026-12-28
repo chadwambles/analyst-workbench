@@ -12,7 +12,7 @@ export const NOT_NEEDED =
   );
 // Words that only tie the others together.
 export const GLUE =
-  'in on at from of for with that who whose where have has had having to it they them those these their its belong belongs belonging live lives living based located come comes came go going used use using took take happen happened happening sold sell sells bought buy buys made making placed got gets as so then under still yet been something anything by one ones kind charged charge earned earn worked works working done within appear appears appearing stay stays staying'.split(
+  'in on at from of for with that who whose where have has had having to it they them those these their its belong belongs belonging live lives living based located come comes came go going used use using took take happen happened happening sold sell sells bought buy buys made making placed got gets as so then under still yet been something anything by one ones kind charged charge earned earn worked works working done within appear appears appearing stay stays staying teach teaches teaching taught'.split(
     ' ',
   );
 
@@ -124,12 +124,12 @@ const PHRASES = new Map([
   ),
   ...list(
     'dir',
-    'a to z, a-z, ascending, low to high, lowest first, smallest first, oldest first, earliest first, cheapest first, asc',
+    'a to z, a-z, ascending, low to high, least to most, lowest to highest, smallest to biggest, smallest to largest, lowest first, smallest first, oldest first, earliest first, cheapest first, asc',
     { dir: 'asc' },
   ),
   ...list(
     'dir',
-    'z to a, z-a, descending, high to low, highest first, biggest first, largest first, newest first, latest first, most recent first, desc',
+    'z to a, z-a, descending, high to low, most to least, highest to lowest, biggest to smallest, largest to smallest, highest first, biggest first, largest first, newest first, latest first, most recent first, desc',
     { dir: 'desc' },
   ),
   ...list('first', 'first'),
@@ -269,8 +269,9 @@ export function chunksOf(question, { find }, { today, answers = [] }) {
       }
       return token;
     }
+    // "Cust" and "custs" are short for "customers", and no mistake for "costs".
     const long = [...own].filter(
-      (one) => word.length > 3 && !isName && one.startsWith(word),
+      (one) => word.length > 3 && !isName && one.startsWith(token.stem),
     );
     if (long.length === 1 && names.has(long[0])) {
       return { ...token, word: long[0], stem: long[0], wrote: long[0] };
@@ -289,12 +290,17 @@ export function chunksOf(question, { find }, { today, answers = [] }) {
     const isLater = isName && token.at > 0;
     const near = nearest(word, [
       ...own,
-      ...(isLater ? [] : [...SAID, ...TIMES, ...UNITS]),
+      // "Teach" is no mistake for "each".
+      ...(isLater
+        ? []
+        : [...SAID, ...TIMES, ...UNITS].filter((one) => one[0] === word[0])),
     ]);
     const nearStem = nearest(token.stem, own);
     const all = [...new Set([...near, ...nearStem].map(stem))];
     if (all.length === 1) {
       const right = near[0] ?? nearStem[0];
+      // One letter in a short word makes another word, such as "custs" and "costs".
+      if (isAnother(word, right)) return doubt(token, [right]);
       return { ...token, word: right, stem: stem(right), wrote: right };
     }
     return all.length > 1 ? doubt(token, all) : token;
@@ -443,6 +449,20 @@ export function chunksOf(question, { find }, { today, answers = [] }) {
       add('unknown', to, { value: textOf(index, to) });
       continue;
     }
+    // "A total of 100", where "total" is a column.
+    const isTotalOf =
+      found.length === 2 &&
+      found.phrase?.fn === 'sum' &&
+      token.word === 'total' &&
+      find.has('total') &&
+      tokens[index + 2]?.number !== undefined;
+    if (isTotalOf) {
+      found = {
+        length: 1,
+        phrase: PHRASES.get('total'),
+        meanings: find.get('total'),
+      };
+    }
     const { length, phrase, meanings } = found;
     // "Running" can be a status, and then nobody asks for a running total.
     const isValue =
@@ -508,6 +528,12 @@ export function chunksOf(question, { find }, { today, answers = [] }) {
     .filter(({ wrote }) => wrote)
     .map(({ text, wrote }) => ({ text, wrote }));
   return { chunks: arranged(chunks), problems, fixed };
+}
+// Whether a word may well be another one: as long, and with one other letter in it.
+function isAnother(word, right) {
+  if (word.length > 5 || word.length !== right.length) return false;
+  const other = [...word].filter((letter, at) => letter !== right[at]);
+  return other.length === 1;
 }
 // What is left of "sponsored" and "sponsorship".
 function rootOf(word) {
