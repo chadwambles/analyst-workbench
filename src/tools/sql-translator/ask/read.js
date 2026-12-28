@@ -454,6 +454,9 @@ export function readQuestion(question, schema, { answers = [], today }) {
         });
         take(chunk, amountWords(chunk));
         take(next, nameOf(own[0]));
+        // "Between 1.5 and 3 m deep"
+        const more = after(next);
+        if (columnsIn(more).includes(own[0])) take(more, nameOf(own[0]));
         continue;
       }
       const isIt = columnsIn(left, isPlainNumber).some((column) =>
@@ -2101,6 +2104,8 @@ export function readQuestion(question, schema, { answers = [], today }) {
         } else if (isWhen && !isDateName(chunk, column)) {
           mention(chunk, column.table, { isHint: true, verb: column });
         } else if (plan.groups.some((own) => own.column === column)) continue;
+        // "In Ede town": it only says what Ede is.
+        else if (isOfFilter(chunk, column)) continue;
         else if (/\bwhose (?:\p{L}+ )?$/iu.test(question.slice(0, chunk.at))) {
           // It belongs to a condition, so it isn't something to show.
           problems.push({ kind: 'unknown', words: chunk.text });
@@ -2112,6 +2117,15 @@ export function readQuestion(question, schema, { answers = [], today }) {
       }
       problems.push({ kind: 'unknown', words: chunk.text });
     }
+  }
+  // Whether the condition right in front of it is about the same column.
+  function isOfFilter(chunk, column) {
+    return plan.filters.some(
+      ({ column: own, words = '', at }) =>
+        own === column &&
+        at < chunk.at &&
+        /^\s*$/.test(question.slice(at + words.length, chunk.at)),
+    );
   }
   // "Customer names and the number of orders"
   function isInFront(chunk) {

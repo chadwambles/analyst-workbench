@@ -1,0 +1,601 @@
+[
+  {
+    "id": "h01",
+    "db": "hiring",
+    "question": "names and phone numbers of all nurses",
+    "shape": "list",
+    "expect": "sql",
+    "sql": "SELECT full_name, phone FROM candidates WHERE profession = 'nurse'",
+    "ordered": false,
+    "answers": [],
+    "why": "some have no phone number and stay in it"
+  },
+  {
+    "id": "h02",
+    "db": "dig",
+    "question": "how many finds are broken",
+    "shape": "count",
+    "expect": "sql",
+    "sql": "SELECT COUNT(*) FROM artefact WHERE broken = TRUE",
+    "ordered": false,
+    "answers": [],
+    "why": "some have an empty value there, and those do not count"
+  },
+  {
+    "id": "h03",
+    "db": "hiring",
+    "question": "open vacancys",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM vacancies WHERE status = 'open'",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "open",
+        "means": "vacancies.status"
+      }
+    ],
+    "why": "one vacancy has no status"
+  },
+  {
+    "id": "h04",
+    "db": "hiring",
+    "question": "candidates who registered last month",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT * FROM candidates WHERE registered_on >= DATE '2026-10-01' AND registered_on < DATE '2026-11-01'",
+    "ordered": false,
+    "answers": [],
+    "why": "October 2026. One registered on September 30, one on October 31, one on November 1 and one in October 2025"
+  },
+  {
+    "id": "h05",
+    "db": "dig",
+    "question": "whats the total weight of all pottery",
+    "shape": "total",
+    "expect": "sql",
+    "sql": "SELECT SUM(weight_g) FROM artefact WHERE material = 'pottery'",
+    "ordered": false,
+    "answers": [],
+    "why": "a find without a weight is skipped"
+  },
+  {
+    "id": "h06",
+    "db": "hiring",
+    "question": "vacancies in october",
+    "shape": "ask: two dates",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: opened in October. Reading 2: open at some time in October. Reading 3: closed in October"
+  },
+  {
+    "id": "h07",
+    "db": "hiring",
+    "question": "nr of applications per stage",
+    "shape": "group",
+    "expect": "sql",
+    "sql": "SELECT stage, COUNT(*) FROM applications GROUP BY stage",
+    "ordered": false,
+    "answers": [],
+    "why": "one application has no stage, which is a group of its own"
+  },
+  {
+    "id": "h08",
+    "db": "dig",
+    "question": "finds per site, most first",
+    "shape": "group",
+    "expect": "sql",
+    "sql": "SELECT s.site_nm, COUNT(*) AS n FROM artefact a JOIN trench t ON t.trench_id = a.trench_id JOIN site s ON s.site_id = t.site_id GROUP BY s.site_id, s.site_nm ORDER BY n DESC",
+    "ordered": true,
+    "answers": [],
+    "why": "two links. The number of finds, not of trenches. A site without finds has no row"
+  },
+  {
+    "id": "h09",
+    "db": "hiring",
+    "question": "candidates with more than 10 yrs experience that are open to remote",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM candidates WHERE years_experience > 10 AND open_to_remote = TRUE",
+    "ordered": false,
+    "answers": [],
+    "why": "exactly 10 does not count. Some have no value for one of the two"
+  },
+  {
+    "id": "h10",
+    "db": "hiring",
+    "question": "3 highest paid jobs",
+    "shape": "top",
+    "expect": "sql",
+    "sql": "SELECT title, salary FROM vacancies WHERE salary IS NOT NULL ORDER BY salary DESC FETCH FIRST 3 ROWS WITH TIES",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "highest paid",
+        "means": "vacancies.salary"
+      }
+    ],
+    "why": "a tie at the cut, and one vacancy has no salary"
+  },
+  {
+    "id": "h11",
+    "db": "dig",
+    "question": "change the material of find 12 to bone",
+    "shape": "refuse: change data",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "it asks to change a row"
+  },
+  {
+    "id": "h12",
+    "db": "hiring",
+    "question": "candidates who never applied for anything",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM candidates c WHERE NOT EXISTS (SELECT 1 FROM applications a WHERE a.candidate_id = c.candidate_id)",
+    "ordered": false,
+    "answers": [],
+    "why": "candidates without a row in applications"
+  },
+  {
+    "id": "h13",
+    "db": "hiring",
+    "question": "avg salary for permanent positions",
+    "shape": "average",
+    "expect": "sql",
+    "sql": "SELECT AVG(salary) FROM vacancies WHERE contract = 'permanent'",
+    "ordered": false,
+    "answers": [],
+    "why": "one number. A vacancy without a salary is skipped"
+  },
+  {
+    "id": "h14",
+    "db": "dig",
+    "question": "which diggers are volunteers?",
+    "shape": "list",
+    "expect": "sql",
+    "sql": "SELECT * FROM digger WHERE volunteer = TRUE",
+    "ordered": false,
+    "answers": [],
+    "why": "a yes or no column, empty for one digger"
+  },
+  {
+    "id": "h15",
+    "db": "hiring",
+    "question": "interviews held yesterday",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT * FROM interviews WHERE held_at >= CURRENT_DATE - 1 AND held_at < CURRENT_DATE",
+    "ordered": false,
+    "answers": [],
+    "why": "one was at midnight, one at 23:59, one is today and one was at 23:59 the day before"
+  },
+  {
+    "id": "h16",
+    "db": "hiring",
+    "question": "how many people were hired in september",
+    "shape": "ask: two tables",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: consultants we hired in September. Reading 2: candidates with an application that ended in hired, for which there is only the date they applied"
+  },
+  {
+    "id": "h17",
+    "db": "dig",
+    "question": "trenches without any finds",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM trench t WHERE NOT EXISTS (SELECT 1 FROM artefact a WHERE a.trench_id = t.trench_id)",
+    "ordered": false,
+    "answers": [],
+    "why": "one of them has no depth either"
+  },
+  {
+    "id": "h18",
+    "db": "hiring",
+    "question": "what sectors do we have clients in",
+    "shape": "distinct",
+    "expect": "sql",
+    "sql": "SELECT DISTINCT sector FROM clients",
+    "ordered": false,
+    "answers": [],
+    "why": "each once"
+  },
+  {
+    "id": "h19",
+    "db": "hiring",
+    "question": "clients with more than 3 vacancies",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT * FROM clients WHERE client_id IN (SELECT client_id FROM vacancies GROUP BY client_id HAVING COUNT(*) > 3)",
+    "ordered": false,
+    "answers": [],
+    "why": "three itself does not count. Every status counts"
+  },
+  {
+    "id": "h20",
+    "db": "dig",
+    "question": "artefacts found since 1 sept",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT * FROM artefact WHERE dt_found >= DATE '2026-09-01'",
+    "ordered": false,
+    "answers": [],
+    "why": "one was found on August 31, one on September 1"
+  },
+  {
+    "id": "h21",
+    "db": "hiring",
+    "question": "candidates with a driving licence in osterby",
+    "shape": "ask: not in the tables",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "no table says who has a driving licence"
+  },
+  {
+    "id": "h22",
+    "db": "hiring",
+    "question": "lowest and highest salary of freelance jobs",
+    "shape": "highest and lowest",
+    "expect": "sql",
+    "sql": "SELECT MIN(salary), MAX(salary) FROM vacancies WHERE contract = 'freelance'",
+    "ordered": false,
+    "answers": [],
+    "why": "one row with two numbers"
+  },
+  {
+    "id": "h23",
+    "db": "dig",
+    "question": "find id, material and weight of the 5 heaviest finds",
+    "shape": "top",
+    "expect": "sql",
+    "sql": "SELECT artefact_id, material, weight_g FROM artefact WHERE weight_g IS NOT NULL ORDER BY weight_g DESC FETCH FIRST 5 ROWS WITH TIES",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "heaviest",
+        "means": "artefact.weight_g"
+      }
+    ],
+    "why": "a tie at the cut, and some finds have no weight"
+  },
+  {
+    "id": "h24",
+    "db": "hiring",
+    "question": "in october how many different candidates had an interview",
+    "shape": "distinct",
+    "expect": "sql",
+    "sql": "SELECT COUNT(DISTINCT a.candidate_id) FROM interviews i JOIN applications a ON a.application_id = i.application_id WHERE i.held_at >= DATE '2026-10-01' AND i.held_at < DATE '2026-11-01'",
+    "ordered": false,
+    "answers": [],
+    "why": "one was at 23:59 on October 31, one at midnight on November 1, and some candidates had two"
+  },
+  {
+    "id": "h25",
+    "db": "dig",
+    "question": "running total of finds by month",
+    "shape": "refuse: running total",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "a running total"
+  },
+  {
+    "id": "h26",
+    "db": "hiring",
+    "question": "applications per month in 2026",
+    "shape": "group",
+    "expect": "sql",
+    "sql": "SELECT date_trunc('month', applied_on) AS month, COUNT(*) FROM applications WHERE applied_on >= DATE '2026-01-01' AND applied_on < DATE '2027-01-01' GROUP BY date_trunc('month', applied_on)",
+    "ordered": false,
+    "answers": [],
+    "why": "the month may be written in another way, such as 2026-10. One was on December 31, 2025"
+  },
+  {
+    "id": "h27",
+    "db": "dig",
+    "question": "stone or bone objects heavier than 250 grams",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM artefact WHERE material IN ('stone', 'bone') AND weight_g > 250",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "250 grams",
+        "means": "artefact.weight_g"
+      }
+    ],
+    "why": "one stone find is exactly 250. The weight holds for both materials"
+  },
+  {
+    "id": "h28",
+    "db": "hiring",
+    "question": "average interview score per consultant",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT c.full_name, AVG(i.score) FROM interviews i JOIN applications a ON a.application_id = i.application_id JOIN vacancies v ON v.vacancy_id = a.vacancy_id JOIN consultants c ON c.consultant_id = v.consultant_id GROUP BY c.consultant_id, c.full_name",
+    "ordered": false,
+    "answers": [],
+    "why": "three links. Interviews for a vacancy without a consultant belong to nobody. An empty score is skipped"
+  },
+  {
+    "id": "h29",
+    "db": "dig",
+    "question": "show me the heavy finds",
+    "shape": "ask: no measure",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "nothing says from which weight a find is heavy. Reading 1: over some weight. Reading 2: the few heaviest"
+  },
+  {
+    "id": "h30",
+    "db": "hiring",
+    "question": "consultants of the north team hired before 2020",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM consultants WHERE team = 'north' AND hired_on < DATE '2020-01-01'",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "hired",
+        "means": "consultants.hired_on"
+      }
+    ],
+    "why": "one of the team was hired on January 1, 2020"
+  },
+  {
+    "id": "h31",
+    "db": "dig",
+    "question": "lab tests that cost more than 400 done this year",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM lab_test WHERE cost > 400 AND ts_done >= DATE '2026-01-01' AND ts_done < DATE '2027-01-01'",
+    "ordered": false,
+    "answers": [],
+    "why": "two cost exactly 400, one was done at 23:59 on December 31, 2025, one at midnight on January 1"
+  },
+  {
+    "id": "h32",
+    "db": "hiring",
+    "question": "top 3 candidates by number of applications",
+    "shape": "top",
+    "expect": "sql",
+    "sql": "SELECT c.full_name, COUNT(*) AS n FROM applications a JOIN candidates c ON c.candidate_id = a.candidate_id GROUP BY c.candidate_id, c.full_name ORDER BY n DESC FETCH FIRST 3 ROWS WITH TIES",
+    "ordered": false,
+    "answers": [],
+    "why": "two candidates have the same name, and they are two people"
+  },
+  {
+    "id": "h33",
+    "db": "hiring",
+    "question": "what share of the applications gets rejected",
+    "shape": "refuse: share",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "a share"
+  },
+  {
+    "id": "h34",
+    "db": "hiring",
+    "question": "vacancies without a consultant that arent withdrawn",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM vacancies WHERE consultant_id IS NULL AND status IS DISTINCT FROM 'withdrawn'",
+    "ordered": false,
+    "answers": [],
+    "why": "a vacancy without a status stays in it"
+  },
+  {
+    "id": "h35",
+    "db": "dig",
+    "question": "nr of finds per digger, also the ones who found nothing",
+    "shape": "group",
+    "expect": "sql",
+    "sql": "SELECT d.dggr_nm, COUNT(a.artefact_id) FROM digger d LEFT JOIN artefact a ON a.digger_id = d.digger_id GROUP BY d.digger_id, d.dggr_nm",
+    "ordered": false,
+    "answers": [],
+    "why": "diggers without a find are in it with 0. Two diggers have the same name"
+  },
+  {
+    "id": "h36",
+    "db": "hiring",
+    "question": "how many video interveiws were there last week",
+    "shape": "count",
+    "expect": "sql",
+    "sql": "SELECT COUNT(*) FROM interviews WHERE kind = 'video' AND held_at >= DATE '2026-11-09' AND held_at < DATE '2026-11-16'",
+    "ordered": false,
+    "answers": [],
+    "why": "Monday November 9 up to and including Sunday November 15. One was at 23:59 the day before, one at midnight on the Monday, one at 23:59 on the Sunday and one on the next Monday"
+  },
+  {
+    "id": "h37",
+    "db": "dig",
+    "question": "trenches between 1.5 and 3 m deep",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM trench WHERE depth_m BETWEEN 1.5 AND 3",
+    "ordered": false,
+    "answers": [],
+    "why": "both ends are in it. Two are exactly 1.5 and two exactly 3"
+  },
+  {
+    "id": "h38",
+    "db": "dig",
+    "question": "for each site the heaviest find, with its id and who dug it up",
+    "shape": "refuse: rank in group",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "the first row inside each group"
+  },
+  {
+    "id": "h39",
+    "db": "dig",
+    "question": "total lab costs per site",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT s.site_nm, SUM(l.cost) FROM lab_test l JOIN artefact a ON a.artefact_id = l.artefact_id JOIN trench t ON t.trench_id = a.trench_id JOIN site s ON s.site_id = t.site_id GROUP BY s.site_id, s.site_nm",
+    "ordered": false,
+    "answers": [],
+    "why": "three links. A test without a cost is skipped"
+  },
+  {
+    "id": "h40",
+    "db": "hiring",
+    "question": "shortlisted applications from the last 30 days",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT * FROM applications WHERE stage = 'shortlisted' AND applied_on >= CURRENT_DATE - 29 AND applied_on < CURRENT_DATE + 1",
+    "ordered": false,
+    "answers": [],
+    "why": "today and the 29 days before it, so from October 20. One is from October 19, one from October 20 and one from today"
+  },
+  {
+    "id": "h41",
+    "db": "hiring",
+    "question": "oldest vacancy thats still open",
+    "shape": "top",
+    "expect": "sql",
+    "sql": "SELECT title, opened_on FROM vacancies WHERE status = 'open' AND opened_on IS NOT NULL ORDER BY opened_on FETCH FIRST 1 ROW WITH TIES",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "oldest",
+        "means": "vacancies.opened_on"
+      },
+      {
+        "words": "open",
+        "means": "vacancies.status"
+      }
+    ],
+    "why": "two were opened on the same day, so both show. The oldest vacancy of all is filled"
+  },
+  {
+    "id": "h42",
+    "db": "dig",
+    "question": "roman pottery or glass",
+    "shape": "ask: and/or",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: roman holds for both. Reading 2: roman pottery, and glass of any period"
+  },
+  {
+    "id": "h43",
+    "db": "dig",
+    "question": "avrage weight per material at Cobble Fen",
+    "shape": "average",
+    "expect": "sql",
+    "sql": "SELECT a.material, AVG(a.weight_g) FROM artefact a JOIN trench t ON t.trench_id = a.trench_id JOIN site s ON s.site_id = t.site_id WHERE s.site_nm = 'Cobble Fen' GROUP BY a.material",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "Cobble Fen",
+        "means": "site.site_nm"
+      }
+    ],
+    "why": "two links. Only the finds of that site"
+  },
+  {
+    "id": "h44",
+    "db": "hiring",
+    "question": "title, company name and salary of filled vacancies, highest salary first",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT v.title, c.company_name, v.salary FROM vacancies v JOIN clients c ON c.client_id = v.client_id WHERE v.status = 'filled' ORDER BY v.salary DESC",
+    "ordered": true,
+    "answers": [
+      {
+        "words": "highest salary",
+        "means": "vacancies.salary"
+      }
+    ],
+    "why": "every filled vacancy has a salary, and no two are the same"
+  },
+  {
+    "id": "h45",
+    "db": "dig",
+    "question": "total weight of the finds per test method",
+    "shape": "repeating total",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "a find tested twice with one method would count twice. Reading 1: each find once for a method. Reading 2: once for each test"
+  },
+  {
+    "id": "h46",
+    "db": "dig",
+    "question": "diggers who havent found anything since july",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM digger d WHERE NOT EXISTS (SELECT 1 FROM artefact a WHERE a.digger_id = d.digger_id AND a.dt_found >= DATE '2026-07-01')",
+    "ordered": false,
+    "answers": [],
+    "why": "one had a last find on June 30, one had the only find on July 1, some never found anything"
+  },
+  {
+    "id": "h47",
+    "db": "hiring",
+    "question": "avg salary by sector, only where the average is above 50000",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT c.sector, AVG(v.salary) FROM vacancies v JOIN clients c ON c.client_id = v.client_id GROUP BY c.sector HAVING AVG(v.salary) > 50000",
+    "ordered": false,
+    "answers": [],
+    "why": "the average of the sector, not one salary"
+  },
+  {
+    "id": "h48",
+    "db": "dig",
+    "question": "5 most recent lab tests",
+    "shape": "top",
+    "expect": "sql",
+    "sql": "SELECT * FROM lab_test WHERE ts_done IS NOT NULL ORDER BY ts_done DESC FETCH FIRST 5 ROWS WITH TIES",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "recent",
+        "means": "lab_test.ts_done"
+      }
+    ],
+    "why": "a tie at the cut. Some tests are not done yet, and have no time"
+  },
+  {
+    "id": "h49",
+    "db": "dig",
+    "question": "number of finds by period",
+    "shape": "group",
+    "expect": "sql",
+    "sql": "SELECT period, COUNT(*) FROM artefact GROUP BY period",
+    "ordered": false,
+    "answers": [],
+    "why": "finds without a period are a group of their own"
+  },
+  {
+    "id": "h50",
+    "db": "dig",
+    "question": "total weight and total lab cost for each material",
+    "shape": "repeating total",
+    "expect": "sql",
+    "sql": "SELECT a.material, a.weight, b.cost FROM (SELECT material, SUM(weight_g) AS weight FROM artefact GROUP BY material) a LEFT JOIN (SELECT x.material, SUM(l.cost) AS cost FROM lab_test l JOIN artefact x ON x.artefact_id = l.artefact_id GROUP BY x.material) b ON b.material = a.material",
+    "ordered": false,
+    "answers": [],
+    "why": "each total is added up by itself. In one join a find with two tests would count twice, and one without a test would be lost"
+  }
+]
