@@ -642,12 +642,12 @@ SQL becomes plain words here, and a question becomes SQL in the next milestone. 
 
 | # | Step | Done when |
 |---|---|---|
-| 65.1 | An agent that never sees the code writes the 200 questions of the accuracy test. Half stays closed until 66.6 | The questions are in the project before any code that reads them, with a fingerprint of the closed half |
+| 65.1 | An agent that never sees the code writes the 200 questions of the accuracy test. Half stays closed until 66.6 | The questions are in the project before any code that reads them, with a fingerprint of the closed half ✅ |
 | 65.2 | Move the query checker's reader, `src/tools/query-checker/read.js`, to `src/lib/`, with its box and its lines, and build on it a reader for whole statements | The query checker's tests pass unchanged ✅ |
 | 65.3 | The starter files, with "Explained" and "SQL is ready" where `/add-tool` expects "Ready". Then the explanation, tests first, by `spec-tester` | Every part in the spec's table has at least five queries with the expected words ✅ |
 | 65.4 | The screen, on the shared engine, after `ui-designer` designed it: paste, explanation, and which line each part came from | Works at 390px and by keyboard ✅ |
 | 65.5 | Import, export, samples, guide, template, agent instructions and skill, for this direction | They match the other tools ✅ |
-| 65.6 | `ui-designer`'s check, then `breaker`, `first-timer` and `reviewer`, and the full run | What they confirm has a test and is fixed. `npm run milestone` passes |
+| 65.6 | `ui-designer`'s check, then `breaker`, `first-timer` and `reviewer`, and the full run | What they confirm has a test and is fixed. `npm run milestone` passes ✅ |
 
 ## Milestone 66: SQL translator, words to SQL
 

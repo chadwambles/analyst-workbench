@@ -222,7 +222,8 @@ function explainer(text, lineAt, database) {
     const name = value.names.at(-1).toLowerCase();
     const isSame = (one) =>
       one.kind === 'column' && one.names.at(-1).toLowerCase() === name;
-    return holds(real, isSame) ? value : real;
+    // Nor can a total be what the groups are made of.
+    return holds(real, isSame) || hasTotal(real) ? value : real;
   }
   // The words for it: its own name when it has one.
   function orderOf(order, items, voice) {
@@ -548,8 +549,20 @@ function explainer(text, lineAt, database) {
     } else {
       const all = [...change.tables, ...change.from];
       const tables = tableNames(all);
-      const voice = speaker(raw, tables, {
-        isTwice: twiceIn([change]),
+      // UPDATE c ... FROM customers c names one table twice.
+      const isShort = ({ table }) =>
+        change.from.some(
+          (one) =>
+            table.name &&
+            one.table.alias?.toLowerCase() === table.name.toLowerCase(),
+        );
+      const own = tableNames([
+        ...change.tables.filter((one) => !isShort(one)),
+        ...change.from,
+      ]);
+      // With another table beside it, each column says whose it is.
+      const voice = speaker(raw, own, {
+        isTwice: () => own.length > 1,
         database,
       });
       const { others } = tablesOf(change);
@@ -886,13 +899,15 @@ function explainer(text, lineAt, database) {
     if (first) words += `, only the first row for each ${first}`;
     const skipped = offset ? amount(offset, voice) : '0';
     if (!limit) {
-      return skipped === '0' ? words : `${words}, without the first ${skipped}`;
+      return skipped === '0'
+        ? words
+        : `${words}, without the first ${skipped === '1' ? 'one' : skipped}`;
     }
     const number = amount(limit, voice);
     const rows = limit.isPercent ? `${number} percent` : number;
     const ties = limit.isTies ? ', and any that are equal to the last one' : '';
     if (skipped !== '0') {
-      return `${words}, only ${rows} after the first ${skipped}${ties}${order ? '' : ', in no set order'}`;
+      return `${words}, only ${rows} after the first ${skipped === '1' ? 'one' : skipped}${ties}${order ? '' : ', in no set order'}`;
     }
     return order
       ? `${words}, only the first ${rows === '1' ? 'one' : rows}${ties}`

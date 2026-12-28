@@ -15,6 +15,8 @@
   "requirement-checker": 93,
   "release-forecaster": 92,
   "sheet": 93,
+  "sql": 84,
+  "sql-translator": 81,
   "stakeholder-map": 99,
   "story-splitter": 97,
   "status-map": 98,

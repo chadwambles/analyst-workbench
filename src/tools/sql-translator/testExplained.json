@@ -1,0 +1,2848 @@
+[
+  {
+    "name": "texts put together",
+    "database": "postgresql",
+    "sql": "SELECT first_name || ' ' || last_name AS full_name, 'Order ' || o.id || ' from ' || o.city, a || b FROM orders o",
+    "says": [
+      {
+        "sentence": "The first name, \" \" and last name put together, \"Order \", id, \" from \" and city put together and a and b put together of orders.",
+        "row": "One row is an order.",
+        "easy": [],
+        "steps": [
+          "Start with orders.",
+          "Show first name, \" \" and last name put together, called \"full name\", \"Order \", id, \" from \" and city put together and a and b put together."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "moments and spans",
+    "database": "postgresql",
+    "sql": "SELECT CURRENT_DATE - INTERVAL '30 days', due_on - sent_on, ordered_at + INTERVAL '1 hour', NOW() - created_at FROM orders WHERE ordered_at < NOW() - INTERVAL '2 weeks'",
+    "says": [
+      {
+        "sentence": "The 30 days before today, due on minus sent on, 1 hour after ordered at and now minus created at of orders where ordered at is before 2 weeks before now.",
+        "row": "One row is an order.",
+        "easy": ["If ordered at is empty in a row, that row is left out."],
+        "steps": [
+          "Start with orders.",
+          "Keep only the rows where ordered at is before 2 weeks before now.",
+          "Show 30 days before today, due on minus sent on, 1 hour after ordered at and now minus created at."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "moments in MySQL",
+    "database": "mysql",
+    "sql": "SELECT DATE_ADD(due_on, INTERVAL 3 DAY), DATE_SUB(CURDATE(), INTERVAL 1 MONTH), DATEDIFF(due_on, sent_on), LAST_DAY(due_on), YEAR(due_on), MONTH(due_on), DAY(due_on) FROM bills",
+    "says": [
+      {
+        "sentence": "7 columns of bills.",
+        "row": "One row is a bill.",
+        "easy": [],
+        "steps": [
+          "Start with bills.",
+          "Show 3 days after due on, 1 month before today, the number of days from sent on to due on, the last day of the month of due on, the year of due on, the month number of due on and the day of the month of due on."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "moments in SQL Server",
+    "database": "sqlserver",
+    "sql": "SELECT DATEADD(day, -7, GETDATE()), DATEDIFF(day, sent_on, due_on), EOMONTH(due_on), DATEPART(month, due_on), DATETRUNC(month, due_on), DATENAME(weekday, due_on) FROM bills",
+    "says": [
+      {
+        "sentence": "6 columns of bills.",
+        "row": "One row is a bill.",
+        "easy": [],
+        "steps": [
+          "Start with bills.",
+          "Show 7 days before now, the number of days from sent on to due on, the last day of the month of due on, the month number of due on, the month of due on and the result of `DATENAME(weekday, due_on)`."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "parts of a date",
+    "database": "postgresql",
+    "sql": "SELECT EXTRACT(YEAR FROM ordered_on), DATE_TRUNC('month', ordered_on), DATE_PART('hour', ordered_at), AGE(due_on, sent_on), TO_CHAR(ordered_on, 'YYYY-MM') FROM orders",
+    "says": [
+      {
+        "sentence": "5 columns of orders.",
+        "row": "One row is an order.",
+        "easy": [],
+        "steps": [
+          "Start with orders.",
+          "Show the year of ordered on, the month of ordered on, the hour of the day of ordered at, the result of `AGE(due_on, sent_on)` and the result of `TO_CHAR(ordered_on, 'YYYY-MM')`."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "words and letters",
+    "database": "postgresql",
+    "sql": "SELECT UPPER(name), LOWER(name), TRIM(name), LENGTH(name), CHAR_LENGTH(name), LEFT(code, 3), RIGHT(code, 2), SUBSTRING(code, 2, 3), REPLACE(code, '-', ''), REPLACE(code, 'a', 'b'), CONCAT(name, ', ', city) FROM customers",
+    "says": [
+      {
+        "sentence": "11 columns of customers.",
+        "row": "One row is a customer.",
+        "easy": [],
+        "steps": [
+          "Start with customers.",
+          "Show name in capitals, name in small letters, name without spaces around it, the number of characters in name, the number of characters in name, the first 3 characters of code, the last 2 characters of code, 3 characters of code from number 2, code without \"-\", code with \"a\" replaced by \"b\" and name, \", \" and city put together."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "numbers",
+    "database": "postgresql",
+    "sql": "SELECT ROUND(total), ROUND(total, 2), ABS(total), CEIL(total), CEILING(total), FLOOR(total), MOD(total, 2), POWER(total, 2), SQRT(total), GREATEST(a, b, 0), LEAST(a, b) FROM orders",
+    "says": [
+      {
+        "sentence": "11 columns of orders.",
+        "row": "One row is an order.",
+        "easy": [],
+        "steps": [
+          "Start with orders.",
+          "Show total rounded to a whole number, total rounded to 2 decimals, total without its minus sign, total rounded up, total rounded up, total rounded down, the result of `MOD(total, 2)`, the result of `POWER(total, 2)`, the result of `SQRT(total)`, the highest of a, b and 0 and the lowest of a and b."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "empty values",
+    "database": "postgresql",
+    "sql": "SELECT COALESCE(phone, 'none'), COALESCE(phone, mobile, email), NULLIF(total, 0), total / NULLIF(quantity, 0) FROM customers",
+    "says": [
+      {
+        "sentence": "The phone, or none when it is empty, first of phone, mobile and email that isn't empty, total, or empty when it is 0 and total divided by (quantity, or empty when it is 0) of customers.",
+        "row": "One row is a customer.",
+        "easy": [],
+        "steps": [
+          "Start with customers.",
+          "Show phone, or none when it is empty, the first of phone, mobile and email that isn't empty, total, or empty when it is 0 and total divided by (quantity, or empty when it is 0)."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "empty values in SQL Server",
+    "database": "sqlserver",
+    "sql": "SELECT ISNULL(phone, ''), IIF(total > 100, 'big', 'small'), LEN(name) FROM customers",
+    "says": [
+      {
+        "sentence": "The phone, or an empty text when it is empty, big when total is more than 100, and otherwise small and number of characters in name of customers.",
+        "row": "One row is a customer.",
+        "easy": [],
+        "steps": [
+          "Start with customers.",
+          "Show phone, or an empty text when it is empty, big when total is more than 100, and otherwise small and the number of characters in name."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "empty values in MySQL",
+    "database": "mysql",
+    "sql": "SELECT IFNULL(phone, '-'), IF(total > 100, 'big', 'small'), GROUP_CONCAT(name), GROUP_CONCAT(DISTINCT name ORDER BY name SEPARATOR '; ') FROM customers",
+    "says": [
+      {
+        "sentence": "Phone, or - when it is empty, big when total is more than 100, and otherwise small, all values of name in one text and all different values of name in one text, with \"; \" between them, sorted by name for customers.",
+        "row": "There is one row.",
+        "easy": ["You always get one row, also when nothing matches."],
+        "steps": [
+          "Start with customers.",
+          "Take all these rows together.",
+          "Show phone, or - when it is empty, big when total is more than 100, and otherwise small, all values of name in one text and all different values of name in one text, with \"; \" between them, sorted by name."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "sums in sums",
+    "database": "postgresql",
+    "sql": "SELECT price * quantity, (price + tax) * quantity, price * (1 - discount), total - tax - fee, total - (tax - fee), -total, total % 10, price * quantity / 100 AS part FROM order_lines",
+    "says": [
+      {
+        "sentence": "8 columns of order lines.",
+        "row": "One row is an order line.",
+        "easy": [],
+        "steps": [
+          "Start with order lines.",
+          "Show price times quantity, (price plus tax) times quantity, price times (1 minus discount), total minus tax minus fee, total minus (tax minus fee), -total, what is left of total divided by 10 and price times quantity divided by 100, called \"part\"."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "a total per region",
+    "database": "postgresql",
+    "sql": "SELECT region, SUM(price * quantity) AS sales, COUNT(*), COUNT(DISTINCT customer_id), AVG(price), MIN(price), MAX(price) FROM sales GROUP BY region ORDER BY sales DESC, region",
+    "says": [
+      {
+        "sentence": "For each region, 6 columns for sales, sorted by sales, highest first, and then by region.",
+        "row": "One row is a region.",
+        "easy": [
+          "Empty values of price times quantity are skipped.",
+          "If a row has no customer id, it isn't counted.",
+          "Empty values of price are skipped. The average is over the rows that have one.",
+          "Empty values of price are skipped."
+        ],
+        "steps": [
+          "Start with sales.",
+          "Make one group for each region.",
+          "Show region, the total of price times quantity, called \"sales\", the number of sales, the number of different values of customer id, the average of price, the lowest price and the highest price.",
+          "Sort by sales, highest first, and then by region."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "totals that only count some rows",
+    "database": "postgresql",
+    "sql": "SELECT COUNT(*) FILTER (WHERE status = 'paid'), SUM(CASE WHEN status = 'paid' THEN total ELSE 0 END), SUM(total) FILTER (WHERE city IS NULL) FROM orders",
+    "says": [
+      {
+        "sentence": "The number of orders, only where status is paid, the total of (total when status is paid, and otherwise 0) and the total of total, only where city is empty for orders.",
+        "row": "There is one row.",
+        "easy": [
+          "Empty values of total are skipped.",
+          "You always get one row, also when nothing matches."
+        ],
+        "steps": [
+          "Start with orders.",
+          "Take all these rows together.",
+          "Show the number of orders, only where status is paid, the total of (total when status is paid, and otherwise 0) and the total of total, only where city is empty."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "texts of a group",
+    "database": "postgresql",
+    "sql": "SELECT region, STRING_AGG(name, ', ' ORDER BY name), STRING_AGG(name, '; '), ARRAY_AGG(name) FROM customers GROUP BY region",
+    "says": [
+      {
+        "sentence": "For each region, all values of name in one text, with \", \" between them, sorted by name, all values of name in one text, with \"; \" between them and all values of name in one list for customers.",
+        "row": "One row is a region.",
+        "easy": [],
+        "steps": [
+          "Start with customers.",
+          "Make one group for each region.",
+          "Show region, all values of name in one text, with \", \" between them, sorted by name, all values of name in one text, with \"; \" between them and all values of name in one list."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "texts of a group in SQL Server",
+    "database": "sqlserver",
+    "sql": "SELECT region, STRING_AGG(name, ', ') WITHIN GROUP (ORDER BY name DESC) FROM customers GROUP BY region",
+    "says": [
+      {
+        "sentence": "For each region, all values of name in one text, with \", \" between them, sorted by name, from last to first for customers.",
+        "row": "One row is a region.",
+        "easy": [],
+        "steps": [
+          "Start with customers.",
+          "Make one group for each region.",
+          "Show region and all values of name in one text, with \", \" between them, sorted by name, from last to first."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "totals of nothing but totals",
+    "database": "postgresql",
+    "sql": "SELECT SUM(total) / COUNT(*), ROUND(AVG(total), 2), MAX(total) - MIN(total) AS spread FROM orders",
+    "says": [
+      {
+        "sentence": "(the total of total) divided by the number of orders, the average of total rounded to 2 decimals and the highest total minus the lowest total for orders.",
+        "row": "There is one row.",
+        "easy": [
+          "Empty values of total are skipped.",
+          "Empty values of total are skipped. The average is over the rows that have one.",
+          "You always get one row, also when nothing matches."
+        ],
+        "steps": [
+          "Start with orders.",
+          "Take all these rows together.",
+          "Show (the total of total) divided by the number of orders, the average of total rounded to 2 decimals and the highest total minus the lowest total, called \"spread\"."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "groups by number and by name",
+    "database": "postgresql",
+    "sql": "SELECT city AS town, EXTRACT(MONTH FROM ordered_on), COUNT(*) AS many FROM orders GROUP BY 1, EXTRACT(MONTH FROM ordered_on) ORDER BY 3 DESC, 1",
+    "says": [
+      {
+        "sentence": "For each combination of city and the month number of ordered on, the number of orders, sorted by many, highest first, and then by town.",
+        "row": "One row is a combination of city and month number.",
+        "easy": ["Two rows with the same many and town can come in any order."],
+        "steps": [
+          "Start with orders.",
+          "Make one group for each combination of city and the month number of ordered on.",
+          "Show city, called \"town\", the month number of ordered on and the number of orders, called \"many\".",
+          "Sort by many, highest first, and then by town."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "groups with a condition",
+    "database": "postgresql",
+    "sql": "SELECT customer_id, SUM(total) FROM orders WHERE status = 'paid' GROUP BY customer_id HAVING SUM(total) > 1000 AND COUNT(*) >= 3",
+    "says": [
+      {
+        "sentence": "For each customer id, the total of total for orders where status is paid, only where the total of total is more than 1000 and the number of orders is at least 3.",
+        "row": "One row is a customer id.",
+        "easy": [
+          "If a row has no status, it is left out.",
+          "Empty values of total are skipped."
+        ],
+        "steps": [
+          "Start with orders.",
+          "Keep only the rows where status is paid.",
+          "Make one group for each customer id.",
+          "Keep only the groups where the total of total is more than 1000 and the number of orders is at least 3.",
+          "Show customer id and the total of total."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "subtotals",
+    "database": "postgresql",
+    "sql": "SELECT region, city, SUM(total) FROM orders GROUP BY ROLLUP (region, city)",
+    "says": [
+      {
+        "sentence": null,
+        "row": null,
+        "easy": ["Empty values of total are skipped."],
+        "steps": [
+          "Start with orders.",
+          "I can't explain this part: `ROLLUP (region, city)`",
+          "Show region, city and the total of total."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "subtotals in MySQL",
+    "database": "mysql",
+    "sql": "SELECT region, SUM(total) FROM orders GROUP BY region WITH ROLLUP",
+    "says": [
+      {
+        "sentence": null,
+        "row": null,
+        "easy": ["Empty values of total are skipped."],
+        "steps": [
+          "Start with orders.",
+          "I can't explain this part: `WITH ROLLUP`",
+          "Show region and the total of total."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "conditions",
+    "database": "postgresql",
+    "sql": "SELECT id FROM orders WHERE (city = 'Boise' OR city = 'Reno') AND total >= 10 AND NOT is_test AND note IS NOT NULL AND city <> 'Ames' AND total BETWEEN 5 AND 10 AND total NOT BETWEEN 6 AND 7",
+    "says": [
+      {
+        "sentence": "The id of orders where (city is Boise or city is Reno), and total is at least 10, and is test is false, and note is filled in, and city isn't Ames, and total is from 5 to 10, and total isn't from 6 to 7.",
+        "row": "One row is an order.",
+        "easy": [
+          "If a row has no total, it is left out.",
+          "If a row has no city, it is left out."
+        ],
+        "steps": [
+          "Start with orders.",
+          "Keep only the rows where (city is Boise or city is Reno), and total is at least 10, and is test is false, and note is filled in, and city isn't Ames, and total is from 5 to 10, and total isn't from 6 to 7.",
+          "Show id."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "conditions that turn around",
+    "database": "postgresql",
+    "sql": "SELECT id FROM orders WHERE NOT (city = 'Boise' AND total > 10) AND NOT (city = 'Reno' OR total < 5) AND is_paid = TRUE AND is_late IS NOT TRUE AND is_open IS FALSE",
+    "says": [
+      {
+        "sentence": "The id of orders where not (city is Boise and total is more than 10), and not (city is Reno or total is less than 5), and is paid is true, and is late isn't true, and is open is false.",
+        "row": "One row is an order.",
+        "easy": ["If a row has no is paid, it is left out."],
+        "steps": [
+          "Start with orders.",
+          "Keep only the rows where not (city is Boise and total is more than 10), and not (city is Reno or total is less than 5), and is paid is true, and is late isn't true, and is open is false.",
+          "Show id."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "lists",
+    "database": "postgresql",
+    "sql": "SELECT id FROM orders WHERE city IN ('Boise', 'Reno') AND status NOT IN ('new', 'open', 'late') AND region IN ('West') AND id IN (1, 2)",
+    "says": [
+      {
+        "sentence": "The id of orders where city is Boise or Reno, and status isn't new, open or late, and region is West, and id is 1 or 2.",
+        "row": "One row is an order.",
+        "easy": [
+          "If a row has no city, it is left out.",
+          "If a row has no status, it is left out.",
+          "If a row has no region, it is left out.",
+          "If a row has no id, it is left out."
+        ],
+        "steps": [
+          "Start with orders.",
+          "Keep only the rows where city is Boise or Reno, and status isn't new, open or late, and region is West, and id is 1 or 2.",
+          "Show id."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "texts that look alike",
+    "database": "postgresql",
+    "sql": "SELECT id FROM customers WHERE name LIKE 'A%' AND name LIKE '%son' AND name LIKE '%ar%' AND name NOT LIKE '%x%' AND code LIKE 'A_1' AND name ILIKE 'b%' AND code LIKE '10!%%' ESCAPE '!' AND name LIKE 'Ann'",
+    "says": [
+      {
+        "sentence": "The id of customers where name starts with \"A\", and name ends with \"son\", and name contains \"ar\", and name doesn't contain \"x\", and code fits the pattern \"A_1\", and name starts with \"b\", and code starts with \"10%\", and name is \"Ann\".",
+        "row": "One row is a customer.",
+        "easy": [
+          "If a row has no name, it is left out.",
+          "If a row has no code, it is left out.",
+          "Capitals count in name: \"a\" doesn't find \"A\".",
+          "Capitals count in code: \"a\" doesn't find \"A\".",
+          "Capitals don't count in name."
+        ],
+        "steps": [
+          "Start with customers.",
+          "Keep only the rows where name starts with \"A\", and name ends with \"son\", and name contains \"ar\", and name doesn't contain \"x\", and code fits the pattern \"A_1\", and name starts with \"b\", and code starts with \"10%\", and name is \"Ann\".",
+          "Show id."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "texts that look alike in SQL Server",
+    "database": "sqlserver",
+    "sql": "SELECT id FROM customers WHERE code LIKE '[AB]%' AND name LIKE 'A%'",
+    "says": [
+      {
+        "sentence": "The id of customers where code fits the pattern \"[AB]%\" and name starts with \"A\".",
+        "row": "One row is a customer.",
+        "easy": [
+          "If a row has no code, it is left out.",
+          "If a row has no name, it is left out.",
+          "Capitals mostly don't count here. It depends on how the database was set up."
+        ],
+        "steps": [
+          "Start with customers.",
+          "Keep only the rows where code fits the pattern \"[AB]%\" and name starts with \"A\".",
+          "Show id."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "names as MySQL finds them",
+    "database": "mysql",
+    "sql": "SELECT id FROM customers WHERE name REGEXP '^A' OR name RLIKE 'b$'",
+    "says": [
+      {
+        "sentence": null,
+        "row": null,
+        "easy": [],
+        "steps": [
+          "Start with customers.",
+          "I can't explain this part: `WHERE name REGEXP '^A' OR name RLIKE 'b$'`",
+          "Show id."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "empty and not",
+    "database": "postgresql",
+    "sql": "SELECT id FROM orders WHERE city IS DISTINCT FROM region AND note = '' AND note <> '' AND shipped_on IS NULL",
+    "says": [
+      {
+        "sentence": "The id of orders where city isn't region, and empty counts as a value, and note is an empty text, and note isn't an empty text, and shipped on is empty.",
+        "row": "One row is an order.",
+        "easy": ["If a row has no note, it is left out."],
+        "steps": [
+          "Start with orders.",
+          "Keep only the rows where city isn't region, and empty counts as a value, and note is an empty text, and note isn't an empty text, and shipped on is empty.",
+          "Show id."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "the same or both empty",
+    "database": "mysql",
+    "sql": "SELECT id FROM orders WHERE city <=> region AND note <=> NULL",
+    "says": [
+      {
+        "sentence": "The id of orders where city is region and note is empty.",
+        "row": "One row is an order.",
+        "easy": [],
+        "steps": [
+          "Start with orders.",
+          "Keep only the rows where city is region and note is empty.",
+          "Show id."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "never true",
+    "database": "postgresql",
+    "sql": "SELECT id FROM orders WHERE city = NULL AND note <> NULL",
+    "says": [
+      {
+        "sentence": "The id of orders where city = NULL, which is never true and note <> NULL, which is never true.",
+        "row": "One row is an order.",
+        "easy": [
+          "If a row has no city, it is left out.",
+          "If a row has no note, it is left out."
+        ],
+        "steps": [
+          "Start with orders.",
+          "Keep only the rows where city = NULL, which is never true and note <> NULL, which is never true.",
+          "Show id."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "rows beside each other",
+    "database": "postgresql",
+    "sql": "SELECT id FROM orders WHERE (city, region) = ('Boise', 'West') AND (a, b) IN ((1, 2), (3, 4))",
+    "says": [
+      {
+        "sentence": "The id of orders where city and region is Boise and West and a and b is 1 and 2 or 3 and 4.",
+        "row": "One row is an order.",
+        "easy": [],
+        "steps": [
+          "Start with orders.",
+          "Keep only the rows where city and region is Boise and West and a and b is 1 and 2 or 3 and 4.",
+          "Show id."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "every and any",
+    "database": "postgresql",
+    "sql": "SELECT id FROM orders WHERE total > ALL (SELECT total FROM old_orders) AND total = ANY (SELECT amount FROM payments) AND city <> ALL (SELECT city FROM closed) AND city <> ANY (SELECT city FROM shops)",
+    "says": [
+      {
+        "sentence": "The id of orders where total is more than every value in the result of a query of its own, and total is in the result of a query of its own, and city isn't in the result of a query of its own, and city is different from at least one value in the result of a query of its own.",
+        "row": "One row is an order.",
+        "easy": [
+          "If a row has no total, it is left out.",
+          "If a row has no city, it is left out."
+        ],
+        "steps": [
+          "Start with orders.",
+          [
+            "Keep only the rows where total is more than every value in the result of a query of its own, and total is in the result of a query of its own, and city isn't in the result of a query of its own, and city is different from at least one value in the result of a query of its own.",
+            "Start with old orders.",
+            "Show total.",
+            "Start with payments.",
+            "Show amount.",
+            "Start with closed.",
+            "Show city.",
+            "Start with shops.",
+            "Show city."
+          ],
+          "Show id."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "dates in conditions",
+    "database": "postgresql",
+    "sql": "SELECT id FROM orders WHERE ordered_on >= '2027-01-01' AND ordered_on < '2027-02-01' AND shipped_on > '2027-01-15' AND paid_on <= '2027-03-01' AND due_on = '2027-01-31' AND created_at < DATE '2027-04-05'",
+    "says": [
+      {
+        "sentence": "The id of orders where ordered on is on or after January 1, 2027, and ordered on is before February 1, 2027, and shipped on is after January 15, 2027, and paid on is on or before March 1, 2027, and due on is January 31, 2027, and created at is before April 5, 2027.",
+        "row": "One row is an order.",
+        "easy": [
+          "If ordered on is empty in a row, that row is left out.",
+          "If shipped on is empty in a row, that row is left out.",
+          "If paid on is empty in a row, that row is left out.",
+          "If due on is empty in a row, that row is left out.",
+          "If created at is empty in a row, that row is left out."
+        ],
+        "steps": [
+          "Start with orders.",
+          "Keep only the rows where ordered on is on or after January 1, 2027, and ordered on is before February 1, 2027, and shipped on is after January 15, 2027, and paid on is on or before March 1, 2027, and due on is January 31, 2027, and created at is before April 5, 2027.",
+          "Show id."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "since a while ago",
+    "database": "postgresql",
+    "sql": "SELECT id FROM orders WHERE ordered_on >= CURRENT_DATE - INTERVAL '30 days' AND expires_on >= CURRENT_DATE AND created_at >= DATE_TRUNC('month', CURRENT_DATE)",
+    "says": [
+      {
+        "sentence": "The id of orders where ordered on is on or after 30 days before today, and expires on is on or after today, and created at is on or after the start of the month of today.",
+        "row": "One row is an order.",
+        "easy": [
+          "If ordered on is empty in a row, that row is left out.",
+          "If expires on is empty in a row, that row is left out.",
+          "If created at is empty in a row, that row is left out."
+        ],
+        "steps": [
+          "Start with orders.",
+          "Keep only the rows where ordered on is on or after 30 days before today, and expires on is on or after today, and created at is on or after the start of the month of today.",
+          "Show id."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "between columns",
+    "database": "postgresql",
+    "sql": "SELECT id FROM orders WHERE shipped_on > due_on AND paid = total AND fee < tax AND ordered_on BETWEEN sent_on AND due_on",
+    "says": [
+      {
+        "sentence": "The id of orders where shipped on is after due on, and paid is total, and fee is less than tax, and ordered on is from sent on to due on.",
+        "row": "One row is an order.",
+        "easy": [
+          "If shipped on is empty in a row, that row is left out.",
+          "If a row has no paid, it is left out.",
+          "If a row has no fee, it is left out.",
+          "If ordered on is empty in a row, that row is left out."
+        ],
+        "steps": [
+          "Start with orders.",
+          "Keep only the rows where shipped on is after due on, and paid is total, and fee is less than tax, and ordered on is from sent on to due on.",
+          "Show id."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "kinds changed",
+    "database": "postgresql",
+    "sql": "SELECT CAST(total AS INTEGER), total::numeric(10, 2), CAST(id AS VARCHAR(20)), ordered_at::date, CAST('2027-01-31' AS DATE), total::text FROM orders",
+    "says": [
+      {
+        "sentence": "6 columns of orders.",
+        "row": "One row is an order.",
+        "easy": [],
+        "steps": [
+          "Start with orders.",
+          "Show total as a whole number, total as a number with 2 decimals, id as text, the date of ordered at, the date of January 31, 2027 and total as text."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "kinds changed in SQL Server",
+    "database": "sqlserver",
+    "sql": "SELECT CONVERT(VARCHAR(10), ordered_on, 120), CONVERT(DATE, ordered_at), TRY_CAST(code AS INT), CAST(total AS DECIMAL(9, 0)) FROM orders",
+    "says": [
+      {
+        "sentence": "The ordered on as text of up to 10 characters, in style 120, date of ordered at, code as a whole number and total as a whole number of orders.",
+        "row": "One row is an order.",
+        "easy": [],
+        "steps": [
+          "Start with orders.",
+          "Show ordered on as text of up to 10 characters, in style 120, the date of ordered at, code as a whole number and total as a whole number."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "kinds changed in MySQL",
+    "database": "mysql",
+    "sql": "SELECT CAST(total AS SIGNED), CONVERT(total, CHAR), CAST(total AS UNSIGNED), CONVERT(name USING utf8mb4) FROM orders",
+    "says": [
+      {
+        "sentence": "The total as a whole number, total as text, total as a whole number and name as text of orders.",
+        "row": "One row is an order.",
+        "easy": [],
+        "steps": [
+          "Start with orders.",
+          "Show total as a whole number, total as text, total as a whole number and name as text."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "a choice",
+    "database": "postgresql",
+    "sql": "SELECT CASE WHEN total > 100 THEN 'big' WHEN total > 10 THEN 'medium' ELSE 'small' END AS size, CASE status WHEN 'P' THEN 'paid' WHEN 'O' THEN 'open' END, CASE WHEN city IS NULL THEN 0 ELSE 1 END FROM orders",
+    "says": [
+      {
+        "sentence": "The big when total is more than 100, medium when total is more than 10, and otherwise small, paid when status is P, open when status is O, and otherwise empty and 0 when city is empty, and otherwise 1 of orders.",
+        "row": "One row is an order.",
+        "easy": ["Anything else is left empty."],
+        "steps": [
+          "Start with orders.",
+          "Show big when total is more than 100, medium when total is more than 10, and otherwise small, called \"size\", paid when status is P, open when status is O, and otherwise empty and 0 when city is empty, and otherwise 1."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "a place in a list",
+    "database": "postgresql",
+    "sql": "SELECT name, ROW_NUMBER() OVER (PARTITION BY region ORDER BY total DESC), RANK() OVER (ORDER BY total DESC, name), DENSE_RANK() OVER (ORDER BY total), NTILE(4) OVER (ORDER BY total) FROM sales",
+    "says": [
+      {
+        "sentence": "5 columns of sales.",
+        "row": "One row is a sale.",
+        "easy": [],
+        "steps": [
+          "Start with sales.",
+          "Show name, the row number in each region, by total, highest first, the rank, by total, highest first, and then by name, the rank without gaps, by total, lowest first and which of 4 equal parts it is in, by total, lowest first."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "totals beside each row",
+    "database": "postgresql",
+    "sql": "SELECT name, SUM(total) OVER (), SUM(total) OVER (PARTITION BY region), SUM(total) OVER (ORDER BY sold_on), AVG(total) OVER (ORDER BY sold_on ROWS BETWEEN 6 PRECEDING AND CURRENT ROW), COUNT(*) OVER (PARTITION BY region ORDER BY sold_on ROWS UNBOUNDED PRECEDING), SUM(total) OVER (ORDER BY sold_on ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING) FROM sales",
+    "says": [
+      {
+        "sentence": "7 columns of sales.",
+        "row": "One row is a sale.",
+        "easy": [],
+        "steps": [
+          "Start with sales.",
+          "Show name, the total of total over all rows, the total of total in each region, the total of total so far, by sold on, earliest first, the average of total over the row and the 6 before it, by sold on, earliest first, the number of sales so far in each region, by sold on, earliest first and the total of total, by sold on, earliest first, over `ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING`."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "the row before and after",
+    "database": "postgresql",
+    "sql": "SELECT LAG(total) OVER (ORDER BY sold_on), LAG(total, 3) OVER (ORDER BY sold_on), LEAD(total, 1, 0) OVER (PARTITION BY region ORDER BY sold_on), FIRST_VALUE(total) OVER (ORDER BY sold_on), LAST_VALUE(total) OVER (ORDER BY sold_on), LAST_VALUE(total) OVER (ORDER BY sold_on ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) FROM sales",
+    "says": [
+      {
+        "sentence": "6 columns of sales.",
+        "row": "One row is a sale.",
+        "easy": [],
+        "steps": [
+          "Start with sales.",
+          "Show total of the row before it, by sold on, earliest first, total of 3 rows before it, by sold on, earliest first, total of the row after it in each region, by sold on, earliest first, or 0 when there is none, the first total, by sold on, earliest first, the last total so far, by sold on, earliest first and the last total, by sold on, earliest first."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "a window with a name",
+    "database": "postgresql",
+    "sql": "SELECT SUM(total) OVER w, RANK() OVER (w ORDER BY total) FROM sales WINDOW w AS (PARTITION BY region)",
+    "says": [
+      {
+        "sentence": "The total of total in each region and rank in each region, by total, lowest first of sales.",
+        "row": "One row is a sale.",
+        "easy": [],
+        "steps": [
+          "Start with sales.",
+          "Show the total of total in each region and the rank in each region, by total, lowest first."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "three tables",
+    "database": "postgresql",
+    "sql": "SELECT c.name, p.name, l.quantity FROM orders o JOIN customers c ON c.id = o.customer_id JOIN order_lines l ON l.order_id = o.id JOIN products p ON p.id = l.product_id WHERE o.status = 'paid'",
+    "says": [
+      {
+        "sentence": "The name of customers, name of products and quantity of orders with customers, order lines and products where status is paid.",
+        "row": "One row is an order with a customer, an order line and a product. If an order can have several customers, that order is there several times. If an order can have several order lines, that order is there several times. If an order can have several products, that order is there several times.",
+        "easy": [
+          "Orders without a customer are left out.",
+          "Orders without an order line are left out.",
+          "Orders without a product are left out.",
+          "If a row has no status, it is left out."
+        ],
+        "steps": [
+          "Start with orders.",
+          "Add customers, where id of customers is customer id. Orders without a match are left out, and so are customers without one.",
+          "Add order lines, where order id is id of orders. Orders without a match are left out, and so are order lines without one.",
+          "Add products, where id of products is product id. Orders without a match are left out, and so are products without one.",
+          "Keep only the rows where status is paid.",
+          "Show name of customers, name of products and quantity."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "a left join and a condition on it",
+    "database": "postgresql",
+    "sql": "SELECT c.name, o.total FROM customers c LEFT JOIN orders o ON o.customer_id = c.id AND o.status = 'paid' WHERE o.total > 10",
+    "says": [
+      {
+        "sentence": "The name and total of customers with orders (where status is paid) where total is more than 10.",
+        "row": "One row is a customer with an order (where status is paid). If a customer can have several orders, that customer is there several times.",
+        "easy": ["If a row has no total, it is left out."],
+        "steps": [
+          "Start with customers.",
+          "Add orders, where customer id is id and status is paid. Customers without a match stay, with nothing in the columns of orders.",
+          "Keep only the rows where total is more than 10.",
+          "Show name and total."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "without a match",
+    "database": "postgresql",
+    "sql": "SELECT c.name FROM customers c LEFT JOIN orders o ON o.customer_id = c.id WHERE o.id IS NULL",
+    "says": [
+      {
+        "sentence": "The name of customers without orders.",
+        "row": "One row is a customer without an order.",
+        "easy": [],
+        "steps": [
+          "Start with customers.",
+          "Add orders, where customer id is id of customers. Customers without a match stay, with nothing in the columns of orders.",
+          "Keep only the rows where id of orders is empty.",
+          "Show name."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "a full join",
+    "database": "postgresql",
+    "sql": "SELECT a.id, b.id FROM old_list a FULL OUTER JOIN new_list b ON a.id = b.id",
+    "says": [
+      {
+        "sentence": "The id of old list and id of new list of old list and new list, together where they match.",
+        "row": "One row is a row of old list or new list, or of several that match.",
+        "easy": [
+          "Old list without new list are kept, with nothing in the columns of new list.",
+          "New list without old list are kept, with nothing in the columns of old list."
+        ],
+        "steps": [
+          "Start with old list.",
+          "Add new list, where id of old list is id of new list. Rows without a match stay on both sides, with nothing in the columns of the other.",
+          "Show id of old list and id of new list."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "a cross join and a comma",
+    "database": "postgresql",
+    "sql": "SELECT s.size, c.color FROM sizes s CROSS JOIN colors c, shops WHERE shops.id = 1",
+    "says": [
+      {
+        "sentence": "The size and color of sizes with colors and shops where id is 1.",
+        "row": "One row is a size with a color and a shop. If a size can have several shops, that size is there several times.",
+        "easy": ["If a row has no id, it is left out."],
+        "steps": [
+          "Start with sizes.",
+          "Add colors. Every row so far is put next to every row of colors.",
+          "Add shops. Every row so far is put next to every row of shops.",
+          "Keep only the rows where id is 1.",
+          "Show size and color."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "a natural join",
+    "database": "postgresql",
+    "sql": "SELECT name FROM orders NATURAL JOIN customers",
+    "says": [
+      {
+        "sentence": null,
+        "row": null,
+        "easy": [],
+        "steps": [
+          "Start with orders.",
+          "I can't explain this part: `NATURAL JOIN customers`",
+          "Show name."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "a join on two columns",
+    "database": "postgresql",
+    "sql": "SELECT a.x FROM a JOIN b USING (day, shop) LEFT JOIN c USING (day)",
+    "says": [
+      {
+        "sentence": "The x of a with b with or without c.",
+        "row": "One row is a row of a with a row of b with or without a row of c. If a row of a can have several b, that row is there several times. If a row of a can have several c, that row is there several times.",
+        "easy": [
+          "A without b are left out.",
+          "A without c are kept, with nothing in the columns of c."
+        ],
+        "steps": [
+          "Start with a.",
+          "Add b, where day and shop are the same. A without a match are left out, and so are b without one.",
+          "Add c, where day is the same. A without a match stay, with nothing in the columns of c.",
+          "Show x."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "the same table twice",
+    "database": "postgresql",
+    "sql": "SELECT e.name, m.name FROM employees e LEFT JOIN employees m ON e.manager_id = m.id",
+    "says": [
+      {
+        "sentence": "The name of employees (e) and name of employees (m) of employees (e) with or without employees (m).",
+        "row": "One row is an employee with or without an employee. If an employee can have several employees, that employee is there several times.",
+        "easy": [
+          "Employees without an employee are kept, with nothing in the columns of employees."
+        ],
+        "steps": [
+          "Start with employees (e).",
+          "Add employees (m), where manager id is id. Employees (e) without a match stay, with nothing in the columns of employees (m).",
+          "Show name of employees (e) and name of employees (m)."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "a join on something else than a match",
+    "database": "postgresql",
+    "sql": "SELECT o.id, r.rate FROM orders o JOIN rates r ON o.ordered_on >= r.starts_on AND o.ordered_on < r.ends_on",
+    "says": [
+      {
+        "sentence": "The id and rate of orders with rates (where ordered on is on or after starts on and ordered on is before ends on).",
+        "row": "One row is an order with a rate (where ordered on is on or after starts on and ordered on is before ends on). If an order can have several rates, that order is there several times.",
+        "easy": [
+          "Orders without a rate (where ordered on is on or after starts on and ordered on is before ends on) are left out."
+        ],
+        "steps": [
+          "Start with orders.",
+          "Add rates, where ordered on is on or after starts on and ordered on is before ends on. Orders without a match are left out, and so are rates without one.",
+          "Show id and rate."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "a query in FROM",
+    "database": "postgresql",
+    "sql": "SELECT region, AVG(sales) FROM (SELECT region, month, SUM(total) AS sales FROM orders GROUP BY region, month) AS monthly GROUP BY region",
+    "says": [
+      {
+        "sentence": "For each region, the average of sales for monthly.",
+        "row": "One row is a region.",
+        "easy": [
+          "Empty values of sales are skipped. The average is over the rows that have one."
+        ],
+        "steps": [
+          [
+            "Start with the result of a query of its own, called monthly.",
+            "Start with orders.",
+            "Make one group for each combination of region and month.",
+            "Show region, month and the total of total, called \"sales\"."
+          ],
+          "Make one group for each region.",
+          "Show region and the average of sales."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "steps in front",
+    "database": "postgresql",
+    "sql": "WITH paid AS (SELECT customer_id, total FROM orders WHERE status = 'paid'), sums (customer, spent) AS (SELECT customer_id, SUM(total) FROM paid GROUP BY customer_id) SELECT c.name, s.spent FROM sums s JOIN customers c ON c.id = s.customer ORDER BY s.spent DESC LIMIT 5",
+    "says": [
+      {
+        "sentence": "The name and spent of sums with customers, from last to first, only the first 5.",
+        "row": "One row is a sum with a customer. If a sum can have several customers, that sum is there several times.",
+        "easy": [
+          "In \"paid\": if a row has no status, it is left out.",
+          "Sums without a customer are left out.",
+          "Customers without a sum are left out.",
+          "Two rows with the same spent can come in any order. When they are equal at the cut, either one can be left out."
+        ],
+        "steps": [
+          [
+            "First make \"paid\" with a query of its own.",
+            "Start with orders.",
+            "Keep only the rows where status is paid.",
+            "Show customer id and total."
+          ],
+          [
+            "First make \"sums\", with \"customer\" and \"spent\" as its columns with a query of its own.",
+            "Start with paid.",
+            "Make one group for each customer id.",
+            "Show customer id and the total of total."
+          ],
+          "Start with sums.",
+          "Add customers, where id is customer. Sums without a match are left out, and so are customers without one.",
+          "Show name and spent.",
+          "Sort by spent, from last to first.",
+          "Keep the first 5 rows."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "a step that uses itself",
+    "database": "postgresql",
+    "sql": "WITH RECURSIVE tree AS (SELECT id, parent_id FROM parts WHERE parent_id IS NULL UNION ALL SELECT p.id, p.parent_id FROM parts p JOIN tree t ON p.parent_id = t.id) SELECT * FROM tree",
+    "says": [
+      {
+        "sentence": "Every column of tree.",
+        "row": "One row is a row of tree.",
+        "easy": [],
+        "steps": [
+          [
+            "First make \"tree\" with a query that uses its own result, again and again until nothing is added.",
+            [
+              "Take the rows of the first query.",
+              "Start with parts.",
+              "Keep only the rows where parent id is empty.",
+              "Show id and parent id."
+            ],
+            [
+              "Put the rows of the next query under them.",
+              "Start with parts.",
+              "Add tree, where parent id is id of tree. Parts without a match are left out, and so are tree without one.",
+              "Show id of parts and parent id."
+            ]
+          ],
+          "Start with tree.",
+          "Show every column."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "a query as a value",
+    "database": "postgresql",
+    "sql": "SELECT name, (SELECT COUNT(*) FROM orders o WHERE o.customer_id = c.id) AS orders FROM customers c WHERE total > (SELECT AVG(total) FROM customers)",
+    "says": [
+      {
+        "sentence": "The name and result of a query of its own of customers where total is more than the result of a query of its own.",
+        "row": "One row is a customer.",
+        "easy": ["If a row has no total, it is left out."],
+        "steps": [
+          "Start with customers.",
+          [
+            "Keep only the rows where total is more than the result of a query of its own.",
+            "Start with customers.",
+            "Take all these rows together.",
+            "Show the average of total."
+          ],
+          [
+            "Show name and the result of a query of its own, called \"orders\".",
+            "Start with orders.",
+            "Keep only the rows where customer id is id.",
+            "Take all these rows together.",
+            "Show the number of orders."
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "name": "is there one",
+    "database": "postgresql",
+    "sql": "SELECT name FROM customers c WHERE EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.id AND o.total > 100) AND NOT EXISTS (SELECT 1 FROM complaints x WHERE x.customer_id = c.id)",
+    "says": [
+      {
+        "sentence": "The name of customers where there is a matching row in orders and there is no matching row in complaints.",
+        "row": "One row is a customer.",
+        "easy": [],
+        "steps": [
+          "Start with customers.",
+          [
+            "Keep only the rows where there is a matching row in orders and there is no matching row in complaints.",
+            "Start with orders.",
+            "Keep only the rows where customer id is id and total is more than 100.",
+            "Start with complaints.",
+            "Keep only the rows where customer id is id."
+          ],
+          "Show name."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "in another table",
+    "database": "postgresql",
+    "sql": "SELECT name FROM customers WHERE id IN (SELECT customer_id FROM orders) AND id NOT IN (SELECT customer_id FROM blocked)",
+    "says": [
+      {
+        "sentence": "The name of customers where id is in the result of a query of its own and id isn't in the result of a query of its own.",
+        "row": "One row is a customer.",
+        "easy": ["If a row has no id, it is left out."],
+        "steps": [
+          "Start with customers.",
+          [
+            "Keep only the rows where id is in the result of a query of its own and id isn't in the result of a query of its own.",
+            "Start with orders.",
+            "Show customer id.",
+            "Start with blocked.",
+            "Show customer id."
+          ],
+          "Show name."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "all of both",
+    "database": "postgresql",
+    "sql": "SELECT city FROM shops UNION ALL SELECT city FROM offices ORDER BY city",
+    "says": [
+      {
+        "sentence": "The rows of 2 queries together, sorted by city.",
+        "row": "One row is a row of one of the queries.",
+        "easy": [],
+        "steps": [
+          [
+            "Take the rows of the first query.",
+            "Start with shops.",
+            "Show city."
+          ],
+          [
+            "Put the rows of the next query under them.",
+            "Start with offices.",
+            "Show city."
+          ],
+          "Sort by city."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "each once",
+    "database": "postgresql",
+    "sql": "SELECT city FROM shops UNION SELECT city FROM offices UNION SELECT city FROM depots",
+    "says": [
+      {
+        "sentence": "The rows of 3 queries together. Rows that are exactly alike are there once.",
+        "row": "One row is a row of one of the queries.",
+        "easy": [],
+        "steps": [
+          [
+            "Take the rows of the first query.",
+            "Start with shops.",
+            "Show city."
+          ],
+          [
+            "Put the rows of the next query under them, and take out rows that are exactly alike.",
+            "Start with offices.",
+            "Show city."
+          ],
+          [
+            "Put the rows of the next query under them, and take out rows that are exactly alike.",
+            "Start with depots.",
+            "Show city."
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "name": "in both and in one",
+    "database": "postgresql",
+    "sql": "SELECT city FROM shops INTERSECT SELECT city FROM offices",
+    "says": [
+      {
+        "sentence": "The rows that 2 queries both give.",
+        "row": "One row is a row of one of the queries.",
+        "easy": [],
+        "steps": [
+          [
+            "Take the rows of the first query.",
+            "Start with shops.",
+            "Show city."
+          ],
+          [
+            "Keep only the rows that the next query gives too. Rows that are exactly alike are there once.",
+            "Start with offices.",
+            "Show city."
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "name": "not in the other",
+    "database": "postgresql",
+    "sql": "SELECT city FROM shops EXCEPT SELECT city FROM offices LIMIT 3",
+    "says": [
+      {
+        "sentence": "The rows of one query that another doesn't give, only 3 of them, in no set order.",
+        "row": "One row is a row of one of the queries.",
+        "easy": [],
+        "steps": [
+          [
+            "Take the rows of the first query.",
+            "Start with shops.",
+            "Show city."
+          ],
+          [
+            "Take out the rows that the next query gives. Rows that are exactly alike are there once.",
+            "Start with offices.",
+            "Show city."
+          ],
+          "Keep 3 rows, in no set order."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "mixed",
+    "database": "postgresql",
+    "sql": "(SELECT city FROM shops UNION ALL SELECT city FROM offices) EXCEPT SELECT city FROM closed",
+    "says": [
+      {
+        "sentence": "The rows of 3 queries, put together or taken out step by step.",
+        "row": "One row is a row of one of the queries.",
+        "easy": [],
+        "steps": [
+          [
+            "Take the rows of the first query.",
+            [
+              "Take the rows of the first query.",
+              "Start with shops.",
+              "Show city."
+            ],
+            [
+              "Put the rows of the next query under them.",
+              "Start with offices.",
+              "Show city."
+            ]
+          ],
+          [
+            "Take out the rows that the next query gives. Rows that are exactly alike are there once.",
+            "Start with closed.",
+            "Show city."
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "name": "sorted",
+    "database": "postgresql",
+    "sql": "SELECT name, city FROM customers ORDER BY city NULLS LAST, name DESC NULLS FIRST, LOWER(email), 2 OFFSET 20 LIMIT 10",
+    "says": [
+      {
+        "sentence": "The name and city of customers, sorted by city, empty ones last, and then by name, from last to first, empty ones first, and then by email in small letters, and then by city, only 10 after the first 20.",
+        "row": "One row is a customer.",
+        "easy": [
+          "Two rows with the same city and name and email in small letters and city can come in any order. When they are equal at the cut, either one can be left out."
+        ],
+        "steps": [
+          "Start with customers.",
+          "Show name and city.",
+          "Sort by city, empty ones last, and then by name, from last to first, empty ones first, and then by email in small letters, and then by city.",
+          "Skip the first 20 rows.",
+          "Keep the first 10 rows."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "the first one",
+    "database": "postgresql",
+    "sql": "SELECT id FROM orders ORDER BY ordered_on DESC, id FETCH FIRST ROW ONLY",
+    "says": [
+      {
+        "sentence": "The id of orders, sorted by ordered on, latest first, and then by id, only the first one.",
+        "row": "One row is an order.",
+        "easy": [
+          "Two rows with the same ordered on and id can come in any order. When they are equal at the cut, either one can be left out."
+        ],
+        "steps": [
+          "Start with orders.",
+          "Show id.",
+          "Sort by ordered on, latest first, and then by id.",
+          "Keep the first row."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "the first with ties",
+    "database": "postgresql",
+    "sql": "SELECT id FROM orders ORDER BY total DESC FETCH FIRST 3 ROWS WITH TIES",
+    "says": [
+      {
+        "sentence": "The id of orders, sorted by total, highest first, only the first 3, and any that are equal to the last one.",
+        "row": "One row is an order.",
+        "easy": ["Two rows with the same total can come in any order."],
+        "steps": [
+          "Start with orders.",
+          "Show id.",
+          "Sort by total, highest first.",
+          "Keep the first 3 rows, and any that are equal to the last one."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "top",
+    "database": "sqlserver",
+    "sql": "SELECT TOP 5 name FROM customers ORDER BY total DESC",
+    "says": [
+      {
+        "sentence": "The name of customers, sorted by total, highest first, only the first 5.",
+        "row": "One row is a customer.",
+        "easy": [
+          "Two rows with the same total can come in any order. When they are equal at the cut, either one can be left out."
+        ],
+        "steps": [
+          "Start with customers.",
+          "Show name.",
+          "Sort by total, highest first.",
+          "Keep the first 5 rows."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "top in percent",
+    "database": "sqlserver",
+    "sql": "SELECT TOP (10) PERCENT name FROM customers WITH (NOLOCK) ORDER BY total DESC",
+    "says": [
+      {
+        "sentence": "The name of customers, sorted by total, highest first, only the first 10 percent.",
+        "row": "One row is a customer.",
+        "easy": [
+          "Two rows with the same total can come in any order. When they are equal at the cut, either one can be left out."
+        ],
+        "steps": [
+          "Start with customers. It reads without waiting, so it can see changes that are undone later.",
+          "Show name.",
+          "Sort by total, highest first.",
+          "Keep the first 10 percent of the rows."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "top with ties",
+    "database": "sqlserver",
+    "sql": "SELECT TOP 1 WITH TIES name FROM customers ORDER BY total DESC",
+    "says": [
+      {
+        "sentence": "The name of customers, sorted by total, highest first, only the first one, and any that are equal to the last one.",
+        "row": "One row is a customer.",
+        "easy": ["Two rows with the same total can come in any order."],
+        "steps": [
+          "Start with customers.",
+          "Show name.",
+          "Sort by total, highest first.",
+          "Keep the first row, and any that are equal to the last one."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "a page",
+    "database": "sqlserver",
+    "sql": "SELECT name FROM customers ORDER BY name OFFSET 1 ROWS FETCH NEXT 10 ROWS ONLY",
+    "says": [
+      {
+        "sentence": "The name of customers, sorted by name, only 10 after the first one.",
+        "row": "One row is a customer.",
+        "easy": [
+          "Two rows with the same name can come in any order. When they are equal at the cut, either one can be left out."
+        ],
+        "steps": [
+          "Start with customers.",
+          "Show name.",
+          "Sort by name.",
+          "Skip the first row.",
+          "Keep the first 10 rows."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "a page in MySQL",
+    "database": "mysql",
+    "sql": "SELECT name FROM customers ORDER BY name LIMIT 20, 10",
+    "says": [
+      {
+        "sentence": "The name of customers, sorted by name, only 10 after the first 20.",
+        "row": "One row is a customer.",
+        "easy": [
+          "Two rows with the same name can come in any order. When they are equal at the cut, either one can be left out."
+        ],
+        "steps": [
+          "Start with customers.",
+          "Show name.",
+          "Sort by name.",
+          "Skip the first 20 rows.",
+          "Keep the first 10 rows."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "words for the server",
+    "database": "mysql",
+    "sql": "SELECT SQL_NO_CACHE DISTINCTROW city FROM customers USE INDEX (by_city) WHERE id > 5",
+    "says": [
+      {
+        "sentence": null,
+        "row": null,
+        "easy": ["If a row has no id, it is left out."],
+        "steps": [
+          "Start with customers.",
+          "I can't explain this part: `USE INDEX (by_city)`",
+          "Keep only the rows where id is more than 5.",
+          "Show city.",
+          "Take out rows that are exactly alike."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "every different one",
+    "database": "postgresql",
+    "sql": "SELECT DISTINCT city, region FROM customers WHERE city IS NOT NULL",
+    "says": [
+      {
+        "sentence": "The different values of city and region in customers where city is filled in.",
+        "row": "One row is a combination of city and region. Each is there once.",
+        "easy": [],
+        "steps": [
+          "Start with customers.",
+          "Keep only the rows where city is filled in.",
+          "Show city and region.",
+          "Take out rows that are exactly alike."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "the first of each",
+    "database": "postgresql",
+    "sql": "SELECT DISTINCT ON (customer_id) customer_id, total FROM orders ORDER BY customer_id, ordered_on DESC",
+    "says": [
+      {
+        "sentence": "The customer id and total of orders, sorted by customer id, and then by ordered on, latest first, only the first row for each customer id.",
+        "row": "One row is a customer id. Each is there once.",
+        "easy": [
+          "Two rows with the same customer id and ordered on can come in any order."
+        ],
+        "steps": [
+          "Start with orders.",
+          "Show customer id and total.",
+          "Sort by customer id, and then by ordered on, latest first.",
+          "Keep only the first row for each customer id."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "every column",
+    "database": "postgresql",
+    "sql": "SELECT o.*, c.name FROM orders o JOIN customers c ON c.id = o.customer_id",
+    "says": [
+      {
+        "sentence": "Every column of orders and name of orders with customers.",
+        "row": "One row is an order with a customer. If an order can have several customers, that order is there several times.",
+        "easy": [
+          "Orders without a customer are left out.",
+          "Customers without an order are left out."
+        ],
+        "steps": [
+          "Start with orders.",
+          "Add customers, where id is customer id. Orders without a match are left out, and so are customers without one.",
+          "Show every column of orders and name."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "without a table",
+    "database": "postgresql",
+    "sql": "SELECT 1 AS one, 'a' AS letter, NOW()",
+    "says": [
+      {
+        "sentence": "The 1, a and now.",
+        "row": "There is one row.",
+        "easy": [],
+        "steps": ["Show 1, called \"one\", a, called \"letter\" and now."]
+      }
+    ]
+  },
+  {
+    "name": "new rows",
+    "database": "postgresql",
+    "sql": "INSERT INTO orders (id, city) VALUES (1, 'Boise'), (2, NULL)",
+    "says": [
+      {
+        "sentence": "Add 2 rows to orders, with values for id and city.",
+        "row": null,
+        "easy": [],
+        "steps": [
+          "Add 2 rows to orders, with values for id and city.",
+          "Row 1: id is 1 and city is Boise.",
+          "Row 2: id is 2 and city is empty."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "many new rows",
+    "database": "postgresql",
+    "sql": "INSERT INTO orders VALUES (1), (2), (3), (4), (5)",
+    "says": [
+      {
+        "sentence": "Add 5 rows to orders.",
+        "row": null,
+        "easy": [],
+        "steps": [
+          "Add 5 rows to orders.",
+          "Row 1: 1.",
+          "Row 2: 2.",
+          "Row 3: 3.",
+          "There are 2 more rows like these."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "rows from a query",
+    "database": "postgresql",
+    "sql": "INSERT INTO archive (id, total) SELECT id, total FROM orders WHERE ordered_on < '2020-01-01'",
+    "says": [
+      {
+        "sentence": "Add the result of a query of its own to archive.",
+        "row": null,
+        "easy": [],
+        "steps": [
+          [
+            "Add the result of a query of its own to archive.",
+            "Start with orders.",
+            "Keep only the rows where ordered on is before January 1, 2020.",
+            "Show id and total."
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "name": "new or changed",
+    "database": "postgresql",
+    "sql": "INSERT INTO stock (id, many) VALUES (1, 5) ON CONFLICT (id) DO UPDATE SET many = 5",
+    "says": [
+      {
+        "sentence": null,
+        "row": null,
+        "easy": [],
+        "steps": [
+          "Add 1 row to stock, with values for id and many.",
+          "Row 1: id is 1 and many is 5.",
+          "I can't explain this part: `ON CONFLICT (id) DO UPDATE`",
+          "I can't explain this part: `SET many = 5`"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "nothing when it is there",
+    "database": "postgresql",
+    "sql": "INSERT INTO stock (id) VALUES (1) ON CONFLICT DO NOTHING RETURNING id",
+    "says": [
+      {
+        "sentence": null,
+        "row": null,
+        "easy": [],
+        "steps": [
+          "Add 1 row to stock, with values for id.",
+          "Row 1: id is 1.",
+          "I can't explain this part: `ON CONFLICT DO NOTHING`",
+          "I can't explain this part: `RETURNING id`"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "changed rows",
+    "database": "postgresql",
+    "sql": "UPDATE orders SET status = 'late', fee = fee + 5, note = NULL WHERE due_on < CURRENT_DATE AND paid_on IS NULL",
+    "says": [
+      {
+        "sentence": "Change in orders the rows where due on is before today and paid on is empty.",
+        "row": null,
+        "easy": [],
+        "steps": [
+          "Change in orders the rows where due on is before today and paid on is empty.",
+          "Set status to late.",
+          "Set fee to fee plus 5.",
+          "Set note to empty."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "every row changed",
+    "database": "postgresql",
+    "sql": "UPDATE orders SET status = 'new'",
+    "says": [
+      {
+        "sentence": "Change every row of orders.",
+        "row": null,
+        "danger": "This changes every row of orders.",
+        "easy": [],
+        "steps": ["Change every row of orders.", "Set status to new."]
+      }
+    ]
+  },
+  {
+    "name": "changed from another table",
+    "database": "postgresql",
+    "sql": "UPDATE orders o SET city = c.city FROM customers c WHERE c.id = o.customer_id",
+    "says": [
+      {
+        "sentence": "Change in orders the rows where id of customers is customer id of orders, looking at customers too.",
+        "row": null,
+        "easy": [],
+        "steps": [
+          "Change in orders the rows where id of customers is customer id of orders, looking at customers too.",
+          "Set city to city of customers."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "changed with a join",
+    "database": "mysql",
+    "sql": "UPDATE orders o JOIN customers c ON c.id = o.customer_id SET o.city = c.city WHERE c.is_active = 1 ORDER BY o.id LIMIT 10",
+    "says": [
+      {
+        "sentence": null,
+        "row": null,
+        "easy": [],
+        "steps": [
+          "Change in orders the rows where id of customers is customer id of orders, and is active of customers is 1, looking at customers too.",
+          "Set city to city of customers.",
+          "I can't explain this part: `ORDER BY o.id`",
+          "I can't explain this part: `LIMIT 10`"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "deleted rows",
+    "database": "postgresql",
+    "sql": "DELETE FROM orders WHERE status = 'test' RETURNING id",
+    "says": [
+      {
+        "sentence": null,
+        "row": null,
+        "easy": [],
+        "steps": [
+          "Delete from orders the rows where status is test.",
+          "I can't explain this part: `RETURNING id`"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "every row deleted",
+    "database": "postgresql",
+    "sql": "DELETE FROM carts",
+    "says": [
+      {
+        "sentence": "Delete every row of carts.",
+        "row": null,
+        "danger": "This deletes every row of carts.",
+        "easy": [],
+        "steps": ["Delete every row of carts."]
+      }
+    ]
+  },
+  {
+    "name": "deleted by another table",
+    "database": "postgresql",
+    "sql": "DELETE FROM orders o USING customers c WHERE c.id = o.customer_id AND c.is_test",
+    "says": [
+      {
+        "sentence": "Delete from orders the rows where id of customers is customer id of orders and is test of customers is true, looking at customers too.",
+        "row": null,
+        "easy": [],
+        "steps": [
+          "Delete from orders the rows where id of customers is customer id of orders and is test of customers is true, looking at customers too."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "deleted with a join",
+    "database": "sqlserver",
+    "sql": "DELETE o OUTPUT deleted.id FROM orders o INNER JOIN customers c ON c.id = o.customer_id WHERE c.is_test = 1",
+    "says": [
+      {
+        "sentence": null,
+        "row": null,
+        "easy": [],
+        "steps": [
+          "Delete from o some rows.",
+          "I can't explain this part: `OUTPUT deleted.id`",
+          "I can't explain this part: `FROM orders o INNER JOIN customers c`",
+          "I can't explain this part: `ON c.id = o.customer_id`",
+          "I can't explain this part: `WHERE c.is_test = 1`"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "deleted in MySQL",
+    "database": "mysql",
+    "sql": "DELETE LOW_PRIORITY QUICK IGNORE FROM orders WHERE id < 10 LIMIT 5",
+    "says": [
+      {
+        "sentence": null,
+        "row": null,
+        "easy": [],
+        "steps": [
+          "Delete from orders the rows where id is less than 10.",
+          "I can't explain this part: `LIMIT 5`"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "nothing that this reads",
+    "database": "postgresql",
+    "sql": "SELECT id, data #>> '{a,b}' FROM orders WHERE total > 5",
+    "says": [
+      {
+        "sentence": null,
+        "row": "One row is an order.",
+        "easy": ["If a row has no total, it is left out."],
+        "steps": [
+          "Start with orders.",
+          "Keep only the rows where total is more than 5.",
+          "Show id.",
+          "I can't explain this part: `data #>> '{a,b}'`"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "a table nobody can read",
+    "database": "postgresql",
+    "sql": "SELECT x.id FROM orders o JOIN LATERAL (SELECT 1) x ON true WHERE x.id = 3",
+    "says": [
+      {
+        "sentence": null,
+        "row": null,
+        "easy": ["If a row has no id, it is left out."],
+        "steps": [
+          "Start with orders.",
+          "I can't explain this part: `JOIN LATERAL (SELECT 1) x ON true`",
+          "Keep only the rows where id is 3.",
+          "Show id."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "a function as a table",
+    "database": "postgresql",
+    "sql": "SELECT day FROM GENERATE_SERIES(1, 10) AS day WHERE day > 3",
+    "says": [
+      {
+        "sentence": "The day of GENERATE SERIES where day is more than 3.",
+        "row": "One row is a row of GENERATE SERIES.",
+        "easy": ["If a row has no day, it is left out."],
+        "steps": [
+          "Start with the result of `GENERATE_SERIES(1, 10)`.",
+          "Keep only the rows where day is more than 3.",
+          "Show day."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "an unknown function",
+    "database": "postgresql",
+    "sql": "SELECT MAKE_CODE(name, 3), MD5(name) FROM customers WHERE IS_VALID(code)",
+    "says": [
+      {
+        "sentence": "The result of `MAKE_CODE(name, 3)` and result of `MD5(name)` of customers where the result of `IS_VALID(code)` is true.",
+        "row": null,
+        "easy": [],
+        "steps": [
+          "Start with customers.",
+          "Keep only the rows where the result of `IS_VALID(code)` is true.",
+          "Show the result of `MAKE_CODE(name, 3)` and the result of `MD5(name)`."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "a comma without a link and a left join",
+    "database": "postgresql",
+    "sql": "SELECT c.name FROM customers c, regions r LEFT JOIN shops s USING (region) WHERE c.id > 1",
+    "says": [
+      {
+        "sentence": "The name of customers with regions with or without shops where id is more than 1.",
+        "row": "One row is a customer with a region with or without a shop. If a customer can have several regions, that customer is there several times. If a customer can have several shops, that customer is there several times.",
+        "easy": [
+          "Customers without a shop are kept, with nothing in the columns of shops.",
+          "If a row has no id, it is left out."
+        ],
+        "steps": [
+          "Start with customers.",
+          "Add regions. Every row so far is put next to every row of regions.",
+          "Add shops, where region is the same. Customers without a match stay, with nothing in the columns of shops.",
+          "Keep only the rows where id is more than 1.",
+          "Show name."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "changed with left and right joins",
+    "database": "mysql",
+    "sql": "UPDATE orders o LEFT JOIN customers c ON c.id = o.customer_id SET o.city = 'none' WHERE c.id IS NULL",
+    "says": [
+      {
+        "sentence": "Change in orders the rows where id of customers is empty, looking at customers too.",
+        "row": null,
+        "easy": [],
+        "steps": [
+          "Change in orders the rows where id of customers is empty, looking at customers too.",
+          "Add customers, where id of customers is customer id of orders. Orders without a match stay, with nothing in the columns of customers.",
+          "Set city to none."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "changed with a right join",
+    "database": "mysql",
+    "sql": "UPDATE orders o RIGHT JOIN customers c ON c.id = o.customer_id SET o.city = 'none' WHERE o.id = 1",
+    "says": [
+      {
+        "sentence": "Change in orders the rows where id of customers is customer id of orders, and id of orders is 1, looking at customers too.",
+        "row": null,
+        "easy": [],
+        "steps": [
+          "Change in orders the rows where id of customers is customer id of orders, and id of orders is 1, looking at customers too.",
+          "I can't explain this part: `RIGHT JOIN customers c ON c.id = o.customer_id`",
+          "Set city to none."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "changed with columns that are the same",
+    "database": "mysql",
+    "sql": "UPDATE orders JOIN customers USING (customer_id, shop) SET orders.city = 'none'",
+    "says": [
+      {
+        "sentence": "Change in orders the rows where customer id and shop are the same, looking at customers too.",
+        "row": null,
+        "easy": [],
+        "steps": [
+          "Change in orders the rows where customer id and shop are the same, looking at customers too.",
+          "Set city to none."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "changed with one column that is the same",
+    "database": "mysql",
+    "sql": "UPDATE orders JOIN customers USING (customer_id) SET orders.city = 'none' WHERE customers.city = 'a' OR orders.city = 'b'",
+    "says": [
+      {
+        "sentence": "Change in orders the rows where customer id is the same, and city of customers is a or city of orders is b, looking at customers too.",
+        "row": null,
+        "easy": [],
+        "steps": [
+          "Change in orders the rows where customer id is the same, and city of customers is a or city of orders is b, looking at customers too.",
+          "Set city to none."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "a query with a query without a name",
+    "database": "postgresql",
+    "sql": "SELECT t.a FROM (SELECT id AS a FROM orders) AS t (a) WHERE t.a > 1",
+    "says": [
+      {
+        "sentence": "The a of t where a is more than 1.",
+        "row": "One row is a row of t.",
+        "easy": ["If a row has no a, it is left out."],
+        "steps": [
+          [
+            "Start with the result of a query of its own, called t, with \"a\" as its columns.",
+            "Start with orders.",
+            "Show id, called \"a\"."
+          ],
+          "Keep only the rows where a is more than 1.",
+          "Show a."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "a right join alone",
+    "database": "postgresql",
+    "sql": "SELECT o.id, c.name FROM orders o RIGHT JOIN customers c ON c.id = o.customer_id",
+    "says": [
+      {
+        "sentence": "The id of orders and name of customers with or without orders.",
+        "row": "One row is a customer with or without an order. If a customer can have several orders, that customer is there several times.",
+        "easy": [
+          "Customers without an order are kept, with nothing in the columns of orders."
+        ],
+        "steps": [
+          "Start with orders.",
+          "Add customers, where id of customers is customer id. Customers without a match stay, with nothing in the columns before them. Orders without one are left out.",
+          "Show id of orders and name."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "a right join behind another join",
+    "database": "postgresql",
+    "sql": "SELECT o.id FROM orders o JOIN shops s ON s.id = o.shop_id RIGHT JOIN customers c ON c.id = o.customer_id",
+    "says": [
+      {
+        "sentence": "The id of orders of orders, shops and customers, together where they match.",
+        "row": "One row is a row of orders, shops or customers, or of several that match.",
+        "easy": ["Orders without a shop are left out."],
+        "steps": [
+          "Start with orders.",
+          "Add shops, where id of shops is shop id. Orders without a match are left out, and so are shops without one.",
+          "Add customers, where id of customers is customer id. Customers without a match stay, with nothing in the columns before them. Orders without one are left out.",
+          "Show id of orders."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "a join on or",
+    "database": "postgresql",
+    "sql": "SELECT o.id FROM orders o JOIN shops s ON s.id = o.shop_id OR s.city = o.city WHERE o.total > 1 OR s.size = 2",
+    "says": [
+      {
+        "sentence": "The id of orders of orders with shops (where id of shops is shop id or city of shops is city of orders) where total is more than 1 or size is 2.",
+        "row": "One row is an order with a shop (where id of shops is shop id or city of shops is city of orders). If an order can have several shops, that order is there several times.",
+        "easy": [
+          "Orders without a shop (where id of shops is shop id or city of shops is city of orders) are left out."
+        ],
+        "steps": [
+          "Start with orders.",
+          "Add shops, where id of shops is shop id or city of shops is city of orders. Orders without a match are left out, and so are shops without one.",
+          "Keep only the rows where total is more than 1 or size is 2.",
+          "Show id of orders."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "groups of a group with stars",
+    "database": "postgresql",
+    "sql": "SELECT customer_id, COUNT(*) AS customer_id FROM orders GROUP BY customer_id ORDER BY 2, 1",
+    "says": [
+      {
+        "sentence": "For each customer id, the number of orders, sorted by customer id, lowest first, and then by customer id.",
+        "row": "One row is a customer id.",
+        "easy": [],
+        "steps": [
+          "Start with orders.",
+          "Make one group for each customer id.",
+          "Show customer id and the number of orders, called \"customer id\".",
+          "Sort by customer id, lowest first, and then by customer id."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "order by a name that is new",
+    "database": "postgresql",
+    "sql": "SELECT total * 2 AS total, name AS person FROM orders ORDER BY total, person, orders.total DESC",
+    "says": [
+      {
+        "sentence": "The total times 2 and name of orders, sorted by total, lowest first, and then by person, and then by total, highest first.",
+        "row": "One row is an order.",
+        "easy": [
+          "Two rows with the same total and person and total can come in any order."
+        ],
+        "steps": [
+          "Start with orders.",
+          "Show total times 2, called \"total\" and name, called \"person\".",
+          "Sort by total, lowest first, and then by person, and then by total, highest first."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "order by a number with every column",
+    "database": "postgresql",
+    "sql": "SELECT * FROM orders ORDER BY 1",
+    "says": [
+      {
+        "sentence": "Every column of orders, sorted by column 1, lowest first.",
+        "row": "One row is an order.",
+        "easy": ["Two rows with the same column 1 can come in any order."],
+        "steps": [
+          "Start with orders.",
+          "Show every column.",
+          "Sort by column 1, lowest first."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "group by a name that is new",
+    "database": "postgresql",
+    "sql": "SELECT DATE_TRUNC('month', ordered_on) AS month, SUM(total) FROM orders GROUP BY month ORDER BY month",
+    "says": [
+      {
+        "sentence": "For each month of ordered on, the total of total for orders, sorted by month, earliest first.",
+        "row": "One row is a month.",
+        "easy": ["Empty values of total are skipped."],
+        "steps": [
+          "Start with orders.",
+          "Make one group for each month of ordered on.",
+          "Show the month of ordered on, called \"month\" and the total of total.",
+          "Sort by month, earliest first."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "group by a day and sort by a total",
+    "database": "postgresql",
+    "sql": "SELECT DATE_TRUNC('day', ordered_at), COUNT(*) FROM orders GROUP BY DATE_TRUNC('day', ordered_at) ORDER BY COUNT(*) DESC, SUM(total)",
+    "says": [
+      {
+        "sentence": "For each day of ordered at, the number of orders, sorted by the number of orders, highest first, and then by the total of total, lowest first.",
+        "row": "One row is a day.",
+        "easy": [
+          "Two rows with the same number of orders and total of total can come in any order."
+        ],
+        "steps": [
+          "Start with orders.",
+          "Make one group for each day of ordered at.",
+          "Show the day of ordered at and the number of orders.",
+          "Sort by the number of orders, highest first, and then by the total of total, lowest first."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "numbers over groups and rows",
+    "database": "postgresql",
+    "sql": "SELECT status, AVG(total) FROM orders GROUP BY status HAVING COUNT(*) BETWEEN 2 AND 5 AND AVG(total) <> 3 AND MAX(ordered_on) >= '2027-01-01'",
+    "says": [
+      {
+        "sentence": "For each status, the average of total for orders, only where the number of orders is from 2 to 5, and the average of total isn't 3, and the latest value of ordered on is on or after January 1, 2027.",
+        "row": "One row is a status.",
+        "easy": [
+          "Empty values of total are skipped. The average is over the rows that have one.",
+          "Empty values of ordered on are skipped."
+        ],
+        "steps": [
+          "Start with orders.",
+          "Make one group for each status.",
+          "Keep only the groups where the number of orders is from 2 to 5, and the average of total isn't 3, and the latest value of ordered on is on or after January 1, 2027.",
+          "Show status and the average of total."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "the lowest and highest of dates",
+    "database": "postgresql",
+    "sql": "SELECT MIN(ordered_on), MAX(ordered_at), MIN(name), MAX(total), MIN(DATE '2027-01-01'), MAX(COALESCE(paid_on, sent_on)) FROM orders",
+    "says": [
+      {
+        "sentence": "6 columns for orders.",
+        "row": "There is one row.",
+        "easy": [
+          "Empty values of ordered on are skipped.",
+          "Empty values of ordered at are skipped.",
+          "Empty values of name are skipped.",
+          "Empty values of total are skipped.",
+          "Empty values of January 1, 2027 are skipped.",
+          "You always get one row, also when nothing matches."
+        ],
+        "steps": [
+          "Start with orders.",
+          "Take all these rows together.",
+          "Show the earliest value of ordered on, the latest value of ordered at, the lowest name, the highest total, the earliest January 1, 2027 and the latest (paid on, or sent on when it is empty)."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "days between",
+    "database": "postgresql",
+    "sql": "SELECT due_on - 3, sent_on + 1, due_on - (sent_on + 2), (due_on - sent_on) * 2, DATE '2027-03-01' - INTERVAL '1 month', due_on - INTERVAL '1 day' - INTERVAL '2 hours' FROM bills",
+    "says": [
+      {
+        "sentence": "6 columns of bills.",
+        "row": "One row is a bill.",
+        "easy": [],
+        "steps": [
+          "Start with bills.",
+          "Show 3 days before due on, 1 day after sent on, due on minus (2 days after sent on), (due on minus sent on) times 2, 1 month before March 1, 2027 and 2 hours before 1 day before due on."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "days between in MySQL",
+    "database": "mysql",
+    "sql": "SELECT due_on - 3, sent_on + 1 FROM bills",
+    "says": [
+      {
+        "sentence": "The due on minus 3 and sent on plus 1 of bills.",
+        "row": "One row is a bill.",
+        "easy": [],
+        "steps": [
+          "Start with bills.",
+          "Show due on minus 3 and sent on plus 1."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "conditions on sums and calls",
+    "database": "postgresql",
+    "sql": "SELECT id FROM orders WHERE total * 2 > 10 AND LOWER(city) = 'reno' AND ordered_on + INTERVAL '1 day' < shipped_on AND DATE_TRUNC('month', ordered_on) = '2027-01-01' AND EXTRACT(YEAR FROM ordered_on) = 2027 AND LENGTH(name) >= 3 AND COALESCE(fee, 0) = 0",
+    "says": [
+      {
+        "sentence": "The id of orders where total times 2 is more than 10, and city in small letters is reno, and 1 day after ordered on is before shipped on, and the start of the month of ordered on is January 1, 2027, and the year of ordered on is 2027, and the number of characters in name is at least 3, and fee, or 0 when it is empty is 0.",
+        "row": "One row is an order.",
+        "easy": [],
+        "steps": [
+          "Start with orders.",
+          "Keep only the rows where total times 2 is more than 10, and city in small letters is reno, and 1 day after ordered on is before shipped on, and the start of the month of ordered on is January 1, 2027, and the year of ordered on is 2027, and the number of characters in name is at least 3, and fee, or 0 when it is empty is 0.",
+          "Show id."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "a moment with a time",
+    "database": "postgresql",
+    "sql": "SELECT id FROM orders WHERE ordered_at >= '2027-01-01 09:30:00' AND ordered_at <= '2027-01-31 00:00:00' AND sent_at < '2027-01-05T18:05:30' AND paid_at > '2027-01-05 12:00' AND due_on = '2027-02-30'",
+    "says": [
+      {
+        "sentence": "The id of orders where ordered at is on or after January 1, 2027 at 09:30, and ordered at is on or before January 31, 2027 at 00:00, and sent at is before January 5, 2027 at 18:05:30, and paid at is after January 5, 2027 at 12:00, and due on is 2027-02-30.",
+        "row": "One row is an order.",
+        "easy": [
+          "If ordered at is empty in a row, that row is left out.",
+          "If sent at is empty in a row, that row is left out.",
+          "If paid at is empty in a row, that row is left out.",
+          "If due on is empty in a row, that row is left out."
+        ],
+        "steps": [
+          "Start with orders.",
+          "Keep only the rows where ordered at is on or after January 1, 2027 at 09:30, and ordered at is on or before January 31, 2027 at 00:00, and sent at is before January 5, 2027 at 18:05:30, and paid at is after January 5, 2027 at 12:00, and due on is 2027-02-30.",
+          "Show id."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "and, or and not in each other",
+    "database": "postgresql",
+    "sql": "SELECT id FROM orders WHERE a = 1 OR (b = 2 AND NOT (c = 3 OR NOT d = 4)) OR e IN (5) OR NOT EXISTS (SELECT 1 FROM shops)",
+    "says": [
+      {
+        "sentence": "The id of orders where a is 1 or (b is 2 and not (c is 3 or not (d is 4))) or e is 5 or there is no matching row in shops.",
+        "row": "One row is an order.",
+        "easy": [],
+        "steps": [
+          "Start with orders.",
+          [
+            "Keep only the rows where a is 1 or (b is 2 and not (c is 3 or not (d is 4))) or e is 5 or there is no matching row in shops.",
+            "Start with shops."
+          ],
+          "Show id."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "true and false and names of conditions",
+    "database": "postgresql",
+    "sql": "SELECT is_paid AND total > 1 AS both, NOT is_paid, total IS NULL, total = 3 OR FALSE FROM orders WHERE TRUE",
+    "says": [
+      {
+        "sentence": "The whether is paid is true and total is more than 1, whether is paid is false, whether total is empty and whether total is 3 or false of orders where true.",
+        "row": "One row is an order.",
+        "easy": [],
+        "steps": [
+          "Start with orders.",
+          "Keep only the rows where true.",
+          "Show whether is paid is true and total is more than 1, called \"both\", whether is paid is false, whether total is empty and whether total is 3 or false."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "in one place with brackets",
+    "database": "sqlserver",
+    "sql": "SELECT [Order ID], [Total Amount] FROM [dbo].[Order Lines] WHERE [Order ID] = 5 AND [Ship Date] IS NOT NULL",
+    "says": [
+      {
+        "sentence": "The Order ID and Total Amount of Order Lines where Order ID is 5 and Ship Date is filled in.",
+        "row": "One row is an Order Line.",
+        "easy": ["If a row has no Order ID, it is left out."],
+        "steps": [
+          "Start with Order Lines.",
+          "Keep only the rows where Order ID is 5 and Ship Date is filled in.",
+          "Show Order ID and Total Amount."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "names in capitals",
+    "database": "postgresql",
+    "sql": "SELECT \"orderId\", ORDERDATE, \"CustomerName\", TotalAmount FROM \"CustomerOrders\" WHERE \"createdAt\" > '2027-01-01' AND \"updatedOn\" IS NULL",
+    "says": [
+      {
+        "sentence": "The orderId, ORDERDATE, CustomerName and TotalAmount of CustomerOrders where createdAt is after January 1, 2027 and updatedOn is empty.",
+        "row": "One row is a CustomerOrder.",
+        "easy": ["If a row has no createdAt, it is left out."],
+        "steps": [
+          "Start with CustomerOrders.",
+          "Keep only the rows where createdAt is after January 1, 2027 and updatedOn is empty.",
+          "Show orderId, ORDERDATE, CustomerName and TotalAmount."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "names that have no singular",
+    "database": "postgresql",
+    "sql": "SELECT 1 FROM news",
+    "says": [
+      {
+        "sentence": "The 1 of news.",
+        "row": "One row is a row of news.",
+        "easy": [],
+        "steps": ["Start with news.", "Show 1."]
+      }
+    ]
+  },
+  {
+    "name": "names with another plural",
+    "database": "postgresql",
+    "sql": "SELECT 1 FROM categories, boxes, glasses, people",
+    "says": [
+      {
+        "sentence": "The 1 of categories with boxes, glasses and people.",
+        "row": "One row is a category with a box, a glass and a person. Every category is there with every box. Every category is there with every glass. Every category is there with every person.",
+        "easy": [],
+        "steps": [
+          "Start with categories.",
+          "Add boxes. Every row so far is put next to every row of boxes.",
+          "Add glasses. Every row so far is put next to every row of glasses.",
+          "Add people. Every row so far is put next to every row of people.",
+          "Show 1."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "a query in a query in a query",
+    "database": "postgresql",
+    "sql": "SELECT name FROM customers WHERE id IN (SELECT customer_id FROM orders WHERE shop_id IN (SELECT id FROM shops WHERE city = 'Reno')) AND total = (SELECT MAX(total) FROM customers)",
+    "says": [
+      {
+        "sentence": "The name of customers where id is in the result of a query of its own and total is the result of a query of its own.",
+        "row": "One row is a customer.",
+        "easy": [
+          "If a row has no id, it is left out.",
+          "If a row has no total, it is left out."
+        ],
+        "steps": [
+          "Start with customers.",
+          [
+            "Keep only the rows where id is in the result of a query of its own and total is the result of a query of its own.",
+            "Start with orders.",
+            [
+              "Keep only the rows where shop id is in the result of a query of its own.",
+              "Start with shops.",
+              "Keep only the rows where city is Reno.",
+              "Show id."
+            ],
+            "Show customer id.",
+            "Start with customers.",
+            "Take all these rows together.",
+            "Show the highest total."
+          ],
+          "Show name."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "a choice in a choice",
+    "database": "postgresql",
+    "sql": "SELECT SUM(CASE WHEN a = 1 THEN CASE WHEN b = 2 THEN 3 ELSE 4 END END), CASE WHEN x > 1 THEN y + 1 ELSE y END + 2 FROM orders",
+    "says": [
+      {
+        "sentence": "The total of ((3 when b is 2, and otherwise 4) when a is 1, and otherwise empty) and (y plus 1 when x is more than 1, and otherwise y) plus 2 for orders.",
+        "row": "There is one row.",
+        "easy": [
+          "Empty values of (3 when b is 2, and otherwise 4) when a is 1, and otherwise empty are skipped.",
+          "You always get one row, also when nothing matches.",
+          "Anything else is left empty."
+        ],
+        "steps": [
+          "Start with orders.",
+          "Take all these rows together.",
+          "Show the total of ((3 when b is 2, and otherwise 4) when a is 1, and otherwise empty) and (y plus 1 when x is more than 1, and otherwise y) plus 2."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "a total of a choice of numbers",
+    "database": "postgresql",
+    "sql": "SELECT SUM(CASE WHEN status = 'paid' THEN 1 ELSE 0 END) AS paid, AVG(COALESCE(total, 0)), SUM(DISTINCT total) FROM orders",
+    "says": [
+      {
+        "sentence": "The total of (1 when status is paid, and otherwise 0), the average of (total, or 0 when it is empty) and the total of the different values of total for orders.",
+        "row": "There is one row.",
+        "easy": [
+          "Empty values of total are skipped.",
+          "You always get one row, also when nothing matches."
+        ],
+        "steps": [
+          "Start with orders.",
+          "Take all these rows together.",
+          "Show the total of (1 when status is paid, and otherwise 0), called \"paid\", the average of (total, or 0 when it is empty) and the total of the different values of total."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "shares",
+    "database": "postgresql",
+    "sql": "SELECT region, SUM(total) * 100.0 / SUM(SUM(total)) OVER () FROM orders GROUP BY region",
+    "says": [
+      {
+        "sentence": "For each region, (the total of total) times 100.0 divided by the total of the total of total over all rows for orders.",
+        "row": "One row is a region.",
+        "easy": ["Empty values of total are skipped."],
+        "steps": [
+          "Start with orders.",
+          "Make one group for each region.",
+          "Show region and (the total of total) times 100.0 divided by the total of the total of total over all rows."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "windows with one row and ranges",
+    "database": "postgresql",
+    "sql": "SELECT SUM(total) OVER (ORDER BY sold_on ROWS 1 PRECEDING), SUM(total) OVER (ORDER BY sold_on RANGE UNBOUNDED PRECEDING), LEAD(total, 2, -1) OVER (ORDER BY sold_on DESC), LAG(name) OVER (PARTITION BY region, city ORDER BY id) FROM sales",
+    "says": [
+      {
+        "sentence": "The total of total over the row and one before it, by sold on, earliest first, total of total so far, by sold on, earliest first, total of 2 rows after it, by sold on, latest first, or -1 when there is none and name of the row before it in each combination of region and city, by id of sales.",
+        "row": "One row is a sale.",
+        "easy": [],
+        "steps": [
+          "Start with sales.",
+          "Show the total of total over the row and the one before it, by sold on, earliest first, the total of total so far, by sold on, earliest first, total of 2 rows after it, by sold on, latest first, or -1 when there is none and name of the row before it in each combination of region and city, by id."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "windows with a filter and different ones",
+    "database": "postgresql",
+    "sql": "SELECT COUNT(*) FILTER (WHERE total > 1) OVER (PARTITION BY region), MIN(sold_on) OVER (PARTITION BY region), PERCENT_RANK() OVER (ORDER BY total) FROM sales",
+    "says": [
+      {
+        "sentence": "The number of sales in each region, only where total is more than 1, earliest value of sold on in each region and rank from 0 to 1, by total, lowest first of sales.",
+        "row": "One row is a sale.",
+        "easy": [],
+        "steps": [
+          "Start with sales.",
+          "Show the number of sales in each region, only where total is more than 1, the earliest value of sold on in each region and the rank from 0 to 1, by total, lowest first."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "empty lists and pairs",
+    "database": "postgresql",
+    "sql": "SELECT id FROM orders WHERE note IN ('', 'x') AND total IN (1, NULL) AND id NOT IN (1) AND city IN ('a', 'b', 'c', 'd', 'e', 'f')",
+    "says": [
+      {
+        "sentence": "The id of orders where note is an empty text or x, and total is 1, and id isn't 1, and city is a, b, c, d, e or f.",
+        "row": "One row is an order.",
+        "easy": [
+          "If a row has no note, it is left out.",
+          "If a row has no total, it is left out.",
+          "If a row has no id, it is left out.",
+          "If a row has no city, it is left out."
+        ],
+        "steps": [
+          "Start with orders.",
+          "Keep only the rows where note is an empty text or x, and total is 1, and id isn't 1, and city is a, b, c, d, e or f.",
+          "Show id."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "any with a sign and a query",
+    "database": "postgresql",
+    "sql": "SELECT id FROM orders WHERE total <= ANY (SELECT total FROM old_orders) AND total <> ALL (SELECT total FROM new_orders) AND total = ALL (SELECT total FROM all_orders) AND total < ALL (SELECT total FROM big_orders)",
+    "says": [
+      {
+        "sentence": "The id of orders where total is at most at least one value in the result of a query of its own, and total isn't in the result of a query of its own, and total is the same as every value in the result of a query of its own, and total is less than every value in the result of a query of its own.",
+        "row": "One row is an order.",
+        "easy": ["If a row has no total, it is left out."],
+        "steps": [
+          "Start with orders.",
+          [
+            "Keep only the rows where total is at most at least one value in the result of a query of its own, and total isn't in the result of a query of its own, and total is the same as every value in the result of a query of its own, and total is less than every value in the result of a query of its own.",
+            "Start with old orders.",
+            "Show total.",
+            "Start with new orders.",
+            "Show total.",
+            "Start with all orders.",
+            "Show total.",
+            "Start with big orders.",
+            "Show total."
+          ],
+          "Show id."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "the first rows without an order",
+    "database": "sqlserver",
+    "sql": "SELECT TOP 1 name FROM customers",
+    "says": [
+      {
+        "sentence": "The name of customers, only 1 of them, in no set order.",
+        "row": "One row is a customer.",
+        "easy": [],
+        "steps": [
+          "Start with customers.",
+          "Show name.",
+          "Keep 1 row, in no set order."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "the first rows of groups",
+    "database": "postgresql",
+    "sql": "SELECT city, COUNT(*) FROM customers GROUP BY city LIMIT 1",
+    "says": [
+      {
+        "sentence": "For each city, the number of customers, only 1 of them, in no set order.",
+        "row": "One row is a city.",
+        "easy": [],
+        "steps": [
+          "Start with customers.",
+          "Make one group for each city.",
+          "Show city and the number of customers.",
+          "Keep 1 row, in no set order."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "only an offset",
+    "database": "postgresql",
+    "sql": "SELECT city FROM customers OFFSET 1",
+    "says": [
+      {
+        "sentence": "The city of customers, without the first one.",
+        "row": "One row is a customer.",
+        "easy": [],
+        "steps": ["Start with customers.", "Show city.", "Skip the first row."]
+      }
+    ]
+  },
+  {
+    "name": "a total with a limit",
+    "database": "postgresql",
+    "sql": "SELECT COUNT(*) FROM customers LIMIT 1",
+    "says": [
+      {
+        "sentence": "The number of customers, only 1 of them, in no set order.",
+        "row": "There is one row.",
+        "easy": ["You always get one row, also when nothing matches."],
+        "steps": [
+          "Start with customers.",
+          "Take all these rows together.",
+          "Show the number of customers.",
+          "Keep 1 row, in no set order."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "a set with steps in front",
+    "database": "postgresql",
+    "sql": "WITH a AS (SELECT city FROM shops), b AS (SELECT city FROM offices) SELECT city FROM a UNION SELECT city FROM b ORDER BY 1 LIMIT 5",
+    "says": [
+      {
+        "sentence": "The rows of 2 queries together, sorted by city, only the first 5. Rows that are exactly alike are there once.",
+        "row": "One row is a row of one of the queries.",
+        "easy": [],
+        "steps": [
+          [
+            "First make \"a\" with a query of its own.",
+            "Start with shops.",
+            "Show city."
+          ],
+          [
+            "First make \"b\" with a query of its own.",
+            "Start with offices.",
+            "Show city."
+          ],
+          ["Take the rows of the first query.", "Start with a.", "Show city."],
+          [
+            "Put the rows of the next query under them, and take out rows that are exactly alike.",
+            "Start with b.",
+            "Show city."
+          ],
+          "Sort by city.",
+          "Keep the first 5 rows."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "different ones of a join",
+    "database": "postgresql",
+    "sql": "SELECT DISTINCT c.city FROM customers c JOIN orders o ON o.customer_id = c.id",
+    "says": [
+      {
+        "sentence": "The different values of city in customers with orders.",
+        "row": "One row is a city. Each is there once.",
+        "easy": [
+          "Customers without an order are left out.",
+          "Orders without a customer are left out."
+        ],
+        "steps": [
+          "Start with customers.",
+          "Add orders, where customer id is id. Customers without a match are left out, and so are orders without one.",
+          "Show city.",
+          "Take out rows that are exactly alike."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "totals over a join",
+    "database": "postgresql",
+    "sql": "SELECT c.city, SUM(o.total), COUNT(DISTINCT o.id), COUNT(o.id) FROM customers c LEFT JOIN orders o ON o.customer_id = c.id GROUP BY c.city",
+    "says": [
+      {
+        "sentence": "For each city, the total of total, the number of different values of id of orders and the number of rows with an id of orders for customers with or without orders.",
+        "row": "One row is a city.",
+        "easy": [
+          "Customers without an order are kept, with nothing in the columns of orders.",
+          "Empty values of total are skipped.",
+          "If a row has no id of orders, it isn't counted."
+        ],
+        "steps": [
+          "Start with customers.",
+          "Add orders, where customer id is id of customers. Customers without a match stay, with nothing in the columns of orders.",
+          "Make one group for each city.",
+          "Show city, the total of total, the number of different values of id of orders and the number of rows with an id of orders."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "totals over two joins",
+    "database": "postgresql",
+    "sql": "SELECT SUM(o.total), SUM(p.amount) FROM orders o JOIN payments p ON p.order_id = o.id JOIN refunds r ON r.order_id = o.id",
+    "says": [
+      {
+        "sentence": "The total of total and the total of amount for orders with payments and refunds.",
+        "row": "There is one row.",
+        "easy": [
+          "Orders without a payment are left out.",
+          "Orders without a refund are left out.",
+          "Empty values of total are skipped.",
+          "Empty values of amount are skipped.",
+          "You always get one row, also when nothing matches."
+        ],
+        "steps": [
+          "Start with orders.",
+          "Add payments, where order id of payments is id. Orders without a match are left out, and so are payments without one.",
+          "Add refunds, where order id of refunds is id. Orders without a match are left out, and so are refunds without one.",
+          "Take all these rows together.",
+          "Show the total of total and the total of amount."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "not equal and empty with a default",
+    "database": "postgresql",
+    "sql": "SELECT id FROM orders WHERE COALESCE(city, 'x') <> 'Reno' AND city != 'Ames' AND (city <> 'Rome' OR city IS NULL) AND total <> 5",
+    "says": [
+      {
+        "sentence": "The id of orders where city, or x when it is empty isn't Reno, and city isn't Ames, and (city isn't Rome or city is empty), and total isn't 5.",
+        "row": "One row is an order.",
+        "easy": [
+          "If a row has no city, it is left out.",
+          "If a row has no total, it is left out."
+        ],
+        "steps": [
+          "Start with orders.",
+          "Keep only the rows where city, or x when it is empty isn't Reno, and city isn't Ames, and (city isn't Rome or city is empty), and total isn't 5.",
+          "Show id."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "capitals and spaces",
+    "database": "sqlserver",
+    "sql": "SELECT id FROM orders WHERE name = 'Ann' AND UPPER(city) LIKE '%A%'",
+    "says": [
+      {
+        "sentence": "The id of orders where name is Ann and city in capitals contains \"A\".",
+        "row": "One row is an order.",
+        "easy": [
+          "If a row has no name, it is left out.",
+          "Capitals mostly don't count here. It depends on how the database was set up."
+        ],
+        "steps": [
+          "Start with orders.",
+          "Keep only the rows where name is Ann and city in capitals contains \"A\".",
+          "Show id."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "capitals in MySQL",
+    "database": "mysql",
+    "sql": "SELECT id FROM orders WHERE name LIKE '%50\\%%' AND name LIKE 'a\\_b' AND city LIKE '%'",
+    "says": [
+      {
+        "sentence": "The id of orders where name contains \"50%\", and name is \"a_b\", and city fits the pattern \"%\".",
+        "row": "One row is an order.",
+        "easy": [
+          "If a row has no name, it is left out.",
+          "If a row has no city, it is left out.",
+          "Capitals mostly don't count here. It depends on how the database was set up."
+        ],
+        "steps": [
+          "Start with orders.",
+          "Keep only the rows where name contains \"50%\", and name is \"a_b\", and city fits the pattern \"%\".",
+          "Show id."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "changed with a query",
+    "database": "postgresql",
+    "sql": "UPDATE orders SET total = (SELECT SUM(amount) FROM payments WHERE payments.order_id = orders.id), city = DEFAULT WHERE id IN (SELECT id FROM late)",
+    "says": [
+      {
+        "sentence": "Change in orders the rows where id is in the result of a query of its own.",
+        "row": null,
+        "easy": [],
+        "steps": [
+          [
+            "Change in orders the rows where id is in the result of a query of its own.",
+            "Start with late.",
+            "Show id."
+          ],
+          [
+            "Set total to the result of a query of its own.",
+            "Start with payments.",
+            "Keep only the rows where order id is id.",
+            "Take all these rows together.",
+            "Show the total of amount."
+          ],
+          "Set city to DEFAULT."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "deleted with a query",
+    "database": "postgresql",
+    "sql": "DELETE FROM orders WHERE NOT EXISTS (SELECT 1 FROM customers c WHERE c.id = orders.customer_id)",
+    "says": [
+      {
+        "sentence": "Delete from orders the rows where there is no matching row in customers.",
+        "row": null,
+        "easy": [],
+        "steps": [
+          [
+            "Delete from orders the rows where there is no matching row in customers.",
+            "Start with customers.",
+            "Keep only the rows where id is customer id."
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "name": "with steps and a change",
+    "database": "postgresql",
+    "sql": "WITH old AS (SELECT id FROM orders WHERE ordered_on < '2020-01-01') DELETE FROM orders WHERE id IN (SELECT id FROM old)",
+    "says": [
+      {
+        "sentence": "Delete from orders the rows where id is in the result of a query of its own.",
+        "row": null,
+        "easy": [],
+        "steps": [
+          [
+            "First make \"old\" with a query of its own.",
+            "Start with orders.",
+            "Keep only the rows where ordered on is before January 1, 2020.",
+            "Show id."
+          ],
+          [
+            "Delete from orders the rows where id is in the result of a query of its own.",
+            "Start with old.",
+            "Show id."
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "name": "deleted from one of two tables",
+    "database": "mysql",
+    "sql": "DELETE o FROM orders o JOIN customers c ON c.id = o.customer_id WHERE c.city = 'Reno'",
+    "says": [
+      {
+        "sentence": "Delete from orders the rows where id of customers is customer id of orders, and city of customers is Reno, looking at customers too.",
+        "row": null,
+        "easy": [],
+        "steps": [
+          "Delete from orders the rows where id of customers is customer id of orders, and city of customers is Reno, looking at customers too."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "rows with too few values",
+    "database": "postgresql",
+    "sql": "INSERT INTO orders (id, city, total) VALUES (1, 'Reno'), (2, 'Ames', 3 + 4)",
+    "says": [
+      {
+        "sentence": "Add 2 rows to orders, with values for id, city and total.",
+        "row": null,
+        "easy": [],
+        "steps": [
+          "Add 2 rows to orders, with values for id, city and total.",
+          "Row 1: id is 1 and city is Reno.",
+          "Row 2: id is 2, city is Ames and total is 3 plus 4."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "a row of defaults",
+    "database": "postgresql",
+    "sql": "INSERT INTO orders DEFAULT VALUES",
+    "says": [
+      {
+        "sentence": "Add 1 row to orders, with the usual values of its columns.",
+        "row": null,
+        "easy": [],
+        "steps": ["Add 1 row to orders, with the usual values of its columns."]
+      }
+    ]
+  },
+  {
+    "name": "a row with SET",
+    "database": "mysql",
+    "sql": "INSERT INTO orders SET id = 1, city = 'Reno'",
+    "says": [
+      {
+        "sentence": null,
+        "row": null,
+        "easy": [],
+        "steps": [
+          "I can't explain this part: `INSERT INTO orders SET id = 1, city = 'Reno'`"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "two statements",
+    "database": "postgresql",
+    "sql": "SELECT id FROM orders; DELETE FROM orders WHERE id = 1",
+    "says": [
+      {
+        "sentence": "The id of orders.",
+        "row": "One row is an order.",
+        "easy": [],
+        "steps": ["Start with orders.", "Show id."]
+      },
+      {
+        "sentence": "Delete from orders the rows where id is 1.",
+        "row": null,
+        "easy": [],
+        "steps": ["Delete from orders the rows where id is 1."]
+      }
+    ]
+  },
+  {
+    "name": "parts nobody can read",
+    "database": "postgresql",
+    "sql": "SELECT id FROM orders o CROSS JOIN LATERAL f(o.id) GROUP BY CUBE (id) HAVING total ~ 'a' ORDER BY id COLLATE \"C\" LIMIT ALL",
+    "says": [
+      {
+        "sentence": null,
+        "row": null,
+        "easy": [
+          "Two rows with the same id, compared by the rules of `C` can come in any order."
+        ],
+        "steps": [
+          "Start with orders.",
+          "I can't explain this part: `CROSS JOIN LATERAL f(o.id)`",
+          "I can't explain this part: `CUBE (id)`",
+          "I can't explain this part: `HAVING total ~ 'a'`",
+          "Show id.",
+          "Sort by id, compared by the rules of `C`."
+        ]
+      }
+    ]
+  }
+]

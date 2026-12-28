@@ -195,7 +195,9 @@ export function speaker(
   function spanWords({ number, unit }) {
     return typeof number === 'string'
       ? many(number, unit)
-      : `${value(number)} ${unit}s`;
+      : isNumber(number)
+        ? many(number.text, unit)
+        : `${value(number)} ${unit}s`;
   }
   const moved = (span, isBack, from) =>
     `${span} ${isBack ? 'before' : 'after'} ${value(from)}`;

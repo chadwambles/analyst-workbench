@@ -1,6 +1,17 @@
 import { describe, expect, test } from 'vitest';
-import { goneFrom, toLines, toText, withText } from '../../lib/sql/lines.js';
-import { queryOf } from './testQuery.js';
+import { goneFrom, toLines, toText, withText } from './lines.js';
+
+// A query with this text. whys: { [line]: reason }, with lines counted from 1. The ids
+// of the lines are l1, l2.
+const queryOf = (text, { whys = {}, ...parts } = {}) => ({
+  id: 'q1',
+  ...parts,
+  lines: toLines(text).map((line, index) => ({
+    id: `l${index + 1}`,
+    why: whys[index + 1] ?? '',
+    ...line,
+  })),
+});
 
 const line = (text, indent = '') => ({ text, indent });
 

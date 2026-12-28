@@ -1781,7 +1781,7 @@ describe('what is said is true', () => {
   test.each([
     [
       'UPDATE c SET active = 0 FROM customers c JOIN orders o ON o.customer_id = c.id',
-      'Change in customers the rows where customer id is id, looking at orders too.',
+      'Change in customers the rows where customer id of orders is id of customers, looking at orders too.',
       null,
     ],
     [
@@ -2260,7 +2260,7 @@ describe('AC-6, AC-9, AC-11: said as it is', () => {
     [
       MY,
       'UPDATE orders o JOIN customers c ON o.customer_id = c.id SET c.vip = 1',
-      'Change in customers the rows where customer id is id, looking at orders too.',
+      'Change in customers the rows where customer id of orders is id of customers, looking at orders too.',
     ],
     [
       PG,
@@ -2330,5 +2330,29 @@ describe('AC-6, AC-9, AC-11: said as it is', () => {
     expect(
       stepsOf("SELECT NOW() - INTERVAL '1 decade' FROM t").join(' '),
     ).toMatch(/I can't explain this part: `NOW\(\) - INTERVAL '1 decade'`/);
+  });
+});
+
+// Queries of every kind with all that is said about them. Each was read by hand and
+// compared with the query before it went in the list.
+describe('everything that is said about a query', () => {
+  const all = JSON.parse(
+    readFileSync(new URL('./testExplained.json', import.meta.url), 'utf8'),
+  );
+  const deep = (steps) =>
+    steps.map(({ text, inside }) =>
+      inside.length > 0 ? [text, ...deep(inside)] : text,
+    );
+
+  test.each(all)('$database, $name', ({ database, sql, says }) => {
+    expect(
+      explain(sql, database).statements.map((one) => ({
+        sentence: one.sentence?.text ?? null,
+        row: one.row?.text ?? null,
+        ...(one.danger && { danger: one.danger.text }),
+        easy: words(one.easy),
+        steps: deep(one.steps),
+      })),
+    ).toEqual(says);
   });
 });
