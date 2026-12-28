@@ -255,6 +255,7 @@ export function readQuestion(question, schema, { answers = [], today }) {
   readYears();
   readTimes();
   readIncluding();
+  readZero();
   readNumbers();
   readEquals();
   readTop();
@@ -416,6 +417,24 @@ export function readQuestion(question, schema, { answers = [], today }) {
       const next = chunks[chunks.indexOf(chunk) + 1];
       const unit = next && phraseOf(next.text);
       const left = prior(chunk);
+      // "Plots bigger than 2 ha", with a column "area_ha".
+      const table = tableIn(left);
+      const own = (table?.columns ?? []).filter(
+        (column) =>
+          isPlainNumber(column) &&
+          unit &&
+          phraseOf(column.name).endsWith(` ${unit}`),
+      );
+      if (own.length === 1 && next.kind === 'unknown') {
+        const { op, a, b } = chunk;
+        plan.filters.push({
+          ...{ test: 'number', column: own[0], fn: null, op, a, b },
+          ...{ words: chunk.text, at: chunk.at },
+        });
+        take(chunk, amountWords(chunk));
+        take(next, nameOf(own[0]));
+        continue;
+      }
       const isIt = columnsIn(left, isPlainNumber).some((column) =>
         phraseOf(column.name).endsWith(` ${unit}`),
       );
@@ -505,6 +524,19 @@ export function readQuestion(question, schema, { answers = [], today }) {
     }
   }
 
+  // "With how many orders, 0 if none"
+  function readZero() {
+    const chunk = chunks.find(({ kind }) => kind === 'zero');
+    if (!chunk) return;
+    const count = chunks.find(({ kind }) => kind === 'count');
+    const counted = count && tableIn(after(count));
+    if (!counted) return;
+    plan.isZero = true;
+    plan.zeroOf = null;
+    plan.zeroTable = counted;
+    take(chunk, 'also the ones with none');
+  }
+
   // "Including customers without orders"
   function readIncluding() {
     for (const chunk of chunks.filter(({ kind }) => kind === 'including')) {
@@ -529,6 +561,7 @@ export function readQuestion(question, schema, { answers = [], today }) {
   // "Over 100", "more than 3 orders"
   function readNumbers() {
     for (const chunk of chunks.filter(({ kind }) => kind === 'cmp')) {
+      if (!isFree(chunk)) continue;
       const { op, a, b } = chunk;
       const left = prior(chunk);
       let right = after(chunk);
@@ -578,8 +611,16 @@ export function readQuestion(question, schema, { answers = [], today }) {
         continue;
       }
       if (readTotal(chunk, left, right, base)) continue;
+      // "Floors with more than 4 rooms" is about the rooms.
+      const isWith =
+        isFree(right) &&
+        tableIn(right) &&
+        /\b(?:with|have|has|having)\b/i.test(
+          question.slice(left?.at, chunk.at),
+        );
       let own = null;
-      if (isFree(left) && columnsIn(left, isPlainNumber).length > 0) own = left;
+      if (!isWith && isFree(left) && columnsIn(left, isPlainNumber).length > 0)
+        own = left;
       else if (isFree(right) && columnsIn(right, isPlainNumber).length > 0) {
         own = right;
       }
@@ -642,7 +683,9 @@ export function readQuestion(question, schema, { answers = [], today }) {
       }
       // "Orders over 100"
       let near = null;
-      for (let one = left; one && !near; one = prior(one)) near = tableIn(one);
+      for (let one = left; one && !near; one = prior(one)) {
+        near = tableIn(one) ?? whoIn(one);
+      }
       // "Count companies by country, only countries with at least 4": the number of
       // companies, or a number that each company has.
       const isCounted = chunks.some(({ kind }) => ['by', 'per'].includes(kind));
@@ -870,7 +913,7 @@ export function readQuestion(question, schema, { answers = [], today }) {
       // "The name and weight of the lightest animal"
       const isOf =
         chunk.kind === 'dear' &&
-        tableIn(next) &&
+        (tableIn(next) || things(next, 'value').length > 0) &&
         /\bof (?:the |our )?$/i.test(question.slice(0, chunk.at));
       const isHead =
         isOf ||
@@ -897,7 +940,10 @@ export function readQuestion(question, schema, { answers = [], today }) {
         cant(chunk, 'twotops');
         continue;
       }
-      const top = { dir: chunk.dir, n: null, words: chunk.text };
+      const top = {
+        ...{ dir: chunk.dir, n: null, words: chunk.text },
+        isRecent: chunk.kind === 'recent',
+      };
       plan.top = top;
       take(chunk, chunk.dir === 'desc' ? 'the highest' : 'the lowest');
       if (number) {
@@ -916,7 +962,13 @@ export function readQuestion(question, schema, { answers = [], today }) {
           subject = after(subject);
         }
         // Values and yes or no in front of it are conditions.
+        // "The cheapest suite", where a suite is a kind of room.
+        const kindOf =
+          what && things(what, 'value').map((one) => one.column.table);
+        const isKind =
+          kindOf?.length > 0 && new Set(kindOf).size === 1 && !nextTable(what);
         while (
+          !isKind &&
           subject &&
           !tableIn(subject) &&
           (things(subject, 'value').length > 0 ||
@@ -924,7 +976,10 @@ export function readQuestion(question, schema, { answers = [], today }) {
         ) {
           subject = after(subject);
         }
-        setSubject(top, subject);
+        if (isKind && what === subject) {
+          top.subject = { table: kindOf[0] };
+          top.isMany = what.isPlural;
+        } else setSubject(top, subject);
         if (!top.subject) continue;
         if (chunk.kind === 'recent') top.measure ??= latest(top, chunk);
         else if (chunk.kind === 'dear') top.measure = price(top, chunk);
@@ -1099,6 +1154,9 @@ export function readQuestion(question, schema, { answers = [], today }) {
         ) {
           plan.order = { isDate: true, dir: chunk.dir, words: chunk.text };
           take(chunk, 'the order');
+        } else if (!plan.order && /^[az]\W/i.test(chunk.text)) {
+          plan.order = { isLabel: true, dir: chunk.dir };
+          take(chunk, 'the order');
         } else if (!plan.order && plan.measures.length === 0) {
           plan.order = { isMeasure: true, dir: chunk.dir };
           take(chunk, 'the order');
@@ -1127,7 +1185,10 @@ export function readQuestion(question, schema, { answers = [], today }) {
       for (;;) {
         if (!isFree(one)) break;
         const table = tableIn(one);
-        const test = (column) => !isPlainNumber(column) && !isDated(column);
+        // "The highest rate per floor", where the floor is a number.
+        const test = (column) =>
+          !isDated(column) &&
+          (!isPlainNumber(column) || (chunk.kind === 'per' && !adds(column)));
         const columns = columnsIn(one, test);
         if (one.kind === 'unit') {
           plan.groups.push({ unit: one.unit, column: null, words: one.text });

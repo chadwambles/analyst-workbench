@@ -7,12 +7,12 @@ import { nearest, stem, tokensOf } from './tokens.js';
 
 // The words that change nothing in the answer. The guide shows them.
 export const NOT_NEEDED =
-  'please show give get find see display tell me us i we you want need would like could can the a an hi hello hey thanks thank what which who are is was were be been do did does our my your all any every there here list know ever also pull dollars dollar euros euro pounds usd eur'.split(
+  'please show send give get find see display tell me us i we you want need would like could can the a an hi hello hey thanks thank what which who are is was were be been do did does our my your all any every there here list know ever also pull dollars dollar euros euro pounds usd eur'.split(
     ' ',
   );
 // Words that only tie the others together.
 export const GLUE =
-  'in on at from of for with that who whose where have has had having to it they them those these their its belong belongs belonging live lives living based located come comes came go going used use using took take happen happened happening sold sell sells bought buy buys made making placed got gets as so then under still yet been something anything by one ones kind charged charge earned earn worked works working done within appear appears appearing stay stays staying teach teaches teaching taught'.split(
+  'in on at from of for with that who whose where have has had having to it they them those these their its belong belongs belonging live lives living based located come comes came go going used use using took take happen happened happening sold sell sells bought buy buys made making placed got gets as so then under still yet been something anything by one ones kind charged charge earned earn worked works working done within appear appears appearing stay stays staying teach teaches teaching taught through via went'.split(
     ' ',
   );
 
@@ -124,12 +124,12 @@ const PHRASES = new Map([
   ),
   ...list(
     'dir',
-    'a to z, a-z, ascending, low to high, least to most, lowest to highest, smallest to biggest, smallest to largest, lowest first, smallest first, oldest first, earliest first, cheapest first, asc',
+    'a to z, a-z, ascending, low to high, least to most, lowest to highest, smallest to biggest, smallest to largest, least first, fewest first, lowest first, smallest first, oldest first, earliest first, cheapest first, asc',
     { dir: 'asc' },
   ),
   ...list(
     'dir',
-    'z to a, z-a, descending, high to low, most to least, highest to lowest, biggest to smallest, largest to smallest, highest first, biggest first, largest first, newest first, latest first, most recent first, desc',
+    'z to a, z-a, descending, high to low, most to least, highest to lowest, biggest to smallest, largest to smallest, most first, highest first, biggest first, largest first, newest first, latest first, most recent first, desc',
     { dir: 'desc' },
   ),
   ...list('first', 'first'),
@@ -159,6 +159,10 @@ const PHRASES = new Map([
     'in total, altogether, combined, all together, overall, summed up, summed, added up',
   ),
   ...list('including', 'including, incl, even'),
+  ...list(
+    'zero',
+    '0 if none, zero if none, 0 if it has none, 0 if they have none, 0 if there are none, 0 when there are none, zero if there are none',
+  ),
   ...list(
     'cant',
     'percent, %, percentage, percentages, share, shares, ratio, proportion',
@@ -224,6 +228,20 @@ const wordsIn = (find, isIt = () => true) =>
 // to are its tokens, with more for its kind. problems: [{ words, twoWords }].
 export function chunksOf(question, { find }, { today, answers = [] }) {
   const own = wordsIn(find);
+  // "Unpaid" is "not paid", where "paid" is a column with yes and no.
+  const unpaid = (token) => {
+    const rest = /^un(\p{L}{3,})$/u.exec(token.word)?.[1];
+    const isIt =
+      rest &&
+      !own.has(token.word) &&
+      find.get(rest)?.every(({ column }) => column?.type === 'yesno');
+    return isIt
+      ? [
+          { ...token, word: 'not', stem: 'not' },
+          { ...token, word: rest, stem: stem(rest), isSame: true },
+        ]
+      : [token];
+  };
   const names = wordsIn(find, ({ kind }) => kind !== 'value');
   const problems = [];
   // What was chosen for a word with two readings.
@@ -238,73 +256,75 @@ export function chunksOf(question, { find }, { today, answers = [] }) {
     problems.push({ words: token.text, twoWords });
     return token;
   };
-  const tokens = tokensOf(question).map((token) => {
-    const { word, number, isDate, isQuoted, isName } = token;
-    const isKnown =
-      number !== undefined ||
-      isDate ||
-      isQuoted ||
-      KNOWN.has(word) ||
-      own.has(token.stem) ||
-      own.has(word) ||
-      phraseOf(token.text)
-        .split(' ')
-        .every((one) => own.has(one)) ||
-      !/^[\p{L}]/u.test(word) ||
-      timeAt([{ ...token, word }], 0, today) ||
-      UNITS.includes(token.stem) ||
-      TIMES.has(word) ||
-      Object.hasOwn(MORE, word);
-    if (isKnown) {
-      // "Cardia" is a value here, and may be short for another one.
-      const all = find.get(token.stem) ?? [];
-      const longer = [...own].filter(
-        (one) =>
-          one.length > word.length + 2 && one.startsWith(word.slice(0, 5)),
-      );
-      const isValue =
-        all.length > 0 && all.every(({ kind }) => kind === 'value');
-      if (isValue && word.length > 4 && !isQuoted && longer.length > 0) {
-        return doubt(token, [word, ...longer]);
+  const tokens = tokensOf(question)
+    .flatMap(unpaid)
+    .map((token) => {
+      const { word, number, isDate, isQuoted, isName } = token;
+      const isKnown =
+        number !== undefined ||
+        isDate ||
+        isQuoted ||
+        KNOWN.has(word) ||
+        own.has(token.stem) ||
+        own.has(word) ||
+        phraseOf(token.text)
+          .split(' ')
+          .every((one) => own.has(one)) ||
+        !/^[\p{L}]/u.test(word) ||
+        timeAt([{ ...token, word }], 0, today) ||
+        UNITS.includes(token.stem) ||
+        TIMES.has(word) ||
+        Object.hasOwn(MORE, word);
+      if (isKnown) {
+        // "Cardia" is a value here, and may be short for another one.
+        const all = find.get(token.stem) ?? [];
+        const longer = [...own].filter(
+          (one) =>
+            one.length > word.length + 2 && one.startsWith(word.slice(0, 5)),
+        );
+        const isValue =
+          all.length > 0 && all.every(({ kind }) => kind === 'value');
+        if (isValue && word.length > 4 && !isQuoted && longer.length > 0) {
+          return doubt(token, [word, ...longer]);
+        }
+        return token;
       }
-      return token;
-    }
-    // "Cust" and "custs" are short for "customers", and no mistake for "costs".
-    const long = [...own].filter(
-      (one) => word.length > 3 && !isName && one.startsWith(token.stem),
-    );
-    if (long.length === 1 && names.has(long[0])) {
-      return { ...token, word: long[0], stem: long[0], wrote: long[0] };
-    }
-    // "Costing" is "cost", and "sponsored" is about sponsorships.
-    const same = isName
-      ? []
-      : [...names].filter((one) => rootOf(one) === rootOf(word));
-    if (same.length === 1) {
-      return { ...token, word: same[0], stem: same[0], wrote: same[0] };
-    }
-    // "Cardia" can be short for "cardiology", or a name.
-    if (long.length > 0) {
-      return doubt(token, long);
-    }
-    const isLater = isName && token.at > 0;
-    const near = nearest(word, [
-      ...own,
-      // "Teach" is no mistake for "each".
-      ...(isLater
+      // "Cust" and "custs" are short for "customers", and no mistake for "costs".
+      const long = [...own].filter(
+        (one) => word.length > 3 && !isName && one.startsWith(token.stem),
+      );
+      if (long.length === 1 && names.has(long[0])) {
+        return { ...token, word: long[0], stem: long[0], wrote: long[0] };
+      }
+      // "Costing" is "cost", and "sponsored" is about sponsorships.
+      const same = isName
         ? []
-        : [...SAID, ...TIMES, ...UNITS].filter((one) => one[0] === word[0])),
-    ]);
-    const nearStem = nearest(token.stem, own);
-    const all = [...new Set([...near, ...nearStem].map(stem))];
-    if (all.length === 1) {
-      const right = near[0] ?? nearStem[0];
-      // One letter in a short word makes another word, such as "custs" and "costs".
-      if (isAnother(word, right)) return doubt(token, [right]);
-      return { ...token, word: right, stem: stem(right), wrote: right };
-    }
-    return all.length > 1 ? doubt(token, all) : token;
-  });
+        : [...names].filter((one) => rootOf(one) === rootOf(word));
+      if (same.length === 1) {
+        return { ...token, word: same[0], stem: same[0], wrote: same[0] };
+      }
+      // "Cardia" can be short for "cardiology", or a name.
+      if (long.length > 0) {
+        return doubt(token, long);
+      }
+      const isLater = isName && token.at > 0;
+      const near = nearest(word, [
+        ...own,
+        // "Teach" is no mistake for "each".
+        ...(isLater
+          ? []
+          : [...SAID, ...TIMES, ...UNITS].filter((one) => one[0] === word[0])),
+      ]);
+      const nearStem = nearest(token.stem, own);
+      const all = [...new Set([...near, ...nearStem].map(stem))];
+      if (all.length === 1) {
+        const right = near[0] ?? nearStem[0];
+        // One letter in a short word makes another word, such as "custs" and "costs".
+        if (isAnother(word, right)) return doubt(token, [right]);
+        return { ...token, word: right, stem: stem(right), wrote: right };
+      }
+      return all.length > 1 ? doubt(token, all) : token;
+    });
 
   const chunks = [];
   let index = 0;
@@ -370,6 +390,21 @@ export function chunksOf(question, { find }, { today, answers = [] }) {
       add('more', index + 2, { op: MORE[then] });
       continue;
     }
+    // "0 if none"
+    const zero = [7, 6, 5, 4, 3].find(
+      (length) =>
+        index + length <= tokens.length &&
+        PHRASES.get(
+          tokens
+            .slice(index, index + length)
+            .map(({ text }) => text.toLowerCase())
+            .join(' '),
+        )?.kind === 'zero',
+    );
+    if (zero) {
+      add('zero', index + zero);
+      continue;
+    }
     // "2 or less"
     if (token.number !== undefined && !token.isPlace) {
       const [link, more] = [tokens[index + 1]?.word, tokens[index + 2]?.word];
@@ -413,6 +448,11 @@ export function chunksOf(question, { find }, { today, answers = [] }) {
     for (let length = LONGEST; length > 0 && !found; length -= 1) {
       const part = tokens.slice(index, index + length);
       if (part.length < length || part.some(({ isDate }) => isDate)) continue;
+      // "Booked at least" has "at least" in it, and not "booked at".
+      const isAtLeast =
+        part.at(-1).word === 'at' &&
+        ['least', 'most'].includes(tokens[index + length]?.word);
+      if (isAtLeast) continue;
       const phrase = PHRASES.get(part.map(({ word }) => word).join(' '));
       const isWhole = part.every(({ number }) => number === undefined);
       const meanings =
@@ -541,7 +581,7 @@ function rootOf(word) {
   return root.length > 2 ? root.replace(/(.)\1$/, '$1') : word;
 }
 const TIMES = new Set(
-  'january february march april may june july august september october november december today yesterday this last previous past current prior since after before until till through during starting between q1 q2 q3 q4 from to'.split(
+  'tomorrow january february march april may june july august september october november december today yesterday this last previous past current prior since after before until till through during starting between q1 q2 q3 q4 from to'.split(
     ' ',
   ),
 );

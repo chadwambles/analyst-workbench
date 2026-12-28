@@ -1,0 +1,602 @@
+[
+  {
+    "id": "e01",
+    "db": "hotel",
+    "question": "name and email of guests from Norvania",
+    "shape": "list",
+    "expect": "sql",
+    "sql": "SELECT full_name, email FROM guests WHERE country = 'Norvania'",
+    "ordered": false,
+    "answers": [],
+    "why": "guests without an email stay in it"
+  },
+  {
+    "id": "e02",
+    "db": "coop",
+    "question": "plots bigger than 2 ha that arent irrigated",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM plot WHERE area_ha > 2 AND irrigated = FALSE",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "bigger",
+        "means": "plot.area_ha"
+      }
+    ],
+    "why": "one plot is exactly 2 ha"
+  },
+  {
+    "id": "e03",
+    "db": "hotel",
+    "question": "bookings in october",
+    "shape": "ask: two dates",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: made in October. Reading 2: arriving in October"
+  },
+  {
+    "id": "e04",
+    "db": "hotel",
+    "question": "how many diffrent guests booked thru an agent",
+    "shape": "count",
+    "expect": "sql",
+    "sql": "SELECT COUNT(DISTINCT guest_id) FROM bookings WHERE source = 'agent'",
+    "ordered": false,
+    "answers": [],
+    "why": "guests, not bookings"
+  },
+  {
+    "id": "e05",
+    "db": "coop",
+    "question": "top 5 growers by total kg picked",
+    "shape": "top",
+    "expect": "sql",
+    "sql": "SELECT g.grower_nm, SUM(h.kg_picked) AS n FROM harvest h JOIN plot p ON p.plot_id = h.plot_id JOIN grower g ON g.grower_id = p.grower_id GROUP BY g.grower_id, g.grower_nm ORDER BY n DESC NULLS LAST FETCH FIRST 5 ROWS WITH TIES",
+    "ordered": false,
+    "answers": [],
+    "why": "two links, and a tie at the cut"
+  },
+  {
+    "id": "e06",
+    "db": "hotel",
+    "question": "avg rate per room type",
+    "shape": "group",
+    "expect": "sql",
+    "sql": "SELECT kind, AVG(rate) FROM rooms GROUP BY kind",
+    "ordered": false,
+    "answers": [],
+    "why": "a suite without a rate is skipped"
+  },
+  {
+    "id": "e07",
+    "db": "coop",
+    "question": "harvests of the last 14 days",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT * FROM harvest WHERE harvested_on >= CURRENT_DATE - 13 AND harvested_on < CURRENT_DATE + 1",
+    "ordered": false,
+    "answers": [],
+    "why": "today and the 13 days before it. One was 14 days ago"
+  },
+  {
+    "id": "e08",
+    "db": "hotel",
+    "question": "guests who booked at least 6 times",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT * FROM guests WHERE guest_id IN (SELECT guest_id FROM bookings GROUP BY guest_id HAVING COUNT(*) >= 6)",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "booked",
+        "means": "bookings.guest_id"
+      }
+    ],
+    "why": "six itself counts"
+  },
+  {
+    "id": "e09",
+    "db": "coop",
+    "question": "our biggest growers",
+    "shape": "ask: no measure",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: the most hectares. Reading 2: the most kg picked"
+  },
+  {
+    "id": "e10",
+    "db": "coop",
+    "question": "crops we never harvested",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM crop c WHERE NOT EXISTS (SELECT 1 FROM harvest h WHERE h.crop_id = c.crop_id)",
+    "ordered": false,
+    "answers": [],
+    "why": ""
+  },
+  {
+    "id": "e11",
+    "db": "hotel",
+    "question": "suites under 250 a night without a sea view",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM rooms WHERE kind = 'suite' AND rate < 250 AND sea_view = FALSE",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "250 a night",
+        "means": "rooms.rate"
+      }
+    ],
+    "why": "one suite is exactly 250, and one has no rate"
+  },
+  {
+    "id": "e12",
+    "db": "coop",
+    "question": "unpaid deliveries with an amount over 500",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM delivery WHERE paid = FALSE AND amount > 500",
+    "ordered": false,
+    "answers": [],
+    "why": "one unpaid delivery is exactly 500"
+  },
+  {
+    "id": "e13",
+    "db": "hotel",
+    "question": "how many bookings were made last month",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT COUNT(*) FROM bookings WHERE booked_at >= date_trunc('month', CURRENT_DATE) - INTERVAL '1 month' AND booked_at < date_trunc('month', CURRENT_DATE)",
+    "ordered": false,
+    "answers": [],
+    "why": "made, not arriving. One was made at 23:59 on the last day"
+  },
+  {
+    "id": "e14",
+    "db": "coop",
+    "question": "per grower how many different crops got harvested, leave out growers w/o any harvest",
+    "shape": "distinct",
+    "expect": "sql",
+    "sql": "SELECT g.grower_nm, COUNT(DISTINCT h.crop_id) FROM harvest h JOIN plot p ON p.plot_id = h.plot_id JOIN grower g ON g.grower_id = p.grower_id GROUP BY g.grower_id, g.grower_nm",
+    "ordered": false,
+    "answers": [],
+    "why": "kinds of crops, not harvests"
+  },
+  {
+    "id": "e15",
+    "db": "hotel",
+    "question": "singles or doubles with a sea view",
+    "shape": "ask: and/or",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: the sea view holds for both. Reading 2: only for doubles. R16 asks for this pattern"
+  },
+  {
+    "id": "e16",
+    "db": "hotel",
+    "question": "room number and rate of the cheapest suite",
+    "shape": "top",
+    "expect": "sql",
+    "sql": "SELECT room_no, rate FROM rooms WHERE kind = 'suite' AND rate IS NOT NULL ORDER BY rate FETCH FIRST 1 ROW WITH TIES",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "cheapest",
+        "means": "rooms.rate"
+      }
+    ],
+    "why": "two suites share the lowest rate"
+  },
+  {
+    "id": "e17",
+    "db": "coop",
+    "question": "total amount per buyer_nm delivered in september, highest first",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT b.buyer_nm, SUM(d.amount) AS n FROM delivery d JOIN buyer b ON b.buyer_id = d.buyer_id WHERE d.ts_delivered >= DATE '2026-09-01' AND d.ts_delivered < DATE '2026-10-01' GROUP BY b.buyer_id, b.buyer_nm ORDER BY n DESC",
+    "ordered": true,
+    "answers": [],
+    "why": "one was delivered at 23:59 on the last day"
+  },
+  {
+    "id": "e18",
+    "db": "hotel",
+    "question": "avg review score for each room type",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT r.kind, AVG(v.score) FROM reviews v JOIN bookings b ON b.booking_id = v.booking_id JOIN rooms r ON r.room_id = b.room_id GROUP BY r.kind",
+    "ordered": false,
+    "answers": [],
+    "why": "two links. Reviews without a score are skipped"
+  },
+  {
+    "id": "e19",
+    "db": "coop",
+    "question": "villages with at least 2 organic growers, and how many",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT village, COUNT(*) FROM grower WHERE organic = TRUE GROUP BY village HAVING COUNT(*) >= 2",
+    "ordered": false,
+    "answers": [],
+    "why": "only the organic ones are counted"
+  },
+  {
+    "id": "e20",
+    "db": "coop",
+    "question": "kg picked this year vs last year",
+    "shape": "refuse: compare",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "compares two periods"
+  },
+  {
+    "id": "e21",
+    "db": "hotel",
+    "question": "every room number with how many bookings it had, 0 if none",
+    "shape": "group",
+    "expect": "sql",
+    "sql": "SELECT r.room_no, COUNT(b.booking_id) FROM rooms r LEFT JOIN bookings b ON b.room_id = r.room_id GROUP BY r.room_id, r.room_no",
+    "ordered": false,
+    "answers": [],
+    "why": "rooms without bookings are in it"
+  },
+  {
+    "id": "e22",
+    "db": "coop",
+    "question": "buyers that only ever got quality A",
+    "shape": "only",
+    "expect": "sql",
+    "sql": "SELECT * FROM buyer b WHERE EXISTS (SELECT 1 FROM delivery d WHERE d.buyer_id = b.buyer_id) AND NOT EXISTS (SELECT 1 FROM delivery d JOIN harvest h ON h.harvest_id = d.harvest_id WHERE d.buyer_id = b.buyer_id AND h.quality IS DISTINCT FROM 'A')",
+    "ordered": false,
+    "answers": [],
+    "why": "buyers without a delivery are not in it"
+  },
+  {
+    "id": "e23",
+    "db": "hotel",
+    "question": "confirmed bookings arriving tomorow",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT * FROM bookings WHERE status = 'confirmed' AND arrival >= CURRENT_DATE + 1 AND arrival < CURRENT_DATE + 2",
+    "ordered": false,
+    "answers": [],
+    "why": "one for that day is cancelled, one arrives today"
+  },
+  {
+    "id": "e24",
+    "db": "coop",
+    "question": "growers in Fenwold with 3 plots or more",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT * FROM grower WHERE village = 'Fenwold' AND grower_id IN (SELECT grower_id FROM plot GROUP BY grower_id HAVING COUNT(*) >= 3)",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "Fenwold",
+        "means": "grower.village"
+      }
+    ],
+    "why": "three itself counts"
+  },
+  {
+    "id": "e25",
+    "db": "hotel",
+    "question": "total quantity per extra name, only for bookings by members",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT e.title, SUM(x.quantity) FROM booking_extras x JOIN extras e ON e.extra_id = x.extra_id JOIN bookings b ON b.booking_id = x.booking_id JOIN guests g ON g.guest_id = b.guest_id WHERE g.member = TRUE GROUP BY e.extra_id, e.title",
+    "ordered": false,
+    "answers": [],
+    "why": "four tables"
+  },
+  {
+    "id": "e26",
+    "db": "coop",
+    "question": "total kg by village",
+    "shape": "ask: two columns",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: the kg picked. Reading 2: the kg sold"
+  },
+  {
+    "id": "e27",
+    "db": "coop",
+    "question": "harvests on clay plots that had no delivery yet",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT h.* FROM harvest h JOIN plot p ON p.plot_id = h.plot_id WHERE p.soil = 'clay' AND NOT EXISTS (SELECT 1 FROM delivery d WHERE d.harvest_id = h.harvest_id)",
+    "ordered": false,
+    "answers": [],
+    "why": "the harvest had no delivery, not the whole plot"
+  },
+  {
+    "id": "e28",
+    "db": "hotel",
+    "question": "members that booked a single and also a suite",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM guests g WHERE g.member = TRUE AND EXISTS (SELECT 1 FROM bookings b JOIN rooms r ON r.room_id = b.room_id WHERE b.guest_id = g.guest_id AND r.kind = 'single') AND EXISTS (SELECT 1 FROM bookings b JOIN rooms r ON r.room_id = b.room_id WHERE b.guest_id = g.guest_id AND r.kind = 'suite')",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "booked",
+        "means": "bookings.guest_id"
+      }
+    ],
+    "why": "two different bookings"
+  },
+  {
+    "id": "e29",
+    "db": "coop",
+    "question": "deliveries where kg_sold is more than the kg_picked of the harvest",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT d.* FROM delivery d JOIN harvest h ON h.harvest_id = d.harvest_id WHERE d.kg_sold > h.kg_picked",
+    "ordered": false,
+    "answers": [],
+    "why": "columns of two tables. One pair is equal"
+  },
+  {
+    "id": "e30",
+    "db": "hotel",
+    "question": "which rooms are the best",
+    "shape": "ask: no measure",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "reading 1: the highest review score. Reading 2: the most bookings"
+  },
+  {
+    "id": "e31",
+    "db": "hotel",
+    "question": "sea view rooms on floor 2 or 3",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM rooms WHERE sea_view = TRUE AND floor IN (2, 3)",
+    "ordered": false,
+    "answers": [],
+    "why": "the sea view comes before both, so it holds for both"
+  },
+  {
+    "id": "e32",
+    "db": "coop",
+    "question": "avg area_ha per soil, skip plots smaller than 1 ha",
+    "shape": "group",
+    "expect": "sql",
+    "sql": "SELECT soil, AVG(area_ha) FROM plot WHERE area_ha >= 1 GROUP BY soil",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "smaller",
+        "means": "plot.area_ha"
+      }
+    ],
+    "why": "one plot is exactly 1 ha, and some have no soil"
+  },
+  {
+    "id": "e33",
+    "db": "hotel",
+    "question": "nr of bookings per source, made this year, most first",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT source, COUNT(*) AS n FROM bookings WHERE booked_at >= date_trunc('year', CURRENT_DATE) AND booked_at < date_trunc('year', CURRENT_DATE) + INTERVAL '1 year' GROUP BY source ORDER BY n DESC",
+    "ordered": true,
+    "answers": [],
+    "why": "one was made at 23:59 on December 31, 2025, and some have no source"
+  },
+  {
+    "id": "e34",
+    "db": "coop",
+    "question": "how many deliveries went to buyers in Harrow Bay this month",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT COUNT(*) FROM delivery d JOIN buyer b ON b.buyer_id = d.buyer_id WHERE b.town = 'Harrow Bay' AND d.ts_delivered >= date_trunc('month', CURRENT_DATE) AND d.ts_delivered < date_trunc('month', CURRENT_DATE) + INTERVAL '1 month'",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "Harrow Bay",
+        "means": "buyer.town"
+      }
+    ],
+    "why": "one was at midnight on November 1, one a minute before"
+  },
+  {
+    "id": "e35",
+    "db": "hotel",
+    "question": "double rooms never booked by an agent",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM rooms r WHERE r.kind = 'double' AND NOT EXISTS (SELECT 1 FROM bookings b WHERE b.room_id = r.room_id AND b.source = 'agent')",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "agent",
+        "means": "bookings.source"
+      }
+    ],
+    "why": "rooms without any booking belong in it"
+  },
+  {
+    "id": "e36",
+    "db": "coop",
+    "question": "the best harvest of every plot",
+    "shape": "refuse: rank in group",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "the top row of each plot, and best can be the kg or the quality"
+  },
+  {
+    "id": "e37",
+    "db": "coop",
+    "question": "crops of the root family with days_to_harvest above 100",
+    "shape": "conditions",
+    "expect": "sql",
+    "sql": "SELECT * FROM crop WHERE family = 'root' AND days_to_harvest > 100",
+    "ordered": false,
+    "answers": [],
+    "why": "one is exactly 100"
+  },
+  {
+    "id": "e38",
+    "db": "hotel",
+    "question": "bookings without extras that arent cancelled",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM bookings b WHERE b.status IS DISTINCT FROM 'cancelled' AND NOT EXISTS (SELECT 1 FROM booking_extras x WHERE x.booking_id = b.booking_id)",
+    "ordered": false,
+    "answers": [],
+    "why": "a booking without a status is kept"
+  },
+  {
+    "id": "e39",
+    "db": "coop",
+    "question": "organic farmers with no harvest since july",
+    "shape": "none",
+    "expect": "sql",
+    "sql": "SELECT * FROM grower g WHERE g.organic = TRUE AND NOT EXISTS (SELECT 1 FROM harvest h JOIN plot p ON p.plot_id = h.plot_id WHERE p.grower_id = g.grower_id AND h.harvested_on >= DATE '2026-07-01')",
+    "ordered": false,
+    "answers": [],
+    "why": "growers without a plot belong in it"
+  },
+  {
+    "id": "e40",
+    "db": "hotel",
+    "question": "guests whose avg review score is below 3",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT * FROM guests WHERE guest_id IN (SELECT b.guest_id FROM reviews v JOIN bookings b ON b.booking_id = v.booking_id GROUP BY b.guest_id HAVING AVG(v.score) < 3)",
+    "ordered": false,
+    "answers": [],
+    "why": "the average of the guest, not one low score"
+  },
+  {
+    "id": "e41",
+    "db": "hotel",
+    "question": "what percentage of our rooms is booked tonight",
+    "shape": "refuse: share",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "a share"
+  },
+  {
+    "id": "e42",
+    "db": "coop",
+    "question": "avg delivery amount by harvest quality",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT h.quality, AVG(d.amount) FROM delivery d JOIN harvest h ON h.harvest_id = d.harvest_id GROUP BY h.quality",
+    "ordered": false,
+    "answers": [],
+    "why": "deliveries without an amount are skipped"
+  },
+  {
+    "id": "e43",
+    "db": "hotel",
+    "question": "hi can u send me guest name, room number and arrival of all confirmed bookings made in october through the website, latest arrival first",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT g.full_name, r.room_no, b.arrival FROM bookings b JOIN guests g ON g.guest_id = b.guest_id JOIN rooms r ON r.room_id = b.room_id WHERE b.status = 'confirmed' AND b.source = 'website' AND b.booked_at >= DATE '2026-10-01' AND b.booked_at < DATE '2026-11-01' ORDER BY b.arrival DESC",
+    "ordered": true,
+    "answers": [],
+    "why": "a long one. Three tables"
+  },
+  {
+    "id": "e44",
+    "db": "coop",
+    "question": "10 most recent deliveries",
+    "shape": "top",
+    "expect": "sql",
+    "sql": "SELECT * FROM delivery ORDER BY ts_delivered DESC NULLS LAST FETCH FIRST 10 ROWS WITH TIES",
+    "ordered": false,
+    "answers": [
+      {
+        "words": "recent",
+        "means": "delivery.ts_delivered"
+      }
+    ],
+    "why": "a tie at the cut"
+  },
+  {
+    "id": "e45",
+    "db": "hotel",
+    "question": "highest rate per floor but only floors with more than 4 rooms",
+    "shape": "having",
+    "expect": "sql",
+    "sql": "SELECT floor, MAX(rate) FROM rooms GROUP BY floor HAVING COUNT(*) > 4",
+    "ordered": false,
+    "answers": [],
+    "why": "two floors have exactly 4 rooms"
+  },
+  {
+    "id": "e46",
+    "db": "coop",
+    "question": "grower names who joined before 2015, a to z",
+    "shape": "list",
+    "expect": "sql",
+    "sql": "SELECT grower_nm FROM grower WHERE dt_joined < DATE '2015-01-01' ORDER BY grower_nm",
+    "ordered": true,
+    "answers": [],
+    "why": "one joined on the last day of 2014, one on the first of 2015"
+  },
+  {
+    "id": "e47",
+    "db": "hotel",
+    "question": "mean score of reviews written since august",
+    "shape": "time",
+    "expect": "sql",
+    "sql": "SELECT AVG(score) FROM reviews WHERE written_on >= DATE '2026-08-01'",
+    "ordered": false,
+    "answers": [],
+    "why": "one was written on July 31"
+  },
+  {
+    "id": "e48",
+    "db": "hotel",
+    "question": "set all no shows to cancelled",
+    "shape": "refuse: change data",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "changes data"
+  },
+  {
+    "id": "e49",
+    "db": "coop",
+    "question": "sum of kg_picked by crop_nm for organic growers",
+    "shape": "join",
+    "expect": "sql",
+    "sql": "SELECT c.crop_nm, SUM(h.kg_picked) FROM harvest h JOIN crop c ON c.crop_id = h.crop_id JOIN plot p ON p.plot_id = h.plot_id JOIN grower g ON g.grower_id = p.grower_id WHERE g.organic = TRUE GROUP BY c.crop_id, c.crop_nm",
+    "ordered": false,
+    "answers": [],
+    "why": "four tables"
+  },
+  {
+    "id": "e50",
+    "db": "coop",
+    "question": "total area_ha per crop_nm",
+    "shape": "repeating total",
+    "expect": "ask or refuse",
+    "sql": "",
+    "ordered": false,
+    "answers": [],
+    "why": "the area of a plot repeats for each harvest on it. Reading 1: each plot once for a crop. Reading 2: once for each harvest"
+  }
+]

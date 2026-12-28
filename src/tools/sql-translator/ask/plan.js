@@ -618,7 +618,11 @@ export function composed(plan, schema, { choose, problems }) {
     const isOnResult = (filter) => {
       if (groups.length === 0) return false;
       if (filter.test === 'count')
-        return filter.table === base && one.table === base;
+        // "The highest rate per floor, only floors with more than 4 rooms"
+        return (
+          filter.table === base &&
+          (one.table === base || filters.length + nots.length === 1)
+        );
       return (
         filter.test === 'number' &&
         filter.fn &&
@@ -693,8 +697,11 @@ export function composed(plan, schema, { choose, problems }) {
     if (subject.table && column?.table === subject.table) {
       if (measure.fn) return ask(measure.words ?? top.words, 'fn');
       query.base = subject.table;
+      // "10 most recent deliveries" names no column, so all of them show, when there is
+      // no name to know it by.
+      const isAll = top.isRecent && !labelOf(subject.table);
       query.show =
-        plan.shown.length > 0
+        plan.shown.length > 0 || isAll
           ? plan.shown
           : [...new Set([...labelsOf(subject.table), column])];
       query.where.push({ test: 'empty', isNot: true, column, isAside: true });

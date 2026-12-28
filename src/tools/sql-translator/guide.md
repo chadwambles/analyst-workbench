@@ -69,11 +69,11 @@ It can't compare two periods, add up along the way, work out a share, or make a 
 
 These change nothing in the answer, so you find them under "Not needed":
 
-please, show, give, get, find, see, display, tell, me, us, i, we, you, want, need, would, like, could, can, the, a, an, hi, hello, hey, thanks, thank, what, which, who, are, is, was, were, be, been, do, did, does, our, my, your, all, any, every, there, here, list, know, ever, also, pull, dollars, dollar, euros, euro, pounds, usd, eur.
+please, show, send, give, get, find, see, display, tell, me, us, i, we, you, want, need, would, like, could, can, the, a, an, hi, hello, hey, thanks, thank, what, which, who, are, is, was, were, be, been, do, did, does, our, my, your, all, any, every, there, here, list, know, ever, also, pull, dollars, dollar, euros, euro, pounds, usd, eur.
 
 These only tie the other words together:
 
-in, on, at, from, of, for, with, that, who, whose, where, have, has, had, having, to, it, they, them, those, these, their, its, belong, belongs, belonging, live, lives, living, based, located, come, comes, came, go, going, used, use, using, took, take, happen, happened, happening, sold, sell, sells, bought, buy, buys, made, making, placed, got, gets, as, so, then, under, still, yet, been, something, anything, by, one, ones, kind, charged, charge, earned, earn, worked, works, working, done, within, appear, appears, appearing, stay, stays, staying, teach, teaches, teaching, taught.
+in, on, at, from, of, for, with, that, who, whose, where, have, has, had, having, to, it, they, them, those, these, their, its, belong, belongs, belonging, live, lives, living, based, located, come, comes, came, go, going, used, use, using, took, take, happen, happened, happening, sold, sell, sells, bought, buy, buys, made, making, placed, got, gets, as, so, then, under, still, yet, been, something, anything, by, one, ones, kind, charged, charge, earned, earn, worked, works, working, done, within, appear, appears, appearing, stay, stays, staying, teach, teaches, teaching, taught, through, via, went.
 
 Any other word is used, asked about, or named as one it doesn't know. While there is one, you get no SQL.
 
