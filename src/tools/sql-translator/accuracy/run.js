@@ -224,7 +224,9 @@ export function listsOfWords(sql, database, tables, { values }) {
   const isJoin = new RegExp(`\\b${key} is ${key}(?![\\p{L}\\p{N}])`, 'gu');
   const conditions = of(/^keep only the rows/)
     .join('\n')
-    .replace(isJoin, '');
+    .replace(isJoin, '')
+    // A time, and not a column called "days".
+    .replace(/\b\d+ days? (?=before|after)/g, '');
   // Without the values, or one that is called as a column counts as that column.
   let bare = conditions;
   for (const value of [...values].sort((a, b) => b.length - a.length)) {

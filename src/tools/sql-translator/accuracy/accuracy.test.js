@@ -15,7 +15,7 @@ import {
 const SETS = [
   ['open', 'databases.json', 'open.json'],
   ['closed', 'databases.json', 'closed.json'],
-  ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((nr) => [
+  ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((nr) => [
     `practice ${nr}`,
     `practice/databases-${nr}.json`,
     `practice/questions-${nr}.json`,
@@ -105,7 +105,18 @@ describe('AC-73: the SQL, back to words, agrees with "How I read it"', () => {
     const asks = readJson(questions);
     for (const question of asks) {
       const tables = listed(all.find(({ id }) => id === question.db));
-      const reading = asked(question, tables, 'postgresql');
+      let reading = asked(question, tables, 'postgresql');
+      // "Not paid" asks about the empty ones. Here either answer will do.
+      const flags = reading.asks.filter(({ choices }) =>
+        choices.some(({ means }) => means === 'any'),
+      );
+      if (flags.length > 0) {
+        const answers = [
+          ...question.answers,
+          ...flags.map(({ words }) => ({ words, means: 'any' })),
+        ];
+        reading = asked({ ...question, answers }, tables, 'postgresql');
+      }
       if (!reading.sql) continue;
       many += 1;
       const lists = listsOfReading(reading);

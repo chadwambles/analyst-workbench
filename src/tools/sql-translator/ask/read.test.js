@@ -712,10 +712,7 @@ describe('what the last review found', () => {
     expect(asks('were hired in March')).toContain('hired_on');
   });
 
-  test('a "no" and a range say which rows are left out', () => {
-    expect(read('customers without the newsletter').decided).toContain(
-      'Rows without customers.newsletter are left out.',
-    );
+  test('a range says which rows are left out', () => {
     expect(read('orders with a total between 100 and 200').decided).toContain(
       'Rows without orders.total are left out.',
     );
@@ -746,5 +743,57 @@ describe('what the last review found', () => {
       ({ words }) => words === 'custmers',
     );
     expect(line.reason).toBe('Read as "customer"');
+  });
+});
+
+describe('what the last 100 questions found', () => {
+  test('"without the newsletter" asks about the ones where it is empty', () => {
+    const { asks, sql } = read('customers without the newsletter');
+    expect(sql).toBe(null);
+    expect(asks[0].text).toContain('What does "not" mean here?');
+    const by = (means) =>
+      read('customers without the newsletter', {
+        answers: { newsletter: means },
+      });
+    expect(by('no').sql).toContain('newsletter = FALSE');
+    expect(by('no').decided).toContain(
+      'Rows without customers.newsletter are left out.',
+    );
+    expect(by('any').sql).toContain('newsletter IS NULL');
+  });
+
+  test('"paid Kitchen and Garden" asks what the first word is about', () => {
+    expect(read('Texas customers and orders').sql).toBe(null);
+    const { again, sql } = read('newsletter Texas and Ohio customers');
+    expect(sql).toBe(null);
+    expect(again[0].text).toContain('If the first word is about all of them');
+  });
+
+  test('the kind with the lowest price is one of them, and not a price', () => {
+    const [products] = SHOP.tables.filter(({ name }) => name === 'products');
+    const price = {
+      ...{ id: 'p', table: products.id, name: 'price', type: 'number' },
+      ...{ key: 'no', to: '', also: '', values: '' },
+    };
+    const { sql } = read('Kitchen product with the lowest price', {
+      columns: [...SHOP.columns, price],
+    });
+    expect(sql).toContain('ORDER BY price');
+    expect(sql).not.toContain('MIN(');
+  });
+
+  test('a birthday is never the date by itself', () => {
+    const people = {
+      tables: [{ id: 't', name: 'people', row: '', also: '' }],
+      columns: [
+        ['person_id', 'number', 'key'],
+        ['born_on', 'date', 'no'],
+      ].map(([name, type, key]) => ({
+        ...{ id: name, table: 't', name, type, key },
+        ...{ to: '', also: '', values: '' },
+      })),
+    };
+    expect(read('people this year', people).sql).toBe(null);
+    expect(read('people born this year', people).sql).toContain('born_on >=');
   });
 });

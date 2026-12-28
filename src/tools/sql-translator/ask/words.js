@@ -59,7 +59,7 @@ const ASK = {
   typo: 'Which word is it?',
   none: 'What does none mean here?',
   tocome: 'What does it mean here?',
-  flag: 'What does not mean here?',
+  flag: 'What does "not" mean here?',
   fn: 'What do you want of it?',
   different: 'How should they be counted?',
 };
@@ -95,6 +95,8 @@ const AGAIN = {
     'Say "different" to count each one once, or name the rows to count.',
   none: 'Say whether the ones without any count too.',
   has: 'To see it, put it in front, such as "names of customers". To keep only the rows that have it, say "where it is filled in".',
+  ahead:
+    'If the first word is about all of them, put it at the end, such as "dogs and cats that are small". If not, ask about them one at a time.',
   oneof:
     'Say "or" for one answer about all of them together, or ask about them one at a time.',
   who: 'Name the table that they are in, such as "which customers".',

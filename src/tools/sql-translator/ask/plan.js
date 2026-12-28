@@ -46,7 +46,8 @@ function groupsOf(columns) {
 // or null when something has to be asked or can't be done. See sql.js for its parts.
 export function composed(plan, schema, { choose, problems }) {
   const stop = (kind, words, more) => {
-    problems.push({ kind, words, ...more });
+    // Without words of its own, it is about the whole question.
+    problems.push({ kind, words: words ?? plan.question.trim(), ...more });
     return null;
   };
   const ask = (words, what, choices = []) =>
@@ -169,6 +170,10 @@ export function composed(plan, schema, { choose, problems }) {
       .map(({ table, column: own }) => table ?? own.table);
     const datesOf = (tables) =>
       [...new Set(tables)].flatMap(({ columns }) => columns.filter(isDated));
+    // "Who got disqualified this year" isn't about the ones who were born then.
+    const isBirth = ({ name }) =>
+      /\b(?:born|birth|birthday|dob)\b/.test(phraseOf(name)) &&
+      !/\b(?:born|birth\w*|dob)\b/i.test(plan.question);
     // "Sellers without a lot this year", where a lot has no date of its own.
     const isUndated = [...named, ...nots].some(
       (one) =>
@@ -176,12 +181,23 @@ export function composed(plan, schema, { choose, problems }) {
         far.includes(one.table) &&
         datesOf([one.table]).length === 0,
     );
+    // Nor about the day that they joined.
+    const isOther = filters.some(
+      (one) =>
+        one.column &&
+        one.test !== 'time' &&
+        one.at < at &&
+        !isNear(one.column) &&
+        datesOf([one.column.table]).length === 0,
+    );
+    if (isOther) return cant(words, 'undated');
     if (isUndated) return cant(words, 'undated');
     let all = datesOf([base, ...far, ...counted]);
     if (all.length === 0) {
       all = datesOf(schema.tables.filter((table) => reaches(base, table)));
     }
     if (all.length === 0) return stop('unknown', words);
+    if (all.length === 1 && isBirth(all[0])) return cant(words, 'undated');
     if (all.length === 1) return all[0];
     return choose(words, 'date', all.map(choiceOf))?.column ?? null;
   }

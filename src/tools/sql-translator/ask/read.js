@@ -1019,11 +1019,20 @@ export function readQuestion(question, schema, { answers = [], today }) {
         chunk.kind === 'dear' &&
         (tableIn(next) || things(next, 'value').length > 0) &&
         /\bof (?:the |our )?(?:\d+ )?$/i.test(question.slice(0, chunk.at));
+      // "The mower with the lowest price": which mower, and not only the price.
+      const kindAhead =
+        /\b(?:with|has|have|had) (?:the |our )?$/i.test(
+          question.slice(0, chunk.at),
+        ) &&
+        chunks.find(
+          (one) => one.at < chunk.at && things(one, 'value').length > 0,
+        );
       const isHead =
         isOf ||
         !chunks.some(
           (one) =>
-            one.at < chunk.at && (tableIn(one) || columnsIn(one).length > 0),
+            one.at < chunk.at &&
+            (tableIn(one) || columnsIn(one).length > 0 || one === kindAhead),
         );
       const number = [chunks[chunks.indexOf(chunk) - 1], next].find(
         (one) => one?.kind === 'number' && isFree(one),
@@ -1115,7 +1124,14 @@ export function readQuestion(question, schema, { answers = [], today }) {
             isFree(one) &&
             (tableIn(one) || columnsIn(one, isText).length > 0),
         );
-        setSubject(top, who);
+        const kinds = kindAhead
+          ? new Set(things(kindAhead, 'value').map((one) => one.column.table))
+          : new Set();
+        if (!who && kinds.size === 1) {
+          const [table] = kinds;
+          top.subject = { table };
+          top.isMany = kindAhead.isPlural;
+        } else setSubject(top, who);
         if (!top.subject) continue;
         const before = chunks[chunks.indexOf(who) - 1];
         if (before?.kind === 'number' && isFree(before)) {
@@ -1854,26 +1870,18 @@ export function readQuestion(question, schema, { answers = [], today }) {
         }
       }
       if (column.type === 'yesno') {
-        // "Did not attend" can be no, or not known yet.
-        const isDid = /^(?:did|do|does|have|has|had)(?:n'?t| not)$/i.test(
-          question.slice(0, one.at).trim().split(/\s+/).slice(-2).join(' '),
-        );
-        const isDidnt = /\b(?:did|have|has|had)n'?t$/i.test(
-          question.slice(0, one.at).trim(),
-        );
-        if (isDid || isDidnt) {
-          const chosen = choose(one.text, 'flag', [
-            { means: 'no', words: `${nameOf(column)} is no` },
-            { means: 'any', words: `${nameOf(column)} is no or empty` },
-          ]);
-          if (!chosen) continue;
-          if (chosen.means === 'any') {
-            plan.filters.push({
-              ...{ test: 'yes', isNot: true, isAny: true },
-              ...{ column, at: one.at },
-            });
-            continue;
-          }
+        // "Did not attend" and "without a lift" can be no, or not filled in.
+        const chosen = choose(one.text, 'flag', [
+          { means: 'no', words: `${nameOf(column)} is no` },
+          { means: 'any', words: `${nameOf(column)} is no or empty` },
+        ]);
+        if (!chosen) continue;
+        if (chosen.means === 'any') {
+          plan.filters.push({
+            ...{ test: 'yes', isNot: true, isAny: true, words: one.text },
+            ...{ column, at: one.at },
+          });
+          continue;
         }
         plan.filters.push({
           ...{ test: 'yes', isNot: true, column, at: one.at, words: one.text },
@@ -2272,6 +2280,24 @@ export function readQuestion(question, schema, { answers = [], today }) {
       ({ test, isAnd, isNot, values }) =>
         test === 'value' && isAnd && !isNot && values.length > 1,
     );
+    // "Small dogs and cats": are the cats small too?
+    for (const own of plan.filters) {
+      if (own.test !== 'value' || own.isNot || !(own.values.length > 1))
+        continue;
+      const first = chunks.findIndex(({ at }) => at === own.at);
+      const ahead = first > 0 ? chunks[first - 1] : null;
+      const isAhead = plan.filters.some(
+        (one) =>
+          one !== own &&
+          ahead &&
+          one.at === ahead.at &&
+          ['value', 'yes'].includes(one.test),
+      );
+      if (isAhead) {
+        const words = `${ahead.text} ${chunks[first].text}`;
+        problems.push({ kind: 'ask', words, ask: 'ahead', choices: [] });
+      }
+    }
     const isOne =
       plan.groups.length === 0 &&
       plan.measures.some(({ fn }) => ['avg', 'min', 'max'].includes(fn));
