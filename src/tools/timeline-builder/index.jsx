@@ -68,7 +68,7 @@ const VIEW = {
       },
       question: whichDay,
       pasteHint:
-        'Rows copied from a spreadsheet: the event, its start, its end, its lane and a detail. Or only an event on each line.',
+        'Rows copied from a spreadsheet, with a column each for the event, its start, its end, its lane and a detail. Or only an event on each line, such as "Sign the lease".',
       more: {
         words: 'Put in order by date',
         isShown: (timeline) => !isInOrder(timeline),

@@ -7,6 +7,11 @@
   scroll-margin: var(--space-5);
 }
 
+.page h2 {
+  font-size: var(--text-title);
+  line-height: var(--text-title-line);
+}
+
 .page h3 {
   font-size: var(--text-heading);
   line-height: var(--text-heading-line);

@@ -41,6 +41,9 @@ describe('R7, R12: the dates of an event, and how long it took', () => {
       'January 1, 2020 to January 1, 2027',
       'Took 2,558 days',
     ],
+    // The same month or year twice is all of it.
+    ['February 2027', '2/2027', 'All of February 2027', ''],
+    ['2027', '2027', 'All of 2027', ''],
     // Nobody knows how many days.
     ['3/14/2027', 'April 2027', 'March 14, 2027 to April 2027', ''],
     ['March 2027', 'April 1, 2027', 'March 2027 to April 1, 2027', ''],

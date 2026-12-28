@@ -2,6 +2,7 @@
 import { expect, test } from 'vitest';
 import { lay } from './draw/lay.js';
 import { sceneOf } from './draw/scene.js';
+import { inFiles } from './inFiles.js';
 import { sheet } from './logic.js';
 import { asData, asPart, contentsOf, script } from './page/bundle.js';
 import { pictureOf } from './picture.js';
@@ -175,4 +176,82 @@ test('AC-81: every word of a detail is on its slide', () => {
   );
   const off = slidesOf(scene, { measure, without: new Set(['id-0']) });
   expect(off[1].blocks.detail.lines).toEqual([]);
+});
+
+test('AC-73: a zoom counts in a window that is narrower, and not on a phone', () => {
+  const scene = sceneFor([
+    ['First', '1990'],
+    ['Last', '2029'],
+  ]);
+  const plan = (more) =>
+    pictureOf({
+      ...{ scene, layout: 'horizontal', kind: 'whole', today: 0, measure },
+      was: { ...was, zoom: 2, ...more },
+    });
+  // 14,610 days of 2 pixels.
+  expect(plan({ width: 950 })).toMatchObject({
+    isTooLong: true,
+    canZoomOut: true,
+  });
+  expect(plan({ width: 350, isNarrow: true }).isTooLong).toBe(false);
+  expect(plan({ width: 0 }).isTooLong).toBe(false);
+});
+test('AC-72: a picture of what is on screen knows how many are outside it', () => {
+  const scene = sceneFor([
+    ['First', '1990'],
+    ['Last', '2029'],
+  ]);
+  const plan = (more) =>
+    pictureOf({
+      ...{ scene, layout: 'horizontal', kind: 'view', today: 0, measure },
+      was: { ...was, ...more },
+    });
+  expect(plan({}).outside).toBe(0);
+  expect(plan({ zoom: 2 }).outside).toBe(1);
+  expect(plan({ zoom: 2, left: 5000 }).outside).toBe(2);
+});
+
+test('AC-78: only lanes that something in the file is in, and what stays out is counted', () => {
+  const { scene, left } = inFiles(
+    timelineOf(
+      [
+        ['Sign', '2027', 'soon', { lane: 'a' }],
+        ['Some day', '', '', { lane: 'b' }],
+        ['Build', '2028', '2027'],
+      ],
+      {
+        lanes: [
+          { id: 'a', name: 'IT', color: '' },
+          { id: 'b', name: 'Undated only', color: 'red' },
+          { id: 'c', name: 'Nobody', color: '' },
+        ],
+        eras: [
+          { id: 'x', name: 'Ready', start: '2027', end: '2028', color: '' },
+          { id: 'y', name: 'Unknown', start: 'soon', end: '', color: '' },
+          { id: 'z', name: '', start: '', end: '', color: '' },
+        ],
+      },
+    ),
+  );
+  expect(scene.lanes.map(({ name }) => name)).toEqual(['IT']);
+  expect(scene.eras.map(({ name }) => name)).toEqual(['Ready']);
+  expect(left).toEqual({ events: 1, lanes: 2, eras: 1, ends: 2 });
+});
+
+test('AC-80: letters keep their signs in the name of a slide', () => {
+  const names = (title) =>
+    slidesOf(sceneFor([[title, '2027']]), { measure })[1].file;
+  expect(names('e\u0301x')).toBe('02-\u00e9x.png');
+  expect(names('ภาษาไทยไม่มีช่องว่าง')).toBe('02-ภาษาไทยไม่มีช่องว่าง.png');
+});
+test('AC-81: a flag is never cut in two', () => {
+  const flag = '\u{1f1eb}\u{1f1f7}';
+  const [, { blocks }] = slidesOf(
+    sceneFor([['A', '2027', '', { detail: flag.repeat(99) }]]),
+    { measure },
+  );
+  expect(blocks.detail.lines.length).toBeGreaterThan(1);
+  for (const line of blocks.detail.lines) {
+    expect(line.replaceAll(flag, '')).toBe('');
+  }
 });

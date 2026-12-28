@@ -60,7 +60,11 @@ function Box({ box, isNarrow, activeId, openId, on }) {
     );
   }
   return (
-    <div {...props} aria-hidden={isHidden || undefined}>
+    <div
+      {...props}
+      dir={lines ? 'auto' : undefined}
+      aria-hidden={isHidden || undefined}
+    >
       {lines ? lines.join('\n') : inside()}
     </div>
   );

@@ -1690,3 +1690,26 @@ describe('AC-69, AC-71: the story layouts', () => {
     }
   });
 });
+
+test('AC-27: a title is on the side of its own bar', () => {
+  // All three start on the same day, one on the line, one above and one under it.
+  const drawing = drawn(
+    timelineOf(
+      [
+        { name: 'Build', start: 'March 1, 2027', end: 'May 30, 2027' },
+        { name: 'Test', start: 'March 1, 2027', end: 'March 14, 2027' },
+        { name: 'Training', start: 'March 2027' },
+      ],
+      { today: 'no' },
+    ),
+    'horizontal',
+  );
+  expect(drawing.hidden).toBe(0);
+  for (const { mark, title } of drawing.events) {
+    const isUp = mark.y + mark.height / 2 < drawing.middle;
+    const isUnder = mark.y + mark.height / 2 > drawing.middle;
+    if (isUp) expect(title.y).toBeLessThan(drawing.middle);
+    if (isUnder) expect(title.y).toBeGreaterThan(drawing.middle);
+  }
+  expect(new Set(drawing.events.map(({ mark }) => mark.y)).size).toBe(3);
+});

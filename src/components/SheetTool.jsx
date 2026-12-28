@@ -543,11 +543,12 @@ export default function SheetTool({
   // Back to the button it was opened with, which comes back too.
   function handleClosePage() {
     flushSync(() => setPage(null));
-    exportRef.current.querySelector('button').focus();
+    exportRef.current?.querySelector('button').focus();
   }
   const cover =
     importPanel ||
-    (page && item && (
+    // Work from another tab can leave nothing to download.
+    (page && item && page.isShown(item) && (
       <page.Show
         key={item.id}
         item={item}
@@ -748,9 +749,10 @@ export default function SheetTool({
                     },
                     ...(view.downloads ?? [])
                       .filter(({ isShown }) => isShown(item))
-                      .map(({ words, before, Show }) => ({
+                      .map(({ words, isShown, before, Show }) => ({
                         words,
-                        onPick: () => setPage({ Show, was: before?.(item) }),
+                        onPick: () =>
+                          setPage({ Show, isShown, was: before?.(item) }),
                       })),
                   ]}
                 />

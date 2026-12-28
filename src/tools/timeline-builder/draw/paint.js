@@ -5,6 +5,9 @@ import { put, styleOf } from './text.js';
 
 const NOW = { size: 14, isBold: true };
 const RADIUS = 4;
+// Whether a text starts in a language that runs from right to left.
+const isFromRight = (lines) =>
+  /^\P{L}*[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufeff]/u.test(lines.join(' '));
 const SHADES = ['paper', 'band', 'line', 'text', 'quiet', 'event', 'soft'];
 
 // The colors of a theme. token(name) gives the value of a color.
@@ -33,6 +36,7 @@ export function penFor(context, { colors, fontOf, isNarrow = false }) {
     context.font = fontOf(size, isBold);
     context.fillStyle = color;
     context.textAlign = 'left';
+    context.direction = isFromRight(lines) ? 'rtl' : 'ltr';
     context.textBaseline = 'alphabetic';
     const { fontBoundingBoxAscent: up, fontBoundingBoxDescent: down } =
       context.measureText('Mg');

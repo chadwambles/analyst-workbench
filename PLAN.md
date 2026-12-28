@@ -634,7 +634,7 @@ Brings the timeline part of Chronos, the product owner's own app, into the site,
 | 64.2 ✅ | Download picture, of what is on screen or of the whole timeline | Sharp in a slide, with a title |
 | 64.3 ✅ | Download web page: one HTML file with zoom, layouts and details of each event | It opens without the internet, on a computer and a phone, and makes no request to any site. Nothing typed can run as code |
 | 64.4 ✅ | Download slides: a zip of PNG files, a cover and one for each event, 1080 x 1350 | Long text is made to fit or named as too long, never cut |
-| 64.5 | `ui-designer`'s check, then `breaker`, which tries to get code to run in the web page, `first-timer`, `privacy-checker` and `reviewer`, and the full run | What they confirm has a test and is fixed. `npm run milestone` passes |
+| 64.5 ✅ | `ui-designer`'s check, then `breaker`, which tries to get code to run in the web page, `first-timer`, `privacy-checker` and `reviewer`, and the full run | What they confirm has a test and is fixed. `npm run milestone` passes |
 
 ## Milestone 65: SQL translator, SQL to words
 

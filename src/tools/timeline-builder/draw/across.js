@@ -234,6 +234,7 @@ export function swimlane(scene, options) {
 
 const ROWS_APART = 16; // The rows of marks on, above and under the line.
 const TITLE_ROW = 24;
+const OTHER_SIDE = 20; // Only when there is no room on its own side.
 
 // The first of three rows where a mark is free. Ones over a whole month or year go
 // last, because they are long and say little about when.
@@ -262,7 +263,19 @@ export function horizontal(scene, options) {
     const span = spanOf(event);
     return { event, span, mark: markOf(event, span) };
   });
-  const half = inRows(marks) ? 24 : 8;
+  const isSplit = inRows(marks);
+  const half = isSplit ? 24 : 8;
+  // A title beside its own bar, and not beside the bar of another: up and down.
+  const isOverAt = (row, from) =>
+    marks.some(
+      ({ row: own, mark }) =>
+        own === row && mark.x < from + 1 && mark.x + mark.width > from - 1,
+    );
+  const sidesOf = ({ row, mark }) => {
+    if (row > 0) return { isUp: row === 1, isUnder: row === 2 };
+    const from = mark.x + MARK / 2;
+    return { isUp: !isOverAt(1, from), isUnder: !isOverAt(2, from) };
+  };
   const fits = Math.floor((height - top - 2 * half - 20) / TITLE_ROW);
   const rows = Math.max(6, Math.min(16, fits));
   const above = Math.ceil(rows / 2);
@@ -280,7 +293,7 @@ export function horizontal(scene, options) {
     ).filter(({ lines }, index) => lines.length <= (index === 3 ? 3 : 2));
     const from = one.mark.x + MARK / 2;
     const isLeft = tries.length > 0 && from + 8 + tries[0].width > width - EDGE;
-    return { ...one, tries, from, isLeft };
+    return { ...one, tries, from, isLeft, sides: sidesOf(one) };
   });
   const isShort = ({ tries: [first] }) =>
     first ? first.width * first.lines.length : Infinity;
@@ -296,7 +309,7 @@ export function horizontal(scene, options) {
 
   // The cheapest place for one title that crosses nothing. The nearer to the line, the
   // cheaper.
-  function placeFor({ from, tries, isLeft }, boxes, stems, isBoth) {
+  function placeFor({ from, tries, isLeft, sides }, boxes, stems, isBoth) {
     let best = null;
     for (const toLeft of isBoth ? [false, true] : [isLeft]) {
       for (const title of tries) {
@@ -304,9 +317,11 @@ export function horizontal(scene, options) {
         if (x < EDGE || x + title.width > width - EDGE) continue;
         const many = title.lines.length;
         for (let row = 0; row < 8; row += 1) {
-          const cost = row + many + title.width / 1000 + (toLeft ? 1.5 : 0);
-          if (best && cost >= best.cost) break;
+          const near = row + many + title.width / 1000 + (toLeft ? 1.5 : 0);
+          if (best && near >= best.cost) break;
           for (const isUp of [true, false]) {
+            const isOwn = isUp ? sides.isUp : sides.isUnder;
+            const cost = near + (isOwn ? 0 : OTHER_SIDE);
             if (row + many > (isUp ? above : rows - above)) continue;
             if (best && cost >= best.cost) continue;
             const deep = many * LINE + 4;
@@ -314,7 +329,7 @@ export function horizontal(scene, options) {
               ? middle - half - 4 - row * TITLE_ROW - deep
               : middle + half + 4 + row * TITLE_ROW;
             const box = { x: x - 8, y, width: title.width + 16, height: deep };
-            const near = { ...box, x: x - 3, width: title.width + 6 };
+            const inside = { ...box, x: x - 3, width: title.width + 6 };
             const stem = isUp
               ? { x: from - 1, y: y + 4, width: 2, height: middle - y - 4 }
               : { x: from - 1, y: middle, width: 2, height: y + LINE - middle };
@@ -325,7 +340,9 @@ export function horizontal(scene, options) {
                   isOver(other, box) ||
                   (other.from !== from && isOver(other, stem)),
               ) ||
-              stems.some((other) => other.from !== from && isOver(other, near))
+              stems.some(
+                (other) => other.from !== from && isOver(other, inside),
+              )
             ) {
               continue;
             }

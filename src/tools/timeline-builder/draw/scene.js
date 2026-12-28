@@ -6,7 +6,12 @@ import { dateWords, firstDay, isDay, lastDay, readDate } from '../dates.js';
 import { placed } from '../findings.js';
 
 const wordsOf = (start, end) => {
-  if (end) return `${dateWords(start)} to ${dateWords(end)}`;
+  if (end) {
+    const [first, last] = [dateWords(start), dateWords(end)];
+    return first === last && !isDay(start)
+      ? `All of ${first}`
+      : `${first} to ${last}`;
+  }
   return isDay(start) ? dateWords(start) : `Some time in ${dateWords(start)}`;
 };
 
@@ -34,7 +39,7 @@ export function sceneOf(timeline) {
           color,
           from: first,
           to: last,
-          when: `${dateWords(from)} to ${dateWords(to)}`,
+          when: wordsOf(from, to),
         },
       ];
     })

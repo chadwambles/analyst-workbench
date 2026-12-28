@@ -83,6 +83,7 @@ function show(parent, own, event) {
     own.isPale && 'pale',
   ];
   const one = add(parent, isPressed ? 'button' : 'div', {
+    dir: lines ? 'auto' : undefined,
     className: classes.filter(Boolean).join(' '),
   });
   const px = (name, value) => {
@@ -165,6 +166,12 @@ function about() {
   find('in').setAttribute('aria-disabled', String(!canZoomIn));
   find('out').setAttribute('aria-disabled', String(!canZoomOut));
   find('go').hidden = !drawing.today || isInView(drawing, drawing.today, box);
+  // Outside the dates there is nothing to show.
+  const all = [...scene.events, ...scene.eras];
+  find('today').hidden = !(
+    today >= Math.min(...all.map(({ from }) => from)) &&
+    today <= Math.max(...all.map(({ to }) => to))
+  );
   find('today').setAttribute('aria-pressed', String(state.isToday));
   const notes = find('notes');
   const lines = notesOf(drawing, {
@@ -223,7 +230,11 @@ function press(id) {
   details.replaceChildren();
   details.setAttribute('aria-label', event.name || NO_TITLE);
   const words = add(details, 'div', { className: 'about', tabindex: '0' });
-  add(words, 'p', { text: event.name || NO_TITLE, className: 'name' });
+  add(words, 'p', {
+    text: event.name || NO_TITLE,
+    className: 'name',
+    dir: 'auto',
+  });
   add(words, 'p', { text: event.when });
   const lane = scene.lanes.find((one) => one.id === event.lane);
   const era = scene.eras.find((one) => one.id === event.era);
@@ -232,9 +243,9 @@ function press(id) {
     lane && `Lane: ${lane.name}`,
     era && `Era: ${era.name}`,
   ]) {
-    if (text) add(words, 'p', { text, className: 'fact' });
+    if (text) add(words, 'p', { text, className: 'fact', dir: 'auto' });
   }
-  if (event.detail) add(words, 'p', { text: event.detail });
+  if (event.detail) add(words, 'p', { text: event.detail, dir: 'auto' });
   add(details, 'button', { text: 'Close', type: 'button' }).addEventListener(
     'click',
     closeAndBack,

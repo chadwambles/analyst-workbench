@@ -39,7 +39,7 @@ select {
   background: none;
   border: 0;
   border-radius: var(--radius-item);
-  color: var(--accent);
+  color: var(--ink);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
@@ -61,7 +61,6 @@ select:focus-visible,
 select {
   border: 1px solid var(--field-line);
   background: var(--panel);
-  color: var(--ink);
 }
 
 label {
@@ -83,8 +82,14 @@ label {
 }
 
 button[aria-disabled='true'] {
+  background: none;
   color: var(--ink-3);
   cursor: default;
+}
+
+/* Its words end at the edge of the page. */
+#today {
+  margin-right: -10px;
 }
 
 #today[aria-pressed='true']::before {
@@ -286,6 +291,10 @@ button[aria-disabled='true'] {
   break-after: avoid;
 }
 
+.list-date {
+  white-space: nowrap;
+}
+
 .list-when,
 .list-lane {
   color: var(--ink-3);
@@ -300,6 +309,15 @@ button[aria-disabled='true'] {
     justify-content: flex-start;
   }
 
+  #today {
+    margin: 0;
+  }
+
+  #go:not([hidden]),
+  #go[hidden] + #zoom {
+    margin-left: -10px;
+  }
+
   #details,
   #details.left {
     right: var(--space-2);
@@ -312,7 +330,9 @@ button[aria-disabled='true'] {
     top: auto;
     bottom: var(--space-2);
   }
+}
 
+@media screen and (max-width: 699.98px) {
   .list li {
     display: block;
   }

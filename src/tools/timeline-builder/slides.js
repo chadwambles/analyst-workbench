@@ -1,7 +1,7 @@
 // R17 in specs/timeline-builder.md: a cover and a picture for each event.
 import { fileName } from '../../lib/picture.js';
 import { colorsOf, penFor } from './draw/paint.js';
-import { MARK, NO_TITLE, wrapped } from './draw/text.js';
+import { MARK, NO_TITLE, signsOf, wrapped } from './draw/text.js';
 
 export const SLIDE = { width: 1080, height: 1350 };
 const SIDE = 96;
@@ -49,13 +49,13 @@ function fitted(texts, sizes, order, room, measure) {
 const slug = (title) =>
   fileName(title, '', 'png')
     .slice(0, -4)
+    .normalize('NFC')
     .toLowerCase()
-    .split(/[^\p{L}\p{N}]+/u)
+    .split(/[^\p{L}\p{M}\p{N}]+/u)
     .filter(Boolean)
     .join('-');
 // As few letters as a name needs, and never half of one.
-const short = (words) =>
-  Array.from(words).slice(0, 40).join('').replace(/-$/, '');
+const short = (words) => signsOf(words).slice(0, 40).join('').replace(/-$/, '');
 
 // The slide of an event: { name, title, parts }, or one with isTooLong. hasDetail:
 // whether its detail is on it.
@@ -87,7 +87,11 @@ function eventSlide(event, scene, hasDetail, measure) {
 
 // All slides in order, the cover first: [{ id, file, title, blocks }]. blocks is null for
 // one that doesn't fit. without: the ids of events whose detail is left off.
-export function slidesOf(scene, { measure, without = new Set() }) {
+// numberOf(id): the number of an event without a title, as its row has it.
+export function slidesOf(
+  scene,
+  { measure, without = new Set(), numberOf = () => '' },
+) {
   const { events } = scene;
   const digits = Math.max(2, String(events.length + 1).length);
   const numbered = (index, name) =>
@@ -113,7 +117,7 @@ export function slidesOf(scene, { measure, without = new Set() }) {
     ...events.map((event, index) => ({
       id: event.id,
       file: numbered(index + 1, short(slug(event.name))),
-      title: event.name || `Event ${index + 1}`,
+      title: event.name || `Event ${numberOf(event.id)}`.trim(),
       hasDetail: event.detail !== '' && !without.has(event.id),
       event,
       blocks: eventSlide(event, scene, !without.has(event.id), measure),
@@ -123,7 +127,7 @@ export function slidesOf(scene, { measure, without = new Set() }) {
 
 // "March 14, 2027 to 2030", from the words of the first and the last date.
 function spanOf(first, last, isOne) {
-  const words = ({ when }) => when.replace(/^Some time in /, '');
+  const words = ({ when }) => when.replace(/^(Some time in|All of) /, '');
   const start = words(first).split(/ to /)[0];
   const end = words(last).split(/ to /).at(-1);
   return isOne || start === end ? start : `${start} to ${end}`;

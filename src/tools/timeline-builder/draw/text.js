@@ -24,9 +24,15 @@ const LARGER = {
 export const styleOf = (kind, isNarrow) =>
   (isNarrow && LARGER[kind]) || SIZES[kind];
 
+// What a reader sees as one sign: a flag or a letter with its accents isn't cut in two.
+export const signsOf = (text) =>
+  typeof Intl === 'object' && Intl.Segmenter
+    ? Array.from(new Intl.Segmenter().segment(text), ({ segment }) => segment)
+    : Array.from(text);
+
 // The part of a word that fits. At least one letter, also when that is too wide.
 function fitting(word, width, widthOf) {
-  const letters = Array.from(word);
+  const letters = signsOf(word);
   let [least, most] = [1, letters.length];
   while (least < most) {
     const middle = Math.ceil((least + most) / 2);

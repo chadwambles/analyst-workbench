@@ -24,8 +24,10 @@ export const pictureScale = (width, height) =>
 // in the name of a file, and Windows keeps some names for itself.
 export function fileName(title, fallback, ending) {
   const name = title
+    // Signs that turn the direction of text could hide what kind of file it is.
+    .replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]+/g, '')
     // eslint-disable-next-line no-control-regex
-    .replace(/[<>:"/\\|?*\u0000-\u001f]+/g, ' ')
+    .replace(/[<>:"/\\|?*\u0000-\u001f\u007f-\u009f]+/g, ' ')
     .replace(/\s+/g, ' ')
     .replace(/^[\s.]+|[\s.]+$/g, '');
   const isKept = /^(con|prn|aux|nul|(com|lpt)\d)$/i.test(name);

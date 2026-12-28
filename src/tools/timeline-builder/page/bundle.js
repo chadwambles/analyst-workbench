@@ -107,16 +107,19 @@ function listOf({ events, lanes, eras }) {
   }
   for (const era of waiting) items.push({ era });
   const colorOf = (color) => (color ? ` data-color="${asText(color)}"` : '');
+  // A date isn't cut in two.
+  const datesOf = (when) =>
+    asText(when).replace(/ to (.*)$/, ' to <span class="list-date">$1</span>');
   const rows = items.map(({ era, event }) => {
     if (era) {
-      return `<li class="list-era"${colorOf(era.color)}><b>${asText(era.name)}</b> ${asText(era.when)}</li>`;
+      return `<li class="list-era"${colorOf(era.color)}><b dir="auto">${asText(era.name)}</b> ${datesOf(era.when)}</li>`;
     }
     const lane = lanes.find(({ id }) => id === event.lane)?.name;
     return [
-      `<li${colorOf(event.color)}><span class="list-when">${asText(event.when)}</span><div>`,
-      `<b>${asText(event.name || 'No title')}</b>`,
-      lane && `<p class="list-lane">${asText(lane)}</p>`,
-      event.detail && `<p>${asText(event.detail)}</p>`,
+      `<li${colorOf(event.color)}><span class="list-when">${datesOf(event.when)}</span><div>`,
+      `<b dir="auto">${asText(event.name || 'No title')}</b>`,
+      lane && `<p class="list-lane" dir="auto">${asText(lane)}</p>`,
+      event.detail && `<p dir="auto">${asText(event.detail)}</p>`,
       '</div></li>',
     ]
       .filter(Boolean)
@@ -146,7 +149,7 @@ export async function webPage(scene, { theme, layout, layouts }) {
     .filter(({ color }) => color)
     .map(
       ({ name, color }) =>
-        `<li data-color="${asText(color)}">${asText(name)}</li>`,
+        `<li data-color="${asText(color)}"><span dir="auto">${asText(name)}</span></li>`,
     )
     .join('');
   const options = Object.entries(layouts)
@@ -163,7 +166,7 @@ export async function webPage(scene, { theme, layout, layouts }) {
 <style>${css}</style>
 </head>
 <body>
-<h1>${asText(data.title)}</h1>
+<h1 dir="auto">${asText(data.title)}</h1>
 <main class="screen">
 <div class="controls">
 <button type="button" id="go" hidden>Go to today</button>

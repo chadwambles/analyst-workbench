@@ -54,7 +54,9 @@ a.button {
 
 /* Beside it, a line says what is missing. */
 .button:disabled,
-.button.primary:disabled {
+.button.primary:disabled,
+.button[aria-disabled='true'],
+.button.primary[aria-disabled='true'] {
   background: none;
   color: var(--ink-3);
   cursor: default;

@@ -14,7 +14,7 @@ import { fileName, pictureName } from '../../lib/picture.js';
 import { inQuotes } from '../../lib/words.js';
 import { toZip } from '../../lib/zip.js';
 import styles from './Downloads.module.css';
-import { sceneOf } from './draw/scene.js';
+import { inFiles } from './inFiles.js';
 import { sheet } from './logic.js';
 import { drawPicture, pictureOf } from './picture.js';
 import { drawSlide, slidesOf } from './slides.js';
@@ -48,12 +48,24 @@ const wordsOf = ({ title, events, lanes, eras }) =>
 // The scene, once its letters can be measured.
 function useScene(timeline) {
   const font = useFont();
-  const scene = useMemo(() => sceneOf(timeline), [timeline]);
+  const { scene, left } = useMemo(() => inFiles(timeline), [timeline]);
   const [isLoaded, setIsLoaded] = useState(false);
   useEffect(() => {
     loadFont(wordsOf(scene)).then(() => setIsLoaded(true));
   }, [scene]);
-  return { scene, font, isLoaded };
+  return { scene, left, font, isLoaded };
+}
+
+// Whether this page is still there, for what goes on after waiting.
+function useIsHere() {
+  const isHere = useRef(true);
+  useEffect(() => {
+    isHere.current = true;
+    return () => {
+      isHere.current = false;
+    };
+  }, []);
+  return isHere;
 }
 
 // A page that takes the place of the editor. Escape goes back, as "Cancel" does.
@@ -91,17 +103,44 @@ const Buttons = ({ children, onClose }) => (
   </div>
 );
 
-const undated = (timeline, scene) =>
-  timeline.events.length - scene.events.length;
+const listed = (parts) =>
+  parts.length < 2
+    ? parts.join('')
+    : `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}`;
 
-const TOO_LONG =
-  'The whole timeline is too long for one sharp picture at this zoom. Zoom out, or download the web page.';
+// What isn't in a file, for each kind that there is one of. left: see inFiles.js.
+const leftOut = ({ events, lanes, eras }) => [
+  ...(events ? [`${count(events, 'event', 'events')} without a date`] : []),
+  ...(lanes
+    ? [`${count(lanes, 'lane', 'lanes')} without an event that has a date`]
+    : []),
+  ...(eras
+    ? [`${count(eras, 'era', 'eras')} without dates that can be used`]
+    : []),
+];
+const endsWords = ({ ends }) =>
+  ends === 0
+    ? ''
+    : ` ${count(ends, 'event has', 'events have')} an end that can't be used, so only the start shows.`;
+
+const tooLong = (canZoomOut) =>
+  canZoomOut
+    ? 'The whole timeline is too long for one sharp picture at this zoom. Zoom out, or download the web page.'
+    : 'The whole timeline is too long for one sharp picture in this layout. Use Horizontal, or download the web page.';
+const wholeWords = ({ isOther, canZoom }) => {
+  if (isOther) return 'From the first event to the last, as on a computer.';
+  return canZoom
+    ? 'At the zoom you have now.'
+    : 'From the first event to the last.';
+};
 
 export function DownloadPicture({ item: timeline, was, onClose, onDone }) {
-  const { scene, font, isLoaded } = useScene(timeline);
+  const { scene, left, font, isLoaded } = useScene(timeline);
   const today = useToday();
   const [kind, setKind] = useState(was ? 'view' : 'whole');
   const [problem, setProblem] = useState('');
+  const isBusy = useRef(false);
+  const isHere = useIsHere();
   const ref = useRef(null);
   const { layout, theme } = timeline;
   const plans = useMemo(() => {
@@ -119,8 +158,14 @@ export function DownloadPicture({ item: timeline, was, onClose, onDone }) {
   }, [plan, theme]);
 
   async function handleDownload() {
+    // A second press while it is made.
+    if (isBusy.current) return;
+    isBusy.current = true;
+    setProblem('');
     drawPicture(ref.current, plan, paintWith(theme));
     const file = await toPng(ref.current);
+    if (!isHere.current) return;
+    isBusy.current = false;
     const isOk =
       file &&
       downloadFile(pictureName(timeline.title, UNTITLED), file, 'image/png')
@@ -131,7 +176,6 @@ export function DownloadPicture({ item: timeline, was, onClose, onDone }) {
 
   const sizeOf = ({ size }) =>
     `${size.map((one) => one.toLocaleString('en-US')).join(' by ')} pixels`;
-  const without = undated(timeline, scene);
   const choice = (name, words, about) => {
     const { isTooLong } = plans[name];
     return (
@@ -151,7 +195,7 @@ export function DownloadPicture({ item: timeline, was, onClose, onDone }) {
         </p>
         {isTooLong && kind === name && (
           <p className={styles.problem} role="status">
-            {TOO_LONG}
+            {tooLong(plans[name].canZoomOut)}
           </p>
         )}
       </div>
@@ -166,9 +210,13 @@ export function DownloadPicture({ item: timeline, was, onClose, onDone }) {
           choice(
             'view',
             'What is on screen',
-            `${LAYOUTS.choices[layout]}, the part that you see now.`,
+            `${LAYOUTS.choices[layout]}, the part that you see now.${
+              plans.view.outside > 0
+                ? ` ${count(plans.view.outside, 'event is', 'events are')} outside it.`
+                : ''
+            }`,
           )}
-        {choice('whole', 'The whole timeline', 'At the zoom you have now.')}
+        {choice('whole', 'The whole timeline', wholeWords(plans.whole))}
       </fieldset>
       {!plan.isTooLong && (
         <canvas
@@ -180,10 +228,8 @@ export function DownloadPicture({ item: timeline, was, onClose, onDone }) {
       )}
       <p className={styles.hint}>
         The title is on top.{' '}
-        {without > 0
-          ? `Reasons, what was found, and the ${count(without, 'event', 'events')} without a date`
-          : 'Reasons and what was found'}{' '}
-        are not in it.
+        {listed(['Reasons', 'what was found', ...leftOut(left)])} are not in it.
+        {endsWords(left)}
       </p>
       <Buttons onClose={onClose}>
         <Button
@@ -197,17 +243,12 @@ export function DownloadPicture({ item: timeline, was, onClose, onDone }) {
   );
 }
 
-const listed = (parts) =>
-  parts.length < 2
-    ? parts.join('')
-    : `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}`;
-
 export function DownloadPage({ item: timeline, onClose, onDone }) {
-  const scene = useMemo(() => sceneOf(timeline), [timeline]);
+  const { scene, left } = useMemo(() => inFiles(timeline), [timeline]);
   const [problem, setProblem] = useState('');
   const [isBusy, setIsBusy] = useState(false);
+  const isHere = useIsHere();
   const { events, lanes, eras } = scene;
-  const without = undated(timeline, scene);
 
   async function handleDownload() {
     if (isBusy) return;
@@ -220,6 +261,7 @@ export function DownloadPage({ item: timeline, onClose, onDone }) {
         layout: timeline.layout,
         layouts: LAYOUTS.choices,
       });
+      if (!isHere.current) return;
       const { status } = downloadFile(
         fileName(timeline.title, UNTITLED, 'html'),
         page,
@@ -228,6 +270,7 @@ export function DownloadPage({ item: timeline, onClose, onDone }) {
       if (status === 'ok') return onDone();
       setProblem(FAILED);
     } catch {
+      if (!isHere.current) return;
       setProblem(
         'The web page could not be made. Refresh this page to try again.',
       );
@@ -260,15 +303,13 @@ export function DownloadPage({ item: timeline, onClose, onDone }) {
         <h3>Not in the file</h3>
         <p>
           {listed([
-            ...(without
-              ? [`${count(without, 'event', 'events')} without a date`]
-              : []),
+            ...leftOut(left),
             '"Keep it because"',
             'what was found',
             'your other timelines',
             'your name',
           ]).replace(/^./, (first) => first.toUpperCase())}
-          .
+          .{endsWords(left)}
         </p>
       </div>
       <p className={styles.hint}>
@@ -283,22 +324,24 @@ export function DownloadPage({ item: timeline, onClose, onDone }) {
 }
 
 export function DownloadSlides({ item: timeline, onClose, onDone }) {
-  const { scene, font, isLoaded } = useScene(timeline);
+  const { scene, left, font, isLoaded } = useScene(timeline);
   const [without, setWithout] = useState(() => new Set());
   const [made, setMade] = useState(null); // How many, while they are made.
   const [message, setMessage] = useState('');
   const [problem, setProblem] = useState('');
-  const isStopped = useRef(false);
+  const stopped = useRef({ isOn: false }); // One for each time they are made.
   const stopRef = useRef(null);
   const makeRef = useRef(null);
+  const numberOf = (id) =>
+    timeline.events.findIndex((event) => event.id === id) + 1;
   const slides = useMemo(
-    () => slidesOf(scene, { measure: measureText, without }),
+    () => slidesOf(scene, { measure: measureText, without, numberOf }),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- Measures again with the font.
     [scene, without, font, isLoaded],
   );
   // The ones that don't fit with their detail, also after it is left off.
   const whole = useMemo(
-    () => slidesOf(scene, { measure: measureText }),
+    () => slidesOf(scene, { measure: measureText, numberOf }),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- Measures again with the font.
     [scene, font, isLoaded],
   );
@@ -308,17 +351,26 @@ export function DownloadSlides({ item: timeline, onClose, onDone }) {
   const isMaking = made !== null;
 
   useEffect(() => {
-    if (isMaking) stopRef.current?.focus();
+    if (!isMaking) return undefined;
+    stopRef.current?.focus();
+    // On a phone, Back shows the list and this page is out of sight.
+    const handleBack = () => {
+      stopped.current.isOn = true;
+      setMade(null);
+    };
+    window.addEventListener('popstate', handleBack);
+    return () => window.removeEventListener('popstate', handleBack);
   }, [isMaking]);
   useEffect(
     () => () => {
-      isStopped.current = true;
+      stopped.current.isOn = true;
     },
     [],
   );
 
   async function handleMake() {
-    isStopped.current = false;
+    const mine = { isOn: false };
+    stopped.current = mine;
     setMessage('');
     setProblem('');
     const canvas = document.createElement('canvas');
@@ -330,13 +382,14 @@ export function DownloadSlides({ item: timeline, onClose, onDone }) {
         await new Promise((resolve) => {
           setTimeout(resolve);
         });
-        if (isStopped.current) return;
+
+        if (mine.isOn) return;
         drawSlide(canvas, slide, paintWith(timeline.theme));
         const file = await toPng(canvas);
         if (!file) throw new Error('No picture');
         const bytes = new Uint8Array(await file.arrayBuffer());
         files.push({ path: slide.file, bytes });
-        if (isStopped.current) return;
+        if (mine.isOn) return;
       }
       const name = fileName(`${timeline.title} slides`, 'Slides', 'zip');
       const { status } = downloadFile(name, toZip(files), 'application/zip');
@@ -350,7 +403,7 @@ export function DownloadSlides({ item: timeline, onClose, onDone }) {
     setMade(null);
   }
   function handleStop() {
-    isStopped.current = true;
+    stopped.current.isOn = true;
     setMade(null);
     setMessage('Stopped. Nothing was downloaded.');
     requestAnimationFrame(() =>
@@ -367,22 +420,33 @@ export function DownloadSlides({ item: timeline, onClose, onDone }) {
       return next;
     });
 
+  const canLeaveMore = long.some(
+    ({ id, hasDetail }) => hasDetail && !without.has(id),
+  );
+
   const heard =
     isMaking && (made === 1 || made % 10 === 0)
       ? `Making slide ${made} of ${good.length}`
       : message;
   return (
-    <Page heading="Download slides" onClose={() => !isMaking && onClose()}>
+    <Page heading="Download slides" onClose={isMaking ? handleStop : onClose}>
       {problem && <Notice message={problem} />}
       <p>
         A zip with {count(good.length, 'picture', 'pictures')} of 1080 by 1350
         pixels: a cover, and one for each event with a date, in order of time.
       </p>
+      <p className={styles.hint}>
+        Dates, titles, details and the names of lanes are on them.{' '}
+        {listed(['Reasons', 'what was found', ...leftOut(left)])} are not.
+        {endsWords(left)}
+      </p>
       {long.length > 0 && (
         <div className={styles.long}>
-          {missing > 0 && (
-            <h3>{count(missing, "slide won't", "slides won't")} be made</h3>
-          )}
+          <h3>
+            {missing > 0
+              ? `${count(missing, "slide won't", "slides won't")} be made`
+              : 'Every slide will be made'}
+          </h3>
           <ul>
             {long.map((slide) => {
               const isOff = without.has(slide.id);
@@ -390,7 +454,11 @@ export function DownloadSlides({ item: timeline, onClose, onDone }) {
               const what = slide.hasDetail ? 'detail' : 'text';
               return (
                 <li key={slide.id ?? 'cover'} data-own>
-                  {isBad && (
+                  {!isBad ? (
+                    <p className={styles.hint}>
+                      The detail of {inQuotes(slide.title)} is left off.
+                    </p>
+                  ) : (
                     <p className={styles.problem}>
                       The {what} of {inQuotes(slide.title)} is too long for a
                       slide.{' '}
@@ -409,26 +477,24 @@ export function DownloadSlides({ item: timeline, onClose, onDone }) {
                           leaveOff([slide.id], target.checked)
                         }
                       />
-                      <span>
-                        {isBad
-                          ? 'Leave the detail off this slide'
-                          : `Leave the detail off the slide of ${inQuotes(slide.title)}`}
-                      </span>
+                      <span>Leave the detail off this slide</span>
                     </label>
                   )}
                 </li>
               );
             })}
           </ul>
-          {long.length > 1 && (
+          {long.length > 1 && canLeaveMore && (
             <Button
               variant="quiet"
-              onClick={() =>
+              onClick={() => {
                 leaveOff(
                   long.map(({ id }) => id),
                   true,
-                )
-              }
+                );
+                // The pressed button is about to go.
+                makeRef.current.querySelector('button').focus();
+              }}
             >
               Leave the detail off all of them
             </Button>

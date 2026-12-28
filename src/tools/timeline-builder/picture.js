@@ -1,6 +1,7 @@
 // R15 in specs/timeline-builder.md: a picture of what is on screen, or of all of it.
 import { mostScale } from '../../lib/picture.js';
 import { lay } from './draw/lay.js';
+import { zoomOf } from './draw/notes.js';
 import {
   colorsOf,
   legendOf,
@@ -8,7 +9,7 @@ import {
   paintLegend,
   penFor,
 } from './draw/paint.js';
-import { put } from './draw/text.js';
+import { isOver, put } from './draw/text.js';
 
 const MARGIN = 24;
 const LEAST_WIDTH = 1920;
@@ -18,10 +19,11 @@ const WIDE = 952; // The whole timeline is drawn as on a computer, also on a pho
 
 // was: what is on screen, { width, height, isNarrow, left, top, zoom }.
 // kind: 'view' or 'whole'. Returns what makePicture needs, with the size it gets in
-// pixels, or with isTooLong.
+// pixels, or with isTooLong. outside: how many events are not in it.
 export function pictureOf({ scene, layout, kind, was, today, measure }) {
   const isWhole = kind === 'whole';
-  const isOther = isWhole && was.width < WIDE;
+  // Drawn as on a computer, on a phone.
+  const isOther = isWhole && (was.isNarrow || was.width === 0);
   const room = isOther
     ? { width: WIDE, height: 400, isNarrow: false, zoom: null }
     : was;
@@ -30,14 +32,25 @@ export function pictureOf({ scene, layout, kind, was, today, measure }) {
     ...{ layout, width, height: seen, isNarrow, zoom },
     ...{ today, measure },
   });
+  // Without the lanes that stay out, it can be less tall than on screen.
+  const top = Math.max(0, Math.min(was.top, drawing.height - seen));
   const view = isWhole
     ? { left: 0, top: 0, width: drawing.width, height: drawing.height }
     : {
         left: was.left,
-        top: was.top,
+        top,
         width,
-        height: Math.min(seen, drawing.height - was.top),
+        height: Math.min(seen, drawing.height),
       };
+  const outside = drawing.events.filter(
+    ({ mark }) =>
+      !isOver(mark, {
+        ...view,
+        x: view.left + (drawing.left ?? 0),
+        y: view.top,
+        width: view.width - (drawing.left ?? 0),
+      }),
+  ).length;
   const title = put('big', scene.title, {
     ...{ x: 0, y: 0, width: view.width, measure },
   });
@@ -51,6 +64,7 @@ export function pictureOf({ scene, layout, kind, was, today, measure }) {
   const size = [Math.ceil(wide * scale - 0.001), Math.ceil(tall * scale)];
   return {
     ...{ drawing, view, title, legend, isNarrow, wide, tall, size },
+    ...{ isOther, outside, ...zoomOf(drawing) },
     scale: size[0] / wide,
     isTooLong: least > most,
   };

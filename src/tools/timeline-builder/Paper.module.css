@@ -27,6 +27,7 @@
 .text,
 .word {
   overflow-wrap: normal;
+  text-align: left;
   white-space: pre;
 }
 
