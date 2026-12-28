@@ -467,7 +467,7 @@ At 1280px the paper is 952px wide. Every size here is before zooming, and zoomin
 | Part | Size |
 |---|---|
 | Axis | 28px at the top, on the paper with a line under it. It stays while the drawing scrolls down. Words 5px right of their mark, and a 1px mark in the line color down the whole drawing |
-| Marks on the axis | The smallest step that leaves 72px between them, or 88px for days: 1 or 7 days, 1 or 3 months, 1, 2, 5, 10, 25, 50, 100, 250, 500 or 1,000 years. "Mar 14", "Apr", "Jan 2028", "2030". The first and every January have the year, and with marks for days the first in each month. One within 58px of "Today" has no words, and the next one gets its year |
+| Marks on the axis | The smallest step that leaves 72px between them, or 88px for days: 7 days, 1 or 3 months, 1, 2, 5, 10, 25, 50, 100, 250, 500 or 1,000 years. "Mar 14", "Apr", "Jan 2028", "2030". The first and every January have the year, and with marks for days the first in each month. One within 58px of "Today" has no words, and the next one gets its year |
 | Eras | Under the axis. A strip of 22px with the name in it, 8px from its start, 4px under it. Ones that overlap get a strip under each other. From each strip down, the band color of the theme lies behind the events. Two bands over each other look the same as one. A name longer than its strip goes on past it, and counts as part of it when strips are placed. The name stays in view while its era is |
 | The line | 2px in the quiet color, in the middle of what is left, as wide as the paper |
 | Marks and bars | 12px tall in three rows: on the line, 16px above it and 16px under it. The first row that is free, with events that only have a year or a month placed last. When none is free, the third |
