@@ -1857,6 +1857,8 @@ test('AC-55 work that is not saved stays on the page', async ({ page }) => {
   const title = page.locator('[data-title]');
   await title.fill('Only on this page');
   await page.route('**/assets/AboutPage-*', (route) => route.abort());
+  // This message moves the page down, which must not be in the middle of a press.
+  await expect(alertWith(page, 'Your work could not be saved.')).toBeVisible();
   await openAbout(page);
   await expect(
     alertWith(
