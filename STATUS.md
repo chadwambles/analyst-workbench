@@ -1,6 +1,6 @@
 # Status
 
-Updated 27 December 2026. Updated in the last commit of every milestone.
+Updated 28 December 2026. Updated in the last commit of every milestone.
 
 Analyst Workbench: free, browser-only tools for business analysts, data analysts and product owners. No account, and work stays on the device. Live at https://www.analystworkbench.app
 
