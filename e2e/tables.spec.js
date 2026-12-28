@@ -38,7 +38,7 @@ const hidden = (page) =>
     );
 
 // These have no table.
-const WITHOUT = ['kpi-cards', 'query-checker', 'sql-translator'];
+const WITHOUT = ['kpi-cards', 'query-checker'];
 for (const { id, name } of tools.filter((tool) => !WITHOUT.includes(tool.id))) {
   for (const width of [1280, 1440, 1920]) {
     test(`${name}: nothing in a table is out of view at ${width}px`, async ({
@@ -50,6 +50,9 @@ for (const { id, name } of tools.filter((tool) => !WITHOUT.includes(tool.id))) {
       let seen = 0;
       for (let at = 0; at < count; at += 1) {
         await items(page).nth(at).click();
+        // A part of the page can be folded.
+        const folded = page.locator('main [data-fold][aria-expanded="false"]');
+        while ((await folded.count()) > 0) await folded.first().click();
         seen += await page.getByRole('main').getByRole('table').count();
         expect(await hidden(page), `item ${at + 1}`).toEqual([]);
       }

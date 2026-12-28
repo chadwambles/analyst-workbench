@@ -63,9 +63,11 @@ export const noteOpened = (page) => opened.add(page);
 async function showSidebar(page) {
   const { width } = page.viewportSize();
   if (width < 700 || width >= 1100) return;
-  const closed = page.locator('main button[aria-expanded="false"]', {
-    hasText: /^Your /,
-  });
+  // A folded part of the page can start with the same word.
+  const closed = page.locator(
+    'main button[aria-expanded="false"]:not([data-fold])',
+    { hasText: /^Your / },
+  );
   if (!(await closed.isVisible())) return;
   await closed.click();
   noteOpened(page);
