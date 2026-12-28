@@ -6,6 +6,9 @@ import { pathTo, stepsTo } from '../ask/links.js';
 import { readingOf } from '../asking.js';
 import { explanationOf } from '../logic.js';
 
+// RegExp.escape is too new for the Node that GitHub runs.
+const escaped = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 // The day that the questions were written for.
 export const TODAY = '2026-11-18';
 
@@ -198,7 +201,7 @@ function namesIn(text, names) {
   const seen = [];
   for (const name of [...names].sort((a, b) => b.length - a.length)) {
     const at = new RegExp(
-      `(?<![\\p{L}\\p{N}])${RegExp.escape(name)}(?![\\p{L}\\p{N}])`,
+      `(?<![\\p{L}\\p{N}])${escaped(name)}(?![\\p{L}\\p{N}])`,
       'gu',
     );
     if (rest.search(at) >= 0) seen.push(name);
@@ -219,7 +222,7 @@ export function listsOfWords(sql, database, tables, { values }) {
   const columns = sorted(tables.columns.map(({ name }) => plain(name)));
   const known = sorted(tables.tables.map(({ name }) => plain(name)));
   // How two tables belong together is a join, and not a condition.
-  const some = (words) => words.map(RegExp.escape).join('|');
+  const some = (words) => words.map(escaped).join('|');
   const key = `(?:${some(columns)})(?: of (?:${some(known)}))?`;
   const isJoin = new RegExp(`\\b${key} is ${key}(?![\\p{L}\\p{N}])`, 'gu');
   const conditions = of(/^keep only the rows/)
@@ -233,7 +236,7 @@ export function listsOfWords(sql, database, tables, { values }) {
     if (!columns.includes(value))
       bare = bare.replace(
         new RegExp(
-          `(?<![\\p{L}\\p{N}])${RegExp.escape(value)}(?![\\p{L}\\p{N}])`,
+          `(?<![\\p{L}\\p{N}])${escaped(value)}(?![\\p{L}\\p{N}])`,
           'gu',
         ),
         '\u0000',
