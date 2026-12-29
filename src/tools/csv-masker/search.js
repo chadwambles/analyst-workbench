@@ -416,6 +416,11 @@ const OF_EIGHT =
 
 const LOGIN =
   /^(?=.*[._-])(?=.*\p{L}{4})(?:\d+[._-])?\p{L}+(?:[._-]\p{L}+)*\d*$/u;
+// "jane_whitcombe84" under "Owner". "Garcia-Lopez" is a last name there.
+const loginsIn = (text) =>
+  text
+    .split(/[\s;,|/()[\]<>]+/)
+    .filter((one) => /[_\d]/.test(one) && LOGIN.test(one));
 
 // "Mary Okonkwo, 12 Elm Street", "28A Mary Okonkwo" and "Mary Okonkwo 4/26/1967".
 const NO_PERSON =
@@ -604,6 +609,10 @@ export function addValue(hidden, cell, column) {
   // "jane_whitcombe84" and "4823917-Okonkwo" have a name in them, like an address.
   if ((kinds.has('id') || !found) && LOGIN.test(text.trim())) {
     addAddress(text.trim().replace(/^\d+[._-]/, ''), hidden);
+  } else if (isPeople && text.length <= MOST_LETTERS) {
+    loginsIn(text).forEach((one) =>
+      addAddress(one.replace(/^\d+[._-]/, ''), hidden),
+    );
   }
   // Names in text that people typed can't be told from other words.
   if (found === 'text') return;

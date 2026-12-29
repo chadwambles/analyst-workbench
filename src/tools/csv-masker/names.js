@@ -20,7 +20,8 @@ const LINKS_BETWEEN = new Set('al ben do le lo san van'.split(' '));
 // Only from the start of a word, because a long cell would take seconds otherwise.
 export const EMAIL =
   /(?<![^\s<>()[\]:;,"'\\])[^\s<>()[\]:;,"'\\]+@[^\s<>()[\]:;,"'\\]+/g;
-const MOST_UNITS = 6;
+// "Juan Carlos de la Cruz y Martinez" has seven.
+const MOST_UNITS = 10;
 // "O Brien" is also O'Brien, and "Mac Donald" is also MacDonald.
 export const STARTS = new Set('o d l mc mac'.split(' '));
 // What stands next to a number or an address, and is no name.
@@ -57,7 +58,8 @@ export function namesIn(text) {
     ([, round, square]) => unitsIn((round ?? square).replace(EMAIL, ' ')),
   );
   const outside = text
-    .replace(/<[^>]*>|\([^)]*\)|\[[^\]]*\]/g, ' ')
+    // "Mary (Mimi) Okonkwo" is one name.
+    .replace(/\s*(?:<[^>]*>|\([^)]*\)|\[[^\]]*\])\s*/g, ' ')
     .replace(EMAIL, ' ')
     // Numbers stand next to a name, and never in one.
     .replace(
