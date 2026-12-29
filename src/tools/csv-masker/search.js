@@ -245,7 +245,8 @@ const LAST = 4;
 const CARD_END =
   /^(?:card|visa|mastercard|maestro|discover|amex|debit|credit)[\s\p{L}#:.*-]*(\d{4})$/u;
 // "**** 7014", "XXXX-7014", or only "7014" under "Card last 4".
-const CUT = /(?:(?<![*x\u2022#])[*x\u2022#]{2,}|\.{3}|\u2026)[\s.-]*(\d{4})$/iu;
+const CUT =
+  /(?:(?<![*x\u2022#])[*x\u2022#]{2,}|(?<!\.)\.{3}|\u2026)[\s.-]*(\d{4})$/iu;
 const ONLY_LAST = /(?<!\p{L})(?:last|ending|end|cards?|ssn)(?!\p{L})/iu;
 const EXPIRY = /\s(?:exp\.?\s*)?\d{1,2}\/\d{2,4}$/i;
 // "7014" and "8822" of "Visa 7014 exp 12/27; MC ****8822", and the rest of the text.
