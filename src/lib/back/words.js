@@ -28,14 +28,14 @@ const REASONS = {
     "What is saved here can't be read, so nothing is added to it. Open this tool, download its old file and start again there. Then restore this backup once more.",
 };
 
-// plan: from planRestore. names: { [toolId]: name }. Returns what the preview shows:
-//   summary, in a sentence
-//   button: the words on the one that adds, or null when there is nothing to add
-//   cannot, here, can: [{ title, detail, note }], here for what is here already
 // one: a title, or a place in the file.
 const inFile = (name, one) =>
   `${name}: ${typeof one === 'number' ? `number ${one} in the file` : one}`;
 
+// plan: from planRestore. names: { [toolId]: name }. Returns what the preview shows:
+//   summary, in a sentence
+//   button: the words on the one that adds, or null when there is nothing to add
+//   cannot, here, can: [{ title, detail, note }], here for what is here already
 export function previewWords(plan, names) {
   const adds = countAdds(plan);
   const { plans, unknown, pins, pinsLeft, unknownPins } = plan;

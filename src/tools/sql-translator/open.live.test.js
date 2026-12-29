@@ -184,7 +184,7 @@ describe('a file from a preview', () => {
     ).toBeNull();
   });
 
-  test.each([[undefined], [null], ['Words'], ['']])(
+  test.each([[undefined], [null], ['Words'], [''], ['sql']])(
     'AC-79: a question that says %j for what it is, is still a question',
     (direction) => {
       const [query, question] = fromPreviews.backup.translations;
@@ -251,20 +251,6 @@ describe('a file from a preview', () => {
     );
     expect(work.translations.map(linesOf)).toEqual([linesOf(PAID)]);
     expect(saved.isSaved(work)).toBe(true);
-  });
-
-  test('a query keeps what it has in a part of a question', () => {
-    const [query] = fromPreviews.backup.translations;
-    const tables = [{ id: 'a', name: 'orders', row: '', also: '' }];
-    const data = {
-      translations: [{ ...query, question: 'sql', tables }],
-      selectedId: null,
-    };
-    const [kept] = saved.complete(data).translations;
-    expect(kept).toMatchObject({ question: 'sql', tables });
-    expect(kept).toHaveProperty('direction', 'sql');
-    // And it still opens after a second visit.
-    expect(saved.isSaved(saved.complete(saved.complete(data)))).toBe(true);
   });
 
   test('saved work with a question in it is never opened as an empty query', () => {

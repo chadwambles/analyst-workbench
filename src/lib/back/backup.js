@@ -120,13 +120,13 @@ function compare(items, here) {
   return { add: add.map(({ item }) => item), changed };
 }
 
-// What the backup would do in one tool.
 // The title, or the place in the file of one that has none.
 const nameOf = (item, index) =>
   typeof item?.title === 'string' && item.title.trim() !== ''
     ? item.title
     : index + 1;
 
+// What the backup would do in one tool.
 function planTool(tool, inBackup) {
   const { id, name, saved, stored } = tool;
   const { key, parts } = saved;
