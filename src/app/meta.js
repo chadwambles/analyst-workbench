@@ -832,6 +832,24 @@ export const pageMeta = [
       'Try the file comparer with 15 sample comparisons already in it. Change anything you like. Nothing is uploaded.',
   },
   {
+    path: '/tools/timeline-builder',
+    title: titled('Timeline builder'),
+    description:
+      "Turn dated events into a timeline in six layouts, and see which dates can't be right. Save a picture, a web page or slides. No account.",
+  },
+  {
+    path: '/tools/timeline-builder/guide',
+    title: titled('Which date is wrong?'),
+    description:
+      'A three-minute read on putting events in order: dates that nobody is sure of, what came before what, and what to ask.',
+  },
+  {
+    path: '/tools/timeline-builder/sample',
+    title: titled('Timeline builder with sample timelines'),
+    description:
+      'Try the timeline builder with 15 sample timelines already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
     path: '/tools/test-data-maker',
     title: titled('Test data maker'),
     description:
@@ -902,6 +920,24 @@ export const pageMeta = [
     title: titled('Query checker with sample queries'),
     description:
       'Try the query checker with 16 sample queries already in it. Change anything you like. Nothing is uploaded.',
+  },
+  {
+    path: '/tools/sql-translator',
+    title: titled('SQL translator'),
+    description:
+      'Paste a SQL query and read in plain words what it does, step by step, and what is easy to miss. It is never run. No account.',
+  },
+  {
+    path: '/tools/sql-translator/guide',
+    title: titled('Read it out loud'),
+    description:
+      'A three-minute read on reading a query you did not write: where to start, what one row is and what it leaves out.',
+  },
+  {
+    path: '/tools/sql-translator/sample',
+    title: titled('SQL translator with sample queries'),
+    description:
+      'Try the SQL translator with sample queries already in it. Change anything you like. Nothing is uploaded.',
   },
   {
     path: '/tools/definition-of-done',

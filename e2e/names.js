@@ -129,6 +129,12 @@ const ALL = [
     'outcome-roadmap-template.xlsx',
   ],
   [
+    'Timeline builder',
+    'Which date is wrong?',
+    'timeline template',
+    'timeline-template.xlsx',
+  ],
+  [
     'Release forecaster',
     'When will it be done?',
     'release forecast template',
@@ -244,6 +250,12 @@ const ALL = [
     'query-check-template.xlsx',
   ],
   [
+    'SQL translator',
+    'Read it out loud',
+    'SQL translation template',
+    'sql-translation-template.xlsx',
+  ],
+  [
     'KPI cards',
     'A target can be met while things get worse',
     'KPI card template',
@@ -326,20 +338,16 @@ const ALL = [
 export const NAMES = ALL.map(([name]) => name);
 
 // On the home page and in the left rail with "Coming soon", without a link.
-export const SOON = [
-  { name: 'Timeline builder', after: 'Outcome roadmap' },
-  { name: 'CSV masker', after: 'File comparer' },
-  { name: 'SQL translator', after: 'Query checker' },
-];
+export const SOON = [{ name: 'CSV masker', after: 'File comparer' }];
 
 // The headings, each with how many of the tools above are under it.
 let before = 0;
 export const GROUPS = [
   ['Stories and tests', 12],
   ['Rules and processes', 6],
-  ['Planning', 10],
+  ['Planning', 11],
   ['Data files', 7],
-  ['SQL', 5],
+  ['SQL', 6],
   ['Measuring', 5],
   ['People and updates', 8],
 ].map(([name, count]) => {
