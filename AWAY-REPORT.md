@@ -1,5 +1,7 @@
 # While you were away
 
+**Decided on 28 December 2026, after this report:** the name Chronos stays. The goal of "What do you need to do?" is 70 percent. The eight pictures and the lines at the end are approved, and the specs have them now. Milestones 62 to 66 are merged, with both tools "Coming soon". The rest of this page is as it was written before that.
+
 All five milestones are built, each on its own branch, one on top of the other. Nothing is merged, and the live site hasn't changed. The timeline builder and the SQL translator are "Coming soon", so you only see them in the previews.
 
 | Milestone | Branch | Full run |

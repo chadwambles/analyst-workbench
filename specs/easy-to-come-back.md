@@ -109,7 +109,7 @@ It is reached with "Your work" in the first line of the home page, next to Guide
 - When nothing fits: "No tool fits those words. Try others, or look through the list.", then "Tell me what's missing".
 - The sidebar's "Find a tool" uses the same rules.
 - A tool that is "Coming soon" can be found, says so, and doesn't open, as in the list.
-- **How well it finds is measured** with needs written by somebody who never saw the rules, two for each tool. Half are for building, and half stay closed until milestone 62 is nearly done. If less than 90 percent of the closed half has the right tool in the first three, the words are improved, and a new closed half is written and used. The first number is in the report too.
+- **How well it finds is measured** with needs written by somebody who never saw the rules, two for each tool. Half are for building, and half stay closed until milestone 62 is nearly done. If less than 70 percent of the closed half has the right tool in the first three, the words are improved, and a new closed half is written and used. The first number is in the report too.
 
 ### R6. Tell me what's missing
 
@@ -199,7 +199,7 @@ A new tool gets the backup, "Your work" and "What do you need to do?" by being d
 - **AC-32 (refuses)** Given words that fit nothing, then a line says so and offers "Tell me what's missing", and no tool is shown as if it fits.
 - **AC-33 (refuses)** Given I typed something, then it isn't saved, isn't in any address, and is gone after a refresh.
 - **AC-34 (allows)** Given a tool that is "Coming soon", then its words find it, it says so, and it doesn't open.
-- **AC-35 (allows)** Given the needs that somebody wrote without seeing the rules, in the half that stayed closed, then the right tool is in the first three for at least 90 percent.
+- **AC-35 (allows)** Given the needs that somebody wrote without seeing the rules, in the half that stayed closed, then the right tool is in the first three for at least 70 percent.
 - **AC-36 (refuses)** Given a tool in the registry without words, when the tests run, then they fail.
 
 ### Tell me what's missing (step 62.7)
@@ -248,7 +248,7 @@ A new tool gets the backup, "Your work" and "What do you need to do?" by being d
 
 ## Decisions
 
-Chosen as the simplest option that fits `PRODUCT.md`. The product owner approved them on 2026-12-27.
+Chosen as the simplest option that fits `PRODUCT.md`. The product owner approved them on 2026-12-27, and 70 percent instead of 90 in R5 and AC-35 on 2026-12-28.
 
 | Question | Choice |
 |---|---|

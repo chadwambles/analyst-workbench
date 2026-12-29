@@ -8,6 +8,7 @@ import {
 import { remover } from '../scripts/offline/write.js';
 import { countScreen } from '../scripts/count-screen.js';
 import { contentsOf } from '../src/lib/back/contents.js';
+import { needs } from '../src/tools/needs.js';
 import { tools } from '../src/tools/registry.js';
 import {
   everything,
@@ -980,6 +981,41 @@ test('AC-30 AC-31 a need in plain words puts the tool that fits on top', async (
   await expect(fitting(page).first()).toContainText('Risk log');
   await need(page).press('Enter');
   await expect(page).toHaveURL('/tools/risk-log');
+});
+
+// Written by somebody who never saw the rules, and never used to improve them.
+test('AC-35 at least 70 percent of new needs have their tool in the first three', async ({
+  page,
+}) => {
+  test.slow(); // Over a hundred needs, typed one by one.
+  const closed = JSON.parse(
+    readFileSync(
+      new URL('../src/lib/back/needs-closed.json', import.meta.url),
+      'utf8',
+    ),
+  );
+  await page.goto('/');
+  let right = 0;
+  for (const { tool, need: typed } of closed) {
+    const { name } = tools.find(({ id }) => id === tool);
+    await need(page).fill(typed);
+    const found = await fitting(page).allTextContents();
+    if (found.slice(0, 3).some((text) => text.startsWith(name))) right += 1;
+  }
+  expect(right / closed.length).toBeGreaterThanOrEqual(0.7);
+});
+
+test('AC-36 every tool in the registry is found by words of its own', async ({
+  page,
+}) => {
+  test.slow();
+  await page.goto('/');
+  for (const { id, name } of tools) {
+    expect(needs[id], `${id} has no words in src/tools/needs.js`).toBeTruthy();
+    const some = needs[id].split(',').slice(0, 3).join(' ');
+    await need(page).fill(some);
+    await expect(fitting(page).filter({ hasText: name }).first()).toBeVisible();
+  }
 });
 
 test('AC-32 words that fit nothing say so, and the list stays', async ({

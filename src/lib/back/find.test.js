@@ -210,10 +210,15 @@ test('a letter wrong is looked for in the words as they are written', () => {
 // words with. The other 392, in four sets, were each counted once before anyone read
 // them, against all 56 tools of the plan: right in the first three for 43 of 56, 98 of
 // 112, 99 of 112 and 82 of 112. After that they made the words better too. So this only
-// keeps what was learned. It is not a measure of how well it finds for someone new, and
-// it is not AC-35, which is not met.
+// keeps what was learned. It is not a measure of how well it finds for someone new.
 test('the needs that were learned from still find their tool', () => {
   expect(share(read('./needs-seen.json'))).toBeGreaterThanOrEqual(0.95);
+});
+
+// AC-35. A fifth set, by somebody who never saw the rules or the other sets. Never read
+// it to improve the words, or it stops measuring anything. The browser test uses it too.
+test('most needs that nobody learned from find their tool', () => {
+  expect(share(read('./needs-closed.json'))).toBeGreaterThanOrEqual(0.7);
 });
 
 describe('in a small site', () => {

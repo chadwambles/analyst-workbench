@@ -67,7 +67,9 @@ const hasNoWords = ({ lines }) => !lines.some(({ text }) => isFilled(text));
 const askOpen = ({ what, line }) =>
   what === 'parenthesis'
     ? `The parenthesis on line ${line} is never closed, so nothing can be explained yet.`
-    : `The ${what} on line ${line} is never closed, so nothing after it can be explained.`;
+    : `The ${what} on line ${line} is never closed, so nothing after it can be explained.${
+        what === 'quote' && line > 1 ? ' It may start on an earlier line.' : ''
+      }`;
 
 const unreadIn = (item) =>
   explanationOf(item).statements.flatMap(({ unread }) => unread);

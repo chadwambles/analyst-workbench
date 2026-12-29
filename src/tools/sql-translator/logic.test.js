@@ -112,7 +112,13 @@ describe('AC-18: the status and the callout', () => {
       "SELECT id\nFROM orders\n\nWHERE city = 'Paris",
       "Find what isn't closed",
       4,
-      'The quote on line 4 is never closed, so nothing after it can be explained.',
+      'The quote on line 4 is never closed, so nothing after it can be explained. It may start on an earlier line.',
+    ],
+    [
+      "SELECT 'Paris",
+      "Find what isn't closed",
+      1,
+      'The quote on line 1 is never closed, so nothing after it can be explained.',
     ],
     [
       'SELECT id\nFROM orders\n\n/* later',

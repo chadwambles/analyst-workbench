@@ -876,7 +876,7 @@ for (const [name, sql, database, message, line, counts] of [
     "Find what isn't closed",
     "SELECT id\nFROM orders\n\nWHERE city = 'Paris",
     'postgresql',
-    'The quote on line 4 is never closed, so nothing after it can be explained.',
+    'The quote on line 4 is never closed, so nothing after it can be explained. It may start on an earlier line.',
     4,
     ['4 lines', '0 not explained'],
   ],

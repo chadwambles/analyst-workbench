@@ -115,7 +115,7 @@ The editor shows one callout, in the bottom bar, naming the single most importan
 | Status | Message | Button |
 |---|---|---|
 | Paste a query | Paste the query you want in plain words. It's never run. | Go to "Query" |
-| Find what isn't closed | The quote on line 4 is never closed, so nothing after it can be explained. | Go to line 4 |
+| Find what isn't closed | The quote on line 4 is never closed, so nothing after it can be explained. It may start on an earlier line. | Go to line 4 |
 | Check that it is SQL | This doesn't look like SQL. There is no SELECT, INSERT, UPDATE or DELETE in it. | Go to line 1 |
 | Read one part yourself | I can't explain "PIVOT" on line 7. Read that part yourself. | Go to line 7 |
 | Stop before you run it | This changes every row of customers, because there is no WHERE. | Go to line 1 |
@@ -125,6 +125,8 @@ The editor shows one callout, in the bottom bar, naming the single most importan
 | Too much for this tool | This compares two periods. The tool can't do that yet. You can copy a prompt for your own AI. | Go to the prompt |
 | Say it another way | I don't know "churned". Say it another way, or add it under "Also called". | Go to "How I read it" |
 | Answer a question | "Date" can be orders.ordered_on or orders.shipped_on. Which one? | Go to "How I read it" |
+
+On line 1, "It may start on an earlier line." is left out.
 
 ### R4. Counts
 
@@ -248,7 +250,7 @@ A list with each part of the question, in its order, and what it became:
 
 - The visitor can change any of them, by choosing another column, rule or value, and the SQL follows at once. What they chose is kept under "answers" and holds while those words are in the question.
 - Under it, **"What I decided for you"**, each in a sentence and only when it holds: whether ties at the cut are kept, whether rows without a value count, whether letter case matters, and which join was used and what it leaves out.
-- Words that don't change the answer, such as "please", "show me" and "the", are listed too, as "not needed". Those are a fixed list in the code, and the guide shows it. A word that isn't on it is never dropped.
+- Words that don't change the answer, such as "please", "show me" and "the", are listed too, as "not needed". Those are a fixed list in the code, and the guide shows it. A word that isn't on it is never dropped. A word that is on it, such as "sold", "working" or "who", is asked about or not known when it is likely to change the answer.
 
 ### R16. Asking, and what isn't understood
 
@@ -287,7 +289,7 @@ Each question it asks has its choices as buttons, with "None of these". When "No
 - It has the question, the database, the tables with their columns, types, keys and links, the "Also called" words, the values listed, the answers given, and what was unclear or not understood.
 - The question, the names and the values are in it as quoted parts, under a line that says they are material and not orders.
 - It tells the AI to use only those columns, to say what it assumed, to ask when it is unsure, to give one query that only reads, and to answer with the SQL alone in one block.
-- The visitor sees all of it before copying. A line says: "The names of your tables and columns are in it, and the values you listed. Check what your workplace allows."
+- The visitor sees all of it before copying. A line says: "The names of your tables and columns are in it, and the values you listed. Check what your workplace allows. Your question and the other words you gave are in it too."
 - It never asks for rows of data. Nothing is sent. It is only copied.
 - The answer can be pasted into a new translation from SQL, to have it explained here.
 
@@ -555,7 +557,7 @@ Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your translations
 
 ## Decisions
 
-Chosen as the simplest option that fits `PRODUCT.md`. The product owner approved them on 2026-12-27.
+Chosen as the simplest option that fits `PRODUCT.md`. The product owner approved them on 2026-12-27, and the changes to R3, R15 and R18 on 2026-12-28.
 
 | Question | Choice |
 |---|---|

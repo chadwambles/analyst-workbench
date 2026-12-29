@@ -115,6 +115,7 @@ The editor shows one callout, in the bottom bar, naming the single most importan
 |  | "Launch" starts on 3/4/2027. Is that March 4 or April 3? | Go to event 3 |
 | Say when | When was "Launch"? Only events with a date are on the timeline. | Go to event 3 |
 |  | "Launch" starts "soon". A timeline needs a year at least. Or say why it can stay. | Go to event 3 |
+|  | "Launch" starts "Sept 2027". That can't be read. Write it like "March 14, 2027". Or say why it can stay. | Go to event 3 |
 | Check an end | "Launch" ends in May 2026, before it starts in March 2027. | Go to event 3 |
 | Two things at once | "Move the servers" and "Test the backup" are at the same time, and "Team A" does one thing at a time. | Go to event 5 |
 | Look at the eras | "Launch" is not in any of your eras. Is its date right? | Go to event 3 |
@@ -157,6 +158,8 @@ A date is a year, a month and a year, or a full day. Each is shown the way it wa
 
 - Years run from 1 to 9999. A year of one to three digits counts only by itself or with a month in letters, such as "March 850". A year before that, with "B.C." or a minus, is not a date here, and the message says so.
 - Letter case, commas, "st", "nd", "rd" and "th", and spaces around it don't matter. Month names are English, in full or by three letters.
+- "March 27" is not read as a month and a year. It could be a day, or stand for another year.
+- A text that can't be read but has a year in it, such as "Sept 2027", gets an example of how to write it. One without a year hears that a year is needed.
 - Leap years follow today's calendar for every year.
 - A year covers all its days, and so does a month. An event without an end that has only a year or a month happened at some point in it. It is drawn over that whole stretch in a lighter way, with "some time in 2027" in its details, because nobody said which day.
 - The dates shown on the timeline are in the visitor's own words, tidied: "3/14/2027" shows as "March 14, 2027" in the drawing, and stays as typed in the table.
@@ -236,7 +239,7 @@ The details of an event have its title, its dates in full, how long it took when
 
 - A PNG of what is on screen, or of the whole timeline, with the title on top. The visitor picks one of the two.
 - Sharp in a slide: at least 1,920 pixels wide, and up to 16 million pixels in all, which is what every browser can make.
-- When the whole timeline doesn't fit in that with text of at least 20 pixels, nothing is made and a line says "The whole timeline is too long for one sharp picture at this zoom. Zoom out, or download the web page."
+- When the whole timeline doesn't fit in that with text of at least 20 pixels, nothing is made and a line says "The whole timeline is too long for one sharp picture at this zoom. Zoom out, or download the web page." When zooming out can't help, it says "The whole timeline is too long for one sharp picture in this layout. Use Horizontal, or download the web page."
 - It holds only what is on the timeline: no reasons and nothing that was found.
 
 ### R16. Download web page
@@ -245,9 +248,9 @@ One HTML file that anyone can open without the internet, on a computer or a phon
 
 - **It holds only what is on the timeline:** the title, events with a date, lanes, eras and colors. Not "Keep it because", not what was found, not events without a date, not other timelines, and not the name of the visitor's file, computer or account. Before the download, the page says so and says how many events are in it.
 - **Everything typed is text and never runs as code.** It is put in the page as text only, never as part of its code. This holds for `</script>`, `<img onerror>`, `javascript:` addresses, quotes, line separators and anything else in a title, detail, lane, era or title of the timeline. An address in the text is not made into a link.
-- **It asks nothing from any site.** The file has its own Content-Security-Policy that blocks every request and allows only its own script and style, by their fingerprints. It has no links, no remote fonts and no pictures from elsewhere.
+- **It asks nothing from any site.** The file has its own Content-Security-Policy. It allows only the file's own script and style, by their fingerprints, and blocks loading or sending anything else, such as pictures, fonts, scripts and forms. A policy inside a file can't stop everything, such as going to another page. The file itself does none of that. It has no links, no remote fonts and no pictures from elsewhere.
 - It keeps nothing in the browser of whoever opens it.
-- It works by keyboard, with a screen reader and at 390px, as the tool does. Printing it gives the vertical layout.
+- It works by keyboard, with a screen reader and at 390px, as the tool does. Printing it gives a plain list of the events, from top to bottom.
 - Its name is the title of the timeline, such as `Office move.html`, with characters that a file can't have left out.
 
 ### R17. Download slides
@@ -526,7 +529,7 @@ The ideas and the math are taken, and written again here. No file, address, key,
 
 ## Decisions
 
-Chosen as the simplest option that fits `PRODUCT.md`. The product owner approved them on 2026-12-27.
+Chosen as the simplest option that fits `PRODUCT.md`. The product owner approved them on 2026-12-27, and the changes to R3, R7, R15 and R16 on 2026-12-28.
 
 | Question | Choice |
 |---|---|
