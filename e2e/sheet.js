@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises';
+import { textFor } from '../scripts/variants.js';
 import { isSavedWork, newRow, createItem } from '../src/lib/sheet/work.js';
 import {
   expectMenu,
@@ -255,10 +256,7 @@ export function toolFor(sheet, t) {
     await expect(agentText(page)).toBeVisible();
   }
   const skillFile = async () =>
-    (await readFile(`src/tools/${t.id}/SKILL.md`, 'utf8')).replaceAll(
-      '\r\n',
-      '\n',
-    );
+    textFor(await readFile(`src/tools/${t.id}/SKILL.md`, 'utf8'), t.isLive);
   const THREE = `${column}\nOne\nTwo\nThree\n`;
   const ABC = ['One', 'Two', 'Three'];
 
@@ -998,6 +996,8 @@ export function toolFor(sheet, t) {
     start,
     startGood,
     openImport,
+    openAgent,
+    restore,
     empty,
   };
 }

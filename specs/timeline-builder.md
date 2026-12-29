@@ -493,7 +493,7 @@ Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your timelines" w
 
 - **AC-75 (allows)** Given a timeline, when I download the web page and open it from the disk without the internet, then its layouts, zoom, today and details work, at 1280 and 390px and by keyboard.
 - **AC-76 (refuses)** Given `</script><script>`, `<img onerror>`, `javascript:` addresses, quotes, `<!--` and line separators in every text of the timeline, when I open the web page, then each is shown as text and no code runs.
-- **AC-77 (refuses)** Given the web page is open, then it makes no request to any site, keeps nothing in the browser, and its own policy blocks a request that somebody tries to add.
+- **AC-77 (refuses)** Given the web page is open, then it makes no request to any site, keeps nothing in the browser, and its own policy blocks a picture, a script or a request for data that somebody tries to add. It can't block going to another page.
 - **AC-78 (refuses)** Given reasons, findings, events without a date and other timelines, then none of them is in the file, and before the download the page said what is in it and how many events.
 - **AC-79 (edge)** Given 300 events with texts at their limit, then the file still opens, and its name is one that Windows and a Mac accept.
 
@@ -529,7 +529,7 @@ The ideas and the math are taken, and written again here. No file, address, key,
 
 ## Decisions
 
-Chosen as the simplest option that fits `PRODUCT.md`. The product owner approved them on 2026-12-27, and the changes to R3, R7, R15 and R16 on 2026-12-28.
+Chosen as the simplest option that fits `PRODUCT.md`. The product owner approved them on 2026-12-27, and the changes to R3, R7, R15, R16 and AC-77 on 2026-12-28.
 
 | Question | Choice |
 |---|---|

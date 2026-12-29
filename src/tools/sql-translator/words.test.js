@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { toCsv } from '../../lib/export.js';
 import { fromCsv, fromText } from '../../lib/sheet/in.js';
@@ -7,9 +6,10 @@ import { copyItem, createItem } from '../../lib/sheet/work.js';
 import { GLUE, NOT_NEEDED } from './ask/chunks.js';
 import { listedAs, SHOP } from './ask/testShop.js';
 import { withAnswer } from './asking.js';
+import guide from './guide.md?raw';
 import { counts, nextStep, sheet, STATUS } from './logic.js';
 import { promptText } from './prompt.js';
-import { askedOf } from './logic.js';
+import { askedOf } from './rules.previews.js';
 
 // The translations from a question.
 const wordsOf = (question, parts = {}) => ({
@@ -283,7 +283,6 @@ describe('AC-70: out, and in again', () => {
 });
 
 test('AC-59: the guide has every word that is not needed', () => {
-  const guide = readFileSync(new URL('guide.md', import.meta.url), 'utf8');
   expect(guide).toContain(`\n${NOT_NEEDED.join(', ')}.\n`);
   expect(guide).toContain(`\n${GLUE.join(', ')}.\n`);
 });

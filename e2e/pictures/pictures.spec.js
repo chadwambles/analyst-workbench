@@ -1,4 +1,5 @@
 import { unfoldAll } from '../reveal.js';
+import { LIVE } from '../live.js';
 import { expect, test } from '../test.js';
 import { tools } from '../../src/tools/registry.js';
 
@@ -7,7 +8,6 @@ import { tools } from '../../src/tools/registry.js';
 // this runs on GitHub only: see playwright.pictures.config.js. A new picture is
 // never approved without the product owner.
 
-// Also the ones that open in previews only, until the product owner approves them.
 const ready = tools.filter(
   ({ available, inPreviews }) => available || inPreviews,
 );
@@ -42,7 +42,7 @@ async function showWhole(page) {
     .toBe(0);
 }
 
-for (const { id, name } of ready) {
+function takePictures({ id, name }, file = id) {
   for (const [kind, path] of [
     ['sample', `/tools/${id}/sample`],
     ['empty', `/tools/${id}`],
@@ -50,12 +50,23 @@ for (const { id, name } of ready) {
     test(`${name}, ${kind}`, async ({ page }) => {
       await open(page, path);
       await showWhole(page);
-      await expect(page).toHaveScreenshot(`${id}-${kind}.png`, {
+      await expect(page).toHaveScreenshot(`${file}-${kind}.png`, {
         fullPage: true,
       });
     });
   }
 }
+for (const tool of ready) takePictures(tool);
+
+// It looks different where it is live, because previews have more. See
+// scripts/variants.js.
+test.describe('the live site', () => {
+  test.use({ baseURL: LIVE });
+  takePictures(
+    ready.find(({ id }) => id === 'sql-translator'),
+    'sql-translator-live',
+  );
+});
 
 // All invented. It has a match of each kind that a visitor sees most.
 const CLINIC = `first_name,last_name,phone,town,login,card_end,notes

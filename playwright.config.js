@@ -2,6 +2,17 @@ import { defineConfig } from '@playwright/test';
 
 // A port of its own, so tests never run against another local site.
 const url = 'http://localhost:5199';
+// The site as it is live. For the tests of what only previews have, see e2e/live.js.
+const live = 'http://localhost:5198';
+
+// Vite starts one preview of a project, unless they have different modes. The mode is only
+// for that: the build is the normal one.
+const site = (url, folder, env) => ({
+  command: `npm run build -- --outDir ${folder} && npm run preview -- --outDir ${folder} --mode ${folder} --port ${new URL(url).port} --strictPort`,
+  env,
+  url,
+  reuseExistingServer: false,
+});
 
 const WIDTHS = {
   desktop: { width: 1280, height: 800 },
@@ -35,13 +46,10 @@ export default defineConfig({
     serviceWorkers: 'block',
   },
   projects,
-  webServer: {
-    // The site as it is published, with the test pages. React behaves
-    // differently in development, which can hide a fault.
-    command:
-      'npm run build -- --outDir dist-e2e && npm run preview -- --outDir dist-e2e --port 5199 --strictPort',
-    env: { VERCEL_ENV: 'preview' },
-    url,
-    reuseExistingServer: false,
-  },
+  // The site as it is published. React behaves differently in development, which can
+  // hide a fault. The first one also has the test pages.
+  webServer: [
+    site(url, 'dist-e2e', { VERCEL_ENV: 'preview' }),
+    site(live, 'dist-live', { VERCEL_ENV: 'production' }),
+  ],
 });

@@ -43,10 +43,12 @@ import backlogHealth from './backlog-health/resources.js';
 import testResultReader from './test-result-reader/resources.js';
 import categoryCleaner from './category-cleaner/resources.js';
 import fileComparer from './file-comparer/resources.js';
+import timelineBuilder from './timeline-builder/resources.js';
 import testDataMaker from './test-data-maker/resources.js';
 import tableDiagram from './table-diagram/resources.js';
 import windowFunctionBuilder from './window-function-builder/resources.js';
 import queryChecker from './query-checker/resources.js';
+import sqlTranslator from './sql-translator/resources.js';
 import definitionOfDone from './definition-of-done/resources.js';
 import scopeLine from './scope-line/resources.js';
 import qualityRequirements from './quality-requirements/resources.js';
@@ -100,10 +102,12 @@ export const resources = [
   testResultReader,
   categoryCleaner,
   fileComparer,
+  timelineBuilder,
   testDataMaker,
   tableDiagram,
   windowFunctionBuilder,
   queryChecker,
+  sqlTranslator,
   definitionOfDone,
   scopeLine,
   qualityRequirements,

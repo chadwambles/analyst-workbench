@@ -36,7 +36,8 @@ export default function ToolList({ current }) {
   // harm.
   function catchSecondPress(event) {
     const last = lastPressRef.current;
-    if (!last || event.target.closest('button')) return;
+    // Enter on a tool is no press of the pointer. Safari gives it a place all the same.
+    if (!last || event.detail === 0 || event.target.closest('button')) return;
     const isSamePlace =
       Math.hypot(event.clientX - last.clientX, event.clientY - last.clientY) <
       8;

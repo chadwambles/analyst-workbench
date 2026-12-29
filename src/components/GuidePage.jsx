@@ -28,15 +28,18 @@ function Block({ block: { type, text, items } }) {
         </h2>
       );
     case 'list':
+    case 'steps': {
+      const List = type === 'steps' ? 'ol' : 'ul';
       return (
-        <ul className={styles.list}>
+        <List className={styles.list}>
           {items.map((item) => (
             <li key={item}>
               <Inline line={item} />
             </li>
           ))}
-        </ul>
+        </List>
       );
+    }
     default:
       return (
         <p>

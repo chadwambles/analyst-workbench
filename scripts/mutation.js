@@ -43,6 +43,7 @@ function fingerprint(tool) {
     ...(tool === SHARED ? [] : filesIn(folderOf(SHARED))),
     'stryker.config.js',
     'scripts/mutation.js',
+    'scripts/variants.js',
     'vitest.mutation.config.js',
     'package-lock.json',
   ].sort()) {

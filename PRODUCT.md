@@ -81,9 +81,9 @@ With the same parts as the others, which makes 31. `PLAN.md` has what each one i
 | 30 | Metric tree | Break one number into the parts that drive it, and see it as a diagram |
 | 31 | Chart chooser | Say what you want to show and what your data is like, and get a chart type with the reason |
 
-## The next twenty-three tools
+## The next twenty-five tools
 
-With the same parts as the others, which makes 54. All of them are built, and all but the CSV masker are ready to open. The masker waits, because a check found hidden values that were still in a masked copy. `PLAN.md` has what each one insists on.
+With the same parts as the others, which makes 56. All of them are built, and all but the CSV masker are ready to open. The masker waits, because a check found hidden values that were still in a masked copy. `PLAN.md` has what each one insists on.
 
 | Order | Tool | What it does |
 |---|---|---|
@@ -110,6 +110,8 @@ With the same parts as the others, which makes 54. All of them are built, and al
 | 52 | Scope line | Say what is in, what is out and what is undecided, with a reason and who agreed. Flags what is out without anyone knowing, what is undecided without a date, and the same thing on both sides |
 | 53 | Quality requirements | Go through ten topics that people forget to ask for, such as speed, uptime and privacy. Flags a need with no number, a number that is very hard to reach, and a topic nobody has looked at |
 | 54 | Data lineage map | List a report, the steps behind it and the sources, and get the diagram. Finds a step nobody owns, a file someone updates by hand, a source nobody can name, a loop, and one step that every report depends on |
+| 55 | Timeline builder | List events with their dates, lanes and eras, and see them as a timeline in six layouts. Finds dates that can't be right. Gives a picture, a web page that works without the internet, and slides |
+| 56 | SQL translator | Paste a query and read in plain words what it does, step by step, with what is easy to miss. Works from written rules, never runs the query, and names a part it can't read |
 
 ## Not in these tools
 

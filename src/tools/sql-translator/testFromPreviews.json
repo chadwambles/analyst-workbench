@@ -1,0 +1,276 @@
+{
+  "csv": "﻿translation,starts from,database,question,row,line,spaces in front,table,one row is,column,type,key,links to,also called,values it can have,your words,read as,explained,missing,translation number\r\nPaid,SQL,PostgreSQL,,line 1,SELECT id,,,,,,,,,,,,The id of orders.,,1\r\nPaid,SQL,PostgreSQL,,line 2,,,,,,,,,,,,,The id of orders.,,1\r\nPaid,SQL,PostgreSQL,,line 3,FROM orders,2,,,,,,,,,,,The id of orders.,,1\r\nPaid,SQL,PostgreSQL,,line 4,,,,,,,,,,,,,The id of orders.,,1\r\nSales by region,A question,PostgreSQL,total sales by region,table 1,,,customers,,,,,,,,,,,Say it another way,2\r\nSales by region,A question,PostgreSQL,total sales by region,table 2,,,orders,,,,,,,,,,,Say it another way,2\r\nSales by region,A question,PostgreSQL,total sales by region,table 3,,,order_lines,,,,,,,,,,,Say it another way,2\r\nSales by region,A question,PostgreSQL,total sales by region,table 4,,,products,,,,,,,,,,,Say it another way,2\r\nSales by region,A question,PostgreSQL,total sales by region,column 1,,,customers,,customer_id,Number,Key,,,,,,,Say it another way,2\r\nSales by region,A question,PostgreSQL,total sales by region,column 2,,,customers,,name,Text,No,,,,,,,Say it another way,2\r\nSales by region,A question,PostgreSQL,total sales by region,column 3,,,customers,,city,Text,No,,,,,,,Say it another way,2\r\nSales by region,A question,PostgreSQL,total sales by region,column 4,,,customers,,state,Text,No,,,\"Texas, Ohio, Coeur d'Alene\",,,,Say it another way,2\r\nSales by region,A question,PostgreSQL,total sales by region,column 5,,,customers,,newsletter,Yes or no,No,,,,,,,Say it another way,2\r\nSales by region,A question,PostgreSQL,total sales by region,column 6,,,orders,,order_id,Number,Key,,,,,,,Say it another way,2\r\nSales by region,A question,PostgreSQL,total sales by region,column 7,,,orders,,customer_id,Number,No,customers,,,,,,Say it another way,2\r\nSales by region,A question,PostgreSQL,total sales by region,column 8,,,orders,,ordered_on,Date,No,,\"ordered, placed\",,,,,Say it another way,2\r\nSales by region,A question,PostgreSQL,total sales by region,column 9,,,orders,,ship_date,Date,No,,shipped,,,,,Say it another way,2\r\nSales by region,A question,PostgreSQL,total sales by region,column 10,,,orders,,status,Text,No,,,\"paid, open, cancelled\",,,,Say it another way,2\r\nSales by region,A question,PostgreSQL,total sales by region,column 11,,,orders,,total,Number,No,,\"sales, revenue\",,,,,Say it another way,2\r\nSales by region,A question,PostgreSQL,total sales by region,column 12,,,orders,,fee,Number,No,,shipping fee,,,,,Say it another way,2\r\nSales by region,A question,PostgreSQL,total sales by region,column 13,,,order_lines,,order_id,Number,Key,orders,,,,,,Say it another way,2\r\nSales by region,A question,PostgreSQL,total sales by region,column 14,,,order_lines,,line_no,Number,Key,,,,,,,Say it another way,2\r\nSales by region,A question,PostgreSQL,total sales by region,column 15,,,order_lines,,product_id,Number,No,products,,,,,,Say it another way,2\r\nSales by region,A question,PostgreSQL,total sales by region,column 16,,,order_lines,,quantity,Number,No,,\"units, pieces\",,,,,Say it another way,2\r\nSales by region,A question,PostgreSQL,total sales by region,column 17,,,products,,product_id,Number,Key,,,,,,,Say it another way,2\r\nSales by region,A question,PostgreSQL,total sales by region,column 18,,,products,,name,Text,No,,,,,,,Say it another way,2\r\nSales by region,A question,PostgreSQL,total sales by region,column 19,,,products,,category,Text,No,,,\"Kitchen, Garden\",,,,Say it another way,2\r\nSales by region,A question,PostgreSQL,total sales by region,answer 1,,,,,,,,,,,sales,orders.total,,Say it another way,2\r\n",
+  "markdown": "## Paid\n\n- **Starts from:** SQL\n- **Database:** PostgreSQL\n\n```sql\nSELECT id\n\n  FROM orders\n\n```\n\n## Sales by region\n\n- **Starts from:** A question\n- **Database:** PostgreSQL\n- **Question:** total sales by region\n\n### Tables\n\n| Table | One row is | Also called |\n| --- | --- | --- |\n| customers |  |  |\n| orders |  |  |\n| order\\_lines |  |  |\n| products |  |  |\n\n### Columns\n\n| Table | Column | Type | Key | Links to | Also called | Values it can have |\n| --- | --- | --- | --- | --- | --- | --- |\n| customers | customer\\_id | Number | Key |  |  |  |\n| customers | name | Text | No |  |  |  |\n| customers | city | Text | No |  |  |  |\n| customers | state | Text | No |  |  | Texas, Ohio, Coeur d'Alene |\n| customers | newsletter | Yes or no | No |  |  |  |\n| orders | order\\_id | Number | Key |  |  |  |\n| orders | customer\\_id | Number | No | customers |  |  |\n| orders | ordered\\_on | Date | No |  | ordered, placed |  |\n| orders | ship\\_date | Date | No |  | shipped |  |\n| orders | status | Text | No |  |  | paid, open, cancelled |\n| orders | total | Number | No |  | sales, revenue |  |\n| orders | fee | Number | No |  | shipping fee |  |\n| order\\_lines | order\\_id | Number | Key | orders |  |  |\n| order\\_lines | line\\_no | Number | Key |  |  |  |\n| order\\_lines | product\\_id | Number | No | products |  |  |\n| order\\_lines | quantity | Number | No |  | units, pieces |  |\n| products | product\\_id | Number | Key |  |  |  |\n| products | name | Text | No |  |  |  |\n| products | category | Text | No |  |  | Kitchen, Garden |\n\n### Answers\n\n| Your words | Read as |\n| --- | --- |\n| sales | orders.total |\n",
+  "backup": {
+    "translations": [
+      {
+        "id": "t1",
+        "title": "Paid",
+        "direction": "sql",
+        "database": "postgresql",
+        "question": "",
+        "lines": [
+          {
+            "id": "l1",
+            "text": "SELECT id",
+            "indent": ""
+          },
+          {
+            "id": "l2",
+            "text": "",
+            "indent": ""
+          },
+          {
+            "id": "l3",
+            "text": "FROM orders",
+            "indent": "2"
+          },
+          {
+            "id": "l4",
+            "text": "",
+            "indent": ""
+          }
+        ],
+        "tables": [],
+        "columns": [],
+        "answers": [],
+        "updatedAt": "2027-12-27T09:00:00.000Z"
+      },
+      {
+        "id": "t2",
+        "title": "Sales by region",
+        "direction": "words",
+        "database": "postgresql",
+        "question": "total sales by region",
+        "lines": [],
+        "tables": [
+          {
+            "id": "t1",
+            "name": "customers",
+            "row": "",
+            "also": ""
+          },
+          {
+            "id": "t2",
+            "name": "orders",
+            "row": "",
+            "also": ""
+          },
+          {
+            "id": "t3",
+            "name": "order_lines",
+            "row": "",
+            "also": ""
+          },
+          {
+            "id": "t4",
+            "name": "products",
+            "row": "",
+            "also": ""
+          }
+        ],
+        "columns": [
+          {
+            "id": "customers.customer_id",
+            "table": "t1",
+            "name": "customer_id",
+            "type": "number",
+            "key": "key",
+            "to": "",
+            "also": "",
+            "values": ""
+          },
+          {
+            "id": "customers.name",
+            "table": "t1",
+            "name": "name",
+            "type": "text",
+            "key": "no",
+            "to": "",
+            "also": "",
+            "values": ""
+          },
+          {
+            "id": "customers.city",
+            "table": "t1",
+            "name": "city",
+            "type": "text",
+            "key": "no",
+            "to": "",
+            "also": "",
+            "values": ""
+          },
+          {
+            "id": "customers.state",
+            "table": "t1",
+            "name": "state",
+            "type": "text",
+            "key": "no",
+            "to": "",
+            "also": "",
+            "values": "Texas, Ohio, Coeur d'Alene"
+          },
+          {
+            "id": "customers.newsletter",
+            "table": "t1",
+            "name": "newsletter",
+            "type": "yesno",
+            "key": "no",
+            "to": "",
+            "also": "",
+            "values": ""
+          },
+          {
+            "id": "orders.order_id",
+            "table": "t2",
+            "name": "order_id",
+            "type": "number",
+            "key": "key",
+            "to": "",
+            "also": "",
+            "values": ""
+          },
+          {
+            "id": "orders.customer_id",
+            "table": "t2",
+            "name": "customer_id",
+            "type": "number",
+            "key": "no",
+            "to": "customers",
+            "also": "",
+            "values": ""
+          },
+          {
+            "id": "orders.ordered_on",
+            "table": "t2",
+            "name": "ordered_on",
+            "type": "date",
+            "key": "no",
+            "to": "",
+            "also": "ordered, placed",
+            "values": ""
+          },
+          {
+            "id": "orders.ship_date",
+            "table": "t2",
+            "name": "ship_date",
+            "type": "date",
+            "key": "no",
+            "to": "",
+            "also": "shipped",
+            "values": ""
+          },
+          {
+            "id": "orders.status",
+            "table": "t2",
+            "name": "status",
+            "type": "text",
+            "key": "no",
+            "to": "",
+            "also": "",
+            "values": "paid, open, cancelled"
+          },
+          {
+            "id": "orders.total",
+            "table": "t2",
+            "name": "total",
+            "type": "number",
+            "key": "no",
+            "to": "",
+            "also": "sales, revenue",
+            "values": ""
+          },
+          {
+            "id": "orders.fee",
+            "table": "t2",
+            "name": "fee",
+            "type": "number",
+            "key": "no",
+            "to": "",
+            "also": "shipping fee",
+            "values": ""
+          },
+          {
+            "id": "order_lines.order_id",
+            "table": "t3",
+            "name": "order_id",
+            "type": "number",
+            "key": "key",
+            "to": "orders",
+            "also": "",
+            "values": ""
+          },
+          {
+            "id": "order_lines.line_no",
+            "table": "t3",
+            "name": "line_no",
+            "type": "number",
+            "key": "key",
+            "to": "",
+            "also": "",
+            "values": ""
+          },
+          {
+            "id": "order_lines.product_id",
+            "table": "t3",
+            "name": "product_id",
+            "type": "number",
+            "key": "no",
+            "to": "products",
+            "also": "",
+            "values": ""
+          },
+          {
+            "id": "order_lines.quantity",
+            "table": "t3",
+            "name": "quantity",
+            "type": "number",
+            "key": "no",
+            "to": "",
+            "also": "units, pieces",
+            "values": ""
+          },
+          {
+            "id": "products.product_id",
+            "table": "t4",
+            "name": "product_id",
+            "type": "number",
+            "key": "key",
+            "to": "",
+            "also": "",
+            "values": ""
+          },
+          {
+            "id": "products.name",
+            "table": "t4",
+            "name": "name",
+            "type": "text",
+            "key": "no",
+            "to": "",
+            "also": "",
+            "values": ""
+          },
+          {
+            "id": "products.category",
+            "table": "t4",
+            "name": "category",
+            "type": "text",
+            "key": "no",
+            "to": "",
+            "also": "",
+            "values": "Kitchen, Garden"
+          }
+        ],
+        "answers": [
+          {
+            "id": "a1",
+            "words": "sales",
+            "means": "orders.total"
+          }
+        ],
+        "updatedAt": "2027-12-27T09:00:00.000Z"
+      }
+    ],
+    "selectedId": "t1"
+  }
+}

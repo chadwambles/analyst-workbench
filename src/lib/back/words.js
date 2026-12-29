@@ -28,6 +28,10 @@ const REASONS = {
     "What is saved here can't be read, so nothing is added to it. Open this tool, download its old file and start again there. Then restore this backup once more.",
 };
 
+// one: a title, or a place in the file.
+const inFile = (name, one) =>
+  `${name}: ${typeof one === 'number' ? `number ${one} in the file` : one}`;
+
 // plan: from planRestore. names: { [toolId]: name }. Returns what the preview shows:
 //   summary, in a sentence
 //   button: the words on the one that adds, or null when there is nothing to add
@@ -43,11 +47,17 @@ export function previewWords(plan, names) {
   });
   const cannot = [
     ...unknown.map(isNotHere),
+    ...plans.flatMap(({ name, closed = [] }) =>
+      closed.map(({ title, why }) => ({
+        title: inFile(name, title),
+        detail: why,
+      })),
+    ),
     ...plans.flatMap(({ name, why, broken = [] }) =>
       why
         ? [{ title: name, detail: REASONS[why] }]
         : broken.map((one) => ({
-            title: `${name}: ${typeof one === 'number' ? `number ${one} in the file` : one}`,
+            title: inFile(name, one),
             detail: "This one can't be read, so it is left out.",
           })),
     ),

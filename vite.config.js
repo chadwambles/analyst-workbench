@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
 import { offline } from './scripts/offline/write.js';
 import { asPublished } from './scripts/as-published.js';
 import { pageFiles } from './scripts/page-files.js';
+import { isLiveBuild, variants } from './scripts/variants.js';
 import { inPreviews, toolPath } from './src/tools/registry.js';
 
 // Whether the site keeps a copy of itself in the browser. Off removes the copy at the
@@ -19,11 +20,13 @@ const TEST_PAGES = [
 ];
 
 export default defineConfig(({ command }) => {
-  // The test pages exist locally and on Vercel previews, never on the live site.
-  const showTestPages =
-    command === 'serve' || process.env.VERCEL_ENV === 'preview';
+  // The test pages, and what only previews have, exist locally and on Vercel previews,
+  // never on the live site.
+  const isLive = command === 'build' && isLiveBuild(process.env);
+  const showTestPages = !isLive;
   return {
     plugins: [
+      variants({ isLive }),
       react(),
       pageFiles({ testPages: showTestPages ? TEST_PAGES : [] }),
       offline({ isOn: WORKS_OFFLINE }),

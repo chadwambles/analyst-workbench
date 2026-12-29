@@ -315,8 +315,7 @@ export const tools = [
     name: 'Timeline builder',
     description:
       "Turn dated events into a timeline, and see which dates can't be right",
-    available: false,
-    inPreviews: true,
+    available: true,
   },
   {
     id: 'csv-masker',
@@ -356,9 +355,9 @@ export const tools = [
   {
     id: 'sql-translator',
     name: 'SQL translator',
-    description: 'Read a query in plain words, or get SQL for a question',
-    available: false,
-    inPreviews: true,
+    description:
+      'Paste a query and read in plain words what it does, step by step',
+    available: true,
   },
   {
     id: 'definition-of-done',

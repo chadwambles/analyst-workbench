@@ -59,16 +59,18 @@ Each link opens the tool with sample data in it.
 | [Test result reader](https://www.analystworkbench.app/tools/test-result-reader/sample) | Turns the counts of an A/B test into a difference with a 95 percent range, in plain words, and checks how the test was run |
 | [Category cleaner](https://www.analystworkbench.app/tools/category-cleaner/sample) | Finds the spellings of the same thing in one column, lets you group them, and writes a lookup table and the SQL to use it |
 | [File comparer](https://www.analystworkbench.app/tools/file-comparer/sample) | Compares two CSV files by a column that makes a row unique, and shows which rows were added, removed and changed, column by column |
+| [Timeline builder](https://www.analystworkbench.app/tools/timeline-builder/sample) | Turns dated events into a timeline in six layouts, finds dates that can't be right, and saves a picture, a web page or slides |
 | [Test data maker](https://www.analystworkbench.app/tools/test-data-maker/sample) | Makes up to 10,000 made-up rows as CSV or SQL, with the awkward ones mixed in |
 | [Table diagram](https://www.analystworkbench.app/tools/table-diagram/sample) | Draws tables and their links from a list of columns, and finds what is missing |
 | [Window function builder](https://www.analystworkbench.app/tools/window-function-builder/sample) | Writes the SQL for running totals, ranks and shares, and shows what it returns |
 | [Query checker](https://www.analystworkbench.app/tools/query-checker/sample) | Points to 13 common traps in a SQL query, with the line, why it matters and what to check |
+| [SQL translator](https://www.analystworkbench.app/tools/sql-translator/sample) | Says in plain words what a SQL query does, step by step, and what is easy to miss |
 | [Definition of done](https://www.analystworkbench.app/tools/definition-of-done/sample) | Builds the checklist that every piece of work has to pass, and flags checks you can't answer with yes or no |
 | [Scope line](https://www.analystworkbench.app/tools/scope-line/sample) | Says what is in, out and undecided in a project, and flags things that are out without anyone being told |
 | [Quality requirements](https://www.analystworkbench.app/tools/quality-requirements/sample) | Goes through ten topics that nobody asks for, such as speed and privacy, and flags a need with no number |
 | [Data lineage map](https://www.analystworkbench.app/tools/data-lineage/sample) | Draws where the numbers in a report come from, and finds steps that nobody owns or that someone updates by hand |
 
-A 54th tool, the CSV masker, is built but not open yet. It hides private details in a CSV file, and it can still miss some.
+A 56th tool, the CSV masker, is built but not open yet. It hides private details in a CSV file, and it can still miss some.
 
 Every tool also has a short guide, a blank Excel template, import and export, and a skill to download for your own AI agent.
 
@@ -76,7 +78,7 @@ Every tool also has a short guide, a blank Excel template, import and export, an
 
 I'm Chad Wambles, and I was the product owner. The code was written with [Claude Code](https://claude.com/claude-code), one approved plan at a time.
 
-1. **A spec for each tool.** The specs in [`specs/`](specs) hold the rules, the wording and the acceptance criteria, 3,294 of them for the 53 tools. Each criterion says whether it allows something, refuses something or covers an edge case. I approved each of the first nine before its tool was built. Claude Code drafted the other 44 and built those tools while I was away. I then reviewed the work, asked for changes and approved the specs.
+1. **A spec for each tool.** The specs in [`specs/`](specs) hold the rules, the wording and the acceptance criteria, 3,456 of them for the 55 tools. Each criterion says whether it allows something, refuses something or covers an edge case. I approved each of the first nine and the last two before its tool was built. Claude Code drafted the other 44 and built those tools while I was away. I then reviewed the work, asked for changes and approved the specs.
 2. **A plan with a "Done when" for each step.** See [`PLAN.md`](PLAN.md).
 3. **Tests for the criteria.** The rules are plain functions with logic tests. Browser tests use the site the way a visitor does, at three screen widths, in Chromium, Firefox and WebKit, and are named after the criteria they cover.
 4. **A second look.** From the second tool on, a separate review agent read the changes to each tool before they were saved. There is also a done checklist, in [`CLAUDE.md`](CLAUDE.md).

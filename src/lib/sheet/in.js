@@ -200,6 +200,26 @@ const tooMany = (sheet, table, number) => {
 // A tool can put right what was read, such as a word that means "nothing here".
 const settled = ({ settle }, item) => (settle ? settle(item) : item);
 
+// What a file calls the parts of a kind that isn't open here.
+const closedNames = ({ closed }) =>
+  closed ? [closed.field.name, ...closed.columns] : [];
+
+// Why an item is of a kind that isn't open here, or null. found: [{ [name]: text }], what
+// the file has under those names. hasMoved: cells can be under the wrong heading.
+function closedProblem({ closed }, found, hasMoved) {
+  if (!closed) return null;
+  const { field, columns, says, why } = closed;
+  const said =
+    found.map((texts) => texts[field.name] ?? '').find(isFilled) ?? '';
+  const hasMore = found.some((texts) =>
+    columns.some((name) => isFilled(texts[name] ?? '')),
+  );
+  if ((hasMore && !hasMoved) || says.some((words) => isSameText(words, said))) {
+    return why;
+  }
+  return readChoice(field, said).problem ?? null;
+}
+
 // title and texts of the fields, and rows: { [table]: [{ texts, where }] }, where
 // where is where it was in the file, in words. Returns what ImportPanel shows.
 export function itemFrom(sheet, { title: typed, fields, rows, problem }) {
@@ -354,6 +374,17 @@ function itemFromRows(sheet, group) {
   const rows = {};
   // A comma without quotes moves the cells after it, so this comes first.
   let problem = group.map(rowProblem).find(Boolean) ?? null;
+  const closed = closedProblem(
+    sheet,
+    group.map(({ values }) => values),
+    problem !== null,
+  );
+  if (closed) {
+    return itemFrom(sheet, {
+      title: group[0].values[sheet.column] ?? '',
+      problem: closed,
+    });
+  }
   // An empty cell means the same as the rows of the item that have it.
   const readShared = (name) => {
     const get = ({ values }) => oneLine(values[name] ?? '');
@@ -399,7 +430,10 @@ function itemFromRows(sheet, group) {
 }
 
 export function fromCsv(sheet, text) {
-  const columns = csvColumns(sheet);
+  const columns = [
+    ...csvColumns(sheet),
+    ...closedNames(sheet).map((label) => ({ label })),
+  ];
   const required = [sheet.column];
   const table = readTable(text, {
     columns: columns.map(({ label }) => label),
@@ -483,7 +517,9 @@ function itemFromLines(sheet, heading, lines) {
   const names = [
     ...Object.entries(sheet.fields).map(([part, { name }]) => [name, part]),
     ...workedFields(sheet).map(([name]) => [name, null]),
+    ...closedNames(sheet).map((name) => [name, null]),
   ];
+  const said = {}; // By the name of the field.
   const partOf = new Map(names.map(([name, part]) => [lower(name), part]));
   // "- **Owner:** Shop", also with the colon outside, or without the marks.
   const field =
@@ -547,6 +583,7 @@ function itemFromLines(sheet, heading, lines) {
       if (match) {
         isPart = true;
         const part = partOf.get(lower(match[1]));
+        said[lower(match[1])] = toPlainText(match[2] ?? '');
         if (part && part in fields) {
           problem ??= `"${toLabel(sheet.fields[part].name)}" appears more than once.`;
         }
@@ -563,7 +600,7 @@ function itemFromLines(sheet, heading, lines) {
     title: toPlainText(heading),
     fields,
     rows,
-    problem,
+    problem: closedProblem(sheet, [said], false) ?? problem,
   });
 }
 
@@ -576,6 +613,10 @@ function tableNamed(sheet, line) {
     null
   );
 }
+
+const isClosedHeading = ({ closed }, line) =>
+  /^\s*###/.test(line) &&
+  closed?.headings.includes(lower(toPlainText(line.replace(/^[\s#]+/, ''))));
 
 // The table that is a code block in Markdown, if there is one: [name, table].
 const codeTable = (sheet) => tablesOf(sheet).find(([, { code }]) => code);
@@ -665,7 +706,10 @@ export function fromText(sheet, text) {
     if (
       isText &&
       isHeading(line) &&
-      !(sections.length > 0 && tableNamed(sheet, line))
+      !(
+        sections.length > 0 &&
+        (tableNamed(sheet, line) || isClosedHeading(sheet, line))
+      )
     ) {
       sections.push({ heading: line.replace(/^\s*#+\s+/, ''), lines: [] });
     } else if (sections.length > 0) sections.at(-1).lines.push(line);
@@ -812,6 +856,20 @@ export function addSeveral(sheet, item, table, text, makeId) {
     ids: added.map(({ id }) => id),
     message: `Added ${count(names, added.length)}.${note}`,
   };
+}
+
+// Why a backup can't replace what is here, when it has items of a kind that isn't open.
+// Or null.
+export function closedInBackup({ key, closed }, text) {
+  if (!closed) return null;
+  try {
+    const number = JSON.parse(text)[key].filter(
+      (item) => item && closed.isIn(item),
+    ).length;
+    return number > 0 ? closed.inBackup(number) : null;
+  } catch {
+    return null;
+  }
 }
 
 // The work in a backup file, or null if it is not one.

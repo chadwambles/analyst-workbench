@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
+import { textFor } from '../../scripts/variants.js';
 import { fromText } from '../lib/sheet/in.js';
 import { isReady, isSavedWork } from '../lib/sheet/work.js';
 
@@ -10,13 +11,20 @@ const samples = import.meta.glob('./*/sample.json', {
   eager: true,
   import: 'default',
 });
+// Those of a tool that has more of them in previews.
+const more = import.meta.glob('./*/samples.previews.js', {
+  eager: true,
+  import: 'default',
+});
 const all = Object.entries(logic)
   .filter(([, { sheet }]) => sheet)
   .map(([path, { sheet, STATUS }]) => ({
     id: path.split('/')[1],
     sheet,
     STATUS,
-    sample: samples[path.replace('logic.js', 'sample.json')],
+    sample:
+      more[path.replace('logic.js', 'samples.previews.js')] ??
+      samples[path.replace('logic.js', 'sample.json')],
   }));
 
 test('there are tools of this kind', () => {
@@ -37,9 +45,9 @@ test.each(all)(
 test.each(all)(
   '$id has a skill with an example that is ready',
   ({ id, sheet }) => {
-    const skill = readFileSync(
-      new URL(`./${id}/SKILL.md`, import.meta.url),
-      'utf8',
+    const skill = textFor(
+      readFileSync(new URL(`./${id}/SKILL.md`, import.meta.url), 'utf8'),
+      false,
     );
     // A block with code in it has a longer fence.
     const [, , example] = skill.match(/(`{3,})\n(## [\s\S]*?)\1/);

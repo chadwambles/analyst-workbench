@@ -43,23 +43,30 @@ function unzip(bytes) {
   return files;
 }
 
-function readTemplate(tool) {
-  const folder = new URL(`${tool}/`, here);
-  const name = readdirSync(folder).find((file) => file.startsWith('template.'));
+// The workbooks or documents of a tool: one, or two when previews have another.
+const templatesOf = (tool) =>
+  readdirSync(new URL(`${tool}/`, here)).filter((file) =>
+    /^template\..*(xlsx|docx)$/.test(file),
+  );
+
+function readTemplate(tool, name = templatesOf(tool)[0]) {
   expect(name, `${tool} has no template`).toBeDefined();
-  return unzip(readFileSync(new URL(name, folder)));
+  return unzip(readFileSync(new URL(`${tool}/${name}`, here)));
 }
 
 // Office writes the name of whoever saved the file, and their folder.
 test.each(tools)('%s has a template with no personal details', (tool) => {
-  const files = readTemplate(tool);
-  const details = files['docProps/core.xml'];
-  expect(details).not.toMatch(/<dc:creator>[^<]/);
-  expect(details).not.toMatch(/<cp:lastModifiedBy>[^<]/);
-  expect(files['docProps/app.xml']).not.toMatch(/<(Company|Manager)>[^<]/);
-  const names = Object.keys(files).join('\n');
-  expect(names).not.toMatch(/printerSettings|vbaProject|comments|persons/);
-  expect(Object.values(files).join('\n')).not.toMatch(/absPath|[a-z]:\\/i);
+  expect(templatesOf(tool)).not.toEqual([]);
+  for (const template of templatesOf(tool)) {
+    const files = readTemplate(tool, template);
+    const details = files['docProps/core.xml'];
+    expect(details).not.toMatch(/<dc:creator>[^<]/);
+    expect(details).not.toMatch(/<cp:lastModifiedBy>[^<]/);
+    expect(files['docProps/app.xml']).not.toMatch(/<(Company|Manager)>[^<]/);
+    const names = Object.keys(files).join('\n');
+    expect(names).not.toMatch(/printerSettings|vbaProject|comments|persons/);
+    expect(Object.values(files).join('\n')).not.toMatch(/absPath|[a-z]:\\/i);
+  }
 });
 
 test.each([
@@ -862,8 +869,38 @@ test.each([
     ],
     'Green,Blue,Purple,Red,Orange,Yellow,Brown,Gray',
   ],
-])('%s has a template import can read', (tool, columns, kinds) => {
-  const files = readTemplate(tool);
+  [
+    'sql-translator',
+    ['translation', 'database', 'row', 'line', 'spaces in front'],
+    'PostgreSQL,SQL Server,MySQL',
+    'template.xlsx',
+  ],
+  [
+    'sql-translator',
+    [
+      'translation',
+      'starts from',
+      'database',
+      'question',
+      'row',
+      'line',
+      'spaces in front',
+      'table',
+      'one row is',
+      'column',
+      'type',
+      'key',
+      'links to',
+      'also called',
+      'values it can have',
+      'your words',
+      'read as',
+    ],
+    'SQL,A question',
+    'template.words.xlsx',
+  ],
+])('%s has a template import can read', (tool, columns, kinds, name) => {
+  const files = readTemplate(tool, name);
   const words = [
     ...files['xl/sharedStrings.xml'].matchAll(/<si><t[^>]*>([^<]*)<\/t>/g),
   ].map(([, text]) => text);
@@ -871,4 +908,16 @@ test.each([
   const cells = [...sheet.matchAll(/<c [^>]*t="s"[^>]*><v>(\d+)<\/v>/g)];
   expect(cells.map(([, index]) => words[index])).toEqual(columns);
   if (kinds) expect(sheet).toContain(`"${kinds}"`);
+});
+
+test('the template of the live SQL translator tells of nothing that only previews have', () => {
+  const live = readFileSync(
+    new URL('sql-translator/template.live.js', here),
+    'utf8',
+  );
+  expect(live).toContain("'./template.xlsx?url&inline'");
+  const files = readTemplate('sql-translator', 'template.xlsx');
+  expect(Object.values(files).join('\n')).not.toMatch(
+    /question|starts from|read as|also called/i,
+  );
 });

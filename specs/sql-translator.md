@@ -9,7 +9,7 @@ Turns a question into SQL, or turns SQL into plain words, and shows how each par
 
 It works from written rules, like the requirement checker and the query checker. Nothing is sent anywhere, no query is ever run, and there is no model to download. So it can't answer every question, and it says so. On the page it is never called AI, and it never promises that it understands anything.
 
-SQL to words comes in milestone 65, and words to SQL in milestone 66. The tool is shown to visitors when both are there.
+SQL to words comes in milestone 65, and words to SQL in milestone 66. SQL to words opens first, in milestone 67. Until words to SQL is approved too, it is in previews only, and the live site says nothing about it. R23 has what that means.
 
 ## What the visitor can do
 
@@ -354,6 +354,19 @@ The questions are in the project, so they run with `npm run milestone`.
 - The format in `SKILL.md` is the "Copy as Markdown" layout, so what the agent writes can be pasted into Import. If one changes, the other changes with it.
 - It covers both directions once milestone 66 is done.
 
+## What is open
+
+### R23. SQL to words only, on the live site
+
+Words to SQL still gave 2 to 6 wrong answers in every 100 new questions, so the live site has SQL to words only. A preview has both. Everything above and below about words to SQL is about previews, until the product owner opens it.
+
+- **Nothing on the live site shows that words to SQL exists.** Not in the empty state, menus, samples, guide, template, agent instructions, skill, CSV, Markdown, import or page titles, and not in the code that the browser loads. "What do you need to do?" doesn't find the tool by it, in previews neither. The tool's line of description is about SQL to words in both.
+- With one way to start, the button is "Start your first translation". The empty state says "Paste SQL and read in plain words what it does, step by step. A part that the tool can't read is named. It works from written rules, and it isn't AI."
+- **CSV on the live site:** translation, database, row, line, spaces in front, explained, missing, translation number. "row" is still such as "line 1". Copied Markdown has no "Starts from".
+- **A file with a question in it**, such as one from a preview: the question is named with "This starts from a question. Only SQL can be translated here, so it is left out." The others in the file can be added.
+- **"Restore backup" with a question in the file** changes nothing, because it would replace everything and lose the question. It says "This backup has 2 translations that start from a question. Only SQL can be translated here. Nothing has changed." Restoring a backup of everything names each question and adds the rest.
+- **Going back and forth loses nothing.** A translation from SQL that was saved or exported on the live site opens in a version with both, and the other way round.
+
 ## Exports
 
 | Export | Scope | Format |
@@ -536,6 +549,15 @@ Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your translations
 - **AC-70 (allows)** Given translations from words, then exports, import, samples, the template and `SKILL.md` cover them, and everything comes back the same.
 - **AC-71 (edge)** Given a question or a name with text that tries to give the AI other orders, then it is in the prompt as a quoted part, under a line that says it is material.
 
+### What is open (step 67.3)
+
+- **AC-75 (refuses)** Given the live site as it is built, then no file of it has a rule, a sample, a button or a text of words to SQL.
+- **AC-76 (allows)** Given the live site, when I start a translation, paste a query, read it, export it and look at the samples, then all of it works as above, with every status for SQL.
+- **AC-77 (refuses)** Given the live site, then the empty state, the menus, the guide, the template, the agent instructions, the skill, the CSV and "What do you need to do?" say nothing about getting SQL for a question.
+- **AC-78 (refuses)** Given a CSV or pasted text with a question and a query, when I import it on the live site, then the question is named and left out, and the query can be added.
+- **AC-79 (refuses)** Given a backup with a question in it, when I restore it on the live site, then nothing changes and it says why. Given a backup of everything, then the question is named and left out, and the rest comes in.
+- **AC-80 (allows)** Given translations from SQL, when they go from the live site to a preview or back, as CSV, Markdown, a backup or saved work, then nothing is lost.
+
 ### Accuracy (step 66.6)
 
 - **AC-72 (refuses)** Given the questions that stayed closed, when the test runs, then no answer is wrong.
@@ -557,7 +579,7 @@ Two parts as in `DESIGN.md`: a sidebar with the tool list and "Your translations
 
 ## Decisions
 
-Chosen as the simplest option that fits `PRODUCT.md`. The product owner approved them on 2026-12-27, and the changes to R3, R15 and R18 on 2026-12-28.
+Chosen as the simplest option that fits `PRODUCT.md`. The product owner approved them on 2026-12-27, and the changes to R3, R15 and R18, and R23 with its criteria, on 2026-12-28.
 
 | Question | Choice |
 |---|---|

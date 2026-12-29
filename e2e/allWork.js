@@ -1,15 +1,24 @@
 // The samples of every tool as if a visitor had made them, for the tests of the
 // backup and "Your work".
 import { readFileSync } from 'node:fs';
+import { withNewParts } from '../src/lib/sheet/work.js';
 import { tools } from '../src/tools/registry.js';
+import { shape } from '../src/tools/sql-translator/sheet.js';
 
 export const keyOf = (id) => `aw:${id}:v1`;
 export const HOME_KEY = keyOf('home');
 
-export const sampleOf = (id) =>
-  JSON.parse(
-    readFileSync(new URL(`../src/tools/${id}/sample.json`, import.meta.url)),
-  );
+const read = (path) =>
+  JSON.parse(readFileSync(new URL(`../src/tools/${path}`, import.meta.url)));
+export function sampleOf(id) {
+  const sample = read(`${id}/sample.json`);
+  if (id !== 'sql-translator') return sample;
+  // Those of a preview, which has questions too.
+  return withNewParts(shape, {
+    ...sample,
+    translations: [...sample.translations, ...read(`${id}/sample.words.json`)],
+  });
+}
 // The one list in it, whatever the tool calls it.
 export const listIn = (data) =>
   Object.values(data).find((value) => Array.isArray(value));

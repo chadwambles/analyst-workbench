@@ -110,7 +110,10 @@ export const csvRows = (sheet, data) =>
     const rows = tables(sheet).flatMap(([table, { item: one, parts }]) =>
       item[table].map((row, place) => ({
         ...shared,
-        [ROW]: tables(sheet).length > 1 ? `${one} ${place + 1}` : place + 1,
+        [ROW]:
+          tables(sheet).length > 1 || sheet.saysRow
+            ? `${one} ${place + 1}`
+            : place + 1,
         ...Object.fromEntries(named(sheet, item, parts, row, columnOf)),
         ...Object.fromEntries(
           workedRows(sheet, table).map(([name, work]) => [

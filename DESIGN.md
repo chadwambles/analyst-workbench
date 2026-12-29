@@ -563,13 +563,15 @@ Each of the three takes the place of the page and its bar, as the `ImportPanel` 
 
 What someone gives is on the left, and what the tool makes of it on the right, in both directions. What to notice: first their query or question, then what it became, then the one thing that is next. It has no colors, sizes or styles of its own.
 
+The live site has "From SQL" only, and nothing there tells of the other direction. There the empty state has one button, "Start your first translation", and "New translation" starts one without a menu. Everything under "From words" is in previews.
+
 ### Starting one
 
 | Where | What shows |
 |---|---|
 | Empty state | "I have SQL", filled, and "I have a question", plain. Then the samples, import and restore, as in every tool |
 | Sidebar | "New", named "New translation", is a `Menu` with two choices: "I have SQL", with "Read what it does in plain words" under it, and "I have a question", with "Get the SQL" |
-| After either | The page of that direction, with the title ready to type over. The list shows no direction, because the status says it |
+| After either | The page of that direction, with the title ready to type over. On a phone the focus is on the page, so the keyboard stays away. The list shows no direction, because the status says it |
 
 ### The two sides
 

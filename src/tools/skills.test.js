@@ -1,5 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
+import { textFor } from '../../scripts/variants.js';
 import { readSkill, skillProblem } from '../lib/skill.js';
 
 const here = new URL('./', import.meta.url);
@@ -9,7 +10,9 @@ const tools = readdirSync(here).filter((name) =>
 
 test.each(tools)('AC-37: %s has a SKILL.md that agents accept', (tool) => {
   const file = readFileSync(new URL(`${tool}/SKILL.md`, here), 'utf8');
-  expect(skillProblem(file)).toBeNull();
+  for (const isLive of [true, false]) {
+    expect(skillProblem(textFor(file, isLive))).toBeNull();
+  }
 });
 
 const skill = (name, description, instructions = '# Do it\n') =>
