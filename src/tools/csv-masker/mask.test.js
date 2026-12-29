@@ -1,3 +1,4 @@
+/* global process */
 import { describe, expect, test } from 'vitest';
 import { finish } from '../../lib/readCsv.js';
 import { sheet } from './logic.js';
@@ -371,28 +372,35 @@ describe('R12: what stops the check', () => {
   });
 });
 
-test('AC-27: a large file is checked a bit at a time', () => {
-  const lines = Array.from({ length: 20000 }, (_, i) => `n${i},x\n`);
-  const steps = maskInSteps(
-    planOf({}, [mask('who', { word: 'Client' }), 'city']),
-    tableOf(`who,city\n${lines.join('')}`),
-  );
-  expect(steps.next().done).toBe(false);
-  // The rest still gives the whole answer.
-  const { rows, check } = finish(steps);
-  expect(rows).toHaveLength(20000);
-  expect(rows.at(-1)).toEqual(['Client 20000', 'x']);
-  expect(check.unique).toBe(0);
-});
+// Both are about size, so not in the mutation tests, which set TOOL.
+test.skipIf(process.env.TOOL)(
+  'AC-27: a large file is checked a bit at a time',
+  () => {
+    const lines = Array.from({ length: 20000 }, (_, i) => `n${i},x\n`);
+    const steps = maskInSteps(
+      planOf({}, [mask('who', { word: 'Client' }), 'city']),
+      tableOf(`who,city\n${lines.join('')}`),
+    );
+    expect(steps.next().done).toBe(false);
+    // The rest still gives the whole answer.
+    const { rows, check } = finish(steps);
+    expect(rows).toHaveLength(20000);
+    expect(rows.at(-1)).toEqual(['Client 20000', 'x']);
+    expect(check.unique).toBe(0);
+  },
+);
 
-test('AC-27: the page gets a turn every few thousand cells', () => {
-  const text = `who,city\n${'Ann,x\n'.repeat(10000)}`;
-  const plan = planOf({}, [mask('who', { word: 'Client' }), 'city']);
-  const { length } = [...maskInSteps(plan, tableOf(text))];
-  // 20,000 cells, and a few turns before and after them.
-  expect(length).toBeGreaterThanOrEqual(8);
-  expect(length).toBeLessThan(20);
-});
+test.skipIf(process.env.TOOL)(
+  'AC-27: the page gets a turn every few thousand cells',
+  () => {
+    const text = `who,city\n${'Ann,x\n'.repeat(10000)}`;
+    const plan = planOf({}, [mask('who', { word: 'Client' }), 'city']);
+    const { length } = [...maskInSteps(plan, tableOf(text))];
+    // 20,000 cells, and a few turns before and after them.
+    expect(length).toBeGreaterThanOrEqual(8);
+    expect(length).toBeLessThan(20);
+  },
+);
 
 describe('R12: the check in the plan', () => {
   const COLUMNS = [

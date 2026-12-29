@@ -833,6 +833,8 @@ describe('R12a: the id of a match', () => {
     expect(whole).not.toBe(own());
   });
 
+  // The mutation tests, which set TOOL, take fewer. More only makes them slow.
+  const MANY = process.env.TOOL ? 60 : 5000;
   test('AC-75: with 5,000 matches, each has its own id and row', () => {
     // Four letters for each number, such as "abcd" behind "zq".
     const letters = (number) =>
@@ -841,14 +843,17 @@ describe('R12a: the id of a match', () => {
           String.fromCharCode(97 + (Math.floor(number / size) % 26)),
         )
         .join('');
-    const lines = Array.from({ length: 5000 }, (_, i) => {
+    const lines = Array.from({ length: MANY }, (_, i) => {
       const name = `zq${letters(i)}`;
       return `${name},Ask ${name}\n`;
     });
     const { matches } = maskText(`last_name,note\n${lines.join('')}`, COLUMNS);
-    expect(matches).toHaveLength(5000);
-    expect(new Set(matches.map(({ id }) => id)).size).toBe(5000);
-    expect(matches.at(-1)).toMatchObject({ rows: [5001], sameRows: [5001] });
+    expect(matches).toHaveLength(MANY);
+    expect(new Set(matches.map(({ id }) => id)).size).toBe(MANY);
+    expect(matches.at(-1)).toMatchObject({
+      rows: [MANY + 1],
+      sameRows: [MANY + 1],
+    });
   });
 });
 

@@ -11,6 +11,12 @@ import { fileURLToPath } from 'node:url';
 const REPORTS = 'reports/mutation';
 const LOWEST = 80;
 
+// The tools that can hurt somebody when a rule is wrong. A change there that makes the
+// tests run out of time doesn't count as noticed, because on a slow computer that also
+// happens to one that no test notices. So they get more time for each change.
+const STRICT = ['csv-masker'];
+const PATIENCE = 60000;
+
 const readJson = (path) =>
   existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : null;
 
@@ -52,15 +58,23 @@ function fingerprint(tool) {
   return hash.digest('hex');
 }
 
+const missedOnes = (isStrict) => [
+  'Survived',
+  'NoCoverage',
+  ...(isStrict ? ['Timeout'] : []),
+];
+
 // Noticed of those that were tried, in percent with one decimal, rounded down.
 // untried is code that runs only once, when a file loads: tables of words and
-// limits. Stryker can't tell which test is about those.
-export function scoreOf(report) {
-  const counts = { found: 0, missed: 0, untried: 0 };
+// limits. Stryker can't tell which test is about those. late is how many ran out of time.
+export function scoreOf(report, isStrict = false) {
+  const counts = { found: 0, missed: 0, untried: 0, late: 0 };
   for (const { mutants } of Object.values(report.files)) {
     for (const { status } of mutants) {
-      if (['Killed', 'Timeout'].includes(status)) counts.found += 1;
-      if (['Survived', 'NoCoverage'].includes(status)) counts.missed += 1;
+      if (status === 'Timeout') counts.late += 1;
+      if (status === 'Killed' || (status === 'Timeout' && !isStrict))
+        counts.found += 1;
+      if (missedOnes(isStrict).includes(status)) counts.missed += 1;
       if (status === 'Ignored') counts.untried += 1;
     }
   }
@@ -77,20 +91,22 @@ export function floorOf(tool) {
 }
 
 // What no test noticed, one on a line.
-function listMissed({ files }) {
+function listMissed({ files }, isStrict) {
   return Object.entries(files).flatMap(([path, { source, mutants }]) => {
     const lines = source.split(/\r?\n/);
     return mutants
-      .filter(({ status }) => ['Survived', 'NoCoverage'].includes(status))
-      .map(({ location: { start }, replacement }) => {
+      .filter(({ status }) => missedOnes(isStrict).includes(status))
+      .map(({ location: { start }, replacement, status }) => {
         const was = lines[start.line - 1].slice(start.column - 1).slice(0, 60);
         const now = replacement.replace(/\s+/g, ' ').slice(0, 60);
-        return `  ${path}:${start.line}  ${was}  =>  ${now}`;
+        const late = status === 'Timeout' ? '  (out of time)' : '';
+        return `  ${path}:${start.line}  ${was}  =>  ${now}${late}`;
       });
   });
 }
 
 export function measure(tool) {
+  const isStrict = STRICT.includes(tool);
   const print = fingerprint(tool);
   const notePath = `${REPORTS}/${tool}.score.json`;
   const last = readJson(notePath);
@@ -99,7 +115,12 @@ export function measure(tool) {
     process.execPath,
     ['node_modules/@stryker-mutator/core/bin/stryker.js', 'run'],
     {
-      env: { ...process.env, TOOL: tool, FOLDER: folderOf(tool) },
+      env: {
+        ...process.env,
+        TOOL: tool,
+        FOLDER: folderOf(tool),
+        ...(isStrict && { PATIENCE }),
+      },
       encoding: 'utf8',
     },
   );
@@ -108,7 +129,7 @@ export function measure(tool) {
       `${tool}: the mutation tests did not run.\n${stdout}${stderr}`,
     );
   }
-  const result = scoreOf(readJson(`${REPORTS}/${tool}.json`));
+  const result = scoreOf(readJson(`${REPORTS}/${tool}.json`), isStrict);
   writeFileSync(notePath, JSON.stringify({ print, ...result }));
   return { ...result, tool, again: true };
 }
@@ -125,7 +146,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const floor = floorOf(tool);
     const short = score < floor;
     if (short || asked.length > 0) {
-      console.log(listMissed(readJson(`${REPORTS}/${tool}.json`)).join('\n'));
+      const report = readJson(`${REPORTS}/${tool}.json`);
+      console.log(listMissed(report, STRICT.includes(tool)).join('\n'));
     }
     if (short) process.exitCode = 1;
     console.log(

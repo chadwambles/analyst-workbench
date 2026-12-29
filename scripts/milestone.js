@@ -215,13 +215,14 @@ async function main() {
     `| Criteria without a test | ${missing.length > 0 ? missing.join(', ') : 'none'} |`,
     `| Run at GitHub | [${github.conclusion}](${github.url}) |`,
     '',
-    '| Tool | Mutation score | Floor | Not noticed | Not tried |',
-    '|---|---|---|---|---|',
+    '| Tool | Mutation score | Floor | Not noticed | Out of time | Not tried |',
+    '|---|---|---|---|---|---|',
     ...scores.map(
-      ({ tool, score, floor, missed, untried }) =>
-        `| ${tool} | ${score} | ${floor} | ${missed} | ${untried} |`,
+      ({ tool, score, floor, missed, late, untried }) =>
+        `| ${tool} | ${score} | ${floor} | ${missed} | ${late} | ${untried} |`,
     ),
     '',
+    'Out of time: the tests took too long. That counts as noticed, except in the CSV masker.',
     'Not tried: tables of words and limits that are read once, when a file loads.',
     ...(problems.length > 0
       ? ['', 'Not passed because:', '', ...problems.map((one) => `- ${one}`)]

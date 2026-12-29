@@ -1,3 +1,4 @@
+/* global process */
 import { expect, test } from 'vitest';
 import { finish } from '../../lib/readCsv.js';
 import { hiddenIn, showsOne } from './search.js';
@@ -158,14 +159,18 @@ test.each([
   expect(isIn(hidden, kept, found)).toBe(false);
 });
 
-test('AC-27: the page gets a turn after every 5,000 values', () => {
-  const steps = (many) => [
-    ...hiddenIn(
-      [{ use: 'mask', found: 'name' }],
-      () => Array(many).fill('Ann Quux'),
-      () => false,
-    ),
-  ];
-  expect(steps(4999)).toHaveLength(0);
-  expect(steps(10000)).toHaveLength(2);
-});
+// About size, so not in the mutation tests, which set TOOL.
+test.skipIf(process.env.TOOL)(
+  'AC-27: the page gets a turn after every 5,000 values',
+  () => {
+    const steps = (many) => [
+      ...hiddenIn(
+        [{ use: 'mask', found: 'name' }],
+        () => Array(many).fill('Ann Quux'),
+        () => false,
+      ),
+    ];
+    expect(steps(4999)).toHaveLength(0);
+    expect(steps(10000)).toHaveLength(2);
+  },
+);
