@@ -1,5 +1,6 @@
 import process from 'node:process';
 import { describe, expect, test } from 'vitest';
+import { acrossBrackets } from './names.js';
 import { maskText } from './testPlan.js';
 
 // What the review of the tables in asked.test.js and lookedFor.test.js found: hidden
@@ -262,4 +263,59 @@ test('two names with many spaces between them are two', () => {
   expect(asked('Owner', 'name', hidden, 'rpatel')).toEqual([
     'username: rpatel',
   ]);
+});
+
+describe('which names have something in brackets in the middle', () => {
+  test.each([
+    ['Mary (Mimi) Okonkwo', ['Mary Okonkwo']],
+    ['Mary Okonkwo (Mimi)', []],
+    ['Mary (Mimi) <mo@example.com> [VIP] Okonkwo', ['Mary Okonkwo']],
+    ['Ann Lee (VIP) Bo Yang (VIP) Raj Patel', []],
+    ['Mary (a) Okonkwo Quimby (b) Tove Pell', ['Mary Okonkwo Quimby']],
+    ['Tove Pell (a) Okonkwo Quimby (b) Mary', ['Okonkwo Quimby Mary']],
+    // Nobody can tell whose name "Quimby" is.
+    [
+      'Ann Lee (a) Quimby (b) Tove Pell',
+      ['Ann Lee Quimby', 'Quimby Tove Pell'],
+    ],
+    ['Okonkwo, Mary (a) Pell, Ann (b)', []],
+    ['Okonkwo, Mary (a) Pell', ['Mary Pell']],
+    ['Okonkwo, Mary (a) Pell; Bo Yang', ['Mary Pell']],
+    ['Mary (a) Okonkwo, Ann', ['Mary Okonkwo']],
+    ['Raj Patel; Mary (a) Okonkwo, Ann', ['Mary Okonkwo']],
+    ['Mary (a) 4823917 Okonkwo', []],
+    ['Mary 4823917 (a) Okonkwo', []],
+    ['Mary (a)\nOkonkwo', []],
+  ])('%j', (text, expected) => {
+    expect(acrossBrackets(text)).toEqual(expected);
+  });
+});
+
+test.each([
+  ['Mary Okonkwo AB-778-899', '778899'],
+  ['Mary Okonkwo AB-77-889', '77889'],
+])('the digits of an ID in groups: %s', (hidden, digits) => {
+  expect(asked('Owner', 'name', hidden, digits)).toEqual([`whole: ${digits}`]);
+});
+test('one word next to a birth date, and one behind a comma elsewhere', () => {
+  expect(asked('dob', 'birth', 'Thornbury 3/25/1984', 'Thornbury')).toEqual([]);
+  expect(asked('thing', '', 'Okonkwo, Mary, Leeds 4823917', 'Leeds')).toEqual(
+    [],
+  );
+});
+
+test('a last name that is a word next to dates, with a phone number', () => {
+  const hidden = 'May Born 212-555-0143';
+  expect(asked('phone', 'phone', hidden, 'mborn')).toEqual(['username: mborn']);
+});
+
+test('spaces around a new line still keep two people apart', () => {
+  const hidden = 'Mary (Mimi)    \n    Okonkwo';
+  expect(asked('Owner', 'name', hidden, 'mokonkwo')).toEqual([]);
+});
+
+test('the mailbox behind a label, without what is added to it', () => {
+  expect(
+    asked('email', 'email', 'Raj: ravi+work@example.com', 'ravi@example.com'),
+  ).toEqual(['whole: ravi@example.com']);
 });
