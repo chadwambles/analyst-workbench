@@ -32,6 +32,10 @@ const REASONS = {
 //   summary, in a sentence
 //   button: the words on the one that adds, or null when there is nothing to add
 //   cannot, here, can: [{ title, detail, note }], here for what is here already
+// one: a title, or a place in the file.
+const inFile = (name, one) =>
+  `${name}: ${typeof one === 'number' ? `number ${one} in the file` : one}`;
+
 export function previewWords(plan, names) {
   const adds = countAdds(plan);
   const { plans, unknown, pins, pinsLeft, unknownPins } = plan;
@@ -45,7 +49,7 @@ export function previewWords(plan, names) {
     ...unknown.map(isNotHere),
     ...plans.flatMap(({ name, closed = [] }) =>
       closed.map(({ title, why }) => ({
-        title: `${name}: ${title}`,
+        title: inFile(name, title),
         detail: why,
       })),
     ),
@@ -53,7 +57,7 @@ export function previewWords(plan, names) {
       why
         ? [{ title: name, detail: REASONS[why] }]
         : broken.map((one) => ({
-            title: `${name}: ${typeof one === 'number' ? `number ${one} in the file` : one}`,
+            title: inFile(name, one),
             detail: "This one can't be read, so it is left out.",
           })),
     ),

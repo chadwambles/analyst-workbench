@@ -4,11 +4,15 @@ export const firstFields = {};
 export const lastFields = {};
 export const moreTables = {};
 
+const PARTS = ['question', 'tables', 'columns', 'answers'];
 export const more = {
   // Files say "line 1", also with one table, so they open where there are more.
   saysRow: true,
   closed: {
-    isIn: ({ direction }) => direction === 'words',
+    // Also when the word is gone or odd, as in a file that somebody changed.
+    isIn: ({ direction, ...item }) =>
+      direction === 'words' ||
+      (direction !== 'sql' && PARTS.some((part) => item[part]?.length > 0)),
     why: 'This starts from a question. Only SQL can be translated here, so it is left out.',
     inBackup: (number) =>
       `This backup has ${number === 1 ? '1 translation that starts' : `${number} translations that start`} from a question. Only SQL can be translated here. Nothing has changed.`,

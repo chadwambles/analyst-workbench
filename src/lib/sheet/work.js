@@ -406,11 +406,12 @@ function isSavedItem(sheet, item) {
 // An item without what only a kind that isn't open has, when nothing is in it.
 function withoutClosed({ closed }, item) {
   if (!closed || !isObject(item) || closed.isIn(item)) return item;
-  const isEmpty = (part, value) =>
-    part in closed.drop && String(value) === closed.drop[part];
-  return Object.fromEntries(
-    entries(item).filter(([part, value]) => !isEmpty(part, value)),
-  );
+  const isOwn = ([part]) => part in closed.drop;
+  const isEmpty = ([part, value]) => String(value) === closed.drop[part];
+  // With something in one of them, the others say what it is.
+  return entries(item).filter(isOwn).every(isEmpty)
+    ? Object.fromEntries(entries(item).filter((part) => !isOwn(part)))
+    : item;
 }
 
 // The fields and tables that came later.

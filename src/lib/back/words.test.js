@@ -197,6 +197,10 @@ test('items count before pins, also with something that can not be read', () => 
 test('names each one of a kind that is not open here, with the reason', () => {
   const { cannot } = say([
     tool({ add: [1], closed: [{ title: 'Map', why: 'A drawing.' }] }),
+    tool({ closed: [{ title: 2, why: 'A drawing.' }] }),
   ]);
-  expect(cannot).toEqual([{ title: 'Risk log: Map', detail: 'A drawing.' }]);
+  expect(cannot).toEqual([
+    { title: 'Risk log: Map', detail: 'A drawing.' },
+    { title: 'Risk log: number 2 in the file', detail: 'A drawing.' },
+  ]);
 });

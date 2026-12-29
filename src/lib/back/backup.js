@@ -121,6 +121,12 @@ function compare(items, here) {
 }
 
 // What the backup would do in one tool.
+// The title, or the place in the file of one that has none.
+const nameOf = (item, index) =>
+  typeof item?.title === 'string' && item.title.trim() !== ''
+    ? item.title
+    : index + 1;
+
 function planTool(tool, inBackup) {
   const { id, name, saved, stored } = tool;
   const { key, parts } = saved;
@@ -158,15 +164,14 @@ function planTool(tool, inBackup) {
     add,
     here: items.length - add.length,
     changed,
-    // Those of a kind that isn't open here: { title, why }.
+    // Those of a kind that isn't open here: { title, why }. title: or its place.
     closed: all
-      .filter(isClosed)
+      .map((item, index) => ({ item, title: nameOf(item, index) }))
+      .filter(({ item }) => isClosed(item))
       .map(({ title }) => ({ title, why: saved.closed.why })),
     // The titles of those that can't be read, or their place in the file.
-    broken: found.flatMap((item, index) =>
-      isGood(item)
-        ? []
-        : [typeof item?.title === 'string' ? item.title : index + 1],
+    broken: all.flatMap((item, index) =>
+      isClosed(item) || isGood(item) ? [] : [nameOf(item, index)],
     ),
   };
 }

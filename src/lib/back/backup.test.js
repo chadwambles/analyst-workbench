@@ -428,7 +428,12 @@ test('what is of a kind that is not open here is named, and the rest is added', 
   const own = planned({ ...lists, closed }, items);
   expect(own.closed).toEqual([{ title: 'Map', why: 'A drawing.' }]);
   expect(own.add.map(({ title }) => title)).toEqual(['Shop']);
-  expect(own.broken).toHaveLength(1);
+  expect(own.broken).toEqual([3]);
+  const nameless = [null, list('b', ' ', { kind: 'drawn' })];
+  expect(planned({ ...lists, closed }, nameless)).toMatchObject({
+    closed: [{ title: 2, why: 'A drawing.' }],
+    broken: [1],
+  });
   // Without that kind, it is only a part that nobody knows.
   expect(planned(lists, items.slice(0, 1)).closed).toEqual([]);
 });

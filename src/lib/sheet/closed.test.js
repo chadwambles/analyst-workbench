@@ -181,8 +181,12 @@ describe('a backup and saved work', () => {
       typed,
       work(make(open, 'A', { caption: 'typed', shapes: DRAWN.shapes })),
     ).notes;
-    expect(kept).toMatchObject({ caption: 'typed', shapes: DRAWN.shapes });
-    expect(kept).not.toHaveProperty('kind');
+    // With the word for its kind, or the next visit could take it for a drawing.
+    expect(kept).toMatchObject({
+      kind: 'typed',
+      caption: 'typed',
+      shapes: DRAWN.shapes,
+    });
   });
 
   test('odd data and other tools are left as they are', () => {

@@ -184,6 +184,22 @@ describe('a file from a preview', () => {
     ).toBeNull();
   });
 
+  test.each([[undefined], [null], ['Words'], ['']])(
+    'AC-79: a question that says %j for what it is, is still a question',
+    (direction) => {
+      const [query, question] = fromPreviews.backup.translations;
+      const refused = (item) =>
+        closedInBackup(
+          sheet,
+          JSON.stringify({ translations: [query, item], selectedId: null }),
+        );
+      expect(refused({ ...question, direction })).toMatch(/^This backup has 1/);
+      const only = { ...query, direction };
+      expect(refused({ ...only, tables: question.tables })).not.toBeNull();
+      expect(refused(only)).toBeNull();
+    },
+  );
+
   test('AC-80: a backup with only queries is read, and holds nothing else', () => {
     const [query] = fromPreviews.backup.translations;
     const data = readBackup(
@@ -246,7 +262,9 @@ describe('a file from a preview', () => {
     };
     const [kept] = saved.complete(data).translations;
     expect(kept).toMatchObject({ question: 'sql', tables });
-    expect(kept).not.toHaveProperty('direction');
+    expect(kept).toHaveProperty('direction', 'sql');
+    // And it still opens after a second visit.
+    expect(saved.isSaved(saved.complete(saved.complete(data)))).toBe(true);
   });
 
   test('saved work with a question in it is never opened as an empty query', () => {
