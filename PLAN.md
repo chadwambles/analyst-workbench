@@ -677,14 +677,14 @@ Approved on 28 December 2026. Both tools open to everyone, the SQL translator wi
 
 ## Milestone 68: Tests the CSV masker is missing
 
-The CSV masker stays closed. On a quiet computer its mutation score is 84, and the floor is 92: 337 small changes to its code only count as noticed because slow tests run out of time. This adds tests and changes nothing that a visitor sees. Opening it is a decision of its own, after this.
+The CSV masker stays closed. Its mutation score of 95 counts changes that only make slow tests run out of time. Without those it is 83.6, and the floor is 92: no test notices 637 small changes to its code. This adds tests, and fixes what they find in the check of the copy. Opening it is a decision of its own, after this.
 
 | # | Step | Done when |
 |---|---|---|
 | 68.1 | Measure honestly: leave the size tests out of mutation runs only, give each change more time, and don't count a change that runs out of time as noticed for the masker | Two runs in a row give the same score |
-| 68.2 | Sort every change that no test noticed: it lets private data through, it asks too much, or it makes no difference | The list is complete, with the dangerous ones first |
-| 68.3 | Tests for what lets data through: names, usernames, numbers, dates, the last 4 digits, and recognizing a private column | Each has a test, or a reason in `docs/mutation-tests.md` why nobody could notice it |
-| 68.4 | Tests for the rest | The honest score is at least 92. The floor stays at 92 or goes up |
+| 68.2 ✅ | Sort every change that no test noticed: it lets private data through, it asks too much, or it makes no difference | The list is complete, with the dangerous ones first |
+| 68.3 ✅ | Tests for what lets data through: names, usernames, numbers, dates, the last 4 digits, and recognizing a private column | Each has a test, or a reason in `docs/mutation-tests.md` why nobody could notice it |
+| 68.4 ✅ | Tests for the rest | The honest score is at least 92. The floor stays at 92 or goes up |
 | 68.5 | Fix the faults that these tests find. Then `breaker`, `privacy-checker` and `reviewer` | Each fault has a test that failed first |
 | 68.6 | `STATUS.md` and the full run | `npm run milestone` passes |
 

@@ -80,7 +80,14 @@ const BEFORE_CARD = new RegExp(
 const MARKED = /(?<![\p{L}\d*])[x*](\d{4})(?!\d)/giu;
 const TAGGED =
   /(?<![^\s<>()[\]:;,"'/=?&])([^\s<>()[\]:;,"'/=?&+@%]+)(?:\+|%2b)[^\s<>()[\]:;,"'/=?&@%]*(?:@|%40)([^\s<>()[\]:;,"'/=?&@%]+)/gi;
-const FOUR = /^\D{0,20}\d{4}\D{0,20}$/u;
+// "6789", "****6789", "x6789" and "ending in 6789". "LAMP-0412" is a product.
+const FOUR =
+  /^[\s(]*(?:(?:[*x\u2022#]+|\.{3}|\u2026)[\s-]*|(?:end(?:s|ing)?(?: in| with)?|last[\s_-]?(?:4|four))[\s:]*)?\d{4}[\s)]*$/iu;
+// "1117 (Discover)" and "8210 / Visa".
+const WITH_CARD = new RegExp(
+  `^(?=.*(?<!\\p{L})(?:${CARDS})(?!\\p{L}))\\D{0,20}\\d{4}\\D{0,20}$`,
+  'iu',
+);
 const UP_TO_FOUR =
   /^(?:\D{0,20}(\d{4})\D{0,20}|[\s*x\u2022#.\u2026([-]*(\d{1,3})[\s.)\]]*)$/iu;
 
@@ -89,7 +96,9 @@ export function hasFourDigits(texts) {
   const filled = texts.filter((text) => text.trim() !== '');
   return (
     filled.length > 0 &&
-    filled.filter((text) => FOUR.test(withoutPoint(text))).length >=
+    filled
+      .map(withoutPoint)
+      .filter((text) => FOUR.test(text) || WITH_CARD.test(text)).length >=
       filled.length / 2
   );
 }

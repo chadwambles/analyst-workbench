@@ -220,9 +220,13 @@ export const saysText = (name) =>
   (ENDS_IN_TEXT.test(wordsOf(name)) ||
     (!saysNames(name) && saidBy(name).length === 0));
 
+// The patterns below take seconds with thousands of spaces in a cell.
+const withoutGaps = (text) => text.replace(/\s{4,}/g, '   ');
+
 // Whether people typed the text of a column, also when it looks like something else
 // because of one email address or phone number in it.
-export function isTyped(name, values) {
+export function isTyped(name, cells) {
+  const values = cells.map(withoutGaps);
   const words = wordsOf(name);
   if (saysText(name)) return true;
   if (saysNames(name) || saidBy(name).length > 0) return false;
@@ -235,7 +239,8 @@ export function isTyped(name, values) {
 }
 
 // name: the heading. values: the cells of the column. '' when nothing looks private.
-export function kindOf(name, values) {
+export function kindOf(name, cells) {
+  const values = cells.map(withoutGaps);
   const words = wordsOf(name);
   const filled = values.filter(isFilled).map((text) => text.trim());
   const share = (test) =>

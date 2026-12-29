@@ -110,7 +110,7 @@ describe('card numbers', () => {
   test.each([
     ['Card last 4', '4111 1111 1111 1111 12/27', 'x1227', []],
     ['card_number', '…7014', ' 7014.0 ', ['last4: 7014']],
-    ['card_number', '7014', 'ab7014cd', ['last4: ab7014cd']],
+    ['card_number', '7014', 'ab7014cd', []],
     [
       'card_number',
       '1234 5678 9012',
