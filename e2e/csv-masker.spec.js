@@ -248,6 +248,10 @@ const expectTable = (page, rows) =>
         ),
     )
     .toEqual(rows);
+// The id of a plan or a column is random, and one can have "6789" in it.
+const withoutIds = (text) =>
+  text.replaceAll(/[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}/g, 'an id');
+
 // Everything that the browser keeps of this page.
 async function keptIn(page) {
   await page.waitForTimeout(700); // Every change is saved in half a second.
@@ -272,8 +276,7 @@ async function keptIn(page) {
       ]),
     state,
   );
-  // The id of a plan or a column is random too, and one can have "6789" in it.
-  return kept.replaceAll(/[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}/g, 'an id');
+  return withoutIds(kept);
 }
 
 // No two rows are the same here, and each value has something to look for.
@@ -937,7 +940,7 @@ test('AC-74 and AC-80: no match is saved or in a download, and there is no note 
   const csv = await download(page, 'Download CSV');
   await tool.showList(page);
   const backup = await download(page, 'Download backup');
-  expect(csv.text + backup.text).not.toMatch(/zq|123456789|6789/i);
+  expect(withoutIds(csv.text + backup.text)).not.toMatch(/zq|123456789|6789/i);
   await tool.open(page, 'Mine');
 
   await page.reload();
